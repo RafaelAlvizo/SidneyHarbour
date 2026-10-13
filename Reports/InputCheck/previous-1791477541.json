@@ -1,0 +1,14 @@
+{
+    "stage": "failed",
+    "error": "Mouse click opens settings",
+    "needle": 0.30258941650390625,
+    "stitches": 0,
+    "passed": [
+        "Mouse click starts the game",
+        "W key moves the character",
+        "Tab opens the journal",
+        "Escape closes a modal and M opens the map",
+        "I opens the inventory",
+        "Escape opens the pause screen"
+    ]
+}

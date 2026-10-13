@@ -1,0 +1,19 @@
+{
+    "stage": "failed",
+    "error": "Mouse palette and tile clicks complete the patchwork",
+    "needle": 0.7716293334960938,
+    "stitches": 0,
+    "passed": [
+        "Mouse click starts the game",
+        "W key moves the character",
+        "Tab opens the journal",
+        "Escape closes a modal and M opens the map",
+        "I opens the inventory",
+        "Escape opens the pause screen",
+        "Mouse click opens settings",
+        "Graphics button changes the active preset",
+        "E interacts with the actual mailbox collider",
+        "Welcome button collects the gift",
+        "E opens crafting at the sewing table"
+    ]
+}

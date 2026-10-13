@@ -1,0 +1,85 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\build_art.py:13: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(n); m.diffuse_color=c; m.use_nodes=True
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\sewing_desk.fbx'
+export finished in 1.3473 sec.
+AUTHORED sewing_desk 1110
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\commission_board.fbx'
+export finished in 0.2044 sec.
+AUTHORED commission_board 968
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\side_table.fbx'
+export finished in 0.0087 sec.
+AUTHORED side_table 452
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\floor_lamp.fbx'
+export finished in 0.0074 sec.
+AUTHORED floor_lamp 320
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\patchwork_rug.fbx'
+export finished in 0.0139 sec.
+AUTHORED patchwork_rug 2304
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\lavender_pot.fbx'
+export finished in 0.2612 sec.
+AUTHORED lavender_pot 13302
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\bollard.fbx'
+export finished in 0.0663 sec.
+AUTHORED bollard 822
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\street_lamp.fbx'
+export finished in 0.1108 sec.
+AUTHORED street_lamp 606
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\mailbox.fbx'
+export finished in 0.0080 sec.
+AUTHORED mailbox 344
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\sailing_dinghy.fbx'
+export finished in 0.2267 sec.
+AUTHORED sailing_dinghy 292
+Info: Saved as "SidneyHarbor_Props.blend"
+08:19:45 | INFO: Data are loaded, start creating Blender stuff
+08:19:45 | INFO: Blender create Mesh node tree.016
+08:20:14 | INFO: glTF import finished in 28.97s
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\build_art.py:179: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m and m.use_nodes:
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\jacaranda_tree.fbx'
+export finished in 1.4854 sec.
+CONVERTED {'asset': 'jacaranda_tree', 'triangles': 68691}
+08:21:25 | INFO: Data are loaded, start creating Blender stuff
+08:21:25 | INFO: Blender create Mesh node lounge_chair
+08:21:25 | INFO: glTF import finished in 0.22s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\mid_century_lounge_chair.fbx'
+export finished in 0.3744 sec.
+CONVERTED {'asset': 'mid_century_lounge_chair', 'triangles': 6148}
+08:21:26 | INFO: Data are loaded, start creating Blender stuff
+08:21:26 | INFO: Blender create Mesh node bench.002
+08:21:26 | INFO: glTF import finished in 0.48s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\painted_wooden_bench.fbx'
+export finished in 0.4967 sec.
+CONVERTED {'asset': 'painted_wooden_bench', 'triangles': 630}
+08:21:27 | INFO: Data are loaded, start creating Blender stuff
+08:21:27 | INFO: Blender create Mesh node Circle
+08:21:27 | INFO: Blender create Mesh node Circle.001
+08:21:27 | INFO: Blender create Mesh node low.008
+08:21:27 | INFO: glTF import finished in 0.55s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\potted_plant_02.fbx'
+export finished in 0.3111 sec.
+CONVERTED {'asset': 'potted_plant_02', 'triangles': 29875}
+08:21:28 | INFO: Data are loaded, start creating Blender stuff
+08:21:28 | INFO: Blender create Mesh node Mesh.009
+08:21:29 | INFO: glTF import finished in 0.57s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\sofa_03.fbx'
+export finished in 0.0590 sec.
+CONVERTED {'asset': 'sofa_03', 'triangles': 8003}
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

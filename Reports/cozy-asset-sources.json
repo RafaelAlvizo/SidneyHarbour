@@ -1,0 +1,43 @@
+{
+  "downloaded": [
+    {
+      "name": "Car Kit 3.1",
+      "author": "Kenney",
+      "license": "CC0-1.0",
+      "source": "https://kenney.nl/assets/car-kit",
+      "archiveBytes": 4814237
+    },
+    {
+      "id": "flower_gazania",
+      "type": "model",
+      "source": "https://polyhaven.com/a/flower_gazania",
+      "license": "CC0-1.0",
+      "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_gazania/flower_gazania_1k.gltf"
+    },
+    {
+      "id": "flower_ursinia",
+      "type": "model",
+      "source": "https://polyhaven.com/a/flower_ursinia",
+      "license": "CC0-1.0",
+      "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/flower_ursinia/flower_ursinia_1k.gltf"
+    },
+    {
+      "id": "periwinkle_plant",
+      "type": "model",
+      "source": "https://polyhaven.com/a/periwinkle_plant",
+      "license": "CC0-1.0",
+      "download": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/periwinkle_plant/periwinkle_plant_1k.gltf"
+    }
+  ],
+  "fab": [
+    {
+      "name": "ARCADE: Free Racing Car",
+      "url": "https://www.fab.com/listings/c59d52c0-c5e3-4291-8aa4-b0045bf82f8d",
+      "status": "Reviewed; download blocked by HTTP 403. Not included."
+    }
+  ],
+  "references": [
+    "https://www.sidney.ca/parks/beacon-park/",
+    "User supplied Sidney photographs"
+  ]
+}

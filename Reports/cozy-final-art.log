@@ -1,0 +1,63 @@
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\townhouse.fbx'
+export finished in 0.0472 sec.
+CITY_ART townhouse 10792
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\terrace_stucco.fbx'
+export finished in 0.0473 sec.
+CITY_ART terrace_stucco 11430
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\terrace_brick.fbx'
+export finished in 0.0349 sec.
+CITY_ART terrace_brick 8226
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\shopfront.fbx'
+export finished in 0.0321 sec.
+CITY_ART shopfront 6210
+Info: Saved as "Sidney_Coastal_Architecture.blend"
+COASTAL_ARCHITECTURE_READY
+13:58:16 | INFO: Data are loaded, start creating Blender stuff
+13:58:16 | INFO: Blender create Mesh node Plane.097
+13:58:16 | INFO: Blender create Mesh node Plane.089
+13:58:16 | INFO: Blender create Mesh node Plane.170
+13:58:16 | INFO: Blender create Mesh node Plane.279
+13:58:16 | INFO: Blender create Mesh node Plane.164
+13:58:16 | INFO: Blender create Mesh node Plane.108
+13:58:16 | INFO: Blender create Mesh node Plane.082
+13:58:16 | INFO: Blender create Mesh node Plane.227
+13:58:16 | INFO: glTF import finished in 0.41s
+BOTANICAL_PROTOTYPE flower_gazania 3540 [0.33756721019744873, 0.3262104392051697, 0.16554075479507446]
+13:58:16 | INFO: Data are loaded, start creating Blender stuff
+13:58:16 | INFO: Blender create Mesh node Plane.102
+13:58:17 | INFO: Blender create Mesh node Plane.130
+13:58:17 | INFO: Blender create Mesh node Plane.175
+13:58:17 | INFO: Blender create Mesh node Plane.085
+13:58:17 | INFO: Blender create Mesh node Plane.001
+13:58:17 | INFO: glTF import finished in 0.32s
+BOTANICAL_PROTOTYPE flower_ursinia 4257 [0.26099538803100586, 0.1985914558172226, 0.1495862752199173]
+13:58:17 | INFO: Data are loaded, start creating Blender stuff
+13:58:17 | INFO: Blender create Mesh node tree
+13:58:17 | INFO: Blender create Mesh node tree.001
+13:58:17 | INFO: Blender create Mesh node tree.002
+13:58:17 | INFO: Blender create Mesh node tree.003
+13:58:17 | INFO: Blender create Mesh node tree.004
+13:58:17 | INFO: Blender create Mesh node tree.048
+13:58:17 | INFO: glTF import finished in 0.37s
+BOTANICAL_PROTOTYPE periwinkle_plant 3078 [0.11110654473304749, 0.14089442789554596, 0.2057981938123703]
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\sidney_flower_bed.fbx'
+export finished in 0.2450 sec.
+CITY_ART sidney_flower_bed 76233
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\sidney_hanging_basket.fbx'
+export finished in 0.1076 sec.
+CITY_ART sidney_hanging_basket 33033
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\sidney_potted_flowers.fbx'
+export finished in 0.0808 sec.
+CITY_ART sidney_potted_flowers 25574
+Info: Saved as "Sidney_Living_Gardens.blend"
+LIVING_GARDENS_READY
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

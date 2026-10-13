@@ -1,0 +1,1016 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 22612)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 13928)
+VBCSCompiler prewarm took 27.00 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-08T16:57:22.6710136Z"
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-08T16:57:22Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 15680, path: "D:/WORK/VIDEOGAMES/Unity/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              e8b370c0b5f546eb849ba5fc0ea9d146
+  Correlation Id:          999f4e89a2409d53b228cc6723dd67db
+  External correlation Id: 89555216168969502
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.00s, validation: 0.00s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-08T16:57:22.7618694Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.10s
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\city-package-import.log
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [10252]  Target information:
+
+Player connection [10252]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2656284477 [EditorId] 2656284477 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [10252] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [10252] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-5108" after 0.4 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56108
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.003034 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.250 seconds
+Domain Reload Profiling: 2328ms
+	BeginReloadAssembly (287ms)
+		CreateAndSetChildDomain (16ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (29ms)
+	initialDomainReloadingComplete (165ms)
+	LoadAllAssembliesAndSetupDomain (588ms)
+		LoadAssemblies (270ms)
+		TypeCache.Refresh (416ms)
+			TypeCache.ScanAssembly (394ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1252ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (193ms)
+			ProcessInitializeOnLoadAttributes (265ms)
+			ProcessInitializeOnLoadMethodAttributes (373ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 13 packages:
+  Built-in packages:
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+[Package Manager] Done resolving packages in 26.53 seconds
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Lock file was modified
+[Package Manager] Registered 14 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.00 seconds
+[ScriptCompilation] Requested script compilation because: Assembly Definition File(s) changed
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 0s425ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[204/247    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (0.37 seconds), 1 items updated, 203 evaluated
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\DotNetSdk\dotnet.exe "D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 0s507ms
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 3s914ms
+Finished compiling graph: 272 nodes, 2295 flattened edges (2119 ToBuild, 20 ToUse), maximum node priority 151
+[187/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll.mvfrm.rsp
+[188/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.rsp2
+[189/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.UnityAdditionalFile.txt
+[192/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll.mvfrm.rsp
+[194/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/11609355203541698906.rsp
+[195/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll.mvfrm.rsp
+[201/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[202/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/10678863128556690338.rsp
+[206/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/2781082588993088484.rsp
+[207/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.rsp2
+[211/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/17242669345997350737.rsp
+[212/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[213/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.UnityAdditionalFile.txt
+[225/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll.mvfrm.rsp
+[226/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.rsp
+[227/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.rsp
+[228/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[247/269    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll.mvfrm
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others) [CacheMiss 7761206a8071d1af232960c546171efd00000000000000000000000000000006]
+[248/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others) [CacheWrite 7761206a8071d1af232960c546171efd00000000000000000000000000000006]
+[249/269    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/Unity.Postprocessing.Runtime.ref.dll_3152B6A9836FBF3B.mvfrm
+[250/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.Postprocessing.Runtime.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll, with 148 defines and 264 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[251/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Runtime.pdb
+[252/269    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll.mvfrm
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others) [CacheMiss 29998c673f5587d09e744df04a931a7300000000000000000000000000000006]
+[253/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Runtime.dll
+[254/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others) [CacheWrite 29998c673f5587d09e744df04a931a7300000000000000000000000000000006]
+[255/269    0s] MovedFromExtractor Library/Bee/artifacts/mvdfrm/Unity.Postprocessing.Editor.ref.dll_1C9CD17610FFA3F0.mvfrm
+[256/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.Postprocessing.Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll, with 146 defines and 297 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[257/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Editor.pdb
+[258/269    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll.mvfrm
+[259/269    0s] MovedFromExtractor-Combine Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll.mvfrm
+[260/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Editor.dll
+[261/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[262/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[263/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 148 defines and 268 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[264/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[265/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 146 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[266/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (3.88 seconds), 39 items updated, 269 evaluated
+Total cache size 6411596
+Total cache size after purge 6411596, took 00:00:00.0688738
+AssetDatabase: script compilation time: 6.178104s
+Begin MonoManager ReloadAssembly
+Importing 'GUID: 41bbedb2cfb9e934f2bf95e965a2e082 - Path: Packages/com.unity.postprocessing' with importer (DefaultImporter)
+Imported 'GUID: 41bbedb2cfb9e934f2bf95e965a2e082' -> (Import Result ID: 'b4fd946d6c1a1342fe0d7204160a740a') in 0.022 seconds [static dependencies only]. Details - ImportResultOutputID=6c3f199448dec0258d90cb70e2763335 DependenciesID=d96ae916d733d7ea97b0124ecf31c326 StaticDependenciesID=880cc8c5212161e471843071e7a18afa 
+Importing 'GUID: 882f12b796afd644694351ea7b9e9c00 - Path: Packages/com.unity.postprocessing/Tests' with importer (DefaultImporter)
+Imported 'GUID: 882f12b796afd644694351ea7b9e9c00' -> (Import Result ID: '5b4cfc46ec43ad16fc36a5711ab8c3ce') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=644237fb2ce23ef53ff1efd4adcd8cda DependenciesID=ff633b61ba64aefcccd3154957436ebf StaticDependenciesID=0579271d668fef80bbaa6c2b823fd573 
+Importing 'GUID: 89e80ebe1aee25d4095670c0307da191 - Path: Assets/Harbor/City' with importer (DefaultImporter)
+Imported 'GUID: 89e80ebe1aee25d4095670c0307da191' -> (Import Result ID: '443833c86a60d9092c5394330b7f5941') in 0.012 seconds [static dependencies only]. Details - ImportResultOutputID=71644fd79d414155df78bb7dd68a3eb8 DependenciesID=878800df86a0fca51b3a18952dc5a9f6 StaticDependenciesID=bca67328f64b41f16a6e8d50e5f180e7 
+Importing 'GUID: 0d256a256b5667448bb3f33f75dbb4bf - Path: Packages/com.unity.postprocessing/PostProcessing' with importer (DefaultImporter)
+Imported 'GUID: 0d256a256b5667448bb3f33f75dbb4bf' -> (Import Result ID: '62768133a833c5ec41bb00afe457c73d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=fc88379946e235d1fc8f6db166378931 DependenciesID=782d35d99282c37f15febdb9b4880e43 StaticDependenciesID=e9eb8afbefe8a11e37ba4a34c352ec20 
+Importing 'GUID: 10af18f17ff5ecf47bc4dbd1551b36d2 - Path: Packages/com.unity.postprocessing/PostProcessing/Editor' with importer (DefaultImporter)
+Imported 'GUID: 10af18f17ff5ecf47bc4dbd1551b36d2' -> (Import Result ID: 'f5c4c3b91093106b3fd853be335c9a31') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=43faff676df4bb87c978032b691b1945 DependenciesID=a7b472a1261f08107cafc01d906700e5 StaticDependenciesID=d319276e1a685a0c6f66f3aeb1f570a7 
+Importing 'GUID: 62591175d691aac46a9db652057e905c - Path: Packages/com.unity.postprocessing/PostProcessing/Gizmos' with importer (DefaultImporter)
+Imported 'GUID: 62591175d691aac46a9db652057e905c' -> (Import Result ID: '029e4f787bdf04dedd0fc66f771c31ee') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8a314403f489cc19659c1b04d3abddd5 DependenciesID=a8fbd129ce76fadf55107c543b91821d StaticDependenciesID=961c5080050e6561fea7da720d571bf2 
+Importing 'GUID: 442a14ff04d835d4ca7c574aa4237b07 - Path: Packages/com.unity.postprocessing/Tests/Editor' with importer (DefaultImporter)
+Imported 'GUID: 442a14ff04d835d4ca7c574aa4237b07' -> (Import Result ID: 'da02c4b90d2ef322345cea4e61f8733b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=bb768e2a80708e8aa2b4c53f4314f50d DependenciesID=baa126a2bf2591b906d728ce96116b2e StaticDependenciesID=9e51104519f34dee7247ed93017089f6 
+Importing 'GUID: f4983d4c6512f454c87b2fef0ca14855 - Path: Assets/Harbor/City/Textures' with importer (DefaultImporter)
+Imported 'GUID: f4983d4c6512f454c87b2fef0ca14855' -> (Import Result ID: '4fda38b58d779a120cad340e60e5e956') in 0.012 seconds [static dependencies only]. Details - ImportResultOutputID=d0139918f2587288f99acb47cfbebc09 DependenciesID=1eaa738a1e4d1fa9946d1e04db473a51 StaticDependenciesID=847baeef50826dfe27a9993cc3cf392c 
+Importing 'GUID: 660a3ee04f28e0a4a97dc5831c5a1de3 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders' with importer (DefaultImporter)
+Imported 'GUID: 660a3ee04f28e0a4a97dc5831c5a1de3' -> (Import Result ID: '98d72df7db5e3a26a220a7a77146fb1f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d24e3deb79c78fba5c0a7ea73c95b2fe DependenciesID=342d98dd4e72cd7054a7140b96e2a183 StaticDependenciesID=23d1eb1d2ae3a4884f3b561a7a879a6b 
+Importing 'GUID: 180a4519fc4556c4fb5d941544b86398 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures' with importer (DefaultImporter)
+Imported 'GUID: 180a4519fc4556c4fb5d941544b86398' -> (Import Result ID: '32c82d3659b393b58eb8e93442d056b0') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=5a30a5c7e9ba7ea131eb6c99c5c962bd DependenciesID=0d0e0bb89fe60d269209fd01e6ce1309 StaticDependenciesID=cfccf5d5f986127c6e35ba934fa8e326 
+Importing 'GUID: 4ac1374fad5b72b488c0aa6dc2a6b481 - Path: Packages/com.unity.postprocessing/Tests/Runtime' with importer (DefaultImporter)
+Imported 'GUID: 4ac1374fad5b72b488c0aa6dc2a6b481' -> (Import Result ID: '547f6f10a91dc32cf2c2f16f82532661') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f723eca69cf736a65251adf1e6325ec5 DependenciesID=d2e8f39925f746412123ae78bfafdf2f StaticDependenciesID=6ec05cde6cdf640e481adec255d6e2d1 
+Importing 'GUID: 1bdda73de20b6a54592f998f94de3b64 - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime' with importer (DefaultImporter)
+Imported 'GUID: 1bdda73de20b6a54592f998f94de3b64' -> (Import Result ID: '877402cc388b9e873ef288f69cc9cc19') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=28c6a46d6ad371f7454cfc5f112d34f6 DependenciesID=665c8ab6061c27441ec0820cdc0ba50a StaticDependenciesID=f25fada3234bb46251ef62d7b3ba73cd 
+Importing 'GUID: 705e7922061713741885ae52a3e0bea4 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LensDirt' with importer (DefaultImporter)
+Imported 'GUID: 705e7922061713741885ae52a3e0bea4' -> (Import Result ID: '66b60275b59e6351a4ef44d0c01f4da7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ddb16c6183cbed20ca903d221b5df7ad DependenciesID=796ae56542ebe224e3b5c02819bc6470 StaticDependenciesID=113aca6917c0a6b132beae8a68570a31 
+Importing 'GUID: 018e19d6c1b36224b85b5c0ddd6a895e - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Utils' with importer (DefaultImporter)
+Imported 'GUID: 018e19d6c1b36224b85b5c0ddd6a895e' -> (Import Result ID: '2379cb8c967b3fa4053cff9dd9f12c44') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4e55765fdb7d0bb0d52fc27f14bae5f3 DependenciesID=28db8aa6ee8176c450e310573b46f3b7 StaticDependenciesID=bafde57d863b13f76d0b2db7297440c8 
+Importing 'GUID: 21a375b704549664589881dfc892e7e7 - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Decorators' with importer (DefaultImporter)
+Imported 'GUID: 21a375b704549664589881dfc892e7e7' -> (Import Result ID: '6e576b56406572e2310d3e8bbc1ef813') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f2588637497bda2f4007425bf66c2847 DependenciesID=53b5c4dbc3aba6840f2790458a03fc92 StaticDependenciesID=6583652069884a814f33ca961e625c8d 
+Importing 'GUID: 418668fbeb6130848b1bffc8d5645b45 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug' with importer (DefaultImporter)
+Imported 'GUID: 418668fbeb6130848b1bffc8d5645b45' -> (Import Result ID: '54201f7cf1d9e61a7de5eaf1cb0a31a7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=62f737da21b2bd81b04d6124f8acca9e DependenciesID=cdf49b1202c57c493627db6553b057c6 StaticDependenciesID=8a289cd243cb88131f19bb3606a4f471 
+Importing 'GUID: 32330dbb76fcb1f43a2c85bbcbf1cf1c - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes' with importer (DefaultImporter)
+Imported 'GUID: 32330dbb76fcb1f43a2c85bbcbf1cf1c' -> (Import Result ID: '4356b3ceabf93b16ad4140b4a63be4e6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=45af910c9034f85d74582a265e5d935f DependenciesID=159662531e0f250cce5ac132a5c24408 StaticDependenciesID=62c1682f56b757f23c68cc7e0eae3785 
+Importing 'GUID: d220742cb204f8e4e9fe5f7b1efa7b54 - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime/Effects' with importer (DefaultImporter)
+Imported 'GUID: d220742cb204f8e4e9fe5f7b1efa7b54' -> (Import Result ID: '32167ea18f09be800feea5cb6a480d87') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=259853367f80e6bb4b87133b641bac87 DependenciesID=026b93e89299ec51fc1ae995017f79e1 StaticDependenciesID=98633e1fe35aa614bcd537652283bfd4 
+Importing 'GUID: a46f66b7c3fc33547bd9093e960d9ab1 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px' with importer (DefaultImporter)
+Imported 'GUID: a46f66b7c3fc33547bd9093e960d9ab1' -> (Import Result ID: '9f24aef7ba52fd974ffba2825299fd87') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=94dd4e365776527280993112c93e4e88 DependenciesID=08d04e2a5fb8856238d9a694831b8b0f StaticDependenciesID=d7fed781718d41c47d46a19bb0c37000 
+Importing 'GUID: e58158d9d8b440d4ca944a07d6cde9af - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Tools' with importer (DefaultImporter)
+Imported 'GUID: e58158d9d8b440d4ca944a07d6cde9af' -> (Import Result ID: '4e6a4773f4ba10d3904da989a8bc5be2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=9b53cdff1bd7429ac9869c07c4c2a4d2 DependenciesID=48ea500dacb218fb68158bcdc41b2400 StaticDependenciesID=031192e34be918cae2dc51528c2fc4cf 
+Importing 'GUID: f5422948b83b1d34c86e710f0d9fea30 - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Attributes' with importer (DefaultImporter)
+Imported 'GUID: f5422948b83b1d34c86e710f0d9fea30' -> (Import Result ID: '9894c77b8d32b4ffbb9b275bd178e18e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=475b5ec9acbc7cfee6ef31c46569d0ab DependenciesID=f08f06fa13da99f6632c0180b92a88fa StaticDependenciesID=bb5e089e49c2df099aa973af295b49cf 
+Importing 'GUID: 67d9249960fda4c41b0a23a65573a8a2 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SpectralLUTs' with importer (DefaultImporter)
+Imported 'GUID: 67d9249960fda4c41b0a23a65573a8a2' -> (Import Result ID: '9da56492b1b9bc50f5c07a95b481d2ad') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=bb5932f651ae341dc9674b5df6177a62 DependenciesID=bda2aead259b81cd27cf7e18e4800875 StaticDependenciesID=99db2784ace2033bdcbd7db4ef51c5f3 
+Importing 'GUID: 18b9eca2f52e6624db241af91bab06c9 - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime/Attributes' with importer (DefaultImporter)
+Imported 'GUID: 18b9eca2f52e6624db241af91bab06c9' -> (Import Result ID: '48fde7a4dfe7f38a9c180ed90966f701') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e857bb09a3647a669aba465252caca9f DependenciesID=4cbbe1e68c2bddb6b58f683a97c516c4 StaticDependenciesID=324a060a7e1f3ee5bcd70f9675cf6775 
+Importing 'GUID: 38da3638e0c5cfc4cbafb133be6af039 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SMAA' with importer (DefaultImporter)
+Imported 'GUID: 38da3638e0c5cfc4cbafb133be6af039' -> (Import Result ID: '7e9a49f7d653a7b8169401f16cd714a6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d6a54133c7035f901b48c1f5d68d5545 DependenciesID=3283c7be5ca30dbabb7b63f5fba8728c StaticDependenciesID=a573e0bdfaba38fcd135a351b8ed277c 
+Importing 'GUID: 499867e2df2e54e4aad0b9333221f875 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LUTs' with importer (DefaultImporter)
+Imported 'GUID: 499867e2df2e54e4aad0b9333221f875' -> (Import Result ID: 'af8614cb1b8f8f2c2461a64d11d8a282') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=00b198442e9ffabc0835aae14f6d60aa DependenciesID=5d8e104fbcd78072b3817b4ee75e1fe7 StaticDependenciesID=17157a7b395d36231e35a4c4666c5bcf 
+Importing 'GUID: 0a243807ad889ae44bf63a9bcdc984af - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime/Monitors' with importer (DefaultImporter)
+Imported 'GUID: 0a243807ad889ae44bf63a9bcdc984af' -> (Import Result ID: '90916d75d319b695ae22e858e1048999') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c12c29c6883bf39ff87486e45913e5f6 DependenciesID=248ada7507eb2fe39f3361169792e603 StaticDependenciesID=bd15ade16d698e4bf70a0eeb2662a6c1 
+Importing 'GUID: 5c66af49245494b4a8b294f2d39e7387 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Editor' with importer (DefaultImporter)
+Imported 'GUID: 5c66af49245494b4a8b294f2d39e7387' -> (Import Result ID: 'cc234fd9155bf4326913bb084153bc1f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=743fc525ee29ec19ab83d13c30776f0a DependenciesID=c88f881b90dcdad711c1d76e75c57170 StaticDependenciesID=6cd78febd1f825f040de269ddc163151 
+Importing 'GUID: fc4403a2b9698954c81d797b70e8a3e2 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API' with importer (DefaultImporter)
+Imported 'GUID: fc4403a2b9698954c81d797b70e8a3e2' -> (Import Result ID: '7f3093937510fb9303e54bacada64164') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=af30e3789fe7c1a214f365f33ff503d2 DependenciesID=741d8488914c2f669b6b54ca2879cc74 StaticDependenciesID=84601c20f96807cca4fe5e3422a08832 
+Importing 'GUID: 1da84851b99c43746afb49e79ae2b1d6 - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Effects' with importer (DefaultImporter)
+Imported 'GUID: 1da84851b99c43746afb49e79ae2b1d6' -> (Import Result ID: 'a64ae89d0fdce64d0b2a3807c4c3f66d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=b4b675273f5bc80c738b9e80d9f0338c DependenciesID=482bf74f21e587488524ffb43dc861af StaticDependenciesID=77dd0a8b1a5caf7641f9f779fe00c27c 
+Importing 'GUID: 2ea9ecb99e9d2604c9c553b14e63a67f - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins' with importer (DefaultImporter)
+Imported 'GUID: 2ea9ecb99e9d2604c9c553b14e63a67f' -> (Import Result ID: '0d01060fdcb0e3a55dc92b79f84c5e61') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=6a7a8c72467b5ac1fe8cea325f29ebaf DependenciesID=4e97ad34b99c9578a6b5d63c0c2b7e0d StaticDependenciesID=159c4be0eb3888330df2e18bc202e721 
+Importing 'GUID: eeecf288e8ae5be4692977cae1a3e077 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px' with importer (DefaultImporter)
+Imported 'GUID: eeecf288e8ae5be4692977cae1a3e077' -> (Import Result ID: 'c6d0c7157315c8733031f4f0a1175be5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=cb760210b624b058d1616aa13a3f930a DependenciesID=b1e02fac2204f06816dcb7ab074c8511 StaticDependenciesID=f35fe386151a1c249fa5955cc1334ed8 
+Importing 'GUID: 8f735421c1ed8e54c992b4640aca9a89 - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime/Utils' with importer (DefaultImporter)
+Imported 'GUID: 8f735421c1ed8e54c992b4640aca9a89' -> (Import Result ID: '3ef0d5c5ed28552e269c4004c7641384') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=6b8ce9d9f53e0848038f5ed916df3080 DependenciesID=3ddf8752866b713c9a3e6274a7ec54d7 StaticDependenciesID=2605e1c8e726d81a0d094ce8abc905be 
+Importing 'GUID: a35efad8797223d499f8c68b1f545dbc - Path: Packages/com.unity.postprocessing/PostProcessing/Editor/Unity.Postprocessing.Editor.asmdef' with importer (AssemblyDefinitionImporter)
+Imported 'GUID: a35efad8797223d499f8c68b1f545dbc' -> (Import Result ID: 'b323488ed60721f1caa9dda8ac2ed48f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=872a991ada89a559480ece68d14194f5 DependenciesID=20fae1b411550c67887cddecd16b9fde StaticDependenciesID=c6443db329e12e74d302df85e7bd1d2c 
+Importing 'GUID: f40b851808c81294bac71a52a2bc39de - Path: Packages/com.unity.postprocessing/Tests/Runtime/Unity.Postprocessing.Runtime.Tests.asmdef' with importer (AssemblyDefinitionImporter)
+Imported 'GUID: f40b851808c81294bac71a52a2bc39de' -> (Import Result ID: 'f1c4cdc6182a9768dcf8923673d8d469') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=40a78ddb03ba06da3b650ba8daf57d41 DependenciesID=6b263ef8f13f1a466dc5e47519641dd5 StaticDependenciesID=238654bd00667fd29c1473269e1000e5 
+Importing 'GUID: d60799ab2a985554ea1a39cd38695018 - Path: Packages/com.unity.postprocessing/PostProcessing/Runtime/Unity.Postprocessing.Runtime.asmdef' with importer (AssemblyDefinitionImporter)
+Imported 'GUID: d60799ab2a985554ea1a39cd38695018' -> (Import Result ID: '63b3c9fe8d5e9df66cb025480f34afec') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=9c5746470983fa7287014ef4343535cf DependenciesID=b90afbf3a1f5b626bc24753895b9626e StaticDependenciesID=4bfa0a09adabb3149043b37f7cc015ec 
+Importing 'GUID: 6d1cd2be5ba39024fb7362476c42d023 - Path: Packages/com.unity.postprocessing/Tests/Editor/Unity.Postprocessing.Editor.Tests.asmdef' with importer (AssemblyDefinitionImporter)
+Imported 'GUID: 6d1cd2be5ba39024fb7362476c42d023' -> (Import Result ID: '1d7f3dad163379fe43e6c32affaa3d71') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=375d109c924f945a48228e924b120192 DependenciesID=a9aee1d86c8caa7fdfb075d64a0f888a StaticDependenciesID=96424abd0a044decefc6f3c2800dd069 
+Native extension for WindowsStandalone target not found
+[ScriptCompilation] Requested script compilation because: Define symbols changed
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.018 seconds
+Domain Reload Profiling: 1887ms
+	BeginReloadAssembly (480ms)
+		DisableScriptedObjects (54ms)
+		CreateAndSetChildDomain (77ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (30ms)
+	initialDomainReloadingComplete (82ms)
+	LoadAllAssembliesAndSetupDomain (259ms)
+		LoadAssemblies (250ms)
+		TypeCache.Refresh (20ms)
+			TypeCache.ScanAssembly (13ms)
+		AnalyzeDomain (15ms)
+			BuildScriptInfoCaches (9ms)
+			ResolveRequiredComponents (4ms)
+	FinalizeReload (1020ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (173ms)
+			ProcessInitializeOnLoadAttributes (241ms)
+			ProcessInitializeOnLoadMethodAttributes (66ms)
+			AfterProcessingInitializeOnLoad (11ms)
+		AwakeInstancesAfterBackupRestoration (59ms)
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\DotNetSdk\dotnet.exe "D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 4 Duration: 0s170ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (0.13 seconds), 1 items updated, 237 evaluated
+ExitCode: 0 Duration: 0s485ms
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 7s25ms
+Finished compiling graph: 272 nodes, 2295 flattened edges (2119 ToBuild, 20 ToUse), maximum node priority 151
+[191/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.rsp
+[192/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.rsp
+[193/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.Analytics.rsp
+[194/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.rsp
+[195/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.Editor.rsp
+[196/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/5546506141355401238.rsp
+[197/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[198/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/UnityEngine.UI.rsp
+[199/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Unity.InternalAPIEngineBridge.004.rsp
+[200/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.rsp
+[201/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/10678863128556690338.rsp
+[202/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[203/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/11609355203541698906.rsp
+[204/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/2781082588993088484.rsp
+[205/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/7606483801609891643.rsp
+[206/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/10292501669419677951.rsp
+[207/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/14566447020836459352.rsp
+[208/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/13686715218353603589.rsp
+[209/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/17242669345997350737.rsp
+[210/269    0s] WriteResponseFile Library/Bee/artifacts/rsp/12812556936427222528.rsp
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEngine.UI.dll (+2 others) [CacheMiss 9d7251aba46d95b99ce3e8cd834a834d00000000000000000000000000000006]
+[211/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[212/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEngine.UI.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEngine.UI.dll (+2 others) [CacheWrite 9d7251aba46d95b99ce3e8cd834a834d00000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.dll (+2 others) [CacheMiss f243416f0f9084e63c89f9c55538594700000000000000000000000000000006]
+[215/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/UnityEngine.UI.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/UnityEngine.UI.dll, with 153 defines and 262 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[216/269    0s] CopyFiles Library/ScriptAssemblies/UnityEngine.UI.pdb
+[217/269    0s] CopyFiles Library/ScriptAssemblies/UnityEngine.UI.dll
+[218/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.dll (+2 others) [CacheWrite f243416f0f9084e63c89f9c55538594700000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others) [CacheMiss c15a1ed98071d1af232960c5963f44b300000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.InternalAPIEngineBridge.004.dll (+2 others) [CacheMiss 34ade731fed6997c8bd95ba579276cb300000000000000000000000000000006]
+[222/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.InternalAPIEngineBridge.004.dll (+2 others)
+[223/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/UnityEditor.UI.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.dll, with 150 defines and 295 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[224/269    0s] CopyFiles Library/ScriptAssemblies/UnityEditor.UI.pdb
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.InternalAPIEngineBridge.004.dll (+2 others) [CacheWrite 34ade731fed6997c8bd95ba579276cb300000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.dll (+2 others) [CacheMiss 838e731ee670586f8c63a31765cc89c300000000000000000000000000000006]
+[227/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.InternalAPIEngineBridge.004.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.InternalAPIEngineBridge.004.dll, with 149 defines and 264 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[228/269    0s] CopyFiles Library/ScriptAssemblies/Unity.InternalAPIEngineBridge.004.pdb
+[229/269    0s] CopyFiles Library/ScriptAssemblies/Unity.InternalAPIEngineBridge.004.dll
+[230/269    0s] CopyFiles Library/ScriptAssemblies/UnityEditor.UI.dll
+[231/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll (+2 others) [CacheWrite c15a1ed98071d1af232960c5963f44b300000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others) [CacheMiss 29998c673f5587d047daf9b000794da000000000000000000000000000000006]
+[234/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.Postprocessing.Runtime.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Runtime.dll, with 149 defines and 264 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[235/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Runtime.pdb
+[236/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Runtime.dll
+[237/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll (+2 others) [CacheWrite 29998c673f5587d047daf9b000794da000000000000000000000000000000006]
+[239/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.Postprocessing.Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.Postprocessing.Editor.dll, with 147 defines and 297 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[240/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Editor.pdb
+[241/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.dll (+2 others) [CacheWrite 838e731ee670586f8c63a31765cc89c300000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.Editor.dll (+2 others) [CacheMiss 749d621d82f7809c3834193ad5ff3ef200000000000000000000000000000006]
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.Analytics.dll (+2 others) [CacheMiss 8c4418494347b476d4d946a0d4924fbe00000000000000000000000000000006]
+[245/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.TextMeshPro.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.dll, with 150 defines and 265 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[246/269    0s] CopyFiles Library/ScriptAssemblies/Unity.Postprocessing.Editor.dll
+[247/269    0s] CopyFiles Library/ScriptAssemblies/Unity.TextMeshPro.pdb
+[248/269    0s] CopyFiles Library/ScriptAssemblies/Unity.TextMeshPro.dll
+[249/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.Analytics.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.Analytics.dll (+2 others) [CacheWrite 8c4418494347b476d4d946a0d4924fbe00000000000000000000000000000006]
+[251/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/UnityEditor.UI.Analytics.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/UnityEditor.UI.Analytics.dll, with 147 defines and 297 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[252/269    0s] CopyFiles Library/ScriptAssemblies/UnityEditor.UI.Analytics.pdb
+[253/269    0s] CopyFiles Library/ScriptAssemblies/UnityEditor.UI.Analytics.dll
+[254/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.Editor.dll (+2 others)
+[           0s] Csc Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.Editor.dll (+2 others) [CacheWrite 749d621d82f7809c3834193ad5ff3ef200000000000000000000000000000006]
+[258/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[259/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Unity.TextMeshPro.Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Unity.TextMeshPro.Editor.dll, with 147 defines and 297 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[260/269    0s] CopyFiles Library/ScriptAssemblies/Unity.TextMeshPro.Editor.pdb
+[261/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[262/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 149 defines and 268 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[263/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[264/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[265/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[266/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Unity.TextMeshPro.Editor.dll
+*** Tundra build success (6.99 seconds), 61 items updated, 269 evaluated
+Total cache size 8942468
+Total cache size after purge 8942468, took 00:00:00.0703130
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.840 seconds
+Domain Reload Profiling: 1596ms
+	BeginReloadAssembly (403ms)
+		DisableScriptedObjects (37ms)
+		CreateAndSetChildDomain (58ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (76ms)
+	LoadAllAssembliesAndSetupDomain (236ms)
+		LoadAssemblies (233ms)
+		TypeCache.Refresh (23ms)
+			TypeCache.ScanAssembly (16ms)
+		AnalyzeDomain (15ms)
+			BuildScriptInfoCaches (10ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (842ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (185ms)
+			ProcessInitializeOnLoadAttributes (116ms)
+			ProcessInitializeOnLoadMethodAttributes (73ms)
+			AfterProcessingInitializeOnLoad (12ms)
+		AwakeInstancesAfterBackupRestoration (70ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 302dae2302d23ac49bbec3e17c0530b9 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/Unity_Log_to_sRGB_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: 302dae2302d23ac49bbec3e17c0530b9' -> (Import Result ID: '4ab85b36f5f1bf0dd7833ec2cde26b0f') in 0.046 seconds [static dependencies only]. Details - ImportResultOutputID=209a67b4b8715e338e5dd7dc511fb7cc DependenciesID=0e54162f39fb1f26ae4931e2319e768d StaticDependenciesID=302e8856d484a407f7c60c4a57a3cb36 
+Importing 'GUID: 0667d6b8b8bbc4241a55ac71faa5de15 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/sRGB_to_Unity_Log_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: 0667d6b8b8bbc4241a55ac71faa5de15' -> (Import Result ID: 'aebb0de706d2a95a2f2ba0637201e47a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=394759b4407a34d381050ffea45a237a DependenciesID=c9d189fa7f10204d09d4a5de9b64f625 StaticDependenciesID=b253419af800e6122f69139bc4e737b6 
+Importing 'GUID: aaf1ed25614e1134daed0822f948ebb8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/Linear_to_Unity_Log_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: aaf1ed25614e1134daed0822f948ebb8' -> (Import Result ID: 'b58a267a35f96985bf63a12632b1a96b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a220b32d2d5bfc5efdfb75cc13cae95a DependenciesID=306d172ec11985848054bb2e10e0ea97 StaticDependenciesID=cf3890300805e5459b109c0d87e8fcc5 
+Importing 'GUID: 9b853726bb222aa4e86ef5f7633d2c15 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/Unity_Log_to_Linear_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: 9b853726bb222aa4e86ef5f7633d2c15' -> (Import Result ID: 'e8f0d0113a3575fc16f835d84777e348') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=80689365fe325a289de0d8af56eba69f DependenciesID=91ab11dc69eb35a55ee7dd81f021a2c5 StaticDependenciesID=230fda68afd72eaf380ed5657b5d5e94 
+Importing 'GUID: bb2cdc36291ad714aaca8f440c16c51e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/sRGB_to_Linear_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: bb2cdc36291ad714aaca8f440c16c51e' -> (Import Result ID: '76962d0d3615e82d92416bf40de31cb8') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ec280bd9e86c444489507838c12c9276 DependenciesID=6f97088aafebfb26133f867a93a76cc6 StaticDependenciesID=44cc9af89314c2ef61a698fbfd0a4c10 
+Importing 'GUID: eb10e8cb1eab7904bb028a123f717ac7 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/Cubes/Linear_to_sRGB_r1.cube' with importer (DefaultImporter)
+Imported 'GUID: eb10e8cb1eab7904bb028a123f717ac7' -> (Import Result ID: '037d72b803062b4f785612a9d698c161') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4237af842ea1f3a6199e3a9857e922fa DependenciesID=dfb79547a91d1a16dcf7fb761b41556f StaticDependenciesID=e2512b3295849481885f13d0ce25f515 
+Importing 'GUID: 0074c2db07186a048a77e771522fd371 - Path: Assets/Harbor/City/Textures/asphalt_02_Diffuse.jpg' with importer (TextureImporter)
+Imported 'GUID: 0074c2db07186a048a77e771522fd371' -> (Import Result ID: '828336b817abda0639a49e4252438e8b') in 0.238 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ee6d12320b873cb7de02c61ff685724c DependenciesID=a6b966dddbdca205db050d08dc0f59de StaticDependenciesID=64450dfa90cb36fe83683563c088d888 
+Importing 'GUID: 404fa8def46b1c447817e1ebdaa7144e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_60.png' with importer (TextureImporter)
+Imported 'GUID: 404fa8def46b1c447817e1ebdaa7144e' -> (Import Result ID: '05c951fda90044dc5bf7f6a788f0fd55') in 0.063 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9755a3f85cf92ac5c237dd76e43499ba DependenciesID=150a49e52a25146237eadbb3c3a68754 StaticDependenciesID=6a9f24ef7532093389b66b985194153e 
+Importing 'GUID: 50b54341495978843a6f85583ed4417d - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_0.png' with importer (TextureImporter)
+Imported 'GUID: 50b54341495978843a6f85583ed4417d' -> (Import Result ID: 'e1c388b1867beab2bac3497a19a0ba4c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3afe02a99bafc71a4889421bcf07ddb4 DependenciesID=0785b0dd4903664dd0d82b71636fe3d2 StaticDependenciesID=6027832880882cabe13cf160031b986f 
+Importing 'GUID: 6017f374382d64245a0a4aab668e6f38 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_0.png' with importer (TextureImporter)
+Imported 'GUID: 6017f374382d64245a0a4aab668e6f38' -> (Import Result ID: 'e92b5f5a581f984f35f60b2d8c021f31') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2e6c99215c5dbd4fc779078ba066d675 DependenciesID=9cc600e0943a84917fb4e7564f589aff StaticDependenciesID=8b82de3f7c5e4a78895076800f490115 
+Importing 'GUID: 70d0a1182b29d6347ac70374c3593bba - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_7.png' with importer (TextureImporter)
+Imported 'GUID: 70d0a1182b29d6347ac70374c3593bba' -> (Import Result ID: '4b2b7f7c83fcc54e9b12415f173f4dbc') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=124f6bdc5652da54eb640e0ad1a328f4 DependenciesID=f79481bf819216970a9543e2e886c873 StaticDependenciesID=4bd29d424e3e722e1cbb3b54b080671f 
+Importing 'GUID: 70f23eaf7d8ae9147aa542d20e93733b - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_56.png' with importer (TextureImporter)
+Imported 'GUID: 70f23eaf7d8ae9147aa542d20e93733b' -> (Import Result ID: '18e2479a2b696b3099c3e69d241cbd63') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c2bd1d9d2bfc397d53dfe2d9e34f28d2 DependenciesID=15d67dfbea2e0baf5893745226f6a057 StaticDependenciesID=52eb4f645127577006fb50f97577a018 
+Importing 'GUID: a03c400b0e3959f428ee99dfc6cfc263 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_62.png' with importer (TextureImporter)
+Imported 'GUID: a03c400b0e3959f428ee99dfc6cfc263' -> (Import Result ID: 'e9b934ac447f90efd1b5c5811f03b440') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4b4b35b1414bcb6adb4848ad113e773f DependenciesID=ad06a5137c12b81917fccb4e0faa0b3d StaticDependenciesID=9089d4face8c4618f772dd086e6c3ad2 
+Importing 'GUID: c072b653e98a06e40857d76ca8c7eecd - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_3.png' with importer (TextureImporter)
+Imported 'GUID: c072b653e98a06e40857d76ca8c7eecd' -> (Import Result ID: '49a8b9a7328d408a89d53e83d4ea9ec2') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a42bfe0d97344b28d64643b8bb463be2 DependenciesID=a3e1b877a814b0eb0f1f4bf73a75f1dd StaticDependenciesID=3bdf7458926ea4693dd6283f41ee0ec8 
+Importing 'GUID: f094fbc5b9826f348afe6bd58488fced - Path: Assets/Harbor/City/Textures/brick_wall_04_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: f094fbc5b9826f348afe6bd58488fced' -> (Import Result ID: '01237d48aa7021050c1531ac75a03e19') in 0.156 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ef19a11e92fdfff9afecf7d74ea7d9ed DependenciesID=ed9b1e6aafd8f577d7ca9db85082b853 StaticDependenciesID=86ea0448178d37757bb03dc47be05a06 
+Importing 'GUID: 119591e0bb084e848835d237546b3882 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_61.png' with importer (TextureImporter)
+Imported 'GUID: 119591e0bb084e848835d237546b3882' -> (Import Result ID: '538fd7e852fbf4fe33ea7b87a3cef842') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b25b2894dd3f8ccbccd38d0ed2d2e7de DependenciesID=b473e692a92bffb0bb62b5a279b76160 StaticDependenciesID=116232de74044db7d9190e8666f49563 
+Importing 'GUID: 319b8e66db3faa4438cf6982e9c89b2f - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_34.png' with importer (TextureImporter)
+Imported 'GUID: 319b8e66db3faa4438cf6982e9c89b2f' -> (Import Result ID: 'be16bd6c3c04a1552043bcc777b3033c') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=24eebd2266715d0c8ab11ed0fedf12f4 DependenciesID=0b33abe36c5010a6984810a9eb4790d8 StaticDependenciesID=3898dd2b02a667f01cf3552bfe008f26 
+Importing 'GUID: 318cbcd94840f1d48aca4d86234dc2e7 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SpectralLUTs/SpectralLut_BlueRed.tga' with importer (TextureImporter)
+Imported 'GUID: 318cbcd94840f1d48aca4d86234dc2e7' -> (Import Result ID: '0692927856690593b181eb83f8ff74ee') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7a33b36fee9fd80848a82ea9da12f607 DependenciesID=08e38db5eb15c9bef19b6c0308d4f9d6 StaticDependenciesID=068e14a1d221e441e60b223898c80c28 
+Importing 'GUID: 71583cfd8899717428d5b1a95fa39cda - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_9.png' with importer (TextureImporter)
+Imported 'GUID: 71583cfd8899717428d5b1a95fa39cda' -> (Import Result ID: 'ff96cc526ec7a9b09bd358281fe4071c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ff95348e21598d3d72f9b4397d831545 DependenciesID=5259652188bf0720fe17975b0269f625 StaticDependenciesID=4264f59f3baba96d727b9dfb9d5229e3 
+Importing 'GUID: 71bc1b6b66e8b784b972199b7e90204e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_43.png' with importer (TextureImporter)
+Imported 'GUID: 71bc1b6b66e8b784b972199b7e90204e' -> (Import Result ID: '9078933581535056135299fd6636cfa3') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=03ff770fe0475153265fd25b81b936ca DependenciesID=b5b65b5d6d7ac83e09b1dc8e59ff409e StaticDependenciesID=c80e88cdfbf4211581a213d1530df543 
+Importing 'GUID: a1ae041906217ae44a774d4ca139af50 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_5.png' with importer (TextureImporter)
+Imported 'GUID: a1ae041906217ae44a774d4ca139af50' -> (Import Result ID: '329add4596548b87d43ea0fce4487ba1') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5552c5b8a8e0f29c073b25ba42bb3b7a DependenciesID=e5959a9bbfa247269f62e77b40b5f8b8 StaticDependenciesID=1101458942d8bbcf9a2a26e009e44fee 
+Importing 'GUID: e138166e7a7c70f49943be7edda35d35 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_57.png' with importer (TextureImporter)
+Imported 'GUID: e138166e7a7c70f49943be7edda35d35' -> (Import Result ID: '2cc70e6e0a45f242ff0770954e5edbff') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=383a103790c9309c42485d3a2bf9a634 DependenciesID=b3d742b94ecf5ea25b90dc604e36f65d StaticDependenciesID=d8d5606db967e36f91f18d56901ed4b9 
+Importing 'GUID: 02c0a84bd64c6f044954d8bde9b46ec8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_28.png' with importer (TextureImporter)
+Imported 'GUID: 02c0a84bd64c6f044954d8bde9b46ec8' -> (Import Result ID: 'fb06f2ac2711a4f2df1e970add1db629') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a696a8bc6b46213a7c66e3dbfa063c4b DependenciesID=7bac42d9d5be321cadd3eba89ce7c473 StaticDependenciesID=a4e9b96af5a11cce93eca5be4eb6f1a9 
+Importing 'GUID: 021a774b2afa28042b6c2d9bf8634645 - Path: Assets/Harbor/City/Textures/grey_roof_tiles_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: 021a774b2afa28042b6c2d9bf8634645' -> (Import Result ID: '04ff5bf07ffa6fb33b4f92d8ed1b84dc') in 0.086 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=479592384b689770d4866856481b9bc6 DependenciesID=24316eb4d5b80d23753b63f41221c12a StaticDependenciesID=0ff7f52a8fff732a153358124e83b22f 
+Importing 'GUID: 32c6a5f7143b86c44bd5cdee2ff3f8ad - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_24.png' with importer (TextureImporter)
+Imported 'GUID: 32c6a5f7143b86c44bd5cdee2ff3f8ad' -> (Import Result ID: 'b87db706c9a488fb08eedf18a9fbd7db') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6a98c5bc126259df468dd128bb17bb64 DependenciesID=9af951857d403919a61d811d26e55572 StaticDependenciesID=d55a1d38b6f1451159a93b44133ee51f 
+Importing 'GUID: 42183971d24cfe443a346e7ec6e83bbb - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SpectralLUTs/SpectralLut_PurpleGreen.tga' with importer (TextureImporter)
+Imported 'GUID: 42183971d24cfe443a346e7ec6e83bbb' -> (Import Result ID: '53c505599946b02366354db1d651d417') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=215961a08395dae034c40a22a1ceaa31 DependenciesID=6a267337d5f5a6c57f767525d9e42f11 StaticDependenciesID=dd0e338d9b58761e30eb9f8f272e125e 
+Importing 'GUID: 729a3ae164bcb3b4380459386adcf331 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_19.png' with importer (TextureImporter)
+Imported 'GUID: 729a3ae164bcb3b4380459386adcf331' -> (Import Result ID: '2d6683cfd50bc5bb7ac50fd48cd0ae5a') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63c6eb071ba90faddf9ac4d70e6c97b5 DependenciesID=594e9139f0736a4efec2c92650c9c5ef StaticDependenciesID=71a36ea71ae066f3ed30152a5a57d537 
+Importing 'GUID: a2960ffde020f27409e070d92fb2e00b - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LensDirt/LensDirt02.png' with importer (TextureImporter)
+Imported 'GUID: a2960ffde020f27409e070d92fb2e00b' -> (Import Result ID: '10fddceaf63e3e0c02d46b75a674809b') in 0.340 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8711513126c1e65914467827a5eec96d DependenciesID=c690856dfd1aad2bb711874017fa69d8 StaticDependenciesID=a4e0ffc8b06185df02d916a16833a014 
+Importing 'GUID: b266511438fae724f9d3ce6bd26583e8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_42.png' with importer (TextureImporter)
+Imported 'GUID: b266511438fae724f9d3ce6bd26583e8' -> (Import Result ID: 'c728519f8058bf1985ce56f34024032a') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2e9abcb61f3fd46a2e01c2bdd2371fd3 DependenciesID=3a627bce1761c7661d4435cbe47726d6 StaticDependenciesID=338ab3e99955b7d592cd9d13d4f999f0 
+Importing 'GUID: d2e8e90fac2e6a341a38e1c3963c218d - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_52.png' with importer (TextureImporter)
+Imported 'GUID: d2e8e90fac2e6a341a38e1c3963c218d' -> (Import Result ID: '76768225b9a04a726ae5c5764932c5a1') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7eb8c4b6276acd053d0295da1def403f DependenciesID=c66702959b525db33fb049fc02205d4d StaticDependenciesID=ce69f48edee1926a9646e0838bec3332 
+Importing 'GUID: 1378a33cdd085d64c9da863d2484ff21 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_47.png' with importer (TextureImporter)
+Imported 'GUID: 1378a33cdd085d64c9da863d2484ff21' -> (Import Result ID: 'd84276f1a3a88798e2ae43c80ef5d672') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1e3cfe1655844444a5b10b91c1b30eca DependenciesID=88f444fbc4cb61ce440845c7fcba0c75 StaticDependenciesID=7401929f369d86738621ad711c06db1e 
+Importing 'GUID: 23bcb50c0d2200a43ac5cf5898f0efed - Path: Assets/Harbor/City/Textures/grass_ground_Diffuse.jpg' with importer (TextureImporter)
+Imported 'GUID: 23bcb50c0d2200a43ac5cf5898f0efed' -> (Import Result ID: '18597ddff0251ce1500c16a2ebf4bb0e') in 0.176 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0cda0d644353625c165159520e3e8d61 DependenciesID=6bb99641224edcb709808fe8fd865662 StaticDependenciesID=78cedef715511425e601b59578b22943 
+Importing 'GUID: 73ec4ae984a0a0f44a2be737e41a6f2f - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SMAA/AreaTex.tga' with importer (TextureImporter)
+Imported 'GUID: 73ec4ae984a0a0f44a2be737e41a6f2f' -> (Import Result ID: 'ad8e8b925a8e6381453d2ba3d519ceaf') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=81dd8b29093b85c3d2e2270829a68d66 DependenciesID=2010d4acce4944d8ffea326e5dffa62e StaticDependenciesID=9117ae66b20cc1ed94339ca37afe4371 
+Importing 'GUID: 936dea238abb0864ab3985a995e16a29 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_54.png' with importer (TextureImporter)
+Imported 'GUID: 936dea238abb0864ab3985a995e16a29' -> (Import Result ID: 'ac0d5450677a6e19951d1a61e65e84ac') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1d1802c8777427be76942d5ba164b791 DependenciesID=514b64173173278eff28d7b05b88fc7f StaticDependenciesID=48eb7c8c1211cc31fd68d3ab7d63bbf2 
+Importing 'GUID: c320f1efc611f1043a40a8e2f1cacab1 - Path: Assets/Harbor/City/Textures/brick_wall_04_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: c320f1efc611f1043a40a8e2f1cacab1' -> (Import Result ID: 'e25a3b08e50f08ab9e0ede10f58af5e2') in 0.157 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=198964dac5165c441cb167842e62d45a DependenciesID=732579d9fc59d7b1135ae589a215d265 StaticDependenciesID=3f3c72e2674bf40f46cf10a1d42e7832 
+Importing 'GUID: 547dbd5f858c74047ba3f213e4408307 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_39.png' with importer (TextureImporter)
+Imported 'GUID: 547dbd5f858c74047ba3f213e4408307' -> (Import Result ID: '70fdfc8e5bb0ec1bb3e311f4d69eb9bd') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aed797c8ad21eef3f37b420002181f37 DependenciesID=80ef88f179b128ff2f0a742c9a6430f0 StaticDependenciesID=b11083f3438e1b110aafa526a7140b7e 
+Importing 'GUID: 74aca53eb7273624baffc2bf5e5cc173 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_18.png' with importer (TextureImporter)
+Imported 'GUID: 74aca53eb7273624baffc2bf5e5cc173' -> (Import Result ID: 'c61d3f20d6cf8c59382c59cfff667d2d') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72cf2bd2ee616f106e3862842d9e97de DependenciesID=b3e412b4c20e7f7ced86fd3211ab993f StaticDependenciesID=74b0037871939d760b844e8f351f42b3 
+Importing 'GUID: a469f920b21fc7c4fb5b950917ce2fb2 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_2.png' with importer (TextureImporter)
+Imported 'GUID: a469f920b21fc7c4fb5b950917ce2fb2' -> (Import Result ID: '0f5b034f7567578340ed65bb25e6ab4c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b7e4a9f6e5d6b1540bd0a9d7f60ced08 DependenciesID=ffe889790751c87e2c22a4a08acc2fab StaticDependenciesID=612cd3a0081bfd4bf76a9f977bf9ffab 
+Importing 'GUID: c4fe73db07106bc48af509b5b10f2108 - Path: Assets/Harbor/City/Textures/concrete_pavement_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: c4fe73db07106bc48af509b5b10f2108' -> (Import Result ID: '2b16dc53693316e7d39eb5203d939462') in 0.156 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b01b237e72608780f9791e5fdcea926f DependenciesID=354f0cea2554368e547754914e967156 StaticDependenciesID=ff19b422aeb112cb39e8e084fbe681d6 
+Importing 'GUID: d4926f1776176104bb2e8752799deb38 - Path: Assets/Harbor/City/Textures/grey_roof_tiles_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: d4926f1776176104bb2e8752799deb38' -> (Import Result ID: '7340c43b96f2944d56b3ac77ef9ee471') in 0.143 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=fb3075520a4683abaec5b7d06b5f088f DependenciesID=b989a7daf1f0af89bd22bda3ed6d96a9 StaticDependenciesID=d6a9c2def6b9895de44ec1473c30556f 
+Importing 'GUID: f4b8ab78b57749d4e96d36f6d8a395d0 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_25.png' with importer (TextureImporter)
+Imported 'GUID: f4b8ab78b57749d4e96d36f6d8a395d0' -> (Import Result ID: '5b6dae9752d397150fd521f497ac5b49') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9d3be28de56d57e4ac17f722b5391596 DependenciesID=9bd0b063dbd2d28be9ef6df970daba08 StaticDependenciesID=afad9b92c8f7e5cd3fd66ace2c875d6c 
+Importing 'GUID: 05721c7067d7f264e90896f214f308e4 - Path: Assets/Harbor/City/Textures/grass_ground_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: 05721c7067d7f264e90896f214f308e4' -> (Import Result ID: 'a743b5b4280653332e374ddba5e912d9') in 0.101 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=878ece56f060d9221572ec613cd09451 DependenciesID=99f89e43db5ff9d6cc8a9c4698ab9726 StaticDependenciesID=1269155cfae87000ce94014698fbe3b0 
+Importing 'GUID: 15e54aa23a938444389469d53765d741 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_44.png' with importer (TextureImporter)
+Imported 'GUID: 15e54aa23a938444389469d53765d741' -> (Import Result ID: 'a993914ca305d3d2e8d73c1c038c76a4') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5e6e9262fbca3f0fa0a3074dc45f714f DependenciesID=6d6895a2617ca651ff4d98b03269d7de StaticDependenciesID=c5d51503954aa87c40e08c2b70c23a8e 
+Importing 'GUID: 153f7d6dfbe713d4884df0f1e243ba92 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_16.png' with importer (TextureImporter)
+Imported 'GUID: 153f7d6dfbe713d4884df0f1e243ba92' -> (Import Result ID: '89a23be4a81ea603f2352f94bbff30be') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=72751197b142a4ff90c09ea12e779d1b DependenciesID=2612be421ed5e7b10223340e94c8753b StaticDependenciesID=4d0506bd5058f33b09b8118a2bf8b3b9 
+Importing 'GUID: 25c95e36fc05ebc41a90fcf96dad4ef1 - Path: Assets/Harbor/City/Textures/concrete_pavement_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: 25c95e36fc05ebc41a90fcf96dad4ef1' -> (Import Result ID: 'd10227e8c0acaa7a157bf360cfbc1b2d') in 0.122 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=911059858020bc7004690e7e2784038f DependenciesID=ed4f66353dcfafac92e54b26c4efea0b StaticDependenciesID=35e07d56a3a9de18bf5ed74d34301281 
+Importing 'GUID: 35e544f868d41b840a542cc30adeca4c - Path: Assets/Harbor/City/Textures/HarborSky.hdr' with importer (TextureImporter)
+Imported 'GUID: 35e544f868d41b840a542cc30adeca4c' -> (Import Result ID: 'bdfe1378ecd7fc4e710f2ae2bd57fe0a') in 0.541 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=41e53e039cb4e760b92437322033d230 DependenciesID=b2fd2c6b4cab6ba59bf9dc0699628e2a StaticDependenciesID=ef9002501c45464442de8791d5d40898 
+Importing 'GUID: 351e95d0e20a54849bd4ce5f9b498934 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_36.png' with importer (TextureImporter)
+Imported 'GUID: 351e95d0e20a54849bd4ce5f9b498934' -> (Import Result ID: '3e459ad904e4a99e535d587e26c135c3') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9f7a59c74dc53ea24ddbdf46a076002d DependenciesID=cd7efaaddd8342001971bc52a325c2d4 StaticDependenciesID=0bdd323da3f29f6d670ab57d994484c4 
+Importing 'GUID: 45fa5243d714afb4d8e7c4601b05feee - Path: Assets/Harbor/City/Textures/sandstone_brick_wall_01_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: 45fa5243d714afb4d8e7c4601b05feee' -> (Import Result ID: '2ba60909e25f9efe5bfdbb43c9178632') in 0.151 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1e3ce33596fd074e2e2aa3267a3527ee DependenciesID=522d44ad0a80ebdaee9864fb3f99d50e StaticDependenciesID=eac3e30fe097a2332fafb25a3efb36f8 
+Importing 'GUID: 85a45a6d8b2ffb84987d2b028ecfb220 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_58.png' with importer (TextureImporter)
+Imported 'GUID: 85a45a6d8b2ffb84987d2b028ecfb220' -> (Import Result ID: '81e096f2fddafb5506efde9b8a1e07c1') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8e9b0fc25dce17f54c5476920c9a751c DependenciesID=b954710b19d42e33f307b7a9bb4f6116 StaticDependenciesID=f90bae3183cdc505c988b005123e3095 
+Importing 'GUID: b52d5033b68309943a2386c270a90f44 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_4.png' with importer (TextureImporter)
+Imported 'GUID: b52d5033b68309943a2386c270a90f44' -> (Import Result ID: '96afd420b96c5cc161f4073d357c12a4') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bcb025dea0c028138eccb752f83e2dd2 DependenciesID=1572d75e3957570078eb39b81ae10653 StaticDependenciesID=2ea2a169bf95158b02aa57746ee3454f 
+Importing 'GUID: c55042318a938344ab23cd7f09dd0076 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_8.png' with importer (TextureImporter)
+Imported 'GUID: c55042318a938344ab23cd7f09dd0076' -> (Import Result ID: '254115f31d8e146cffb0dd6ba7150e9a') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=80550e4f02eab644729956ed7d33677e DependenciesID=dead05e44e04b88d0f7065f3bb975799 StaticDependenciesID=efb60a51d50051789e8d5fa996ec9c7d 
+Importing 'GUID: d5a51525b27e3ee4aadbeb39cbcf0750 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_51.png' with importer (TextureImporter)
+Imported 'GUID: d5a51525b27e3ee4aadbeb39cbcf0750' -> (Import Result ID: '9b8e57a4252b237094e488f151e7dc2a') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e3641562fdc780a6c1145f7a3c477758 DependenciesID=82ddaa4e9c06f0d8ac72575eb82b2cd2 StaticDependenciesID=b5f76fdb2e24c71042614811928eddc1 
+Importing 'GUID: d53a2f5bcb34ae8489847389be6d836b - Path: Assets/Harbor/City/Textures/sandstone_brick_wall_01_Diffuse.jpg' with importer (TextureImporter)
+Imported 'GUID: d53a2f5bcb34ae8489847389be6d836b' -> (Import Result ID: 'c6084b91d5ba39060d4c529894d214bb') in 0.159 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=150fb1ed2b6fd66f7a8e504d8386358b DependenciesID=c32572678f5371aa757abde30797c06a StaticDependenciesID=39dc5d213f32560b795d591d59fd46ea 
+Importing 'GUID: 9660a4ca1ca8425408ac25c641932977 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_38.png' with importer (TextureImporter)
+Imported 'GUID: 9660a4ca1ca8425408ac25c641932977' -> (Import Result ID: '71283db13e5f8c87f73d283a82be7374') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ec674b4ca09edfcc5cb679b2c18df268 DependenciesID=9427195f3f1383a2d802f6098c4f855e StaticDependenciesID=8c7fb7401649b5b99170eab3e8220ed5 
+Importing 'GUID: 966fb539998d9b34ca538262150f492f - Path: Assets/Harbor/City/Textures/grass_ground_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: 966fb539998d9b34ca538262150f492f' -> (Import Result ID: '13fa9c9f682023d1e3e5f5a1e462e19b') in 0.146 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=208b4eb52ed8a51cb25efdae022e0cc6 DependenciesID=33ee133f2fdb9396955229cc1af84894 StaticDependenciesID=d1ddf3ab65c3bc6fe7f74a245ba49459 
+Importing 'GUID: f6439b54b28f3884eb67579dec0b6f21 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_14.png' with importer (TextureImporter)
+Imported 'GUID: f6439b54b28f3884eb67579dec0b6f21' -> (Import Result ID: 'edad33fe9e76e441850fd02870ea47ab') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eb9a5c809c151a8d7edf1fca98205ffb DependenciesID=22468e697160d321eba72e4e25a38a68 StaticDependenciesID=0a601fcf685c289734e436e388c2f05b 
+Importing 'GUID: 373f9bf6b0841af4ebf26d25e4a3f4e2 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_3.png' with importer (TextureImporter)
+Imported 'GUID: 373f9bf6b0841af4ebf26d25e4a3f4e2' -> (Import Result ID: 'd59cb016e1dae9c9708d51322ddb8e30') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c2ba8064ef3ce2e8279fa8c388b14351 DependenciesID=d8e82ac2dfda5909fc90505943261e02 StaticDependenciesID=86ffd8978374ba1397cf90c54b515766 
+Importing 'GUID: 771903fe7b4674445829e52e91cff019 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_11.png' with importer (TextureImporter)
+Imported 'GUID: 771903fe7b4674445829e52e91cff019' -> (Import Result ID: 'd7f6855498625a8a390cff682abba179') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63660c4a8ecab9f095578c7dd8809bcf DependenciesID=47b31c9c1bfcb5f147ac3bfbc18c9746 StaticDependenciesID=4d024ca21b7b84ca52da23250f459a81 
+Importing 'GUID: 87a5e40cc271ea648b583616f6ebe7fe - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_32.png' with importer (TextureImporter)
+Imported 'GUID: 87a5e40cc271ea648b583616f6ebe7fe' -> (Import Result ID: '0fa247dcc0dff6bab7323d4a610cdffc') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2c9fa52c00c1993fae0f35c7ab869e8e DependenciesID=eafc7918c3b4eb2a448d31aa256ba169 StaticDependenciesID=0b3effb614f2696a44654efdd0acebab 
+Importing 'GUID: b7f000750830ddb4bbc80065b9314ce9 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_21.png' with importer (TextureImporter)
+Imported 'GUID: b7f000750830ddb4bbc80065b9314ce9' -> (Import Result ID: '879db5529a38e8745d119c0f26f7c1be') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=32404c20ae587f4afbc9f62efb77309f DependenciesID=d8eab7b33121209503529c1e71f3ba07 StaticDependenciesID=f0d6cde19ab3724d7c9a0c7b3708f084 
+Importing 'GUID: b71bb466b71fd13449dd736f63caeb67 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_33.png' with importer (TextureImporter)
+Imported 'GUID: b71bb466b71fd13449dd736f63caeb67' -> (Import Result ID: '5a09280274c338bb32d9bc112e174180') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=79270347c223e715b657d54a3b380e67 DependenciesID=2522a2a361ac9ace83724f46657729fe StaticDependenciesID=3972de59b5673c622fca2adf51c25b1d 
+Importing 'GUID: d77af09272192fd43a28f390e9a2d9ea - Path: Assets/Harbor/City/Textures/brick_wall_04_Diffuse.jpg' with importer (TextureImporter)
+Imported 'GUID: d77af09272192fd43a28f390e9a2d9ea' -> (Import Result ID: '07e440e539268d5176f287d7cf4f2e91') in 0.151 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=53cf9b993e7c34e2982c5dda8d8aeca6 DependenciesID=4c4ec8da27c17ba4079d82a014974b81 StaticDependenciesID=43ade517eff70983bc224b8aabe27805 
+Importing 'GUID: 3884f7a2d04ffe8409ad9200b275896f - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LensDirt/LensDirt01.png' with importer (TextureImporter)
+Imported 'GUID: 3884f7a2d04ffe8409ad9200b275896f' -> (Import Result ID: '94747dbcf9fc9aff6404ef87b0a274a4') in 0.337 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e4ee6349b3340d2afc4676753fa2ffa5 DependenciesID=57ae52cfb7f80efbaef08f6fda611c4b StaticDependenciesID=7b3dcb66fa0d295a9ede875db4dd6990 
+Importing 'GUID: 68613e6a221be1a4b9f31d7fa1c2d1bf - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_13.png' with importer (TextureImporter)
+Imported 'GUID: 68613e6a221be1a4b9f31d7fa1c2d1bf' -> (Import Result ID: '88336b064268e58f052053776173a1e4') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1731341451a9607082a9d0892153d0c1 DependenciesID=ba06fabbde54af05ee95e73dd5b9eb9f StaticDependenciesID=dd03b3dbb5fa982b3eafe8c3f2ac2cd6 
+Importing 'GUID: 685d7ffb41cd18a40915236fc86df8f9 - Path: Assets/Harbor/City/Textures/grey_roof_tiles_Diffuse.jpg' with importer (TextureImporter)
+Worker ready: AssetImportWorkerHW0 0
+Imported 'GUID: 685d7ffb41cd18a40915236fc86df8f9' -> (Import Result ID: '00253e88e75d69e086b7b7c80a19ae78') in 0.170 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=db1684ac47ccab80326deef1da2f8bb5 DependenciesID=779cda1444a0b95c941152fee359f9f7 StaticDependenciesID=6b12386845e2dfd8b12fc77a53296443 
+Importing 'GUID: 980acadb960f8424c94307ec0e585b4e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_12.png' with importer (TextureImporter)
+Imported 'GUID: 980acadb960f8424c94307ec0e585b4e' -> (Import Result ID: '90aa63e7f2bd9d00691f39b8e2e556ae') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=384b2876ce6a1b1c92dced9919f72190 DependenciesID=c274bcf051e6666576b109b1a666f6ec StaticDependenciesID=7955a6a0142afdecec5740c67e405623 
+Importing 'GUID: d8c290e38ff0425409d0ae6a98c95e41 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_50.png' with importer (TextureImporter)
+Imported 'GUID: d8c290e38ff0425409d0ae6a98c95e41' -> (Import Result ID: '03ed631981143f7ae69f67ab6450ccc7') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6e43b5e83637590750399572a552805f DependenciesID=802f0d971ea22b597d095361353d51f6 StaticDependenciesID=2858ef052a559dbcb9a8039a27b98459 
+Importing 'GUID: e8b71e27411fdb94dbe5aa04a497d03f - Path: Assets/Harbor/City/Textures/asphalt_02_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: e8b71e27411fdb94dbe5aa04a497d03f' -> (Import Result ID: 'a233352782bb426f831175c589f2cf21') in 0.110 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c9c899c48c0b72e5ac9da7488e99b6b2 DependenciesID=48735f37e5b650526f0b55ce99b3dd60 StaticDependenciesID=e211c1cd9439fd29e79ecbf0a157f746 
+Importing 'GUID: 09f6c01f98a3ded4daf1afc52a3c260f - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_26.png' with importer (TextureImporter)
+Imported 'GUID: 09f6c01f98a3ded4daf1afc52a3c260f' -> (Import Result ID: 'c04731a2d1578a7f54ef11b5b872b801') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=019b9ed1e342ecb12badb560c2b803c3 DependenciesID=d2d41e2668e22cdba88c52f6d3bef785 StaticDependenciesID=f00d9558a9818234458b22eb53bfca14 
+Importing 'GUID: 5927eb95e50c3764f8cb1a1ecaf4173d - Path: Assets/Harbor/City/Textures/asphalt_02_nor_gl.jpg' with importer (TextureImporter)
+Imported 'GUID: 5927eb95e50c3764f8cb1a1ecaf4173d' -> (Import Result ID: '978d6a89aabb3d04204c17c343caf8b5') in 0.204 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1ffdb8b19eec3065a8f6b0947e352498 DependenciesID=955e00e013a55079fa4116bfa8f4d213 StaticDependenciesID=0310e1d5f23d69a7411c6267d14132a0 
+Importing 'GUID: 69684e7bcf0b1c742923c0db56ea1a07 - Path: Assets/Harbor/City/Textures/sandstone_brick_wall_01_Rough.jpg' with importer (TextureImporter)
+Imported 'GUID: 69684e7bcf0b1c742923c0db56ea1a07' -> (Import Result ID: '7db9f3e19e4941abd0e5c3afac963536') in 0.122 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=050bd71b46a71c0c30a5241adaf3b8a7 DependenciesID=395976281f5afb85ad80c8237fa8b773 StaticDependenciesID=514d230e72829d194a25857e47177633 
+Importing 'GUID: 69e847bbff1cf5449a4ee0bbd045dbc9 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LensDirt/LensDirt00.png' with importer (TextureImporter)
+Imported 'GUID: 69e847bbff1cf5449a4ee0bbd045dbc9' -> (Import Result ID: '1143d5f54cb926aef0b872794250b1fe') in 0.288 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c8ee897e6f6368b95a7e6ca7cd8f1d36 DependenciesID=c6ca3f254f9a20a41e9a0e02551a0df0 StaticDependenciesID=ae9c4ae0c2ad6a65407b4eb0a82ce7e8 
+Importing 'GUID: 79b86f3419b87f3429164a956da8cfab - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_6.png' with importer (TextureImporter)
+Imported 'GUID: 79b86f3419b87f3429164a956da8cfab' -> (Import Result ID: '433502249727e48bceb10285df85dd5f') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=65784f8b23cf34804a5df9b5a91586bb DependenciesID=21cb05e2791b0b16a5ed86b68e7a67f2 StaticDependenciesID=9c8fe7c706448aefd56b0c43e36c7724 
+Importing 'GUID: 999434725cbc2be4eb54043b36efd4a8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_6.png' with importer (TextureImporter)
+Imported 'GUID: 999434725cbc2be4eb54043b36efd4a8' -> (Import Result ID: '79032e661a9a3f8d069ce41486be8cb6') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0707efc167e5a6df2489223cc9a1265a DependenciesID=7a487d0f73596f0fd42c4189e1db4fb1 StaticDependenciesID=fa6d469aebda3e8d02a29b3c849f2cad 
+Importing 'GUID: b9960364038cbfa4aa49d7b2032d3110 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_45.png' with importer (TextureImporter)
+Imported 'GUID: b9960364038cbfa4aa49d7b2032d3110' -> (Import Result ID: 'c81165d1661eaec38aa64dcf04e27d96') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=649e3db384aa74a9a520f25fd1464ea5 DependenciesID=f2064eb063ae0a1f5da9b4705d3c509c StaticDependenciesID=968ec7efa3d60dcb5d64734df7180768 
+Importing 'GUID: c94b57b5a32a22d43ade66e09f6a4bd2 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_53.png' with importer (TextureImporter)
+Imported 'GUID: c94b57b5a32a22d43ade66e09f6a4bd2' -> (Import Result ID: '1ceb904aaa68518e444ccbc58b7734ca') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3f2ee489f82a20fd4119e2eb826006d2 DependenciesID=48d9199a167262714f8ab3572767d4cc StaticDependenciesID=8b14035432d8e399234ca61a24a9b976 
+Importing 'GUID: d99701099481a2f489610e977df6dcbc - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SMAA/SearchTex.tga' with importer (TextureImporter)
+Imported 'GUID: d99701099481a2f489610e977df6dcbc' -> (Import Result ID: '1fd44c178cc5f3915b6c4dae20dadbdd') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d44df3e147318a9c8f4608bbd19b4f20 DependenciesID=e8e5c9cbd39ed5835d74d55d9c2f2717 StaticDependenciesID=e8f28b1632da8e41a10d78b035c85eba 
+Importing 'GUID: d96974690c77f50489eb60ec84bd8dac - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_59.png' with importer (TextureImporter)
+Imported 'GUID: d96974690c77f50489eb60ec84bd8dac' -> (Import Result ID: 'd77f3166f0fedb951f8922dfd4b266e7') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8bf39c2479d3738b9ad6ad9fff7f90ae DependenciesID=799a7656dcd4c8346b9aa80ff62c7cc0 StaticDependenciesID=7ce91a012bbb44ebfe64c366e81c078b 
+Importing 'GUID: 0a79c155edf9b2d429d4736abee5acdb - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_35.png' with importer (TextureImporter)
+Imported 'GUID: 0a79c155edf9b2d429d4736abee5acdb' -> (Import Result ID: '1de937917c69a60f462e4b908f856a6b') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=40d0b760a26eb199d49b48352272347d DependenciesID=c9cd4e9e588ffb0dfaebcb058f519da5 StaticDependenciesID=421bfc3c111dfab4b73be65397b9f98f 
+Importing 'GUID: 1a9ce5640cde5934aae0022f020464a6 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_40.png' with importer (TextureImporter)
+Imported 'GUID: 1a9ce5640cde5934aae0022f020464a6' -> (Import Result ID: '7c4ff4c08d62988f9b717e45573e9029') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=68f7d39462307c059aa4d4dc821a0e45 DependenciesID=8e5d14ee28f979f5b64982dff4172ca4 StaticDependenciesID=6c905d0b1755ae8303f84ffb968b36a6 
+Importing 'GUID: 1abfe0e165ca1e9428b455ffc9a2d9ef - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_2.png' with importer (TextureImporter)
+Imported 'GUID: 1abfe0e165ca1e9428b455ffc9a2d9ef' -> (Import Result ID: '5320220e1d74d5f59d0516f3527f7be1') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b519be3344282c1b66343e263cb18dca DependenciesID=49bb3b9bcc4d949b531951bef11a9248 StaticDependenciesID=ea44b75080a4a3001a1e2e57acdf2827 
+Importing 'GUID: 3ac02e7e783571c468f9c086d2384ba7 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_7.png' with importer (TextureImporter)
+Imported 'GUID: 3ac02e7e783571c468f9c086d2384ba7' -> (Import Result ID: 'aa88a05e5e46937c8adbcda03098a7e7') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bdbd8dbc11ecc6ab21f10f3d1fe29409 DependenciesID=c8773ce775669a05c2a2ee4c9a3e12ef StaticDependenciesID=d5557a1401c1def1450f49cc12706fa4 
+Importing 'GUID: 4a11d65ce13d5f542a0ff136cc2f3fba - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_63.png' with importer (TextureImporter)
+Imported 'GUID: 4a11d65ce13d5f542a0ff136cc2f3fba' -> (Import Result ID: '789a29945670cf9ea440e12d90584475') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9316ecd2bc9ece429f88c20206129e42 DependenciesID=8b3bcdef90b2bc745da0b568f1c5de0c StaticDependenciesID=4b75cd6b0754b8ca9b426577ed4ed6cd 
+Importing 'GUID: 4a8f054acfbd08043a931cd22760758d - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SpectralLUTs/SpectralLut_GreenPurple.tga' with importer (TextureImporter)
+Imported 'GUID: 4a8f054acfbd08043a931cd22760758d' -> (Import Result ID: '1d53a58726fe47317d39569dc7115e16') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d5a432ca5804b6265fb0181d94c445e9 DependenciesID=b33264cf50350a1a6bedd8995064762a StaticDependenciesID=240490ad9d4e696440c489ec5097553d 
+Importing 'GUID: 7a051dbda2d7bc447bee412427cd311e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LensDirt/LensDirt03.png' with importer (TextureImporter)
+Imported 'GUID: 7a051dbda2d7bc447bee412427cd311e' -> (Import Result ID: '2f9711b1f8ca1a36f2216c91cc7ec68c') in 0.286 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a42e36b56ba5ebc51c09ff4147ad0772 DependenciesID=2b1eb417a492d38f2b461d006d5f9a91 StaticDependenciesID=02619da07ff5279412d198b3d081ba43 
+Importing 'GUID: aa80dc44aa4fe4c43bb9d51d90cf2958 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_29.png' with importer (TextureImporter)
+Imported 'GUID: aa80dc44aa4fe4c43bb9d51d90cf2958' -> (Import Result ID: 'f325807d7af3040d131bde4c5d812f8a') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bc807da24684986c824e6431690e40ec DependenciesID=af14afffe53f230db7eb8d89396f5c03 StaticDependenciesID=e52fc70ac94b0eaeda3014e108058458 
+Importing 'GUID: fab31cd828c7b7649b0ce4123ad1eb90 - Path: Assets/Harbor/City/Textures/concrete_pavement_Diffuse.jpg' with importer (TextureImporter)
+Imported 'GUID: fab31cd828c7b7649b0ce4123ad1eb90' -> (Import Result ID: 'c8fee46dc691069122bca5aa4c11e353') in 0.146 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5ad1a0466046672e3be3a0994feef920 DependenciesID=e6d85aba524e84cd068b6e1f1c13baa0 StaticDependenciesID=3442ddaa72a83ff79ebe051bdb2c836a 
+Importing 'GUID: 6b0a189df0bd4d5448eaefb4e673ace8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_31.png' with importer (TextureImporter)
+Imported 'GUID: 6b0a189df0bd4d5448eaefb4e673ace8' -> (Import Result ID: 'de067ea9e8c23c1be3d431e7b69ae9d9') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6527da8a69f6a657b7940e8f6ee62284 DependenciesID=131e3b129d0365686c0de052a1d8cdab StaticDependenciesID=7da865f2920f545a5fff859ece07664c 
+Importing 'GUID: 3c2f1fb7e4b66e74191b7c328ada52d9 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_1.png' with importer (TextureImporter)
+Imported 'GUID: 3c2f1fb7e4b66e74191b7c328ada52d9' -> (Import Result ID: '99649f675056d68003d2ebf6bde92b8c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c3c59faf2929ff4d5cfd3210d36d0dfd DependenciesID=fb560f5a995ed415d32ab735ad93cc44 StaticDependenciesID=f7bedd6540b82ae070ec715950ccc1e1 
+Importing 'GUID: acde5141d5f4f7a4188394bd52c4dc38 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_5.png' with importer (TextureImporter)
+Imported 'GUID: acde5141d5f4f7a4188394bd52c4dc38' -> (Import Result ID: '7d41a97c79fedf8feca0130d5bf00136') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2f8966c64d75e0635fe4b60a25d6de14 DependenciesID=96e0ac98842aba9bdc8ed58acb992414 StaticDependenciesID=d4d526a62d0a561015abbc9300774866 
+Importing 'GUID: 1d6958e30e40a254dbe5a54c573eeb3c - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_37.png' with importer (TextureImporter)
+Imported 'GUID: 1d6958e30e40a254dbe5a54c573eeb3c' -> (Import Result ID: '443c35b34c45bf33c705410bae08f8d8') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=78031e182cf2d83a8d6c3918810ccf4b DependenciesID=8f3c09fd01267238c9fba0dea3aa8a99 StaticDependenciesID=f52152d5cd9e1a6fee70d49551322103 
+Importing 'GUID: 6dda07f1420a968449cf4c6620c44d9f - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_20.png' with importer (TextureImporter)
+Imported 'GUID: 6dda07f1420a968449cf4c6620c44d9f' -> (Import Result ID: '811ac213598ca54ecbfef90b75cfebf2') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5de603a2e189774ed2b9b2b2b44dc5af DependenciesID=b93af6df0d795c4814c99069a681ce57 StaticDependenciesID=7293cd14f0f484b99ed73cabb7618785 
+Importing 'GUID: bdd06fb88ef36ed4a85dd506352c2d80 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_27.png' with importer (TextureImporter)
+Imported 'GUID: bdd06fb88ef36ed4a85dd506352c2d80' -> (Import Result ID: 'bd07aa6a6311efcbb8bcb895612904b8') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=278fcab7e70e4b1a8ffd16c42420758a DependenciesID=ea67edba82d46abdcdd5762173996718 StaticDependenciesID=0b5d3cd8bb23447b90772a99b6c9a25a 
+Importing 'GUID: cd9006dc442cc244e89b3f492384d46a - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_41.png' with importer (TextureImporter)
+Imported 'GUID: cd9006dc442cc244e89b3f492384d46a' -> (Import Result ID: '1abb7e292b11d1b0a37d3f3aae3cf2d9') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c2509240f874cf65164dcc6dcb1fd904 DependenciesID=2efb179b032fabb45d12e2e6d1213a69 StaticDependenciesID=6a73bd84e583a9d948a8f1bdfc89f9b1 
+Importing 'GUID: 2ee161d8945169243b5698fec114e1b7 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_15.png' with importer (TextureImporter)
+Imported 'GUID: 2ee161d8945169243b5698fec114e1b7' -> (Import Result ID: '77475fb739797b8420fe5dd732f86b8c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8ec8ed7f219011e553de304f2b9aa16e DependenciesID=35d04d198e6dd5060235395580054ea4 StaticDependenciesID=b9db594bbfefb309bf0922b5926ddf61 
+Importing 'GUID: 5e542d0126a2c7848b66bffc428905fd - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_55.png' with importer (TextureImporter)
+Imported 'GUID: 5e542d0126a2c7848b66bffc428905fd' -> (Import Result ID: '26179068b2c2362fb080774e33b10084') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a2fce7773fdd112a444731005c24b30b DependenciesID=54f3ca86c2f987b3b16d225097821e1c StaticDependenciesID=994591d8c1e67dbd5d7b1b311c4c66fc 
+Importing 'GUID: 8ecbbcae4cc747a4abbc4adce795d25e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_46.png' with importer (TextureImporter)
+Imported 'GUID: 8ecbbcae4cc747a4abbc4adce795d25e' -> (Import Result ID: 'd2e68e2490cf30ea24dd36e00ff5fb70') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=59de096f95c791b193ab71dbea6b670f DependenciesID=9758070e4eb1afbc5f624390a70c4db6 StaticDependenciesID=524dddd773fd50dab42ada97c7926f8d 
+Importing 'GUID: 0fa10b21877c61b4db40ba5708815f81 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_30.png' with importer (TextureImporter)
+Imported 'GUID: 0fa10b21877c61b4db40ba5708815f81' -> (Import Result ID: 'dbeb83209323b7e1757d1b2cc4625793') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=76ea90bf9e757b2e5a66e9167da7331a DependenciesID=fd4c4e3920b115b8e718a749df38f5bd StaticDependenciesID=c1abaf7a219fb2956de8ac33947f3d8f 
+Importing 'GUID: 0f8fa14b3731cda4e947062e734d5e1e - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise256px/LDR_LLL1_1.png' with importer (TextureImporter)
+Imported 'GUID: 0f8fa14b3731cda4e947062e734d5e1e' -> (Import Result ID: 'e0ec4fc7588cd8a99898257d62e6c190') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2212ed7dede8f614e3d1e2a6fadbe4f1 DependenciesID=4749eecf6478d455f0003259d88bbfa8 StaticDependenciesID=ce95f6044c17ee753840911b25a2a250 
+Importing 'GUID: 3f7c3687170b90e4a8d2ee6b142670f4 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_49.png' with importer (TextureImporter)
+Imported 'GUID: 3f7c3687170b90e4a8d2ee6b142670f4' -> (Import Result ID: '1a0625088c9653e91446cec40c2b259c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f3c8f5dd434e1a1111daa7ce7eae6bbb DependenciesID=593f01373b1982d997055a4eddb39b35 StaticDependenciesID=1f70cfbd9f34c44fff847980983d455c 
+Importing 'GUID: 4f98e9c96c8a48541b5eb704e92d99b8 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/LUTs/NeutralLdrLut.png' with importer (TextureImporter)
+Imported 'GUID: 4f98e9c96c8a48541b5eb704e92d99b8' -> (Import Result ID: 'ac6c712d35963ebbfc14f952daa7cbd9') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7aef49927bc704c07378c2de0697418e DependenciesID=1ac1b26e326696db0533eb52e2019d55 StaticDependenciesID=e097508644de42dca7d4dfa39b76b7b6 
+Importing 'GUID: 5f51e0b22aa8cb84b9f422576ce87ff9 - Path: Packages/com.unity.postprocessing/PostProcessing/Gizmos/PostProcessLayer.png' with importer (TextureImporter)
+Imported 'GUID: 5f51e0b22aa8cb84b9f422576ce87ff9' -> (Import Result ID: 'dc001b6d8d1d2ddc73024285daf7299b') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9d06ed9f0becbf45b8d944512f76405e DependenciesID=7058d85e2798c5e2675639c402df03af StaticDependenciesID=ec6c68d2f0caee1d84a7d7f440a3143b 
+Importing 'GUID: 6fa5cf178eaaa5f42b820f636bb6e0bd - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_4.png' with importer (TextureImporter)
+Imported 'GUID: 6fa5cf178eaaa5f42b820f636bb6e0bd' -> (Import Result ID: 'aef44ba392a49822c0ea6be92c1591a6') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5884fcb38feba40326ca1cf71a2912a8 DependenciesID=d62d21a030cef66d4120c5ba30e99967 StaticDependenciesID=3f9d3585ca4c6da811523bd55b9e82df 
+Importing 'GUID: afe1e502240079342a0a980484b6da8b - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_10.png' with importer (TextureImporter)
+Imported 'GUID: afe1e502240079342a0a980484b6da8b' -> (Import Result ID: 'c13b1a6a34e88b33711828c480cfa734') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9586325cf6ce75fbb71acfa157b301d1 DependenciesID=c2eccc360895299ec2fdff28e8e1682e StaticDependenciesID=4f688f8b3609e8aeaf835fd86022eb61 
+Importing 'GUID: aff59c63d25d43f4c938f248837c30fb - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_48.png' with importer (TextureImporter)
+Imported 'GUID: aff59c63d25d43f4c938f248837c30fb' -> (Import Result ID: '1ac557da6aa435c969cd9074cff133fb') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=f44ec91bf636d00ffedbb8ad8962b605 DependenciesID=28fe270af714fa6a4ed1b6c783037930 StaticDependenciesID=54ca218277e210a3e501803b30ef7331 
+Importing 'GUID: bf95b6fdc179b0e4f890c841406193fc - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_17.png' with importer (TextureImporter)
+Imported 'GUID: bf95b6fdc179b0e4f890c841406193fc' -> (Import Result ID: '2540319134fc55ee75ffe6907cad7c80') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ec9cfb5f32122147d7fcf1e7483701d7 DependenciesID=03d7b74e9dc95ed2c60f9ae5f63aa019 StaticDependenciesID=449a380400665740285b7e3282f75521 
+Importing 'GUID: bfe953600e8fb1849a804ee08ace7b4c - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_23.png' with importer (TextureImporter)
+Imported 'GUID: bfe953600e8fb1849a804ee08ace7b4c' -> (Import Result ID: 'aadf9cec08d8dbc8a3a6d21f4f27a296') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=63b1c156228adce060650571d6090622 DependenciesID=fa336ec7b14910fe03af0959fc071260 StaticDependenciesID=9dff882f27da478727a8aa3157f499ae 
+Importing 'GUID: df01d03f056c6f445b4b8a0ae054207c - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/BlueNoise64px/LDR_LLL1_22.png' with importer (TextureImporter)
+Imported 'GUID: df01d03f056c6f445b4b8a0ae054207c' -> (Import Result ID: '06d51931f9f1c1e5dadabb4a47c0bd6f') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=98e66d6b8667611b6d9ebae7be9daaf0 DependenciesID=4c5ac9d00f63b9606975542df1ac1ab4 StaticDependenciesID=43a5173ba84538768ff534f6def9e4f8 
+Importing 'GUID: ff5f3317371838d4fa16ac6c2acf2040 - Path: Packages/com.unity.postprocessing/PostProcessing/Textures/SpectralLUTs/SpectralLut_RedBlue.tga' with importer (TextureImporter)
+Imported 'GUID: ff5f3317371838d4fa16ac6c2acf2040' -> (Import Result ID: '82bed5bbfe35621df1d790f1540b63f3') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bcb2c127c90025432c8fb4f0943974f0 DependenciesID=16916f8eeab94e147004ea1c9abc9a10 StaticDependenciesID=ddb68c3fb0c7b85a9702460289e43179 
+Importing 'GUID: 20aeae489f6be6a48aec52447f49169c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/StdLib.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 20aeae489f6be6a48aec52447f49169c' -> (Import Result ID: 'b912b8b5e330f8a036957fd6ba522ef9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3f3fc7e0e94324412081a57562851846 DependenciesID=a4c30d3a790d3054f73069d175abb1e7 StaticDependenciesID=64990a0c8fff952b26f089d418ab6a7f 
+Importing 'GUID: c053166c69db5b943a5e70ec28113a24 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Distortion.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: c053166c69db5b943a5e70ec28113a24' -> (Import Result ID: '78c449a1c6bd97c544f1bc47a79de008') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=79a5676fe3b71f2dd23bbf5ba4beb7f1 DependenciesID=2074e99fd023bc9b64d2e7ea8b11f509 StaticDependenciesID=41fe8f21e8b10099478c08f42b7c7ce9 
+Importing 'GUID: e02724c54d545ad439d7a5fa991ae924 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ExposureHistogram.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: e02724c54d545ad439d7a5fa991ae924' -> (Import Result ID: 'bafd3bfc974dbfd28b0bfe36412f28c6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=68c0497ab862bbe9581340ad7a031b77 DependenciesID=c1cb42f16afb319ffc6d5166aa1d1bb8 StaticDependenciesID=4ca62579e6c84d7c91dd056fab1f1e7c 
+Importing 'GUID: 817a98c8f709269458e50b65910ed4bc - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/FastApproximateAntialiasing.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 817a98c8f709269458e50b65910ed4bc' -> (Import Result ID: '5068f2d5a16cc00cf36858b04906b6d0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=8906d5794189b8e4bb4fc27d8d13d165 DependenciesID=2b12dcd6ed7a8b91d63edeec088ffc22 StaticDependenciesID=c70f2a4854e59723af6253cafad268d4 
+Importing 'GUID: b17c8e94a77f9a24d80deb0464a28ddd - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Dithering.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: b17c8e94a77f9a24d80deb0464a28ddd' -> (Import Result ID: '46c1440f5edb8d7cb0fe817420174196') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=251f317f2f01e89a1371d69be35a63af DependenciesID=79634bf423f499499d97dfce205aa00d StaticDependenciesID=b65b99c679878f5e5edecc4ea6dd3d92 
+Importing 'GUID: f16ad9ee5ff13554b98568aa655d6bda - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Sampling.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: f16ad9ee5ff13554b98568aa655d6bda' -> (Import Result ID: 'ed377732f216c3328ddc48ef287f7351') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c57268f279f9b92aabe52b872641c22c DependenciesID=9e88c99fc59cbfdef1623419f87e6acb StaticDependenciesID=63d143a918809924d65ecdd40908c951 
+Importing 'GUID: 2399c8729aaf8344e8f9cf4721c5803a - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/PSSL.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 2399c8729aaf8344e8f9cf4721c5803a' -> (Import Result ID: 'bb5ce74b789ce15a7267b0a3cc0784aa') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c4e973c0a4d6ced8408878b9a79b9e5d DependenciesID=1eb79b99dfa7b5ceb6af50799829a5e9 StaticDependenciesID=dee680f6871f749426793383ac3d3b8d 
+Importing 'GUID: 4484ba9c9f221894bad091ea59c4b9c0 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/SubpixelMorphologicalAntialiasingBridge.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 4484ba9c9f221894bad091ea59c4b9c0' -> (Import Result ID: '7c1b5d435831ee89d737b0489729f65d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0610496868f02e5ddc6feca9d3b64bf8 DependenciesID=fa667906f49fc65340d81335a484b277 StaticDependenciesID=346381d1aebe9c54e9274ff32a1a6bc4 
+Importing 'GUID: a4811657005cf0a439cbc4a989ce9083 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/DiskKernels.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: a4811657005cf0a439cbc4a989ce9083' -> (Import Result ID: 'bdd0bbd1e874f5e73fa346ceda78955a') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d4a0853baed136cfc5e483fb7f883707 DependenciesID=8f0a34dcda66d8de2a55d5fd8c6c51bd StaticDependenciesID=3b128d1a8f8da55b558e96564ec07e13 
+Importing 'GUID: d4e61b1eb5c3ac248add7bb738198560 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/D3D11.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: d4e61b1eb5c3ac248add7bb738198560' -> (Import Result ID: '4c0f5b8c4e3231f371726cb389f4f0d3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d846d33351769cbaff678aaab2ed731c DependenciesID=22a65808bebc0cc07ebbf1dd0c09323a StaticDependenciesID=d0bed7fcff7fc08818d41e4934508de5 
+Importing 'GUID: e4b5af8727f8b8e49aa97c2e8e5d1a3d - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ScalableAO.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: e4b5af8727f8b8e49aa97c2e8e5d1a3d' -> (Import Result ID: '6783bcf9ff019f3ce30ed4b3e8c5d536') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8933da680c94013b5a12edb7d8110db4 DependenciesID=23445c3e6bd8e95a1104a1e317f37d4b StaticDependenciesID=06bc44663fa553081dcb9b847e69a6e2 
+Importing 'GUID: 9597bf0cd70376447ace14a366b40fe8 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/WebGPU.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 9597bf0cd70376447ace14a366b40fe8' -> (Import Result ID: 'fee8974c961e9850a19af5be18446aa3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=25eff6fb8b5a52acee77955ee2d44026 DependenciesID=a7261bac16d8a4fcf292649c03fa5bb8 StaticDependenciesID=7a18daffae0b69ff1c89ca7c55f05c5e 
+Importing 'GUID: a741cbbb27e6ad747a354440a9132a66 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/D3D9.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: a741cbbb27e6ad747a354440a9132a66' -> (Import Result ID: '9eb4261fe6392ea16293925f5d857fc0') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=55bf613fcf58ab4cb0cd346334004f7d DependenciesID=fa52e02dd8ff8117c1190722debcf54b StaticDependenciesID=621d62ef75e1e4df37a08b44a8340634 
+Importing 'GUID: d7de89b714449b04391f3a2fb53a9022 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/ACES.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: d7de89b714449b04391f3a2fb53a9022' -> (Import Result ID: '5761d2e4444ef419942965664674b10f') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=be3e715c974f56ccdeff385fa03b0ae1 DependenciesID=a2d5e2849460a72f9c271bcd3b78dafe StaticDependenciesID=c6267280d799977cc1f69db54dda8941 
+Importing 'GUID: 18095202690616846a484e633db69455 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/Switch.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 18095202690616846a484e633db69455' -> (Import Result ID: '7b898b4905abe6a1899d015b46fe23d2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=fd66465a4961274a9a985b5222fc10f1 DependenciesID=1f7556b8245e0c2fac53e28b192699c2 StaticDependenciesID=fe2dbb1328f1279ec23ffc8ced737837 
+Importing 'GUID: 38502e5cb7782364ba3db59850a9a8ad - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/Metal.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 38502e5cb7782364ba3db59850a9a8ad' -> (Import Result ID: '016325f9afc648749004f7e512bbb420') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=efd4c40254eb03d2726d6ef9bca4c710 DependenciesID=4d25a5fd1cf6ca0700afed6a32edb1fc StaticDependenciesID=55d57467f849f4f37310f6e9d3586f11 
+Importing 'GUID: 981a66a12fced7a45b3c106b67167ab5 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/xRLib.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 981a66a12fced7a45b3c106b67167ab5' -> (Import Result ID: '35f43d32363d8ad3177c978c5c6a5307') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=136108a05e2f2b5a775779264132776a DependenciesID=adcfb2f29b75d1f6539602efbd043ffc StaticDependenciesID=70e361fdb8129d1e05469dc4dd4d3496 
+Importing 'GUID: d916afaf5049bb24989e8e823280e99c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/PSP2.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: d916afaf5049bb24989e8e823280e99c' -> (Import Result ID: '6c17786876e90ff39965b7b62122c70d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=24cf2c63b93f65c3568a2bf0cc7a6932 DependenciesID=c0bdffbea14840b0166676960e63896e StaticDependenciesID=0c01b514e963854f3b7b13e860d7c2a4 
+Importing 'GUID: 4ae2d18891fcdd2408b0c1f3f2038c62 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/DepthOfField.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 4ae2d18891fcdd2408b0c1f3f2038c62' -> (Import Result ID: 'c92f127575ef498485f712a3a99dde83') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=c8bc3ea13b95d7fe50692d98b84421c3 DependenciesID=16310860c0ff9c5e18c5af6954315dd1 StaticDependenciesID=27a9b1fb4289d1993685125050adf5d9 
+Importing 'GUID: 6a0c0086cde60e74e9ad1fce57eab9f1 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/OpenGL.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 6a0c0086cde60e74e9ad1fce57eab9f1' -> (Import Result ID: '12f8b428466cc29bfff558a3c156b2a5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=e2766aec98559f8098013cb9d2c03fa8 DependenciesID=145886b3408ab5fbe2a8898588d8ff7c StaticDependenciesID=96b81cb7eaefa5af50ee052b441ee100 
+Importing 'GUID: 7a0118b8201c6f14c922d56294ff686c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/Switch2.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 7a0118b8201c6f14c922d56294ff686c' -> (Import Result ID: '6de913f8a40244bdfb65899b3dec3328') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a93ae064e1bc3326c7eba18dc136fc62 DependenciesID=0096630d193bc9c931664609174e9c48 StaticDependenciesID=fd538e966d44f1ed935a47855710789a 
+Importing 'GUID: 6c5a4cd8abc6e204985ac645b8dad78e - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Fog.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 6c5a4cd8abc6e204985ac645b8dad78e' -> (Import Result ID: '28b9fce0bfba7dfb0ff71d850ebed128') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=9335573784508e581aa66715b0196e17 DependenciesID=b3672b9ac74134ad3fa42ca8954e79a7 StaticDependenciesID=a7d7c5d529ea5f113b4518f6e50342f1 
+Importing 'GUID: ad99a5d3138ea7e47a3b2a3051034642 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ScreenSpaceReflections.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: ad99a5d3138ea7e47a3b2a3051034642' -> (Import Result ID: '84757bdf4a06b0dac6699bb787bfe223') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=78866520febc466d0b6b54e272a5b054 DependenciesID=993c3d16889ccad8a8ad560f44fdfae0 StaticDependenciesID=87e768ebdc6c9d9f70c3d6959a80b30d 
+Importing 'GUID: cd7292cede5bbe44cb888e1e40efac1e - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/XboxOne.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: cd7292cede5bbe44cb888e1e40efac1e' -> (Import Result ID: 'a208d12ba483eed97c68f4b1a459b7c6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3b1d745f6b9845e8d313e88b4ac90acf DependenciesID=1e26e3f5cd7c8f2ba68b1084fe27d919 StaticDependenciesID=dd67b9a046874b4c9d57502992ac3692 
+Importing 'GUID: ed6416461734f3a4d97b2475252d5f6c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/D3D12.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: ed6416461734f3a4d97b2475252d5f6c' -> (Import Result ID: '1e460dc5f34c0887638ed3f4748661ce') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=20d4e3df7183e47b5594806e542df091 DependenciesID=36c855ec1916649a22b237ea6db4fc21 StaticDependenciesID=2398ddf5969ba3c4b2111eb292f53ff7 
+Importing 'GUID: 3e6879594f0f31c42b64e91e59fe78f6 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/SubpixelMorphologicalAntialiasing.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 3e6879594f0f31c42b64e91e59fe78f6' -> (Import Result ID: '827f8481ce52ee9eb8a04b9395fb9df9') in 0.047 seconds [static dependencies only]. Details - ImportResultOutputID=8fa15e6b82d41f2e80582ed1e0c15749 DependenciesID=f2334b4bef60730f60e7a7f49a186e79 StaticDependenciesID=0f822ea866f2badc78c9e4ddff376468 
+Importing 'GUID: 4f2b019548c499944923c5da221047a6 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/API/Vulkan.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 4f2b019548c499944923c5da221047a6' -> (Import Result ID: 'f5c4038cd981b0b8fe48f2f3321294ac') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4089923f54f18d0f87b7acb9b1ef665f DependenciesID=4e3936a41735d8cf1335c7b2d503640c StaticDependenciesID=7e0f95685f6eb194c47a8d9396ff127b 
+Importing 'GUID: 7fa986a4042ff154093d3772d2dc4fc9 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Colors.hlsl' with importer (ShaderIncludeImporter)
+Imported 'GUID: 7fa986a4042ff154093d3772d2dc4fc9' -> (Import Result ID: '73e0e3216ddf80f62784f0bdd089b594') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0af5f3c4241ec9226caf4cd0ce032d24 DependenciesID=91183fbe473647409ff7883b8bdcda79 StaticDependenciesID=417031539d40b97f558544ed3326df08 
+Importing 'GUID: 3020ac7ece79a7f4eb789a236f8bd6c5 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Waveform.shader' with importer (ShaderImporter)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.05 seconds
+Imported 'GUID: 3020ac7ece79a7f4eb789a236f8bd6c5' -> (Import Result ID: 'ef392af0770e7568182eddb1b76ec52b') in 0.087 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=3f7f5b2dd03cee64f37aae229b752bc5 DependenciesID=f43929a631f870fa162f5daeb6a53284 StaticDependenciesID=f6e5ed3f08a6175b109c62cda341dae4 
+Importing 'GUID: 600d6212b59bb40409d19d750b5fd1e9 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MultiScaleVOUpsample.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 600d6212b59bb40409d19d750b5fd1e9' -> (Import Result ID: 'ba37385979659b69ab1e6f8a5fad4fb8') in 0.101 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=db8146e811cdd8fb98071ae623946821 DependenciesID=0ac856f510ca50ccd3c0c5e1a74b9d17 StaticDependenciesID=ad13e828ebc973ca4bc2fa6251c74da5 
+Importing 'GUID: 31e9175024adfd44aba2530ff9b77494 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Texture3DLerp.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 31e9175024adfd44aba2530ff9b77494' -> (Import Result ID: '1846264de3b62b9c801b56f73f058e4c') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=81ad3f5fda6f2df130d25c8e251f0622 DependenciesID=d5ab5743892a4d368ce677b302da5acc StaticDependenciesID=0d73a70e1626c667e4c11b3b8b808fe1 
+Importing 'GUID: 4117fce9491711c4094d33a048e36e73 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/DeferredFog.shader' with importer (ShaderImporter)
+Imported 'GUID: 4117fce9491711c4094d33a048e36e73' -> (Import Result ID: '9fd70eec34ad59a6186c4046760ef8fe') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5c246be0509b8b91e642f0d0b4ff803c DependenciesID=b6f157d9bbafa58ac916ac32c8a5c8cc StaticDependenciesID=2d983b6caeaca9ff986c4ad158d8fb83 
+Importing 'GUID: 51bcf79c50dc92e47ba87821b61100c3 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/TemporalAntialiasing.shader' with importer (ShaderImporter)
+Imported 'GUID: 51bcf79c50dc92e47ba87821b61100c3' -> (Import Result ID: 'd240e54e1b4c27a962b899f8241e60dd') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c026d21907ca2316507b759b3376520c DependenciesID=912dc3493156752b2a24a0ace4c3fdfa StaticDependenciesID=69ed030a5605bd661365276691050a5b 
+Importing 'GUID: 81af42a93ade3dd46a9b583d4eec76d6 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/SubpixelMorphologicalAntialiasing.shader' with importer (ShaderImporter)
+Imported 'GUID: 81af42a93ade3dd46a9b583d4eec76d6' -> (Import Result ID: '8c49742a2e0b0033f93b8d5d304c7370') in 0.041 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=256ddf5256f236b2b9c168a43e95b2dd DependenciesID=3b744f83afca2b0f4deb6715c17a3a25 StaticDependenciesID=183bf450ff206c681382cdc4f309a4ed 
+Importing 'GUID: c1e1d3119c6fd4646aea0b4b74cacc1a - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Bloom.shader' with importer (ShaderImporter)
+Imported 'GUID: c1e1d3119c6fd4646aea0b4b74cacc1a' -> (Import Result ID: '0143faf70209a84c6a2e96c2e3414124') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e5572c742f1b68097b6ab19012b74951 DependenciesID=45bb87e8fe6479f2232111c015215668 StaticDependenciesID=5f78cc5ce50b3c4ba9b955444fc51517 
+Importing 'GUID: e1efca7c36fd01840aae0dd10378de5c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Vectorscope.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: e1efca7c36fd01840aae0dd10378de5c' -> (Import Result ID: '1ff58db8c0a3fd8b2f76ad5f882efa4d') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=38a11d9dee5cfd2e6ab8a195a2060519 DependenciesID=87962b9b155451785db0e730800935d3 StaticDependenciesID=f98a987d293ec8c508d3c21f526b8bdd 
+Importing 'GUID: 02d2da9bc88d25c4d878c1ed4e0b3854 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/CopyStdFromTexArray.shader' with importer (ShaderImporter)
+Imported 'GUID: 02d2da9bc88d25c4d878c1ed4e0b3854' -> (Import Result ID: '20b54dcede4eb501db9277d65830cf9a') in 0.008 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=577e6f9cbc31e920e2ced3e98a77e6f4 DependenciesID=1ed4bd676e759c2962878a3407242501 StaticDependenciesID=c4630d8931ddd48ea5bbef2029e8e45c 
+Importing 'GUID: 42496b74c071f5749950ca1abe33e945 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Lut3DBaker.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 42496b74c071f5749950ca1abe33e945' -> (Import Result ID: 'e488f9a04086e018930f1dce0e1e5bb0') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ee4d98fa5318cf6c5ae2d6e7050d7da3 DependenciesID=692eee95d92512ed5e6ed74320d9a2d7 StaticDependenciesID=9923710aef28411f2dbb891889d2b45c 
+Importing 'GUID: 92c63830cd50c0b4fbb8233613839958 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Waveform.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 92c63830cd50c0b4fbb8233613839958' -> (Import Result ID: '4ba4f799d3e71d9adb5f3665e091d10e') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=eb7a9525f92dbf7bda4abe85e7540b89 DependenciesID=d8c9f4aa826abd6879f65dc3e9f30fb3 StaticDependenciesID=97094656ea748350a94865d4da3d5f3c 
+Importing 'GUID: b34a29e523cb9d545881e193a079f2df - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/LightMeter.shader' with importer (ShaderImporter)
+Imported 'GUID: b34a29e523cb9d545881e193a079f2df' -> (Import Result ID: 'a2958b384b9fd7f6005492c9e6541120') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=38e73eec2cc779e28a9aafe33c9de839 DependenciesID=257d26ceb17388151d3cf6fbcc885a89 StaticDependenciesID=316037dbcb2a4a9904cce53ae7e18a00 
+Importing 'GUID: 34845e0ca016b7448842e965db5890a5 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/AutoExposure.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 34845e0ca016b7448842e965db5890a5' -> (Import Result ID: '6f2b14b3f1a3147602c6708ac9ee346b') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=513a3edc71b9706f550e2a6053962551 DependenciesID=28306d587fdd814f8c820d4b0c979603 StaticDependenciesID=a7cc2b34ba69ecb0f6c67b2c7684c93e 
+Importing 'GUID: 34a460e8a2e66c243a9c12024e5a798d - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MultiScaleVORender.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 34a460e8a2e66c243a9c12024e5a798d' -> (Import Result ID: 'f0f3bd6a461ed6c7ea520aed3c413510') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=c5bc1b4c654187829a148e871b0b5f7e DependenciesID=b4af50d5233efdeb639d4b9107ccd04d StaticDependenciesID=00826a290b1af31abf964d1dc63d637f 
+Importing 'GUID: 34a819c9e33402547a81619693adc8d5 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Texture2DLerp.shader' with importer (ShaderImporter)
+Imported 'GUID: 34a819c9e33402547a81619693adc8d5' -> (Import Result ID: '69280ea2b1b700af01346ccfd452335c') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=583f612314537049dafc10245d430646 DependenciesID=5cbd166662206d58c23e8afcdd0f16cf StaticDependenciesID=91b008be75d34f944963a562f5370853 
+Importing 'GUID: e4d3e4779e48a374f91d48d4c0aedb7b - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MultiScaleVODownsample2.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: e4d3e4779e48a374f91d48d4c0aedb7b' -> (Import Result ID: '6665a161ada952927214a8bf75e2a4da') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=71f4533ba6a108426f84e898d3276302 DependenciesID=f3444963ada71b73007d03cb735d7605 StaticDependenciesID=a5835832b685268659b40f79ac743e37 
+Importing 'GUID: 67f9497810829eb4791ec19e95781e51 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MultiScaleVO.shader' with importer (ShaderImporter)
+Imported 'GUID: 67f9497810829eb4791ec19e95781e51' -> (Import Result ID: 'd4b0ec0de32875c2cf0b5028a5ff12e6') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0b1c5e062ea3f299cd6b087322ee538f DependenciesID=33cdf3974902364dabcfd1ad13fcf1e3 StaticDependenciesID=a78678cc29b67457903d097622cfcc32 
+Importing 'GUID: a71093f2a4fe26a40805c22739e10e4a - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Vectorscope.shader' with importer (ShaderImporter)
+Imported 'GUID: a71093f2a4fe26a40805c22739e10e4a' -> (Import Result ID: '16c5d54ce76c92e460e083dc3dd54904') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=492ab7d81faa1ea8a5f8648739ace970 DependenciesID=23bbd3bb07093c7de34099af46720d32 StaticDependenciesID=4327a5bd202d66288d5727354bc9dbcf 
+Importing 'GUID: d7640629310e79646af0f46eb55ae466 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ScalableAO.shader' with importer (ShaderImporter)
+Imported 'GUID: d7640629310e79646af0f46eb55ae466' -> (Import Result ID: '256a4a6bbfc6c71ab376a5ffbf7dd233') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5cd2e85bb2f1568f709551ecf93ee484 DependenciesID=e6d18f61a94a392b97ceae9e76ca24c6 StaticDependenciesID=46a1e40db371bd326ff5e3e880c65c5f 
+Importing 'GUID: f75014305794b3948a3c6d5ccd550e05 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/FinalPass.shader' with importer (ShaderImporter)
+Imported 'GUID: f75014305794b3948a3c6d5ccd550e05' -> (Import Result ID: '228d540456615b5ffe831aadc9738496') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e3922ec9a5e9fc50f0197d6ab736dc62 DependenciesID=9536f2dfb52fdf3b7b1acf19240642c8 StaticDependenciesID=b7bf3834ec353fa36a62da6ab02cb23d 
+Importing 'GUID: f7ea35cfb33fcad4ab8f2429ec103bef - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Histogram.shader' with importer (ShaderImporter)
+Imported 'GUID: f7ea35cfb33fcad4ab8f2429ec103bef' -> (Import Result ID: '15582bcf7ed7b25d2c08fb0941db68c3') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b34012cfcfeef25ce268bba4dc268358 DependenciesID=2c56470b8fe431a241356b5bfbecd627 StaticDependenciesID=8a661b96a63f1c5cc480e9c87c0783ec 
+Importing 'GUID: 18183ebfeeab97749b43e38b928604a7 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Histogram.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 18183ebfeeab97749b43e38b928604a7' -> (Import Result ID: '3afc98eba79ee352fcb39f8502c26155') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6f9fea92106a778c25b96dc5a02b05f5 DependenciesID=bf0472c8ef6d3becacd10141c0cc354a StaticDependenciesID=8d6ba29f56aab3f1f0c274a092349e8f 
+Importing 'GUID: 382151503e2a43a4ebb7366d1632731d - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Uber.shader' with importer (ShaderImporter)
+Imported 'GUID: 382151503e2a43a4ebb7366d1632731d' -> (Import Result ID: '7194c810c8292487b0bb3494301dbf1a') in 0.010 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0c5384349336d7ecae25ddf450255f81 DependenciesID=3ff084dc4cdd28e9f12692d2f2943395 StaticDependenciesID=5b5ea5b0e48da9247426eb6aea009aab 
+Importing 'GUID: e8ce9961912f3214586fe8709b9012c1 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/CopyStdFromDoubleWide.shader' with importer (ShaderImporter)
+Imported 'GUID: e8ce9961912f3214586fe8709b9012c1' -> (Import Result ID: '90fbba2dafa2e7bc4d5167130d0f7d94') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=452aedc98b37607b3792445baca1bb70 DependenciesID=536e8a055f08f551286e6873fe8f02b2 StaticDependenciesID=b13fc79efea1cf83154ba896ef1e1948 
+Importing 'GUID: b958ad1c92bd3d64c9e61318b8681dab - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Debug/Overlays.shader' with importer (ShaderImporter)
+Imported 'GUID: b958ad1c92bd3d64c9e61318b8681dab' -> (Import Result ID: 'c86fe622c57bba52c0142c62ac2e5067') in 0.013 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=0df230e0f3f752272ed4d7ce58cd70bc DependenciesID=de9c4103cdaa2f25455a63d6b17fbbcc StaticDependenciesID=51d51be0016a1c6dab82371fd9a3d2ef 
+Importing 'GUID: f997a3dc9254c44459323cced085150c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ScreenSpaceReflections.shader' with importer (ShaderImporter)
+Imported 'GUID: f997a3dc9254c44459323cced085150c' -> (Import Result ID: 'c3a8709bf0cd4fb71dd363a3b0d81212') in 0.020 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=80dd8ccbfc8c65d9707faee755645693 DependenciesID=ff009b8dc977e7c8ce7018918e315e41 StaticDependenciesID=4e8d2fd0924cd1c398239c687001a512 
+Importing 'GUID: 5ab0816423f0dfe45841cab3b05ec9ef - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/DiscardAlpha.shader' with importer (ShaderImporter)
+Imported 'GUID: 5ab0816423f0dfe45841cab3b05ec9ef' -> (Import Result ID: '0269c6fab71c44105c55cd5767634a24') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=efa82767b374275fc5ba5eae05e0d685 DependenciesID=4717acdf9c76f1f3500fad6aee11afc7 StaticDependenciesID=bd6ff9d850dec9169ad4bb098ecc05a9 
+Importing 'GUID: 7ad194cbe7d006f4bace915156972026 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Lut2DBaker.shader' with importer (ShaderImporter)
+Imported 'GUID: 7ad194cbe7d006f4bace915156972026' -> (Import Result ID: '50b306ba193babba28fb26acfed56e70') in 0.007 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=48c31c9cbf2a856ac8c4f08b98cb798b DependenciesID=e94ed397548ee9079b8f77f23de56f56 StaticDependenciesID=ae7f9cc937fc830abd95caec033bdfcc 
+Importing 'GUID: 4bf4cff0d0bac3d43894e2e8839feb40 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/CopyStd.shader' with importer (ShaderImporter)
+Imported 'GUID: 4bf4cff0d0bac3d43894e2e8839feb40' -> (Import Result ID: '2fdb3d8699bef0074540ae3f0a091c68') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d4fad1a9e86272e846a265048797dad7 DependenciesID=610b76a164167947a858b3032cd36975 StaticDependenciesID=b01f1c8f6bfed585e6ca848c13890997 
+Importing 'GUID: 5bb6ef6f3e1b20348b4fdb01e4c404e2 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Editor/CurveGrid.shader' with importer (ShaderImporter)
+Imported 'GUID: 5bb6ef6f3e1b20348b4fdb01e4c404e2' -> (Import Result ID: '668a2452fa3427a822da93fe1ae05a66') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ac4221b68de65315edf4775e177a3441 DependenciesID=d8a039de5d16de1726a1f7a595c2650e StaticDependenciesID=ac820e6feddd8a65341c5b7ebd9aab99 
+Importing 'GUID: 2c459b89a7c8b1a4fbefe0d81341651c - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MotionBlur.shader' with importer (ShaderImporter)
+Imported 'GUID: 2c459b89a7c8b1a4fbefe0d81341651c' -> (Import Result ID: '33a576579234440399c2db2e46ee8f01') in 0.011 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6b0f34362499694cc3d4c01069601dcd DependenciesID=0bdd1ff0652c6758098c9e8af4283968 StaticDependenciesID=67bb4bbf12f563e765b38e3670fa95f7 
+Importing 'GUID: 4c63bc487e6c29a4a99f85a6c47b292b - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/MultiScaleVODownsample1.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 4c63bc487e6c29a4a99f85a6c47b292b' -> (Import Result ID: '795dce7f7c75d23e4cafb8334c1fdcc1') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=775585194d92a7686bd4fd559f44adbb DependenciesID=59ac1fbaaf3aa9c886b7ca8b9f19a0f4 StaticDependenciesID=7c2b5a675089c7c9f4c1230fcae933ba 
+Importing 'GUID: 8c2fcbdf9bc58664f89917f7b9d79501 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/ExposureHistogram.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 8c2fcbdf9bc58664f89917f7b9d79501' -> (Import Result ID: 'a9a2fba0937d78acdbcb5a9de9abca91') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2ae24d0ac02cc9aa93526262a3a83397 DependenciesID=25b95150255a92fc06e77ca378c0167c StaticDependenciesID=ceaaeb079915f07da97488a33aaa6aec 
+Importing 'GUID: 0d8afcb51cc9f0349a6d190da929b838 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/GrainBaker.shader' with importer (ShaderImporter)
+Imported 'GUID: 0d8afcb51cc9f0349a6d190da929b838' -> (Import Result ID: 'd819c1340a122dd626b76031b7612a1b') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2130c89bff48965aab9ac27b025bb815 DependenciesID=c2b33b3c6182297e8edd16a6bb95d918 StaticDependenciesID=0b060ef93658077749139c2907a12215 
+Importing 'GUID: 6dba4103d23a7904fbc49099355aff3e - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/GaussianDownsample.compute' with importer (ComputeShaderImporter)
+Imported 'GUID: 6dba4103d23a7904fbc49099355aff3e' -> (Import Result ID: 'e4518f526e1ec47aa44cb63c51e651ce') in 0.002 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=49dfce0bd6789ef2166c83a13553e4e5 DependenciesID=b3d1846f1c06ebc69e2281d2124e2d28 StaticDependenciesID=d780807b2c1a088eccd63600d0b1d7ea 
+Importing 'GUID: cdbdb71de5f9c454b980f6d0e87f0afb - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/Copy.shader' with importer (ShaderImporter)
+Imported 'GUID: cdbdb71de5f9c454b980f6d0e87f0afb' -> (Import Result ID: 'ac1c80f057300a0c6cf95a9e222cb4c0') in 0.005 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e5d2d0f4c8acf4b70ae052791b82d347 DependenciesID=403d47c8658dd4b42bab5fea7f834e4f StaticDependenciesID=02b677a7be28f6e0d7c8f463d08b0c7f 
+Importing 'GUID: 0ef78d24e85a44f4da9d5b5eaa00e50b - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Builtins/DepthOfField.shader' with importer (ShaderImporter)
+Imported 'GUID: 0ef78d24e85a44f4da9d5b5eaa00e50b' -> (Import Result ID: '5b8e8a24c126de22636c562981458322') in 0.019 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=b5a7aa3278d87e67e8f54ce2ace8e12b DependenciesID=b0190f76dc4b4d7edafc6712db5a0dde StaticDependenciesID=81828a7a32214c86f38f5cc65f37f828 
+Importing 'GUID: de7f3ac52268a194383c7d62c2a343c1 - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Editor/Trackball.shader' with importer (ShaderImporter)
+Imported 'GUID: de7f3ac52268a194383c7d62c2a343c1' -> (Import Result ID: '32f2682f37c1c7e46ec980be773a16c4') in 0.006 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=4e46a803bde1f93adc522c46ff1ccab3 DependenciesID=46b78af80591604fb1f5a44f37e760c9 StaticDependenciesID=e3d88d56cd138cda7e8004089457853a 
+Importing 'GUID: fe144c7e314047f4bb779d555c5405ac - Path: Packages/com.unity.postprocessing/PostProcessing/Shaders/Editor/ConvertToLog.shader' with importer (ShaderImporter)
+Imported 'GUID: fe144c7e314047f4bb779d555c5405ac' -> (Import Result ID: '2a2526dd5b63da0ffa741208e4a73eed') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=393ba8c2244c0c347dc33b30d72c41a3 DependenciesID=1ca6ea9680968d3f2e85d77f7a72c73b StaticDependenciesID=e536b6e097df2e6d91c0ae898b2954b0 
+Importing 'GUID: d82512f9c8e5d4a4d938b575d47f88d4 - Path: Packages/com.unity.postprocessing/PostProcessing/PostProcessResources.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d82512f9c8e5d4a4d938b575d47f88d4' -> (Import Result ID: 'e3c040925c478e5619d6a99494381fa0') in 0.030 seconds [static dependencies only]. Details - ImportResultOutputID=96d02380d97f372c7cf72cdc287d2cfa DependenciesID=61e719d1e932915f913a9cf66745cef4 StaticDependenciesID=6c646a4de4333ab7f2b5a8e9d3edd773 
+Importing 'GUID: 76eb0b51417a8442180aa67edda7d01a - Path: Packages/com.unity.postprocessing/CHANGELOG.md' with importer (TextScriptImporter)
+Imported 'GUID: 76eb0b51417a8442180aa67edda7d01a' -> (Import Result ID: '6a6b22ff72e253347c1ca3e3109940fe') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=2c13ea4c158214fa7e83ac800904affc DependenciesID=93d67504f5c2e04db90e8fd9e8367196 StaticDependenciesID=edfd4bfacc4f850366ccd1e7dd0838cc 
+Importing 'GUID: 2705889b3a9580a47b334f039bfdcb00 - Path: Packages/com.unity.postprocessing/package.json' with importer (PackageManifestImporter)
+Imported 'GUID: 2705889b3a9580a47b334f039bfdcb00' -> (Import Result ID: 'e4edb6735ea521e95ca70d4fb3d1f1fa') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=7dc13790bb5e4a33429cf616a693a0ec DependenciesID=fac78892bd486bfc937ada749b90fcc1 StaticDependenciesID=de440208065b4cebc7317222912201e9 
+Importing 'GUID: 19d205ceab90d42038ad1d376affc356 - Path: Packages/com.unity.postprocessing/LICENSE.md' with importer (TextScriptImporter)
+Imported 'GUID: 19d205ceab90d42038ad1d376affc356' -> (Import Result ID: 'aab28dbd9bf59ac0b4e167d427fdb12d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=b2b5be32765c0560b6334b1fdc2453b7 DependenciesID=2c979df0641069cf0d94b15313becb4a StaticDependenciesID=96418d46dce4850f523057ce09a24b3b 
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+
+Asset Pipeline Refresh (id=c683a049567ca9945b12491fbebd8a26): Total: 52.580 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=216 (actual=216, local cache=0, cache server=0)
+		Asset DB Process Time: managed=32 ms, native=8306 ms
+		Asset DB Callback time: managed=117 ms, native=26706 ms
+		Scripting: domain reloads=2, domain reload time=1752 ms, compile time=15644 ms, other=19 ms
+		Project Asset Count: scripts=184, non-scripts=414
+		Asset File Changes: new=310, changed=310, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 26562.402ms
+	ApplyChangesToAssetFolders: 0.810ms
+	Scan: 731.243ms
+	Collect global state as custom dependencies: 19.518ms
+	OnSourceAssetsModified: 11.724ms
+	CategorizeScriptCompilationAssets: 2.385ms
+	ProcessAssetsWithTransientArtifactChanges: 14.204ms
+	CategorizeAssets: 5.071ms
+	CompileScripts: 15644.303ms
+	ImportOutOfDateAssets: 7393.145ms (1863.820ms without children)
+		ImportManagerImport: 5509.277ms (15.766ms without children)
+			UpdateCategorizedAssets: 1.473ms
+		UnloadImportedAssets: 0.192ms
+		ReloadImportedAssets: 0.062ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.120ms
+		ImportSchedulerStart: 19.724ms
+	PostProcessAllAssets: 254.897ms
+		ShaderAssetModifiedCallback 95.860ms
+		ComputeShaderImportPostprocess 28.229ms
+		AssemblyValidation.PostprocessAllAssets 1.935ms
+		VersionControlSettings.HiddenFilePostprocess 1.359ms
+		PostProcessCallbackCreateDeferredMaterials 0.981ms
+		RaytracingShaderImportPostprocess 0.611ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.457ms
+		SpeedTreeImporter.PostprocessAllAssets 0.444ms
+		BlockShaderImporter.PostprocessAllAssets 0.253ms
+		MonoPostProcessAllAssets: 115.395ms
+			AssetPostprocessor.OnPostprocessAllAssets 32.915ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 16.054ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 15.138ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 11.221ms
+			AssetChangedListener.OnPostprocessAllAssets 5.397ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 4.126ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 3.014ms
+			SyncVS.PostprocessSyncProject 2.740ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.547ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.495ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 1.477ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.831ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.472ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.466ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.414ms
+			AssetEvents.OnPostprocessAllAssets 0.382ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.338ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.306ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.260ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.257ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.256ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.204ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.158ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.121ms
+	PostAssetChangesProfiler: 1.286ms
+	UnloadStreamsBegin: 3.751ms
+	PersistCurrentRevisions: 0.470ms
+	Untracked: 1888.773ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.04 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.07 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.07 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.04 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.10 seconds
+Scanning for USB devices : 14.970ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbor
+Unloading 47 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 503 unused Assets / (4.3 MB). Loaded Objects now: 1244.
+Memory consumption went from 242.1 MB to 237.8 MB.
+Total: 9.363600 ms (FindLiveObjects: 0.228500 ms CreateObjectMapping: 0.027000 ms MarkObjects: 7.092000 ms  DeleteObjects: 1.876000 ms)
+
+Batchmode quit successfully invoked - shutting down!
+Curl error 42: Callback aborted
+AcceleratorClientConnectionCallback - disconnected - :0
+Importing 'GUID: 00000000000000004000000000000000 - Path: ProjectSettings/ProjectSettings.asset' with importer (LibraryAssetImporter)
+Imported 'GUID: 00000000000000004000000000000000' -> (Import Result ID: '0258a853d98addd028c1df7f54d9bc29') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=054c890a8f4b6dddbea933bc5e4b7df4 DependenciesID=f71b7d5e323f44b391f34e60627e0174 StaticDependenciesID=69468b6c89c9c04bfcd3cb348195b3f3 
+Asset Pipeline Refresh (id=3b2ed98bcaa3fea448d7d985c0aa3241): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service shutdown timeout
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

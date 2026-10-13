@@ -1,0 +1,4 @@
+{
+    "checksum": "onr0gcC0rGaF0JvmXwdV3zPebzRDuEMyv+vgWk9Mrcg=",
+    "payload": "{\"avatarPreset\":1,\"outfit\":0,\"skinTone\":0,\"homePalette\":0,\"playerName\":\"Alex\",\"townMinutes\":510.0,\"friends\":[],\"activities\":[],\"conversations\":[],\"discoveries\":[],\"arrivedInSidney\":false,\"version\":1,\"coins\":285,\"day\":2,\"commissions\":1,\"welcomeRead\":false,\"accepted\":false,\"quiltReady\":false,\"firstDelivered\":true,\"firstDecorated\":true,\"stock\":[{\"id\":\"linen\",\"count\":0},{\"id\":\"thread\",\"count\":0},{\"id\":\"rug\",\"count\":1}],\"furniture\":[],\"chores\":[\"flowers\"],\"position\":{\"x\":0.0,\"y\":0.20000000298023224,\"z\":6.0},\"yaw\":180.0,\"pitch\":0.0,\"volume\":0.6000000238418579,\"sensitivity\":1.5,\"quality\":1,\"reduceMotion\":false,\"thirdPerson\":false,\"picnicAccepted\":false,\"picnicDelivered\":false}"
+}

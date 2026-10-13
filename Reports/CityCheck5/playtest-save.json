@@ -1,0 +1,4 @@
+{
+    "checksum": "22wRxPZ9c+h6TC3mIMvK8IKsK65CWpRzlwhkOKpfliU=",
+    "payload": "{\"version\":1,\"coins\":210,\"day\":1,\"commissions\":0,\"welcomeRead\":false,\"accepted\":false,\"quiltReady\":false,\"firstDelivered\":false,\"firstDecorated\":false,\"stock\":[{\"id\":\"vegetables\",\"count\":0},{\"id\":\"bread\",\"count\":0},{\"id\":\"picnic\",\"count\":0}],\"furniture\":[],\"chores\":[],\"position\":{\"x\":-42.0,\"y\":0.18499977886676788,\"z\":-20.0},\"yaw\":105.0,\"pitch\":0.0,\"volume\":0.6000000238418579,\"sensitivity\":1.5,\"quality\":1,\"reduceMotion\":false,\"thirdPerson\":false,\"picnicAccepted\":true,\"picnicDelivered\":true}"
+}

@@ -1,0 +1,2 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\inspect_cozy_assets.py:11: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if m.use_nodes:print('NODES',[(n.name,n.image.filepath if n.type=='TEX_IMAGE' and n.image else '') for n in m.node_tree.nodes],flush=True)

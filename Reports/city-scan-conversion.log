@@ -1,0 +1,75 @@
+10:03:39 | INFO: Data are loaded, start creating Blender stuff
+10:03:39 | INFO: Blender create Mesh node Plane.001
+10:03:42 | INFO: glTF import finished in 3.52s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\coast_rocks_02.fbx'
+export finished in 0.0656 sec.
+SCAN_READY {'asset': 'coast_rocks_02', 'triangles': 24000}
+10:04:02 | INFO: Data are loaded, start creating Blender stuff
+10:04:02 | INFO: Blender create Mesh node x-Boats-Dutch-medium-rigging-joined
+10:04:02 | INFO: Blender create Mesh node x-Boats-Dutch-medium-baseB-joined
+10:04:02 | INFO: Blender create Mesh node Plane.072
+10:04:02 | INFO: glTF import finished in 0.43s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\dutch_ship_medium.fbx'
+export finished in 0.1013 sec.
+SCAN_READY {'asset': 'dutch_ship_medium', 'triangles': 55547}
+10:04:03 | INFO: Data are loaded, start creating Blender stuff
+10:04:03 | INFO: Blender create Mesh node Plane.024
+10:04:03 | INFO: Blender create Mesh node Plane.044
+10:04:03 | INFO: Blender create Mesh node Plane.006
+10:04:03 | INFO: Blender create Mesh node Plane.059
+10:04:03 | INFO: glTF import finished in 0.21s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\fern_02.fbx'
+export finished in 0.0196 sec.
+SCAN_READY {'asset': 'fern_02', 'triangles': 6232}
+10:04:03 | INFO: Data are loaded, start creating Blender stuff
+10:04:03 | INFO: Blender create Mesh node Cylinder.001
+10:04:04 | INFO: Blender create Mesh node Cylinder.024
+10:04:04 | INFO: Blender create Mesh node Cylinder.026
+10:04:04 | INFO: Blender create Mesh node Cylinder.025
+10:04:04 | INFO: Blender create Mesh node BezierCurve.040
+10:04:04 | INFO: Blender create Mesh node Cylinder.006
+10:04:04 | INFO: Blender create Mesh node Cylinder.007
+10:04:04 | INFO: Blender create Mesh node Cylinder.009
+10:04:04 | INFO: Blender create Mesh node Cylinder.008
+10:04:04 | INFO: Blender create Mesh node BezierCurve.002
+10:04:04 | INFO: glTF import finished in 1.07s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\fire_hydrant.fbx'
+export finished in 0.1321 sec.
+SCAN_READY {'asset': 'fire_hydrant', 'triangles': 86316}
+10:04:05 | INFO: Data are loaded, start creating Blender stuff
+10:04:05 | INFO: Blender create Mesh node Folding_Chair_Wood
+10:04:05 | INFO: Blender create Mesh node Folding_Table_Wood.001
+10:04:05 | INFO: Blender create Mesh node Folding_Chair_Wood.001
+10:04:05 | INFO: glTF import finished in 0.22s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\outdoor_table_chair_set_01.fbx'
+export finished in 0.0253 sec.
+SCAN_READY {'asset': 'outdoor_table_chair_set_01', 'triangles': 9828}
+10:04:05 | INFO: Data are loaded, start creating Blender stuff
+10:04:06 | INFO: Blender create Mesh node Circle.010
+10:04:06 | INFO: glTF import finished in 0.54s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\shrub_01.fbx'
+export finished in 0.0461 sec.
+SCAN_READY {'asset': 'shrub_01', 'triangles': 18000}
+10:04:09 | INFO: Data are loaded, start creating Blender stuff
+10:04:09 | INFO: Blender create Mesh node street_lamp_01_post_mesh
+10:04:09 | INFO: glTF import finished in 0.15s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\street_lamp_01.fbx'
+export finished in 0.0499 sec.
+SCAN_READY {'asset': 'street_lamp_01', 'triangles': 23999}
+10:04:10 | INFO: Data are loaded, start creating Blender stuff
+10:04:10 | INFO: Blender create Mesh node Cube.003
+10:04:10 | INFO: glTF import finished in 0.13s
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\wooden_picnic_table.fbx'
+export finished in 0.0267 sec.
+SCAN_READY {'asset': 'wooden_picnic_table', 'triangles': 10210}
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

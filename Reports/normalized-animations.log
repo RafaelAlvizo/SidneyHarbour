@@ -1,0 +1,16 @@
+FBX version: 7400
+BAKED A_TPose 76
+BAKED Idle_Loop 76
+BAKED Walk_Loop 41
+BAKED Jog_Fwd_Loop 29
+BAKED Idle_Talking_Loop 89
+BAKED Sitting_Idle_Loop 51
+BAKED Sitting_Talking_Loop 89
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\City\\Animations\\Residents.fbx'
+export finished in 2.1156 sec.
+Info: Saved as "Residents_Animations.blend"
+NORMALIZED_ANIMATIONS_READY
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

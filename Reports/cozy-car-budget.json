@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sedan",
+    "length": 4.4,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1252
+  },
+  {
+    "id": "suv",
+    "length": 4.5,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1541
+  },
+  {
+    "id": "van",
+    "length": 4.8,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1294
+  },
+  {
+    "id": "delivery",
+    "length": 4.9,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1546
+  },
+  {
+    "id": "hatchback-sports",
+    "length": 3.9,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1298
+  },
+  {
+    "id": "sedan-sports",
+    "length": 4.5,
+    "source": "Kenney Car Kit CC0",
+    "vertices": 1255
+  }
+]

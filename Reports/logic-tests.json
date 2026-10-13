@@ -1,0 +1,21 @@
+{
+    "passed": 16,
+    "checks": [
+        "Unaffordable purchase leaves balance unchanged",
+        "Reject negative prices",
+        "Commission cannot be accepted twice",
+        "Missing materials cannot craft",
+        "Supply purchases deduct exactly once",
+        "Crafting consumes supplies exactly once",
+        "Delivery reward cannot be duplicated",
+        "Daily chore is claimed once",
+        "Rest refreshes chores",
+        "Unowned furniture cannot be placed",
+        "Placement consumes owned stock",
+        "Returning furniture does not duplicate it",
+        "Exact patchwork pattern accepted",
+        "Incorrect patchwork rejected",
+        "Save roundtrip preserves state",
+        "Damaged save recovers from backup"
+    ]
+}

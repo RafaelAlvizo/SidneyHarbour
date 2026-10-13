@@ -1,0 +1,208 @@
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Managed'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.012 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+<RI> Input initialized.
+D3D11 device created for Microsoft Media Foundation video decoding.
+The file 'D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/level0' is corrupted! Remove it and launch unity again!
+[Position out of bounds!]
+Crash!!!
+SymInit: Symbol-SearchPath: '.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Plugins\x86_64;D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Plugins;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\SidneyHarbor.exe:SidneyHarbor.exe (00007FF711A30000), size: 679936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FF8366C0000), size: 2519040 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FF835150000), size: 831488 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FF8338C0000), size: 4202496 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\UnityPlayer.dll:UnityPlayer.dll (00007FFFAC140000), size: 39858176 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\CRYPT32.dll:CRYPT32.dll (00007FF834060000), size: 1564672 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FF833F00000), size: 1359872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\Secur32.dll:Secur32.dll (00007FF8304C0000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\dwmapi.dll:dwmapi.dll (00007FF830930000), size: 192512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FF833E20000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FF835B30000), size: 1896448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FF834670000), size: 176128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FF834FB0000), size: 1679360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FF8342B0000), size: 1216512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\DSTORAGE.dll:DSTORAGE.dll (00007FFFD5100000), size: 217088 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 1.3.2506.2501
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FF833E50000), size: 667648 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FF835D10000), size: 3690496 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\VERSION.dll:VERSION.dll (00007FF82D210000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FF836560000), size: 1146880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FF834880000), size: 692224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 7.0.26100.9444
+C:\WINDOWS\System32\SHLWAPI.dll:SHLWAPI.dll (00007FF835220000), size: 417792 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FF834B10000), size: 4747264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\shcore.dll:shcore.dll (00007FF8344A0000), size: 1028096 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\SHELL32.dll:SHELL32.dll (00007FF835340000), size: 7962624 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\OLEAUT32.dll:OLEAUT32.dll (00007FF834A30000), size: 888832 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\IMM32.dll:IMM32.dll (00007FF836420000), size: 200704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\OPENGL32.dll:OPENGL32.dll (00007FFFBA7F0000), size: 1097728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\WINMM.dll:WINMM.dll (00007FF82D1D0000), size: 221184 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FF836460000), size: 770048 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\WS2_32.dll:WS2_32.dll (00007FF836130000), size: 524288 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FF835290000), size: 692224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL:IPHLPAPI.DLL (00007FF831FB0000), size: 208896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\WINHTTP.dll:WINHTTP.dll (00007FF829D40000), size: 1220608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\HID.DLL:HID.DLL (00007FF831C20000), size: 61440 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\bcrypt.dll:bcrypt.dll (00007FF8337B0000), size: 172032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\d3d11.dll:d3d11.dll (00007FF82F720000), size: 2490368 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\UIAutomationCore.DLL:UIAutomationCore.DLL (00007FF81DC50000), size: 4325376 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 7.2.26100.9278
+C:\WINDOWS\SYSTEM32\dxgi.dll:dxgi.dll (00007FF830760000), size: 1290240 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\GLU32.dll:GLU32.dll (00007FFFBA720000), size: 184320 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\powrprof.dll:powrprof.dll (00007FF8330E0000), size: 385024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.3912
+C:\WINDOWS\SYSTEM32\dxcore.dll:dxcore.dll (00007FF8308E0000), size: 278528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\SSPICLI.DLL:SSPICLI.DLL (00007FF832850000), size: 299008 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\UMPDC.dll:UMPDC.dll (00007FF833070000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\kernel.appcore.dll:kernel.appcore.dll (00007FF832590000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\bcryptPrimitives.dll:bcryptPrimitives.dll (00007FF833D60000), size: 704512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\system32\uxtheme.dll:uxtheme.dll (00007FF830660000), size: 688128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\MonoBleedingEdge\EmbedRuntime\mono-2.0-bdwgc.dll:mono-2.0-bdwgc.dll (00007FFF98D50000), size: 10760192 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\windows.storage.dll:windows.storage.dll (00007FF831360000), size: 9101312 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\profapi.dll:profapi.dll (00007FF8337E0000), size: 167936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\MSCTF.dll:MSCTF.dll (00007FF834700000), size: 1421312 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\directxdatabasehelper.dll:directxdatabasehelper.dll (00007FF82E220000), size: 385024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\cfgmgr32.dll:cfgmgr32.dll (00007FF833540000), size: 335872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\aticfx64.dll:aticfx64.dll (00007FF82D240000), size: 1814528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atiuxp64.dll:atiuxp64.dll (00007FF82CE00000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atidxx64.dll:atidxx64.dll (00007FF82AA60000), size: 32972800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\SYSTEM32\apphelp.dll:apphelp.dll (00007FF830410000), size: 651264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\amdihk64.dll:amdihk64.dll (00007FF829E70000), size: 217088 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.0.0.1788
+C:\WINDOWS\System32\clbcatq.dll:clbcatq.dll (00007FF8343E0000), size: 712704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2001.12.10941.16384
+C:\WINDOWS\System32\MMDevApi.dll:MMDevApi.dll (00007FF825E60000), size: 675840 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\DEVOBJ.dll:DEVOBJ.dll (00007FF833500000), size: 192512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\AUDIOSES.DLL:AUDIOSES.DLL (00007FF8255B0000), size: 1798144 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\resourcepolicyclient.dll:resourcepolicyclient.dll (00007FF830CB0000), size: 81920 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8115
+C:\WINDOWS\SYSTEM32\xinput1_3.dll:xinput1_3.dll (00007FF80F340000), size: 196608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26200.1
+C:\WINDOWS\SYSTEM32\dcomp.dll:dcomp.dll (00007FF82F990000), size: 2248704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\Microsoft.Internal.WarpPal.dll:Microsoft.Internal.WarpPal.dll (00007FF82E6C0000), size: 106496 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\system32\ApplicationTargetedFeatureDatabase.dll:ApplicationTargetedFeatureDatabase.dll (00007FF8180E0000), size: 380928 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\Windows\System32\twinapi.appcore.dll:twinapi.appcore.dll (00007FF82A000000), size: 2424832 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\Windows\System32\WinTypes.dll:WinTypes.dll (00007FF82DA10000), size: 1482752 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\textinputframework.dll:textinputframework.dll (00007FF817F90000), size: 1318912 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\dbghelp.dll:dbghelp.dll (00007FF830F20000), size: 2408448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9444
+
+========== OUTPUTTING STACK TRACE ==================
+
+0x00007FFFAD94CC68 (UnityPlayer) UnityMain
+0x00007FFFAD94D33A (UnityPlayer) UnityMain
+SymInit: Symbol-SearchPath: '.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Plugins\x86_64;D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Plugins;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\SidneyHarbor.exe:SidneyHarbor.exe (00007FF711A30000), size: 679936 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\SidneyHarbor.exe', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FF8366C0000), size: 2519040 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\ntdll.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FF835150000), size: 831488 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\KERNEL32.DLL', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FF8338C0000), size: 4202496 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\KERNELBASE.dll', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\UnityPlayer.dll:UnityPlayer.dll (00007FFFAC140000), size: 39858176 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\UnityPlayer.dll', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\CRYPT32.dll:CRYPT32.dll (00007FF834060000), size: 1564672 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\CRYPT32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FF833F00000), size: 1359872 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\ucrtbase.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\Secur32.dll:Secur32.dll (00007FF8304C0000), size: 53248 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\Secur32.dll', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\dwmapi.dll:dwmapi.dll (00007FF830930000), size: 192512 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\dwmapi.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FF833E20000), size: 159744 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\win32u.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FF835B30000), size: 1896448 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\USER32.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FF834670000), size: 176128 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\GDI32.dll', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FF834FB0000), size: 1679360 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\ole32.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FF8342B0000), size: 1216512 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\gdi32full.dll', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\DSTORAGE.dll:DSTORAGE.dll (00007FFFD5100000), size: 217088 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\DSTORAGE.dll', fileVersion: 1.3.2506.2501
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FF833E50000), size: 667648 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\msvcp_win.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FF835D10000), size: 3690496 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\combase.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\VERSION.dll:VERSION.dll (00007FF82D210000), size: 45056 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\VERSION.dll', fileVersion: 10.0.26100.1150
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FF836560000), size: 1146880 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\RPCRT4.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FF834880000), size: 692224 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\msvcrt.dll', fileVersion: 7.0.26100.9444
+C:\WINDOWS\System32\SHLWAPI.dll:SHLWAPI.dll (00007FF835220000), size: 417792 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\SHLWAPI.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FF834B10000), size: 4747264 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\SETUPAPI.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\shcore.dll:shcore.dll (00007FF8344A0000), size: 1028096 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\shcore.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\SHELL32.dll:SHELL32.dll (00007FF835340000), size: 7962624 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\SHELL32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\OLEAUT32.dll:OLEAUT32.dll (00007FF834A30000), size: 888832 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\OLEAUT32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\IMM32.dll:IMM32.dll (00007FF836420000), size: 200704 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\IMM32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\OPENGL32.dll:OPENGL32.dll (00007FFFBA7F0000), size: 1097728 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\OPENGL32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\WINMM.dll:WINMM.dll (00007FF82D1D0000), size: 221184 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\WINMM.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FF836460000), size: 770048 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\ADVAPI32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\WS2_32.dll:WS2_32.dll (00007FF836130000), size: 524288 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\WS2_32.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FF835290000), size: 692224 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\sechost.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL:IPHLPAPI.DLL (00007FF831FB0000), size: 208896 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\WINHTTP.dll:WINHTTP.dll (00007FF829D40000), size: 1220608 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\WINHTTP.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\HID.DLL:HID.DLL (00007FF831C20000), size: 61440 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\HID.DLL', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\bcrypt.dll:bcrypt.dll (00007FF8337B0000), size: 172032 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\bcrypt.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\d3d11.dll:d3d11.dll (00007FF82F720000), size: 2490368 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\d3d11.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\UIAutomationCore.DLL:UIAutomationCore.DLL (00007FF81DC50000), size: 4325376 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\UIAutomationCore.DLL', fileVersion: 7.2.26100.9278
+C:\WINDOWS\SYSTEM32\dxgi.dll:dxgi.dll (00007FF830760000), size: 1290240 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\dxgi.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\GLU32.dll:GLU32.dll (00007FFFBA720000), size: 184320 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\GLU32.dll', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\powrprof.dll:powrprof.dll (00007FF8330E0000), size: 385024 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\powrprof.dll', fileVersion: 10.0.26100.3912
+C:\WINDOWS\SYSTEM32\dxcore.dll:dxcore.dll (00007FF8308E0000), size: 278528 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\dxcore.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\SSPICLI.DLL:SSPICLI.DLL (00007FF832850000), size: 299008 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\SSPICLI.DLL', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\UMPDC.dll:UMPDC.dll (00007FF833070000), size: 86016 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\UMPDC.dll', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\kernel.appcore.dll:kernel.appcore.dll (00007FF832590000), size: 110592 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\kernel.appcore.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\bcryptPrimitives.dll:bcryptPrimitives.dll (00007FF833D60000), size: 704512 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\bcryptPrimitives.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\system32\uxtheme.dll:uxtheme.dll (00007FF830660000), size: 688128 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\system32\uxtheme.dll', fileVersion: 10.0.26100.9444
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\MonoBleedingEdge\EmbedRuntime\mono-2.0-bdwgc.dll:mono-2.0-bdwgc.dll (00007FFF98D50000), size: 10760192 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\Windows\MonoBleedingEdge\EmbedRuntime\mono-2.0-bdwgc.dll'
+C:\WINDOWS\SYSTEM32\windows.storage.dll:windows.storage.dll (00007FF831360000), size: 9101312 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\windows.storage.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\profapi.dll:profapi.dll (00007FF8337E0000), size: 167936 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\SYSTEM32\profapi.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\MSCTF.dll:MSCTF.dll (00007FF834700000), size: 1421312 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\MSCTF.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\directxdatabasehelper.dll:directxdatabasehelper.dll (00007FF82E220000), size: 385024 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\SYSTEM32\directxdatabasehelper.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\cfgmgr32.dll:cfgmgr32.dll (00007FF833540000), size: 335872 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\cfgmgr32.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\aticfx64.dll:aticfx64.dll (00007FF82D240000), size: 1814528 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\aticfx64.dll', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atiuxp64.dll:atiuxp64.dll (00007FF82CE00000), size: 233472 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atiuxp64.dll', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atidxx64.dll:atidxx64.dll (00007FF82AA60000), size: 32972800 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atidxx64.dll', fileVersion: 31.0.21925.1001
+C:\WINDOWS\SYSTEM32\apphelp.dll:apphelp.dll (00007FF830410000), size: 651264 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\apphelp.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\amdihk64.dll:amdihk64.dll (00007FF829E70000), size: 217088 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\amdihk64.dll', fileVersion: 2.0.0.1788
+C:\WINDOWS\System32\clbcatq.dll:clbcatq.dll (00007FF8343E0000), size: 712704 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\clbcatq.dll', fileVersion: 2001.12.10941.16384
+C:\WINDOWS\System32\MMDevApi.dll:MMDevApi.dll (00007FF825E60000), size: 675840 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\MMDevApi.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\System32\DEVOBJ.dll:DEVOBJ.dll (00007FF833500000), size: 192512 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\DEVOBJ.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\AUDIOSES.DLL:AUDIOSES.DLL (00007FF8255B0000), size: 1798144 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\AUDIOSES.DLL', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\resourcepolicyclient.dll:resourcepolicyclient.dll (00007FF830CB0000), size: 81920 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\resourcepolicyclient.dll', fileVersion: 10.0.26100.8115
+C:\WINDOWS\SYSTEM32\xinput1_3.dll:xinput1_3.dll (00007FF80F340000), size: 196608 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\xinput1_3.dll', fileVersion: 10.0.26200.1
+C:\WINDOWS\SYSTEM32\dcomp.dll:dcomp.dll (00007FF82F990000), size: 2248704 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\dcomp.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\Microsoft.Internal.WarpPal.dll:Microsoft.Internal.WarpPal.dll (00007FF82E6C0000), size: 106496 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\Microsoft.Internal.WarpPal.dll'
+C:\WINDOWS\system32\ApplicationTargetedFeatureDatabase.dll:ApplicationTargetedFeatureDatabase.dll (00007FF8180E0000), size: 380928 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\system32\ApplicationTargetedFeatureDatabase.dll', fileVersion: 10.0.26100.9444
+C:\Windows\System32\twinapi.appcore.dll:twinapi.appcore.dll (00007FF82A000000), size: 2424832 (result: 0), SymType: '-exported-', PDB: 'C:\Windows\System32\twinapi.appcore.dll', fileVersion: 10.0.26100.9444
+C:\Windows\System32\WinTypes.dll:WinTypes.dll (00007FF82DA10000), size: 1482752 (result: 0), SymType: '-exported-', PDB: 'C:\Windows\System32\WinTypes.dll', fileVersion: 10.0.26100.9444
+C:\WINDOWS\SYSTEM32\textinputframework.dll:textinputframework.dll (00007FF817F90000), size: 1318912 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\textinputframework.dll', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\dbghelp.dll:dbghelp.dll (00007FF830F20000), size: 2408448 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\dbghelp.dll', fileVersion: 10.0.26100.9444
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFFAC1C0F11)
+0x00007FFFAC1C0F11 (UnityPlayer) (function-name not available)
+0x00007FFFAD60C63B (UnityPlayer) UnityMain
+0x00007FFFAD60C0E5 (UnityPlayer) UnityMain
+0x00007FFFAD48BB2C (UnityPlayer) UnityMain
+0x00007FFFAD47AE7C (UnityPlayer) UnityMain
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFFAC572CBA)
+0x00007FFFAC572CBA (UnityPlayer) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFFAC572C09)
+0x00007FFFAC572C09 (UnityPlayer) (function-name not available)
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFFAC56DC15)
+0x00007FFFAC56DC15 (UnityPlayer) (function-name not available)
+0x00007FFFAD45D603 (UnityPlayer) UnityMain
+0x00007FFFAD43D824 (UnityPlayer) UnityMain
+0x00007FFFAD4B3B14 (UnityPlayer) UnityMain
+0x00007FFFAD4269DC (UnityPlayer) UnityMain
+0x00007FFFAD4354C9 (UnityPlayer) UnityMain
+0x00007FFFAD4360E2 (UnityPlayer) UnityMain
+0x00007FFFAD61A4EE (UnityPlayer) UnityMain
+0x00007FFFAD61D303 (UnityPlayer) UnityMain
+0x00007FFFAD61CCD9 (UnityPlayer) UnityMain
+0x00007FFFAD96BF6D (UnityPlayer) UnityMain
+0x00007FF83517CD87 (KERNEL32) BaseThreadInitThunk
+0x00007FF83676CAEC (ntdll) RtlUserThreadStart
+
+========== END OF STACKTRACE ===========
+
+A crash has been intercepted by the crash handler. For call stack and other details, see the latest crash report generated in:
+ * C:/Users/RAFAEL~1/AppData/Local/Temp/SidneyHarbor/Sidney Harbor/Crashes

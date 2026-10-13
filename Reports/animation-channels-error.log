@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\inspect_animation_channels.py", line 6, in <module>
+    print('ACTION',a.name,'SLOTS',[(s.identifier,s.name) for s in a.slots],flush=True)
+                                                 ^^^^^^
+AttributeError: 'ActionSlot' object has no attribute 'name'

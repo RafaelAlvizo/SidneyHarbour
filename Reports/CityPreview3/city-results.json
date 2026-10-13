@@ -1,0 +1,46 @@
+{
+    "checks": [
+        "Town contains walkers, seated residents and conversation pairs",
+        "Two traffic lanes have eight vehicles",
+        "Player has a valid animation rig",
+        "All residents have valid animation rigs",
+        "Pedestrians travel along their sidewalk routes",
+        "Traffic moves along both routes",
+        "Third-person view pulls camera behind the player",
+        "Neighbor can be reached through normal interaction ray",
+        "Conversation clip animates the resident skeleton",
+        "Fresh market has an accessible counter",
+        "Market purchases supply picnic ingredients",
+        "Cooking consumes ingredients and creates a picnic",
+        "Cooking cannot duplicate a picnic without ingredients",
+        "Neighborhood errand pays exactly once",
+        "Traffic yields to the player instead of driving through them",
+        "Traffic resumes when its path is clear",
+        "Third-person camera retracts against cottage walls",
+        "New district position, camera preference and errand survive saving"
+    ],
+    "errors": [],
+    "residents": 41,
+    "vehicles": 8,
+    "gpu": "Radeon RX 580 Series",
+    "resolution": "1600x900",
+    "averageFPS": 107.59336853027344,
+    "p95Milliseconds": 11.352996826171875,
+    "benchmarks": [
+        {
+            "district": "Harbour Avenue",
+            "averageFPS": 94.46603393554688,
+            "p95Milliseconds": 11.451502799987793
+        },
+        {
+            "district": "Jacaranda Green",
+            "averageFPS": 135.77713012695313,
+            "p95Milliseconds": 7.8678998947143555
+        },
+        {
+            "district": "Original quay",
+            "averageFPS": 92.54910278320313,
+            "p95Milliseconds": 11.867304801940918
+        }
+    ]
+}

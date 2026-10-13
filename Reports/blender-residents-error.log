@@ -1,0 +1,2 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\build_residents.py:12: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(name);m.diffuse_color=(*color,1);m.use_nodes=True;m.node_tree.nodes.get('Principled BSDF').inputs['Base Color'].default_value=(*color,1);return m

@@ -1,0 +1,2 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\build_art.py:13: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m=bpy.data.materials.new(n); m.diffuse_color=c; m.use_nodes=True

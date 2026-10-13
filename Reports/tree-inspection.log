@@ -1,0 +1,8 @@
+09:12:24 | INFO: Data are loaded, start creating Blender stuff
+09:12:24 | INFO: Blender create Mesh node tree.016
+09:12:53 | INFO: glTF import finished in 28.56s
+TREE_MESH jacaranda_tree_LOD0 3680496 3863832 ['jacaranda_tree_branches', 'jacaranda_tree_trunk', 'jacaranda_tree_leaves'] [24.417049407958984, 19.15457534790039, 19.468875885009766]
+LEAF_COMPONENTS 149303 SIZES [(20, 29868), (28, 25841), (12, 25838), (25, 17257), (21, 12991), (17, 8663), (30, 8284), (49, 4672), (33, 4548), (37, 4336), (23, 4327), (22, 288), (18, 201), (27, 124), (44, 121), (98, 107), (55, 92), (90, 88), (36, 86), (45, 82)]
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

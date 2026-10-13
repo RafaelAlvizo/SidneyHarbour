@@ -1,0 +1,29 @@
+{
+    "passed": 19,
+    "checks": [
+        "Mailbox is reachable by interaction ray",
+        "Welcome gift paid once",
+        "Welcome gift duplicate rejected",
+        "Noticeboard reachable by ray",
+        "Fabric shop reachable by ray",
+        "Commission supplies purchased",
+        "Cottage door can be walked through with collision",
+        "Sewing desk reachable by ray",
+        "Incomplete pattern rejected",
+        "Complete patchwork advances to sewing",
+        "Sewing completes quilt and consumes materials",
+        "Finished quilt delivered for coins",
+        "Furniture shop reachable by ray",
+        "Furniture accepts clear floor",
+        "Furniture keeps front doorway clear",
+        "Furniture cannot leave cottage bounds",
+        "Owned rug placement changes inventory",
+        "Cannot place a second copy without owning it",
+        "Full gameplay progress survives save reload"
+    ],
+    "errors": [],
+    "averageFPS": 294.02593994140625,
+    "p95Milliseconds": 4.162599563598633,
+    "gpu": "Radeon RX 580 Series",
+    "resolution": "1600x900"
+}

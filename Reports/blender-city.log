@@ -1,0 +1,53 @@
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\terrace_stucco.fbx'
+export finished in 0.0475 sec.
+CITY_ART terrace_stucco 13600
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\terrace_brick.fbx'
+export finished in 0.0478 sec.
+CITY_ART terrace_brick 13600
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\townhouse.fbx'
+export finished in 0.0398 sec.
+CITY_ART townhouse 10414
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\shopfront.fbx'
+export finished in 0.0441 sec.
+CITY_ART shopfront 12628
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\warehouse.fbx'
+export finished in 0.0434 sec.
+CITY_ART warehouse 12628
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\harbor_sedan.fbx'
+export finished in 0.0178 sec.
+CITY_ART harbor_sedan 2564
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\harbor_van.fbx'
+export finished in 0.0190 sec.
+CITY_ART harbor_van 2529
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\park_gazebo.fbx'
+export finished in 0.0241 sec.
+CITY_ART park_gazebo 6808
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\park_fountain.fbx'
+export finished in 0.0115 sec.
+CITY_ART park_fountain 2382
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\bus_shelter.fbx'
+export finished in 0.0082 sec.
+CITY_ART bus_shelter 324
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\market_stall.fbx'
+export finished in 0.0115 sec.
+CITY_ART market_stall 1944
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\City\\public_bench.fbx'
+export finished in 0.0096 sec.
+CITY_ART public_bench 1296
+Info: Saved as "SidneyHarbor_City.blend"
+CITY_SOURCE_READY
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

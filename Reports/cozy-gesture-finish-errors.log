@@ -1,0 +1,2 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\build_cozy_characters.py:13: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  action=bpy.data.actions.new(gesture);rig.animation_data.action=action;targets=[]

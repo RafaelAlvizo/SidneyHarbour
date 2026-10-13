@@ -1,0 +1,130 @@
+{
+  "materials": [
+    {
+      "name": "coast_rocks_02",
+      "diff": "coast_rocks_02_diff_1k.jpg",
+      "normal": "coast_rocks_02_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "dutch_ship_medium_rigging",
+      "diff": "dutch_ship_medium_rigging_diff_1k.jpg",
+      "normal": "dutch_ship_medium_rigging_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "dutch_ship_medium_hull",
+      "diff": "dutch_ship_medium_hull_diff_1k.jpg",
+      "normal": "dutch_ship_medium_hull_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "dutch_ship_medium_sails",
+      "diff": "dutch_ship_medium_sails_diff_1k.jpg",
+      "normal": "dutch_ship_medium_sails_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "fern_02",
+      "diff": "fern_02_diff_1k.jpg",
+      "normal": "fern_02_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "fire_hydrant",
+      "diff": "fire_hydrant_diff_1k.jpg",
+      "normal": "fire_hydrant_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "fire_hydrant_aged",
+      "diff": "fire_hydrant_aged_diff_1k.jpg",
+      "normal": "fire_hydrant_aged_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "outdoor_table_chair_set_01_chair",
+      "diff": "outdoor_table_chair_set_01_chair_diff_1k.jpg",
+      "normal": "outdoor_table_chair_set_01_chair_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "outdoor_table_chair_set_01_table",
+      "diff": "outdoor_table_chair_set_01_table_diff_1k.jpg",
+      "normal": "outdoor_table_chair_set_01_table_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "shrub_01",
+      "diff": "shrub_01_diff_1k.jpg",
+      "normal": "shrub_01_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "street_lamp_01",
+      "diff": "street_lamp_01_diff_1k.jpg",
+      "normal": "street_lamp_01_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "street_lamp_01_glass",
+      "diff": "street_lamp_01_diff_1k.jpg",
+      "normal": "street_lamp_01_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "street_lamp_01_bulb",
+      "diff": "street_lamp_01_diff_1k.jpg",
+      "normal": "street_lamp_01_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "wooden_picnic_table_bottom",
+      "diff": "wooden_picnic_table_bottom_diff_1k.jpg",
+      "normal": "wooden_picnic_table_bottom_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "wooden_picnic_table_table",
+      "diff": "wooden_picnic_table_top_diff_1k.jpg",
+      "normal": "wooden_picnic_table_top_nor_gl_1k.jpg",
+      "alpha": "",
+      "cutout": false
+    },
+    {
+      "name": "flower_gazania",
+      "diff": "flower_gazania_diff_1k.jpg",
+      "normal": "flower_gazania_nor_gl_1k.jpg",
+      "alpha": "flower_gazania_alpha_1k.png",
+      "cutout": true
+    },
+    {
+      "name": "flower_ursinia",
+      "diff": "flower_ursinia_diff_1k.jpg",
+      "normal": "flower_ursinia_nor_gl_1k.jpg",
+      "alpha": "flower_ursinia_alpha_1k.png",
+      "cutout": true
+    },
+    {
+      "name": "periwinkle_plant",
+      "diff": "periwinkle_plant_diff_1k.jpg",
+      "normal": "periwinkle_plant_nor_gl_1k.jpg",
+      "alpha": "periwinkle_plant_alpha_1k.png",
+      "cutout": true
+    }
+  ]
+}

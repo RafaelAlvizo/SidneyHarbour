@@ -1,0 +1,4 @@
+{
+    "checksum": "pyzQxKDdbUepBukO+L49D8iz2QOLOx5+R7hAZGz2ssk=",
+    "payload": "{\"version\":1,\"coins\":170,\"day\":1,\"commissions\":1,\"welcomeRead\":true,\"accepted\":false,\"quiltReady\":false,\"firstDelivered\":true,\"firstDecorated\":true,\"stock\":[{\"id\":\"linen\",\"count\":0},{\"id\":\"thread\",\"count\":0},{\"id\":\"rug\",\"count\":0},{\"id\":\"plant\",\"count\":0}],\"furniture\":[{\"guid\":\"6446d20b2e704e028be56eb05111c697\",\"item\":\"rug\",\"position\":{\"x\":-18.399999618530273,\"y\":0.1850000023841858,\"z\":-7.099999904632568},\"yaw\":0.0},{\"guid\":\"c57403a40a0540838cb1cfbf00e95653\",\"item\":\"plant\",\"position\":{\"x\":-17.899999618530273,\"y\":0.1850000023841858,\"z\":-8.300000190734863},\"yaw\":0.0}],\"chores\":[],\"position\":{\"x\":4.0,\"y\":0.10499973595142365,\"z\":28.0},\"yaw\":-155.1164093017578,\"pitch\":6.081645965576172,\"volume\":0.6000000238418579,\"sensitivity\":1.5,\"quality\":1,\"reduceMotion\":false}"
+}

@@ -1,0 +1,70 @@
+{
+  "verifiedUtc": "2026-10-08T21:25:55.183099+00:00",
+  "version": "0.3.0",
+  "cityChecks": 18,
+  "cityBenchmarks": [
+    {
+      "district": "Beacon Avenue",
+      "averageFPS": 91.18034362792969,
+      "p95Milliseconds": 12.6380033493042
+    },
+    {
+      "district": "Beacon Green",
+      "averageFPS": 135.2218017578125,
+      "p95Milliseconds": 7.825198650360107
+    },
+    {
+      "district": "Original quay",
+      "averageFPS": 89.59151458740234,
+      "p95Milliseconds": 12.454095840454102
+    }
+  ],
+  "logicChecks": 16,
+  "renderedGameplayChecks": 20,
+  "realKeyboardMouseChecks": 38,
+  "totalPassed": 217,
+  "buildErrors": 0,
+  "buildWarnings": 0,
+  "runtimeFailures": [],
+  "benchmark": {
+    "scene": "Stationary view from the old pier toward Willow Lane; Quality preset, uncapped, 15-second sample after warmup",
+    "resolution": "1600x900",
+    "gpu": "Radeon RX 580 Series",
+    "averageFPS": 90.7928237915039,
+    "p95Milliseconds": 12.471400260925293
+  },
+  "inputTestResolution": "1280x720",
+  "assemblySha256": "a6b449cd9589edb8c7d6852fad29a1ca07d62a21530282b03a1e44855ff8d3df",
+  "package": {
+    "archive": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Builds\\SidneyHarbor-Windows.zip",
+    "bytes": 318053516,
+    "sha256": "9e3a61c96815c6bafb45700d40854ce0069ab947a524701c764282bfc0bb2d4b",
+    "playerBytes": 634342034
+  },
+  "packageCRC": "Passed",
+  "cozyChecks": 125,
+  "cozyBenchmarks": [
+    {
+      "place": "Flower promenade",
+      "averageFPS": 99.27521514892578,
+      "p95Milliseconds": 11.229300498962402
+    },
+    {
+      "place": "Beacon shops",
+      "averageFPS": 148.24032592773438,
+      "p95Milliseconds": 7.785898685455322
+    },
+    {
+      "place": "Caf\u00e9 interior",
+      "averageFPS": 151.08895874023438,
+      "p95Milliseconds": 6.946499347686768
+    },
+    {
+      "place": "Residential avenue",
+      "averageFPS": 147.30169677734375,
+      "p95Milliseconds": 7.621003150939941
+    }
+  ],
+  "shops": 17,
+  "residents": 41
+}

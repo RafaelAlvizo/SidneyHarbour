@@ -1,0 +1,25 @@
+FBX version: 7700
+CAR wheel-front-right MESH [0.3500000536441803, 0.6000000238418579, 0.6000000238418579] [0.0, -0.0, 0.0]
+MATS [('colormap', [1.0, 1.0, 1.0, 1.0])]
+BOUNDS [(-30.000009536743164, 5.0), (-30.000001907348633, 30.000001907348633), (-30.000001907348633, 30.000001907348633)]
+NODES [('Principled BSDF', ''), ('Material Output', ''), ('Normal Map', ''), ('Image Texture', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png'), ('Image Texture.001', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png')]
+CAR body MESH [1.5, 1.149999976158142, 2.549999952316284] [0.0, -0.0, 0.0]
+MATS [('colormap', [1.0, 1.0, 1.0, 1.0])]
+BOUNDS [(-75.0, 75.0), (0.0, 115.0), (-127.5, 127.5)]
+NODES [('Principled BSDF', ''), ('Material Output', ''), ('Normal Map', ''), ('Image Texture', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png'), ('Image Texture.001', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png')]
+CAR wheel-back-left MESH [0.3500000536441803, 0.6000000238418579, 0.6000000238418579] [0.0, -0.0, 0.0]
+MATS [('colormap', [1.0, 1.0, 1.0, 1.0])]
+BOUNDS [(-5.0, 30.000009536743164), (-30.000001907348633, 30.000001907348633), (-30.000001907348633, 30.000001907348633)]
+NODES [('Principled BSDF', ''), ('Material Output', ''), ('Normal Map', ''), ('Image Texture', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png'), ('Image Texture.001', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png')]
+CAR wheel-back-right MESH [0.3500000536441803, 0.6000000238418579, 0.6000000238418579] [0.0, -0.0, 0.0]
+MATS [('colormap', [1.0, 1.0, 1.0, 1.0])]
+BOUNDS [(-30.000009536743164, 5.0), (-30.000001907348633, 30.000001907348633), (-30.000001907348633, 30.000001907348633)]
+NODES [('Principled BSDF', ''), ('Material Output', ''), ('Normal Map', ''), ('Image Texture', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png'), ('Image Texture.001', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png')]
+CAR wheel-front-left MESH [0.3500000536441803, 0.6000000238418579, 0.6000000238418579] [0.0, -0.0, 0.0]
+MATS [('colormap', [1.0, 1.0, 1.0, 1.0])]
+BOUNDS [(-5.0, 30.000009536743164), (-30.000001907348633, 30.000001907348633), (-30.000001907348633, 30.000001907348633)]
+NODES [('Principled BSDF', ''), ('Material Output', ''), ('Normal Map', ''), ('Image Texture', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png'), ('Image Texture.001', 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\City\\Kenney\\Models\\FBX format\\Textures\\colormap.png')]
+CAR sedan EMPTY [0.0, 0.0, 0.0] [1.570796251296997, -0.0, 0.0]
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

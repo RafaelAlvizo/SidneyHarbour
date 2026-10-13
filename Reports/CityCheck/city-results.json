@@ -1,0 +1,46 @@
+{
+    "checks": [
+        "Town contains walkers, seated residents and conversation pairs",
+        "Two traffic lanes have eight vehicles",
+        "Player has a valid animation rig",
+        "All residents have valid animation rigs",
+        "Pedestrians travel along their sidewalk routes",
+        "Traffic moves along both routes",
+        "Third-person view pulls camera behind the player in open space",
+        "Neighbor can be reached through normal interaction ray",
+        "Conversation clip animates the resident skeleton",
+        "Fresh market has an accessible counter",
+        "Market purchases supply picnic ingredients",
+        "Cooking consumes ingredients and creates a picnic",
+        "Cooking cannot duplicate a picnic without ingredients",
+        "Neighborhood errand pays exactly once",
+        "Traffic yields to the player instead of driving through them",
+        "Traffic resumes when its path is clear",
+        "Third-person camera retracts against cottage walls",
+        "New district position, camera preference and errand survive saving"
+    ],
+    "errors": [],
+    "residents": 41,
+    "vehicles": 8,
+    "gpu": "Radeon RX 580 Series",
+    "resolution": "1600x900",
+    "averageFPS": 105.32711791992188,
+    "p95Milliseconds": 12.256200790405273,
+    "benchmarks": [
+        {
+            "district": "Beacon Avenue",
+            "averageFPS": 91.18034362792969,
+            "p95Milliseconds": 12.6380033493042
+        },
+        {
+            "district": "Beacon Green",
+            "averageFPS": 135.2218017578125,
+            "p95Milliseconds": 7.825198650360107
+        },
+        {
+            "district": "Original quay",
+            "averageFPS": 89.59151458740234,
+            "p95Milliseconds": 12.454095840454102
+        }
+    ]
+}

@@ -1,0 +1,97 @@
+[
+  {
+    "asset": "white_plaster_02",
+    "source": "https://polyhaven.com/a/white_plaster_02",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "Assets\\Harbor\\Textures\\white_plaster_02_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_diff_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\white_plaster_02_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_nor_gl_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\white_plaster_02_Rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_plaster_02/white_plaster_02_rough_1k.jpg"
+      }
+    ]
+  },
+  {
+    "asset": "red_brick_03",
+    "source": "https://polyhaven.com/a/red_brick_03",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "Assets\\Harbor\\Textures\\red_brick_03_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\red_brick_03_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_nor_gl_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\red_brick_03_Rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_rough_1k.jpg"
+      }
+    ]
+  },
+  {
+    "asset": "cobblestone_floor_08",
+    "source": "https://polyhaven.com/a/cobblestone_floor_08",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "Assets\\Harbor\\Textures\\cobblestone_floor_08_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_diff_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\cobblestone_floor_08_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_nor_gl_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\cobblestone_floor_08_Rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cobblestone_floor_08/cobblestone_floor_08_rough_1k.jpg"
+      }
+    ]
+  },
+  {
+    "asset": "wood_floor_deck",
+    "source": "https://polyhaven.com/a/wood_floor_deck",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "Assets\\Harbor\\Textures\\wood_floor_deck_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_deck/wood_floor_deck_diff_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\wood_floor_deck_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_deck/wood_floor_deck_nor_gl_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\wood_floor_deck_Rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_deck/wood_floor_deck_rough_1k.jpg"
+      }
+    ]
+  },
+  {
+    "asset": "denim_fabric",
+    "source": "https://polyhaven.com/a/denim_fabric",
+    "license": "CC0-1.0",
+    "files": [
+      {
+        "file": "Assets\\Harbor\\Textures\\denim_fabric_Diffuse.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric/denim_fabric_diff_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\denim_fabric_nor_gl.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric/denim_fabric_nor_gl_1k.jpg"
+      },
+      {
+        "file": "Assets\\Harbor\\Textures\\denim_fabric_Rough.jpg",
+        "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/denim_fabric/denim_fabric_rough_1k.jpg"
+      }
+    ]
+  }
+]

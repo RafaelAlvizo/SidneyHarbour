@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b65609942edf05246a89c3a7bef092f2, type: 3}
+  m_Name: HarborStyles
+  m_EditorClassIdentifier: Assembly-CSharp::SidneyHarbor.HarborStyleLibrary
+  characters:
+  - {fileID: 919132149155446097, guid: 453fd12173e487c42b3665a5f68b9904, type: 3}
+  - {fileID: 919132149155446097, guid: c6f0476b224382946ab5a668096a1cac, type: 3}
+  - {fileID: 919132149155446097, guid: c3aa2f02c314b1a4ab35e2e0c54d3f9d, type: 3}
+  - {fileID: 919132149155446097, guid: b0ce978a0cbc27144b93c86e6041efc7, type: 3}
+  - {fileID: 919132149155446097, guid: 4dde92ba6f577c54e81238205f44f63a, type: 3}
+  - {fileID: 919132149155446097, guid: 169f1dd7d9b828d429276f1f1da46d40, type: 3}
+  controllers:
+  - {fileID: 9100000, guid: d04e32ed08f6af84eb57e2b7e1e65c34, type: 2}
+  - {fileID: 9100000, guid: 34e1788790b67e848a6f407b73b34848, type: 2}
+  - {fileID: 9100000, guid: 1bf20749acdc1e74fbc734673b5a624e, type: 2}
+  - {fileID: 9100000, guid: 0a19fb0a1ae97ae4a8a0a79bb4b0dcf6, type: 2}
+  - {fileID: 9100000, guid: e916cfeaea45b20428024345cecc921b, type: 2}
+  - {fileID: 9100000, guid: 00d3db7d02b422e468b0a8b20df193f9, type: 2}
+  shirts:
+  - {fileID: 2100000, guid: 6b83122be8f2fa34d9d6f9ae73623796, type: 2}
+  - {fileID: 2100000, guid: cdb55573a4f427a42abc2dd4cc99d28c, type: 2}
+  - {fileID: 2100000, guid: 2a23d51ce1c2c0a46b3941532e23aed3, type: 2}
+  - {fileID: 2100000, guid: e2b0f5f230cca1f4683b1a34b1543acd, type: 2}
+  - {fileID: 2100000, guid: 3aa06d1df33074348905379baf150e6d, type: 2}
+  - {fileID: 2100000, guid: 2f9e5847f1126b546b099c97c64cc925, type: 2}
+  - {fileID: 2100000, guid: 492d0735672878f4892232d015f7d58d, type: 2}
+  - {fileID: 2100000, guid: 592d49b9657521e4590f23b1ff716dbc, type: 2}
+  trousers:
+  - {fileID: 2100000, guid: ee51fb576dc970548953b67faa3ef861, type: 2}
+  - {fileID: 2100000, guid: c1d06b3bab8835341bb252cbc880cccf, type: 2}
+  - {fileID: 2100000, guid: 172694a3b9dab6246b87121e6d9a9507, type: 2}
+  - {fileID: 2100000, guid: 7b032cc127967ba40912df4552120be3, type: 2}
+  maleSkin:
+  - {fileID: 2100000, guid: a79c3a137e8aea54a8f92725a929c922, type: 2}
+  - {fileID: 2100000, guid: 929aa7c1607b51741ade42553f6ef3a0, type: 2}
+  - {fileID: 2100000, guid: 2352ed4e81123e74e8b459f2209279e6, type: 2}
+  - {fileID: 2100000, guid: ce9eca2690771014abe281d0b33755f0, type: 2}
+  femaleSkin:
+  - {fileID: 2100000, guid: 75fcaa348e66a874bbdfe3523bb9f838, type: 2}
+  - {fileID: 2100000, guid: f55da654245cdf04983b5baf6d57f24e, type: 2}
+  - {fileID: 2100000, guid: 0e6e5117136578b4d924b87c4e456aa4, type: 2}
+  - {fileID: 2100000, guid: 0e820687128d55f4385c1982147ee893, type: 2}
+  hair:
+  - {fileID: 2100000, guid: ae1849eb7f9991445a72b4e52dbb787e, type: 2}
+  - {fileID: 2100000, guid: 2e10879ee222bf84b942a8d69c3a8c11, type: 2}
+  - {fileID: 2100000, guid: 603797f3ca41c074ca4f43c40ea3ccd0, type: 2}
+  - {fileID: 2100000, guid: 3af3522e136cb984482e95a482ef05f0, type: 2}
+  - {fileID: 2100000, guid: 8334afc1d4a9fa943af1910589a34fb4, type: 2}
+  - {fileID: 2100000, guid: 8cd86be119bc8e84c966f78f71bb9410, type: 2}

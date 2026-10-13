@@ -1,0 +1,2 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\convert_city_scans.py:18: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  if material.use_nodes:

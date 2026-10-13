@@ -1,0 +1,58 @@
+{
+  "materials": [
+    {
+      "name": "jacaranda_tree_branches",
+      "diff": "jacaranda_tree_branches_diff_1k.jpg",
+      "normal": "jacaranda_tree_branches_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "jacaranda_tree_trunk",
+      "diff": "jacaranda_tree_trunk_diff_1k.jpg",
+      "normal": "jacaranda_tree_trunk_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "jacaranda_tree_leaves",
+      "diff": "jacaranda_tree_leaves_diff_1k.jpg",
+      "normal": "jacaranda_tree_leaves_nor_gl_1k.jpg",
+      "cutout": true
+    },
+    {
+      "name": "mid_century_lounge_chair",
+      "diff": "mid_century_lounge_chair_diff_1k.jpg",
+      "normal": "mid_century_lounge_chair_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "painted_wooden_bench",
+      "diff": "painted_wooden_bench_diff_1k.jpg",
+      "normal": "painted_wooden_bench_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "potted_plant_02_pot",
+      "diff": "potted_plant_02_pot_diff_1k.jpg",
+      "normal": "potted_plant_02_pot_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "potted_plant_02_leaves",
+      "diff": "potted_plant_02_leaves_diff_1k.jpg",
+      "normal": "potted_plant_02_leaves_nor_gl_1k.jpg",
+      "cutout": true
+    },
+    {
+      "name": "sofa_03",
+      "diff": "sofa_03_diff_1k.jpg",
+      "normal": "sofa_03_nor_gl_1k.jpg",
+      "cutout": false
+    },
+    {
+      "name": "sofa_03_fringe",
+      "diff": "sofa_03_diff_1k.jpg",
+      "normal": "sofa_03_nor_gl_1k.jpg",
+      "cutout": true
+    }
+  ]
+}

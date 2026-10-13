@@ -1,0 +1,13 @@
+09:20:41 | INFO: Data are loaded, start creating Blender stuff
+09:20:41 | INFO: Blender create Mesh node tree.016
+09:21:02 | INFO: glTF import finished in 20.34s
+PRESERVED jacaranda_tree_branches 38151
+PRESERVED jacaranda_tree_trunk 10000
+PRESERVED jacaranda_tree_leaves 192199
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Models\\jacaranda_tree.fbx'
+export finished in 0.3704 sec.
+TREE_READY 240350
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

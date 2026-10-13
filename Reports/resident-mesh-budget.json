@@ -1,0 +1,26 @@
+[
+  {
+    "model": "ResidentMale",
+    "vertices": 10381
+  },
+  {
+    "model": "ResidentFemale",
+    "vertices": 11340
+  },
+  {
+    "model": "ResidentMale2",
+    "vertices": 10152
+  },
+  {
+    "model": "ResidentFemale2",
+    "vertices": 11162
+  },
+  {
+    "model": "ResidentMale3",
+    "vertices": 10426
+  },
+  {
+    "model": "ResidentFemale3",
+    "vertices": 10152
+  }
+]

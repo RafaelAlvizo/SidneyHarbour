@@ -1,0 +1,46 @@
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/Managed'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Builds/Windows/SidneyHarbor_Data/UnitySubsystems
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.013 seconds
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+<RI> Initializing input.
+<RI> Input initialized.
+D3D11 device created for Microsoft Media Foundation video decoding.
+UnloadTime: 471.758900 ms
+COZY_CHECK_FAILED: Counter reachable inside: BLOOM ON BEACON
+COZY_CHECK_FAILED: Counter reachable inside: COASTAL BLOOMS
+Can't add 'RawImage' to Character preview because a 'Image' is already added to the game object!
+A GameObject can only contain one 'Graphic' component.
+NullReferenceException: Object reference not set to an instance of an object
+  at SidneyHarbor.HarborPortrait.Initialize (UnityEngine.UI.RawImage image, System.Int32 preset, System.Int32 outfit, System.Int32 skin) [0x0027a] in <97b86ae7d0a643c988505cd875c54884>:0 
+  at SidneyHarbor.HarborUI.Preview (UnityEngine.RectTransform p, System.Single x, System.Single y, System.Single width, System.Single height, System.Int32 preset, System.Int32 outfit, System.Int32 skin) [0x00054] in <97b86ae7d0a643c988505cd875c54884>:0 
+  at SidneyHarbor.HarborUI.Wardrobe () [0x00039] in <97b86ae7d0a643c988505cd875c54884>:0 
+  at SidneyHarbor.HarborCozyAudit+<Run>d__6.MoveNext () [0x007cf] in <97b86ae7d0a643c988505cd875c54884>:0 
+  at UnityEngine.SetupCoroutine.InvokeMoveNext (System.Collections.IEnumerator enumerator, System.IntPtr returnValueAddress) [0x00023] in <cecab610a2e74fd7a7345009d13d624f>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

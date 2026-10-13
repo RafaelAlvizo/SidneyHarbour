@@ -1,0 +1,45 @@
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Male Idle_Loop
+RESIDENT_CLIP Male Walk_Loop
+RESIDENT_CLIP Male Jog_Fwd_Loop
+RESIDENT_CLIP Male Idle_Talking_Loop
+RESIDENT_CLIP Male Sitting_Idle_Loop
+RESIDENT_CLIP Male Sitting_Talking_Loop
+00:14.640  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Eye_Brown.png' cannot be made relative for Image 'T_Eye_Brown.png'
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+00:14.828  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Eye_Normal.png' cannot be made relative for Image 'T_Eye_Normal.png.001'
+00:14.859  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Hair_1_BaseColor.png' cannot be made relative for Image 'T_Hair_1_BaseColor.png'
+00:14.890  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Hairstyles\Textures\T_Hair_1_BaseColor.png' cannot be made relative for Image 'T_Hair_1_BaseColor.png.001'
+00:14.922  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Hairstyles\Textures\Normals Unity - Godot\T_Hair_1_Normal.png' cannot be made relative for Image 'T_Hair_1_Normal.png'
+00:14.969  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Hair_1_Normal.png' cannot be made relative for Image 'T_Hair_1_Normal.png.001'
+00:15.000  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Superhero_Male_Dark.png' cannot be made relative for Image 'T_Superhero_Male_Dark.png'
+00:15.047  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Superhero_Male_Normal.png' cannot be made relative for Image 'T_Superhero_Male_Normal.png'
+00:15.094  reports          | WARNING Path 'C:\Dropbox\Work\Blender\_FreeModels\_Unfinished\Universal Base Characters\Base Characters\textures\T_Superhero_Male_Roughness.png' cannot be made relative for Image 'T_Superhero_Male_Roughness.png'
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentMale.fbx'
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+export finished in 1.8779 sec.
+Info: Saved as "ResidentMale.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Female Idle_Loop
+RESIDENT_CLIP Female Walk_Loop
+RESIDENT_CLIP Female Jog_Fwd_Loop
+RESIDENT_CLIP Female Idle_Talking_Loop
+RESIDENT_CLIP Female Sitting_Idle_Loop
+RESIDENT_CLIP Female Sitting_Talking_Loop
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentFemale.fbx'
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+export finished in 2.1057 sec.
+Info: Saved as "ResidentFemale.blend"
+RESIDENTS_READY
+
+Blender quit

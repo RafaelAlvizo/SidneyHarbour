@@ -1,0 +1,142 @@
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Male Idle_Loop
+RESIDENT_CLIP Male Walk_Loop
+RESIDENT_CLIP Male Jog_Fwd_Loop
+RESIDENT_CLIP Male Idle_Talking_Loop
+RESIDENT_CLIP Male Sitting_Idle_Loop
+RESIDENT_CLIP Male Sitting_Talking_Loop
+RESIDENT_CLIP Male Dance_Loop
+RESIDENT_CLIP Male PickUp_Table
+RESIDENT_CLIP Male Idle_Torch_Loop
+RESIDENT_CLIP Male Sitting_Enter
+RESIDENT_CLIP Male Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentMale.fbx'
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+(bpy.data.armatures['Armature'], 'POSE')
+export finished in 7.4775 sec.
+Info: Saved as "ResidentMale.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Female Idle_Loop
+RESIDENT_CLIP Female Walk_Loop
+RESIDENT_CLIP Female Jog_Fwd_Loop
+RESIDENT_CLIP Female Idle_Talking_Loop
+RESIDENT_CLIP Female Sitting_Idle_Loop
+RESIDENT_CLIP Female Sitting_Talking_Loop
+RESIDENT_CLIP Female Dance_Loop
+RESIDENT_CLIP Female PickUp_Table
+RESIDENT_CLIP Female Idle_Torch_Loop
+RESIDENT_CLIP Female Sitting_Enter
+RESIDENT_CLIP Female Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentFemale.fbx'
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+(bpy.data.armatures['Armature.003'], 'POSE')
+export finished in 5.7726 sec.
+Info: Saved as "ResidentFemale.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Male Idle_Loop
+RESIDENT_CLIP Male Walk_Loop
+RESIDENT_CLIP Male Jog_Fwd_Loop
+RESIDENT_CLIP Male Idle_Talking_Loop
+RESIDENT_CLIP Male Sitting_Idle_Loop
+RESIDENT_CLIP Male Sitting_Talking_Loop
+RESIDENT_CLIP Male Dance_Loop
+RESIDENT_CLIP Male PickUp_Table
+RESIDENT_CLIP Male Idle_Torch_Loop
+RESIDENT_CLIP Male Sitting_Enter
+RESIDENT_CLIP Male Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentMale2.fbx'
+(bpy.data.armatures['Armature.006'], 'POSE')
+(bpy.data.armatures['Armature.006'], 'POSE')
+(bpy.data.armatures['Armature.006'], 'POSE')
+(bpy.data.armatures['Armature.006'], 'POSE')
+(bpy.data.armatures['Armature.006'], 'POSE')
+export finished in 5.6172 sec.
+Info: Saved as "ResidentMale2.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Female Idle_Loop
+RESIDENT_CLIP Female Walk_Loop
+RESIDENT_CLIP Female Jog_Fwd_Loop
+RESIDENT_CLIP Female Idle_Talking_Loop
+RESIDENT_CLIP Female Sitting_Idle_Loop
+RESIDENT_CLIP Female Sitting_Talking_Loop
+RESIDENT_CLIP Female Dance_Loop
+RESIDENT_CLIP Female PickUp_Table
+RESIDENT_CLIP Female Idle_Torch_Loop
+RESIDENT_CLIP Female Sitting_Enter
+RESIDENT_CLIP Female Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentFemale2.fbx'
+(bpy.data.armatures['Armature.009'], 'POSE')
+(bpy.data.armatures['Armature.009'], 'POSE')
+(bpy.data.armatures['Armature.009'], 'POSE')
+(bpy.data.armatures['Armature.009'], 'POSE')
+(bpy.data.armatures['Armature.009'], 'POSE')
+export finished in 5.9142 sec.
+Info: Saved as "ResidentFemale2.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Male Idle_Loop
+RESIDENT_CLIP Male Walk_Loop
+RESIDENT_CLIP Male Jog_Fwd_Loop
+RESIDENT_CLIP Male Idle_Talking_Loop
+RESIDENT_CLIP Male Sitting_Idle_Loop
+RESIDENT_CLIP Male Sitting_Talking_Loop
+RESIDENT_CLIP Male Dance_Loop
+RESIDENT_CLIP Male PickUp_Table
+RESIDENT_CLIP Male Idle_Torch_Loop
+RESIDENT_CLIP Male Sitting_Enter
+RESIDENT_CLIP Male Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentMale3.fbx'
+(bpy.data.armatures['Armature.012'], 'POSE')
+(bpy.data.armatures['Armature.012'], 'POSE')
+(bpy.data.armatures['Armature.012'], 'POSE')
+(bpy.data.armatures['Armature.012'], 'POSE')
+(bpy.data.armatures['Armature.012'], 'POSE')
+export finished in 5.3412 sec.
+Info: Saved as "ResidentMale3.blend"
+FBX version: 7400
+FBX version: 7400
+FBX version: 7400
+RESIDENT_CLIP Female Idle_Loop
+RESIDENT_CLIP Female Walk_Loop
+RESIDENT_CLIP Female Jog_Fwd_Loop
+RESIDENT_CLIP Female Idle_Talking_Loop
+RESIDENT_CLIP Female Sitting_Idle_Loop
+RESIDENT_CLIP Female Sitting_Talking_Loop
+RESIDENT_CLIP Female Dance_Loop
+RESIDENT_CLIP Female PickUp_Table
+RESIDENT_CLIP Female Idle_Torch_Loop
+RESIDENT_CLIP Female Sitting_Enter
+RESIDENT_CLIP Female Sitting_Exit
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Harbor\\Resources\\Characters\\ResidentFemale3.fbx'
+(bpy.data.armatures['Armature.015'], 'POSE')
+(bpy.data.armatures['Armature.015'], 'POSE')
+(bpy.data.armatures['Armature.015'], 'POSE')
+(bpy.data.armatures['Armature.015'], 'POSE')
+(bpy.data.armatures['Armature.015'], 'POSE')
+export finished in 4.6580 sec.
+Info: Saved as "ResidentFemale3.blend"
+RESIDENTS_READY
+Blender 5.1.2 (hash ec6e62d40fa9 built 2026-05-19 01:37:34)
+
+Blender quit

@@ -1,0 +1,854 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 26656)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 24584)
+VBCSCompiler prewarm took 28.70 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-08T17:44:10.0028344Z"
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-08T17:44:10Z
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 15680, path: "D:/WORK/VIDEOGAMES/Unity/Unity Hub/UnityLicensingClient_V1/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              c5b2a3da511e49d1b5deade39ddd8cb6
+  Correlation Id:          999f4e89a2409d53b228cc6723dd67db
+  External correlation Id: 231887661815266956
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.00s, validation: 0.00s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-08T17:44:10.1020715Z"
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.00
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.11s
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+-force-d3d11
+--burst-disable-compilation
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-executeMethod
+HarborRigDiagnostics.Run
+-logFile
+Reports/rig-import-experiment.log
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [24552]  Target information:
+
+Player connection [24552]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 1005116631 [EditorId] 1005116631 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [24552] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [24552] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-24472" after 0.4 seconds.
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56472
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.003282 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.776 seconds
+Domain Reload Profiling: 1755ms
+	BeginReloadAssembly (287ms)
+		CreateAndSetChildDomain (16ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (29ms)
+	initialDomainReloadingComplete (122ms)
+	LoadAllAssembliesAndSetupDomain (532ms)
+		LoadAssemblies (270ms)
+		TypeCache.Refresh (376ms)
+			TypeCache.ScanAssembly (355ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (777ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (166ms)
+			ProcessInitializeOnLoadAttributes (156ms)
+			ProcessInitializeOnLoadMethodAttributes (311ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 14 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.01 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 0s238ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (0.19 seconds), 1 items updated, 237 evaluated
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\DotNetSdk\dotnet.exe "D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 0s944ms
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 1s367ms
+Finished compiling graph: 272 nodes, 2295 flattened edges (2119 ToBuild, 20 ToUse), maximum node priority 151
+[210/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[237/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[265/269    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[266/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (1.34 seconds), 6 items updated, 269 evaluated
+Total cache size 10447804
+Total cache size after purge 10447804, took 00:00:00.0688795
+AssetDatabase: script compilation time: 3.301413s
+Begin MonoManager ReloadAssembly
+Importing 'GUID: 8afe7bbf05fe202429bf79105a7f8939 - Path: Assets/Harbor/Reference' with importer (DefaultImporter)
+Imported 'GUID: 8afe7bbf05fe202429bf79105a7f8939' -> (Import Result ID: 'a0db03bbfd14ce5f78f13a728ac93ebe') in 0.031 seconds [static dependencies only]. Details - ImportResultOutputID=207edb06740f37966b7c7a75461bdb0f DependenciesID=cc4ce9d414d3e201731bd76c67fb2d20 StaticDependenciesID=8b298c2ff8320f60e802ad501b1e0d1b 
+Importing 'GUID: 077ac7f15e3b3304ea626fa511c9df30 - Path: Assets/Harbor/Reference/Characters' with importer (DefaultImporter)
+Imported 'GUID: 077ac7f15e3b3304ea626fa511c9df30' -> (Import Result ID: 'dca237aa6358ef58f096d1adf50d06be') in 0.013 seconds [static dependencies only]. Details - ImportResultOutputID=8857fbd57188c460e7803b85331e242d DependenciesID=f04c168f9367d08fc9eceae08594c5b3 StaticDependenciesID=3f381402a39fbcdc35d8f9200290e0db 
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.707 seconds
+Domain Reload Profiling: 1565ms
+	BeginReloadAssembly (439ms)
+		DisableScriptedObjects (57ms)
+		CreateAndSetChildDomain (65ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (31ms)
+	initialDomainReloadingComplete (125ms)
+	LoadAllAssembliesAndSetupDomain (245ms)
+		LoadAssemblies (234ms)
+		TypeCache.Refresh (17ms)
+			TypeCache.ScanAssembly (11ms)
+		AnalyzeDomain (15ms)
+			BuildScriptInfoCaches (10ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (710ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (164ms)
+			ProcessInitializeOnLoadAttributes (107ms)
+			ProcessInitializeOnLoadMethodAttributes (66ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (54ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 7bdde03ab0b3d5548bef780d906c51ef - Path: Assets/Harbor/Reference/Characters/OriginalFemale.fbx' with importer (FBXImporter)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Imported 'GUID: 7bdde03ab0b3d5548bef780d906c51ef' -> (Import Result ID: '27739e2fbeca5a8b529b0113d2bbd8a2') in 1.515 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e862d50f3fd63d6241b6c7de70d6fbe5 DependenciesID=ad86dcdbf38e8267833c4049a285d40b StaticDependenciesID=bd01ffb6c24af8da30aa4f711ed34d3c 
+
+Asset Pipeline Refresh (id=f29d17e15dbe75641844d7120e2c2b67): Total: 6.926 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=3 (actual=3, local cache=0, cache server=0)
+		Asset DB Process Time: managed=12 ms, native=2567 ms
+		Asset DB Callback time: managed=90 ms, native=15 ms
+		Scripting: domain reloads=1, domain reload time=916 ms, compile time=3305 ms, other=17 ms
+		Project Asset Count: scripts=191, non-scripts=603
+		Asset File Changes: new=4, changed=4, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 17.985ms
+	ApplyChangesToAssetFolders: 0.581ms
+	Scan: 89.919ms
+	Collect global state as custom dependencies: 17.192ms
+	OnSourceAssetsModified: 0.873ms
+	CategorizeScriptCompilationAssets: 2.200ms
+	ProcessAssetsWithTransientArtifactChanges: 13.509ms
+	CategorizeAssets: 7.251ms
+	CompileScripts: 3305.482ms
+	ImportOutOfDateAssets: 2295.734ms (711.040ms without children)
+		ImportManagerImport: 1565.845ms (5.077ms without children)
+			UpdateCategorizedAssets: 0.090ms
+		UnloadImportedAssets: 0.185ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.143ms
+		ImportSchedulerStart: 18.510ms
+	PostProcessAllAssets: 91.014ms
+		VersionControlSettings.HiddenFilePostprocess 0.102ms
+		MonoPostProcessAllAssets: 89.287ms
+			AssetPostprocessor.OnPostprocessAllAssets 28.915ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 14.033ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 11.536ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 8.713ms
+			AssetChangedListener.OnPostprocessAllAssets 3.135ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.087ms
+			SyncVS.PostprocessSyncProject 2.036ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.215ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.107ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.818ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.816ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.642ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.436ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.425ms
+			AssetEvents.OnPostprocessAllAssets 0.349ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.341ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.275ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.243ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.228ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.201ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.199ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.186ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.122ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.109ms
+	PostAssetChangesProfiler: 1.342ms
+	UnloadStreamsBegin: 2.260ms
+	PersistCurrentRevisions: 0.113ms
+	Untracked: 1050.435ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 18.926ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbor
+Unloading 48 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 538 unused Assets / (7.0 MB). Loaded Objects now: 1224.
+Memory consumption went from 225.0 MB to 218.0 MB.
+Total: 12.604700 ms (FindLiveObjects: 0.209000 ms CreateObjectMapping: 0.035600 ms MarkObjects: 8.390800 ms  DeleteObjects: 3.803400 ms)
+
+Importing 'GUID: 40a39ed31acace140a1c5fe024e16eb0 - Path: Assets/Harbor/City/Animations/Residents.fbx' with importer (FBXImporter)
+Worker ready: AssetImportWorkerHW0 0
+Keyframe reduction: Ratio: 2.631579%;
+Keyframe reduction: Ratio: 25.748154%;
+Keyframe reduction: Ratio: 47.207008%;
+Keyframe reduction: Ratio: 21.201881%;
+Keyframe reduction: Ratio: 36.574867%;
+Keyframe reduction: Ratio: 13.934426%;
+Keyframe reduction: Ratio: 13.500155%;
+Keyframe reduction: Ratio: 12.719731%;
+Keyframe reduction: Ratio: 19.967676%;
+Keyframe reduction: Ratio: 34.316574%;
+Keyframe reduction: Ratio: 21.779427%;
+Keyframe reduction: Ratio: 7.217104%;
+Keyframe reduction: Ratio: 29.229244%;
+Keyframe reduction: Ratio: 9.979391%;
+Keyframe reduction: Ratio: 24.816341%;
+Keyframe reduction: Ratio: 27.548658%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 8.941026%;
+Keyframe reduction: Ratio: 9.733049%;
+Keyframe reduction: Ratio: 18.373493%;
+Keyframe reduction: Ratio: 21.863926%;
+Keyframe reduction: Ratio: 28.546442%;
+Keyframe reduction: Ratio: 29.027220%;
+Keyframe reduction: Ratio: 10.819749%;
+Keyframe reduction: Ratio: 14.465269%;
+Keyframe reduction: Ratio: 38.219543%;
+Keyframe reduction: Ratio: 23.027109%;
+Keyframe reduction: Ratio: 31.260269%;
+Keyframe reduction: Ratio: 32.043068%;
+Keyframe reduction: Ratio: 16.095842%;
+Keyframe reduction: Ratio: 6.532011%;
+Keyframe reduction: Ratio: 31.715097%;
+Keyframe reduction: Ratio: 39.156631%;
+Keyframe reduction: Ratio: 12.799514%;
+Keyframe reduction: Ratio: 31.099398%;
+Keyframe reduction: Ratio: 43.516926%;
+Keyframe reduction: Ratio: 29.033207%;
+Keyframe reduction: Ratio: 9.582078%;
+Keyframe reduction: Ratio: 10.073960%;
+Keyframe reduction: Ratio: 17.715445%;
+Keyframe reduction: Ratio: 6.125627%;
+Rig Error:  Avatar Rig Configuration mis-match. Bone length in configuration does not match position in animation file:
+	'thigh_l' : position error = 74.003220 mm
+	'calf_l' : position error = 551.115479 mm
+	'foot_l' : position error = 591.274597 mm
+	'ball_l' : position error = 238.587479 mm
+	'thigh_r' : position error = 74.003220 mm
+	'calf_r' : position error = 551.115417 mm
+	'foot_r' : position error = 591.274536 mm
+	'ball_r' : position error = 238.587509 mm
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:18)
+
+[Assets/Harbor/Editor/HarborRigDiagnostics.cs line 18]
+
+Imported 'GUID: 40a39ed31acace140a1c5fe024e16eb0' -> (Import Result ID: 'ca556cc09d26ce5734c81ef0dde05cba') in 4.969 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7183372e31001388015aab0a80b950fd DependenciesID=144cd699d0130b7dadf28e942aedef81 StaticDependenciesID=9a9ad227771b9517f34213ac795cc62e 
+
+Asset Pipeline Refresh (id=3ec28690fd97dd140acf8e7c83fbba1b): Total: 5.047 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=5039 ms
+		Asset DB Callback time: managed=5 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=191, non-scripts=603
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.086ms
+	Scan: 32.465ms
+	Collect global state as custom dependencies: 2.686ms
+	OnSourceAssetsModified: 0.945ms
+	CategorizeAssets: 1.853ms
+	ImportOutOfDateAssets: 4974.006ms (0.093ms without children)
+		ImportManagerImport: 4972.880ms (0.210ms without children)
+		UnloadImportedAssets: 0.662ms
+		ReloadImportedAssets: 3.184ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.159ms
+		ImportSchedulerStart: 0.201ms
+	PostProcessAllAssets: 5.072ms
+		MonoPostProcessAllAssets: 4.872ms
+			AssetPostprocessor.OnPostprocessAllAssets 4.521ms
+	PostAssetChangesProfiler: 0.088ms
+	UnloadStreamsBegin: 0.053ms
+	PersistCurrentRevisions: 0.104ms
+	Untracked: 5.790ms
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Importing 'GUID: 40a39ed31acace140a1c5fe024e16eb0 - Path: Assets/Harbor/City/Animations/Residents.fbx' with importer (FBXImporter)
+Keyframe reduction: Ratio: 2.631579%;
+Keyframe reduction: Ratio: 24.967367%;
+Keyframe reduction: Ratio: 20.541376%;
+Keyframe reduction: Ratio: 46.032581%;
+Keyframe reduction: Ratio: 35.672997%;
+Keyframe reduction: Ratio: 13.503270%;
+Keyframe reduction: Ratio: 19.357109%;
+Keyframe reduction: Ratio: 12.337724%;
+Keyframe reduction: Ratio: 7.083758%;
+Keyframe reduction: Ratio: 33.207092%;
+Keyframe reduction: Ratio: 28.157415%;
+Keyframe reduction: Ratio: 13.161404%;
+Keyframe reduction: Ratio: 21.105679%;
+Keyframe reduction: Ratio: 9.682080%;
+Keyframe reduction: Ratio: 24.009584%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 26.745222%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 8.685733%;
+Keyframe reduction: Ratio: 9.497902%;
+Keyframe reduction: Ratio: 10.540632%;
+Keyframe reduction: Ratio: 18.034681%;
+Keyframe reduction: Ratio: 21.137938%;
+Keyframe reduction: Ratio: 27.652433%;
+Keyframe reduction: Ratio: 28.152431%;
+Keyframe reduction: Ratio: 13.979875%;
+Keyframe reduction: Ratio: 36.852924%;
+Keyframe reduction: Ratio: 30.918709%;
+Keyframe reduction: Ratio: 22.297688%;
+Keyframe reduction: Ratio: 30.240629%;
+Keyframe reduction: Ratio: 6.426387%;
+Keyframe reduction: Ratio: 15.535494%;
+Keyframe reduction: Ratio: 30.907858%;
+Keyframe reduction: Ratio: 38.150288%;
+Keyframe reduction: Ratio: 12.372540%;
+Keyframe reduction: Ratio: 30.346821%;
+Keyframe reduction: Ratio: 42.141483%;
+Keyframe reduction: Ratio: 28.055828%;
+Keyframe reduction: Ratio: 9.320809%;
+Keyframe reduction: Ratio: 9.746468%;
+Keyframe reduction: Ratio: 17.050182%;
+Keyframe reduction: Ratio: 5.968696%;
+Rig Error:  Avatar Rig Configuration mis-match. Bone length in configuration does not match position in animation file:
+	'thigh_l' : position error = 74.003220 mm
+	'calf_l' : position error = 551.115479 mm
+	'foot_l' : position error = 591.274597 mm
+	'ball_l' : position error = 238.587479 mm
+	'thigh_r' : position error = 74.003220 mm
+	'calf_r' : position error = 551.115417 mm
+	'foot_r' : position error = 591.274536 mm
+	'ball_r' : position error = 238.587509 mm
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:18)
+
+[Assets/Harbor/Editor/HarborRigDiagnostics.cs line 18]
+
+Imported 'GUID: 40a39ed31acace140a1c5fe024e16eb0' -> (Import Result ID: '4f1bb68be84859ea2bfe54f510077982') in 4.679 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=aa05a542d6bad743402af3211a108f6a DependenciesID=55ffb42d8d11059559575ac106995740 StaticDependenciesID=a06d2bd75d5955dc5746d0e8a8ce7c3a 
+
+Asset Pipeline Refresh (id=5b23b13a1668e7746a07240053b6b323): Total: 4.747 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=1 ms, native=4745 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=191, non-scripts=603
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.062ms
+	Scan: 25.278ms
+	Collect global state as custom dependencies: 1.338ms
+	OnSourceAssetsModified: 0.090ms
+	CategorizeAssets: 1.311ms
+	ImportOutOfDateAssets: 4713.643ms (0.093ms without children)
+		ImportManagerImport: 4710.204ms (0.250ms without children)
+		UnloadImportedAssets: 2.889ms
+		ReloadImportedAssets: 30.882ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.113ms
+		ImportSchedulerStart: 0.329ms
+	PostProcessAllAssets: 0.888ms
+		MonoPostProcessAllAssets: 0.606ms
+			AssetChangedListener.OnPostprocessAllAssets 0.227ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.067ms
+	PostAssetChangesProfiler: 0.099ms
+	UnloadStreamsBegin: 0.147ms
+	PersistCurrentRevisions: 0.141ms
+	Untracked: 4.189ms
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Importing 'GUID: 40a39ed31acace140a1c5fe024e16eb0 - Path: Assets/Harbor/City/Animations/Residents.fbx' with importer (FBXImporter)
+Keyframe reduction: Ratio: 2.631579%;
+Keyframe reduction: Ratio: 21.201881%;
+Keyframe reduction: Ratio: 47.207008%;
+Keyframe reduction: Ratio: 25.748154%;
+Keyframe reduction: Ratio: 36.574867%;
+Keyframe reduction: Ratio: 13.934426%;
+Keyframe reduction: Ratio: 7.217104%;
+Keyframe reduction: Ratio: 19.967676%;
+Keyframe reduction: Ratio: 12.719731%;
+Keyframe reduction: Ratio: 34.316574%;
+Keyframe reduction: Ratio: 13.500155%;
+Keyframe reduction: Ratio: 29.229244%;
+Keyframe reduction: Ratio: 21.779425%;
+Keyframe reduction: Ratio: 9.979391%;
+Keyframe reduction: Ratio: 24.816339%;
+Keyframe reduction: Ratio: 27.548660%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 8.941026%;
+Keyframe reduction: Ratio: 21.863928%;
+Keyframe reduction: Ratio: 18.373493%;
+Keyframe reduction: Ratio: 10.819749%;
+Keyframe reduction: Ratio: 28.546442%;
+Keyframe reduction: Ratio: 29.027224%;
+Keyframe reduction: Ratio: 14.465269%;
+Keyframe reduction: Ratio: 38.219547%;
+Keyframe reduction: Ratio: 32.043068%;
+Keyframe reduction: Ratio: 23.027109%;
+Keyframe reduction: Ratio: 31.260271%;
+Keyframe reduction: Ratio: 16.095842%;
+Keyframe reduction: Ratio: 6.532011%;
+Keyframe reduction: Ratio: 9.733049%;
+Keyframe reduction: Ratio: 31.715097%;
+Keyframe reduction: Ratio: 39.156628%;
+Keyframe reduction: Ratio: 31.099398%;
+Keyframe reduction: Ratio: 43.516930%;
+Keyframe reduction: Ratio: 29.033209%;
+Keyframe reduction: Ratio: 9.582078%;
+Keyframe reduction: Ratio: 12.799512%;
+Keyframe reduction: Ratio: 17.715445%;
+Keyframe reduction: Ratio: 10.073960%;
+Keyframe reduction: Ratio: 6.125627%;
+Rig Error:  Avatar Rig Configuration mis-match. Bone length in configuration does not match position in animation file:
+	'thigh_l' : position error = 74.003220 mm
+	'calf_l' : position error = 551.115479 mm
+	'foot_l' : position error = 591.274597 mm
+	'ball_l' : position error = 238.587479 mm
+	'thigh_r' : position error = 74.003220 mm
+	'calf_r' : position error = 551.115417 mm
+	'foot_r' : position error = 591.274536 mm
+	'ball_r' : position error = 238.587509 mm
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:18)
+
+[Assets/Harbor/Editor/HarborRigDiagnostics.cs line 18]
+
+Imported 'GUID: 40a39ed31acace140a1c5fe024e16eb0' -> (Import Result ID: '1ff320dbde005f697cf9f66486bd7c67') in 4.581 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=6c964ce30f236d65a7ca227c79d6d435 DependenciesID=02fb4d9a9376ab2ebf79d3295f92afc6 StaticDependenciesID=03cb58c7672da7c8cff54ff6b60a5fcb 
+
+Asset Pipeline Refresh (id=90358971ef4102b43b581faf767dace8): Total: 4.649 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=4647 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=191, non-scripts=603
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.051ms
+	Scan: 22.491ms
+	Collect global state as custom dependencies: 0.960ms
+	OnSourceAssetsModified: 0.061ms
+	CategorizeAssets: 1.307ms
+	ImportOutOfDateAssets: 4619.529ms (0.072ms without children)
+		ImportManagerImport: 4613.333ms (0.224ms without children)
+		UnloadImportedAssets: 5.679ms
+		ReloadImportedAssets: 31.110ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.100ms
+		ImportSchedulerStart: 0.334ms
+	PostProcessAllAssets: 0.530ms
+		MonoPostProcessAllAssets: 0.330ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.056ms
+	PostAssetChangesProfiler: 0.072ms
+	UnloadStreamsBegin: 0.062ms
+	PersistCurrentRevisions: 0.104ms
+	Untracked: 3.910ms
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Importing 'GUID: 40a39ed31acace140a1c5fe024e16eb0 - Path: Assets/Harbor/City/Animations/Residents.fbx' with importer (FBXImporter)
+Keyframe reduction: Ratio: 2.631579%;
+Keyframe reduction: Ratio: 24.967367%;
+Keyframe reduction: Ratio: 20.541376%;
+Keyframe reduction: Ratio: 13.503270%;
+Keyframe reduction: Ratio: 46.032581%;
+Keyframe reduction: Ratio: 35.672997%;
+Keyframe reduction: Ratio: 13.161404%;
+Keyframe reduction: Ratio: 19.357109%;
+Keyframe reduction: Ratio: 33.207092%;
+Keyframe reduction: Ratio: 12.337723%;
+Keyframe reduction: Ratio: 7.083758%;
+Keyframe reduction: Ratio: 28.157415%;
+Keyframe reduction: Ratio: 21.105677%;
+Keyframe reduction: Ratio: 9.682080%;
+Keyframe reduction: Ratio: 24.009588%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 26.745222%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 33.333336%;
+Keyframe reduction: Ratio: 9.497902%;
+Keyframe reduction: Ratio: 21.137938%;
+Keyframe reduction: Ratio: 18.034681%;
+Keyframe reduction: Ratio: 8.685733%;
+Keyframe reduction: Ratio: 27.652433%;
+Keyframe reduction: Ratio: 28.152428%;
+Keyframe reduction: Ratio: 10.540632%;
+Keyframe reduction: Ratio: 13.979875%;
+Keyframe reduction: Ratio: 36.852924%;
+Keyframe reduction: Ratio: 22.297688%;
+Keyframe reduction: Ratio: 30.240627%;
+Keyframe reduction: Ratio: 30.918709%;
+Keyframe reduction: Ratio: 6.426387%;
+Keyframe reduction: Ratio: 15.535494%;
+Keyframe reduction: Ratio: 30.907858%;
+Keyframe reduction: Ratio: 38.150288%;
+Keyframe reduction: Ratio: 12.372540%;
+Keyframe reduction: Ratio: 42.141483%;
+Keyframe reduction: Ratio: 28.055828%;
+Keyframe reduction: Ratio: 30.346821%;
+Keyframe reduction: Ratio: 9.320809%;
+Keyframe reduction: Ratio: 9.746468%;
+Keyframe reduction: Ratio: 17.050182%;
+Keyframe reduction: Ratio: 5.968696%;
+Rig Error:  Avatar Rig Configuration mis-match. Bone length in configuration does not match position in animation file:
+	'thigh_l' : position error = 74.003220 mm
+	'calf_l' : position error = 551.115479 mm
+	'foot_l' : position error = 591.274597 mm
+	'ball_l' : position error = 238.587479 mm
+	'thigh_r' : position error = 74.003220 mm
+	'calf_r' : position error = 551.115417 mm
+	'foot_r' : position error = 591.274536 mm
+	'ball_r' : position error = 238.587509 mm
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+UnityEditor.AssetDatabase:ImportAsset (string)
+UnityEditor.AssetImporter:SaveAndReimport ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:18)
+
+[Assets/Harbor/Editor/HarborRigDiagnostics.cs line 18]
+
+Imported 'GUID: 40a39ed31acace140a1c5fe024e16eb0' -> (Import Result ID: '7e3f9f75a05240630e125eabfd812508') in 4.597 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=1f955b5eae1a1e1f11aea397192617e9 DependenciesID=f1b1474cf812ac7d432999bdf174df48 StaticDependenciesID=4616a2e3054dc434989fb30c621bfd29 
+
+Asset Pipeline Refresh (id=9cce9929006de0246a065f9907d542c5): Total: 4.661 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=4659 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=191, non-scripts=603
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.054ms
+	Scan: 23.008ms
+	Collect global state as custom dependencies: 1.000ms
+	OnSourceAssetsModified: 0.058ms
+	CategorizeAssets: 4.787ms
+	ImportOutOfDateAssets: 4627.470ms (0.078ms without children)
+		ImportManagerImport: 4624.104ms (0.222ms without children)
+		UnloadImportedAssets: 2.861ms
+		ReloadImportedAssets: 26.269ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.092ms
+		ImportSchedulerStart: 0.323ms
+	PostProcessAllAssets: 0.519ms
+		MonoPostProcessAllAssets: 0.319ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.055ms
+	PostAssetChangesProfiler: 0.071ms
+	UnloadStreamsBegin: 0.062ms
+	PersistCurrentRevisions: 0.116ms
+	Untracked: 4.076ms
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Setting and getting Body Position/Rotation, IK Goals, Lookat and BoneLocalRotation should only be done in OnAnimatorIK or OnStateIK
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:LogWarning (object)
+UnityEngine.Animator:CheckIfInIKPass ()
+UnityEngine.Animator:get_bodyRotation ()
+HarborRigDiagnostics:Run () (at Assets/Harbor/Editor/HarborRigDiagnostics.cs:27)
+
+(Filename: Assets/Harbor/Editor/HarborRigDiagnostics.cs Line: 27)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

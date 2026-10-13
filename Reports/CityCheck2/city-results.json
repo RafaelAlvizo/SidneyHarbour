@@ -1,0 +1,30 @@
+{
+    "checks": [
+        "Town contains walkers, seated residents and conversation pairs",
+        "Two traffic lanes have eight vehicles",
+        "Player has a valid humanoid animation rig",
+        "All residents have valid humanoid animation rigs",
+        "Pedestrians travel along their sidewalk routes",
+        "Traffic moves along both routes",
+        "Third-person view pulls camera behind the player",
+        "Neighbor can be reached through normal interaction ray",
+        "Fresh market has an accessible counter",
+        "Market purchases supply picnic ingredients",
+        "Cooking consumes ingredients and creates a picnic",
+        "Cooking cannot duplicate a picnic without ingredients",
+        "Neighborhood errand pays exactly once",
+        "Traffic yields to the player instead of driving through them",
+        "Traffic resumes when its path is clear",
+        "Third-person camera retracts against cottage walls",
+        "New district position, camera preference and errand survive saving"
+    ],
+    "errors": [
+        "Conversation clip animates the resident skeleton"
+    ],
+    "residents": 24,
+    "vehicles": 8,
+    "gpu": "Radeon RX 580 Series",
+    "resolution": "1600x900",
+    "averageFPS": 71.33822631835938,
+    "p95Milliseconds": 14.772002220153809
+}
