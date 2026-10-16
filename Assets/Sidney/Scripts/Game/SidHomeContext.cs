@@ -67,6 +67,8 @@ namespace SidneyHarbor.Game
     {
         public static readonly List<SidHomeContext> All = new List<SidHomeContext>();
         public static event Action Changed;
+        /// <summary>A home was (re)registered: SidHome spawns its furniture from ctx.items.</summary>
+        public static event Action<SidHomeContext> Registered;
         public static SidHomeContext Get(string id) => All.Find(h => h.id == id);
         /// <summary>The player's one active home (where they respawn and sleep by default).</summary>
         public static SidHomeContext Active => Get(SidSave.State.activeHome) ?? Get("cottage");
@@ -88,6 +90,7 @@ namespace SidneyHarbor.Game
         {
             All.RemoveAll(x => x.id == h.id);
             All.Add(h);
+            Registered?.Invoke(h);
             Changed?.Invoke();
         }
         public static void Unregister(string id) { if (All.RemoveAll(x => x.id == id) > 0) Changed?.Invoke(); }

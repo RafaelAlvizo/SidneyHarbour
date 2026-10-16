@@ -13,10 +13,12 @@ import glob
 import os
 import subprocess
 import sys
+import time
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 DATA = os.path.abspath(os.path.join(ROOT, '..', 'Toolchain', 'UnityPortable', 'Editor', 'Data'))
-OUT = os.path.join(ROOT, 'LocalToolData', 'compile')
+OUT = os.path.join(ROOT, 'LocalToolData', 'compile', 'run%d' % os.getpid())
+LOCK = os.path.join(ROOT, 'LocalToolData', 'compile', '.lock')
 DOTNET = os.path.join(DATA, 'NetCoreRuntime', 'dotnet.exe')
 CSC = glob.glob(os.path.join(DATA, 'DotNetSdk', 'sdk', '*', 'Roslyn', 'bincore', 'csc.dll'))[0]
 LIB = os.path.join(ROOT, 'Library', 'ScriptAssemblies')
@@ -80,17 +82,52 @@ def compile_one(name, editor, extra_refs, warnings):
     return proc.returncode == 0, out_dll
 
 
+def acquire_lock():
+    # One compile at a time: this machine has little free commit memory.
+    os.makedirs(os.path.dirname(LOCK), exist_ok=True)
+    deadline = time.time() + 1200
+    while True:
+        try:
+            fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode()); os.close(fd)
+            return
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(LOCK) > 600:   # stale lock from a killed run
+                    os.remove(LOCK); continue
+            except OSError:
+                pass
+            if time.time() > deadline:
+                print('compile_check: timed out waiting for another compile'); sys.exit(2)
+            time.sleep(3)
+
+
+def release_lock():
+    import shutil
+    try: os.remove(LOCK)
+    except OSError: pass
+    shutil.rmtree(OUT, ignore_errors=True)
+
+
 def main():
+    acquire_lock()
+    try:
+        run()
+    finally:
+        release_lock()
+
+
+def run():
     warnings = '--warnings' in sys.argv
     ok_rt, rt_dll = compile_one('Assembly-CSharp', False, [], warnings)
     if not ok_rt:
-        sys.exit(1)
+        raise SystemExit(1)
     # Editor scripts see the runtime assembly compiled WITH UNITY_EDITOR.
     ok_ed_rt, ed_rt_dll = compile_runtime_for_editor(warnings)
     if not ok_ed_rt:
-        sys.exit(1)
+        raise SystemExit(1)
     ok_ed, _ = compile_one('Assembly-CSharp-Editor', True, [ed_rt_dll], warnings)
-    sys.exit(0 if ok_ed else 1)
+    raise SystemExit(0 if ok_ed else 1)
 
 
 def compile_runtime_for_editor(warnings):
