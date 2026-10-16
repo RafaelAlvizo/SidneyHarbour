@@ -1,0 +1,61 @@
+// Coastal water: two scrolling normal maps, depth/shore colour from vertex
+// colour (R = shallowness, A = foam), fresnel reflection from the sky probe,
+// gentle vertex swell.
+Shader "Sidney/Water"
+{
+    Properties
+    {
+        _Deep ("Deep colour", Color) = (0.03, 0.15, 0.19, 1)
+        _Shallow ("Shallow colour", Color) = (0.12, 0.33, 0.33, 1)
+        _NormalMap ("Ripples", 2D) = "bump" {}
+        _Scale1 ("Ripple scale 1 (m)", Float) = 9
+        _Scale2 ("Ripple scale 2 (m)", Float) = 3.2
+        _Strength ("Ripple strength", Range(0,2)) = 0.55
+        _Smooth ("Smoothness", Range(0,1)) = 0.94
+        _Swell ("Swell height", Float) = 0.06
+    }
+    SubShader
+    {
+        Tags { "RenderType"="Opaque" "Queue"="Geometry+10" }
+        LOD 300
+        CGPROGRAM
+        #pragma surface surf Standard vertex:vert fullforwardshadows
+        #pragma target 3.5
+        sampler2D _NormalMap; fixed4 _Deep, _Shallow; half _Scale1, _Scale2, _Strength, _Smooth, _Swell;
+        half _SidneyNight;
+        struct Input { float3 worldPos; float4 color : COLOR; float3 viewDir; };
+        void vert (inout appdata_full v)
+        {
+            float3 p = mul(unity_ObjectToWorld, v.vertex).xyz;
+            float t = _Time.y;
+            v.vertex.y += (sin(p.x * 0.11 + t * 0.7) * 0.6 + sin(p.z * 0.17 - t * 0.55) * 0.4 + sin((p.x + p.z) * 0.37 + t * 1.1) * 0.25) * _Swell * (1 - v.color.r * 0.7);
+        }
+        void surf (Input IN, inout SurfaceOutputStandard o)
+        {
+            float t = _Time.y;
+            float2 p = IN.worldPos.xz;
+            half3 n1 = UnpackNormal(tex2D(_NormalMap, p / _Scale1 + float2(t * 0.012, t * 0.007)));
+            half3 n2 = UnpackNormal(tex2D(_NormalMap, p / _Scale2 + float2(-t * 0.021, t * 0.017)));
+            half3 n3 = UnpackNormal(tex2D(_NormalMap, p / 41.0 + float2(t * 0.003, -t * 0.004)));
+            half3 n = normalize(half3((n1.xy + n2.xy * 0.7 + n3.xy * 1.2) * _Strength, 1));
+            o.Normal = n;
+            half shallow = saturate(IN.color.r);
+            half fres = pow(1 - saturate(dot(normalize(IN.viewDir), n)), 4);
+            half3 body = lerp(_Deep.rgb, _Shallow.rgb, smoothstep(0.0, 0.85, shallow));
+            // lapping foam: a thin, noise-broken band hugging the shore that slowly breathes
+            half breathe = 0.5 + 0.5 * sin(t * 0.8 + p.x * 0.05 + p.y * 0.04);
+            half edge = IN.color.a * (0.75 + 0.25 * breathe);
+            // cartoon foam: crisp white lace along the shore
+            half foam = smoothstep(0.5, 0.56, edge + (n1.x + n2.y + n3.x) * 0.3);
+            // stylised sparkles drifting on the surface
+            half spark = smoothstep(0.86, 0.9, n1.x * n2.y + n3.x * 0.5 + 0.5) * (1 - _SidneyNight) * (1 - shallow * 0.5);
+            o.Albedo = lerp(body * (1 - fres * 0.35), half3(0.97, 0.99, 1.0), foam);
+            o.Smoothness = lerp(_Smooth, 0.2, foam);
+            o.Metallic = 0.0;
+            o.Emission = body * 0.28 * (1 - _SidneyNight * 0.8) + foam * 0.12 * (1 - _SidneyNight * 0.7) + spark * 0.9;
+            o.Alpha = 1;
+        }
+        ENDCG
+    }
+    FallBack "Standard"
+}

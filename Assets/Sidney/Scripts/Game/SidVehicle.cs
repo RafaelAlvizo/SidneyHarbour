@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>The player's own little car: walk up and press E to get in, WASD to drive,
+    /// Space to brake, H for a friendly toot, E to get out.  Arcade handling that sticks to
+    /// the ground, steers like a real car (bicycle model), stops gently at walls, people
+    /// and the water's edge, and spins its wheels.</summary>
+    public class SidVehicle : MonoBehaviour
+    {
+        public static SidVehicle Player;          // the player's car
+        public static SidVehicle Driving;         // the car being driven right now (if any)
+        public Transform[] wheels;                // FL, FR, RL, RR
+        public float maxSpeed = 13f, reverseSpeed = 4.5f, accel = 4.2f, brake = 11f, drag = 1.6f, wheelBase = 2.2f, maxSteer = 34f, wheelRadius = 0.36f;
+        public Vector3 halfExtents = new Vector3(0.9f, 0.6f, 1.7f);
+        public SidInteractable door;
+        public bool playerCar;
+        public AudioSource engine;
+        public float Speed => speed;
+        float speed, steer, wheelSpin, bump, hornAt, idleLook, squash;
+        int enteredFrame = -10;
+        Transform[] visuals; Vector3[] visualScale;
+        Vector3 groundNormal = Vector3.up;
+        BoxCollider box;
+        static readonly int Mask = ~((1 << 2) | (1 << 4));      // ignore 'Ignore Raycast' and water layers
+
+        void Awake()
+        {
+            if (playerCar) Player = this;
+            box = GetComponent<BoxCollider>();
+            if (wheels == null || wheels.Length < 4)
+            {
+                var list = new List<Transform>();
+                foreach (var n in new[] { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" }) { var t = FindDeep(transform, n); if (t) list.Add(t); }
+                wheels = list.ToArray();
+            }
+        }
+        static Transform FindDeep(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var r = FindDeep(c, n); if (r) return r; } return null; }
+
+        void Start()
+        {
+            if (!engine)
+            {
+                engine = gameObject.AddComponent<AudioSource>();
+                engine.clip = SidAudio.Clip("car_engine"); engine.loop = true; engine.spatialBlend = 0.6f; engine.volume = 0; engine.minDistance = 4; engine.maxDistance = 40;
+                if (engine.clip) engine.Play();
+            }
+            SnapToGround(true);
+        }
+
+        /// <summary>Back in its spot outside your cottage (new session, each morning).</summary>
+        public void ParkAtHome()
+        {
+            if (Driving == this || !SidCozyData.Load()) return;
+            var p = SidCozyData.CarPos;
+            transform.SetPositionAndRotation(new Vector3(p.x, 0.5f, p.z), Quaternion.Euler(0, SidCozyData.CarYaw, 0));
+            speed = 0; steer = 0;
+            SnapToGround(true);
+            if (door) door.enabled = true;
+            var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true;
+        }
+
+        /// <summary>Pose the car somewhere for the title screen.</summary>
+        public void Stage(Vector3 pos, float yaw) { transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); speed = 0; SnapToGround(true); }
+
+        /// <summary>Frame the player last got out of a car: the same E press must not put them straight back in.</summary>
+        public static int ExitFrame = -10;
+
+        public void Enter()
+        {
+            var p = SidPlayer.I; if (!p || Driving || Time.frameCount <= ExitFrame + 2) return;
+            Driving = this; enteredFrame = Time.frameCount;
+            p.EnterVehicle(this);
+            if (door) door.enabled = false;
+            if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14; }
+            SidAudio.Play("car_door", 0.6f);
+            SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · E to get out", SidUI.Sea, 5);
+        }
+
+        public void Exit()
+        {
+            if (Driving != this) return;
+            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Slow down to get out", SidUI.Coral, 2); return; }
+            // find a free spot beside the car: driver's side first, then the other side, then behind
+            Vector3[] tries = { -transform.right * 1.9f, transform.right * 1.9f, -transform.forward * 3.2f, transform.forward * 3.2f };
+            Vector3 spot = transform.position - transform.right * 1.9f;
+            foreach (var o in tries)
+            {
+                var c = transform.position + o + Vector3.up * 1.0f;
+                if (!Physics.CheckCapsule(c - Vector3.up * 0.55f, c + Vector3.up * 0.55f, 0.32f, Mask, QueryTriggerInteraction.Ignore)) { spot = transform.position + o; break; }
+            }
+            if (Physics.Raycast(spot + Vector3.up * 3, Vector3.down, out var hit, 8, Mask, QueryTriggerInteraction.Ignore)) spot.y = hit.point.y + 0.05f;
+            Driving = null; speed = 0; ExitFrame = Time.frameCount;
+            SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
+            if (door) door.enabled = true;
+            if (SidCamera.I) { SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
+            SidAudio.Play("car_door", 0.6f);
+            if (this == Player) { var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
+        }
+
+        float testThrottle, testSteer, testUntil;
+        /// <summary>Automated tour hook: hold the throttle / steering for a while.</summary>
+        public void TestDrive(float throttle, float steering, float seconds) { testThrottle = throttle; testSteer = steering; testUntil = Time.time + seconds; }
+
+        void Update()
+        {
+            bool driving = Driving == this;
+            var game = SidGame.I;
+            bool control = driving && game && game.Mode == SidGame.GameMode.Play;
+            float throttle = 0, steerIn = 0; bool handbrake = false;
+            if (control)
+            {
+                throttle = Input.GetAxisRaw("Vertical");
+                steerIn = Input.GetAxisRaw("Horizontal");
+                handbrake = Input.GetKey(KeyCode.Space);
+                // the same E press that got us in must not get us straight back out
+                if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
+                if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
+                if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
+            }
+            float dt = Time.deltaTime;
+            // longitudinal
+            if (handbrake) speed = Mathf.MoveTowards(speed, 0, brake * 1.3f * dt);
+            else if (throttle > 0.1f) speed = speed < -0.2f ? Mathf.MoveTowards(speed, 0, brake * dt) : Mathf.MoveTowards(speed, maxSpeed, accel * throttle * dt * (1.15f - speed / maxSpeed * 0.6f));
+            else if (throttle < -0.1f) speed = speed > 0.2f ? Mathf.MoveTowards(speed, 0, brake * dt) : Mathf.MoveTowards(speed, -reverseSpeed, accel * 0.7f * dt);
+            else speed = Mathf.MoveTowards(speed, 0, drag * dt);
+            // steering: tighter at low speed, gentler at high speed
+            float steerMax = Mathf.Lerp(maxSteer, maxSteer * 0.38f, Mathf.Abs(speed) / maxSpeed);
+            steer = Mathf.MoveTowards(steer, steerIn * steerMax, 110 * dt);
+            if (Mathf.Abs(speed) > 0.05f)
+            {
+                float yawRate = speed / wheelBase * Mathf.Tan(steer * Mathf.Deg2Rad) * Mathf.Rad2Deg;
+                transform.Rotate(0, yawRate * dt, 0, Space.World);
+            }
+            // move with a forward sweep: walls, fences, other cars and people get a cute bump
+            if (Mathf.Abs(speed) > 0.01f)
+            {
+                Vector3 dir = transform.forward * Mathf.Sign(speed);
+                float dist = Mathf.Abs(speed) * dt;
+                var center = transform.position + transform.up * (halfExtents.y + 0.35f);
+                bool blocked = false;
+                if (box) box.enabled = false;
+                if (Physics.BoxCast(center, new Vector3(halfExtents.x * 0.92f, halfExtents.y * 0.6f, halfExtents.z * 0.5f), dir, out var hit, transform.rotation, dist + halfExtents.z * 0.5f + 0.15f, Mask, QueryTriggerInteraction.Ignore))
+                    blocked = hit.normal.y < 0.6f;
+                if (box) box.enabled = true;
+                var other = driving ? CarAhead(dir, dist) : null;
+                var person = driving ? PersonAhead(dir, dist) : null;
+                if (person)
+                {
+                    // a bump knocks the pedestrian over (they're fine!) and the car stops
+                    if (Mathf.Abs(speed) > 1.2f)
+                    {
+                        var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
+                        Knock(person, dir * 0.75f + side * 0.65f);
+                        Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f);
+                    }
+                    speed = 0;
+                }
+                else if (blocked || other)
+                {
+                    if (Mathf.Abs(speed) > 2.2f && Time.time > bump)
+                    {
+                        bump = Time.time + 0.35f;
+                        SidAudio.PlayAt("boing", transform.position, 0.75f); SidAudio.PlayAt("car_bump", transform.position, 0.35f);
+                        Squash(Mathf.Clamp01(Mathf.Abs(speed) / maxSpeed) * 0.8f + 0.3f);
+                        if (other) other.Bumped(dir);
+                        speed = -speed * 0.3f;                    // bounce back a little, then keep driving
+                    }
+                    else speed = 0;
+                }
+                else
+                {
+                    var next = transform.position + dir * dist;
+                    // don't roll into the sea or off the edge of the world
+                    if (!Physics.Raycast(next + Vector3.up * 3, Vector3.down, out var g, 8, Mask, QueryTriggerInteraction.Ignore) || g.point.y < -0.6f) speed = 0;
+                    else transform.position = next;
+                }
+            }
+            AnimateSquash(dt);
+            SnapToGround(false);
+            // wheels
+            wheelSpin += speed * dt / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg;
+            for (int i = 0; i < wheels.Length; i++)
+                if (wheels[i]) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? steer : 0, 0) * Quaternion.Euler(wheelSpin, 0, 0);
+            // engine hum
+            if (engine && engine.clip)
+            {
+                float target = driving ? 0.25f + Mathf.Abs(speed) / maxSpeed * 0.35f : 0;
+                engine.volume = Mathf.MoveTowards(engine.volume, target * SidSave.Settings.sfx, dt);
+                engine.pitch = 0.8f + Mathf.Abs(speed) / maxSpeed * 0.9f;
+            }
+            if (driving && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            // camera settles behind the car when the mouse is idle
+            if (driving && SidCamera.I)
+            {
+                if (Mathf.Abs(Input.GetAxis("Mouse X")) + Mathf.Abs(Input.GetAxis("Mouse Y")) > 0.05f) idleLook = 1.6f;
+                idleLook -= dt;
+                if (idleLook <= 0 && Mathf.Abs(speed) > 1f)
+                    SidCamera.I.yaw = Mathf.LerpAngle(SidCamera.I.yaw, transform.eulerAngles.y + (speed < 0 ? 0 : 0), 1 - Mathf.Exp(-1.8f * dt));
+            }
+        }
+
+        /// <summary>A pedestrian right against the bumper, in the direction we're moving.</summary>
+        Transform PersonAhead(Vector3 dir, float step)
+        {
+            float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
+            bool Touching(Transform t)
+            {
+                var l = transform.InverseTransformPoint(t.position);
+                float z = l.z * sgn;
+                return Mathf.Abs(l.x) < halfExtents.x + 0.35f && z > halfExtents.z - 0.4f && z < halfExtents.z + 0.45f + step && Mathf.Abs(l.y) < 2f;
+            }
+            foreach (var w in SidWalker.All) if (w && !w.Knocked && Touching(w.transform)) return w.transform;
+            foreach (var n in SidNPC.All) if (n && !n.atHome && !n.Knocked && Touching(n.transform)) return n.transform;
+            return null;
+        }
+
+        /// <summary>A traffic car right in front of the bumper (they don't block physics casts).</summary>
+        SidTrafficCar CarAhead(Vector3 dir, float step)
+        {
+            if (!SidTraffic.I) return null;
+            float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
+            foreach (var c in SidTraffic.I.Cars)
+            {
+                if (!c) continue;
+                var l = transform.InverseTransformPoint(c.transform.position);
+                float z = l.z * sgn;
+                if (Mathf.Abs(l.x) < halfExtents.x + 0.85f && z > 0 && z < halfExtents.z + 2.3f + step) return c;
+            }
+            return null;
+        }
+
+        static void Knock(Transform who, Vector3 push)
+        {
+            var w = who.GetComponent<SidWalker>(); if (w) { w.Knock(push); return; }
+            var n = who.GetComponent<SidNPC>(); if (n) n.Knock(push);
+        }
+
+        /// <summary>A springy cartoon squash of the car body.</summary>
+        public void Squash(float amount) { squash = Mathf.Max(squash, amount); squashT = 0; }
+        float squashT;
+        void AnimateSquash(float dt)
+        {
+            if (visuals == null)
+            {
+                var list = new List<Transform>();
+                foreach (Transform c in transform) if (c.GetComponentInChildren<Renderer>() && !c.GetComponent<SidInteractable>()) list.Add(c);
+                visuals = list.ToArray(); visualScale = new Vector3[visuals.Length];
+                for (int i = 0; i < visuals.Length; i++) visualScale[i] = visuals[i].localScale;
+            }
+            if (squash <= 0.001f) return;
+            squashT += dt;
+            float k = squash * Mathf.Exp(-squashT * 5f) * Mathf.Cos(squashT * 22f);
+            if (squashT > 1.2f) { squash = 0; k = 0; }
+            for (int i = 0; i < visuals.Length; i++)
+                if (visuals[i]) visuals[i].localScale = Vector3.Scale(visualScale[i], new Vector3(1 + 0.12f * k, 1 - 0.18f * k, 1 + 0.06f * k));
+        }
+
+        void SnapToGround(bool instant)
+        {
+            if (box) box.enabled = false;
+            var f = transform.position + transform.forward * halfExtents.z * 0.8f + Vector3.up * 2.5f;
+            var b = transform.position - transform.forward * halfExtents.z * 0.8f + Vector3.up * 2.5f;
+            bool hf = Physics.Raycast(f, Vector3.down, out var hitF, 6, Mask, QueryTriggerInteraction.Ignore);
+            bool hb = Physics.Raycast(b, Vector3.down, out var hitB, 6, Mask, QueryTriggerInteraction.Ignore);
+            if (box) box.enabled = true;
+            if (!hf && !hb) return;
+            float yF = hf ? hitF.point.y : hitB.point.y, yB = hb ? hitB.point.y : hitF.point.y;
+            float y = (yF + yB) * 0.5f;
+            var p = transform.position;
+            p.y = instant ? y : Mathf.Lerp(p.y, y, 1 - Mathf.Exp(-14 * Time.deltaTime));
+            transform.position = p;
+            float pitch = Mathf.Atan2(yB - yF, halfExtents.z * 1.6f) * Mathf.Rad2Deg;
+            var e = transform.eulerAngles;
+            transform.rotation = Quaternion.Euler(Mathf.Clamp(pitch, -12, 12), e.y, 0);
+        }
+    }
+}

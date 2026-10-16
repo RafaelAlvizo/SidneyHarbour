@@ -1,0 +1,875 @@
+{
+ "materials": [
+  {
+   "name": "M_Asphalt",
+   "texture": "T_Asphalt_D",
+   "normal": "T_Asphalt_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "macro"
+  },
+  {
+   "name": "M_Concrete",
+   "texture": "T_Concrete_D",
+   "normal": "T_Concrete_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_ConcreteSmooth",
+   "texture": "T_ConcreteSmooth_D",
+   "normal": "T_ConcreteSmooth_N",
+   "color": [
+    0.9,
+    0.9,
+    0.88
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Pavers",
+   "texture": "T_RedPavers_D",
+   "normal": "T_RedPavers_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.225,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Cobble",
+   "texture": "T_Cobble_D",
+   "normal": "T_Cobble_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Grass",
+   "texture": "T_Grass_D",
+   "normal": "T_Grass_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "macro"
+  },
+  {
+   "name": "M_Sand",
+   "texture": "T_Sand_D",
+   "normal": "T_Sand_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_WetSand",
+   "texture": "T_WetSand_D",
+   "normal": "T_WetSand_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.585,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Gravel",
+   "texture": "T_Gravel_D",
+   "normal": "T_Gravel_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_ForestFloor",
+   "texture": "T_ForestFloor_D",
+   "normal": "T_ForestFloor_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Rock",
+   "texture": "T_Rock_D",
+   "normal": "T_Rock_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Plaster",
+   "texture": "T_Plaster_D",
+   "normal": "T_Plaster_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Siding",
+   "texture": "T_LapSiding_D",
+   "normal": "T_LapSiding_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_BoardBatten",
+   "texture": "T_BoardBatten_D",
+   "normal": "T_BoardBatten_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Shingle",
+   "texture": "T_CedarShingle_D",
+   "normal": "T_CedarShingle_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Brick",
+   "texture": "T_RedBrick_D",
+   "normal": "T_RedBrick_N",
+   "color": [
+    0.92,
+    0.8,
+    0.72
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RedBrick",
+   "texture": "T_RedBrick_D",
+   "normal": "T_RedBrick_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Stone",
+   "texture": "T_Stone_D",
+   "normal": "T_Stone_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Trim",
+   "texture": "T_PaintedMetal_D",
+   "normal": "T_PaintedMetal_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.495,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RoofAsphalt",
+   "texture": "T_AsphaltShingle_D",
+   "normal": "T_AsphaltShingle_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RoofMetal",
+   "texture": "T_StandingSeam_D",
+   "normal": "T_StandingSeam_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.585,
+   "metallic": 0.6,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RoofTile",
+   "texture": "T_RoofTile_D",
+   "normal": "T_RoofTile_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RoofFlat",
+   "texture": "T_Gravel_D",
+   "normal": "T_Gravel_N",
+   "color": [
+    0.7,
+    0.7,
+    0.7
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Wood",
+   "texture": "T_Wood_D",
+   "normal": "T_Wood_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.225,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_WoodDark",
+   "texture": "T_WoodFloor_D",
+   "normal": "T_WoodFloor_N",
+   "color": [
+    0.55,
+    0.48,
+    0.42
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_WoodWarm",
+   "texture": "T_WoodFloor_D",
+   "normal": "T_WoodFloor_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.405,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Metal",
+   "texture": "T_PaintedMetal_D",
+   "normal": "T_PaintedMetal_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.585,
+   "metallic": 0.8,
+   "kind": "lit"
+  },
+  {
+   "name": "M_PaintedMetal",
+   "texture": "T_PaintedMetal_D",
+   "normal": "T_PaintedMetal_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.36,
+   "metallic": 0.0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Canvas",
+   "texture": "T_Canvas_D",
+   "normal": "T_Canvas_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Sign",
+   "texture": "T_Signs",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.45,
+   "metallic": 0,
+   "kind": "sign"
+  },
+  {
+   "name": "M_Window",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.15,
+    0.2,
+    0.22
+   ],
+   "smoothness": 0.855,
+   "metallic": 0.3,
+   "kind": "window"
+  },
+  {
+   "name": "M_ShopWindow",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.15,
+    0.2,
+    0.22
+   ],
+   "smoothness": 0.855,
+   "metallic": 0.3,
+   "kind": "shopwindow"
+  },
+  {
+   "name": "M_GlassClear",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.6,
+    0.75,
+    0.78
+   ],
+   "smoothness": 0.855,
+   "metallic": 0.1,
+   "kind": "glass"
+  },
+  {
+   "name": "M_Water",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.06,
+    0.2,
+    0.24
+   ],
+   "smoothness": 0.855,
+   "metallic": 0.0,
+   "kind": "water"
+  },
+  {
+   "name": "M_Bark",
+   "texture": "T_Bark_D",
+   "normal": "T_Bark_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_ArbutusBark",
+   "texture": "T_ArbutusBark_D",
+   "normal": "T_ArbutusBark_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.36,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Leaves",
+   "texture": "T_LeafAtlas_D",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "foliage"
+  },
+  {
+   "name": "M_Emissive",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "smoothness": 0.45,
+   "metallic": 0,
+   "kind": "emissive"
+  },
+  {
+   "name": "M_Terrain",
+   "texture": "T_Grass_D",
+   "normal": "T_Grass_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Collision",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1,
+    0,
+    1
+   ],
+   "smoothness": 0.0,
+   "metallic": 0,
+   "kind": "collision"
+  },
+  {
+   "name": "M_Interior",
+   "texture": "T_Plaster_D",
+   "normal": "T_Plaster_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Floor",
+   "texture": "T_WoodFloor_D",
+   "normal": "T_WoodFloor_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.495,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_RoadPaint",
+   "texture": "T_RoadPaint",
+   "normal": "",
+   "color": [
+    0.95,
+    0.95,
+    0.93
+   ],
+   "smoothness": 0.36,
+   "metallic": 0,
+   "kind": "decal"
+  },
+  {
+   "name": "M_Rubber",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.04,
+    0.04,
+    0.045
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Forest",
+   "texture": "T_ForestFloor_D",
+   "normal": "T_ForestFloor_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "macro"
+  },
+  {
+   "name": "M_Backdrop",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.3,
+    0.38,
+    0.3
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "backdrop"
+  },
+  {
+   "name": "M_Flag",
+   "texture": "T_Signs",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "foliage"
+  },
+  {
+   "name": "M_Hull",
+   "texture": "T_PaintedMetal_D",
+   "normal": "T_PaintedMetal_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.675,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Upholstery",
+   "texture": "T_Canvas_D",
+   "normal": "T_Canvas_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Quilt",
+   "texture": "T_Quilt_D",
+   "normal": "T_Quilt_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Rug",
+   "texture": "T_Rug_D",
+   "normal": "T_Rug_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.045,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Ceramic",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.675,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Paint",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.36,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Paper",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Lampshade",
+   "texture": "T_Canvas_D",
+   "normal": "T_Canvas_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.09,
+   "metallic": 0,
+   "kind": "lampshade"
+  },
+  {
+   "name": "M_LampGlow",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1.0,
+    0.85,
+    0.6
+   ],
+   "smoothness": 0.45,
+   "metallic": 0,
+   "kind": "emissive"
+  },
+  {
+   "name": "M_FireGlow",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1.0,
+    0.55,
+    0.2
+   ],
+   "smoothness": 0.45,
+   "metallic": 0,
+   "kind": "fire"
+  },
+  {
+   "name": "M_Wicker",
+   "texture": "T_Wicker_D",
+   "normal": "T_Wicker_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.135,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Mirror",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.85,
+    0.88,
+    0.9
+   ],
+   "smoothness": 0.882,
+   "metallic": 1.0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Art",
+   "texture": "T_Art_D",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_Bread",
+   "texture": "T_Sand_D",
+   "normal": "T_Sand_N",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_WaterStill",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.25,
+    0.38,
+    0.42
+   ],
+   "smoothness": 0.882,
+   "metallic": 0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_CarPaint",
+   "texture": "",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.792,
+   "metallic": 0.25,
+   "kind": "lit"
+  },
+  {
+   "name": "M_CarGlass",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.07,
+    0.09,
+    0.1
+   ],
+   "smoothness": 0.864,
+   "metallic": 0.2,
+   "kind": "lit"
+  },
+  {
+   "name": "M_CarLight",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.92,
+    0.93,
+    0.9
+   ],
+   "smoothness": 0.81,
+   "metallic": 0.1,
+   "kind": "lit"
+  },
+  {
+   "name": "M_CarTail",
+   "texture": "",
+   "normal": "",
+   "color": [
+    0.6,
+    0.06,
+    0.05
+   ],
+   "smoothness": 0.765,
+   "metallic": 0.0,
+   "kind": "lit"
+  },
+  {
+   "name": "M_LeafBlob",
+   "texture": "",
+   "normal": "",
+   "kind": "lit",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.18,
+   "metallic": 0
+  }
+ ]
+}

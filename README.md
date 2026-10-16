@@ -4,7 +4,29 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 ## Play
 
-Double-click **Play.cmd**, or extract the complete `Builds/SidneyHarbor-Windows.zip` and launch `SidneyHarbor.exe`. Keep the executable and its data folder together. Unity and Blender are not required to play.
+### Meshy town expansion (October 15, 2026)
+
+The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **Hazel** in the park, **Finn** at the wharf and fishing pier, and **Cedar** along Beacon Avenue. They have conversations, friendships, daily schedules, and fitted animation rigs. Their original textures and face artwork are retained.
+
+**Buddy**, the bandana dog, waits outside your home. Press **E** near him to pet him and ask him to follow; press E again to ask him to stay. He waits outside while you enter a building or drive.
+
+Your driveable car, traffic, and 108 parked cars use the supplied road-trip model in five paint colours. Taxis use the yellow version. The harbour has 37 instances of the supplied fishing boat in four colours, with 14 original sailing boats and 10 moored sailboats retained. Colour masks preserve the car's windows, tires, roof and luggage, and the boat's wooden details.
+
+**Hazel's seaside cottage** replaces a residential cottage southwest of your home, at approximately (-180, -115). It is an exterior model with collision. Its source export had no UVs or materials, so its simple temporary colours can be replaced when a textured export arrives. Your original home and furnished interior are retained.
+
+Press **Esc → Weather → Light rain or Heavy rain**, then **Resume**. Sunny clears the rain; Automatic forecast restores the daily weather. The choice persists with your save and across days.
+
+The preserved source packages are in `ArtSource/MeshyExpansion`. `Tools/prepare_meshy_expansion.py` prepares game meshes, rigs, and maps; `SidneyHarbor.EditorTools.SidneyMeshyExpansion.Install` imports and places them without rebuilding the town. Inventory, preparation manifests and installation reports are in `Reports/Sidney/MeshyExpansion`; the rendered gameplay acceptance tour is `Tools/test_expansion_on_d.ps1`.
+
+The remaining PNGs are reference images. In particular, `cat.png` has no accompanying 3D export, so no substitute cat model was made.
+
+### Imported Alex character (October 15, 2026)
+
+Choose **Alex** in character creation or the wardrobe to use the supplied textured Meshy explorer. The original model topology, UVs, and four 2048-pixel texture maps are retained, with a fitted humanoid rig for the existing game animations. The export has no eyelid morphs, so Alex uses the original textured eyes without the earlier replacement eye geometry.
+
+Original assets are in `ArtSource/ImportedHero/MeshyOriginal`; `Tools/prepare_imported_hero.py` prepares the rig and Unity texture maps. `Reports/Sidney/TexturedHero/import-manifest.json` records source hashes and geometry counts. To rebuild with temporary files, package caches, logs, and crash reports on D:, use `Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory`. The optional `-LowMemory` flag keeps shared town meshes instead of allocating static combined copies during the build; it does not change the saved scene or character quality.
+
+Double-click **Play.cmd**, or extract the complete `Builds/SidneyHarbor-Meshy-Town-Windows.zip` onto D: and use its **Play.cmd**. Keep the executable and its data folder together. Unity and Blender are not required to play. The launcher puts temporary files and logs on the game's drive; saves live in `UserData` beside the executable. Existing Sidney saves are copied from the former location on the first launch.
 
 Begin your stay at cottage 16. Read the mailbox, accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your cottage. The commission and three neighbourhood chores remain repeatable.
 
@@ -16,9 +38,9 @@ The playable town spans approximately 360 × 224 metres, with coastal terraces, 
 
 Forty-one named residents include walkers, social pairs, seated neighbours, and shopkeepers. Talk with **E**, type a message, or choose a conversation topic. Replies are written locally for the game and keyed to topics; this is offline NPC conversation. Different topics build friendship up to three times per day. Bread, bouquets, and packed picnics make gifts, once per neighbour per day. Nearby neighbours greet you and respond to gestures.
 
-Nora at the Beacon Green fountain offers the picnic errand: buy two vegetable baskets and one loaf, pack the picnic at your cottage kitchen, and bring it back for 110 coins. Eight moving cars follow street circuits and yield to people; eight parked cars use the six new vehicle styles. Cars are scenery and traffic, not player-driveable vehicles.
+Your car waits outside your cottage. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands or the map.
 
-Select from six character and hairstyle presets, eight outfit colours, and four skin tones under **C**. Choose one of four cottage wall palettes there too. **B** offers wave, cheer, dance, and talking gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** records friendships, activity results, and the five collectible Sidney postcards.
+Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
 ## Activities
 
@@ -41,26 +63,26 @@ Nine furniture items can be bought, placed, rotated, moved, and returned to inve
 | Input | Action |
 | --- | --- |
 | WASD / mouse / Shift | Walk / look / run |
-| V / mouse wheel | First- or third-person view / third-person camera distance |
+| C / mouse wheel | First- or third-person view / third-person camera distance |
 | E | Interact; hold for a chore; sit or stand at an available bench |
 | Tab / M / I | Commission journal / walking map / inventory |
-| C / B / J | Character and cottage colours / gestures / town album |
+| B / J | Gestures / journal |
 | H | Furniture catalogue, inside your cottage |
 | Left click / Q / R | Place furniture / rotate left / rotate right |
 | 1–4 / click / Space | Activity-specific controls shown before play |
-| Escape / F11 | Close, cancel or pause / fullscreen |
+| Escape / F11 | Close, cancel or pause (including Weather) / fullscreen |
 
 Aim at placed furniture and press E to return it to the catalogue. The pause menu includes graphics and sensitivity settings, controls, and a return-to-entrance action. Two graphics presets are available; normal play targets 60 FPS.
 
 ## Saves and compatibility
 
-Progress lives in `%USERPROFILE%/AppData/LocalLow/SidneyHarbor/Sidney Harbor/Harbor/save-v1.json`. Purchases, rewards, furniture, name/style, friendships, conversation history, postcards, and activity records save locally. Writes use an atomic replacement, checksum, and previous-save backup. An unreadable main save falls back to the backup. Version 0.2 saves initialize the new fields without resetting existing progress.
+Current Sidney progress lives in `UserData/sidney_save.json` beside the executable, with preferences in `sidney_settings.json`. The existing version-2 save format is retained; older saves default to Automatic forecast. On the first portable launch, existing Sidney save/settings files are copied from Unity's former user-data location without modifying the originals. Keep `UserData` when updating a build.
 
 Automated verification uses isolated saves under `Reports`; it does not read or overwrite your normal game progress. The original local StitchingGame files are unchanged. A pre-upgrade source archive is retained at `../Backups/Harbor-0.2.0-source.zip`.
 
 ## Unity and Blender source
 
-**Open in Unity.cmd** launches the extracted local Unity editor. The editable scene is `Assets/Harbor/Scenes/SidneyHarbor.unity`. Use **Sidney Harbor → Build scene and Windows player**, or run `Tools/build_windows.ps1`. Authoring code is in `HarborWorld.cs`, `HarborCityAuthoring.cs`, and `HarborCozyAuthoring.cs`. Runtime gameplay, UI, save data, and activity state machines are separate files under `Assets/Harbor/Scripts`.
+The current playable scene is `Assets/Sidney/Scenes/Sidney.unity`; gameplay scripts are under `Assets/Sidney/Scripts/Game`. Build it with `Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory`. This uses the existing portable Unity installation on D: and redirects task caches and logs to D:. The older `Assets/Harbor` scene and authoring tools are retained as historical source.
 
 Editable Blender sources under `ArtSource/City` include:
 
@@ -78,6 +100,10 @@ Rendering uses Unity's built-in deferred pipeline, shared materials, static batc
 
 ## Verification
 
+For the current Meshy expansion, run `Tools/test_expansion_on_d.ps1`. It checks the four imported NPCs, conversations, animation and navigation, Buddy's follow/stay behavior, driving and wheel motion, boat routes, retained sailboats, the cottage, and rain controls including save/reload and small-screen layouts. It writes a fresh result and rendered screenshots to `Reports/Sidney/ExpansionAudit`. `Tools/package_expansion_on_d.ps1` packages the passing build and verifies the ZIP. These tools keep their temporary data and isolated test saves on D:.
+
+The following reports describe earlier development milestones and are retained for reference:
+
 Run `Tools/verify_windows.ps1` to exercise the new interiors and activities, city simulation, original commission/decorating loop, and actual keyboard/mouse controls, then package and checksum the Windows player. Keep its test windows visible: minimized Direct3D windows produce invalid rendering measurements. Do not use the keyboard or mouse during the real-input phase.
 
 The authoritative reports are:
@@ -93,6 +119,6 @@ Screenshots in those folders are rendered by the actual player. Earlier preview 
 
 ## Scope and credits
 
-This build is offline and single-player. NPCs and traffic use authored routes and routines. There is no online chat, driving system, Firebase/account service, or administrative web tooling. It expands the home and crafting loop into a social town; it is not a complete port of every original 2D minigame. Extended player testing remains valuable beyond automated checks.
+This build is offline and single-player. NPCs and traffic use authored routes and routines. There is no online chat, Firebase/account service, or administrative web tooling. It expands the home and crafting loop into a social town; it is not a complete port of every original 2D minigame. Extended player testing remains valuable beyond automated checks.
 
 Free assets come from Kenney, Quaternius, Poly Haven, and the credited audio creators. Fab's free catalogue was investigated, but direct asset access returned HTTP 403; no Fab model is included. No image-generation model was used. All asset licenses and source links are in **ATTRIBUTIONS.md** and bundled with the portable build.

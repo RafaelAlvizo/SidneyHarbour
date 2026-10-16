@@ -1,0 +1,189 @@
+using System;
+using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Fishing off the wharf or the pier, played in the world: hold to cast, wait for
+    /// the bobber to dip, then keep the fish inside the reel zone.</summary>
+    public class SidFishing : MonoBehaviour
+    {
+        enum Phase { Aim, Wait, Bite, Reel, Done }
+        Phase phase; float power, timer, progress = 0.35f, zone = 0.5f, zoneVel, fishPos = 0.5f, fishTarget = 0.5f, fishTimer;
+        GameObject bobber, rod; LineRenderer line; Transform hand;
+        RectTransform ui; Image powerFill, zoneImg, fishImg, progressFill; Text label;
+        string catchId; Vector3 waterDir;
+        static readonly (string id, float weight, float difficulty)[] Fish = { ("fish_herring", 34, 0.2f), ("fish_rockfish", 24, 0.45f), ("fish_sole", 20, 0.35f), ("crab", 10, 0.3f), ("fish_salmon", 8, 0.7f), ("fish_lingcod", 4, 0.85f) };
+
+        public static void Open(SidInteractable spot)
+        {
+            var go = new GameObject("Fishing"); var f = go.AddComponent<SidFishing>(); f.Begin(spot);
+        }
+
+        void Begin(SidInteractable spot)
+        {
+            SidGame.I.SetMode(SidGame.GameMode.Minigame);
+            var pl = SidPlayer.I;
+            // face the water (east of the wharf / pier is open sea)
+            waterDir = spot.transform.forward; waterDir.y = 0; if (waterDir.sqrMagnitude < 0.1f) waterDir = Vector3.right;
+            pl.transform.rotation = Quaternion.LookRotation(waterDir);
+            hand = pl.body.animator ? pl.body.animator.GetBoneTransform(HumanBodyBones.RightHand) : pl.transform;
+            rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Destroy(rod.GetComponent<Collider>());
+            rod.transform.localScale = new Vector3(0.018f, 0.9f, 0.018f); PlaceRod();
+            rod.GetComponent<Renderer>().material.color = new Color(0.25f, 0.2f, 0.15f);
+            line = new GameObject("Line").AddComponent<LineRenderer>(); line.widthMultiplier = 0.006f; line.positionCount = 2;
+            line.material = new Material(Shader.Find("Sprites/Default")); line.startColor = line.endColor = new Color(0.9f, 0.9f, 0.9f, 0.8f); line.enabled = false;
+            bobber = GameObject.CreatePrimitive(PrimitiveType.Sphere); Destroy(bobber.GetComponent<Collider>()); bobber.transform.localScale = Vector3.one * 0.09f;
+            bobber.GetComponent<Renderer>().material.color = new Color(0.95f, 0.3f, 0.25f); bobber.SetActive(false);
+            SidCamera.I.Shot(pl.transform.position - waterDir * 3.2f + Vector3.up * 2.4f + Vector3.Cross(Vector3.up, waterDir) * 1.2f, pl.transform.position + waterDir * 8, 50);
+            BuildUI();
+            phase = Phase.Aim;
+        }
+
+        void BuildUI()
+        {
+            ui = SidUI.New("FishingUI", SidUI.RootRT); ui.Fill();
+            var card = SidUI.Panel(ui, new Color(1, 0.985f, 0.955f, 0.94f), SidUI.Pill, "Help", true);
+            ((RectTransform)card.transform).At(new Vector2(0.5f, 0), new Vector2(0, 40), new Vector2(900, 70));
+            label = SidUI.Label(card.transform, "", 25, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)label.transform).Fill();
+            var pb = SidUI.Panel(ui, new Color(1, 1, 1, 0.85f), SidUI.Pill, "Power", true);
+            ((RectTransform)pb.transform).At(new Vector2(0.5f, 0), new Vector2(0, 130), new Vector2(500, 26));
+            powerFill = SidUI.Panel(pb.transform, SidUI.Sea, SidUI.Pill, "Fill"); var pr = (RectTransform)powerFill.transform; pr.anchorMin = Vector2.zero; pr.anchorMax = new Vector2(0, 1); pr.offsetMin = pr.offsetMax = Vector2.zero;
+            // reel meter (right side)
+            var reel = SidUI.Panel(ui, SidUI.Hex("#DCE9E8"), SidUI.RoundLg, "Reel", true);
+            var rr = ((RectTransform)reel.transform).At(new Vector2(1, 0.5f), new Vector2(-220, 0), new Vector2(110, 560));
+            zoneImg = SidUI.Panel(rr, new Color(0.45f, 0.72f, 0.55f, 0.85f), SidUI.Round, "Zone");
+            fishImg = SidUI.Icon(rr, SidUI.ItemIcon("fish_rockfish"), Color.white, 70);
+            var prog = SidUI.Panel(ui, new Color(1, 1, 1, 0.85f), SidUI.Pill, "Progress");
+            ((RectTransform)prog.transform).At(new Vector2(1, 0.5f), new Vector2(-150, 0), new Vector2(22, 560));
+            progressFill = SidUI.Panel(prog.transform, SidUI.Gold, SidUI.Pill, "Fill"); var fr = (RectTransform)progressFill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(1, 0); fr.offsetMin = fr.offsetMax = Vector2.zero;
+            reel.gameObject.SetActive(false); prog.gameObject.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (phase == Phase.Done) return;
+            var pl = SidPlayer.I;
+            bool press = Input.GetKey(KeyCode.Space) || Input.GetMouseButton(0);
+            bool down = Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0);
+            if (Input.GetKeyDown(KeyCode.Escape)) { End(null); return; }
+            if (line.enabled) { line.SetPosition(0, rod.transform.position + rod.transform.up * 0.9f); line.SetPosition(1, bobber.transform.position); }
+            switch (phase)
+            {
+                case Phase.Aim:
+                    label.text = "Hold Space (or the mouse) to cast — release to let go";
+                    if (press) { power = Mathf.PingPong(timer += Time.deltaTime * 0.9f, 1); powerFill.rectTransform.anchorMax = new Vector2(power, 1); }
+                    else if (timer > 0)
+                    {
+                        pl.body.Do(SidCharacter.Action.Cast);
+                        SidAudio.Play("cast", 0.7f);
+                        bobber.SetActive(true); line.enabled = true;
+                        bobber.transform.position = pl.transform.position + waterDir * (4 + power * 10) + Vector3.up * (-1.65f - pl.transform.position.y);
+                        phase = Phase.Wait; timer = UnityEngine.Random.Range(2.5f, 7.5f) * (SidWorld.I.rain > 0.3f ? 0.7f : 1f);
+                        PickFish();
+                    }
+                    break;
+                case Phase.Wait:
+                    label.text = "Wait for a bite...";
+                    Bob(0.02f);
+                    timer -= Time.deltaTime;
+                    if (down) { label.text = "Too early! The fish swam off."; Reset(); break; }
+                    if (timer <= 0) { phase = Phase.Bite; timer = 1.4f; SidAudio.Play("bite", 0.8f); }
+                    break;
+                case Phase.Bite:
+                    label.text = "<b>A bite!</b> Click now!";
+                    Bob(0.12f, 18);
+                    timer -= Time.deltaTime;
+                    if (down) { phase = Phase.Reel; progress = 0.3f; zone = 0.4f; ui.Find("Reel").gameObject.SetActive(true); ui.Find("Progress").gameObject.SetActive(true); SidAudio.Play("reel", 0.6f); }
+                    else if (timer <= 0) { label.text = "It got away. Try again!"; Reset(); }
+                    break;
+                case Phase.Reel:
+                {
+                    label.text = "Hold to lift the green zone and keep the fish inside it";
+                    float diff = Fish.First(f => f.id == catchId).difficulty;
+                    fishTimer -= Time.deltaTime;
+                    if (fishTimer <= 0) { fishTimer = UnityEngine.Random.Range(0.5f, 1.6f) * (1.2f - diff); fishTarget = UnityEngine.Random.Range(0.05f, 0.95f); }
+                    fishPos = Mathf.MoveTowards(fishPos, fishTarget, Time.deltaTime * (0.25f + diff * 0.6f));
+                    zoneVel += (press ? 2.2f : -1.8f) * Time.deltaTime; zoneVel *= 0.92f;
+                    zone = Mathf.Clamp(zone + zoneVel * Time.deltaTime, 0.0f, 1 - ZoneSize(diff));
+                    if (zone <= 0 || zone >= 1 - ZoneSize(diff)) zoneVel *= -0.3f;
+                    bool inside = fishPos >= zone && fishPos <= zone + ZoneSize(diff);
+                    progress = Mathf.Clamp01(progress + (inside ? 0.28f : -0.16f) * Time.deltaTime);
+                    var zr = zoneImg.rectTransform; zr.anchorMin = new Vector2(0.08f, zone); zr.anchorMax = new Vector2(0.92f, zone + ZoneSize(diff)); zr.offsetMin = zr.offsetMax = Vector2.zero;
+                    var fr = fishImg.rectTransform; fr.anchorMin = fr.anchorMax = new Vector2(0.5f, fishPos); fr.anchoredPosition = Vector2.zero;
+                    progressFill.rectTransform.anchorMax = new Vector2(1, progress);
+                    Bob(0.06f, 9);
+                    if (progress >= 1) Caught();
+                    else if (progress <= 0) { label.text = "The line went slack. It got away!"; Reset(); }
+                    break;
+                }
+            }
+        }
+
+        static float ZoneSize(float diff) => Mathf.Lerp(0.32f, 0.2f, diff);
+
+        void Bob(float amp, float speed = 2.4f)
+        {
+            if (!bobber.activeSelf) return;
+            var p = bobber.transform.position; p.y = -1.65f + Mathf.Sin(Time.time * speed) * amp - (amp > 0.1f ? 0.05f : 0);
+            bobber.transform.position = p;
+        }
+
+        void PickFish()
+        {
+            float h = SidSave.State.Hours % 24;
+            var pool = Fish.Select(f => (f.id, w: f.weight * (f.id == "fish_salmon" && (h < 8 || h > 18) ? 2.5f : 1f) * (f.id == "fish_lingcod" && SidPlayer.I.transform.position.x > 120 ? 3f : 1f))).ToList();
+            float r = UnityEngine.Random.Range(0, pool.Sum(p => p.w));
+            foreach (var p in pool) { r -= p.w; if (r <= 0) { catchId = p.id; break; } }
+            catchId ??= "fish_herring";
+            fishImg.sprite = SidUI.ItemIcon(catchId);
+        }
+
+        void Reset()
+        {
+            phase = Phase.Aim; timer = 0; power = 0; powerFill.rectTransform.anchorMax = new Vector2(0, 1);
+            bobber.SetActive(false); line.enabled = false;
+            ui.Find("Reel").gameObject.SetActive(false); ui.Find("Progress").gameObject.SetActive(false);
+            StartCoroutine(Hint());
+        }
+        IEnumerator Hint() { var t = label.text; yield return new WaitForSeconds(1.6f); if (phase == Phase.Aim) label.text = t; }
+
+        void Caught()
+        {
+            var s = SidSave.State;
+            s.Add(catchId, 1); s.fishCaught++;
+            SidAudio.Play("splash", 0.8f); SidAudio.Play("success", 0.6f);
+            SidPlayer.I.body.Do(SidCharacter.Action.PickUp);
+            SidHUD.I.Toast("You caught a " + SidCatalog.Name(catchId) + "!", SidUI.Gold);
+            label.text = "Caught a " + SidCatalog.Name(catchId) + "! Cast again, or press Esc to stop.";
+            phase = Phase.Aim; timer = 0; bobber.SetActive(false); line.enabled = false;
+            ui.Find("Reel").gameObject.SetActive(false); ui.Find("Progress").gameObject.SetActive(false);
+            powerFill.rectTransform.anchorMax = new Vector2(0, 1);
+        }
+
+        // the rod is held in the right hand, butt just behind the grip, tip out over the water
+        void LateUpdate() { if (rod && phase != Phase.Done) PlaceRod(); }
+        void PlaceRod()
+        {
+            Vector3 grip = hand ? hand.position : SidPlayer.I.transform.position + Vector3.up * 1.0f;
+            float lift = phase == Phase.Reel || phase == Phase.Bite ? 0.95f : 0.6f;
+            Vector3 dir = (waterDir * 0.8f + Vector3.up * lift).normalized;
+            rod.transform.position = grip + dir * 0.75f; rod.transform.up = dir;
+        }
+
+        /// <summary>Leave without catching anything (used by the menu and the automated tour).</summary>
+        public void Quit() { if (phase != Phase.Done) End(null); }
+
+        void End(string msg)
+        {
+            phase = Phase.Done;
+            Destroy(rod); Destroy(bobber); Destroy(line.gameObject); Destroy(ui.gameObject);
+            SidCamera.I.mode = SidCamera.CamMode.Follow;
+            SidGame.I.SetMode(SidGame.GameMode.Play);
+            Destroy(gameObject);
+        }
+    }
+}

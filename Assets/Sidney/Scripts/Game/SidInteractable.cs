@@ -1,0 +1,26 @@
+using System;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Anything the player can use: shop counters, benches, the bed, garden beds...</summary>
+    public class SidInteractable : MonoBehaviour
+    {
+        public static readonly List<SidInteractable> All = new List<SidInteractable>();
+        public SidKind kind;
+        public string id, label, verb = "Use";
+        public float radius = 2.0f;
+        public Transform seat;          // for seats: the seat centre at floor level (forward = facing)
+        public float seatTop = 0.47f;   // for seats: height of the seat surface above the seat point
+        public Transform target;        // for doors: where they lead
+        public bool interior;           // for doors: the target is inside a closed room (no weather, no swimming)
+        public Func<bool> available;
+        public bool occupied;
+        void OnEnable() { All.Add(this); }
+        void OnDisable() { All.Remove(this); }
+        public bool Available => available == null || available();
+        public string Prompt => verb + " · " + label;
+    }
+}

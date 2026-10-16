@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_ShopWindow
+  m_Shader: {fileID: 4800000, guid: d7916720d506fa140a7225b3227516fa, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _RoomAtlas:
+        m_Texture: {fileID: 2800000, guid: af5f02ef3c02ea642997075a4b188a95, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShopAtlas:
+        m_Texture: {fileID: 2800000, guid: ed50767415974d342bc2644d081ad132, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Depth: 1.6
+    - _LitChance: 0.55
+    - _Shop: 1
+    - _Smooth: 0.9
+    m_Colors:
+    - _Glass: {r: 0.7490196, g: 0.8901961, b: 0.9254902, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -4,6 +4,8 @@
 /Logs/
 /UserSettings/
 /Builds/
+/LocalToolData/
+/UserData/
 *.csproj
 *.sln
 *.blend1

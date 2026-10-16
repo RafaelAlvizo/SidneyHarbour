@@ -1,0 +1,2238 @@
+{
+ "materials": {
+  "CH_Skin_maggie": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_maggie": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_maggie_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_maggie_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_maggie": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_maggie": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_rosa": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_rosa": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_rosa_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_rosa_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_rosa": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_rosa": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_evelyn": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_evelyn": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_evelyn_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_evelyn_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_evelyn": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_evelyn": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_nora": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_nora": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_nora_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_nora_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_nora": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_nora": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_hal": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_hal": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_hal_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_hal_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_hal": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_hal": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_daniel": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_daniel": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_daniel_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_daniel_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_daniel": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_daniel": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_june": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_june": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_june_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_june_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_june": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_june": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_bea": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_bea": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_bea_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_bea_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_bea": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_bea": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_priya": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_priya": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_priya_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_priya_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_priya": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_priya": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_tom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_tom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_tom_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_tom_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_tom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_tom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_grace": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_grace": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_grace_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_grace_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_grace": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_grace": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_walter": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_walter": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_walter_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_walter_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_walter": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_walter": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_player": {
+   "kind": "toy",
+   "color": [
+    0.9294,
+    0.7451,
+    0.6157
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_player": {
+   "kind": "toy",
+   "color": [
+    0.3686,
+    0.2314,
+    0.149
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_player_top": {
+   "kind": "toy",
+   "color": [
+    0.9059,
+    0.8745,
+    0.8118
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_player_bottom": {
+   "kind": "toy",
+   "color": [
+    0.2431,
+    0.298,
+    0.3882
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_player": {
+   "kind": "toy",
+   "color": [
+    0.4196,
+    0.2902,
+    0.2078
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_player": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_0": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_0": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_0_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_0_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_0": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_0": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_1": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_1": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_1_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_1_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_1": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_1": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_2": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_2": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_2_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_2_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_2": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_2": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_3": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_3": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_3_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_3_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_3": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_3": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_4": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_4": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_4_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_4_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_4": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_4": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_5": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_5": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_5_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_5_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_5": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_5": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_6": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_6": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_6_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_6_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_6": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_6": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_7": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_7": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_7_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_7_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_7": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_7": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_8": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_8": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_8_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_8_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_8": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_8": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_9": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_9": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_9_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_9_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_9": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_9": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Face": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "face"
+  },
+  "CH_Skin_hero_boy": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_hero_boy": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_hero_boy_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_hero_boy_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_hero_boy": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_hero_boy": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_hero_girl": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_hero_girl": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_hero_girl_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_hero_girl_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_hero_girl": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_hero_girl": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_10": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_10": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_10_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_10_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_10": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_10": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_11": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_11": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_11_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_11_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_11": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_11": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_12": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_12": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_12_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_12_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_12": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_12": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_13": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_13": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_13_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_13_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_13": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_13": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_14": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_14": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_14_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_14_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_14": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_14": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_15": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_15": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_15_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_15_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_15": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_15": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_16": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_16": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_16_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_16_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_16": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_16": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_17": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_17": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_17_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_17_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_17": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_17": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_18": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_18": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_18_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_18_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_18": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_18": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Skin_folk_19": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "skin",
+   "soft": true
+  },
+  "CH_Hair_folk_19": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "hair",
+   "soft": true
+  },
+  "CH_Cloth_folk_19_top": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Cloth_folk_19_bottom": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Shoe_folk_19": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  },
+  "CH_Acc_folk_19": {
+   "kind": "toy",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "role": "cloth",
+   "soft": true
+  }
+ },
+ "cast": [
+  {
+   "id": "maggie",
+   "name": "Margaret Holloway",
+   "gender": "f",
+   "hair": "bun",
+   "role": "Needle & Thread (fabric shop)"
+  },
+  {
+   "id": "rosa",
+   "name": "Rosa Delgado",
+   "gender": "f",
+   "hair": "bun_top",
+   "role": "Beacon Bakery"
+  },
+  {
+   "id": "evelyn",
+   "name": "Evelyn Park",
+   "gender": "f",
+   "hair": "grandma_bun",
+   "role": "Seaside Florist"
+  },
+  {
+   "id": "nora",
+   "name": "Nora Whitfield",
+   "gender": "f",
+   "hair": "shoulder",
+   "role": "Community organiser"
+  },
+  {
+   "id": "hal",
+   "name": "Harold Brennan",
+   "gender": "m",
+   "hair": "messy",
+   "role": "Retired fisherman, Beacon Wharf"
+  },
+  {
+   "id": "daniel",
+   "name": "Daniel Okafor",
+   "gender": "m",
+   "hair": "short_m",
+   "role": "Sidney Booktown"
+  },
+  {
+   "id": "june",
+   "name": "June Tanaka",
+   "gender": "f",
+   "hair": "pixie",
+   "role": "Painter, Tide Table Cafe regular"
+  },
+  {
+   "id": "bea",
+   "name": "Beatrice Lindqvist",
+   "gender": "f",
+   "hair": "curly",
+   "role": "Postmistress"
+  },
+  {
+   "id": "priya",
+   "name": "Priya Sharma",
+   "gender": "f",
+   "hair": "ponytail",
+   "role": "Woods & Co. (home & furniture)"
+  },
+  {
+   "id": "tom",
+   "name": "Tom Fletcher",
+   "gender": "m",
+   "hair": "wavy_m",
+   "role": "Fresh Market grocer"
+  },
+  {
+   "id": "grace",
+   "name": "Grace Mitchell",
+   "gender": "f",
+   "hair": "bob",
+   "role": "Coastal Threads (clothing)"
+  },
+  {
+   "id": "walter",
+   "name": "Walter Ames",
+   "gender": "m",
+   "hair": "receding_m",
+   "role": "Beacon Park regular"
+  },
+  {
+   "id": "player",
+   "name": "You",
+   "gender": "f",
+   "hair": "shoulder",
+   "role": "New in town"
+  }
+ ],
+ "folk": [
+  "folk_0",
+  "folk_1",
+  "folk_2",
+  "folk_3",
+  "folk_4",
+  "folk_5",
+  "folk_6",
+  "folk_7",
+  "folk_8",
+  "folk_9",
+  "folk_10",
+  "folk_11",
+  "folk_12",
+  "folk_13",
+  "folk_14",
+  "folk_15",
+  "folk_16",
+  "folk_17",
+  "folk_18",
+  "folk_19"
+ ],
+ "heroes": [
+  {
+   "id": "hero_boy",
+   "name": "Leo"
+  },
+  {
+   "id": "hero_girl",
+   "name": "Mia"
+  }
+ ]
+}

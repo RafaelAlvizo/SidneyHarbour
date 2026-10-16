@@ -70,3 +70,13 @@ The city architecture, street layout, gazebo, fountain, bus shelter, market stal
 - The coastal storefronts, cedar terraces, blue pier market, bandshell, Canadian flags, rope bollards, bicycles, café furnishings, sewing shelves, clothes rails, and gulls are original Blender work. The player references supplied by the user were used for visual direction only; their photographs are not distributed in the game.
 
 Download records are in `Reports/cozy-asset-sources.json`. Fab's free catalogue was researched, including Mena Assets' free racing car at https://www.fab.com/listings/c59d52c0-c5e3-4291-8aa4-b0045bf82f8d. Fab rejected direct asset access with an HTTP 403 challenge. **No Fab asset was downloaded or included**, and no Fab license entitlement is claimed.
+
+## Alex — supplied Meshy character
+
+Alex uses the user's `Meshy_AI_Little_Trailblazer_1015201023_texture.fbx` export and its supplied base-color, normal, metallic, and roughness PNG maps. The source files are retained in `ArtSource/ImportedHero/MeshyOriginal`. This asset is user-supplied; the CC0 statements above do not apply to it. The original mesh topology and UVs are preserved, with a fitted skeleton for the game's humanoid animations. Its original textured face replaces the earlier approximate painted material regions and eye inserts. Metallic and roughness maps are packed into Unity's metallic/smoothness layout without repainting the artwork.
+
+## Supplied Meshy town expansion
+
+User-supplied exports preserved in `ArtSource/MeshyExpansion`: Coffee Shop Cutie (Poppy), Grandma Gardener (Hazel), Little Angler (Finn), The Kindly Craftsman (Cedar), Bandana Buddy, Cozy Road Trip, Harbor Haven, and `Meshy_AI__1015210644_part-segmentation.fbx` (cottage). The CC0 statements for other assets do not apply to these exports.
+
+The four people's topology and texture UVs are retained, with fitted humanoid skeletons using the existing game animations. Buddy has a fitted procedural walking and tail rig. Dense prop meshes are simplified for the game; the untouched exports remain in source. Original colour/normal maps are used with packed metallic/smoothness maps. A vertex mask allows car panel and boat paint variants without tinting all of their details. The cottage export contains no UVs or texture maps; its temporary colours were explicitly approved by the user. NPC names, dialogue, and schedules were written for this integration.

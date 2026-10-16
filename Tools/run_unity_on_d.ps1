@@ -1,0 +1,37 @@
+param(
+    [Parameter(Mandatory=$true)][string]$Method,
+    [string]$LogName = 'unity-d-drive.log',
+    [switch]$Graphics,
+    [switch]$SkipPortrait,
+    [switch]$LowMemory
+)
+$ErrorActionPreference = 'Stop'
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$taskCache = Join-Path $projectRoot 'LocalToolData'
+foreach ($folder in @('Temp','LocalAppData','AppData','PackageCache','Logs','Crashes','DotNet','NuGet')) {
+    New-Item -ItemType Directory -Force -Path (Join-Path $taskCache $folder) | Out-Null
+}
+# Process-scoped paths only; never change Windows' system-wide settings.
+$env:TEMP = $env:TMP = Join-Path $taskCache 'Temp'
+$env:LOCALAPPDATA = Join-Path $taskCache 'LocalAppData'
+$env:APPDATA = Join-Path $taskCache 'AppData'
+$env:UPM_CACHE_ROOT = Join-Path $taskCache 'PackageCache'
+$env:UPM_LOG_PATH = Join-Path $taskCache 'Logs/upm.log'
+$env:DOTNET_CLI_HOME = Join-Path $taskCache 'DotNet'
+$env:NUGET_PACKAGES = Join-Path $taskCache 'NuGet'
+$env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$logPath = Join-Path $projectRoot ('Reports/Sidney/TexturedHero/' + $LogName)
+$unityArgs = @('-batchmode','-quit','--burst-disable-compilation','-job-worker-count','1',
+    '-projectPath',('"' + $projectRoot + '"'),'-executeMethod',$Method,
+    '-logFile',('"' + $logPath + '"'),'-crash-report-folder',('"' + (Join-Path $taskCache 'Crashes') + '"'))
+if ($Graphics) { $unityArgs += '-force-d3d11' } else { $unityArgs += '-nographics' }
+if ($SkipPortrait) { $unityArgs += '-skipHeroPortrait' }
+if ($LowMemory) { $unityArgs += '-sidneyLowMemoryBuild' }
+$unity = Join-Path $projectRoot '../Toolchain/UnityPortable/Editor/Unity.exe'
+$process = Start-Process -FilePath $unity -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
+# Wait for the editor itself; Unity's long-lived licensing helper can outlive
+# a successful batch build and must not keep this wrapper waiting forever.
+$process.WaitForExit()
+Write-Output "Unity exit: $($process.ExitCode); log: $logPath"
+exit $process.ExitCode

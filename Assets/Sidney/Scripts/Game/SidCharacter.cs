@@ -1,0 +1,446 @@
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Animation front-end shared by the player, neighbours and co-op avatars:
+    /// locomotion speed, sitting, talking, kneeling, one-shot actions and head look-at.
+    /// v0.9: seated characters are fitted onto the actual seat (the borrowed sitting clip was made
+    /// for a full-size body, so the short storybook legs sank into benches and sofas), sitting on the
+    /// grass with legs stretched out, snacking, and music notes while dancing.</summary>
+    [RequireComponent(typeof(Animator))]
+    public class SidCharacter : MonoBehaviour
+    {
+        public string castId;
+        public string displayName;
+        public Animator animator;
+        public float standingHeightOffset;
+        public Transform lookTarget;
+        public float lookWeight;
+        float lookBlend, speedSmoothed;
+
+        static readonly int SpeedId = Animator.StringToHash("Speed"), SitId = Animator.StringToHash("Sitting"), TalkId = Animator.StringToHash("Talking"),
+            KneelId = Animator.StringToHash("Kneel"), DanceId = Animator.StringToHash("Dance"), ActId = Animator.StringToHash("Act"), ActNumId = Animator.StringToHash("ActId"),
+            SwimId = Animator.StringToHash("Swim"), JumpId = Animator.StringToHash("Jump"), GroundedId = Animator.StringToHash("Grounded"), DownId = Animator.StringToHash("Down");
+
+        public enum Action { Interact = 1, PickUp = 2, Wave = 3, Clap = 4, Cast = 5, Point = 6, Cheer = 7, Bow = 8, Shrug = 9, Stretch = 10 }
+
+        struct BlinkTarget { public SkinnedMeshRenderer renderer; public int index; }
+        BlinkTarget[] blinkTargets;
+        float blinkNext, blinkTime = -1, idleBlend, idlePhase;
+        Transform idleChest, idleHead;
+        Quaternion chestClean, headClean, chestWritten, headWritten;
+        bool idleWritten;
+
+        void Awake()
+        {
+            if (!animator) animator = GetComponent<Animator>();
+            var targets = new System.Collections.Generic.List<BlinkTarget>();
+            foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                int index = r.sharedMesh ? r.sharedMesh.GetBlendShapeIndex("SidneyBlink") : -1;
+                if (index >= 0) targets.Add(new BlinkTarget { renderer = r, index = index });
+            }
+            blinkTargets = targets.ToArray();
+            idlePhase = Random.Range(0f, 100f);
+            blinkNext = 0.7f + Mathf.Repeat(idlePhase, 3.1f);
+        }
+
+        public void Move(float metresPerSecond)
+        {
+            speedSmoothed = Mathf.Lerp(speedSmoothed, metresPerSecond, 1 - Mathf.Exp(-10 * Time.deltaTime));
+            if (animator) animator.SetFloat(SpeedId, speedSmoothed);
+        }
+        public void Sit(bool on) { if (on) CancelAction(); if (animator) animator.SetBool(SitId, on); if (!on) seatPoint = null; }
+        /// <summary>Sit on a seat: <paramref name="seat"/> marks the seat centre at floor level (forward = facing),
+        /// <paramref name="top"/> is the height of the seat surface above it (0 and ground = on the grass).</summary>
+        public void SitAt(Transform seat, float top, bool ground = false)
+        {
+            CancelAction();
+            seatPoint = seat; seatTop = top; groundSeat = ground;
+            if (animator) animator.SetBool(SitId, true);
+        }
+        public void Talk(bool on) { if (animator) animator.SetBool(TalkId, on); }
+        public void Kneel(bool on) { if (animator) animator.SetBool(KneelId, on); }
+        public void Dance(bool on) { if (animator) animator.SetBool(DanceId, on); Notes(on); }
+        public void Swim(bool on) { if (animator) animator.SetBool(SwimId, on); }
+        public void Do(Action a)
+        {
+            if (!animator) return;
+            Dance(false); animator.ResetTrigger(ActId);
+            animator.SetInteger(ActNumId, (int)a); animator.SetTrigger(ActId);
+        }
+        /// <summary>Clear pending gestures as well as a gesture already playing, so moving never queues an old emote.</summary>
+        public void CancelAction()
+        {
+            if (!animator) return;
+            animator.ResetTrigger(ActId); Dance(false); Kneel(false);
+            var state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.IsTag("Gesture") || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsTag("Gesture")))
+                animator.CrossFadeInFixedTime("Locomotion", 0.16f);
+        }
+        public bool Sitting => animator && animator.GetBool(SitId);
+        public bool Dancing => animator && animator.GetBool(DanceId);
+        public void Jump() { if (animator) { animator.SetBool(GroundedId, false); animator.SetTrigger(JumpId); } }
+        public void SetGrounded(bool g) { if (animator) animator.SetBool(GroundedId, g); }
+        /// <summary>Knocked over (lying on the ground) or getting back up.</summary>
+        public void Down(bool on) { if (animator) animator.SetBool(DownId, on); }
+
+        float Scale => animator && animator.isHuman ? Mathf.Max(0.3f, animator.humanScale) : 1f;
+
+        void Update()
+        {
+            // Remove only our previous additive pose. Culled animators do not write a fresh pose.
+            if (idleWritten)
+            {
+                if (idleChest && idleChest.localRotation == chestWritten) idleChest.localRotation = chestClean;
+                if (idleHead && idleHead.localRotation == headWritten) idleHead.localRotation = headClean;
+                idleWritten = false;
+            }
+            TickBlink();
+            float target = lookTarget ? lookWeight : 0;
+            lookBlend = Mathf.MoveTowards(lookBlend, target, Time.deltaTime * 1.5f);
+            if (eating) eatClock += Time.deltaTime;
+            if (notes && notesOn && !Dancing) Notes(false);
+            // the umbrella folds away while dancing or snacking, and opens again afterwards
+            float want = umbrellaWanted && !eating && !Dancing && MainVisible ? 1 : 0;
+            umbrellaBlend = Mathf.MoveTowards(umbrellaBlend, want, Time.deltaTime * 2.5f);
+            if (umbrellaBlend > 0.001f && !umbrella) BuildUmbrella();
+            if (umbrella && umbrella.activeSelf != umbrellaBlend > 0.001f) umbrella.SetActive(umbrellaBlend > 0.001f);
+        }
+
+        void TickBlink()
+        {
+            if (blinkTargets == null || blinkTargets.Length == 0) return;
+            if (blinkTime < 0)
+            {
+                blinkNext -= Time.deltaTime;
+                if (blinkNext <= 0) blinkTime = 0;
+            }
+            float weight = 0;
+            if (blinkTime >= 0)
+            {
+                blinkTime += Time.deltaTime;
+                const float close = 0.065f, hold = 0.025f, open = 0.115f;
+                weight = blinkTime < close ? Mathf.SmoothStep(0, 1, blinkTime / close)
+                    : blinkTime < close + hold ? 1 : 1 - Mathf.SmoothStep(0, 1, (blinkTime - close - hold) / open);
+                if (blinkTime >= close + hold + open)
+                {
+                    blinkTime = -1; blinkNext = Random.Range(2.6f, 5.5f); weight = 0;
+                }
+            }
+            foreach (var target in blinkTargets) if (target.renderer) target.renderer.SetBlendShapeWeight(target.index, weight * 100);
+        }
+
+        void IdleLife()
+        {
+            bool calm = speedSmoothed < 0.12f && animator.GetCurrentAnimatorStateInfo(0).IsName("Locomotion")
+                && !animator.IsInTransition(0) && !Sitting && !Dancing && !eating && animator.GetBool(GroundedId);
+            idleBlend = Mathf.MoveTowards(idleBlend, calm ? 1 : 0, Time.deltaTime * 3);
+            if (idleBlend < 0.001f) return;
+            if (!idleChest) idleChest = animator.GetBoneTransform(HumanBodyBones.Chest);
+            if (!idleHead) idleHead = animator.GetBoneTransform(HumanBodyBones.Head);
+            float t = Time.time + idlePhase;
+            if (idleChest)
+            {
+                chestClean = idleChest.localRotation;
+                chestWritten = chestClean * Quaternion.Euler(Mathf.Sin(t * 1.7f) * 1.35f * idleBlend, 0, Mathf.Sin(t * 0.7f) * 0.7f * idleBlend);
+                idleChest.localRotation = chestWritten;
+            }
+            if (idleHead && lookBlend < 0.05f)
+            {
+                headClean = idleHead.localRotation;
+                headWritten = headClean * Quaternion.Euler(Mathf.Sin(t * 0.9f) * 1.3f * idleBlend, Mathf.Sin(t * 0.42f) * 4f * idleBlend, Mathf.Sin(t * 0.63f) * 1.2f * idleBlend);
+                idleHead.localRotation = headWritten;
+            }
+            idleWritten = true;
+        }
+
+        // ------------------------------------------------------------ seats
+        Transform seatPoint; float seatTop; bool groundSeat;
+        Transform hips; Vector3 rawHips, writtenHips, seatOffset; bool hipsKnown;
+
+        void LateUpdate()
+        {
+            if (!animator || !animator.isHuman) return;
+            if (!hips) { hips = animator.GetBoneTransform(HumanBodyBones.Hips); if (!hips) return; }
+            // the animator rewrites the hips every frame it runs; when it is culled it doesn't, so keep the clean pose apart
+            if (!hipsKnown || hips.localPosition != writtenHips) rawHips = hips.localPosition;
+            hipsKnown = true;
+            Vector3 want = Vector3.up * standingHeightOffset;
+            if (seatPoint && Sitting)
+            {
+                var raw = hips.parent ? hips.parent.TransformPoint(rawHips) : rawHips;
+                var fwd = Vector3.ProjectOnPlane(seatPoint.forward, Vector3.up); if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward; fwd.Normalize();
+                float s = Scale;
+                // the hip joint rests a little above the seat surface, a touch behind the seat centre
+                float y = seatPoint.position.y + seatTop + (groundSeat ? 0.07f : 0.1f) * s;
+                var h = seatPoint.position - fwd * (groundSeat ? 0.05f : 0.07f);
+                float along = Mathf.Clamp(Vector3.Dot(h - raw, fwd), -0.4f, 0.4f);
+                want = Vector3.up * (y - raw.y) + fwd * along;
+            }
+            seatOffset = Vector3.MoveTowards(seatOffset, want, Time.deltaTime * 2.2f);
+            if (seatOffset.sqrMagnitude > 1e-7f)
+            {
+                var basePos = hips.parent ? hips.parent.TransformPoint(rawHips) : rawHips;
+                hips.position = basePos + seatOffset;
+            }
+            else hips.localPosition = rawHips;
+            writtenHips = hips.localPosition;
+            IdleLife();
+            if (food) food.SetActive(eating);
+            if (umbrella && umbrella.activeSelf)
+            {
+                // held up over the head, a little tilted back, following the head's bob
+                var head = animator.GetBoneTransform(HumanBodyBones.Head);
+                var top = head ? head.position : transform.position + Vector3.up * 1.2f;
+                float ease = Mathf.SmoothStep(0, 1, umbrellaBlend);
+                umbrella.transform.position = top + Vector3.up * (0.36f + 0.06f * ease) - transform.forward * 0.04f + transform.right * -0.05f;
+                umbrella.transform.rotation = Quaternion.LookRotation(transform.forward) * Quaternion.Euler(-9, 0, 4);
+                umbrella.transform.localScale = new Vector3(ease, Mathf.Lerp(0.3f, 1, ease), ease);
+            }
+        }
+
+        void OnAnimatorIK(int layer)
+        {
+            if (!animator) return;
+            // sitting on the grass: legs stretched out in front instead of dangling through the ground
+            if (groundSeat && seatPoint && Sitting)
+            {
+                var fwd = Vector3.ProjectOnPlane(seatPoint.forward, Vector3.up).normalized; var right = Vector3.Cross(Vector3.up, fwd);
+                float s = Scale;
+                foreach (var (goal, side) in new[] { (AvatarIKGoal.LeftFoot, -1f), (AvatarIKGoal.RightFoot, 1f) })
+                {
+                    var p = seatPoint.position + fwd * 0.5f * s + right * side * 0.11f * s + Vector3.up * 0.05f * s - seatOffset;
+                    animator.SetIKPositionWeight(goal, 1); animator.SetIKPosition(goal, p);
+                    animator.SetIKRotationWeight(goal, 0.6f); animator.SetIKRotation(goal, Quaternion.LookRotation(Vector3.up, -fwd));
+                }
+                // hands rest on the grass a little behind the hips
+                foreach (var (goal, side) in new[] { (AvatarIKGoal.LeftHand, -1f), (AvatarIKGoal.RightHand, 1f) })
+                {
+                    if (eating && goal == AvatarIKGoal.RightHand) continue;
+                    var p = seatPoint.position - fwd * 0.14f * s + right * side * 0.24f * s + Vector3.up * 0.04f - seatOffset;
+                    animator.SetIKPositionWeight(goal, 0.75f); animator.SetIKPosition(goal, p);
+                }
+            }
+            else
+            {
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0);
+                animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0);
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0);
+                if (!eating) animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0);
+            }
+            // holding the umbrella: the left hand grips the shaft below the canopy
+            if (umbrella && umbrella.activeSelf && !(groundSeat && seatPoint && Sitting))
+            {
+                var grip = umbrella.transform.position - Vector3.up * 0.5f + transform.forward * 0.06f;
+                animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, Mathf.SmoothStep(0, 1, umbrellaBlend));
+                animator.SetIKPosition(AvatarIKGoal.LeftHand, grip);
+            }
+            // a bite now and then: bring the snack up to the mouth
+            if (eating)
+            {
+                var head = animator.GetBoneTransform(HumanBodyBones.Head);
+                float cycle = eatClock % 4.5f;
+                float w = cycle < 1.4f ? Mathf.Sin(cycle / 1.4f * Mathf.PI) : 0;
+                if (head)
+                {
+                    var p = head.position + transform.forward * 0.16f * Scale - Vector3.up * 0.06f * Scale + transform.right * 0.03f;
+                    animator.SetIKPositionWeight(AvatarIKGoal.RightHand, w * 0.9f); animator.SetIKPosition(AvatarIKGoal.RightHand, p);
+                }
+            }
+            if (lookBlend <= 0.001f || !lookTarget) { animator.SetLookAtWeight(0); return; }
+            var hd = animator.GetBoneTransform(HumanBodyBones.Head);
+            var lp = lookTarget.position;
+            if (hd)
+            {
+                var to = lp - hd.position;
+                if (Vector3.Dot(to.normalized, transform.forward) < -0.1f) { animator.SetLookAtWeight(0); return; }   // don't twist backwards
+            }
+            animator.SetLookAtWeight(lookBlend, 0.25f, 0.9f, 1f, 0.6f);
+            animator.SetLookAtPosition(lp);
+        }
+
+        // ------------------------------------------------------------ snacks
+        bool eating; float eatClock; GameObject food;
+        static Material[] foodMats;
+        public bool Eating => eating;
+        /// <summary>Hold a little snack (ice cream, sandwich or an apple) and take a bite every few seconds.</summary>
+        public void Eat(bool on, int kind = -1)
+        {
+            eating = on; eatClock = 0;
+            if (!on) { if (food) food.SetActive(false); return; }
+            if (food) Destroy(food);
+            var hand = animator ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (!hand) { eating = false; return; }
+            if (foodMats == null)
+            {
+                var sh = Shader.Find("Sidney/Toy") ?? Shader.Find("Standard");
+                Material M(Color c) { var m = new Material(sh); m.color = c; if (m.HasProperty("_Rim")) m.SetFloat("_Rim", 0.15f); return m; }
+                foodMats = new[] { M(new Color(0.85f, 0.62f, 0.36f)), M(new Color(1f, 0.78f, 0.86f)), M(new Color(0.98f, 0.95f, 0.85f)), M(new Color(0.55f, 0.8f, 0.4f)), M(new Color(0.88f, 0.3f, 0.28f)), M(new Color(0.96f, 0.85f, 0.55f)) };
+            }
+            if (kind < 0) kind = Random.Range(0, 3);
+            food = new GameObject("Snack");
+            food.transform.SetParent(hand, false);
+            food.transform.localPosition = Vector3.zero; food.transform.localRotation = Quaternion.identity;
+            var inv = hand.lossyScale.x > 1e-4f ? 1f / hand.lossyScale.x : 1f;
+            food.transform.localScale = Vector3.one * inv;
+            GameObject Part(PrimitiveType t, Vector3 pos, Vector3 size, Material m)
+            {
+                var g = GameObject.CreatePrimitive(t); Destroy(g.GetComponent<Collider>());
+                g.transform.SetParent(food.transform, false); g.transform.localPosition = pos; g.transform.localScale = size;
+                var r = g.GetComponent<Renderer>(); r.sharedMaterial = m; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                return g;
+            }
+            float s = 0.06f * Scale;
+            var off = new Vector3(0, 0.02f, 0.03f);
+            switch (kind)
+            {
+                case 0: // ice cream cone
+                    Part(PrimitiveType.Cylinder, off + Vector3.up * s * 0.2f, new Vector3(s * 0.7f, s * 0.9f, s * 0.7f), foodMats[0]);
+                    Part(PrimitiveType.Sphere, off + Vector3.up * s * 1.3f, Vector3.one * s * 1.05f, foodMats[1]);
+                    break;
+                case 1: // sandwich
+                    Part(PrimitiveType.Cube, off, new Vector3(s * 1.6f, s * 0.35f, s * 1.3f), foodMats[5]);
+                    Part(PrimitiveType.Cube, off + Vector3.up * s * 0.3f, new Vector3(s * 1.7f, s * 0.18f, s * 1.4f), foodMats[3]);
+                    Part(PrimitiveType.Cube, off + Vector3.up * s * 0.55f, new Vector3(s * 1.6f, s * 0.35f, s * 1.3f), foodMats[5]);
+                    break;
+                default: // apple
+                    Part(PrimitiveType.Sphere, off, Vector3.one * s * 1.25f, foodMats[4]);
+                    Part(PrimitiveType.Cylinder, off + Vector3.up * s * 0.7f, new Vector3(s * 0.12f, s * 0.25f, s * 0.12f), foodMats[0]);
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ umbrellas in the rain
+        bool umbrellaWanted; float umbrellaBlend; GameObject umbrella; Renderer mainRenderer;
+        static Mesh[] umbrellaMeshes; static Material umbrellaMat;
+        static readonly string[][] UmbrellaPalettes = {
+            new[] { "#F07A6A", "#FFF4E6" }, new[] { "#7FB8F0", "#FFFFFF" }, new[] { "#7FD1B9", "#FFF8EC" }, new[] { "#FFD45E", "#FFFFFF" },
+            new[] { "#C3A8F0", "#FFFFFF" }, new[] { "#3F5C7A", "#F4EFE6" }, new[] { "#E95D7A", "#FFE4EC" }, new[] { "#86A673", "#F3EBDD" } };
+        bool MainVisible
+        {
+            get
+            {
+                if (!mainRenderer) mainRenderer = GetComponentInChildren<SkinnedMeshRenderer>();
+                return !mainRenderer || mainRenderer.enabled;
+            }
+        }
+        public bool UmbrellaUp => umbrella && umbrella.activeSelf;
+        /// <summary>Open (or fold) an umbrella; it stays folded while dancing or eating.</summary>
+        public void Umbrella(bool on) { umbrellaWanted = on; }
+
+        void BuildUmbrella()
+        {
+            if (umbrellaMeshes == null)
+            {
+                umbrellaMeshes = new Mesh[UmbrellaPalettes.Length];
+                for (int i = 0; i < UmbrellaPalettes.Length; i++) umbrellaMeshes[i] = UmbrellaMesh(Hex(UmbrellaPalettes[i][0]), Hex(UmbrellaPalettes[i][1]));
+                var sh = Shader.Find("Sidney/Toy") ?? Shader.Find("Standard");
+                umbrellaMat = new Material(sh) { color = Color.white };
+                if (umbrellaMat.HasProperty("_Rim")) umbrellaMat.SetFloat("_Rim", 0.2f);
+            }
+            umbrella = new GameObject("Umbrella");
+            umbrella.transform.SetParent(transform, false);
+            var k = Mathf.Abs((castId ?? name).GetHashCode() ^ Mathf.RoundToInt(transform.position.x * 13 + transform.position.z * 7)) % umbrellaMeshes.Length;
+            umbrella.AddComponent<MeshFilter>().sharedMesh = umbrellaMeshes[k];
+            var mr = umbrella.AddComponent<MeshRenderer>(); mr.sharedMaterial = umbrellaMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            umbrella.SetActive(false);
+        }
+
+        static Color Hex(string h) { ColorUtility.TryParseHtmlString(h, out var c); return c; }
+
+        /// <summary>An eight-panel umbrella: two-colour domed canopy (both sides), tip, shaft and a J handle.</summary>
+        static Mesh UmbrellaMesh(Color a, Color b)
+        {
+            var v = new System.Collections.Generic.List<Vector3>(); var n = new System.Collections.Generic.List<Vector3>();
+            var c = new System.Collections.Generic.List<Color>(); var t = new System.Collections.Generic.List<int>();
+            void Tri(Vector3 p0, Vector3 p1, Vector3 p2, Color col)
+            {
+                var nn = Vector3.Cross(p1 - p0, p2 - p0).normalized;
+                for (int side = 0; side < 2; side++)
+                {
+                    int i = v.Count; v.Add(p0); v.Add(p1); v.Add(p2);
+                    var nrm = side == 0 ? nn : -nn; n.Add(nrm); n.Add(nrm); n.Add(nrm);
+                    var cc = side == 0 ? col : col * 0.78f; cc.a = 1; c.Add(cc); c.Add(cc); c.Add(cc);
+                    if (side == 0) { t.Add(i); t.Add(i + 1); t.Add(i + 2); } else { t.Add(i); t.Add(i + 2); t.Add(i + 1); }
+                }
+            }
+            const int Seg = 32; float R = 0.58f;
+            Vector3 Ring(int k, float r, float y) { float ang = k * Mathf.PI * 2 / Seg; return new Vector3(Mathf.Cos(ang) * r, y, Mathf.Sin(ang) * r); }
+            var apex = new Vector3(0, 0.2f, 0);
+            for (int k = 0; k < Seg; k++)
+            {
+                var col = (k / (Seg / 8)) % 2 == 0 ? a : b;
+                // scalloped rim: each panel dips a touch between ribs
+                float sc0 = 1 - 0.06f * Mathf.Sin((k % (Seg / 8)) / (float)(Seg / 8) * Mathf.PI), sc1 = 1 - 0.06f * Mathf.Sin(((k % (Seg / 8)) + 1) / (float)(Seg / 8) * Mathf.PI);
+                var m0 = Ring(k, R * 0.55f, 0.15f); var m1 = Ring(k + 1, R * 0.55f, 0.15f);
+                var r0 = Ring(k, R * sc0, 0.0f); var r1 = Ring(k + 1, R * sc1, 0.0f);
+                Tri(apex, m1, m0, col); Tri(m0, m1, r1, col); Tri(m0, r1, r0, col);
+            }
+            // tip, shaft and a J handle (simple boxes)
+            void Box(Vector3 ctr, Vector3 size, Color col)
+            {
+                var h = size * 0.5f;
+                Vector3[] q = { new Vector3(-h.x, -h.y, -h.z), new Vector3(h.x, -h.y, -h.z), new Vector3(h.x, h.y, -h.z), new Vector3(-h.x, h.y, -h.z), new Vector3(-h.x, -h.y, h.z), new Vector3(h.x, -h.y, h.z), new Vector3(h.x, h.y, h.z), new Vector3(-h.x, h.y, h.z) };
+                int[][] f = { new[] { 0, 3, 2, 1 }, new[] { 4, 5, 6, 7 }, new[] { 0, 1, 5, 4 }, new[] { 3, 7, 6, 2 }, new[] { 0, 4, 7, 3 }, new[] { 1, 2, 6, 5 } };
+                foreach (var face in f) { Tri(ctr + q[face[0]], ctr + q[face[1]], ctr + q[face[2]], col); Tri(ctr + q[face[0]], ctr + q[face[2]], ctr + q[face[3]], col); }
+            }
+            var wood = Hex("#8A5A36"); var metal = Hex("#3B3B44");
+            Box(new Vector3(0, 0.24f, 0), new Vector3(0.03f, 0.08f, 0.03f), metal);
+            Box(new Vector3(0, -0.3f, 0), new Vector3(0.02f, 0.62f, 0.02f), metal);
+            Box(new Vector3(0, -0.66f, 0), new Vector3(0.04f, 0.12f, 0.04f), wood);
+            Box(new Vector3(0.04f, -0.73f, 0), new Vector3(0.1f, 0.035f, 0.04f), wood);
+            Box(new Vector3(0.085f, -0.7f, 0), new Vector3(0.035f, 0.07f, 0.04f), wood);
+            var m = new Mesh { name = "Umbrella" };
+            m.SetVertices(v); m.SetNormals(n); m.SetColors(c); m.SetTriangles(t, 0); m.RecalculateBounds();
+            return m;
+        }
+
+        // ------------------------------------------------------------ music notes while dancing
+        ParticleSystem notes; bool notesOn;
+        static Material noteMat; static bool noteMatTried;
+        void Notes(bool on)
+        {
+            notesOn = on;
+            if (on && !notes)
+            {
+                if (!noteMatTried) { noteMatTried = true; noteMat = Resources.Load<Material>("Fx/M_MusicNotes"); }
+                if (!noteMat) return;
+                var go = new GameObject("Music notes"); go.transform.SetParent(transform, false); go.transform.localPosition = Vector3.up * 1.15f * Scale;
+                notes = go.AddComponent<ParticleSystem>();
+                notes.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var main = notes.main; main.startLifetime = new ParticleSystem.MinMaxCurve(1.6f, 2.4f); main.startSpeed = new ParticleSystem.MinMaxCurve(0.35f, 0.7f);
+                main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.32f); main.maxParticles = 24; main.simulationSpace = ParticleSystemSimulationSpace.World;
+                main.gravityModifier = -0.04f; main.startRotation = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);
+                main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.55f, 0.65f), new Color(0.45f, 0.7f, 1f)) { mode = ParticleSystemGradientMode.TwoColors };
+                var em = notes.emission; em.rateOverTime = 2.6f;
+                var shape = notes.shape; shape.shapeType = ParticleSystemShapeType.Sphere; shape.radius = 0.35f;
+                var vel = notes.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.Local;
+                vel.x = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f); vel.y = new ParticleSystem.MinMaxCurve(0.2f, 0.4f); vel.z = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
+                var col = notes.colorOverLifetime; col.enabled = true;
+                var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                    new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(1, 0.15f), new GradientAlphaKey(1, 0.7f), new GradientAlphaKey(0, 1) });
+                col.color = g;
+                var sz = notes.sizeOverLifetime; sz.enabled = true; sz.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0, 0.6f, 0.3f, 1f));
+                var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = noteMat; r.renderMode = ParticleSystemRenderMode.Billboard;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            }
+            if (!notes) return;
+            if (on) { if (!notes.isPlaying) notes.Play(); }
+            else notes.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        /// <summary>Recolour a material slot at runtime (player customisation).</summary>
+        public void Tint(string materialPrefix, Color c, string prop = "_Color")
+        {
+            foreach (var r in GetComponentsInChildren<Renderer>())
+            {
+                if (r is ParticleSystemRenderer || r.name == "Umbrella" || r.name == "Snack") continue;
+                var mats = r.materials;
+                for (int i = 0; i < mats.Length; i++)
+                    if (mats[i] && mats[i].name.StartsWith(materialPrefix)) mats[i].SetColor(prop, c);
+                r.materials = mats;
+            }
+        }
+    }
+}

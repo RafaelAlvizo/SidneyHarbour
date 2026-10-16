@@ -1,0 +1,333 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Opt-in rendered regression tour. All saves are isolated by SidSave.</summary>
+    public sealed class SidPolishAudit : MonoBehaviour
+    {
+        readonly List<string> results = new List<string>();
+        string folder;
+        int failures, errors;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPolishAudit") || Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit")) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
+        }
+        void Awake()
+        {
+            folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit") ? "ImportedHeroAudit" : "PolishAudit"));
+            Directory.CreateDirectory(folder);
+            Application.logMessageReceived += OnLog;
+            StartCoroutine(Run());
+        }
+        void OnLog(string message, string stack, LogType type)
+        {
+            if (type != LogType.Error && type != LogType.Exception) return;
+            errors++; results.Add("ERROR " + message);
+        }
+        void Check(bool ok, string name)
+        {
+            results.Add((ok ? "PASS " : "FAIL ") + name);
+            if (!ok) failures++;
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+        }
+        IEnumerator Capture(string name, float delay = 0.4f)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+            yield return new WaitForEndOfFrame();
+            var screenshot = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(folder, name + ".png"), screenshot.EncodeToPNG());
+            Destroy(screenshot);
+            yield return null;
+        }
+        void CameraAt(Vector3 pos, Vector3 look, float fov = 50)
+        {
+            SidCamera.I.Shot(pos, look, fov);
+            SidCamera.I.transform.position = pos;
+            SidCamera.I.transform.LookAt(look);
+            SidCamera.I.cam.fieldOfView = fov;
+        }
+        void CheckText(string context)
+        {
+            Canvas.ForceUpdateCanvases();
+            int tooTall = 0;
+            foreach (var t in SidUI.RootRT.GetComponentsInChildren<Text>())
+            {
+                if (!t.isActiveAndEnabled || string.IsNullOrWhiteSpace(t.text) || t.GetComponentInParent<Mask>() && t.name.Contains("Map label")) continue;
+                if (t.verticalOverflow == VerticalWrapMode.Truncate) continue;
+                if (t.rectTransform.rect.width < 5 || t.rectTransform.rect.height < 5) continue;
+                if (t.preferredHeight > t.rectTransform.rect.height + 3)
+                {
+                    results.Add("TEXT " + context + " " + t.text.Replace('\n', ' ').Substring(0, Mathf.Min(70, t.text.Length)) + " preferred=" + t.preferredHeight + " rect=" + t.rectTransform.rect.height);
+                    tooTall++;
+                }
+            }
+            Check(tooTall == 0, context + " text fits assigned rows (" + tooTall + " overflow)");
+            foreach (var fit in FindObjectsByType<SidScreenFit>())
+            {
+                var corners = new Vector3[4]; ((RectTransform)fit.transform).GetWorldCorners(corners);
+                Check(corners.All(p => p.x >= -1 && p.y >= -1 && p.x <= Screen.width + 1 && p.y <= Screen.height + 1), context + " popup stays on screen");
+            }
+        }
+        IEnumerator Run()
+        {
+            yield return new WaitForSecondsRealtime(3);
+            var game = SidGame.I;
+            bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
+            if (imported)
+            {
+                Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(1);
+                SidMenu.ShowCreator(); yield return new WaitForSecondsRealtime(1);
+                Check(SidLooks.Heroes.Length == 3 && SidPlayer.I.heroes.Length == 3, "three catalog and playable heroes installed");
+                Check(SidMenuStage.I && SidMenuStage.I.heroes.Length == 3, "three title preview heroes installed");
+                var alex = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == "Hero Alex");
+                Check(alex, "Alex card is visible and clickable");
+                if (alex) alex.onClick.Invoke();
+                yield return Capture("creator-alex",1); CheckText("three-character creator");
+                Check(SidMenuStage.I.heroes[2].gameObject.activeSelf && !SidMenuStage.I.heroes[0].gameObject.activeSelf && !SidMenuStage.I.heroes[1].gameObject.activeSelf, "selecting Alex shows the correct preview");
+                Check(Resources.Load<Texture2D>("Portraits/hero_explorer"), "Alex portrait included");
+                Screen.SetResolution(1024,768,false); yield return new WaitForSecondsRealtime(.5f);
+                yield return Capture("creator-1024x768"); CheckText("small-window creator");
+                Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(.5f);
+                var begin=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="Begin your new life"));
+                Check(begin,"creator has start button"); if (begin) begin.onClick.Invoke();
+            }
+            else game.NewGame("Polish verification", new SidLook { hero = 1 });
+            yield return new WaitForSecondsRealtime(5);
+            SidSave.State.minutes = 14 * 60;
+            var player = SidPlayer.I;
+            player.Teleport(new Vector3(-8, 0.4f, 52), 0);
+            yield return new WaitForSecondsRealtime(1);
+            bool charactersOnly = imported || Environment.GetCommandLineArgs().Contains("-charactersOnly");
+            if (imported)
+            {
+                Check(player.body.castId=="hero_explorer" && SidSave.State.look.hero==2,"new game starts as selected Alex");
+                game.SaveNow(false); SidSave.State.look.hero=0;
+                Check(SidSave.Load() && SidSave.State.look.hero==2,"Alex selection survives save and reload");
+                for(int i=0;i<3;i++) { player.SetHero(i); Check(player.body.castId==SidLooks.Heroes[i].id,"hero slot "+i+" remains correctly mapped"); }
+                SidWindows.Wardrobe(); yield return new WaitForSecondsRealtime(.5f);
+                var wardrobeAlex=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="Hero Alex");
+                Check(wardrobeAlex,"wardrobe includes Alex");
+                if(wardrobeAlex) wardrobeAlex.onClick.Invoke();
+                yield return Capture("wardrobe-alex"); CheckText("three-character wardrobe"); SidWindows.CloseTop();
+                var a=player.body.animator;
+                Check(a.isHuman && a.avatar.isValid && a.runtimeAnimatorController,"Alex has valid humanoid and shared controller");
+                CameraAt(player.transform.position + Vector3.forward*3.5f + Vector3.up*1.1f,player.transform.position+Vector3.up*.8f,38);
+                yield return Capture("alex-standing",1);
+                CheckGroundPose(player,"standing");
+                var speed=typeof(SidPlayer).GetField("speedNow",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic);
+                foreach(float pace in new[]{2.3f,5.2f})
+                {
+                    var start=player.transform.position; var leg=a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var rotation=leg.localRotation;
+                    float turn=0,until=Time.realtimeSinceStartup+1.3f;
+                    while(Time.realtimeSinceStartup<until) { speed.SetValue(player,pace); turn=Mathf.Max(turn,Quaternion.Angle(rotation,leg.localRotation)); yield return null; }
+                    Check(Vector3.Distance(start,player.transform.position)>.5f && turn>5,"scripted "+(pace<3?"walking":"running")+" moves controller and animates legs");
+                    CameraAt(player.transform.position+Vector3.forward*3.5f+Vector3.up*1.1f,player.transform.position+Vector3.up*.8f,38);
+                    yield return Capture(pace<3?"alex-walking":"alex-running",.01f);
+                }
+                speed.SetValue(player,0f); yield return new WaitForSecondsRealtime(.5f);
+                float floor=player.transform.position.y; player.TestJump(); yield return new WaitForSecondsRealtime(.2f);
+                Check(player.transform.position.y>floor+.15f,"jump lifts Alex off the ground"); yield return Capture("alex-jump",.01f);
+                yield return new WaitForSecondsRealtime(1);
+                Check(player.GetComponent<CharacterController>().isGrounded,"jump lands on the ground");
+                player.Teleport(new Vector3(-8,.4f,52),0); yield return new WaitForSecondsRealtime(.6f);
+            }
+            if (!charactersOnly)
+            {
+            foreach (var layout in new[] { (w: 1600, h: 900, scale: 1f), (w: 1280, h: 720, scale: 1.4f), (w: 1024, h: 768, scale: 1.4f) })
+            {
+                Screen.SetResolution(layout.w, layout.h, false);
+                SidSave.Settings.textScale = layout.scale; SidGame.ApplySettings();
+                yield return new WaitForSecondsRealtime(0.6f);
+                SidPhone.Open("map");
+                yield return new WaitForSecondsRealtime(0.8f);
+                string label = "map-" + layout.w + "x" + layout.h + "-text" + layout.scale.ToString("0.0");
+                CheckText(label);
+                var map = FindAnyObjectByType<SidMapView>();
+                Check(map, "map interaction component exists");
+                if (map)
+                {
+                    Check(Mathf.Approximately(map.Zoom, 1), "map opens at whole-town zoom");
+                    var e = new PointerEventData(EventSystem.current) { position = RectTransformUtility.WorldToScreenPoint(null, map.transform.position), scrollDelta = new Vector2(0, 2) };
+                    ExecuteEvents.Execute(map.gameObject, e, ExecuteEvents.scrollHandler);
+                    Check(map.Zoom > 1, "mouse-wheel event zooms map");
+                    map.ZoomBy(100); Check(Mathf.Approximately(map.Zoom, 5), "maximum map zoom bounded");
+                    e.button = PointerEventData.InputButton.Left;
+                    ExecuteEvents.Execute(map.gameObject, e, ExecuteEvents.beginDragHandler);
+                    e.position += new Vector2(10000, 10000);
+                    ExecuteEvents.Execute(map.gameObject, e, ExecuteEvents.dragHandler);
+                    var atlas = (RectTransform)map.transform.Find("Atlas");
+                    var limit = Vector2.Max(Vector2.zero, (atlas.sizeDelta - ((RectTransform)map.transform).rect.size) * 0.5f);
+                    Check(Mathf.Abs(atlas.anchoredPosition.x) <= limit.x + 1 && Mathf.Abs(atlas.anchoredPosition.y) <= limit.y + 1, "drag panning stays inside map bounds");
+                    map.ZoomBy(0.001f); Check(Mathf.Approximately(map.Zoom, 1), "minimum map zoom bounded");
+                    map.Focus(player.transform.position); Check(map.Zoom >= 2.2f, "Find me zooms to player");
+                    yield return Capture(label + "-zoom");
+                    map.ResetView();
+                }
+                yield return Capture(label);
+                SidPhone.Close(); yield return null;
+            }
+            Screen.SetResolution(1600, 900, false); SidSave.Settings.textScale = 1; SidGame.ApplySettings();
+            yield return new WaitForSecondsRealtime(0.5f);
+            SidPhone.Open("actions"); yield return Capture("actions"); CheckText("actions"); SidPhone.Close();
+            yield return null;
+            SidMenu.ShowPause();
+            var controls = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.GetComponentInChildren<Text>() && b.GetComponentInChildren<Text>().text == "Controls");
+            Check(controls, "pause has controls help");
+            if (controls)
+            {
+                controls.onClick.Invoke(); yield return Capture("controls-popup"); CheckText("controls popup");
+                SidWindows.CloseTop(); yield return null;
+                Check(game.Mode == SidGame.GameMode.Paused, "closing controls returns to pause");
+            }
+            SidMenu.HidePause();
+            Check(Mathf.Approximately(Time.timeScale, 1), "resume restores game time");
+            yield return null;
+            }
+
+            var body = player.body;
+            var animator = body.animator;
+            var blink = body.GetComponentsInChildren<SkinnedMeshRenderer>().FirstOrDefault(r => r.sharedMesh && r.sharedMesh.GetBlendShapeIndex("SidneyBlink") >= 0);
+            if (imported)
+            {
+                // The Meshy export has a textured face and no eyelid morphs.
+                // Verify the actual supplied appearance instead of requiring invented eyes.
+                var skins = body.GetComponentsInChildren<SkinnedMeshRenderer>();
+                Check(skins.Length == 1, "Meshy hero has one original mesh and no replacement eye inserts");
+                var material = skins.FirstOrDefault()?.sharedMaterial;
+                Check(material && material.shader.name == "Standard" && material.color == Color.white,
+                    "Meshy material uses PBR shading without a color tint");
+                Check(material && material.mainTexture && material.mainTexture.width == 2048
+                    && material.GetTexture("_BumpMap") && material.GetTexture("_MetallicGlossMap"),
+                    "original 2048 color texture, normal and packed surface maps are assigned");
+            }
+            else Check(blink, "hero has authored eyelid blendshape");
+            if (blink)
+            {
+                int index = blink.sharedMesh.GetBlendShapeIndex("SidneyBlink");
+                float maximum = 0, until = Time.realtimeSinceStartup + 6;
+                while (Time.realtimeSinceStartup < until) { maximum = Mathf.Max(maximum, blink.GetBlendShapeWeight(index)); yield return null; }
+                Check(maximum > 60, "automatic blink closes eyes during idle");
+                var head = animator.GetBoneTransform(HumanBodyBones.Head).position;
+                CameraAt(head + player.transform.forward * 1.8f + Vector3.up * 0.1f, head, 34);
+                void SetEyes(float value)
+                {
+                    foreach(var r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        int shape=r.sharedMesh ? r.sharedMesh.GetBlendShapeIndex("SidneyBlink") : -1;
+                        if(shape>=0) r.SetBlendShapeWeight(shape,value);
+                    }
+                }
+                body.enabled = false; SetEyes(0); yield return Capture("eyes-open");
+                SetEyes(100); yield return Capture("eyes-closed");
+                SetEyes(0); body.enabled = true;
+            }
+            var chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+            var before = chest.localRotation; yield return new WaitForSecondsRealtime(0.7f);
+            Check(Quaternion.Angle(before, chest.localRotation) > 0.05f, "idle pose has visible breathing motion");
+            for (int slot = 1; slot <= 8; slot++)
+            {
+                player.PlayEmote(slot); yield return new WaitForSecondsRealtime(0.55f);
+                Check(slot == 3 ? body.Dancing : animator.GetCurrentAnimatorStateInfo(0).IsTag("Gesture"), "emote slot " + slot + " enters animation");
+                CameraAt(player.transform.position + player.transform.forward * 3.2f + player.transform.right * 1.7f + Vector3.up * 1.3f, player.transform.position + Vector3.up * 0.9f, 42);
+                yield return Capture("emote-" + slot, slot >= 5 ? 0.8f : 0.1f);
+                if (slot == 6)
+                {
+                    var torso = animator.GetBoneTransform(HumanBodyBones.Neck).position - animator.GetBoneTransform(HumanBodyBones.Hips).position;
+                    float forwardLean = Vector3.Dot(torso, player.transform.forward);
+                    results.Add("BOW torso forward=" + forwardLean.ToString("F3") + " up=" + torso.y.ToString("F3"));
+                    // Retargeted gestures scale with each avatar; centimetres in
+                    // world space are not comparable between differently sized rigs.
+                    Check(forwardLean > 0.04f * animator.humanScale, "bow bends torso forward");
+                }
+                body.CancelAction(); yield return new WaitForSecondsRealtime(0.4f);
+            }
+            Check(animator.GetCurrentAnimatorStateInfo(0).IsName("Locomotion"), "cancel action returns to idle");
+            bool seated = player.SitOnGround();
+            Check(seated && player.GroundSitting && !player.GetComponent<CharacterController>().enabled, "ground sit enters seated state");
+            CameraAt(player.transform.position + player.transform.forward * 2.8f + player.transform.right * 1.6f + Vector3.up * 1.1f, player.transform.position + Vector3.up * 0.45f, 44);
+            yield return Capture("ground-sitting", 3);
+            CheckGroundPose(player);
+            player.Stand(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(!player.IsSeated && player.GetComponent<CharacterController>().enabled, "stand restores walking controller");
+            var bench = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Seat && i.seat && !i.occupied);
+            if (bench) { player.SitOn(bench); yield return new WaitForSecondsRealtime(0.6f); Check(player.SeatedOn == bench, "bench seating still works"); player.Stand(); Check(!bench.occupied, "standing frees bench"); }
+
+            if (charactersOnly)
+            {
+                Check(errors == 0, "runtime has no errors (" + errors + ")");
+                results.Add("RESULT " + (failures == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+                File.WriteAllLines(Path.Combine(folder, "character-checks.txt"), results);
+                Application.Quit(failures == 0 ? 0 : 1); yield break;
+            }
+
+            foreach (var id in new[] { "books", "cafe", "supplies", "furniture", "market", "flowers", "wardrobe" })
+            {
+                var p = SidWorld.I.Poi("shop", id); var door = p.V3("door"); var inside = p.V3("inside");
+                var front = Quaternion.Euler(0, p.F("yaw") + 180, 0) * Vector3.forward;
+                player.Teleport(door + front * 2 + Vector3.up * 0.1f, p.F("yaw"));
+                var mid = new Vector3(inside.x, door.y + 2.3f, inside.z) + front * 8.2f;
+                CameraAt(mid + front * 11 + Vector3.up * 0.4f, mid, 53);
+                SidSave.State.minutes = 14 * 60;
+                yield return Capture("shop-" + id);
+                var entry = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.interior && i.target && Vector3.Distance(i.transform.position, door) < 3);
+                Check(entry, id + " has functional entrance");
+                if (entry)
+                {
+                    game.Interact(entry); yield return new WaitForSecondsRealtime(1.5f);
+                    Check(player.InInterior && SidRoom.Current, id + " door reaches room");
+                }
+                if (id == "wardrobe")
+                {
+                    player.Teleport(door + front * 2 + Vector3.up * 0.1f, p.F("yaw"));
+                    SidSave.State.minutes = 21.5f * 60; CameraAt(mid + front * 11 + Vector3.up * 0.4f, mid, 53);
+                    yield return Capture("shop-wardrobe-night", 1);
+                }
+            }
+            SidSave.State.minutes = 14 * 60;
+            player.Teleport(new Vector3(-8, 0.3f, 42), 0);
+            CameraAt(new Vector3(8, 3.4f, 44), new Vector3(-4, 3.5f, 30), 55); yield return Capture("bandshell-front");
+            CameraAt(new Vector3(-10, 3.3f, 20), new Vector3(-4, 3.6f, 30), 60); yield return Capture("bandshell-rear");
+            CameraAt(new Vector3(12, 3.5f, 23), new Vector3(-4, 3.5f, 30), 58); yield return Capture("bandshell-side");
+            Check(errors == 0, "runtime has no errors (" + errors + ")");
+            results.Add("RESULT " + (failures == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Application.Quit(failures == 0 ? 0 : 1);
+        }
+
+        void CheckGroundPose(SidPlayer player, string pose="ground seated")
+        {
+            var a = player.body.animator;
+            float floor = player.transform.position.y;
+            if (Physics.Raycast(player.transform.position + Vector3.up * 0.3f, Vector3.down, out var hit, 2, ~((1 << 2) | (1 << 4) | (1 << 8)), QueryTriggerInteraction.Ignore))
+            {
+                floor = hit.point.y;
+                results.Add("GROUND collider=" + hit.collider.name + " floor=" + floor.ToString("F3"));
+            }
+            results.Add("GROUND root=" + player.transform.position.ToString("F3") + " body=" + player.body.transform.position.ToString("F3") + " humanScale=" + a.humanScale.ToString("F3"));
+            foreach (var bone in new[] { HumanBodyBones.Hips, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot, HumanBodyBones.LeftHand, HumanBodyBones.RightHand })
+            {
+                var t = a.GetBoneTransform(bone);
+                if (t) results.Add("GROUND " + bone + " height=" + (t.position.y - floor).ToString("F3") + " world=" + t.position.ToString("F3"));
+            }
+            float bottom = float.PositiveInfinity;
+            foreach (var r in player.body.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                if (!r.enabled) continue;
+                var mesh = new Mesh(); r.BakeMesh(mesh);
+                foreach (var p in mesh.vertices) bottom = Mathf.Min(bottom, r.transform.TransformPoint(p).y);
+                Destroy(mesh);
+            }
+            results.Add("GROUND baked skin bottom=" + bottom.ToString("F3") + " clearance=" + (bottom - floor).ToString("F3"));
+            Check(bottom - floor < 0.065f && bottom - floor > -0.10f, pose + " skin rests on floor");
+        }
+    }
+}

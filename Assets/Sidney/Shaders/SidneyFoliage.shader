@@ -1,0 +1,59 @@
+// Two-sided alpha-tested foliage with wind sway (vertex alpha = sway weight)
+// and a soft translucency term so leaves glow when back-lit.
+Shader "Sidney/Foliage"
+{
+    Properties
+    {
+        _Color ("Tint", Color) = (1,1,1,1)
+        _MainTex ("Albedo (A = mask)", 2D) = "white" {}
+        _Cutoff ("Cutoff", Range(0,1)) = 0.45
+        _Wind ("Wind strength", Range(0,1)) = 0.35
+        _Translucency ("Translucency", Range(0,1)) = 0.35
+        _Glossiness ("Smoothness", Range(0,1)) = 0.25
+    }
+    SubShader
+    {
+        Tags { "Queue"="AlphaTest" "RenderType"="TransparentCutout" "IgnoreProjector"="True" }
+        Cull Off
+        LOD 200
+        CGPROGRAM
+        #pragma surface surf Standard alphatest:_Cutoff addshadow fullforwardshadows vertex:vert
+        #pragma target 3.5
+        #pragma multi_compile_instancing
+        sampler2D _MainTex; fixed4 _Color; half _Wind, _Translucency, _Glossiness;
+        half _SidneyWind, _SidneyNight;
+        struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float facing : VFACE; };
+        void vert (inout appdata_full v)
+        {
+            float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
+            float w = v.color.a * (_Wind + _SidneyWind) * 0.12;
+            float t = _Time.y;
+            float sway = sin(t * 1.3 + wp.x * 0.35 + wp.z * 0.21) + 0.5 * sin(t * 3.1 + wp.x * 1.3 + wp.y);
+            float flutter = sin(t * 7.0 + dot(wp, float3(4.1, 3.3, 2.7))) * 0.25;
+            float3 offs = float3(sway + flutter, flutter * 0.4, sway * 0.6 + flutter) * w;
+            v.vertex.xyz += mul((float3x3)unity_WorldToObject, offs);
+        }
+        void surf (Input IN, inout SurfaceOutputStandard o)
+        {
+            fixed4 c = tex2D(_MainTex, IN.uv_MainTex);
+            half3 tint = IN.color.rgb;
+            #ifndef UNITY_COLORSPACE_GAMMA
+            tint = GammaToLinearSpace(tint);
+            #endif
+            half3 a = c.rgb * _Color.rgb * tint;
+            // cozy grade: brighter, juicier greens
+            half3 g = sqrt(max(a, 0)); half L = dot(g, half3(0.299, 0.587, 0.114));
+            g = saturate(lerp(L.xxx, g, 1.35) + (0.12 + 0.88 * L - L));
+            o.Albedo = g * g;
+            // trees carry canopy-shaped custom normals, so both faces share the outward normal
+            o.Normal = float3(0, 0, 1);
+            o.Smoothness = _Glossiness;
+            o.Occlusion = 1;
+            half back = saturate(dot(normalize(IN.worldPos - _WorldSpaceCameraPos), _WorldSpaceLightPos0.xyz));
+            o.Emission = o.Albedo * (_Translucency * (0.22 + 0.4 * back) + ShadeSH9(half4(0, 1, 0, 1)) * 0.25) * (1 - _SidneyNight * 0.75);
+            o.Alpha = c.a;
+        }
+        ENDCG
+    }
+    FallBack "Legacy Shaders/Transparent/Cutout/Diffuse"
+}

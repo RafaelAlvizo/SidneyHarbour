@@ -1,0 +1,268 @@
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Top-level flow: menus -> play; modes and cursor; interaction dispatch; sleep.</summary>
+    public class SidGame : MonoBehaviour
+    {
+        public static SidGame I;
+        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene }
+        public GameMode Mode { get; private set; } = GameMode.Menu;
+        public GameObject easelPrefab;
+        public SidPlayer player;
+        public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Decorate || Mode == GameMode.Phone;
+        GameMode before;
+        bool started;
+
+        void Awake()
+        {
+            I = this;
+            SidSave.LoadSettings();
+            SidUI.Init();
+            SidAudio.Ensure();
+            ApplySettings();
+        }
+
+        void Start()
+        {
+            if (!player) player = SidPlayer.I;
+            SidShots.Boot();
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyAutoplay")) { NewGame("Alex", new SidLook()); return; }
+            SidMenu.ShowMain();
+        }
+
+        public void SetMode(GameMode m)
+        {
+            Mode = m;
+            bool locked = m == GameMode.Play;
+            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
+            Cursor.visible = !locked;
+            if (SidHUD.I) SidHUD.I.SetVisible(m == GameMode.Play || m == GameMode.Decorate);
+            if (SidCamera.I && m == GameMode.Play) SidCamera.I.mode = SidCamera.CamMode.Follow;
+        }
+        public void Push(GameMode m) { before = Mode; SetMode(m); }
+        public void Pop() { SetMode(GameMode.Play); }
+        public void Resume() => SetMode(GameMode.Play);
+
+        public static void ApplySettings()
+        {
+            var s = SidSave.Settings;
+            SidUI.Scale = s.textScale;
+            // v0.10: capped frame rate with v-sync (the game used to run uncapped and heat the machine up),
+            // shorter shadow range (the four cascades get sharper for it), detail LODs scaled by quality
+            if (s.fps != 30 && s.fps != 60) s.fps = 60;
+            // v-sync when the monitor divides evenly into the cap (60 Hz, 120 Hz...), otherwise (144 Hz...) a frame limiter
+            double hz = Screen.currentResolution.refreshRateRatio.value; if (hz < 30) hz = 60;
+            int n = Mathf.RoundToInt((float)(hz / s.fps));
+            if (n >= 1 && n <= 4 && Mathf.Abs((float)(hz / n) - s.fps) < 2f) { QualitySettings.vSyncCount = n; Application.targetFrameRate = -1; }
+            else { QualitySettings.vSyncCount = 0; Application.targetFrameRate = s.fps; }
+            QualitySettings.shadowDistance = s.quality == 0 ? 50 : s.quality == 1 ? 80 : 110;
+            QualitySettings.shadowCascades = s.quality == 0 ? 2 : 4;
+            QualitySettings.shadowResolution = s.quality == 0 ? ShadowResolution.Medium : s.quality == 1 ? ShadowResolution.High : ShadowResolution.VeryHigh;
+            QualitySettings.lodBias = s.quality == 0 ? 0.6f : s.quality == 1 ? 0.9f : 1.25f;
+            QualitySettings.pixelLightCount = s.quality == 0 ? 2 : 4;
+            QualitySettings.skinWeights = s.quality == 0 ? SkinWeights.TwoBones : SkinWeights.FourBones;
+            AudioListener.volume = 1;
+            if (SidCamera.I) SidCamera.I.firstPerson = s.firstPerson;
+        }
+
+        // ------------------------------------------------------------ start
+        public void NewGame(string name, SidLook look)
+        {
+            SidSave.NewGame(name, look);
+            SidSave.SaveSettings();
+            StartCoroutine(Begin(true));
+        }
+        public void Continue()
+        {
+            if (!SidSave.Load()) { NewGame(SidSave.Settings.playerName, new SidLook()); return; }
+            StartCoroutine(Begin(false));
+        }
+
+        IEnumerator Begin(bool fresh)
+        {
+            SidHUD.Create();
+            yield return SidHUD.I.Fade(1, 0.6f);
+            SidMenu.HideAll();
+            if (SidAudio.I) SidAudio.I.forcedTrack = null;
+            var w = SidWorld.I; var s = SidSave.State;
+            SidHome.LoadFurniture();
+            SidGarden.Spawn();
+            player.SetHero(SidLooks.HeroIndex(s.look));
+            SidLooks.Apply(player.body, s.look);
+            if (fresh || !s.hasPosition)
+            {
+                var mail = w.Poi("home_spot", "mailbox");
+                Vector3 p = mail != null ? mail.V3("pos") + new Vector3(0, 0.05f, 2.2f) : w.homeDoor;
+                player.Teleport(p, w.homeYaw + 180);
+                SidCamera.I.yaw = w.homeYaw + 180; SidCamera.I.pitch = 14;
+            }
+            else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
+            if (fresh) w.StartDay(); else w.SetWeatherChoice(s.weatherChoice, false);
+            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();          // your car always waits at the cottage
+            if (SidMenuStage.I) SidMenuStage.I.Hide();
+            foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
+            SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
+            started = true;
+            SetMode(GameMode.Play);
+            yield return SidHUD.I.Fade(0, 1.2f);
+            if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + ". Check your mailbox!", SidUI.Coral, 6);
+            StartCoroutine(Autosave());
+        }
+
+        IEnumerator Autosave()
+        {
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(90);
+                if (Mode == GameMode.Play) SaveNow(false);
+            }
+        }
+        public void SaveNow(bool toast = true)
+        {
+            var s = SidSave.State;
+            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.RidingIn && !player.InInterior; }
+            if (SidVehicle.Player) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; s.hasCar = true; }
+            SidSave.Save();
+            if (toast) SidHUD.I?.Toast("Game saved", SidUI.Sea, 2);
+        }
+
+        // ------------------------------------------------------------ frame
+        void Update()
+        {
+            if (!started) return;
+            if (Input.GetKeyDown(KeyCode.Escape))
+            {
+                if (Mode == GameMode.Play) SidMenu.ShowPause();
+                else if (Mode == GameMode.Phone) SidPhone.Close();
+                else if (Mode == GameMode.Decorate) SidHome.Exit();
+                else if (Mode == GameMode.Window || Mode == GameMode.Dialogue) SidWindows.CloseTop();
+                else if (Mode == GameMode.Paused) SidMenu.HidePause();
+            }
+            if (Mode == GameMode.Play)
+            {
+                if (Input.GetKeyDown(KeyCode.Tab)) SidPhone.Open("map");
+                if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
+                if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
+                if (Input.GetKeyDown(KeyCode.H) && player.Indoors) SidHome.Enter();
+                if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
+            }
+            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.Tab)) SidPhone.Close();
+        }
+
+        // ------------------------------------------------------------ interaction
+        public void Interact(SidInteractable t)
+        {
+            var s = SidSave.State; var w = SidWorld.I;
+            switch (t.kind)
+            {
+                case SidKind.Seat: player.SitOn(t); break;
+                case SidKind.Npc:
+                {
+                    var npc = t.GetComponentInParent<SidNPC>();
+                    if (npc) SidDialogue.Open(npc);
+                    break;
+                }
+                case SidKind.Mailbox: SidWindows.Mailbox(); break;
+                case SidKind.Board: SidWindows.Noticeboard(); break;
+                case SidKind.Shop:
+                {
+                    if (SidShops.Special(t.id)) { SidShops.Open(t.id); break; }
+                    var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
+                    bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
+                    if (!open && t.id != "furniture_catalog") { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); break; }
+                    SidWindows.Shop(t.id, keeper);
+                    break;
+                }
+                case SidKind.Bed: SidWindows.Confirm("Go to bed?", s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.", "Sleep", () => StartCoroutine(SleepRoutine(false))); break;
+                case SidKind.Sewing: SidQuilt.Open(); break;
+                case SidKind.Sink: SidDishes.Open(); break;
+                case SidKind.Kitchen: SidWindows.Kitchen(); break;
+                case SidKind.Fishing: SidFishing.Open(t); break;
+                case SidKind.Garden: SidGarden.Use(t); break;
+                case SidKind.Thimble:
+                    s.Add("thimble", 1); s.thimblesFound++;
+                    SidAudio.Play("pickup", 0.7f);
+                    SidHUD.I.Toast("You found one of Maggie's thimbles! (" + s.Count("thimble") + "/5)", SidUI.Gold);
+                    t.gameObject.SetActive(false);
+                    break;
+                case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
+                case SidKind.Landmark: SidWindows.Postcard(t); break;
+                case SidKind.Vehicle: { var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Enter(); break; }
+                case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
+                case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
+                case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
+                case SidKind.Easel: SidHUD.I.Toast("A half-finished watercolour of the harbour. June has a gift.", SidUI.Sea); break;
+            }
+        }
+
+        /// <summary>Walk through a door into a room (shop, lobby) or out again, or ride the lift to a roof garden.</summary>
+        IEnumerator GoThrough(SidInteractable door)
+        {
+            SetMode(GameMode.Cutscene);
+            if (player.IsSeated) player.Stand();
+            SidAudio.Play("pop", 0.35f, true);
+            yield return SidHUD.I.Fade(1, 0.3f);
+            var to = door.target;
+            var room = SidRoom.Of(to);
+            if (room) room.Load();                          // rooms are only loaded while you're in them
+            player.Teleport(to.position, to.eulerAngles.y);     // (leaves the room you were in)
+            SidRoom.Current = room;
+            player.InInterior = door.interior;
+            if (SidCamera.I) { SidCamera.I.yaw = to.eulerAngles.y; SidCamera.I.pitch = door.interior ? 22 : 12; SidCamera.I.Snap(); }
+            yield return new WaitForSecondsRealtime(0.15f);
+            SetMode(GameMode.Play);
+            yield return SidHUD.I.Fade(0, 0.45f);
+        }
+
+        public void Bark(SidNPC npc, string text) { if (SidHUD.I && Mode == GameMode.Play) SidHUD.I.Bark(npc.transform, text); }
+
+        IEnumerator SleepRoutine(bool passedOut)
+        {
+            SetMode(GameMode.Cutscene);
+            SidTaxi.Cancel();
+            if (player.IsSeated) player.Stand();
+            yield return SidHUD.I.Fade(1, 1.2f);
+            SidWorld.I.Sleep();
+            SidQuests.OnNewDay();
+            var w = SidWorld.I;
+            var bed = w.Poi("home_spot", "bed");
+            player.Teleport(bed != null ? bed.V3("pos") + new Vector3(0, 0.05f, 0) + Quaternion.Euler(0, w.homeYaw, 0) * new Vector3(0, 0, 1.6f) : w.homeInside, w.homeYaw);
+            foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
+            if (SidVehicle.Player && !player.InVehicle) SidVehicle.Player.ParkAtHome();
+            yield return new WaitForSecondsRealtime(0.8f);
+            SetMode(GameMode.Play);
+            yield return SidHUD.I.Fade(0, 1.4f);
+            var s = SidSave.State;
+            string weather = s.weather == 0 ? "Clear skies today." : s.weather == 1 ? "A soft, cloudy day." : "Rain is on the way — perfect for sewing.";
+            SidHUD.I.Toast(s.DayName + ", " + s.Season + " " + s.DayOfSeason + ". " + weather, SidUI.Sea, 6);
+            if (passedOut) SidHUD.I.Toast("You dozed off late last night. Nora walked you home!", SidUI.Coral, 6);
+        }
+        /// <summary>Pause menu: if you're stuck or fell out of the world, pop back to your front path.</summary>
+        public void ResetToHome()
+        {
+            SidTaxi.Cancel();
+            if (player.IsSeated) player.Stand();
+            if (player.InVehicle && SidVehicle.Driving) { var v = SidVehicle.Driving; SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); if (v.door) v.door.enabled = true; }
+            var w = SidWorld.I;
+            var mail = w.Poi("home_spot", "mailbox");
+            Vector3 p = mail != null ? mail.V3("pos") + new Vector3(0, 0.1f, 2.2f) : w.homeDoor;
+            player.Teleport(p, w.homeYaw + 180);
+            if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.yaw = w.homeYaw + 180; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
+            SidAudio.Play("pop", 0.5f, true);
+            SidHUD.I?.Toast("Back home safe and sound.", SidUI.Sea, 3);
+        }
+        public void PassOut() { if (Mode != GameMode.Cutscene) StartCoroutine(SleepRoutine(true)); }
+        public void QuitToMenu()
+        {
+            SidTaxi.Cancel();
+            if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
+            SaveNow(false); started = false; StopAllCoroutines();
+            if (SidHUD.I) SidHUD.I.SetVisible(false);
+            SidMenu.ShowMain();
+        }
+    }
+}

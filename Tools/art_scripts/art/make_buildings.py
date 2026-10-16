@@ -1,0 +1,1009 @@
+"""Storybook town architecture kit (v0.7): one consistent style for the whole town.
+
+  cozy_shop_0..11      2-3 storey craftsman shop-houses (ref3)      - same ids/footprints as v0.6
+  cozy_cottage_0..9    1.5 storey storybook cottages (ref4)           - same ids/footprints as v0.6
+  cozy_far_0..5        cheap background rows of little houses        - same row widths as v0.6
+  cozy_house_0..11     detached family houses, 1-2.5 storeys (ref4)  - new
+  cozy_apartment_0..3  3-5 storey cream-stone apartment blocks (ref1) - new
+  cozy_shoprow_0..5    extra downtown shop-houses 6-14 m wide (ref3)  - new
+
+Origin = centre of the front wall at ground level; the front faces +Y (Unity +Z); the main
+footprint is x in [-w/2, w/2], y in [-d, 0].  Porches / steps / balconies stick out in front
+by meta 'porch'; shop awnings and signs overhang the pavement by meta 'awning'.
+
+Usage:  python make_buildings.py -- <project root> [id-prefix ...]
+Writes Assets/Sidney/Town/Cozy/<id>.fbx and Assets/Sidney/Resources/sidney_buildings_meta.json
+"""
+import sys, os, math, random, json
+sys.path.insert(0, os.path.dirname(__file__))
+from bldkit import *
+
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+OUT = ARGS[0] if ARGS and not ARGS[0].startswith('cozy') else '.'
+ONLY = [a for a in ARGS[1:] if not a.startswith('-')] if len(ARGS) > 1 else []
+TOWN = OUT + '/Assets/Sidney/Town/Cozy/'
+META = OUT + '/Assets/Sidney/Resources/sidney_buildings_meta.json'
+
+WHITE = hexc('#FFFFFF')
+CREAMTRIM = hexc('#FFF8EC')
+
+
+def ground_ao(co):
+    return 0.62 + 0.38 * min(1.0, max(0.0, co.z / 1.3))
+
+
+def side_windows(kb, w, d, levels, frame, fmat, rng, back=True, sides=True, skip_front=1.2, wh=(1.1, 1.3), mull=(2, 1)):
+    """Plain framed windows on the side walls and the back wall (cheap, never seen up close)."""
+    ww, hh = wh
+    for z in levels:
+        if sides:
+            n = max(1, int(round((d - 2 * skip_front) / 3.3)))
+            for k in range(n):
+                yy = -d + skip_front + (k + 0.5) * (d - 2 * skip_front) / n
+                for sx in (-1, 1):
+                    with kb.at(T(sx * w / 2, yy, 0) @ Rz(-sx * math.pi / 2)):
+                        window(kb, 0, z, ww, hh, frame, fmat=fmat, simple=True, mull=mull)
+        if back:
+            n = max(1, int(round(w / 3.2)))
+            for k in range(n):
+                xx = -w / 2 + (k + 0.5) * w / n
+                with kb.at(T(xx, -d, 0) @ Rz(math.pi)):
+                    window(kb, 0, z, ww, hh, frame, fmat=fmat, simple=True, mull=mull)
+
+
+def timber_gable(kb, x, y, zb, hw, pitch, timber, posts=True):
+    """Exposed timber on a front gable: tie beam, collar beam and two short posts."""
+    rise = hw * pitch
+    kb.rbox((x, y + 0.06, zb + 0.08), (2 * hw + 0.1, 0.14, 0.2), 'M_Wood', timber, r=0.04, segs=1)
+    zc = zb + rise * 0.5
+    hc = hw * 0.5
+    kb.rbox((x, y + 0.06, zc), (2 * hc + 0.2, 0.14, 0.18), 'M_Wood', timber, r=0.04, segs=1)
+    if posts:
+        for s in (-1, 1):
+            px = x + s * hw * 0.62
+            top = zb + (hw - abs(px - x)) * pitch - 0.05
+            kb.rbox((px, y + 0.06, (zb + top) / 2), (0.16, 0.14, top - zb), 'M_Wood', timber, r=0.03, segs=1)
+
+
+def porch(kb, x, pw, deck_d, base, roofc, timber, stone, rng, posts_h=2.4, pitch=0.7, nsteps=3, roof=True):
+    """Covered entry porch: deck on a stone skirt, steps, stone-footed timber posts with braces
+    and a little slate gable roof."""
+    deck = wood('#C08A5A')
+    kb.rbox((x, deck_d / 2, base - 0.08), (pw, deck_d, 0.16), 'M_Wood', deck, r=0.03, segs=1)
+    if base > 0.25:
+        kb.rbox((x, deck_d / 2 - 0.05, (base - 0.16) / 2), (pw - 0.12, deck_d - 0.1, base - 0.16), 'M_Stone', stone, r=0.04, segs=1)
+    sw = min(1.8, pw - 0.4)
+    for k in range(nsteps):
+        top = base * (nsteps - k) / (nsteps + 1)
+        kb.rbox((x, deck_d + (k + 0.5) * 0.32, top / 2), (sw, 0.34, top), 'M_Stone', shade(stone, 0.06 - 0.03 * k), r=0.035, segs=1)
+    extent = deck_d + nsteps * 0.32
+    if not roof:
+        return extent
+    py = deck_d - 0.2
+    for s in (-1, 1):
+        px = x + s * (pw / 2 - 0.17)
+        kb.rbox((px, py, base + 0.2), (0.36, 0.36, 0.4), 'M_Stone', stone, r=0.05, segs=1)
+        kb.rbox((px, py, base + 0.4 + posts_h / 2), (0.2, 0.2, posts_h), 'M_Wood', timber, r=0.03, segs=1)
+        # brace between post and beam
+        zt = base + 0.4 + posts_h
+        bx = px - s * 0.42
+        kb.prism([(px - s * 0.08, py - 0.06, zt - 0.5), (px - s * 0.08, py - 0.06, zt - 0.32), (bx, py - 0.06, zt - 0.08), (bx + s * 0.18, py - 0.06, zt - 0.08)], (0, 0.12, 0), 'M_Wood', timber)
+    zt = base + 0.4 + posts_h
+    kb.rbox((x, py, zt + 0.1), (pw + 0.2, 0.22, 0.22), 'M_Wood', timber, r=0.04, segs=1)
+    for s in (-1, 1):
+        kb.fbox((x + s * (pw / 2 - 0.17), py / 2, zt + 0.1), (0.16, py, 0.18), 'M_Wood', timber)
+    gable_roof(kb, x, (py + 0.2) / 2 - 0.15, py + 0.5, pw + 0.1, zt + 0.21, pitch, roofc, rng, rot=math.pi / 2, oe=0.25, og=0.3,
+               fill=shade(timber, 0.05), fill_mat='M_Wood', barge=timber, ends=(False, True), fill_ends=(False, True), course=0.36)
+    return extent
+
+
+def balcony(kb, x, bw, depth, zf, timber, rng, parasol_ok=True, posts=False, base=0.5, stone=None):
+    """Timber balcony on brackets (or posts) with a railing, flower pots and a parasol."""
+    floor = wood('#C08A5A')
+    kb.rbox((x, depth / 2, zf - 0.09), (bw, depth, 0.18), 'M_Wood', floor, r=0.03, segs=1)
+    kb.rbox((x, depth - 0.02, zf - 0.2), (bw + 0.08, 0.14, 0.16), 'M_Wood', timber, r=0.03, segs=1)
+    if posts:
+        for s in (-1, 1):
+            px = x + s * (bw / 2 - 0.15)
+            if stone is not None:
+                kb.rbox((px, depth - 0.18, 0.25), (0.36, 0.36, 0.5), 'M_Stone', stone, r=0.05, segs=1)
+            kb.rbox((px, depth - 0.18, (0.5 + zf - 0.2) / 2), (0.2, 0.2, zf - 0.7), 'M_Wood', timber, r=0.03, segs=1)
+    else:
+        for s in (-1, 1):
+            px = x + s * (bw / 2 - 0.35)
+            kb.prism([(px - 0.07, 0.0, zf - 1.0), (px - 0.07, 0.0, zf - 0.75), (px - 0.07, depth - 0.25, zf - 0.18), (px - 0.07, depth - 0.55, zf - 0.18)], (0.14, 0, 0), 'M_Wood', timber)
+    rh = 0.95
+    railing(kb, (x - bw / 2 + 0.05, depth - 0.06), (x + bw / 2 - 0.05, depth - 0.06), zf, rh, timber)
+    for s in (-1, 1):
+        railing(kb, (x + s * (bw / 2 - 0.05), 0.05), (x + s * (bw / 2 - 0.05), depth - 0.06), zf, rh, timber)
+    kb.rbox((x - bw / 2 + 0.6, depth - 0.25, zf + rh + 0.12), (0.9, 0.24, 0.22), 'M_Wood', wood('#9A6440'), r=0.04, segs=1)
+    for k in range(4):
+        kb.blob((x - bw / 2 + 0.25 + k * 0.23, depth - 0.25, zf + rh + 0.27), 0.16, hexc(rng.choice(LEAF)), scale=(1, 1, 0.8))
+        kb.sphere((x - bw / 2 + 0.25 + k * 0.23, depth - 0.12, zf + rh + 0.33), 0.065, 'M_LeafBlob', hexc(rng.choice(FLOWERS)), subdiv=0)
+    if parasol_ok and bw > 2.2:
+        parasol(kb, x + bw / 2 - 0.8, depth * 0.5, zf, hexc(rng.choice(['#F6EEDC', '#F59AB5', '#9DC7E0', '#F7DE9E'])), rng, r=0.95)
+    potted_plant(kb, x - bw / 2 + 0.4, 0.4, zf, rng, h=0.8, kind='flowers')
+
+
+# ======================================================================= residences (ref4)
+def residence(name, seed, w, d, floors, kind='house', style=None, deck_d=None, wing=None, balc=None, lite=0):
+    rng = random.Random(seed)
+    full = int(floors)
+    attic = floors - full > 0.01
+    base = 0.5
+    fh = 2.9
+    knee = 0.7 if attic else 0.0
+    zt = base + fh * full + knee
+    wall_key = rng.choice(['cream', 'cream', 'ivory', 'butter', 'sage', 'powder', 'blush', 'peach', 'cream'])
+    wallc = through('M_Plaster', WALLS[wall_key])
+    timber_hex = rng.choice(TIMBERS)
+    timber = wood(timber_hex)
+    roofc = hexc(rng.choice(ROOFS))
+    stone = through('M_Stone', rng.choice(STONE))
+    white_frames = rng.random() < 0.3
+    frame, fmat = (WHITE, 'M_Trim') if white_frames else (timber, 'M_Wood')
+    shutters = hexc(rng.choice(SHUTTERS)) if rng.random() < 0.35 else None
+    boxwhite = rng.random() < 0.5
+    boxc = wood('#9A6440')
+    style = style or rng.choice(['side', 'side', 'front', 'hip'])
+    if style == 'side' and w < 7.9:
+        style = 'front'
+    pitch = 1.0 if (attic or full == 1) else 0.82
+    if style == 'hip':
+        pitch = min(pitch, 0.85)
+    if style == 'front' and attic:
+        pitch = 0.88
+
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    stone_base(kb, -w / 2, w / 2, -d, 0, base, stone, rng)
+    kb.rbox((0, -d / 2, base + (zt - base) / 2), (w, d, zt - base), 'M_Plaster', wallc, r=0.1, segs=2)
+
+    # ---- facade plan
+    use_wing = style == 'side' and (wing if wing is not None else True)
+    if use_wing:
+        ww = min(5.0, max(3.4, w * 0.42))
+        ws = rng.choice([-1, 1])
+        xw = ws * (w / 2 - ww / 2)
+        rest = (-w / 2, w / 2 - ww) if ws > 0 else (-w / 2 + ww, w / 2)
+    else:
+        ww = 0; ws = 0; xw = 0
+        rest = (-w / 2, w / 2)
+    rw = rest[1] - rest[0]
+    nr = max(1, int(round(rw / 2.8)))
+    bays = [rest[0] + (i + 0.5) * rw / nr for i in range(nr)]
+    if use_wing:
+        door_i = (nr - 1) if ws > 0 else 0          # next to the wing
+    else:
+        door_i = nr // 2 if nr % 2 == 1 else rng.choice([nr // 2 - 1, nr // 2])
+    xd = bays[door_i]
+    if nr == 1 and not use_wing:
+        xd = 0.0
+
+    # ---- timber frame on the front: corner posts, floor beams, bay posts
+    tz0 = base
+    for sx in (-1, 1):
+        kb.rbox((sx * (w / 2 - 0.06), 0.03, (tz0 + zt) / 2), (0.22, 0.14, zt - tz0), 'M_Wood', timber, r=0.035, segs=1)
+    kb.rbox((0, 0.04, base + 0.08), (w + 0.04, 0.12, 0.18), 'M_Wood', timber, r=0.03, segs=1)
+    for f in range(1, full + 1):
+        zf = base + fh * f
+        if zf < zt - 0.2:
+            kb.rbox((0, 0.05, zf), (w + 0.06, 0.14, 0.22), 'M_Wood', timber, r=0.035, segs=1)
+    kb.rbox((0, 0.05, zt - 0.1), (w + 0.1, 0.16, 0.22), 'M_Wood', timber, r=0.035, segs=1)
+    if use_wing:
+        bx = xw - ws * ww / 2
+        kb.rbox((bx, 0.03, (tz0 + zt) / 2), (0.2, 0.12, zt - tz0), 'M_Wood', timber, r=0.03, segs=1)
+    if full >= 2:
+        for i in range(1, nr):
+            bx = rest[0] + i * rw / nr
+            if abs(bx - xd) > 1.2 or True:
+                kb.rbox((bx, 0.03, base + fh + (zt - base - fh) / 2), (0.16, 0.12, zt - base - fh), 'M_Wood', timber, r=0.03, segs=1)
+
+    # ---- ground floor
+    gwz = base + 0.75
+    for i, bxx in enumerate(bays):
+        if i == door_i:
+            continue
+        window(kb, bxx, gwz, 1.35, 1.4, frame, fmat=fmat, mull=(2, 2), rng=rng, box=boxc, boxwhite=boxwhite, shutters=shutters)
+    door_col = wood(rng.choice(['#9A6440', '#8F5C3A', '#A86E3E']))
+    arched_door(kb, xd, base, 0.0, door_col, timber, h=2.2)
+    porch_ext = 0.0
+    ddeck = deck_d if deck_d is not None else (1.95 if kind == 'cottage' else rng.choice([1.3, 1.5, 1.7]))
+    pw = 2.7 if rw >= 2.9 else max(2.2, rw - 0.1)
+    pxx = min(max(xd, rest[0] + pw / 2 + 0.05), rest[1] - pw / 2 - 0.05) if rw > pw else xd
+    if full >= 2:
+        ph, pp = 2.25, 0.62
+    elif attic:
+        ph, pp = 2.15, 0.6
+    else:
+        ph, pp = 2.25, 0.7
+    porch_ext = max(porch_ext, porch(kb, pxx, pw, ddeck, base, roofc, timber, stone, rng, posts_h=ph, pitch=pp))
+    lantern(kb, xd + (0.95 if xd <= pxx else -0.95), base + 1.75, 0.0)
+    potted_plant(kb, pxx + (pw / 2 - 0.35) * (1 if xd <= pxx else -1), ddeck * 0.55, base, rng, h=0.9, kind='bush')
+
+    # wing ground window (big, three panes) or bay window
+    if use_wing:
+        bay = rng.random() < 0.4 and kind == 'house'
+        if bay:
+            bwid = min(ww - 0.9, 2.8)
+            kb.rbox((xw, 0.35, base + 0.2), (bwid + 0.3, 0.7, 0.4), 'M_Stone', stone, r=0.04, segs=1)
+            kb.rbox((xw, 0.33, base + 1.25), (bwid + 0.1, 0.66, 1.7), 'M_Plaster', wallc, r=0.06, segs=2)
+            window(kb, xw, base + 0.6, bwid - 0.4, 1.35, frame, y=0.66, fmat=fmat, mull=(3, 2), rng=rng)
+            hip_roof(kb, xw, 0.33, bwid + 0.1, 0.66, base + 2.1, 0.55, roofc, rng, oe=0.2, thick=0.1, course=0.3)
+            porch_ext = max(porch_ext, 0.9)
+        else:
+            window(kb, xw, gwz, min(ww - 1.3, 2.1), 1.45, frame, fmat=fmat, mull=(3, 2), rng=rng, box=boxc, boxwhite=boxwhite)
+
+    # ---- upper full floors
+    for f in range(1, full):
+        zf = base + fh * f + 0.7
+        for i, bxx in enumerate(bays):
+            window(kb, bxx, zf, 1.2, 1.35, frame, fmat=fmat, mull=(2, 2), rng=rng,
+                   box=boxc if (i + f) % 2 == 0 and lite < 2 else None, boxwhite=boxwhite, shutters=shutters)
+    want_balc = balc if balc is not None else (rng.random() < 0.55)
+    if use_wing and full >= 2:
+        zf = base + fh * (full - 1)
+        if want_balc and floors >= 2:
+            window(kb, xw, zf + 0.1, 1.1, 2.0, frame, fmat=fmat, mull=(2, 3), sill=False, mat='M_Window')
+            balcony(kb, xw, ww - 0.3, 1.25, zf + 0.02, timber, rng, posts=False)
+            porch_ext = max(porch_ext, 1.25)
+        else:
+            window(kb, xw, zf + 0.7, min(ww - 1.4, 1.8), 1.35, frame, fmat=fmat, mull=(3, 2), rng=rng, box=boxc, boxwhite=boxwhite)
+
+    # ---- roof
+    if style == 'side':
+        cut = None
+        if use_wing:
+            cut = (xw - ww / 2 - 0.02, xw + ww / 2 + 0.02) if True else None
+        zr = gable_roof_cut(kb, w, d, zt, pitch, roofc, rng, wallc, timber, cut)
+        if use_wing:
+            Lw = d / 2 + 0.05
+            zwr = gable_roof(kb, xw, -Lw / 2, Lw, ww, zt, pitch, roofc, rng, rot=math.pi / 2, oe=0.4, og=0.4,
+                             fill=wallc, barge=timber, ends=(False, True), fill_ends=(False, True))
+            hwg = ww / 2
+            timber_gable(kb, xw, 0.0, zt, hwg, pitch, timber, posts=False)
+            gz = zt + 0.35
+            if attic and want_balc and full < 2:
+                zf = base + fh * full
+                window(kb, xw, zf + 0.1, 1.0, min(1.9, zt + hwg * pitch - zf - 0.9), frame, fmat=fmat, mull=(2, 3), sill=False)
+                balcony(kb, xw, ww - 0.3, 1.3, zf + 0.02, timber, rng, posts=True, stone=stone)
+                porch_ext = max(porch_ext, 1.3)
+            elif attic or full >= 2:
+                window(kb, xw, gz, 1.0, min(1.25, hwg * pitch - 0.9), frame, fmat=fmat, mull=(2, 2), rng=rng,
+                       box=boxc if attic else None, boxwhite=boxwhite, arch=not attic)
+        # dormers over the rest bays (attic) or a single little one (2 floors)
+        if attic or full == 1:
+            for i, bxx in enumerate(bays):
+                if lite >= 2 and nr >= 3 and i % 2 == 1:
+                    continue
+                if attic or i == door_i:
+                    dwid = min(2.1, rw / nr - 0.3)
+                    if dwid > 1.5:
+                        dormer(kb, bxx, 0.0, zt, pitch, dwid, 1.7, wallc, roofc, frame, rng, fmat=fmat, box=boxc if attic else None,
+                               barge=timber, boxwhite=boxwhite)
+        # side gable windows
+        for sx in (-1, 1):
+            with kb.at(T(sx * w / 2, -d / 2, 0) @ Rz(-sx * math.pi / 2)):
+                window(kb, 0, zt + 0.3, 0.9, min(1.1, (d / 2) * pitch - 1.2), frame, fmat=fmat, mull=(2, 2), simple=True)
+    elif style == 'front':
+        zr = gable_roof(kb, 0, -d / 2, d, w, zt, pitch, roofc, rng, rot=math.pi / 2, oe=0.45, og=0.45, fill=wallc, barge=timber)
+        timber_gable(kb, 0, 0.0, zt, w / 2, pitch, timber, posts=True)
+        if attic or full >= 2:
+            gh = (w / 2) * pitch
+            if attic and want_balc and w >= 8.5:
+                zf = base + fh * full
+                window(kb, 0, zf + 0.1, 1.1, min(1.9, gh - 0.4), frame, fmat=fmat, mull=(2, 3), sill=False)
+                balcony(kb, 0, min(3.4, w * 0.45), 1.2, zf + 0.02, timber, rng, posts=False)
+                porch_ext = max(porch_ext, 1.2)
+            else:
+                window(kb, 0, zt + 0.35, 1.25, min(1.4, gh * 0.5 - 0.1), frame, fmat=fmat, mull=(2, 2), rng=rng,
+                       box=boxc, boxwhite=boxwhite)
+        if attic:
+            # a dormer on each side slope (seen from the street at an angle)
+            for sx in (-1, 1):
+                with kb.at(T(sx * w / 2, -d * 0.55, 0) @ Rz(-sx * math.pi / 2)):
+                    dormer(kb, 0, 0.0, zt, pitch, 2.0, 1.6, wallc, roofc, frame, rng, fmat=fmat, barge=timber)
+    else:  # hip
+        zr = hip_roof(kb, 0, -d / 2, w, d, zt, pitch, roofc, rng)
+        if attic or full == 1:
+            n = 2 if (w > 9.5 and attic) else 1
+            for k in range(n):
+                dx = 0 if n == 1 else (-1 if k == 0 else 1) * w * 0.22
+                dormer(kb, dx, 0.0, zt, pitch, 2.0, 1.6, wallc, roofc, frame, rng, fmat=fmat, box=boxc, barge=timber, boxwhite=boxwhite)
+    # chimney
+    cxs = rng.choice([-1, 1]) * (w / 2 - 1.2)
+    if style == 'front':
+        cz = zt + (w / 2 - abs(cxs) - 0.4) * pitch
+        chimney(kb, cxs, -d * 0.6, cz - 0.6, zr + 0.7)
+    else:
+        chimney(kb, cxs, -d * 0.62, zt, zr + 0.8, mat='M_Stone' if rng.random() < 0.4 else 'M_RedBrick',
+                col=shade(stone, -0.04) if rng.random() < 0.4 else None)
+
+    # ---- sides & back
+    lv = [base + 0.8 + fh * f for f in range(full)]
+    side_windows(kb, w, d, lv, frame, fmat, rng)
+    # back door
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        kb.rbox((w * 0.25, 0.04, base + 1.05), (0.95, 0.08, 2.1), 'M_Wood', door_col, r=0.02, segs=1)
+        kb.rbox((w * 0.25, 0.45, base * 0.5), (1.4, 0.9, base), 'M_Stone', stone, r=0.04, segs=1)
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.2, 2), eave=round(zt, 2), porch=round(porch_ext, 2), kind=kind,
+                floors=floors, tris=kb_tris(o))
+    return o, meta
+
+
+def gable_roof_cut(kb, w, d, zt, pitch, roofc, rng, wallc, timber, cut):
+    """Side-gable main roof; when cut=(xa, xb) the front slope above a front wing starts at the
+    wall line instead of the eave so the wing gable reads cleanly."""
+    if cut is None:
+        return gable_roof(kb, 0, -d / 2, w, d, zt, pitch, roofc, rng, fill=wallc, barge=timber)
+    xa, xb = cut
+    zr = gable_roof(kb, 0, -d / 2, w, d, zt, pitch, roofc, rng, fill=wallc, barge=timber, front=(xa, xb))
+    return zr
+
+
+def kb_tris(o):
+    return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+# patch gable_roof with the optional 'front' cut (kept here so bldkit stays generic)
+_gable = gable_roof
+
+
+def gable_roof(kb, cx, cy, L, D, zb, pitch, col, rng, rot=0.0, oe=0.45, og=0.4, thick=0.18, course=0.44,
+               fill=None, fill_mat='M_Plaster', barge=None, barge_mat='M_Wood', ends=(True, True), fill_ends=(True, True),
+               ridge=True, rows=True, front=None):
+    if front is None:
+        return _gable(kb, cx, cy, L, D, zb, pitch, col, rng, rot, oe, og, thick, course, fill, fill_mat, barge, barge_mat, ends, fill_ends, ridge, rows)
+    # build the back slope + ends with the generic roof minus its front slope, then the split front slope
+    import bldkit
+    hd = D / 2
+    zt = zb + hd * pitch
+    ze = zb - oe * pitch
+    x0, x1 = -L / 2 - og, L / 2 + og
+    xa, xb = front
+    tcut = oe / (hd + oe)
+    with kb.at(T(cx, cy, 0) @ Rz(rot)):
+        A = (x0, -(hd + oe), ze); B = (x1, -(hd + oe), ze)
+        bldkit._facet(kb, B, A, (x0, 0, zt), (x1, 0, zt), col, thick, course, rng)
+        for (u0, u1, t0) in ((x0, xa, 0.0), (xa, xb, tcut), (xb, x1, 0.0)):
+            if u1 - u0 < 0.05:
+                continue
+            Af = Vector((u0, hd + oe, ze)); Bf = Vector((u1, hd + oe, ze))
+            Cf = Vector((u1, 0, zt)); Df = Vector((u0, 0, zt))
+            bldkit._facet(kb, lerp(Af, Df, t0), lerp(Bf, Cf, t0), Cf, Df, col, thick, course, rng)
+        kb.rcyl((x0 - 0.05, 0, zt + thick + 0.06), 0.15, x1 - x0 + 0.1, 'M_Paint', shade(col, -0.18), n=8, axis='x')
+        for k, xs in enumerate((-L / 2, L / 2)):
+            sg = -1 if k == 0 else 1
+            if fill is not None:
+                kb.prism([(xs, -hd, zb - 0.02), (xs, hd, zb - 0.02), (xs, 0, zt + 0.02)], (-sg * 0.3, 0, 0), fill_mat, fill)
+            if barge is not None:
+                xe = xs + sg * (og - 0.02)
+                for s in (1, -1):
+                    ye = s * (hd + oe + 0.02)
+                    poly = [(xe, ye, ze - 0.12), (xe, ye, ze + 0.24), (xe, 0, zt + thick + 0.2), (xe, 0, zt + thick - 0.16)]
+                    kb.prism(poly, (sg * 0.16, 0, 0), barge_mat, barge, r=0.03, segs=1)
+                kb.rbox((xe + sg * 0.08, 0, zt + thick + 0.1), (0.22, 0.34, 0.34), barge_mat, barge, r=0.06, segs=1)
+    return zt
+
+
+def cottage(name, seed, w=None, d=None, lite=0):
+    """v0.6 footprint draws kept (w, d), restyled as a ref4 storybook cottage, 1.5 storeys."""
+    rng = random.Random(seed)
+    w = w or rng.choice([8.0, 9.0, 10.0])
+    d = d or rng.choice([8.0, 9.0])
+    srng = random.Random(seed * 13 + 5)
+    style = srng.choice(['side', 'side', 'front', 'side', 'hip'])
+    return residence(name, seed * 31 + 7, w, d, 1.5, kind='cottage', style=style, deck_d=1.95, lite=lite)
+
+
+HOUSES = [  # (w, d, floors, style)
+    (8.0, 8.0, 1.5, 'front'), (9.0, 9.0, 2, 'side'), (10.0, 9.0, 1.5, 'side'), (10.0, 10.0, 2, 'hip'),
+    (11.0, 9.0, 1, 'side'), (11.0, 10.0, 2, 'side'), (12.0, 10.0, 1.5, 'side'), (12.0, 11.0, 2, 'front'),
+    (9.5, 11.0, 2, 'front'), (13.0, 10.0, 2, 'side'), (7.5, 9.0, 2.5, 'front'), (12.5, 12.0, 2.5, 'side'),
+]
+
+
+def house(name, i, lite=0):
+    w, d, fl, st = HOUSES[i]
+    return residence(name, 5000 + i * 17, w, d, fl, kind='house', style=st, lite=lite)
+
+
+# ======================================================================= shop-houses (ref3)
+def shopfront(kb, x0, x1, gh, acc, trim, awn, rng, door_at=1, sign=True):
+    """Craftsman shopfront: pilasters, fascia with a sign board, display windows over a panelled
+    stall riser, a glazed door with transom, a striped awning, lantern, sign and planters."""
+    w = x1 - x0
+    cx = (x0 + x1) / 2
+    accd = shade(acc, -0.15)
+    fz0, fz1 = gh - 1.0, gh - 0.25
+    for px in (x0 + 0.22, x1 - 0.22):
+        kb.rbox((px, 0.1, fz0 / 2), (0.42, 0.2, fz0), 'M_Paint', acc, r=0.04, segs=2)
+        kb.rbox((px, 0.14, fz0 - 0.1), (0.52, 0.26, 0.2), 'M_Paint', shade(acc, 0.12), r=0.04, segs=1)
+        kb.rbox((px, 0.14, 0.12), (0.52, 0.26, 0.24), 'M_Paint', accd, r=0.04, segs=1)
+    kb.rbox((cx, 0.12, (fz0 + fz1) / 2), (w, 0.24, fz1 - fz0), 'M_Paint', acc, r=0.05, segs=2)
+    kb.rbox((cx, 0.2, fz1 + 0.08), (w + 0.2, 0.36, 0.16), 'M_Trim', trim, r=0.05, segs=2)
+    if sign:
+        sw = min(w * 0.62, 5.0)
+        kb.rbox((cx, 0.26, (fz0 + fz1) / 2), (sw, 0.06, 0.5), 'M_Paint', hexc('#FFF6E4'), r=0.03, segs=1)
+        kb.rbox((cx, 0.24, (fz0 + fz1) / 2), (sw + 0.12, 0.05, 0.62), 'M_Paint', accd, r=0.03, segs=1)
+        # stylised lettering: two or three chunky 'words' between little emblems
+        lc = shade(acc, -0.25)
+        words = [rng.uniform(0.5, 1.1) for _ in range(3 if sw > 3.5 else 2)]
+        tot = sum(words) + 0.22 * (len(words) - 1)
+        xx = cx - tot / 2
+        for lw in words:
+            kb.rbox((xx + lw / 2, 0.3, (fz0 + fz1) / 2), (lw, 0.03, 0.2), 'M_Paint', lc, r=0.04, segs=1)
+            xx += lw + 0.22
+        for s in (-1, 1):
+            kb.rcyl((cx + s * (sw / 2 - 0.3), 0.27, (fz0 + fz1) / 2), 0.15, 0.04, 'M_Paint', hexc(rng.choice(['#E0A43A', '#F59AB5', '#FFFFFF'])), n=10, axis='y')
+    # door + windows
+    dw = 1.1
+    dx = (x1 - 0.42 - dw / 2 - 0.15) if door_at > 0 else (x0 + 0.42 + dw / 2 + 0.15)
+    shop_door(kb, dx, 0.12, 0.0, accd, trim, w=dw, h=2.05)
+    wx0 = x0 + 0.45 if door_at > 0 else dx + dw / 2 + 0.3
+    wx1 = dx - dw / 2 - 0.3 if door_at > 0 else x1 - 0.45
+    ww = wx1 - wx0
+    if ww > 0.8:
+        wz0, wz1 = 0.72, fz0 - 0.1
+        kb.rbox(((wx0 + wx1) / 2, 0.08, wz0 / 2), (ww, 0.16, wz0), 'M_Paint', acc, r=0.03, segs=1)
+        np_ = max(1, int(round(ww / 1.4)))
+        for k in range(np_):
+            px = wx0 + (k + 0.5) * ww / np_
+            kb.rbox((px, 0.17, wz0 / 2), (ww / np_ - 0.25, 0.04, wz0 - 0.24), 'M_Paint', shade(acc, 0.1), r=0.02, segs=1)
+        tz = wz1 - 0.45
+        kb.glass(wx0, wx1, wz0, tz - 0.05, 0.02, 'M_ShopWindow')
+        kb.glass(wx0, wx1, tz + 0.05, wz1, 0.02, 'M_ShopWindow')
+        kb.rbox(((wx0 + wx1) / 2, 0.07, tz), (ww, 0.12, 0.1), 'M_Paint', acc, r=0.025, segs=1)
+        kb.rbox(((wx0 + wx1) / 2, 0.14, wz0 + 0.02), (ww + 0.12, 0.26, 0.08), 'M_Paint', shade(acc, 0.12), r=0.03, segs=1)
+        for k in range(1, np_):
+            kb.fbox((wx0 + k * ww / np_, 0.06, (wz0 + wz1) / 2), (0.1, 0.1, wz1 - wz0), 'M_Paint', acc, skip=('-y',))
+        nt = np_ * 2
+        for k in range(1, nt):
+            if k % 2:
+                kb.fbox((wx0 + k * ww / nt, 0.04, (tz + wz1) / 2), (0.05, 0.06, wz1 - tz), 'M_Paint', acc, skip=('-y',))
+        kb.rbox(((wx0 + wx1) / 2, 0.06, wz1 + 0.04), (ww + 0.1, 0.12, 0.1), 'M_Paint', acc, r=0.025, segs=1)
+    awning(kb, cx, w - 0.6, fz0 - 0.02, 0.24, 1.25, awn)
+    lantern(kb, dx + (dw / 2 + 0.38) * (-1 if door_at > 0 else 1), 1.95, 0.0)
+    # planters either side of the door
+    for s in (-1, 1):
+        px = dx + s * (dw / 2 + 0.45)
+        if x0 + 0.5 < px < x1 - 0.5:
+            potted_plant(kb, px, 0.42, 0.0, rng, h=0.85, kind=rng.choice(['bush', 'flowers', 'tree']))
+    return dx
+
+
+def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, units=None, lite=0):
+    rng0 = random.Random(seed)
+    w = w or rng0.choice([7.5, 8.5, 9.5, 10.5])
+    d = d or rng0.choice([10.0, 11.0, 12.0])
+    floors = floors or rng0.choice([2, 2, 2, 3])
+    rng = random.Random(seed * 7 + 3)
+    gh = 3.8
+    fh = 3.1
+    H = gh + fh * (floors - 1)
+    wall_key = rng.choice(['cream', 'butter', 'sage', 'powder', 'blush', 'peach', 'ivory', 'butter', 'cream', 'mint'])
+    wall_mat = 'M_Siding' if rng.random() < 0.65 else 'M_Plaster'
+    wallc = through(wall_mat, WALLS[wall_key])
+    trim = WHITE
+    acc = hexc(rng.choice(ACCENTS))
+    roofc = hexc(rng.choice(ROOFS))
+    awn = rng.choice(AWNINGS)
+    if style is None:
+        opts = ['front', 'side', 'cross', 'hip', 'front']
+        if floors >= 3:
+            opts += ['mansard', 'mansard']
+        if w < 8:
+            opts = ['front', 'front', 'hip'] + (['mansard'] if floors >= 3 else [])
+        style = rng.choice(opts)
+    shutters = hexc(rng.choice(SHUTTERS)) if rng.random() < 0.45 else None
+    boxc = wood('#9A6440') if rng.random() < 0.6 else WHITE
+    boxwhite = rng.random() < 0.35
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    kb.rbox((0, -d / 2, H / 2), (w, d, H), wall_mat, wallc, r=0.1, segs=2)
+    kb.rbox((0, -d / 2, 0.15), (w + 0.12, d + 0.12, 0.3), 'M_Stone', through('M_Stone', '#D5C8B4'), r=0.04, segs=1)
+    for sx in (-1, 1):
+        kb.rbox((sx * (w / 2 - 0.07), 0.02, gh + (H - gh) / 2), (0.26, 0.14, H - gh), 'M_Trim', trim, r=0.035, segs=1)
+    # ground floor shopfront(s)
+    units = units or (2 if w >= 12.5 else 1)
+    door_x = []
+    for u in range(units):
+        x0 = -w / 2 + u * w / units
+        x1 = x0 + w / units
+        a = acc if u == 0 else hexc(rng.choice([c for c in ACCENTS if hexc(c) != acc]))
+        aw = awn if u == 0 else rng.choice([c for c in AWNINGS if c != awn])
+        door_x.append(shopfront(kb, x0 + 0.02, x1 - 0.02, gh, a, trim, aw, rng, door_at=rng.choice([-1, 1]) if units == 1 else (1 if u == 0 else -1)))
+    # hanging sign at one end, hanging baskets
+    sgn = rng.choice([-1, 1])
+    hanging_sign(kb, sgn * (w / 2 - 0.25), gh + 0.15, 0.1, acc, rng, out=1.0)
+    hanging_basket(kb, -sgn * (w / 2 - 0.4), gh + 0.5, 0.1, rng)
+    # floor bands
+    for f in range(1, floors):
+        z = gh + (f - 1) * fh
+        kb.rbox((0, 0.06, z + 0.05), (w + 0.1, 0.16, 0.2), 'M_Trim', trim, r=0.04, segs=1)
+    # upper floors
+    nwin = max(2, int(round(w / 3.1)))
+    oriel = (w >= 9 and rng.random() < 0.35 and style not in ('front',))
+    for f in range(1, floors):
+        z = gh + (f - 1) * fh + 0.75
+        if oriel and f == 1:
+            ow = min(3.6, w * 0.4)
+            kb.rbox((0, 0.32, z + 0.7), (ow, 0.64, 1.95), wall_mat, wallc, r=0.06, segs=2)
+            kb.rbox((0, 0.34, z - 0.35), (ow + 0.15, 0.7, 0.2), 'M_Trim', trim, r=0.04, segs=1)
+            for k in range(3):
+                kb.prism([(-ow / 2 + 0.3 + k * (ow - 0.6) / 2 - 0.2, 0.0, z - 0.45), (-ow / 2 + 0.3 + k * (ow - 0.6) / 2 + 0.2, 0.0, z - 0.45),
+                          (-ow / 2 + 0.3 + k * (ow - 0.6) / 2 + 0.2, 0.55, z - 0.45), (-ow / 2 + 0.3 + k * (ow - 0.6) / 2, 0.0, z - 1.0)], (0, 0, 0), 'M_Trim', trim)
+            window(kb, 0, z, ow - 0.6, 1.4, trim, y=0.64, mull=(3, 2), rng=rng, box=boxc, boxwhite=boxwhite)
+            hip_roof(kb, 0, 0.32, ow, 0.64, z + 1.68, 0.6, roofc, rng, oe=0.2, thick=0.1, course=0.3)
+            for k in range(nwin):
+                x = -w / 2 + (k + 0.5) * w / nwin
+                if abs(x) > ow / 2 + 0.9:
+                    window(kb, x, z, 1.05, 1.45, trim, mull=(2, 2), rng=rng, shutters=shutters)
+            continue
+        for k in range(nwin):
+            x = -w / 2 + (k + 0.5) * w / nwin
+            window(kb, x, z, 1.15, 1.5, trim, mull=(2, 2), rng=rng, box=boxc if (k + f) % 2 == 0 or nwin == 2 else None,
+                   boxwhite=boxwhite, shutters=shutters, arch=(f == floors - 1 and style == 'mansard' and False))
+    side_windows(kb, w, d, [gh + (f - 1) * fh + 0.85 for f in range(1, floors)] + [0.9], trim, 'M_Trim', rng, back=True, sides=True)
+    # roof
+    if style == 'front':
+        pitch = 0.9 if w < 9 else 0.8
+        zr = gable_roof(kb, 0, -d / 2, d, w, H, pitch, roofc, rng, rot=math.pi / 2, oe=0.4, og=0.45, fill=wallc, fill_mat=wall_mat,
+                        barge=trim, barge_mat='M_Trim')
+        gzh = (w / 2) * pitch
+        kb.rbox((0, 0.06, H + 0.08), (w + 0.1, 0.16, 0.2), 'M_Trim', trim, r=0.04, segs=1)
+        if gzh > 2.2:
+            window(kb, 0, H + 0.45, 1.1, min(1.6, gzh - 1.6), trim, mull=(2, 2), arch=True, rng=rng, head=trim,
+                   box=boxc, boxwhite=boxwhite)
+        else:
+            kb.rcyl((0, -0.02, H + gzh * 0.45), 0.42, 0.1, 'M_Trim', trim, n=16, axis='y')
+            kb.glass_poly([(math.cos(a) * 0.3, H + gzh * 0.45 + math.sin(a) * 0.3) for a in [k * math.pi / 6 for k in range(12)]], 0.09)
+    elif style == 'side':
+        pitch = 0.75
+        zr = gable_roof(kb, 0, -d / 2, w, d, H, pitch, roofc, rng, fill=wallc, fill_mat=wall_mat, barge=trim, barge_mat='M_Trim')
+        nd = 1 if w < 9 else 2
+        for k in range(nd):
+            dx = 0 if nd == 1 else (-1 if k == 0 else 1) * w * 0.24
+            dormer(kb, dx, 0.0, H, pitch, 1.9, 1.6, wallc, roofc, trim, rng, fmat='M_Trim', box=boxc, wall_mat=wall_mat, barge=trim, boxwhite=boxwhite)
+    elif style == 'cross':
+        pitch = 0.75
+        cw = max(3.6, w * 0.48)
+        cs = rng.choice([-1, 1])
+        xc = cs * (w / 2 - cw / 2)
+        zr = gable_roof(kb, 0, -d / 2, w, d, H, pitch, roofc, rng, fill=wallc, fill_mat=wall_mat, barge=trim, barge_mat='M_Trim',
+                        front=(xc - cw / 2 - 0.02, xc + cw / 2 + 0.02))
+        Lc = d / 2 + 0.05
+        gable_roof(kb, xc, -Lc / 2, Lc, cw, H, pitch * 1.1, roofc, rng, rot=math.pi / 2, oe=0.4, og=0.45, fill=wallc, fill_mat=wall_mat,
+                   barge=trim, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
+        window(kb, xc, H + 0.4, 1.0, min(1.3, (cw / 2) * pitch * 1.1 - 1.0), trim, mull=(2, 2), arch=True, rng=rng, head=trim)
+        dormer(kb, -cs * w * 0.25, 0.0, H, pitch, 1.7, 1.5, wallc, roofc, trim, rng, fmat='M_Trim', wall_mat=wall_mat, barge=trim)
+    elif style == 'hip':
+        pitch = 0.7
+        zr = hip_roof(kb, 0, -d / 2, w, d, H, pitch, roofc, rng)
+        dormer(kb, 0, 0.0, H, pitch, 2.0, 1.6, wallc, roofc, trim, rng, fmat='M_Trim', box=boxc, wall_mat=wall_mat, barge=trim, boxwhite=boxwhite)
+    else:  # mansard: steep slate lower slope with dormers, flat top
+        pitch = 2.4
+        zr = hip_roof(kb, 0, -d / 2, w, d, H, pitch, roofc, rng, oe=0.25, trunc=2.5, course=0.4)
+        kb.rbox((0, -d / 2, H + 0.05), (w + 0.4, d + 0.4, 0.22), 'M_Trim', trim, r=0.06, segs=2)
+        nd = max(1, int(round(w / 3.4)))
+        for k in range(nd):
+            dx = -w / 2 + (k + 0.5) * w / nd
+            dormer(kb, dx, 0.2, H + 0.1, pitch, 1.5, 1.7, wallc, roofc, trim, rng, fmat='M_Trim', wall_mat=wall_mat, barge=trim,
+                   set_back=0.25, arch=True)
+    if rng.random() < 0.6:
+        cx = rng.choice([-1, 1]) * (w / 2 - 1.0)
+        chimney(kb, cx, -d * 0.62, H, zr + 0.6)
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.2, 2), eave=round(H, 2), porch=0.0, awning=1.3, kind=kind,
+                floors=floors, tris=kb_tris(o))
+    return o, meta
+
+
+SHOPROWS = [  # (w, d, floors, style)
+    (6.0, 12.0, 3, 'front'), (7.5, 12.0, 2, 'hip'), (9.0, 13.0, 3, 'mansard'), (10.5, 12.0, 2, 'cross'),
+    (12.0, 14.0, 3, 'side'), (14.0, 14.0, 2, 'cross'),
+]
+
+
+# ======================================================================= apartments (ref1)
+def apartment(name, seed, w, d, floors, corner=1):
+    """Cream-stone mixed-use block: rounded corner bay(s) with curved glass and wrap-around
+    balconies, balconies full of plants, timber accents, flower vines, café / shop ground floor
+    with awnings and a pergola, rooftop garden with a pergola and a little slate-roofed pavilion."""
+    rng = random.Random(seed)
+    gh = 4.2
+    fh = 3.2
+    H = gh + fh * (floors - 1)
+    wallc = through('M_Plaster', rng.choice(['#F5E7CC', '#F3E2C4', '#F7ECD8']))
+    bandc = through('M_Stone', '#EADCC2')
+    timber = wood(rng.choice(['#B37B47', '#A86E3E']))
+    trim = WHITE
+    roofc = hexc(rng.choice(ROOFS))
+    railc = hexc('#F4EFE6')
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = True
+    R = min(4.6, max(3.2, w * 0.18))
+    corners = [1, -1] if corner == 0 else [corner]
+
+    # --- massing: main box minus the rounded corner(s)
+    xl = -w / 2 + (R if -1 in corners else 0)
+    xr = w / 2 - (R if 1 in corners else 0)
+    kb.rbox(((xl + xr) / 2, -d / 2, H / 2), (xr - xl, d, H), 'M_Plaster', wallc, r=0.1, segs=1)
+    for cs in corners:
+        x0, x1 = (xr, w / 2) if cs > 0 else (-w / 2, xl)
+        kb.rbox(((x0 + x1) / 2, -(d + R) / 2, H / 2), (x1 - x0, d - R, H), 'M_Plaster', wallc, r=0.1, segs=1)
+    kb.cbox((0, -d / 2, 0.15), (w + 0.1, d + 0.1, 0.3), 'M_Stone', bandc, r=0.04, segs=1)
+
+    # --- rounded corner bays
+    for cs in corners:
+        cx = cs * (w / 2 - R)
+        cy = -R
+        a0, a1 = (0.0, math.pi / 2) if cs > 0 else (math.pi / 2, math.pi)
+        nseg = 7
+
+        def arc(r, ext=0.0, n=nseg):
+            return [(cx + math.cos(a0 - ext + (a1 - a0 + 2 * ext) * k / n) * r, cy + math.sin(a0 - ext + (a1 - a0 + 2 * ext) * k / n) * r) for k in range(n + 1)]
+
+        # inner core (closed quarter cylinder) to keep the silhouette solid
+        core = [(cx, cy)] + arc(R - 0.15)
+        kb.prism([(p[0], p[1], 0.3) for p in core], (0, 0, H - 0.3), 'M_Plaster', wallc)
+        for f in range(floors):
+            z0 = 0.3 if f == 0 else gh + (f - 1) * fh
+            z1 = gh if f == 0 else z0 + fh
+            pts = arc(R)
+            gm = 'M_ShopWindow' if f == 0 else 'M_Window'
+            for k in range(nseg):
+                (xa, ya), (xb, yb) = pts[k], pts[k + 1]
+                mx, my = (xa + xb) / 2, (ya + yb) / 2
+                ang = math.atan2(my - cy, mx - cx)
+                seg = math.hypot(xb - xa, yb - ya)
+                with kb.at(T(mx, my, 0) @ Rz(ang - math.pi / 2)):
+                    kb.glass(-seg / 2, seg / 2, z0 + 0.15, z1 - 0.35, 0.0, gm)
+                kb.rod((xa, ya, z0), (xa, ya, z1), 0.05, 'M_Wood', timber, n=4)
+            kb.rod((pts[-1][0], pts[-1][1], z0), (pts[-1][0], pts[-1][1], z1), 0.05, 'M_Wood', timber, n=6)
+            if f == 0:
+                continue
+            # wrap-around balcony slab with a glass railing and a handrail
+            Rb = R + 1.25
+            slab = [(cx, cy)] + arc(Rb, ext=0.0, n=9)
+            kb.prism([(p[0], p[1], z0 - 0.2) for p in slab], (0, 0, 0.26), 'M_Stone', bandc, r=0.06, segs=1)
+            rp = arc(Rb - 0.1, n=9)
+            for k in range(9):
+                (xa, ya), (xb, yb) = rp[k], rp[k + 1]
+                q = [(xa, ya, z0 + 0.1), (xb, yb, z0 + 0.1), (xb, yb, z0 + 1.0), (xa, ya, z0 + 1.0)]
+                kb.face(q, 'M_GlassClear', (1, 1, 1, 1))
+                kb.face(q[::-1], 'M_GlassClear', (1, 1, 1, 1))
+                kb.rod((xa, ya, z0 + 1.05), (xb, yb, z0 + 1.05), 0.045, 'M_Wood', timber, n=4)
+                if k % 3 == 0:
+                    kb.rod((xa, ya, z0 + 0.06), (xa, ya, z0 + 1.05), 0.03, 'M_PaintedMetal', railc, n=4)
+            kb.rod((rp[-1][0], rp[-1][1], z0 + 0.06), (rp[-1][0], rp[-1][1], z0 + 1.05), 0.03, 'M_PaintedMetal', railc, n=4)
+            # plants on the balcony: a potted tree and flowers
+            am = (a0 + a1) / 2
+            for j, (aa, kind) in enumerate(((a0 + 0.25, 'tree'), (am + 0.15 * cs, 'flowers'), (a1 - 0.25, 'bush'))):
+                if (f + j) % 3 == 0:
+                    px, py = cx + math.cos(aa) * (R + 0.6), cy + math.sin(aa) * (R + 0.6)
+                    potted_plant(kb, px, py, z0 + 0.06, rng, h=0.8 if kind == 'tree' else 0.75, kind=kind)
+        # roof terrace on the bay
+        Rt = R + 0.0
+        top = [(cx, cy)] + arc(Rt + 0.15)
+        kb.prism([(p[0], p[1], H) for p in top], (0, 0, 0.25), 'M_Stone', bandc, r=0.05, segs=1)
+
+    # --- main front facade: floor bands, tall windows, balconies, timber panels
+    fx0 = -w / 2 + (R if -1 in corners else 0) + 0.2
+    fx1 = w / 2 - (R if 1 in corners else 0) - 0.2
+    fw = fx1 - fx0
+    nb = max(2, int(round(fw / 3.0)))
+    bw = fw / nb
+    balc_bays = set(rng.sample(range(nb), max(1, nb // 2)))
+    wood_bays = set([b for b in range(nb) if b not in balc_bays and rng.random() < 0.5])
+    for f in range(1, floors):
+        z0 = gh + (f - 1) * fh
+        kb.rbox(((fx0 + fx1) / 2, 0.12, z0 - 0.08), (fw + 0.36, 0.26, 0.24), 'M_Stone', bandc, r=0.05, segs=1)
+        for b in range(nb):
+            x = fx0 + (b + 0.5) * bw
+            if b in wood_bays:
+                kb.cbox((x, 0.04, z0 + fh / 2), (bw - 0.3, 0.08, fh - 0.3), 'M_Wood', timber, r=0.03, segs=1)
+                for k in range(int((bw - 0.3) / 0.22)):
+                    kb.fbox((x - (bw - 0.3) / 2 + 0.11 + k * 0.22, 0.09, z0 + fh / 2), (0.04, 0.03, fh - 0.4), 'M_Wood', shade(timber, -0.2), skip=('-y',))
+                window(kb, x, z0 + 0.55, min(1.3, bw - 1.0), 1.9, timber, y=0.08, fmat='M_Wood', mull=(2, 2), rng=rng, sill=True)
+            elif b in balc_bays:
+                window(kb, x, z0 + 0.1, min(1.6, bw - 0.9), 2.35, timber, fmat='M_Wood', mull=(2, 3), sill=False)
+                bd = 1.15
+                kb.rbox((x, bd / 2, z0 - 0.05), (bw - 0.2, bd, 0.22), 'M_Stone', bandc, r=0.05, segs=1)
+                q = [(x - bw / 2 + 0.15, bd - 0.08, z0 + 0.1), (x + bw / 2 - 0.15, bd - 0.08, z0 + 0.1), (x + bw / 2 - 0.15, bd - 0.08, z0 + 1.0), (x - bw / 2 + 0.15, bd - 0.08, z0 + 1.0)]
+                kb.face(q, 'M_GlassClear', (1, 1, 1, 1)); kb.face(q[::-1], 'M_GlassClear', (1, 1, 1, 1))
+                for s in (-1, 1):
+                    q = [(x + s * (bw / 2 - 0.15), 0.0, z0 + 0.1), (x + s * (bw / 2 - 0.15), bd - 0.08, z0 + 0.1), (x + s * (bw / 2 - 0.15), bd - 0.08, z0 + 1.0), (x + s * (bw / 2 - 0.15), 0.0, z0 + 1.0)]
+                    kb.face(q, 'M_GlassClear', (1, 1, 1, 1)); kb.face(q[::-1], 'M_GlassClear', (1, 1, 1, 1))
+                kb.cbox((x, bd - 0.08, z0 + 1.04), (bw - 0.2, 0.1, 0.08), 'M_Wood', timber, r=0.03, segs=1)
+                if (f + b) % 2:
+                    potted_plant(kb, x - bw / 2 + 0.5, bd * 0.5, z0 + 0.06, rng, h=0.8, kind='tree' if (f + b) % 4 == 1 else 'flowers')
+                # flower box hanging on the railing
+                kb.cbox((x, bd + 0.02, z0 + 0.85), (bw * 0.5, 0.22, 0.22), 'M_Wood', wood('#9A6440'), r=0.04, segs=1)
+                for k in range(2):
+                    kb.blob((x - bw * 0.12 + k * bw * 0.24, bd + 0.05, z0 + 1.0), 0.2, hexc(rng.choice(LEAF)), scale=(1.6, 0.9, 0.7))
+                flowers_on(kb, [(x - bw * 0.2 + k * bw * 0.13, bd + 0.15, z0 + 1.04 + (k % 2) * 0.07) for k in range(4)], rng, r=0.07)
+            else:
+                window(kb, x, z0 + 0.6, min(1.3, bw - 1.0), 1.8, trim, mull=(2, 2), rng=rng, box=wood('#9A6440') if (f + b) % 2 else None, arch=(f == floors - 1))
+    # vertical stone pilasters at the facade ends
+    for x in (fx0, fx1):
+        kb.cbox((x, 0.08, H / 2), (0.4, 0.16, H), 'M_Stone', bandc, r=0.05, segs=1)
+
+    # --- ground floor: café / shop fronts with awnings, pergola, planters
+    nshop = max(1, int(round(fw / 6.0)))
+    sw_ = fw / nshop
+    for u in range(nshop):
+        x0 = fx0 + u * sw_
+        x1 = x0 + sw_
+        cx = (x0 + x1) / 2
+        acc = hexc(rng.choice(['#3E7461', '#2F5D7C', '#8F5C3A', '#B0503F', '#3F5672']))
+        kb.glass(x0 + 0.3, x1 - 0.3, 0.55, gh - 0.9, 0.03, 'M_ShopWindow')
+        for k in range(int((sw_ - 0.6) / 1.3) + 1):
+            xx = x0 + 0.3 + k * (sw_ - 0.6) / max(1, int((sw_ - 0.6) / 1.3))
+            kb.fbox((xx, 0.07, (0.55 + gh - 0.9) / 2), (0.1, 0.1, gh - 1.45), 'M_Wood', timber, skip=('-y',))
+        kb.cbox((cx, 0.08, 0.3), (sw_ - 0.4, 0.16, 0.5), 'M_Wood', timber, r=0.03, segs=1)
+        kb.cbox((cx, 0.12, gh - 0.55), (sw_ - 0.2, 0.24, 0.65), 'M_Paint', acc, r=0.05, segs=1)
+        kb.cbox((cx, 0.17, gh - 0.55), (min(3.4, sw_ * 0.55), 0.06, 0.4), 'M_Paint', hexc('#FFF6E4'), r=0.03, segs=1)
+        shop_door(kb, x1 - 1.1 if u % 2 == 0 else x0 + 1.1, 0.06, 0.06, shade(acc, -0.1), trim, w=1.1, h=2.2)
+        awning(kb, cx - (0.5 if u % 2 == 0 else -0.5), sw_ - 2.0, gh - 0.95, 0.24, 1.35, rng.choice(AWNINGS))
+        for s in (-1, 1):
+            px = cx + s * (sw_ / 2 - 0.55)
+            kb.cbox((px, 0.55, 0.3), (0.9, 0.5, 0.6), 'M_Stone', bandc, r=0.06, segs=1)
+            kb.blob((px, 0.55, 0.72), 0.36, hexc(rng.choice(LEAF)), scale=(1.3, 0.8, 0.7))
+            flowers_on(kb, [(px - 0.3 + k * 0.15, 0.62 + (k % 2) * 0.1, 0.85 + (k % 3) * 0.04) for k in range(0, 5, 2)], rng, r=0.08)
+        lantern(kb, x0 + 0.3, 2.6, 0.06)
+    # pergola at one end of the ground floor (wood beams with a flowering vine)
+    ps = rng.choice([-1, 1]) if len(corners) == 1 else -1
+    if (ps == 1 and 1 in corners) or (ps == -1 and -1 in corners):
+        ps = -ps
+    px0 = ps * (w / 2 - 0.2)
+    pl = min(4.5, fw * 0.3)
+    pxs = [px0, px0 - ps * pl]
+    for xx in pxs:
+        kb.cbox((xx, 2.2, 1.45), (0.22, 0.22, 2.9), 'M_Wood', timber, r=0.04, segs=1)
+    for yy in (2.2,):
+        kb.cbox(((pxs[0] + pxs[1]) / 2, yy, 2.95), (pl + 0.5, 0.2, 0.24), 'M_Wood', timber, r=0.04, segs=1)
+    for k in range(6):
+        xx = pxs[0] - ps * (k + 0.5) * pl / 6
+        kb.cbox((xx, 1.2, 3.15), (0.12, 2.8, 0.16), 'M_Wood', timber, r=0.03, segs=1)
+    for k in range(5):
+        xx = pxs[0] - ps * (k + 0.3) * pl / 5
+        kb.blob((xx, 1.6 + rng.uniform(-0.6, 0.6), 3.3), 0.4, hexc(rng.choice(LEAF)), scale=(1.2, 1.3, 0.55))
+        flowers_on(kb, [(xx + rng.uniform(-0.3, 0.3), 1.6 + rng.uniform(-0.8, 0.8), 3.15 + rng.uniform(0, 0.25)) for _ in range(2)], rng, r=0.09,
+                   cols=['#F59AB5', '#FF6F91', '#B49AF0'])
+    vine(kb, pxs[0], 2.32, 0.3, 3.1, rng, axis=(0, 1, 0), out=(0, 1, 0), wiggle=0.08, step=0.5, r=0.24)
+    # climbing flower vines up the facade
+    for vx in rng.sample([fx0 + 0.45, fx1 - 0.45, fx0 + bw * 1.0], 2):
+        vine(kb, vx, 0.0, 0.4, H - 0.2, rng, step=0.85, r=0.4)
+
+    # --- sides and back: window grid
+    side_lv = [gh + (f - 1) * fh + 0.75 for f in range(1, floors)]
+    for sx in (-1, 1):
+        y_front = -R if sx in corners else -0.6
+        span = d + y_front
+        n = max(1, int(round((span - 1.2) / (5.0 if floors < 5 else 6.0))))
+        for z in side_lv:
+            for k in range(n):
+                yy = -d + 0.8 + (k + 0.5) * (span - 1.4) / n
+                with kb.at(T(sx * w / 2, yy, 0) @ Rz(-sx * math.pi / 2)):
+                    window(kb, 0, z, 1.2, 1.6, trim, simple=True)
+        for k in range(n):
+            yy = -d + 0.8 + (k + 0.5) * (span - 1.4) / n
+            with kb.at(T(sx * w / 2, yy, 0) @ Rz(-sx * math.pi / 2)):
+                kb.glass(-0.9, 0.9, 0.7, gh - 1.0, 0.02, 'M_ShopWindow')
+        for f in range(1, floors):
+            z0 = gh + (f - 1) * fh
+            with kb.at(T(sx * w / 2, -d / 2 - R / 2, 0) @ Rz(-sx * math.pi / 2)):
+                kb.cbox((0, 0.1, z0 - 0.08), (d - R - 0.5, 0.2, 0.22), 'M_Stone', bandc, r=0.05, segs=1)
+    nbk = max(2, int(round(w / (5.0 if floors < 5 else 6.5))))
+    for z in side_lv:
+        for k in range(nbk):
+            with kb.at(T(-w / 2 + (k + 0.5) * w / nbk, -d, 0) @ Rz(math.pi)):
+                window(kb, 0, z, 1.2, 1.6, trim, simple=True)
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        kb.cbox((0, 0.05, 1.2), (1.4, 0.1, 2.4), 'M_Wood', wood('#8F5C3A'), r=0.03, segs=1)
+
+    # --- roof: parapet, deck, planters, pergola, pavilion
+    kb.cbox((0, -d / 2, H + 0.05), (w - 0.1, d - 0.1, 0.1), 'M_RoofFlat', hexc('#E6DED0'))
+    px0, px1 = -w / 2, w / 2
+    kb.cbox(((xl + xr) / 2, -0.15, H + 0.45), (xr - xl, 0.3, 0.9), 'M_Plaster', wallc, r=0.06, segs=1)
+    kb.cbox((0, -d + 0.15, H + 0.45), (w, 0.3, 0.9), 'M_Plaster', wallc, r=0.06, segs=1)
+    for sx in (-1, 1):
+        y0 = -R if sx in corners else -0.3
+        kb.cbox((sx * (w / 2 - 0.15), (y0 - d + 0.3) / 2, H + 0.45), (0.3, d + y0 - 0.3, 0.9), 'M_Plaster', wallc, r=0.06, segs=1)
+    kb.rbox(((xl + xr) / 2, -0.12, H + 0.95), (xr - xl + 0.2, 0.42, 0.16), 'M_Stone', bandc, r=0.05, segs=1)
+    kb.cbox((0, -d + 0.12, H + 0.95), (w + 0.2, 0.42, 0.16), 'M_Stone', bandc)
+    for sx in (-1, 1):
+        y0 = -R if sx in corners else -0.33
+        kb.cbox((sx * (w / 2 - 0.12), (y0 - d + 0.33) / 2, H + 0.96), (0.42, d + y0 - 0.33, 0.14), 'M_Stone', bandc)
+        kb.cbox((sx * (w / 2 + 0.02), (y0 - d + 0.15) / 2, H - 0.11), (0.2, d + y0 - 0.15, 0.28), 'M_Stone', bandc)
+    ex0 = 0.12 if -1 not in corners else 0.0
+    ex1 = 0.12 if 1 not in corners else 0.0
+    kb.cbox(((xl - ex0 + xr + ex1) / 2, 0.05, H - 0.1), (xr - xl + ex0 + ex1 + 0.01, 0.2, 0.3), 'M_Stone', bandc)
+    kb.cbox((0, -d - 0.05, H - 0.1), (w + 0.25, 0.2, 0.3), 'M_Stone', bandc)
+    # rooftop garden: lawn, hedges and trees
+    lgx = -(ps * (w / 2 - 4.2)) if len(corners) == 1 else 0.0
+    kb.cbox((0, -d * 0.55, H + 0.16), (w * 0.62, d * 0.32, 0.14), 'M_Paint', hexc('#7DBA5E'))
+    for sx in (-1, 1):
+        y0 = -R if sx in corners else -0.6
+        kb.rbox((sx * (w / 2 - 0.75), (y0 - d + 0.6) / 2, H + 0.5), (0.8, -y0 + d - 1.4, 0.75), 'M_LeafBlob', hexc('#5FAE4E'), r=0.25, segs=1)
+    kb.rbox((0, -d + 0.75, H + 0.5), (w - 2.6, 0.8, 0.75), 'M_LeafBlob', hexc('#62B356'), r=0.25, segs=1)
+    for k in range(3):
+        potted_plant(kb, -w * 0.25 + k * w * 0.25, -d + 1.9, H + 0.1, rng, h=1.3, kind='tree')
+    # glass railing round the bay terraces
+    for cs in corners:
+        cx = cs * (w / 2 - R); cy = -R
+        a0, a1 = (0.0, math.pi / 2) if cs > 0 else (math.pi / 2, math.pi)
+        rp = [(cx + math.cos(a0 + (a1 - a0) * k / 8) * (R - 0.05), cy + math.sin(a0 + (a1 - a0) * k / 8) * (R - 0.05)) for k in range(9)]
+        for k in range(8):
+            (xa, ya), (xb, yb) = rp[k], rp[k + 1]
+            q = [(xa, ya, H + 0.25), (xb, yb, H + 0.25), (xb, yb, H + 1.1), (xa, ya, H + 1.1)]
+            kb.face(q, 'M_GlassClear', (1, 1, 1, 1)); kb.face(q[::-1], 'M_GlassClear', (1, 1, 1, 1))
+            kb.rod((xa, ya, H + 1.12), (xb, yb, H + 1.12), 0.045, 'M_Wood', timber, n=6)
+        for k in (2, 6):
+            px, py = cx + math.cos(a0 + (a1 - a0) * k / 8) * (R * 0.55), cy + math.sin(a0 + (a1 - a0) * k / 8) * (R * 0.55)
+            potted_plant(kb, px, py, H + 0.25, rng, h=1.1, kind='tree')
+    # planters along the front parapet
+    n = max(2, int((xr - xl) / 3.0))
+    for k in range(n):
+        x = xl + (k + 0.5) * (xr - xl) / n
+        kb.cbox((x, -0.75, H + 0.4), (1.8, 0.6, 0.5), 'M_Wood', wood('#9A6440'), r=0.05, segs=1)
+        kb.blob((x, -0.75, H + 0.8), 0.45, hexc(rng.choice(LEAF)), scale=(2.0, 0.8, 0.8))
+        flowers_on(kb, [(x - 0.6 + j * 0.4, -0.5, H + 0.9 + (j % 2) * 0.1) for j in range(4)], rng, r=0.09)
+    # rooftop pergola over a little terrace
+    pgx = ps * (w / 2 - 4.2) if len(corners) == 1 else 0.0
+    pgy = -d * 0.42
+    pgw, pgd = 5.0, 3.6
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            kb.cbox((pgx + sx * pgw / 2, pgy + sy * pgd / 2, H + 1.3), (0.2, 0.2, 2.5), 'M_Wood', timber, r=0.04, segs=1)
+    for sy in (-1, 1):
+        kb.cbox((pgx, pgy + sy * pgd / 2, H + 2.6), (pgw + 0.6, 0.2, 0.24), 'M_Wood', timber, r=0.04, segs=1)
+    for k in range(7):
+        kb.cbox((pgx - pgw / 2 + k * pgw / 6, pgy, H + 2.8), (0.12, pgd + 0.6, 0.16), 'M_Wood', timber, r=0.03, segs=1)
+    for k in range(4):
+        kb.blob((pgx - pgw / 2 + 0.6 + k * 1.25, pgy + rng.uniform(-1, 1), H + 2.95), 0.45, hexc(rng.choice(LEAF)), scale=(1.3, 1.2, 0.5))
+        flowers_on(kb, [(pgx - pgw / 2 + 0.6 + k * 1.25 + rng.uniform(-0.3, 0.3), pgy + rng.uniform(-1.2, 1.2), H + 2.9 + rng.uniform(0, 0.2)) for _ in range(2)], rng, r=0.09)
+    kb.rcyl((pgx, pgy, H + 0.1), 0.6, 0.75, 'M_Wood', wood('#C08A5A'), n=12)
+    for a in (0, math.pi):
+        kb.cbox((pgx + math.cos(a) * 1.2, pgy, H + 0.35), (0.5, 0.5, 0.5), 'M_Wood', wood('#C08A5A'), r=0.08, segs=1)
+    parasol(kb, pgx + pgw / 2 + 1.4, pgy, H + 0.1, hexc('#F6EEDC'), rng, r=1.1)
+    # pavilion / stair house with a slate hip roof
+    pvx = -pgx if pgx != 0 else -w / 2 + 3.5
+    pvy = -d + 3.0
+    kb.cbox((pvx, pvy, H + 1.4), (4.0, 3.4, 2.8), 'M_Plaster', wallc, r=0.08, segs=1)
+    window(kb, pvx - 0.8, H + 0.9, 1.0, 1.4, timber, y=pvy + 1.7, fmat='M_Wood', mull=(2, 2), rng=rng)
+    kb.cbox((pvx + 0.9, pvy + 1.72, H + 1.15), (0.9, 0.08, 2.0), 'M_Wood', wood('#9A6440'), r=0.03, segs=1)
+    hip_roof(kb, pvx, pvy, 4.0, 3.4, H + 2.8, 0.75, roofc, rng, oe=0.35)
+    potted_plant(kb, pvx + 1.6, pvy + 2.2, H + 0.1, rng, h=1.0, kind='tree')
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(H + 3.6, 2), eave=round(H + 0.9, 2), porch=2.35, awning=1.6,
+                kind='apartment', floors=floors, tris=kb_tris(o))
+    return o, meta
+
+
+APARTMENTS = [  # (w, d, floors, corner: 1 right, -1 left, 0 both)
+    (22.0, 22.0, 4, 1), (26.0, 22.0, 5, -1), (30.0, 22.0, 4, 0), (28.0, 16.0, 5, 1),
+]
+
+
+# ======================================================================= background rows (cheap)
+def background_block(name, seed, n=5):
+    """A cheap row of little storybook houses for the distant skyline (same row width as v0.6)."""
+    rng = random.Random(seed)
+    dims = []
+    x = 0.0
+    for i in range(n):        # replay the v0.6 draws so the row keeps its width
+        w = rng.uniform(6, 9); d = rng.uniform(7, 9); h = rng.uniform(4.5, 8.5)
+        rng.choice(range(12)); rng.choice(range(8))
+        along = rng.random() < 0.5
+        dims.append((x, w, d, h, along))
+        x += w + rng.uniform(0.5, 3.0)
+    srng = random.Random(seed * 3 + 11)
+    kb = KB()
+    for (x0, w, d, h, along) in dims:
+        cx = x0 + w / 2
+        col = through('M_Plaster', WALLS[srng.choice(list(WALLS))])
+        roofc = hexc(srng.choice(ROOFS))
+        kb.fbox((cx, -d / 2, h / 2), (w, d, h), 'M_Plaster', col, skip=('-z',))
+        oe = 0.35
+        if along:
+            r = (d / 2) * 0.9
+            for s in (1, -1):
+                q = [(cx - w / 2 - 0.3, s * (d / 2 + oe) - d / 2, h - oe * 0.9), (cx + w / 2 + 0.3, s * (d / 2 + oe) - d / 2, h - oe * 0.9),
+                     (cx + w / 2 + 0.3, -d / 2, h + r), (cx - w / 2 - 0.3, -d / 2, h + r)]
+                kb.prism(q, (0, 0, 0.18), 'M_Paint', roofc)
+            for sx in (-1, 1):
+                kb.prism([(cx + sx * w / 2, 0, h), (cx + sx * w / 2, -d, h), (cx + sx * w / 2, -d / 2, h + r)], (-sx * 0.2, 0, 0), 'M_Plaster', col)
+            if srng.random() < 0.6:
+                kb.fbox((cx, -0.5, h + r * 0.45), (1.6, 1.4, 1.3), 'M_Plaster', col, skip=('-y', '-z'))
+                kb.glass(cx - 0.45, cx + 0.45, h + r * 0.45 - 0.4, h + r * 0.45 + 0.3, 0.21)
+                kb.prism([(cx - 1.0, 0.3, h + r * 0.45 + 0.6), (cx + 1.0, 0.3, h + r * 0.45 + 0.6), (cx, 0.3, h + r * 0.45 + 1.3)], (0, -1.5, 0), 'M_Paint', roofc)
+        else:
+            r = (w / 2) * 0.95
+            for s in (1, -1):
+                q = [(cx + s * (w / 2 + 0.3), oe, h - 0.3), (cx + s * (w / 2 + 0.3), -d - oe, h - 0.3), (cx, -d - oe, h + r), (cx, oe, h + r)]
+                kb.prism(q, (0, 0, 0.18), 'M_Paint', roofc)
+            for sy, y in ((1, 0.0), (-1, -d)):
+                kb.prism([(cx - w / 2, y, h), (cx + w / 2, y, h), (cx, y, h + r)], (0, -sy * 0.2, 0), 'M_Plaster', col)
+            kb.glass(cx - 0.4, cx + 0.4, h + 0.4, h + 1.4, 0.02)
+            kb.fbox((cx, 0.06, h + 0.35), (1.0, 0.12, 0.1), 'M_Trim', WHITE)
+        # windows and a door
+        nwin = max(1, int(w / 2.3))
+        floors = 2 if h > 6 else 1
+        for fl in range(floors):
+            for k in range(nwin):
+                px = x0 + (k + 0.5) * w / nwin
+                z = 1.0 + fl * 2.9
+                if fl == 0 and k == nwin // 2:
+                    kb.fbox((px, 0.03, 1.05), (1.0, 0.06, 2.1), 'M_Wood', wood('#9A6440'), skip=('-y',))
+                    continue
+                kb.glass(px - 0.45, px + 0.45, z, z + 1.3, 0.02)
+                kb.fbox((px, 0.07, z - 0.06), (1.15, 0.14, 0.12), 'M_Trim', WHITE, skip=('-y', '-z'))
+        if srng.random() < 0.5:
+            aw = hexc(srng.choice(AWNINGS)[0])
+            kb.prism([(x0 + 0.6, 0.0, 2.9), (x0 + w - 0.6, 0.0, 2.9), (x0 + w - 0.6, 1.0, 2.45), (x0 + 0.6, 1.0, 2.45)], (0, 0, 0.08), 'M_Canvas', aw)
+        if srng.random() < 0.5:
+            kb.fbox((cx + w * 0.25, -d * 0.6, h + 1.4), (0.6, 0.6, 2.4), 'M_RedBrick', through('M_RedBrick', '#C9735D'), skip=('-z',))
+    o = kb.obj(name)
+    return o, dict(w=round(x, 2), d=9, h=10, porch=0.0, kind='far', floors=1, tris=kb_tris(o))
+
+
+# ======================================================================= export
+def jobs():
+    J = []
+    for i in range(12):
+        J.append(('cozy_shop_%d' % i, lambda n, lite=0, i=i: shophouse(n, 1000 + i, lite=lite)))
+    for i in range(10):
+        J.append(('cozy_cottage_%d' % i, lambda n, lite=0, i=i: cottage(n, 2000 + i, lite=lite)))
+    for i in range(6):
+        J.append(('cozy_far_%d' % i, lambda n, lite=0, i=i: background_block(n, 3000 + i)))
+    for i in range(len(HOUSES)):
+        J.append(('cozy_house_%d' % i, lambda n, lite=0, i=i: house(n, i, lite=lite)))
+    for i, (w, d, fl, st) in enumerate(SHOPROWS):
+        J.append(('cozy_shoprow_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, st=st: shophouse(n, 7000 + i * 11, w, d, fl, kind='shoprow', style=st, lite=lite)))
+    for i, (w, d, fl, c) in enumerate(APARTMENTS):
+        J.append(('cozy_apartment_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, c=c: apartment(n, 9000 + i * 7, w, d, fl, corner=c)))
+    return J
+
+
+def build_budgeted(name, fn):
+    """Build; if over the triangle budget, rebuild with lighter detail (lite 1, then 2)."""
+    for lite in range(3):
+        o, m = fn(name, lite=lite)
+        if m['tris'] <= BUDGET[m['kind']] or lite == 2:
+            m['lite'] = lite
+            m['top'] = round(max(v.co.z for v in o.data.vertices), 2)
+            return o, m
+        me = o.data
+        bpy.data.objects.remove(o, do_unlink=True)
+        bpy.data.meshes.remove(me)
+
+
+BUDGET = {'shop': 10000, 'shoprow': 10000, 'cottage': 8000, 'house': 8000, 'apartment': 20000, 'far': 1500}
+
+if __name__ == '__main__':
+    reset()
+    meta = {}
+    if os.path.exists(META):
+        try:
+            meta = json.load(open(META))
+        except Exception:
+            meta = {}
+    for name, fn in jobs():
+        if ONLY and not any(name.startswith(p) for p in ONLY):
+            continue
+        clear_scene()
+        o, m = build_budgeted(name, fn)
+        export([o], TOWN + name + '.fbx')
+        flag = '  OVER BUDGET' if m['tris'] > BUDGET[m['kind']] else ''
+        print('%-20s w %5.2f d %5.2f h %5.2f porch %4.2f tris %6d%s' % (name, m['w'], m['d'], m['h'], m.get('porch', 0), m['tris'], flag))
+        meta[name] = m
+    os.makedirs(os.path.dirname(META), exist_ok=True)
+    order = sorted(meta, key=lambda k: (k.rsplit('_', 1)[0], int(k.rsplit('_', 1)[1])))
+    json.dump({k: meta[k] for k in order}, open(META, 'w'), indent=1)
+    print('exported buildings', len(meta), '->', META)
