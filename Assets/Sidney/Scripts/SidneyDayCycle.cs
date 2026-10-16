@@ -64,8 +64,10 @@ namespace SidneyHarbor
                 Color day = new Color(1f, .92f, .78f), gold = new Color(1f, .7f, .45f), moonC = new Color(.62f, .7f, 1f);
                 sun.color = moon ? moonC : Color.Lerp(day, gold, golden);
                 float clear = 1 - cloud * .4f - rain * .25f;
-                sun.intensity = moon ? .55f : Mathf.Lerp(.6f, 1.75f, Mathf.Clamp01(elev / 20f)) * clear;
-                sun.shadowStrength = moon ? .35f : Mathf.Lerp(.36f, .52f, clear);        // soft, airy shadows
+                // quality pass: a little less peak sun and firmer (still soft) shadows, so sunlit walls
+                // stop clipping to white and buildings, trees and people read with real depth
+                sun.intensity = moon ? .55f : Mathf.Lerp(.6f, 1.5f, Mathf.Clamp01(elev / 20f)) * clear;
+                sun.shadowStrength = moon ? .35f : Mathf.Lerp(.42f, .64f, clear);
                 // The small storybook bodies need close contact shadows at feet and seats.
                 sun.shadowBias = .025f;
                 sun.shadowNormalBias = .12f;

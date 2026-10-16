@@ -120,6 +120,7 @@ MonoBehaviour:
   castId: priya
   displayName: Priya Sharma
   animator: {fileID: 9174675011961417850}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &4246387965438417886

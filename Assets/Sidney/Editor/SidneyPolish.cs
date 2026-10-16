@@ -899,7 +899,8 @@ namespace SidneyHarbor.EditorTools
                 Panel(new Vector3(x, 1.95f, -hd + 0.085f), new Vector3(0.05f, 1.2f, 0.03f), trim);
                 Panel(new Vector3(x, 1.95f, -hd + 0.085f), new Vector3(1.15f, 0.05f, 0.03f), trim);
                 Panel(new Vector3(x, 1.25f, -hd + 0.12f), new Vector3(1.45f, 0.06f, 0.18f), trim);
-                var wmb = new MB(); wmb.Box(new Vector3(x, 1.95f, -hd + 0.075f), new Vector3(1.16f, 1.2f, 0.01f), Color.white);
+                // the daylight panel's face sat exactly on the frame's (both at -hd + 0.08) and fought it; it now sits just in front
+                var wmb = new MB(); wmb.Box(new Vector3(x, 1.95f, -hd + 0.088f), new Vector3(1.16f, 1.2f, 0.01f), Color.white);
                 Emit(wmb, "Window light", parent, r.frame, sky, false);
             }
             Emit(mb, "Shell", parent, r.frame);
@@ -1357,10 +1358,33 @@ namespace SidneyHarbor.EditorTools
         {
             var f = building.forward; f.y = 0; f.Normalize();
             var front = building.position + f * 0.06f;
+            // quality pass: on the kit's own door (the one nearest the middle), not the middle of the facade, where
+            // the closed door used to land on a shop window, half sunk into the stall riser and window frames
+            var doors = KitDoors(building.name);
+            if (doors != null && doors.Count > 0)
+            {
+                var d = doors.OrderBy(p => Mathf.Abs(p.x)).First();
+                front = building.TransformPoint(new Vector3(d.x, 0, d.y + 0.045f));
+            }
             front.y = SidneyCozyTownGround(front.x, front.z);
             DoorPanel(parent, front, Quaternion.LookRotation(f), key, kind == SidStore.Kind.Apartment ? 1.6f : 1.5f);
             Entrance(parent, front, f, label, sign, ink, board, kind, inside, out outside);
         }
+
+        /// <summary>Door centres (x across the facade, front depth) of a kit building, from make_buildings.py's metadata.</summary>
+        static List<Vector2> KitDoors(string kitId)
+        {
+            if (kitDoors == null)
+            {
+                kitDoors = new Dictionary<string, List<Vector2>>();
+                var all = (Dictionary<string, object>)SidneyJson.Parse(AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Sidney/Resources/sidney_buildings_meta.json").text);
+                foreach (var kv in all)
+                    if (kv.Value is Dictionary<string, object> m && m.TryGetValue("doors", out var raw) && raw is List<object> list)
+                        kitDoors[kv.Key] = list.Cast<List<object>>().Select(p => new Vector2((float)(double)p[0], (float)(double)p[1])).ToList();
+            }
+            return kitDoors.TryGetValue(kitId, out var doors) ? doors : null;
+        }
+        static Dictionary<string, List<Vector2>> kitDoors;
 
         static readonly Dictionary<SidStore.Kind, Material> markerMats = new Dictionary<SidStore.Kind, Material>();
 
@@ -1785,6 +1809,7 @@ namespace SidneyHarbor.EditorTools
                     go.transform.position = spots[k + 1]; go.transform.rotation = Quaternion.Euler(0, rng.Next(360), 0);
                     var agent = go.AddComponent<NavMeshAgent>(); agent.radius = 0.28f; agent.height = 1.5f; agent.speed = 1.0f; agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; agent.enabled = false;
                     var wk = go.AddComponent<SidWalker>(); wk.body = go.GetComponent<SidCharacter>(); wk.agent = agent; wk.areaCenter = center; wk.areaRadius = Mathf.Min(W, D) / 2 - 1.5f; wk.nightOwl = k == 0;
+                    (wk.walkSpeed, wk.jogSpeed) = SidneyStride.For(go);
                     var col = go.AddComponent<CapsuleCollider>(); col.height = 1.5f; col.radius = 0.25f; col.center = new Vector3(0, 0.75f, 0);
                     residents++;
                 }

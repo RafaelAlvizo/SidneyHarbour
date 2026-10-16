@@ -308,7 +308,7 @@ namespace SidneyHarbor.Game
             np.y = Mathf.Lerp(pos.y, target.y, 1 - Mathf.Exp(-8 * dt));
             transform.position = np;
             if (speed > 0.05f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-6 * dt));
-            spin += speed * dt / 0.37f * Mathf.Rad2Deg;
+            spin += speed * dt / 0.335f * Mathf.Rad2Deg;      // the road-trip car's tyre radius (0.37 made the wheels skid)
             for (int i = 0; i < wheels.Length; i++) wheels[i].localRotation = Quaternion.Euler(spin, 0, 0);
             if (engine) engine.pitch = 0.75f + speed / 10f * 0.6f;
             // indicators: on for the last stretch before a turn, off once the turn is done

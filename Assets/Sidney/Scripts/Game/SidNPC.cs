@@ -49,6 +49,8 @@ namespace SidneyHarbor.Game
         public SidCharacter body;
         public NavMeshAgent agent;
         public SidInteractable talkPoint;
+        /// <summary>This body's walk / jog ground speed at normal playback, measured at build time (see SidStride).</summary>
+        public float walkSpeed, jogSpeed;
         public Vector3 homeDoor;
         public bool talking, atHome;
         public bool Knocked { get; private set; }
@@ -178,8 +180,8 @@ namespace SidneyHarbor.Game
                     {
                         if (agent && agent.isOnNavMesh) agent.isStopped = true;
                         if (agent) agent.enabled = false;
-                        transform.position = seat.seat.position - seat.seat.forward * 0.05f;
-                        transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(seat.seat.forward, Vector3.up));
+                        // turn round and back onto the seat instead of jumping there
+                        SidSettle.Begin(this, seat.seat.position - seat.seat.forward * 0.05f, Quaternion.LookRotation(Vector3.ProjectOnPlane(seat.seat.forward, Vector3.up)));
                         body.SitAt(seat.seat, seat.seatTop);
                     }
                     break;
@@ -213,6 +215,7 @@ namespace SidneyHarbor.Game
         void LeaveSeat()
         {
             LeaveStore();
+            SidSettle.Cancel(this);
             if (seat) { seat.occupied = false; body.Sit(false); seat = null; }
             if (agent && !agent.enabled) SidNavMesh.PlaceAgent(agent, transform.position + transform.forward * 0.5f);
         }
@@ -227,11 +230,13 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
+            // seated, shopkeeping, knocked over or at home: the cycle rate goes back to normal
+            if (walkSpeed > 0.05f && body && body.animator && (Knocked || !agent || !agent.enabled)) body.animator.speed = 1;
             if (Knocked) return;
             if (talking)
             {
                 if (agent && agent.isOnNavMesh) agent.isStopped = true;
-                body.Move(0);
+                SidStride.Drive(body, 0, walkSpeed, jogSpeed);
                 var p = SidPlayer.I ? SidPlayer.I.transform.position : transform.position + transform.forward;
                 if (!body.Sitting)
                 {
@@ -251,7 +256,7 @@ namespace SidneyHarbor.Game
             else if (faceUntil > 0) { faceUntil = 0; if (agent && agent.isOnNavMesh && agent.enabled) agent.isStopped = false; }
             if (waveAt > 0 && Time.time > waveAt) { waveAt = 0; body.Do(SidCharacter.Action.Wave); }
             float speed = agent && agent.enabled ? agent.velocity.magnitude : 0;
-            body.Move(speed);
+            SidStride.Drive(body, speed, walkSpeed, jogSpeed);
             body.Umbrella(!atHome && !insideStore && SidWorld.I && SidWorld.I.rain > 0.12f);
             if (atHome) return;
             if (slot.act == Act.Work && workStore && !insideStore && Arrived() && speed < 0.2f) EnterStore();

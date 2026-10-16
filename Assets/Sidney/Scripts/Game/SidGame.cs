@@ -58,6 +58,8 @@ namespace SidneyHarbor.Game
             int n = Mathf.RoundToInt((float)(hz / s.fps));
             if (n >= 1 && n <= 4 && Mathf.Abs((float)(hz / n) - s.fps) < 2f) { QualitySettings.vSyncCount = n; Application.targetFrameRate = -1; }
             else { QualitySettings.vSyncCount = 0; Application.targetFrameRate = s.fps; }
+            // automated benchmarks only: measure the real frame cost instead of the cap
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyUncapped")) { QualitySettings.vSyncCount = 0; Application.targetFrameRate = -1; }
             QualitySettings.shadowDistance = s.quality == 0 ? 50 : s.quality == 1 ? 80 : 110;
             QualitySettings.shadowCascades = s.quality == 0 ? 2 : 4;
             QualitySettings.shadowResolution = s.quality == 0 ? ShadowResolution.Medium : s.quality == 1 ? ShadowResolution.High : ShadowResolution.VeryHigh;

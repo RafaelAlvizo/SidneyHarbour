@@ -272,9 +272,11 @@ namespace SidneyHarbor.EditorTools
             void Strip(Vector3 p0, Vector3 p1, float width, Color cl)
             {
                 var side = Vector3.Cross(Vector3.up, (p1 - p0).normalized) * width / 2;
-                int i = v.Count; float y = RoadY + 0.012f;
+                // quality pass: these quads were wound facing down, so back-face culling hid every lane line
+                // in town; and 2 cm (not 1.2) above the asphalt keeps them clear of depth fighting further off
+                int i = v.Count; float y = RoadY + 0.02f;
                 foreach (var p in new[] { p0 - side, p0 + side, p1 + side, p1 - side }) { v.Add(new Vector3(p.x, y, p.z)); col.Add(cl); }
-                tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
+                tri.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
             }
             var yellow = SidUI.Hex("#F6C945"); var white = SidUI.Hex("#F7F4EC");
             int n = 0;

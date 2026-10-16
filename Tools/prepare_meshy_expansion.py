@@ -9,7 +9,7 @@ os.environ['TEMP'] = os.environ['TMP'] = str(ROOT/'LocalToolData/Temp')
 os.environ['OPENBLAS_NUM_THREADS'] = '1'
 os.environ['OMP_NUM_THREADS'] = '2'
 import bpy, numpy as np
-from mathutils import Vector
+from mathutils import Vector, Matrix
 OUT = ROOT/'Assets/Sidney/Expansion'
 REPORT = ROOT/'Reports/Sidney/MeshyExpansion'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -32,24 +32,35 @@ def bounds(objects):
     points=[o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
     return (Vector([min(p[a] for p in points) for a in range(3)]), Vector([max(p[a] for p in points) for a in range(3)]))
 
+# Arm joints of each T-pose export, in units of height, measured from the source renders and
+# the vertex profile (Reports/Sidney/QualityPass/rig-notes.md): the shoulder joint sits just
+# inside the armpit, the wrist at the sleeve cuff / start of the hand, the elbow between them.
+# Quality pass (Oct 2026): the earlier rig derived these from fixed fractions of the fingertip
+# reach (elbow .62, wrist .84) with the upper arm starting deep inside the chest (.115), so the
+# arms bent mid-sleeve and mid-palm, and the sleeves were skinned half to the torso.
+ARM_JOINTS={'poppy':(.135,.175,.215),'hazel':(.15,.22,.29),'finn':(.15,.24,.33),'cedar':(.16,.25,.335)}
+
 def rig(body, name, height):
     # All four exports are already in a T pose. Proportions are in units of height.
     shoulder={'poppy':.54,'hazel':.535,'finn':.515,'cedar':.585}[name]
     head={'poppy':.63,'hazel':.61,'finn':.60,'cedar':.65}[name]
+    pit,elbow,wrist=ARM_JOINTS[name]
     defs=[('Hips',None,(0,0,.30),(0,0,.36)),('Spine','Hips',(0,0,.36),(0,0,.45)),
           ('Chest','Spine',(0,0,.45),(0,0,shoulder-.025)),('UpperChest','Chest',(0,0,shoulder-.025),(0,0,shoulder)),
           ('Neck','UpperChest',(0,0,shoulder),(0,0,head)),('Head','Neck',(0,0,head),(0,0,.88))]
     arm_extent=max(abs(v.co.x) for v in body.data.vertices)/height
     for sign,side in [(-1,'Left'),(1,'Right')]:
-        defs += [(side+'Shoulder','UpperChest',(sign*.035,0,shoulder),(sign*.115,0,shoulder)),
-          (side+'UpperArm',side+'Shoulder',(sign*.115,0,shoulder),(sign*arm_extent*.62,0,shoulder)),
-          (side+'LowerArm',side+'UpperArm',(sign*arm_extent*.62,0,shoulder),(sign*arm_extent*.84,0,shoulder)),
-          (side+'Hand',side+'LowerArm',(sign*arm_extent*.84,0,shoulder),(sign*arm_extent,0,shoulder)),
+        defs += [(side+'Shoulder','UpperChest',(sign*.035,0,shoulder),(sign*pit,0,shoulder)),
+          (side+'UpperArm',side+'Shoulder',(sign*pit,0,shoulder),(sign*elbow,0,shoulder)),
+          (side+'LowerArm',side+'UpperArm',(sign*elbow,0,shoulder),(sign*wrist,0,shoulder)),
+          (side+'Hand',side+'LowerArm',(sign*wrist,0,shoulder),(sign*arm_extent,0,shoulder)),
           (side+'UpperLeg','Hips',(sign*.075,0,.30),(sign*.075,0,.17)),
           (side+'LowerLeg',side+'UpperLeg',(sign*.075,0,.17),(sign*.075,0,.055)),
           (side+'Foot',side+'LowerLeg',(sign*.075,0,.055),(sign*.075,.065,.025)),
           (side+'Toes',side+'Foot',(sign*.075,.065,.025),(sign*.075,.115,.025))]
-    bpy.ops.object.armature_add(); arm=bpy.context.object; arm.name=name
+    # 'Armature', not the character id: the model root already carries the id, and two
+    # transforms with one name made an ambiguous humanoid skeleton description in Unity.
+    bpy.ops.object.armature_add(); arm=bpy.context.object; arm.name='Armature'
     bpy.ops.object.mode_set(mode='EDIT'); arm.data.edit_bones.remove(arm.data.edit_bones[0])
     for bone,parent,start,end in defs:
         b=arm.data.edit_bones.new(bone); b.head=Vector(start)*height; b.tail=Vector(end)*height
@@ -111,23 +122,34 @@ def rig(body, name, height):
             elif z<.245:w=blend(side+'LowerLeg',side+'UpperLeg',smooth((z-.135)/.065))
             else:w=blend(side+'UpperLeg','Hips',smooth((z-.27)/.09))
         else:
-            # Continuous shoulder blending covers the entire sleeve, including
-            # its underside. Clothing hems and attached pockets follow hips.
+            # Torso chain. The neck only takes the middle of the collar, never the shoulder tops
+            # (a head turn used to drag the shoulders along).
             if z<.43:w=blend('Hips','Spine',smooth((z-.33)/.10))
-            elif z<shoulder:w=blend('Spine','Chest',smooth((z-.43)/(shoulder-.43)))
-            else:w=blend('Chest','Neck',smooth((z-shoulder)/.08))
-            arm_w=blend(side+'UpperArm',side+'LowerArm',smooth((ax-arm_extent*.50)/(arm_extent*.22)))
-            arm_w=mix(arm_w,{side+'Hand':1},smooth((ax-arm_extent*.80)/(arm_extent*.09)))
-            arm_t=1 if kind=='arm' else smooth((ax-.095)/.115)*smooth((z-shoulder+.20)/.10)
+            elif z<shoulder-.03:w=blend('Spine','Chest',smooth((z-.43)/(shoulder-.03-.43)))
+            else:w=blend('Chest','UpperChest',smooth((z-(shoulder-.03))/.05))
+            w=mix(w,{'Neck':1},smooth((z-shoulder-.01)/.06)*(1-smooth((ax-.045)/.04)))
+            # Shoulder tops follow the clavicle a little, so a lowered arm rounds the shoulder off.
+            if z>shoulder-.02 and ax<pit:
+                w=mix(w,{side+'Shoulder':1},.55*smooth((ax-.06)/max(.01,pit-.06)))
+            # Skirts, dresses and aprons below the hips share the thighs' swing (they were rigid).
+            if z<.31:
+                s=smooth((x+.04)/.08)
+                w=mix(w,{'LeftUpperLeg':1-s,'RightUpperLeg':s},.5*smooth((.31-z)/.12))
+            # The arm: everything beyond the shoulder joint at arm height is arm, whether it is a
+            # separate hand/forearm piece or the sleeve of the shirt. Flared hems below the armpit
+            # stay with the body.
+            arm_w=blend(side+'UpperArm',side+'LowerArm',smooth((ax-(elbow-.015))/.03))
+            arm_w=mix(arm_w,{side+'Hand':1},smooth((ax-(wrist-.008))/.016))
+            arm_t=1 if kind=='arm' else smooth((ax-(pit-.025))/.035)*smooth((z-(shoulder-.10))/.03)
             w=mix(w,arm_w,arm_t)
         weights.append(w)
-    # Relax connected sleeve transitions without mixing separate hair/face or
-    # apron/leg pieces. This also prevents isolated triangles from stretching.
-    for _ in range(6):
+    # Relax only the narrow armpit / shoulder seam of the shirt, without mixing separate hair/face
+    # or apron/leg pieces, so no triangle there jumps from body to arm.
+    for _ in range(2):
         new=list(weights)
         for v in body.data.vertices:
             x,y,z=v.co/height; i=v.index
-            if kinds[i]!='torso' or not (.07<abs(x)<.24 and z>shoulder-.17) or not adj[i]: continue
+            if kinds[i]!='torso' or not (pit-.045<abs(x)<pit+.03 and z>shoulder-.11) or not adj[i]: continue
             w={k:f*.6 for k,f in weights[i].items()}
             for j in adj[i]:
                 for k,f in weights[j].items(): w[k]=w.get(k,0)+f*.4/len(adj[i])
@@ -191,6 +213,9 @@ def wheels(obj):
             activate(obj); bpy.context.tool_settings.mesh_select_mode=(False,False,True)
             for p in obj.data.polygons:
                 c=p.center
+                # Only the outer half of each tyre can be cut cleanly: the export welds tyre and wheel arch into
+                # one surface (2 islands in 1.18M faces, no radial gap between tread and arch at 34-42 cm), so the
+                # inner tyre half stays with the body. A wider cut drags arch panels into the spinning wheel.
                 p.select=(abs(c.x)>.66 and c.x*x>0 and (c.y-y)**2+(c.z-.335)**2<.355**2)
             bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
             found=[o for o in bpy.context.selected_objects if o!=obj]
@@ -201,21 +226,22 @@ def wheels(obj):
             wheel.location=pivot;parts.append(wheel)
     return parts
 
-def render(name, meshes):
+def render(name, meshes, suffix='-prepared', view=None):
     lo,hi=bounds(meshes);center=(lo+hi)/2;size=max(hi-lo)
     scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=12;scene.cycles.use_denoising=False
     scene.render.threads_mode='FIXED';scene.render.threads=2
     scene.render.resolution_x=720;scene.render.resolution_y=720;scene.render.resolution_percentage=100
     scene.world=bpy.data.worlds.new('Studio');scene.world.color=(.5,.5,.5)
     scene.view_settings.view_transform='AgX'
-    bpy.ops.object.camera_add(location=center+Vector((2,4,1.7) if name in ['roadtrip','harborboat','cottage','buddy'] else (0,4,.2))*size)
+    bpy.ops.object.camera_add(location=center+Vector(view or ((2,4,1.7) if name in ['roadtrip','harborboat','cottage','buddy'] else (0,4,.2)))*size)
     camera=bpy.context.object;camera.rotation_euler=(center-camera.location).to_track_quat('-Z','Y').to_euler()
     camera.data.type='ORTHO';camera.data.ortho_scale=size*1.3;scene.camera=camera
     for offset,power in [((-3,4,5),450),((3,2,3),180),((0,-3,4),260)]:
         bpy.ops.object.light_add(type='AREA',location=center+Vector(offset)*size)
         light=bpy.context.object;light.data.energy=power*size*size;light.data.size=size*3
         light.rotation_euler=(center-light.location).to_track_quat('-Z','Y').to_euler()
-    scene.render.filepath=str(REPORT/(name+'-prepared.png'));bpy.ops.render.render(write_still=True)
+    scene.render.filepath=str(REPORT/(name+suffix+'.png'));bpy.ops.render.render(write_still=True)
+    bpy.data.objects.remove(camera,do_unlink=True)
 
 reports=[]
 for name,match,size,budget in SPECS:
@@ -294,6 +320,11 @@ for name,match,size,budget in SPECS:
             direction=(matrix.to_3x3()@Vector((0,1,0))).normalized()
             turn=direction.rotation_difference(Vector((sign*.22,0,-1)).normalized())
             location=matrix.translation.copy();matrix=turn.to_matrix().to_4x4()@matrix;matrix.translation=location;bone.matrix=matrix
+            # a relaxed elbow, as in the idle: the forearm swings 25 degrees forward
+            bpy.context.view_layer.update()
+            bone=arm.pose.bones[side+'LowerArm'];matrix=bone.matrix.copy()
+            location=matrix.translation.copy();matrix=Matrix.Rotation(math.radians(25),4,Vector((1,0,0)))@matrix;matrix.translation=location;bone.matrix=matrix
         bpy.context.view_layer.update()
     render(name,meshes)
+    if not budget: render(name,meshes,'-prepared-side',(2.6,3.2,.35))
     print('READY',json.dumps(row),flush=True)

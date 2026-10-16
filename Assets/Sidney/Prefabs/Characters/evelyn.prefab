@@ -120,6 +120,7 @@ MonoBehaviour:
   castId: evelyn
   displayName: Evelyn Park
   animator: {fileID: 4667631467191887678}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &5148098337946245797

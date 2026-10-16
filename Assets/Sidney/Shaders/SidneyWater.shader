@@ -48,11 +48,14 @@ Shader "Sidney/Water"
             // cartoon foam: crisp white lace along the shore
             half foam = smoothstep(0.5, 0.56, edge + (n1.x + n2.y + n3.x) * 0.3);
             // stylised sparkles drifting on the surface
-            half spark = smoothstep(0.86, 0.9, n1.x * n2.y + n3.x * 0.5 + 0.5) * (1 - _SidneyNight) * (1 - shallow * 0.5);
+            // quality pass: sparkles and the mirror-like gloss fade with distance; far off, each glint was
+            // smaller than a pixel and crawled / strobed through the bloom as the camera moved
+            half far = saturate(distance(IN.worldPos, _WorldSpaceCameraPos) / 70.0);
+            half spark = smoothstep(0.86, 0.9, n1.x * n2.y + n3.x * 0.5 + 0.5) * (1 - _SidneyNight) * (1 - shallow * 0.5) * (1 - far);
             o.Albedo = lerp(body * (1 - fres * 0.35), half3(0.97, 0.99, 1.0), foam);
-            o.Smoothness = lerp(_Smooth, 0.2, foam);
+            o.Smoothness = lerp(lerp(_Smooth, 0.82, far), 0.2, foam);
             o.Metallic = 0.0;
-            o.Emission = body * 0.28 * (1 - _SidneyNight * 0.8) + foam * 0.12 * (1 - _SidneyNight * 0.7) + spark * 0.9;
+            o.Emission = body * 0.28 * (1 - _SidneyNight * 0.8) + foam * 0.12 * (1 - _SidneyNight * 0.7) + spark * 0.6;
             o.Alpha = 1;
         }
         ENDCG

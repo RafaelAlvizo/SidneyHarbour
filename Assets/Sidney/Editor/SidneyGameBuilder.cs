@@ -88,6 +88,8 @@ namespace SidneyHarbor.EditorTools
             RenderSettings.ambientSkyColor *= 0.72f; RenderSettings.ambientEquatorColor *= 0.72f; RenderSettings.ambientGroundColor *= 0.72f;
             foreach (var p in SidCast.People.Select(x => x.id).Concat(new[] { "player" }).Concat(SidLooks.Heroes.Select(h => h.id)))
             {
+                // the playable heroes' approved portraits are kept exactly as they are (re-rendered only when missing)
+                if ((p == "player" || SidLooks.Heroes.Any(h => h.id == p)) && File.Exists("Assets/Sidney/Resources/Portraits/" + p + ".png")) continue;
                 var prefab = SidneyCharacters.Prefab(p); if (!prefab) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
                 go.transform.position = Vector3.zero; go.transform.rotation = Quaternion.Euler(0, 180, 0);
@@ -155,7 +157,7 @@ namespace SidneyHarbor.EditorTools
             var camGo = new GameObject("Main Camera"); camGo.tag = "MainCamera";
             var cam = camGo.AddComponent<Camera>(); camGo.AddComponent<AudioListener>();
             SidneyLook.Setup(cam);
-            cam.nearClipPlane = 0.12f;          // a little more depth precision for distant walls and roofs
+            cam.nearClipPlane = 0.2f;           // depth precision for distant walls, roofs, glass and road paint (camera casts keep 0.3 m clear)
             var sidCam = camGo.AddComponent<SidCamera>(); sidCam.cam = cam;
             var town = SidneyTownBuilder.Build();
             foreach (var hi in town.GetComponentsInChildren<HarborInteractable>(true)) UnityEngine.Object.DestroyImmediate(hi);
@@ -275,6 +277,7 @@ namespace SidneyHarbor.EditorTools
                 go.transform.position = doorPos;
                 var agent = go.AddComponent<NavMeshAgent>(); agent.radius = 0.3f; agent.height = 1.7f; agent.baseOffset = 0; agent.speed = 1.25f; agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; agent.enabled = false;   // switched on by SidNPC once the navmesh is loaded
                 var npc = go.AddComponent<SidNPC>(); npc.castId = person.id; npc.body = go.GetComponent<SidCharacter>(); npc.agent = agent; npc.homeDoor = doorPos;
+                (npc.walkSpeed, npc.jogSpeed) = SidneyStride.For(go);
                 var talk = new GameObject("Talk"); talk.transform.SetParent(go.transform, false); talk.transform.localPosition = Vector3.up * 1.0f;
                 var it = talk.AddComponent<SidInteractable>(); it.kind = SidKind.Npc; it.id = person.id; it.label = person.first; it.verb = "Talk"; it.radius = 2.3f;
                 npc.talkPoint = it;
@@ -311,6 +314,7 @@ namespace SidneyHarbor.EditorTools
             EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect();
             var navData = BakeNavMesh();
             log.AddRange(SidneyStreets.Log.Select(l => "streets " + l));
+            log.AddRange(SidneyStride.Log);
             var navGo = new GameObject("NavMesh"); navGo.transform.SetParent(gameRoot.transform);
             navGo.AddComponent<SidNavMesh>().data = navData;
             // minimap texture from a top-down render (free what we can first: this machine is short on memory)
@@ -395,6 +399,13 @@ namespace SidneyHarbor.EditorTools
             var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 6; r.velocityScale = 0.02f;
             var sh = Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
             var m = new Material(sh); m.color = new Color(0.8f, 0.85f, 0.95f, 0.4f);
+            // quality pass: the material was left in the shader's opaque mode, so the 0.4 alpha was ignored and the
+            // streaks drew as solid sticks; blend them like the music-note sprites
+            if (m.HasProperty("_Mode")) m.SetFloat("_Mode", 2);
+            m.SetOverrideTag("RenderType", "Transparent");
+            m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha); m.SetInt("_ZWrite", 0);
+            m.EnableKeyword("_ALPHABLEND_ON"); m.renderQueue = 3000;
+            AssetDatabase.DeleteAsset("Assets/Sidney/Materials/M_RainFx.mat");
             AssetDatabase.CreateAsset(m, "Assets/Sidney/Materials/M_RainFx.mat"); r.sharedMaterial = m;
             return ps;
         }

@@ -19,6 +19,8 @@ namespace SidneyHarbor.Game
         public SidCharacter body;
         public NavMeshAgent agent;
         public bool jogger;
+        /// <summary>This body's walk / jog ground speed at normal playback, measured at build time (see SidStride).</summary>
+        public float walkSpeed, jogSpeed;
         /// <summary>Out after dark too (decided by the scene builder for about a third of the town).</summary>
         public bool nightOwl;
         /// <summary>Keep to this area (a roof garden); radius 0 = the whole town.</summary>
@@ -187,8 +189,8 @@ namespace SidneyHarbor.Game
             if (activity == Activity.Dance) StopActivity();
             bench = seat; seat.occupied = true;
             agent.enabled = false;
-            transform.position = seat.seat.position - seat.seat.forward * 0.05f;
-            transform.rotation = Quaternion.LookRotation(Vector3.ProjectOnPlane(seat.seat.forward, Vector3.up), Vector3.up);
+            // turn round and back onto the seat instead of jumping there
+            SidSettle.Begin(this, seat.seat.position - seat.seat.forward * 0.05f, Quaternion.LookRotation(Vector3.ProjectOnPlane(seat.seat.forward, Vector3.up), Vector3.up));
             body?.SitAt(seat.seat, seat.seatTop);
             sitUntil = Time.time + 18 + (float)rng.NextDouble() * 30;
             if (activity == Activity.None && rng.NextDouble() < 0.4) Snack(sitUntil - Time.time);
@@ -196,6 +198,7 @@ namespace SidneyHarbor.Game
         void StandUp()
         {
             if (!bench) return;
+            SidSettle.Cancel(this);
             if (!SidNavMesh.PlaceAgent(agent, bench.seat.position + bench.seat.forward * 0.6f, 2f)) { sitUntil = Time.time + 2; return; }
             if (activity == Activity.Eat) StopActivity();
             body?.Sit(false);
@@ -267,6 +270,8 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
+            // seated, on the grass, knocked over or not on the navmesh: the cycle rate goes back to normal
+            if (walkSpeed > 0.05f && body && body.animator && (Knocked || !agent || !agent.enabled || bench || grassSeat)) body.animator.speed = 1;
             if (!agent || Knocked) return;
             float dt = Time.deltaTime;
             // most people are out in daylight (and early evening); the night owls stay out
@@ -298,7 +303,7 @@ namespace SidneyHarbor.Game
             agent.isStopped = pause > 0;
             if (pause > 0)
             {
-                pause -= dt; body?.Move(0);
+                pause -= dt; SidStride.Drive(body, 0, walkSpeed, jogSpeed);
                 if (chatting)
                 {
                     Face(chatting.transform.position, dt);
@@ -322,7 +327,7 @@ namespace SidneyHarbor.Game
                 }
                 return;
             }
-            body?.Move(agent.velocity.magnitude);
+            SidStride.Drive(body, agent.velocity.magnitude, walkSpeed, jogSpeed);
             repath -= dt;
             // heading off to meet a friend
             if (meeting)

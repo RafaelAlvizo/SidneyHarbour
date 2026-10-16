@@ -79,7 +79,9 @@ namespace SidneyHarbor.EditorTools
                 cam = new GameObject("Main Camera").AddComponent<Camera>();
                 cam.tag = "MainCamera";
             }
-            cam.nearClipPlane = .08f; cam.farClipPlane = 9000; cam.allowHDR = true; cam.allowMSAA = false;
+            // quality pass: 0.08 / 9000 left 24-bit depth too coarse for the 1-3 cm layers of window glass, lane
+            // paint and kerbs beyond ~150 m. The farthest peaks end ~3.8 km out, so 4.5 km is enough.
+            cam.nearClipPlane = .2f; cam.farClipPlane = 4500; cam.allowHDR = true; cam.allowMSAA = false;
             cam.renderingPath = RenderingPath.DeferredShading; cam.clearFlags = CameraClearFlags.Skybox;
             var sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/SidneySky.mat");
             if (!sky) { sky = new Material(Shader.Find("Sidney/Sky")); Directory.CreateDirectory("Assets/Sidney/Materials"); AssetDatabase.CreateAsset(sky, "Assets/Sidney/Materials/SidneySky.mat"); }
@@ -117,11 +119,13 @@ namespace SidneyHarbor.EditorTools
             var p = AssetDatabase.LoadAssetAtPath<PostProcessProfile>(path);
             if (!p) { p = ScriptableObject.CreateInstance<PostProcessProfile>(); AssetDatabase.CreateAsset(p, path); }
             foreach (var s in p.settings.ToArray()) { p.RemoveSettings(s.GetType()); UnityEngine.Object.DestroyImmediate(s, true); }
-            // bright, warm, gently saturated grade (no filmic crush)
-            var cg = p.AddSettings<ColorGrading>(); cg.enabled.Override(true); cg.tonemapper.Override(Tonemapper.Neutral); cg.postExposure.Override(.1f); cg.saturation.Override(24); cg.contrast.Override(12); cg.temperature.Override(14); cg.tint.Override(4);
+            // warm, gently saturated grade (no filmic crush). Quality pass (Oct 2026): the earlier
+            // +0.1 EV / +24 saturation / wide bloom (threshold 1, diffusion 8) veiled every sunlit wall
+            // and the sky in a white haze and pushed lawns to neon; keep the warmth, restore contrast.
+            var cg = p.AddSettings<ColorGrading>(); cg.enabled.Override(true); cg.tonemapper.Override(Tonemapper.Neutral); cg.postExposure.Override(0f); cg.saturation.Override(8); cg.contrast.Override(18); cg.temperature.Override(8); cg.tint.Override(3);
             cg.lift.Override(new Vector4(1f, .97f, 1.04f, 0f)); cg.gamma.Override(new Vector4(1.02f, 1f, .97f, 0f)); cg.gain.Override(new Vector4(1.03f, 1f, .95f, 0f)); AssetDatabase.AddObjectToAsset(cg, p);
-            var ao = p.AddSettings<AmbientOcclusion>(); ao.enabled.Override(true); ao.mode.Override(AmbientOcclusionMode.MultiScaleVolumetricObscurance); ao.intensity.Override(.5f); ao.thicknessModifier.Override(1f); ao.color.Override(new Color(.26f, .14f, .3f)); AssetDatabase.AddObjectToAsset(ao, p);
-            var bl = p.AddSettings<Bloom>(); bl.enabled.Override(true); bl.intensity.Override(1.05f); bl.threshold.Override(1f); bl.softKnee.Override(.75f); bl.diffusion.Override(8); bl.color.Override(new Color(1f, .88f, .72f)); AssetDatabase.AddObjectToAsset(bl, p);
+            var ao = p.AddSettings<AmbientOcclusion>(); ao.enabled.Override(true); ao.mode.Override(AmbientOcclusionMode.MultiScaleVolumetricObscurance); ao.intensity.Override(.6f); ao.thicknessModifier.Override(1f); ao.color.Override(new Color(.26f, .14f, .3f)); AssetDatabase.AddObjectToAsset(ao, p);
+            var bl = p.AddSettings<Bloom>(); bl.enabled.Override(true); bl.intensity.Override(.35f); bl.threshold.Override(1.25f); bl.softKnee.Override(.5f); bl.diffusion.Override(6); bl.color.Override(new Color(1f, .88f, .72f)); AssetDatabase.AddObjectToAsset(bl, p);
             var vg = p.AddSettings<Vignette>(); vg.enabled.Override(true); vg.intensity.Override(.18f); vg.smoothness.Override(.5f); vg.color.Override(new Color(.25f, .15f, .3f)); AssetDatabase.AddObjectToAsset(vg, p);
             AssetDatabase.SaveAssets();
             return p;

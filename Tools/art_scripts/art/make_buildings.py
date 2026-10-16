@@ -598,7 +598,7 @@ def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, 
         chimney(kb, cx, -d * 0.62, H, zr + 0.6)
     o = kb.obj(name)
     meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.2, 2), eave=round(H, 2), porch=0.0, awning=1.3, kind=kind,
-                floors=floors, tris=kb_tris(o))
+                floors=floors, tris=kb_tris(o), doors=[[round(x, 3), 0.07] for x in door_x])
     return o, meta
 
 
@@ -736,6 +736,7 @@ def apartment(name, seed, w, d, floors, corner=1):
     # --- ground floor: café / shop fronts with awnings, pergola, planters
     nshop = max(1, int(round(fw / 6.0)))
     sw_ = fw / nshop
+    doors = []
     for u in range(nshop):
         x0 = fx0 + u * sw_
         x1 = x0 + sw_
@@ -749,6 +750,7 @@ def apartment(name, seed, w, d, floors, corner=1):
         kb.cbox((cx, 0.12, gh - 0.55), (sw_ - 0.2, 0.24, 0.65), 'M_Paint', acc, r=0.05, segs=1)
         kb.cbox((cx, 0.17, gh - 0.55), (min(3.4, sw_ * 0.55), 0.06, 0.4), 'M_Paint', hexc('#FFF6E4'), r=0.03, segs=1)
         shop_door(kb, x1 - 1.1 if u % 2 == 0 else x0 + 1.1, 0.06, 0.06, shade(acc, -0.1), trim, w=1.1, h=2.2)
+        doors.append([round(x1 - 1.1 if u % 2 == 0 else x0 + 1.1, 3), 0.13])
         awning(kb, cx - (0.5 if u % 2 == 0 else -0.5), sw_ - 2.0, gh - 0.95, 0.24, 1.35, rng.choice(AWNINGS))
         for s in (-1, 1):
             px = cx + s * (sw_ / 2 - 0.55)
@@ -882,7 +884,7 @@ def apartment(name, seed, w, d, floors, corner=1):
     potted_plant(kb, pvx + 1.6, pvy + 2.2, H + 0.1, rng, h=1.0, kind='tree')
     o = kb.obj(name)
     meta = dict(w=round(w, 2), d=round(d, 2), h=round(H + 3.6, 2), eave=round(H + 0.9, 2), porch=2.35, awning=1.6,
-                kind='apartment', floors=floors, tris=kb_tris(o))
+                kind='apartment', floors=floors, tris=kb_tris(o), doors=doors)
     return o, meta
 
 
@@ -999,11 +1001,14 @@ if __name__ == '__main__':
             continue
         clear_scene()
         o, m = build_budgeted(name, fn)
+        if os.environ.get('SIDNEY_META_ONLY'):
+            meta[name] = m
+            continue
         export([o], TOWN + name + '.fbx')
         flag = '  OVER BUDGET' if m['tris'] > BUDGET[m['kind']] else ''
         print('%-20s w %5.2f d %5.2f h %5.2f porch %4.2f tris %6d%s' % (name, m['w'], m['d'], m['h'], m.get('porch', 0), m['tris'], flag))
         meta[name] = m
     os.makedirs(os.path.dirname(META), exist_ok=True)
     order = sorted(meta, key=lambda k: (k.rsplit('_', 1)[0], int(k.rsplit('_', 1)[1])))
-    json.dump({k: meta[k] for k in order}, open(META, 'w'), indent=1)
+    json.dump({k: meta[k] for k in order}, open(META + ('.check.json' if os.environ.get('SIDNEY_META_ONLY') else ''), 'w'), indent=1)
     print('exported buildings', len(meta), '->', META)

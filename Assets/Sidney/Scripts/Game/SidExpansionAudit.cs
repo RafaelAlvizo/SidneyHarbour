@@ -56,7 +56,7 @@ namespace SidneyHarbor.Game
                 Check(a&&a.isHuman&&a.avatar.isValid&&a.runtimeAnimatorController,npc.castId+" has valid animated humanoid");
                 var skin=npc.GetComponentInChildren<SkinnedMeshRenderer>();Check(skin&&skin.sharedMaterial.mainTexture&&skin.sharedMaterial.GetTexture("_BumpMap"),npc.castId+" original textures assigned");
                 npc.agent.enabled=false;npc.enabled=false;npc.transform.SetPositionAndRotation(Ground(new Vector3(-11+ni++*1.65f,.3f,49)),Quaternion.identity);
-                npc.body.Sit(false);npc.body.Kneel(false);npc.body.Move(0);a.Play("Locomotion",0,0);
+                npc.body.Sit(false);npc.body.Kneel(false);a.SetFloat("Speed",0);a.Play("Locomotion",0,0);
                 game.Interact(npc.talkPoint);yield return new WaitForSecondsRealtime(.3f);Check(SidDialogue.IsOpen,npc.castId+" interaction opens conversation");SidDialogue.Close();
                 var leg=a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);var rotation=leg.localRotation;float turn=0,until=Time.realtimeSinceStartup+1.3f;
                 while(Time.realtimeSinceStartup<until){npc.body.Move(1.5f);turn=Mathf.Max(turn,Quaternion.Angle(rotation,leg.localRotation));yield return null;}

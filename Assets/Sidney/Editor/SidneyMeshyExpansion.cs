@@ -16,8 +16,11 @@ namespace SidneyHarbor.EditorTools
     {
         const string Dir="Assets/Sidney/Expansion/", Prefabs=Dir+"Prefabs/";
         static readonly string[] Ids={"poppy","hazel","finn","cedar","buddy","roadtrip","harborboat","cottage"};
-        static readonly Color[] CarPaint={Color.white,new Color(1.65f,.65f,.55f),new Color(.55f,.95f,1.7f),new Color(1.75f,1.45f,.65f),new Color(1.35f,.65f,1.55f)};
-        static readonly Color[] BoatPaint={Color.white,new Color(2.1f,.75f,.55f),new Color(.85f,1.35f,.7f),new Color(2,1.5f,.6f)};
+        // Panel colours (sRGB). Variant 0 keeps the supplied paint (alpha 0); the others repaint the
+        // car's sage body / the boat's teal hull per pixel (see MeshyPaint.shader) — the reference's
+        // tomato, powder blue, mustard (taxis) and rose minis; red, green and yellow fishing boats.
+        static readonly Color[] CarPaint={new Color(1,1,1,0),new Color(.86f,.36f,.28f),new Color(.47f,.67f,.86f),new Color(.93f,.74f,.27f),new Color(.86f,.53f,.69f)};
+        static readonly Color[] BoatPaint={new Color(1,1,1,0),new Color(.80f,.30f,.25f),new Color(.42f,.63f,.40f),new Color(.90f,.72f,.28f)};
         static readonly List<string> Report=new List<string>();
 
         public static void InstallAndBuild() { Install(); SidneyGameBuilder.PlayerOnly(); }
@@ -50,8 +53,13 @@ namespace SidneyHarbor.EditorTools
             foreach(var pair in importer.GetExternalObjectMap())importer.RemoveRemap(pair.Key);
             if(id=="cottage")
             {
+                // quality pass: the 68k-triangle decimated export was imported with its smoothed normals, so light
+                // bled across every hard edge (blotchy roof and walls). Recalculate them with a crease angle and
+                // skip tangents (there are no UVs). The flat colours move towards the town's warm storybook
+                // palette; the near-black wood made the porch and frame read as dark stains.
+                importer.importNormals=ModelImporterNormals.Calculate;importer.normalSmoothingAngle=40;importer.importTangents=ModelImporterTangents.None;
                 string[] names={"plaster","roof","wood","stone","garden","flowers"};
-                Color[] colors={new Color(.84f,.72f,.53f),new Color(.14f,.30f,.31f),new Color(.32f,.16f,.07f),new Color(.44f,.47f,.42f),new Color(.24f,.43f,.16f),new Color(.70f,.30f,.33f)};
+                Color[] colors={new Color(.93f,.85f,.70f),new Color(.24f,.42f,.45f),new Color(.62f,.40f,.24f),new Color(.64f,.63f,.58f),new Color(.36f,.58f,.27f),new Color(.86f,.47f,.53f)};
                 for(int i=0;i<names.Length;i++)
                 {
                     var m=Material("cottage_"+names[i],"Standard");m.color=colors[i];m.SetFloat("_Glossiness",.18f);
@@ -67,7 +75,7 @@ namespace SidneyHarbor.EditorTools
                     m.SetTexture("_MainTex",Texture(id,"basecolor",true));
                     m.SetTexture("_BumpMap",Texture(id,"normal",false,true));
                     m.SetTexture("_MetallicGlossMap",Texture(id,"metallic_smoothness",false));
-                    if(variants>1)m.SetColor("_Paint",id=="roadtrip"?CarPaint[i]:BoatPaint[i]);
+                    if(variants>1)ConfigurePaint(m,id,i,path);
                     else {m.color=Color.white;m.SetFloat("_GlossMapScale",1);m.EnableKeyword("_NORMALMAP");m.EnableKeyword("_METALLICGLOSSMAP");}
                     EditorUtility.SetDirty(m);
                     if(i==0)importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material),id+"_Original"),m);
@@ -80,7 +88,9 @@ namespace SidneyHarbor.EditorTools
                 foreach(string humanName in HumanTrait.BoneName)
                 {
                     var t=transforms.FirstOrDefault(x=>x.name==humanName.Replace(" ",""));if(!t)continue;
-                    var b=new HumanBone {boneName=t.name,humanName=humanName};b.limit.useDefaultValues=true;bones.Add(b);
+                    var b=new HumanBone {boneName=t.name,humanName=humanName};b.limit.useDefaultValues=true;
+                    if(humanName=="Left Upper Arm"||humanName=="Right Upper Arm")b.limit=ArmLimit(Array.IndexOf(HumanTrait.BoneName,humanName),t);
+                    bones.Add(b);
                 }
                 var hd=importer.humanDescription;hd.human=bones.ToArray();
                 hd.skeleton=transforms.Select(t=>new SkeletonBone{name=t.name,position=t.localPosition,rotation=t.localRotation,scale=t.localScale}).ToArray();
@@ -100,13 +110,63 @@ namespace SidneyHarbor.EditorTools
                 foreach(var r in instance.GetComponentsInChildren<Renderer>())
                 {
                     if(id!="cottage")r.sharedMaterial=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Materials/"+id+"_"+i+".mat");
-                    r.reflectionProbeUsage=ReflectionProbeUsage.Off;
-                    if(id=="harborboat")r.shadowCastingMode=ShadowCastingMode.Off;
+                    // quality pass: blend the realtime sky probe (a fixed probe left glossy cars reflecting
+                    // a day sky at night) and let boats cast shadows onto the water and docks
+                    r.reflectionProbeUsage=ReflectionProbeUsage.BlendProbes;
+                    r.shadowCastingMode=ShadowCastingMode.On;
                 }
                 PrefabUtility.SaveAsPrefabAsset(instance,Prefabs+instance.name+".prefab");Object.DestroyImmediate(instance);
             }
             Report.Add(id+": imported "+count+" prefab(s)"+(human?", valid humanoid":""));
         }
+        /// <summary>Per-pixel panel repaint settings for one car / boat colour variant. The car's band keeps the
+        /// roof rack, luggage and rolled green mat (above 71% of the height) and the underside below 12% unpainted,
+        /// measured along the model's own up axis so it holds whatever rotation the importer gave the mesh.</summary>
+        static void ConfigurePaint(Material m,string id,int i,string path)
+        {
+            bool car=id=="roadtrip";
+            m.SetColor("_Paint",car?CarPaint[i]:BoatPaint[i]);
+            m.SetFloat("_Key",car?0:1);
+            // keys measured on the supplied sRGB textures: the car's sage panels sit 0.03-0.06 greener than
+            // their red/blue (everything else is below 0.01); the boat's teal hull 0.12+ bluer than red
+            m.SetFloat("_KeyLow",car?.012f:.04f); m.SetFloat("_KeyHigh",car?.03f:.07f); m.SetFloat("_KeyLuma",car?.40f:.335f);
+            if(!car){m.SetVector("_BandAxis",new Vector4(0,1,0,0));m.SetFloat("_BandMin",-100000);m.SetFloat("_BandMax",100000);return;}
+            var model=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(path));
+            try
+            {
+                var body=model.GetComponentsInChildren<MeshFilter>().Where(f=>f.sharedMesh).OrderByDescending(f=>f.sharedMesh.vertexCount).First();
+                var axis=body.transform.InverseTransformDirection(Vector3.up).normalized;
+                var b=body.sharedMesh.bounds;float lo=float.MaxValue,hi=float.MinValue;
+                for(int k=0;k<8;k++){var c=b.center+Vector3.Scale(b.extents,new Vector3((k&1)==0?-1:1,(k&2)==0?-1:1,(k&4)==0?-1:1));float h=Vector3.Dot(c,axis);lo=Mathf.Min(lo,h);hi=Mathf.Max(hi,h);}
+                m.SetVector("_BandAxis",axis);m.SetFloat("_BandMin",lo+(hi-lo)*.12f);m.SetFloat("_BandMax",lo+(hi-lo)*.71f);
+            }
+            finally{Object.DestroyImmediate(model);}
+        }
+        [MenuItem("Sidney Harbor/Refresh Meshy car and boat paint")]
+        public static void RefreshPaint()
+        {
+            foreach(var (id,n) in new[]{("roadtrip",CarPaint.Length),("harborboat",BoatPaint.Length)})
+                for(int i=0;i<n;i++){var m=AssetDatabase.LoadAssetAtPath<Material>(Dir+"Materials/"+id+"_"+i+".mat");if(m){ConfigurePaint(m,id,i,Dir+id+"/"+id+".fbx");EditorUtility.SetDirty(m);}}
+            AssetDatabase.SaveAssets();
+        }
+        /// <summary>Upper-arm muscle range for the Meshy neighbours (quality pass). With Unity's default range the arm can
+        /// only drop 60 degrees below the T-pose, so the shared walk and idle clips left these wide-aproned bodies walking
+        /// with their arms held 20-30 degrees out from their sides. Only the downward range is widened.</summary>
+        static HumanLimit ArmLimit(int bone,Transform upperArm)
+        {
+            var limit=new HumanLimit{useDefaultValues=false};
+            Vector3 min=Vector3.zero,max=Vector3.zero;
+            for(int dof=0;dof<3;dof++)
+            {
+                int muscle=HumanTrait.MuscleFromBone(bone,dof);if(muscle<0)continue;
+                min[dof]=HumanTrait.GetMuscleDefaultMin(muscle);max[dof]=HumanTrait.GetMuscleDefaultMax(muscle);
+                if(HumanTrait.MuscleName[muscle].Contains("Down-Up"))min[dof]=ArmDown;
+            }
+            limit.min=min;limit.max=max;limit.center=Vector3.zero;
+            var lower=upperArm.childCount>0?upperArm.GetChild(0):null;limit.axisLength=lower?lower.localPosition.magnitude:.1f;
+            return limit;
+        }
+        const float ArmDown=-80f;
         static Material Material(string name,string shader)
         {
             string path=Dir+"Materials/"+name+".mat";var m=AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -217,7 +277,7 @@ namespace SidneyHarbor.EditorTools
             if(!old)throw new Exception("Expected cottage lot was not found; stop rather than overlap an unknown building.");
             old.gameObject.SetActive(false);
             var house=Spawn("cottage",root);house.name="Hazel's seaside cottage";
-            house.transform.SetPositionAndRotation(new Vector3(-180.15f,.16f,-114.83f),Quaternion.Euler(0,90,0));house.transform.localScale=Vector3.one*.85f;
+            house.transform.SetPositionAndRotation(new Vector3(-180.15f,.15f,-114.83f),Quaternion.Euler(0,90,0));house.transform.localScale=Vector3.one*.85f;   // lawn level, not 1 cm above it
             // The original occupied lot is reused. A carving box keeps the existing navmesh clear.
             var bounds=new Bounds(Vector3.up*3.1f,new Vector3(9.55f,6.2f,10));
             var box=house.AddComponent<BoxCollider>();box.center=bounds.center;box.size=bounds.size;
@@ -234,6 +294,7 @@ namespace SidneyHarbor.EditorTools
                 string id=SidExpansionNeighbors.Ids[i];var go=Spawn(id,root);go.transform.position=homes[i];
                 var agent=go.AddComponent<NavMeshAgent>();agent.radius=.27f;agent.height=1.55f;agent.speed=1.25f;agent.obstacleAvoidanceType=ObstacleAvoidanceType.LowQualityObstacleAvoidance;agent.enabled=false;
                 var npc=go.AddComponent<SidNPC>();npc.castId=id;npc.body=go.GetComponent<SidCharacter>();npc.agent=agent;npc.homeDoor=homes[i];
+                (npc.walkSpeed,npc.jogSpeed)=SidneyStride.For(go);Report.Add(id+" stride walk "+npc.walkSpeed.ToString("0.00")+" jog "+npc.jogSpeed.ToString("0.00")+" m/s");
                 var talk=new GameObject("Talk").AddComponent<SidInteractable>();talk.transform.SetParent(go.transform,false);talk.transform.localPosition=Vector3.up;
                 talk.kind=SidKind.Npc;talk.id=id;talk.label=SidCast.Get(id).first;talk.verb="Talk";talk.radius=2.3f;npc.talkPoint=talk;
                 var col=go.AddComponent<CapsuleCollider>();col.height=1.5f;col.radius=.24f;col.center=Vector3.up*.75f;

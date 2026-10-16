@@ -76,14 +76,28 @@ namespace SidneyHarbor.EditorTools
                 }
                 return false;
             }
-            int cutTris = 0, keptTris = 0;
+            // quality pass: a triangle was judged by its centroid alone, so large old roof planes (60-90 m2 at
+            // y 9-11 m, downtown) whose centre fell just outside a lot were kept whole and cut through the new
+            // kit buildings. Triangles that reach into a lot are now clipped to it and only their outside part kept.
+            Lot LotAt(Vector3 p)
+            {
+                foreach (var l in lots)
+                {
+                    var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
+                    if (Mathf.Abs(q.x) < l.s.x / 2 + 0.6f && q.z > -l.s.z / 2 - 0.6f && q.z < l.s.z / 2 + l.frontPad && !InShop(p)) return l;
+                }
+                return null;
+            }
+            int cutTris = 0, keptTris = 0, clippedTris = 0;
             Directory.CreateDirectory("Assets/Sidney/Town/Generated/Cut");
             foreach (var mf in townRoot.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name.StartsWith("Buildings_")))
             {
                 var src = mf.sharedMesh; if (!src) continue;
                 if (!src.isReadable) { Log.Add("not readable: " + src.name); continue; }
-                var verts = src.vertices; var l2w = mf.transform.localToWorldMatrix;
+                var verts = src.vertices; var l2w = mf.transform.localToWorldMatrix; var w2l = l2w.inverse;
                 var dst = UnityEngine.Object.Instantiate(src); dst.name = src.name + "_cut";
+                var clip = new Clipper(src, InShop);
+                var subs = new List<List<int>>();
                 for (int sm = 0; sm < src.subMeshCount; sm++)
                 {
                     var tri = src.GetTriangles(sm); var keep = new List<int>(tri.Length);
@@ -91,10 +105,15 @@ namespace SidneyHarbor.EditorTools
                     {
                         var cen = l2w.MultiplyPoint3x4((verts[tri[t]] + verts[tri[t + 1]] + verts[tri[t + 2]]) / 3f);
                         if (InCut(cen)) { cutTris++; continue; }
+                        Lot into = null;
+                        for (int k = 0; k < 3 && into == null; k++) into = LotAt(l2w.MultiplyPoint3x4(verts[tri[t + k]]));
+                        if (into != null && clip.KeepOutside(tri[t], tri[t + 1], tri[t + 2], into, l2w, w2l, keep)) { clippedTris++; continue; }
                         keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); keptTris++;
                     }
-                    dst.SetTriangles(keep, sm);
+                    subs.Add(keep);
                 }
+                clip.Apply(dst);
+                for (int sm = 0; sm < subs.Count; sm++) dst.SetTriangles(subs[sm], sm);
                 dst.RecalculateBounds();
                 string path = "Assets/Sidney/Town/Generated/Cut/" + dst.name + ".asset";
                 AssetDatabase.DeleteAsset(path); AssetDatabase.CreateAsset(dst, path);
@@ -140,7 +159,7 @@ namespace SidneyHarbor.EditorTools
                 recent.Enqueue(best.id); if (recent.Count > 3) recent.Dequeue();
                 placed++;
             }
-            Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, kept " + keptTris + ", colliders removed " + colRemoved + ")");
+            Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, clipped " + clippedTris + " at lot edges, kept " + keptTris + ", colliders removed " + colRemoved + ")");
         }
 
         // ------------------------------------------------------------ street furniture
@@ -267,6 +286,87 @@ namespace SidneyHarbor.EditorTools
                 if (dist > far + 0.01f) { far = dist; best = d; }
             }
             return best;
+        }
+        /// <summary>Clips old chunk triangles against a replaced lot (Sutherland-Hodgman against its four sides,
+        /// in the lot's own frame) and keeps the pieces outside it. New vertices interpolate every channel.</summary>
+        sealed class Clipper
+        {
+            struct V { public Vector3 p, n; public Vector4 t; public Color c; public Vector4[] uv; }
+            readonly Vector3[] pos, nrm; readonly Vector4[] tan; readonly Color[] col; readonly List<Vector4>[] uvs = new List<Vector4>[4];
+            readonly List<V> added = new List<V>(); readonly int baseCount; readonly Func<Vector3, bool> inShop;
+            public Clipper(Mesh m, Func<Vector3, bool> keepInside)
+            {
+                inShop = keepInside; pos = m.vertices; nrm = m.normals; tan = m.tangents; col = m.colors; baseCount = pos.Length;
+                for (int i = 0; i < 4; i++) { var l = new List<Vector4>(); m.GetUVs(i, l); uvs[i] = l.Count == baseCount ? l : null; }
+            }
+            V Get(int i, Matrix4x4 l2w)
+            {
+                var v = new V { p = l2w.MultiplyPoint3x4(pos[i]), n = nrm.Length == baseCount ? nrm[i] : Vector3.up, t = tan.Length == baseCount ? tan[i] : new Vector4(1, 0, 0, 1),
+                    c = col.Length == baseCount ? col[i] : Color.white, uv = new Vector4[4] };
+                for (int k = 0; k < 4; k++) if (uvs[k] != null) v.uv[k] = uvs[k][i];
+                return v;
+            }
+            static V Lerp(V a, V b, float f)
+            {
+                var v = new V { p = Vector3.Lerp(a.p, b.p, f), n = Vector3.Lerp(a.n, b.n, f).normalized, t = Vector4.Lerp(a.t, b.t, f), c = Color.Lerp(a.c, b.c, f), uv = new Vector4[4] };
+                for (int k = 0; k < 4; k++) v.uv[k] = Vector4.Lerp(a.uv[k], b.uv[k], f);
+                return v;
+            }
+            /// <summary>Emits the parts of triangle (a, b, c) outside <paramref name="lot"/> into <paramref name="keep"/>.</summary>
+            public bool KeepOutside(int a, int b, int c, Lot lot, Matrix4x4 l2w, Matrix4x4 w2l, List<int> keep)
+            {
+                var rot = Quaternion.Euler(0, -lot.yaw, 0);
+                float D(Vector3 p, int side)
+                {
+                    var q = rot * (p - lot.c);
+                    switch (side)
+                    {
+                        case 0: return q.x - (lot.s.x / 2 + 0.6f);
+                        case 1: return -q.x - (lot.s.x / 2 + 0.6f);
+                        case 2: return -q.z - (lot.s.z / 2 + 0.6f);
+                        default: return q.z - (lot.s.z / 2 + lot.frontPad);
+                    }
+                }
+                var inside = new List<V> { Get(a, l2w), Get(b, l2w), Get(c, l2w) };
+                for (int side = 0; side < 4 && inside.Count >= 3; side++)
+                {
+                    var keepIn = new List<V>(); var outPart = new List<V>();
+                    for (int i = 0; i < inside.Count; i++)
+                    {
+                        var p = inside[i]; var q = inside[(i + 1) % inside.Count];
+                        float dp = D(p.p, side), dq = D(q.p, side);
+                        if (dp <= 0) keepIn.Add(p); else outPart.Add(p);
+                        if ((dp <= 0) != (dq <= 0)) { var x = Lerp(p, q, dp / (dp - dq)); keepIn.Add(x); outPart.Add(x); }
+                    }
+                    Emit(outPart, w2l, keep);
+                    inside = keepIn;
+                }
+                // what lies inside the lot goes, unless it belongs to a protected shop interior
+                if (inside.Count >= 3)
+                {
+                    var cen = Vector3.zero; foreach (var v in inside) cen += v.p; cen /= inside.Count;
+                    if (inShop(cen)) Emit(inside, w2l, keep);
+                }
+                return true;
+            }
+            void Emit(List<V> poly, Matrix4x4 w2l, List<int> keep)
+            {
+                for (int i = 1; i + 1 < poly.Count; i++)
+                {
+                    if (Vector3.Cross(poly[i].p - poly[0].p, poly[i + 1].p - poly[0].p).sqrMagnitude < 1e-10f) continue;
+                    foreach (var v in new[] { poly[0], poly[i], poly[i + 1] }) { keep.Add(baseCount + added.Count); var w = v; w.p = w2l.MultiplyPoint3x4(v.p); added.Add(w); }
+                }
+            }
+            public void Apply(Mesh dst)
+            {
+                if (added.Count == 0) return;
+                if (baseCount + added.Count > 65535) dst.indexFormat = IndexFormat.UInt32;
+                dst.SetVertices(pos.Concat(added.Select(v => v.p)).ToList());
+                if (nrm.Length == baseCount) dst.SetNormals(nrm.Concat(added.Select(v => v.n)).ToList());
+                if (tan.Length == baseCount) dst.SetTangents(tan.Concat(added.Select(v => v.t)).ToList());
+                if (col.Length == baseCount) dst.SetColors(col.Concat(added.Select(v => v.c)).ToList());
+                for (int k = 0; k < 4; k++) if (uvs[k] != null) dst.SetUVs(k, uvs[k].Concat(added.Select(v => v.uv[k])).ToList());
+            }
         }
     }
 }

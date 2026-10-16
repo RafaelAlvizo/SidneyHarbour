@@ -120,6 +120,7 @@ MonoBehaviour:
   castId: hal
   displayName: Harold Brennan
   animator: {fileID: 7805080164999874078}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &1383454949218970555

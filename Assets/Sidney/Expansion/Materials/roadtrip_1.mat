@@ -36,8 +36,15 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _BandMax: 1.4434305
+    - _BandMin: 0.24431893
+    - _Key: 0
+    - _KeyHigh: 0.03
+    - _KeyLow: 0.012
+    - _KeyLuma: 0.4
     m_Colors:
-    - _Paint: {r: 1.65, g: 0.65, b: 0.55, a: 1}
+    - _BandAxis: {r: 0, g: -0.0000001192093, b: -1, a: 0}
+    - _Paint: {r: 0.86, g: 0.36, b: 0.28, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

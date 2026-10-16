@@ -120,6 +120,7 @@ MonoBehaviour:
   castId: folk_6
   displayName: folk_6
   animator: {fileID: 9024471365660250308}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &761634964979231975

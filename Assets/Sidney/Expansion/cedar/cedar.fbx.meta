@@ -276,7 +276,7 @@ ModelImporter:
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1, y: 1, z: 1}
-    - name: cedar
+    - name: Armature
       parentName: 
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
@@ -344,22 +344,22 @@ ModelImporter:
     - name: LeftShoulder
       parentName: 
       position: {x: 0.05425, y: 0.038749993, z: -0.0000000047426854}
-      rotation: {x: -0.0000000042160755, y: 0.00000005760117, z: -0.7071068, w: 0.7071067}
-      scale: {x: 1, y: 1, z: 1}
+      rotation: {x: -0.0000000042160804, y: 0.00000005760117, z: -0.7071068, w: 0.7071067}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
     - name: LeftUpperArm
       parentName: 
-      position: {x: 0, y: 0.124, z: 0}
-      rotation: {x: -9.544638e-31, y: -3.5527137e-15, z: 1.1044053e-29, w: 1}
+      position: {x: -0.000000059604645, y: 0.19375, z: 7.876366e-15}
+      rotation: {x: 7.1054274e-15, y: -3.552714e-15, z: 9.947763e-23, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftLowerArm
       parentName: 
-      position: {x: 0, y: 0.24777378, z: 0}
-      rotation: {x: -9.544638e-31, y: -0, z: 1.1044053e-29, w: 1}
+      position: {x: -0.000000059604645, y: 0.13950004, z: -2.7533528e-15}
+      rotation: {x: 0, y: 3.5527137e-15, z: -4.3675136e-22, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftHand
       parentName: 
-      position: {x: 0, y: 0.15116978, z: 0}
-      rotation: {x: -9.544638e-31, y: -0, z: 1.1044053e-29, w: 1}
+      position: {x: -0.000000059604645, y: 0.13174997, z: -2.7533528e-15}
+      rotation: {x: 0, y: 3.5527137e-15, z: -4.3675136e-22, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Neck
       parentName: 
@@ -374,22 +374,22 @@ ModelImporter:
     - name: RightShoulder
       parentName: 
       position: {x: -0.05425, y: 0.038749993, z: 0.0000000047426854}
-      rotation: {x: 0.000000057601167, y: 0.0000000042160897, z: 0.7071068, w: 0.7071067}
-      scale: {x: 1, y: 1, z: 1}
+      rotation: {x: 0.00000005760117, y: 0.0000000042160875, z: 0.7071068, w: 0.7071067}
+      scale: {x: 0.99999994, y: 0.99999994, z: 1}
     - name: RightUpperArm
       parentName: 
-      position: {x: 0, y: 0.124, z: 0}
-      rotation: {x: 0, y: -0, z: -1.1044053e-29, w: 1}
+      position: {x: 0.000000059604645, y: 0.19375, z: 6.3344885e-15}
+      rotation: {x: -7.1054274e-15, y: -4.2351647e-22, z: 4.369673e-22, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightLowerArm
       parentName: 
-      position: {x: 0, y: 0.24777378, z: 0}
-      rotation: {x: 0, y: -0, z: -1.1044053e-29, w: 1}
+      position: {x: 0.000000059604645, y: 0.13950004, z: 9.85878e-15}
+      rotation: {x: -1.0587912e-22, y: -3.5527137e-15, z: -9.9261674e-23, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightHand
       parentName: 
-      position: {x: 0, y: 0.15116978, z: 0}
-      rotation: {x: 0, y: -0, z: -1.1044053e-29, w: 1}
+      position: {x: 0.000000059604645, y: 0.13174997, z: 9.85878e-15}
+      rotation: {x: -1.0587912e-22, y: -3.5527137e-15, z: -9.9261674e-23, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: cedar_OriginalMesh
       parentName: 

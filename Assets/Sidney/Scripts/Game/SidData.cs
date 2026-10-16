@@ -98,7 +98,8 @@ namespace SidneyHarbor.Game
                 var args = Environment.GetCommandLineArgs();
                 bool importedHeroAudit = args.Contains("-sidneyImportedHeroAudit");
                 bool expansionAudit = args.Contains("-sidneyExpansionAudit");
-                if (!args.Contains("-sidneyShots") && !args.Contains("-sidneyPolishAudit") && !importedHeroAudit && !expansionAudit)
+                bool qualityAudit = args.Contains("-sidneyQualityAudit");
+                if (!args.Contains("-sidneyShots") && !args.Contains("-sidneyPolishAudit") && !importedHeroAudit && !expansionAudit && !qualityAudit)
                 {
                     // Portable saves stay beside the game on its drive. Preserve existing
                     // progress by copying only the two legacy files on the first launch.
@@ -114,7 +115,7 @@ namespace SidneyHarbor.Game
                     }
                     return portable;
                 }
-                string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", expansionAudit ? "ExpansionAudit/TestSave" : importedHeroAudit ? "ImportedHeroAudit/TestSave" : "TestSave"));
+                string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", expansionAudit ? "ExpansionAudit/TestSave" : importedHeroAudit ? "ImportedHeroAudit/TestSave" : qualityAudit ? "QualityPass/TestSave" : "TestSave"));
                 Directory.CreateDirectory(path);
                 return path;
             }

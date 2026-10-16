@@ -120,6 +120,7 @@ MonoBehaviour:
   castId: maggie
   displayName: Margaret Holloway
   animator: {fileID: 8761762397603025125}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &2228454161169095473

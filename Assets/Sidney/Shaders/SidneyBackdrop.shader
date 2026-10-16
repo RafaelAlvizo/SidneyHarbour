@@ -1,13 +1,17 @@
 // Distant islands and mountains: lit by the sun, with their own gentle aerial
 // perspective instead of the scene fog (which would hide them completely).
+// Quality pass: 'nofog' has no effect on the deferred path, where the post-processing fog covers every
+// depth pixel, so the hills got both hazes and washed out to the fog colour. They now render forward,
+// just after the opaque queue (after the deferred fog), with only their own haze.
 Shader "Sidney/Backdrop"
 {
     Properties { _Color ("Tint", Color) = (1,1,1,1) _Haze ("Haze per km", Range(0,1)) = 0.16 }
     SubShader
     {
-        Tags { "RenderType"="Opaque" "Queue"="Geometry+20" }
+        Tags { "RenderType"="Opaque" "Queue"="Transparent-499" }
+        ZWrite On
         CGPROGRAM
-        #pragma surface surf Lambert nofog vertex:vert
+        #pragma surface surf Lambert nofog vertex:vert exclude_path:deferred exclude_path:prepass
         #pragma target 3.0
         fixed4 _Color; half _Haze; half _SidneyNight;
         struct Input { float4 color : COLOR; float dist; };

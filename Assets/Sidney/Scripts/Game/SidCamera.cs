@@ -137,7 +137,7 @@ namespace SidneyHarbor.Game
                 if (SidPlayer.I.Swimming && SidWorld.I) eyeSmooth.y = Mathf.Max(eyeSmooth.y, SidWorld.I.seaY + 0.3f);
                 transform.position = eyeSmooth;
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0);
-                cam.nearClipPlane = 0.05f;
+                cam.nearClipPlane = 0.1f;       // the eye never comes closer to a wall than the body radius
                 cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 70, Time.deltaTime * 4);
                 snapped = true; cutawayBlend = 0;
                 ApplyCutaway(false);

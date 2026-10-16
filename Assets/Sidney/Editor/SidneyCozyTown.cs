@@ -162,7 +162,8 @@ namespace SidneyHarbor.EditorTools
             void Meadow(Rect r)
             {
                 var m = GameObject.CreatePrimitive(PrimitiveType.Quad); m.name = "Meadow"; m.transform.SetParent(parent);
-                m.transform.position = new Vector3(r.center.x, -0.06f, r.center.y); m.transform.rotation = Quaternion.Euler(90, 0, 0);
+                // below the Sidney_Land tiles that already cover this ground (at -0.06 the two fought in seams)
+                m.transform.position = new Vector3(r.center.x, -0.35f, r.center.y); m.transform.rotation = Quaternion.Euler(90, 0, 0);
                 m.transform.localScale = new Vector3(r.width, r.height, 1);
                 m.GetComponent<Renderer>().sharedMaterial = meadowMat; UnityEngine.Object.DestroyImmediate(m.GetComponent<Collider>());
                 Static(m);
@@ -427,6 +428,7 @@ namespace SidneyHarbor.EditorTools
                 go.transform.rotation = Quaternion.Euler(0, rng.Next(360), 0);
                 var agent = go.AddComponent<NavMeshAgent>(); agent.radius = 0.28f; agent.height = 1.5f; agent.speed = 1.1f; agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; agent.enabled = false;
                 var w = go.AddComponent<SidWalker>(); w.body = go.GetComponent<SidCharacter>(); w.agent = agent; w.jogger = i % 7 == 3;
+                (w.walkSpeed, w.jogSpeed) = SidneyStride.For(go);
                 w.nightOwl = i % 3 == 1;          // about a third stay out for an evening stroll
                 var cap = go.AddComponent<CapsuleCollider>(); cap.height = 1.5f; cap.radius = 0.25f; cap.center = new Vector3(0, 0.75f, 0);
                 nw++;

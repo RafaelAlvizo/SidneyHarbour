@@ -74,7 +74,9 @@ namespace SidneyHarbor.EditorTools
                     {
                         var polygon = new List<Vertex> { V(triangles[t]), V(triangles[t + 1]), V(triangles[t + 2]) };
                         float minX = polygon.Min(v => v.p.x), maxX = polygon.Max(v => v.p.x), minZ = polygon.Min(v => v.p.z), maxZ = polygon.Max(v => v.p.z);
-                        bool candidate = polygon.Max(v => v.p.y) < 0.45f && polygon.Max(v => v.p.y) > UnderlayY && polygon.Min(v => v.p.y) > -0.5f
+                        // quality pass: the old ForestFloor mound in the island stands 0.55-0.59 m high, above the old
+                        // 0.45 m limit, and poked a brown ring through the new island grass (IslandY 0.3)
+                        bool candidate = polygon.Max(v => v.p.y) < 0.8f && polygon.Max(v => v.p.y) > UnderlayY && polygon.Min(v => v.p.y) > -0.5f
                             && minX < SidneySurface.RbCenter.x + Radius && maxX > SidneySurface.RbCenter.x - Radius && minZ < Radius && maxZ > -Radius;
                         if (!candidate) { Emit(polygon, indices, false); continue; }
                         var inside = polygon;
@@ -136,8 +138,10 @@ namespace SidneyHarbor.EditorTools
                 for (int i = Mathf.FloorToInt((-37.0f - x0) / cell); i < Mathf.CeilToInt((-35.5f - x0) / cell); i++)
                 {
                     if (bytes[24 + j * columns + i] != SidneySurface.None) continue;
-                    float xa = x0 + i * cell - 0.025f, xb = xa + cell + 0.05f, za = z0 + j * cell - 0.025f, zb = za + cell + 0.05f;
-                    float y = SidneySurface.RoadY + 0.002f;
+                    // flush with the road and exactly one cell: the 2.5 cm overhang 2 mm up overlapped the
+                    // neighbouring road cells and flickered from a distance
+                    float xa = x0 + i * cell, xb = xa + cell, za = z0 + j * cell, zb = za + cell;
+                    float y = SidneySurface.RoadY;
                     Quad(new Vector3(xa, y, za), new Vector3(xa, y, zb), new Vector3(xb, y, zb), new Vector3(xb, y, za), Vector3.up, road);
                     filled++;
                 }

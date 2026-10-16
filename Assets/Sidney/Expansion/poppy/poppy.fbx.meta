@@ -276,7 +276,7 @@ ModelImporter:
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1, y: 1, z: 1}
-    - name: poppy
+    - name: Armature
       parentName: 
       position: {x: 0, y: 0, z: 0}
       rotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071067}
@@ -344,22 +344,22 @@ ModelImporter:
     - name: LeftShoulder
       parentName: 
       position: {x: 0.0518, y: 0.03700006, z: -0.0000000045285}
-      rotation: {x: -0.0000000042160804, y: 0.00000005760117, z: -0.7071068, w: 0.7071067}
+      rotation: {x: -0.0000000042160755, y: 0.00000005760116, z: -0.7071068, w: 0.7071067}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftUpperArm
       parentName: 
-      position: {x: 0, y: 0.1184, z: 3.6806112e-16}
-      rotation: {x: 3.5527137e-15, y: 0, z: 2.6822245e-22, w: 1}
+      position: {x: 0, y: 0.14800002, z: -7.3612224e-16}
+      rotation: {x: -7.1054274e-15, y: 3.5527137e-15, z: -5.364448e-22, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: LeftLowerArm
       parentName: 
-      position: {x: 0, y: 0.17259102, z: -8.4128265e-16}
-      rotation: {x: 0, y: 0, z: 1.1044053e-29, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      position: {x: 0, y: 0.05919999, z: 2.1032067e-15}
+      rotation: {x: 9.544563e-31, y: 3.5527137e-15, z: 1.1044053e-29, w: 1}
+      scale: {x: 1, y: 0.99999994, z: 1}
     - name: LeftHand
       parentName: 
-      position: {x: 0, y: 0.121635556, z: -8.4128265e-16}
-      rotation: {x: 0, y: 0, z: 1.1044053e-29, w: 1}
+      position: {x: 0, y: 0.05920002, z: 2.1032067e-15}
+      rotation: {x: -1.5046328e-36, y: -3.5527137e-15, z: 1.1044053e-29, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: Neck
       parentName: 
@@ -374,22 +374,22 @@ ModelImporter:
     - name: RightShoulder
       parentName: 
       position: {x: -0.0518, y: 0.03700006, z: 0.0000000045285}
-      rotation: {x: 0.000000057601167, y: 0.0000000042160897, z: 0.7071068, w: 0.7071067}
+      rotation: {x: 0.000000057601156, y: 0.000000004216082, z: 0.7071068, w: 0.7071067}
       scale: {x: 1, y: 1, z: 1}
     - name: RightUpperArm
       parentName: 
-      position: {x: 0, y: 0.1184, z: -3.6806112e-16}
-      rotation: {x: -3.5527137e-15, y: 0, z: 2.682224e-22, w: 1}
+      position: {x: 0, y: 0.14800002, z: 7.3612224e-16}
+      rotation: {x: 7.1054274e-15, y: 0, z: -5.3644485e-22, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: RightLowerArm
       parentName: 
-      position: {x: 0, y: 0.17259102, z: 8.4128265e-16}
-      rotation: {x: 0, y: -0, z: -1.1044053e-29, w: 1}
-      scale: {x: 1, y: 1, z: 1}
+      position: {x: 0, y: 0.05919999, z: -2.1032067e-15}
+      rotation: {x: 9.544563e-31, y: -3.5527137e-15, z: -1.1044053e-29, w: 1}
+      scale: {x: 1, y: 0.99999994, z: 1}
     - name: RightHand
       parentName: 
-      position: {x: 0, y: 0.121635556, z: 8.4128265e-16}
-      rotation: {x: 0, y: -0, z: -1.1044053e-29, w: 1}
+      position: {x: 0, y: 0.05920002, z: -2.1032067e-15}
+      rotation: {x: -1.5046328e-36, y: 3.5527137e-15, z: -1.1044053e-29, w: 1}
       scale: {x: 1, y: 1, z: 1}
     - name: poppy_OriginalMesh
       parentName: 

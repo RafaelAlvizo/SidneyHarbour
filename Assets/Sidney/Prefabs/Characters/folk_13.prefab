@@ -130,6 +130,7 @@ MonoBehaviour:
   castId: folk_13
   displayName: folk_13
   animator: {fileID: 2418846417549976514}
+  standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
 --- !u!205 &3554696923056497248
