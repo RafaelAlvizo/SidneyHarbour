@@ -1,0 +1,527 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 7608)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 7516)
+VBCSCompiler prewarm took 27.26 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-16T06:17:48Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 8000)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+2
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-executeMethod
+SidneyHarbor.EditorTools.SidneyMeshyExpansion.RefreshPaint
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\QualityPass\compile-check.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-nographics
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [7092]  Target information:
+
+Player connection [7092]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 179904932 [EditorId] 179904932 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7092] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [7092] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 2
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-16T06:17:48.954771Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 8000, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-10552" after 0.5 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              cd67b8d20ee64f6fae656edb25e994d9
+  Correlation Id:          3ea56b7aa57e46dca42255de58d2ecac
+  External correlation Id: 840510493299158489
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.21s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-16T06:17:49.2570924Z"
+[Licensing::Module] Connected to LicensingClient (PId: 8000, launch time: 0.01, total connection time: 0.87s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.95s
+[Licensing::Module] Licensing is initialized (took 0.12s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56552
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002977 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.767 seconds
+Domain Reload Profiling: 1724ms
+	BeginReloadAssembly (255ms)
+		CreateAndSetChildDomain (10ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (27ms)
+	initialDomainReloadingComplete (114ms)
+	LoadAllAssembliesAndSetupDomain (551ms)
+		LoadAssemblies (244ms)
+		TypeCache.Refresh (376ms)
+			TypeCache.ScanAssembly (355ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (769ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (185ms)
+			ProcessInitializeOnLoadAttributes (146ms)
+			ProcessInitializeOnLoadMethodAttributes (298ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 1s788ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[236/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (1.74 seconds), 2 items updated, 235 evaluated
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\DotNetSdk\dotnet.exe "D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 2s938ms
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 5s432ms
+Finished compiling graph: 272 nodes, 2310 flattened edges (2134 ToBuild, 20 ToUse), maximum node priority 151
+[209/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[210/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[236/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[261/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+[262/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 149 defines and 271 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[263/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[264/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[265/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Sidney\Editor\SidneyInspect.cs(37,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(37,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(52,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(52,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(54,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(54,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(66,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(66,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(209,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(209,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(220,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(220,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(230,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(230,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(240,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(240,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(256,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(256,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(715,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(715,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1910,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1910,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[266/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (5.40 seconds), 11 items updated, 269 evaluated
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+Assets\Sidney\Editor\SidneyInspect.cs(37,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(37,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(52,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(52,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(54,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(54,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(66,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(66,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(209,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(209,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(220,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(220,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(230,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(230,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(240,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(240,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(256,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(256,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(715,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(715,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(1910,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(1910,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.0815920
+AssetDatabase: script compilation time: 12.004569s
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.732 seconds
+Domain Reload Profiling: 1500ms
+	BeginReloadAssembly (416ms)
+		DisableScriptedObjects (39ms)
+		CreateAndSetChildDomain (61ms)
+	RebuildCommonClasses (13ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (72ms)
+	LoadAllAssembliesAndSetupDomain (240ms)
+		LoadAssemblies (239ms)
+		TypeCache.Refresh (26ms)
+			TypeCache.ScanAssembly (19ms)
+		AnalyzeDomain (15ms)
+			BuildScriptInfoCaches (10ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (733ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (182ms)
+			ProcessInitializeOnLoadAttributes (111ms)
+			ProcessInitializeOnLoadMethodAttributes (65ms)
+			AfterProcessingInitializeOnLoad (6ms)
+		AwakeInstancesAfterBackupRestoration (48ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 12f0208bc4de1c444b71a472a8d54d29 - Path: Assets/Sidney/Shaders/SidneyBackdrop.shader' with importer (ShaderImporter)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Imported 'GUID: 12f0208bc4de1c444b71a472a8d54d29' -> (Import Result ID: 'fd4cc117730157c5a40d1b013df667c5') in 0.240 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2e4ea9509f3fa7e8504a42333e8ac79f DependenciesID=62dee933902513fdcefbcf722c7e3923 StaticDependenciesID=e77ee2f701f614dacec337da6936f49d 
+Importing 'GUID: e75a74999f1755044b42a30530ee91f1 - Path: Assets/Sidney/Shaders/SidneyWater.shader' with importer (ShaderImporter)
+Imported 'GUID: e75a74999f1755044b42a30530ee91f1' -> (Import Result ID: '52a8f2f679957628e53b2fa1f9476399') in 0.454 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9378e7b95f92f890b5e82024d4906e32 DependenciesID=c59f5e8bfcf6a46c54370380e9c406da StaticDependenciesID=03bfaf0ab60cfc60108c97bad4bff267 
+Importing 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53 - Path: Assets/Sidney/Expansion/finn/finn.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+Imported 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53' -> (Import Result ID: '62772e583c40e186a8e46f22b9cf0c63') in 0.782 seconds [static dependencies only]. Details - ImportResultOutputID=c4ef943a537c529a28dfccbbbc91966e DependenciesID=fe967984b3c573b3562944d4281686af StaticDependenciesID=5356f53b9075f2274512bfdefb12eaa8 
+Importing 'GUID: 25e7169881b95b54d9ec04b31408bd95 - Path: Assets/Sidney/Expansion/hazel/hazel.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+Imported 'GUID: 25e7169881b95b54d9ec04b31408bd95' -> (Import Result ID: '9fb8d9bf432086ace42589aeab21c5c1') in 0.050 seconds [static dependencies only]. Details - ImportResultOutputID=e5d0463e3c504390f186160bb7a5933f DependenciesID=c00e29743be93ce604ced1fa724b9816 StaticDependenciesID=76af2b15742afe5b1954455a57c799b8 
+Importing 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f - Path: Assets/Sidney/Expansion/poppy/poppy.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+Imported 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f' -> (Import Result ID: '741df2a3e236af4bb04876e57b93303c') in 0.048 seconds [static dependencies only]. Details - ImportResultOutputID=7b2c2e72aaa7daf622ea0d0e203629ed DependenciesID=70d07d76b63562bd9481ad97aff9cea6 StaticDependenciesID=9b28b5e06b3faa935cd80835449a825c 
+Importing 'GUID: 8c1655266ebba8f49acba7e2714a8f22 - Path: Assets/Sidney/Expansion/cedar/cedar.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+Imported 'GUID: 8c1655266ebba8f49acba7e2714a8f22' -> (Import Result ID: '535927552234bfab4bb24b6259a456ad') in 0.048 seconds [static dependencies only]. Details - ImportResultOutputID=670415bdff935cd743947702cb221f46 DependenciesID=90e03975f51d1fc8fba1d8104df30ebb StaticDependenciesID=0bb4e4160178653b3e051c324f7bcbcd 
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+
+Asset Pipeline Refresh (id=157ccf60b52872b40bb697db18c73f94): Total: 15.820 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=6 (actual=6, local cache=0, cache server=0)
+		Asset DB Process Time: managed=52 ms, native=2705 ms
+		Asset DB Callback time: managed=141 ms, native=68 ms
+		Scripting: domain reloads=1, domain reload time=824 ms, compile time=12009 ms, other=17 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=3, changed=22, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 28.994ms
+	ApplyChangesToAssetFolders: 0.708ms
+	Scan: 179.582ms
+	Collect global state as custom dependencies: 17.168ms
+	OnSourceAssetsModified: 2.219ms
+	CategorizeScriptCompilationAssets: 2.852ms
+	ProcessAssetsWithTransientArtifactChanges: 15.910ms
+	CategorizeAssets: 24.094ms
+	CompileScripts: 12009.308ms
+	ImportOutOfDateAssets: 2382.996ms (734.506ms without children)
+		ImportManagerImport: 1628.529ms (2.852ms without children)
+			UpdateCategorizedAssets: 0.104ms
+		UnloadImportedAssets: 0.108ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.447ms
+		ImportSchedulerStart: 19.387ms
+	PostProcessAllAssets: 182.371ms
+		ShaderAssetModifiedCallback 37.593ms
+		VCAutoAddAssetPostprocess 1.107ms
+		PostProcessCallbackCreateDeferredMaterials 0.167ms
+		VersionControlSettings.HiddenFilePostprocess 0.148ms
+		ComputeShaderImportPostprocess 0.105ms
+		RaytracingShaderImportPostprocess 0.066ms
+		MonoPostProcessAllAssets: 140.202ms
+			AssetPostprocessor.OnPostprocessAllAssets 62.789ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 17.454ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 12.916ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 11.901ms
+			AssetChangedListener.OnPostprocessAllAssets 4.277ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.887ms
+			SyncVS.PostprocessSyncProject 2.549ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.482ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.253ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.222ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.958ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.826ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.492ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.470ms
+			AssetEvents.OnPostprocessAllAssets 0.405ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.378ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.365ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.307ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.287ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.255ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.253ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.243ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.162ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.122ms
+	PostAssetChangesProfiler: 1.023ms
+	UnloadStreamsBegin: 2.087ms
+	PersistCurrentRevisions: 0.253ms
+	GenerateScriptTypeHashes: 0.121ms
+	GenerateScriptTypeSerializationHashes: 0.124ms
+	Untracked: 938.926ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 18.860ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 68 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 658 unused Assets / (11.5 MB). Loaded Objects now: 1322.
+Memory consumption went from 238.8 MB to 227.3 MB.
+Total: 13.548500 ms (FindLiveObjects: 0.221100 ms CreateObjectMapping: 0.026800 ms MarkObjects: 6.867500 ms  DeleteObjects: 6.285200 ms)
+
+Worker ready: AssetImportWorkerHW0 0
+Importing 'GUID: 0337cfc2a4ebfba4eaf3378a676a742f - Path: Assets/Sidney/Expansion/Materials/harborboat_1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0337cfc2a4ebfba4eaf3378a676a742f' -> (Import Result ID: '685306f5209be78669104005a4957646') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=7e29126559e7902f628995b6d8e63ef1 DependenciesID=a0b844cd5790ef7dd5af1a0b5c8eb284 StaticDependenciesID=64626e07eafdf04321e92d318aa102d9 
+Importing 'GUID: c4e952cef5344e24996ae3a1838913af - Path: Assets/Sidney/Expansion/Materials/harborboat_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c4e952cef5344e24996ae3a1838913af' -> (Import Result ID: '33fa4d80448349b7cd688896181ae721') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=d89209d1f99e59df228dede87dec6f5b DependenciesID=42218032837dd60e549fb94762caf6d7 StaticDependenciesID=8bb26a4476a780364ae7cb91328e8685 
+Importing 'GUID: 47495dd1c9f5b8048906d18f4dc79997 - Path: Assets/Sidney/Expansion/Materials/roadtrip_2.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 47495dd1c9f5b8048906d18f4dc79997' -> (Import Result ID: 'd511ee6f47cc5ea7ac563ec5267f8f2c') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=a0c0fe9279f00f259f8f01b80f335c4d DependenciesID=e9a9838f057ccf010f1e939972434d57 StaticDependenciesID=6a41870195d32afa5fb5706543916992 
+Importing 'GUID: e96f9129a8008d64787b971a676e9297 - Path: Assets/Sidney/Expansion/Materials/harborboat_3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e96f9129a8008d64787b971a676e9297' -> (Import Result ID: '52e277078325da451d233fd7fda01923') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=da82b4d41b8db0b76c5742789e4b7db5 DependenciesID=7c774ef6d9f9e6d579c7e864f196e54a StaticDependenciesID=10c5d8ca3070d2ad20adac3efdb9668e 
+Importing 'GUID: 5af3de543f6e7ba43a3548cbf334fcc8 - Path: Assets/Sidney/Expansion/Materials/roadtrip_1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5af3de543f6e7ba43a3548cbf334fcc8' -> (Import Result ID: '14d7eafab8fc986abd1ae9f19faf75e9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=2257e5cd570d07952bfdb40536399b13 DependenciesID=fb0f5430362864ef54de865f62f39dd3 StaticDependenciesID=ad219ec3f0e959dc0f6dfd3a01f4f5c1 
+Importing 'GUID: ac0fe3730aaed274a86740f5cd6ab5d8 - Path: Assets/Sidney/Expansion/Materials/roadtrip_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ac0fe3730aaed274a86740f5cd6ab5d8' -> (Import Result ID: '70935b76112d6879bc12c285ef983ff3') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=601e2ac4b781efd4aeadded41075a7b0 DependenciesID=26165e4d3d46645aca38afc2b398041a StaticDependenciesID=0915d57d7748f588bd1d7b4c49a007a6 
+Importing 'GUID: 8d5f461f23a542c4b9b16992fd39d9b3 - Path: Assets/Sidney/Expansion/Materials/roadtrip_4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 8d5f461f23a542c4b9b16992fd39d9b3' -> (Import Result ID: '28b4d01fc21c45b95b42227091159c26') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=af89391a14707e54e995a74f54a04cdb DependenciesID=c8bfc5ffb16919b364c1c0767784f18a StaticDependenciesID=28ebcb4b6ce21a41cf2c2e51a6fa8efa 
+Importing 'GUID: ad3bec58696acb646ac6e6003c8a409c - Path: Assets/Sidney/Expansion/Materials/harborboat_2.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ad3bec58696acb646ac6e6003c8a409c' -> (Import Result ID: 'd2c5ae647f8491828c88b4fd962e7bf7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=79cb264ae367085b1ec655fa27314c70 DependenciesID=60e5bf8d9bdf60b5b3107432aacddb6c StaticDependenciesID=1d074ee2506d99535820e596ac267f64 
+Importing 'GUID: 4e9c797c06a3ef44188706d3e8c78bbb - Path: Assets/Sidney/Expansion/Materials/roadtrip_3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4e9c797c06a3ef44188706d3e8c78bbb' -> (Import Result ID: '0502875874c0ef47ce86f9e98b7b425c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8bf90319da6dc0b68977c08bf7870d09 DependenciesID=21d9d6a2a8d9bd3e49552f64c161a113 StaticDependenciesID=8ceaa492844cd55bb1afb40ba9576c73 
+Asset Pipeline Refresh (id=46fe337e51dd2c44199c105fb57ba030): Total: 0.063 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

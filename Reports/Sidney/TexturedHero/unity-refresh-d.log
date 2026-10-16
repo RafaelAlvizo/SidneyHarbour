@@ -1,0 +1,316 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 20016)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 15212)
+VBCSCompiler prewarm took 25.09 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-15T20:21:23Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 23628)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+2
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-executeMethod
+SidneyHarbor.EditorTools.SidneyHeroScene.Refresh
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\TexturedHero\unity-refresh-d.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-nographics
+-skipHeroPortrait
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [11688]  Target information:
+
+Player connection [11688]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2933872051 [EditorId] 2933872051 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [11688] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [11688] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 2
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-15T20:21:24.0936998Z"
+[Package Manager] Connected to IPC stream "Upm-22128" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 23628, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              2645eb6434844468a0c6e42528c004c0
+  Correlation Id:          b80c1ca2bc119271257b49f7f4735549
+  External correlation Id: 1573250125216000005
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.18s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-15T20:21:24.3538442Z"
+[Licensing::Module] Connected to LicensingClient (PId: 23628, launch time: 0.01, total connection time: 0.83s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.90s
+[Licensing::Module] Licensing is initialized (took 0.25s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56128
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002817 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.762 seconds
+Domain Reload Profiling: 1696ms
+	BeginReloadAssembly (265ms)
+		CreateAndSetChildDomain (16ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (25ms)
+	initialDomainReloadingComplete (108ms)
+	LoadAllAssembliesAndSetupDomain (527ms)
+		LoadAssemblies (248ms)
+		TypeCache.Refresh (357ms)
+			TypeCache.ScanAssembly (337ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (763ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (181ms)
+			ProcessInitializeOnLoadAttributes (143ms)
+			ProcessInitializeOnLoadMethodAttributes (304ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s301ms
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.17 seconds), 1 items updated, 269 evaluated
+AssetDatabase: script compilation time: 0.941408s
+Begin MonoManager ReloadAssembly
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.1048939
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.768 seconds
+Domain Reload Profiling: 1521ms
+	BeginReloadAssembly (417ms)
+		DisableScriptedObjects (43ms)
+		CreateAndSetChildDomain (77ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (30ms)
+	initialDomainReloadingComplete (77ms)
+	LoadAllAssembliesAndSetupDomain (211ms)
+		LoadAssemblies (226ms)
+		TypeCache.Refresh (20ms)
+			TypeCache.ScanAssembly (14ms)
+		AnalyzeDomain (13ms)
+			BuildScriptInfoCaches (9ms)
+	FinalizeReload (770ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (168ms)
+			ProcessInitializeOnLoadAttributes (100ms)
+			ProcessInitializeOnLoadMethodAttributes (64ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (49ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=3f9fa4b66e248984f9a71b56541a30cb): Total: 2.869 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1038 ms
+		Asset DB Callback time: managed=29 ms, native=24 ms
+		Scripting: domain reloads=1, domain reload time=812 ms, compile time=945 ms, other=17 ms
+		Project Asset Count: scripts=231, non-scripts=2591
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 28.198ms
+	ApplyChangesToAssetFolders: 0.697ms
+	Scan: 56.707ms
+	Collect global state as custom dependencies: 16.860ms
+	CategorizeScriptCompilationAssets: 2.754ms
+	ProcessAssetsWithTransientArtifactChanges: 17.177ms
+	CategorizeAssets: 22.712ms
+	CompileScripts: 945.499ms
+	ImportOutOfDateAssets: 790.196ms (770.466ms without children)
+		UnloadImportedAssets: 0.115ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.605ms
+		ImportSchedulerStart: 19.007ms
+	PostProcessAllAssets: 29.807ms
+		MonoPostProcessAllAssets: 29.655ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 10.929ms
+			SyncVS.PostprocessSyncProject 2.030ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.243ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.105ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.422ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.263ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.231ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.116ms
+	UnloadStreamsBegin: 1.856ms
+	PersistCurrentRevisions: 0.151ms
+	GenerateScriptTypeHashes: 0.110ms
+	GenerateScriptTypeSerializationHashes: 0.114ms
+	Untracked: 926.038ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 19.203ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 63 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 648 unused Assets / (12.0 MB). Loaded Objects now: 1311.
+Memory consumption went from 235.2 MB to 223.2 MB.
+Total: 12.487200 ms (FindLiveObjects: 0.302700 ms CreateObjectMapping: 0.044400 ms MarkObjects: 6.378000 ms  DeleteObjects: 5.600400 ms)
+
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 185 Unused Serialized files (Serialized files now loaded: 0)
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            751.021 ms
+	Integration:            8673.766 ms
+	Integration of assets:  42.306 ms
+	Thread Wait Time:       -0.104 ms
+	Total Operation Time:   9466.989 ms
+Unloading 256 unused Assets / (314.3 KB). Loaded Objects now: 57859.
+Memory consumption went from 0.93 GB to 0.93 GB.
+Total: 69.504600 ms (FindLiveObjects: 5.049400 ms CreateObjectMapping: 1.603400 ms MarkObjects: 61.791700 ms  DeleteObjects: 0.350500 ms)
+
+Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: '37b33fc8fd2f3cb79d09088845a28060') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=8dccfcf57fe3d2ba8d503941def2c0fb StaticDependenciesID=40eb899b5f2f40b0555f366ed302d3ac 
+Asset Pipeline Refresh (id=ae7dfa12028c79a43a02269762a9f7ef): Total: 0.128 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_HERO_SCENE installed 3 heroes.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyHeroScene:Refresh () (at Assets/Sidney/Editor/SidneyHeroScene.cs:49)
+
+(Filename: Assets/Sidney/Editor/SidneyHeroScene.cs Line: 49)
+
+Curl error 42: Callback aborted
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

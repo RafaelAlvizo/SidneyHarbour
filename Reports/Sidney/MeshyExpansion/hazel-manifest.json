@@ -1,0 +1,11 @@
+{
+  "id": "hazel",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbx",
+  "source_triangles": 4340,
+  "game_triangles": 4340,
+  "bones": 22,
+  "meshes": [
+    "hazel_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

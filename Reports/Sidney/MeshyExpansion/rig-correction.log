@@ -1,0 +1,28 @@
+PREPARE poppy
+00:11.110  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\MeshyExpansion\poppy-prepared.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Expansion\\poppy\\poppy.fbx'
+export finished in 0.3206 sec.
+READY {"id": "poppy", "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbx", "source_triangles": 4200, "game_triangles": 4200, "bones": 22, "meshes": ["poppy_OriginalMesh"], "temporary_colors": false}
+PREPARE hazel
+00:17.094  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\MeshyExpansion\hazel-prepared.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Expansion\\hazel\\hazel.fbx'
+export finished in 0.0282 sec.
+READY {"id": "hazel", "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbx", "source_triangles": 4340, "game_triangles": 4340, "bones": 22, "meshes": ["hazel_OriginalMesh"], "temporary_colors": false}
+PREPARE finn
+00:23.532  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\MeshyExpansion\finn-prepared.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Expansion\\finn\\finn.fbx'
+export finished in 0.0316 sec.
+READY {"id": "finn", "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbx", "source_triangles": 4289, "game_triangles": 4289, "bones": 22, "meshes": ["finn_OriginalMesh"], "temporary_colors": false}
+PREPARE cedar
+00:29.282  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\MeshyExpansion\cedar-prepared.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Expansion\\cedar\\cedar.fbx'
+export finished in 0.0305 sec.
+READY {"id": "cedar", "source": "ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbx", "source_triangles": 4321, "game_triangles": 4321, "bones": 22, "meshes": ["cedar_OriginalMesh"], "temporary_colors": false}

@@ -1,0 +1,47 @@
+01-title fps 136
+01b-select fps 144
+02-arrival fps 123
+03-beacon fps 87
+04-beacon-roundabout fps 124
+04b-town-aerial fps 74
+04c-traffic fps 86
+04d-taxi fps 88
+04d2-taxi-coming fps 101
+taxi arrived True after 47s at (-96.90, 0.03, -11.17) player (-99.90, 0.04, -11.22)
+04e-taxi-arrives fps 99
+04f-taxi-ride fps 118
+taxi ride ended after 15s (x3), player at (-41.45, 0.05, 4.50) park stand (-31.00, 0.00, 40.00)
+04g-taxi-dropoff fps 142
+04h-car-home fps 142
+04i-driving fps 144
+bump: walker knocked True car speed 0.0
+04j-bump fps 61
+walker back up True
+drove to (-277.97, 0.00, -2.60) (car E-exit works: True)
+04k-signals fps 82
+signals 20, cars stopped now 8/24
+walkers standing on a road (not a crossing): 0/100
+04l-jump fps 89
+05-dialogue fps 144
+dialogue cam Dialogue partner nora cam (11.05, 1.93, 42.47) player (12.89, 0.31, 42.03) nora (13.78, 0.33, 42.55) noraFwd (-0.87, 0.00, -0.50) timeScale 1
+06-shop fps 144
+07-noticeboard fps 144
+08-phone-map fps 144
+09-phone-friends fps 144
+10-home-cutaway fps 141
+11-decorate fps 134
+12-quilt fps 144
+13-cafe fps 141
+14-florist fps 144
+15-fishing fps 144
+16-park-evening fps 108
+17-beacon-night fps 137
+18-bevan-day fps 136
+19-player-front fps 74
+19b-leo-front fps 71
+19c-leo-back fps 124
+20-neighbour fps 136
+neighbour grace moving 0.00
+navmesh triangles 17353, agents on mesh 12/12, moving 8
+errors 0
+npcs 12 interactables 343 traffic 24 walkers 100

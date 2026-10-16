@@ -1,0 +1,27 @@
+# Sidney Harbour – v0.7 "Storybook" art pass: shared brief for art agents
+
+## The goal
+The user wants the game to look like their five reference images (view them with the Read tool):
+(all in D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\reference\)
+- ref1.png — cream-stone 4–5 storey seaside apartment block: rounded corner bay with curved glass balconies, warm lit windows, potted trees and flower boxes on every balcony, rooftop garden + pergola, ivy/flower vines climbing the facade, ground-floor café with pergola, planters, lamp posts, bollards, benches.
+- ref2.png — six chibi "clay toy" characters (Animal-Crossing/Pikmin-figure look): very big round heads (~40% of total height), huge glossy dark-brown eyes with white highlight, rosy blush, tiny nose, small smile, soft chunky hair with big clumps, stubby limbs, mitten-like hands, chunky shoes; outfits with lots of cute detail (fisherman: cap with fish emblem, overalls, rope, fishing rod; café girl: hair bun + headband bow, brown apron with coffee-cup print, neckerchief; grandma: grey bun, round glasses, green apron with pockets, holding flower pot; shopkeeper: mustache, green vest, red neckerchief, apron, satchel; boy: red beanie, blue jacket over hoodie, crossbody bag, cargo shorts, sneakers; little girl: straw hat with blue ribbon, sailor collar, denim overalls, sandals, holding a duck).
+- ref3.png — the town: blue-slate-roofed cream/yellow craftsman shops with green/red awnings and flower boxes, tidy streets, round flowerbed roundabout, lamp posts with hanging baskets, rocky seawall with flowers, boardwalk, sailboats, golden-hour light, puffy pink clouds.
+- ref4.png — storybook cottage: cream plaster walls, warm wooden timber frame & trim, dark slate-blue tile roof with dormers, brick chimney, flower boxes, balcony with parasol, arched wooden door with lantern, porch, picket/wooden fence with stone pillars, round puffy cloud-like trees (smooth, scalloped clumps), hedges, red mailbox, bicycle.
+- ref5.png — cute rounded retro mini car (Honda N360 / Fiat 500 feel): two-tone (colour body + cream roof & bumpers), big round glowing headlights, chunky tyres with white hubcaps, roof rack with brown suitcase + rolled green sleeping mat + plant, colour variants cream/sage green/mustard yellow/red/powder blue.
+
+Overall: soft, rounded, bevelled, chunky, slightly oversized details, warm saturated pastels, NOT realistic and NOT faceted low-poly. Smooth shading, generous bevels, everything looks like a painted clay/vinyl toy.
+
+## Project facts
+- Project root: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor (Unity 6000.6, built-in pipeline). Do NOT run Unity; the lead agent does all Unity builds. Do NOT edit C# files; if you need an engine-side change, say so in your report.
+- Blender: python with bpy 5.2.2:  `D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/bpy-venv/Scripts/python.exe <script.py> -- <out dir> [ids...]`
+  Use the project root as out dir so outputs land straight in `Assets/...`. Each run takes ~30 s of startup. The venv has numpy but NOT PIL.
+- Art scripts: `Tools/art_scripts/art/` (cozylib.py mesh builder, make_*.py generators, render_lib.py / prev_*.py preview renderers, fbxinfo.py prints FBX contents: `python fbxinfo.py -- file.fbx`). Some scripts default to `/home/claude/...` paths – always pass the out dir and fix any hard-coded /home/claude paths you rely on.
+- Never name a script `inspect.py` (breaks bpy). The Bash tool's heredocs break on apostrophes: write scripts to files instead.
+- Export rules: props/buildings face +Y in Blender, export `axis_forward='-Z', axis_up='Y', bake_space_transform=True, apply_scale_options='FBX_SCALE_UNITS', colors_type='SRGB'`; characters the same without bake. Colour lives in the vertex-colour layer "Col" (sRGB). Material NAMES map to shared Unity materials (see `Assets/Sidney/Resources/sidney_materials.json` and `Assets/Sidney/Editor/SidneyAssets.cs`) or, for characters, to toy materials listed in `Assets/Sidney/Characters/characters.json`. The Unity shaders are `Sidney/Lit` (texture average colour × vertex colour, palette override, lift/saturation, warm rim) and `Sidney/Toy` (vertex-coloured toon). Read SidneyAssets.cs to see which material names get which shader and how vertex colour is used, so your colours come out right in game.
+- Keep existing file names, ids, object/node names, pivots and rough footprints unless your task says otherwise — the game code and town plan reference them.
+- Previews: render PNGs to `Reports/Sidney/art_preview/<your area>/` and LOOK at them (Read tool) — iterate until they really resemble the references. Compare side by side with the reference images. Aim for clearly better than the current assets (old previews / screenshots of the current game are in `Reports/Sidney/play_before/`).
+- Keep triangle counts sane (it's a whole town on an RX 580): character ≤ 12k tris, car ≤ 6k, house ≤ 8k, apartment ≤ 20k, tree ≤ 3k, small props ≤ 1.5k.
+- Other agents work in parallel on other asset areas (characters / vehicles+boats / buildings / nature+street props). Only touch your own scripts and outputs. If you extend cozylib.py, only ADD new functions (don't change existing behaviour) — or better, put shared helpers in your own new module.
+
+## Report back
+A short list: files written, ids added/changed, any metadata files, preview image paths, known issues, and anything the Unity side must change.

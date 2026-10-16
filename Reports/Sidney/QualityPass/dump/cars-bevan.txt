@@ -1,0 +1,102 @@
+R Sidney Game/Lived-in pass/Cottage polish/Doormat b=(-114.00, 0.71, -93.75) s=(1.00, 0.03, 0.60) mats=M_InteriorToy
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_2 b=(-115.33, 0.24, -88.58) s=(0.45, 0.13, 0.44) mats=M_LeafBlob
+R Sidney (town)/Street surface/Lane lines b=(-201.55, 0.07, 0.00) s=(326.90, 0.00, 320.14) mats=M_Zebra
+R Sidney Game/Lived-in pass/Cottage polish/furn_birdbath b=(-118.20, 0.71, -90.30) s=(0.64, 0.78, 0.63) mats=M_Stone,M_WaterStill
+R Sidney Game/Lived-in pass/Cottage polish/furn_rocking_chair b=(-111.00, 1.22, -93.75) s=(0.61, 1.02, 0.92) mats=M_WoodWarm,M_Upholstery,M_Quilt
+R Sidney (town)/Town chunks/Sidney_Home/Home_Wall_Right b=(-106.67, 2.15, -100.70) s=(0.27, 2.90, 11.02) mats=M_Siding,M_GlassClear,M_Trim,M_Interior,M_WoodWarm
+R Sidney Game/Lived-in pass/Cottage polish/furn_plant_tall b=(-115.44, 1.40, -93.53) s=(1.22, 1.41, 1.22) mats=M_Ceramic,M_ForestFloor,M_Leaves
+R Sidney Game/Lived-in pass/Cottage polish/furn_garden_bench b=(-109.38, 0.81, -90.10) s=(0.53, 0.97, 1.36) mats=M_WoodWarm
+R Sidney (town)/Street surface/Surface_3_1024_768 b=(-130.00, 0.06, -76.00) s=(59.00, 0.24, 64.00) mats=M_StreetPave
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_0 b=(-115.31, 0.27, -90.89) s=(0.42, 0.30, 0.42) mats=M_LeafBlob
+R Sidney (town)/Town chunks/Sidney_Home/Home_Floor b=(-111.80, 1.88, -99.09) s=(10.50, 3.45, 14.32) mats=M_ConcreteSmooth,M_Floor,M_WoodWarm,M_Stone,M_Trim,M_Emissive
+R Sidney Game/Mountains/Range mid b=(-120.00, 147.59, 0.00) s=(4200.00, 345.17, 4200.00) mats=M_Mountains
+R Sidney (town)/Street surface/Surface_1_1024_768 b=(-132.00, 0.06, -76.00) s=(64.00, 0.00, 64.00) mats=M_StreetRoad
+R Sidney Game/Your car/Meshy road-trip car/Wheel_RR/Wheel_RR_geometry b=(-122.53, 0.42, -84.90) s=(0.74, 0.72, 0.29) mats=roadtrip_0
+R Sidney Game/Lived-in pass/Cottage polish/Porch lantern glass b=(-114.95, 2.48, -94.18) s=(0.15, 0.30, 0.15) mats=M_InteriorGlow
+R Sidney Game/Lived-in pass/Cottage polish/furn_plant_tall b=(-112.56, 1.40, -93.56) s=(1.34, 1.41, 1.34) mats=M_Ceramic,M_ForestFloor,M_Leaves
+R Sidney Game/Lived-in pass/Cottage polish/Porch lantern b=(-113.05, 2.48, -94.21) s=(0.20, 0.38, 0.26) mats=M_InteriorToy
+R Sidney (town)/Street surface/Surface_2_1024_768 b=(-130.00, 0.13, -76.00) s=(59.50, 0.13, 64.00) mats=M_StreetKerb
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_1 b=(-115.30, 0.31, -89.75) s=(0.36, 0.37, 0.36) mats=M_LeafBlob
+R Sidney (town)/Cozy town/Taxi stands/Taxi stand home b=(-119.32, 1.70, -87.06) s=(3.02, 3.04, 0.64) mats=M_PaintedMetal,M_Paint,M_Wood,M_ConcreteSmooth,M_LeafBlob
+R Sidney Game/Your car/Meshy road-trip car/Wheel_FR/Wheel_FR_geometry b=(-120.46, 0.40, -84.90) s=(0.72, 0.68, 0.28) mats=roadtrip_0
+R Sidney Game/Mountains/Peaks far b=(-120.00, 315.85, 0.00) s=(7600.00, 681.70, 7600.00) mats=M_Mountains
+R Sidney Game/Streets/Zebra crossings b=(-202.00, 0.15, 0.00) s=(334.70, 0.12, 330.10) mats=M_Zebra
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_1 b=(-112.70, 0.31, -90.90) s=(0.30, 0.37, 0.30) mats=M_LeafBlob
+R Sidney Game/Lived-in pass/Cottage polish/Pendant bulb b=(-113.81, 2.67, -98.84) s=(0.14, 0.14, 0.14) mats=M_InteriorGlow
+R Sidney Game/Streets/Signal -95,-80/traffic_light b=(-104.57, 2.61, -84.77) s=(0.52, 4.86, 3.27) mats=M_PaintedMetal,M_Paint
+R Sidney (town)/Cozy town/Cozy buildings/cozy_shop_10 b=(-113.66, 6.11, -66.33) s=(9.64, 11.85, 14.13) mats=M_Plaster,M_Stone,M_Trim,M_Paint,M_ShopWindow,M_Metal,M_Canvas,M_PaintedMetal,M_LampGlow,M_LeafBlob,M_Wicker,M_Window,M_Wood
+R Sidney Game/Your car/Meshy road-trip car/Wheel_RL/Wheel_RL_geometry b=(-122.53, 0.41, -83.51) s=(0.76, 0.70, 0.29) mats=roadtrip_0
+R Sidney Game/Lived-in pass/Cottage polish/furn_side_table b=(-110.20, 1.05, -93.65) s=(0.50, 0.66, 0.50) mats=M_WoodWarm,M_Ceramic
+R Sidney (town)/Town chunks/Sidney_Home/Home_Wall_Front b=(-111.80, 2.15, -95.26) s=(10.40, 2.90, 0.29) mats=M_Siding,M_Trim,M_GlassClear,M_Interior,M_WoodWarm
+R Sidney (town)/Props/flowerbed_long b=(-108.20, 0.63, -91.90) s=(8.20, 0.95, 1.84) mats=M_Stone,M_ForestFloor,M_LeafBlob
+R Sidney Game/Mountains/Hills near b=(-120.00, 46.95, 0.00) s=(2160.00, 143.89, 2160.00) mats=M_Mountains
+R Sidney (town)/Props/street_tree b=(-110.67, 4.78, -88.48) s=(10.14, 9.27, 10.16) mats=M_Bark,M_LeafBlob
+R Sidney Game/Your car/Meshy road-trip car/roadtrip_OriginalMesh b=(-121.50, 1.08, -84.20) s=(3.50, 2.03, 1.82) mats=roadtrip_0
+R Sidney Game/Streets/Signal -95,-80/traffic_light/Lamp_Y b=(-104.67, 3.90, -83.45) s=(0.11, 0.24, 0.23) mats=M_CarLight
+R Sidney Game/Lived-in pass/Cottage polish/Porch lantern glass b=(-113.05, 2.48, -94.18) s=(0.15, 0.30, 0.15) mats=M_InteriorGlow
+R Meshy town expansion/Buddy/buddy_OriginalMesh b=(-108.00, 0.85, -89.50) s=(0.63, 0.90, 1.16) mats=buddy_0
+R Sidney (town)/Props/flowerbed_long b=(-112.95, 0.63, -91.52) s=(1.45, 0.95, 1.84) mats=M_Stone,M_ForestFloor,M_LeafBlob
+R Sidney (town)/Props/mailbox_post b=(-112.69, 0.85, -87.57) s=(0.29, 1.34, 0.46) mats=M_Wood,M_Paint
+R Sidney Game/Streets/Signal -95,-80/traffic_light/Lamp_R b=(-104.67, 4.24, -83.45) s=(0.11, 0.24, 0.23) mats=M_CarLight
+R Sidney Game/Lived-in pass/Cottage polish/Picture b=(-106.81, 2.25, -98.62) s=(0.05, 0.48, 0.62) mats=M_InteriorToy
+R Sidney (town)/Town chunks/Sidney_Home/Home_Wall_Left b=(-116.94, 2.15, -100.70) s=(0.27, 2.90, 11.02) mats=M_Siding,M_GlassClear,M_Trim,M_Interior,M_WoodWarm
+R Sidney Game/Lived-in pass/Cottage polish/furn_plant_small b=(-108.42, 0.99, -93.59) s=(0.60, 0.59, 0.60) mats=M_Ceramic,M_ForestFloor,M_Leaves
+R Sidney (town)/Street surface/Surface_1_1280_768 b=(-68.00, 0.06, -76.00) s=(64.00, 0.00, 64.00) mats=M_StreetRoad
+R Sidney (town)/Props/flowerbed_long b=(-117.38, 0.63, -91.90) s=(4.25, 0.95, 1.84) mats=M_Stone,M_ForestFloor,M_LeafBlob
+R Sidney Game/Lived-in pass/Cottage polish/Pendant b=(-113.81, 3.04, -98.84) s=(0.52, 0.72, 0.51) mats=M_InteriorToy
+R Sidney Game/Your car/Meshy road-trip car/Wheel_FL/Wheel_FL_geometry b=(-120.46, 0.40, -83.50) s=(0.74, 0.69, 0.28) mats=roadtrip_0
+R Sidney Game/Lived-in pass/Cottage polish/furn_rocking_chair b=(-109.40, 1.22, -93.75) s=(0.61, 1.02, 0.92) mats=M_WoodWarm,M_Upholstery,M_Quilt
+R Sidney Game/Lived-in pass/Cottage polish/Porch lantern b=(-114.95, 2.48, -94.21) s=(0.20, 0.38, 0.26) mats=M_InteriorToy
+R Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) mats=M_Asphalt_Solid,M_RoadPaint,M_Concrete_Solid,M_ConcreteSmooth_Solid,M_Grass_Solid,M_Pavers_Solid,M_Trim_Solid,M_Wood_Solid,M_ForestFloor_Solid,M_Rock_Solid,M_Sand_Solid,M_WetSand_Solid,M_Stone_Solid
+R Sidney Game/Lived-in pass/Cottage polish/Pendant bulb b=(-109.54, 2.67, -99.37) s=(0.14, 0.14, 0.14) mats=M_InteriorGlow
+R Sidney (town)/Town chunks/Sidney_Home/Home_Roof b=(-111.80, 5.51, -99.66) s=(11.10, 4.66, 14.09) mats=M_RoofAsphalt,M_Trim,M_Shingle,M_Interior,M_WoodWarm,M_RedBrick,M_ConcreteSmooth
+R Sidney Game/Lived-in pass/Your cottage (marker)/Door marker b=(-114.00, 3.60, -93.70) s=(0.68, 0.68, 0.00) mats=M_Marker_Home
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_2 b=(-112.73, 0.24, -89.73) s=(0.44, 0.13, 0.42) mats=M_LeafBlob
+R Sidney (town)/Town chunks/Sidney_-1_-1/Buildings_-1_-1 b=(-75.25, 9.35, -65.99) s=(101.49, 18.40, 110.38) mats=M_PaintedMetal_Solid,M_ShopWindow,M_Cobble_Solid,M_Trim_Solid,M_BoardBatten_Solid,M_Sign_Solid,M_Canvas_Solid,M_Window,M_RoofFlat_Solid,M_Floor_Solid,M_Interior_Solid,M_Metal_Solid,M_Shingle_Solid,M_RoofAsphalt_Solid,M_ConcreteSmooth_Solid,M_Wood_Solid,M_Brick_Solid,M_GlassClear,M_Plaster_Solid,M_RoofMetal_Solid,M_Stone_Solid
+R Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.97, -73.25) s=(336.00, 2.02, 156.50) mats=M_RoadPaint,M_Asphalt_Solid,M_Concrete_Solid,M_ConcreteSmooth_Solid,M_Grass_Solid,M_Trim_Solid,M_Wood_Solid,M_ForestFloor_Solid,M_Leaves,M_Pavers_Solid
+R Sidney (town)/Town chunks/Sidney_Land_-1_-1/Land_-1_-1 b=(-240.00, -3.02, -250.00) s=(480.00, 15.40, 480.00) mats=M_Grass
+R Sidney Game/Garden dressing/Meadow tufts/Meadow_-2_-2_37 b=(-95.84, 0.38, -108.05) s=(63.71, 0.54, 40.06) mats=M_LeafBlob
+R Sidney (town)/Props/shrub b=(-105.99, 0.70, -94.73) s=(2.33, 1.10, 2.35) mats=M_LeafBlob
+R Sidney Game/Lived-in pass/Cottage polish/Pendant b=(-109.54, 3.04, -99.37) s=(0.52, 0.72, 0.51) mats=M_InteriorToy
+R Sidney Game/Lived-in pass/Cottage polish/flower_clump_0 b=(-112.69, 0.27, -88.59) s=(0.39, 0.30, 0.40) mats=M_LeafBlob
+R Sidney Game/Lived-in pass/Cottage polish/Picture b=(-109.60, 2.25, -95.41) s=(0.62, 0.48, 0.05) mats=M_InteriorToy
+R Sidney Game/Streets/Signal -95,-80/traffic_light/Lamp_G b=(-104.67, 3.56, -83.45) s=(0.11, 0.24, 0.23) mats=M_CarLight
+R Sidney Game/Townsfolk/folk_10/folk_10_Mesh_LOD1 b=(-118.01, 0.86, -74.48) s=(0.98, 1.54, 0.62) mats=CH_Skin_folk_10,CH_Face,CH_Hair_folk_10,CH_Cloth_folk_10_bottom,CH_Cloth_folk_10_top,CH_Acc_folk_10,CH_Shoe_folk_10
+R Player/hero_girl/hero_girl_Mesh b=(-114.00, 1.46, -92.29) s=(0.98, 1.51, 0.84) mats=CH_Skin_hero_girl,CH_Face,CH_Hair_hero_girl,CH_Acc_hero_girl,CH_Cloth_hero_girl_bottom,CH_Cloth_hero_girl_top,CH_Shoe_hero_girl
+R Sidney Game/Townsfolk/folk_10/folk_10_Mesh b=(-118.01, 0.85, -74.48) s=(0.98, 1.53, 0.62) mats=CH_Skin_folk_10,CH_Face,CH_Hair_folk_10,CH_Cloth_folk_10_bottom,CH_Cloth_folk_10_top,CH_Acc_folk_10,CH_Shoe_folk_10
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_rocking_chair b=(-111.00, 1.22, -93.75) s=(0.93, 1.03, 0.92) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-114.00, 0.29, -92.41) s=(1.60, 0.28, 0.32) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-111.80, 0.43, -100.70) s=(10.40, 0.55, 11.00) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-114.00, 0.22, -92.09) s=(1.60, 0.14, 0.32) layer=0
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_side_table b=(-110.20, 1.04, -93.65) s=(0.50, 0.68, 0.50) layer=0
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_birdbath b=(-118.20, 0.71, -90.30) s=(0.64, 0.78, 0.63) layer=0
+C BoxCollider Sidney (town)/Props/flowerbed_long b=(-112.95, 0.40, -91.52) s=(1.43, 0.50, 1.74) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-106.69, 2.15, -100.70) s=(0.18, 2.90, 11.00) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-109.88, 1.20, -93.15) s=(5.65, 1.00, 0.12) layer=0
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_plant_tall b=(-112.56, 1.40, -93.56) s=(1.34, 1.41, 1.55) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-116.91, 2.15, -100.70) s=(0.18, 2.90, 11.00) layer=0
+C BoxCollider Sidney (town)/Props/flowerbed_long b=(-117.38, 0.40, -91.90) s=(4.20, 0.50, 1.74) layer=0
+C BoxCollider Sidney Game/Your car b=(-121.50, 1.07, -84.20) s=(3.50, 2.03, 1.83) layer=2
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_rocking_chair b=(-109.40, 1.22, -93.75) s=(0.61, 1.03, 1.09) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-115.78, 2.15, -95.29) s=(2.45, 2.90, 0.18) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-114.00, 0.36, -92.73) s=(1.60, 0.41, 0.32) layer=0
+C BoxCollider Sidney (town)/Cozy town/Taxi stands/Taxi bench collider b=(-118.56, 0.60, -87.08) s=(1.55, 0.84, 0.62) layer=0
+C BoxCollider Sidney (town)/Props/flowerbed_long b=(-108.20, 0.40, -91.90) s=(8.10, 0.50, 1.74) layer=0
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_plant_tall b=(-115.44, 1.40, -93.53) s=(1.22, 1.41, 1.72) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-115.93, 1.20, -93.15) s=(1.25, 1.00, 0.12) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-110.03, 2.15, -95.29) s=(6.85, 2.90, 0.18) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-111.80, 0.43, -94.05) s=(10.40, 0.55, 2.30) layer=0
+C BoxCollider Sidney Game/Lived-in pass/Cottage polish/furn_garden_bench b=(-109.38, 0.80, -90.10) s=(0.53, 0.97, 1.36) layer=0
+C CapsuleCollider Sidney (town)/Props/mailbox_post b=(-112.70, 0.78, -87.60) s=(0.36, 1.20, 0.36) layer=0
+C CapsuleCollider Sidney Game/Townsfolk/folk_10 b=(-118.01, 0.94, -74.50) s=(0.50, 1.50, 0.50) layer=0
+C CapsuleCollider Sidney Game/Streets/Signal -95,-80/traffic_light b=(-104.50, 2.58, -86.20) s=(0.28, 4.80, 0.28) layer=0
+C CapsuleCollider Sidney (town)/Props/street_tree b=(-110.62, 3.08, -88.50) s=(0.75, 5.86, 0.75) layer=0
+C CapsuleCollider Sidney (town)/Cozy town/Taxi stands/Taxi stand home b=(-119.96, 1.48, -87.02) s=(0.30, 2.60, 0.30) layer=0
+C CharacterController Player b=(-114.00, 1.67, -92.30) s=(0.60, 1.70, 0.60) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_1_1280_768 b=(-68.00, 0.06, -76.00) s=(64.00, 0.00, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.97, -73.25) s=(336.00, 2.02, 156.50) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_2_1024_768 b=(-130.00, 0.13, -76.00) s=(59.50, 0.13, 64.00) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_1_1024_768 b=(-132.00, 0.06, -76.00) s=(64.00, 0.00, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_3_1024_768 b=(-130.00, 0.06, -76.00) s=(59.00, 0.24, 64.00) layer=0
+C MeshCollider Sidney (town)/Cozy town/Cozy buildings/cozy_shop_10 b=(-113.66, 6.11, -66.33) s=(9.64, 11.85, 14.13) layer=0

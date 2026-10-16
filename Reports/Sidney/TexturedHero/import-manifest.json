@@ -1,0 +1,30 @@
+{
+  "source": "ArtSource\\ImportedHero\\MeshyOriginal\\Meshy_AI_Little_Trailblazer_1015201023_texture.fbx",
+  "sha256": "cafbf8a97bf9623e2ae7a8f5a629d07bfd4e80a4adb66efe2e3e1ebed24468d9",
+  "vertices": 7906,
+  "polygons": 15223,
+  "uv_loops_preserved": 45669,
+  "materials": [
+    "Alex_MeshyOriginal"
+  ],
+  "added_eye_meshes": 0,
+  "bones": 22,
+  "textures": {
+    "basecolor": {
+      "file": "alex_basecolor.png",
+      "sha256": "a19c0e9517f89fbe34a4e4111cce075dd3a06a7b1b6ba2c3df04a91bbfa4d5d0"
+    },
+    "normal": {
+      "file": "alex_normal.png",
+      "sha256": "0a2e9cabf70c6fd85d7d02cd866a6c39cc9ee6e12f0e8de44e250a95c974ebc6"
+    },
+    "roughness": {
+      "file": "alex_roughness.png",
+      "sha256": "edea8b88449a8bde59298e828c360ae1cb1adb785c4dfff051b8d3155bf0ef8d"
+    },
+    "metallic": {
+      "file": "alex_metallic.png",
+      "sha256": "359661849304e1ac337687c6464ff9c218771f89cf5498822f75f81a129fd0c6"
+    }
+  }
+}

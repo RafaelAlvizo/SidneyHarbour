@@ -1,0 +1,2 @@
+Solid architectural surfaces: 54 renderers, 31 opaque materials; front/back lighting and shadows enabled.
+Placement checked 1052; grounded 240; moved clear of roads/doors/solids 152; review 0.

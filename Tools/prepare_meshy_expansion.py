@@ -204,27 +204,80 @@ def paint_mask(obj, name, height):
             else: mask=float(b>r*1.18 and g>r*1.10)
             color.data[li].color=(mask,mask,mask,1)
 
+# Wheel axles of the 3.5 m long export (+Y forward in Blender): circle fits of the tread at four depths
+# agree within 3 mm, and the tyre runs from |x| .58 to .84. (The earlier pivots at y 1.04/-1.02, z .335
+# were 3-7 cm off the axle, so the wheels wobbled as they spun.)
+AXLES={'F':(1.089,.3155),'R':(-.9375,.315)};WHEEL_X=.71
+
 def wheels(obj):
-    # The four wheels are cut out of the supplied mesh, with their original UVs.
-    # Coordinates are fitted to the 3.5 m long export, +Y is forward in Blender.
+    # The four whole wheels (tyre, both rims and hubcaps) are cut out of the full-resolution export, with their
+    # original UVs, before decimation. Tyre and wheel arch are one welded surface, but each wheel is a solid of
+    # revolution: its (|x|, r) profile is taken from the lower wedge, where nothing else is near the tyre, and
+    # every face whose corners all lie on that profile belongs to the wheel. Arch, sill and floor never touch
+    # the profile; a wider centroid cut on the decimated mesh dragged arch panels into the spinning wheel.
+    mesh=obj.data;co=np.empty(len(mesh.vertices)*3,np.float32);mesh.vertices.foreach_get('co',co);co=co.reshape(-1,3)
+    tris=np.empty(len(mesh.loops),np.int32);mesh.loops.foreach_get('vertex_index',tris)
+    if len(mesh.loops)!=3*len(mesh.polygons): raise RuntimeError('Wheel separation expects a triangulated export')
+    tris=tris.reshape(-1,3);on=np.zeros(len(co),bool);cell=.003
+    normal=np.empty(len(mesh.polygons)*3,np.float32);mesh.polygons.foreach_get('normal',normal);normal=normal.reshape(-1,3)
+    centre=co[tris].mean(1);flat=np.zeros(len(tris),bool)
+    for sx in (-1,1):
+        for cy,cz in AXLES.values():
+            # .53: the axle rod and the tip of the inner hub dome stay with the body, so a steered wheel does not
+            # swing a stub of axle about under the car.
+            ax=co[:,0]*sx;r=np.hypot(co[:,1]-cy,co[:,2]-cz);angle=np.degrees(np.arctan2(co[:,2]-cz,co[:,1]-cy))
+            # The tread is up to 1.5 cm out of round: measure its groove-bottom radius per 10 degrees and compare
+            # every angle to the lower wedge (rims and hubs, below r .18, are round and are not corrected).
+            band=(ax>.64)&(ax<.78)&(r>.27)&(r<.35);sector=((angle+180)//10).astype(int)%36
+            groove=np.array([np.percentile(r[band&(sector==i)],10) for i in range(36)])
+            groove=(np.roll(groove,1)+groove+np.roll(groove,-1))/3;at=np.arange(36)*10-175
+            shift=np.interp(angle,np.r_[at-360,at,at+360],np.tile(groove,3))-np.median(groove[2:16])
+            r=r-shift*np.clip((r-.18)/.07,0,1)
+            near=(ax>.53)&(ax<.95)&(r<.40);ix=np.clip(((ax-.45)/cell).astype(int),0,199);ir=np.clip((r/cell).astype(int),0,149)
+            profile=np.zeros((200,150),bool);free=near&(angle>-160)&(angle<-20);profile[ix[free],ir[free]]=True
+            grown=profile.copy()
+            for a in range(-2,3):
+                for b in range(-2,3):grown|=np.roll(np.roll(profile,a,0),b,1)
+            on|=near&grown[ix,ir]
+            # The floor sheet runs at axle height beside the inner rim, inside the profile. Unlike the wheel, it is
+            # not a surface of revolution: there its normal points around the axle instead of across it.
+            dy=centre[:,1]-cy;dz=centre[:,2]-cz;rc=np.hypot(dy,dz)
+            around=np.abs(normal[:,2]*dy-normal[:,1]*dz)/np.maximum(rc,1e-6)
+            # (Tread blocks also have faces pointing around the axle, so the test stops below the tread.)
+            inboard=centre[:,0]*sx;flat|=(inboard>.45)&((inboard<.575)|((inboard<.62)&(rc<.27)))&(rc>.04)&(rc<.40)&(around>.7)
+    selected=on[tris].all(1)&~flat
+    # Keep only the four wheel-sized pieces: stray slivers of hub or arch that touch a profile stay with the body.
+    label=np.arange(len(co));pairs=np.r_[tris[selected][:,[0,1]],tris[selected][:,[1,2]]]
+    while True:
+        low=np.minimum(label[pairs[:,0]],label[pairs[:,1]]);new=label.copy()
+        np.minimum.at(new,pairs[:,0],low);np.minimum.at(new,pairs[:,1],low);new=new[new]
+        if np.array_equal(new,label):break
+        label=new
+    piece=np.where(selected,label[tris[:,0]],-1);ids,counts=np.unique(piece[selected],return_counts=True)
+    biggest=ids[np.argsort(-counts)[:4]];selected&=np.isin(piece,biggest)
+    if sorted(counts)[-4]<20000: raise RuntimeError('Wheel separation found fewer than four wheels')
+    # Vertex and edge selection must follow the faces exactly, or the separated wheels take loose body vertices.
+    vsel=np.zeros(len(co),bool);vsel[tris[selected].ravel()]=True
+    edges=np.empty(len(mesh.edges)*2,np.int32);mesh.edges.foreach_get('vertices',edges);edges=edges.reshape(-1,2)
+    activate(obj);bpy.context.tool_settings.mesh_select_mode=(False,False,True)
+    mesh.vertices.foreach_set('select',vsel);mesh.edges.foreach_set('select',vsel[edges].all(1));mesh.polygons.foreach_set('select',selected)
+    bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.separate(type='SELECTED');bpy.ops.object.mode_set(mode='OBJECT')
+    cut=[o for o in bpy.context.selected_objects if o!=obj]
+    if len(cut)!=1: raise RuntimeError('Wheel separation failed')
+    activate(cut[0]);bpy.ops.object.mode_set(mode='EDIT');bpy.ops.mesh.select_all(action='SELECT');bpy.ops.mesh.separate(type='LOOSE');bpy.ops.object.mode_set(mode='OBJECT')
     parts=[]
-    for side,x in [('L',-.77),('R',.77)]:
-        for end,y in [('F',1.04),('R',-1.02)]:
-            activate(obj); bpy.context.tool_settings.mesh_select_mode=(False,False,True)
-            for p in obj.data.polygons:
-                c=p.center
-                # Only the outer half of each tyre can be cut cleanly: the export welds tyre and wheel arch into
-                # one surface (2 islands in 1.18M faces, no radial gap between tread and arch at 34-42 cm), so the
-                # inner tyre half stays with the body. A wider cut drags arch panels into the spinning wheel.
-                p.select=(abs(c.x)>.66 and c.x*x>0 and (c.y-y)**2+(c.z-.335)**2<.355**2)
-            bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='SELECTED'); bpy.ops.object.mode_set(mode='OBJECT')
-            found=[o for o in bpy.context.selected_objects if o!=obj]
-            if len(found)!=1: raise RuntimeError('Wheel separation failed: '+side+end)
-            wheel=found[0];wheel.name='Wheel_'+end+side
-            pivot=Vector((x,y,.335))
-            for v in wheel.data.vertices: v.co-=pivot
-            wheel.location=pivot;parts.append(wheel)
-    return parts
+    for o in list(bpy.context.selected_objects):
+        if len(o.data.polygons)>1000:parts.append(o)
+        else:bpy.data.objects.remove(o,do_unlink=True)  # a stray edge between two wheel vertices
+    if len(parts)!=4: raise RuntimeError('Wheel separation gave %d pieces'%len(parts))
+    for wheel in parts:
+        c=sum((v.co for v in wheel.data.vertices),Vector())/len(wheel.data.vertices)
+        side='L' if c.x<0 else 'R';end='F' if c.y>0 else 'R'
+        wheel.name='Wheel_'+end+side
+        pivot=Vector(((-1 if side=='L' else 1)*WHEEL_X,*AXLES[end]))
+        for v in wheel.data.vertices: v.co-=pivot
+        wheel.location=pivot
+    return sorted(parts,key=lambda o:o.name)
 
 def render(name, meshes, suffix='-prepared', view=None):
     lo,hi=bounds(meshes);center=(lo+hi)/2;size=max(hi-lo)
@@ -262,6 +315,9 @@ for name,match,size,budget in SPECS:
     origin=Vector(((lo.x+hi.x)/2,(lo.y+hi.y)/2,lo.z))
     for o in meshes:
         for v in o.data.vertices: v.co=(v.co-origin)*scale
+    # The wheels are cut at source resolution, then body and wheels are decimated by the same ratio.
+    if name=='roadtrip':meshes+=wheels(meshes[0])
+    for o in meshes:
         if budget:
             activate(o);mod=o.modifiers.new('Game mesh','DECIMATE');mod.ratio=min(1,budget/initial)
             mod.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier=mod.name)
@@ -276,7 +332,8 @@ for name,match,size,budget in SPECS:
         packed=bpy.data.images.new('Metallic smoothness',*metal.size,alpha=True);packed.colorspace_settings.name='Non-Color'
         packed.pixels.foreach_set(pixels.ravel());packed.filepath_raw=str(out/(name+'_metallic_smoothness.png'));packed.file_format='PNG';packed.save()
         for o in meshes:
-            o.name=name+'_OriginalMesh';o.data.materials[0].name=name+'_Original'
+            if not o.name.startswith('Wheel_'):o.name=name+'_OriginalMesh'
+            o.data.materials[0].name=name+'_Original'
             if name in ['roadtrip','harborboat']:paint_mask(o,name,(hi.z-lo.z)*scale)
     else:
         palette=[('plaster',(.84,.72,.53)),('roof',(.14,.30,.31)),('wood',(.32,.16,.07)),('stone',(.44,.47,.42)),('garden',(.24,.43,.16)),('flowers',(.70,.30,.33))]
@@ -297,7 +354,6 @@ for name,match,size,budget in SPECS:
     arm=None
     if not budget:arm=rig(meshes[0],name,size)
     if name=='buddy':arm=dog_rig(meshes[0])
-    if name=='roadtrip':meshes+=wheels(meshes[0])
     if name=='harborboat':
         # Waterline, not the lowest point of the keel, is the scene origin.
         for o in meshes:

@@ -1,0 +1,16 @@
+shot 01-beacon-to-roundabout
+shot 02-beacon-mid
+shot 03-waterfront-aerial
+shot 13-plaza-night
+shot 04-wharf-walk
+shot 05-park-bandshell
+shot 06-promenade-cove
+shot 07-bevan-houses
+shot 08-from-sea
+shot 09-beacon-dusk
+shot 10-beacon-night
+shot 11-marina
+shot 12-town-aerial
+shot 14-home-front
+shot 15-bevan-street
+OK

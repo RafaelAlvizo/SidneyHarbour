@@ -1,0 +1,456 @@
+{
+    "version": 2,
+    "coins": 150,
+    "day": 1,
+    "minutes": 840.6332397460938,
+    "position": {
+        "x": -20.0,
+        "y": 0.06999994814395905,
+        "z": 6.0
+    },
+    "yaw": 260.0,
+    "hasPosition": true,
+    "carPos": {
+        "x": -278.296875,
+        "y": 0.05999999865889549,
+        "z": -2.5999999046325684
+    },
+    "carYaw": 90.0,
+    "hasCar": true,
+    "inCar": false,
+    "inventory": [
+        {
+            "id": "fabric_cream",
+            "count": 1
+        },
+        {
+            "id": "thread",
+            "count": 3
+        },
+        {
+            "id": "seeds_sweetpea",
+            "count": 3
+        },
+        {
+            "id": "seeds_lettuce",
+            "count": 3
+        },
+        {
+            "id": "furn_armchair_mustard",
+            "count": 1
+        },
+        {
+            "id": "furn_plant_tall",
+            "count": 1
+        },
+        {
+            "id": "fabric_sea",
+            "count": 2
+        },
+        {
+            "id": "fabric_navy",
+            "count": 2
+        }
+    ],
+    "home": [
+        {
+            "uid": "d1ce3e6db79747bdb140df493247ce25",
+            "item": "furn_sofa",
+            "x": -110.19999694824219,
+            "y": 0.699999988079071,
+            "z": -99.4000015258789,
+            "yaw": 0.0
+        },
+        {
+            "uid": "253dac4e9cad477b8cc270b121d8c8b1",
+            "item": "furn_armchair",
+            "x": -107.80000305175781,
+            "y": 0.699999988079071,
+            "z": -97.5999984741211,
+            "yaw": -110.0
+        },
+        {
+            "uid": "f939b2e54e7a45f184bed6468ee89014",
+            "item": "furn_coffee_table",
+            "x": -110.19999694824219,
+            "y": 0.699999988079071,
+            "z": -97.9000015258789,
+            "yaw": 0.0
+        },
+        {
+            "uid": "d72cb59e48b5413c975d3b51aa741692",
+            "item": "furn_rug_round",
+            "x": -110.19999694824219,
+            "y": 0.699999988079071,
+            "z": -98.0,
+            "yaw": 0.0
+        },
+        {
+            "uid": "350262eded5348309fc8fe27cae4d045",
+            "item": "furn_floor_lamp",
+            "x": -107.9000015258789,
+            "y": 0.699999988079071,
+            "z": -99.80000305175781,
+            "yaw": 0.0
+        },
+        {
+            "uid": "35cc29e7b8714ea3a86e745f57829400",
+            "item": "furn_bookshelf",
+            "x": -115.0,
+            "y": 0.699999988079071,
+            "z": -95.6500015258789,
+            "yaw": 180.0
+        },
+        {
+            "uid": "bdb15abd3cb64a9e929c24f629beb51a",
+            "item": "furn_wood_stove",
+            "x": -107.25,
+            "y": 0.699999988079071,
+            "z": -100.80000305175781,
+            "yaw": -90.0
+        },
+        {
+            "uid": "666da425ab674baf9fb4d663d25bc2fe",
+            "item": "furn_plant_tall",
+            "x": -116.30000305175781,
+            "y": 0.699999988079071,
+            "z": -100.0,
+            "yaw": 0.0
+        },
+        {
+            "uid": "dcef2b0249ce4a28bc8e0defba56e091",
+            "item": "furn_sewing_table",
+            "x": -115.19999694824219,
+            "y": 0.699999988079071,
+            "z": -97.80000305175781,
+            "yaw": 90.0
+        },
+        {
+            "uid": "a0e3d269b41f4010ac5db3a7c51aefa6",
+            "item": "furn_chair",
+            "x": -114.30000305175781,
+            "y": 0.699999988079071,
+            "z": -97.80000305175781,
+            "yaw": -90.0
+        },
+        {
+            "uid": "0f5f0c22eb77487ba71a386b274e3213",
+            "item": "furn_bed_double",
+            "x": -114.80000305175781,
+            "y": 0.699999988079071,
+            "z": -104.80000305175781,
+            "yaw": 0.0
+        },
+        {
+            "uid": "f0dc1b164eee4545987b794016597211",
+            "item": "furn_nightstand",
+            "x": -116.4000015258789,
+            "y": 0.699999988079071,
+            "z": -105.5,
+            "yaw": 0.0
+        },
+        {
+            "uid": "ee5a1428bf7f4beabc896de7e23a7405",
+            "item": "furn_dresser",
+            "x": -113.0999984741211,
+            "y": 0.699999988079071,
+            "z": -105.0999984741211,
+            "yaw": -90.0
+        },
+        {
+            "uid": "c34fa07ed37c4182ab9da37953d5c5d2",
+            "item": "furn_rug_rect",
+            "x": -114.80000305175781,
+            "y": 0.699999988079071,
+            "z": -103.30000305175781,
+            "yaw": 0.0
+        },
+        {
+            "uid": "1d2c1539598b471685818ade0485e559",
+            "item": "furn_quilt_rack",
+            "x": -116.30000305175781,
+            "y": 0.699999988079071,
+            "z": -101.80000305175781,
+            "yaw": 90.0
+        },
+        {
+            "uid": "d1f410f05e834d259171d7ea5bbfef60",
+            "item": "furn_kitchen_counter",
+            "x": -110.19999694824219,
+            "y": 0.699999988079071,
+            "z": -105.6500015258789,
+            "yaw": 0.0
+        },
+        {
+            "uid": "5a3d9ae912d843adbca0997331ff697f",
+            "item": "furn_stove",
+            "x": -108.5999984741211,
+            "y": 0.699999988079071,
+            "z": -105.6500015258789,
+            "yaw": 0.0
+        },
+        {
+            "uid": "77c92b9728d24988a3fc1a1998561e6e",
+            "item": "furn_fridge",
+            "x": -107.30000305175781,
+            "y": 0.699999988079071,
+            "z": -105.5999984741211,
+            "yaw": 0.0
+        },
+        {
+            "uid": "54fdf87005c848549d3ecfdcdec51dfe",
+            "item": "furn_dining_table",
+            "x": -109.4000015258789,
+            "y": 0.699999988079071,
+            "z": -102.4000015258789,
+            "yaw": 0.0
+        },
+        {
+            "uid": "f1b922ec7a2d4683a5b382990e807c9c",
+            "item": "furn_chair",
+            "x": -110.19999694824219,
+            "y": 0.699999988079071,
+            "z": -102.4000015258789,
+            "yaw": 90.0
+        },
+        {
+            "uid": "c6898fd74d794dddbc2b3c2f783a1d89",
+            "item": "furn_chair",
+            "x": -108.5999984741211,
+            "y": 0.699999988079071,
+            "z": -102.4000015258789,
+            "yaw": -90.0
+        },
+        {
+            "uid": "fe1aba41c2124f45bb32a72fcc245325",
+            "item": "furn_wall_art",
+            "x": -115.5,
+            "y": 0.699999988079071,
+            "z": -100.62000274658203,
+            "yaw": 0.0
+        },
+        {
+            "uid": "cb3c57be7cc6415c808b7f12f8a8463c",
+            "item": "furn_plant_small",
+            "x": -110.80000305175781,
+            "y": 0.699999988079071,
+            "z": -105.6500015258789,
+            "yaw": 0.0
+        }
+    ],
+    "friends": [
+        {
+            "id": "cedar",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "tom",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "bea",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "nora",
+            "points": 30,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": true
+        },
+        {
+            "id": "maggie",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "priya",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "hal",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "daniel",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "june",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "walter",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "poppy",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "evelyn",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "grace",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "finn",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "hazel",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        },
+        {
+            "id": "rosa",
+            "points": 0,
+            "lastTalk": -1,
+            "lastGift": -1,
+            "met": false
+        }
+    ],
+    "quests": [],
+    "garden": [
+        {
+            "index": 0,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        },
+        {
+            "index": 1,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        },
+        {
+            "index": 2,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        },
+        {
+            "index": 3,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        },
+        {
+            "index": 4,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        },
+        {
+            "index": 5,
+            "crop": "",
+            "planted": -1,
+            "watered": -1,
+            "growth": 0
+        }
+    ],
+    "flags": [
+        "home_seeded",
+        "read_letter",
+        "cozy_init"
+    ],
+    "journal": [],
+    "quiltsMade": 0,
+    "fishCaught": 0,
+    "coffeesServed": 0,
+    "dishesWashed": 0,
+    "flowersArranged": 0,
+    "thimblesFound": 0,
+    "weather": 0,
+    "weatherChoice": 0,
+    "look": {
+        "hair": 0,
+        "skin": 1,
+        "hero": 1,
+        "hairColor": {
+            "r": 0.3700000047683716,
+            "g": 0.23000000417232513,
+            "b": 0.15000000596046448,
+            "a": 1.0
+        },
+        "top": {
+            "r": 0.8999999761581421,
+            "g": 0.8700000047683716,
+            "b": 0.8100000023841858,
+            "a": 1.0
+        },
+        "bottom": {
+            "r": 0.23999999463558197,
+            "g": 0.30000001192092896,
+            "b": 0.38999998569488525,
+            "a": 1.0
+        },
+        "shoes": {
+            "r": 0.41999998688697815,
+            "g": 0.28999999165534973,
+            "b": 0.20000000298023224,
+            "a": 1.0
+        }
+    },
+    "wallTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "floorTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "cozyStars": 5
+}

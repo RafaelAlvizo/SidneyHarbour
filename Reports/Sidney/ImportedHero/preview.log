@@ -1,0 +1,7 @@
+00:02.765  blend            | Read blend: "D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\ArtSource\ImportedHero\Alex-rigged.blend"
+Alex_Eye 362 [('Basis', 1.0), ('SidneyBlink', 1.0)]
+Alex_Eye.001 362 [('Basis', 1.0), ('SidneyBlink', 1.0)]
+Alex_Highlight 362 [('Basis', 1.0), ('SidneyBlink', 1.0)]
+Alex_Highlight.001 362 [('Basis', 1.0), ('SidneyBlink', 1.0)]
+Alex_ImportedMesh 46232 [('Basis', 1.0), ('SidneyBlink', 1.0)]
+00:05.015  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\ImportedHero\current-front.png'

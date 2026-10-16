@@ -1,0 +1,23 @@
+R Sidney Game/Mountains/Hills near b=(-120.00, 46.95, 0.00) s=(2160.00, 143.89, 2160.00) mats=M_Mountains
+R Sidney Game/Streets/Zebra crossings b=(-202.00, 0.15, 0.00) s=(334.70, 0.12, 330.10) mats=M_Zebra
+R Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) mats=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Rock,M_Sand,M_WetSand,M_Stone
+R Sidney (town)/Street surface/Surface_3_1024_1024 b=(-130.00, 0.06, -12.00) s=(59.00, 0.24, 64.00) mats=M_StreetPave
+R Sidney (town)/Town chunks/Sidney_Land_-1_-1/Land_-1_-1 b=(-240.00, -3.02, -250.00) s=(480.00, 15.40, 480.00) mats=M_Grass
+R Sidney (town)/Cozy town/Taxi stands/Taxi stand beacon b=(-99.36, 1.58, -12.64) s=(3.02, 3.04, 0.64) mats=M_PaintedMetal,M_Paint,M_Wood,M_ConcreteSmooth,M_LeafBlob
+R Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) mats=M_Asphalt,M_RoadPaint,M_Cobble,M_ConcreteSmooth,M_Stone,M_ForestFloor,M_Concrete,M_Grass,M_Trim,M_Wood,M_Leaves,M_Rock,M_Pavers
+R Sidney (town)/Street surface/Surface_1_1024_1024 b=(-132.00, 0.06, -12.00) s=(64.00, 0.00, 64.00) mats=M_StreetRoad
+R Sidney Game/Mountains/Range mid b=(-120.00, 147.59, 0.00) s=(4200.00, 345.17, 4200.00) mats=M_Mountains
+R Sidney (town)/Town chunks/Sidney_-1_-1/Buildings_-1_-1 b=(-75.25, 9.35, -65.99) s=(101.49, 18.40, 110.38) mats=M_PaintedMetal,M_ShopWindow,M_Cobble,M_Trim,M_BoardBatten,M_Sign,M_Canvas,M_Window,M_RoofFlat,M_Floor,M_Interior,M_Metal,M_Shingle,M_RoofAsphalt,M_ConcreteSmooth,M_Wood,M_Brick,M_GlassClear,M_Plaster,M_RoofMetal,M_Stone
+R Sidney (town)/Street surface/Surface_1_1280_1024 b=(-68.25, 0.00, -12.00) s=(63.50, 0.12, 64.00) mats=M_StreetRoad
+R Sidney (town)/Street surface/Surface_2_1024_1024 b=(-130.00, 0.13, -12.00) s=(59.50, 0.13, 64.00) mats=M_StreetKerb
+R Sidney (town)/Street surface/Lane lines b=(-201.55, 0.07, 0.00) s=(326.90, 0.00, 320.14) mats=M_Zebra
+R Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.98, -73.25) s=(336.00, 2.01, 156.50) mats=M_RoadPaint,M_Asphalt,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers
+R Sidney Game/Mountains/Peaks far b=(-120.00, 315.85, 0.00) s=(7600.00, 681.70, 7600.00) mats=M_Mountains
+C CapsuleCollider Sidney (town)/Cozy town/Taxi stands/Taxi stand beacon b=(-100.00, 1.36, -12.60) s=(0.30, 2.60, 0.30) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_1_1024_1024 b=(-132.00, 0.06, -12.00) s=(64.00, 0.00, 64.00) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_2_1024_1024 b=(-130.00, 0.13, -12.00) s=(59.50, 0.13, 64.00) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_1_1280_1024 b=(-68.25, 0.00, -12.00) s=(63.50, 0.12, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.98, -73.25) s=(336.00, 2.01, 156.50) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_3_1024_1024 b=(-130.00, 0.06, -12.00) s=(59.00, 0.24, 64.00) layer=0

@@ -1,0 +1,5 @@
+posed 173 humanoids with Walk_Loop at 1
+posed 173 humanoids with Walk_Loop at 1
+shot pose-front
+shot pose-side
+OK

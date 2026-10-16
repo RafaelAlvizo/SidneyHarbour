@@ -1,0 +1,37 @@
+
+7-Zip 26.04 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-05
+
+Scanning the drive:
+15 folders, 163 files, 1170357983 bytes (1117 MiB)
+
+Creating archive: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\SidneyHarbor-Meshy-Town-Windows.zip
+
+Add new data to archive: 15 folders, 163 files, 1170357983 bytes (1117 MiB)
+
+
+Files read from disk: 163
+Archive size: 506406371 bytes (483 MiB)
+Everything is Ok
+
+7-Zip 26.04 (x64) : Copyright (c) 1999-2026 Igor Pavlov : 2026-10-05
+
+Scanning the drive for archives:
+1 file, 506406371 bytes (483 MiB)
+
+Testing archive: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\SidneyHarbor-Meshy-Town-Windows.zip
+--
+Path = D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\SidneyHarbor-Meshy-Town-Windows.zip
+Type = zip
+Physical Size = 506406371
+
+Everything is Ok
+
+Folders: 15
+Files: 163
+Size:       1170357983
+Compressed: 506406371
+
+FullName                                                                                   Length LastWriteTime
+--------                                                                                   ------ -------------
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Builds\SidneyHarbor-Meshy-Town-Windows.zip 506406371 15/10/2026 03:17:23 p…
+

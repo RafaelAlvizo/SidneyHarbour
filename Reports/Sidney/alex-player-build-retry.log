@@ -1,0 +1,870 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 16300)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 5780)
+VBCSCompiler prewarm took 28.23 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-15T18:42:29Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 6688)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+-nographics
+-job-worker-count
+1
+--burst-disable-compilation
+-projectPath
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+-executeMethod
+SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly
+-logFile
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Reports/Sidney/alex-player-build-retry.log
+Successfully changed project path to: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [22828]  Target information:
+
+Player connection [22828]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2360034567 [EditorId] 2360034567 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [22828] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [22828] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-15T18:42:29.77112Z"
+[Package Manager] Connected to IPC stream "Upm-23220" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 6688, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              1d41fc196ebf4e799585aa07fd16b9ed
+  Correlation Id:          13103881b7ab3c4512cf9f6488bf9201
+  External correlation Id: 7201268093372610115
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.07s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-15T18:42:29.9481356Z"
+[Licensing::Module] Connected to LicensingClient (PId: 6688, launch time: 0.01, total connection time: 0.74s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.82s
+[Licensing::Module] Licensing is initialized (took 0.18s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56220
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002776 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.027 seconds
+Domain Reload Profiling: 2112ms
+	BeginReloadAssembly (259ms)
+		CreateAndSetChildDomain (19ms)
+	RebuildCommonClasses (7ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (112ms)
+	LoadAllAssembliesAndSetupDomain (678ms)
+		LoadAssemblies (239ms)
+		TypeCache.Refresh (451ms)
+			TypeCache.ScanAssembly (428ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1030ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (5ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (239ms)
+			ProcessInitializeOnLoadAttributes (220ms)
+			ProcessInitializeOnLoadMethodAttributes (392ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.03 seconds
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s260ms
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.20 seconds), 1 items updated, 269 evaluated
+AssetDatabase: script compilation time: 1.057829s
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.0945290
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.935 seconds
+Domain Reload Profiling: 1697ms
+	BeginReloadAssembly (431ms)
+		DisableScriptedObjects (48ms)
+		CreateAndSetChildDomain (69ms)
+	RebuildCommonClasses (13ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (74ms)
+	LoadAllAssembliesAndSetupDomain (217ms)
+		LoadAssemblies (230ms)
+		TypeCache.Refresh (20ms)
+			TypeCache.ScanAssembly (14ms)
+		AnalyzeDomain (14ms)
+			BuildScriptInfoCaches (10ms)
+	FinalizeReload (937ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (194ms)
+			ProcessInitializeOnLoadAttributes (114ms)
+			ProcessInitializeOnLoadMethodAttributes (98ms)
+			AfterProcessingInitializeOnLoad (11ms)
+		AwakeInstancesAfterBackupRestoration (74ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=9b71ea4a80d0cab4bac7d80f91807729): Total: 3.250 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1263 ms
+		Asset DB Callback time: managed=47 ms, native=33 ms
+		Scripting: domain reloads=1, domain reload time=819 ms, compile time=1064 ms, other=20 ms
+		Project Asset Count: scripts=231, non-scripts=2585
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 38.209ms
+	ApplyChangesToAssetFolders: 1.720ms
+	Scan: 80.960ms
+	Collect global state as custom dependencies: 17.646ms
+	CategorizeScriptCompilationAssets: 2.787ms
+	ProcessAssetsWithTransientArtifactChanges: 14.044ms
+	CategorizeAssets: 26.988ms
+	CompileScripts: 1064.398ms
+	ImportOutOfDateAssets: 962.692ms (937.730ms without children)
+		UnloadImportedAssets: 0.155ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.937ms
+		ImportSchedulerStart: 23.863ms
+	PostProcessAllAssets: 48.107ms
+		MonoPostProcessAllAssets: 47.879ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 19.097ms
+			SyncVS.PostprocessSyncProject 2.422ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 2.090ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.244ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.460ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.323ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.281ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.132ms
+	UnloadStreamsBegin: 2.836ms
+	PersistCurrentRevisions: 0.133ms
+	GenerateScriptTypeHashes: 0.140ms
+	GenerateScriptTypeSerializationHashes: 0.143ms
+	Untracked: 956.491ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 19.500ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 63 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 647 unused Assets / (12.0 MB). Loaded Objects now: 1310.
+Memory consumption went from 233.3 MB to 221.3 MB.
+Total: 16.693200 ms (FindLiveObjects: 0.225900 ms CreateObjectMapping: 0.026900 ms MarkObjects: 9.415900 ms  DeleteObjects: 6.877400 ms)
+
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.05 seconds
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aESkipCompile.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 0s176ms
+*** Tundra build success (0.12 seconds), 0 items updated, 3 evaluated
+Asset Pipeline Refresh (id=05e49dfe7f0ab6e488698e748aa4d5cf): Total: 0.009 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+[ScriptCompilation] Requested script compilation because: Recompiling scripts for player build.
+BuildPlayer: start building target 19
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.1056858
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aP.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssembliesAndTypeDB
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 0s992ms
+[102/120    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[108/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.dll
+[109/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Postprocessing.Runtime.dll
+[110/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.dll
+[111/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.dll
+[112/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.TextMeshPro.pdb
+[113/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.Postprocessing.Runtime.pdb
+[114/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.dll
+[115/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Assembly-CSharp.pdb
+[116/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/Unity.InternalAPIEngineBridge.004.pdb
+[117/120    0s] CopyFiles Library/Bee/PlayerScriptAssemblies/UnityEngine.UI.pdb
+*** Tundra build success (0.95 seconds), 11 items updated, 120 evaluated
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.1052791
+
+
+Mono dependencies included in the build
+Dependency assembly - System.Net.AuthenticationManager.dll
+Dependency assembly - System.Web.Mobile.dll
+Dependency assembly - System.Net.Cache.dll
+Dependency assembly - System.ComponentModel.dll
+Dependency assembly - Microsoft.Web.Infrastructure.dll
+Dependency assembly - System.Security.Cryptography.RSA.dll
+Dependency assembly - System.Xaml.dll
+Dependency assembly - SystemWebTestShim.dll
+Dependency assembly - System.Linq.Parallel.dll
+Dependency assembly - System.IO.dll
+Dependency assembly - System.Dynamic.Runtime.dll
+Dependency assembly - System.ComponentModel.Annotations.dll
+Dependency assembly - Mono.WebBrowser.dll
+Dependency assembly - Unity.InternalAPIEngineBridge.004.dll
+Dependency assembly - System.Collections.Concurrent.dll
+Dependency assembly - System.Diagnostics.TraceSource.dll
+Dependency assembly - System.Web.WebPages.Razor.dll
+Dependency assembly - System.Net.Primitives.dll
+Dependency assembly - System.Web.DynamicData.dll
+Dependency assembly - System.Core.dll
+Dependency assembly - System.Net.Http.WebRequest.dll
+Dependency assembly - Mono.Cairo.dll
+Dependency assembly - System.Web.Http.dll
+Dependency assembly - System.Runtime.Serialization.Xml.dll
+Dependency assembly - System.Workflow.Runtime.dll
+Dependency assembly - System.Resources.ReaderWriter.dll
+Dependency assembly - I18N.dll
+Dependency assembly - System.Threading.AccessControl.dll
+Dependency assembly - System.Security.AccessControl.dll
+Dependency assembly - System.Xml.ReaderWriter.dll
+Dependency assembly - System.Reactive.Linq.dll
+Dependency assembly - Microsoft.Build.Utilities.v4.0.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDsa.dll
+Dependency assembly - System.Text.Json.dll
+Dependency assembly - System.ObjectModel.dll
+Dependency assembly - System.Reactive.Core.dll
+Dependency assembly - System.Diagnostics.StackTrace.dll
+Dependency assembly - System.ServiceProcess.ServiceController.dll
+Dependency assembly - System.Text.Encodings.Web.dll
+Dependency assembly - System.Web.Extensions.dll
+Dependency assembly - System.AppContext.dll
+Dependency assembly - System.ServiceModel.Web.dll
+Dependency assembly - System.Web.Services.dll
+Dependency assembly - System.Runtime.InteropServices.dll
+Dependency assembly - System.Net.WebSockets.dll
+Dependency assembly - Assembly-CSharp.dll
+Dependency assembly - System.Collections.Specialized.dll
+Dependency assembly - System.Reflection.DispatchProxy.dll
+Dependency assembly - System.Text.Encoding.CodePages.dll
+Dependency assembly - ICSharpCode.SharpZipLib.dll
+Dependency assembly - System.Runtime.CompilerServices.Unsafe.dll
+Dependency assembly - System.Security.Cryptography.Encryption.dll
+Dependency assembly - System.Console.dll
+Dependency assembly - System.Diagnostics.Tools.dll
+Dependency assembly - System.Runtime.Numerics.dll
+Dependency assembly - System.Buffers.dll
+Dependency assembly - System.Data.SqlClient.dll
+Dependency assembly - System.Reactive.Providers.dll
+Dependency assembly - System.Diagnostics.Process.dll
+Dependency assembly - System.dll
+Dependency assembly - System.ServiceModel.Activation.dll
+Dependency assembly - System.Drawing.Design.dll
+Dependency assembly - System.Runtime.Remoting.dll
+Dependency assembly - WebMatrix.Data.dll
+Dependency assembly - System.Threading.Tasks.Dataflow.dll
+Dependency assembly - System.Net.ServicePoint.dll
+Dependency assembly - System.ServiceModel.Http.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.dll
+Dependency assembly - System.Reactive.Debugger.dll
+Dependency assembly - System.Data.dll
+Dependency assembly - Mono.Management.dll
+Dependency assembly - System.Resources.Writer.dll
+Dependency assembly - System.Json.Microsoft.dll
+Dependency assembly - System.Threading.dll
+Dependency assembly - System.Reactive.Windows.Forms.dll
+Dependency assembly - Mono.Profiler.Log.dll
+Dependency assembly - System.Runtime.DurableInstancing.dll
+Dependency assembly - System.Web.WebPages.Deployment.dll
+Dependency assembly - System.ComponentModel.EventBasedAsync.dll
+Dependency assembly - System.Windows.Forms.dll
+Dependency assembly - System.Security.Cryptography.Encoding.dll
+Dependency assembly - CustomMarshalers.dll
+Dependency assembly - Mono.C5.dll
+Dependency assembly - System.ServiceModel.Routing.dll
+Dependency assembly - System.Windows.dll
+Dependency assembly - System.Collections.dll
+Dependency assembly - System.Drawing.dll
+Dependency assembly - System.Security.SecureString.dll
+Dependency assembly - SMDiagnostics.dll
+Dependency assembly - System.Linq.dll
+Dependency assembly - Microsoft.Build.Tasks.v4.0.dll
+Dependency assembly - System.Security.Claims.dll
+Dependency assembly - System.IdentityModel.dll
+Dependency assembly - System.Xml.Serialization.dll
+Dependency assembly - System.Threading.ThreadPool.dll
+Dependency assembly - System.IdentityModel.Selectors.dll
+Dependency assembly - Microsoft.CSharp.dll
+Dependency assembly - System.Web.dll
+Dependency assembly - System.Workflow.Activities.dll
+Dependency assembly - System.Net.HttpListener.dll
+Dependency assembly - Commons.Xml.Relaxng.dll
+Dependency assembly - System.Reflection.Emit.dll
+Dependency assembly - System.Reflection.TypeExtensions.dll
+Dependency assembly - System.Security.Cryptography.RandomNumberGenerator.dll
+Dependency assembly - Mono.Http.dll
+Dependency assembly - System.Numerics.Vectors.dll
+Dependency assembly - System.Web.Abstractions.dll
+Dependency assembly - Unity.Postprocessing.Runtime.dll
+Dependency assembly - System.IO.UnmanagedMemoryStream.dll
+Dependency assembly - System.Threading.Timer.dll
+Dependency assembly - Microsoft.VisualC.dll
+Dependency assembly - System.Xml.XmlSerializer.dll
+Dependency assembly - System.DirectoryServices.Protocols.dll
+Dependency assembly - System.Net.Http.Formatting.dll
+Dependency assembly - System.Security.Cryptography.Hashing.Algorithms.dll
+Dependency assembly - System.Linq.Queryable.dll
+Dependency assembly - System.IO.IsolatedStorage.dll
+Dependency assembly - System.Reactive.Interfaces.dll
+Dependency assembly - System.Reactive.Observable.Aliases.dll
+Dependency assembly - System.Security.Cryptography.Algorithms.dll
+Dependency assembly - System.Numerics.dll
+Dependency assembly - System.Web.Http.WebHost.dll
+Dependency assembly - System.Net.dll
+Dependency assembly - System.ServiceModel.Internals.dll
+Dependency assembly - Accessibility.dll
+Dependency assembly - System.Diagnostics.Debug.dll
+Dependency assembly - Mono.Security.Win32.dll
+Dependency assembly - Mono.XBuild.Tasks.dll
+Dependency assembly - System.IO.MemoryMappedFiles.dll
+Dependency assembly - Microsoft.Bcl.AsyncInterfaces.dll
+Dependency assembly - System.Diagnostics.TextWriterTraceListener.dll
+Dependency assembly - System.Text.Encoding.Extensions.dll
+Dependency assembly - System.DirectoryServices.dll
+Dependency assembly - System.Net.Sockets.dll
+Dependency assembly - System.Reflection.Emit.Lightweight.dll
+Dependency assembly - System.IO.Compression.dll
+Dependency assembly - System.Diagnostics.Tracing.dll
+Dependency assembly - System.Net.Security.dll
+Dependency assembly - System.Security.Cryptography.X509Certificates.dll
+Dependency assembly - System.IO.FileSystem.DriveInfo.dll
+Dependency assembly - System.IO.FileSystem.AccessControl.dll
+Dependency assembly - System.Xml.XPath.XDocument.dll
+Dependency assembly - cscompmgd.dll
+Dependency assembly - System.Reflection.Emit.ILGeneration.dll
+Dependency assembly - System.Reflection.Primitives.dll
+Dependency assembly - System.Windows.Forms.DataVisualization.dll
+Dependency assembly - System.Runtime.Serialization.dll
+Dependency assembly - System.Resources.ResourceManager.dll
+Dependency assembly - System.ServiceModel.Duplex.dll
+Dependency assembly - System.Workflow.ComponentModel.dll
+Dependency assembly - System.Globalization.Extensions.dll
+Dependency assembly - System.Net.Requests.dll
+Dependency assembly - System.Reflection.Extensions.dll
+Dependency assembly - System.ComponentModel.Composition.dll
+Dependency assembly - Microsoft.Win32.Registry.AccessControl.dll
+Dependency assembly - System.IO.FileSystem.dll
+Dependency assembly - System.EnterpriseServices.dll
+Dependency assembly - System.Net.Http.Rtc.dll
+Dependency assembly - System.Runtime.CompilerServices.VisualC.dll
+Dependency assembly - System.Security.dll
+Dependency assembly - System.Runtime.Loader.dll
+Dependency assembly - System.Runtime.InteropServices.RuntimeInformation.dll
+Dependency assembly - System.IO.Compression.FileSystem.dll
+Dependency assembly - System.Collections.NonGeneric.dll
+Dependency assembly - System.Reflection.dll
+Dependency assembly - Microsoft.Extensions.Logging.Abstractions.dll
+Dependency assembly - System.Data.Linq.dll
+Dependency assembly - System.Xml.XPath.dll
+Dependency assembly - System.Configuration.Install.dll
+Dependency assembly - System.Runtime.dll
+Dependency assembly - System.Security.Cryptography.Cng.dll
+Dependency assembly - Microsoft.Win32.Registry.dll
+Dependency assembly - System.Security.Cryptography.Hashing.dll
+Dependency assembly - Mono.CSharp.dll
+Dependency assembly - System.IO.FileSystem.Primitives.dll
+Dependency assembly - System.Runtime.Extensions.dll
+Dependency assembly - UnityEngine.UI.dll
+Dependency assembly - WindowsBase.dll
+Dependency assembly - System.ServiceModel.Primitives.dll
+Dependency assembly - System.Reactive.Experimental.dll
+Dependency assembly - System.ValueTuple.dll
+Dependency assembly - System.Data.Services.dll
+Dependency assembly - System.Security.Cryptography.Encryption.Aes.dll
+Dependency assembly - Mono.Posix.dll
+Dependency assembly - Microsoft.Build.dll
+Dependency assembly - System.Dynamic.dll
+Dependency assembly - System.Globalization.Calendars.dll
+Dependency assembly - System.Runtime.Caching.dll
+Dependency assembly - System.Threading.Tasks.Parallel.dll
+Dependency assembly - System.Linq.Expressions.dll
+Dependency assembly - RabbitMQ.Client.dll
+Dependency assembly - Mono.Data.Tds.dll
+Dependency assembly - System.Resources.Reader.dll
+Dependency assembly - System.Web.Http.SelfHost.dll
+Dependency assembly - System.Xml.XPath.XmlDocument.dll
+Dependency assembly - Microsoft.Build.Engine.dll
+Dependency assembly - System.Reactive.PlatformServices.dll
+Dependency assembly - System.Xml.dll
+Dependency assembly - System.Xml.Xsl.Primitives.dll
+Dependency assembly - IBM.Data.DB2.dll
+Dependency assembly - System.Diagnostics.FileVersionInfo.dll
+Dependency assembly - Mono.Parallel.dll
+Dependency assembly - Unity.TextMeshPro.dll
+Dependency assembly - PEAPI.dll
+Dependency assembly - System.Data.Entity.dll
+Dependency assembly - System.Threading.Tasks.Extensions.dll
+Dependency assembly - System.Diagnostics.Contracts.dll
+Dependency assembly - System.Diagnostics.TraceEvent.dll
+Dependency assembly - System.Data.OracleClient.dll
+Dependency assembly - System.Data.Services.Client.dll
+Dependency assembly - System.ServiceProcess.dll
+Dependency assembly - System.Reactive.Windows.Threading.dll
+Dependency assembly - System.Web.Mvc.dll
+Dependency assembly - System.ServiceModel.NetTcp.dll
+Dependency assembly - System.Security.Cryptography.Encryption.ECDiffieHellman.dll
+Dependency assembly - System.ServiceModel.Security.dll
+Dependency assembly - System.Web.RegularExpressions.dll
+Dependency assembly - System.ComponentModel.TypeConverter.dll
+Dependency assembly - System.Security.Cryptography.DeriveBytes.dll
+Dependency assembly - monodoc.dll
+Dependency assembly - System.Reflection.Context.dll
+Dependency assembly - Mono.Messaging.dll
+Dependency assembly - I18N.MidEast.dll
+Dependency assembly - System.Security.Cryptography.Csp.dll
+Dependency assembly - System.Security.Cryptography.OpenSsl.dll
+Dependency assembly - I18N.Other.dll
+Dependency assembly - Mono.CompilerServices.SymbolWriter.dll
+Dependency assembly - System.ServiceModel.dll
+Dependency assembly - System.Threading.Tasks.dll
+Dependency assembly - I18N.Rare.dll
+Dependency assembly - System.Text.Encoding.dll
+Dependency assembly - System.Net.Mail.dll
+Dependency assembly - System.Net.WebHeaderCollection.dll
+Dependency assembly - System.Xml.Linq.dll
+Dependency assembly - System.Runtime.Handles.dll
+Dependency assembly - netstandard.dll
+Dependency assembly - Mono.Data.Sqlite.dll
+Dependency assembly - Mono.Options.dll
+Dependency assembly - System.ComponentModel.DataAnnotations.dll
+Dependency assembly - Mono.Simd.dll
+Dependency assembly - System.IO.FileSystem.Watcher.dll
+Dependency assembly - System.Security.Cryptography.ProtectedData.dll
+Dependency assembly - System.Web.Extensions.Design.dll
+Dependency assembly - Mono.Messaging.RabbitMQ.dll
+Dependency assembly - System.Reactive.Runtime.Remoting.dll
+Dependency assembly - Mono.Security.dll
+Dependency assembly - Microsoft.Build.Framework.dll
+Dependency assembly - System.Reflection.Metadata.dll
+Dependency assembly - I18N.CJK.dll
+Dependency assembly - Mono.Btls.Interface.dll
+Dependency assembly - System.Json.dll
+Dependency assembly - System.Management.dll
+Dependency assembly - System.Transactions.dll
+Dependency assembly - System.Security.Principal.Windows.dll
+Dependency assembly - System.Security.Cryptography.Primitives.dll
+Dependency assembly - System.Web.Razor.dll
+Dependency assembly - System.Net.Http.dll
+Dependency assembly - System.Xml.XDocument.dll
+Dependency assembly - System.Net.Ping.dll
+Dependency assembly - System.Security.Principal.dll
+Dependency assembly - System.IO.Compression.ZipFile.dll
+Dependency assembly - System.Threading.Thread.dll
+Dependency assembly - System.ServiceModel.Discovery.dll
+Dependency assembly - System.Net.Utilities.dll
+Dependency assembly - System.IO.Hashing.dll
+Dependency assembly - System.Net.NameResolution.dll
+Dependency assembly - mscorlib.dll
+Dependency assembly - System.Runtime.InteropServices.WindowsRuntime.dll
+Dependency assembly - System.Web.ApplicationServices.dll
+Dependency assembly - System.Runtime.Serialization.Formatters.Soap.dll
+Dependency assembly - System.Web.Routing.dll
+Dependency assembly - System.IO.Pipes.dll
+Dependency assembly - I18N.West.dll
+Dependency assembly - System.Xml.XmlDocument.dll
+Dependency assembly - System.Collections.Immutable.dll
+Dependency assembly - System.Security.Cryptography.Pkcs.dll
+Dependency assembly - System.Deployment.dll
+Dependency assembly - System.Data.Common.dll
+Dependency assembly - System.Net.NetworkInformation.dll
+Dependency assembly - Microsoft.Extensions.DependencyInjection.Abstractions.dll
+Dependency assembly - System.Web.WebPages.dll
+Dependency assembly - System.Drawing.Primitives.dll
+Dependency assembly - System.Data.DataSetExtensions.dll
+Dependency assembly - System.ComponentModel.Primitives.dll
+Dependency assembly - System.Memory.dll
+Dependency assembly - System.Runtime.Serialization.Json.dll
+Dependency assembly - System.Design.dll
+Dependency assembly - System.Runtime.Serialization.Primitives.dll
+Dependency assembly - System.Globalization.dll
+Dependency assembly - Novell.Directory.Ldap.dll
+Dependency assembly - Microsoft.Win32.Primitives.dll
+Dependency assembly - System.Configuration.dll
+Dependency assembly - System.Threading.Overlapped.dll
+Dependency assembly - System.Net.WebSockets.Client.dll
+Dependency assembly - System.Diagnostics.DiagnosticSource.dll
+Dependency assembly - System.Messaging.dll
+Dependency assembly - System.Text.RegularExpressions.dll
+Dependency assembly - Mono.Tasklets.dll
+
+Worker ready: AssetImportWorkerHW0 0
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 183 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            892.805 ms
+	Integration:            5638.449 ms
+	Integration of assets:  158.515 ms
+	Thread Wait Time:       -0.197 ms
+	Total Operation Time:   6689.572 ms
+Unloading 286 unused Assets / (4.3 MB). Loaded Objects now: 57910.
+Memory consumption went from 0.95 GB to 0.95 GB.
+Total: 29.598800 ms (FindLiveObjects: 8.792600 ms CreateObjectMapping: 2.501200 ms MarkObjects: 11.956400 ms  DeleteObjects: 5.323500 ms)
+
+Crash!!!
+SymInit: Symbol-SearchPath: 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Mono;.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\BurstCache\JIT;D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe:Unity.exe (00007FF6D32A0000), size: 290816 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FFBBA0E0000), size: 2523136 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FFBB9E60000), size: 831488 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FFBB7500000), size: 4198400 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FFBB83D0000), size: 1929216 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FFBB7380000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FFBB8730000), size: 176128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FFBB79D0000), size: 1220608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FFBB72D0000), size: 667648 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FFBB7C90000), size: 1359872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\IMM32.DLL:IMM32.DLL (00007FFBB9A50000), size: 200704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll:Unity.dll (00007FFAF2DC0000), size: 100708352 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FFBB80A0000), size: 770048 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FFBB9B30000), size: 692224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 7.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll:s3tcompress.dll (00007FFB833B0000), size: 180224 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FFBB7E10000), size: 688128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpAPI.dll:SketchUpAPI.dll (00007FFB30C20000), size: 24559616 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 26.0.0.0
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FFBB7F80000), size: 1146880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\etccompress.dll:etccompress.dll (00007FFB35EB0000), size: 5070848 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FFBB8C00000), size: 1679360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FFBB8770000), size: 3715072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\ispc_texcomp.dll:ispc_texcomp.dll (00007FFB3B1A0000), size: 1826816 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FFBB95B0000), size: 4747264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\SHELL32.dll:SHELL32.dll (00007FFBB8E00000), size: 7979008 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\shcore.dll:shcore.dll (00007FFBB8B00000), size: 1019904 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\compress_bc7e.dll:compress_bc7e.dll (00007FFB3DBB0000), size: 1433600 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\SHLWAPI.dll:SHLWAPI.dll (00007FFBB9A90000), size: 417792 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\libfbxsdk.dll:libfbxsdk.dll (00007FFB369B0000), size: 8019968 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2020.3.7.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\FreeImage.dll:FreeImage.dll (0000000180000000), size: 5332992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 3.18.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\WinPixEventRuntime.dll:WinPixEventRuntime.dll (00007FFBA5EB0000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 1.0.2403.8001
+C:\WINDOWS\System32\WS2_32.dll:WS2_32.dll (00007FFBB8270000), size: 528384 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\CRYPT32.dll:CRYPT32.dll (00007FFBB7B00000), size: 1568768 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\WINTRUST.dll:WINTRUST.dll (00007FFBB73B0000), size: 532480 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\umbraoptimizer64.dll:umbraoptimizer64.dll (00007FFB3CD20000), size: 1187840 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\OLEAUT32.dll:OLEAUT32.dll (00007FFBB8650000), size: 888832 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9711_none_3e07b8b0e334e825\COMCTL32.dll:COMCTL32.dll (00007FFB9E000000), size: 2691072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6.10.26100.9711
+C:\WINDOWS\SYSTEM32\bcrypt.dll:bcrypt.dll (00007FFBB71B0000), size: 172032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\d3d11.dll:d3d11.dll (00007FFBB3250000), size: 2486272 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\d3d12.dll:d3d12.dll (00007FFB8F9C0000), size: 143360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\dwmapi.dll:dwmapi.dll (00007FFBB4310000), size: 188416 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+Could not allocate memory: System out of memory!
+Trying to allocate: 3312208B with 32 alignment. MemoryLabel: VertexData
+Allocation happened at: Line:260 in C:\build\output\unity\unity\Runtime\Graphics\Mesh\VertexData.cpp
+Memory overview
+
+[ ALLOC_MEMORYPROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_TLS ] used: 3410816B &s| reserved: 456020372224B 
+[ ALLOC_DEFAULT ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_1_FRAME ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_2_FRAMES ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_4_FRAMES (JobTemp) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_ASYNC (Background) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_GFX ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_CACHEOBJECTS ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TYPETREE ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER_EDITOR ] used: 0B &s| reserved: 456020372224B 
+C:\WINDOWS\SYSTEM32\dxgi.dll:dxgi.dll (00007FFBB41B0000), size: 1290240 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\GFSDK_Aftermath_Lib.x64.dll:GFSDK_Aftermath_Lib.x64.dll (00007FFB35620000), size: 5849088 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.26.0.0
+C:\WINDOWS\SYSTEM32\HID.DLL:HID.DLL (00007FFBB5610000), size: 61440 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL:IPHLPAPI.DLL (00007FFBB5990000), size: 208896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\OPENGL32.dll:OPENGL32.dll (00007FFB73FF0000), size: 1097728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\MSVCP140.dll:MSVCP140.dll (00007FFB980F0000), size: 643072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll:VCRUNTIME140.dll (00007FFB981C0000), size: 180224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpCommonPreferences.dll:SketchUpCommonPreferences.dll (00007FFB59F30000), size: 708608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 26.0.0.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll:VCRUNTIME140_1.dll (00007FFB94B00000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\MSVCP140_CODECVT_IDS.dll:MSVCP140_CODECVT_IDS.dll (00007FFBA5E40000), size: 28672 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\dbghelp.dll:dbghelp.dll (00007FFBB4940000), size: 2408448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\WINHTTP.dll:WINHTTP.dll (00007FFBAD7B0000), size: 1220608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\WINMM.dll:WINMM.dll (00007FFBB0B50000), size: 225280 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+Could not allocate memory: System out of memory!
+Trying to allocate: 3312208B with 32 alignment. MemoryLabel: VertexData
+Allocation happened at: Line:260 in C:\build\output\unity\unity\Runtime\Graphics\Mesh\VertexData.cpp
+Memory overview
+
+[ ALLOC_MEMORYPROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_TLS ] used: 3410816B &s| reserved: 456020372224B 
+[ ALLOC_DEFAULT ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_1_FRAME ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_2_FRAMES ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_4_FRAMES (JobTemp) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_ASYNC (Background) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_GFX ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_CACHEOBJECTS ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TYPETREE ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER_EDITOR ] used: 0B &s| reserved: 456020372224B 
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.StaticBatchingEditorHelper:CombineAllStaticMeshesForScenePostProcessing (ulong,UnityEngine.SceneManagement.Scene)
+UnityEditor.UnityBuildPostprocessor:OnProcessScene (UnityEngine.SceneManagement.Scene,UnityEditor.Build.Reporting.BuildReport)
+UnityEditor.Build.BuildPipelineInterfaces/<>c__DisplayClass19_0:<OnSceneProcess>b__1 (UnityEditor.Build.IProcessSceneWithReport)
+UnityEditor.Build.BuildPipelineInterfaces:InvokeCallbackInterfacesPair<UnityEditor.Build.IProcessScene, UnityEditor.Build.IProcessSceneWithReport> (System.Collections.Generic.List`1<UnityEditor.Build.IProcessScene>,System.Action`1<UnityEditor.Build.IProcessScene>,System.Collections.Generic.List`1<UnityEditor.Build.IProcessSceneWithReport>,System.Action`1<UnityEditor.Build.IProcessSceneWithReport>,bool)
+UnityEditor.Build.BuildPipelineInterfaces:OnSceneProcess (UnityEngine.SceneManagement.Scene,UnityEditor.Build.Reporting.BuildReport)
+UnityEditor.BuildPipeline:BuildPlayerInternal (string[],string,string,UnityEditor.BuildTargetGroup,UnityEditor.BuildTarget,int,UnityEditor.BuildOptions,string[],string[],bool)
+UnityEditor.BuildPipeline:BuildPlayer (UnityEditor.BuildPlayerOptions)
+SidneyHarbor.EditorTools.SidneyGameBuilder:BuildPlayer () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:463)
+SidneyHarbor.EditorTools.SidneyGameBuilder:PlayerOnly () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:41)
+
+[Assets/Sidney/Editor/SidneyGameBuilder.cs line 463]
+
+Fatal Error! Could not allocate memory: System out of memory!
+Trying to allocate: 3312208B with 32 alignment. MemoryLabel: VertexData
+Allocation happened at: Line:260 in C:\build\output\unity\unity\Runtime\Graphics\Mesh\VertexData.cpp
+Memory overview
+
+[ ALLOC_MEMORYPROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_TLS ] used: 3410816B &s| reserved: 456020372224B 
+[ ALLOC_DEFAULT ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_1_FRAME ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_2_FRAMES ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_4_FRAMES (JobTemp) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TEMP_JOB_ASYNC (Background) ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_GFX ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_CACHEOBJECTS ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_TYPETREE ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER ] used: 0B &s| reserved: 456020372224B 
+[ ALLOC_PROFILER_EDITOR ] used: 0B &s| reserved: 456020372224B 
+
+UnityEditor.BuildPipeline:BuildPlayer (UnityEditor.BuildPlayerOptions)
+SidneyHarbor.EditorTools.SidneyGameBuilder:BuildPlayer () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:463)
+SidneyHarbor.EditorTools.SidneyGameBuilder:PlayerOnly () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:41)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.StaticBatchingEditorHelper:CombineAllStaticMeshesForScenePostProcessing (ulong,UnityEngine.SceneManagement.Scene)
+UnityEditor.UnityBuildPostprocessor:OnProcessScene (UnityEngine.SceneManagement.Scene,UnityEditor.Build.Reporting.BuildReport)
+UnityEditor.Build.BuildPipelineInterfaces/<>c__DisplayClass19_0:<OnSceneProcess>b__1 (UnityEditor.Build.IProcessSceneWithReport)
+UnityEditor.Build.BuildPipelineInterfaces:InvokeCallbackInterfacesPair<UnityEditor.Build.IProcessScene, UnityEditor.Build.IProcessSceneWithReport> (System.Collections.Generic.List`1<UnityEditor.Build.IProcessScene>,System.Action`1<UnityEditor.Build.IProcessScene>,System.Collections.Generic.List`1<UnityEditor.Build.IProcessSceneWithReport>,System.Action`1<UnityEditor.Build.IProcessSceneWithReport>,bool)
+UnityEditor.Build.BuildPipelineInterfaces:OnSceneProcess (UnityEngine.SceneManagement.Scene,UnityEditor.Build.Reporting.BuildReport)
+UnityEditor.BuildPipeline:BuildPlayerInternal (string[],string,string,UnityEditor.BuildTargetGroup,UnityEditor.BuildTarget,int,UnityEditor.BuildOptions,string[],string[],bool)
+UnityEditor.BuildPipeline:BuildPlayer (UnityEditor.BuildPlayerOptions)
+SidneyHarbor.EditorTools.SidneyGameBuilder:BuildPlayer () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:463)
+SidneyHarbor.EditorTools.SidneyGameBuilder:PlayerOnly () (at Assets/Sidney/Editor/SidneyGameBuilder.cs:41)
+
+[Assets/Sidney/Editor/SidneyGameBuilder.cs line 463]
+
+C:\WINDOWS\SYSTEM32\GLU32.dll:GLU32.dll (00007FFB85470000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\Secur32.dll:Secur32.dll (00007FFBB4000000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\WSOCK32.dll:WSOCK32.dll (00007FFB9BBB0000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\NativeProxyHelper.dll:NativeProxyHelper.dll (00007FFB38ED0000), size: 1789952 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\VERSION.dll:VERSION.dll (00007FFBB0B90000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\powrprof.dll:powrprof.dll (00007FFBB69D0000), size: 385024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.3912
+C:\WINDOWS\SYSTEM32\dxcore.dll:dxcore.dll (00007FFBB4160000), size: 278528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\cfgmgr32.DLL:cfgmgr32.DLL (00007FFBB6F40000), size: 335872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\SSPICLI.DLL:SSPICLI.DLL (00007FFBB6230000), size: 303104 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\MSWSOCK.DLL:MSWSOCK.DLL (00007FFBB65A0000), size: 442368 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\UMPDC.dll:UMPDC.dll (00007FFBB69B0000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\MSASN1.dll:MSASN1.dll (00007FFBB6930000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\bcryptprimitives.dll:bcryptprimitives.dll (00007FFBB7440000), size: 704512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\kernel.appcore.dll:kernel.appcore.dll (00007FFBB5F70000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\system32\uxtheme.dll:uxtheme.dll (00007FFBB4080000), size: 684032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\windows.storage.dll:windows.storage.dll (00007FFBB4D50000), size: 9101312 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\profapi.dll:profapi.dll (00007FFBB71E0000), size: 167936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\clbcatq.dll:clbcatq.dll (00007FFBB7EC0000), size: 716800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2001.12.10941.16384
+C:\WINDOWS\system32\IconCodecService.dll:IconCodecService.dll (00007FFBAB100000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\SYSTEM32\WindowsCodecs.dll:WindowsCodecs.dll (00007FFBB26A0000), size: 2326528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\wbemprox.dll:wbemprox.dll (00007FFBA6A20000), size: 73728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\wbemcomn.dll:wbemcomn.dll (00007FFBA7F10000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\netprofm.dll:netprofm.dll (00007FFBB1000000), size: 450560 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\wbemsvc.dll:wbemsvc.dll (00007FFBA7740000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\npmproxy.dll:npmproxy.dll (00007FFBAC3A0000), size: 102400 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\fastprox.dll:fastprox.dll (00007FFBA7760000), size: 1007616 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\amsi.dll:amsi.dll (00007FFBA6C70000), size: 118784 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7309
+C:\WINDOWS\SYSTEM32\USERENV.dll:USERENV.dll (00007FFBB6650000), size: 212992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26090.9-0\MpOav.dll:MpOav.dll (00007FFBA6BC0000), size: 675840 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 4.18.26090.9
+C:\WINDOWS\System32\NSI.dll:NSI.dll (00007FFBB8760000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\dhcpcsvc6.DLL:dhcpcsvc6.DLL (00007FFBAD6E0000), size: 122880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\dhcpcsvc.DLL:dhcpcsvc.DLL (00007FFBAD6B0000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\DNSAPI.dll:DNSAPI.dll (00007FFBB5A30000), size: 1409024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\DSPARSE.dll:DSPARSE.dll (00007FFBB6310000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\system32\napinsp.dll:napinsp.dll (00007FFBB3F00000), size: 98304 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\System32\winrnr.dll:winrnr.dll (00007FFBB3EE0000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\system32\nlansp_c.dll:nlansp_c.dll (00007FFB9BB10000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\system32\wshbth.dll:wshbth.dll (00007FFBAB180000), size: 90112 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\fwpuclnt.dll:fwpuclnt.dll (00007FFBAC4D0000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\rasadhlp.dll:rasadhlp.dll (00007FFBAD5E0000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\AMDUnityPlugin.DLL:AMDUnityPlugin.DLL (00007FFB1B000000), size: 9895936 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\NVUnityPlugin.DLL:NVUnityPlugin.DLL (00007FFB32A40000), size: 1646592 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\astcenc-avx2.dll:astcenc-avx2.dll (00007FFB40220000), size: 352256 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\CRYPTSP.dll:CRYPTSP.dll (00007FFBB68B0000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\rsaenh.dll:rsaenh.dll (00007FFBB5ED0000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\CRYPTBASE.dll:CRYPTBASE.dll (00007FFBB68D0000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\imagehlp.dll:imagehlp.dll (00007FFBB9B00000), size: 131072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.4202
+C:\WINDOWS\SYSTEM32\gpapi.dll:gpapi.dll (00007FFBB6620000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\Windows\System32\cryptnet.dll:cryptnet.dll (00007FFBA8520000), size: 241664 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\WINNSI.DLL:WINNSI.DLL (00007FFBB1ED0000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\mfplat.dll:mfplat.dll (00007FFBADFB0000), size: 2256896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\RTWorkQ.DLL:RTWorkQ.DLL (00007FFBADCD0000), size: 241664 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\mfreadwrite.dll:mfreadwrite.dll (00007FFB79B80000), size: 872448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\Mf.dll:Mf.dll (00007FFBB0830000), size: 622592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\MFCORE.DLL:MFCORE.DLL (00007FFB74F60000), size: 4304896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\CompPkgSup.DLL:CompPkgSup.DLL (00007FFBA7FE0000), size: 204800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8521
+C:\Windows\System32\Windows.Media.dll:Windows.Media.dll (00007FFB97590000), size: 6922240 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\Windows\System32\Windows.ApplicationModel.dll:Windows.ApplicationModel.dll (00007FFBA9130000), size: 880640 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\wintypes.dll:wintypes.dll (00007FFBB13E0000), size: 1482752 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\AppXDeploymentClient.dll:AppXDeploymentClient.dll (00007FFBAE290000), size: 1515520 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\Windows.StateRepositoryPS.dll:Windows.StateRepositoryPS.dll (00007FFBA6910000), size: 802816 (result: 8), SymType: '-unknown-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\MMDevApi.dll:MMDevApi.dll (00007FFBA8870000), size: 679936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\DEVOBJ.dll:DEVOBJ.dll (00007FFBB6F00000), size: 192512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\AUDIOSES.DLL:AUDIOSES.DLL (00007FFBA8120000), size: 1810432 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\resourcepolicyclient.dll:resourcepolicyclient.dll (00007FFBB46A0000), size: 81920 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8115
+C:\WINDOWS\SYSTEM32\opencl.dll:opencl.dll (00007FFB88B60000), size: 516096 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 3.0.1.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\radeonrays.dll:radeonrays.dll (00007FFB25380000), size: 344064 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\MonoBleedingEdge\EmbedRuntime\mono-2.0-bdwgc.dll:mono-2.0-bdwgc.dll (00007FFB15670000), size: 10760192 (result: 0), SymType: '-deferred-', PDB: ''
+
+========== OUTPUTTING STACK TRACE ==================
+
+0x00007FFAF65E15F3 (Unity) udnSetPath
+0x00007FFAF65AF764 (Unity) udnSetPath
+0x00007FFAF65AC7D5 (Unity) udnSetPath
+0x00007FFAF65E7044 (Unity) udnSetPath
+0x00007FFAF65E6EA3 (Unity) udnSetPath
+0x00007FFAF65F3D5E (Unity) udnSetPath
+0x00007FFAF6219EBC (Unity) udnSetPath
+0x00007FFAF622C46D (Unity) udnSetPath
+0x00007FFAF58D51C3 (Unity) udnSetPath
+0x00007FFAF621E095 (Unity) udnSetPath
+0x00007FFAF6221BC4 (Unity) udnSetPath
+0x00007FFAF657C5D2 (Unity) udnSetPath
+0x00007FFAF657B8BC (Unity) udnSetPath
+0x00007FFAF657FF89 (Unity) udnSetPath
+0x00007FFAF65CCC7C (Unity) udnSetPath
+0x00007FFBB9E8DDA7 (KERNEL32) BaseThreadInitThunk
+SymInit: Symbol-SearchPath: 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Mono;.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\BurstCache\JIT;D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe:Unity.exe (00007FF6D32A0000), size: 290816 (result: 0), SymType: 'PDB', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity_exe_x64.pdb', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FFBBA0E0000), size: 2523136 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\SYSTEM32\ntdll.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FFBB9E60000), size: 831488 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\KERNEL32.DLL', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FFBB7500000), size: 4198400 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\KERNELBASE.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FFBB83D0000), size: 1929216 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\USER32.dll', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FFBB7380000), size: 159744 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\win32u.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FFBB8730000), size: 176128 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\GDI32.dll', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FFBB79D0000), size: 1220608 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\gdi32full.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FFBB72D0000), size: 667648 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\msvcp_win.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FFBB7C90000), size: 1359872 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\ucrtbase.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\IMM32.DLL:IMM32.DLL (00007FFBB9A50000), size: 200704 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\IMM32.DLL', fileVersion: 10.0.26100.9278
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll:Unity.dll (00007FFAF2DC0000), size: 100708352 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FFBB80A0000), size: 770048 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\ADVAPI32.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FFBB9B30000), size: 692224 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\msvcrt.dll', fileVersion: 7.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll:s3tcompress.dll (00007FFB833B0000), size: 180224 (result: 0), SymType: '-nosymbols-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll'
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FFBB7E10000), size: 688128 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\sechost.dll', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpAPI.dll:SketchUpAPI.dll (00007FFB30C20000), size: 24559616 (result: 0), SymType: '-nosymbols-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpAPI.dll', fileVersion: 26.0.0.0
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FFBB7F80000), size: 1146880 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\RPCRT4.dll', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\etccompress.dll:etccompress.dll (00007FFB35EB0000), size: 5070848 (result: 0), SymType: '-nosymbols-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\etccompress.dll'
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FFBB8C00000), size: 1679360 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\ole32.dll', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FFBB8770000), size: 3715072 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\combase.dll', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\ispc_texcomp.dll:ispc_texcomp.dll (00007FFB3B1A0000), size: 1826816 (result: 0), SymType: '-nosymbols-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\ispc_texcomp.dll'
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FFBB95B0000), size: 4747264 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\SETUPAPI.dll', fileVersion: 10.0.26100.9549
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFBBA15EE4C)
+0x00007FFBBA15EE4C (ntdll) (function-name not available)
+
+========== END OF STACKTRACE ===========
+
+A crash has been intercepted by the crash handler. For call stack and other details, see the latest crash report generated in:
+ * C:/Users/RAFAEL~1/AppData/Local/Temp/Unity/Editor/Crashes

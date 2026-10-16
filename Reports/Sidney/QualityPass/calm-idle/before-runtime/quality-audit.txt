@@ -1,0 +1,18 @@
+calibrated gait: 20 walkers, median walking speed 1.20 m/s, median planted-foot slide 0.29 m/s (24% of walking speed), worst 0.81 m/s
+old raw-speed gait (before): 19 walkers, median walking speed 1.19 m/s, median planted-foot slide 0.65 m/s (55% of walking speed), worst 0.87 m/s
+calibration: 0.40, 0.43, 0.41, 0.36 m/s
+captured neighbours-idle-front
+captured neighbours-idle-side
+captured closeup-cedar
+captured closeup-poppy
+captured closeup-finn
+captured closeup-hazel
+captured neighbours-walking-side
+captured townsfolk-idle-front
+frame time Beacon Avenue, street level: mean 8.8 ms (114 fps), 95th percentile 9.5 ms, 455 frames
+frame time town from above: mean 9.4 ms (106 fps), 95th percentile 10.1 ms, 426 frames
+frame time park and bandshell: mean 10.2 ms (98 fps), 95th percentile 11.2 ms, 393 frames
+frame time harbour, boats casting shadows: mean 4.5 ms (222 fps), 95th percentile 5.4 ms, 890 frames
+frame time harbour, boat shadows off (as before): mean 4.5 ms (223 fps), 95th percentile 5.4 ms, 892 frames
+errors 0
+DONE

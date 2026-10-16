@@ -1,0 +1,940 @@
+[
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI__1015210644_part-segmentation.fbx",
+    "bounds": [
+      [
+        -0.09242699295282364,
+        -0.09640565514564514,
+        -4.058490876701626e-09
+      ],
+      [
+        0.09224184602499008,
+        0.09670381993055344,
+        0.12000000476837158
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "model_part0",
+        "vertices": 12440,
+        "faces": 24876,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.08268076181411743,
+            -0.026864949613809586,
+            0.06738713383674622
+          ],
+          [
+            -0.05346078425645828,
+            0.001397817861288786,
+            0.0778319463133812
+          ]
+        ]
+      },
+      {
+        "name": "model_part1",
+        "vertices": 17367,
+        "faces": 34730,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.04501470923423767,
+            0.06523145735263824,
+            0.03135927394032478
+          ],
+          [
+            0.02300048992037773,
+            0.09670381993055344,
+            0.05346169322729111
+          ]
+        ]
+      },
+      {
+        "name": "model_part10",
+        "vertices": 10837,
+        "faces": 21681,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.013790504075586796,
+            0.03646385669708252,
+            0.0011709800455719233
+          ],
+          [
+            0.030685022473335266,
+            0.05452266335487366,
+            0.010356993414461613
+          ]
+        ]
+      },
+      {
+        "name": "model_part11",
+        "vertices": 37269,
+        "faces": 74603,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.08510330319404602,
+            -0.027059199288487434,
+            0.04495522379875183
+          ],
+          [
+            -0.03110395185649395,
+            0.006437235977500677,
+            0.06875164061784744
+          ]
+        ]
+      },
+      {
+        "name": "model_part12",
+        "vertices": 39356,
+        "faces": 78787,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.013809800148010254,
+            0.0453161895275116,
+            0.0010648685274645686
+          ],
+          [
+            0.027155449613928795,
+            0.06834673881530762,
+            0.021397728472948074
+          ]
+        ]
+      },
+      {
+        "name": "model_part13",
+        "vertices": 56771,
+        "faces": 113598,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.026524996384978294,
+            -0.09640565514564514,
+            6.445918552344665e-05
+          ],
+          [
+            0.029883090406656265,
+            -0.07540842890739441,
+            0.014240670949220657
+          ]
+        ]
+      },
+      {
+        "name": "model_part14",
+        "vertices": 86985,
+        "faces": 173997,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.09242699295282364,
+            -0.022690579295158386,
+            0.041402168571949005
+          ],
+          [
+            0.027796084061264992,
+            0.07730520516633987,
+            0.10594020783901215
+          ]
+        ]
+      },
+      {
+        "name": "model_part15",
+        "vertices": 104261,
+        "faces": 208591,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.05403219908475876,
+            -0.08659198880195618,
+            0.0007691048667766154
+          ],
+          [
+            -0.0023943353444337845,
+            -0.05188727006316185,
+            0.03667600825428963
+          ]
+        ]
+      },
+      {
+        "name": "model_part16",
+        "vertices": 175067,
+        "faces": 350225,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.02651074528694153,
+            -0.03778870031237602,
+            2.728940307861194e-05
+          ],
+          [
+            0.07516370713710785,
+            0.03044974058866501,
+            0.0026912004686892033
+          ]
+        ]
+      },
+      {
+        "name": "model_part17",
+        "vertices": 225462,
+        "faces": 451123,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.08985459059476852,
+            -0.03418434411287308,
+            0.00014950857439544052
+          ],
+          [
+            0.025307925418019295,
+            0.09627462923526764,
+            0.09773202985525131
+          ]
+        ]
+      },
+      {
+        "name": "model_part18",
+        "vertices": 292831,
+        "faces": 586085,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.084353506565094,
+            -0.04241116717457771,
+            0.0008180048316717148
+          ],
+          [
+            0.03410873934626579,
+            0.0359342060983181,
+            0.033924464136362076
+          ]
+        ]
+      },
+      {
+        "name": "model_part19",
+        "vertices": 838108,
+        "faces": 1676706,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.08764366805553436,
+            -0.09636816382408142,
+            4.212386439661486e-09
+          ],
+          [
+            0.09224184602499008,
+            0.09284745156764984,
+            0.012589596211910248
+          ]
+        ]
+      },
+      {
+        "name": "model_part2",
+        "vertices": 24351,
+        "faces": 48763,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.032536111772060394,
+            -0.02057262696325779,
+            0.05675210803747177
+          ],
+          [
+            -0.0049660699442029,
+            -0.012463517487049103,
+            0.06571796536445618
+          ]
+        ]
+      },
+      {
+        "name": "model_part3",
+        "vertices": 8849,
+        "faces": 17694,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.02269413135945797,
+            0.03806442394852638,
+            0.0930115208029747
+          ],
+          [
+            -0.0047029550187289715,
+            0.06763526052236557,
+            0.12000000476837158
+          ]
+        ]
+      },
+      {
+        "name": "model_part4",
+        "vertices": 20875,
+        "faces": 41778,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.00906325038522482,
+            0.003302729455754161,
+            0.06047388166189194
+          ],
+          [
+            0.02742096409201622,
+            0.027779925614595413,
+            0.08556298166513443
+          ]
+        ]
+      },
+      {
+        "name": "model_part5",
+        "vertices": 92456,
+        "faces": 184988,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.037129372358322144,
+            -0.09293317794799805,
+            0.0005534332012757659
+          ],
+          [
+            0.09203320741653442,
+            -0.029074938967823982,
+            0.01615573652088642
+          ]
+        ]
+      },
+      {
+        "name": "model_part6",
+        "vertices": 16390,
+        "faces": 32786,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            0.051193077117204666,
+            -0.020307665690779686,
+            7.88801844464615e-05
+          ],
+          [
+            0.06855180114507675,
+            -0.004238456953316927,
+            0.002261489862576127
+          ]
+        ]
+      },
+      {
+        "name": "model_part7",
+        "vertices": 2300,
+        "faces": 4596,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.0909600704908371,
+            0.05862900987267494,
+            0.00018726405687630177
+          ],
+          [
+            -0.08283872157335281,
+            0.061353351920843124,
+            0.046169463545084
+          ]
+        ]
+      },
+      {
+        "name": "model_part8",
+        "vertices": 7716,
+        "faces": 15436,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.07715416699647903,
+            -0.008930967189371586,
+            0.05107118561863899
+          ],
+          [
+            -0.06930801272392273,
+            0.005407153628766537,
+            0.06222594529390335
+          ]
+        ]
+      },
+      {
+        "name": "model_part9",
+        "vertices": 8651,
+        "faces": 17298,
+        "uv_layers": 0,
+        "materials": [],
+        "bounds": [
+          [
+            -0.03984438255429268,
+            -0.032763637602329254,
+            0.038399383425712585
+          ],
+          [
+            0.016851132735610008,
+            -0.012600637972354889,
+            0.05627807602286339
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": []
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbx",
+    "bounds": [
+      [
+        -0.5100849866867065,
+        -0.9504360556602478,
+        -0.7386820316314697
+      ],
+      [
+        0.5222150087356567,
+        0.9518930315971375,
+        0.7417090535163879
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 407830,
+        "faces": 815676,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.5100849866867065,
+            -0.9504360556602478,
+            -0.7386819124221802
+          ],
+          [
+            0.5222150087356567,
+            0.9518930315971375,
+            0.7417089343070984
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbx",
+    "bounds": [
+      [
+        -0.3733989894390106,
+        -0.217615008354187,
+        -0.5
+      ],
+      [
+        0.3737480044364929,
+        0.2178570181131363,
+        0.5
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 2208,
+        "faces": 4200,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.3733989894390106,
+            -0.217615008354187,
+            -0.5
+          ],
+          [
+            0.3737480044364929,
+            0.2178570181131363,
+            0.5
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbx",
+    "bounds": [
+      [
+        -0.9510459899902344,
+        -0.4949020445346832,
+        -0.5531010031700134
+      ],
+      [
+        0.9512839913368225,
+        0.4959140419960022,
+        0.5513870120048523
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 590674,
+        "faces": 1181628,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.9510459899902344,
+            -0.4949020445346832,
+            -0.5531010031700134
+          ],
+          [
+            0.9512839913368225,
+            0.4959140419960022,
+            0.5513870120048523
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbx",
+    "bounds": [
+      [
+        -0.41200199723243713,
+        -0.17696301639080048,
+        -0.5
+      ],
+      [
+        0.40942299365997314,
+        0.17846301198005676,
+        0.5
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 2231,
+        "faces": 4340,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.41200199723243713,
+            -0.17696301639080048,
+            -0.5
+          ],
+          [
+            0.40942299365997314,
+            0.17846301198005676,
+            0.5
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Grandma_Gardener_1015204941_texture_fbx\\Meshy_AI_Grandma_Gardener_1015204941_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbx",
+    "bounds": [
+      [
+        -0.9512540102005005,
+        -0.4950670301914215,
+        -0.60343998670578
+      ],
+      [
+        0.9502450227737427,
+        0.49507904052734375,
+        0.6169180274009705
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 651104,
+        "faces": 1303400,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.9512540102005005,
+            -0.4950670301914215,
+            -0.60343998670578
+          ],
+          [
+            0.9502450227737427,
+            0.49507904052734375,
+            0.6169180274009705
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbx",
+    "bounds": [
+      [
+        -0.42730799317359924,
+        -0.2453100085258484,
+        -0.5
+      ],
+      [
+        0.4250899851322174,
+        0.24391400814056396,
+        0.5
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 2209,
+        "faces": 4289,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.42730799317359924,
+            -0.2453100085258484,
+            -0.5
+          ],
+          [
+            0.4250899851322174,
+            0.24391400814056396,
+            0.5
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  },
+  {
+    "file": "ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbx",
+    "bounds": [
+      [
+        -0.4443430006504059,
+        -0.2020130157470703,
+        -0.5
+      ],
+      [
+        0.4422830045223236,
+        0.20127201080322266,
+        0.5
+      ]
+    ],
+    "meshes": [
+      {
+        "name": "Mesh_0",
+        "vertices": 2230,
+        "faces": 4321,
+        "uv_layers": 1,
+        "materials": [
+          "Material.001"
+        ],
+        "bounds": [
+          [
+            -0.4443430006504059,
+            -0.2020130157470703,
+            -0.5
+          ],
+          [
+            0.4422830045223236,
+            0.20127201080322266,
+            0.5
+          ]
+        ]
+      }
+    ],
+    "armatures": [],
+    "images": [
+      {
+        "name": "Image_0",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbm\\Image_0.jpg",
+        "packed": true
+      },
+      {
+        "name": "Image_2",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbm\\Image_2.jpg",
+        "packed": true
+      },
+      {
+        "name": "texture_0_metallic.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbm\\texture_0_metallic.png",
+        "packed": true
+      },
+      {
+        "name": "texture_0_roughness.png",
+        "size": [
+          2048,
+          2048
+        ],
+        "path": "D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbm\\texture_0_roughness.png",
+        "packed": true
+      }
+    ]
+  }
+]

@@ -1,0 +1,15 @@
+R Sidney Game/Garden dressing/Meadow tufts/Meadow_0_0_49 b=(5.64, 0.53, 36.51) s=(11.40, 0.53, 55.15) mats=M_LeafBlob
+R Sidney Game/Mountains/Hills near b=(-120.00, 46.95, 0.00) s=(2160.00, 143.89, 2160.00) mats=M_Mountains
+R Sidney Game/Garden dressing/Meadow tufts/Meadow_-1_0_48 b=(-9.14, 0.53, 36.36) s=(17.73, 0.54, 54.83) mats=M_LeafBlob
+R Sidney (town)/Town chunks/Sidney_Land_-1_0/Land_-1_0 b=(-240.00, 3.06, 230.00) s=(480.00, 7.75, 480.00) mats=M_Grass
+R Sidney (town)/Town chunks/Sidney_-1_0/Buildings_-1_0 b=(-59.84, 9.35, 65.93) s=(123.03, 18.40, 110.25) mats=M_PaintedMetal,M_ShopWindow,M_Cobble,M_Metal,M_Trim,M_Siding,M_Sign,M_Window,M_RoofAsphalt,M_Shingle,M_Canvas,M_Floor,M_Interior,M_ConcreteSmooth,M_Wood,M_RedBrick,M_BoardBatten,M_GlassClear,M_RoofMetal,M_Brick,M_Plaster,M_RoofFlat,M_Stone,M_Emissive
+R Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) mats=M_Asphalt,M_RoadPaint,M_Cobble,M_ConcreteSmooth,M_Stone,M_ForestFloor,M_Concrete,M_Grass,M_Trim,M_Wood,M_Leaves,M_Rock,M_Pavers
+R Sidney (town)/Town chunks/Sidney_Water/Water_0_0 b=(240.00, -1.70, 300.00) s=(600.00, 0.00, 600.00) mats=M_Water
+R Sidney Game/Mountains/Range mid b=(-120.00, 147.59, 0.00) s=(4200.00, 345.17, 4200.00) mats=M_Mountains
+R Sidney (town)/Town chunks/Sidney_0_0/Ground_0_0 b=(36.00, -2.09, 59.00) s=(108.00, 4.83, 138.00) mats=M_Rock,M_ConcreteSmooth,M_Wood,M_WoodDark,M_Grass,M_Pavers,M_Stone
+R Sidney (town)/Town chunks/Sidney_0_0/Buildings_0_0 b=(32.27, 9.80, 58.49) s=(102.67, 19.30, 131.17) mats=M_BoardBatten,M_Trim,M_Window,M_PaintedMetal,M_Metal,M_RoofMetal,M_Sign,M_Canvas,M_ShopWindow,M_Cobble,M_Siding,M_Stone,M_Plaster,M_ConcreteSmooth,M_GlassClear,M_RoofFlat
+R Sidney (town)/Town chunks/Sidney_Water/Water_-1_0 b=(-15.00, -1.70, 150.00) s=(30.00, 0.00, 300.00) mats=M_Water
+R Sidney Game/Mountains/Peaks far b=(-120.00, 315.85, 0.00) s=(7600.00, 681.70, 7600.00) mats=M_Mountains
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-5.72, 0.73, 27.54) s=(14.48, 0.85, 12.81) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_0_0/Ground_0_0 b=(36.00, -2.09, 59.00) s=(108.00, 4.83, 138.00) layer=0

@@ -1,0 +1,11 @@
+{
+  "id": "buddy",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Bandana_Buddy_1015205255_texture_fbx\\Meshy_AI_Bandana_Buddy_1015205255_texture.fbx",
+  "source_triangles": 815676,
+  "game_triangles": 22000,
+  "bones": 7,
+  "meshes": [
+    "buddy_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

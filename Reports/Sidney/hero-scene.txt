@@ -1,0 +1,3 @@
+Playable heroes: hero_boy, hero_girl, hero_explorer
+Title displays: 3
+Alex portrait rendered; existing town preserved.

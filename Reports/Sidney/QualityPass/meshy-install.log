@@ -1,0 +1,697 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 6088)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 3852)
+VBCSCompiler prewarm took 26.04 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-16T06:25:37Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 18976)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+2
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-executeMethod
+SidneyHarbor.EditorTools.SidneyMeshyExpansion.Install
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\QualityPass\meshy-install.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-nographics
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [6444]  Target information:
+
+Player connection [6444]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 267131448 [EditorId] 267131448 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [6444] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [6444] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 2
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-16T06:25:38.3148368Z"
+[Package Manager] Connected to IPC stream "Upm-4976" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 18976, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              fcc28e470a704b9e9d7bb428820b6776
+  Correlation Id:          68028871b359fb34afde4fd61110898b
+  External correlation Id: 6078438415492475991
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.07s, handshake: 0.09s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-16T06:25:38.4807476Z"
+[Licensing::Module] Connected to LicensingClient (PId: 18976, launch time: 0.01, total connection time: 0.73s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.79s
+[Licensing::Module] Licensing is initialized (took 0.15s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56976
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002990 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.785 seconds
+Domain Reload Profiling: 1698ms
+	BeginReloadAssembly (258ms)
+		CreateAndSetChildDomain (3ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (111ms)
+	LoadAllAssembliesAndSetupDomain (508ms)
+		LoadAssemblies (252ms)
+		TypeCache.Refresh (351ms)
+			TypeCache.ScanAssembly (328ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (788ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (186ms)
+			ProcessInitializeOnLoadAttributes (151ms)
+			ProcessInitializeOnLoadMethodAttributes (305ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 3s642ms
+[236/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[261/269    2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+[263/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[265/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 149 defines and 271 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[266/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (3.59 seconds), 6 items updated, 269 evaluated
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidWorld.cs(75,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.0907718
+AssetDatabase: script compilation time: 4.545048s
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.703 seconds
+Domain Reload Profiling: 1484ms
+	BeginReloadAssembly (432ms)
+		DisableScriptedObjects (37ms)
+		CreateAndSetChildDomain (73ms)
+	RebuildCommonClasses (13ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (74ms)
+	LoadAllAssembliesAndSetupDomain (234ms)
+		LoadAssemblies (236ms)
+		TypeCache.Refresh (24ms)
+			TypeCache.ScanAssembly (17ms)
+		AnalyzeDomain (13ms)
+			BuildScriptInfoCaches (8ms)
+	FinalizeReload (705ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (173ms)
+			ProcessInitializeOnLoadAttributes (107ms)
+			ProcessInitializeOnLoadMethodAttributes (63ms)
+			AfterProcessingInitializeOnLoad (6ms)
+		AwakeInstancesAfterBackupRestoration (47ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=ce637b5a84dc94844907fdac498d6468): Total: 6.897 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1345 ms
+		Asset DB Callback time: managed=120 ms, native=30 ms
+		Scripting: domain reloads=1, domain reload time=833 ms, compile time=4549 ms, other=18 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 31.487ms
+	ApplyChangesToAssetFolders: 0.676ms
+	Scan: 56.645ms
+	Collect global state as custom dependencies: 16.861ms
+	OnSourceAssetsModified: 0.856ms
+	CategorizeScriptCompilationAssets: 2.801ms
+	ProcessAssetsWithTransientArtifactChanges: 14.563ms
+	CategorizeAssets: 23.323ms
+	CompileScripts: 4548.983ms
+	ImportOutOfDateAssets: 724.922ms (705.849ms without children)
+		UnloadImportedAssets: 0.146ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.526ms
+		ImportSchedulerStart: 18.394ms
+	PostProcessAllAssets: 121.672ms
+		VCAutoAddAssetPostprocess 1.316ms
+		PostProcessCallbackCreateDeferredMaterials 0.066ms
+		MonoPostProcessAllAssets: 119.571ms
+			AssetPostprocessor.OnPostprocessAllAssets 50.354ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 15.957ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 12.247ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 9.488ms
+			AssetChangedListener.OnPostprocessAllAssets 2.873ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.158ms
+			SyncVS.PostprocessSyncProject 1.961ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.759ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.143ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.830ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.776ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.670ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.496ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.459ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.435ms
+			AssetEvents.OnPostprocessAllAssets 0.350ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.297ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.243ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.236ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.227ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.190ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.184ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.126ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.118ms
+	PostAssetChangesProfiler: 0.580ms
+	UnloadStreamsBegin: 2.028ms
+	PersistCurrentRevisions: 0.145ms
+	GenerateScriptTypeHashes: 0.119ms
+	GenerateScriptTypeSerializationHashes: 0.121ms
+	Untracked: 953.222ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 8.830ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 64 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 658 unused Assets / (12.6 MB). Loaded Objects now: 1320.
+Memory consumption went from 237.9 MB to 225.3 MB.
+Total: 15.646000 ms (FindLiveObjects: 0.213700 ms CreateObjectMapping: 0.024900 ms MarkObjects: 7.066400 ms  DeleteObjects: 8.193400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 1322.
+Memory consumption went from 224.9 MB to 224.9 MB.
+Total: 7.820000 ms (FindLiveObjects: 0.170800 ms CreateObjectMapping: 0.016800 ms MarkObjects: 7.481500 ms  DeleteObjects: 0.007400 ms)
+
+Asset Pipeline Refresh (id=5942e48add511154f96c506546ee211b): Total: 0.056 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Importing 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f - Path: Assets/Sidney/Expansion/poppy/poppy.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:BuildAsset (string) (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:48)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:Install () (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:34)
+
+[Assets/Sidney/Editor/SidneyMeshyExpansion.cs line 48]
+
+Imported 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f' -> (Import Result ID: '741df2a3e236af4bb04876e57b93303c') in 0.065 seconds [static dependencies only]. Details - ImportResultOutputID=7b2c2e72aaa7daf622ea0d0e203629ed DependenciesID=70d07d76b63562bd9481ad97aff9cea6 StaticDependenciesID=9b28b5e06b3faa935cd80835449a825c 
+Asset Pipeline Refresh (id=d0904d07fb411ed46a7f3ce9130c39a0): Total: 0.090 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.05 seconds
+Importing 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f - Path: Assets/Sidney/Expansion/poppy/poppy.fbx' with importer (FBXImporter)
+Imported 'GUID: cbdaa43bbc2e9be46a80421c9650eb5f' -> (Import Result ID: 'd7e27ef547b4a83604bade53e994c257') in 0.049 seconds [static dependencies only]. Details - ImportResultOutputID=824931b650dff624535bd810b4448dd2 DependenciesID=a0fa93dab2659bca783d324ef3742e08 StaticDependenciesID=1a03dc3aace73f8c81ca14ce1209a196 
+Asset Pipeline Refresh (id=ce7a8151ac3bafa479bb10137e34c8c3): Total: 0.093 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: ff2a12e66da901a45a887580353e45b5 - Path: Assets/Sidney/Expansion/Prefabs/poppy.prefab' with importer (PrefabImporter)
+Imported 'GUID: ff2a12e66da901a45a887580353e45b5' -> (Import Result ID: '9d0a3ec367c419976e3b45d58e94b202') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=33b94f56f498a3a16026d85af2441614 DependenciesID=a8b7f54c3bb2b8458f107aa7f72c2c1b StaticDependenciesID=bda3e64997ec5608c4348cf414b5eed3 
+Asset Pipeline Refresh (id=43b6b1b73cdc3784c9a425e6bb5a393e): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 25e7169881b95b54d9ec04b31408bd95 - Path: Assets/Sidney/Expansion/hazel/hazel.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:BuildAsset (string) (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:48)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:Install () (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:34)
+
+[Assets/Sidney/Editor/SidneyMeshyExpansion.cs line 48]
+
+Imported 'GUID: 25e7169881b95b54d9ec04b31408bd95' -> (Import Result ID: '9fb8d9bf432086ace42589aeab21c5c1') in 0.049 seconds [static dependencies only]. Details - ImportResultOutputID=e5d0463e3c504390f186160bb7a5933f DependenciesID=c00e29743be93ce604ced1fa724b9816 StaticDependenciesID=76af2b15742afe5b1954455a57c799b8 
+Asset Pipeline Refresh (id=8f63eb80bfd1606449efda9cce9a3469): Total: 0.066 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 25e7169881b95b54d9ec04b31408bd95 - Path: Assets/Sidney/Expansion/hazel/hazel.fbx' with importer (FBXImporter)
+Imported 'GUID: 25e7169881b95b54d9ec04b31408bd95' -> (Import Result ID: '208d0c8ba3718bb56efc6fcb40dd4845') in 0.050 seconds [static dependencies only]. Details - ImportResultOutputID=ecc08112ab05d60db6442affd0d8a9a7 DependenciesID=00256920c4620899d94331979c265a7d StaticDependenciesID=d7c08ffe2b7fbd941792c9984665e1ef 
+Asset Pipeline Refresh (id=3f9e167e4daac2c4fb5c5abf015e4428): Total: 0.156 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b7ffc655ecacca34495438a78f5b4e3f - Path: Assets/Sidney/Expansion/Prefabs/hazel.prefab' with importer (PrefabImporter)
+Imported 'GUID: b7ffc655ecacca34495438a78f5b4e3f' -> (Import Result ID: '60ded7b76d41ab2bc697ed15b23b7f87') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=7dce28c7e41708d90e98a3d44d4fa728 DependenciesID=fb414142952def96a4b7ce48adc8e110 StaticDependenciesID=7440d8822d49815d902db2a0f7d00dcd 
+Asset Pipeline Refresh (id=d7864cfa7d3f6c341af36f60aeef1967): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53 - Path: Assets/Sidney/Expansion/finn/finn.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:BuildAsset (string) (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:48)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:Install () (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:34)
+
+[Assets/Sidney/Editor/SidneyMeshyExpansion.cs line 48]
+
+Imported 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53' -> (Import Result ID: '62772e583c40e186a8e46f22b9cf0c63') in 0.048 seconds [static dependencies only]. Details - ImportResultOutputID=c4ef943a537c529a28dfccbbbc91966e DependenciesID=fe967984b3c573b3562944d4281686af StaticDependenciesID=5356f53b9075f2274512bfdefb12eaa8 
+Asset Pipeline Refresh (id=e2336a51da5c2784484b172a62f4f2e6): Total: 0.065 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53 - Path: Assets/Sidney/Expansion/finn/finn.fbx' with importer (FBXImporter)
+Imported 'GUID: 3296c2be0eeb5ff41adcd4630e62ea53' -> (Import Result ID: 'eb48f3912c2775ddfedba04fce22c226') in 0.054 seconds [static dependencies only]. Details - ImportResultOutputID=17cba0c67d215fc2020fe3c2093a9c9e DependenciesID=869ba7ad844b1a3cb4c5380db7f46224 StaticDependenciesID=bc03c997bfb66d92ba393ea3156856eb 
+Asset Pipeline Refresh (id=2183f1e770fd5b04c957c43f3df14a15): Total: 0.115 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 4a780181a6f7ad544a1f08a28889e801 - Path: Assets/Sidney/Expansion/Prefabs/finn.prefab' with importer (PrefabImporter)
+Imported 'GUID: 4a780181a6f7ad544a1f08a28889e801' -> (Import Result ID: 'f988826b06cd127f9b3d17bbdd088c97') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=bc3256e4fdd34af6231e9bf18cc8a634 DependenciesID=f01bf1ef456d4f885bcdaf34982f9bef StaticDependenciesID=5925a6dddd5f8f707571d6db12d3cdc4 
+Asset Pipeline Refresh (id=dd2d87bd5bbfff94d85f6f218a069643): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 8c1655266ebba8f49acba7e2714a8f22 - Path: Assets/Sidney/Expansion/cedar/cedar.fbx' with importer (FBXImporter)
+Rig Error:  Avatar creation failed:
+	Transform 'Armature' not found in HumanDescription.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEditor.AssetDatabase:ImportAsset (string,UnityEditor.ImportAssetOptions)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:BuildAsset (string) (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:48)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:Install () (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:34)
+
+[Assets/Sidney/Editor/SidneyMeshyExpansion.cs line 48]
+
+Imported 'GUID: 8c1655266ebba8f49acba7e2714a8f22' -> (Import Result ID: '535927552234bfab4bb24b6259a456ad') in 0.051 seconds [static dependencies only]. Details - ImportResultOutputID=670415bdff935cd743947702cb221f46 DependenciesID=90e03975f51d1fc8fba1d8104df30ebb StaticDependenciesID=0bb4e4160178653b3e051c324f7bcbcd 
+Asset Pipeline Refresh (id=c017c725ec058aa4e93b164f158fe635): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 8c1655266ebba8f49acba7e2714a8f22 - Path: Assets/Sidney/Expansion/cedar/cedar.fbx' with importer (FBXImporter)
+Imported 'GUID: 8c1655266ebba8f49acba7e2714a8f22' -> (Import Result ID: '712855c1a5e8b9ce5a5a9c2df43557e2') in 0.057 seconds [static dependencies only]. Details - ImportResultOutputID=15e2bb92fe450735990498b14b22449c DependenciesID=2c99baecab2b60a7c504e55c26b7198e StaticDependenciesID=ec40272b40ad68447c67b0fdbc01a90d 
+Asset Pipeline Refresh (id=d823acf1eb348324387768ff5e788bcb): Total: 0.095 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6051b650aa1599a4aad4fc6a04d03269 - Path: Assets/Sidney/Expansion/Prefabs/cedar.prefab' with importer (PrefabImporter)
+Imported 'GUID: 6051b650aa1599a4aad4fc6a04d03269' -> (Import Result ID: '92b20c44baddd91694df55e112873e87') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=e9ea0439ef35dd5550f1c07514387232 DependenciesID=fb4330cd69267e3fa5f49c31d5ee6793 StaticDependenciesID=1091718db7a78de0e26fe55638ed921f 
+Asset Pipeline Refresh (id=03b7c52edc5f3064ab920104021a304b): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 9b509d6fc84fd3948a70f1eebad9e75d - Path: Assets/Sidney/Expansion/buddy/buddy.fbx' with importer (FBXImporter)
+Worker ready: AssetImportWorkerHW0 0
+Imported 'GUID: 9b509d6fc84fd3948a70f1eebad9e75d' -> (Import Result ID: '236032df0beafbbd52f8257aa286a06d') in 0.605 seconds [static dependencies only]. Details - ImportResultOutputID=db72e85e47eae6bf4d9d41d31c9ce1d3 DependenciesID=747450267ac32f907fc380e878407f16 StaticDependenciesID=834dacea6397e2b20bec46243d1e44c1 
+
+Asset Pipeline Refresh (id=5132609809f45e94c92d6b83dcf5e326): Total: 0.622 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=620 ms
+		Asset DB Callback time: managed=0 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	Scan: 10.394ms
+	Collect global state as custom dependencies: 0.449ms
+	CategorizeAssets: 0.945ms
+	ImportOutOfDateAssets: 606.848ms (0.154ms without children)
+		ImportManagerImport: 605.857ms (0.337ms without children)
+		UnloadImportedAssets: 0.336ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.293ms
+		ImportSchedulerStart: 0.180ms
+	PostProcessAllAssets: 1.424ms
+		MonoPostProcessAllAssets: 0.366ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.076ms
+	PostAssetChangesProfiler: 0.098ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.128ms
+	PersistCurrentRevisions: 0.087ms
+	Untracked: 1.599ms
+
+Importing 'GUID: 9b509d6fc84fd3948a70f1eebad9e75d - Path: Assets/Sidney/Expansion/buddy/buddy.fbx' with importer (FBXImporter)
+Imported 'GUID: 9b509d6fc84fd3948a70f1eebad9e75d' -> (Import Result ID: '236032df0beafbbd52f8257aa286a06d') in 0.109 seconds [static dependencies only]. Details - ImportResultOutputID=db72e85e47eae6bf4d9d41d31c9ce1d3 DependenciesID=747450267ac32f907fc380e878407f16 StaticDependenciesID=834dacea6397e2b20bec46243d1e44c1 
+Asset Pipeline Refresh (id=58f31be95a798494f848819d165addb5): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6e9e802fffe45a34bb7d8ae61b2e24eb - Path: Assets/Sidney/Expansion/Prefabs/buddy.prefab' with importer (PrefabImporter)
+Imported 'GUID: 6e9e802fffe45a34bb7d8ae61b2e24eb' -> (Import Result ID: '0a4f346b3314c7e716e4f5a1e9d4670f') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3d171a9e7b5a7372cb10b2a38c45b794 DependenciesID=9dd611297c42707b725c03ccbc1830fa StaticDependenciesID=dbf9db751d66a228ffe6e6659bbbf51b 
+Asset Pipeline Refresh (id=7b7e6bcabcbb0de4f83445d2f4542d59): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 645157441025ac446b9285ad56463eae - Path: Assets/Sidney/Expansion/roadtrip/roadtrip.fbx' with importer (FBXImporter)
+Imported 'GUID: 645157441025ac446b9285ad56463eae' -> (Import Result ID: '6ff7cffb5156e3d287cd7710400a8f9d') in 0.283 seconds [static dependencies only]. Details - ImportResultOutputID=78338253e6346adf0a4fa17723c7141c DependenciesID=c00b44007abc0a59a87bffc3d366fab7 StaticDependenciesID=c0d0d8a662c6dcd22342e66ff4548dd2 
+
+Asset Pipeline Refresh (id=44c43e906c749294796975aa6de968f6): Total: 0.302 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=298 ms
+		Asset DB Callback time: managed=0 ms, native=1 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	Scan: 10.298ms
+	Collect global state as custom dependencies: 0.447ms
+	CategorizeAssets: 1.028ms
+	ImportOutOfDateAssets: 285.408ms (0.142ms without children)
+		ImportManagerImport: 284.403ms (0.514ms without children)
+		UnloadImportedAssets: 0.315ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.327ms
+		ImportSchedulerStart: 0.188ms
+	PostProcessAllAssets: 2.238ms
+		MonoPostProcessAllAssets: 0.364ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.065ms
+	PostAssetChangesProfiler: 0.076ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.200ms
+	PersistCurrentRevisions: 0.112ms
+	Untracked: 1.639ms
+
+Importing 'GUID: 645157441025ac446b9285ad56463eae - Path: Assets/Sidney/Expansion/roadtrip/roadtrip.fbx' with importer (FBXImporter)
+Imported 'GUID: 645157441025ac446b9285ad56463eae' -> (Import Result ID: '6ff7cffb5156e3d287cd7710400a8f9d') in 0.152 seconds [static dependencies only]. Details - ImportResultOutputID=78338253e6346adf0a4fa17723c7141c DependenciesID=c00b44007abc0a59a87bffc3d366fab7 StaticDependenciesID=c0d0d8a662c6dcd22342e66ff4548dd2 
+Asset Pipeline Refresh (id=7ed29d46a21c8594e825b71b629e2387): Total: 0.169 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: f63f92384cd91e04fbc2ae9fd11d538d - Path: Assets/Sidney/Expansion/Prefabs/roadtrip_0.prefab' with importer (PrefabImporter)
+Imported 'GUID: f63f92384cd91e04fbc2ae9fd11d538d' -> (Import Result ID: '2cddae20646b3f51393b219fb2292bcf') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=469664a4ed228b6915c90235ca093133 DependenciesID=66e2d1cdec6e19d45a0c8120caa5bcb5 StaticDependenciesID=4d4785215d236590db32e28a5ff893dd 
+Asset Pipeline Refresh (id=837f824f9ec22d1409d02d2769d26cb0): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0dee1182abcce684d85743b02ab1e18f - Path: Assets/Sidney/Expansion/Prefabs/roadtrip_1.prefab' with importer (PrefabImporter)
+Imported 'GUID: 0dee1182abcce684d85743b02ab1e18f' -> (Import Result ID: '63294ec4833d19d98e7be36f960bb2b9') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=a44b94aba026ad2b25cca67c385054a7 DependenciesID=9145a8f77db709003a037796d5e638a9 StaticDependenciesID=1f06c432c2b9bd60a36f7fe146d24360 
+Asset Pipeline Refresh (id=e1824aeb14072004e95653a2b232f789): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a112642dc9310494e84b6e34585f3714 - Path: Assets/Sidney/Expansion/Prefabs/roadtrip_2.prefab' with importer (PrefabImporter)
+Imported 'GUID: a112642dc9310494e84b6e34585f3714' -> (Import Result ID: '484a0633c5eed257193f3c3c0e5bee67') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=67085072abb70d6c585455ea028eedb8 DependenciesID=cb323ab2876e5026c86b0b98d15a7698 StaticDependenciesID=2195a04f7f6df30f586135b9778d1db7 
+Asset Pipeline Refresh (id=3b4bc39b443626147b699e74522cc2ba): Total: 0.022 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: eaac193a67ffa704d805c799a5e791ef - Path: Assets/Sidney/Expansion/Prefabs/roadtrip_3.prefab' with importer (PrefabImporter)
+Imported 'GUID: eaac193a67ffa704d805c799a5e791ef' -> (Import Result ID: '13923583bb33928a219650e65861d1fc') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=8f1e6ab9b7a3a9ac2d6f7f9257ccd1df DependenciesID=9d0044ffac28edc160d6f14b9e215816 StaticDependenciesID=eaf3a6717756d38f7c7e55c760702eff 
+Asset Pipeline Refresh (id=6163e10f98f7b7c4db1c33b977b54e4b): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6fe430ea4ae034d4594b67d06b1971f4 - Path: Assets/Sidney/Expansion/Prefabs/roadtrip_4.prefab' with importer (PrefabImporter)
+Imported 'GUID: 6fe430ea4ae034d4594b67d06b1971f4' -> (Import Result ID: '6dbed7453319fb20ef706b60eaf47883') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=52c5d6802eb66f62d8fe8f51ffa24286 DependenciesID=ecc35228477cc26669415840adfd3493 StaticDependenciesID=c96a6b79a51873c2e327311d0e285f8c 
+Asset Pipeline Refresh (id=4525d6bc2235ada4187193e12ef38dc1): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d670effc9258bb449834ad0a8a6a19ef - Path: Assets/Sidney/Expansion/harborboat/harborboat.fbx' with importer (FBXImporter)
+Imported 'GUID: d670effc9258bb449834ad0a8a6a19ef' -> (Import Result ID: '397285ff0216910e6b56ebd844861a2e') in 0.669 seconds [static dependencies only]. Details - ImportResultOutputID=c8fe80cae886215ad99f3897e70efc71 DependenciesID=13ffecb530bea2b469a0836c5de78bc7 StaticDependenciesID=6af028a1df2f7641b4ff5dbf05dec8dc 
+
+Asset Pipeline Refresh (id=49075fc35fd6c6e48b1db598a238a149): Total: 0.688 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=684 ms
+		Asset DB Callback time: managed=0 ms, native=2 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	Scan: 10.523ms
+	Collect global state as custom dependencies: 0.595ms
+	CategorizeAssets: 0.973ms
+	ImportOutOfDateAssets: 670.709ms (0.214ms without children)
+		ImportManagerImport: 669.479ms (0.308ms without children)
+		UnloadImportedAssets: 0.333ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.455ms
+		ImportSchedulerStart: 0.192ms
+	PostProcessAllAssets: 2.397ms
+		MonoPostProcessAllAssets: 0.353ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.065ms
+	PostAssetChangesProfiler: 0.080ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.125ms
+	PersistCurrentRevisions: 0.095ms
+	Untracked: 2.007ms
+
+Importing 'GUID: d670effc9258bb449834ad0a8a6a19ef - Path: Assets/Sidney/Expansion/harborboat/harborboat.fbx' with importer (FBXImporter)
+Imported 'GUID: d670effc9258bb449834ad0a8a6a19ef' -> (Import Result ID: '397285ff0216910e6b56ebd844861a2e') in 0.189 seconds [static dependencies only]. Details - ImportResultOutputID=c8fe80cae886215ad99f3897e70efc71 DependenciesID=13ffecb530bea2b469a0836c5de78bc7 StaticDependenciesID=6af028a1df2f7641b4ff5dbf05dec8dc 
+Asset Pipeline Refresh (id=9705b0a991c12354faa6fd0b9d332858): Total: 0.208 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6fa3f420b4ea427408769b4290484994 - Path: Assets/Sidney/Expansion/Prefabs/harborboat_0.prefab' with importer (PrefabImporter)
+Imported 'GUID: 6fa3f420b4ea427408769b4290484994' -> (Import Result ID: '8683f633d494070fdb247c0081cddba7') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=409bc1f260c37232165c454ec3d473c3 DependenciesID=3eef8eb949d398a1f231a240645b195a StaticDependenciesID=71383e3f3fc12068c3612115d49a332d 
+Asset Pipeline Refresh (id=882af4f330a9aba4496f7083ea8e3534): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 90c9ebad28a413a4588068f31f2aeaa4 - Path: Assets/Sidney/Expansion/Prefabs/harborboat_1.prefab' with importer (PrefabImporter)
+Imported 'GUID: 90c9ebad28a413a4588068f31f2aeaa4' -> (Import Result ID: 'dcc9f1e2dbe3f91da1d9491646bf5693') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=45de11a80ae478dfe75de4e815a39496 DependenciesID=100cf153d4232b91895ad12defd2219c StaticDependenciesID=c15377f3adb30845aee0d84e9a529f1c 
+Asset Pipeline Refresh (id=44990f6116b6972419c0644ea072db8e): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 472bf6443e3809f4b805d6466a49ff78 - Path: Assets/Sidney/Expansion/Prefabs/harborboat_2.prefab' with importer (PrefabImporter)
+Imported 'GUID: 472bf6443e3809f4b805d6466a49ff78' -> (Import Result ID: 'a1aac367567b58817f77cc20f3b0b700') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=5effa98f05ab3988665caf2ff4999bc1 DependenciesID=5baadd6826c649a5d2cc9177b795f13e StaticDependenciesID=b6a9566739dd824e98ba9fb1ad472749 
+Asset Pipeline Refresh (id=315c8fb3cf60bd84588ca6c9935da738): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3af7d8503293ed641a460b39e2d3cdf0 - Path: Assets/Sidney/Expansion/Prefabs/harborboat_3.prefab' with importer (PrefabImporter)
+Imported 'GUID: 3af7d8503293ed641a460b39e2d3cdf0' -> (Import Result ID: '14e5747a9b81214c36a6838ffc1127f0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=570e8313e92be31d159465de4979db02 DependenciesID=74efbf99f23d8414100203f8bb69d264 StaticDependenciesID=2f9cfb253f391987a11f200b20101951 
+Asset Pipeline Refresh (id=ec1e021dd96f8a5449c5c053099630b4): Total: 0.020 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 0adae012b81c35048a077f239e3843fb - Path: Assets/Sidney/Expansion/cottage/cottage.fbx' with importer (FBXImporter)
+Imported 'GUID: 0adae012b81c35048a077f239e3843fb' -> (Import Result ID: '03ee87c64b9c8ee82036ab6f69de7fd9') in 0.971 seconds [static dependencies only]. Details - ImportResultOutputID=33ccf1e2453caa82b13d30492f898978 DependenciesID=b9b672dcc1acea0f55ad5856ac64140a StaticDependenciesID=46f07c28c3cbddf3c3ce2355530dbfd9 
+
+Asset Pipeline Refresh (id=c354f4ee1708f704c920c23dbe46b056): Total: 0.991 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=986 ms
+		Asset DB Callback time: managed=0 ms, native=3 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=242, non-scripts=2674
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	Scan: 10.115ms
+	Collect global state as custom dependencies: 0.467ms
+	CategorizeAssets: 0.941ms
+	ImportOutOfDateAssets: 973.197ms (0.164ms without children)
+		ImportManagerImport: 972.207ms (0.354ms without children)
+		UnloadImportedAssets: 0.311ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.281ms
+		ImportSchedulerStart: 0.196ms
+	PostProcessAllAssets: 3.719ms
+		MonoPostProcessAllAssets: 0.331ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.060ms
+	PostAssetChangesProfiler: 0.083ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.147ms
+	PersistCurrentRevisions: 0.092ms
+	Untracked: 1.754ms
+
+Importing 'GUID: 0adae012b81c35048a077f239e3843fb - Path: Assets/Sidney/Expansion/cottage/cottage.fbx' with importer (FBXImporter)
+Imported 'GUID: 0adae012b81c35048a077f239e3843fb' -> (Import Result ID: '4ae080a104600f5710ade6dc0b7b625e') in 0.182 seconds [static dependencies only]. Details - ImportResultOutputID=6973ccd580521857fb4447e551d51b7c DependenciesID=3051dd25d4ceba5805ba6fe2f98beb05 StaticDependenciesID=ddf6a28353081504c9521fadce098946 
+Asset Pipeline Refresh (id=1d471818458280a4092df2a1298bc5c9): Total: 0.260 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b10dcecad8629294da08e6e53ecd75b6 - Path: Assets/Sidney/Expansion/Prefabs/cottage.prefab' with importer (PrefabImporter)
+Imported 'GUID: b10dcecad8629294da08e6e53ecd75b6' -> (Import Result ID: '2d0c35b5503f066e1df641dddd2f024f') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=9d579e144566e4e08145346fa653b53c DependenciesID=ee7407c117d6f65e3f011fc4b06d299e StaticDependenciesID=896fcdcf73116b612d89075cbe030c6a 
+Asset Pipeline Refresh (id=e40e94d22ede545459f0356a1f610f80): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 181 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            782.885 ms
+	Integration:            5132.752 ms
+	Integration of assets:  107.650 ms
+	Thread Wait Time:       -0.169 ms
+	Total Operation Time:   6023.117 ms
+Unloading 1509 unused Assets / (4.0 MB). Loaded Objects now: 58195.
+Memory consumption went from 1.08 GB to 1.08 GB.
+Total: 19.323300 ms (FindLiveObjects: 5.167600 ms CreateObjectMapping: 2.140900 ms MarkObjects: 10.161400 ms  DeleteObjects: 1.126900 ms)
+
+Importing 'GUID: a00002981e9e8954b917be0c951ce2a8 - Path: Assets/Sidney/Expansion/Materials/cottage_stone.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a00002981e9e8954b917be0c951ce2a8' -> (Import Result ID: '1fba8cfa2268f324ce7f00c4af03bad0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=db50ac6cb76752325121589f12f28939 DependenciesID=fbb93d5e560b29d673856441459cfb5b StaticDependenciesID=8286878c1f0592f08387032e06a7750f 
+Importing 'GUID: c101a3c7080518041b4bfbffa62b3541 - Path: Assets/Sidney/Expansion/Materials/cottage_garden.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c101a3c7080518041b4bfbffa62b3541' -> (Import Result ID: 'd10cd84cbce9fe99bf373d255dd1a888') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4c3455554925064a96a73bab786c5a69 DependenciesID=1d4360d03c4528dc842293e1edda08cd StaticDependenciesID=cb86077fffd634ccc76a78ad1edfebf7 
+Importing 'GUID: 0337cfc2a4ebfba4eaf3378a676a742f - Path: Assets/Sidney/Expansion/Materials/harborboat_1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0337cfc2a4ebfba4eaf3378a676a742f' -> (Import Result ID: '685306f5209be78669104005a4957646') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=7e29126559e7902f628995b6d8e63ef1 DependenciesID=a0b844cd5790ef7dd5af1a0b5c8eb284 StaticDependenciesID=64626e07eafdf04321e92d318aa102d9 
+Importing 'GUID: c4e952cef5344e24996ae3a1838913af - Path: Assets/Sidney/Expansion/Materials/harborboat_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: c4e952cef5344e24996ae3a1838913af' -> (Import Result ID: '33fa4d80448349b7cd688896181ae721') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d89209d1f99e59df228dede87dec6f5b DependenciesID=42218032837dd60e549fb94762caf6d7 StaticDependenciesID=8bb26a4476a780364ae7cb91328e8685 
+Importing 'GUID: e4c7bf1841aac714d9d0ca2972e4f0c7 - Path: Assets/Sidney/Expansion/Materials/cottage_roof.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e4c7bf1841aac714d9d0ca2972e4f0c7' -> (Import Result ID: '6e2635f61ee7b3e3d1c2f75cfa998eb9') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=d2ccfa43237b37cf408aea943f69fee6 DependenciesID=d4d38b51c2f4243520011900fd853c10 StaticDependenciesID=ff7b6c9d5e5d533fd51723e2bac59396 
+Importing 'GUID: 56cd90831ffbfac40a27d7c88b92a9a8 - Path: Assets/Sidney/Expansion/Materials/cottage_flowers.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 56cd90831ffbfac40a27d7c88b92a9a8' -> (Import Result ID: 'ab9ff1553efc48319b867418b21f619f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=21531f8eb68c1223b79ac8ee9345633f DependenciesID=1e984eb837e954902d1ec222fce4211c StaticDependenciesID=70fefda55a222242d6edf61b851201db 
+Importing 'GUID: 47495dd1c9f5b8048906d18f4dc79997 - Path: Assets/Sidney/Expansion/Materials/roadtrip_2.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 47495dd1c9f5b8048906d18f4dc79997' -> (Import Result ID: 'd511ee6f47cc5ea7ac563ec5267f8f2c') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=a0c0fe9279f00f259f8f01b80f335c4d DependenciesID=e9a9838f057ccf010f1e939972434d57 StaticDependenciesID=6a41870195d32afa5fb5706543916992 
+Importing 'GUID: e96f9129a8008d64787b971a676e9297 - Path: Assets/Sidney/Expansion/Materials/harborboat_3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: e96f9129a8008d64787b971a676e9297' -> (Import Result ID: '52e277078325da451d233fd7fda01923') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=da82b4d41b8db0b76c5742789e4b7db5 DependenciesID=7c774ef6d9f9e6d579c7e864f196e54a StaticDependenciesID=10c5d8ca3070d2ad20adac3efdb9668e 
+Importing 'GUID: 5af3de543f6e7ba43a3548cbf334fcc8 - Path: Assets/Sidney/Expansion/Materials/roadtrip_1.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 5af3de543f6e7ba43a3548cbf334fcc8' -> (Import Result ID: '14d7eafab8fc986abd1ae9f19faf75e9') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=2257e5cd570d07952bfdb40536399b13 DependenciesID=fb0f5430362864ef54de865f62f39dd3 StaticDependenciesID=ad219ec3f0e959dc0f6dfd3a01f4f5c1 
+Importing 'GUID: 6a17747957e2a1a48a5a6159a366b54a - Path: Assets/Sidney/Expansion/Materials/cottage_plaster.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6a17747957e2a1a48a5a6159a366b54a' -> (Import Result ID: '6614bca5a42702c0378d1ed53b8d4b83') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=1e4cd0e0a7b6cfdba4c88b1c8cb2076f DependenciesID=c534415f41ce3511f8f8c70346416141 StaticDependenciesID=af38a04f58c2fa9b0be310c785abbdf0 
+Importing 'GUID: fae63fecb1a389243bb8e57319773a7e - Path: Assets/Sidney/Expansion/Materials/cedar_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: fae63fecb1a389243bb8e57319773a7e' -> (Import Result ID: 'c247c10b41e4f38aa7c2b2ae12ee7b70') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8617be202fe5f415449cdab0ba0d4707 DependenciesID=9544b3454ef35573db902b1125990a08 StaticDependenciesID=e6111efcf278563bb37ddb879f0f2f96 
+Importing 'GUID: bb694fcbf8fcde24896d1cf013c20b05 - Path: Assets/Sidney/Expansion/Materials/finn_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: bb694fcbf8fcde24896d1cf013c20b05' -> (Import Result ID: '4261f387bb35de5dc4f5f45cba7999e7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=b2be1f8dd56a8bb448131448bacc3323 DependenciesID=3a0e64f2d2310f17fea5782718f7d992 StaticDependenciesID=676bbed6a3e1141357e1199239a0953b 
+Importing 'GUID: db5d69e11fb3896409a0fe8624e7903e - Path: Assets/Sidney/Expansion/Materials/cottage_wood.mat' with importer (NativeFormatImporter)
+Imported 'GUID: db5d69e11fb3896409a0fe8624e7903e' -> (Import Result ID: 'abe2164963eb63463be4e5ae308da5dd') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=324a29b8e2aff0af4778e65aa1c4711d DependenciesID=5d0dc3aae8695522ae9e4e4c400049c2 StaticDependenciesID=108372e28c5ac1311f029a555f424fa6 
+Importing 'GUID: eb3ae24e0b8a46047abf472df4624838 - Path: Assets/Sidney/Expansion/Materials/buddy_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: eb3ae24e0b8a46047abf472df4624838' -> (Import Result ID: '9a95d83d44949213f51c299ed1e771b7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0fe3d1c7f6a58a521919913219c18011 DependenciesID=8c2b31dfd18765a4d25106f9407378a7 StaticDependenciesID=376341967d0c9dcf3849049b2f1b21c4 
+Importing 'GUID: ac0fe3730aaed274a86740f5cd6ab5d8 - Path: Assets/Sidney/Expansion/Materials/roadtrip_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ac0fe3730aaed274a86740f5cd6ab5d8' -> (Import Result ID: '70935b76112d6879bc12c285ef983ff3') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=601e2ac4b781efd4aeadded41075a7b0 DependenciesID=26165e4d3d46645aca38afc2b398041a StaticDependenciesID=0915d57d7748f588bd1d7b4c49a007a6 
+Importing 'GUID: 8d5f461f23a542c4b9b16992fd39d9b3 - Path: Assets/Sidney/Expansion/Materials/roadtrip_4.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 8d5f461f23a542c4b9b16992fd39d9b3' -> (Import Result ID: '28b4d01fc21c45b95b42227091159c26') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=af89391a14707e54e995a74f54a04cdb DependenciesID=c8bfc5ffb16919b364c1c0767784f18a StaticDependenciesID=28ebcb4b6ce21a41cf2c2e51a6fa8efa 
+Importing 'GUID: ad3bec58696acb646ac6e6003c8a409c - Path: Assets/Sidney/Expansion/Materials/harborboat_2.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ad3bec58696acb646ac6e6003c8a409c' -> (Import Result ID: 'd2c5ae647f8491828c88b4fd962e7bf7') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=79cb264ae367085b1ec655fa27314c70 DependenciesID=60e5bf8d9bdf60b5b3107432aacddb6c StaticDependenciesID=1d074ee2506d99535820e596ac267f64 
+Importing 'GUID: 4e9c797c06a3ef44188706d3e8c78bbb - Path: Assets/Sidney/Expansion/Materials/roadtrip_3.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4e9c797c06a3ef44188706d3e8c78bbb' -> (Import Result ID: '0502875874c0ef47ce86f9e98b7b425c') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=8bf90319da6dc0b68977c08bf7870d09 DependenciesID=21d9d6a2a8d9bd3e49552f64c161a113 StaticDependenciesID=8ceaa492844cd55bb1afb40ba9576c73 
+Importing 'GUID: 0fcd5d3cb6b988149934b1ed019df4af - Path: Assets/Sidney/Expansion/Materials/poppy_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0fcd5d3cb6b988149934b1ed019df4af' -> (Import Result ID: 'aadc99d0f10a832da1e91974e5ec6425') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f6c290cdbf21b20ee47ccaa61e4962c7 DependenciesID=4fdc5746e6d641c63301aa9019f5c14e StaticDependenciesID=6b771dcb95af2cd12b9dc71215a89a3e 
+Importing 'GUID: 7f62b7b5afee78b4e92bfc5882a7fb04 - Path: Assets/Sidney/Expansion/Materials/hazel_0.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 7f62b7b5afee78b4e92bfc5882a7fb04' -> (Import Result ID: '03a3fadddd2ad6099e16a86b62e94070') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0546c423df2d01986e91515d7c754bf9 DependenciesID=29b61e21a87d31304fe5163ed43610d8 StaticDependenciesID=1e6809937457440c408d51b930ce0090 
+Asset Pipeline Refresh (id=4f787e048a530564d80676600a24cde5): Total: 0.075 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: '87ddf1b6ccc3c1c58050c6d0905d0228') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=1ba0dcca77420ac7ed9487bc15c55f91 StaticDependenciesID=7d9c9b1100847f80ebe521e5a187074a 
+Asset Pipeline Refresh (id=fbe4487fba698e94cbf627dc3dddffc4): Total: 0.028 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+MESHY_EXPANSION installed: poppy: imported 1 prefab(s), valid humanoid; hazel: imported 1 prefab(s), valid humanoid; finn: imported 1 prefab(s), valid humanoid; cedar: imported 1 prefab(s), valid humanoid; buddy: imported 1 prefab(s); roadtrip: imported 5 prefab(s); harborboat: imported 4 prefab(s); cottage: imported 1 prefab(s); player car, 5 traffic colours, yellow taxis, 108 parked cars replaced; 10 original moored sailboats retained; 37 fishing boats installed; 14 original sailing boats retained; Hazel's cottage placed on existing residential lot; temporary colours; exterior only; poppy stride walk 0.41 jog 2.14 m/s; hazel stride walk 0.40 jog 2.04 m/s; finn stride walk 0.36 jog 1.84 m/s; cedar stride walk 0.43 jog 2.30 m/s; Poppy, Hazel, Finn and Cedar added as scheduled, talkable neighbours; Buddy placed outside player's home with pet / follow / stay interaction
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyMeshyExpansion:Install () (at Assets/Sidney/Editor/SidneyMeshyExpansion.cs:42)
+
+(Filename: Assets/Sidney/Editor/SidneyMeshyExpansion.cs Line: 42)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

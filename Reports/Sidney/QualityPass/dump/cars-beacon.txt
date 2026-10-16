@@ -1,0 +1,73 @@
+R Sidney (town)/Town chunks/Sidney_-2_0/Buildings_-2_0 b=(-173.80, 7.78, 65.93) s=(107.10, 15.25, 110.25) mats=M_PaintedMetal_Solid,M_ShopWindow,M_Cobble_Solid,M_Metal_Solid,M_Trim_Solid,M_Siding_Solid,M_Sign_Solid,M_Canvas_Solid,M_Window,M_RoofMetal_Solid,M_Shingle_Solid,M_RoofFlat_Solid,M_RoofAsphalt_Solid,M_Brick_Solid,M_BoardBatten_Solid,M_ConcreteSmooth_Solid,M_Wood_Solid,M_RedBrick_Solid,M_Stone_Solid,M_GlassClear,M_Plaster_Solid,M_Floor_Solid,M_Interior_Solid
+R Sidney Game/Shop interiors/Needle & Thread/Readable shop fascia b=(-125.80, 4.10, 12.31) s=(6.58, 0.81, 0.12) mats=M_InteriorToy
+R Sidney (town)/Props/parked_car/roadtrip_0/roadtrip_OriginalMesh b=(-137.11, 1.08, -6.70) s=(3.50, 2.03, 1.82) mats=roadtrip_0
+R Sidney (town)/Street surface/Lane lines b=(-201.55, 0.07, 0.00) s=(326.90, 0.00, 320.14) mats=M_Zebra
+R Sidney (town)/Street surface/Surface_2_1024_1024 b=(-130.00, 0.13, -12.00) s=(59.50, 0.13, 64.00) mats=M_StreetKerb
+R Sidney (town)/Props/parked_car/roadtrip_4/Wheel_RR/Wheel_RR_geometry b=(-141.42, 0.42, 7.40) s=(0.74, 0.72, 0.29) mats=roadtrip_4
+R Sidney Game/Mountains/Range mid b=(-120.00, 147.59, 0.00) s=(4200.00, 345.17, 4200.00) mats=M_Mountains
+R Sidney (town)/Town chunks/Sidney_-2_0/Ground_-2_0 b=(-202.00, 0.97, 58.50) s=(336.00, 2.02, 133.00) mats=M_Asphalt_Solid,M_RoadPaint,M_Concrete_Solid,M_ConcreteSmooth_Solid,M_Grass_Solid,M_Stone_Solid,M_Wood_Solid,M_ForestFloor_Solid,M_Leaves,M_Trim_Solid,M_Pavers_Solid
+R Sidney (town)/Street surface/Surface_3_1024_1024 b=(-130.00, 0.06, -12.00) s=(59.00, 0.24, 64.00) mats=M_StreetPave
+R Sidney (town)/Cozy town/Bunting b=(-219.65, 3.05, 0.00) s=(266.10, 2.76, 17.00) mats=M_Bunting
+R Sidney Game/Mountains/Peaks far b=(-120.00, 315.85, 0.00) s=(7600.00, 681.70, 7600.00) mats=M_Mountains
+R Sidney (town)/Props/parked_car/roadtrip_4/roadtrip_OriginalMesh b=(-142.45, 1.08, 6.70) s=(3.50, 2.03, 1.82) mats=roadtrip_4
+R Sidney (town)/Town chunks/Sidney_-1_0/Buildings_-1_0 b=(-59.84, 9.35, 65.93) s=(123.03, 18.40, 110.25) mats=M_PaintedMetal_Solid,M_ShopWindow,M_Cobble_Solid,M_Metal_Solid,M_Trim_Solid,M_Siding_Solid,M_Sign_Solid,M_Window,M_RoofAsphalt_Solid,M_Shingle_Solid,M_Canvas_Solid,M_Floor_Solid,M_Interior_Solid,M_ConcreteSmooth_Solid,M_Wood_Solid,M_RedBrick_Solid,M_BoardBatten_Solid,M_GlassClear,M_RoofMetal_Solid,M_Brick_Solid,M_Plaster_Solid,M_RoofFlat_Solid,M_Stone_Solid,M_Emissive_Solid
+R Sidney Game/Streets/Zebra crossings b=(-202.00, 0.15, 0.00) s=(334.70, 0.12, 330.10) mats=M_Zebra
+R Sidney (town)/Props/bench b=(-127.20, 0.64, 9.32) s=(1.86, 0.93, 0.70) mats=M_PaintedMetal,M_Wood
+R Sidney Game/Mountains/Hills near b=(-120.00, 46.95, 0.00) s=(2160.00, 143.89, 2160.00) mats=M_Mountains
+R Sidney (town)/Props/street_tree b=(-121.61, 2.99, 9.15) s=(7.40, 5.63, 7.36) mats=M_Bark,M_LeafBlob
+R Sidney (town)/Street surface/Surface_1_1024_1024 b=(-132.00, 0.06, -12.00) s=(64.00, 0.00, 64.00) mats=M_StreetRoad
+R Sidney (town)/Props/bin b=(-127.43, 0.70, 8.60) s=(0.62, 1.04, 0.62) mats=M_Paint
+R Sidney Game/Shop interiors/Needle & Thread/Door lantern b=(-122.25, 2.06, 12.47) s=(0.22, 0.42, 0.31) mats=M_InteriorToy
+R Sidney Game/Shop interiors/Needle & Thread/Door lantern b=(-124.35, 2.06, 12.47) s=(0.22, 0.42, 0.31) mats=M_InteriorToy
+R Sidney Game/Shop interiors/Needle & Thread/Fascia lettering FABRIC & HABERDASHERY b=(-125.80, 3.89, 12.25) s=(1.52, 0.15, 0.00) mats=Font Material
+R Sidney Game/Shop interiors/Needle & Thread/Door glass b=(-123.30, 1.83, 12.48) s=(1.60, 1.10, 0.01) mats=M_DoorGlazing
+R Sidney (town)/Cozy town/String lights/Bulbs b=(-202.25, 4.14, -0.25) s=(300.24, 0.69, 115.50) mats=M_LampGlow
+R Sidney Game/Shop interiors/Needle & Thread/Door b=(-123.30, 1.52, 12.49) s=(2.12, 2.70, 0.14) mats=M_InteriorToy
+R Sidney (town)/Props/parked_car/roadtrip_0/Wheel_RR/Wheel_RR_geometry b=(-114.56, 0.42, 7.40) s=(0.74, 0.72, 0.29) mats=roadtrip_0
+R Sidney (town)/Storybook buildings/cozy_shop_7 b=(-116.80, 6.20, 19.06) s=(9.29, 12.05, 16.66) mats=M_Plaster,M_Stone,M_Trim,M_Paint,M_ShopWindow,M_Metal,M_Canvas,M_PaintedMetal,M_LampGlow,M_LeafBlob,M_Wicker,M_Window,M_Wood
+R Sidney (town)/Town chunks/Sidney_-2_0/Buildings_-2_0/Clear storefront glazing b=(-125.80, 2.08, 12.58) s=(8.90, 2.95, 0.00) mats=M_StorefrontClear
+R Sidney (town)/Props/parked_car/roadtrip_0/Wheel_FL/Wheel_FL_geometry b=(-136.07, 0.40, -6.00) s=(0.74, 0.69, 0.28) mats=roadtrip_0
+R Sidney Game/Shop interiors/Needle & Thread/Door marker b=(-123.30, 3.33, 10.18) s=(0.68, 0.68, 0.00) mats=M_Marker_Shop
+R Sidney Game/Shop interiors/Needle & Thread/Window display b=(-125.80, 1.94, 13.48) s=(8.94, 3.51, 1.74) mats=M_InteriorToy
+R Sidney (town)/Props/parked_car/roadtrip_0/Wheel_FL/Wheel_FL_geometry b=(-116.63, 0.40, 6.00) s=(0.74, 0.69, 0.28) mats=roadtrip_0
+R Sidney Game/Shop interiors/Needle & Thread/Doormat b=(-123.30, 0.20, 12.08) s=(1.40, 0.03, 0.70) mats=M_InteriorToy
+R Sidney (town)/Town chunks/Sidney_Land_-1_0/Land_-1_0 b=(-240.00, 3.06, 230.00) s=(480.00, 7.75, 480.00) mats=M_Grass
+R Sidney (town)/Props/parked_car/roadtrip_0/Wheel_RL/Wheel_RL_geometry b=(-114.56, 0.41, 6.01) s=(0.76, 0.70, 0.29) mats=roadtrip_0
+R Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) mats=M_Asphalt_Solid,M_RoadPaint,M_Concrete_Solid,M_ConcreteSmooth_Solid,M_Grass_Solid,M_Pavers_Solid,M_Trim_Solid,M_Wood_Solid,M_ForestFloor_Solid,M_Rock_Solid,M_Sand_Solid,M_WetSand_Solid,M_Stone_Solid
+R Sidney (town)/Props/street_tree b=(-124.65, 3.31, -9.05) s=(9.20, 6.27, 9.07) mats=M_Bark,M_LeafBlob
+R Sidney (town)/Props/parked_car/roadtrip_0/roadtrip_OriginalMesh b=(-115.59, 1.08, 6.70) s=(3.50, 2.03, 1.82) mats=roadtrip_0
+R Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.97, -73.25) s=(336.00, 2.02, 156.50) mats=M_RoadPaint,M_Asphalt_Solid,M_Concrete_Solid,M_ConcreteSmooth_Solid,M_Grass_Solid,M_Trim_Solid,M_Wood_Solid,M_ForestFloor_Solid,M_Leaves,M_Pavers_Solid
+R Sidney (town)/Storybook buildings/cozy_apartment_1 b=(-143.55, 11.36, 24.92) s=(27.99, 22.48, 31.01) mats=M_Plaster,M_Stone,M_ShopWindow,M_Wood,M_Window,M_GlassClear,M_PaintedMetal,M_Paint,M_LeafBlob,M_Trim,M_Metal,M_Canvas,M_LampGlow,M_RoofFlat
+R Sidney Game/Shop interiors/Needle & Thread/Fascia lettering Needle & Thread b=(-125.80, 4.19, 12.26) s=(3.03, 0.52, 0.00) mats=Font Material
+R Sidney Game/Shop interiors/Needle & Thread/Window light b=(-125.80, 3.54, 13.88) s=(8.44, 0.05, 0.12) mats=M_InteriorGlow
+R Sidney (town)/Props/parked_car/roadtrip_0/Wheel_FR/Wheel_FR_geometry b=(-116.63, 0.40, 7.40) s=(0.72, 0.68, 0.28) mats=roadtrip_0
+R Sidney Game/Shop interiors/Needle & Thread/Door lantern glass b=(-124.35, 2.06, 12.42) s=(0.16, 0.32, 0.16) mats=M_InteriorGlow
+R Sidney Game/Shop interiors/Needle & Thread/Door lantern glass b=(-122.25, 2.06, 12.42) s=(0.16, 0.32, 0.16) mats=M_InteriorGlow
+R Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) mats=M_Asphalt_Solid,M_RoadPaint,M_Cobble_Solid,M_ConcreteSmooth_Solid,M_Stone_Solid,M_ForestFloor_Solid,M_Concrete_Solid,M_Grass_Solid,M_Trim_Solid,M_Wood_Solid,M_Leaves,M_Rock_Solid,M_Pavers_Solid
+R Sidney (town)/Props/parked_car/roadtrip_4/Wheel_RL/Wheel_RL_geometry b=(-141.41, 0.41, 6.01) s=(0.76, 0.70, 0.29) mats=roadtrip_4
+C BoxCollider Sidney (town)/Props/bench b=(-127.20, 0.64, 9.30) s=(1.90, 0.90, 0.60) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-120.80, 4.65, 21.50) s=(0.50, 9.00, 18.00) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-121.63, 2.25, 12.65) s=(1.65, 4.20, 0.40) layer=0
+C BoxCollider Sidney Game/Shop interiors/Needle & Thread/Door blocker b=(-123.30, 1.63, 12.73) s=(2.30, 2.90, 0.45) layer=0
+C BoxCollider Sidney (town)/Props/parked_car b=(-137.11, 1.07, -6.70) s=(3.50, 2.03, 1.83) layer=0
+C BoxCollider Sidney (town)/Props/parked_car b=(-115.59, 1.07, 6.70) s=(3.50, 2.03, 1.83) layer=0
+C BoxCollider Sidney (town)/Props/parked_car b=(-142.45, 1.07, 6.70) s=(3.50, 2.03, 1.83) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-127.48, 2.25, 12.65) s=(6.65, 4.20, 0.40) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-125.80, 6.65, 12.70) s=(10.00, 5.00, 0.50) layer=0
+C BoxCollider Sidney (town)/Colliders/Collider solid b=(-130.80, 4.65, 21.50) s=(0.50, 9.00, 18.00) layer=0
+C BoxCollider Sidney (town)/Storybook buildings/cozy_shop_7 b=(-116.80, 3.71, 19.58) s=(6.72, 7.06, 12.74) layer=0
+C BoxCollider Sidney (town)/Storybook buildings/cozy_apartment_1 b=(-143.80, 6.64, 24.50) s=(24.80, 12.92, 22.69) layer=0
+C CapsuleCollider Sidney (town)/Props/bin b=(-127.43, 0.68, 8.60) s=(0.60, 1.00, 0.60) layer=0
+C CapsuleCollider Sidney (town)/Props/street_tree b=(-124.80, 2.78, -8.90) s=(0.67, 5.20, 0.67) layer=0
+C CapsuleCollider Sidney (town)/Props/street_tree b=(-121.80, 2.48, 8.90) s=(0.59, 4.60, 0.59) layer=0
+C MeshCollider Sidney (town)/Storybook buildings/cozy_shop_7 b=(-116.80, 6.20, 19.06) s=(9.29, 12.05, 16.66) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_3_1024_1024 b=(-130.00, 0.06, -12.00) s=(59.00, 0.24, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_0/Buildings_-1_0 b=(-59.84, 6.45, 66.10) s=(123.03, 12.60, 109.90) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-2_-1/Ground_-2_-1 b=(-202.00, 0.97, -73.25) s=(336.00, 2.02, 156.50) layer=0
+C MeshCollider Sidney (town)/Storybook buildings/cozy_apartment_1 b=(-143.55, 11.36, 24.92) s=(27.99, 22.48, 31.01) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-2_0/Buildings_-2_0 b=(-154.25, 7.63, 66.23) s=(68.01, 14.95, 109.65) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_0/Ground_-1_0 b=(-61.00, -1.26, 57.00) s=(138.00, 6.48, 142.00) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_1_1024_1024 b=(-132.00, 0.06, -12.00) s=(64.00, 0.00, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-1_-1/Ground_-1_-1 b=(-57.00, -1.26, -73.25) s=(146.00, 6.48, 156.50) layer=0
+C MeshCollider Sidney (town)/Street surface/Surface_2_1024_1024 b=(-130.00, 0.13, -12.00) s=(59.50, 0.13, 64.00) layer=0
+C MeshCollider Sidney (town)/Town chunks/Sidney_-2_0/Ground_-2_0 b=(-202.00, 0.97, 58.50) s=(336.00, 2.02, 133.00) layer=0

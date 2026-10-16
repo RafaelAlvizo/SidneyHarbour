@@ -1,0 +1,18 @@
+poppy: imported 1 prefab(s), valid humanoid
+hazel: imported 1 prefab(s), valid humanoid
+finn: imported 1 prefab(s), valid humanoid
+cedar: imported 1 prefab(s), valid humanoid
+buddy: imported 1 prefab(s)
+roadtrip: imported 5 prefab(s)
+harborboat: imported 4 prefab(s)
+cottage: imported 1 prefab(s)
+player car, 5 traffic colours, yellow taxis, 108 parked cars replaced
+10 original moored sailboats retained
+37 fishing boats installed; 14 original sailing boats retained
+Hazel's cottage placed on existing residential lot; temporary colours; exterior only
+poppy stride walk 0.41 jog 2.14 m/s
+hazel stride walk 0.40 jog 2.04 m/s
+finn stride walk 0.36 jog 1.84 m/s
+cedar stride walk 0.43 jog 2.30 m/s
+Poppy, Hazel, Finn and Cedar added as scheduled, talkable neighbours
+Buddy placed outside player's home with pet / follow / stay interaction

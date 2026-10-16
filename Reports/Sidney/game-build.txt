@@ -1,0 +1,194 @@
+materials 211
+clips 51: SH_Wave,SH_Point,SH_Clap,SH_Cast,Interact,Jump_Start,Pistol_Aim_Neutral,Hit_Chest,Sitting_Exit,Swim_Idle_Loop,Punch_Cross,Pistol_Shoot,PickUp_Table,Push_Loop,Roll,Death01,Fixing_Kneeling,Spell_Simple_Idle_Loop,Crouch_Fwd_Loop,Sitting_Talking_Loop,Jump_Land,A_TPose,Swim_Fwd_Loop,Walk_Formal_Loop,Idle_Talking_Loop,Sitting_Enter,Idle_Loop,Sword_Idle,Dance_Loop,Jog_Fwd_Loop,Hit_Head,Crouch_Idle_Loop,Idle_Torch_Loop,Punch_Jab,Walk_Loop,Sitting_Idle_Loop,Driving_Loop,Spell_Simple_Enter,Spell_Simple_Shoot,Pistol_Aim_Down,Sprint_Loop,Pistol_Idle_Loop,Spell_Simple_Exit,Pistol_Reload,Jump_Loop,Pistol_Aim_Up,Sword_Attack,SH_Bow,SH_Cheer,SH_Shrug,SH_Stretch
+blink bea/bea_Mesh: 2454 eye vertices
+blink bea/bea_Mesh_LOD1: 632 eye vertices
+prefab bea human=True
+blink daniel/daniel_Mesh: 2171 eye vertices
+blink daniel/daniel_Mesh_LOD1: 560 eye vertices
+prefab daniel human=True
+blink evelyn/evelyn_Mesh: 2454 eye vertices
+blink evelyn/evelyn_Mesh_LOD1: 632 eye vertices
+prefab evelyn human=True
+blink folk_0/folk_0_Mesh: 2171 eye vertices
+blink folk_0/folk_0_Mesh_LOD1: 560 eye vertices
+prefab folk_0 human=True
+blink folk_1/folk_1_Mesh: 2167 eye vertices
+blink folk_1/folk_1_Mesh_LOD1: 560 eye vertices
+prefab folk_1 human=True
+blink folk_10/folk_10_Mesh: 2167 eye vertices
+blink folk_10/folk_10_Mesh_LOD1: 560 eye vertices
+prefab folk_10 human=True
+blink folk_11/folk_11_Mesh: 2454 eye vertices
+blink folk_11/folk_11_Mesh_LOD1: 632 eye vertices
+prefab folk_11 human=True
+blink folk_12/folk_12_Mesh: 2454 eye vertices
+blink folk_12/folk_12_Mesh_LOD1: 632 eye vertices
+prefab folk_12 human=True
+blink folk_13/folk_13_Mesh: 2454 eye vertices
+blink folk_13/folk_13_Mesh_LOD1: 632 eye vertices
+prefab folk_13 human=True
+blink folk_14/folk_14_Mesh: 2454 eye vertices
+blink folk_14/folk_14_Mesh_LOD1: 632 eye vertices
+prefab folk_14 human=True
+blink folk_15/folk_15_Mesh: 2454 eye vertices
+blink folk_15/folk_15_Mesh_LOD1: 632 eye vertices
+prefab folk_15 human=True
+blink folk_16/folk_16_Mesh: 2171 eye vertices
+blink folk_16/folk_16_Mesh_LOD1: 560 eye vertices
+prefab folk_16 human=True
+blink folk_17/folk_17_Mesh: 2171 eye vertices
+blink folk_17/folk_17_Mesh_LOD1: 560 eye vertices
+prefab folk_17 human=True
+blink folk_18/folk_18_Mesh: 2167 eye vertices
+blink folk_18/folk_18_Mesh_LOD1: 560 eye vertices
+prefab folk_18 human=True
+blink folk_19/folk_19_Mesh: 2171 eye vertices
+blink folk_19/folk_19_Mesh_LOD1: 560 eye vertices
+prefab folk_19 human=True
+blink folk_2/folk_2_Mesh: 2454 eye vertices
+blink folk_2/folk_2_Mesh_LOD1: 632 eye vertices
+prefab folk_2 human=True
+blink folk_3/folk_3_Mesh: 2454 eye vertices
+blink folk_3/folk_3_Mesh_LOD1: 632 eye vertices
+prefab folk_3 human=True
+blink folk_4/folk_4_Mesh: 2454 eye vertices
+blink folk_4/folk_4_Mesh_LOD1: 632 eye vertices
+prefab folk_4 human=True
+blink folk_5/folk_5_Mesh: 2454 eye vertices
+blink folk_5/folk_5_Mesh_LOD1: 632 eye vertices
+prefab folk_5 human=True
+blink folk_6/folk_6_Mesh: 2171 eye vertices
+blink folk_6/folk_6_Mesh_LOD1: 560 eye vertices
+prefab folk_6 human=True
+blink folk_7/folk_7_Mesh: 2454 eye vertices
+blink folk_7/folk_7_Mesh_LOD1: 632 eye vertices
+prefab folk_7 human=True
+blink folk_8/folk_8_Mesh: 2454 eye vertices
+blink folk_8/folk_8_Mesh_LOD1: 632 eye vertices
+prefab folk_8 human=True
+blink folk_9/folk_9_Mesh: 2171 eye vertices
+blink folk_9/folk_9_Mesh_LOD1: 560 eye vertices
+prefab folk_9 human=True
+blink grace/grace_Mesh: 2454 eye vertices
+blink grace/grace_Mesh_LOD1: 632 eye vertices
+prefab grace human=True
+blink hal/hal_Mesh: 2167 eye vertices
+blink hal/hal_Mesh_LOD1: 560 eye vertices
+prefab hal human=True
+blink hero_boy/hero_boy_Mesh: 2171 eye vertices
+prefab hero_boy human=True
+blink hero_girl/hero_girl_Mesh: 2454 eye vertices
+prefab hero_girl human=True
+blink june/june_Mesh: 2454 eye vertices
+blink june/june_Mesh_LOD1: 632 eye vertices
+prefab june human=True
+blink maggie/maggie_Mesh: 2454 eye vertices
+blink maggie/maggie_Mesh_LOD1: 632 eye vertices
+prefab maggie human=True
+blink nora/nora_Mesh: 2454 eye vertices
+blink nora/nora_Mesh_LOD1: 632 eye vertices
+prefab nora human=True
+blink player/player_Mesh: 2454 eye vertices
+prefab player human=True
+blink priya/priya_Mesh: 2454 eye vertices
+blink priya/priya_Mesh_LOD1: 632 eye vertices
+prefab priya human=True
+blink rosa/rosa_Mesh: 2454 eye vertices
+blink rosa/rosa_Mesh_LOD1: 632 eye vertices
+prefab rosa human=True
+blink tom/tom_Mesh: 2171 eye vertices
+blink tom/tom_Mesh_LOD1: 560 eye vertices
+prefab tom human=True
+blink walter/walter_Mesh: 2167 eye vertices
+blink walter/walter_Mesh_LOD1: 560 eye vertices
+prefab walter human=True
+studio renders done
+seats 282
+missing npc prefab poppy
+missing npc prefab hazel
+missing npc prefab finn
+missing npc prefab cedar
+cozy buildings 131
+cozy props 270
+cozy far 368 hills 21
+cozy bunting spans 12
+cozy string light bulbs 585
+cozy player car at (-121.50, 0.06, -84.20)
+cozy title stage at (-9.00, 0.15, -98.00) heroes 3
+cozy townsfolk 100 spots 258
+surface roundabout: island r4.6, ring road to r10.6
+surface lane lines on 41 street legs
+surface surface meshes 155 quads 1132
+rebuild replaced old buildings: 119/119 (cut 207906 tris, clipped 424 at lot edges, kept 22504, colliders removed 199)
+rebuild street furniture: moved off roads 1, removed 7, benches turned 81
+polish music notes material Particles/Standard Unlit
+polish collision: old blocks 16 mesh colliders, kit buildings 250, props 532
+polish front paths: 251 kept clear, removed 94, flower beds split 123
+polish cottage: porch furnished, garden path lined, 6 pictures, ceiling at 2.7 m
+polish taxi stand Taxi stand park: no clear pavement spot, left at (-29.51, 0.18, 39.43)
+polish taxi stands placed on the pavement: 7
+polish beach: settled 286 driftwood / rocks, removed 12 (boats on land, logs out at sea)
+polish storefront books: glass area 19.47, fascia True
+polish storefront cafe: glass area 28.14, fascia True
+polish storefront supplies: glass area 22.36, fascia True
+polish storefront furniture: glass area 21.21, fascia True
+polish storefront market: glass area 19.47, fascia True
+polish storefront flowers: glass area 28.14, fascia True
+polish storefront wardrobe: glass area 17.45, fascia True
+polish storefronts: 42 glass triangles replaced, 14 unreadable sign triangles replaced
+polish shops behind doors: 7 (window displays + closed doors at street level)
+polish new shop Golden Lantern Kitchen in cozy_shoprow_2 at (-82, 0, 13)
+polish new shop Harbour Homes Realty in cozy_shoprow_4 at (-50, 0, 13)
+polish new shop Saanich Motors in cozy_shoprow_3 at (-179, 0, 13)
+polish apartments: 15 enterable blocks (lobby + roof garden), 30 residents on the roofs
+polish benches nudged clear of lamp posts / trunks: 4
+polish cottage seat heights: furn_armchair 0.54, furn_armchair_mustard 0.54, furn_bench 0.50, furn_chair 0.51, furn_chair_sage 0.51, furn_garden_bench 0.44, furn_rocking_chair 0.57, furn_sofa 0.52, furn_sofa_navy 0.52
+polish seat heights measured: 266
+polish culling: 1220 prop LOD groups, 58 objects on the Detail layer
+Solid architectural surfaces: 54 renderers, 31 opaque materials; front/back lighting and shadows enabled.
+Placement checked 1052; grounded 240; moved clear of roads/doors/solids 152; review 0.
+navmesh sources 2464 in 4.3s, triangles 36247, probe points on mesh 4/4
+streets boats at sea 30 of 30
+streets cleared from roads 1
+streets zebra crossings 82
+streets traffic lights: junctions 20 poles 72
+streets mountains 3 rings, islands 4 with 104 firs
+streets garden dressing: yard pieces 198, rooftop gardens 0 (0 pieces)
+streets meadow tufts 15952 in 51 meshes
+streets butterfly clouds 36 petal showers 24
+streets road blockers 123
+stride maggie walk 0.40 m/s, jog 2.25 m/s
+stride rosa walk 0.40 m/s, jog 2.25 m/s
+stride evelyn walk 0.40 m/s, jog 2.25 m/s
+stride nora walk 0.40 m/s, jog 2.25 m/s
+stride hal walk 0.40 m/s, jog 2.25 m/s
+stride daniel walk 0.40 m/s, jog 2.25 m/s
+stride june walk 0.40 m/s, jog 2.25 m/s
+stride bea walk 0.40 m/s, jog 2.25 m/s
+stride priya walk 0.40 m/s, jog 2.25 m/s
+stride tom walk 0.40 m/s, jog 2.25 m/s
+stride grace walk 0.40 m/s, jog 2.25 m/s
+stride walter walk 0.40 m/s, jog 2.25 m/s
+stride folk_0 walk 0.40 m/s, jog 2.25 m/s
+stride folk_1 walk 0.40 m/s, jog 2.25 m/s
+stride folk_2 walk 0.40 m/s, jog 2.25 m/s
+stride folk_3 walk 0.40 m/s, jog 2.25 m/s
+stride folk_4 walk 0.40 m/s, jog 2.25 m/s
+stride folk_5 walk 0.40 m/s, jog 2.25 m/s
+stride folk_6 walk 0.40 m/s, jog 2.25 m/s
+stride folk_7 walk 0.40 m/s, jog 2.25 m/s
+stride folk_8 walk 0.40 m/s, jog 2.25 m/s
+stride folk_9 walk 0.40 m/s, jog 2.25 m/s
+stride folk_10 walk 0.40 m/s, jog 2.25 m/s
+stride folk_11 walk 0.40 m/s, jog 2.25 m/s
+stride folk_12 walk 0.40 m/s, jog 2.25 m/s
+stride folk_13 walk 0.40 m/s, jog 2.25 m/s
+stride folk_14 walk 0.40 m/s, jog 2.25 m/s
+stride folk_15 walk 0.40 m/s, jog 2.25 m/s
+stride folk_16 walk 0.40 m/s, jog 2.25 m/s
+stride folk_17 walk 0.40 m/s, jog 2.25 m/s
+stride folk_18 walk 0.40 m/s, jog 2.25 m/s
+stride folk_19 walk 0.40 m/s, jog 2.25 m/s
+map kept (-sidneyKeepMap)
+scene saved Assets/Sidney/Scenes/Sidney.unity
+OK

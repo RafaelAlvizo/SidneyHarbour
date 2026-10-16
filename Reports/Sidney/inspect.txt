@@ -1,0 +1,6 @@
+bandshell-front-before 14 12 4 45 -5 4 28 58
+bandshell-rear-before 14 -20 4 15 -5 4 28 58
+shore-before 14 28 2 44 38 0 54 60
+dump bandshell-before -5 4 28 15
+dump shoreline-before 35 0 48 8
+coastal-before 14 -35 2 -3 -36 2 -14 55

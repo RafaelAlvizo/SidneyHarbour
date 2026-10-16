@@ -22,6 +22,17 @@ namespace SidneyHarbor.EditorTools
         static readonly Color[] CarPaint={new Color(1,1,1,0),new Color(.86f,.36f,.28f),new Color(.47f,.67f,.86f),new Color(.93f,.74f,.27f),new Color(.86f,.53f,.69f)};
         static readonly Color[] BoatPaint={new Color(1,1,1,0),new Color(.80f,.30f,.25f),new Color(.42f,.63f,.40f),new Color(.90f,.72f,.28f)};
         static readonly List<string> Report=new List<string>();
+        // NPC-only idle (quality follow-up): the shared Idle_Loop holds every character's arms 20-30 degrees out, which on
+        // these wide-aproned bodies reads as elbows out and a wide stance. These offsets are added to the idle's own muscle
+        // curves (so its breathing is kept) and the result reaches the four neighbours through an AnimatorOverrideController;
+        // SidneyCharacter.controller and everyone else's idle are untouched.
+        const string NeighbourIdlePath=Dir+"Animations/Neighbour_Idle_Loop.anim",NeighbourControllerPath=Dir+"Animations/Neighbour.overrideController";
+        static readonly (string muscle,float offset)[] CalmIdle={
+            ("Left Shoulder Down-Up",-.15f),("Right Shoulder Down-Up",-.15f),
+            ("Left Arm Down-Up",-.2f),("Right Arm Down-Up",-.2f),
+            ("Left Forearm Stretch",.15f),("Right Forearm Stretch",.15f),
+            ("Left Upper Leg In-Out",.1f),("Right Upper Leg In-Out",.1f)};
+        static AnimatorOverrideController neighbourController;
 
         public static void InstallAndBuild() { Install(); SidneyGameBuilder.PlayerOnly(); }
 
@@ -31,6 +42,7 @@ namespace SidneyHarbor.EditorTools
             Report.Clear(); Directory.CreateDirectory(Prefabs); Directory.CreateDirectory(Dir+"Materials");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            neighbourController=NeighbourController();
             foreach(var id in Ids) BuildAsset(id);
             var scene=EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity",OpenSceneMode.Single);
             var old=GameObject.Find("Meshy town expansion"); if(old)Object.DestroyImmediate(old);
@@ -186,9 +198,11 @@ namespace SidneyHarbor.EditorTools
             var avatar=AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
             if(!avatar || !avatar.isHuman || !avatar.isValid)throw new Exception("Invalid humanoid: "+id);
             var a=go.GetComponent<Animator>()??go.AddComponent<Animator>();a.avatar=avatar;
-            a.runtimeAnimatorController=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(SidneyCharacters.ControllerPath);a.applyRootMotion=false;a.cullingMode=AnimatorCullingMode.CullUpdateTransforms;
+            var oc=neighbourController?neighbourController:NeighbourController();
+            a.runtimeAnimatorController=oc;a.applyRootMotion=false;a.cullingMode=AnimatorCullingMode.CullUpdateTransforms;
             var c=go.AddComponent<SidCharacter>();c.castId=id;c.displayName=SidCast.Get(id).first;c.animator=a;
-            if(SidneyCharacters.Clips().TryGetValue("Idle_Loop",out var idle))
+            var idle=SidneyCharacters.Clips().TryGetValue("Idle_Loop",out var shared)?oc[shared]:null;   // the calm idle they actually stand in
+            if(idle)
             {
                 AnimationMode.StartAnimationMode();AnimationMode.BeginSampling();AnimationMode.SampleAnimationClip(go,idle,.4f);AnimationMode.EndSampling();
                 float bottom=float.PositiveInfinity;
@@ -201,6 +215,89 @@ namespace SidneyHarbor.EditorTools
                 c.standingHeightOffset=.005f-bottom;
             }
             foreach(var skin in go.GetComponentsInChildren<SkinnedMeshRenderer>()){skin.quality=SkinQuality.Bone4;skin.localBounds=new Bounds(Vector3.up*.75f,Vector3.one*2.4f);}
+        }
+        /// <summary>The neighbours' controller: an override of the shared SidneyCharacter.controller that swaps only
+        /// Idle_Loop for the calm idle (rebuilt from CalmIdle on every call, so tuning needs no other step).</summary>
+        static AnimatorOverrideController NeighbourController()
+        {
+            if(!SidneyCharacters.Clips().TryGetValue("Idle_Loop",out var idle))throw new Exception("Idle_Loop is required for the neighbours' idle");
+            Directory.CreateDirectory(Dir+"Animations");
+            var calm=Object.Instantiate(idle);calm.name=Path.GetFileNameWithoutExtension(NeighbourIdlePath);
+            foreach(var (muscle,offset) in CalmIdle)
+            {
+                if(!HumanTrait.MuscleName.Contains(muscle))throw new Exception("Unknown humanoid muscle: "+muscle);
+                var binding=EditorCurveBinding.FloatCurve("",typeof(Animator),muscle);
+                var curve=AnimationUtility.GetEditorCurve(idle,binding)??AnimationCurve.Constant(0,idle.length,0);
+                var keys=curve.keys;for(int k=0;k<keys.Length;k++)keys[k].value=Mathf.Clamp(keys[k].value+offset,-1,1);
+                curve.keys=keys;AnimationUtility.SetEditorCurve(calm,binding,curve);
+            }
+            AnimationUtility.SetAnimationClipSettings(calm,AnimationUtility.GetAnimationClipSettings(idle));
+            var saved=AssetDatabase.LoadAssetAtPath<AnimationClip>(NeighbourIdlePath);
+            if(saved){EditorUtility.CopySerialized(calm,saved);Object.DestroyImmediate(calm);EditorUtility.SetDirty(saved);}
+            else AssetDatabase.CreateAsset(saved=calm,NeighbourIdlePath);
+            var shared=AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(SidneyCharacters.ControllerPath);
+            if(!shared)throw new Exception("Missing "+SidneyCharacters.ControllerPath);
+            var oc=AssetDatabase.LoadAssetAtPath<AnimatorOverrideController>(NeighbourControllerPath);
+            if(!oc){oc=new AnimatorOverrideController(shared);AssetDatabase.CreateAsset(oc,NeighbourControllerPath);}
+            oc.runtimeAnimatorController=shared;   // re-bound each install: rebuilding characters recreates the shared controller
+            var pairs=new List<KeyValuePair<AnimationClip,AnimationClip>>(oc.overridesCount);oc.GetOverrides(pairs);
+            oc.ApplyOverrides(pairs.Select(p=>new KeyValuePair<AnimationClip,AnimationClip>(p.Key,p.Key==idle?saved:null)).ToList());
+            if(oc[idle]!=saved)throw new Exception("Neighbour idle override did not take");
+            EditorUtility.SetDirty(oc);AssetDatabase.SaveAssets();
+            return oc;
+        }
+        /// <summary>Calm idle check: the four neighbour prefabs run the real state machine at Speed 0 in an empty scene, first
+        /// with the shared controller and then with their override, rendered front and three-quarter, with arm, elbow, knee
+        /// and stance measurements (Reports/Sidney/QualityPass/calm-idle/).</summary>
+        public static void PreviewIdle()
+        {
+            const string Out="QualityPass/calm-idle/";Directory.CreateDirectory("Reports/Sidney/"+Out);
+            var rows=new List<string>();
+            try
+            {
+                var controller=NeighbourController();var idle=SidneyCharacters.Clips()["Idle_Loop"];
+                foreach(var (muscle,offset) in CalmIdle)
+                {
+                    var curve=AnimationUtility.GetEditorCurve(idle,EditorCurveBinding.FloatCurve("",typeof(Animator),muscle));
+                    rows.Add(curve==null?muscle+": no curve (0)":string.Format("{0}: {1:0.00} at 0.4 s, range {2:0.00}..{3:0.00}, offset {4:+0.00;-0.00}",muscle,curve.Evaluate(.4f),
+                        curve.keys.Min(k=>k.value),curve.keys.Max(k=>k.value),offset));
+                }
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+                var cam=SidneyLook.Setup(null);SidneyLook.SetTime(11);
+                var ground=GameObject.CreatePrimitive(PrimitiveType.Plane);ground.transform.localScale=Vector3.one*4;
+                var anims=SidExpansionNeighbors.Ids.Select((id,i)=>
+                {
+                    var go=(GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs+id+".prefab"));go.name=id;
+                    go.transform.SetPositionAndRotation(new Vector3(-2.1f+i*1.4f,go.GetComponent<SidCharacter>().standingHeightOffset,0),Quaternion.Euler(0,180,0));
+                    var a=go.GetComponent<Animator>();a.cullingMode=AnimatorCullingMode.AlwaysAnimate;return a;
+                }).ToArray();
+                foreach(var (label,rac) in new[]{("shared",AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(SidneyCharacters.ControllerPath)),("calm",(RuntimeAnimatorController)controller)})
+                {
+                    foreach(var a in anims){a.runtimeAnimatorController=rac;a.Rebind();a.SetFloat("Speed",0);a.Play("Locomotion",0,0);}
+                    for(int f=0;f<12;f++)foreach(var a in anims)a.Update(1/30f);   // 0.4 s into the idle, where ConfigurePerson grounds them
+                    foreach(var a in anims)rows.Add(label+" "+PoseNumbers(a)+" clip "+string.Join(",",a.GetCurrentAnimatorClipInfo(0).Select(c=>c.clip.name)));
+                    SidneyPipelineTest.Shot(cam,new Vector3(0,1.0f,-4.2f),new Vector3(0,.65f,0),Out+label+"-front.png",40,1280,720);
+                    SidneyPipelineTest.Shot(cam,new Vector3(3.2f,1.1f,-3.4f),new Vector3(0,.65f,0),Out+label+"-three-quarter.png",40,1280,720);
+                }
+                rows.Add("OK");
+            }
+            catch(Exception e){rows.Add("EXCEPTION "+e);Debug.LogException(e);}
+            File.WriteAllLines("Reports/Sidney/"+Out+"metrics.txt",rows);
+            if(Application.isBatchMode)EditorApplication.Exit(0);
+        }
+        /// <summary>Degrees from hanging straight down, measured in the body's front plane, plus elbow and knee bend and stance width.</summary>
+        static string PoseNumbers(Animator a)
+        {
+            Vector3 P(HumanBodyBones b)=>a.transform.InverseTransformPoint(a.GetBoneTransform(b).position);
+            float Out(HumanBodyBones from,HumanBodyBones to){var d=P(to)-P(from);return Mathf.Atan2(Mathf.Abs(d.x),-d.y)*Mathf.Rad2Deg;}
+            float Bend(HumanBodyBones x,HumanBodyBones y,HumanBodyBones z)=>180-Vector3.Angle(P(x)-P(y),P(z)-P(y));
+            return string.Format("{0}: upper arm out L {1:0} R {2:0}, shoulder-hand out L {3:0} R {4:0}, elbow bend L {5:0} R {6:0}, knee bend L {7:0} R {8:0}, feet apart {9:0.000} m, hands from hips L {10:0.000} R {11:0.000} m",
+                a.name,Out(HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm),Out(HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm),
+                Out(HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftHand),Out(HumanBodyBones.RightUpperArm,HumanBodyBones.RightHand),
+                Bend(HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm,HumanBodyBones.LeftHand),Bend(HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm,HumanBodyBones.RightHand),
+                Bend(HumanBodyBones.LeftUpperLeg,HumanBodyBones.LeftLowerLeg,HumanBodyBones.LeftFoot),Bend(HumanBodyBones.RightUpperLeg,HumanBodyBones.RightLowerLeg,HumanBodyBones.RightFoot),
+                Mathf.Abs(P(HumanBodyBones.LeftFoot).x-P(HumanBodyBones.RightFoot).x),
+                Mathf.Abs(P(HumanBodyBones.LeftHand).x-P(HumanBodyBones.LeftUpperLeg).x),Mathf.Abs(P(HumanBodyBones.RightHand).x-P(HumanBodyBones.RightUpperLeg).x));
         }
         static void ConfigureWheelPivots(GameObject go)
         {

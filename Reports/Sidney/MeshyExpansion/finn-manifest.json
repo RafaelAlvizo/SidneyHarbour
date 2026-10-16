@@ -1,0 +1,11 @@
+{
+  "id": "finn",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Little_Angler_1015205003_texture_fbx\\Meshy_AI_Little_Angler_1015205003_texture.fbx",
+  "source_triangles": 4289,
+  "game_triangles": 4289,
+  "bones": 22,
+  "meshes": [
+    "finn_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

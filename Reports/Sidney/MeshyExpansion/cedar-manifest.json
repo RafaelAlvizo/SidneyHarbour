@@ -1,0 +1,11 @@
+{
+  "id": "cedar",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture_fbx\\Meshy_AI_The_Kindly_Craftsman_1015205023_texture.fbx",
+  "source_triangles": 4321,
+  "game_triangles": 4321,
+  "bones": 22,
+  "meshes": [
+    "cedar_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

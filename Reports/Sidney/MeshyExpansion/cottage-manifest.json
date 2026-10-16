@@ -1,0 +1,30 @@
+{
+  "id": "cottage",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI__1015210644_part-segmentation.fbx",
+  "source_triangles": 4158341,
+  "game_triangles": 67982,
+  "bones": 0,
+  "meshes": [
+    "model_part0",
+    "model_part1",
+    "model_part10",
+    "model_part11",
+    "model_part12",
+    "model_part13",
+    "model_part14",
+    "model_part15",
+    "model_part16",
+    "model_part17",
+    "model_part18",
+    "model_part19",
+    "model_part2",
+    "model_part3",
+    "model_part4",
+    "model_part5",
+    "model_part6",
+    "model_part7",
+    "model_part8",
+    "model_part9"
+  ],
+  "temporary_colors": true
+}

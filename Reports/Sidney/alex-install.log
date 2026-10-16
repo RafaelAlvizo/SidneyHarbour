@@ -1,0 +1,857 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 15772)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 8124)
+VBCSCompiler prewarm took 31.42 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-15T18:29:53Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 25528)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+-force-d3d11
+-job-worker-count
+1
+--burst-disable-compilation
+-projectPath
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+-executeMethod
+SidneyHarbor.EditorTools.SidneyImportedHero.Install
+-logFile
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Reports/Sidney/alex-install.log
+Successfully changed project path to: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [20960]  Target information:
+
+Player connection [20960]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 1892199922 [EditorId] 1892199922 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [20960] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [20960] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-24916" after 0.4 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-15T18:29:58.2019569Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 25528, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              d24a9c4fce1446d1a968edd4ed01b04c
+  Correlation Id:          48e62dee0378086016f7e85848dc256c
+  External correlation Id: 7383478656111438079
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 4.37s, validation: 0.35s, handshake: 0.12s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-15T18:29:58.6729718Z"
+[Licensing::Module] Connected to LicensingClient (PId: 25528, launch time: 0.01, total connection time: 4.84s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 4.89s
+[Licensing::Module] Licensing is initialized (took 4.08s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56916
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.365721 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  2.697 seconds
+Domain Reload Profiling: 7333ms
+	BeginReloadAssembly (583ms)
+		CreateAndSetChildDomain (6ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (360ms)
+	initialDomainReloadingComplete (688ms)
+	LoadAllAssembliesAndSetupDomain (2993ms)
+		LoadAssemblies (576ms)
+		TypeCache.Refresh (2777ms)
+			TypeCache.ScanAssembly (2375ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (2702ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (190ms)
+			ProcessInitializeOnLoadAttributes (211ms)
+			ProcessInitializeOnLoadMethodAttributes (2158ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\DotNetSdk\dotnet.exe "D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 4 Duration: 0s598ms
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+*** Tundra requires additional run (0.54 seconds), 0 items updated, 75 evaluated
+ExitCode: 0 Duration: 3s116ms
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+ExitCode: 0 Duration: 12s
+Finished compiling graph: 272 nodes, 2310 flattened edges (2134 ToBuild, 20 ToUse), maximum node priority 151
+[210/269    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.rsp
+[236/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[261/269    4s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+Assets\Sidney\Scripts\Game\SidWorld.cs(48,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(48,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+[262/269    1s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 149 defines and 271 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[263/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[264/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+[265/269    5s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Sidney\Editor\SidneyGameBuilder.cs(77,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyGameBuilder.cs(77,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(37,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(37,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(39,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(39,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(49,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(49,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(715,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(715,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1908,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1908,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[266/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (12.36 seconds), 10 items updated, 269 evaluated
+Assets\Sidney\Scripts\Game\SidWorld.cs(48,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidWorld.cs(48,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidCamera.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,63): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidHome.cs(221,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
+Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
+Assets\Sidney\Scripts\Game\SidNPC.cs(48,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
+Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
+Assets\Sidney\Editor\SidneyGameBuilder.cs(77,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyGameBuilder.cs(77,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(37,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(37,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(39,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(39,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(49,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(49,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(715,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(715,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(1908,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(1908,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.1068853
+AssetDatabase: script compilation time: 23.969269s
+Begin MonoManager ReloadAssembly
+Importing 'GUID: ebdca931fde396444b5bfc1e1fa983ed - Path: Assets/Sidney/Characters/Imported' with importer (DefaultImporter)
+Imported 'GUID: ebdca931fde396444b5bfc1e1fa983ed' -> (Import Result ID: '73338bc1ceb889c731f95bc846d8ba2c') in 0.178 seconds [static dependencies only]. Details - ImportResultOutputID=90156b19173cea98e4c2c492a235be3c DependenciesID=8e03c74d48692413b6983551d29d754b StaticDependenciesID=842dba42fba67df42c8f3461ae084187 
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.806 seconds
+Domain Reload Profiling: 1914ms
+	BeginReloadAssembly (449ms)
+		DisableScriptedObjects (43ms)
+		CreateAndSetChildDomain (62ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (35ms)
+	initialDomainReloadingComplete (80ms)
+	LoadAllAssembliesAndSetupDomain (527ms)
+		LoadAssemblies (534ms)
+		TypeCache.Refresh (24ms)
+			TypeCache.ScanAssembly (16ms)
+		AnalyzeDomain (14ms)
+			BuildScriptInfoCaches (9ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (809ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (190ms)
+			ProcessInitializeOnLoadAttributes (124ms)
+			ProcessInitializeOnLoadMethodAttributes (79ms)
+			AfterProcessingInitializeOnLoad (10ms)
+		AwakeInstancesAfterBackupRestoration (62ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 71cc8a6e6da93704f96a6bc7436ded00 - Path: Assets/Sidney/Characters/Imported/hero_explorer.fbx' with importer (FBXImporter)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.26 seconds
+Imported 'GUID: 71cc8a6e6da93704f96a6bc7436ded00' -> (Import Result ID: 'c57d64e7030d0f0cec7a40dca7d78c25') in 2.934 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d335cd79cb0e2502ea98a2a71abd47ae DependenciesID=58dc575b6dca709659e2548832ab35d7 StaticDependenciesID=fd05b2640e996931661f02cc1f8f2206 
+Importing 'GUID: 1d155a4d138ad274db3d23d3789a0d5f - Path: Assets/Sidney/Characters/Imported/alex-palette.json' with importer (TextScriptImporter)
+Imported 'GUID: 1d155a4d138ad274db3d23d3789a0d5f' -> (Import Result ID: '83ecc0e84e5d43f7f8a17a4c9c6177a2') in 0.013 seconds [static dependencies only]. Details - ImportResultOutputID=653925bbbf6a12882d27cf49f88723fe DependenciesID=2b414dff7b16be93fbe7757ab4e4273e StaticDependenciesID=11323fd6e09c40157438f922ef73c871 
+
+Asset Pipeline Refresh (id=325c9119e606af84f8085f72b5b0b79a): Total: 33.369 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=3 (actual=3, local cache=0, cache server=0)
+		Asset DB Process Time: managed=86 ms, native=7835 ms
+		Asset DB Callback time: managed=159 ms, native=130 ms
+		Scripting: domain reloads=1, domain reload time=1166 ms, compile time=23974 ms, other=16 ms
+		Project Asset Count: scripts=231, non-scripts=2574
+		Asset File Changes: new=5, changed=15, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 68.115ms
+	ApplyChangesToAssetFolders: 0.991ms
+	Scan: 376.661ms
+	Collect global state as custom dependencies: 27.272ms
+	OnSourceAssetsModified: 31.575ms
+	CategorizeScriptCompilationAssets: 2.928ms
+	ProcessAssetsWithTransientArtifactChanges: 17.402ms
+	CategorizeAssets: 23.806ms
+	CompileScripts: 23973.758ms
+	ImportOutOfDateAssets: 3998.969ms (811.419ms without children)
+		ImportManagerImport: 3165.270ms (38.224ms without children)
+			UpdateCategorizedAssets: 0.076ms
+		UnloadImportedAssets: 0.196ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.492ms
+		ImportSchedulerStart: 21.580ms
+	PostProcessAllAssets: 164.072ms
+		VCAutoAddAssetPostprocess 0.917ms
+		VersionControlSettings.HiddenFilePostprocess 0.241ms
+		PostProcessCallbackCreateDeferredMaterials 0.154ms
+		ShaderAssetModifiedCallback 0.077ms
+		SpeedTreeImporter.PostprocessAllAssets 0.064ms
+		MonoPostProcessAllAssets: 156.743ms
+			AssetPostprocessor.OnPostprocessAllAssets 53.897ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 44.909ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 14.101ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 10.694ms
+			AssetChangedListener.OnPostprocessAllAssets 4.807ms
+			SyncVS.PostprocessSyncProject 2.577ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.388ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.439ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.386ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.173ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.845ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.819ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.561ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.490ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.446ms
+			AssetEvents.OnPostprocessAllAssets 0.394ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.361ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.338ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.326ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.269ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.238ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.195ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.148ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.129ms
+	PostAssetChangesProfiler: 31.023ms
+	UnloadStreamsBegin: 2.180ms
+	PersistCurrentRevisions: 0.569ms
+	GenerateScriptTypeHashes: 0.124ms
+	GenerateScriptTypeSerializationHashes: 0.125ms
+	Untracked: 4611.531ms
+
+Application.AssetDatabase Initial Refresh End
+Worker ready: AssetImportWorkerHW0 0
+Scanning for USB devices : 17.343ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 64 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 648 unused Assets / (14.0 MB). Loaded Objects now: 1319.
+Memory consumption went from 243.6 MB to 229.6 MB.
+Total: 16.538400 ms (FindLiveObjects: 0.241900 ms CreateObjectMapping: 0.037900 ms MarkObjects: 9.347200 ms  DeleteObjects: 6.744700 ms)
+
+Importing 'GUID: 71cc8a6e6da93704f96a6bc7436ded00 - Path: Assets/Sidney/Characters/Imported/hero_explorer.fbx' with importer (FBXImporter)
+Imported 'GUID: 71cc8a6e6da93704f96a6bc7436ded00' -> (Import Result ID: 'c57d64e7030d0f0cec7a40dca7d78c25') in 0.506 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d335cd79cb0e2502ea98a2a71abd47ae DependenciesID=58dc575b6dca709659e2548832ab35d7 StaticDependenciesID=fd05b2640e996931661f02cc1f8f2206 
+
+Asset Pipeline Refresh (id=566631340bcd54d4d9b79c9c8d69a7f5): Total: 0.583 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=557 ms
+		Asset DB Callback time: managed=23 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=231, non-scripts=2574
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.083ms
+	Scan: 16.863ms
+	Collect global state as custom dependencies: 1.963ms
+	CategorizeAssets: 2.778ms
+	ImportOutOfDateAssets: 508.274ms (0.248ms without children)
+		ImportManagerImport: 506.977ms (0.488ms without children)
+			UpdateCategorizedAssets: 0.065ms
+		UnloadImportedAssets: 0.256ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.581ms
+		ImportSchedulerStart: 0.201ms
+	PostProcessAllAssets: 24.522ms
+		MonoPostProcessAllAssets: 23.836ms
+			AssetPostprocessor.OnPostprocessAllAssets 23.104ms
+			AssetChangedListener.OnPostprocessAllAssets 0.198ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.070ms
+	PostAssetChangesProfiler: 0.082ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.168ms
+	PersistCurrentRevisions: 0.126ms
+	Untracked: 3.336ms
+
+Importing 'GUID: 2c882cb44130723478e6a1c58ab9d6f2 - Path: Assets/Sidney/Characters/Materials/Alex_Skin.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2c882cb44130723478e6a1c58ab9d6f2' -> (Import Result ID: '47095300d39d5570112c8afde0bf23d0') in 0.041 seconds [static dependencies only]. Details - ImportResultOutputID=0f506da119f15f1b40e859a3cb70c178 DependenciesID=079a32bf6a29bdbae606e03438bbdcf2 StaticDependenciesID=2531ce3195ab6c9d29a11b52495d4273 
+Asset Pipeline Refresh (id=573edb0cfde4d19419c171dd4203fc36): Total: 0.125 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 4e94d3615594f09429e1fc01230efc02 - Path: Assets/Sidney/Characters/Materials/Alex_Hair.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4e94d3615594f09429e1fc01230efc02' -> (Import Result ID: '2e15eae4127ac84a6de3c7b1de687eed') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=1fb330aa7760d44793541a34ec435a67 DependenciesID=4b95ab7fea7d3702b41574c76173e53c StaticDependenciesID=1fcbeffab05cbdf0fe7e3af50da34b8e 
+Asset Pipeline Refresh (id=e2d75d438e14bfa419f1ac3b243461d3): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 01b13a84029a7494390f81a199044d77 - Path: Assets/Sidney/Characters/Materials/Alex_Cream.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 01b13a84029a7494390f81a199044d77' -> (Import Result ID: '8e384a79ce26c37f7f138b4a16297d9b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=3be3f401761c2c46db3af6705daacfcd DependenciesID=656cabffc35f670c9e8852134842f293 StaticDependenciesID=349ac4e2e4138813486717630c3c8ca2 
+Asset Pipeline Refresh (id=6a8f341875e8c0149a8d4f7d65113a6c): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: ced44a0ab330fbf479775ece86e59971 - Path: Assets/Sidney/Characters/Materials/Alex_Olive.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ced44a0ab330fbf479775ece86e59971' -> (Import Result ID: '07d5004aaceb3bfe0311d66bc9ae6767') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4a8f5b8a675846914d6ba6c4db2d6c40 DependenciesID=3947a427a2f6fb214494bfde39be6735 StaticDependenciesID=305b58a148e5cbce7ccb5800bad04513 
+Asset Pipeline Refresh (id=0985ce7d0e2b1564b8533d815000e873): Total: 0.029 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 75a08a3198e6e8642a27a8d70991c0d0 - Path: Assets/Sidney/Characters/Materials/Alex_Leather.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 75a08a3198e6e8642a27a8d70991c0d0' -> (Import Result ID: '713129b63f314728246f46aa704c17aa') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3cfefc58ba2ab543d10aa136b3695a86 DependenciesID=ed920017da685c6d35732e906016c37c StaticDependenciesID=dc76d97517904897108f29f992ba3301 
+Asset Pipeline Refresh (id=acfffc59b829a0448ae8c70d38b920d5): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 3d56943914818bd449fa5fc81f910fb4 - Path: Assets/Sidney/Characters/Materials/Alex_Sole.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3d56943914818bd449fa5fc81f910fb4' -> (Import Result ID: '24ce1901213bb4740a50711bd70322fc') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=394d3c412b91992ba3bc2324eb29d802 DependenciesID=b37d2a8512fa76589d84a79376827ed2 StaticDependenciesID=321eab83aa25739a4d3b6ee0dbb17e74 
+Asset Pipeline Refresh (id=173fef3df7b32d841b6f67e2237e3e05): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 30860468d926e7f45b1a0aecad9b32fa - Path: Assets/Sidney/Characters/Materials/Alex_Eye.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 30860468d926e7f45b1a0aecad9b32fa' -> (Import Result ID: '9dfcbb15f577ff6846df79ca6f9ca9a2') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=19509ac69d157ebb0cc4abe21e6b9a8b DependenciesID=0423ec1ce3f62287f8e6add2f319786c StaticDependenciesID=f75deab3a0a64aaaba54b2c424103f2f 
+Asset Pipeline Refresh (id=bfce138d1d42b1643ba6a229b5ec9562): Total: 0.037 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 92051d2366c51314c939ee5a62f9bb53 - Path: Assets/Sidney/Characters/Materials/Alex_Highlight.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 92051d2366c51314c939ee5a62f9bb53' -> (Import Result ID: 'eba1b33ca7f8c915dd3f51f28d495e83') in 0.046 seconds [static dependencies only]. Details - ImportResultOutputID=9a7fe15af8c0af88d28381769fb96cf8 DependenciesID=1a291388f4f6ea5231d932a9a126e10a StaticDependenciesID=b1af79d338afa8defc4fc65eca66111f 
+Asset Pipeline Refresh (id=760e07e62fa2b9c4ba05eea5d7c29544): Total: 0.073 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 2b1dc80643f1a294284542f77e38d5d6 - Path: Assets/Sidney/Characters/Materials/Alex_Mouth.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2b1dc80643f1a294284542f77e38d5d6' -> (Import Result ID: 'def353928c34e1128fdcebfc70be742b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ea010b45c06e2616fdd97ed82539b4e9 DependenciesID=cbb5c0720fb38e086a45a82d27e429e5 StaticDependenciesID=bb754c3384d4546f59b5cd23216c583b 
+Asset Pipeline Refresh (id=7d4412c825f7b2645bc15db44aae284e): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 71cc8a6e6da93704f96a6bc7436ded00 - Path: Assets/Sidney/Characters/Imported/hero_explorer.fbx' with importer (FBXImporter)
+The AssetImportWorkerHW0 has crashed. Please report a bug with the following Stack Trace:
+========== OUTPUTTING STACK TRACE ==================
+
+0x00007FFAF65E15F3 (Unity) MimallocPrimErrorHandler
+0x00007FFAF65AF764 (Unity) _mi_error_message
+0x00007FFAF65AC7D5 (Unity) _mi_malloc_generic
+0x00007FFAF65E7044 (Unity) MimallocAllocator::Allocate
+0x00007FFAF65E6EA3 (Unity) MemoryManager::Allocate
+0x00007FFAF65F3D5E (Unity) malloc_internal
+OutOfMemoryException: Out of memory
+  at (wrapper managed-to-native) System.Object.__icall_wrapper_ves_icall_array_new_specific(intptr,int)
+  at System.Collections.Generic.List`1[T].set_Capacity (System.Int32 value) [0x00021] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 
+  at System.Collections.Generic.List`1[T].EnsureCapacity (System.Int32 min) [0x00036] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 
+  at System.Collections.Generic.List`1[T].AddWithResize (T item) [0x00007] in <c5ae8a4eeb824526b5df2932bc2395e0>:0 
+  at UnityEngine.UIElements.UxmlTypeDescription.GenerateAttributeDescription (System.Type t, UnityEngine.UIElements.UxmlAttributeNames[] attributes) [0x001e8] in <16f764b403e44f2896292a7107ebcf0a>:0 
+  at UnityEngine.UIElements.UxmlTypeDescription..ctor (System.Type type) [0x0005f] in <16f764b403e44f2896292a7107ebcf0a>:0 
+  at UnityEngine.UIElements.UxmlDescriptionRegistry.GetDescription (System.Type type) [0x0000f] in <16f764b403e44f2896292a7107ebcf0a>:0 
+  at UnityEditor.UIElements.UxmlCodeDependencies.RegisterUxmlSerializedDataDependencies (System.Collections.Generic.Dictionary`2[TKey,TValue] serializedDataTypes) [0x00035] in <8e5599d1d0fc42caa93795ca408d5b2f>:0 
+  at UnityEditor.UIElements.UxmlSerializedDataRegistry.RegisterCustomDependencies () [0x0000a] in <8e5599d1d0fc42caa93795ca408d5b2f>:0 
+  at UnityEditor.UIElements.UIElementsEditorInitialization.InitializeUIElementsEditorManaged () [0x00005] in <8e5599d1d0fc42caa93795ca408d5b2f>:0 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+UnityEngine.DebugLogHandler:Internal_LogException_Injected(Exception, IntPtr)
+UnityEngine.DebugLogHandler:Internal_LogException(Exception, Object)
+UnityEngine.DebugLogHandler:LogException(Exception, Object)
+UnityEngine.Logger:LogException(Exception, Object)
+UnityEngine.Debug:LogException(Exception)
+UnityEditor.UIElements.UIElementsEditorInitialization:InitializeUIElementsEditorManaged()
+
+Package Manager log level set to [2]
+[Package Manager] Failed to launch server process. Reason: Unity was launched with the -noUpm command-line argument
+[Package Manager] Unable to send message (not connected to server process).
+[Package Manager] Cannot connect to Unity Package Manager local server
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.070 seconds
+Domain Reload Profiling: 2268ms
+	BeginReloadAssembly (305ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (27ms)
+	initialDomainReloadingComplete (129ms)
+	LoadAllAssembliesAndSetupDomain (726ms)
+		LoadAssemblies (303ms)
+		TypeCache.Refresh (536ms)
+			TypeCache.ScanAssembly (492ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1072ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (460ms)
+			ProcessInitializeOnLoadAttributes (157ms)
+			ProcessInitializeOnLoadMethodAttributes (298ms)
+Initializing Unity extensions:
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+========================================================================
+Worker process is ready to serve import requests
+Import Worker Mode flag is 0x00
+Begin MonoManager ReloadAssembly
+0x00007FFAF656BA4A (Unity) BlockDoublingLinearAllocator::AllocateSafetyBlock
+0x00007FFAF656AC25 (Unity) BlockDoublingLinearAllocator::BlockDoublingLinearAllocator
+0x00007FFAF656D242 (Unity) BlockDoublingLinearAllocator::GetOrCreate
+0x00007FFAF655AF30 (Unity) ManagedTempMemScope::GetOrCreateScopeAllocatorSafetyDataNode
+0x00007FFAF655A60E (Unity) ManagedTempMemScope::ManagedTempMemScope
+0x00007FFAF6599B84 (Unity) ScopedThreadAttach::ScopedThreadAttach
+0x00007FFAF6562529 (Unity) ComputeReflectionDataJob
+0x00007FFAF657C5D2 (Unity) ujob_execute_job
+0x00007FFAF657B8BC (Unity) lane_guts
+0x00007FFAF657FF89 (Unity) worker_thread_routine
+0x00007FFAF65CCC7C (Unity) Thread::RunThreadWrapper
+0x00007FFBB9E8DDA7 (KERNEL32) BaseThreadInitThunk
+0x00007FFBBA15EE4C (ntdll) RtlUserThreadStart
+
+========== END OF STACKTRACE ===========
+ -- for more information, check Logs/AssetImportWorkerHW0.log
+[OnDemand] Worker 0: WorkerState(Connected), ImporterState(Preparing) session transport - while handling importAddress Guid(00000000000000000000000000000000) Importer(-2,00000000000000000000000000000000) - path  - see the AssetImportWorker log for worker 0 at /Logs.
+Imported 'GUID: 71cc8a6e6da93704f96a6bc7436ded00' -> (Import Result ID: 'c0eeb57b196805325ada6863ea14eb19') in 25.502 seconds [static dependencies only]. Details - ImportResultOutputID=41dfa23c2dcad7bdd21257c0d361a580 DependenciesID=d9670bdf8cd1afe821e899477a8f64cf StaticDependenciesID=2881a6827a7e13f435bcfa32f1c562ce 
+
+Asset Pipeline Refresh (id=c641f1dbc76aa46418df7e4292bcb2af): Total: 25.547 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=25545 ms
+		Asset DB Callback time: managed=0 ms, native=0 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=231, non-scripts=2583
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 5
+	ApplyChangesToAssetFolders: 0.075ms
+	Scan: 24.614ms
+	Collect global state as custom dependencies: 1.113ms
+	OnSourceAssetsModified: 0.069ms
+	CategorizeAssets: 4.338ms
+	ImportOutOfDateAssets: 25509.919ms (0.162ms without children)
+		ImportManagerImport: 25508.608ms (0.367ms without children)
+		UnloadImportedAssets: 0.572ms
+		ReloadImportedAssets: 6.074ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.346ms
+		ImportSchedulerStart: 0.206ms
+	PostProcessAllAssets: 0.563ms
+		MonoPostProcessAllAssets: 0.348ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.065ms
+	PostAssetChangesProfiler: 0.462ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.137ms
+	PersistCurrentRevisions: 0.191ms
+	Untracked: 5.151ms
+
+Starting new worker id: 1 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW1.log
+Importing 'GUID: 0f82c92a486c3234183a8a90ee7a4f4d - Path: Assets/Sidney/Prefabs/Characters/hero_explorer.prefab' with importer (PrefabImporter)
+Imported 'GUID: 0f82c92a486c3234183a8a90ee7a4f4d' -> (Import Result ID: '45c84d4823318c669c1f1fcb0eb293ed') in 0.018 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2be7d7da076efd6b7ba4e440e22eeb03 DependenciesID=a799dffb71902ce2ab1fdb953b1214cd StaticDependenciesID=20e1d4f5c4261db7e032807a00a3c313 
+Asset Pipeline Refresh (id=0120aa9eed6a53d428c64100978b85b7): Total: 0.060 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 30860468d926e7f45b1a0aecad9b32fa - Path: Assets/Sidney/Characters/Materials/Alex_Eye.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 30860468d926e7f45b1a0aecad9b32fa' -> (Import Result ID: '3d755dfe20db21a48e7378fb8f284112') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=19509ac69d157ebb0cc4abe21e6b9a8b DependenciesID=25902133043461dfb77d08965f80d8ef StaticDependenciesID=c9ab7e2f28e459ccf15443a2f0c21435 
+Importing 'GUID: 01b13a84029a7494390f81a199044d77 - Path: Assets/Sidney/Characters/Materials/Alex_Cream.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 01b13a84029a7494390f81a199044d77' -> (Import Result ID: '784e05f7a9376950a18fc07870b7c00c') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3be3f401761c2c46db3af6705daacfcd DependenciesID=d3976844e76c1b56c5281ae99c5e9ccb StaticDependenciesID=ec209db00605fb6715f2787cd3b76654 
+Importing 'GUID: 92051d2366c51314c939ee5a62f9bb53 - Path: Assets/Sidney/Characters/Materials/Alex_Highlight.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 92051d2366c51314c939ee5a62f9bb53' -> (Import Result ID: '3351e33f20004008ad93ce07b2d1a118') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=9a7fe15af8c0af88d28381769fb96cf8 DependenciesID=3a023cbde92b3478f1a5e656397877b5 StaticDependenciesID=355d193662391639d4109024497b2e3c 
+Importing 'GUID: 75a08a3198e6e8642a27a8d70991c0d0 - Path: Assets/Sidney/Characters/Materials/Alex_Leather.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 75a08a3198e6e8642a27a8d70991c0d0' -> (Import Result ID: 'ddea9b8f9f8e801085e2f471db7b005a') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3cfefc58ba2ab543d10aa136b3695a86 DependenciesID=d3728583da98607adfdce143dd75b858 StaticDependenciesID=e1b84f51bad049c0a469ae196d20e7eb 
+Importing 'GUID: 2b1dc80643f1a294284542f77e38d5d6 - Path: Assets/Sidney/Characters/Materials/Alex_Mouth.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2b1dc80643f1a294284542f77e38d5d6' -> (Import Result ID: '798fc9412f2542bff0313db97f9c0bf0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=ea010b45c06e2616fdd97ed82539b4e9 DependenciesID=8088cb668e001db5b5c40edd0274966f StaticDependenciesID=d96e2e48045efe729700b9c1c2993cec 
+Importing 'GUID: 2c882cb44130723478e6a1c58ab9d6f2 - Path: Assets/Sidney/Characters/Materials/Alex_Skin.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 2c882cb44130723478e6a1c58ab9d6f2' -> (Import Result ID: 'efe9c4b8a6a10ae400c0569ce5be35a5') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0f506da119f15f1b40e859a3cb70c178 DependenciesID=1a6d0c2ae38e3dca9207b9f1d8697ff0 StaticDependenciesID=63e9f7e48ef4c9452aba138da0189d94 
+Importing 'GUID: 3d56943914818bd449fa5fc81f910fb4 - Path: Assets/Sidney/Characters/Materials/Alex_Sole.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 3d56943914818bd449fa5fc81f910fb4' -> (Import Result ID: '77a935c2de112c5b9a9363409bcfb0eb') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=394d3c412b91992ba3bc2324eb29d802 DependenciesID=027c9a801f9920889a79727fae7ca1cd StaticDependenciesID=20b33829cdc10901265707811bd91490 
+Importing 'GUID: 4e94d3615594f09429e1fc01230efc02 - Path: Assets/Sidney/Characters/Materials/Alex_Hair.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 4e94d3615594f09429e1fc01230efc02' -> (Import Result ID: '6abe9fc98797a055a608bac072351a7e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=1fb330aa7760d44793541a34ec435a67 DependenciesID=d96d133af9d722fd4b8270d1b464e451 StaticDependenciesID=4e8eb63bb87de531afb85767a0245dcc 
+Importing 'GUID: ced44a0ab330fbf479775ece86e59971 - Path: Assets/Sidney/Characters/Materials/Alex_Olive.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ced44a0ab330fbf479775ece86e59971' -> (Import Result ID: '18f2aa18591ca82e28de6a9df4f54cc1') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4a8f5b8a675846914d6ba6c4db2d6c40 DependenciesID=7d72c3b670f3c80938d033d3bf296d5c StaticDependenciesID=57450850cecad8dd29a67a0aa09796a9 
+Asset Pipeline Refresh (id=6ee538e91d7b4804a88b65748bc43e6d): Total: 0.067 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_ALEX valid humanoid, 22 mapped bones; shared animation controller assigned.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyImportedHero:Build () (at Assets/Sidney/Editor/SidneyImportedHero.cs:68)
+SidneyHarbor.EditorTools.SidneyImportedHero:Install () (at Assets/Sidney/Editor/SidneyImportedHero.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyImportedHero.cs Line: 68)
+
+[Licensing::Client] Successfully resolved entitlement details
+Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 377 unused Assets / (232.8 KB). Loaded Objects now: 1320.
+Memory consumption went from 247.3 MB to 247.0 MB.
+Total: 10.423100 ms (FindLiveObjects: 0.356100 ms CreateObjectMapping: 0.048500 ms MarkObjects: 9.339900 ms  DeleteObjects: 0.501400 ms)
+
+Worker ready: AssetImportWorkerHW1 1
+Importing 'GUID: 8061e0717c355cc48a9c0d973a66c381 - Path: Assets/Sidney/Materials/SidneyPost.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 8061e0717c355cc48a9c0d973a66c381' -> (Import Result ID: 'd0e61977cb2e0820f051d2220ac91412') in 0.010 seconds [static dependencies only]. Details - ImportResultOutputID=038f90427cc8b10ade59ccbd08c797e7 DependenciesID=4cb9b3f177da4ea1ad0acea198258f6f StaticDependenciesID=a538d4668aeba3d44cc5e1ce1592b60e 
+Asset Pipeline Refresh (id=f53f4d79beb632047a4b172373330e68): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 7b5f5d979320a604f87edadca3582ca3 - Path: Assets/Sidney/Resources/Portraits/hero_explorer.png' with importer (TextureImporter)
+Imported 'GUID: 7b5f5d979320a604f87edadca3582ca3' -> (Import Result ID: '0a81f45cd1ac5fdd995b0149958b98c6') in 0.106 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9b603750a3ddf9b6010f6474a5597e67 DependenciesID=f1486629fca08ea8b7ab398aad855af8 StaticDependenciesID=600344b8bcc90369ec1b87953c5d9463 
+Asset Pipeline Refresh (id=3b43f347b7135594aa35bbcf780eec12): Total: 0.130 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 68 Unused Serialized files (Serialized files now loaded: 0)
+Crash!!!
+SymInit: Symbol-SearchPath: 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Mono;.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\BurstCache\JIT;D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe:Unity.exe (00007FF6D32A0000), size: 290816 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FFBBA0E0000), size: 2523136 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FFBB9E60000), size: 831488 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FFBB7500000), size: 4198400 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FFBB83D0000), size: 1929216 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FFBB7380000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FFBB8730000), size: 176128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FFBB79D0000), size: 1220608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FFBB72D0000), size: 667648 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FFBB7C90000), size: 1359872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\IMM32.DLL:IMM32.DLL (00007FFBB9A50000), size: 200704 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll:Unity.dll (00007FFAF2DC0000), size: 100708352 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FFBB80A0000), size: 770048 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FFBB9B30000), size: 692224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 7.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll:s3tcompress.dll (00007FFB84FD0000), size: 180224 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\sechost.dll:sechost.dll (00007FFBB7E10000), size: 688128 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\libfbxsdk.dll:libfbxsdk.dll (00007FFB24430000), size: 8019968 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2020.3.7.0
+C:\WINDOWS\System32\RPCRT4.dll:RPCRT4.dll (00007FFBB7F80000), size: 1146880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\ispc_texcomp.dll:ispc_texcomp.dll (00007FFB36FD0000), size: 1826816 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\ole32.dll:ole32.dll (00007FFBB8C00000), size: 1679360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\etccompress.dll:etccompress.dll (00007FFB35EB0000), size: 5070848 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\combase.dll:combase.dll (00007FFBB8770000), size: 3715072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\FreeImage.dll:FreeImage.dll (0000000180000000), size: 5332992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 3.18.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\compress_bc7e.dll:compress_bc7e.dll (00007FFB3DBB0000), size: 1433600 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\SETUPAPI.dll:SETUPAPI.dll (00007FFBB95B0000), size: 4747264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\WS2_32.dll:WS2_32.dll (00007FFBB8270000), size: 528384 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\SHELL32.dll:SHELL32.dll (00007FFBB8E00000), size: 7979008 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\WinPixEventRuntime.dll:WinPixEventRuntime.dll (00007FFBA3FC0000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 1.0.2403.8001
+C:\WINDOWS\System32\shcore.dll:shcore.dll (00007FFBB8B00000), size: 1019904 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\umbraoptimizer64.dll:umbraoptimizer64.dll (00007FFB3D500000), size: 1187840 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\System32\SHLWAPI.dll:SHLWAPI.dll (00007FFBB9A90000), size: 417792 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\CRYPT32.dll:CRYPT32.dll (00007FFBB7B00000), size: 1568768 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\WINTRUST.dll:WINTRUST.dll (00007FFBB73B0000), size: 532480 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\OLEAUT32.dll:OLEAUT32.dll (00007FFBB8650000), size: 888832 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\MSVCP140.dll:MSVCP140.dll (00007FFB980F0000), size: 643072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140.dll:VCRUNTIME140.dll (00007FFB981C0000), size: 180224 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\VCRUNTIME140_1.dll:VCRUNTIME140_1.dll (00007FFB94B00000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.26100.9711_none_3e07b8b0e334e825\COMCTL32.dll:COMCTL32.dll (00007FFB9E000000), size: 2691072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 6.10.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\GFSDK_Aftermath_Lib.x64.dll:GFSDK_Aftermath_Lib.x64.dll (00007FFB23860000), size: 5849088 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.26.0.0
+C:\WINDOWS\SYSTEM32\bcrypt.dll:bcrypt.dll (00007FFBB71B0000), size: 172032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\d3d11.dll:d3d11.dll (00007FFBB3250000), size: 2486272 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\d3d12.dll:d3d12.dll (00007FFB8F9C0000), size: 143360 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\dwmapi.dll:dwmapi.dll (00007FFBB4310000), size: 188416 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\dxgi.dll:dxgi.dll (00007FFBB41B0000), size: 1290240 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\HID.DLL:HID.DLL (00007FFBB5610000), size: 61440 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\IPHLPAPI.DLL:IPHLPAPI.DLL (00007FFBB5990000), size: 208896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpAPI.dll:SketchUpAPI.dll (00007FFB0C0C0000), size: 24559616 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 26.0.0.0
+C:\WINDOWS\SYSTEM32\OPENGL32.dll:OPENGL32.dll (00007FFB73FF0000), size: 1097728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\SYSTEM32\WINHTTP.dll:WINHTTP.dll (00007FFBAD7B0000), size: 1220608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\WINMM.dll:WINMM.dll (00007FFBB0B50000), size: 225280 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\GLU32.dll:GLU32.dll (00007FFB85470000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\Secur32.dll:Secur32.dll (00007FFBB4000000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\WSOCK32.dll:WSOCK32.dll (00007FFB9BBB0000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\NativeProxyHelper.dll:NativeProxyHelper.dll (00007FFB36E10000), size: 1789952 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\VERSION.dll:VERSION.dll (00007FFBB0B90000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\SYSTEM32\powrprof.dll:powrprof.dll (00007FFBB69D0000), size: 385024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.3912
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\SketchUpCommonPreferences.dll:SketchUpCommonPreferences.dll (00007FFB41A20000), size: 708608 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 26.0.0.0
+C:\WINDOWS\SYSTEM32\MSVCP140_CODECVT_IDS.dll:MSVCP140_CODECVT_IDS.dll (00007FFBA3E20000), size: 28672 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 14.51.36247.0
+C:\WINDOWS\SYSTEM32\dbghelp.dll:dbghelp.dll (00007FFBB4940000), size: 2408448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\dxcore.dll:dxcore.dll (00007FFBB4160000), size: 278528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\cfgmgr32.DLL:cfgmgr32.DLL (00007FFBB6F40000), size: 335872 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\SSPICLI.DLL:SSPICLI.DLL (00007FFBB6230000), size: 303104 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\MSWSOCK.DLL:MSWSOCK.DLL (00007FFBB65A0000), size: 442368 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\UMPDC.dll:UMPDC.dll (00007FFBB69B0000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\MSASN1.dll:MSASN1.dll (00007FFBB6930000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\bcryptprimitives.dll:bcryptprimitives.dll (00007FFBB7440000), size: 704512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\kernel.appcore.dll:kernel.appcore.dll (00007FFBB5F70000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\system32\uxtheme.dll:uxtheme.dll (00007FFBB4080000), size: 684032 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\windows.storage.dll:windows.storage.dll (00007FFBB4D50000), size: 9101312 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\profapi.dll:profapi.dll (00007FFBB71E0000), size: 167936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\clbcatq.dll:clbcatq.dll (00007FFBB7EC0000), size: 716800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2001.12.10941.16384
+C:\WINDOWS\system32\IconCodecService.dll:IconCodecService.dll (00007FFBAB100000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\SYSTEM32\WindowsCodecs.dll:WindowsCodecs.dll (00007FFBB26A0000), size: 2326528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\wbemprox.dll:wbemprox.dll (00007FFBA6A20000), size: 73728 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\wbemcomn.dll:wbemcomn.dll (00007FFBA7F10000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\netprofm.dll:netprofm.dll (00007FFBB1000000), size: 450560 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\wbemsvc.dll:wbemsvc.dll (00007FFBA7740000), size: 86016 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\npmproxy.dll:npmproxy.dll (00007FFBAC3A0000), size: 102400 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\wbem\fastprox.dll:fastprox.dll (00007FFBA7760000), size: 1007616 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\amsi.dll:amsi.dll (00007FFBA6C70000), size: 118784 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7309
+C:\WINDOWS\SYSTEM32\USERENV.dll:USERENV.dll (00007FFBB6650000), size: 212992 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\ProgramData\Microsoft\Windows Defender\Platform\4.18.26090.9-0\MpOav.dll:MpOav.dll (00007FFBA6BC0000), size: 675840 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 4.18.26090.9
+C:\WINDOWS\System32\NSI.dll:NSI.dll (00007FFBB8760000), size: 40960 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\dhcpcsvc6.DLL:dhcpcsvc6.DLL (00007FFBAD6E0000), size: 122880 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\dhcpcsvc.DLL:dhcpcsvc.DLL (00007FFBAD6B0000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\DNSAPI.dll:DNSAPI.dll (00007FFBB5A30000), size: 1409024 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\DSPARSE.dll:DSPARSE.dll (00007FFBB6310000), size: 53248 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1
+C:\WINDOWS\system32\napinsp.dll:napinsp.dll (00007FFBB3F00000), size: 98304 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.1150
+C:\WINDOWS\System32\winrnr.dll:winrnr.dll (00007FFBB3EE0000), size: 77824 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9278
+C:\WINDOWS\system32\nlansp_c.dll:nlansp_c.dll (00007FFB9BB10000), size: 159744 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\system32\wshbth.dll:wshbth.dll (00007FFBAB180000), size: 90112 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\fwpuclnt.dll:fwpuclnt.dll (00007FFBAC4D0000), size: 548864 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\rasadhlp.dll:rasadhlp.dll (00007FFBAD5E0000), size: 45056 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\AMDUnityPlugin.DLL:AMDUnityPlugin.DLL (00007FFB17B40000), size: 9895936 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\NVUnityPlugin.DLL:NVUnityPlugin.DLL (00007FFB34ED0000), size: 1646592 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\astcenc-avx2.dll:astcenc-avx2.dll (00007FFB40220000), size: 352256 (result: 0), SymType: '-deferred-', PDB: ''
+C:\WINDOWS\SYSTEM32\CRYPTSP.dll:CRYPTSP.dll (00007FFBB68B0000), size: 110592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\system32\rsaenh.dll:rsaenh.dll (00007FFBB5ED0000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.7705
+C:\WINDOWS\SYSTEM32\CRYPTBASE.dll:CRYPTBASE.dll (00007FFBB68D0000), size: 49152 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\imagehlp.dll:imagehlp.dll (00007FFBB9B00000), size: 131072 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.4202
+C:\WINDOWS\SYSTEM32\gpapi.dll:gpapi.dll (00007FFBB6620000), size: 151552 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\Windows\System32\cryptnet.dll:cryptnet.dll (00007FFBA8520000), size: 241664 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\WINNSI.DLL:WINNSI.DLL (00007FFBB1ED0000), size: 57344 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\mfplat.dll:mfplat.dll (00007FFBADFB0000), size: 2256896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\RTWorkQ.DLL:RTWorkQ.DLL (00007FFBADCD0000), size: 241664 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8972
+C:\WINDOWS\SYSTEM32\mfreadwrite.dll:mfreadwrite.dll (00007FFB79B80000), size: 872448 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\Mf.dll:Mf.dll (00007FFBB0830000), size: 622592 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\MFCORE.DLL:MFCORE.DLL (00007FFB74F60000), size: 4304896 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\CompPkgSup.DLL:CompPkgSup.DLL (00007FFBA7FE0000), size: 204800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8521
+C:\Windows\System32\Windows.Media.dll:Windows.Media.dll (00007FFB97590000), size: 6922240 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\Windows\System32\Windows.ApplicationModel.dll:Windows.ApplicationModel.dll (00007FFBA9130000), size: 880640 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\wintypes.dll:wintypes.dll (00007FFBB13E0000), size: 1482752 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\AppXDeploymentClient.dll:AppXDeploymentClient.dll (00007FFBAE290000), size: 1515520 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\Windows\System32\Windows.StateRepositoryPS.dll:Windows.StateRepositoryPS.dll (00007FFBA6910000), size: 802816 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\MMDevApi.dll:MMDevApi.dll (00007FFBA8870000), size: 679936 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\DEVOBJ.dll:DEVOBJ.dll (00007FFBB6F00000), size: 192512 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\AUDIOSES.DLL:AUDIOSES.DLL (00007FFBA8120000), size: 1810432 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9549
+C:\WINDOWS\SYSTEM32\resourcepolicyclient.dll:resourcepolicyclient.dll (00007FFBB46A0000), size: 81920 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.8115
+C:\WINDOWS\SYSTEM32\directxdatabasehelper.dll:directxdatabasehelper.dll (00007FFBB1BA0000), size: 389120 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\aticfx64.dll:aticfx64.dll (00007FFBB0C10000), size: 1814528 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atiuxp64.dll:atiuxp64.dll (00007FFBB03B0000), size: 233472 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\System32\DriverStore\FileRepository\u0201039.inf_amd64_89c3272f19eab06b\B025980\atidxx64.dll:atidxx64.dll (00007FFBAE410000), size: 32972800 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 31.0.21925.1001
+C:\WINDOWS\SYSTEM32\apphelp.dll:apphelp.dll (00007FFBB3F50000), size: 651264 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 10.0.26100.9711
+C:\WINDOWS\SYSTEM32\amdihk64.dll:amdihk64.dll (00007FFBAD770000), size: 217088 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 2.0.0.1788
+C:\WINDOWS\SYSTEM32\opencl.dll:opencl.dll (00007FFB88B60000), size: 516096 (result: 0), SymType: '-deferred-', PDB: '', fileVersion: 3.0.1.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\radeonrays.dll:radeonrays.dll (00007FFB24020000), size: 344064 (result: 0), SymType: '-deferred-', PDB: ''
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\MonoBleedingEdge\EmbedRuntime\mono-2.0-bdwgc.dll:mono-2.0-bdwgc.dll (00007FFB0A9C0000), size: 10760192 (result: 0), SymType: '-deferred-', PDB: ''
+
+========== OUTPUTTING STACK TRACE ==================
+
+0x00007FFAF65E15F3 (Unity) udnSetPath
+0x00007FFAF65AF764 (Unity) udnSetPath
+0x00007FFAF65AC7D5 (Unity) udnSetPath
+0x00007FFAF65E7044 (Unity) udnSetPath
+0x00007FFAF65E6EA3 (Unity) udnSetPath
+0x00007FFAF65F3D5E (Unity) udnSetPath
+0x00007FFAF62170A8 (Unity) udnSetPath
+0x00007FFAF45CD223 (Unity) udnSetPath
+0x00007FFAF58C5F57 (Unity) udnSetPath
+0x00007FFAF58DA9A6 (Unity) udnSetPath
+0x00007FFAF5D6BE41 (Unity) udnSetPath
+0x00007FFAF5D6B846 (Unity) udnSetPath
+0x00007FFAF5D8E85C (Unity) udnSetPath
+0x00007FFAF5D8F10D (Unity) udnSetPath
+0x00007FFAF5D8EC14 (Unity) udnSetPath
+SymInit: Symbol-SearchPath: 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Mono;.;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor;D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\BurstCache\JIT;D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 534, UserName: 'Rafael Alvizo'
+OS-Version: 10.0.0
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe:Unity.exe (00007FF6D32A0000), size: 290816 (result: 0), SymType: 'PDB', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity_exe_x64.pdb', fileVersion: 6000.6.4.49151
+C:\WINDOWS\SYSTEM32\ntdll.dll:ntdll.dll (00007FFBBA0E0000), size: 2523136 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\SYSTEM32\ntdll.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNEL32.DLL:KERNEL32.DLL (00007FFBB9E60000), size: 831488 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\KERNEL32.DLL', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\KERNELBASE.dll:KERNELBASE.dll (00007FFBB7500000), size: 4198400 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\KERNELBASE.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\USER32.dll:USER32.dll (00007FFBB83D0000), size: 1929216 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\USER32.dll', fileVersion: 10.0.26100.9549
+C:\WINDOWS\System32\win32u.dll:win32u.dll (00007FFBB7380000), size: 159744 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\win32u.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\GDI32.dll:GDI32.dll (00007FFBB8730000), size: 176128 (result: 0), SymType: '-exported-', PDB: 'C:\WINDOWS\System32\GDI32.dll', fileVersion: 10.0.26100.8328
+C:\WINDOWS\System32\gdi32full.dll:gdi32full.dll (00007FFBB79D0000), size: 1220608 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\gdi32full.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcp_win.dll:msvcp_win.dll (00007FFBB72D0000), size: 667648 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\msvcp_win.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\ucrtbase.dll:ucrtbase.dll (00007FFBB7C90000), size: 1359872 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\ucrtbase.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\IMM32.DLL:IMM32.DLL (00007FFBB9A50000), size: 200704 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\IMM32.DLL', fileVersion: 10.0.26100.9278
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll:Unity.dll (00007FFAF2DC0000), size: 100708352 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.dll', fileVersion: 6000.6.4.49151
+C:\WINDOWS\System32\ADVAPI32.dll:ADVAPI32.dll (00007FFBB80A0000), size: 770048 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\ADVAPI32.dll', fileVersion: 10.0.26100.9711
+C:\WINDOWS\System32\msvcrt.dll:msvcrt.dll (00007FFBB9B30000), size: 692224 (result: 0), SymType: '-nosymbols-', PDB: 'C:\WINDOWS\System32\msvcrt.dll', fileVersion: 7.0.26100.9711
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll:s3tcompress.dll (00007FFB84FD0000), size: 180224 (result: 0), SymType: '-exported-', PDB: 'D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\s3tcompress.dll'
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFAF2EB7A14)
+0x00007FFAF2EB7A14 (Unity) (function-name not available)
+0x00007FFAF6208BEC (Unity) udnSetPath
+0x00007FFAF61FBA6C (Unity) udnSetPath
+0x00007FFAF5D68085 (Unity) udnSetPath
+0x00007FFAF5D68F09 (Unity) udnSetPath
+0x00007FFAF5D8962C (Unity) udnSetPath
+0x00007FFAF5D8A040 (Unity) udnSetPath
+0x00007FFAF5D8EC9B (Unity) udnSetPath
+  ERROR: SymGetSymFromAddr64, GetLastError: 'Se ha intentado tener acceso a una dirección no válida.' (Address: 00007FFAF2EB7A14)
+0x00007FFAF2EB7A14 (Unity) (function-name not available)
+0x00007FFAF6248E6F (Unity) udnSetPath
+0x00007FFAF620B6DE (Unity) udnSetPath
+0x00007FFAF5D691F1 (Unity) udnSetPath
+0x00007FFAF5D89727 (Unity) udnSetPath
+0x00007FFAF5D4F7CD (Unity) udnSetPath
+0x00007FFAF60F1535 (Unity) udnSetPath
+0x00007FFAF60F5823 (Unity) udnSetPath
+0x00007FFAF60F5BA7 (Unity) udnSetPath
+0x00007FFAF40EBA6E (Unity) UnityMain
+0x00007FFAF40E90E7 (Unity) UnityMain
+0x00007FFAF40E7C81 (Unity) UnityMain
+0x00007FFAF4731D0C (Unity) udnSetPath
+0x00007FFAF3CD110F (Unity) uds_set_stub_implementation
+0x000002637D46D978 (UnityEditor.CoreModule) (wrapper managed-to-native) UnityEditor.SceneManagement.EditorSceneManager:OpenScene_Injected (UnityEngine.Bindings.ManagedSpanWrapper&,UnityEditor.SceneManagement.OpenSceneMode,UnityEngine.SceneManagement.Scene&)
+0x000002637D46D81B (UnityEditor.CoreModule) UnityEditor.SceneManagement.EditorSceneManager:OpenScene (string,UnityEditor.SceneManagement.OpenSceneMode)
+0x000002633D33C8FB (Assembly-CSharp-Editor) [D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Editor\SidneyHeroScene.cs:20] SidneyHarbor.EditorTools.SidneyHeroScene:Refresh () 
+0x000002633D32095B (Assembly-CSharp-Editor) [D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Editor\SidneyImportedHero.cs:73] SidneyHarbor.EditorTools.SidneyImportedHero:Install () 
+0x000002633D320A55 (mscorlib) (wrapper runtime-invoke) object:runtime_invoke_void (object,intptr,intptr,intptr)
+0x00007FFB0AC478AE (mono-2.0-bdwgc) mono_jit_set_domain
+0x00007FFB0AB89104 (mono-2.0-bdwgc) mono_object_get_virtual_method
+0x00007FFB0AB891F0 (mono-2.0-bdwgc) mono_runtime_invoke
+0x00007FFAF659563A (Unity) udnSetPath
+0x00007FFAF659933E (Unity) udnSetPath
+0x00007FFAF4544890 (Unity) udnSetPath
+0x00007FFAF453A149 (Unity) udnSetPath
+0x00007FFAF3E01CB2 (Unity) UnityMain
+0x00007FF6D32A260A (Unity) __scrt_common_main_seh
+0x00007FFBB9E8DDA7 (KERNEL32) BaseThreadInitThunk
+0x00007FFBBA15EE4C (ntdll) RtlUserThreadStart
+
+========== END OF STACKTRACE ===========
+
+A crash has been intercepted by the crash handler. For call stack and other details, see the latest crash report generated in:
+ * C:/Users/RAFAEL~1/AppData/Local/Temp/Unity/Editor/Crashes

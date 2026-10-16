@@ -1,0 +1,17 @@
+copied animation library
+materials 87
+clips 43: Death01,Fixing_Kneeling,Spell_Simple_Idle_Loop,Crouch_Fwd_Loop,Sitting_Talking_Loop,Jump_Land,A_TPose,Swim_Fwd_Loop,Walk_Formal_Loop,Idle_Talking_Loop,Sitting_Enter,Idle_Loop,Sword_Idle,Dance_Loop,Jog_Fwd_Loop,Hit_Head,Crouch_Idle_Loop,Idle_Torch_Loop,Punch_Jab,Walk_Loop,Sitting_Idle_Loop,Driving_Loop,Spell_Simple_Enter,Spell_Simple_Shoot,Pistol_Aim_Down,Sprint_Loop,Pistol_Idle_Loop,Spell_Simple_Exit,Pistol_Reload,Jump_Loop,Pistol_Aim_Up,Sword_Attack,Interact,Jump_Start,Pistol_Aim_Neutral,Hit_Chest,Sitting_Exit,Swim_Idle_Loop,Punch_Cross,Pistol_Shoot,Push_Loop,Roll,PickUp_Table
+prefab bea human=True
+prefab daniel human=True
+prefab evelyn human=True
+prefab grace human=True
+prefab hal human=True
+prefab june human=True
+prefab maggie human=True
+prefab nora human=True
+prefab player human=True
+prefab priya human=True
+prefab rosa human=True
+prefab tom human=True
+prefab walter human=True
+OK

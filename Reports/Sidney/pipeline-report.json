@@ -1,0 +1,14 @@
+{
+    "lines": [
+        "test_street pos=(0.00, 0.00, 0.00) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00)",
+        "marker_E10_N20 pos=(0.00, 0.00, 0.00) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) bounds=(-10.00, 2.50, -20.00) size=(0.50, 5.00, 0.50) mats=M_PaintedMetal:Sidney/Lit",
+        "   mesh verts=24 colors=24 uv=24 sub=1",
+        "marker_S20 pos=(0.00, 0.00, 0.00) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) bounds=(0.00, 4.00, 20.00) size=(0.50, 8.00, 0.50) mats=M_PaintedMetal:Sidney/Lit",
+        "   mesh verts=24 colors=24 uv=24 sub=1",
+        "marker_W10_N20 pos=(0.00, 0.00, 0.00) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) bounds=(10.00, 2.50, -20.00) size=(0.50, 5.00, 0.50) mats=M_PaintedMetal:Sidney/Lit",
+        "   mesh verts=24 colors=24 uv=24 sub=1",
+        "TestStreet pos=(0.00, 0.00, 0.00) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00) bounds=(0.00, 7.60, -10.17) size=(120.00, 15.60, 60.47) mats=M_Asphalt:Sidney/Lit,M_Concrete:Sidney/Lit,M_PaintedMetal:Sidney/Lit,M_Window:Sidney/Window,M_Cobble:Sidney/Lit,M_Metal:Sidney/Lit,M_Trim:Sidney/Lit,M_Siding:Sidney/Lit,M_Sign:Sidney/Lit,M_Canvas:Sidney/Lit,M_RoofFlat:Sidney/Lit,M_Shingle:Sidney/Lit,M_RoofAsphalt:Sidney/Lit,M_Brick:Sidney/Lit,M_Plaster:Sidney/Lit,M_ConcreteSmooth:Sidney/Lit,M_GlassClear:Sidney/Glass,M_RedBrick:Sidney/Lit,M_Wood:Sidney/Lit",
+        "   mesh verts=24041 colors=24041 uv=24041 sub=19",
+        "OK"
+    ]
+}

@@ -1,0 +1,10 @@
+obj car0 14 parked_car/roadtrip_0 4.2 1.7 3.2 0 0.9 0 45
+obj car1 14 parked_car/roadtrip_1 4.2 1.7 3.2 0 0.9 0 45
+obj car2 14 parked_car/roadtrip_2 4.2 1.7 3.2 0 0.9 0 45
+obj car3 14 parked_car/roadtrip_3 4.2 1.7 3.2 0 0.9 0 45
+obj car4 14 parked_car/roadtrip_4 -4.2 1.7 -3.2 0 0.9 0 45
+obj car1-wheel 14 parked_car/roadtrip_1 2.2 0.35 2.4 0.8 0.35 1.0 40
+obj car1-top 14 parked_car/roadtrip_1 0.5 4.5 2.5 0 1.4 0 45
+obj boat1 14 harborboat_1 8 3 8 0 1 0 45
+obj boat2 14 harborboat_2 8 3 8 0 1 0 45
+obj boat3 14 harborboat_3 -8 3 -8 0 1 0 45

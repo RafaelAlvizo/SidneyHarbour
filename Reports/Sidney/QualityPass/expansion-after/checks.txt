@@ -1,0 +1,82 @@
+PASS original textured Alex remains playable
+PASS four new neighbours are present
+PASS cedar has dialogue, schedule and navigation
+PASS cedar has valid animated humanoid
+PASS cedar original textures assigned
+PASS cedar interaction opens conversation
+PASS cedar walk animation moves legs (35.1 degrees)
+PASS poppy has dialogue, schedule and navigation
+PASS poppy has valid animated humanoid
+PASS poppy original textures assigned
+PASS poppy interaction opens conversation
+PASS poppy walk animation moves legs (34.6 degrees)
+PASS finn has dialogue, schedule and navigation
+PASS finn has valid animated humanoid
+PASS finn original textures assigned
+PASS finn interaction opens conversation
+PASS finn walk animation moves legs (34.7 degrees)
+PASS hazel has dialogue, schedule and navigation
+PASS hazel has valid animated humanoid
+PASS hazel original textures assigned
+PASS hazel interaction opens conversation
+PASS hazel walk animation moves legs (34.7 degrees)
+PASS neighbour-cedar capture contains rendered pixels
+PASS neighbour-poppy capture contains rendered pixels
+PASS neighbour-finn capture contains rendered pixels
+PASS neighbour-hazel capture contains rendered pixels
+PASS new-neighbours capture contains rendered pixels
+PASS Buddy has supplied mesh and fitted tail rig
+PASS pet interaction asks Buddy to follow
+PASS Buddy follows along navigation mesh
+PASS second interaction asks Buddy to stay
+PASS buddy capture contains rendered pixels
+PASS player car replaced, textured and four wheels connected
+PASS your-new-car capture contains rendered pixels
+PASS car door enters the new car
+PASS new car drives on road
+PASS supplied wheels rotate while driving
+PASS car-driving capture contains rendered pixels
+PASS car stops and player can exit
+PASS traffic uses all five imported paint variants
+PASS taxi service uses yellow imported car
+PASS all separate parked cars use supplied model
+PASS car-colours capture contains rendered pixels
+PASS new fishing boats replace motorboat fleet
+PASS original sailboats retained
+PASS imported boat follows its sailing route
+PASS boat hull crosses the waterline
+PASS fishing-boat capture contains rendered pixels
+PASS new cottage has collision and navigation obstacle
+PASS hazels-cottage capture contains rendered pixels
+PASS pause menu exposes Weather
+PASS weather-menu capture contains rendered pixels
+PASS Weather has Heavy rain button
+PASS choosing weather returns to pause
+PASS menu activates heavy rain particles
+PASS rain-in-game capture contains rendered pixels
+PASS weather choice survives save and reload
+PASS chosen rain persists through a new day
+PASS rain stops emitting indoors
+PASS light rain uses gentle intensity
+PASS sunny clears rain
+PASS Automatic restores planned forecast
+PASS weather menu fits (1280, 720)
+PASS weather menu fits (1280, 720)
+PASS menu text fits: Paused
+PASS menu text fits: Monday · 10:00 am
+PASS menu text fits: Weather
+PASS menu text fits: Choose the weather for your town
+PASS menu text fits: Current: Automatic forecast
+PASS menu text fits: Your choice is saved. Automatic restores the daily forecast.
+PASS weather-1280x720 capture contains rendered pixels
+PASS weather menu fits (1024, 768)
+PASS weather menu fits (1024, 768)
+PASS menu text fits: Paused
+PASS menu text fits: Monday · 10:00 am
+PASS menu text fits: Weather
+PASS menu text fits: Choose the weather for your town
+PASS menu text fits: Current: Automatic forecast
+PASS menu text fits: Your choice is saved. Automatic restores the daily forecast.
+PASS weather-1024x768 capture contains rendered pixels
+PASS no runtime errors
+RESULT PASS failures=0 errors=0

@@ -1,0 +1,8 @@
+idle poppy(Clone) state Locomotion=True clips Armature|Idle_Loop:1.00 humanScale 0.5509278
+idle hazel(Clone) state Locomotion=True clips Armature|Idle_Loop:1.00 humanScale 0.5246772
+idle folk_3(Clone) state Locomotion=True clips Armature|Idle_Loop:1.00 humanScale 0.5200003
+idle hero_girl(Clone) state Locomotion=True clips Armature|Idle_Loop:1.00 humanScale 0.5200003
+walk poppy(Clone) state Locomotion=True clips Armature|Walk_Loop:1.00 humanScale 0.5509278
+walk hazel(Clone) state Locomotion=True clips Armature|Walk_Loop:1.00 humanScale 0.5246772
+walk folk_3(Clone) state Locomotion=True clips Armature|Walk_Loop:1.00 humanScale 0.5200003
+walk hero_girl(Clone) state Locomotion=True clips Armature|Walk_Loop:1.00 humanScale 0.5200003

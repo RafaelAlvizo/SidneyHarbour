@@ -1,0 +1,18 @@
+[
+  {
+    "Map": "metallic",
+    "Identical": true
+  },
+  {
+    "Map": "normal",
+    "Identical": true
+  },
+  {
+    "Map": "roughness",
+    "Identical": true
+  },
+  {
+    "Map": "basecolor",
+    "Identical": true
+  }
+]

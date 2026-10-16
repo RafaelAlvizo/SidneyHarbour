@@ -1,0 +1,7 @@
+PREPARE roadtrip
+00:45.968  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\MeshyExpansion\roadtrip-prepared.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Expansion\\roadtrip\\roadtrip.fbx'
+export finished in 0.1145 sec.
+READY {"id": "roadtrip", "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Cozy_Road_Trip_1015210217_texture_fbx\\Meshy_AI_Cozy_Road_Trip_1015210217_texture.fbx", "source_triangles": 1181628, "game_triangles": 35994, "bones": 0, "meshes": ["roadtrip_OriginalMesh", "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR"], "temporary_colors": false}

@@ -1,0 +1,9 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_imported_hero.py:56: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.diffuse_color = (*color, 1); m.use_nodes = True
+00:15.766  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\Rafael Alvizo\.thumbnails\large\blender_19776_4476509988597c078232ed33531dce51.png.png"
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Characters\\Imported\\hero_explorer.fbx'
+export finished in 0.3298 sec.
+Info: Saved as "Alex-rigged.blend"
+EXPORTED Alex: original mesh, 22 humanoid bones, skin weights, 9 materials, SidneyBlink

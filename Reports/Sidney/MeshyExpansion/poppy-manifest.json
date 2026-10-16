@@ -1,0 +1,11 @@
+{
+  "id": "poppy",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture_fbx\\Meshy_AI_Coffee_Shop_Cutie_1015204953_texture.fbx",
+  "source_triangles": 4200,
+  "game_triangles": 4200,
+  "bones": 22,
+  "meshes": [
+    "poppy_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

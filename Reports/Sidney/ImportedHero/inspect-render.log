@@ -1,0 +1,6 @@
+FBX version: 7400
+INSPECTION 7906 vertices 26 islands
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_imported_hero.py:39: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  m = bpy.data.materials.new(name); m.diffuse_color = (*color, 1); m.use_nodes = True
+00:09.641  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\ImportedHero\source-front.png'
+00:14.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\ImportedHero\source-side.png'

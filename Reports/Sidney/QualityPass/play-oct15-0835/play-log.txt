@@ -1,0 +1,84 @@
+01-title fps 60
+01b-select fps 60
+02-arrival fps 60
+03-beacon fps 60
+04-beacon-roundabout fps 60
+04b-town-aerial fps 60
+04c-traffic fps 60
+04d-taxi fps 60
+04d2-taxi-coming fps 60
+taxi arrived True after 36s at (-96.90, 0.06, -10.95) player (-100.00, 0.07, -11.00)
+04e-taxi-arrives fps 60
+04f-taxi-ride fps 60
+taxi ride ended after 19s (x3), player at (-41.46, 0.11, 4.50) park stand (-31.00, 0.00, 40.00)
+04g-taxi-dropoff fps 60
+04h-car-home fps 60
+04i-driving fps 60
+bump: walker knocked False car speed 0.0
+04j-bump fps 60
+walker back up True
+drove to (-285.17, 0.06, -2.60) (car E-exit works: True, still out 3 frames later: True)
+04m-roundabout-aerial fps 60
+04n-houses-aerial fps 60
+04o-downtown fps 60
+benches 102, standing on a road 0
+04k-signals fps 60
+signals 20, cars stopped now 6/24
+walkers standing on a road (not a crossing): 0/50
+04p-first-person fps 60
+first person active True cam (-149.83, 1.06, 9.45)
+04q-swimming fps 60
+swimming True at (34.00, -1.79, -42.00) (sea -1.7)
+04r-boats fps 60
+boats sailing 30
+04l-jump fps 60
+05-dialogue fps 60
+dialogue cam Dialogue partner nora cam (2.36, 2.15, 25.89) player (1.03, 0.31, 23.89) nora (1.49, 0.45, 22.81) noraFwd (-0.39, 0.00, 0.92) timeScale 1
+06-shop fps 60
+07-noticeboard fps 60
+08-phone-map fps 60
+09-phone-friends fps 60
+10-home-cutaway fps 60
+11-decorate fps 60
+11b-decorate-view fps 60
+12-quilt fps 60
+13-cafe fps 60
+14-florist fps 60
+15-fishing fps 60
+16-park-evening fps 60
+17-beacon-night fps 60
+18-bevan-day fps 60
+19-player-front fps 60
+19b-leo-front fps 60
+19c-leo-back fps 60
+20-neighbour fps 60
+neighbour nora moving 1.17
+21-sit-bench fps 60
+21b-sit-chair fps 60
+22-dance-notes fps 60
+23-park-life fps 60
+walkers sitting on the grass / benches 4, dancing 1, snacking 2
+24-beacon-night-people fps 60
+walkers out at night 14/39
+25-golden-lantern fps 60
+25-golden-lantern inside True at (-82.30, -52.99, 16.10)
+26-realty fps 60
+26-realty inside True at (-49.80, -31.99, 17.10)
+27-motors fps 60
+27-motors inside True at (-178.50, -38.99, 15.10)
+28-lobby fps 60
+29-roof-garden fps 60
+roof at (-32.50, 14.06, -213.50) interior False swimming False
+30-street-life fps 60
+street life near you: chatting 2, dancing 0, snacking 5, awake 21
+31-rain-heavy fps 60
+heavy rain 0.89, umbrellas up 34/39
+31b-umbrella fps 60
+32-rain-light fps 60
+33-shop-door fps 60
+34-inside-shop fps 60
+inside Needle & Thread room loaded Room, keeper maggie inside False
+stores on the map 27 (shops 10)
+navmesh triangles 36119, agents on mesh 6/12, moving 5
+errors 0
+npcs 12 interactables 397 traffic 24 walkers 44

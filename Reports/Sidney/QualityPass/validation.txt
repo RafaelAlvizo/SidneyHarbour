@@ -1,0 +1,7 @@
+RESULT PASS
+scene objects 13139
+NOTE extreme scale (1399.00, 3600.00, 1.00) on Sidney (town)/Cozy town/Beyond the edge/Meadow
+NOTE transparent-queue material outside glass/fx: M_StorefrontClear [Sidney/Glass]
+NOTE transparent-queue material outside glass/fx: Font Material [GUI/Text Shader]
+renderers 6324, disabled 0 (hidden until needed: interiors, LOD and night lights), missing scripts 0, meshless 0, empty material slots 0, unsupported shaders 0, extreme scales 1, odd transparent 84, bad colliders 0
+prefabs checked 52

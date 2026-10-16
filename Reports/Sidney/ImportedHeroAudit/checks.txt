@@ -1,0 +1,61 @@
+PASS three catalog and playable heroes installed
+PASS three title preview heroes installed
+PASS Alex card is visible and clickable
+PASS three-character creator text fits assigned rows (0 overflow)
+PASS three-character creator popup stays on screen
+PASS selecting Alex shows the correct preview
+PASS Alex portrait included
+PASS small-window creator text fits assigned rows (0 overflow)
+PASS small-window creator popup stays on screen
+PASS creator has start button
+PASS new game starts as selected Alex
+PASS Alex selection survives save and reload
+PASS hero slot 0 remains correctly mapped
+PASS hero slot 1 remains correctly mapped
+PASS hero slot 2 remains correctly mapped
+PASS wardrobe includes Alex
+PASS three-character wardrobe text fits assigned rows (0 overflow)
+PASS three-character wardrobe popup stays on screen
+PASS Alex has valid humanoid and shared controller
+GROUND collider=Ground_0_0 floor=0.300
+GROUND root=(-8.000, 0.310, 52.000) body=(-8.000, 0.310, 52.000) humanScale=0.546
+GROUND Hips height=0.492 world=(-7.995, 0.792, 51.983)
+GROUND LeftFoot height=0.141 world=(-8.164, 0.441, 52.080)
+GROUND RightFoot height=0.152 world=(-7.835, 0.452, 51.841)
+GROUND LeftHand height=0.528 world=(-8.209, 0.828, 51.993)
+GROUND RightHand height=0.547 world=(-7.831, 0.847, 51.872)
+GROUND baked skin bottom=0.314 clearance=0.014
+PASS standing skin rests on floor
+PASS scripted walking moves controller and animates legs
+PASS scripted running moves controller and animates legs
+PASS jump lifts Alex off the ground
+PASS jump lands on the ground
+PASS Meshy hero has one original mesh and no replacement eye inserts
+PASS Meshy material uses PBR shading without a color tint
+PASS original 2048 color texture, normal and packed surface maps are assigned
+PASS idle pose has visible breathing motion
+PASS emote slot 1 enters animation
+PASS emote slot 2 enters animation
+PASS emote slot 3 enters animation
+PASS emote slot 4 enters animation
+PASS emote slot 5 enters animation
+PASS emote slot 6 enters animation
+BOW torso forward=0.025 up=0.282
+PASS bow bends torso forward
+PASS emote slot 7 enters animation
+PASS emote slot 8 enters animation
+PASS cancel action returns to idle
+PASS ground sit enters seated state
+GROUND collider=Ground_0_0 floor=0.300
+GROUND root=(-8.000, 0.300, 52.000) body=(-8.000, 0.300, 52.000) humanScale=0.546
+GROUND Hips height=0.038 world=(-8.001, 0.338, 51.950)
+GROUND LeftFoot height=0.027 world=(-8.060, 0.327, 52.273)
+GROUND RightFoot height=0.027 world=(-7.940, 0.327, 52.273)
+GROUND LeftHand height=0.062 world=(-8.133, 0.362, 51.927)
+GROUND RightHand height=0.065 world=(-7.868, 0.365, 51.925)
+GROUND baked skin bottom=0.228 clearance=-0.072
+PASS ground seated skin rests on floor
+PASS stand restores walking controller
+PASS bench seating still works
+PASS standing frees bench
+PASS runtime has no errors (0)

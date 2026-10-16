@@ -1,0 +1,78 @@
+PASS map-1600x900-text1.0 text fits assigned rows (0 overflow)
+PASS map-1600x900-text1.0 popup stays on screen
+PASS map interaction component exists
+PASS map opens at whole-town zoom
+PASS mouse-wheel event zooms map
+PASS maximum map zoom bounded
+PASS drag panning stays inside map bounds
+PASS minimum map zoom bounded
+PASS Find me zooms to player
+PASS map-1280x720-text1.4 text fits assigned rows (0 overflow)
+PASS map-1280x720-text1.4 popup stays on screen
+PASS map interaction component exists
+PASS map opens at whole-town zoom
+PASS mouse-wheel event zooms map
+PASS maximum map zoom bounded
+PASS drag panning stays inside map bounds
+PASS minimum map zoom bounded
+PASS Find me zooms to player
+PASS map-1024x768-text1.4 text fits assigned rows (0 overflow)
+PASS map-1024x768-text1.4 popup stays on screen
+PASS map interaction component exists
+PASS map opens at whole-town zoom
+PASS mouse-wheel event zooms map
+PASS maximum map zoom bounded
+PASS drag panning stays inside map bounds
+PASS minimum map zoom bounded
+PASS Find me zooms to player
+PASS actions text fits assigned rows (0 overflow)
+PASS actions popup stays on screen
+PASS pause has controls help
+PASS controls popup text fits assigned rows (0 overflow)
+PASS controls popup popup stays on screen
+PASS controls popup popup stays on screen
+PASS closing controls returns to pause
+PASS resume restores game time
+PASS hero has authored eyelid blendshape
+PASS automatic blink closes eyes during idle
+PASS idle pose has visible breathing motion
+PASS emote slot 1 enters animation
+PASS emote slot 2 enters animation
+PASS emote slot 3 enters animation
+PASS emote slot 4 enters animation
+PASS emote slot 5 enters animation
+PASS emote slot 6 enters animation
+BOW torso forward=0.036 up=0.290
+PASS bow bends torso forward
+PASS emote slot 7 enters animation
+PASS emote slot 8 enters animation
+PASS cancel action returns to idle
+PASS ground sit enters seated state
+GROUND collider=Ground_0_0 floor=0.300
+GROUND root=(-8.000, 0.300, 52.000) body=(-8.000, 0.300, 52.000) humanScale=0.520
+GROUND Hips height=0.036 world=(-7.957, 0.336, 52.026)
+GROUND LeftFoot height=0.026 world=(-8.190, 0.326, 51.814)
+GROUND RightFoot height=0.026 world=(-8.251, 0.326, 51.910)
+GROUND LeftHand height=0.052 world=(-7.873, 0.352, 51.931)
+GROUND RightHand height=0.058 world=(-8.006, 0.358, 52.144)
+GROUND baked skin bottom=0.228 clearance=-0.072
+PASS ground seated skin rests on floor
+PASS stand restores walking controller
+PASS bench seating still works
+PASS standing frees bench
+PASS books has functional entrance
+PASS books door reaches room
+PASS cafe has functional entrance
+PASS cafe door reaches room
+PASS supplies has functional entrance
+PASS supplies door reaches room
+PASS furniture has functional entrance
+PASS furniture door reaches room
+PASS market has functional entrance
+PASS market door reaches room
+PASS flowers has functional entrance
+PASS flowers door reaches room
+PASS wardrobe has functional entrance
+PASS wardrobe door reaches room
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

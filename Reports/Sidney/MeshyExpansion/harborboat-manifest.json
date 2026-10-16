@@ -1,0 +1,11 @@
+{
+  "id": "harborboat",
+  "source": "ArtSource\\MeshyExpansion\\Meshy_AI_Harbor_Haven_1015210418_texture_fbx\\Meshy_AI_Harbor_Haven_1015210418_texture.fbx",
+  "source_triangles": 1303400,
+  "game_triangles": 44000,
+  "bones": 0,
+  "meshes": [
+    "harborboat_OriginalMesh"
+  ],
+  "temporary_colors": false
+}

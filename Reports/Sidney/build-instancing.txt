@@ -1,0 +1,21 @@
+sidney_lamp_basket: 56 instances, 107128 vertices use shared instancing
+tree_maple_0: 83 instances, 143922 vertices use shared instancing
+wooden_picnic_table: 52 instances, 352196 vertices use shared instancing
+tree_maple_1: 75 instances, 132150 vertices use shared instancing
+tree_maple_2: 90 instances, 155700 vertices use shared instancing
+tree_oak_0: 115 instances, 202400 vertices use shared instancing
+tree_oak_1: 91 instances, 161434 vertices use shared instancing
+tree_cherry_0: 44 instances, 105292 vertices use shared instancing
+tree_arbutus_0: 101 instances, 164832 vertices use shared instancing
+tree_arbutus_1: 95 instances, 152380 vertices use shared instancing
+flowerbed_long: 137 instances, 488953 vertices use shared instancing
+tree_fir_0: 326 instances, 474982 vertices use shared instancing
+tree_fir_2: 292 instances, 422232 vertices use shared instancing
+tree_fir_1: 313 instances, 366523 vertices use shared instancing
+flowerbed_round: 24 instances, 122376 vertices use shared instancing
+cozy_shop_0: 10 instances, 123380 vertices use shared instancing
+cozy_cottage_8: 11 instances, 103191 vertices use shared instancing
+cozy_cottage_6: 22 instances, 242704 vertices use shared instancing
+cozy_cottage_0: 15 instances, 135540 vertices use shared instancing
+cozy_cottage_2: 13 instances, 152373 vertices use shared instancing
+Avoided static vertex copies: 4309688

@@ -1,0 +1,13 @@
+# Quality pass baseline / after shots (name hour cx cy cz lx ly lz [fov])
+park-morning 10 0 3 44 -14 2 20 55
+park-afternoon 14 -16 2.2 26 -5 2 40 55
+beacon-roundabout 14 -60 2.2 -9.5 -22.4 1.5 4.1 55
+beacon-street 11.2 -150 2.2 9.5 -110 2 9.5 55
+beacon-golden 18.8 -150 2.2 9.5 -110 2 9.5 55
+beacon-night 22.3 -80 2.2 9.5 -40 2 9.5 55
+houses-aerial 13 -150 34 -150 -120 0 -100 55
+roundabout-aerial 14 -48 22 -26 -26 0 0 50
+downtown-aerial 15 -200 18 -30 -170 2 0 55
+boats 17.8 -10 14 -30 140 0 -60 55
+bevan-street 13 -116 3 -80 -122 1 -97 55
+hazel-cottage 10 -165 8 -100 -180 2 -115 50
