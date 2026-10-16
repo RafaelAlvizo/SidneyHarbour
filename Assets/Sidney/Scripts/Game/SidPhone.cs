@@ -29,11 +29,12 @@ namespace SidneyHarbor.Game
                 var k = id;
                 tabsById[k] = SidUI.Button(tabs, label, () => Show(k), SidUI.Style.Secondary, 23, 174, 60);
             }
-            var x = SidUI.Button(sr, "✕", Close, SidUI.Style.Secondary, 26, 56, 56); ((RectTransform)x.transform).At(new Vector2(1, 1), new Vector2(-22, -22), new Vector2(56, 56));
+            var x = SidUI.CloseButton(sr, Close); ((RectTransform)x.transform).At(new Vector2(1, 1), new Vector2(-22, -22), new Vector2(56, 56));
             content = SidUI.New("Content", sr); content.Place(Vector2.zero, Vector2.one, new Vector2(24, 24), new Vector2(-24, -100));
             SidAudio.Play("phone", 0.5f, true);
             Show(which);
         }
+        public static bool IsOpen => root;
         public static void Close()
         {
             if (root) UnityEngine.Object.Destroy(root);
@@ -95,6 +96,8 @@ namespace SidneyHarbor.Game
                 follow: () => SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null);
             if (goal.where.HasValue) map.AddPin(goal.where.Value, SidUI.Heart, "Goal", 26, priority: 95);
             if (w) map.AddPin(w.homeDoor, SidUI.Coral, "Your cottage", 28, priority: 90);
+            var house = SidHousing.I ? SidHousing.I.HouseStore : null;
+            if (house) map.AddPin(house.DoorPosition, SidUI.Coral, "Your house", 28, priority: 91);
             if (SidVehicle.Player) map.AddPin(SidVehicle.Player.transform.position, SidUI.Hex("#5E8A58"), "Your car", 25, priority: 85,
                 follow: () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null);
             map.AddPin(Vector3.zero, SidUI.Hex("#E9A931"), "Taxi", 24, priority: 84,
@@ -193,7 +196,7 @@ namespace SidneyHarbor.Game
             SidUI.Label(column, "Choose an expression, dance a little, or sit down and enjoy the harbour.", 23, SidUI.Body, SidUI.InkSoft);
             var grid = SidUI.Grid(column, new Vector2(350, 100), new Vector2(18, 18), 4);
             grid.Size(0, 218);
-            string[] emotes = { "Wave", "Clap", "Dance", "Point", "Cheer", "Bow", "Shrug", "Stretch" };
+            var emotes = SidControls.EmoteNames;
             for (int i = 0; i < emotes.Length; i++)
             {
                 int slot = i + 1;
@@ -204,7 +207,22 @@ namespace SidneyHarbor.Game
             SidUI.Button(row, "Sit on the ground  ·  G", () => { Close(); if (SidPlayer.I) SidPlayer.I.SitOnGround(); }, SidUI.Style.Primary, 24, 420, 72);
             var stand = SidUI.Button(row, "Stand up", () => { Close(); if (SidPlayer.I) SidPlayer.I.Stand(); }, SidUI.Style.Secondary, 24, 280, 72);
             stand.interactable = SidPlayer.I && SidPlayer.I.IsSeated;
-            SidUI.Label(column, "B opens Actions · 1–8 emotes · G sits / stands · E, Space or movement stands up · X stops an emote", 22, SidUI.Body, SidUI.InkSoft);
+            // your look and your home
+            SidUI.Label(column, "Your look & your home", 28, SidUI.Title);
+            var home = SidUI.HStack(column, 18);
+            SidUI.Button(home, "Change outfit", () => { Close(); SidWindows.Wardrobe(); }, SidUI.Style.Secondary, 24, 340, 72);
+            // inside your cottage or a house of your own (any registered home): the same test SidHome.Enter makes
+            if (SidPlayer.I && !SidPlayer.I.InVehicle && !SidPlayer.I.RidingIn && SidHome.HomeHere() != null)
+                SidUI.Button(home, "Decorate  ·  H", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);
+            // the keys for all of this, from the one controls table
+            var keys = SidUI.HStack(column, 26); keys.Size(0, 44);
+            SidUI.KeyBadge(keys, "B"); SidUI.Label(keys, "Actions", 20, SidUI.Body, SidUI.InkSoft);
+            foreach (var b in SidControls.In(SidControls.Emotes))
+            {
+                if (b.hudOrder <= 0) continue;
+                SidUI.KeyBadge(keys, b.hudKeys); SidUI.Label(keys, char.ToUpperInvariant(b.hudText[0]) + b.hudText.Substring(1), 20, SidUI.Body, SidUI.InkSoft);
+            }
+            SidUI.Label(column, "Esc closes the phone · the pause menu lists every control.", 20, SidUI.Body, SidUI.InkSoft);
         }
 
         static void Journal()
@@ -240,8 +258,8 @@ namespace SidneyHarbor.Game
             {
                 var f = s.Friend(p.id);
                 var card = SidUI.Panel(c, f.met ? SidUI.Cream : SidUI.PaperDark, SidUI.RoundLg, p.id);
-                var tex = Resources.Load<Texture2D>("Portraits/" + p.id);
-                var ic = SidUI.Icon(card.transform, f.met && tex ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.one * 0.5f) : SidUI.Circle, f.met ? Color.white : SidUI.InkSoft, 120);
+                var face = f.met ? SidUI.Portrait(p.id) : null;      // shared sprites: opening the tab no longer leaks new ones
+                var ic = SidUI.Icon(card.transform, face ? face : SidUI.Circle, f.met ? Color.white : SidUI.InkSoft, 120);
                 ((RectTransform)ic.transform).At(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(120, 120));
                 var t = SidUI.Label(card.transform, f.met ? "<b>" + p.name + "</b>\n<size=19>" + p.role + "</size>\n" + SidUI.Hearts(f.Hearts) + (f.met ? "\n<size=18>Loves: " + string.Join(", ", p.loves.Take(2).Select(SidCatalog.Name)) + "</size>" : "") : "<b>???</b>\nYou haven't met yet.", 24, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
                 ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(156, 8), new Vector2(-16, -8));

@@ -66,7 +66,8 @@ namespace SidneyHarbor.Game
                 Camera(n.transform.position + new Vector3(0.9f, 1.0f, 2.2f), n.transform.position + Vector3.up * 0.75f, 34); yield return Capture("closeup-" + n.castId);
             }
             // walking: the same four stroll off side by side
-            foreach (var n in meshy) { n.agent.enabled = true; SidNavMesh.PlaceAgent(n.agent, n.transform.position); n.agent.speed = 1.25f; n.agent.SetDestination(n.transform.position + new Vector3(0, 0, -12)); }
+            // SidNPC is disabled here, so its SidNpcMotor is off: let the agent turn the body, at the visible pace the motor would use
+            foreach (var n in meshy) { n.agent.enabled = true; n.agent.updateRotation = true; SidNavMesh.PlaceAgent(n.agent, n.transform.position); n.agent.speed = n.motor && n.motor.Cruise > 0.1f ? n.motor.Cruise : 1.25f; n.agent.SetDestination(n.transform.position + new Vector3(0, 0, -12)); }
             float t0 = Time.time;
             while (Time.time - t0 < 2.2f) { foreach (var n in meshy) SidStride.Drive(n.body, n.agent.velocity.magnitude, n.walkSpeed, n.jogSpeed); yield return null; }
             var mid = meshy.Aggregate(Vector3.zero, (s, n) => s + n.transform.position) / Mathf.Max(1, meshy.Length);

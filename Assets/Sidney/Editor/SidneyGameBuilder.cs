@@ -240,26 +240,18 @@ namespace SidneyHarbor.EditorTools
             gameRoot.AddComponent<SidTownLife>();      // keeps the street near you lively
             var net = gameRoot.AddComponent<SidNet>();
             net.avatarPrefab = SidneyCharacters.Prefab("player");
-            net.heroPrefabs = SidLooks.Heroes.Select(h => SidneyCharacters.Prefab(h.id)).ToArray();
-            // player
+            // Update 2.0: Alex is the only built-in hero (co-op friends without a wardrobe look appear as Alex);
+            // SidneyWardrobe.Install applies the same to an already-built scene.
+            var alexPrefab = SidneyCharacters.Prefab(SidLooks.DefaultModel);
+            if (!alexPrefab) throw new InvalidOperationException("Missing hero prefab " + SidLooks.DefaultModel);
+            net.heroPrefabs = new[] { alexPrefab };
+            // player: one persistent root (controller, camera target, interaction); the visible body is Alex, or a
+            // wardrobe look spawned from Resources/PlayerModels at runtime (SidPlayer.SetModel)
             var playerGo = new GameObject("Player");
             var cc = playerGo.AddComponent<CharacterController>(); cc.height = 1.7f; cc.radius = 0.3f; cc.center = new Vector3(0, 0.87f, 0); cc.stepOffset = 0.35f; cc.slopeLimit = 50; cc.skinWidth = 0.03f;
-            // Keep the saved hero indices in the same order as the selection catalog.
-            var heroes = new List<SidCharacter>();
-            foreach (var hid in SidLooks.Heroes.Select(h => h.id))
-            {
-                var hp = SidneyCharacters.Prefab(hid); if (!hp) throw new InvalidOperationException("Missing hero prefab " + hid);
-                var hgo = (GameObject)PrefabUtility.InstantiatePrefab(hp); hgo.transform.SetParent(playerGo.transform, false);
-                heroes.Add(hgo.GetComponent<SidCharacter>());
-            }
-            if (heroes.Count == 0)
-            {
-                var body = (GameObject)PrefabUtility.InstantiatePrefab(SidneyCharacters.Prefab("player")); body.transform.SetParent(playerGo.transform, false);
-                heroes.Add(body.GetComponent<SidCharacter>());
-            }
             var obstacle = playerGo.AddComponent<NavMeshObstacle>(); obstacle.shape = NavMeshObstacleShape.Capsule; obstacle.radius = 0.35f; obstacle.height = 1.7f; obstacle.center = new Vector3(0, 0.87f, 0); obstacle.carving = false;   // townsfolk step round you
-            var pl = playerGo.AddComponent<SidPlayer>(); pl.heroes = heroes.ToArray(); pl.body = heroes[Mathf.Min(1, heroes.Count - 1)];
-            for (int i = 0; i < heroes.Count; i++) heroes[i].gameObject.SetActive(heroes[i] == pl.body);
+            var pl = playerGo.AddComponent<SidPlayer>();
+            SidneyWardrobe.InstallPlayer(pl, alexPrefab);
             game.player = pl;
             var homePoi = pois.FirstOrDefault(x => x.S("kind") == "home");
             playerGo.transform.position = homePoi != null ? homePoi.V3("pos") + new Vector3(0, 0.1f, 2) : new Vector3(-110, 1, -85);
@@ -332,8 +324,18 @@ namespace SidneyHarbor.EditorTools
             var prefab = Prop(id); if (!prefab) { log.Add("missing prop " + id); return null; }
             var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent);
             go.transform.position = pos; go.transform.rotation = Quaternion.Euler(0, yaw, 0);
-            var b = new Bounds(pos, Vector3.zero); foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
-            if (!id.StartsWith("furn_rug") && !id.Contains("wall_")) { var bc = go.AddComponent<BoxCollider>(); bc.center = go.transform.InverseTransformPoint(b.center); var s = go.transform.InverseTransformVector(b.size); bc.size = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)); }
+            // collider from the model's own bounds so it turns with the piece (a world AABB pushed through
+            // InverseTransformVector gave skewed, oversized boxes at non-axis yaws)
+            if (!id.StartsWith("furn_rug") && !id.Contains("wall_"))
+            {
+                var inv = go.transform.worldToLocalMatrix; var lb = new Bounds(); bool any = false;
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!mf.sharedMesh) continue; var m = inv * mf.transform.localToWorldMatrix; var mb = mf.sharedMesh.bounds;
+                    for (int k = 0; k < 8; k++) { var c = mb.center + Vector3.Scale(mb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1)); var p = m.MultiplyPoint3x4(c); if (!any) { lb = new Bounds(p, Vector3.zero); any = true; } else lb.Encapsulate(p); }
+                }
+                if (any) { var bc = go.AddComponent<BoxCollider>(); bc.center = lb.center; bc.size = lb.size; }
+            }
             return go;
         }
 
@@ -388,25 +390,17 @@ namespace SidneyHarbor.EditorTools
             return prefab;
         }
 
+        /// <summary>The camera-following rain volume (Update 2.0): set up by SidRainFx exactly as SidWeather sets it up
+        /// at runtime, so a rebuilt scene rains like an old one.  (The old emitter was a Box (40, 1, 40) turned by
+        /// Euler(90, 0, 0): a 40 m tall, 1 m thick wall of drops through the camera.)</summary>
         static ParticleSystem MakeRain(Transform parent)
         {
-            var go = new GameObject("Rain"); go.transform.SetParent(parent);
+            var go = new GameObject("Rain"); go.transform.SetParent(parent, false);
             var ps = go.AddComponent<ParticleSystem>();
-            var main = ps.main; main.startLifetime = 1.1f; main.startSpeed = 14f; main.startSize = 0.03f; main.maxParticles = 4000; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.startColor = new Color(0.75f, 0.82f, 0.9f, 0.35f);
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(40, 1, 40); go.transform.rotation = Quaternion.Euler(90, 0, 0);
-            var em = ps.emission; em.rateOverTime = 0;
-            var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Stretch; r.lengthScale = 6; r.velocityScale = 0.02f;
-            var sh = Shader.Find("Particles/Standard Unlit") ?? Shader.Find("Sprites/Default");
-            var m = new Material(sh); m.color = new Color(0.8f, 0.85f, 0.95f, 0.4f);
-            // quality pass: the material was left in the shader's opaque mode, so the 0.4 alpha was ignored and the
-            // streaks drew as solid sticks; blend them like the music-note sprites
-            if (m.HasProperty("_Mode")) m.SetFloat("_Mode", 2);
-            m.SetOverrideTag("RenderType", "Transparent");
-            m.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha); m.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha); m.SetInt("_ZWrite", 0);
-            m.EnableKeyword("_ALPHABLEND_ON"); m.renderQueue = 3000;
-            AssetDatabase.DeleteAsset("Assets/Sidney/Materials/M_RainFx.mat");
-            AssetDatabase.CreateAsset(m, "Assets/Sidney/Materials/M_RainFx.mat"); r.sharedMaterial = m;
+            var drop = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Resources/Fx/M_Rain.mat");
+            var ring = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Resources/Fx/M_RainSplash.mat");
+            if (!drop || !ring) throw new Exception("rain materials missing: Assets/Sidney/Resources/Fx/M_Rain.mat / M_RainSplash.mat (shader Sidney/Rain)");
+            SidRainFx.Configure(ps, drop, ring);
             return ps;
         }
 

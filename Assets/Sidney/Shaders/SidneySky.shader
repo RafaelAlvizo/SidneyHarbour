@@ -2,6 +2,9 @@
 // cotton-ball cumulus (flat bases, stacks of round puffs each lit like a little sphere, bright
 // cream tops and lilac / pink undersides), a soft sun glow, candy-coloured golden hours and a
 // friendly navy night with twinkling stars.
+// Update 2.0: _SidneyOvercast (SidWeather, leads the rain) greys the gradient, spreads a soft
+// full-dome cloud deck over it and hides the sun disc, moon and stars behind it, so rain never
+// falls from a clear blue sky again.
 Shader "Sidney/Sky"
 {
     Properties
@@ -30,7 +33,7 @@ Shader "Sidney/Sky"
             #include "Lighting.cginc"
             fixed4 _ZenithDay, _HorizonDay, _ZenithNight, _HorizonNight, _Dusk, _DuskHigh;
             sampler2D _CloudTex; half _Cover, _Exposure;
-            half _SidneyNight, _SidneyCloud, _SidneyRain;
+            half _SidneyNight, _SidneyCloud, _SidneyRain, _SidneyOvercast;
             struct v2f { float4 pos : SV_POSITION; float3 dir : TEXCOORD0; };
             v2f vert (appdata_base v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.dir = v.vertex.xyz; return o; }
             float hash(float3 p) { p = frac(p * 0.3183099 + 0.1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -74,28 +77,53 @@ Shader "Sidney/Sky"
                 float3 d = normalize(i.dir);
                 float3 s = normalize(_WorldSpaceLightPos0.xyz);
                 float night = saturate(_SidneyNight);
+                float oc = saturate(_SidneyOvercast);
                 float sunH = s.y;
                 float day = 1 - night;
                 float h = saturate(d.y);
                 float grad = pow(1 - h, 2.6);
                 half3 zen = lerp(_ZenithNight.rgb, _ZenithDay.rgb, day);
                 half3 hor = lerp(_HorizonNight.rgb, _HorizonDay.rgb, day);
+                // overcast: the blue softens to a pale grey-blue (a dull, still friendly navy at night)
+                half3 horO = lerp(half3(0.12, 0.13, 0.19), half3(0.76, 0.79, 0.83), day);
+                zen = lerp(zen, lerp(half3(0.06, 0.07, 0.12), half3(0.56, 0.61, 0.69), day), oc);
+                hor = lerp(hor, horO, oc);
                 half3 col = lerp(zen, hor, grad);
-                // candy sunset: peach near the sun, lavender higher up
+                // candy sunset: peach near the sun, lavender higher up (only a hint of it through a deck)
                 float sd = saturate(dot(d, s));
-                float duskAmt = saturate(1 - abs(sunH) * 3.2) * saturate(1.2 - night * 0.6);
+                float duskAmt = saturate(1 - abs(sunH) * 3.2) * saturate(1.2 - night * 0.6) * (1 - 0.75 * oc);
+                float clearSky = (1 - oc) * (1 - oc);
                 col = lerp(col, _DuskHigh.rgb, duskAmt * 0.4 * (1 - grad));
                 col += _Dusk.rgb * duskAmt * grad * (0.5 + 0.8 * pow(sd, 2.5));
                 if (d.y < 0) col = lerp(hor, hor * 0.85, saturate(-d.y * 5));
                 // soft sun: a cream disc with a wide friendly halo
                 float disc = smoothstep(0.9985, 0.9992, sd);
-                col += half3(1.0, 0.95, 0.8) * (disc * 3 + pow(sd, 60) * 0.55 + pow(sd, 6) * 0.14) * day * saturate(sunH * 8 + 0.6);
+                col += half3(1.0, 0.95, 0.8) * (disc * 3 + pow(sd, 60) * 0.55 + pow(sd, 6) * 0.14) * day * saturate(sunH * 8 + 0.6) * clearSky;
                 // stars + moon
                 float3 sp = floor(d * 300);
-                float star = step(0.9965, hash(sp)) * night * smoothstep(0.05, 0.3, h);
+                float star = step(0.9965, hash(sp)) * night * smoothstep(0.05, 0.3, h) * clearSky;
                 col += star * (0.7 + 0.5 * sin(_Time.y * 2.5 + hash(sp + 3) * 20)) * half3(1, 0.95, 0.8);
                 float md = saturate(dot(d, -s));
-                col += half3(1.0, 0.96, 0.85) * (smoothstep(0.9988, 0.9992, md) * 1.6 + pow(md, 90) * 0.25) * night;
+                col += half3(1.0, 0.96, 0.85) * (smoothstep(0.9988, 0.9992, md) * 1.6 + pow(md, 90) * 0.25) * night * clearSky;
+
+                // ---- overcast deck: one soft grey ceiling over the whole dome, mottled by the cloud noise,
+                // broken into patches while it gathers and closing completely as the rain sets in
+                // (always evaluated: sampling inside a branch would break the texture gradients; deckA is 0 on a clear day)
+                float2 duv = d.xz / (max(d.y, 0) + 0.1) * 0.12;
+                float m = tex2D(_CloudTex, duv * 0.5 + _Time.y * float2(0.0026, 0.0011)).r * 0.65
+                        + tex2D(_CloudTex, duv * 1.6 - _Time.y * float2(0.0009, 0.0017) + 0.53).r * 0.35;
+                float t = 0.8 - 0.62 * oc;
+                float cov = max(smoothstep(t - 0.08, t + 0.08, m), smoothstep(0.82, 1.0, oc));
+                // thicker cloud is a little darker, rain bellies darker still; a faint warm hint at dusk
+                half shadeD = 1 - 0.32 * smoothstep(0.35, 0.8, m) - 0.14 * _SidneyRain;
+                half3 deckCol = lerp(half3(0.075, 0.08, 0.12), half3(0.79, 0.81, 0.86), day) * shadeD;
+                deckCol = lerp(deckCol, half3(0.86, 0.66, 0.64) * (0.55 + 0.45 * day), duskAmt * 0.3);
+                // where the sun is behind thin cloud the deck glows a little
+                deckCol += half3(1, 0.95, 0.85) * pow(sd, 10) * 0.18 * day * saturate(sunH * 6 + 0.4) * (1 - 0.6 * cov);
+                // melt into the horizon haze, never below it
+                deckCol = lerp(horO, deckCol, smoothstep(0.0, 0.22, d.y));
+                float deckA = cov * saturate(oc * 1.6) * smoothstep(-0.02, 0.05, d.y);
+                col = lerp(col, deckCol, deckA);
 
                 // ---- cumulus: a ring of puffy clouds round the horizon plus a few scattered higher up
                 float cover = saturate(_Cover + _SidneyCloud * 0.8);
@@ -141,6 +169,8 @@ Shader "Sidney/Sky"
                 float n = tex2D(_CloudTex, cuv * 0.45 + _Time.y * float2(0.0016, 0.0007)).r * 0.6 + tex2D(_CloudTex, cuv * 1.3 + 0.31).r * 0.4;
                 float wisp = smoothstep(1.05 - cover * 0.55, 1.2 - cover * 0.55, n) * smoothstep(0.0, 0.15, d.y) * 0.85;
                 dens = max(dens, wisp); shade = lerp(shade, 0.8, wisp * (1 - dens));
+                // the storybook puffs sink into the deck as it closes
+                dens *= 1 - 0.75 * smoothstep(0.45, 1.0, oc);
 
                 half3 cTop = lerp(half3(0.28, 0.31, 0.5), half3(1.0, 0.995, 0.98), day);
                 half3 cMid = lerp(half3(0.2, 0.22, 0.38), half3(0.86, 0.89, 0.98), day);
@@ -152,8 +182,9 @@ Shader "Sidney/Sky"
                 half3 cloudCol = shade > 0.55 ? lerp(cMid, cTop, smoothstep(0.55, 0.85, shade)) : lerp(cUnder, cMid, smoothstep(0.2, 0.55, shade));
                 cloudCol = lerp(cloudCol, cUnder, under * 0.35);
                 cloudCol = lerp(cloudCol, cloudCol * 0.7 + 0.08, _SidneyRain);
-                // silver lining toward the sun
-                cloudCol += half3(1, 0.93, 0.8) * pow(sd, 12) * 0.35 * day;
+                cloudCol = lerp(cloudCol, deckCol * 1.06, oc * 0.6);
+                // silver lining toward the sun (none once the deck hides it)
+                cloudCol += half3(1, 0.93, 0.8) * pow(sd, 12) * 0.35 * day * (1 - oc);
                 // far clouds fade into the horizon haze
                 float haze = saturate(1 - el * 6);
                 cloudCol = lerp(cloudCol, hor + _Dusk.rgb * duskAmt * 0.3, haze * 0.25);

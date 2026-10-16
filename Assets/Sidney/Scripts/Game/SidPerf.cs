@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
         public float sleepBeyond = 110f, wakeWithin = 95f, detailDistance = 85f;
         readonly List<SidWalker> walkers = new List<SidWalker>();
         ReflectionProbe probe;
-        float nextSleep, nextProbe;
+        float nextSleep, nextProbe, probeOvercast;
         Camera camSet;
 
         void Start()
@@ -34,7 +34,10 @@ namespace SidneyHarbor.Game
                 var d = new float[32]; d[DetailLayer] = detailDistance;
                 cam.layerCullDistances = d; cam.layerCullSpherical = true;
             }
-            if (probe && Time.unscaledTime > nextProbe) { nextProbe = Time.unscaledTime + 4f; probe.RenderProbe(); }
+            // the sky reflection (wet streets, puddles) also follows the weather's grey deck as it gathers and clears
+            float overcast = SidWeather.I ? SidWeather.I.Overcast : 0;
+            if (probe && (Time.unscaledTime > nextProbe || (Mathf.Abs(overcast - probeOvercast) > 0.08f && Time.unscaledTime > nextProbe - 3.5f)))
+            { nextProbe = Time.unscaledTime + 4f; probeOvercast = overcast; probe.RenderProbe(); }
             if (Time.unscaledTime < nextSleep) return;
             nextSleep = Time.unscaledTime + 0.5f;
             var pl = SidPlayer.I;

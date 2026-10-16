@@ -10,7 +10,7 @@ namespace SidneyHarbor.Game
     {
         public static SidPlayer I;
         public SidCharacter body;
-        public SidCharacter[] heroes;           // the playable characters (one shown at a time)
+        public SidCharacter[] heroes;           // bodies built into the Player root (Update 2.0: Alex); other looks are spawned from the catalog
         public float walkSpeed = 2.3f, jogSpeed = 5.2f, turnSpeed = 900f;
         public bool Indoors { get; private set; }
         /// <summary>Inside one of the closed rooms reached through a door (shops, lobbies): no weather, no swimming.</summary>
@@ -35,19 +35,124 @@ namespace SidneyHarbor.Game
         {
             I = this; cc = GetComponent<CharacterController>(); if (!body) body = GetComponentInChildren<SidCharacter>();
             Physics.IgnoreLayerCollision(gameObject.layer, 8);       // the shore walls (layer 8) only keep townsfolk and cars out of the sea
+            // the scene's own Alex: every other look borrows her controller, culling and layer, and she stays (hidden) for an instant switch back
+            if (heroes != null) foreach (var h in heroes) if (h && h.castId == SidLooks.DefaultModel) builtIn = h;
+            if (!builtIn) builtIn = body;
+            if (builtIn && builtIn.animator) { PlayerController = builtIn.animator.runtimeAnimatorController; playerCulling = builtIn.animator.cullingMode; }
+            if (builtIn) bodyLayer = builtIn.gameObject.layer;
         }
 
-        /// <summary>Show the chosen hero and drive animation through it.</summary>
+        // ------------------------------------------------------------ wardrobe: one persistent root, interchangeable bodies
+        // The root (controller, camera target, interaction, saves) never changes; only the visual child does.
+        SidCharacter builtIn;
+        AnimatorCullingMode playerCulling = AnimatorCullingMode.CullUpdateTransforms;
+        int bodyLayer; float refScale = 0.546f, gaitScale = 1f;
+        /// <summary>The animator controller every worn body plays (the heroes' shared SidneyCharacter controller).</summary>
+        public RuntimeAnimatorController PlayerController { get; private set; }
+        /// <summary>Catalog id of the body being worn.</summary>
+        public string ModelId => body ? body.castId : "";
+        /// <summary>Why the last SetModel call failed (null when it succeeded).</summary>
+        public string LastModelError { get; private set; }
+        static readonly HumanBodyBones[] RequiredBones = {
+            HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.Head,
+            HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+            HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
+
+        /// <summary>Kept for older callers that pick a built-in body by slot.</summary>
         public void SetHero(int index)
         {
             if (heroes == null || heroes.Length == 0) return;
-            if (IsSeated) Stand();
-            body?.CancelAction();
-            index = Mathf.Clamp(index, 0, heroes.Length - 1);
-            for (int i = 0; i < heroes.Length; i++) if (heroes[i]) heroes[i].gameObject.SetActive(i == index);
-            body = heroes[index];
-            if (InVehicle || RidingIn) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            var h = heroes[Mathf.Clamp(index, 0, heroes.Length - 1)];
+            if (h) SetModel(h.castId, false);
         }
+
+        /// <summary>Wear a catalog model (or a body built into the Player root) without touching the root: position,
+        /// facing, camera, interaction target, seat, swim and vehicle state all carry over.  <paramref name="persist"/>
+        /// records it in the save and settings right away (false for wardrobe try-on previews).  Returns false and
+        /// keeps the current body when the model is unknown or fails validation (LastModelError says why).</summary>
+        public bool SetModel(string id, bool persist = true)
+        {
+            if (string.IsNullOrEmpty(id)) id = SidLooks.DefaultModel;
+            LastModelError = null;
+            if (!body || body.castId != id || !body.gameObject.activeSelf)
+            {
+                SidCharacter next = null; bool spawned = false;
+                if (heroes != null) foreach (var h in heroes) if (h && h.castId == id) next = h;
+                if (!next)
+                {
+                    next = SidCharacterCatalog.Spawn(id, transform, PlayerController, out var error);
+                    if (!next) { LastModelError = error; Debug.LogWarning("wardrobe: cannot wear " + id + ": " + error); return false; }
+                    spawned = true;
+                    next.animator.cullingMode = playerCulling;
+                    SetLayer(next.transform, bodyLayer);
+                }
+                var old = body;
+                if (old) { old.CancelAction(); old.Eat(false); old.Dance(false); }
+                if (old && old == builtIn && old.gameObject.activeInHierarchy && old.animator && old.animator.isHuman) refScale = old.animator.humanScale;
+                next.gameObject.SetActive(true);                 // wakes the animator (avatar bound)
+                if (spawned && !Fits(next, out var why))
+                {
+                    next.gameObject.SetActive(false); Destroy(next.gameObject); LastModelError = why;
+                    Debug.LogWarning("wardrobe: " + id + " does not fit the player: " + why);
+                    return false;
+                }
+                if (old && old != next) { if (IsBuiltIn(old)) old.gameObject.SetActive(false); else Destroy(old.gameObject); }
+                if (heroes != null) foreach (var h in heroes) if (h && h != next) h.gameObject.SetActive(false);
+                body = next;
+                // a smaller body takes shorter strides: play its walk faster so the feet keep up (exactly 1 for Alex)
+                gaitScale = next == builtIn || !next.animator.isHuman ? 1f : Mathf.Clamp(refScale / Mathf.Max(0.2f, next.animator.humanScale), 0.8f, 1.3f);
+                RestoreBodyState();
+                ModelChanged?.Invoke(id);
+            }
+            if (persist) Persist(id);
+            return true;
+        }
+        /// <summary>Raised after the worn body changed (try-ons included), with the model id.</summary>
+        public static event System.Action<string> ModelChanged;
+
+        bool IsBuiltIn(SidCharacter c) { if (heroes != null) foreach (var h in heroes) if (h == c) return true; return false; }
+        static void SetLayer(Transform t, int layer) { t.gameObject.layer = layer; for (int i = 0; i < t.childCount; i++) SetLayer(t.GetChild(i), layer); }
+
+        /// <summary>Runtime check of a spawned body (the installer validated it with the idle pose too): a valid humanoid
+        /// with every bone the animations, seat fitting, IK, snacks and the first-person eye use, at a scale the 1.7 m capsule suits.</summary>
+        static bool Fits(SidCharacter c, out string why)
+        {
+            why = null;
+            var a = c.animator;
+            if (!a || !a.avatar || !a.avatar.isValid || !a.isHuman) { why = "not a valid humanoid"; return false; }
+            float s = a.humanScale;
+            if (s < 0.35f || s > 0.8f) { why = "human scale " + s.ToString("0.00") + " is outside 0.35-0.8"; return false; }
+            foreach (var b in RequiredBones) if (!a.GetBoneTransform(b)) { why = "missing bone " + b; return false; }
+            return true;
+        }
+
+        /// <summary>The new body picks up whatever the old one was doing.</summary>
+        void RestoreBodyState()
+        {
+            var b = body; if (!b) return;
+            b.Move(0);
+            if (b.animator) b.animator.speed = 1;
+            b.SetGrounded(!airborne);
+            b.Swim(Swimming);
+            if (SeatedOn && SeatedOn.seat) b.SitAt(SeatedOn.seat, SeatedOn.seatTop);
+            else if (GroundSitting && groundSeatPoint) b.SitAt(groundSeatPoint, 0, true);
+            else b.Sit(false);                                  // a body put away mid-sit must not come back sitting
+            foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn);
+        }
+
+        /// <summary>Remember the worn model in the save and the settings (the title screen shows it), and tell co-op friends.</summary>
+        void Persist(string id)
+        {
+            var s = SidSave.State;
+            if (s != null) { if (s.look == null) s.look = new SidLook(); s.look.modelId = id; s.look.hero = SidLooks.LegacyAlexIndex; }
+            SidSave.Settings.modelId = id;
+            SidSave.SaveSettings();
+            if (SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
+            SidNet.LookChanged();
+        }
+
+        /// <summary>Automated test hook: wear a model and save it (false + LastModelError when it cannot be worn).</summary>
+        public bool TestWear(string id) => SetModel(id, true);
 
         // ------------------------------------------------------------ taxi passenger
         public Transform RidingIn { get; private set; }
@@ -105,7 +210,8 @@ namespace SidneyHarbor.Game
             if (InVehicle) { Target = null; Indoors = false; return; }
             if (RidingIn) { transform.SetPositionAndRotation(RidingIn.position, RidingIn.rotation); Target = null; Indoors = false; return; }
             bool control = game && game.Mode == SidGame.GameMode.Play && !frozen;
-            Indoors = SidWorld.I && SidWorld.I.InHome(transform.position);
+            // the cottage, or any registered home (a house on a claimed plot) the player stands in
+            Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
             if (IsSeated)
             {
                 body?.Move(0);
@@ -166,7 +272,7 @@ namespace SidneyHarbor.Game
             // faster than the townsfolk: play the walk / jog cycles quicker so the feet keep up
             float v = Mathf.Min(hv.magnitude, speedNow + 0.2f);
             body?.Move(v / AnimRate);
-            if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate, Mathf.Clamp01(v / 1.2f));
+            if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate * gaitScale, Mathf.Clamp01(v / 1.2f));
             // footsteps
             stepDist += hv.magnitude * Time.deltaTime;
             float stride = speedNow > 3.6f ? 1.7f : 0.95f;

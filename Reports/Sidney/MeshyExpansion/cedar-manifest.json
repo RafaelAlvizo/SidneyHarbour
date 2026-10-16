@@ -7,5 +7,33 @@
   "meshes": [
     "cedar_OriginalMesh"
   ],
-  "temporary_colors": false
+  "temporary_colors": false,
+  "arm_landmarks": {
+    "Left": {
+      "pit": 0.117,
+      "elbow": 0.222,
+      "wrist": 0.327,
+      "tip": 0.4433,
+      "ay": 0.0065,
+      "by": 0.0,
+      "az": 0.5828,
+      "bz": 0.0,
+      "tilt": 0.9305,
+      "r0": 0.0509,
+      "re": 0.0542
+    },
+    "Right": {
+      "pit": 0.1158,
+      "elbow": 0.2208,
+      "wrist": 0.3258,
+      "tip": 0.4433,
+      "ay": 0.0062,
+      "by": 0.0,
+      "az": 0.5848,
+      "bz": 0.0,
+      "tilt": 0.4302,
+      "r0": 0.0513,
+      "re": 0.0543
+    }
+  }
 }

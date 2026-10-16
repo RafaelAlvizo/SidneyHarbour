@@ -13,6 +13,9 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
         public string forcedTrack;   // menu / minigame override
+        // Update 2.0: the rain heard through a roof is duller as well as quieter
+        AudioLowPassFilter rainMuffle;
+        float lastTick = -1, tickDt = 0.1f;
 
         public static AudioClip Clip(string name)
         {
@@ -31,10 +34,18 @@ namespace SidneyHarbor.Game
             I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false); I.steps = I.Src(false);
             foreach (var n in new[] { "amb_sea", "amb_birds", "amb_night", "amb_rain", "amb_town", "amb_wind" })
             {
-                var s = I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s;
+                var s = n == "amb_rain" ? I.RainSrc() : I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s;
             }
         }
         AudioSource Src(bool loop) { var s = gameObject.AddComponent<AudioSource>(); s.loop = loop; s.playOnAwake = false; s.spatialBlend = 0; return s; }
+        /// <summary>The rain loop on a child of its own: a filter acts on every source of its GameObject, and only the rain is muffled by a roof.</summary>
+        AudioSource RainSrc()
+        {
+            var go = new GameObject("Rain ambience"); go.transform.SetParent(transform, false);
+            var s = go.AddComponent<AudioSource>(); s.loop = true; s.playOnAwake = false; s.spatialBlend = 0;
+            rainMuffle = go.AddComponent<AudioLowPassFilter>(); rainMuffle.cutoffFrequency = 22000; rainMuffle.lowpassResonanceQ = 1; rainMuffle.enabled = false;
+            return s;
+        }
 
         public static void Click() { Play("ui_click", 0.5f, true); }
         public static void Hover() { Play("ui_hover", 0.18f, true); }
@@ -59,27 +70,41 @@ namespace SidneyHarbor.Game
             AudioSource.PlayClipAtPoint(c, pos, vol * SidSave.Settings.sfx);
         }
 
-        /// <summary>Called each frame by the world with context for the mix.</summary>
-        public void Tick(float hours, float seaProximity, float rain, bool indoors, float townBusy)
+        /// <summary>Called by the world (about ten times a second) with context for the mix.</summary>
+        public void Tick(float hours, float seaProximity, float rain, bool indoors, float townBusy) => Tick(hours, seaProximity, rain, indoors, townBusy, false);
+        /// <summary>As above; room = inside a closed room (shops, lobbies, plot houses), indoors = the walk-in cottage.</summary>
+        public void Tick(float hours, float seaProximity, float rain, bool indoors, float townBusy, bool room)
         {
+            // fades step by the real time since the last tick: Tick runs at 10 Hz, and stepping by the frame time
+            // made every fade frame-rate dependent (0 -> 0.7 rain took ~8 s at 60 fps, ~4 s at 30 fps)
+            float now = Time.unscaledTime;
+            tickDt = lastTick < 0 ? 0.1f : Mathf.Clamp(now - lastTick, 0f, 0.25f); lastTick = now;
             var st = SidSave.Settings;
             float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7f, hours)) * (1 - Mathf.Clamp01(Mathf.InverseLerp(19.5f, 21f, hours)));
-            float muffle = indoors ? 0.35f : 1f;
+            float muffle = room ? 0.12f : indoors ? 0.35f : 1f;
             Set("amb_sea", (0.15f + 0.6f * seaProximity) * muffle * st.ambience);
             Set("amb_birds", day * (1 - rain) * 0.45f * muffle * st.ambience);
             Set("amb_night", (1 - day) * (1 - rain) * 0.35f * muffle * st.ambience);
-            Set("amb_rain", rain * 0.7f * (indoors ? 0.5f : 1f) * st.ambience);
+            Set("amb_rain", rain * 0.7f * (room ? 0.17f : indoors ? 0.55f : 1f) * st.ambience);
             Set("amb_town", townBusy * day * 0.25f * muffle * st.ambience);
-            Set("amb_wind", (0.12f + rain * 0.3f) * muffle * st.ambience);
+            Set("amb_wind", (0.12f + rain * 0.3f) * (room ? 0.04f : muffle) * st.ambience);
+            if (rainMuffle)
+            {
+                // under a roof the patter loses its hiss: a soft drum in a shop, a gentle patter in the cottage
+                float want = room ? 650f : indoors ? 1500f : 22000f;
+                float f = Mathf.Exp(Mathf.Lerp(Mathf.Log(rainMuffle.cutoffFrequency), Mathf.Log(want), 1 - Mathf.Exp(-tickDt * 4f)));
+                rainMuffle.cutoffFrequency = f;
+                rainMuffle.enabled = f < 20000f;
+            }
             // music: pick a playlist for the time of day
-            string want = forcedTrack ?? (SidVehicle.Driving ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
-            if (want != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want);
-            musicFade = Mathf.MoveTowards(musicFade, 1, Time.unscaledDeltaTime / 3f);
+            string want2 = forcedTrack ?? (SidVehicle.Driving ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
+            if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
+            musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var a = useA ? musicA : musicB; var b = useA ? musicB : musicA;
             a.volume = musicFade * st.music * 0.6f; b.volume = (1 - musicFade) * st.music * 0.6f;
             if (musicFade >= 1 && b.isPlaying) b.Stop();
         }
-        void Set(string n, float v) { if (amb.TryGetValue(n, out var s) && s.clip) s.volume = Mathf.MoveTowards(s.volume, v, Time.unscaledDeltaTime * 0.5f); }
+        void Set(string n, float v) { if (amb.TryGetValue(n, out var s) && s.clip) s.volume = Mathf.MoveTowards(s.volume, v, tickDt * 0.5f); }
         void Crossfade(string track)
         {
             currentTrack = track;

@@ -1,5 +1,5 @@
 param(
-    [Parameter(Mandatory=$true)][string]$Method,
+    [string]$Method = '',          # empty = just open the project (import/compile) and quit
     [string]$LogName = 'unity-d-drive.log',
     [switch]$Graphics,
     [switch]$SkipPortrait,
@@ -26,8 +26,9 @@ $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 New-Item -ItemType Directory -Force -Path (Join-Path $projectRoot $LogDir) | Out-Null
 $logPath = Join-Path $projectRoot (Join-Path $LogDir $LogName)
 $unityArgs = @('-batchmode','-quit','--burst-disable-compilation','-job-worker-count','1',
-    '-projectPath',('"' + $projectRoot + '"'),'-executeMethod',$Method,
+    '-projectPath',('"' + $projectRoot + '"'),
     '-logFile',('"' + $logPath + '"'),'-crash-report-folder',('"' + (Join-Path $taskCache 'Crashes') + '"'))
+if ($Method) { $unityArgs += @('-executeMethod',$Method) }
 if ($Graphics) { $unityArgs += '-force-d3d11' } else { $unityArgs += '-nographics' }
 if ($SkipPortrait) { $unityArgs += '-skipHeroPortrait' }
 if ($LowMemory) { $unityArgs += '-sidneyLowMemoryBuild' }

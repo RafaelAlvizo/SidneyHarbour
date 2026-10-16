@@ -59,7 +59,7 @@ namespace SidneyHarbor.Game
         {
             yield return new WaitForSecondsRealtime(3);
             var g = SidGame.I;
-            g.NewGame("Survey", new SidLook { hero = 1 });
+            g.NewGame("Survey", new SidLook());
             yield return new WaitForSecondsRealtime(4);
             SidSave.State.minutes = 13 * 60;
             int k = 0;
@@ -98,7 +98,7 @@ namespace SidneyHarbor.Game
             SidMenu.ShowCreator();
             yield return Shot("01b-select", 4);
             var g = SidGame.I; var w = SidWorld.I;
-            g.NewGame("Mia", new SidLook { hero = 1 });
+            g.NewGame("Alex", new SidLook());
             yield return Shot("02-arrival", 5);
             SidSave.State.SetFlag("read_letter");
             // Beacon Avenue, late morning
@@ -288,11 +288,15 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             SidCamera.I.yaw = SidPlayer.I.transform.eulerAngles.y + 160; SidCamera.I.pitch = 6;
             yield return Shot("19-player-front", 2);
-            SidPlayer.I.SetHero(0);
-            yield return Shot("19b-leo-front", 2);
-            SidCamera.I.yaw = SidPlayer.I.transform.eulerAngles.y + 20; SidCamera.I.pitch = 10;
-            yield return Shot("19c-leo-back", 1.5f);
-            SidPlayer.I.SetHero(1);
+            // Update 2.0: a wardrobe look on the same player root (front and back), then Alex again
+            var look = SidCharacterCatalog.Wearable.FirstOrDefault(e => e.id != SidLooks.DefaultModel);
+            if (look != null && SidPlayer.I.SetModel(look.id, false))
+            {
+                yield return Shot("19b-wardrobe-front", 2);
+                SidCamera.I.yaw = SidPlayer.I.transform.eulerAngles.y + 20; SidCamera.I.pitch = 10;
+                yield return Shot("19c-wardrobe-back", 1.5f);
+            }
+            SidPlayer.I.SetModel(SidLooks.DefaultModel, false);
             var out_ = SidNPC.All.Where(n => !n.atHome).OrderBy(n => n.agent && n.agent.isOnNavMesh ? 0 : 1).FirstOrDefault();
             if (out_)
             {

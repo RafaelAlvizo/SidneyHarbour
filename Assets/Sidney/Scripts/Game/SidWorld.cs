@@ -19,39 +19,55 @@ namespace SidneyHarbor.Game
         public Dictionary<string, object> layout;
         public List<Dictionary<string, object>> pois = new List<Dictionary<string, object>>();
         public Vector3 homeCenter, homeDoor, homeInside; public Vector2 homeSize; public float homeYaw, homeFloor;
+        /// <summary>Cumulus cover and falling rain (0..1), kept by SidWeather for every reader (umbrellas, gardens, HUD...).
+        /// Writing them directly still works (shot tours): the weather settles at the written values.</summary>
         public float cloud = 0.3f, rain;
         /// <summary>Showers planned for today (game hours, strength 0..1): light ~0.35, heavy ~0.9.</summary>
         public readonly List<(float from, float to, float strength)> showers = new List<(float, float, float)>();
-        int plannedDay = -1; float baseCloud = 0.3f; bool wasRaining, wasHeavy;
+        int plannedDay = -1; float baseCloud = 0.3f;
         public bool HeavyRain => rain > 0.6f;
         public static readonly string[] WeatherNames = { "Automatic forecast", "Sunny", "Light rain", "Heavy rain" };
         public int WeatherChoice => Mathf.Clamp(SidSave.State.weatherChoice, 0, 3);
+        /// <summary>The state machine behind rain / cloud (Update 2.0): sky deck, wet streets, puddles, shelter.</summary>
+        [NonSerialized] public SidWeather weather;
 
-        public void SetWeatherChoice(int choice, bool save = true)
+        /// <summary>Pick the town's weather (0 forecast, 1 sunny, 2 light rain, 3 heavy rain; saved).  Code callers
+        /// (loading, tests) get it at once; the pause menu passes snap = false, and then the sky changes gradually:
+        /// clouds gather first, the rain follows, and afterwards the streets dry slowly.</summary>
+        public void SetWeatherChoice(int choice, bool save = true, bool snap = true)
         {
             SidSave.State.weatherChoice = Mathf.Clamp(choice, 0, 3);
             if (plannedDay != SidSave.State.day) PlanShowers();
-            rain = WeatherTarget(out float clouds);
-            cloud = clouds;
-            Weather();
-            SidneyDayCycle.Apply(SidSave.State.Hours % 24f, sun, cloud, rain);
-            cycleTimer = 0;
+            if (snap || !(SidGame.I && SidGame.I.Started))
+            {
+                weather.Snap();
+                weather.ApplyLight(SidSave.State.Hours % 24f);
+                cycleTimer = 0;
+            }
+            else weather.BeginTransition();
             if (save) SidSave.Save();
         }
 
-        float WeatherTarget(out float clouds)
+        /// <summary>Where the sky is heading now: rain strength (returned), cumulus cover and the grey deck (0..1).
+        /// The forecast closes the deck about half an hour (game time) before each shower and holds it until the
+        /// shower ends, so rain never starts under a clear sky.</summary>
+        public float WeatherTarget(out float clouds, out float overcast)
         {
             int choice = WeatherChoice;
             if (choice != 0)
             {
                 clouds = choice == 1 ? .15f : choice == 2 ? .7f : .95f;
+                overcast = choice == 1 ? 0 : choice == 2 ? .88f : 1f;
                 return choice == 1 ? 0 : choice == 2 ? .4f : .95f;
             }
-            float target = ShowerAt(SidSave.State.Hours % 24f, out float soon);
-            clouds = Mathf.Max(baseCloud, .5f * soon + .45f * Mathf.Max(target, rain) + (target > .6f ? .15f : 0));
+            var s = SidSave.State;
+            float target = ShowerAt(s.Hours % 24f, out float soon, out float coming);
+            // cloudy and showery days keep a patchy grey layer between showers
+            float deck = s.weather == 0 ? 0 : s.weather == 1 ? .3f : .45f;
+            overcast = soon > 0 ? Mathf.Max(deck, Mathf.Lerp(.85f, 1f, Mathf.InverseLerp(.3f, .9f, coming))) : deck;
+            clouds = Mathf.Min(1, Mathf.Max(baseCloud, soon * (.5f + .45f * coming + (coming > .6f ? .15f : 0))));
             return target;
         }
-        ParticleSystem splashes;
         public float seaY = -1.7f;               // height of the sea surface (from the layout)
         float lampTimer, cycleTimer;
         public event Action<int> OnNewDay;
@@ -73,11 +89,14 @@ namespace SidneyHarbor.Game
             shore = layout.L("shore")?.Select(p => SidneyJson.ToV2(p as List<object>)).ToList() ?? new List<Vector2>();
             seaY = layout.F("seaY", -1.7f);
             if (!sun) sun = FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            // last, so the cottage footprint and the sea level are known when it sets up its shelters
+            weather = GetComponent<SidWeather>(); if (!weather) weather = gameObject.AddComponent<SidWeather>();
         }
 
         // ------------------------------------------------------------ rain showers
         /// <summary>Plan today's showers from the day number: sunny days now and then get a light shower,
-        /// cloudy days one or two (sometimes heavy), rainy days several, often heavy.</summary>
+        /// cloudy days one or two (sometimes heavy), rainy days several, often heavy.  Update 2.0: longer showers
+        /// (a game hour is a real minute) with room between them for the sky to clear.</summary>
         void PlanShowers()
         {
             var s = SidSave.State; if (s == null) return;
@@ -88,77 +107,31 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < n; i++)
             {
                 bool heavy = s.weather == 0 ? false : r.NextDouble() < (s.weather == 2 ? 0.55 : 0.25);
-                float from = 8.5f + (float)r.NextDouble() * 12.5f;
-                float len = heavy ? 0.5f + (float)r.NextDouble() * 0.7f : 0.4f + (float)r.NextDouble() * 1.1f;
+                float from = 8.5f + (float)r.NextDouble() * 12f;
+                float len = heavy ? 0.7f + (float)r.NextDouble() * 0.8f : 0.7f + (float)r.NextDouble() * 1.1f;
                 float strength = heavy ? 0.85f + (float)r.NextDouble() * 0.15f : 0.28f + (float)r.NextDouble() * 0.17f;
-                if (showers.Any(x => from < x.to + 0.4f && from + len > x.from - 0.4f)) continue;
+                if (showers.Any(x => from < x.to + 0.9f && from + len > x.from - 0.9f)) continue;
                 showers.Add((from, from + len, strength));
             }
         }
 
-        /// <summary>Rain strength wanted at this hour (with soft edges and a little gusting), and how close
-        /// the next shower is (0..1, for the clouds).</summary>
-        public float ShowerAt(float h, out float soon)
+        /// <summary>Rain strength wanted at this hour (with soft edges and a little gusting), and how close the
+        /// next shower is (0..1: rising over the half hour before it, 1 while it lasts; for the clouds).</summary>
+        public float ShowerAt(float h, out float soon) => ShowerAt(h, out soon, out _);
+        /// <summary>As above; coming = the strength of that shower.</summary>
+        public float ShowerAt(float h, out float soon, out float coming)
         {
-            soon = 0; float best = 0;
+            soon = 0; coming = 0; float best = 0;
             foreach (var (from, to, strength) in showers)
             {
                 float edge = Mathf.Clamp01((h - from) / 0.15f) * Mathf.Clamp01((to - h) / 0.15f);
                 float gust = 0.85f + 0.15f * Mathf.PerlinNoise(h * 3f, from);
                 best = Mathf.Max(best, strength * edge * gust);
-                if (h < from) soon = Mathf.Max(soon, Mathf.Clamp01(1 - (from - h) / 0.5f));
+                // (this used to drop to 0 once the shower began, so the clouds thinned just as the rain started)
+                float near = h < from ? Mathf.Clamp01(1 - (from - h) / 0.5f) : h <= to ? 1 : 0;
+                if (near > soon) { soon = near; coming = strength; }
             }
             return best;
-        }
-
-        void Weather()
-        {
-            bool inside = SidPlayer.I && SidPlayer.I.InInterior;
-            if (rainFx)
-            {
-                var em = rainFx.emission; em.rateOverTime = inside ? 0 : rain * rain * 2600 + rain * 400;
-                var main = rainFx.main; main.startSpeed = 13f + rain * 7f; main.startSize = 0.022f;
-                // drops falling right past the lens must not turn into giant bars
-                var pr = rainFx.GetComponent<ParticleSystemRenderer>(); if (pr) { pr.maxParticleSize = 0.0045f; pr.lengthScale = 3.5f + rain * 1.5f; }
-                var cam = Camera.main; if (cam) rainFx.transform.position = cam.transform.position + Vector3.up * 8;
-                if (!splashes) splashes = MakeSplashes();
-                if (splashes)
-                {
-                    var se = splashes.emission; se.rateOverTime = inside || rain < 0.25f ? 0 : (rain - 0.2f) * 900;
-                    var p = SidPlayer.I ? SidPlayer.I.transform.position : (cam ? cam.transform.position : Vector3.zero);
-                    splashes.transform.position = new Vector3(p.x, p.y + 0.05f, p.z);
-                }
-            }
-            // let the player know when a shower starts
-            bool raining = rain > 0.15f, heavy = rain > 0.65f;
-            if (SidHUD.I && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play)
-            {
-                if (raining && !wasRaining) SidHUD.I.Toast(heavy || ShowerAt(SidSave.State.Hours % 24f, out _) > 0.6f ? "Heavy rain rolling in! Out come the umbrellas." : "A light shower drifts over the harbour.", SidUI.Sea, 4);
-                else if (heavy && !wasHeavy && wasRaining) SidHUD.I.Toast("It's pouring now!", SidUI.Sea, 3);
-                else if (!raining && wasRaining) SidHUD.I.Toast("The rain's passing. Look, the sun!", SidUI.Gold, 3);
-            }
-            wasRaining = raining; wasHeavy = heavy;
-        }
-
-        /// <summary>Little splash rings around you on the ground when it rains hard.</summary>
-        ParticleSystem MakeSplashes()
-        {
-            var go = new GameObject("Rain splashes"); go.transform.SetParent(transform, false);
-            var ps = go.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main = ps.main; main.startLifetime = new ParticleSystem.MinMaxCurve(0.18f, 0.3f); main.startSpeed = new ParticleSystem.MinMaxCurve(0.4f, 0.9f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.11f); main.maxParticles = 600; main.simulationSpace = ParticleSystemSimulationSpace.World;
-            main.gravityModifier = 1.2f; main.startColor = new Color(0.85f, 0.9f, 0.97f, 0.45f);
-            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box; shape.scale = new Vector3(26, 0.05f, 26); shape.rotation = Vector3.zero;
-            var em = ps.emission; em.rateOverTime = 0;
-            var col = ps.colorOverLifetime; col.enabled = true;
-            var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) }, new[] { new GradientAlphaKey(0.6f, 0), new GradientAlphaKey(0, 1) });
-            col.color = g;
-            var r = go.GetComponent<ParticleSystemRenderer>(); r.renderMode = ParticleSystemRenderMode.Billboard;
-            if (rainFx) r.sharedMaterial = rainFx.GetComponent<ParticleSystemRenderer>().sharedMaterial;
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
-            ps.Play();
-            return ps;
         }
 
         public Dictionary<string, object> Poi(string kind, string id) => pois.FirstOrDefault(p => p.S("kind") == kind && p.S("id") == id);
@@ -189,10 +162,8 @@ namespace SidneyHarbor.Game
             var rng = new System.Random(s.day * 7919);
             double r = rng.NextDouble();
             s.weather = s.day <= 2 ? 0 : r < 0.55 ? 0 : r < 0.8 ? 1 : 2;
-            cloud = s.weather == 0 ? 0.25f : s.weather == 1 ? 0.65f : 0.85f;
-            rain = 0;
             PlanShowers();
-            if (WeatherChoice != 0) { rain = WeatherTarget(out float clouds); cloud = clouds; }
+            weather.Snap();          // a new morning: the planned (or chosen) sky at once; dry streets unless it is raining
             OnNewDay?.Invoke(s.day);
         }
 
@@ -215,17 +186,14 @@ namespace SidneyHarbor.Game
                 if (s.minutes >= 26 * 60) SidGame.I.PassOut();
             }
             if (plannedDay != s.day) PlanShowers();
-            float target = WeatherTarget(out float targetCloud);
-            rain = Mathf.MoveTowards(rain, target, Time.deltaTime * 0.06f);
-            // clouds gather before a shower and thin out after it
-            cloud = Mathf.MoveTowards(cloud, targetCloud, Time.deltaTime * 0.03f);
-            Weather();
+            // clouds gather before a shower, the rain follows, the streets dry after it (SidWeather)
+            weather.Tick(Time.deltaTime);
             cycleTimer -= Time.deltaTime;
             if (cycleTimer <= 0)
             {
                 cycleTimer = 0.1f;
                 float h = s.Hours % 24f;
-                float night = SidneyDayCycle.Apply(h, sun, cloud, rain);
+                float night = weather.ApplyLight(h);
                 lampTimer -= 0.1f;
                 if (lampTimer <= 0)
                 {
@@ -237,7 +205,8 @@ namespace SidneyHarbor.Game
                 float sea = Mathf.Clamp01(1 - ShoreDistance(p) / 60f);
                 bool indoors = SidPlayer.I && SidPlayer.I.Indoors;
                 float busy = Mathf.Clamp01(1 - Mathf.Abs(p.z) / 60f) * Mathf.Clamp01((p.x + 330) / 100f);
-                if (SidAudio.I) SidAudio.I.Tick(h, sea, rain, indoors, busy);
+                // a closed room (shop, lobby, plot house) hears the town and the rain only faintly; the cottage, muffled
+                if (SidAudio.I) SidAudio.I.Tick(h, sea, rain, indoors, busy, weather.InRoom);
             }
         }
     }

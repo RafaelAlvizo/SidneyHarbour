@@ -28,48 +28,133 @@ namespace SidneyHarbor.EditorTools
         {
             Log.Clear();
             Directory.CreateDirectory(Folder);
-            SealArchitecture();
+            RepairArchitecture();
+            RepairKit();
             SidneyRoundaboutPolish.Apply(SidneyTownBuilder.Root);
             Physics.SyncTransforms();
             SettleProps(gameRoot);
+            TagFoliage();
+            Log.AddRange(SidneyMeshRepair.Log);
             Directory.CreateDirectory("Reports/Sidney");
             File.WriteAllLines("Reports/Sidney/placement-audit.txt", Log);
             AssetDatabase.SaveAssets();
         }
 
-        static void SealArchitecture()
+        /// <summary>Update 2.0, replacing the old blanket "SealArchitecture" pass (every Sidney/Lit material on the old
+        /// blocks, details and the whole terrain swapped for a Cull Off copy with two-sided shadows). The materials keep
+        /// Cull Back; instead the geometry is repaired where it is actually wrong: open sheets of the old blocks and the
+        /// waterfront details (bandshell, seawalls, rail panels, the edges the rebuild cut) get a back face of their own,
+        /// and coincident duplicate faces (the boardwalks) are removed. The terrain gets no back faces.</summary>
+        static void RepairArchitecture()
         {
-            // The original bandshell, seawalls and several rail panels are open sheets.
-            // Their back surfaces need their own lighting and shadows, not alpha blending.
-            var cache = new Dictionary<Material, Material>();
-            int count = 0;
-            foreach (var r in SidneyTownBuilder.Root.GetComponentsInChildren<MeshRenderer>(true))
+            int meshes = 0, removed = 0, added = 0, open = 0;
+            foreach (var mf in SidneyTownBuilder.Root.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (!r.name.StartsWith("Buildings_") && !r.name.StartsWith("Details") && !r.name.StartsWith("Ground_")) continue;
-                var mats = r.sharedMaterials; bool changed = false;
-                for (int i = 0; i < mats.Length; i++)
+                string n = mf.name;
+                bool ground = n.StartsWith("Ground_", StringComparison.Ordinal);
+                if (!ground && !n.StartsWith("Buildings_", StringComparison.Ordinal) && !n.StartsWith("Details", StringComparison.Ordinal)) continue;
+                var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (!src || !mr) continue;
+                if (!SidneyMeshRepair.CanRead(src)) { Log.Add("REVIEW repair skipped, mesh not readable: " + n); continue; }
+                var mats = mr.sharedMaterials;
+                // back faces only for the opaque cozy surfaces; window glass, glazing and decals stay one-sided. On the
+                // ground chunks only what can be seen from below gets them (boardwalk and pier decks, quay edges seen
+                // from the water); the terrain, streets and beaches are only ever seen from above.
+                Func<int, bool> lit = s => s < mats.Length && mats[s] && mats[s].shader && mats[s].shader.name == "Sidney/Lit" && !(ground && GroundSurface(mats[s].name));
+                var fixedMesh = SidneyMeshRepair.Repair(src, true, lit, out var st, out int rem, out int add);
+                open += st.openTris;
+                if (!fixedMesh) continue;
+                string at = AssetDatabase.GetAssetPath(src);
+                if (at.StartsWith("Assets/Sidney/Town/Generated/", StringComparison.Ordinal) && at.EndsWith(".asset", StringComparison.Ordinal))
                 {
-                    var src = mats[i];
-                    if (!src || !src.shader || src.shader.name != "Sidney/Lit" || !src.HasProperty("_Cull")) continue;
-                    if (!cache.TryGetValue(src, out var solid))
-                    {
-                        string path = Folder + "/" + src.name + "_Solid.mat";
-                        solid = AssetDatabase.LoadAssetAtPath<Material>(path);
-                        if (!solid) { solid = new Material(src); AssetDatabase.CreateAsset(solid, path); }
-                        else solid.CopyPropertiesFromMaterial(src);
-                        solid.SetFloat("_Cull", 0);
-                        solid.doubleSidedGI = true;
-                        EditorUtility.SetDirty(solid);
-                        cache[src] = solid;
-                    }
-                    mats[i] = solid; changed = true;
+                    // already a generated mesh of this build (the rebuild's cut blocks): repair it in place, not in a second copy
+                    fixedMesh.name = src.name;
+                    EditorUtility.CopySerialized(fixedMesh, src); UnityEngine.Object.DestroyImmediate(fixedMesh); fixedMesh = src;
+                    EditorUtility.SetDirty(src);
                 }
-                if (!changed) continue;
-                r.sharedMaterials = mats;
-                r.shadowCastingMode = ShadowCastingMode.TwoSided;
-                count++;
+                else SidneyMeshRepair.Save(fixedMesh, SidneyMeshRepair.Folder + "/Town/" + SidneyMeshRepair.San(n) + ".asset");
+                mf.sharedMesh = fixedMesh;
+                // the sheets now stop the player and the camera from both sides, as they look (re-assigned so it re-cooks)
+                foreach (var mc in mf.GetComponents<MeshCollider>()) if (mc.sharedMesh == src) { mc.sharedMesh = null; mc.sharedMesh = fixedMesh; }
+                if (mr.shadowCastingMode == ShadowCastingMode.TwoSided) mr.shadowCastingMode = ShadowCastingMode.On;
+                meshes++; removed += rem; added += add;
+                if (rem > 0 || add > 0) Log.Add("repaired " + n + ": " + st + " -> removed " + rem + " duplicate faces, added " + add + " back faces");
             }
-            Log.Add("Solid architectural surfaces: " + count + " renderers, " + cache.Count + " opaque materials; front/back lighting and shadows enabled.");
+            Log.Add("Architecture repair: " + meshes + " meshes; " + removed + " coincident duplicates removed; " + added + " back faces added to open sheets (" + open + " open-sheet triangles seen); materials keep Cull Back.");
+        }
+
+        static readonly string[] GroundSurfaces = { "Grass", "Terrain", "Asphalt", "Street", "Pavers", "Cobble", "Gravel", "Sand", "Forest", "Rock", "RoadPaint" };
+        /// <summary>Terrain, street and beach surfaces: one-sided, seen from above only.</summary>
+        static bool GroundSurface(string material) => GroundSurfaces.Any(g => material.Contains(g));
+
+        /// <summary>The kit's balcony glass: M_GlassClear with Cull Back. make_buildings.py builds every kit pane as a
+        /// back-to-back quad pair, so with the shared material's Cull Off each pane drew twice (double opacity, and the two
+        /// copies swapped sorting order from frame to frame). Only kit renderers use this copy: cars, lamps and the old
+        /// town's single-sided panes keep the shared, two-sided M_GlassClear.</summary>
+        public const string KitGlassPath = SidneyMeshRepair.Folder + "/M_GlassClear_Kit.mat";
+        static Material KitGlass(Material shared)
+        {
+            var m = AssetDatabase.LoadAssetAtPath<Material>(KitGlassPath);
+            if (!m) { Directory.CreateDirectory(SidneyMeshRepair.Folder); m = new Material(shared) { name = "M_GlassClear_Kit" }; AssetDatabase.CreateAsset(m, KitGlassPath); }
+            else { m.shader = shared.shader; m.CopyPropertiesFromMaterial(shared); }      // follows the palette rebuilt each town build
+            m.enableInstancing = shared.enableInstancing;
+            m.SetFloat("_Cull", (float)CullMode.Back);
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// <summary>Kit buildings: coincident duplicate faces (cozy_house_1's timber) are removed from a shared repaired
+        /// copy, and the balcony glass (back-to-back quad pairs) draws each pane once from each side.</summary>
+        static void RepairKit()
+        {
+            var fixedMeshes = new Dictionary<Mesh, Mesh>(); int instances = 0, glassSlots = 0;
+            var shared = AssetDatabase.LoadAssetAtPath<Material>(SidneyMaterials.Folder + "/M_GlassClear.mat");
+            var kitGlass = shared && shared.HasProperty("_Cull") ? KitGlass(shared) : null;
+            foreach (var mf in SidneyTownBuilder.Root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!SidneyRebuild.InKit(mf.transform)) continue;
+                var mr = mf.GetComponent<MeshRenderer>();
+                if (mr && kitGlass)
+                {
+                    var mats = mr.sharedMaterials; bool swap = false;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] == shared) { mats[i] = kitGlass; swap = true; glassSlots++; }
+                    if (swap) mr.sharedMaterials = mats;
+                }
+                var src = mf.sharedMesh; if (!src || !SidneyMeshRepair.CanRead(src)) continue;
+                if (!fixedMeshes.TryGetValue(src, out var fixedMesh))
+                {
+                    fixedMesh = SidneyMeshRepair.Repair(src, true, null, out var st, out int rem, out _);
+                    if (fixedMesh)
+                    {
+                        SidneyMeshRepair.Save(fixedMesh, SidneyMeshRepair.Folder + "/Kit/" + SidneyMeshRepair.San(src.name) + ".asset");
+                        Log.Add("kit " + src.name + ": removed " + rem + " coincident duplicate faces (" + st + ")");
+                    }
+                    fixedMeshes[src] = fixedMesh;
+                }
+                if (!fixedMesh) continue;
+                mf.sharedMesh = fixedMesh; instances++;
+            }
+            Log.Add("Kit repair: " + fixedMeshes.Values.Count(m => m) + " meshes de-duplicated on " + instances + " instances; balcony glass " +
+                (kitGlass ? "one-sided on " + glassSlots + " renderers" : "unchanged (M_GlassClear or its _Cull missing)") + ".");
+        }
+
+        static readonly string[] FoliageNames = { "tree_", "street_tree", "garden_tree", "park_tree", "wild_tree", "shrub", "hedge" };
+        /// <summary>Marks every tree, shrub and hedge in the town (props, garden dressing, roof gardens) for the camera's
+        /// foliage fade. Runs last, after everything that places plants.</summary>
+        static void TagFoliage()
+        {
+            int tagged = 0, renderers = 0;
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                if (!FoliageNames.Any(f => t.name.StartsWith(f, StringComparison.Ordinal))) continue;
+                // the outermost plant root only, and never the distant scenery the camera cannot reach (skyline, islands)
+                bool nested = false;
+                for (var p = t.parent; p && !nested; p = p.parent) nested = FoliageNames.Any(f => p.name.StartsWith(f, StringComparison.Ordinal)) || p.name == "Beyond the edge" || p.name == "Mountains";
+                if (nested) continue;
+                var f2 = SidFoliage.Tag(t.gameObject);
+                if (f2) { tagged++; renderers += f2.Renderers.Length; }
+            }
+            Log.Add("Foliage markers: " + tagged + " trees, shrubs and hedges (" + renderers + " renderers); buildings, planters and lamp baskets are never faded.");
         }
 
         static bool Support(Vector3 at, out float y)

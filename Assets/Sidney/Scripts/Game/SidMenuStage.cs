@@ -2,81 +2,116 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The title-screen set on the harbour promenade: the chosen hero sits on the stone
-    /// wall beside their little green car with the sea behind; character select previews the
-    /// chosen hero in front of the wall. Uses display copies, so the real player is untouched.</summary>
+    /// <summary>The title-screen set on the harbour promenade: your character sits on the stone wall beside
+    /// the little green car with the sea behind; the character creator has Alex standing in front of the wall.
+    /// Uses display copies, so the real player is untouched.  Update 2.0: the scene carries Alex's copy; any
+    /// other look you wear (SidSettings.modelId) is spawned from the wardrobe catalog and dropped on Hide.</summary>
     public class SidMenuStage : MonoBehaviour
     {
         public static SidMenuStage I;
-        public SidCharacter[] heroes;
+        public SidCharacter[] heroes;           // built-in display copies (Update 2.0: Alex)
         public Transform seat, carSpot;
         public Transform[] standSpots;
         public Transform titleCam, titleLook, selectCam, selectLook;
-        bool title; int shown = -1; float waveAt;
+        bool title; SidCharacter shown, spawned; float waveAt, wallTop = -1;
 
-        void Awake() { I = this; if (heroes != null) foreach (var h in heroes) if (h) h.gameObject.SetActive(false); }
-
-        int AvailableHero(int hero)
+        void Awake()
         {
-            if (heroes == null || heroes.Length == 0) return -1;
-            hero = Mathf.Clamp(hero, 0, heroes.Length - 1);
-            if (heroes[hero]) return hero;
-            for (int i = 0; i < heroes.Length; i++) if (heroes[i]) return i;
-            return -1;
+            I = this;
+            if (heroes != null) foreach (var h in heroes) if (h) h.gameObject.SetActive(false);
+            // how high the wall top is above the seat marker, for bodies other than Alex (whose sit pose was tuned here)
+            foreach (var c in GetComponentsInChildren<BoxCollider>(true))
+                if (c.name == "Wall collider" && seat) { wallTop = Mathf.Max(0, c.bounds.max.y - seat.position.y); break; }
         }
 
-        public void ShowTitle(int hero)
+        SidCharacter BuiltIn(string id)
         {
-            title = true; shown = AvailableHero(hero);
-            if (heroes == null) return;
-            for (int i = 0; i < heroes.Length; i++)
+            if (heroes == null) return null;
+            SidCharacter first = null;
+            foreach (var h in heroes) { if (!h) continue; if (!first) first = h; if (h.castId == id) return h; }
+            return id == SidLooks.DefaultModel ? first : null;
+        }
+
+        /// <summary>The display copy for a look: a built-in one, or one made from the catalog (Alex if it can't be).</summary>
+        SidCharacter Display(string id)
+        {
+            if (string.IsNullOrEmpty(id)) id = SidLooks.DefaultModel;
+            var b = BuiltIn(id);
+            if (b) return b;
+            if (spawned && spawned.castId == id) return spawned;
+            DropSpawned();
+            var alex = BuiltIn(SidLooks.DefaultModel);
+            var controller = alex && alex.animator ? alex.animator.runtimeAnimatorController : SidPlayer.I ? SidPlayer.I.PlayerController : null;
+            spawned = SidCharacterCatalog.Spawn(id, transform, controller, out var why);
+            if (!spawned) { if (SidCharacterCatalog.IsWearable(id)) Debug.LogWarning("title: cannot show " + id + ": " + why); return alex; }
+            spawned.name = "Display " + id;
+            if (alex) { spawned.gameObject.layer = alex.gameObject.layer; spawned.animator.cullingMode = alex.animator ? alex.animator.cullingMode : AnimatorCullingMode.CullUpdateTransforms; }
+            return spawned;
+        }
+        void DropSpawned() { if (spawned) Destroy(spawned.gameObject); spawned = null; }
+
+        void Show(SidCharacter h)
+        {
+            if (heroes != null) foreach (var x in heroes) if (x && x != h) x.gameObject.SetActive(false);
+            if (spawned && spawned != h) DropSpawned();
+            shown = h;
+            if (h) h.gameObject.SetActive(true);
+        }
+
+        /// <summary>Title screen: the look you last wore sits on the wall.</summary>
+        public void ShowTitle(string modelId)
+        {
+            title = true;
+            var h = Display(modelId);
+            Show(h);
+            if (h)
             {
-                var h = heroes[i]; if (!h) continue;
-                h.gameObject.SetActive(i == shown);
-                if (i != shown) continue;
                 if (seat) h.transform.SetPositionAndRotation(seat.position, seat.rotation);
-                if (!h.animator) continue;
-                h.animator.speed = 1;
-                h.Sit(true); h.animator.Play("Sit", 0, Random.value);
-                h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.75f;
+                if (h.animator)
+                {
+                    h.animator.speed = 1;
+                    // Alex keeps the pose this set was made for; other bodies are fitted onto the wall top
+                    if (h == spawned && seat && wallTop >= 0) h.SitAt(seat, wallTop); else h.Sit(true);
+                    h.animator.Play("Sit", 0, Random.value);
+                    h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.75f;
+                }
             }
             if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y);
         }
 
-        public void ShowSelect(int hero)
+        /// <summary>Character creator: every new life starts as Alex, who waves at you.</summary>
+        public void ShowSelect()
         {
             title = false;
-            Pick(hero);
+            Pick();
             if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y);
         }
 
-        /// <summary>Character select: the picked hero waves and looks at you.</summary>
-        public void Pick(int hero)
+        /// <summary>Alex stands in front of the wall, looks at you and waves.</summary>
+        public void Pick()
         {
-            shown = AvailableHero(hero);
-            if (heroes == null) return;
-            // All portraits remain visible in the picker. One life-size preview keeps the selected
-            // character clear of the wider three-card panel, including a 4:3 game window.
+            var h = Display(SidLooks.DefaultModel);
+            Show(h);
             var spot = standSpots != null && standSpots.Length > 0 ? standSpots[Mathf.Min(1, standSpots.Length - 1)] : seat;
-            for (int i = 0; i < heroes.Length; i++)
+            if (h)
             {
-                var h = heroes[i]; if (!h) continue;
-                h.gameObject.SetActive(i == shown);
-                if (i != shown) continue;
                 if (spot) h.transform.SetPositionAndRotation(spot.position, spot.rotation);
-                if (!h.animator) continue;
-                h.animator.speed = 1;
-                h.CancelAction(); h.Sit(false); h.animator.Play("Locomotion", 0, 0); h.Move(0);
-                h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.9f;
-                h.Do(SidCharacter.Action.Wave);
+                if (h.animator)
+                {
+                    h.animator.speed = 1;
+                    h.CancelAction(); h.Sit(false); h.animator.Play("Locomotion", 0, 0); h.Move(0);
+                    h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.9f;
+                    h.Do(SidCharacter.Action.Wave);
+                }
             }
             waveAt = Time.unscaledTime + 7f;
         }
 
         public void Hide()
         {
-            title = false; shown = -1;
+            title = false; shown = null;
             if (heroes != null) foreach (var h in heroes) if (h) h.gameObject.SetActive(false);
+            DropSpawned();
         }
 
         public void TitleCamera(float t)
@@ -88,10 +123,13 @@ namespace SidneyHarbor.Game
         }
         public void SelectCamera() { var cam = SidCamera.I; if (cam && selectCam && selectLook) cam.Shot(selectCam.position, selectLook.position, 34); }
 
+        /// <summary>The display copy on stage right now (tests).</summary>
+        public SidCharacter Shown => shown;
+
         void Update()
         {
-            if (shown < 0 || title || heroes == null || shown >= heroes.Length || !heroes[shown]) return;
-            if (Time.unscaledTime > waveAt) { heroes[shown].Do(SidCharacter.Action.Wave); waveAt = Time.unscaledTime + 9f; }
+            if (!shown || title) return;
+            if (Time.unscaledTime > waveAt) { shown.Do(SidCharacter.Action.Wave); waveAt = Time.unscaledTime + 9f; }
         }
     }
 }

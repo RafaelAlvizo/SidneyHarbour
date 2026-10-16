@@ -12,9 +12,12 @@ namespace SidneyHarbor.Game
         public GameMode Mode { get; private set; } = GameMode.Menu;
         public GameObject easelPrefab;
         public SidPlayer player;
-        public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Decorate || Mode == GameMode.Phone;
+        // time stands still while decorating (Update 2.0): no passing out at 2 am with a sofa in your hands
+        public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Phone;
         GameMode before;
         bool started, beginning;
+        /// <summary>A game is running (false on the title screen and while a new game is fading in).</summary>
+        public bool Started => started;
 
         // ---- Update 2.0 extension points (so new systems don't each have to patch this file) ----
         /// <summary>Extra interaction handlers by kind (Plot, Decorate...).  Checked before the built-in switch.</summary>
@@ -43,7 +46,7 @@ namespace SidneyHarbor.Game
         {
             if (!player) player = SidPlayer.I;
             SidShots.Boot();
-            if (System.Environment.GetCommandLineArgs().Contains("-sidneyAutoplay")) { NewGame("Alex", new SidLook()); return; }
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyAutoplay")) { NewGame("Alex", new SidLook { modelId = SidLooks.DefaultModel }); return; }
             SidMenu.ShowMain();
         }
 
@@ -136,8 +139,13 @@ namespace SidneyHarbor.Game
             SidHome.LoadFurniture();
             SidGarden.Spawn();
             try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
-            player.SetHero(SidLooks.HeroIndex(s.look));
-            SidLooks.Apply(player.body, s.look);
+            // the persistent Player root wears the saved look (Alex for new lives and pre-wardrobe saves)
+            if (!player.SetModel(SidLooks.ModelId(s.look), false))
+            {
+                player.SetModel(SidLooks.DefaultModel, false); s.look.modelId = SidLooks.DefaultModel;
+                if (!fresh) SidHUD.I.Toast("Your saved outfit couldn't be found, so you're back in Alex's hoodie.", SidUI.Sea, 5);
+            }
+            SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
             if (fresh || !s.hasPosition)
             {
                 var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f);
@@ -177,25 +185,16 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ frame
         void Update()
         {
+            // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
+            if (Input.GetKeyDown(KeyCode.Escape) && !beginning) SidWindows.Escape();
             if (!started) return;
-            if (Input.GetKeyDown(KeyCode.Escape))
-            {
-                bool used = false;
-                for (int i = EscapeHandlers.Count - 1; i >= 0 && !used; i--) used = EscapeHandlers[i]();
-                if (used) { }
-                else if (Mode == GameMode.Play) SidMenu.ShowPause();
-                else if (Mode == GameMode.Phone) SidPhone.Close();
-                else if (Mode == GameMode.Decorate) SidHome.Exit();
-                else if (Mode == GameMode.Window || Mode == GameMode.Dialogue) SidWindows.CloseTop();
-                else if (Mode == GameMode.Paused) SidMenu.HidePause();
-            }
             if (Mode == GameMode.Play)
             {
                 if (Input.GetKeyDown(KeyCode.Tab)) SidPhone.Open("map");
                 if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
                 if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
                 if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
-                if (Input.GetKeyDown(KeyCode.H) && player.Indoors) SidHome.Enter();
+                if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.Tab)) SidPhone.Close();

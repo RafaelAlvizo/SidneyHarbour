@@ -485,6 +485,10 @@ namespace SidneyHarbor.EditorTools
         public static void ConfigureTitleHeroes(SidMenuStage stage)
         {
             var root = stage.transform;
+            // Update 2.0: only the catalog heroes (Alex) keep a display copy; older ones (Leo, Mia) leave the set.
+            // Other looks the player wears are spawned on the stage at runtime from the wardrobe catalog.
+            foreach (var stale in root.GetComponentsInChildren<SidCharacter>(true).Where(h => h.name.StartsWith("Display ") && !SidLooks.Heroes.Any(x => x.id == h.castId)).ToList())
+                UnityEngine.Object.DestroyImmediate(stale.gameObject);
             var shown = new List<SidCharacter>();
             var markers = stage.standSpots != null ? stage.standSpots.ToList() : new List<Transform>();
             foreach (var (id, name, _) in SidLooks.Heroes)

@@ -7,15 +7,59 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Modal windows: letters, the noticeboard, shops, confirmations, kitchen,
-    /// wardrobe and postcards.  One stack; Esc closes the top one.</summary>
+    /// wardrobe, controls and postcards.  One stack; Esc closes the top one.
+    /// Update 2.0: the stack also owns Esc for every surface (Escape), a window may bring its own way of
+    /// closing (the wardrobe undoes a try-on), and closing the last window returns to the mode the first
+    /// one was opened from (pause menu, title, decorating, phone) instead of always to play.</summary>
     public static class SidWindows
     {
-        static readonly Stack<GameObject> stack = new Stack<GameObject>();
-        static bool returnToPause;
+        /// <summary>Open windows, newest last.  Roots destroyed some other way drop out by themselves.</summary>
+        sealed class WindowStack
+        {
+            readonly List<(GameObject root, Action close)> items = new List<(GameObject, Action)>();
+            public int Count { get { Prune(); return items.Count; } }
+            public GameObject Peek() { Prune(); return items.Count > 0 ? items[items.Count - 1].root : null; }
+            public void Push(GameObject root, Action close = null) { Prune(); items.Add((root, close)); }
+            public (GameObject root, Action close) Pop() { var e = items[items.Count - 1]; items.RemoveAt(items.Count - 1); return e; }
+            public bool Contains(GameObject root) { Prune(); return items.Exists(e => e.root == root); }
+            void Prune() { for (int i = items.Count - 1; i >= 0; i--) if (!items[i].root) items.RemoveAt(i); }
+        }
+        static readonly WindowStack stack = new WindowStack();
+        static SidGame.GameMode returnMode = SidGame.GameMode.Play;
+        static int escFrame = -1, modeFrame = -1;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Hook() { SidGame.OnModeChanged -= ModeChanged; SidGame.OnModeChanged += ModeChanged; escFrame = modeFrame = -1; returnMode = SidGame.GameMode.Play; }
+        static void ModeChanged(SidGame.GameMode from, SidGame.GameMode to) => modeFrame = Time.frameCount;
+
+        /// <summary>Is any window open?</summary>
+        public static bool HasOpen => stack.Count > 0;
+
+        /// <summary>The first window remembers where it was opened from; closing the last one goes back there.</summary>
+        static void Remember()
+        {
+            if (stack.Count > 0) return;
+            var m = SidGame.I ? SidGame.I.Mode : SidGame.GameMode.Play;
+            returnMode = m == SidGame.GameMode.Paused || m == SidGame.GameMode.Menu || m == SidGame.GameMode.Decorate
+                || m == SidGame.GameMode.Phone || m == SidGame.GameMode.Minigame ? m : SidGame.GameMode.Play;
+        }
+        static void Restore()
+        {
+            var m = returnMode; returnMode = SidGame.GameMode.Play;
+            if (m == SidGame.GameMode.Phone && !SidPhone.IsOpen) m = SidGame.GameMode.Play;
+            if (m == SidGame.GameMode.Minigame && !SidMini.Active) m = SidGame.GameMode.Play;
+            if (m == SidGame.GameMode.Decorate && !SidHome.I) m = SidGame.GameMode.Play;
+            if (SidGame.I) SidGame.I.SetMode(m);
+        }
+        static void Dismiss((GameObject root, Action close) e)
+        {
+            if (e.close != null) { try { e.close(); } catch (Exception ex) { Debug.LogException(ex); } }
+            if (e.root) UnityEngine.Object.Destroy(e.root);
+        }
 
         static RectTransform Open(string title, float w, float h, string sub = null)
         {
-            if (stack.Count == 0) returnToPause = SidGame.I.Mode == SidGame.GameMode.Paused;
+            Remember();
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var body = SidUI.Modal(title, out var root, w, h, sub, CloseTop);
             stack.Push(root);
@@ -24,30 +68,82 @@ namespace SidneyHarbor.Game
         }
         public static void CloseTop()
         {
-            if (SidDialogue.IsOpen) { SidDialogue.Close(); return; }
-            while (stack.Count > 0 && !stack.Peek()) stack.Pop();
-            if (stack.Count > 0) UnityEngine.Object.Destroy(stack.Pop());
-            if (stack.Count == 0) SidGame.I.SetMode(returnToPause ? SidGame.GameMode.Paused : SidGame.GameMode.Play);
+            if (stack.Count == 0)
+            {
+                if (SidDialogue.IsOpen) { SidDialogue.Close(); return; }
+                if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Window) Restore();     // a window vanished without closing
+                return;
+            }
+            Dismiss(stack.Pop());
+            if (stack.Count == 0) Restore();
         }
-        public static void Track(GameObject root) { if (stack.Count == 0) returnToPause = false; stack.Push(root); }
-        public static void CloseAll() { while (stack.Count > 0) { var g = stack.Pop(); if (g) UnityEngine.Object.Destroy(g); } returnToPause = false; SidGame.I.SetMode(SidGame.GameMode.Play); }
+        /// <summary>Put a window built elsewhere on the stack (the caller has already set the mode).</summary>
+        public static void Track(GameObject root) { Remember(); stack.Push(root); }
+        /// <summary>Like Track, with the window's own way of closing: <paramref name="close"/> runs whenever it is
+        /// closed through the stack (its buttons should call CloseTop, Esc does too); the root is destroyed after.</summary>
+        public static void Push(GameObject root, Action close) { Remember(); stack.Push(root, close); }
+        public static bool IsTracked(GameObject root) => root && stack.Contains(root);
+        public static void CloseAll() { while (stack.Count > 0) Dismiss(stack.Pop()); Restore(); }
+
+        /// <summary>The one route for Esc on every surface (SidGame calls it each time Esc goes down, the title screen
+        /// included): the newest SidGame.EscapeHandlers hook first (a held decoration...), then the top window, an open
+        /// conversation, and finally whatever the current mode backs out of — the pause menu, the phone, decorating,
+        /// a minigame, the title's settings or creator.  At most once a frame, and not on a frame where the mode already
+        /// changed (fishing still reads Esc itself).  True when the key did something.</summary>
+        public static bool Escape()
+        {
+            int frame = Time.frameCount;
+            if (frame == escFrame || frame == modeFrame) return false;
+            escFrame = frame;
+            var g = SidGame.I; if (!g) return false;
+            var hooks = SidGame.EscapeHandlers;
+            for (int i = hooks.Count - 1; i >= 0; i--)
+            {
+                bool used = false;
+                try { used = hooks[i] != null && hooks[i](); } catch (Exception e) { Debug.LogException(e); }
+                if (used) return true;
+            }
+            if (stack.Count > 0) { CloseTop(); return true; }
+            if (SidDialogue.IsOpen) { SidDialogue.Close(); return true; }
+            switch (g.Mode)
+            {
+                case SidGame.GameMode.Play: if (!g.Started) return false; SidMenu.ShowPause(); return true;
+                case SidGame.GameMode.Phone: SidPhone.Close(); return true;
+                case SidGame.GameMode.Decorate: SidHome.Exit(); return true;
+                case SidGame.GameMode.Minigame:
+                {
+                    if (SidMini.Active) { SidMini.Active.Quit(); return true; }
+                    var fishing = UnityEngine.Object.FindAnyObjectByType<SidFishing>();     // only on the key press
+                    if (fishing) { fishing.Quit(); return true; }
+                    return false;
+                }
+                case SidGame.GameMode.Paused: case SidGame.GameMode.Menu: return SidMenu.Back();
+                case SidGame.GameMode.Window: Restore(); return true;                         // nothing left open: give control back
+                default: return false;                                                        // cutscenes run to the end
+            }
+        }
 
         public static void Weather()
         {
             var body = Open("Weather", 690, 760, "Choose the weather for your town");
             var col = SidUI.VStack(body, 16); col.Fill();
-            SidUI.Label(col, "Current: " + SidWorld.WeatherNames[SidWorld.I.WeatherChoice], 24, SidUI.Heavy, SidUI.Sea).rectTransform.Size(0, 60);
+            // visiting a friend in co-op: the sky is theirs (SidWeather follows the host), so show it and don't offer a choice
+            int host = SidWeather.I ? SidWeather.I.HostChoice : -1, current = host >= 0 ? host : SidWorld.I.WeatherChoice;
+            SidUI.Label(col, "Current: " + SidWorld.WeatherNames[current], 24, SidUI.Heavy, SidUI.Sea).rectTransform.Size(0, 60);
             for (int i = 0; i < SidWorld.WeatherNames.Length; i++)
             {
                 int choice = i;
-                SidUI.Button(col, SidWorld.WeatherNames[i], () =>
+                var b = SidUI.Button(col, SidWorld.WeatherNames[i], () =>
                 {
-                    SidWorld.I.SetWeatherChoice(choice);
+                    // the sky changes gradually (clouds first, then the rain); the toast says what is on its way
+                    string news = SidWeather.ChoiceNews(choice);
+                    SidWorld.I.SetWeatherChoice(choice, true, false);
                     CloseTop();
-                    SidHUD.I?.Toast("Weather: " + SidWorld.WeatherNames[choice], SidUI.Sea);
-                }, i == SidWorld.I.WeatherChoice ? SidUI.Style.Primary : SidUI.Style.Secondary, 26, 0, 64);
+                    SidHUD.I?.Toast(news, SidUI.Sea);
+                }, i == current ? SidUI.Style.Primary : SidUI.Style.Secondary, 26, 0, 64);
+                if (host >= 0) b.interactable = false;
             }
-            SidUI.Label(col, "Your choice is saved. Automatic restores the daily forecast.", 20, SidUI.Body, SidUI.Ink).rectTransform.Size(0, 90);
+            SidUI.Label(col, host >= 0 ? "You're visiting a friend: the weather follows their choice." : "Your choice is saved. Automatic restores the daily forecast.", 20, SidUI.Body, SidUI.Ink).rectTransform.Size(0, 90);
         }
 
         // ------------------------------------------------------------ letters
@@ -69,7 +165,7 @@ namespace SidneyHarbor.Game
 
         public static void Letter(string title, string text, string from, Action onClose)
         {
-            if (stack.Count == 0) returnToPause = SidGame.I.Mode == SidGame.GameMode.Paused;
+            Remember();
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var dim = SidUI.Panel(SidUI.RootRT, SidUI.Shade, null, "Letter"); ((RectTransform)dim.transform).Fill(); dim.sprite = null;
             stack.Push(dim.gameObject);
@@ -130,7 +226,7 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? "Beacon Bakery" : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "chinese" ? "Golden Lantern Kitchen" : "Shop";
-            if (fn == "wardrobe") { Wardrobe(); return; }
+            if (fn == "wardrobe") { Wardrobe(title + (keeper ? " · " + keeper.person.first + " helps you find something lovely" : "")); return; }
             var items = SidCatalog.Shop(fn).Where(i => i != null).ToList();
             if (fn == "fishmarket") { SellFish(); return; }
             int discount = keeper && s.Friend(keeper.person.id).Hearts >= 4 ? 10 : 0;
@@ -236,11 +332,37 @@ namespace SidneyHarbor.Game
             SidUI.Button(col, "Wash the dishes", () => { CloseTop(); SidDishes.Open(); }, SidUI.Style.Secondary, 26, 0, 70);
         }
 
-        public static void Wardrobe()
+        /// <summary>The wardrobe: browse every look the player can wear and try them on in the world (SidWardrobe).
+        /// <paramref name="place"/> names where it was opened ("Coastal Threads"...), shown under the title.</summary>
+        public static void Wardrobe(string place = null) => SidWardrobe.Open(place);
+
+        /// <summary>Every control, grouped, from the one SidControls table (pause menu → Controls).</summary>
+        public static void Controls()
         {
-            var s = SidSave.State; var look = s.look;
-            var body = Open("Wardrobe", 1180, 760, "Who would you like to be today?");
-            SidLooks.HeroPicker(body, look, () => { SidPlayer.I.SetHero(look.hero); SidSave.Settings.hero = look.hero; });
+            var body = Open("Controls", 1500, 900, "Everything you can press, all in one place");
+            var view = SidUI.Scroll(body, out var content);
+            view.Place(Vector2.zero, Vector2.one, new Vector2(0, 92), Vector2.zero);
+            var cols = content.gameObject.AddComponent<HorizontalLayoutGroup>();
+            cols.spacing = 26; cols.padding = new RectOffset(2, 18, 2, 8);
+            cols.childControlWidth = cols.childControlHeight = true; cols.childForceExpandWidth = true; cols.childForceExpandHeight = false;
+            cols.childAlignment = TextAnchor.UpperLeft;
+            SidUI.Fit(content);
+            var column = new[] { SidUI.VStack(content, 22), SidUI.VStack(content, 22) };
+            foreach (var c in column) c.Size(640, 0).Flex(1);        // two even columns, whatever the longest line is
+            var rows = new int[2];
+            foreach (var group in SidControls.Groups)
+            {
+                var entries = SidControls.In(group).ToList(); if (entries.Count == 0) continue;
+                int c = rows[0] <= rows[1] ? 0 : 1; rows[c] += entries.Count + 2;     // keep the two columns about even
+                var card = SidUI.Panel(column[c], SidUI.Cream, SidUI.RoundLg, group);
+                var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
+                v.padding = new RectOffset(26, 26, 20, 22); v.spacing = 10;
+                v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+                SidUI.Label(card.transform, group.ToUpperInvariant(), 18, SidUI.Heavy, SidUI.SageDark);
+                foreach (var b in entries) SidUI.KeyHint(card.transform, b.keys, b.action, 19);
+            }
+            var done = SidUI.Button(body, "Got it", CloseTop, SidUI.Style.Primary, 26, 240, 66);
+            ((RectTransform)done.transform).At(new Vector2(1, 0), Vector2.zero, new Vector2(240, 66));
         }
 
         public static void Postcard(SidInteractable t)

@@ -55,7 +55,7 @@ namespace SidneyHarbor.Game
         {
             var w = SidWorld.I; if (!w) return null;
             if (key == "mailbox") return w.Poi("home_spot", "mailbox")?.V3("pos");
-            if (key == "sewing") return w.Poi("home_spot", "sewing")?.V3("pos");
+            if (key == "sewing") return SidHome.UseSpot("sewing") ?? w.Poi("home_spot", "sewing")?.V3("pos");     // wherever the table stands now
             if (key == "garden") return w.Poi("home_spot", "garden")?.V3("pos");
             if (key == "board") return w.Poi("board", "board")?.V3("pos");
             if (key.StartsWith("shop:")) return w.Poi("shop", key.Substring(5))?.V3("door");

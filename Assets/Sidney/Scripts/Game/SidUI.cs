@@ -236,7 +236,7 @@ namespace SidneyHarbor.Game
             }
             if (onClose != null)
             {
-                var x = Button(cr, "✕", onClose, Style.Secondary, 26, 56, 56);
+                var x = CloseButton(cr, onClose);
                 ((RectTransform)x.transform).At(new Vector2(1, 1), new Vector2(-28, -28), new Vector2(56, 56));
             }
             var body = New("Body", cr); body.Place(Vector2.zero, Vector2.one, new Vector2(48, 40), new Vector2(-48, subtitle != null ? -156 : -112));
@@ -245,6 +245,87 @@ namespace SidneyHarbor.Game
         }
 
         public static void Clear(Transform t) { for (int i = t.childCount - 1; i >= 0; i--) { var child = t.GetChild(i).gameObject; child.SetActive(false); UnityEngine.Object.Destroy(child); } }
+
+        // ------------------------------------------------------------ Update 2.0 window kit
+        /// <summary>The round close button of every window.  The cross is drawn: Nunito has no "✕" glyph, so the
+        /// old text label fell back to whatever OS font had one.</summary>
+        public static Button CloseButton(Transform parent, Action onClose, float size = 56)
+        {
+            var b = Button(parent, "", onClose, Style.Secondary, 26, size, size);
+            b.name = "Button Close";
+            for (int k = 0; k < 2; k++)
+            {
+                var bar = Panel(b.targetGraphic.transform, Ink, Pill, "Cross"); bar.raycastTarget = false;
+                var r = ((RectTransform)bar.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size * 0.44f, Mathf.Max(4, size * 0.09f)));
+                r.localRotation = Quaternion.Euler(0, 0, k == 0 ? 45 : -45);
+            }
+            return b;
+        }
+
+        /// <summary>A key cap ("E", "Esc", "1–8") in the sage style of the HUD prompt badge.</summary>
+        public static Image KeyBadge(Transform parent, string keys, int size = 20)
+        {
+            var cap = Panel(parent, Sage, Round, "Key " + keys);
+            var t = Label(cap.transform, keys, size, Heavy, Color.white, TextAnchor.MiddleCenter);
+            ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(6, 2), new Vector2(-6, -2));
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = Mathf.Max(10, t.fontSize / 2); t.resizeTextMaxSize = t.fontSize;
+            ((RectTransform)cap.transform).Size(Mathf.Max(size * 2f, 16 + keys.Length * size * 0.6f), Mathf.Round(size * 1.8f));
+            return cap;
+        }
+
+        /// <summary>A key cap followed by what it does: control lists and window footers.</summary>
+        public static RectTransform KeyHint(Transform parent, string keys, string text, int size = 20)
+        {
+            var row = HStack(parent, 12);
+            KeyBadge(row, keys, size);
+            Label(row, text, size + 2, Body, InkSoft).rectTransform.Flex();
+            return row;
+        }
+
+        /// <summary>The standard window footer along the bottom of <paramref name="parent"/>: the way back on the
+        /// left (Secondary), the main choice on the right (Primary).</summary>
+        public static RectTransform Footer(Transform parent, string back, Action onBack, string go, Action onGo, out Button primary, float height = 66)
+        {
+            var row = HStack(parent, 16, 0, TextAnchor.MiddleCenter);
+            row.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, height + 4));
+            Button(row, back, onBack, Style.Secondary, 24, 220, height);
+            New("Gap", row).Flex(1);
+            primary = Button(row, go, onGo, Style.Primary, 26, 330, height);
+            return row;
+        }
+
+        static readonly Dictionary<string, Sprite> portraitCache = new Dictionary<string, Sprite>();
+        /// <summary>A neighbour's portrait as a sprite, made once and shared (dialogue, the friends list) instead of a
+        /// new sprite every time a window opens.  Null when there is no portrait (see Monogram).</summary>
+        public static Sprite Portrait(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (portraitCache.TryGetValue(id, out var s) && s) return s;
+            var tex = Resources.Load<Texture2D>("Portraits/" + id);
+            if (!tex) return null;
+            s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
+            s.name = "Portrait " + id;
+            portraitCache[id] = s;
+            return s;
+        }
+
+        /// <summary>The stand-in for a missing portrait: an initial on a soft coloured disc (no texture made).</summary>
+        public static Image Monogram(Transform parent, string name, float size, Color tint)
+        {
+            var disc = Icon(parent, Circle, tint, size);
+            var t = Label(disc.transform, string.IsNullOrEmpty(name) ? "?" : name.Substring(0, 1).ToUpperInvariant(), 10, Title, Color.white, TextAnchor.MiddleCenter, "Initial");
+            t.fontSize = Mathf.RoundToInt(size * 0.48f);           // fixed to the disc, not to the text-size setting
+            ((RectTransform)t.transform).Fill();
+            var sh = t.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.18f); sh.effectDistance = new Vector2(0, -2);
+            return disc;
+        }
+        /// <summary>A gentle pastel picked from a name, so a monogram keeps its colour every time.</summary>
+        public static Color SoftTint(string key)
+        {
+            int h = 0; foreach (char c in key ?? "") h = unchecked(h * 31 + c);
+            return SoftTints[(h & 0x7fffffff) % SoftTints.Length];
+        }
+        static readonly Color[] SoftTints = { Hex("#8FC9B0"), Hex("#93C3DD"), Hex("#F2B5A0"), Hex("#E9C77E"), Hex("#C3B2E6"), Hex("#E9A9B9"), Hex("#A9C98E") };
 
         // ------------------------------------------------------------ item icons
         static readonly Dictionary<string, Sprite> iconCache = new Dictionary<string, Sprite>();

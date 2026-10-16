@@ -21,15 +21,26 @@ namespace SidneyHarbor.Game
             (new Vector3(-60, 3.5f, -10), new Vector3(-26, 3, 0), 19.4f) };    // golden hour at the roundabout
 
         static void Ensure() { if (!I) I = new GameObject("Menus").AddComponent<SidMenu>(); }
+        /// <summary>Shown on the title screen.</summary>
+        public const string Version = "Update 2.0";
+
+        /// <summary>Esc on the title or pause screens (SidWindows.Escape): back out of the topmost menu surface.</summary>
+        public static bool Back()
+        {
+            if (!I) return false;
+            if (I.settings) { CloseSettings(); return true; }
+            if (I.creator) { Destroy(I.creator); ShowMain(); return true; }
+            if (I.pause) { HidePause(); return true; }
+            return false;
+        }
 
         public static void ShowMain()
         {
             Ensure(); HideAll();
             SidGame.I.SetMode(SidGame.GameMode.Menu);
             if (SidAudio.I) SidAudio.I.forcedTrack = "music_title";
-            int hero = Mathf.Clamp(SidSave.Settings.hero, 0, SidLooks.Heroes.Length - 1);
             var stage = SidMenuStage.I;
-            if (stage) { stage.ShowTitle(hero); I.tour = I.StartCoroutine(I.TitleScene()); }
+            if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
             else I.tour = I.StartCoroutine(I.CameraTour());
             var r = SidUI.New("Main menu", SidUI.RootRT); r.Fill(); I.main = r.gameObject;
             // the clay logo, with a cream ribbon underneath
@@ -57,7 +68,7 @@ namespace SidneyHarbor.Game
             MenuButton(col, "Visit a Friend (Co-op)", "people", () => SidNet.ShowLobby(), false);
             MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
             MenuButton(col, "Quit", "door", Application.Quit, false);
-            var ver = SidUI.Label(r, "v0.7 · Made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
+            var ver = SidUI.Label(r, Version + " · Made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
             ((RectTransform)ver.transform).Place(new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(0, 20), new Vector2(-30, 60));
         }
 
@@ -125,29 +136,50 @@ namespace SidneyHarbor.Game
             foreach (var g in new[] { I.main, I.creator, I.pause, I.settings }) if (g) Destroy(g);
         }
 
-        // ------------------------------------------------------------ character select
+        // ------------------------------------------------------------ character creator
+        /// <summary>A new life: Alex (the starting hero of Update 2.0) and your name.  Other looks are found later in
+        /// the wardrobe (your cottage dresser, Coastal Threads, the phone's Actions).</summary>
         public static void ShowCreator()
         {
             Ensure();
-            var look = new SidLook { hero = Mathf.Clamp(SidSave.Settings.hero, 0, SidLooks.Heroes.Length - 1) };
+            var look = new SidLook { modelId = SidLooks.DefaultModel, hero = SidLooks.LegacyAlexIndex };
             if (I.main) I.main.SetActive(false);
             if (I.tour != null) I.StopCoroutine(I.tour);
             var stage = SidMenuStage.I;
-            if (stage) { stage.ShowSelect(look.hero); stage.SelectCamera(); }
+            if (stage) { stage.ShowSelect(); stage.SelectCamera(); }
             SidSave.State.minutes = 16.5f * 60;
             var r = SidUI.New("Creator", SidUI.RootRT); r.Fill(); I.creator = r.gameObject;
             var card = SidUI.Panel(r, new Color(0.99f, 0.965f, 0.92f, 0.95f), SidUI.RoundLg, "Card", true);
-            var cr = ((RectTransform)card.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(1080, 960));
+            var cr = ((RectTransform)card.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(1000, 900));
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = cr.sizeDelta; fit.Refresh();
-            var t = SidUI.Label(cr, "Who's moving to Sidney?", 42, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
-            float titleHeight = SidUI.TextHeight(t, 992);
+            var t = SidUI.Label(cr, "Who's moving to Sidney?", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
+            float titleHeight = SidUI.TextHeight(t, 912);
             t.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -32 - titleHeight), new Vector2(-44, -32));
-            var sub = SidUI.Label(cr, "Choose your character. You can switch later at the wardrobe in your cottage.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            float subtitleTop = 40 + titleHeight, subtitleHeight = SidUI.TextHeight(sub, 992);
+            var sub = SidUI.Label(cr, "You'll arrive as Alex. Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
+            float subtitleTop = 40 + titleHeight, subtitleHeight = SidUI.TextHeight(sub, 912);
             sub.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -subtitleTop - subtitleHeight), new Vector2(-44, -subtitleTop));
-            var ed = SidUI.New("Heroes", cr); ed.Place(Vector2.zero, Vector2.one, new Vector2(40, 240), new Vector2(-40, -subtitleTop - subtitleHeight - 18));
-            SidLooks.HeroPicker(ed, look, () => { SidSave.Settings.hero = look.hero; if (stage) stage.Pick(look.hero); });
-            var nameRow = SidUI.HStack(cr, 14); nameRow.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 158), new Vector2(-44, 228));
+            // Alex's card: portrait, name and a little about them
+            var hero = SidLooks.Heroes[0];
+            var alex = SidUI.Panel(cr, SidUI.Hex("#E3F0DC"), SidUI.RoundLg, "Hero " + hero.name);
+            ((RectTransform)alex.transform).Place(Vector2.zero, Vector2.one, new Vector2(40, 330), new Vector2(-40, -subtitleTop - subtitleHeight - 22));
+            // a round medallion: the square studio portrait clipped to a disc of its own backdrop colour, with a white rim
+            var frame = SidUI.Panel(alex.transform, SidUI.Hex("#E9DFCB"), SidUI.Circle, "Frame");
+            ((RectTransform)frame.transform).At(new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(220, 220));
+            frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            var portrait = SidUI.Portrait(hero.id);
+            if (portrait) ((RectTransform)SidUI.Icon(frame.transform, portrait, Color.white, 220).transform).Fill();
+            else ((RectTransform)SidUI.Monogram(frame.transform, hero.name, 208, SidUI.Sage).transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(208, 208));
+            var rim = SidUI.Icon(alex.transform, SidUI.Ring, new Color(1, 1, 1, 0.9f), 228);
+            ((RectTransform)rim.transform).At(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(228, 228));
+            var who = SidUI.Label(alex.transform, hero.name, 40, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft, "Name");
+            who.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(286, -92), new Vector2(-30, -34));
+            var blurb = SidUI.Label(alex.transform, hero.blurb, 21, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "About");
+            blurb.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(288, 80), new Vector2(-34, -100));
+            var tip = SidUI.Panel(alex.transform, new Color(1, 1, 1, 0.65f), SidUI.Pill, "Wardrobe tip");
+            ((RectTransform)tip.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(286, 22), new Vector2(-28, 70));
+            var tt = SidUI.Label(tip.transform, "Fancy a new look later? Try the dresser in your cottage or Coastal Threads.", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.MiddleCenter);
+            tt.rectTransform.Fill(10); tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 13; tt.resizeTextMaxSize = tt.fontSize;
+            var nameRow = SidUI.HStack(cr, 14); nameRow.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 210), new Vector2(-44, 280));
             var nl = SidUI.Label(nameRow, "Your name", 24, SidUI.Heavy, SidUI.InkSoft); ((RectTransform)nl.transform).Size(184, 64);
             var field = SidUI.Panel(nameRow, Color.white, SidUI.Round, "Name"); ((RectTransform)field.transform).Size(0, 64).Flex(1);
             var input = field.gameObject.AddComponent<InputField>();
@@ -156,17 +188,16 @@ namespace SidneyHarbor.Game
             it.horizontalOverflow = ph.horizontalOverflow = HorizontalWrapMode.Overflow;
             it.verticalOverflow = ph.verticalOverflow = VerticalWrapMode.Truncate;
             input.textComponent = it; input.placeholder = ph; input.characterLimit = 16; it.supportRichText = false;
-            input.text = SidSave.Settings.playerName == "Alex" ? "" : SidSave.Settings.playerName;
-            var blurb = SidUI.Label(cr, "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
-            ((RectTransform)blurb.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 102), new Vector2(-44, 154));
-            var row = SidUI.HStack(cr, 16, 0, TextAnchor.MiddleRight); row.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 28), new Vector2(-44, 100));
-            SidUI.Button(row, "Back", () => { Destroy(I.creator); ShowMain(); }, SidUI.Style.Secondary, 26, 180, 66);
-            SidUI.Button(row, "Begin your new life", () =>
+            input.text = SidSave.Settings.playerName == hero.name ? "" : SidSave.Settings.playerName;
+            var line = SidUI.Label(cr, "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
+            ((RectTransform)line.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 128), new Vector2(-44, 190));
+            var foot = SidUI.New("Footer", cr); foot.Place(Vector2.zero, new Vector2(1, 0), new Vector2(44, 30), new Vector2(-44, 104));
+            SidUI.Footer(foot, "Back", () => { Destroy(I.creator); ShowMain(); }, "Begin your new life", () =>
             {
-                string n = string.IsNullOrWhiteSpace(input.text) ? SidLooks.Heroes[look.hero].name : input.text;
-                SidSave.Settings.hero = look.hero;
+                string n = string.IsNullOrWhiteSpace(input.text) ? hero.name : input.text;
+                SidSave.Settings.hero = SidLooks.LegacyAlexIndex; SidSave.Settings.modelId = SidLooks.DefaultModel;   // the title shows Alex next time
                 SidGame.I.NewGame(n, look);
-            }, SidUI.Style.Primary, 28, 380, 70);
+            }, out _, 70);
         }
 
         // ------------------------------------------------------------ pause
@@ -183,14 +214,14 @@ namespace SidneyHarbor.Game
             SidUI.Button(col, "Unstuck me · back to my cottage", () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Controls", () => SidWindows.Confirm("Controls", "WASD — walk · Shift — jog · Mouse — look · Wheel — zoom · C — first / third person\nIn the sea: WASD to swim, Space to climb out at a ledge\nE — interact / sit / stand / get in your car · Tab or M — phone, map & taxis\nDriving: W/S — go & reverse · A/D — steer · Space — brake · H — horn · E — get out\nTaxis: call one at a stand or from the map, E to hop in · hold Space to hurry the ride\nJ — journal · I — bag · H — decorate (at home: Q / E turn the view, Tab top-down, R turns a piece)\n1 wave · 2 clap · 3 dance · 4 point · 5 cheer · 6 bow · 7 shrug · 8 stretch\nB — actions · G — sit on the ground / stand · X — stop emote · T — co-op chat · Esc — menu", "Got it", () => { }), SidUI.Style.Secondary, 26, 0, 64);
+            SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Back to title", () => { HidePause(); SidGame.I.QuitToMenu(); }, SidUI.Style.Ghost, 24, 0, 58);
         }
         public static void HidePause()
         {
             Time.timeScale = 1;
             if (I && I.pause) Destroy(I.pause);
-            if (I && I.settings) Destroy(I.settings);
+            if (I && I.settings) CloseSettings();
             SidGame.I.SetMode(SidGame.GameMode.Play);
         }
 
@@ -198,10 +229,16 @@ namespace SidneyHarbor.Game
         static void ShowSettings(Action back)
         {
             Ensure();
-            GameObject root = null;
-            var body = SidUI.Modal("Settings", out root, 1100, 860, null, () => { SidSave.SaveSettings(); SidGame.ApplySettings(); Destroy(root); });
+            if (I.settings) return;
+            var body = SidUI.Modal("Settings", out var root, 1100, 860, null, CloseSettings);
             I.settings = root;
             SettingsPanel(body);
+        }
+        /// <summary>The settings card's cross, and Esc over it (title or pause): keep the choices and close.</summary>
+        static void CloseSettings()
+        {
+            SidSave.SaveSettings(); SidGame.ApplySettings();
+            if (I && I.settings) Destroy(I.settings);
         }
 
         public static void SettingsPanel(RectTransform parent)

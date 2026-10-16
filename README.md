@@ -60,19 +60,56 @@ Nine furniture items can be bought, placed, rotated, moved, and returned to inve
 
 ## Controls
 
-| Input | Action |
-| --- | --- |
-| WASD / mouse / Shift | Walk / look / run |
-| C / mouse wheel | First- or third-person view / third-person camera distance |
-| E | Interact; hold for a chore; sit or stand at an available bench |
-| Tab / M / I | Commission journal / walking map / inventory |
-| B / J | Gestures / journal |
-| H | Furniture catalogue, inside your cottage |
-| Left click / Q / R | Place furniture / rotate left / rotate right |
-| 1–4 / click / Space | Activity-specific controls shown before play |
-| Escape / F11 | Close, cancel or pause (including Weather) / fullscreen |
+Every list of controls in the game (the hint on your first days, **Esc → Controls**, the phone's **Actions** tab) is generated from one table, `Assets/Sidney/Scripts/Game/SidControls.cs`; this section mirrors it.
 
-Aim at placed furniture and press E to return it to the catalogue. The pause menu includes graphics and sensitivity settings, controls, and a return-to-entrance action. Two graphics presets are available; normal play targets 60 FPS.
+| Walking around | |
+| --- | --- |
+| W A S D | Walk |
+| Shift | Jog while held (or always jog, in Settings) |
+| Space | Jump |
+| E / F | Talk, use, sit, open doors, get in your car |
+| Mouse / wheel | Look around / zoom (all the way in for first person) |
+| C | First / third person |
+| Q / R | Turn the camera |
+
+| Phone & menus | |
+| --- | --- |
+| Tab / M | Phone: town map and taxis |
+| J / I | Journal / bag |
+| B | Actions: emotes, outfits, decorating |
+| Esc | Back, or the pause menu (on every screen, including the title, minigames and the wardrobe) |
+
+| Emotes & resting | |
+| --- | --- |
+| 1 – 8 | Wave, clap, dance, point, cheer, bow, shrug, stretch |
+| G | Sit on the ground / stand up |
+| X | Stop an emote |
+| E · Space · move | Stand up from a seat |
+
+| At home | |
+| --- | --- |
+| H | Decorate (inside your home) |
+| Click | Pick up or place a piece |
+| R · wheel | Rotate the piece (Shift + R the other way) |
+| Ctrl | Fine placement while held |
+| Delete | Put the piece away |
+| H / Esc | Done decorating (Esc first drops a held piece) |
+
+| Driving & taxis | |
+| --- | --- |
+| W / S · A / D | Drive / reverse · steer |
+| Space | Brake (hold during a taxi ride to hurry it along) |
+| H | Horn |
+| E | Get out |
+
+| In the sea · playing together | |
+| --- | --- |
+| W A S D / Space | Swim / climb out at a ledge |
+| T / V (hold) | Chat / voice chat with visiting friends |
+
+**Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your cottage, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
+
+The pause menu also has Settings (three graphics presets: Gentle, Balanced, Beautiful; a 30 / 60 FPS cap), Weather, and an "Unstuck me" return to your cottage.
 
 ## Saves and compatibility
 

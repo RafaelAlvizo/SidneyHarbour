@@ -57,9 +57,9 @@ namespace SidneyHarbor.Game
             SidCamera.I.talkPartner = n.transform; SidCamera.I.mode = SidCamera.CamMode.Dialogue;
             root.SetActive(true);
             nameT.text = person.name; roleT.text = person.role.ToUpperInvariant();
-            var tex = Resources.Load<Texture2D>("Portraits/" + person.id);
-            portrait.sprite = tex ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f)) : SidUI.Circle;
-            portrait.color = tex ? Color.white : SidUI.Sage;
+            var face = SidUI.Portrait(person.id);       // cached; a new Sprite per conversation used to leak
+            portrait.sprite = face ? face : SidUI.Circle;
+            portrait.color = face ? Color.white : SidUI.Sage;
             if (!f.met)
             {
                 f.met = true; f.points += 30;

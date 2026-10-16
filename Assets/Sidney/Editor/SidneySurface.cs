@@ -138,6 +138,8 @@ namespace SidneyHarbor.EditorTools
             ColorUtility.TryParseHtmlString(hex, out var c); c.a = name == "M_StreetRoad" ? 0.88f : 0.8f;
             m.SetColor("_CozyColor", c); m.SetFloat("_Lift", 0.1f); m.SetFloat("_Detail", name == "M_StreetPave" ? 0.45f : 0.25f);
             m.SetFloat("_Sat", 1.15f); m.SetFloat("_Fill", 0.1f); m.SetFloat("_Rim", 0.05f);
+            // Update 2.0 rain: road and pavement collect small puddles (SidWeather / Sidney/Lit); the kerbs do not
+            m.SetFloat("_Puddles", name == "M_StreetRoad" ? 1f : name == "M_StreetPave" ? .8f : 0f);
             m.enableInstancing = true;
             EditorUtility.SetDirty(m);
             return m;

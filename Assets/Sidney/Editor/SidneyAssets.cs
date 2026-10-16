@@ -219,6 +219,13 @@ namespace SidneyHarbor.EditorTools
                 // arbutus: the trunk vertex colour already carries the red-orange, so a pale palette
                 // colour and softer saturation give cinnamon rather than brick red (~#A47264)
                 if (name == "M_ArbutusBark") m.SetFloat("_Sat", .55f);
+                // Update 2.0 rain (SidWeather / Sidney/Lit): how much a surface darkens and shines when wet, and which collect puddles
+                float wetResponse = name == "M_Grass" || name == "M_Terrain" || name == "M_Forest" ? .35f : name == "M_ForestFloor" ? .4f : name == "M_LeafBlob" ? .3f
+                    : name == "M_Sand" ? .5f : name.Contains("Bark") ? .6f : name == "M_Canvas" ? .45f : name == "M_Wicker" ? .5f
+                    : name == "M_Upholstery" || name == "M_Quilt" || name == "M_Rug" || name == "M_Lampshade" ? .4f : name == "M_Paper" ? .3f : name == "M_Bread" ? .2f
+                    : name == "M_Emissive" || name == "M_LampGlow" || name == "M_FireGlow" || name == "M_CarLight" || name == "M_CarTail" || name == "M_Mirror" || name == "M_WaterStill" || name == "M_Collision" || name == "M_CarGlass" ? 0f : 1f;
+                m.SetFloat("_WetResponse", wetResponse);
+                m.SetFloat("_Puddles", name == "M_Asphalt" ? 1f : name == "M_Pavers" || name == "M_Cobble" ? .8f : name == "M_Gravel" ? .7f : 0f);
             }
             else if (m.shader.name == "Sidney/Water")
             {

@@ -40,7 +40,8 @@ namespace SidneyHarbor.Game
     }
 
     /// <summary>A neighbour: follows a daily schedule, walks with a NavMeshAgent, sits, works,
-    /// greets the player and stops to talk.</summary>
+    /// greets the player and stops to talk. How the body walks, turns, stops and faces people is
+    /// <see cref="SidNpcMotor"/>'s job (Update 2.0).</summary>
     public class SidNPC : MonoBehaviour
     {
         public static readonly List<SidNPC> All = new List<SidNPC>();
@@ -49,6 +50,7 @@ namespace SidneyHarbor.Game
         public SidCharacter body;
         public NavMeshAgent agent;
         public SidInteractable talkPoint;
+        [System.NonSerialized] public SidNpcMotor motor;
         /// <summary>This body's walk / jog ground speed at normal playback, measured at build time (see SidStride).</summary>
         public float walkSpeed, jogSpeed;
         public Vector3 homeDoor;
@@ -67,7 +69,11 @@ namespace SidneyHarbor.Game
 
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
-        void Awake() { person = SidCast.Get(castId); if (!body) body = GetComponent<SidCharacter>(); if (!agent) agent = GetComponent<NavMeshAgent>(); }
+        void Awake()
+        {
+            person = SidCast.Get(castId); if (!body) body = GetComponent<SidCharacter>(); if (!agent) agent = GetComponent<NavMeshAgent>();
+            motor = GetComponent<SidNpcMotor>(); if (!motor) motor = gameObject.AddComponent<SidNpcMotor>();
+        }
 
         void Start()
         {
@@ -75,7 +81,10 @@ namespace SidneyHarbor.Game
             renderers = GetComponentsInChildren<Renderer>();
             if (agent)
             {
-                agent.speed = Random.Range(1.15f, 1.35f); agent.angularSpeed = 300; agent.acceleration = 4; agent.stoppingDistance = 0.25f; agent.autoBraking = true;
+                // the old pace (1.15-1.35 m/s, three times the stride) is now only the errand pace out of sight
+                float errand = Random.Range(1.15f, 1.35f);
+                agent.speed = errand; agent.angularSpeed = 300; agent.acceleration = 4; agent.stoppingDistance = 0.25f; agent.autoBraking = true;
+                motor.Configure(this, body, agent, walkSpeed, jogSpeed, false, errand);
                 SidNavMesh.Ensure();
                 SidNavMesh.PlaceAgent(agent, transform.position, 6f);
             }
@@ -160,7 +169,7 @@ namespace SidneyHarbor.Game
             if (agent && agent.isActiveAndEnabled && agent.isOnNavMesh)
             {
                 if (NavMesh.SamplePosition(p, out var hit, 4f, NavMesh.AllAreas)) p = hit.position;
-                agent.isStopped = false; agent.SetDestination(p);
+                agent.SetDestination(p);           // the motor releases the agent once nothing holds it
             }
         }
 
@@ -230,40 +239,36 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
-            // seated, shopkeeping, knocked over or at home: the cycle rate goes back to normal
-            if (walkSpeed > 0.05f && body && body.animator && (Knocked || !agent || !agent.enabled)) body.animator.speed = 1;
+            // knocked over, seated, shopkeeping: the motor puts the cycle rate back to normal (no agent to drive)
+            motor.walkSpeed = walkSpeed; motor.jogSpeed = jogSpeed;
             if (Knocked) return;
             if (talking)
             {
-                if (agent && agent.isOnNavMesh) agent.isStopped = true;
-                SidStride.Drive(body, 0, walkSpeed, jogSpeed);
-                var p = SidPlayer.I ? SidPlayer.I.transform.position : transform.position + transform.forward;
-                if (!body.Sitting)
+                // the head turns to you first (look-at), then the body steps round to face you
+                motor.hold = true;
+                var you = SidPlayer.I;
+                if (you)
                 {
-                    var to = Vector3.ProjectOnPlane(p - transform.position, Vector3.up);
-                    if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 240 * Time.deltaTime);
+                    body.lookTarget = you.body && you.body.animator ? you.body.animator.GetBoneTransform(HumanBodyBones.Head) : you.transform; body.lookWeight = 0.8f;
+                    if (!body.Sitting) motor.Face(you.transform.position);
                 }
                 return;
             }
             PickSlot(false);
-            // turning to wave at someone: face them first, then the wave
-            if (Time.time < faceUntil && !body.Sitting)
-            {
-                if (agent && agent.isOnNavMesh) agent.isStopped = true;
-                var to = Vector3.ProjectOnPlane(faceAt - transform.position, Vector3.up);
-                if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 300 * Time.deltaTime);
-            }
-            else if (faceUntil > 0) { faceUntil = 0; if (agent && agent.isOnNavMesh && agent.enabled) agent.isStopped = false; }
+            // turning to wave at someone: stop, face them, and the wave comes a beat later
+            bool facing = Time.time < faceUntil && !body.Sitting;
+            if (facing) motor.Face(faceAt);
+            else faceUntil = 0;
+            motor.hold = facing;
             if (waveAt > 0 && Time.time > waveAt) { waveAt = 0; body.Do(SidCharacter.Action.Wave); }
             float speed = agent && agent.enabled ? agent.velocity.magnitude : 0;
-            SidStride.Drive(body, speed, walkSpeed, jogSpeed);
             body.Umbrella(!atHome && !insideStore && SidWorld.I && SidWorld.I.rain > 0.12f);
             if (atHome) return;
             if (slot.act == Act.Work && workStore && !insideStore && Arrived() && speed < 0.2f) EnterStore();
             bool arrived = Arrived();
             if (arrived && speed < 0.05f)
             {
-                if (hasYaw) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.Euler(0, destYaw, 0), 180 * Time.deltaTime);
+                if (hasYaw && !facing) motor.FaceYaw(destYaw);
                 if (!body.Sitting && (slot.act == Act.Sit || slot.act == Act.Home || slot.act == Act.Garden || slot.act == Act.Paint)) Arrive();
                 if (area != null && area.Count > 0 && Time.time > nextWander && slot.act == Act.Wander)
                 {
@@ -321,7 +326,7 @@ namespace SidneyHarbor.Game
             body.lookTarget = who; body.lookWeight = 0.8f;
         }
 
-        public void BeginTalk() { talking = true; body.Talk(true); if (agent && agent.isOnNavMesh) agent.isStopped = true; }
-        public void EndTalk() { talking = false; body.Talk(false); if (agent && agent.isOnNavMesh && agent.enabled) { agent.isStopped = false; Go(dest); } }
+        public void BeginTalk() { talking = true; body.Talk(true); motor.hold = true; }
+        public void EndTalk() { talking = false; body.Talk(false); motor.hold = false; if (agent && agent.isOnNavMesh && agent.enabled) Go(dest); }
     }
 }

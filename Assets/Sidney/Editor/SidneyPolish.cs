@@ -305,7 +305,8 @@ namespace SidneyHarbor.EditorTools
                     var box = b.GetComponent<BoxCollider>();
                     var mfs = b.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)).ToList();
                     if (mfs.Count == 0) continue;
-                    foreach (var mf in mfs) { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = mf.sharedMesh; }
+                    // Update 2.0: a collision copy without flower boxes and lantern glass (no snagging on window boxes, a third fewer triangles)
+                    foreach (var mf in mfs) { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf); }
                     // keep a slimmer box inside the walls so nobody can slip through a gap in the shell
                     if (box) { var s = box.size; box.size = new Vector3(Mathf.Max(1, s.x - 1.2f), s.y * 0.6f, Mathf.Max(1, s.z - 1.2f)); box.center = new Vector3(box.center.x, box.size.y / 2, box.center.z); }     // well below any roof deck
                     kit++;
@@ -889,6 +890,8 @@ namespace SidneyHarbor.EditorTools
             }
             // ceiling with a few beams
             Panel(new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), ceiling);
+            // Update 2.0: the ceiling collides too, so the camera stays inside the room instead of rising through it
+            Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
             for (float z = -hd + 1.6f; z < frontZ - 0.8f; z += 2.6f) Panel(new Vector3(0, h - 0.07f, z), new Vector3(hw * 2, 0.14f, 0.16f), Color.Lerp(ceiling, lower, 0.35f));
             // windows on the back wall: frames and a soft daylight panel
             int nWin = hw > 3.6f ? 2 : 1;

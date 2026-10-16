@@ -32,44 +32,70 @@ def bounds(objects):
     points=[o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
     return (Vector([min(p[a] for p in points) for a in range(3)]), Vector([max(p[a] for p in points) for a in range(3)]))
 
-# Arm joints of each T-pose export, in units of height, measured from the source renders and
-# the vertex profile (Reports/Sidney/QualityPass/rig-notes.md): the shoulder joint sits just
-# inside the armpit, the wrist at the sleeve cuff / start of the hand, the elbow between them.
-# Quality pass (Oct 2026): the earlier rig derived these from fixed fractions of the fingertip
-# reach (elbow .62, wrist .84) with the upper arm starting deep inside the chest (.115), so the
-# arms bent mid-sleeve and mid-palm, and the sleeves were skinned half to the torso.
-ARM_JOINTS={'poppy':(.135,.175,.215),'hazel':(.15,.22,.29),'finn':(.15,.24,.33),'cedar':(.16,.25,.335)}
+def smooth(t):
+    t=max(0,min(1,t));return t*t*(3-2*t)
+RIG_NOTES={}
+
+# Update 2.0 (NPC stream): the arm joints are measured on each mesh instead of read from a table.
+# The table put Poppy's elbow and wrist inside her sleeve (her "hand" bone carried the whole bare
+# forearm, a 23 cm lever), laid every arm bone along y=0 although her arm runs ~6% of her height in
+# front of that line, and pivoted the upper arm outside the torso with the sleeve cap skinned to the
+# chest, so a lowered arm hung from a horizontal sleeve shelf (Reports/Sidney/Update2/audit/audit-npc.md).
+def arm_landmarks(body, height, shoulder, kinds):
+    """Per side, in units of height: the shoulder joint at the armpit seam (the torso's side wall just
+    below the arm), the wrist at the narrowest point before the hand, the elbow halfway, the fingertip,
+    the arm's own axis (a line through the centres of its cross-sections) and the sleeve radius.
+    These meshes are low-poly (~2200 vertices), so every edge is sampled too."""
+    co=np.array([v.co[:] for v in body.data.vertices],dtype=np.float64)/height
+    ev=np.array([e.vertices[:] for e in body.data.edges],dtype=np.int64)
+    t=np.array([.25,.5,.75])[:,None,None]
+    pts=np.concatenate([co,(co[ev[:,0]][None]*(1-t)+co[ev[:,1]][None]*t).reshape(-1,3)])
+    kv=np.array([kinds[i] for i in range(len(co))])
+    kp=np.concatenate([kv,np.tile(kv[ev[:,0]],3)])          # both ends of an edge lie on one piece
+    onbody=(kp!='head')&(kp!='legs')
+    out={}
+    for sign,side in [(-1,'Left'),(1,'Right')]:
+        sx=pts[:,0]*sign
+        under=onbody&(sx>0)&(pts[:,2]>shoulder-.17)&(pts[:,2]<shoulder-.085)   # chest sides, below every sleeve
+        pit=float(np.percentile(sx[under],99))
+        band=onbody&(pts[:,2]>shoulder-.14)&(pts[:,2]<shoulder+.10)
+        tip=float(sx[band].max())
+        rows=[]
+        for x0 in np.arange(pit+.005,tip-.004,.01):
+            m=band&(sx>=x0)&(sx<x0+.01)
+            if m.sum()<4:continue
+            q=pts[m]
+            rows.append((x0+.005,(q[:,1].min()+q[:,1].max())/2,(q[:,2].min()+q[:,2].max())/2,q[:,1].max()-q[:,1].min(),q[:,2].max()-q[:,2].min()))
+        rows=np.array(rows);span=tip-pit
+        # the hand is the widest part front to back (palms face down in the T pose); the wrist is the
+        # narrowest cross-section between mid-arm and the palm
+        outer=rows[(rows[:,0]>pit+.6*span)&(rows[:,0]<tip-.015)]
+        palm=outer[np.argmax(outer[:,3]),0]
+        cand=rows[(rows[:,0]>pit+.45*span)&(rows[:,0]<palm)]
+        wrist=float(cand[np.argmin(cand[:,3]),0])
+        fit=rows[(rows[:,0]>pit+.01)&(rows[:,0]<=wrist)]
+        by,ay=np.polyfit(fit[:,0],fit[:,1],1);bz,az=np.polyfit(fit[:,0],fit[:,2],1)
+        tilt=math.degrees(math.atan(math.hypot(by,bz)))
+        # An arm within a few degrees of the T pose is laid exactly along X through its mean centre, so the
+        # bind stays a true T pose for the humanoid avatar (SidneyMeshyExpansion corrects larger tilts).
+        if tilt<12:by=bz=0.0;ay=float(fit[:,1].mean());az=float(fit[:,2].mean())
+        elbow=pit+.5*(wrist-pit)
+        near=rows[(rows[:,0]>pit)&(rows[:,0]<pit+.06)]
+        r0=float(np.median(np.maximum(near[:,3],near[:,4])))/2
+        mid=rows[np.argmin(np.abs(rows[:,0]-elbow))]
+        re=float(max(mid[3],mid[4]))/2
+        lm={'pit':pit,'elbow':elbow,'wrist':wrist,'tip':tip,'ay':float(ay),'by':float(by),'az':float(az),'bz':float(bz),'tilt':tilt,'r0':r0,'re':re}
+        if not(.07<pit<.2 and .11<wrist-pit<.26 and .03<tip-wrist<.16 and .02<r0<.08):
+            raise RuntimeError('implausible arm landmarks '+side+' '+json.dumps({k:round(v,4) for k,v in lm.items()}))
+        P=lambda x,s=sign,a=(ay,by,az,bz):np.array([s*x,a[0]+a[1]*x,a[2]+a[3]*x])
+        lm['P']=P;lm['J']=P(pit);d=P(pit+1)-P(pit);lm['d']=d/np.linalg.norm(d)
+        out[side]=lm
+    return out
 
 def rig(body, name, height):
     # All four exports are already in a T pose. Proportions are in units of height.
     shoulder={'poppy':.54,'hazel':.535,'finn':.515,'cedar':.585}[name]
     head={'poppy':.63,'hazel':.61,'finn':.60,'cedar':.65}[name]
-    pit,elbow,wrist=ARM_JOINTS[name]
-    defs=[('Hips',None,(0,0,.30),(0,0,.36)),('Spine','Hips',(0,0,.36),(0,0,.45)),
-          ('Chest','Spine',(0,0,.45),(0,0,shoulder-.025)),('UpperChest','Chest',(0,0,shoulder-.025),(0,0,shoulder)),
-          ('Neck','UpperChest',(0,0,shoulder),(0,0,head)),('Head','Neck',(0,0,head),(0,0,.88))]
-    arm_extent=max(abs(v.co.x) for v in body.data.vertices)/height
-    for sign,side in [(-1,'Left'),(1,'Right')]:
-        defs += [(side+'Shoulder','UpperChest',(sign*.035,0,shoulder),(sign*pit,0,shoulder)),
-          (side+'UpperArm',side+'Shoulder',(sign*pit,0,shoulder),(sign*elbow,0,shoulder)),
-          (side+'LowerArm',side+'UpperArm',(sign*elbow,0,shoulder),(sign*wrist,0,shoulder)),
-          (side+'Hand',side+'LowerArm',(sign*wrist,0,shoulder),(sign*arm_extent,0,shoulder)),
-          (side+'UpperLeg','Hips',(sign*.075,0,.30),(sign*.075,0,.17)),
-          (side+'LowerLeg',side+'UpperLeg',(sign*.075,0,.17),(sign*.075,0,.055)),
-          (side+'Foot',side+'LowerLeg',(sign*.075,0,.055),(sign*.075,.065,.025)),
-          (side+'Toes',side+'Foot',(sign*.075,.065,.025),(sign*.075,.115,.025))]
-    # 'Armature', not the character id: the model root already carries the id, and two
-    # transforms with one name made an ambiguous humanoid skeleton description in Unity.
-    bpy.ops.object.armature_add(); arm=bpy.context.object; arm.name='Armature'
-    bpy.ops.object.mode_set(mode='EDIT'); arm.data.edit_bones.remove(arm.data.edit_bones[0])
-    for bone,parent,start,end in defs:
-        b=arm.data.edit_bones.new(bone); b.head=Vector(start)*height; b.tail=Vector(end)*height
-        if parent: b.parent=arm.data.edit_bones[parent]
-        b.align_roll(Vector((0,1,0)))
-    bpy.ops.object.mode_set(mode='OBJECT')
-    groups={n:body.vertex_groups.new(name=n) for n,_,_,_ in defs}
-    def blend(a,b,t):
-        t=max(0,min(1,t)); return {a:1-t,b:t}
     # Meshy exports retain separate connected pieces for hair, face, hands,
     # clothes and shoes. Classify whole pieces before assigning joint weights:
     # the tips of hair overlap the sleeves in height, and aprons overlap legs.
@@ -109,8 +135,34 @@ def rig(body, name, height):
             raise RuntimeError(name+': lower legs need separate semantic regions')
         side='Left' if sum(xs)<0 else 'Right'
         for i in part:leg_side[i]=side
-    def smooth(t):
-        t=max(0,min(1,t));return t*t*(3-2*t)
+    arms=arm_landmarks(body,height,shoulder,kinds)
+    defs=[('Hips',None,(0,0,.30),(0,0,.36)),('Spine','Hips',(0,0,.36),(0,0,.45)),
+          ('Chest','Spine',(0,0,.45),(0,0,shoulder-.025)),('UpperChest','Chest',(0,0,shoulder-.025),(0,0,shoulder)),
+          ('Neck','UpperChest',(0,0,shoulder),(0,0,head)),('Head','Neck',(0,0,head),(0,0,.88))]
+    for sign,side in [(-1,'Left'),(1,'Right')]:
+        L=arms[side];P=L['P'];J=tuple(L['J'])
+        # the clavicle runs level from the top of the spine out to the measured shoulder joint, at the
+        # arm's own height and depth; upper arm, forearm and hand lie along the arm's axis
+        defs += [(side+'Shoulder','UpperChest',(sign*.035,J[1],J[2]),J),
+          (side+'UpperArm',side+'Shoulder',J,tuple(P(L['elbow']))),
+          (side+'LowerArm',side+'UpperArm',tuple(P(L['elbow'])),tuple(P(L['wrist']))),
+          (side+'Hand',side+'LowerArm',tuple(P(L['wrist'])),tuple(P(L['tip']))),
+          (side+'UpperLeg','Hips',(sign*.075,0,.30),(sign*.075,0,.17)),
+          (side+'LowerLeg',side+'UpperLeg',(sign*.075,0,.17),(sign*.075,0,.055)),
+          (side+'Foot',side+'LowerLeg',(sign*.075,0,.055),(sign*.075,.065,.025)),
+          (side+'Toes',side+'Foot',(sign*.075,.065,.025),(sign*.075,.115,.025))]
+    # 'Armature', not the character id: the model root already carries the id, and two
+    # transforms with one name made an ambiguous humanoid skeleton description in Unity.
+    bpy.ops.object.armature_add(); arm=bpy.context.object; arm.name='Armature'
+    bpy.ops.object.mode_set(mode='EDIT'); arm.data.edit_bones.remove(arm.data.edit_bones[0])
+    for bone,parent,start,end in defs:
+        b=arm.data.edit_bones.new(bone); b.head=Vector(start)*height; b.tail=Vector(end)*height
+        if parent: b.parent=arm.data.edit_bones[parent]
+        b.align_roll(Vector((0,1,0)))
+    bpy.ops.object.mode_set(mode='OBJECT')
+    groups={n:body.vertex_groups.new(name=n) for n,_,_,_ in defs}
+    def blend(a,b,t):
+        t=max(0,min(1,t)); return {a:1-t,b:t}
     def mix(a,b,t):
         return {k:a.get(k,0)*(1-t)+b.get(k,0)*t for k in a.keys()|b.keys()}
     weights=[]
@@ -122,6 +174,7 @@ def rig(body, name, height):
             elif z<.245:w=blend(side+'LowerLeg',side+'UpperLeg',smooth((z-.135)/.065))
             else:w=blend(side+'UpperLeg','Hips',smooth((z-.27)/.09))
         else:
+            L=arms[side];pit=L['pit']
             # Torso chain. The neck only takes the middle of the collar, never the shoulder tops
             # (a head turn used to drag the shoulders along).
             if z<.43:w=blend('Hips','Spine',smooth((z-.33)/.10))
@@ -135,12 +188,16 @@ def rig(body, name, height):
             if z<.31:
                 s=smooth((x+.04)/.08)
                 w=mix(w,{'LeftUpperLeg':1-s,'RightUpperLeg':s},.5*smooth((.31-z)/.12))
-            # The arm: everything beyond the shoulder joint at arm height is arm, whether it is a
-            # separate hand/forearm piece or the sleeve of the shirt. Flared hems below the armpit
-            # stay with the body.
-            arm_w=blend(side+'UpperArm',side+'LowerArm',smooth((ax-(elbow-.015))/.03))
-            arm_w=mix(arm_w,{side+'Hand':1},smooth((ax-(wrist-.008))/.016))
-            arm_t=1 if kind=='arm' else smooth((ax-(pit-.025))/.035)*smooth((z-(shoulder-.10))/.03)
+            # The arm, by distance along and from its own axis: past the shoulder joint and inside the
+            # sleeve's tube is arm, whether a separate forearm/hand piece or the shirt's sleeve. The cap
+            # blends across the joint (half arm right over it), so a lowered arm takes the top of the
+            # sleeve down with it instead of leaving a level shelf; the side of the chest under the
+            # arm and flared hems are far from the axis and stay with the body.
+            rel=np.array((x,y,z))-L['J'];u=float(rel@L['d']);r=float(np.linalg.norm(rel-u*L['d']));r0=L['r0']
+            arm_t=1 if kind=='arm' else smooth((u+.5*r0)/r0)*(1-smooth((r-1.15*r0)/(.45*r0)))
+            ue=L['elbow']-pit;uw=L['wrist']-pit;be=max(.012,.45*L['re'])
+            arm_w=blend(side+'UpperArm',side+'LowerArm',smooth((u-(ue-be))/(2*be)))
+            arm_w=mix(arm_w,{side+'Hand':1},smooth((u-(uw-.008))/.016))
             w=mix(w,arm_w,arm_t)
         weights.append(w)
     # Relax only the narrow armpit / shoulder seam of the shirt, without mixing separate hair/face
@@ -148,7 +205,7 @@ def rig(body, name, height):
     for _ in range(2):
         new=list(weights)
         for v in body.data.vertices:
-            x,y,z=v.co/height; i=v.index
+            x,y,z=v.co/height; i=v.index; pit=arms['Left' if x<0 else 'Right']['pit']
             if kinds[i]!='torso' or not (pit-.045<abs(x)<pit+.03 and z>shoulder-.11) or not adj[i]: continue
             w={k:f*.6 for k,f in weights[i].items()}
             for j in adj[i]:
@@ -160,6 +217,7 @@ def rig(body, name, height):
         for bone,value in top:
             if value>0: groups[bone].add([i],value/total,'REPLACE')
     body.parent=arm; mod=body.modifiers.new('Humanoid skin','ARMATURE');mod.object=arm
+    RIG_NOTES[name]={s:{k:round(v,4) for k,v in L.items() if isinstance(v,float)} for s,L in arms.items()}
     return arm
 
 def dog_rig(body):
@@ -296,9 +354,14 @@ def render(name, meshes, suffix='-prepared', view=None):
     scene.render.filepath=str(REPORT/(name+suffix+'.png'));bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(camera,do_unlink=True)
 
+# Usage: python prepare_meshy_expansion.py [ids...] [--maps]
+# The PBR maps are copied/packed only when missing (or with --maps): re-encoding them would churn the
+# imported textures when only a rig changes.
+# --dry: rig and render the acceptance poses (Reports/.../<id>-rig-check*.png) without exporting anything.
+NAMES=[a for a in sys.argv[1:] if not a.startswith('--')];MAPS='--maps' in sys.argv;DRY='--dry' in sys.argv
 reports=[]
 for name,match,size,budget in SPECS:
-    if len(sys.argv)>1 and name not in sys.argv[1:]: continue
+    if NAMES and name not in NAMES: continue
     print('PREPARE',name,flush=True)
     source=next((ROOT/'ArtSource/MeshyExpansion').rglob('*'+match+'*.fbx'))
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -323,14 +386,16 @@ for name,match,size,budget in SPECS:
             mod.use_collapse_triangulate=True;bpy.ops.object.modifier_apply(modifier=mod.name)
         for p in o.data.polygons:p.use_smooth=True
     out=OUT/name;out.mkdir(parents=True,exist_ok=True)
-    if name!='cottage':
-        for kind,suffix in [('basecolor',''),('normal','_normal'),('roughness','_roughness'),('metallic','_metallic')]:
-            shutil.copy2(source.with_name(source.stem+suffix+'.png'),out/(name+'_'+kind+'.png'))
-        metal=bpy.data.images.load(str(out/(name+'_metallic.png')));rough=bpy.data.images.load(str(out/(name+'_roughness.png')))
-        metal.colorspace_settings.name=rough.colorspace_settings.name='Non-Color'
-        pixels=np.asarray(metal.pixels[:],dtype=np.float32).reshape(-1,4);pixels[:,3]=1-np.asarray(rough.pixels[:],dtype=np.float32).reshape(-1,4)[:,0]
-        packed=bpy.data.images.new('Metallic smoothness',*metal.size,alpha=True);packed.colorspace_settings.name='Non-Color'
-        packed.pixels.foreach_set(pixels.ravel());packed.filepath_raw=str(out/(name+'_metallic_smoothness.png'));packed.file_format='PNG';packed.save()
+    if DRY and not budget: pass
+    elif name!='cottage':
+        if MAPS or not (out/(name+'_metallic_smoothness.png')).exists():
+            for kind,suffix in [('basecolor',''),('normal','_normal'),('roughness','_roughness'),('metallic','_metallic')]:
+                shutil.copy2(source.with_name(source.stem+suffix+'.png'),out/(name+'_'+kind+'.png'))
+            metal=bpy.data.images.load(str(out/(name+'_metallic.png')));rough=bpy.data.images.load(str(out/(name+'_roughness.png')))
+            metal.colorspace_settings.name=rough.colorspace_settings.name='Non-Color'
+            pixels=np.asarray(metal.pixels[:],dtype=np.float32).reshape(-1,4);pixels[:,3]=1-np.asarray(rough.pixels[:],dtype=np.float32).reshape(-1,4)[:,0]
+            packed=bpy.data.images.new('Metallic smoothness',*metal.size,alpha=True);packed.colorspace_settings.name='Non-Color'
+            packed.pixels.foreach_set(pixels.ravel());packed.filepath_raw=str(out/(name+'_metallic_smoothness.png'));packed.file_format='PNG';packed.save()
         for o in meshes:
             if not o.name.startswith('Wheel_'):o.name=name+'_OriginalMesh'
             o.data.materials[0].name=name+'_Original'
@@ -362,9 +427,11 @@ for name,match,size,budget in SPECS:
     for o in meshes:o.select_set(True)
     if arm:arm.select_set(True)
     bpy.context.view_layer.objects.active=arm or meshes[0]
-    bpy.ops.export_scene.fbx(filepath=str(out/(name+'.fbx')),use_selection=True,axis_forward='-Z',axis_up='Y',apply_scale_options='FBX_SCALE_UNITS',mesh_smooth_type='OFF',add_leaf_bones=False,object_types={'MESH','ARMATURE'},use_mesh_modifiers=False,use_armature_deform_only=True,bake_anim=False,path_mode='STRIP',primary_bone_axis='Y',secondary_bone_axis='X')
+    if not DRY: bpy.ops.export_scene.fbx(filepath=str(out/(name+'.fbx')),use_selection=True,axis_forward='-Z',axis_up='Y',apply_scale_options='FBX_SCALE_UNITS',mesh_smooth_type='OFF',add_leaf_bones=False,object_types={'MESH','ARMATURE'},use_mesh_modifiers=False,use_armature_deform_only=True,bake_anim=False,path_mode='STRIP',primary_bone_axis='Y',secondary_bone_axis='X')
     row={'id':name,'source':str(source.relative_to(ROOT)),'source_triangles':initial,'game_triangles':sum(len(o.data.polygons) for o in meshes),'bones':len(arm.data.bones) if arm else 0,'meshes':[o.name for o in meshes],'temporary_colors':name=='cottage'}
-    reports.append(row);(REPORT/(name+'-manifest.json')).write_text(json.dumps(row,indent=2))
+    if name in RIG_NOTES: row['arm_landmarks']=RIG_NOTES[name]; print('ARMS',name,json.dumps(RIG_NOTES[name]),flush=True)
+    reports.append(row)
+    if not DRY: (REPORT/(name+'-manifest.json')).write_text(json.dumps(row,indent=2))
     if not budget:
         # Review deformations in a relaxed pose, after exporting the T-pose bind.
         for side,sign in [('Left',-1),('Right',1)]:
@@ -381,6 +448,7 @@ for name,match,size,budget in SPECS:
             bone=arm.pose.bones[side+'LowerArm'];matrix=bone.matrix.copy()
             location=matrix.translation.copy();matrix=Matrix.Rotation(math.radians(25),4,Vector((1,0,0)))@matrix;matrix.translation=location;bone.matrix=matrix
         bpy.context.view_layer.update()
-    render(name,meshes)
-    if not budget: render(name,meshes,'-prepared-side',(2.6,3.2,.35))
+    tag='-rig-check' if DRY else '-prepared'
+    render(name,meshes,tag)
+    if not budget: render(name,meshes,tag+'-side',(2.6,3.2,.35))
     print('READY',json.dumps(row),flush=True)

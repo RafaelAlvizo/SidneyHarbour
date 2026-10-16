@@ -1,0 +1,355 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Decorate mode's screen (Update 2.0), built once and reused: a header where the clock usually sits
+    /// (which home, its cozy stars), "Done", a small controls card that changes with what you're doing, the
+    /// bottom tray (room tabs, a pooled tile per piece with what you own or what it costs, paint swatches), an
+    /// action bar while a piece is in hand, and soft labels that follow the piece (why it doesn't fit, what you're
+    /// pointing at).  The labels never take the mouse, so they can't steal a click from the room.</summary>
+    public class SidDecorUI
+    {
+        public static readonly string[] Groups = { "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc", "paint" };
+        static readonly string[] GroupNames = { "Beds", "Seating", "Tables", "Storage", "Lighting", "Plants", "Wall decor", "Rugs", "Kitchen & bath", "Misc", "Paint" };
+        static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.95f), Muted = SidUI.Hex("#C9B8A6"), CreamLip = new Color(0.88f, 0.8f, 0.7f, 1);
+
+        class Tab { public string group; public Image lip, face, dot; public Text label; }
+        class Tile { public SidItem item; public GameObject go; public Image tag; public Text tagText; }
+        class Swatch { public bool walls; public Color c; public GameObject go; public Image ring; }
+        class Row { public GameObject go; public Image cap; public Text keys, text; }
+
+        readonly SidDecor decor;
+        RectTransform root, content, controls, actionBar, reason, hoverTag;
+        Text homeLabel, cozyStars, cozyNote, reasonText, hoverText, emptyNote, controlsTitle;
+        Image cozyFill;
+        readonly List<Tab> tabs = new List<Tab>();
+        readonly List<Tile> tiles = new List<Tile>();
+        readonly List<Swatch> swatches = new List<Swatch>();
+        readonly List<GameObject> paintHeads = new List<GameObject>();
+        readonly List<Row> rows = new List<Row>();
+        readonly List<Tile> order = new List<Tile>();
+        string group = "seating", state;
+        SidHomeContext home;
+
+        public SidDecorUI(SidDecor d) { decor = d; Build(); }
+        public bool Visible => root && root.gameObject.activeSelf;
+        public string Group => group;
+
+        // ------------------------------------------------------------ building (once)
+        void Build()
+        {
+            root = SidUI.New("Decorate UI", SidUI.RootRT); root.Fill();
+            // header: where the clock sits in play (the HUD hides the clock, the minimap and the goal while decorating)
+            var head = SidUI.Panel(root, Card, SidUI.RoundLg, "Header", true);
+            var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, 128));
+            var kicker = SidUI.Label(hr, "DECORATING", 17, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
+            kicker.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -42), new Vector2(-20, -14));
+            homeLabel = SidUI.Label(hr, "", 32, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
+            homeLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -84), new Vector2(-20, -38));
+            homeLabel.resizeTextForBestFit = true; homeLabel.resizeTextMinSize = 20; homeLabel.resizeTextMaxSize = homeLabel.fontSize;
+            cozyStars = SidUI.Label(hr, "", 24, SidUI.Heavy, SidUI.Gold, TextAnchor.MiddleLeft);
+            cozyStars.rectTransform.At(new Vector2(0, 0), new Vector2(26, 12), new Vector2(150, 34));
+            var barBg = SidUI.Panel(hr, new Color(0, 0, 0, 0.08f), SidUI.Pill, "Cozy bar"); barBg.raycastTarget = false;
+            ((RectTransform)barBg.transform).At(new Vector2(0, 0), new Vector2(180, 22), new Vector2(120, 14));
+            cozyFill = SidUI.Panel(barBg.transform, SidUI.Gold, SidUI.Pill, "Fill"); cozyFill.raycastTarget = false;
+            var fr = (RectTransform)cozyFill.transform; fr.anchorMin = Vector2.zero; fr.anchorMax = new Vector2(0, 1); fr.offsetMin = fr.offsetMax = Vector2.zero;
+            cozyNote = SidUI.Label(hr, "", 18, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleLeft);
+            cozyNote.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(312, 10), new Vector2(-16, 46));
+            cozyNote.resizeTextForBestFit = true; cozyNote.resizeTextMinSize = 13; cozyNote.resizeTextMaxSize = cozyNote.fontSize;
+
+            // Done (where the minimap sits in play)
+            var done = SidUI.Button(root, "Done  ·  H", decor.Finish, SidUI.Style.Primary, 26, 230, 70);
+            ((RectTransform)done.transform).At(new Vector2(1, 1), new Vector2(-40, -34), new Vector2(230, 70));
+
+            // controls card (what the keys do right now)
+            var cc = SidUI.Panel(root, Card, SidUI.RoundLg, "Controls", true);
+            controls = ((RectTransform)cc.transform).At(new Vector2(1, 1), new Vector2(-40, -128), new Vector2(420, 100));
+            var v = cc.gameObject.AddComponent<VerticalLayoutGroup>(); v.padding = new RectOffset(24, 20, 18, 20); v.spacing = 8;
+            v.childControlWidth = true; v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+            var fit = cc.gameObject.AddComponent<ContentSizeFitter>(); fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            cc.transform.GetChild(0).gameObject.AddComponent<LayoutElement>().ignoreLayout = true;     // the drop shadow is not a row
+            controlsTitle = SidUI.Label(controls, "", 19, SidUI.Heavy, SidUI.Sage, TextAnchor.MiddleLeft);
+            controlsTitle.rectTransform.Size(0, 30);
+            for (int i = 0; i < 8; i++)
+            {
+                var row = SidUI.HStack(controls, 12);
+                var cap = SidUI.KeyBadge(row, "E", 18);
+                var keys = cap.GetComponentInChildren<Text>();
+                var text = SidUI.Label(row, "", 20, SidUI.Body, SidUI.InkSoft); text.rectTransform.Flex();
+                row.Size(0, 34);
+                rows.Add(new Row { go = row.gameObject, cap = cap, keys = keys, text = text });
+            }
+
+            // the tray
+            var tray = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.97f), SidUI.RoundLg, "Tray", true);
+            var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, 300));
+            var tabRow = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleLeft);
+            tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22, -12));
+            for (int i = 0; i < Groups.Length; i++)
+            {
+                string g = Groups[i];
+                var b = SidUI.Button(tabRow, GroupNames[i], () => { SetGroup(g); }, SidUI.Style.Secondary, 19, GroupNames[i].Length * 11 + 44, 50);
+                var t = new Tab { group = g, lip = b.GetComponent<Image>(), face = (Image)b.targetGraphic, label = b.GetComponentInChildren<Text>() };
+                t.dot = SidUI.Icon(t.face.transform, SidUI.Circle, SidUI.Sage, 12);
+                ((RectTransform)t.dot.transform).At(new Vector2(1, 1), new Vector2(-9, -7), new Vector2(12, 12));
+                tabs.Add(t);
+            }
+            var view = SidUI.Scroll(tr, out content, false);
+            view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
+            content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
+            content.offsetMin = content.offsetMax = Vector2.zero;
+            var h = content.gameObject.AddComponent<HorizontalLayoutGroup>(); h.spacing = 12; h.padding = new RectOffset(4, 4, 4, 4);
+            h.childControlWidth = false; h.childControlHeight = false; h.childForceExpandHeight = false; h.childForceExpandWidth = false; h.childAlignment = TextAnchor.MiddleLeft;
+            SidUI.Fit(content, false);
+            emptyNote = SidUI.Label(view, "", 22, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter);
+            emptyNote.rectTransform.Fill(30);
+
+            // one tile per piece that has a model (pooled: refreshed, never rebuilt)
+            foreach (var it in SidCatalog.Items.Values)
+            {
+                if (!it.furniture || !SidHome.I || !SidHome.I.Prefab(it.id)) continue;
+                var item = it;
+                var b = SidUI.Button(content, "", () => decor.Choose(item), SidUI.Style.Tile, 18, 0, 0);
+                var br = (RectTransform)b.transform; br.sizeDelta = new Vector2(150, 178);
+                var ic = SidUI.Icon(br, SidUI.ItemIcon(it.id), Color.white, 96);
+                ((RectTransform)ic.transform).At(new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(96, 96));
+                var n = SidUI.Label(br, it.name, 16, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
+                n.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(8, 40), new Vector2(-8, 80));
+                n.resizeTextForBestFit = true; n.resizeTextMinSize = 12; n.resizeTextMaxSize = n.fontSize; n.verticalOverflow = VerticalWrapMode.Truncate;
+                var tag = SidUI.Panel(br, SidUI.Sage, SidUI.Pill, "Tag"); tag.raycastTarget = false;
+                ((RectTransform)tag.transform).Place(new Vector2(0.08f, 0), new Vector2(0.92f, 0), new Vector2(0, 9), new Vector2(0, 37));
+                var tt = SidUI.Label(tag.transform, "", 16, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); tt.rectTransform.Fill();
+                tiles.Add(new Tile { item = it, go = b.gameObject, tag = tag, tagText = tt });
+            }
+            // paint: a heading and a row of swatches each for the walls and the floor
+            void PaintRow(string label, Color[] cols, bool walls)
+            {
+                var hd = SidUI.Panel(content, new Color(1, 1, 1, 0), null, "Paint " + label); hd.raycastTarget = false;
+                ((RectTransform)hd.transform).sizeDelta = new Vector2(104, 178);
+                var l = SidUI.Label(hd.transform, label, 22, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleCenter); l.rectTransform.Fill();
+                paintHeads.Add(hd.gameObject);
+                foreach (var c in cols)
+                {
+                    var col = c;
+                    var b = SidUI.Button(content, "", () => decor.Paint(col, walls), SidUI.Style.Tile, 18, 0, 0);
+                    ((RectTransform)b.transform).sizeDelta = new Vector2(100, 178);
+                    var ring = SidUI.Icon(b.transform, SidUI.Ring, SidUI.Sage, 86); ((RectTransform)ring.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(86, 86));
+                    var sw = SidUI.Icon(b.transform, SidUI.Circle, col, 66); ((RectTransform)sw.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 4), new Vector2(66, 66));
+                    sw.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.16f);
+                    swatches.Add(new Swatch { walls = walls, c = col, go = b.gameObject, ring = ring });
+                }
+            }
+            PaintRow("Walls", SidHome.WallPaints, true);
+            PaintRow("Floor", SidHome.FloorPaints, false);
+
+            // action bar while a piece is in hand (fixed above the tray, so it never runs away from the mouse)
+            actionBar = SidUI.HStack(root, 12, 0, TextAnchor.MiddleCenter);
+            actionBar.At(new Vector2(0.5f, 0), new Vector2(0, 318), new Vector2(720, 62));
+            SidUI.Button(actionBar, "Rotate  ·  R", decor.RotateHeld, SidUI.Style.Secondary, 21, 210, 58);
+            SidUI.Button(actionBar, "Put away  ·  Del", decor.PutAwayHeld, SidUI.Style.Secondary, 21, 230, 58);
+            SidUI.Button(actionBar, "Cancel  ·  Esc", decor.CancelHeld, SidUI.Style.Ghost, 21, 200, 58);
+            actionBar.gameObject.SetActive(false);
+
+            // soft labels that follow the piece (never take the mouse)
+            reason = Floating("Reason", SidUI.Hex("#FDE6E0"), out reasonText, SidUI.Hex("#B5503C"));
+            hoverTag = Floating("Hover", Card, out hoverText, SidUI.Ink);
+            root.gameObject.SetActive(false);
+        }
+
+        RectTransform Floating(string name, Color bg, out Text text, Color ink)
+        {
+            var p = SidUI.Panel(root, bg, SidUI.Pill, name, true); p.raycastTarget = false;
+            foreach (var g in p.GetComponentsInChildren<Graphic>()) g.raycastTarget = false;
+            var r = (RectTransform)p.transform; r.anchorMin = r.anchorMax = new Vector2(0.5f, 0.5f); r.pivot = new Vector2(0.5f, 0); r.sizeDelta = new Vector2(360, 50);
+            text = SidUI.Label(r, "", 21, SidUI.Bold, ink, TextAnchor.MiddleCenter); text.rectTransform.Fill(); text.rectTransform.offsetMin = new Vector2(20, 0); text.rectTransform.offsetMax = new Vector2(-20, 0);
+            r.gameObject.SetActive(false);
+            return r;
+        }
+
+        // ------------------------------------------------------------ showing
+        public void Show(SidHomeContext h)
+        {
+            home = h; state = null;
+            root.gameObject.SetActive(true); root.SetAsLastSibling();
+            homeLabel.text = h != null && !string.IsNullOrEmpty(h.label) ? h.label : "Your home";
+            // start on the tab of something waiting in the bag, else seating
+            var s = SidSave.State; string first = null;
+            foreach (var t in tiles) if (s.Count(t.item.id) > 0) { first = t.item.group; break; }
+            SetGroup(first ?? (group == "paint" ? "seating" : group));
+            actionBar.gameObject.SetActive(false); reason.gameObject.SetActive(false); hoverTag.gameObject.SetActive(false);
+        }
+        public void Hide() { if (root) root.gameObject.SetActive(false); home = null; }
+
+        public void SetGroup(string g)
+        {
+            group = System.Array.IndexOf(Groups, g) >= 0 ? g : "seating";
+            foreach (var t in tabs)
+            {
+                bool on = t.group == group;
+                t.lip.color = on ? SidUI.SageDark : CreamLip; t.face.color = on ? SidUI.Sage : SidUI.Cream; t.label.color = on ? Color.white : SidUI.Ink;
+            }
+            content.anchoredPosition = Vector2.zero;
+            Refresh();
+        }
+
+        static int Discount()
+        {
+            var keeper = SidCast.ForShop("furniture");
+            return keeper != null && SidSave.State.Friend(keeper.id).Hearts >= 4 ? 10 : 0;
+        }
+        /// <summary>What a piece costs here: the same friend price Woods &amp; Co. gives you.</summary>
+        public static int Price(SidItem it) => Mathf.RoundToInt(it.price * (100 - Discount()) / 100f);
+        public static string KeeperName => SidCast.ForShop("furniture")?.first;
+
+        /// <summary>Counts, prices, what's visible on this tab, the paint marks and the cozy stars.</summary>
+        public void Refresh()
+        {
+            if (!root) return;
+            var s = SidSave.State; bool paint = group == "paint";
+            order.Clear();
+            int disc = Discount();
+            foreach (var t in tiles)
+            {
+                int owned = s.Count(t.item.id);
+                bool show = !paint && t.item.group == group && (owned > 0 || t.item.price > 0);
+                t.go.SetActive(show);
+                if (!show) continue;
+                order.Add(t);
+                int price = Mathf.RoundToInt(t.item.price * (100 - disc) / 100f);
+                if (owned > 0) { t.tag.color = SidUI.Sage; t.tagText.text = owned > 1 ? "Place  ×" + owned : "Place"; }
+                else { t.tag.color = s.coins >= price ? SidUI.Gold : Muted; t.tagText.text = price + " coins"; }
+            }
+            // what you own first, then by price
+            order.Sort((a, b) =>
+            {
+                int oa = s.Count(a.item.id) > 0 ? 0 : 1, ob = s.Count(b.item.id) > 0 ? 0 : 1;
+                return oa != ob ? oa - ob : a.item.price != b.item.price ? a.item.price - b.item.price : string.CompareOrdinal(a.item.id, b.item.id);
+            });
+            for (int i = 0; i < order.Count; i++) order[i].go.transform.SetSiblingIndex(i);
+            foreach (var h in paintHeads) h.SetActive(paint);
+            var wall = home != null && home.getWallTint != null ? home.getWallTint() : Color.white;
+            var floor = home != null && home.getFloorTint != null ? home.getFloorTint() : Color.white;
+            foreach (var sw in swatches)
+            {
+                sw.go.SetActive(paint);
+                sw.ring.enabled = paint && Close(sw.c, sw.walls ? wall : floor);
+            }
+            if (paint) { paintHeads[0].transform.SetSiblingIndex(order.Count); int k = order.Count + 1; foreach (var sw in swatches) { if (!sw.walls) continue; sw.go.transform.SetSiblingIndex(k++); } paintHeads[1].transform.SetSiblingIndex(k++); foreach (var sw in swatches) if (!sw.walls) sw.go.transform.SetSiblingIndex(k++); }
+            emptyNote.gameObject.SetActive(!paint && order.Count == 0);
+            if (!paint && order.Count == 0) emptyNote.text = group == "kitchen_bath"
+                ? "Your kitchen pieces are all in place. Click one in the room to move it."
+                : "Everything for this tab is already in your home. Click a piece in the room to move it.";
+            foreach (var t in tabs)
+            {
+                bool any = false;
+                if (t.group != "paint") foreach (var tl in tiles) if (tl.item.group == t.group && s.Count(tl.item.id) > 0) { any = true; break; }
+                t.dot.enabled = any;
+            }
+            Cozy();
+        }
+        static bool Close(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.02f;
+
+        void Cozy()
+        {
+            if (home == null) return;
+            int gain = SidHome.CozyGain(home), stars = SidHome.StarsFor(gain), max = SidHome.Stars.Length;
+            cozyStars.text = new string('★', stars) + "<color=#D8CBB8>" + new string('★', max - stars) + "</color>";
+            float prev = stars > 0 ? SidHome.Stars[stars - 1] : 0, next = stars < max ? SidHome.Stars[stars] : prev;
+            ((RectTransform)cozyFill.transform).anchorMax = new Vector2(stars >= max ? 1 : Mathf.Clamp01((gain - prev) / Mathf.Max(1, next - prev)), 1);
+            cozyNote.text = stars >= max ? "Perfectly cozy!" : stars == 0 && gain == 0 ? "Add your own touches to earn stars" : "Cozy  ·  " + Mathf.CeilToInt(next - gain) + " to the next star";
+        }
+
+        // ------------------------------------------------------------ controls card
+        /// <summary>The controls card for a state: browse, hover, floor, rug, wall, surface.</summary>
+        public void SetState(string st)
+        {
+            if (st == state) return;
+            state = st;
+            int n = 0;
+            void R(string keys, string text)
+            {
+                var r = rows[n++]; r.go.SetActive(true);
+                r.keys.text = keys; r.text.text = text;
+                ((RectTransform)r.cap.transform).Size(Mathf.Max(36, 16 + keys.Length * 11), 32);
+            }
+            switch (st)
+            {
+                case "floor": case "rug": case "surface": case "wall":
+                    controlsTitle.text = st == "wall" ? "HANGING IT" : st == "surface" ? "SETTING IT ON A TOP" : st == "rug" ? "LAYING THE RUG" : "PLACING IT";
+                    R("Click", st == "wall" ? "Hang it here" : "Set it down here");
+                    if (st == "wall") R("Move", "Slide it along any wall");
+                    else if (st == "surface") R("Move", "Over a table, shelf or counter");
+                    else R("R · Wheel", "Turn it (Shift + R the other way)");
+                    R("Ctrl", st == "wall" ? "Fine: 5 cm steps, choose the height" : "Fine: 5 cm and 15° steps");
+                    if (st == "surface") R("R · Wheel", "Turn it");
+                    R("Delete", "Put it away in your bag");
+                    R("Esc", "Cancel (it goes back)");
+                    R("Right-drag", "Turn the view");
+                    break;
+                case "hover":
+                    controlsTitle.text = "MOVING THINGS";
+                    R("Click", "Pick it up to move or turn it");
+                    R("Delete", "Put it away in your bag");
+                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("H · Esc", "Done decorating");
+                    break;
+                default:
+                    controlsTitle.text = "DECORATING";
+                    R("Click", "Pick a piece up, or choose one below");
+                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("W A S D", "Look around the house");
+                    R("Wheel", "Zoom  ·  Tab: from above");
+                    R("H · Esc", "Done decorating");
+                    break;
+            }
+            for (int i = n; i < rows.Count; i++) rows[i].go.SetActive(false);
+            actionBar.gameObject.SetActive(st == "floor" || st == "rug" || st == "surface" || st == "wall");
+        }
+
+        // ------------------------------------------------------------ labels that follow the piece
+        /// <summary>Per frame: the reason a pose doesn't work (null hides it) near the piece, and the name of the
+        /// piece under the cursor.  Allocation-free (text only changes when the reason does).</summary>
+        public void Follow(Camera cam, bool holding, Vector3 heldTop, string why, bool hovering, Vector3 hoverTop, string hoverLine)
+        {
+            Place(reason, reasonText, cam, holding && why != null, heldTop, why);
+            Place(hoverTag, hoverText, cam, !holding && hovering, hoverTop, hoverLine);
+        }
+        void Place(RectTransform r, Text t, Camera cam, bool show, Vector3 world, string text)
+        {
+            if (show && cam)
+            {
+                var sp = cam.WorldToScreenPoint(world);
+                show = sp.z > 0;
+                if (show)
+                {
+                    RectTransformUtility.ScreenPointToLocalPointInRectangle(root, sp, null, out var lp);
+                    // keep it on screen and clear of the tray
+                    var half = root.rect.size * 0.5f;
+                    lp.x = Mathf.Clamp(lp.x, -half.x + 220, half.x - 220); lp.y = Mathf.Clamp(lp.y, -half.y + 330, half.y - 120);
+                    r.anchoredPosition = lp;
+                    if (t.text != text)
+                    {
+                        t.text = text;
+                        r.sizeDelta = new Vector2(Mathf.Clamp(60 + text.Length * 11.5f, 200, 640), 50);
+                    }
+                }
+            }
+            if (r.gameObject.activeSelf != show) r.gameObject.SetActive(show);
+        }
+
+        /// <summary>A little nudge on the reason label when a click was refused.</summary>
+        public System.Collections.IEnumerator Nudge()
+        {
+            var r = reason;
+            for (float t = 0; t < 0.35f && r; t += Time.unscaledDeltaTime)
+            {
+                float a = Mathf.Exp(-t * 10) * Mathf.Sin(t * 60) * 0.08f;
+                r.localScale = new Vector3(1 + a, 1 + a, 1);
+                yield return null;
+            }
+            if (r) r.localScale = Vector3.one;
+        }
+    }
+}

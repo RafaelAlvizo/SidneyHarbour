@@ -18,6 +18,22 @@ namespace SidneyHarbor.Game
         public float lookWeight;
         float lookBlend, speedSmoothed;
 
+        /// <summary>Update 2.0, neighbours and townsfolk only (set by SidneyNpcAnimation on NPC prefabs; the player's
+        /// bodies keep it off, so nothing below changes them). Their controller plants the feet with foot IK, and the
+        /// standing height is measured per body for the NPC idle and walk (clips grounded on the feet) instead of
+        /// <see cref="standingHeightOffset"/>, which stays the value for the shared controller.</summary>
+        public bool npc;
+        /// <summary>NPC hip lift standing / walking (blended by speed), the hand-to-body calibration and the sole-to-ankle
+        /// height used by <see cref="SidNpcMotor"/> diagnostics. All measured by SidneyNpcAnimation.Install.</summary>
+        public float npcStandOffset, npcWalkOffset, npcHalfWidth, npcAnkle;
+        /// <summary>Where the real ground is relative to the navmesh under an NPC (set by SidNpcMotor near the player).</summary>
+        [System.NonSerialized] public float groundOffset;
+        /// <summary>Tag of the NPC controller's states that play clips grounded on the feet (locomotion, turning, stopping,
+        /// starting): the NPC heights apply there; elsewhere the clips are the shared ones at their original height.</summary>
+        public const string NpcFeetTag = "NpcFeet";
+        static readonly int NpcFeetId = Animator.StringToHash(NpcFeetTag);
+        bool footGoalsSet;
+
         static readonly int SpeedId = Animator.StringToHash("Speed"), SitId = Animator.StringToHash("Sitting"), TalkId = Animator.StringToHash("Talking"),
             KneelId = Animator.StringToHash("Kneel"), DanceId = Animator.StringToHash("Dance"), ActId = Animator.StringToHash("Act"), ActNumId = Animator.StringToHash("ActId"),
             SwimId = Animator.StringToHash("Swim"), JumpId = Animator.StringToHash("Jump"), GroundedId = Animator.StringToHash("Grounded"), DownId = Animator.StringToHash("Down");
@@ -106,6 +122,28 @@ namespace SidneyHarbor.Game
             umbrellaBlend = Mathf.MoveTowards(umbrellaBlend, want, Time.deltaTime * 2.5f);
             if (umbrellaBlend > 0.001f && !umbrella) BuildUmbrella();
             if (umbrella && umbrella.activeSelf != umbrellaBlend > 0.001f) umbrella.SetActive(umbrellaBlend > 0.001f);
+            if (npc) NpcUpperLayer();
+        }
+
+        /// <summary>NPC controller only: its upper-body layer (talking hands, waves) gives way while a hand is held by IK
+        /// (the umbrella, a snack), so the hand stays on the handle instead of gesturing through it.</summary>
+        void NpcUpperLayer()
+        {
+            if (!animator || animator.layerCount < 2) return;
+            float w = animator.GetLayerWeight(1), want = umbrellaBlend > 0.001f || eating ? 0 : 1;
+            if (w != want) animator.SetLayerWeight(1, Mathf.MoveTowards(w, want, Time.deltaTime * 4));
+        }
+
+        /// <summary>NPC hip lift: the measured standing / walking heights in the feet-grounded states, the shared
+        /// controller's <see cref="standingHeightOffset"/> in the states that play the shared clips at their original
+        /// height, blended across a transition as the pose itself blends; plus the real ground under the navmesh.</summary>
+        float NpcHeight()
+        {
+            float feet = animator.GetCurrentAnimatorStateInfo(0).tagHash == NpcFeetId ? 1 : 0;
+            if (animator.IsInTransition(0))
+                feet = Mathf.Lerp(feet, animator.GetNextAnimatorStateInfo(0).tagHash == NpcFeetId ? 1 : 0, animator.GetAnimatorTransitionInfo(0).normalizedTime);
+            float grounded = Mathf.Lerp(npcStandOffset, npcWalkOffset, Mathf.Clamp01(speedSmoothed / SidStride.WalkParam));
+            return Mathf.Lerp(standingHeightOffset, grounded, feet) + groundOffset;
         }
 
         void TickBlink()
@@ -166,7 +204,7 @@ namespace SidneyHarbor.Game
             // the animator rewrites the hips every frame it runs; when it is culled it doesn't, so keep the clean pose apart
             if (!hipsKnown || hips.localPosition != writtenHips) rawHips = hips.localPosition;
             hipsKnown = true;
-            Vector3 want = Vector3.up * standingHeightOffset;
+            Vector3 want = Vector3.up * (npc ? NpcHeight() : standingHeightOffset);
             if (seatPoint && Sitting)
             {
                 var raw = hips.parent ? hips.parent.TransformPoint(rawHips) : rawHips;
@@ -221,11 +259,18 @@ namespace SidneyHarbor.Game
                     var p = seatPoint.position - fwd * 0.14f * s + right * side * 0.24f * s + Vector3.up * 0.04f - seatOffset;
                     animator.SetIKPositionWeight(goal, 0.75f); animator.SetIKPosition(goal, p);
                 }
+                footGoalsSet = true;
             }
             else
             {
-                animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0);
-                animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0);
+                // an NPC keeps its state's own foot IK (the NPC controller plants the feet); only the goals a grass sit
+                // set are cleared, once
+                if (!npc || footGoalsSet)
+                {
+                    animator.SetIKPositionWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKPositionWeight(AvatarIKGoal.RightFoot, 0);
+                    animator.SetIKRotationWeight(AvatarIKGoal.LeftFoot, 0); animator.SetIKRotationWeight(AvatarIKGoal.RightFoot, 0);
+                    footGoalsSet = false;
+                }
                 animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0);
                 if (!eating) animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0);
             }

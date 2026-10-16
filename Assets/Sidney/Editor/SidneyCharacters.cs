@@ -295,6 +295,9 @@ namespace SidneyHarbor.EditorTools
                 anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 var ch = go.GetComponent<SidCharacter>() ?? go.AddComponent<SidCharacter>();
                 ch.castId = id; ch.displayName = names.TryGetValue(id, out var n) ? n : id; ch.animator = anim;
+                // Update 2.0: a neighbour / townsperson keeps the NPC controller and grounding SidneyNpcAnimation gave it
+                // (never the heroes or the player, which stay on the shared controller above)
+                SidneyNpcAnimation.CarryOver(PrefabDir + "/" + id + ".prefab", id, anim, ch);
                 SidneyCharacterPolish.AddBlinkShapes(go, id);
                 foreach (var smr in go.GetComponentsInChildren<SkinnedMeshRenderer>()) { smr.updateWhenOffscreen = false; smr.quality = SkinQuality.Bone4; smr.skinnedMotionVectors = false; }
                 // v0.10: the smooth (subdivided) body up close, the plain one (<name>_LOD1) further off, culled when tiny

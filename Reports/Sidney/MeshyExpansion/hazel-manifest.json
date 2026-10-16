@@ -7,5 +7,33 @@
   "meshes": [
     "hazel_OriginalMesh"
   ],
-  "temporary_colors": false
+  "temporary_colors": false,
+  "arm_landmarks": {
+    "Left": {
+      "pit": 0.1327,
+      "elbow": 0.2177,
+      "wrist": 0.3027,
+      "tip": 0.4107,
+      "ay": 0.0053,
+      "by": 0.0,
+      "az": 0.5336,
+      "bz": 0.0,
+      "tilt": 2.121,
+      "r0": 0.0433,
+      "re": 0.0433
+    },
+    "Right": {
+      "pit": 0.1321,
+      "elbow": 0.2171,
+      "wrist": 0.3021,
+      "tip": 0.4107,
+      "ay": 0.0052,
+      "by": 0.0,
+      "az": 0.534,
+      "bz": 0.0,
+      "tilt": 1.3313,
+      "r0": 0.0431,
+      "re": 0.0422
+    }
+  }
 }

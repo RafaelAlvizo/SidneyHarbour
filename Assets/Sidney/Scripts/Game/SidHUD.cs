@@ -11,7 +11,8 @@ namespace SidneyHarbor.Game
     public class SidHUD : MonoBehaviour
     {
         public static SidHUD I;
-        RectTransform root, goalCard;
+        RectTransform root, goalCard, clockCard, decorChip;
+        bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
         Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
         RectTransform promptKeyRT;
@@ -36,7 +37,7 @@ namespace SidneyHarbor.Game
             root = (RectTransform)transform; root.Fill();
             // clock card (top-left)
             var card = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.92f), SidUI.RoundLg, "Clock", true);
-            ((RectTransform)card.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(330, 128));
+            clockCard = ((RectTransform)card.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(330, 128));
             clock = SidUI.Label(card.transform, "8:30 am", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             ((RectTransform)clock.transform).Place(Vector2.zero, Vector2.one, new Vector2(26, 0), new Vector2(-80, -14));
             dayLine = SidUI.Label(card.transform, "Monday · Spring 1", 21, SidUI.Bold, SidUI.InkSoft, TextAnchor.LowerLeft);
@@ -49,6 +50,14 @@ namespace SidneyHarbor.Game
             var ci = SidUI.Icon(coinCard.transform, SidUI.Circle, SidUI.Gold, 30); ((RectTransform)ci.transform).At(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(30, 30));
             coins = SidUI.Label(coinCard.transform, "150", 28, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
             ((RectTransform)coins.transform).Place(Vector2.zero, Vector2.one, new Vector2(58, 0), new Vector2(-10, 0));
+            // Update 2.0: "Decorate · H" while you're inside a home of yours (decorating had no visible way in)
+            var chip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.92f), SidUI.Pill, "Decorate chip", true);
+            decorChip = ((RectTransform)chip.transform).At(new Vector2(0, 1), new Vector2(32, -240), new Vector2(214, 56));
+            var chipKey = SidUI.KeyBadge(decorChip, "H", 20);
+            ((RectTransform)chipKey.transform).At(new Vector2(0, 0.5f), new Vector2(10, 0), new Vector2(40, 38));
+            var chipText = SidUI.Label(decorChip, "Decorate", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
+            chipText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(62, 0), new Vector2(-12, 0));
+            decorChip.gameObject.SetActive(false);
             // goal tracker (under the minimap, top-right)
             var goal = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.9f), SidUI.RoundLg, "Goal", true);
             var gr = ((RectTransform)goal.transform).At(new Vector2(1, 1), new Vector2(-32, -330), new Vector2(380, 120));
@@ -70,7 +79,7 @@ namespace SidneyHarbor.Game
             prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = prompt.fontSize;
             prompt.verticalOverflow = VerticalWrapMode.Truncate;
             // control hint (bottom-left)
-            hint = SidUI.Label(root, "WASD walk · Shift jog · E interact · C view · M map · B actions · 1–8 emotes · G sit · Esc menu", 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);
+            hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
             ((RectTransform)hint.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(34, 20), new Vector2(-34, 60));
             // toasts (top-centre)
@@ -119,13 +128,26 @@ namespace SidneyHarbor.Game
             LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, "taxi", SidUI.Hex("#E9A931"));
         }
 
-        void StorePin(SidStore st)
+        /// <summary>Minimap badge for a door you can go through.  Update 2.0: also for stores that appear
+        /// later (a house built on a claimed plot) — the HUD is built once, before they exist; pinning the
+        /// same store twice is harmless, and <see cref="UnpinStore"/> takes the badge away with the store.</summary>
+        public void StorePin(SidStore st)
         {
+            if (!st || !mapRT || storePins.ContainsKey(st)) return;
             bool shop = st.kind == SidStore.Kind.Shop || st.kind == SidStore.Kind.Counter;
             var badge = Resources.Load<Sprite>("Fx/T_Marker_" + (shop ? "Shop" : st.kind == SidStore.Kind.Home ? "Home" : "Apartment"));
             var pin = badge ? SidUI.Icon(mapRT, badge, Color.white, shop ? 30 : 22) : SidUI.Icon(mapRT, SidUI.Circle, SidStore.ColorOf(st.kind), shop ? 18 : 12);
             mapPins.Add(((RectTransform)pin.transform, st.DoorPosition));
+            storePins[st] = (RectTransform)pin.transform;
         }
+        public void UnpinStore(SidStore st)
+        {
+            if (!st || !storePins.TryGetValue(st, out var rt)) return;
+            storePins.Remove(st);
+            mapPins.RemoveAll(p => p.rt == rt);
+            if (rt) Destroy(rt.gameObject);
+        }
+        readonly Dictionary<SidStore, RectTransform> storePins = new Dictionary<SidStore, RectTransform>();
 
         /// <summary>A marker that follows something that moves (your car, your taxi).</summary>
         public void LivePin(System.Func<Transform> who, string icon, Color c)
@@ -238,7 +260,17 @@ namespace SidneyHarbor.Game
             var cc = fade.color; cc.a = to; fade.color = cc;
         }
 
-        public void SetVisible(bool v) { foreach (Transform c in root) if (c != fade.transform && c != toastBox) c.gameObject.SetActive(v); }
+        public void SetVisible(bool v) { shown = v; foreach (Transform c in root) if (c != fade.transform && c != toastBox) c.gameObject.SetActive(v); DecorPanels(); }
+
+        /// <summary>Decorating (Update 2.0) keeps the coins and the toasts but hides the clock and the goal (its own
+        /// header sits there) and the minimap (LateUpdate).</summary>
+        void DecorPanels()
+        {
+            decorating = SidDecor.Active;
+            clockCard.gameObject.SetActive(shown && !decorating);
+            goalCard.gameObject.SetActive(shown && !decorating);
+        }
+        bool decorating;
 
         void LateUpdate()
         {
@@ -269,6 +301,9 @@ namespace SidneyHarbor.Game
             else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  swim to a ledge and press Space to climb out"; keyText = "Space"; }
             SetPromptKey(keyText);
             hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play);
+            if (decorating != SidDecor.Active) DecorPanels();
+            bool chip = shown && !decorating && SidHome.CanDecorateHere;
+            if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
             var cam = Camera.main;
             UpdateTaxiTracker(cam);
             for (int i = barks.Count - 1; i >= 0; i--)
@@ -283,7 +318,7 @@ namespace SidneyHarbor.Game
             // minimap: map scrolls and rotates with the camera
             if (mapTex && SidPlayer.I)
             {
-                mapRoot.gameObject.SetActive(SidSave.Settings.showMinimap);
+                mapRoot.gameObject.SetActive(SidSave.Settings.showMinimap && !decorating);
                 var p = SidPlayer.I.transform.position;
                 float scale = 3.2f;   // pixels per metre at the minimap
                 mapRT.sizeDelta = new Vector2(mapWorld.width * scale, mapWorld.height * scale);

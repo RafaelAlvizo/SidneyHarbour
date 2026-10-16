@@ -11,13 +11,15 @@ namespace SidneyHarbor.Game
     /// Heads turn to look at you as you pass, and they wave back.  In the rain the umbrellas come
     /// out (folded away while they dance or eat).  Most go home after dark, but the night owls stay
     /// out for an evening stroll.  Rooftop residents (area set) keep to their roof garden.
-    /// <see cref="SidTownLife"/> nudges the ones near you into these moments so there's always life to see.</summary>
+    /// <see cref="SidTownLife"/> nudges the ones near you into these moments so there's always life to see.
+    /// How the body walks, turns, stops and faces people is <see cref="SidNpcMotor"/>'s job (Update 2.0).</summary>
     public class SidWalker : MonoBehaviour
     {
         public static readonly List<SidWalker> All = new List<SidWalker>();
         public static readonly List<Vector3> Spots = new List<Vector3>();
         public SidCharacter body;
         public NavMeshAgent agent;
+        [System.NonSerialized] public SidNpcMotor motor;
         public bool jogger;
         /// <summary>This body's walk / jog ground speed at normal playback, measured at build time (see SidStride).</summary>
         public float walkSpeed, jogSpeed;
@@ -65,6 +67,7 @@ namespace SidneyHarbor.Game
             rng = new System.Random(Mathf.RoundToInt(transform.position.x * 131 + transform.position.z * 17) ^ name.GetHashCode());
             if (!body) body = GetComponent<SidCharacter>();
             if (!agent) agent = GetComponent<NavMeshAgent>();
+            motor = GetComponent<SidNpcMotor>(); if (!motor) motor = gameObject.AddComponent<SidNpcMotor>();
             StartCoroutine(Boot());
         }
 
@@ -73,9 +76,13 @@ namespace SidneyHarbor.Game
             // wait for the navmesh to be loaded by SidNavMesh
             for (int i = 0; i < 60 && !NavMesh.SamplePosition(transform.position, out _, 30f, NavMesh.AllAreas); i++) yield return null;
             SidNavMesh.PlaceAgent(agent, transform.position, areaRadius > 0 ? 4f : 30f);
-            agent.speed = jogger ? 2.9f + (float)rng.NextDouble() * 0.5f : 1.05f + (float)rng.NextDouble() * 0.4f;
+            // the old pace (three times the stride) is now only the errand pace out of sight; the motor walks them at
+            // their own stride where you can see them
+            float errand = jogger ? 2.9f + (float)rng.NextDouble() * 0.5f : 1.05f + (float)rng.NextDouble() * 0.4f;
+            agent.speed = errand;
             agent.angularSpeed = 360; agent.acceleration = jogger ? 6 : 4; agent.stoppingDistance = 0.4f; agent.autoBraking = true;
             agent.avoidancePriority = 30 + rng.Next(40);
+            motor.Configure(this, body, agent, walkSpeed, jogSpeed, jogger, errand);
             Booted = true;
             NewGoal();
         }
@@ -97,8 +104,8 @@ namespace SidneyHarbor.Game
         {
             if (!Idle) return;
             pause = 0;
-            meeting = other; meetSpot = spot; meetUntil = Time.time + 30;
-            agent.SetDestination(spot); repath = 40;
+            meeting = other; meetSpot = spot; meetUntil = Time.time + Patience(spot);
+            agent.SetDestination(spot); repath = Patience(spot);
         }
         /// <summary>Go to a spot and dance there for a while.</summary>
         public void DanceAt(Vector3 spot, float seconds)
@@ -108,7 +115,7 @@ namespace SidneyHarbor.Game
             pause = 0;
             goingToDance = true; danceFor = seconds;
             if (NavMesh.SamplePosition(spot, out var h, 3f, NavMesh.AllAreas)) spot = h.position;
-            agent.SetDestination(spot); repath = 40;
+            agent.SetDestination(spot); repath = Patience(spot);
         }
         /// <summary>A snack on the go (or wherever we sit down next).</summary>
         public void Snack(float seconds)
@@ -123,7 +130,7 @@ namespace SidneyHarbor.Game
             var best = NearestSeat(range);
             if (!best || !NavMesh.SamplePosition(best.seat.position + best.seat.forward * 0.7f, out var bh, 2f, NavMesh.AllAreas)) return false;
             pause = 0;
-            benchGoal = best; agent.SetDestination(bh.position); repath = 50;
+            benchGoal = best; agent.SetDestination(bh.position); repath = Patience(bh.position);
             return true;
         }
 
@@ -165,7 +172,7 @@ namespace SidneyHarbor.Game
             {
                 var best = NearestSeat(areaRadius > 0 ? areaRadius + 2 : 45f);
                 if (best && NavMesh.SamplePosition(best.seat.position + best.seat.forward * 0.7f, out var bh, 2f, NavMesh.AllAreas))
-                { benchGoal = best; agent.SetDestination(bh.position); repath = 50; return; }
+                { benchGoal = best; agent.SetDestination(bh.position); repath = Patience(bh.position); return; }
             }
             Vector3 goal;
             if (areaRadius > 0)
@@ -173,15 +180,19 @@ namespace SidneyHarbor.Game
                 var a = (float)rng.NextDouble() * Mathf.PI * 2; var r = (float)rng.NextDouble() * areaRadius;
                 goal = areaCenter + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
                 if (NavMesh.SamplePosition(goal, out var rh, 3f, NavMesh.AllAreas) && Mathf.Abs(rh.position.y - areaCenter.y) < 1.5f) agent.SetDestination(rh.position);
-                repath = 30;
+                repath = Patience(goal);
                 return;
             }
             goal = transform.position + new Vector3((float)rng.NextDouble() * 60 - 30, 0, (float)rng.NextDouble() * 60 - 30);
             if (Spots.Count > 0 && rng.NextDouble() < (jogger ? 0.5 : 0.75)) goal = Spots[rng.Next(Spots.Count)] + new Vector3((float)rng.NextDouble() * 6 - 3, 0, (float)rng.NextDouble() * 6 - 3);
             if (jogger) goal = transform.position + (goal - transform.position).normalized * 70f;
             if (NavMesh.SamplePosition(goal, out var hit, 8f, NavMesh.AllAreas)) agent.SetDestination(hit.position);
-            repath = 40;
+            repath = Patience(goal);
         }
+
+        /// <summary>How long to keep heading for <paramref name="goal"/> before giving up: the walk there at this
+        /// person's visible pace plus a margin (the fixed 30-50 s suited the old brisk pace).</summary>
+        float Patience(Vector3 goal) => 12 + Vector3.Distance(transform.position, goal) * 1.4f / Mathf.Max(0.35f, motor ? motor.Cruise : 1f);
 
         void SitDown(SidInteractable seat)
         {
@@ -270,8 +281,8 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
-            // seated, on the grass, knocked over or not on the navmesh: the cycle rate goes back to normal
-            if (walkSpeed > 0.05f && body && body.animator && (Knocked || !agent || !agent.enabled || bench || grassSeat)) body.animator.speed = 1;
+            // seated, on the grass, knocked over or not on the navmesh: the motor puts the cycle rate back to normal
+            if (motor) { motor.walkSpeed = walkSpeed; motor.jogSpeed = jogSpeed; }
             if (!agent || Knocked) return;
             float dt = Time.deltaTime;
             // most people are out in daylight (and early evening); the night owls stay out
@@ -283,7 +294,7 @@ namespace SidneyHarbor.Game
                 foreach (var r in renderers ??= GetComponentsInChildren<Renderer>()) if (r) r.enabled = outHours;
             }
             body?.Umbrella(outHours && Rain > 0.12f && areaRadius >= 0);
-            if (!outHours) { if (bench) StandUp(); if (grassSeat) StandFromGrass(); StopActivity(); EndChat(); if (agent.enabled && agent.isOnNavMesh) agent.isStopped = true; return; }
+            if (!outHours) { if (bench) StandUp(); if (grassSeat) StandFromGrass(); StopActivity(); EndChat(); motor.hold = true; return; }
             LookAround();
             if (waveAt > 0 && Time.time > waveAt) { waveAt = 0; body?.Do(SidCharacter.Action.Wave); }
             if (Time.time < faceUntil && !bench && !grassSeat) Face(faceAt, dt);
@@ -300,10 +311,10 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!agent.enabled || !agent.isOnNavMesh) return;
-            agent.isStopped = pause > 0;
+            motor.hold = pause > 0;
             if (pause > 0)
             {
-                pause -= dt; SidStride.Drive(body, 0, walkSpeed, jogSpeed);
+                pause -= dt;
                 if (chatting)
                 {
                     Face(chatting.transform.position, dt);
@@ -327,7 +338,6 @@ namespace SidneyHarbor.Game
                 }
                 return;
             }
-            SidStride.Drive(body, agent.velocity.magnitude, walkSpeed, jogSpeed);
             repath -= dt;
             // heading off to meet a friend
             if (meeting)
@@ -383,8 +393,9 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (repath < 0) NewGoal();
-            // unstick
-            stuck = (transform.position - lastPos).sqrMagnitude < 0.0004f ? stuck + dt : 0; lastPos = transform.position;
+            // unstick: under 5 cm/s for four seconds (a per-frame distance threshold counted the slower, stride-matched
+            // walk as stuck at high frame rates); a turn on the spot takes a second at most
+            stuck = (transform.position - lastPos).sqrMagnitude < 0.0025f * dt * dt ? stuck + dt : 0; lastPos = transform.position;
             if (stuck > 4) { stuck = 0; goingToDance = false; NewGoal(); }
             // greet the player: turn, then wave
             var p = SidPlayer.I;
@@ -395,11 +406,8 @@ namespace SidneyHarbor.Game
             }
         }
 
-        void Face(Vector3 at, float dt)
-        {
-            var d = at - transform.position; d.y = 0;
-            if (d.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(d), 1 - Mathf.Exp(-5 * dt));
-        }
+        /// <summary>Turn to someone: the head first, then the body steps round (the motor).</summary>
+        void Face(Vector3 at, float dt) { motor.Face(at); }
 
         /// <summary>Heads turn towards the player passing by, or towards whoever they're chatting with.</summary>
         void LookAround()

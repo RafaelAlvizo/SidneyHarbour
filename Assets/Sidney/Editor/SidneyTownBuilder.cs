@@ -6,6 +6,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEditor;
 using SidneyHarbor;
+using SidneyHarbor.Game;
 
 namespace SidneyHarbor.EditorTools
 {
@@ -49,6 +50,7 @@ namespace SidneyHarbor.EditorTools
             SidneyMaterials.Remap(TownDir);
             SidneyMaterials.Remap(PropDir);
             LoadLayout();
+            StylisedPicnicTable();
             var root = new GameObject("Sidney (town)");
             Root = root.transform;
             var chunks = Town(root.transform);
@@ -195,7 +197,7 @@ namespace SidneyHarbor.EditorTools
                 case "boat_small": return PropDir + "/boat_small_" + (v % 3) + ".fbx";
                 case "parked_car": return PropDir + "/car_" + (v % 12) + ".fbx";
                 case "coast_rock": return "Assets/Harbor/Resources/City/coast_rocks_02.fbx";
-                case "picnic_table": return "Assets/Harbor/Resources/City/wooden_picnic_table.fbx";
+                case "picnic_table": return AssetDatabase.LoadAssetAtPath<GameObject>(PicnicPrefab) ? PicnicPrefab : "Assets/Harbor/Resources/City/wooden_picnic_table.fbx";
                 case "shrub": return PropDir + "/shrub_" + (v % 3) + ".fbx";
                 case "boulder": return PropDir + "/boulder_" + rng.Next(4) + ".fbx";
                 default: return PropDir + "/" + id + ".fbx";
@@ -256,17 +258,76 @@ namespace SidneyHarbor.EditorTools
                     var it = go.AddComponent<HarborInteractable>(); it.kind = InteractionKind.Board; it.id = "board"; it.label = "Read the harbour noticeboard";
                     break;
                 case "sidney_sign": Box(go, new Vector3(0, 1.1f, 0), new Vector3(4.6f, 2.2f, 1.0f)); break;
-                case "hedge": Box(go, new Vector3(0, .55f, 0), new Vector3(1f, 1.1f, .9f)); break;
+                case "hedge": Box(go, new Vector3(0, .55f, 0), new Vector3(1f, 1.1f, .9f)); SidFoliage.Tag(go); break;
+                case "shrub": SidFoliage.Tag(go); break;
                 case "parked_car": Box(go, new Vector3(0, .75f, 0), new Vector3(1.9f, 1.5f, 4.5f)); break;
                 case "picnic_table": Box(go, new Vector3(0, .4f, 0), new Vector3(1.9f, .8f, 1.8f)); break;
                 case "street_tree": case "garden_tree": case "park_tree": case "wild_tree":
                     Capsule(go, .32f, 5);
                     { var lod = go.AddComponent<LODGroup>(); lod.SetLODs(new[] { new LOD(.01f, go.GetComponentsInChildren<Renderer>()) }); lod.RecalculateBounds(); }
+                    // Update 2.0: the camera's foliage fade takes only marked plants (it used to take every building with a flower box)
+                    SidFoliage.Tag(go);
                     break;
                 case "boat": case "boat_small": go.AddComponent<HarborFloat>(); break;
                 case "beacon_light": Capsule(go, .9f, 6); break;
                 case "life_ring": Capsule(go, .1f, 1.8f); break;
             }
+        }
+
+        // ------------------------------------------------------------------ cohesion (Update 2.0)
+        const string PicnicPrefab = "Assets/Sidney/Town/Generated/Props/picnic_table.prefab";
+
+        /// <summary>A storybook picnic table (wood planks on A-frame legs, the town's M_Wood on Sidney/Lit) instead of the
+        /// photo-scanned one (6.7k vertices with a glossy scan texture, the one photographic prop among the toy-like
+        /// street furniture). Same footprint as before: top 1.8 x 0.75 m at 0.74 m, benches centred 0.55 m either side at
+        /// 0.44 m, so the seats, the 1.9 x 0.8 x 1.8 collider and the placement all still fit.</summary>
+        static void StylisedPicnicTable()
+        {
+            var wood = AssetDatabase.LoadAssetAtPath<Material>(SidneyMaterials.Folder + "/M_Wood.mat");
+            if (!wood) { Debug.LogWarning("SIDNEY picnic table: M_Wood missing, keeping the scanned table"); return; }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Color>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            void Box(Vector3 centre, Vector3 size, Quaternion rot, float shade)
+            {
+                var h = size * 0.5f;
+                foreach (var d in new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+                {
+                    var a = Mathf.Abs(d.y) > 0.5f ? Vector3.right : Vector3.up; var b = Vector3.Cross(d, a);
+                    int i = v.Count; var nn = rot * d;
+                    float s = shade * (d.y > 0.5f ? 1f : d.y < -0.5f ? 0.8f : 0.93f);
+                    for (int k = 0; k < 4; k++)
+                    {
+                        float sa = k == 1 || k == 2 ? 1 : -1, sb = k >= 2 ? 1 : -1;
+                        var local = Vector3.Scale(d, h) + Vector3.Scale(a, h) * sa + Vector3.Scale(b, h) * sb;
+                        v.Add(centre + rot * local); n.Add(nn); c.Add(new Color(s, s, s, 1));
+                        uv.Add(new Vector2(Vector3.Dot(local, a) * 1.5f, Vector3.Dot(local, b) * 1.5f));      // grain along the long side
+                    }
+                    bool outward = Vector3.Dot(Vector3.Cross(v[i + 1] - v[i], v[i + 2] - v[i]), nn) > 0;
+                    if (outward) tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); else tri.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
+                }
+            }
+            for (int k = -2; k <= 2; k++) Box(new Vector3(0, 0.7175f, k * 0.152f), new Vector3(1.8f, 0.045f, 0.14f), Quaternion.identity, 1f);   // top planks
+            foreach (float side in new[] { -1f, 1f })
+                foreach (float off in new[] { -0.0675f, 0.0675f }) Box(new Vector3(0, 0.42f, side * 0.55f + off), new Vector3(1.8f, 0.04f, 0.13f), Quaternion.identity, 0.97f);   // bench planks
+            foreach (float x in new[] { -0.62f, 0.62f })
+            {
+                foreach (float side in new[] { -1f, 1f })
+                    Box(new Vector3(x, 0.36f, side * 0.365f), new Vector3(0.07f, 0.81f, 0.09f), Quaternion.Euler(side * -27.2f, 0, 0), 0.86f);       // A-frame legs
+                Box(new Vector3(x, 0.67f, 0), new Vector3(0.06f, 0.05f, 0.7f), Quaternion.identity, 0.86f);         // top bearer
+                Box(new Vector3(x, 0.375f, 0), new Vector3(0.06f, 0.05f, 1.36f), Quaternion.identity, 0.86f);       // bench bearer
+            }
+            Box(new Vector3(0, 0.3f, 0), new Vector3(1.24f, 0.05f, 0.06f), Quaternion.identity, 0.86f);              // stretcher
+            var mesh = new Mesh { name = "picnic_table_storybook" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetColors(c); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
+            mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            Directory.CreateDirectory(Path.GetDirectoryName(PicnicPrefab));
+            string meshPath = Path.ChangeExtension(PicnicPrefab, ".asset");
+            AssetDatabase.DeleteAsset(meshPath); AssetDatabase.CreateAsset(mesh, meshPath);
+            var go = new GameObject("picnic_table");
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = wood; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+            PrefabUtility.SaveAsPrefabAsset(go, PicnicPrefab);
+            UnityEngine.Object.DestroyImmediate(go);
+            prefabCache.Remove(PicnicPrefab);
         }
 
         static void Capsule(GameObject go, float r, float h) { var c = go.AddComponent<CapsuleCollider>(); c.radius = r; c.height = h; c.center = new Vector3(0, h / 2, 0); }

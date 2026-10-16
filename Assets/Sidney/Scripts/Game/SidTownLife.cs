@@ -34,7 +34,8 @@ namespace SidneyHarbor.Game
             if (chats < wantChats && idle.Count >= 2)
             {
                 var a = idle[0];
-                var b = idle.Skip(1).OrderBy(w => (w.transform.position - a.transform.position).sqrMagnitude).FirstOrDefault(w => (w.transform.position - a.transform.position).sqrMagnitude < 28 * 28);
+                // close enough to meet at their own unhurried pace (they walk at their stride now, ~0.6 m/s)
+                var b = idle.Skip(1).OrderBy(w => (w.transform.position - a.transform.position).sqrMagnitude).FirstOrDefault(w => (w.transform.position - a.transform.position).sqrMagnitude < 18 * 18);
                 if (b)
                 {
                     var mid = (a.transform.position + b.transform.position) / 2;
@@ -58,7 +59,8 @@ namespace SidneyHarbor.Game
                 if (NavMesh.SamplePosition(spot, out var sh, 6f, NavMesh.AllAreas) && !Physics.CheckSphere(sh.position + Vector3.up * 1.2f, 1.2f, ~((1 << 2) | (1 << 4) | (1 << 8) | (1 << 9)), QueryTriggerInteraction.Ignore))
                 {
                     int n = Mathf.Min(idle.Count, Random.Range(2, 4));
-                    var group = idle.OrderBy(w => (w.transform.position - sh.position).sqrMagnitude).Take(n).ToList();
+                    var group = idle.Where(w => (w.transform.position - sh.position).sqrMagnitude < 16 * 16).OrderBy(w => (w.transform.position - sh.position).sqrMagnitude).Take(n).ToList();
+                    if (group.Count < 2) group.Clear();
                     float len = Random.Range(18f, 32f);
                     for (int i = 0; i < group.Count; i++)
                     {

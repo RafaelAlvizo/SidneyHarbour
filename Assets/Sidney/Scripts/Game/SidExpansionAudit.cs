@@ -42,7 +42,7 @@ namespace SidneyHarbor.Game
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(4);
-            var game=SidGame.I;game.NewGame("Expansion verification",new SidLook{hero=2});yield return new WaitForSecondsRealtime(6);
+            var game=SidGame.I;game.NewGame("Expansion verification",new SidLook());yield return new WaitForSecondsRealtime(6);
             var player=SidPlayer.I;var world=SidWorld.I;world.clockRunning=false;SidSave.State.minutes=10*60;world.SetWeatherChoice(1);
             Check(player.body.castId=="hero_explorer","original textured Alex remains playable");
             player.Teleport(new Vector3(-8,.4f,52),0);yield return new WaitForSecondsRealtime(1);
@@ -111,12 +111,25 @@ namespace SidneyHarbor.Game
             player.Teleport(new Vector3(-8,.4f,52),0);CameraAt(player.transform.position+new Vector3(3,2,5),player.transform.position+Vector3.up*.8f,50);
             SidMenu.ShowPause();yield return null;var weather=Button("Weather");Check(weather,"pause menu exposes Weather");if(weather)weather.onClick.Invoke();yield return Capture("weather-menu");
             var heavy=Button("Heavy rain");Check(heavy,"Weather has Heavy rain button");if(heavy)heavy.onClick.Invoke();yield return null;
-            Check(game.Mode==SidGame.GameMode.Paused&&Time.timeScale==0,"choosing weather returns to pause");SidMenu.HidePause();yield return new WaitForSecondsRealtime(2);
-            Check(world.HeavyRain&&world.rainFx.emission.rateOverTime.constant>2000,"menu activates heavy rain particles");yield return Capture("rain-in-game",1);
+            Check(game.Mode==SidGame.GameMode.Paused&&Time.timeScale==0,"choosing weather returns to pause");SidMenu.HidePause();
+            // Update 2.0: the menu choice transitions (the grey deck closes first, then the rain sets in)
+            var wx=SidWeather.I;Check(wx,"weather state machine is running");wx.TestResetDiagnostics();float waited=0;
+            while(!world.HeavyRain&&waited<30){waited+=Time.unscaledDeltaTime;yield return null;}
+            Check(world.HeavyRain&&waited>3&&!wx.RainedUnderClearSky,"menu brings heavy rain in gradually, clouds first ("+waited.ToString("0.0")+" s, "+wx.Describe()+")");
+            yield return new WaitForSecondsRealtime(2);
+            Check(world.rainFx.emission.rateOverTime.constant>2000&&wx.DropsAlive>300,"menu activates heavy rain particles ("+wx.DropsAlive+" drops)");
+            var rainShape=world.rainFx.shape;var cam=Camera.main.transform.position;var fxAt=world.rainFx.transform.position;
+            Check(world.rainFx.transform.rotation==Quaternion.identity&&rainShape.scale.y<1&&rainShape.position.y>8&&world.rainFx.collision.enabled&&world.rainFx.velocityOverLifetime.y.constantMax<0&&new Vector2(fxAt.x-cam.x,fxAt.z-cam.z).magnitude<13,"rain falls from a flat volume above the camera and stops on roofs and streets");
+            yield return Capture("rain-in-game",1);
             Check(SidSave.Load()&&SidSave.State.weatherChoice==3,"weather choice survives save and reload");
-            world.StartDay();Check(world.HeavyRain,"chosen rain persists through a new day");
-            player.InInterior=true;yield return null;Check(world.rainFx.emission.rateOverTime.constant==0,"rain stops emitting indoors");player.InInterior=false;
+            world.StartDay();Check(world.HeavyRain&&wx.Wet>.99f&&wx.Overcast>.95f,"chosen rain persists through a new day");
+            player.InInterior=true;yield return null;Check(world.rainFx.emission.rateOverTime.constant==0&&wx.DropsAlive==0&&wx.InRoom,"rain stops emitting indoors");
+            Check(world.sun.intensity<.01f&&RenderSettings.fogDensity<.0006f,"a room keeps its own light whatever the weather");player.InInterior=false;
             world.SetWeatherChoice(2);Check(world.rain>.3f&&!world.HeavyRain,"light rain uses gentle intensity");world.SetWeatherChoice(1);yield return null;Check(world.rain==0&&world.rainFx.emission.rateOverTime.constant==0,"sunny clears rain");
+            Check(wx.Wet==0&&wx.Puddle==0&&wx.Overcast<.05f,"a sunny day starts dry under an open sky");
+            world.SetWeatherChoice(3);wx.TestSetWeather(1,false);wx.TestFastForward(25);
+            Check(world.rain==0&&wx.Wet>.5f&&wx.Puddle>.3f,"streets stay wet and puddled for a while after the rain ("+wx.Describe()+")");
+            wx.TestFastForward(420);Check(wx.Wet==0&&wx.Puddle==0&&wx.State==SidWeather.Phase.Clear,"and dry out in the end ("+wx.Describe()+")");
             world.SetWeatherChoice(0);Check(Mathf.Abs(world.rain-world.ShowerAt(SidSave.State.Hours%24,out _))<.001f,"Automatic restores planned forecast");
             foreach(var resolution in new[]{new Vector2Int(1280,720),new Vector2Int(1024,768)})
             {

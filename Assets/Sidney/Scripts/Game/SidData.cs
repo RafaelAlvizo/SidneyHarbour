@@ -266,7 +266,22 @@ namespace SidneyHarbor.Game
         }
     }
 
-    [Serializable] public class SidItem { public string id, name, category, surface, desc; public int price, sell; public float[] size; public bool furniture; public Color color = Color.white; }
+    [Serializable] public class SidItem
+    {
+        public string id, name, category, surface, desc; public int price, sell; public float[] size; public bool furniture; public Color color = Color.white;
+        // ---- decorating data (furniture only; Update 2.0, from sidney_catalog.json) ----
+        public string group = "misc";        // tray tab: beds, seating, tables, storage, lighting, plants, wall, rugs, kitchen_bath, misc
+        public string mount = "floor";       // floor | rug | wall | surface (table tops only) | any (floor or a table top)
+        public string essential = "";        // home function it provides that must never be lost: bed, sewing, sink, stove, fridge
+        public Bounds box;                   // measured model bounds in the prefab (pivot on the floor, front +z)
+        public float surfaceTop;             // height of a usable top (0 = nothing can stand on it)
+        public Rect surfaceRect, clutter;    // usable top and the part of it the model already fills (local x/z)
+        public float wallY;                  // wall pieces: pivot height above the floor (the art's height is in the mesh)
+        public string[] variants = new string[0];   // colour siblings
+        public bool IsHost => surfaceTop > 0.05f;
+        public bool OnFloor => mount == "floor" || mount == "any";
+        public bool OnSurface => mount == "surface" || mount == "any";
+    }
 
     /// <summary>Everything that can be owned: furniture (from sidney_catalog.json) and goods.</summary>
     public static class SidCatalog
@@ -278,6 +293,24 @@ namespace SidneyHarbor.Game
 
         static void G(string id, string name, string cat, int price, string desc, Color c, int sell = -1)
             => items[id] = new SidItem { id = id, name = name, category = cat, price = price, sell = sell < 0 ? price / 2 : sell, desc = desc, color = c };
+
+        /// <summary>Decorating fields of a catalogue entry.  Older catalogues without them still work: the
+        /// box falls back to the footprint size and the mount to the legacy "surface" value.</summary>
+        static void Decor(SidItem it, Dictionary<string, object> d)
+        {
+            float[] Arr(string k) => d.L(k)?.Select(x => x is double v ? (float)v : 0f).ToArray();
+            it.group = d.S("group", "misc");
+            it.mount = d.S("mount", it.surface == "wall" && it.size[1] < 0.15f ? "wall" : it.surface == "rug" ? "rug" : it.surface == "table" ? "surface" : it.surface == "any" ? "any" : "floor");
+            it.essential = d.S("essential");
+            var b = Arr("box");
+            if (b != null && b.Length == 6) { var lo = new Vector3(b[0], b[1], b[2]); var hi = new Vector3(b[3], b[4], b[5]); it.box = new Bounds((lo + hi) / 2, hi - lo); }
+            else it.box = new Bounds(new Vector3(0, 0.4f, 0), new Vector3(it.size[0], 0.8f, it.size.Length > 1 ? it.size[1] : it.size[0]));
+            it.surfaceTop = d.F("surfaceTop");
+            var r = Arr("surfaceRect"); if (r != null && r.Length == 4) it.surfaceRect = Rect.MinMaxRect(r[0], r[1], r[2], r[3]);
+            var c = Arr("clutter"); if (c != null && c.Length == 4) it.clutter = Rect.MinMaxRect(c[0], c[1], c[2], c[3]);
+            it.wallY = d.F("wallY");
+            it.variants = d.L("variants")?.Select(x => x as string).Where(x => !string.IsNullOrEmpty(x)).ToArray() ?? new string[0];
+        }
 
         static void Load()
         {
@@ -294,6 +327,7 @@ namespace SidneyHarbor.Game
                         size = sz != null ? sz.Select(x => (float)(double)x).ToArray() : new[] { 1f, 1f } };
                     it.sell = it.price / 2;
                     it.desc = it.category + " · " + it.size[0].ToString("0.0") + " × " + it.size[1].ToString("0.0") + " m";
+                    Decor(it, d);
                     items[it.id] = it;
                 }
             }

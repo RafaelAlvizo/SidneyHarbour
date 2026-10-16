@@ -19,11 +19,13 @@ namespace SidneyHarbor.Game
     {
         public static SidNet I;
         public const int GamePort = 47115, BeaconPort = 47116;
-        enum Msg : byte { Hello = 1, Welcome = 2, State = 3, Chat = 4, Voice = 5, Bye = 6, Beacon = 7, Clock = 8 }
+        enum Msg : byte { Hello = 1, Welcome = 2, State = 3, Chat = 4, Voice = 5, Bye = 6, Beacon = 7, Clock = 8,
+            Look = 20 }     // Update 2.0: a friend changed outfits (older builds ignore unknown messages)
         public bool IsHost, Connected;
         UdpClient sock, beaconSock; Thread rx, beaconRx; volatile bool alive;
         readonly ConcurrentQueue<(IPEndPoint from, byte[] data)> inbox = new ConcurrentQueue<(IPEndPoint, byte[])>();
         readonly Dictionary<byte, Peer> peers = new Dictionary<byte, Peer>();
+        readonly Dictionary<byte, SidLook> pendingLooks = new Dictionary<byte, SidLook>();   // outfits of visitors whose first State hasn't arrived
         readonly Dictionary<string, (IPEndPoint ep, string name, float seen, int players)> found = new Dictionary<string, (IPEndPoint, string, float, int)>();
         IPEndPoint hostEP; byte myId; byte nextId = 2; float sendTimer, beaconTimer, clockTimer;
         public GameObject avatarPrefab;
@@ -168,17 +170,28 @@ namespace SidneyHarbor.Game
         }
         void Relay(byte[] data, byte except) { if (!IsHost) return; foreach (var p in peers.Values) if (p.id != except && p.ep != null) try { sock.Send(data, data.Length, p.ep); } catch { } }
 
+        // The look always ends its message, so the worn model id (Update 2.0) is simply appended: older builds stop
+        // reading before it, and a look from an older build has no id (they all wear Alex now).
         static void WriteLook(BinaryWriter w, SidLook l)
         {
             w.Write((byte)l.hair); w.Write((byte)l.skin); w.Write((byte)l.hero);
             foreach (var c in new[] { l.hairColor, l.top, l.bottom }) { w.Write((byte)(c.r * 255)); w.Write((byte)(c.g * 255)); w.Write((byte)(c.b * 255)); }
+            w.Write(SidLooks.ModelId(l));
         }
         static SidLook ReadLook(BinaryReader r)
         {
             var l = new SidLook { hair = r.ReadByte(), skin = r.ReadByte(), hero = r.ReadByte() };
             Color C() => new Color(r.ReadByte() / 255f, r.ReadByte() / 255f, r.ReadByte() / 255f);
             l.hairColor = C(); l.top = C(); l.bottom = C();
+            if (r.BaseStream.Position < r.BaseStream.Length) { try { l.modelId = r.ReadString(); } catch (EndOfStreamException) { } }
             return l;
+        }
+        /// <summary>The player changed outfits: tell everyone in town (SidPlayer.SetModel calls this).</summary>
+        public static void LookChanged()
+        {
+            if (!I || !I.Connected || I.sock == null) return;
+            var look = SidSave.State.look;
+            I.Broadcast(Msg.Look, w => { w.Write(I.myId); WriteLook(w, look); });
         }
 
         // ------------------------------------------------------------ frame
@@ -214,7 +227,7 @@ namespace SidneyHarbor.Game
                     catch { }
                 }
                 clockTimer -= dt;
-                if (clockTimer <= 0) { clockTimer = 5; var s = SidSave.State; Broadcast(Msg.Clock, w => { w.Write(s.day); w.Write(s.minutes); w.Write((byte)s.weather); }); }
+                if (clockTimer <= 0) { clockTimer = 5; var s = SidSave.State; Broadcast(Msg.Clock, w => { w.Write(s.day); w.Write(s.minutes); w.Write((byte)s.weather); WriteWeather(w); }); }
             }
             // remote avatars
             foreach (var p in peers.Values.ToList())
@@ -230,6 +243,22 @@ namespace SidneyHarbor.Game
                 p.body.Talk((p.flags & 2) != 0); p.body.Dance((p.flags & 4) != 0);
             }
             Voice();
+        }
+
+        // Update 2.0 weather sync: the host's weather choice and where its sky is heading ride after the old Clock
+        // fields (older clients stop reading before them; from an older host there is nothing more to read).
+        static void WriteWeather(BinaryWriter w)
+        {
+            if (!SidWeather.I) return;
+            SidWeather.I.NetState(out byte choice, out float rain, out float cloud, out float over);
+            w.Write((byte)'W'); w.Write(choice); w.Write(rain); w.Write(cloud); w.Write(over);
+        }
+        static void ReadWeather(BinaryReader r)
+        {
+            var st = r.BaseStream;
+            if (st.Length - st.Position < 14 || r.ReadByte() != (byte)'W') return;
+            int choice = r.ReadByte(); float rain = r.ReadSingle(), cloud = r.ReadSingle(), over = r.ReadSingle();
+            if (SidWeather.I) SidWeather.I.SetRemote(choice, rain, cloud, over);
         }
 
         void Handle(IPEndPoint from, byte[] data)
@@ -249,9 +278,16 @@ namespace SidneyHarbor.Game
                     case Msg.Hello when IsHost:
                     {
                         var p = peers.Values.FirstOrDefault(x => x.ep.Equals(from)) ?? new Peer { id = nextId++, ep = from };
-                        p.name = r.ReadString(); p.look = ReadLook(r); p.lastSeen = Time.unscaledTime; peers[p.id] = p;
+                        p.name = r.ReadString(); var hello = ReadLook(r); p.lastSeen = Time.unscaledTime; peers[p.id] = p;
+                        if (p.avatar && SidLooks.ModelId(hello) != SidLooks.ModelId(p.look)) DropAvatar(p);   // came back in another outfit
+                        p.look = hello;
                         var s = SidSave.State;
                         Send(from, Msg.Welcome, w => { w.Write(p.id); w.Write(s.day); w.Write(s.minutes); w.Write((byte)s.weather); w.Write(SidSave.Settings.playerName); WriteLook(w, s.look); });
+                        clockTimer = 0;                      // the clock and the weather go out to the visitor right away
+                        // outfits (Update 2.0): everyone already here learns the visitor's look, and the visitor learns theirs
+                        var newcomer = p;
+                        Broadcast(Msg.Look, w => { w.Write(newcomer.id); WriteLook(w, newcomer.look); }, newcomer.id);
+                        foreach (var q in peers.Values) if (q.id != newcomer.id) { var other = q; Send(from, Msg.Look, w => { w.Write(other.id); WriteLook(w, other.look); }); }
                         SidHUD.I?.Toast(p.name + " has come to visit!", SidUI.Coral, 5);
                         SidAudio.Play("bell", 0.6f);
                         break;
@@ -267,7 +303,12 @@ namespace SidneyHarbor.Game
                     case Msg.State:
                     {
                         byte id = r.ReadByte(); if (id == myId) break;
-                        if (!peers.TryGetValue(id, out var p)) { if (IsHost) break; p = new Peer { id = id, name = "Friend" }; peers[id] = p; }
+                        if (!peers.TryGetValue(id, out var p))
+                        {
+                            if (IsHost) break;
+                            p = new Peer { id = id, name = "Friend" }; peers[id] = p;
+                            if (pendingLooks.TryGetValue(id, out var early)) { p.look = early; pendingLooks.Remove(id); }
+                        }
                         p.pos = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.yaw = r.ReadSingle(); p.speed = r.ReadSingle(); p.flags = r.ReadByte();
                         p.lastSeen = Time.unscaledTime;
                         Relay(data, id);
@@ -290,6 +331,7 @@ namespace SidneyHarbor.Game
                     case Msg.Clock when !IsHost:
                     {
                         var s = SidSave.State; s.day = r.ReadInt32(); float m = r.ReadSingle(); if (Mathf.Abs(m - s.minutes) > 2) s.minutes = m; s.weather = r.ReadByte();
+                        ReadWeather(r);
                         break;
                     }
                     case Msg.Bye:
@@ -298,18 +340,60 @@ namespace SidneyHarbor.Game
                         Relay(data, id);
                         break;
                     }
+                    case Msg.Look:
+                    {
+                        byte id = r.ReadByte(); if (id == myId) break;
+                        if (!peers.ContainsKey(id) && !IsHost) pendingLooks[id] = ReadLook(r);     // another visitor we haven't seen move yet
+                        else if (peers.TryGetValue(id, out var p))
+                        {
+                            var look = ReadLook(r);
+                            bool changed = SidLooks.ModelId(look) != SidLooks.ModelId(p.look);
+                            p.look = look;
+                            if (changed && p.avatar) DropAvatar(p);           // re-dressed on the next frame
+                        }
+                        Relay(data, id);
+                        break;
+                    }
                 }
             }
         }
 
+        /// <summary>Take a friend's avatar away so Update dresses them again (their outfit changed).</summary>
+        void DropAvatar(Peer p)
+        {
+            if (p.voice && p.voice.clip) Destroy(p.voice.clip);
+            if (p.avatar) Destroy(p.avatar);
+            p.avatar = null; p.body = null; p.voice = null;
+        }
+
         void SpawnAvatar(Peer p)
         {
-            var prefab = heroPrefabs != null && heroPrefabs.Length > 0 ? heroPrefabs[SidLooks.HeroIndex(p.look) % heroPrefabs.Length] : null;
-            if (!prefab) prefab = avatarPrefab ? avatarPrefab : (SidGame.I ? SidGame.I.player.body.gameObject : null);
-            if (!prefab || !SidPlayer.I) return;
-            p.avatar = Instantiate(prefab, p.pos, Quaternion.Euler(0, p.yaw, 0));
+            if (!SidPlayer.I) return;
+            // the friend's worn model from the wardrobe catalog; Alex (the built-in hero) otherwise
+            string model = SidLooks.ModelId(p.look);
+            SidCharacter worn = null;
+            if (model != SidLooks.DefaultModel && SidCharacterCatalog.IsWearable(model))
+            {
+                worn = SidCharacterCatalog.Spawn(model, null, SidPlayer.I.PlayerController, out var why);
+                if (!worn) Debug.LogWarning("co-op: " + p.name + "'s outfit " + model + ": " + why);
+            }
+            if (worn)
+            {
+                p.avatar = worn.gameObject;
+                p.avatar.transform.SetPositionAndRotation(p.pos, Quaternion.Euler(0, p.yaw, 0));
+                p.avatar.SetActive(true);
+            }
+            else
+            {
+                GameObject prefab = null;
+                if (heroPrefabs != null) foreach (var h in heroPrefabs) if (h && h.GetComponent<SidCharacter>() && h.GetComponent<SidCharacter>().castId == SidLooks.DefaultModel) prefab = h;
+                if (!prefab && heroPrefabs != null && heroPrefabs.Length > 0) prefab = heroPrefabs[0];
+                if (!prefab) prefab = avatarPrefab ? avatarPrefab : (SidGame.I ? SidGame.I.player.body.gameObject : null);
+                if (!prefab) return;
+                p.avatar = Instantiate(prefab, p.pos, Quaternion.Euler(0, p.yaw, 0));
+                foreach (var c in p.avatar.GetComponentsInChildren<MonoBehaviour>()) if (!(c is SidCharacter)) Destroy(c);
+            }
             p.avatar.name = "Friend " + p.name;
-            foreach (var c in p.avatar.GetComponentsInChildren<MonoBehaviour>()) if (!(c is SidCharacter)) Destroy(c);
             p.body = p.avatar.GetComponent<SidCharacter>() ?? p.avatar.GetComponentInChildren<SidCharacter>();
             SidLooks.Apply(p.body, p.look);
             p.voice = p.avatar.AddComponent<AudioSource>(); p.voice.spatialBlend = 1; p.voice.minDistance = 2; p.voice.maxDistance = 30; p.voice.loop = true;
@@ -338,8 +422,9 @@ namespace SidneyHarbor.Game
         {
             if (!I || !I.Connected) { SidHUD.I?.Toast("Chat works when a friend is visiting (Co-op from the title screen)", SidUI.Sea); return; }
             GameObject root = null;
-            var body = SidUI.Modal("Chat", out root, 900, 560, null, () => { Destroy(root); SidGame.I.SetMode(SidGame.GameMode.Play); });
+            var body = SidUI.Modal("Chat", out root, 900, 560, null, SidWindows.CloseTop);
             SidGame.I.SetMode(SidGame.GameMode.Window);
+            SidWindows.Track(root);                        // on the window stack, so Esc closes the card too
             var log = SidUI.Label(body, string.Join("\n", chatLog.Skip(Mathf.Max(0, chatLog.Count - 8))), 24, SidUI.Body, SidUI.InkSoft, TextAnchor.LowerLeft);
             ((RectTransform)log.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 90), Vector2.zero);
             var field = SidUI.Panel(body, Color.white, SidUI.Round, "Input"); ((RectTransform)field.transform).Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 64));
@@ -352,7 +437,7 @@ namespace SidneyHarbor.Game
                 I.Broadcast(Msg.Chat, w => { w.Write(I.myId); w.Write(txt); });
                 chatLog.Add(SidSave.Settings.playerName + ": " + txt);
                 SidHUD.I?.Bark(SidPlayer.I.transform, txt, 6);
-                Destroy(root); SidGame.I.SetMode(SidGame.GameMode.Play);
+                SidWindows.CloseTop();
             });
             input.ActivateInputField();
         }

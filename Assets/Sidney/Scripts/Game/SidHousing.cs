@@ -1,0 +1,657 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Update 2.0 housing: the lots you can build on, the house you build there (a kit cottage
+    /// with real porch steps, simple box colliders and a carved navmesh), its front door into an interior
+    /// below the town and back out, and its place in the save.  Lives on the Sidney Game root; the plot list,
+    /// the measured cottages and one interior per plot are prepared by SidneyHarbor.EditorTools.SidneyHousing.
+    /// One home at a time: building on a plot makes it your home (respawn, map pin), your starter cottage
+    /// stays yours, and choosing another plot later moves the house there with everything in it.</summary>
+    public class SidHousing : MonoBehaviour
+    {
+        public static SidHousing I;
+        [Header("Prepared by SidneyHousing.Install")]
+        public List<SidHousePlot> plots = new List<SidHousePlot>();
+        public List<SidHouseType> types = new List<SidHouseType>();
+        public List<SidStarterPiece> starter = new List<SidStarterPiece>();
+        public Material highlight;          // Resources/Fx/M_PlotHighlight (Sidney/PlotHighlight)
+        public Material toy;                // vertex-coloured Sidney/Toy, for the stepping stones and the stone skirt
+
+        /// <summary>A house standing on a plot right now.</summary>
+        public class House
+        {
+            public SidHouse save; public SidHousePlot plot; public SidHouseType type;
+            public GameObject root; public Transform model, outside, furniture;
+            public SidInteractable door; public SidStore store; public SidHomeContext ctx;
+            public bool rising;
+        }
+        readonly Dictionary<string, House> houses = new Dictionary<string, House>();
+        readonly List<SidHousePlotView> views = new List<SidHousePlotView>();
+        static readonly List<(string text, Color color)> notes = new List<(string, Color)>();
+        Transform runtime;
+        Material ghostMat, depthMat, sparkleMat;
+        /// <summary>The build cutscene is playing.</summary>
+        public bool Building { get; private set; }
+        /// <summary>The installer's data is here (plots and measured cottages); without it nothing in the save is touched.</summary>
+        public bool Ready => plots.Count > 0 && types.Count > 0;
+        static readonly int FadeId = Shader.PropertyToID("_Fade");
+        const string PreviewName = "House preview";
+
+        void Awake()
+        {
+            I = this;
+            runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
+            foreach (var p in plots) if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
+        }
+        void OnEnable()
+        {
+            SidGame.Handlers[SidKind.Plot] = OnPlot;
+            SidGame.OnBegin += OnBegin;
+            SidSave.OnMigrate += Migrate;
+            SidGame.HomeSpawn = ActiveHomeSpawn;
+        }
+        void OnDisable()
+        {
+            if (I == this) SidGame.Handlers.Remove(SidKind.Plot);
+            SidGame.OnBegin -= OnBegin;
+            SidSave.OnMigrate -= Migrate;
+            if (SidGame.HomeSpawn == (Func<SidSpawn?>)ActiveHomeSpawn) SidGame.HomeSpawn = null;
+        }
+        void OnDestroy() { if (I == this) I = null; }
+
+        // ------------------------------------------------------------ queries
+        public SidHousePlot Plot(string id) { foreach (var p in plots) if (p.id == id) return p; return null; }
+        public SidHouseType Type(string id) { foreach (var t in types) if (t.id == id) return t; return null; }
+        /// <summary>No house stands on this plot (and it has at least one house that fits).</summary>
+        public bool IsFree(string plotId)
+        {
+            if (houses.ContainsKey(plotId)) return false;
+            var p = Plot(plotId); return p != null && p.types.Count > 0;
+        }
+        /// <summary>Your house's save entry (one home at a time), or null.</summary>
+        public SidHouse Owned => SidSave.State != null && SidSave.State.houses != null && SidSave.State.houses.Count > 0 ? SidSave.State.houses[0] : null;
+        /// <summary>Your house as it stands in town right now, or null.</summary>
+        public House Mine { get { var o = Owned; return o != null && houses.TryGetValue(o.plotId ?? "", out var h) ? h : null; } }
+        /// <summary>Your house when it is your active home (where you respawn), or null (the cottage).</summary>
+        public House Active { get { var h = Mine; return h != null && SidSave.State.activeHome == h.plot.id ? h : null; } }
+        /// <summary>Your house's door store, for map pins (null until it stands).</summary>
+        public SidStore HouseStore { get { var h = Mine; return h != null && !h.rising ? h.store : null; } }
+        /// <summary>The cottages you can build here, in the installer's order (best fit first).</summary>
+        public List<SidHouseType> TypesFor(SidHousePlot plot)
+        {
+            var list = new List<SidHouseType>();
+            foreach (var id in plot.types) { var t = Type(id); if (t != null && t.prefab && plot.Fits(t)) list.Add(t); }
+            return list;
+        }
+        SidHouseType DefaultType(SidHousePlot plot) { var l = TypesFor(plot); return l.Count > 0 ? l[0] : null; }
+        /// <summary>What building this type here costs: the full price, or when moving only the difference
+        /// to a dearer house (the house you leave is part-exchanged; moving to a smaller one is free).</summary>
+        public int CostFor(SidHouseType t)
+        {
+            var own = Owned; if (own == null) return t.price;
+            var old = Type(own.type);
+            return Mathf.Max(0, t.price - (old != null ? old.price : 0));
+        }
+
+        static readonly RaycastHit[] hits = new RaycastHit[16];
+        static readonly Collider[] overlaps = new Collider[16];
+        const int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
+        static bool IsGround(Collider c)
+        {
+            if (!(c is MeshCollider)) return false;
+            var n = c.name;
+            return n.StartsWith("Ground", StringComparison.Ordinal) || n.StartsWith("Surface", StringComparison.Ordinal) || n.StartsWith("Land", StringComparison.Ordinal);
+        }
+        /// <summary>Height of the town's ground (lawn, pavement) under a point; the fallback where there is none.</summary>
+        public static float GroundAt(Vector3 p, float fallback)
+        {
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 8f, p.z), Vector3.down, hits, 24f, GroundMask, QueryTriggerInteraction.Ignore);
+            float best = float.NegativeInfinity;
+            for (int i = 0; i < n; i++) if (IsGround(hits[i].collider)) best = Mathf.Max(best, hits[i].point.y);
+            return float.IsNegativeInfinity(best) ? fallback : best;
+        }
+
+        /// <summary>Where the house model sits: on the lowest ground under its walls and porch (a high
+        /// corner just buries a little more of the stone base; nothing ever floats).</summary>
+        float BaseHeight(SidHousePlot plot, SidHouseType t)
+        {
+            var o = plot.HousePosition(t, plot.groundY); var q = plot.Rotation;
+            float lo = float.PositiveInfinity;
+            void Sample(float x, float z) => lo = Mathf.Min(lo, GroundAt(o + q * new Vector3(x, 0, z), plot.groundY));
+            Sample(t.bodyMin.x, t.bodyMin.z); Sample(t.bodyMax.x, t.bodyMin.z); Sample(t.bodyMin.x, 0); Sample(t.bodyMax.x, 0);
+            Sample(t.BodyCentreX, t.bodyMin.z * 0.5f); Sample(t.stepsX.x, t.stepsFront); Sample(t.stepsX.y, t.stepsFront);
+            return Mathf.Clamp(lo - 0.02f, plot.groundY - 0.5f, plot.groundY + 0.5f);
+        }
+
+        // ------------------------------------------------------------ game flow
+        void OnBegin(bool fresh)
+        {
+            StopAllCoroutines(); Building = false;
+            if (fresh) notes.Clear();           // (notes about a save that was read before this new game)
+            if (SidHousingClaim.IsOpen) SidHousingClaim.Current.Abort();
+            for (int i = runtime.childCount - 1; i >= 0; i--) { var c = runtime.GetChild(i); if (c.name == PreviewName) Destroy(c.gameObject); }   // (a build cut short)
+            DespawnAll();
+            if (!Ready) { Debug.LogError("housing: no plot data on the Sidney Game root (run SidneyHarbor.EditorTools.SidneyHousing.Install); saved houses are kept but not shown"); return; }
+            if (views.Count == 0) foreach (var p in plots) views.Add(SidHousePlotView.Create(runtime, p, highlight));
+            var s = SidSave.State;
+            Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
+            foreach (var h in s.houses) if (Spawn(h, false) == null) Debug.LogWarning("housing: could not rebuild the house on '" + h.plotId + "'");
+            if (notes.Count > 0) StartCoroutine(ShowNotes());
+        }
+
+        void OnPlot(SidInteractable it)
+        {
+            if (Building || SidHousingClaim.IsOpen) return;
+            var plot = Plot(it.id);
+            if (plot == null || !IsFree(plot.id)) return;
+            SidHousingClaim.Open(this, plot);
+        }
+        public SidHousePlotView View(SidHousePlot plot) { foreach (var v in views) if (v && v.plot == plot) return v; return null; }
+
+        SidSpawn? ActiveHomeSpawn()
+        {
+            var h = Active;
+            if (h == null || !h.outside) return null;
+            return new SidSpawn { pos = h.outside.position, yaw = h.plot.yaw + 180, room = null, interior = false };   // facing the house
+        }
+
+        // ------------------------------------------------------------ building
+        /// <summary>Start the build cutscene (the claim window's Build / Move here).  The ghost preview hands
+        /// over to the real house, which rises out of the lawn with a few sparkles.</summary>
+        public void Build(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
+        {
+            if (Building) { if (ghost) Destroy(ghost); return; }
+            StartCoroutine(BuildRoutine(plot, type, ghost, cost));
+        }
+
+        IEnumerator BuildRoutine(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
+        {
+            var g = SidGame.I; var s = SidSave.State;
+            if (cost > 0 && !s.Spend(cost)) { if (ghost) Destroy(ghost); SidHUD.I?.Toast("You need " + cost + " coins for the " + type.label + ".", SidUI.Coral, 4); yield break; }
+            Building = true;
+            g.SetMode(SidGame.GameMode.Cutscene);
+            FramePlot(plot);                    // the claim window's view of the lot stays while the house goes up
+            bool moving = Owned != null;
+            if (cost > 0) SidAudio.Play("coin", 0.6f);
+            // nobody stands where the walls go up: you step out onto the front path behind a short fade, a car parked on the lawn goes home
+            var car = SidVehicle.Player;
+            if (car && SidVehicle.Driving != car && plot.Contains(car.transform.position, 1f)) car.ParkAtHome();
+            var pl = SidPlayer.I;
+            bool onLot = pl && plot.Contains(pl.transform.position, 0.8f);
+            if (onLot && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
+            var h = Claim(plot, type, true);
+            if (h == null)
+            {
+                s.coins += cost; Building = false; if (ghost) Destroy(ghost);
+                g.SetMode(SidGame.GameMode.Play);
+                if (onLot && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
+                SidHUD.I?.Toast("This lot isn't ready to build on yet. Your coins are back in your purse.", SidUI.Coral, 5);
+                yield break;
+            }
+            if (onLot) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
+            SidAudio.Play("chime_soft", 0.6f, true);
+            Sparkle(h);
+            const float rise = 1.1f;
+            for (float t = 0; t < rise; t += Time.unscaledDeltaTime)
+            {
+                float k = t / rise;
+                float up = 1 + 2.2f * Mathf.Pow(k - 1, 3) + 1.2f * Mathf.Pow(k - 1, 2);    // ease out, a 4 % overshoot
+                float across = Mathf.Lerp(0.94f, 1f, Mathf.SmoothStep(0, 1, k));
+                if (h.model) h.model.localScale = new Vector3(across, Mathf.Max(0.02f, up), across);
+                if (ghost && ghostMat) ghostMat.SetFloat(FadeId, Mathf.Clamp01(1 - k * 1.8f));
+                yield return null;
+            }
+            if (h.model) h.model.localScale = Vector3.one;
+            if (ghost) Destroy(ghost);
+            SidAudio.Play("place", 0.6f);
+            Finish(h);
+            yield return new WaitForSecondsRealtime(0.7f);
+            if (SidHUD.I) yield return SidHUD.I.Fade(1, 0.25f);
+            // back behind you, looking at your new front door
+            if (SidCamera.I && pl) { SidCamera.I.yaw = Quaternion.LookRotation(Flat(h.door.transform.position - pl.transform.position, -plot.Forward)).eulerAngles.y; SidCamera.I.pitch = 14; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap(); }
+            Building = false;
+            g.SetMode(SidGame.GameMode.Play);
+            s.SetFlag("house_built");
+            g.SaveNow(false);
+            if (SidHUD.I)
+            {
+                yield return SidHUD.I.Fade(0, 0.45f);
+                SidHUD.I.Toast(moving ? "You've moved to " + plot.label + ". Your furniture came along too!" : "Welcome home! " + plot.label + " is all yours. Step inside to make it cosy.", SidUI.Sage, 6);
+            }
+        }
+        static Vector3 Flat(Vector3 v, Vector3 fallback) { v.y = 0; return v.sqrMagnitude > 0.01f ? v : fallback; }
+
+        /// <summary>Frame the lot from the street, three-quarters on, leaving the right side of the screen free
+        /// for the claim card (used by the claim window and the build cutscene).</summary>
+        public void FramePlot(SidHousePlot plot)
+        {
+            var cam = SidCamera.I; if (!cam) return;
+            var c = plot.World(0, 0) + Vector3.up * 1.8f;
+            float back = plot.size.y / 2 + 8.5f;
+            Vector3 best = c; float bestScore = -1;
+            foreach (var side in new[] { -1f, 1f })
+                foreach (var up in new[] { 6.5f, 9.5f })
+                {
+                    var pos = plot.World(side * 6.5f, back, plot.groundY + up);
+                    var d = pos - c;
+                    float clear = Physics.SphereCast(c, 0.35f, d.normalized, out var hit, d.magnitude, GroundMask, QueryTriggerInteraction.Ignore) ? hit.distance / d.magnitude : 1;
+                    float score = clear - (up > 7 ? 0.05f : 0) - (side > 0 ? 0.02f : 0);
+                    if (score > bestScore) { bestScore = score; best = clear < 1 ? c + d * Mathf.Max(0.55f, clear - 0.05f) : pos; }
+                }
+            // aim to the right of the lot so the house sits in the open left part of the screen
+            var right = Vector3.Cross(Vector3.up, (c - best).normalized).normalized;
+            cam.Shot(best, c + right * 3.2f, 50);
+        }
+
+        /// <summary>Make the save say you live on this plot (a first house, or moving the one you have) and put
+        /// the house there.  Furniture lives in the interior frame, so moving simply brings it along.</summary>
+        House Claim(SidHousePlot plot, SidHouseType type, bool rise)
+        {
+            if (!type.prefab || !plot.frame || !plot.arrive) return null;      // (installer data missing: change nothing)
+            var s = SidSave.State;
+            var h = Owned;
+            if (h != null) { if (houses.TryGetValue(h.plotId, out var old)) Despawn(old); }
+            else { h = new SidHouse(); s.houses.Add(h); }
+            h.plotId = plot.id; h.type = type.id; h.claimedDay = s.day;
+            s.activeHome = plot.id;
+            return Spawn(h, rise);
+        }
+
+        House Spawn(SidHouse save, bool rise)
+        {
+            var plot = Plot(save.plotId); var type = Type(save.type);
+            if (plot == null || type == null || !type.prefab || !plot.frame || !plot.arrive) return null;
+            if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
+            var h = new House { save = save, plot = plot, type = type, rising = rise };
+            var pos = plot.HousePosition(type, BaseHeight(plot, type));
+            // the plot decides the pose; the save's copy is kept honest for anything that reads it
+            save.x = pos.x; save.y = pos.y; save.z = pos.z; save.yaw = plot.yaw;
+            h.root = new GameObject("Your house (" + plot.label + ")");
+            h.root.transform.SetParent(runtime, false);
+            h.root.transform.SetPositionAndRotation(pos, plot.Rotation);
+            var model = Instantiate(type.prefab, h.root.transform, false);
+            model.name = type.prefab.name;
+            model.transform.localPosition = Vector3.zero; model.transform.localRotation = Quaternion.identity;
+            foreach (var c in model.GetComponentsInChildren<Collider>(true)) Destroy(c);
+            foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
+            h.model = model.transform;
+            Skirt(h);
+            if (rise) h.model.localScale = new Vector3(0.94f, 0.02f, 0.94f);
+            // solid straight away (even while it rises), so nobody walks into it
+            var cols = new GameObject("Colliders"); cols.transform.SetParent(h.root.transform, false);
+            foreach (var b in type.colliders) { var bc = cols.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = b.size; }
+            var ob = h.root.AddComponent<NavMeshObstacle>();
+            ob.shape = NavMeshObstacleShape.Box; ob.center = type.obstacle.center; ob.size = type.obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
+            Physics.SyncTransforms();
+            Path(h);
+            h.outside = OutsideSpot(h);
+            var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);
+            dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
+            var door = dg.AddComponent<SidInteractable>();
+            door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter House"; door.label = ""; door.key = "E";
+            door.radius = 2.4f; door.target = plot.arrive; door.interior = true;
+            door.available = () => !h.rising;
+            h.door = door;
+            if (plot.exitDoor) { plot.exitDoor.target = h.outside; plot.exitDoor.interior = false; }
+            var st = h.root.AddComponent<SidStore>();
+            st.id = "house"; st.label = "Your house"; st.kind = SidStore.Kind.Home; st.outside = h.outside; st.room = plot.room;
+            h.store = st;
+            // the home inside: starter furniture once, then whatever you've made of it
+            if (!save.seeded) Seed(save, plot);
+            foreach (var it in save.items) if (it != null && it.local) SyncWorld(it, plot.frame);
+            h.furniture = new GameObject("Furniture").transform;
+            h.furniture.SetParent(plot.frame, false);
+            h.ctx = Context(h);
+            houses[plot.id] = h;
+            if (!rise) Finish(h);
+            SidHomes.Register(h.ctx);           // SidHome spawns the furniture under h.furniture and applies the paint
+            return h;
+        }
+
+        /// <summary>The finishing touches once it stands: the floating home badge, the map pin, an open door.</summary>
+        void Finish(House h)
+        {
+            h.rising = false;
+            var mat = Resources.Load<Material>("Fx/M_Marker_Home");
+            if (mat)
+            {
+                var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Door marker";
+                DestroyImmediate(q.GetComponent<Collider>());
+                q.transform.SetParent(h.root.transform, false);
+                q.transform.localPosition = new Vector3(h.type.doorLocal.x, h.type.deckTop + 4.25f, h.type.doorLocal.y + 1.35f);   // over the porch roof
+                var r = q.GetComponent<Renderer>(); r.sharedMaterial = mat; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                var dm = q.AddComponent<SidDoorMarker>(); dm.size = 0.68f; q.transform.localScale = Vector3.one * dm.size;
+            }
+            if (SidHUD.I) SidHUD.I.StorePin(h.store);
+        }
+
+        void Despawn(House h)
+        {
+            SidHomes.Unregister(h.plot.id);
+            if (h.store && SidHUD.I) SidHUD.I.UnpinStore(h.store);
+            // switched off first, so its door, store and colliders leave the registries this frame, not at its end
+            if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }
+            if (h.root) { h.root.SetActive(false); Destroy(h.root); }
+            if (h.plot.exitDoor) h.plot.exitDoor.target = null;
+            houses.Remove(h.plot.id);
+        }
+        void DespawnAll() { foreach (var h in new List<House>(houses.Values)) Despawn(h); }
+
+        SidHomeContext Context(House h)
+        {
+            var plot = h.plot; var save = h.save;
+            return new SidHomeContext
+            {
+                id = plot.id, label = "Your house on " + plot.street, frame = plot.frame,
+                layout = plot.frame.GetComponent<SidInteriorLayout>(), furnitureRoot = h.furniture, room = plot.room, items = save.items,
+                // paint lives in the save; SidHome.ApplyPaint tints the interior's M_Interior* walls and M_Floor* boards
+                getWallTint = () => save.wallTint, setWallTint = c => save.wallTint = c,
+                getFloorTint = () => save.floorTint, setFloorTint = c => save.floorTint = c,
+                entrance = new SidSpawn { pos = plot.arrive.position, yaw = plot.arrive.eulerAngles.y, room = plot.room, interior = true },
+                outside = new SidSpawn { pos = h.outside.position, yaw = h.outside.eulerAngles.y },
+            };
+        }
+
+        void Seed(SidHouse save, SidHousePlot plot)
+        {
+            save.items.Clear();
+            foreach (var p in starter)
+            {
+                if (p == null || SidCatalog.Get(p.item) == null) continue;
+                var pl = new SidPlaced
+                {
+                    uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
+                    mount = string.IsNullOrEmpty(p.mount) ? "floor" : p.mount,
+                };
+                SyncWorld(pl, plot.frame);
+                save.items.Add(pl);
+            }
+            save.seeded = true;
+        }
+        /// <summary>Keep the world copy of a piece's pose (version-2 readers) in step with the interior frame.</summary>
+        static void SyncWorld(SidPlaced pl, Transform frame)
+        {
+            var w = frame.TransformPoint(pl.LocalPos);
+            pl.x = w.x; pl.y = w.y; pl.z = w.z; pl.yaw = Mathf.Repeat(frame.eulerAngles.y + pl.lyaw, 360f);
+        }
+
+        // ------------------------------------------------------------ dressing
+        /// <summary>The spot on the front path, just past the bottom step, facing the street (where the
+        /// interior's door lets you out).  Checked with the player's capsule; a small ring search finds a
+        /// free spot if something is in the way, so you never come out inside a wall.</summary>
+        Transform OutsideSpot(House h)
+        {
+            var t = h.type; var root = h.root.transform;
+            var want = root.TransformPoint(new Vector3(t.StepsCentreX, 0, t.stepsFront + 1.0f));
+            var spot = new GameObject("Outside your house").transform; spot.SetParent(root, false);
+            spot.position = SafeSpot(want, h.plot.Forward, h.plot.groundY);
+            spot.rotation = Quaternion.Euler(0, h.plot.yaw, 0);
+            return spot;
+        }
+        public static Vector3 SafeSpot(Vector3 want, Vector3 prefer, float groundFallback)
+        {
+            bool Clear(Vector3 p)
+            {
+                int n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * 0.35f, p + Vector3.up * 1.4f, 0.3f, overlaps, GroundMask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    var c = overlaps[i];
+                    if (IsGround(c) || c is CharacterController || c.GetComponentInParent<SidNPC>() || c.GetComponentInParent<SidWalker>()) continue;
+                    return false;
+                }
+                return true;
+            }
+            want.y = GroundAt(want, groundFallback) + 0.05f;
+            if (Clear(want)) return want;
+            float baseYaw = Quaternion.LookRotation(prefer).eulerAngles.y;
+            for (float r = 0.4f; r <= 2.41f; r += 0.4f)
+                for (int k = 0; k < 12; k++)
+                {
+                    // alternate either side of the preferred direction, nearest first
+                    float a = baseYaw + ((k & 1) == 0 ? 1 : -1) * ((k + 1) / 2) * 30f;
+                    var p = want + Quaternion.Euler(0, a, 0) * Vector3.forward * r;
+                    p.y = GroundAt(p, groundFallback) + 0.05f;
+                    if (Clear(p)) return p;
+                }
+            return want;
+        }
+
+        /// <summary>A hidden stone skirt just under the base (the house stands on the lowest ground under it, so
+        /// this only shows where the lawn dips between the samples: stone, never a gap).  Its top stays a
+        /// centimetre below the kit's own stone footing, so the two never fight.  A child of the model, so it
+        /// rises with the house.</summary>
+        void Skirt(House h)
+        {
+            if (!toy) return;
+            var t = h.type; var kit = new SidHousingMesh(); var stone = new Color(0.79f, 0.73f, 0.65f);
+            float w = t.bodyMax.x - t.bodyMin.x + 0.04f, d = t.bodyMax.z - t.bodyMin.z + 0.04f;
+            kit.Box(new Vector3(t.BodyCentreX, -0.31f, (t.bodyMin.z + t.bodyMax.z) / 2), new Vector3(w, 0.6f, d), stone);
+            float px0 = Mathf.Min(t.deckX.x, t.stepsX.x), px1 = Mathf.Max(t.deckX.y, t.stepsX.y);
+            kit.Box(new Vector3((px0 + px1) / 2, -0.31f, t.stepsFront / 2), new Vector3(px1 - px0 + 0.04f, 0.6f, t.stepsFront + 0.02f), stone);
+            Emit(kit, "Stone skirt", h.model, Vector3.zero, Quaternion.identity, false);
+        }
+
+        /// <summary>Stepping stones from the bottom step to the pavement, each settled on the lawn.</summary>
+        void Path(House h)
+        {
+            if (!toy) return;
+            var t = h.type; var plot = h.plot; var root = h.root.transform;
+            float lotEdge = plot.size.y / 2 + 0.2f - plot.FrontZ(t);      // model-space z of the pavement edge
+            float from = t.stepsFront + 0.15f, len = lotEdge - from;
+            if (len < 0.3f) return;
+            int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.62f));
+            int seed = 17; foreach (var ch in plot.id) seed = seed * 31 + ch;      // the same stones every visit
+            var kit = new SidHousingMesh(); var rng = new System.Random(seed);
+            for (int i = 0; i < n; i++)
+            {
+                float z = from + (i + 0.5f) * len / n;
+                float x = t.StepsCentreX + (float)(rng.NextDouble() - 0.5) * 0.14f;
+                var world = root.TransformPoint(new Vector3(x, 0, z));
+                float y = GroundAt(world, plot.groundY) - root.position.y + 0.012f;
+                var c = Color.Lerp(new Color(0.84f, 0.79f, 0.71f), new Color(0.76f, 0.71f, 0.63f), (float)rng.NextDouble());
+                kit.Box(new Vector3(x, y, z), new Vector3(0.64f, 0.05f, 0.44f), c, Quaternion.Euler(0, (float)(rng.NextDouble() - 0.5) * 16f, 0));
+            }
+            Emit(kit, "Garden path", root, Vector3.zero, Quaternion.identity, false);
+        }
+
+        void Emit(SidHousingMesh kit, string name, Transform parent, Vector3 pos, Quaternion rot, bool shadows)
+        {
+            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = pos; go.transform.localRotation = rot;
+            go.AddComponent<MeshFilter>().sharedMesh = kit.Build(name);
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = toy;
+            r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            go.AddComponent<SidHousingMeshOwner>();
+        }
+
+        /// <summary>A light, restrained shimmer of warm sparkles drifting up from the lot as the house rises.</summary>
+        void Sparkle(House h)
+        {
+            if (!sparkleMat)
+            {
+                var sh = Shader.Find("Sprites/Default"); if (!sh) return;
+                sparkleMat = new Material(sh) { name = "Build sparkles", mainTexture = SidUI.Soft ? SidUI.Soft.texture : null };
+            }
+            var t = h.type;
+            var go = new GameObject("Build sparkles"); go.transform.SetParent(h.root.transform, false);
+            go.transform.localPosition = new Vector3(t.BodyCentreX, 0.4f, (t.bodyMin.z + t.stepsFront) / 2);
+            var ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = ps.main; main.duration = 1.2f; main.loop = false; main.playOnAwake = false;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(0.9f, 1.7f); main.startSpeed = new ParticleSystem.MinMaxCurve(0.2f, 0.8f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.06f, 0.16f); main.gravityModifier = -0.12f; main.maxParticles = 90;
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.9f, 0.62f, 1f), new Color(1f, 1f, 0.95f, 1f));
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            var em = ps.emission; em.rateOverTime = 0;
+            em.SetBursts(new[] { new ParticleSystem.Burst(0f, 34), new ParticleSystem.Burst(0.35f, 24), new ParticleSystem.Burst(0.7f, 14) });
+            var shape = ps.shape; shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(t.bodyMax.x - t.bodyMin.x, 0.6f, t.stepsFront - t.bodyMin.z);
+            var col = ps.colorOverLifetime; col.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                         new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(0.9f, 0.18f), new GradientAlphaKey(0, 1) });
+            col.color = grad;
+            var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = sparkleMat; r.renderMode = ParticleSystemRenderMode.Billboard;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            ps.Play();
+            Destroy(go, 3.5f);
+        }
+
+        // ------------------------------------------------------------ preview
+        /// <summary>A see-through copy of the house standing exactly where it would be built (no colliders,
+        /// no shadows).  Two copies: depth first, then the glow, so only the front-most surface shows.</summary>
+        public GameObject MakeGhost(SidHousePlot plot, SidHouseType t)
+        {
+            EnsureGhostMaterials();
+            var root = new GameObject(PreviewName);
+            root.transform.SetParent(runtime, false);
+            root.transform.SetPositionAndRotation(plot.HousePosition(t, BaseHeight(plot, t)), plot.Rotation);
+            foreach (var m in new[] { depthMat, ghostMat })
+            {
+                if (!m || (m == depthMat && depthMat == ghostMat && root.transform.childCount > 0)) continue;
+                var copy = Instantiate(t.prefab, root.transform, false);
+                copy.name = m == depthMat ? "Depth" : "Glow";
+                copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
+                foreach (var c in copy.GetComponentsInChildren<Collider>(true)) Destroy(c);
+                foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
+                {
+                    var arr = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+                    for (int i = 0; i < arr.Length; i++) arr[i] = m;
+                    r.sharedMaterials = arr;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+                    r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+                }
+            }
+            if (ghostMat) ghostMat.SetFloat(FadeId, 1);
+            return root;
+        }
+        void EnsureGhostMaterials()
+        {
+            if (ghostMat) return;
+            if (highlight && highlight.shader && highlight.shader.isSupported)
+            {
+                ghostMat = new Material(highlight) { name = "House preview" };
+                ghostMat.SetFloat("_Mode", 1); ghostMat.SetFloat("_Cull", 2); ghostMat.SetFloat("_ZWrite", 0); ghostMat.SetFloat("_ColorMask", 15);
+                ghostMat.SetFloat("_OffsetFactor", 0); ghostMat.SetFloat("_OffsetUnits", 0);
+                ghostMat.SetColor("_Color", new Color(0.6f, 0.9f, 0.72f, 0.28f)); ghostMat.SetColor("_EdgeColor", new Color(0.86f, 1f, 0.9f, 1f));
+                ghostMat.renderQueue = 3001;
+                depthMat = new Material(ghostMat) { name = "House preview depth" };
+                depthMat.SetFloat("_ColorMask", 0); depthMat.SetFloat("_ZWrite", 1);
+                depthMat.renderQueue = 2999;
+            }
+            else
+            {
+                var sh = Shader.Find("Sprites/Default");
+                ghostMat = depthMat = new Material(sh) { name = "House preview", color = new Color(0.6f, 0.92f, 0.72f, 0.3f) };
+            }
+        }
+
+        // ------------------------------------------------------------ save checks
+        /// <summary>SidSave.OnMigrate: a saved house must stand on a plot that still exists, be a house that
+        /// fits there, appear once, and be the only one.  Nothing is ever lost: furniture from a house that
+        /// can't come back goes to your bag and the house's price is refunded.</summary>
+        void Migrate(SidState s)
+        {
+            if (s == null) return;
+            if (s.houses == null) s.houses = new List<SidHouse>();
+            if (!Ready) return;             // a scene without the installer's data must not judge (and refund) saved houses
+            var seen = new HashSet<string>();
+            for (int i = 0; i < s.houses.Count; i++)
+            {
+                var h = s.houses[i];
+                if (h == null) { s.houses.RemoveAt(i--); continue; }
+                if (h.items == null) h.items = new List<SidPlaced>();
+                var plot = Plot(h.plotId);
+                if (plot == null || plot.types.Count == 0)
+                {
+                    Evict(s, h, true);
+                    Note("The lot your house stood on isn't available any more. Your coins were refunded and your furniture is safe in your bag.", SidUI.Coral);
+                    s.houses.RemoveAt(i--); continue;
+                }
+                if (!seen.Add(plot.id)) { Evict(s, h, false); s.houses.RemoveAt(i--); continue; }
+                var t = Type(h.type);
+                if (t == null || !t.prefab || !plot.Fits(t) || !plot.types.Contains(t.id))
+                {
+                    var d = DefaultType(plot);
+                    if (d == null) { Evict(s, h, true); s.houses.RemoveAt(i--); continue; }
+                    if (!string.IsNullOrEmpty(h.type)) Note("Your house on " + plot.street + " is now a " + d.label + ".", SidUI.Sea);
+                    h.type = d.id;
+                }
+                if (float.IsNaN(h.x) || float.IsNaN(h.y) || float.IsNaN(h.z) || float.IsNaN(h.yaw)) { h.x = h.y = h.z = h.yaw = 0; }   // recomputed from the plot on spawn
+                if (h.items.Count > 0) h.seeded = true;
+            }
+            // one home at a time: keep the one you live in
+            if (s.houses.Count > 1)
+            {
+                var keep = s.houses.Find(x => x.plotId == s.activeHome) ?? s.houses[0];
+                foreach (var h in s.houses) if (h != keep) Evict(s, h, true);
+                s.houses.RemoveAll(x => x != keep);
+            }
+            if (string.IsNullOrEmpty(s.activeHome) || (s.activeHome != "cottage" && !s.houses.Exists(x => x.plotId == s.activeHome)))
+                s.activeHome = s.houses.Count > 0 ? s.houses[0].plotId : "cottage";
+        }
+        void Evict(SidState s, SidHouse h, bool refund)
+        {
+            if (h.items != null) foreach (var p in h.items) if (p != null && SidCatalog.Get(p.item) != null) s.Add(p.item, 1);
+            if (refund) { var t = Type(h.type); if (t != null) s.coins += t.price; }
+            Debug.LogWarning("housing: removed saved house on '" + h.plotId + "' (" + (h.items?.Count ?? 0) + " pieces to the bag" + (refund ? ", refunded" : "") + ")");
+        }
+        static void Note(string text, Color c) { if (!notes.Exists(n => n.text == text)) notes.Add((text, c)); }
+        IEnumerator ShowNotes()
+        {
+            var g = SidGame.I;
+            while (!g || !g.Started || g.Mode != SidGame.GameMode.Play || !SidHUD.I) yield return null;
+            yield return new WaitForSecondsRealtime(1.5f);
+            foreach (var n in notes) SidHUD.I.Toast(n.text, n.color, 7);
+            notes.Clear();
+        }
+
+        // ------------------------------------------------------------ automated tests (-sidneyUpdate2Test)
+        /// <summary>Claim (or move to) a plot straight away: no window, no cutscene, no coins.  Type may be null
+        /// or "" for the plot's first fitting house.</summary>
+        public bool TestClaim(string plotId, string type)
+        {
+            var plot = Plot(plotId);
+            var t = string.IsNullOrEmpty(type) ? (plot != null ? DefaultType(plot) : null) : Type(type);
+            if (plot == null || t == null || Building || !IsFree(plotId) || !plot.Fits(t) || !plot.types.Contains(t.id)) return false;
+            if (SidHousingClaim.IsOpen) SidHousingClaim.Current.Abort();
+            var h = Claim(plot, t, false);
+            if (h == null) return false;
+            var pl = SidPlayer.I;
+            if (pl && plot.Contains(pl.transform.position, 0.8f)) pl.Teleport(h.outside.position, plot.yaw + 180);
+            SidGame.I?.SaveNow(false);
+            return true;
+        }
+        /// <summary>Walk in through the front door of your house (the real door: fade, room, camera).
+        /// (Both start SidGame's door transition, which takes about a second; poll InsideHouse.)</summary>
+        public bool TestEnter() { var h = Mine; if (h == null || !h.door || h.rising || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.door); return true; }
+        /// <summary>Leave through the interior's front door.</summary>
+        public bool TestExit() { var h = Mine; if (h == null || !h.plot.exitDoor || !h.plot.exitDoor.target || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.plot.exitDoor); return true; }
+        public IEnumerable<string> PlotIds { get { foreach (var p in plots) yield return p.id; } }
+        /// <summary>You are standing in your house's interior (its room is loaded and you're inside its walls).</summary>
+        public bool InsideHouse { get { var h = Mine; return h != null && SidRoom.Current == h.plot.room && h.ctx != null && SidPlayer.I && h.ctx.Contains(SidPlayer.I.transform.position); } }
+        public Transform HouseDoor { get { var h = Mine; return h != null && h.door ? h.door.transform : null; } }
+        public Transform HouseOutside => Mine?.outside;
+        public SidHomeContext HouseContext => Mine?.ctx;
+        /// <summary>One line per plot plus the active home, for the test log.</summary>
+        public string TestState()
+        {
+            var sb = new StringBuilder();
+            foreach (var p in plots)
+            {
+                houses.TryGetValue(p.id, out var h);
+                sb.Append(p.id).Append(' ').Append(p.label).Append(h != null ? " house=" + h.type.id + " items=" + h.save.items.Count : " free")
+                  .Append(" types=").Append(string.Join("/", p.types)).Append(" room=").Append(p.room ? p.room.transform.position.y.ToString("0.0") : "-").Append('\n');
+            }
+            var s = SidSave.State;
+            sb.Append("active=").Append(s != null ? s.activeHome : "-").Append(" saved=").Append(s != null ? s.houses.Count : 0).Append(" inside=").Append(InsideHouse);
+            return sb.ToString();
+        }
+    }
+}

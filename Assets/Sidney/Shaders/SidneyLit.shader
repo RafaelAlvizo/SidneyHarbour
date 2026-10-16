@@ -5,6 +5,11 @@
 // palette, shadows get a soft sky-coloured fill and edges a warm rim, for a calm,
 // toy-town look (think Animal Crossing rather than photo-real).
 // Vertex colour RGB (sRGB) tints the albedo (paint colours), alpha = baked ambient occlusion.
+// Update 2.0 rain: surfaces get wet from the lagged _SidneyWet (dries slowly after a shower, set by
+// SidWeather), scaled by _WetResponse (lawns and leaves darken a little but never turn glossy) and
+// never below the town (the rooms are all below y -28) or inside the dry boxes (the walk-in
+// cottage).  Only materials with _Puddles > 0 (streets, pavements, paths) collect small puddles on
+// level ground, which grow with _SidneyPuddle, ripple while it rains and shrink as it dries.
 Shader "Sidney/Lit"
 {
     Properties
@@ -17,6 +22,8 @@ Shader "Sidney/Lit"
         _Metallic ("Metallic", Range(0,1)) = 0
         _AOStrength ("Vertex AO", Range(0,1)) = 1
         _Wetness ("Wetness", Range(0,1)) = 0
+        _WetResponse ("Rain wetness response", Range(0,1)) = 1
+        _Puddles ("Rain puddles (streets, pavements, paths)", Range(0,1)) = 0
         _EmissionColor ("Emission", Color) = (0,0,0,1)
         _NightOnly ("Emission only at night", Float) = 0
         _MacroTex ("Macro variation noise", 2D) = "gray" {}
@@ -43,10 +50,53 @@ Shader "Sidney/Lit"
         half _BumpScale, _Glossiness, _Metallic, _AOStrength, _Wetness, _NightOnly, _Macro;
         half _Detail, _Lift, _Sat, _Fill, _Rim;
         half _SidneyNight;       // global 0 = day, 1 = night (set by the day cycle)
-        half _SidneyRain;        // global rain wetness
+        half _SidneyRain;        // global rain intensity now (ripples)
+        half _SidneyWet;         // global lagged street wetness (SidWeather)
+        half _SidneyPuddle;      // global puddle growth, lags the wetness
+        half _WetResponse, _Puddles;
+        float4 _SidneyDryA[4];   // dry boxes (xz centre, xz half size) ...
+        float4 _SidneyDryB[4];   // ... (cos yaw, sin yaw, bottom y, top y); unused slots have a negative size
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float3 viewDir; float3 worldNormal; float facing : VFACE; INTERNAL_DATA };
 
         half Luma(half3 c) { return dot(c, half3(0.299, 0.587, 0.114)); }
+
+        float Hash12(float2 p) { float3 p3 = frac(p.xyx * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return frac((p3.x + p3.y) * p3.z); }
+        float VNoise(float2 p)
+        {
+            float2 i = floor(p), f = frac(p), u = f * f * (3 - 2 * f);
+            return lerp(lerp(Hash12(i), Hash12(i + float2(1, 0)), u.x), lerp(Hash12(i + float2(0, 1)), Hash12(i + 1), u.x), u.y);
+        }
+        // 1 out in the weather; 0 in the rooms below the town and inside the dry boxes
+        half Outdoors(float3 wp)
+        {
+            half o = step(-20.0, wp.y);
+            [unroll] for (int k = 0; k < 4; k++)
+            {
+                float4 a = _SidneyDryA[k], b = _SidneyDryB[k];
+                float2 d = wp.xz - a.xy;
+                float2 l = float2(d.x * b.x - d.y * b.y, d.x * b.y + d.y * b.x);
+                if (abs(l.x) < a.z && abs(l.y) < a.w && wp.y > b.z && wp.y < b.w) o = 0;
+            }
+            return o;
+        }
+        // rain rings in a puddle: a slope (tangent xy) from two layers of hashed ~0.45 m cells, each dropping a ring about once a second
+        float2 Ripples(float2 p, float t)
+        {
+            float2 g = 0;
+            [unroll] for (int k = 0; k < 2; k++)
+            {
+                float2 q = p * 2.2 + k * float2(0.37, 0.71);
+                float2 c = floor(q), f = frac(q);
+                float h = Hash12(c + k * 19.7);
+                float2 d = f - (float2(Hash12(c + 3.7), Hash12(c + 9.1)) * 0.5 + 0.25);
+                float r = length(d);
+                float ph = frac(t * 0.9 + h);
+                float w = r - ph * 0.42;
+                float ring = sin(w * 38) * saturate(1 - abs(w) * 16) * (1 - ph) * saturate(1 - r * 2.2);
+                g += d / max(r, 1e-3) * ring;
+            }
+            return g;
+        }
 
         // perceptual (gamma-ish) space pastel grade: saturate, then lift the darks
         half3 Cozy(half3 lin)
@@ -84,10 +134,38 @@ Shader "Sidney/Lit"
             o.Normal = UnpackScaleNormal(tex2D(_BumpMap, uv), _BumpScale * 0.35);
             o.Normal *= IN.facing >= 0 ? 1 : -1;
             half3 wn = WorldNormalVector(IN, o.Normal);
-            half wet = saturate(max(_Wetness, _SidneyRain * saturate(wn.y)));
+            // rain: lagged, outdoors only; lawns and leaves (low response) darken a touch but stay matte
+            half rainWet = 0, puddle = 0;
+            if (_SidneyWet + _SidneyPuddle > 0.001)          // uniform: dry days skip all of it
+            {
+                half outside = Outdoors(IN.worldPos);
+                rainWet = saturate(_SidneyWet * saturate(wn.y) * _WetResponse * outside);
+                half amount = _SidneyPuddle * _Puddles * outside;
+                if (amount > 0.001)
+                {
+                    // small puddles in the lowest spots of level ground only: ~5 m blobs, a few per cent of the
+                    // street at most, growing from their centres as the rain goes on
+                    half level = smoothstep(0.965, 0.995, WorldNormalVector(IN, half3(0, 0, 1)).y) * step(0, IN.facing);   // never under a two-sided ground
+                    float2 p = IN.worldPos.xz;
+                    float n = VNoise(p * 0.19) * 0.62 + VNoise(p * 0.53 + 17.3) * 0.38;
+                    float th = lerp(0.86, 0.72, saturate(amount));
+                    puddle = smoothstep(th, th + 0.035, n) * level;
+                }
+            }
+            half wet = max(saturate(_Wetness), rainWet);
             alb *= lerp(1, 0.75, wet);
+            alb *= lerp(1, 0.7, puddle);                      // a thin dark film of water (the sky reflection does the rest)
             o.Albedo = alb;
-            o.Smoothness = lerp(min(_Glossiness, 0.45), 0.8, wet);
+            o.Smoothness = lerp(lerp(min(_Glossiness, 0.45), 0.8, max(saturate(_Wetness), rainWet * _WetResponse)), 0.96, puddle);
+            if (puddle > 0.001)
+            {
+                // still water lies level; rings while it rains.  The rings are a world-space slope, taken into this
+                // surface's tangent frame (street UVs run along x/z, the town's paths and plazas any which way)
+                float2 rip = Ripples(IN.worldPos.xz, _Time.y) * 0.35 * saturate(_SidneyRain * 1.5);
+                half3 water = normalize(half3(rip.x, 1, rip.y));
+                half3 flat = half3(dot(WorldNormalVector(IN, half3(1, 0, 0)), water), dot(WorldNormalVector(IN, half3(0, 1, 0)), water), dot(WorldNormalVector(IN, half3(0, 0, 1)), water));
+                o.Normal = normalize(lerp(o.Normal, flat, puddle));
+            }
             o.Metallic = _Metallic * 0.5;
             o.Occlusion = lerp(1, IN.color.a, _AOStrength * 0.6);
             // soft fill so shadows stay colourful, and a warm rim that rounds the shapes

@@ -85,13 +85,13 @@ namespace SidneyHarbor.Game
             {
                 Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(1);
                 SidMenu.ShowCreator(); yield return new WaitForSecondsRealtime(1);
-                Check(SidLooks.Heroes.Length == 3 && SidPlayer.I.heroes.Length == 3, "three catalog and playable heroes installed");
-                Check(SidMenuStage.I && SidMenuStage.I.heroes.Length == 3, "three title preview heroes installed");
-                var alex = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == "Hero Alex");
-                Check(alex, "Alex card is visible and clickable");
-                if (alex) alex.onClick.Invoke();
-                yield return Capture("creator-alex",1); CheckText("three-character creator");
-                Check(SidMenuStage.I.heroes[2].gameObject.activeSelf && !SidMenuStage.I.heroes[0].gameObject.activeSelf && !SidMenuStage.I.heroes[1].gameObject.activeSelf, "selecting Alex shows the correct preview");
+                // Update 2.0: Alex is the one starting hero; other looks come from the wardrobe catalog
+                Check(SidLooks.Heroes.Length == 1 && SidPlayer.I.heroes.Length == 1 && SidPlayer.I.heroes[0].castId == "hero_explorer", "Alex is the only built-in playable hero");
+                Check(SidMenuStage.I && SidMenuStage.I.heroes.Length == 1 && SidMenuStage.I.heroes[0].castId == "hero_explorer", "Alex is the only title preview hero");
+                var alex = SidUI.RootRT.GetComponentsInChildren<Image>().FirstOrDefault(b => b.name == "Hero Alex");
+                Check(alex, "creator shows Alex's card");
+                yield return Capture("creator-alex",1); CheckText("Alex creator");
+                Check(SidMenuStage.I.Shown && SidMenuStage.I.Shown.castId == "hero_explorer" && SidMenuStage.I.Shown.gameObject.activeSelf, "creator previews Alex");
                 Check(Resources.Load<Texture2D>("Portraits/hero_explorer"), "Alex portrait included");
                 Screen.SetResolution(1024,768,false); yield return new WaitForSecondsRealtime(.5f);
                 yield return Capture("creator-1024x768"); CheckText("small-window creator");
@@ -99,7 +99,7 @@ namespace SidneyHarbor.Game
                 var begin=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="Begin your new life"));
                 Check(begin,"creator has start button"); if (begin) begin.onClick.Invoke();
             }
-            else game.NewGame("Polish verification", new SidLook { hero = 1 });
+            else game.NewGame("Polish verification", new SidLook());
             yield return new WaitForSecondsRealtime(5);
             SidSave.State.minutes = 14 * 60;
             var player = SidPlayer.I;
@@ -108,15 +108,21 @@ namespace SidneyHarbor.Game
             bool charactersOnly = imported || Environment.GetCommandLineArgs().Contains("-charactersOnly");
             if (imported)
             {
-                Check(player.body.castId=="hero_explorer" && SidSave.State.look.hero==2,"new game starts as selected Alex");
-                game.SaveNow(false); SidSave.State.look.hero=0;
-                Check(SidSave.Load() && SidSave.State.look.hero==2,"Alex selection survives save and reload");
-                for(int i=0;i<3;i++) { player.SetHero(i); Check(player.body.castId==SidLooks.Heroes[i].id,"hero slot "+i+" remains correctly mapped"); }
-                SidWindows.Wardrobe(); yield return new WaitForSecondsRealtime(.5f);
-                var wardrobeAlex=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="Hero Alex");
-                Check(wardrobeAlex,"wardrobe includes Alex");
-                if(wardrobeAlex) wardrobeAlex.onClick.Invoke();
-                yield return Capture("wardrobe-alex"); CheckText("three-character wardrobe"); SidWindows.CloseTop();
+                Check(player.body.castId=="hero_explorer" && SidLooks.ModelId(SidSave.State.look)=="hero_explorer","new game starts as Alex");
+                game.SaveNow(false); SidSave.State.look.modelId="";
+                Check(SidSave.Load() && SidSave.State.look.modelId=="hero_explorer","Alex survives save and reload");
+                SidWindows.Wardrobe(); yield return new WaitForSecondsRealtime(.8f);
+                var wardrobeAlex=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.name=="Look hero_explorer");
+                Check(SidWardrobe.IsOpen && wardrobeAlex,"wardrobe opens with Alex's tile");
+                var other=SidCharacterCatalog.Wearable.FirstOrDefault(e=>e.id!="hero_explorer");
+                if(other!=null)
+                {
+                    Check(SidWardrobe.TestTryOn(other.id) && player.body.castId==other.id,"wardrobe tries on "+other.id);
+                    yield return Capture("wardrobe-try-on",1); CheckText("wardrobe");
+                    SidWardrobe.TestCancel(); yield return null;
+                    Check(player.body.castId=="hero_explorer" && SidLooks.ModelId(SidSave.State.look)=="hero_explorer","cancelling the wardrobe puts Alex back");
+                }
+                else { yield return Capture("wardrobe-alex"); CheckText("wardrobe"); SidWindows.CloseTop(); }
                 var a=player.body.animator;
                 Check(a.isHuman && a.avatar.isValid && a.runtimeAnimatorController,"Alex has valid humanoid and shared controller");
                 CameraAt(player.transform.position + Vector3.forward*3.5f + Vector3.up*1.1f,player.transform.position+Vector3.up*.8f,38);

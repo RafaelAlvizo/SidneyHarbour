@@ -1,15 +1,15 @@
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.EventSystems;
 
 namespace SidneyHarbor.Game
 {
-
-    /// <summary>Cottage furniture: spawning from the save, functional furniture (bed, sewing
-    /// table, seats, kitchen) and the decorating mode with a cut-away camera, catalogue bar,
-    /// ghost placement with wall snapping, rotation, moving and storing.</summary>
+    /// <summary>The player's furniture in every home (Update 2.0).  Each registered SidHomeContext (the starter
+    /// cottage, built here from Resources/sidney_cottage.json, or a plot house from SidHousing) gets its pieces
+    /// spawned from its save list in interior-frame coordinates, deduped by uid.  Also: functional furniture
+    /// (bed, sewing table, seats, kitchen), essentials that can never be lost, paint, the cozy rating (only what
+    /// you add beyond the starter set counts), waking up beside the bed you used, live quest targets, and the
+    /// way into decorating (SidDecor).</summary>
     public class SidHome : MonoBehaviour
     {
         public static SidHome I;
@@ -21,61 +21,252 @@ namespace SidneyHarbor.Game
             if (I && I.seatIds != null) for (int i = 0; i < I.seatIds.Length && i < I.seatTops.Length; i++) if (I.seatIds[i] == item) return I.seatTops[i];
             return fallback;
         }
-        readonly Dictionary<string, SidFurniture> live = new Dictionary<string, SidFurniture>();
-        // decorate state
-        GameObject bar; RectTransform tiles; Text help;
-        SidFurniture held; string newItem; bool fromInventory; float heldYaw; Vector3 heldOrigPos; float heldOrigYaw;
-        GameObject footprint; Material fpMat;
-        Vector3 camPivot; float camYaw, camYawTarget, camPitch = 58, camDist = 10;
-        int viewIndex;      // Q / E step the view round the four corners of the room
 
-        void Awake() { I = this; SidGarden.plantPrefab = plantPrefab; }
+        readonly Dictionary<string, SidFurniture> live = new Dictionary<string, SidFurniture>();     // every spawned piece, by uid
+        readonly Dictionary<string, GameObject> byId = new Dictionary<string, GameObject>();
+        static readonly Dictionary<string, SidFurniture> none = new Dictionary<string, SidFurniture>();
+        static readonly Dictionary<string, Bounds> modelBounds = new Dictionary<string, Bounds>();
+        static readonly Collider[] probe = new Collider[16];
+        /// <summary>Every piece in every registered home (allocation-free to iterate).</summary>
+        public static Dictionary<string, SidFurniture>.ValueCollection Pieces => (I ? I.live : none).Values;
+        public static int PieceCount => I ? I.live.Count : 0;
 
-        public GameObject Prefab(string id) => prefabs?.FirstOrDefault(p => p && p.name == id);
+        void Awake()
+        {
+            I = this; SidGarden.plantPrefab = plantPrefab;
+            if (prefabs != null) foreach (var p in prefabs) if (p) byId[p.name] = p;
+            SidHomes.Registered += OnRegistered;
+            SidHomes.Changed += OnHomesChanged;
+            SidSave.OnMigrate += Migrate;
+            SidGame.BedSpawn = WakeSpot;
+            SidGame.Handlers[SidKind.Decorate] = t => Enter();        // any "Decorate" interactable a home puts up
+            if (!GetComponent<SidDecor>()) gameObject.AddComponent<SidDecor>();
+        }
+        void OnDestroy()
+        {
+            if (I != this) return;
+            SidHomes.Registered -= OnRegistered; SidHomes.Changed -= OnHomesChanged; SidSave.OnMigrate -= Migrate;
+            if (SidGame.BedSpawn == (System.Func<SidSpawn?>)WakeSpot) SidGame.BedSpawn = null;
+            SidGame.Handlers.Remove(SidKind.Decorate);
+            I = null;
+        }
 
+        public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : null;
+
+        // ------------------------------------------------------------ homes and their furniture
+        /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage.
+        /// Plot houses re-register themselves in SidGame.OnBegin, which spawns their furniture.</summary>
         public static void LoadFurniture()
         {
             if (!I) return;
-            var s = SidSave.State; var w = SidWorld.I;
+            if (SidDecor.Active) SidDecor.I.End(true);
+            var s = SidSave.State;
             foreach (var f in I.live.Values) if (f) Destroy(f.gameObject);
             I.live.Clear();
+            var ctx = SidDecorCottage.Context(I.transform);
+            if (ctx == null) { Debug.LogError("decor: the cottage context could not be built; no furniture spawned"); return; }
+            ctx.items = s.home;
             if (s.home.Count == 0 && !s.Flag("home_seeded"))
             {
                 s.SetFlag("home_seeded");
-                foreach (var p in w.Pois("home_item"))
-                {
-                    var pos = p.V3("pos");
-                    s.home.Add(new SidPlaced { uid = System.Guid.NewGuid().ToString("N"), item = p.S("id"), x = pos.x, y = pos.y, z = pos.z, yaw = p.F("yaw") });
-                }
+                foreach (var st in SidDecorCottage.Starters) s.home.Add(NewPlaced(ctx, st.item, st.pos, st.yaw, st.mount));
             }
-            foreach (var pl in s.home) I.Spawn(pl);
-            ApplyPaint();
+            SidHomes.Register(ctx);
         }
 
-        SidFurniture Spawn(SidPlaced pl)
+        /// <summary>The cottage's context (null before the first Begin).</summary>
+        public static SidHomeContext Cottage => SidHomes.Get("cottage");
+
+        void OnRegistered(SidHomeContext ctx)
+        {
+            if (ctx == null || ctx.items == null) return;
+            if (SidDecor.Active && SidDecor.Ctx != null && SidDecor.Ctx.id == ctx.id) SidDecor.I.End(true);
+            // a re-registration (house moved, game restarted) replaces whatever was spawned for this home
+            Prune(f => f.home == null || f.home.id == ctx.id);
+            var seen = new HashSet<string>();
+            int refunded = 0;
+            for (int i = 0; i < ctx.items.Count; i++)
+            {
+                var p = ctx.items[i];
+                if (p == null || string.IsNullOrEmpty(p.item)) { ctx.items.RemoveAt(i--); continue; }
+                if (string.IsNullOrEmpty(p.uid)) p.uid = System.Guid.NewGuid().ToString("N");
+                if (!seen.Add(p.uid)) { ctx.items.RemoveAt(i--); continue; }   // never twice
+                if (live.TryGetValue(p.uid, out var other))
+                {
+                    // the same piece in another home's list (a house that moved with its furniture): the newest home keeps it
+                    if (other && other.home != null && other.home != ctx && other.home.items != null && other.home.items != ctx.items) other.home.items.Remove(other.placed);
+                    Despawn(other); live.Remove(p.uid);
+                }
+                if (!p.local) ToLocal(ctx, p);
+                if (string.IsNullOrEmpty(p.mount)) p.mount = DefaultMount(p.item, p.ly);
+                // a piece that ended up outside the rooms (old saves only tested its centre): back to the bag
+                var it = SidCatalog.Get(p.item);
+                if ((p.mount == "floor" || p.mount == "rug") && ctx.layout && !ctx.layout.InsideRooms(new Vector2(p.lx, p.lz), -0.25f) && (it == null || string.IsNullOrEmpty(it.essential)))
+                {
+                    SidSave.State.Add(p.item, 1); ctx.items.RemoveAt(i--); refunded++; continue;
+                }
+                Spawn(ctx, p);
+            }
+            Physics.SyncTransforms();
+            if (ctx.id == "cottage") EnsureEssentials(ctx);
+            ApplyPaint(ctx);
+            Baseline(ctx);
+            SidDecorReach.Invalidate();
+            if (refunded > 0) SidHUD.I?.Toast(refunded == 1 ? "A piece of furniture that had wandered outside is back in your bag." : refunded + " pieces of furniture that had wandered outside are back in your bag.", SidUI.Sea, 5);
+        }
+
+        void OnHomesChanged()
+        {
+            // a home went away (sold, moved, a new game): its pieces go with it
+            if (SidDecor.Active && !SidHomes.All.Contains(SidDecor.Ctx)) SidDecor.I.End(true);
+            Prune(f => f.home == null || !SidHomes.All.Contains(f.home));
+        }
+
+        static readonly List<string> dropKeys = new List<string>();
+        /// <summary>Forget pieces by key: those matching <paramref name="drop"/> and those whose objects are already gone
+        /// (a house destroyed with its furniture root), so the registry never keeps dead entries.</summary>
+        void Prune(System.Func<SidFurniture, bool> drop)
+        {
+            dropKeys.Clear();
+            foreach (var kv in live) if (!kv.Value || drop(kv.Value)) dropKeys.Add(kv.Key);
+            foreach (var k in dropKeys) { var f = live[k]; live.Remove(k); if (f) { f.gameObject.SetActive(false); Destroy(f.gameObject); } }
+            if (dropKeys.Count > 0) SidDecorReach.Invalidate();
+        }
+
+        static string DefaultMount(string item, float ly)
+        {
+            var it = SidCatalog.Get(item);
+            if (it != null && (it.mount == "rug" || it.mount == "wall")) return it.mount;
+            return ly > 0.1f && it != null && it.OnSurface ? "surface" : "floor";
+        }
+        static void ToLocal(SidHomeContext ctx, SidPlaced p)
+        {
+            var l = ctx.ToLocal(p.Pos);
+            p.lx = l.x; p.ly = Mathf.Abs(l.y) < 0.03f ? 0 : l.y; p.lz = l.z; p.lyaw = ctx.YawToLocal(p.yaw); p.local = true;
+        }
+        /// <summary>Keep the legacy world pose in step with the frame pose (old readers, map markers).</summary>
+        static void SyncWorld(SidHomeContext ctx, SidPlaced p)
+        {
+            var w = ctx.ToWorld(p.LocalPos); p.x = w.x; p.y = w.y; p.z = w.z; p.yaw = Mathf.Repeat(ctx.YawToWorld(p.lyaw), 360);
+        }
+        public static SidPlaced NewPlaced(SidHomeContext ctx, string item, Vector3 local, float yaw, string mount)
+        {
+            var p = new SidPlaced { uid = System.Guid.NewGuid().ToString("N"), item = item, local = true, lx = local.x, ly = local.y, lz = local.z, lyaw = yaw, mount = mount ?? "floor" };
+            if (ctx != null && ctx.frame) SyncWorld(ctx, p);
+            return p;
+        }
+
+        /// <summary>The model's bounds in its own space: measured from the prefab's meshes (exact, whatever the
+        /// yaw) with the catalogue's measured box as the fallback.</summary>
+        public static Bounds ModelBounds(string id)
+        {
+            if (id != null && modelBounds.TryGetValue(id, out var b)) return b;
+            var prefab = I ? I.Prefab(id) : null; bool any = false; b = new Bounds();
+            if (prefab)
+            {
+                var root = prefab.transform.worldToLocalMatrix;
+                foreach (var mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    var mesh = mf.sharedMesh; if (!mesh) continue;
+                    var m = root * mf.transform.localToWorldMatrix; var mb = mesh.bounds;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        var c = mb.center + Vector3.Scale(mb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1));
+                        var p = m.MultiplyPoint3x4(c);
+                        if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                    }
+                }
+            }
+            if (!any) { var it = SidCatalog.Get(id); b = it != null ? it.box : new Bounds(new Vector3(0, 0.4f, 0), new Vector3(0.8f, 0.8f, 0.8f)); }
+            if (id != null) modelBounds[id] = b;
+            return b;
+        }
+
+        /// <summary>Instantiate one saved piece at its frame pose under the home's furniture root.</summary>
+        public SidFurniture Spawn(SidHomeContext ctx, SidPlaced pl)
         {
             var prefab = Prefab(pl.item);
-            if (!prefab) return null;
-            var go = Instantiate(prefab, pl.Pos, Quaternion.Euler(0, pl.yaw, 0), transform);
+            if (!prefab) { Debug.LogWarning("decor: no model for " + pl.item + " (kept in the save)"); return null; }
+            var parent = ctx.furnitureRoot ? ctx.furnitureRoot : ctx.frame;
+            var go = Instantiate(prefab, ctx.ToWorld(pl.LocalPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
             go.name = pl.item;
-            var f = go.AddComponent<SidFurniture>(); f.uid = pl.uid; f.item = pl.item;
-            var b = new Bounds(go.transform.position, Vector3.zero);
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) { b.Encapsulate(r.bounds); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
+            var f = go.AddComponent<SidFurniture>();
+            f.uid = pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
+            f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
+            f.bounds = ModelBounds(pl.item); f.baseScale = go.transform.localScale;
+            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // the collider is the model's own box, rotated with it (an axis-aligned world box was skewed at 45°)
             f.box = go.AddComponent<BoxCollider>();
-            var lb = go.transform.InverseTransformVector(b.size);
-            f.box.center = go.transform.InverseTransformPoint(b.center); f.box.size = new Vector3(Mathf.Abs(lb.x), Mathf.Abs(lb.y), Mathf.Abs(lb.z));
-            if (pl.item.StartsWith("furn_rug") || pl.item.Contains("wall_art") || pl.item.Contains("wall_quilt")) f.box.isTrigger = true;
-            Functional(go, pl.item);
+            f.box.center = f.bounds.center; f.box.size = Vector3.Max(f.bounds.size, new Vector3(0.02f, 0.02f, 0.02f));
+            f.box.isTrigger = f.mount == "rug" || f.mount == "wall";
+            Functional(f);
+            SyncWorld(ctx, pl);
             live[pl.uid] = f;
             return f;
         }
 
-        static void Functional(GameObject go, string item)
+        /// <summary>A piece made for the hand (from the tray): spawned but not yet in the save or out of the bag.</summary>
+        public static SidFurniture SpawnLoose(SidHomeContext ctx, string item, Vector3 local, float yaw, string mount)
         {
+            if (!I) return null;
+            var pl = NewPlaced(ctx, item, local, yaw, mount);
+            return I.Spawn(ctx, pl);
+        }
+        /// <summary>The piece in hand was placed: into the save, out of the bag.</summary>
+        public static void Adopt(SidFurniture f)
+        {
+            if (!f || f.home == null || f.placed == null) return;
+            if (!f.home.items.Contains(f.placed)) f.home.items.Add(f.placed);
+            if (SidSave.State.Count(f.item) > 0) SidSave.State.Add(f.item, -1);
+            SidDecorReach.Invalidate();
+        }
+        /// <summary>Commit a pose (frame space): the save entry, the legacy world pose and the transform.</summary>
+        public static void SetPose(SidFurniture f, SidPose p)
+        {
+            if (!f) return;
+            f.lpos = p.pos; f.lyaw = Mathf.Repeat(p.yaw + 180, 360) - 180; f.mount = p.mount;
+            var pl = f.placed;
+            if (pl != null) { pl.local = true; pl.lx = p.pos.x; pl.ly = p.pos.y; pl.lz = p.pos.z; pl.lyaw = f.lyaw; pl.mount = p.mount; SyncWorld(f.home, pl); }
+            f.transform.SetPositionAndRotation(f.home.ToWorld(p.pos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
+            if (f.box) f.box.isTrigger = p.mount == "rug" || p.mount == "wall";
+            SidDecorReach.Invalidate();
+        }
+        public static void Despawn(SidFurniture f)
+        {
+            if (!f) return;
+            if (I && I.live.TryGetValue(f.uid ?? "", out var x) && x == f) I.live.Remove(f.uid);
+            f.gameObject.SetActive(false); Destroy(f.gameObject);
+            SidDecorReach.Invalidate();
+        }
+
+        static string Role(SidFurniture f) { var it = f ? f.Item : null; return it != null ? it.essential : ""; }
+        /// <summary>Could this piece go back in the bag?  Never the last bed / sewing table / sink / stove / fridge of a home.</summary>
+        public static bool CanPutAway(SidFurniture f, out string why)
+        {
+            why = null; var role = Role(f);
+            if (string.IsNullOrEmpty(role)) return true;
+            foreach (var o in Pieces) if (o && o != f && o.home == f.home && Role(o) == role) return true;
+            why = role == "bed" ? "Your home needs a bed" : role == "sewing" ? "Your sewing table stays - it's where the quilts happen" : role == "sink" ? "The kitchen needs its sink" : role == "stove" ? "The kitchen needs its stove" : "The kitchen needs its fridge";
+            return false;
+        }
+        /// <summary>Back in the bag (always refunded), and out of the save.</summary>
+        public static void PutAway(SidFurniture f)
+        {
+            if (!f) return;
+            if (f.home != null && f.placed != null && f.home.items.Remove(f.placed)) SidSave.State.Add(f.item, 1);
+            Despawn(f);
+        }
+
+        // ------------------------------------------------------------ what furniture does
+        static void Functional(SidFurniture f)
+        {
+            var go = f.gameObject; string item = f.item;
+            var spots = new List<Vector3>(); var names = new List<string>();
             void Add(SidKind k, string label, string verb, Vector3 local, float radius = 1.6f)
             {
                 var c = new GameObject(label); c.transform.SetParent(go.transform, false); c.transform.localPosition = local;
                 var it = c.AddComponent<SidInteractable>(); it.kind = k; it.id = "home_" + item; it.label = label; it.verb = verb; it.radius = radius;
+                spots.Add(local); names.Add("the " + SidDecorPlacement.Lower(label));
             }
             void Seat(Vector3 local, float h)
             {
@@ -97,376 +288,249 @@ namespace SidneyHarbor.Game
                 case "furn_bench": case "furn_garden_bench": Seat(Vector3.zero, 0.47f); break;
                 case "furn_piano": Add(SidKind.Easel, "Piano", "Play a tune", new Vector3(0, 0.8f, 0.6f)); break;
             }
+            f.useSpots = spots.ToArray(); f.useNames = names.ToArray();
         }
 
-        // ------------------------------------------------------------ decorating
-        // Big friendly tiles by room category (owned pieces, plus anything from Woods & Co. you can buy on
-        // the spot), a ghost that snaps to a grid and glows green / red, wheel to rotate, click a placed
-        // piece to move it, floating Rotate / Put away buttons, wall & floor paint, and a Cozy rating.
-        static readonly string[] Tabs = { "All", "Living", "Bedroom", "Dining", "Kitchen", "Lighting", "Plants", "Decor", "Craft", "Garden", "Paint" };
-        static readonly Color[] WallPaints = { Color.white, SidUI.Hex("#FBE7D6"), SidUI.Hex("#E3EFD9"), SidUI.Hex("#DCEAF4"), SidUI.Hex("#F6DCE4"), SidUI.Hex("#FFF1C9"), SidUI.Hex("#E8DFF2"), SidUI.Hex("#D9CBB8") };
-        static readonly Color[] FloorPaints = { Color.white, SidUI.Hex("#D9B48C"), SidUI.Hex("#B98A62"), SidUI.Hex("#8E6A50"), SidUI.Hex("#E6D5BE"), SidUI.Hex("#C9A7A0") };
-        string tab = "All";
-        RectTransform tabRow, actions; Text cozyText; Image cozyBar;
-        SidFurniture hover;
+        // ------------------------------------------------------------ essentials, waking up, quest targets
+        /// <summary>Old saves could lose the sewing table, counter, stove or fridge by putting them away: every
+        /// function the starter cottage came with is brought back (from the bag if one waits there).</summary>
+        static void EnsureEssentials(SidHomeContext ctx)
+        {
+            var s = SidSave.State; var back = new List<string>();
+            foreach (var st in SidDecorCottage.Starters)
+            {
+                var it = SidCatalog.Get(st.item); if (it == null || string.IsNullOrEmpty(it.essential)) continue;
+                bool have = false;
+                foreach (var f in Pieces) if (f && f.home == ctx && Role(f) == it.essential) { have = true; break; }
+                if (have) continue;
+                string id = st.item;
+                foreach (var stock in s.inventory) { var si = SidCatalog.Get(stock.id); if (si != null && si.essential == it.essential && stock.count > 0) { id = stock.id; break; } }
+                if (s.Count(id) > 0) s.Add(id, -1);
+                var pose = FreeSpot(ctx, id, new SidPose { pos = st.pos, yaw = st.yaw, mount = st.mount, wall = -1 });
+                var pl = NewPlaced(ctx, id, pose.pos, pose.yaw, pose.mount);
+                ctx.items.Add(pl); I.Spawn(ctx, pl); Physics.SyncTransforms();
+                back.Add(SidDecorPlacement.Lower(SidCatalog.Name(id)));
+            }
+            if (back.Count == 0) return;
+            Debug.Log("decor: essentials restored to the cottage: " + string.Join(", ", back));
+            SidHUD.I?.Toast("Your " + string.Join(" and ", back) + (back.Count > 1 ? " are" : " is") + " back where it belongs in the cottage.", SidUI.Sage, 6);
+        }
+        static SidPose FreeSpot(SidHomeContext ctx, string id, SidPose want)
+        {
+            var it = SidCatalog.Get(id); var b = ModelBounds(id);
+            if (SidDecorPlacement.Check(ctx, it, b, want, null, null, false) == null) return want;
+            for (float r = 0.25f; r <= 3.01f; r += 0.25f)
+                for (int k = 0; k < 16; k++)
+                {
+                    var p = want; float a = k * 22.5f * Mathf.Deg2Rad;
+                    p.pos = want.pos + new Vector3(Mathf.Cos(a) * r, 0, Mathf.Sin(a) * r);
+                    for (int y = 0; y < 4; y++) { p.yaw = want.yaw + 90 * y; if (SidDecorPlacement.Check(ctx, it, b, p, null, null, false) == null) return p; }
+                }
+            return want;
+        }
 
+        /// <summary>Where you wake up: beside the bed you went to sleep in (the nearest one in the home you're in),
+        /// or your active home's bed when you dozed off elsewhere.</summary>
+        static SidSpawn? WakeSpot()
+        {
+            var pl = SidPlayer.I; if (!pl) return null;
+            SidFurniture bed = null; float best = 3.5f;
+            var here = SidHomes.Current;
+            if (here != null) foreach (var f in Pieces) if (f && f.home == here && Role(f) == "bed") { float d = Vector3.Distance(f.transform.position, pl.transform.position); if (d < best) { best = d; bed = f; } }
+            if (!bed) { var home = SidHomes.Active; foreach (var f in Pieces) if (f && f.home == home && Role(f) == "bed" && (!bed || f.item == "furn_bed_double")) bed = f; }
+            if (!bed) return null;
+            var ctx = bed.home; var b = bed.bounds;
+            var tries = new[] { new Vector3(b.max.x + 0.45f, 0, b.center.z + 0.2f), new Vector3(b.min.x - 0.45f, 0, b.center.z + 0.2f), new Vector3(b.center.x, 0, b.max.z + 0.5f) };
+            foreach (var t in tries)
+            {
+                var lp = bed.lpos + Quaternion.Euler(0, bed.lyaw, 0) * t; lp.y = 0;
+                var world = ctx.ToWorld(lp);
+                if (!ctx.layout.InsideRooms(new Vector2(lp.x, lp.z), 0.3f) || Crowded(world)) continue;
+                var away = world - bed.transform.position; away.y = 0;
+                return new SidSpawn { pos = world + Vector3.up * 0.05f, yaw = away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : ctx.entrance.yaw, room = ctx.room, interior = ctx.room != null };
+            }
+            var e = ctx.entrance; e.room = ctx.room; e.interior = ctx.room != null;
+            return e;
+        }
+        /// <summary>Would a standing player overlap something solid here?</summary>
+        public static bool Crowded(Vector3 feet)
+        {
+            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * 0.36f, feet + Vector3.up * 1.45f, 0.28f, probe, SidDecorPlacement.Mask, QueryTriggerInteraction.Ignore);
+            var player = SidPlayer.I ? SidPlayer.I.transform : null;
+            for (int i = 0; i < n; i++) if (probe[i] && !(player && probe[i].transform.IsChildOf(player))) return true;
+            return false;
+        }
+
+        /// <summary>Where a home function is right now (quest markers): the piece itself in the home you're in or
+        /// your active home; for a house behind a door you're not in, its front door.</summary>
+        public static Vector3? UseSpot(string role)
+        {
+            SidFurniture pick = null; var here = SidHomes.Current;
+            foreach (var f in Pieces) if (f && f.home == here && Role(f) == role) { pick = f; break; }
+            if (!pick) { var home = SidHomes.Active; foreach (var f in Pieces) if (f && f.home == home && Role(f) == role) { pick = f; break; } }
+            if (!pick) foreach (var f in Pieces) if (f && Role(f) == role) { pick = f; break; }
+            if (!pick) return null;
+            if (pick.home.room && here != pick.home) return pick.home.outside.pos;
+            return pick.transform.position;
+        }
+
+        /// <summary>Pictures and fittings that came with a home and block wall space.</summary>
+        public static List<SidFixedDecor> FixedDecor(SidHomeContext ctx) => ctx != null && ctx.id == "cottage" ? SidDecorCottage.Fixed : null;
+
+        // ------------------------------------------------------------ decorating entry points
+        /// <summary>The home the player is standing in (the cottage also counts from its doorways).</summary>
+        public static SidHomeContext HomeHere()
+        {
+            var p = SidPlayer.I; if (!p) return null;
+            var h = SidHomes.Current; if (h != null) return h;
+            var w = SidWorld.I; var c = Cottage;
+            return c != null && w && w.InHome(p.transform.position) ? c : null;
+        }
+        public static bool CanDecorateHere
+        {
+            get { var g = SidGame.I; var p = SidPlayer.I; return I && SidDecor.I && SidDecor.I.CanBegin && g && g.Started && g.Mode == SidGame.GameMode.Play && p && !p.InVehicle && !p.RidingIn && HomeHere() != null; }
+        }
         public static void Enter()
         {
-            if (!I) return;
-            var g = SidGame.I; g.SetMode(SidGame.GameMode.Decorate);
-            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            var w = SidWorld.I;
-            I.camPivot = w.homeCenter + Vector3.up * w.homeFloor;
-            I.viewIndex = 0; I.camYawTarget = I.ViewYaw(); I.camYaw = I.camYawTarget;
-            SidCamera.I.mode = SidCamera.CamMode.Shot;
-            I.BuildBar();
-            SidAudio.Play("ui_open", 0.5f, true);
+            if (!I || !SidDecor.I || !SidDecor.I.CanBegin) return;
+            var g = SidGame.I; if (!g || g.Mode != SidGame.GameMode.Play) return;
+            var ctx = HomeHere();
+            if (ctx == null) { SidHUD.I?.Toast("You can decorate when you're inside your home.", SidUI.Sea, 3); return; }
+            SidDecor.I.Begin(ctx);
         }
-        public static void Exit()
-        {
-            if (!I) return;
-            I.Drop(true);
-            if (I.bar) Destroy(I.bar);
-            if (I.footprint) I.footprint.SetActive(false);
-            SidCamera.I.mode = SidCamera.CamMode.Follow;
-            SidGame.I.SetMode(SidGame.GameMode.Play);
-            SidSave.Save();
-        }
+        public static void Exit() { if (SidDecor.Active) SidDecor.I.End(false); }
+        /// <summary>Automated tour hook: as if Q / E had been pressed until view k.</summary>
+        public static void TestView(int k) { if (SidDecor.I) SidDecor.I.TestView(k); }
 
-        void BuildBar()
+        // ------------------------------------------------------------ paint
+        public static readonly Color[] WallPaints = { Color.white, SidUI.Hex("#FBE7D6"), SidUI.Hex("#E3EFD9"), SidUI.Hex("#DCEAF4"), SidUI.Hex("#F6DCE4"), SidUI.Hex("#FFF1C9"), SidUI.Hex("#E8DFF2"), SidUI.Hex("#D9CBB8") };
+        public static readonly Color[] FloorPaints = { Color.white, SidUI.Hex("#D9B48C"), SidUI.Hex("#B98A62"), SidUI.Hex("#8E6A50"), SidUI.Hex("#E6D5BE"), SidUI.Hex("#C9A7A0") };
+        /// <summary>Tint the cottage's inside walls and floor (kept in the save).  Plot houses paint their own
+        /// plaster and boards inside their tint setters (SidHousing), so only the cottage is painted here.</summary>
+        public static void ApplyPaint() { ApplyPaint(Cottage); }
+        static MaterialPropertyBlock paintBlock;
+        public static void ApplyPaint(SidHomeContext ctx)
         {
-            if (bar) Destroy(bar);
-            var root = SidUI.New("Decorate UI", SidUI.RootRT); root.Fill(); bar = root.gameObject;
-            // top: title, cozy rating, done
-            var top = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Pill, "Top", true);
-            var tr = ((RectTransform)top.transform).At(new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(1180, 84));
-            var title = SidUI.Label(tr, "Decorate your cottage", 30, SidUI.Title, SidUI.Ink, TextAnchor.MiddleLeft); ((RectTransform)title.transform).Place(Vector2.zero, new Vector2(0.4f, 1), new Vector2(34, 0), Vector2.zero);
-            cozyText = SidUI.Label(tr, "", 22, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft); ((RectTransform)cozyText.transform).Place(new Vector2(0.4f, 0.45f), new Vector2(0.82f, 1), Vector2.zero, Vector2.zero);
-            var barBg = SidUI.Panel(tr, new Color(0, 0, 0, 0.1f), SidUI.Pill, "Cozy bar"); ((RectTransform)barBg.transform).Place(new Vector2(0.4f, 0.18f), new Vector2(0.8f, 0.4f), Vector2.zero, Vector2.zero);
-            cozyBar = SidUI.Panel(barBg.transform, SidUI.Hex("#F2B630"), SidUI.Pill, "Fill"); var cbr = (RectTransform)cozyBar.transform; cbr.anchorMin = Vector2.zero; cbr.anchorMax = new Vector2(0, 1); cbr.offsetMin = cbr.offsetMax = Vector2.zero;
-            var done = SidUI.Button(tr, "Done", Exit, SidUI.Style.Primary, 26, 170, 62); ((RectTransform)done.transform).At(new Vector2(1, 0.5f), new Vector2(-14, 0), new Vector2(170, 62));
-            // bottom: tabs and tiles
-            var card = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.RoundLg, "Tray", true);
-            var r = ((RectTransform)card.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 24), new Vector2(-40, 300));
-            tabRow = SidUI.HStack(r, 8, 0, TextAnchor.MiddleLeft); tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(20, -66), new Vector2(-20, -10));
-            help = SidUI.Label(r, "", 19, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleRight); ((RectTransform)help.transform).Place(new Vector2(0.55f, 0), new Vector2(1, 0), new Vector2(0, 4), new Vector2(-24, 30));
-            var view = SidUI.Scroll(r, out tiles, false); view.Place(Vector2.zero, Vector2.one, new Vector2(20, 30), new Vector2(-20, -72));
-            tiles.anchorMin = new Vector2(0, 0); tiles.anchorMax = new Vector2(0, 1); tiles.pivot = new Vector2(0, 0.5f);
-            var h = tiles.gameObject.AddComponent<HorizontalLayoutGroup>(); h.spacing = 12; h.childControlWidth = false; h.childControlHeight = false; h.childForceExpandHeight = false; h.childAlignment = TextAnchor.MiddleLeft;
-            SidUI.Fit(tiles, false);
-            // floating buttons that follow the piece in hand
-            actions = SidUI.HStack(root, 10, 0, TextAnchor.MiddleCenter); actions.anchorMin = actions.anchorMax = new Vector2(0.5f, 0.5f); actions.sizeDelta = new Vector2(420, 56);
-            SidUI.Button(actions, "Rotate", () => { heldYaw += 90; SidAudio.Click(); }, SidUI.Style.Secondary, 20, 130, 52);
-            SidUI.Button(actions, "Put away", () => { if (held) Store(held); }, SidUI.Style.Secondary, 20, 130, 52);
-            SidUI.Button(actions, "Cancel", () => Drop(true), SidUI.Style.Ghost, 20, 110, 52);
-            actions.gameObject.SetActive(false);
-            // the starter furniture counts as already earned; rewards are for what you add
-            var st = SidSave.State; if (!st.Flag("cozy_init")) { st.SetFlag("cozy_init"); st.cozyStars = Stars.Count(t => CozyScore() >= t); }
-            BuildTabs(); RefreshTiles(); UpdateCozy(false);
-        }
-
-        void BuildTabs()
-        {
-            SidUI.Clear(tabRow);
-            foreach (var t in Tabs)
+            if (ctx == null || ctx.id != "cottage") return;
+            var wall = ctx.getWallTint != null ? ctx.getWallTint() : Color.white;
+            var floor = ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white;
+            var mpb = paintBlock ??= new MaterialPropertyBlock();
+            foreach (var r in SidDecorCottage.Paintable)
             {
-                var k = t;
-                SidUI.Button(tabRow, t, () => { tab = k; BuildTabs(); RefreshTiles(); }, tab == t ? SidUI.Style.Primary : SidUI.Style.Secondary, 18, t.Length * 11 + 40, 46);
-            }
-        }
-
-        void RefreshTiles()
-        {
-            if (!tiles) return;
-            SidUI.Clear(tiles);
-            var s = SidSave.State;
-            if (tab == "Paint") { PaintTiles(); return; }
-            var all = SidCatalog.Items.Values.Where(i => i.furniture && (tab == "All" || i.category == tab) && (i.price > 0 || s.Count(i.id) > 0))
-                .OrderByDescending(i => s.Count(i.id) > 0).ThenBy(i => i.price).ToList();
-            foreach (var it in all)
-            {
-                var item = it; int owned = s.Count(it.id);
-                var b = SidUI.Button(tiles, "", () => Choose(item), SidUI.Style.Tile);
-                var br = (RectTransform)b.transform; br.sizeDelta = new Vector2(150, 180);
-                var ic = SidUI.Icon(br, SidUI.ItemIcon(it.id), Color.white, 104); ((RectTransform)ic.transform).At(new Vector2(0.5f, 1), new Vector2(0, -8), new Vector2(104, 104));
-                var n = SidUI.Label(br, it.name, 16, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter); ((RectTransform)n.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(6, 30), new Vector2(-6, 70));
-                var tagC = owned > 0 ? SidUI.Sage : (s.coins >= it.price ? SidUI.Gold : SidUI.Hex("#C9B8A6"));
-                var tag = SidUI.Panel(br, tagC, SidUI.Pill, "Tag"); ((RectTransform)tag.transform).Place(new Vector2(0.1f, 0), new Vector2(0.9f, 0), new Vector2(0, 8), new Vector2(0, 34));
-                var tt = SidUI.Label(tag.transform, owned > 0 ? "Place ×" + owned : "Buy · " + it.price, 16, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill();
-            }
-        }
-
-        void PaintTiles()
-        {
-            var s = SidSave.State;
-            void Row(string label, Color[] cols, bool walls)
-            {
-                var l = SidUI.Label(tiles, label, 20, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleCenter); ((RectTransform)l.transform).sizeDelta = new Vector2(110, 150);
-                foreach (var c in cols)
-                {
-                    var cc = c;
-                    var b = SidUI.Button(tiles, "", () => { if (walls) s.wallTint = cc; else s.floorTint = cc; ApplyPaint(); SidAudio.Play("pop", 0.4f, true); UpdateCozy(true); }, SidUI.Style.Tile);
-                    ((RectTransform)b.transform).sizeDelta = new Vector2(96, 150);
-                    var sw = SidUI.Icon(b.transform, SidUI.Circle, cc, 70); ((RectTransform)sw.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(70, 70));
-                    sw.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.2f);
-                }
-            }
-            Row("Walls", WallPaints, true); Row("Floor", FloorPaints, false);
-        }
-
-        /// <summary>Tint the cottage's inside walls and floor (kept in the save).</summary>
-        public static void ApplyPaint()
-        {
-            var s = SidSave.State; var mpb = new MaterialPropertyBlock();
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                if (!r.name.StartsWith("Home_")) continue;
+                if (!r) continue;
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (!mats[i]) continue;
-                    bool wall = mats[i].name.StartsWith("M_Interior"), floor = mats[i].name.StartsWith("M_Floor");
-                    if (!wall && !floor) continue;
+                    bool isWall = mats[i].name.StartsWith("M_Interior"), isFloor = mats[i].name.StartsWith("M_Floor");
+                    if (!isWall && !isFloor) continue;
                     r.GetPropertyBlock(mpb, i);
-                    mpb.SetColor("_Color", wall ? s.wallTint : s.floorTint);
+                    mpb.SetColor("_Color", isWall ? wall : floor);
                     r.SetPropertyBlock(mpb, i);
                 }
             }
         }
-
-        void Choose(SidItem it)
+        public static void SetPaint(SidHomeContext ctx, Color c, bool walls)
         {
-            var s = SidSave.State;
-            if (s.Count(it.id) < 1)
-            {
-                if (!s.Spend(it.price)) { SidHUD.I?.Toast("You need " + it.price + " coins for the " + it.name + ".", SidUI.Coral, 3); SidAudio.Play("ui_error", 0.5f, true); return; }
-                s.Add(it.id, 1); SidAudio.Play("coin", 0.6f);
-            }
-            StartNew(it.id);
-        }
-
-        void StartNew(string id)
-        {
-            Drop(true);
-            var s = SidSave.State; if (s.Count(id) < 1) return;
-            var pl = new SidPlaced { uid = System.Guid.NewGuid().ToString("N"), item = id, x = camPivot.x, y = SidWorld.I.homeFloor, z = camPivot.z, yaw = SidWorld.I.homeYaw };
-            var f = Spawn(pl);
-            if (!f) return;
-            s.Add(id, -1); s.home.Add(pl);
-            held = f; fromInventory = true; heldYaw = pl.yaw; heldOrigPos = f.transform.position; heldOrigYaw = heldYaw;
-            if (f.box) f.box.enabled = false;
-            RefreshTiles();
-        }
-
-        void Pick(SidFurniture f)
-        {
-            held = f; fromInventory = false; heldYaw = f.transform.eulerAngles.y; heldOrigPos = f.transform.position; heldOrigYaw = heldYaw;
-            if (f.box) f.box.enabled = false;
-            SidAudio.Play("pickup", 0.4f);
-        }
-
-        void Drop(bool cancel)
-        {
-            if (!held) return;
-            var s = SidSave.State; var pl = s.home.Find(p => p.uid == held.uid);
-            if (cancel)
-            {
-                if (fromInventory) { Store(held); return; }
-                held.transform.position = heldOrigPos; held.transform.rotation = Quaternion.Euler(0, heldOrigYaw, 0);
-            }
-            if (pl != null) { var p = held.transform.position; pl.x = p.x; pl.y = p.y; pl.z = p.z; pl.yaw = held.transform.eulerAngles.y; }
-            if (held.box) held.box.enabled = true;
-            var placed = held; held = null;
-            if (!cancel) { SidAudio.Play("place", 0.5f); SidAudio.Play("pop", 0.35f, true); SidSave.State.SetFlag("decorated"); StartCoroutine(Boing(placed.transform)); UpdateCozy(true); }
-        }
-
-        /// <summary>Placed pieces land with a happy little squash.</summary>
-        System.Collections.IEnumerator Boing(Transform t)
-        {
-            var baseScale = t.localScale;
-            for (float k = 0; k < 0.45f && t; k += Time.unscaledDeltaTime)
-            {
-                float a = Mathf.Exp(-k * 9) * Mathf.Cos(k * 30) * 0.12f;
-                t.localScale = Vector3.Scale(baseScale, new Vector3(1 + a, 1 - a, 1 + a));
-                yield return null;
-            }
-            if (t) t.localScale = baseScale;
-        }
-
-        void Store(SidFurniture f)
-        {
-            var s = SidSave.State;
-            s.home.RemoveAll(p => p.uid == f.uid); live.Remove(f.uid);
-            var it = SidCatalog.Get(f.item);
-            if (it != null && (it.price > 0 || fromInventory)) s.Add(f.item, 1);
-            Destroy(f.gameObject);
-            if (held == f) held = null;
-            RefreshTiles(); UpdateCozy(false);
-            SidAudio.Play("pickup", 0.4f);
+            if (ctx == null) return;
+            if (walls) ctx.setWallTint?.Invoke(c); else ctx.setFloorTint?.Invoke(c);
+            ApplyPaint(ctx);
         }
 
         // ------------------------------------------------------------ cozy rating
-        static readonly int[] Stars = { 90, 170, 260, 360, 480 };
-        public static int CozyScore()
+        // Stars measure only what you add beyond the home's starter set (the old rating was already full on day one).
+        public static readonly int[] Stars = { 40, 100, 180, 280, 400 };
+        public static int CozyScore(IEnumerable<SidPlaced> items, Color wall, Color floor)
         {
-            var s = SidSave.State;
-            var items = s.home.Select(p => SidCatalog.Get(p.item)).Where(i => i != null).ToList();
-            int variety = items.Select(i => i.id).Distinct().Count(), rooms = items.Select(i => i.category).Distinct().Count();
-            int value = items.Sum(i => Mathf.Min(60, i.price / 10));
-            int paint = (s.wallTint != Color.white ? 8 : 0) + (s.floorTint != Color.white ? 8 : 0);
-            return variety * 9 + rooms * 14 + value + paint;
+            var list = items.Select(p => SidCatalog.Get(p.item)).Where(i => i != null).ToList();
+            int variety = list.Select(i => i.id).Distinct().Count(), groups = list.Select(i => i.group).Distinct().Count();
+            int value = list.Sum(i => Mathf.Min(60, i.price / 10));
+            int paint = (wall != Color.white ? 8 : 0) + (floor != Color.white ? 8 : 0);
+            return variety * 9 + groups * 14 + value + paint;
         }
-        void UpdateCozy(bool reward)
+        static int StarterScore() => CozyScore(SidDecorCottage.Starters.Select(st => new SidPlaced { item = st.item }), Color.white, Color.white);
+        public static int StarsFor(int gain) { int n = 0; foreach (var t in Stars) if (gain >= t) n++; return n; }
+        /// <summary>The starter score of a home: the cottage's starter set, or a plot house's furniture the first
+        /// time it was seen (kept as a flag so it survives saves).</summary>
+        static int Baseline(SidHomeContext ctx)
         {
-            if (!cozyText) return;
-            int score = CozyScore(), stars = Stars.Count(t => score >= t);
-            float next = stars < Stars.Length ? Stars[stars] : Stars[Stars.Length - 1];
-            float prev = stars > 0 ? Stars[stars - 1] : 0;
-            cozyText.text = "Cozy rating  " + new string('★', stars) + "<color=#D8CBB8>" + new string('★', Stars.Length - stars) + "</color>" + (stars < Stars.Length ? "   <size=17>next star at " + next + "</size>" : "   <size=17>perfectly cozy!</size>");
-            cozyBar.rectTransform.anchorMax = new Vector2(stars >= Stars.Length ? 1 : Mathf.Clamp01((score - prev) / Mathf.Max(1, next - prev)), 1);
-            var s = SidSave.State;
-            if (reward && stars > s.cozyStars)
+            if (ctx.id == "cottage") return StarterScore();
+            var s = SidSave.State; string key = "cozybase:" + ctx.id + "=";
+            var f = s.flags.FirstOrDefault(x => x.StartsWith(key));
+            if (f != null && int.TryParse(f.Substring(key.Length), out var v)) return v;
+            int now = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);
+            s.SetFlag(key + now);
+            return now;
+        }
+        /// <summary>Cozy points gained in this home beyond its starter set.</summary>
+        public static int CozyGain(SidHomeContext ctx)
+        {
+            if (ctx == null || ctx.items == null) return 0;
+            int score = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);
+            return Mathf.Max(0, score - Baseline(ctx));
+        }
+        /// <summary>Pay out any newly earned stars (coins + a toast).  Returns the stars this home has now.</summary>
+        public static int RewardCozy(SidHomeContext ctx)
+        {
+            var s = SidSave.State; int stars = StarsFor(CozyGain(ctx));
+            if (stars > s.cozyStars)
             {
                 int coins = 0; for (int k = s.cozyStars + 1; k <= stars; k++) coins += 25 * k;
                 s.cozyStars = stars; s.coins += coins;
                 SidAudio.Play("chime_soft", 0.7f, true);
-                SidHUD.I?.Toast("Your cottage earned " + stars + " cozy star" + (stars > 1 ? "s" : "") + "! +" + coins + " coins", SidUI.Gold, 5);
+                SidHUD.I?.Toast((ctx.id == "cottage" ? "Your cottage" : "Your house") + " earned " + stars + " cozy star" + (stars > 1 ? "s" : "") + "! +" + coins + " coins", SidUI.Gold, 5);
             }
+            return stars;
         }
 
-        void Update()
+        // ------------------------------------------------------------ save migration (SidSave.OnMigrate)
+        /// <summary>Pre-Update-2.0 saves: cottage furniture moves from world to cottage-frame coordinates; starter
+        /// pieces the player never touched take the corrected starter layout (nothing on the hearth, chairs clear
+        /// of the table, the fern on the counter) unless something now stands there; and the cozy stars restart
+        /// from the starter set.</summary>
+        static void Migrate(SidState s)
         {
-            var g = SidGame.I;
-            if (!g || g.Mode != SidGame.GameMode.Decorate) return;
-            var w = SidWorld.I; var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;
-            // camera: WASD pans, right-drag orbits, wheel zooms (or rotates the piece in hand)
-            float dt = Time.unscaledDeltaTime;
-            var fwd = Quaternion.Euler(0, camYaw, 0) * Vector3.forward; var right = Quaternion.Euler(0, camYaw, 0) * Vector3.right;
-            camPivot += (fwd * Input.GetAxisRaw("Vertical") + right * Input.GetAxisRaw("Horizontal")) * dt * 5f;
-            var local = Quaternion.Euler(0, -w.homeYaw, 0) * (camPivot - w.homeCenter);
-            local.x = Mathf.Clamp(local.x, -w.homeSize.x / 2, w.homeSize.x / 2); local.z = Mathf.Clamp(local.z, -w.homeSize.y / 2, w.homeSize.y / 2);
-            camPivot = w.homeCenter + Quaternion.Euler(0, w.homeYaw, 0) * local; camPivot.y = w.homeFloor;
-            // Q / E: swing the view to the next corner of the room (smoothly), 1-4 jump straight to a corner
-            if (Input.GetKeyDown(KeyCode.Q)) { viewIndex = (viewIndex + 3) % 4; camYawTarget -= 90; SidAudio.Click(); }
-            if (Input.GetKeyDown(KeyCode.E)) { viewIndex = (viewIndex + 1) % 4; camYawTarget += 90; SidAudio.Click(); }
-            for (int k = 0; k < 4; k++) if (Input.GetKeyDown(KeyCode.Alpha1 + k)) { camYawTarget += Mathf.DeltaAngle(camYawTarget, ViewYaw(k)); viewIndex = k; }
-            if (Input.GetKeyDown(KeyCode.Tab)) camPitch = camPitch < 70 ? 84 : 58;           // top-down floor plan and back
-            if (Input.GetMouseButton(1)) { camYawTarget += Input.GetAxis("Mouse X") * 3f; camYaw = camYawTarget; camPitch = Mathf.Clamp(camPitch - Input.GetAxis("Mouse Y") * 2f, 35, 85); }
-            camYaw = Mathf.LerpAngle(camYaw, camYawTarget, 1 - Mathf.Exp(-9 * dt));
-            if (!held) camDist = Mathf.Clamp(camDist - Input.GetAxis("Mouse ScrollWheel") * 8, 4, 14);
-            var rot = Quaternion.Euler(camPitch, camYaw, 0);
-            SidCamera.I.Shot(camPivot + rot * new Vector3(0, 0, -camDist), camPivot, 45);
-            bool overUI = EventSystem.current && EventSystem.current.IsPointerOverGameObject();
-            Ray ray = cam.ScreenPointToRay(Input.mousePosition);
-            var floor = new Plane(Vector3.up, new Vector3(0, w.homeFloor, 0));
-            if (held)
+            if (s.schema >= 3 || s.home == null || s.home.Count == 0) return;
+            if (!SidDecorCottage.Frame(out var origin, out var yaw)) return;          // converted on spawn instead
+            foreach (var p in s.home)
             {
-                var item = SidCatalog.Get(held.item);
-                bool fine = Input.GetKey(KeyCode.LeftControl);
-                float step = fine ? 15 : 45;
-                bool back = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-                if ((Input.GetKeyDown(KeyCode.R) && !back) || Input.mouseScrollDelta.y > 0) heldYaw += step;
-                if ((Input.GetKeyDown(KeyCode.R) && back) || Input.mouseScrollDelta.y < 0) heldYaw -= step;
-                if (floor.Raycast(ray, out float t))
-                {
-                    var p = ray.GetPoint(t);
-                    float grid = Input.GetKey(KeyCode.LeftAlt) ? 0.05f : 0.25f;
-                    p.x = Mathf.Round(p.x / grid) * grid; p.z = Mathf.Round(p.z / grid) * grid;
-                    float yaw = heldYaw;
-                    if (item != null && item.surface == "wall") SnapToWall(ref p, ref yaw, item);
-                    held.transform.position = Vector3.Lerp(held.transform.position, p, 1 - Mathf.Exp(-25 * dt));
-                    held.transform.rotation = Quaternion.Slerp(held.transform.rotation, Quaternion.Euler(0, yaw, 0), 1 - Mathf.Exp(-20 * dt));
-                }
-                bool ok = Valid(held, item);
-                ShowFootprint(held, item, ok ? 1 : 0);
-                help.text = ok ? "Click to place  ·  wheel or R to turn the piece  ·  Q / E turn the view  ·  right-click to cancel" : "Not enough room here — try another spot";
-                if (Input.GetMouseButtonDown(0) && !overUI && ok) { Drop(false); RefreshTiles(); }
-                if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) Store(held);
-                if (Input.GetKeyDown(KeyCode.Escape) || (Input.GetMouseButtonUp(1) && Input.GetAxis("Mouse X") == 0)) Drop(true);
-                // floating buttons next to the piece
-                if (held && actions)
-                {
-                    actions.gameObject.SetActive(true);
-                    var sp = cam.WorldToScreenPoint(held.transform.position + Vector3.up * 1.8f);
-                    RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)bar.transform, sp, null, out var lp);
-                    actions.anchoredPosition = lp;
-                }
+                if (p.local) continue;
+                var l = SidDecorCottage.ToLocal(p.Pos, origin, yaw);
+                p.lx = l.x; p.ly = Mathf.Abs(l.y) < 0.03f ? 0 : l.y; p.lz = l.z; p.lyaw = Mathf.DeltaAngle(yaw, p.yaw); p.local = true;
+                if (string.IsNullOrEmpty(p.mount)) p.mount = DefaultMount(p.item, p.ly);
             }
-            else
+            var moved = new List<(SidPlaced p, Vector3 pos, float yaw, string mount)>();
+            var used = new HashSet<SidPlaced>();
+            foreach (var st in SidDecorCottage.Starters)
             {
-                if (actions) actions.gameObject.SetActive(false);
-                hover = null;
-                // look through the hidden cut-away walls: the nearest piece of furniture under the mouse wins
-                if (!overUI)
-                {
-                    float best = float.MaxValue;
-                    foreach (var h2 in Physics.RaycastAll(ray, 60, ~0, QueryTriggerInteraction.Collide))
-                    {
-                        var f2 = h2.collider.GetComponentInParent<SidFurniture>();
-                        if (f2 && h2.distance < best) { best = h2.distance; hover = f2; }
-                    }
-                }
-                if (hover) ShowFootprint(hover, SidCatalog.Get(hover.item), 2); else if (footprint) footprint.SetActive(false);
-                help.text = hover ? "Click to pick up the " + SidCatalog.Name(hover.item) : "Pick a piece below, or click anything to move it  ·  Q / E turn the view · Tab top-down · WASD pan · wheel zoom";
-                if (Input.GetMouseButtonDown(0) && hover) Pick(hover);
+                if (!st.hasWas) continue;
+                var p = s.home.Find(x => !used.Contains(x) && x.item == st.item && Mathf.Abs(x.x - st.was.x) < 0.03f && Mathf.Abs(x.z - st.was.y) < 0.03f && Mathf.Abs(Mathf.DeltaAngle(x.yaw, st.was.z)) < 1.5f);
+                if (p == null) continue;
+                used.Add(p); moved.Add((p, p.LocalPos, p.lyaw, p.mount));
+                p.lx = st.pos.x; p.ly = st.pos.y; p.lz = st.pos.z; p.lyaw = st.yaw; p.mount = st.mount;
             }
+            foreach (var m in moved)
+                if (Collides(m.p, s.home)) { m.p.lx = m.pos.x; m.p.ly = m.pos.y; m.p.lz = m.pos.z; m.p.lyaw = m.yaw; m.p.mount = m.mount; }
+            foreach (var p in s.home) { var w = SidDecorCottage.ToWorld(p.LocalPos, origin, yaw); p.x = w.x; p.y = w.y; p.z = w.z; p.yaw = Mathf.Repeat(yaw + p.lyaw, 360); }
+            s.cozyStars = StarsFor(Mathf.Max(0, CozyScore(s.home, s.wallTint, s.floorTint) - StarterScore()));
         }
-
-        /// <summary>Automated tour hook: as if Q / E had been pressed until view k.</summary>
-        public static void TestView(int k) { if (!I) return; I.viewIndex = k; I.camYawTarget = I.ViewYaw(k); }
-
-        /// <summary>The four dollhouse views look in from the room's corners.</summary>
-        float ViewYaw(int k = -1) => SidWorld.I.homeYaw + 180 + 45 + 90 * (k < 0 ? viewIndex : k);
-
-        void SnapToWall(ref Vector3 p, ref float yaw, SidItem item)
+        static readonly Vector2[] qa = new Vector2[4], qb = new Vector2[4];
+        /// <summary>Would this saved piece overlap another saved piece (footprints and heights, from the catalogue)?</summary>
+        static bool Collides(SidPlaced p, List<SidPlaced> all)
         {
-            var w = SidWorld.I;
-            var local = Quaternion.Euler(0, -w.homeYaw, 0) * (p - w.homeCenter);
-            float hx = w.homeSize.x / 2, hz = w.homeSize.y / 2, depth = item.size != null && item.size.Length > 1 ? item.size[1] / 2 : 0.2f;
-            float[] d = { hx - local.x, local.x + hx, hz - local.z, local.z + hz };
-            int k = System.Array.IndexOf(d, d.Min());
-            float baseYaw = w.homeYaw;
-            if (k == 0) { local.x = hx - depth - 0.02f; yaw = baseYaw - 90; }
-            else if (k == 1) { local.x = -hx + depth + 0.02f; yaw = baseYaw + 90; }
-            else if (k == 2) { local.z = hz - depth - 0.02f; yaw = baseYaw + 180; }
-            else { local.z = -hz + depth + 0.02f; yaw = baseYaw; }
-            p = w.homeCenter + Quaternion.Euler(0, w.homeYaw, 0) * local; p.y = w.homeFloor;
-        }
-
-        bool Valid(SidFurniture f, SidItem item)
-        {
-            var w = SidWorld.I;
-            var b = new Bounds(f.transform.position, Vector3.zero);
-            foreach (var r in f.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
-            var c = b.center; c.y = w.homeFloor + 0.5f;
-            if (!w.InHome(c)) return false;
-            if (item != null && item.id.StartsWith("furn_rug")) return true;
-            var ext = b.extents * 0.85f; ext.y = 0.3f;
-            foreach (var hit in Physics.OverlapBox(c, ext, Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            var a = SidCatalog.Get(p.item); if (a == null) return false;
+            SidDecorPlacement.Corners(a.box, p.LocalPos, p.lyaw, 0.012f, qa);
+            foreach (var o in all)
             {
-                var other = hit.GetComponentInParent<SidFurniture>();
-                if (other && other != f) return false;
-                if (hit.GetComponent<CharacterController>()) return false;
+                if (o == p) continue; var b = SidCatalog.Get(o.item); if (b == null) continue;
+                bool rugA = p.mount == "rug", rugB = o.mount == "rug";
+                if (rugA != rugB) continue;
+                float a0 = p.ly + a.box.min.y, a1 = p.ly + a.box.max.y, b0 = o.ly + b.box.min.y, b1 = o.ly + b.box.max.y;
+                if (!rugA && (a1 <= b0 || b1 <= a0)) continue;
+                SidDecorPlacement.Corners(b.box, o.LocalPos, o.lyaw, 0.012f, qb);
+                if (SidDecorPlacement.Overlap(qa, qb)) return true;
             }
-            return true;
-        }
-
-        /// <summary>Glowing outline on the floor: green fits, red doesn't, gold = hovering a placed piece.</summary>
-        void ShowFootprint(SidFurniture f, SidItem item, int state)
-        {
-            if (!footprint)
-            {
-                footprint = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(footprint.GetComponent<Collider>());
-                fpMat = new Material(Shader.Find("Sprites/Default")); footprint.GetComponent<Renderer>().sharedMaterial = fpMat;
-                footprint.transform.rotation = Quaternion.Euler(90, 0, 0);
-            }
-            footprint.SetActive(true);
-            var b = new Bounds(f.transform.position, Vector3.zero);
-            foreach (var r in f.GetComponentsInChildren<Renderer>()) if (r.gameObject != footprint) b.Encapsulate(r.bounds);
-            footprint.transform.position = new Vector3(b.center.x, SidWorld.I.homeFloor + 0.02f, b.center.z);
-            float pulse = 1 + Mathf.Sin(Time.unscaledTime * 6) * 0.03f;
-            footprint.transform.localScale = new Vector3((b.size.x + 0.15f) * pulse, (b.size.z + 0.15f) * pulse, 1);
-            fpMat.color = state == 1 ? new Color(0.45f, 0.82f, 0.55f, 0.5f) : state == 2 ? new Color(1f, 0.82f, 0.35f, 0.45f) : new Color(0.95f, 0.4f, 0.35f, 0.55f);
+            return false;
         }
     }
 }

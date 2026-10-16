@@ -25,9 +25,9 @@ namespace SidneyHarbor.Game
             var card = SidUI.Panel(root, SidUI.Paper, SidUI.RoundLg, "Card", true);
             var cr = ((RectTransform)card.transform).Fill(40);
             var band = SidUI.Panel(cr, tint, SidUI.RoundLg, "Band"); ((RectTransform)band.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -110), Vector2.zero);
-            titleT = SidUI.Label(band.transform, title, 50, SidUI.Title, Color.white, TextAnchor.MiddleLeft); ((RectTransform)titleT.transform).Place(Vector2.zero, Vector2.one, new Vector2(44, 0), new Vector2(-600, 0));
+            titleT = SidUI.Label(band.transform, title, 46, SidUI.Title, Color.white, TextAnchor.MiddleLeft); ((RectTransform)titleT.transform).Place(Vector2.zero, Vector2.one, new Vector2(44, 0), new Vector2(-600, 0));
             subT = SidUI.Label(band.transform, sub, 24, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.MiddleRight); ((RectTransform)subT.transform).Place(Vector2.zero, Vector2.one, new Vector2(600, 0), new Vector2(-150, 0));
-            var x = SidUI.Button(band.transform, "✕", Quit, SidUI.Style.Secondary, 26, 60, 60); ((RectTransform)x.transform).At(new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(60, 60));
+            var x = SidUI.CloseButton(band.transform, Quit, 60); ((RectTransform)x.transform).At(new Vector2(1, 0.5f), new Vector2(-28, 0), new Vector2(60, 60));
             stage = SidUI.New("Stage", cr); stage.Place(Vector2.zero, Vector2.one, new Vector2(40, 34), new Vector2(-40, -130));
             running = true;
         }

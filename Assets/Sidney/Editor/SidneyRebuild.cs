@@ -13,15 +13,42 @@ namespace SidneyHarbor.EditorTools
     /// · replaces the old mixed-style houses, downtown facades and waterfront blocks with the new cozy
     ///   building kit (Town/Cozy, metadata in Resources/sidney_buildings_meta.json) on the same footprints —
     ///   the old geometry is cut out of the merged chunk meshes, shop interiors are left alone;
-    /// · tidies street furniture: nothing stands on a road, benches face something worth looking at.</summary>
+    /// · tidies street furniture: nothing stands on a road, benches face something worth looking at.
+    /// Update 2.0: old buildings that stay are never cut open (they are protected like the shop interiors, and a lot
+    /// that overlaps one is not rebuilt); triangles reaching into a lot are clipped to it instead of being judged by
+    /// their centre; each kit building is sized by its real mesh reach (roof overhang, balconies), not its wall width,
+    /// so neighbours' eaves no longer run into each other, and a final pass separates any that still do (the cozy-town
+    /// rows included); buildings stand on the ground at their corners (ground colliders only, never a prop).</summary>
     public static class SidneyRebuild
     {
         const string CozyDir = "Assets/Sidney/Town/Cozy/";
         public static List<string> Log = new List<string>();
         static readonly int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
 
-        class Meta { public string id, kind; public float w, d, h, porch; public int floors; }
-        class Lot { public Vector3 c, s; public float yaw; public string want; public Rect cut; public float frontPad; }
+        class Meta { public string id, kind; public float w, d, h, porch; public int floors; public Bounds ext; }
+        class Lot
+        {
+            public Vector3 c, s; public float yaw; public string want; public float frontPad; public bool skip;
+            public Rect box;             // world x/z bounds of the cut area (quick reject)
+            public void Bound()
+            {
+                var r = Quaternion.Euler(0, yaw, 0); box = new Rect(c.x, c.z, 0, 0); bool first = true;
+                foreach (var x in new[] { -s.x / 2 - 0.6f, s.x / 2 + 0.6f }) foreach (var z in new[] { -s.z / 2 - 0.6f, s.z / 2 + frontPad })
+                {
+                    var w = c + r * new Vector3(x, 0, z);
+                    if (first) { box = Rect.MinMaxRect(w.x, w.z, w.x, w.z); first = false; }
+                    else box = Rect.MinMaxRect(Mathf.Min(box.xMin, w.x), Mathf.Min(box.yMin, w.z), Mathf.Max(box.xMax, w.x), Mathf.Max(box.yMax, w.z));
+                }
+            }
+        }
+        /// <summary>A layout collider box (an old building that stays, or a lot) in the ground plane.</summary>
+        struct Box
+        {
+            public Vector3 c, s; public float yaw;
+            public Vector3 Local(Vector3 p) => Quaternion.Euler(0, -yaw, 0) * (p - c);
+            public bool Contains2D(Vector3 p, float margin) { var q = Local(p); return Mathf.Abs(q.x) < s.x / 2 + margin && Mathf.Abs(q.z) < s.z / 2 + margin; }
+            public float Top => c.y + s.y / 2;
+        }
 
         static List<Meta> LoadMeta()
         {
@@ -32,18 +59,55 @@ namespace SidneyHarbor.EditorTools
             foreach (var kv in d)
             {
                 var m = (Dictionary<string, object>)kv.Value;
-                if (!AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kv.Key + ".fbx")) continue;
-                list.Add(new Meta { id = kv.Key, kind = m.S("kind"), w = m.F("w"), d = m.F("d"), h = m.F("h"), porch = m.F("porch"), floors = m.Has("floors") ? m.I("floors") : 2 });
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kv.Key + ".fbx");
+                if (!prefab) continue;
+                list.Add(new Meta { id = kv.Key, kind = m.S("kind"), w = m.F("w"), d = m.F("d"), h = m.F("h"), porch = m.F("porch"), floors = m.Has("floors") ? m.I("floors") : 2, ext = LocalExtent(prefab.transform) });
             }
             return list;
         }
 
         static Vector3 Fwd(float yaw) => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
 
+        /// <summary>Under one of the kit-building parents?</summary>
+        public static bool InKit(Transform t)
+        {
+            for (var p = t; p; p = p.parent) if (p.name == "Storybook buildings" || p.name == "Cozy buildings") return true;
+            return false;
+        }
+
+        /// <summary>Everything a building's meshes reach, in its own unscaled frame (pivot: front wall centre, +z out).</summary>
+        public static Bounds LocalExtent(Transform root)
+        {
+            var b = new Bounds(); bool first = true;
+            var toRoot = Matrix4x4.TRS(root.position, root.rotation, Vector3.one).inverse;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh) continue;
+                var mb = mf.sharedMesh.bounds;
+                for (int i = 0; i < 8; i++)
+                {
+                    var corner = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) * 2 - 1, ((i >> 1) & 1) * 2 - 1, ((i >> 2) & 1) * 2 - 1));
+                    var p = toRoot.MultiplyPoint3x4(mf.transform.TransformPoint(corner));
+                    var unscaled = new Vector3(p.x / Mathf.Max(1e-4f, root.lossyScale.x), p.y / Mathf.Max(1e-4f, root.lossyScale.y), p.z / Mathf.Max(1e-4f, root.lossyScale.z));
+                    if (first) { b = new Bounds(unscaled, Vector3.zero); first = false; } else b.Encapsulate(unscaled);
+                }
+            }
+            return b;
+        }
+
+        /// <summary>The top of the ground (terrain, pavements, paths) at x/z: ground colliders only, never a prop, a bench or a roof.</summary>
+        static float GroundAt(Vector3 p)
+        {
+            float best = float.NaN;
+            foreach (var h in Physics.RaycastAll(new Vector3(p.x, 40, p.z), Vector3.down, 80, GroundMask, QueryTriggerInteraction.Ignore))
+                if (SidneyScenePolish.IsGround(h.collider) && h.normal.y > 0.5f && (float.IsNaN(best) || h.point.y > best)) best = h.point.y;
+            return best;
+        }
+
         // ------------------------------------------------------------ buildings
         public static void Buildings(Transform townRoot, Transform parent)
         {
-            Log.Clear();
+            Log.Clear(); SidneyMeshRepair.BeginRun();
             var metas = LoadMeta();
             if (metas.Count == 0) return;
             var layout = SidneyTownBuilder.Layout;
@@ -51,64 +115,92 @@ namespace SidneyHarbor.EditorTools
             var shops = layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("inside") && p.Has("size"))
                 .Select(p => { var sz = p.L("size"); return (c: p.V3("inside"), w: (float)(double)sz[0] + 0.7f, d: (float)(double)sz[1] + 0.7f, yaw: p.F("yaw")); }).ToList();
             bool InShop(Vector3 p) => shops.Any(s => { var l = Quaternion.Euler(0, -s.yaw, 0) * (p - s.c); return Mathf.Abs(l.x) < s.w / 2 && Mathf.Abs(l.z) < s.d / 2; });
-            // which old buildings to replace
-            var lots = new List<Lot>();
+            // which old buildings to replace, and which stay
+            var lots = new List<Lot>(); var kept = new List<Box>();
             foreach (var o in layout.L("colliders"))
             {
                 var c = o as Dictionary<string, object>; if (c == null || c.S("kind", "solid") != "solid" || !c.Has("c")) continue;
                 var ctr = c.V3("c"); var s = c.V3("s"); float yaw = c.F("yaw");
-                if (s.y < 3.5f || s.x * s.z < 40) continue;
                 string want = null; float front = 0.6f;
-                if (Mathf.Abs(ctr.z) > 85 && ctr.x < -46 && s.x < 13.5f && s.z < 13.5f) { want = "house"; front = 3.4f; }
-                else if (Mathf.Abs(ctr.z) < 30 && ctr.x < -34) { want = s.y > 12 || s.x > 20 ? "apartment" : "shoprow"; front = 2.4f; }
-                else if (Mathf.Abs(ctr.x + 37) < 2 && s.x > 25) { want = "apartment"; front = 2.4f; }
-                else if (Mathf.Abs(ctr.x + 1) < 2 && Mathf.Abs(ctr.z - 100) < 2) { want = "apartment"; front = 2.4f; }
-                if (want == null || InShop(ctr)) continue;
-                lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front });
+                if (s.y >= 3.5f && s.x * s.z >= 40)
+                {
+                    if (Mathf.Abs(ctr.z) > 85 && ctr.x < -46 && s.x < 13.5f && s.z < 13.5f) { want = "house"; front = 3.4f; }
+                    else if (Mathf.Abs(ctr.z) < 30 && ctr.x < -34) { want = s.y > 12 || s.x > 20 ? "apartment" : "shoprow"; front = 2.4f; }
+                    else if (Mathf.Abs(ctr.x + 37) < 2 && s.x > 25) { want = "apartment"; front = 2.4f; }
+                    else if (Mathf.Abs(ctr.x + 1) < 2 && Mathf.Abs(ctr.z - 100) < 2) { want = "apartment"; front = 2.4f; }
+                }
+                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front });
+                else if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
             }
-            // cut their old geometry out of the merged Buildings_ chunk meshes
-            bool InCut(Vector3 p)
+            // the cut area of a lot: its footprint plus 0.6 m at the sides and back and the front pad (porch, steps)
+            bool InLot(Lot l, Vector3 p, float side = 0.6f)
             {
+                var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
+                return Mathf.Abs(q.x) < l.s.x / 2 + side && q.z > -l.s.z / 2 - side && q.z < l.s.z / 2 + l.frontPad;
+            }
+            // old pieces inside a rebuilt lot (not a shop) go with it; everything else that stands is protected
+            kept.RemoveAll(k => !InShop(k.c) && lots.Any(l => InLot(l, k.c, 0.5f)));
+            // a lot that runs deep into an old building that stays is not rebuilt: cutting it would open that building up
+            // (the waterfront block at (-1, 100) ran 8.6 m into the one at (7, 112) and left it open). Shallow overlaps
+            // (shared party walls, the shops' facade boxes) are fine: that building's triangles are protected below and
+            // Separate narrows the kit off it.
+            for (bool changed = true; changed;)
+            {
+                changed = false;
                 foreach (var l in lots)
                 {
-                    var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
-                    if (Mathf.Abs(q.x) < l.s.x / 2 + 0.6f && q.z > -l.s.z / 2 - 0.6f && q.z < l.s.z / 2 + l.frontPad) return !InShop(p);
+                    if (l.skip) continue;
+                    var lotBox = Obb.Of(new Box { c = l.c, s = l.s, yaw = l.yaw });
+                    float worst = 0; Vector3 into = default;
+                    foreach (var k in kept)
+                    {
+                        if (k.s.y < 3.5f) continue;              // garden walls and fences, not buildings
+                        float pen = lotBox.Penetration(Obb.Of(k), out _);
+                        if (pen > worst) { worst = pen; into = k.c; }
+                    }
+                    if (worst <= 1.0f) continue;
+                    l.skip = true; changed = true;
+                    kept.Add(new Box { c = l.c, s = l.s, yaw = l.yaw });
+                    Log.Add("lot at " + l.c.ToString("F1") + " kept as it is: it runs " + worst.ToString("F1") + " m into the old building at " + into.ToString("F1") + ", which stays");
                 }
+            }
+            lots.RemoveAll(l => l.skip);
+            foreach (var l in lots) l.Bound();
+            var near = kept.Where(k => lots.Any(l => (k.c - l.c).sqrMagnitude < 60 * 60)).ToList();
+            bool Protected(Vector3 p)
+            {
+                if (InShop(p)) return true;
+                for (int i = 0; i < near.Count; i++) if (p.y < near[i].Top + 0.3f && near[i].Contains2D(p, 0.3f)) return true;
                 return false;
             }
-            // quality pass: a triangle was judged by its centroid alone, so large old roof planes (60-90 m2 at
-            // y 9-11 m, downtown) whose centre fell just outside a lot were kept whole and cut through the new
-            // kit buildings. Triangles that reach into a lot are now clipped to it and only their outside part kept.
-            Lot LotAt(Vector3 p)
-            {
-                foreach (var l in lots)
-                {
-                    var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
-                    if (Mathf.Abs(q.x) < l.s.x / 2 + 0.6f && q.z > -l.s.z / 2 - 0.6f && q.z < l.s.z / 2 + l.frontPad && !InShop(p)) return l;
-                }
-                return null;
-            }
-            int cutTris = 0, keptTris = 0, clippedTris = 0;
+            // ---- cut their old geometry out of the merged Buildings_ chunk meshes
+            int cutTris = 0, keptTris = 0, clippedTris = 0, protectedTris = 0;
             Directory.CreateDirectory("Assets/Sidney/Town/Generated/Cut");
+            var touching = new List<Lot>();
             foreach (var mf in townRoot.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name.StartsWith("Buildings_")))
             {
                 var src = mf.sharedMesh; if (!src) continue;
                 if (!src.isReadable) { Log.Add("not readable: " + src.name); continue; }
                 var verts = src.vertices; var l2w = mf.transform.localToWorldMatrix; var w2l = l2w.inverse;
                 var dst = UnityEngine.Object.Instantiate(src); dst.name = src.name + "_cut";
-                var clip = new Clipper(src, InShop);
+                var clip = new Clipper(src, Protected);
                 var subs = new List<List<int>>();
                 for (int sm = 0; sm < src.subMeshCount; sm++)
                 {
                     var tri = src.GetTriangles(sm); var keep = new List<int>(tri.Length);
                     for (int t = 0; t < tri.Length; t += 3)
                     {
-                        var cen = l2w.MultiplyPoint3x4((verts[tri[t]] + verts[tri[t + 1]] + verts[tri[t + 2]]) / 3f);
-                        if (InCut(cen)) { cutTris++; continue; }
-                        Lot into = null;
-                        for (int k = 0; k < 3 && into == null; k++) into = LotAt(l2w.MultiplyPoint3x4(verts[tri[t + k]]));
-                        if (into != null && clip.KeepOutside(tri[t], tri[t + 1], tri[t + 2], into, l2w, w2l, keep)) { clippedTris++; continue; }
-                        keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); keptTris++;
+                        var a = l2w.MultiplyPoint3x4(verts[tri[t]]); var b = l2w.MultiplyPoint3x4(verts[tri[t + 1]]); var c = l2w.MultiplyPoint3x4(verts[tri[t + 2]]);
+                        touching.Clear();
+                        foreach (var l in lots) if (Clipper.Touches(l, a, b, c)) touching.Add(l);
+                        if (touching.Count == 0) { keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); keptTris++; continue; }
+                        var cen = (a + b + c) / 3f;
+                        // wholly inside one lot and clear of anything protected: it goes
+                        if (touching.Count == 1 && InLot(touching[0], a) && InLot(touching[0], b) && InLot(touching[0], c)
+                            && !Protected(a) && !Protected(b) && !Protected(c) && !Protected(cen)) { cutTris++; continue; }
+                        if (touching.Count == 1 && Protected(a) && Protected(b) && Protected(c) && Protected(cen)) { keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); protectedTris++; continue; }
+                        // reaches into a lot (or several): clip, keep what lies outside them and what a protected building owns
+                        clip.Keep(tri[t], tri[t + 1], tri[t + 2], touching, l2w, w2l, keep); clippedTris++;
                     }
                     subs.Add(keep);
                 }
@@ -125,14 +217,35 @@ namespace SidneyHarbor.EditorTools
             {
                 if (!t.name.StartsWith("Collider solid") && !t.name.StartsWith("Collider step")) continue;
                 var p = t.position;
-                foreach (var l in lots)
-                {
-                    var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
-                    if (Mathf.Abs(q.x) < l.s.x / 2 + 0.5f && q.z > -l.s.z / 2 - 0.5f && q.z < l.s.z / 2 + l.frontPad && !InShop(p)) { UnityEngine.Object.DestroyImmediate(t.gameObject); colRemoved++; break; }
-                }
+                if (lots.Any(l => InLot(l, p, 0.5f)) && !InShop(p)) { UnityEngine.Object.DestroyImmediate(t.gameObject); colRemoved++; }
             }
-            // place the new kit, best fit per footprint, never the same design twice in a row
-            var recent = new Queue<string>(); int placed = 0;
+            // ---- what already stands beside the lots: their neighbours' footprints, the old buildings, the cozy-town houses
+            var cozy = new List<Obb>();
+            var cozyParent = townRoot.parent ? townRoot.parent.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cozy buildings") : null;
+            if (cozyParent) foreach (Transform b in cozyParent) cozy.Add(Obb.Of(b, LocalExtent(b)));
+            bool Occupied(Vector3 p, Lot self)
+            {
+                foreach (var l in lots) if (l != self && new Box { c = l.c, s = l.s, yaw = l.yaw }.Contains2D(p, 0)) return true;
+                foreach (var k in kept) if (k.Contains2D(p, 0)) return true;
+                foreach (var o in cozy) if (o.Contains(p)) return true;
+                return false;
+            }
+            // free ground beyond a side of the lot (side -1 left, +1 right, 0 back), up to 1.6 m
+            float Gap(Lot l, int side)
+            {
+                var rot = Quaternion.Euler(0, l.yaw, 0); float gap = 1.6f;
+                for (int k = 0; k < 3; k++)
+                {
+                    float u = (k - 1) * 0.4f;
+                    var edge = side == 0 ? new Vector3(u * l.s.x, 0, -l.s.z / 2) : new Vector3(side * l.s.x / 2, 0, u * l.s.z);
+                    var outward = side == 0 ? Vector3.back : new Vector3(side, 0, 0);
+                    for (float d = 0.1f; d < gap; d += 0.1f)
+                        if (Occupied(l.c + rot * (edge + outward * d), l)) { gap = d - 0.1f; break; }
+                }
+                return Mathf.Max(0, gap);
+            }
+            // ---- place the new kit: best fit per footprint, never the same design twice in a row
+            var recent = new Queue<string>(); int placed = 0, squeezed = 0;
             var rng = new System.Random(717);
             foreach (var l in lots.OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
             {
@@ -141,25 +254,201 @@ namespace SidneyHarbor.EditorTools
                 if (pool.Count == 0) continue;
                 float W = l.s.x, D = l.s.z;
                 bool tall = l.s.y > 6.5f;
-                var best = pool.OrderBy(m => Mathf.Abs(m.w - W) / W + Mathf.Abs(m.d - D) / D * 0.7f + (recent.Contains(m.id) ? 0.6f : 0) + (l.want == "house" && tall != (m.floors >= 2) ? 0.35f : 0) + (float)rng.NextDouble() * 0.15f).First();
+                float gapL = Gap(l, -1), gapR = Gap(l, 1), gapB = Gap(l, 0);
+                Meta best = null; float bestScore = float.MaxValue, bestSx = 1, bestSz = 1;
+                foreach (var m in pool)
+                {
+                    // the walls fill the lot, but the eaves / balconies may only reach half the free ground beside it
+                    float sx = Mathf.Min(Mathf.Clamp(W / m.w, 0.82f, 1.18f), (W / 2 + gapL / 2) / Mathf.Max(0.5f, -m.ext.min.x), (W / 2 + gapR / 2) / Mathf.Max(0.5f, m.ext.max.x));
+                    float sz = Mathf.Min(Mathf.Clamp(D / m.d, 0.82f, 1.18f), (D + gapB / 2) / Mathf.Max(0.5f, -m.ext.min.z));
+                    float squash = Mathf.Max(0, 0.82f - sx) + Mathf.Max(0, 0.82f - sz);      // does not fit even at the smallest scale
+                    sx = Mathf.Max(sx, 0.82f); sz = Mathf.Max(sz, 0.82f);
+                    // a design close to the lot's size (little stretching) whose walls still fill it once it is sized to fit
+                    float fit = Mathf.Abs(m.w - W) / W + Mathf.Abs(m.w * sx - W) / W * 0.5f + (Mathf.Abs(m.d - D) / D + Mathf.Abs(m.d * sz - D) / D * 0.5f) * 0.7f;
+                    float score = fit + squash * 4 + (recent.Contains(m.id) ? 0.6f : 0) + (l.want == "house" && tall != (m.floors >= 2) ? 0.35f : 0) + (float)rng.NextDouble() * 0.15f;
+                    if (score < bestScore) { bestScore = score; best = m; bestSx = sx; bestSz = sz; }
+                }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + best.id + ".fbx");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent); go.name = best.id;
-                float sx = Mathf.Clamp(W / best.w, 0.82f, 1.18f), sz = Mathf.Clamp(D / best.d, 0.82f, 1.18f);
-                var fwd = Fwd(l.yaw);
+                if (bestSx < Mathf.Clamp(W / best.w, 0.82f, 1.18f) - 0.005f) squeezed++;
+                var fwd = Fwd(l.yaw); var right = Quaternion.Euler(0, l.yaw, 0) * Vector3.right;
                 var front = l.c + fwd * (D / 2);
-                float gy = 0.15f;
-                if (Physics.Raycast(new Vector3(front.x, 40, front.z) - fwd * 1.5f, Vector3.down, out var hit, 80, GroundMask, QueryTriggerInteraction.Ignore) && hit.collider is MeshCollider) gy = hit.point.y;
+                // on the ground at its corners (lowest, so no corner floats); the old building's base when the ground is not found
+                float oldBase = l.c.y - l.s.y / 2; var heights = new List<float>(); var anyGround = new List<float>();
+                float hw = best.w * bestSx / 2, dd = best.d * bestSz;
+                foreach (var q in new[] { new Vector2(-hw, -0.3f), new Vector2(hw, -0.3f), new Vector2(-hw, -dd + 0.3f), new Vector2(hw, -dd + 0.3f), new Vector2(0, -0.6f) })
+                {
+                    float g = GroundAt(front + right * q.x + fwd * q.y);
+                    if (float.IsNaN(g)) continue;
+                    anyGround.Add(g);
+                    if (Mathf.Abs(g - oldBase) < 0.6f) heights.Add(g);       // a raised plaza or mound next door is not this lot's ground
+                }
+                float gy = heights.Count > 0 ? heights.Min() : anyGround.Count > 0 ? anyGround.Min() : oldBase;
                 go.transform.position = new Vector3(front.x, gy, front.z);
                 go.transform.rotation = Quaternion.Euler(0, l.yaw, 0);
-                go.transform.localScale = new Vector3(sx, (sx + sz) / 2, sz);
+                go.transform.localScale = new Vector3(bestSx, (bestSx + bestSz) / 2, bestSz);
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, best.h / 2, -best.d / 2); col.size = new Vector3(best.w, best.h, best.d);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
                 recent.Enqueue(best.id); if (recent.Count > 3) recent.Dequeue();
                 placed++;
+                // the strips of the old footprint the new walls no longer cover must have ground under them
+                int bare = 0;
+                foreach (var q in new[] { new Vector2(-W / 2 + 0.25f, -D / 2), new Vector2(W / 2 - 0.25f, -D / 2), new Vector2(0, -D + 0.25f), new Vector2(-W / 2 + 0.25f, -D + 0.25f), new Vector2(W / 2 - 0.25f, -D + 0.25f) })
+                {
+                    var p = front + right * q.x + fwd * q.y;
+                    if (Mathf.Abs(q.x) > hw + 0.1f || -q.y > dd + 0.1f) { if (float.IsNaN(GroundAt(p))) bare++; }
+                }
+                if (bare > 0) Log.Add("REVIEW no ground found beside " + best.id + " at " + front.ToString("F1") + " (" + bare + " of the uncovered lot edge samples)");
             }
-            Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, clipped " + clippedTris + " at lot edges, kept " + keptTris + ", colliders removed " + colRemoved + ")");
+            Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, clipped " + clippedTris + " at lot edges, kept " + keptTris + ", protected " + protectedTris
+                + ", colliders removed " + colRemoved + "); " + squeezed + " sized down so their eaves stay clear of their neighbours");
+            Physics.SyncTransforms();
+            Separate(townRoot.parent ? townRoot.parent : townRoot, kept);
+        }
+
+        // ------------------------------------------------------------ neighbours never interpenetrate
+        /// <summary>An oriented rectangle on the ground.</summary>
+        struct Obb
+        {
+            public Vector2 c, u, v; public float hu, hv;
+            public static Obb Of(Transform t, Bounds local)
+            {
+                var s = t.lossyScale; var right = t.right; var fwd = t.forward;
+                var o = new Obb { u = new Vector2(right.x, right.z).normalized, v = new Vector2(fwd.x, fwd.z).normalized, hu = local.extents.x * s.x, hv = local.extents.z * s.z };
+                var cw = t.position + right * (local.center.x * s.x) + fwd * (local.center.z * s.z);
+                o.c = new Vector2(cw.x, cw.z);
+                return o;
+            }
+            public static Obb Of(Box b)
+            {
+                var r = Quaternion.Euler(0, b.yaw, 0);
+                var right = r * Vector3.right; var fwd = r * Vector3.forward;
+                return new Obb { c = new Vector2(b.c.x, b.c.z), u = new Vector2(right.x, right.z), v = new Vector2(fwd.x, fwd.z), hu = b.s.x / 2, hv = b.s.z / 2 };
+            }
+            public bool Contains(Vector3 p) { var d = new Vector2(p.x, p.z) - c; return Mathf.Abs(Vector2.Dot(d, u)) < hu && Mathf.Abs(Vector2.Dot(d, v)) < hv; }
+            float Radius(Vector2 n) => hu * Mathf.Abs(Vector2.Dot(u, n)) + hv * Mathf.Abs(Vector2.Dot(v, n));
+            /// <summary>Overlap depth along the axis of least overlap (0 = apart); axis points from this towards b.</summary>
+            public float Penetration(Obb b, out Vector2 axis)
+            {
+                float best = float.MaxValue; axis = Vector2.zero;
+                foreach (var n in new[] { u, v, b.u, b.v })
+                {
+                    float d = Vector2.Dot(b.c - c, n), o = Radius(n) + b.Radius(n) - Mathf.Abs(d);
+                    if (o <= 0) return 0;
+                    if (o < best) { best = o; axis = d >= 0 ? n : -n; }
+                }
+                return best;
+            }
+        }
+
+        /// <summary>Kit buildings whose meshes overlap another kit building by at least <paramref name="min"/> metres on the
+        /// ground plane (validation): (description, depth) pairs.</summary>
+        public static List<(string what, float depth)> Overlaps(Transform root, float min)
+        {
+            var list = new List<(Transform t, Obb o)>();
+            foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
+            {
+                var p = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!p) continue;
+                foreach (Transform b in p)
+                    if (b.gameObject.activeSelf && b.name.StartsWith("cozy_", StringComparison.Ordinal) && !b.name.StartsWith("cozy_far", StringComparison.Ordinal))
+                        list.Add((b, Obb.Of(b, LocalExtent(b))));
+            }
+            var res = new List<(string, float)>();
+            for (int i = 0; i < list.Count; i++)
+                for (int j = i + 1; j < list.Count; j++)
+                {
+                    if ((list[i].o.c - list[j].o.c).sqrMagnitude > 45 * 45) continue;
+                    float pen = list[i].o.Penetration(list[j].o, out _);
+                    if (pen >= min) res.Add((list[i].t.name + " " + list[i].t.position.ToString("F1") + " x " + list[j].t.name + " " + list[j].t.position.ToString("F1"), pen));
+                }
+            return res;
+        }
+
+        sealed class Item { public Transform t; public Bounds ext; public Vector3 s0; public float needL, needR, needF, needB; }
+
+        /// <summary>Kit buildings (rebuilt lots and the cozy-town rows alike) whose meshes run into a neighbour or an old
+        /// building that stays are narrowed (or made shallower) about their own pivot until they only touch: each pair
+        /// shares the overlap, an old building does not move. Never below 85% of the placed size; heights are kept.</summary>
+        static void Separate(Transform root, List<Box> fixedBoxes)
+        {
+            var items = new List<Item>();
+            foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
+            {
+                var p = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!p) continue;
+                foreach (Transform b in p)
+                    if (b.gameObject.activeSelf && b.name.StartsWith("cozy_", StringComparison.Ordinal) && !b.name.StartsWith("cozy_far", StringComparison.Ordinal))
+                        items.Add(new Item { t = b, ext = LocalExtent(b), s0 = b.localScale });
+            }
+            var walls = fixedBoxes.Where(b => b.s.y >= 3.5f).Select(Obb.Of).ToList();     // buildings, not garden walls the eaves pass over
+            int pairs = 0, shrunk = 0;
+            void Need(Item it, Vector2 towards, float amount)
+            {
+                var r = it.t.right; var f = it.t.forward;
+                float lx = Vector2.Dot(towards, new Vector2(r.x, r.z)), lz = Vector2.Dot(towards, new Vector2(f.x, f.z));
+                if (Mathf.Abs(lx) >= Mathf.Abs(lz)) { if (lx > 0) it.needR = Mathf.Max(it.needR, amount); else it.needL = Mathf.Max(it.needL, amount); }
+                else if (lz > 0) it.needF = Mathf.Max(it.needF, amount); else it.needB = Mathf.Max(it.needB, amount);
+            }
+            for (int round = 0; round < 6; round++)
+            {
+                pairs = 0;
+                foreach (var it in items) it.needL = it.needR = it.needF = it.needB = 0;
+                var boxes = items.Select(it => Obb.Of(it.t, it.ext)).ToList();
+                for (int i = 0; i < items.Count; i++)
+                {
+                    for (int j = i + 1; j < items.Count; j++)
+                    {
+                        if ((boxes[i].c - boxes[j].c).sqrMagnitude > 45 * 45) continue;
+                        float pen = boxes[i].Penetration(boxes[j], out var axis);
+                        if (pen < 0.02f) continue;
+                        pairs++;
+                        Need(items[i], axis, pen / 2 + 0.02f); Need(items[j], -axis, pen / 2 + 0.02f);
+                    }
+                    foreach (var w in walls)
+                    {
+                        if ((boxes[i].c - w.c).sqrMagnitude > 45 * 45) continue;
+                        float pen = boxes[i].Penetration(w, out var axis);
+                        if (pen < 0.02f) continue;
+                        pairs++;
+                        Need(items[i], axis, pen + 0.03f);
+                    }
+                }
+                if (pairs == 0) break;
+                foreach (var it in items)
+                {
+                    if (it.needL + it.needR + it.needF + it.needB <= 0) continue;
+                    var s = it.t.localScale;
+                    float kx = 1, kz = 1;
+                    if (it.needR > 0) kx = Mathf.Min(kx, 1 - it.needR / Mathf.Max(0.3f, it.ext.max.x * s.x));
+                    if (it.needL > 0) kx = Mathf.Min(kx, 1 - it.needL / Mathf.Max(0.3f, -it.ext.min.x * s.x));
+                    if (it.needF > 0) kz = Mathf.Min(kz, 1 - it.needF / Mathf.Max(0.3f, it.ext.max.z * s.z));
+                    if (it.needB > 0) kz = Mathf.Min(kz, 1 - it.needB / Mathf.Max(0.3f, -it.ext.min.z * s.z));
+                    var ns = new Vector3(Mathf.Max(it.s0.x * 0.85f, s.x * kx), s.y, Mathf.Max(it.s0.z * 0.85f, s.z * kz));
+                    if ((ns - s).sqrMagnitude < 1e-8f) continue;
+                    it.t.localScale = ns; shrunk++;
+                }
+            }
+            var left = new List<string>();
+            {
+                var boxes = items.Select(it => Obb.Of(it.t, it.ext)).ToList();
+                for (int i = 0; i < items.Count; i++)
+                {
+                    for (int j = i + 1; j < items.Count; j++)
+                    {
+                        float pen = (boxes[i].c - boxes[j].c).sqrMagnitude > 45 * 45 ? 0 : boxes[i].Penetration(boxes[j], out _);
+                        if (pen >= 0.05f) left.Add(items[i].t.name + " " + items[i].t.position.ToString("F1") + " x " + items[j].t.name + " " + items[j].t.position.ToString("F1") + " by " + pen.ToString("F2") + " m");
+                    }
+                    foreach (var w in walls)
+                    {
+                        float pen = (boxes[i].c - w.c).sqrMagnitude > 45 * 45 ? 0 : boxes[i].Penetration(w, out _);
+                        if (pen >= 0.05f) left.Add(items[i].t.name + " " + items[i].t.position.ToString("F1") + " x old building at " + w.c.ToString("F1") + " by " + pen.ToString("F2") + " m");
+                    }
+                }
+            }
+            Physics.SyncTransforms();
+            Log.Add("separated kit buildings: " + items.Count + " checked, " + shrunk + " narrowed; " + left.Count + " overlaps left (would need more than 15%)");
+            foreach (var l in left.Take(30)) Log.Add("REVIEW overlap " + l);
         }
 
         // ------------------------------------------------------------ street furniture
@@ -287,16 +576,19 @@ namespace SidneyHarbor.EditorTools
             }
             return best;
         }
-        /// <summary>Clips old chunk triangles against a replaced lot (Sutherland-Hodgman against its four sides,
-        /// in the lot's own frame) and keeps the pieces outside it. New vertices interpolate every channel.</summary>
+        /// <summary>Clips old chunk triangles against the replaced lots (Sutherland-Hodgman against each lot's four sides,
+        /// in the lot's own frame) and keeps the pieces outside them, plus any piece a protected building owns.
+        /// Update 2.0: a triangle is clipped against every lot it touches in turn (a big roof plane can span two), and
+        /// "touches" is an exact triangle/rectangle test rather than "one of its corners is inside".
+        /// New vertices interpolate every channel.</summary>
         sealed class Clipper
         {
             struct V { public Vector3 p, n; public Vector4 t; public Color c; public Vector4[] uv; }
             readonly Vector3[] pos, nrm; readonly Vector4[] tan; readonly Color[] col; readonly List<Vector4>[] uvs = new List<Vector4>[4];
-            readonly List<V> added = new List<V>(); readonly int baseCount; readonly Func<Vector3, bool> inShop;
+            readonly List<V> added = new List<V>(); readonly int baseCount; readonly Func<Vector3, bool> isProtected;
             public Clipper(Mesh m, Func<Vector3, bool> keepInside)
             {
-                inShop = keepInside; pos = m.vertices; nrm = m.normals; tan = m.tangents; col = m.colors; baseCount = pos.Length;
+                isProtected = keepInside; pos = m.vertices; nrm = m.normals; tan = m.tangents; col = m.colors; baseCount = pos.Length;
                 for (int i = 0; i < 4; i++) { var l = new List<Vector4>(); m.GetUVs(i, l); uvs[i] = l.Count == baseCount ? l : null; }
             }
             V Get(int i, Matrix4x4 l2w)
@@ -312,42 +604,74 @@ namespace SidneyHarbor.EditorTools
                 for (int k = 0; k < 4; k++) v.uv[k] = Vector4.Lerp(a.uv[k], b.uv[k], f);
                 return v;
             }
-            /// <summary>Emits the parts of triangle (a, b, c) outside <paramref name="lot"/> into <paramref name="keep"/>.</summary>
-            public bool KeepOutside(int a, int b, int c, Lot lot, Matrix4x4 l2w, Matrix4x4 w2l, List<int> keep)
+            // signed distance outside one side of a lot's cut rectangle (> 0 = outside), in the lot's frame
+            static float D(Lot lot, Vector3 p, int side)
             {
-                var rot = Quaternion.Euler(0, -lot.yaw, 0);
-                float D(Vector3 p, int side)
+                var q = Quaternion.Euler(0, -lot.yaw, 0) * (p - lot.c);
+                switch (side)
                 {
-                    var q = rot * (p - lot.c);
-                    switch (side)
-                    {
-                        case 0: return q.x - (lot.s.x / 2 + 0.6f);
-                        case 1: return -q.x - (lot.s.x / 2 + 0.6f);
-                        case 2: return -q.z - (lot.s.z / 2 + 0.6f);
-                        default: return q.z - (lot.s.z / 2 + lot.frontPad);
-                    }
+                    case 0: return q.x - (lot.s.x / 2 + 0.6f);
+                    case 1: return -q.x - (lot.s.x / 2 + 0.6f);
+                    case 2: return -q.z - (lot.s.z / 2 + 0.6f);
+                    default: return q.z - (lot.s.z / 2 + lot.frontPad);
                 }
-                var inside = new List<V> { Get(a, l2w), Get(b, l2w), Get(c, l2w) };
+            }
+            /// <summary>Does triangle (a, b, c) overlap the lot's cut rectangle on the ground plane? (separating axes)</summary>
+            public static bool Touches(Lot lot, Vector3 a, Vector3 b, Vector3 c)
+            {
+                if (Mathf.Max(a.x, b.x, c.x) < lot.box.xMin || Mathf.Min(a.x, b.x, c.x) > lot.box.xMax || Mathf.Max(a.z, b.z, c.z) < lot.box.yMin || Mathf.Min(a.z, b.z, c.z) > lot.box.yMax) return false;
+                var r = Quaternion.Euler(0, -lot.yaw, 0);
+                var p = new[] { r * (a - lot.c), r * (b - lot.c), r * (c - lot.c) };
+                float x0 = -lot.s.x / 2 - 0.6f, x1 = lot.s.x / 2 + 0.6f, z0 = -lot.s.z / 2 - 0.6f, z1 = lot.s.z / 2 + lot.frontPad;
+                if (Mathf.Max(p[0].x, p[1].x, p[2].x) <= x0 || Mathf.Min(p[0].x, p[1].x, p[2].x) >= x1 || Mathf.Max(p[0].z, p[1].z, p[2].z) <= z0 || Mathf.Min(p[0].z, p[1].z, p[2].z) >= z1) return false;
+                for (int e = 0; e < 3; e++)
+                {
+                    var d = p[(e + 1) % 3] - p[e]; var n = new Vector2(-d.z, d.x); if (n.sqrMagnitude < 1e-10f) continue;
+                    float t0 = float.MaxValue, t1 = float.MinValue;
+                    foreach (var q in p) { float s = n.x * q.x + n.y * q.z; t0 = Mathf.Min(t0, s); t1 = Mathf.Max(t1, s); }
+                    float r0 = float.MaxValue, r1 = float.MinValue;
+                    foreach (var cx in new[] { x0, x1 }) foreach (var cz in new[] { z0, z1 }) { float s = n.x * cx + n.y * cz; r0 = Mathf.Min(r0, s); r1 = Mathf.Max(r1, s); }
+                    if (t1 <= r0 || r1 <= t0) return false;
+                }
+                return true;
+            }
+            /// <summary>Splits a convex polygon by a lot: the parts outside go to <paramref name="outside"/>, the part inside is returned.</summary>
+            static List<V> Split(List<V> poly, Lot lot, List<List<V>> outside)
+            {
+                var inside = poly;
                 for (int side = 0; side < 4 && inside.Count >= 3; side++)
                 {
                     var keepIn = new List<V>(); var outPart = new List<V>();
                     for (int i = 0; i < inside.Count; i++)
                     {
                         var p = inside[i]; var q = inside[(i + 1) % inside.Count];
-                        float dp = D(p.p, side), dq = D(q.p, side);
+                        float dp = D(lot, p.p, side), dq = D(lot, q.p, side);
                         if (dp <= 0) keepIn.Add(p); else outPart.Add(p);
                         if ((dp <= 0) != (dq <= 0)) { var x = Lerp(p, q, dp / (dp - dq)); keepIn.Add(x); outPart.Add(x); }
                     }
-                    Emit(outPart, w2l, keep);
+                    if (outPart.Count >= 3) outside.Add(outPart);
                     inside = keepIn;
                 }
-                // what lies inside the lot goes, unless it belongs to a protected shop interior
-                if (inside.Count >= 3)
+                return inside;
+            }
+            /// <summary>Emits the parts of triangle (a, b, c) that lie outside every lot in <paramref name="lots"/>, or inside one
+            /// but owned by a protected building (shop interiors, old buildings that stay), into <paramref name="keep"/>.</summary>
+            public void Keep(int a, int b, int c, List<Lot> lots, Matrix4x4 l2w, Matrix4x4 w2l, List<int> keep)
+            {
+                var pieces = new List<List<V>> { new List<V> { Get(a, l2w), Get(b, l2w), Get(c, l2w) } };
+                foreach (var lot in lots)
                 {
-                    var cen = Vector3.zero; foreach (var v in inside) cen += v.p; cen /= inside.Count;
-                    if (inShop(cen)) Emit(inside, w2l, keep);
+                    var next = new List<List<V>>();
+                    foreach (var poly in pieces)
+                    {
+                        var inside = Split(poly, lot, next);
+                        if (inside.Count < 3) continue;
+                        var cen = Vector3.zero; foreach (var v in inside) cen += v.p; cen /= inside.Count;
+                        if (isProtected(cen)) next.Add(inside);
+                    }
+                    pieces = next;
                 }
-                return true;
+                foreach (var poly in pieces) Emit(poly, w2l, keep);
             }
             void Emit(List<V> poly, Matrix4x4 w2l, List<int> keep)
             {

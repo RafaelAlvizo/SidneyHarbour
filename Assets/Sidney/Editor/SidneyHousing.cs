@@ -1,0 +1,818 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using SidneyHarbor.Game;
+using Object = UnityEngine.Object;
+
+namespace SidneyHarbor.EditorTools
+{
+    /// <summary>Update 2.0 housing installer (idempotent; run after SidneyMeshyExpansion.Install, before
+    /// PlayerOnly).  Opens the saved scene and rebuilds the "Update 2.0 Housing" root:
+    /// · measures each kit cottage from its mesh (door from its little arched door window, porch deck and steps
+    ///   from the upward faces in front of the wall) and turns that into simple box colliders;
+    /// · checks every plot of Resources/sidney_plots.json against the real scene: ground under it and its slope,
+    ///   roads, NPC home doors, shop/home doors, walker spots, Hazel's cottage, the car, neighbours' walls and roofs;
+    ///   soft props (benches, planters, picnic tables, shrubs, tufts) where a house or its path would stand are
+    ///   removed, walker spots moved to the pavement; a plot that fails is left out and reported;
+    /// · builds one interior per plot below it (y ≈ −46, clear of every other room) from the cottage template:
+    ///   9.6 × 8.4 m, 2.8 m ceiling, a living room with a hearth wall, a sewing nook, a kitchen-diner and a bedroom
+    ///   through a doorway, framed windows with soft daylight panels and curtains, wainscoting, skirting, beams,
+    ///   warm pendants, and a SidInteriorLayout describing it for decorate mode;
+    /// · fills the SidHousing component on the Sidney Game root, writes Reports/Sidney/Update2/housing-install.txt
+    ///   and housing-inspect.txt (SidneyInspect shots of every lot and one interior).
+    /// Never touches the heroes, the navmesh bake or the town build.</summary>
+    public static class SidneyHousing
+    {
+        const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
+        const string RootName = "Update 2.0 Housing";
+        const string GenDir = "Assets/Sidney/Town/Generated/Housing";
+        const string PlotsPath = "Assets/Sidney/Resources/sidney_plots.json";
+        const string MatPath = "Assets/Sidney/Resources/Fx/M_PlotHighlight.mat";
+        const string PropDir = "Assets/Sidney/Props/";
+        const string ReportDir = "Reports/Sidney/Update2";
+        const int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
+        static readonly List<string> Report = new List<string>(), Shots = new List<string>();
+        static Material toy, plaster, boards, glow, sky;
+
+        [MenuItem("Sidney Harbor/Update 2.0/Install housing")]
+        public static void Install()
+        {
+            Report.Clear(); Shots.Clear();
+            Report.Add("SidneyHousing.Install " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            var data = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText(PlotsPath));
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var game = GameObject.Find("Sidney Game");
+            if (!game) throw new Exception("SidneyHousing: no 'Sidney Game' root in " + ScenePath + " (build the scene first).");
+            var old = GameObject.Find(RootName); if (old) Object.DestroyImmediate(old);
+            if (AssetDatabase.IsValidFolder(GenDir)) AssetDatabase.DeleteAsset(GenDir);
+            Directory.CreateDirectory(GenDir); AssetDatabase.Refresh();
+            // the shop rooms' vertex-coloured Sidney/Toy look, as three materials so decorate mode's paint
+            // (SidHome.ApplyPaint tints M_Interior* as walls and M_Floor* as floors) reaches only the plaster and the boards
+            toy = SidneyCozyTown.ToyMat("M_HouseTrim", Color.white);
+            plaster = SidneyCozyTown.ToyMat("M_InteriorHousePlaster", Color.white);
+            boards = SidneyCozyTown.ToyMat("M_FloorHouseBoards", Color.white);
+            glow = SidneyCozyTown.StdMat("M_InteriorGlow", SidUI.Hex("#FFF3D6"), new Color(2.4f, 1.9f, 1.2f));      // (shared with the shop rooms)
+            sky = SidneyCozyTown.StdMat("M_WindowDaylight", SidUI.Hex("#CFE8F6"), new Color(0.75f, 0.92f, 1.1f));
+            var highlight = HighlightMaterial();
+            Physics.SyncTransforms();
+
+            var types = data.L("types").Cast<Dictionary<string, object>>().Select(MeasureType).ToList();
+            var starter = Starter(data);
+            var template = Template.Build();
+            var root = new GameObject(RootName).transform;
+            var world = new Surroundings();
+            var plots = new List<SidHousePlot>();
+            var builtRooms = new List<Bounds>();
+            foreach (var pd in data.L("plots").Cast<Dictionary<string, object>>())
+            {
+                var plot = new SidHousePlot
+                {
+                    id = pd.S("id"), label = pd.S("label"), street = pd.S("street"), blurb = pd.S("blurb"),
+                    center = SidneyJson.ToV2(pd.L("center")), size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw"),
+                };
+                if (!CheckPlot(plot, types, world)) continue;
+                float y = RoomY(plot, world.rooms, builtRooms);
+                if (float.IsNaN(y)) { Report.Add("  " + plot.id + " DROPPED: no free height for its interior between -38 and -58"); continue; }
+                BuildInterior(root, plot, y, template);
+                builtRooms.Add(RoomVolume(plot, y));
+                plots.Add(plot);
+            }
+            if (plots.Count == 0) throw new Exception("SidneyHousing: no plot passed validation (see " + ReportDir + "/housing-install.txt)");
+
+            var housing = game.GetComponent<SidHousing>();
+            if (!housing) housing = game.AddComponent<SidHousing>();
+            housing.plots = plots; housing.types = types; housing.starter = starter;
+            housing.highlight = highlight; housing.toy = toy;
+            EditorUtility.SetDirty(housing);
+            Report.Add("installed " + plots.Count + " plots (" + string.Join(", ", plots.Select(p => p.id)) + "), " + types.Count + " house types, " + starter.Count + " starter pieces");
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllLines(ReportDir + "/housing-install.txt", Report);
+            File.WriteAllLines(ReportDir + "/housing-inspect.txt", Shots);
+            foreach (var l in Report) Debug.Log("SIDNEY_HOUSING " + l);
+        }
+
+        // =====================================================================================================
+        // materials
+        // =====================================================================================================
+        static Material HighlightMaterial()
+        {
+            var sh = Shader.Find("Sidney/PlotHighlight");
+            if (!sh) throw new Exception("SidneyHousing: shader Sidney/PlotHighlight is missing (Assets/Sidney/Shaders/SidneyPlotHighlight.shader)");
+            Directory.CreateDirectory(Path.GetDirectoryName(MatPath));
+            var m = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
+            if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, MatPath); }
+            m.shader = sh;
+            m.SetColor("_Color", new Color(0.45f, 0.86f, 0.58f, 0.13f)); m.SetColor("_EdgeColor", new Color(0.72f, 1f, 0.8f, 0.9f));
+            m.SetFloat("_EdgeWidth", 0.35f); m.SetFloat("_Fade", 1); m.SetFloat("_Mode", 0); m.SetFloat("_Cull", 0); m.SetFloat("_ZWrite", 0);
+            m.SetFloat("_ColorMask", 15); m.SetFloat("_OffsetFactor", -1); m.SetFloat("_OffsetUnits", -1);
+            m.renderQueue = -1;
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        // =====================================================================================================
+        // kit cottages: measured from the mesh
+        // =====================================================================================================
+        static float[] F(List<object> l) => l == null ? null : l.Select(o => (float)(double)o).ToArray();
+
+        static SidHouseType MeasureType(Dictionary<string, object> d)
+        {
+            var t = new SidHouseType { id = d.S("id"), label = d.S("label"), desc = d.S("desc"), dims = d.S("dims"), price = d.I("price"), swatch = SidUI.Hex(d.S("swatch", "#EFE3CF")) };
+            string path = "Assets/Sidney/Town/Cozy/" + d.S("prefab") + ".fbx";
+            t.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!t.prefab) throw new Exception("SidneyHousing: kit model missing: " + path);
+            // the json's offline measurement (Tools: FBX read), used wherever the mesh can't be read
+            var porch = d.D("porch");
+            var deck = F(porch.L("deck"));                                        // x0 x1 z0 z1 top
+            var steps = porch.L("steps").Cast<List<object>>().Select(F).ToList();
+            var body = F(d.L("body")); var all = F(d.L("bounds"));                // x0 x1 z0 z1 top
+            t.bodyMin = new Vector3(body[0], 0, body[2]); t.bodyMax = new Vector3(body[1], body[4], body[3]);
+            t.boundsMin = new Vector3(all[0], 0, all[2]); t.boundsMax = new Vector3(all[1], all[4], all[3]);
+            var door = SidneyJson.ToV2(d.L("doorLocal"));
+            string how = "json";
+            try
+            {
+                var mf = t.prefab.GetComponentInChildren<MeshFilter>(); var mr = mf ? mf.GetComponent<MeshRenderer>() : null; var mesh = mf ? mf.sharedMesh : null;
+                if (!mesh || !mr) throw new Exception("no mesh");
+                var toModel = t.prefab.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                var b = Xform(mesh.bounds, toModel);
+                t.boundsMin = new Vector3(b.min.x, 0, b.min.z); t.boundsMax = new Vector3(b.max.x, b.max.y, b.max.z);
+                var mats = mr.sharedMaterials;
+                int Find(string n) { for (int i = 0; i < mats.Length && i < mesh.subMeshCount; i++) if (mats[i] && mats[i].name.StartsWith(n)) return i; return -1; }
+                int plaster = Find("M_Plaster"), glass = Find("M_ShopWindow");
+                if (plaster >= 0)
+                {
+                    var pb = Xform(mesh.GetSubMesh(plaster).bounds, toModel);
+                    t.bodyMin = new Vector3(pb.min.x, 0, pb.min.z); t.bodyMax = new Vector3(pb.max.x, Mathf.Min(pb.max.y, 4.2f), pb.max.z);
+                }
+                // the front door: its little arched window is the only M_ShopWindow on a kit cottage
+                if (glass >= 0) { var gb = Xform(mesh.GetSubMesh(glass).bounds, toModel); door = new Vector2(gb.center.x, gb.max.z); how = "mesh(door)"; }
+                // porch deck and steps: upward faces in front of the wall
+                var v = mesh.vertices;
+                if (v != null && v.Length > 0)
+                {
+                    var groups = new Dictionary<int, (Bounds b, float area)>();
+                    for (int s = 0; s < mesh.subMeshCount; s++)
+                    {
+                        var tri = mesh.GetTriangles(s);
+                        for (int k = 0; k + 2 < tri.Length; k += 3)
+                        {
+                            Vector3 p0 = toModel.MultiplyPoint3x4(v[tri[k]]), p1 = toModel.MultiplyPoint3x4(v[tri[k + 1]]), p2 = toModel.MultiplyPoint3x4(v[tri[k + 2]]);
+                            var n = Vector3.Cross(p1 - p0, p2 - p0); float area = n.magnitude * 0.5f;
+                            if (area < 1e-4f || n.y / (2 * area) < 0.95f) continue;
+                            var c = (p0 + p1 + p2) / 3f;
+                            if (c.z < 0.02f || c.y < 0.05f || c.y > 0.75f) continue;
+                            int key = Mathf.RoundToInt(c.y * 100);
+                            var bb = new Bounds(p0, Vector3.zero); bb.Encapsulate(p1); bb.Encapsulate(p2);
+                            if (groups.TryGetValue(key, out var g)) { g.b.Encapsulate(bb); g.area += area; groups[key] = g; } else groups[key] = (bb, area);
+                        }
+                    }
+                    var deckG = groups.Where(kv => kv.Key >= 40 && kv.Key <= 62 && kv.Value.area > 1.5f).OrderByDescending(kv => kv.Value.area).Select(kv => kv.Value).FirstOrDefault();
+                    if (deckG.area > 0)
+                    {
+                        float top = deckG.b.max.y;
+                        var stepsG = groups.Where(kv => kv.Key > 5 && kv.Key < top * 100 - 5 && kv.Value.area > 0.2f && kv.Value.b.min.z >= deckG.b.max.z - 0.1f)
+                                           .OrderByDescending(kv => kv.Key).Select(kv => kv.Value).ToList();
+                        deck = new[] { deckG.b.min.x, deckG.b.max.x, deckG.b.min.z, deckG.b.max.z, top };
+                        if (stepsG.Count > 0) steps = stepsG.Select(sg => new[] { sg.b.min.x, sg.b.max.x, sg.b.min.z, sg.b.max.z, sg.b.max.y }).ToList();
+                        how += "+mesh(porch, " + stepsG.Count + " steps)";
+                        t.measured = true;
+                    }
+                }
+            }
+            catch (Exception e) { how += " (mesh not read: " + e.Message + ")"; }
+            // the door must open onto the porch
+            bool onPorch = door.x > deck[0] + 0.3f && door.x < deck[1] - 0.3f && Mathf.Abs(door.y) < 0.35f;
+            if (!onPorch)
+            {
+                var j = SidneyJson.ToV2(d.L("doorLocal"));
+                Report.Add("  WARNING " + t.id + ": measured door " + door.ToString("F2") + " is not on the porch " + deck[0].ToString("F2") + ".." + deck[1].ToString("F2") + "; using " + j.ToString("F2"));
+                door = j;
+            }
+            t.doorLocal = door;
+            Colliders(t, deck, steps);
+            Report.Add("type " + t.id + " (" + d.S("prefab") + ", " + t.price + " coins) from " + how + ": door " + t.doorLocal.ToString("F2") + ", body " + t.bodyMin.ToString("F2") + ".." + t.bodyMax.ToString("F2")
+                + ", whole " + t.boundsMin.ToString("F2") + ".." + t.boundsMax.ToString("F2") + ", deck " + string.Join("/", deck.Select(x => x.ToString("F2"))) + ", steps " + steps.Count + ", front " + t.stepsFront.ToString("F2"));
+            return t;
+        }
+
+        static Bounds Xform(Bounds b, Matrix4x4 m)
+        {
+            var r = new Bounds(m.MultiplyPoint3x4(b.min), Vector3.zero);
+            for (int i = 0; i < 8; i++) r.Encapsulate(m.MultiplyPoint3x4(new Vector3((i & 1) == 0 ? b.min.x : b.max.x, (i & 2) == 0 ? b.min.y : b.max.y, (i & 4) == 0 ? b.min.z : b.max.z)));
+            return r;
+        }
+
+        /// <summary>Walls, porch deck, each step and the two porch posts as plain boxes (the render mesh would
+        /// snag on every timber), and the navmesh obstacle over walls, porch and steps.</summary>
+        static void Colliders(SidHouseType t, float[] deck, List<float[]> steps)
+        {
+            t.colliders.Clear();
+            var bm = t.bodyMin; var bx = t.bodyMax;
+            t.colliders.Add(new Bounds(new Vector3((bm.x + bx.x) / 2, 2.05f, (bm.z + bx.z) / 2), new Vector3(bx.x - bm.x + 0.12f, 4.1f, bx.z - bm.z + 0.12f)));
+            float top = deck[4], dz1 = deck[3];
+            t.deckTop = top; t.deckX = new Vector2(deck[0], deck[1]);
+            t.colliders.Add(new Bounds(new Vector3((deck[0] + deck[1]) / 2, top / 2, dz1 / 2), new Vector3(deck[1] - deck[0], top, dz1)));
+            float prev = dz1, sx0 = deck[0], sx1 = deck[1];
+            var ordered = steps.OrderByDescending(s => s[4]).ToList();
+            if (ordered.Count > 0) { sx0 = ordered.Min(s => s[0]); sx1 = ordered.Max(s => s[1]); }
+            foreach (var s in ordered)
+            {
+                if (s[3] <= prev) continue;
+                t.colliders.Add(new Bounds(new Vector3((s[0] + s[1]) / 2, s[4] / 2, (prev + s[3]) / 2), new Vector3(s[1] - s[0], s[4], s[3] - prev)));
+                prev = s[3];
+            }
+            t.stepsX = new Vector2(sx0, sx1); t.stepsFront = prev;
+            foreach (var px in new[] { deck[0] + 0.17f, deck[1] - 0.17f })
+                t.colliders.Add(new Bounds(new Vector3(px, top + 1.3f, dz1 - 0.2f), new Vector3(0.3f, 2.6f, 0.3f)));
+            t.obstacle = new Bounds(new Vector3((bm.x + bx.x) / 2, 1f, (bm.z + prev) / 2), new Vector3(bx.x - bm.x + 0.2f, 2f, prev - bm.z + 0.2f));
+        }
+
+        static List<SidStarterPiece> Starter(Dictionary<string, object> data)
+        {
+            var list = new List<SidStarterPiece>();
+            var catalog = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_catalog.json"));
+            var ids = new HashSet<string>(catalog.L("items").Cast<Dictionary<string, object>>().Select(i => i.S("id")));
+            var boxes = new List<(SidStarterPiece p, Bounds b)>();
+            foreach (var o in data.L("starter").Cast<Dictionary<string, object>>())
+            {
+                var p = new SidStarterPiece { item = o.S("item"), mount = o.S("mount", "floor"), x = o.F("x"), y = o.F("y"), z = o.F("z"), yaw = o.F("yaw") };
+                if (!ids.Contains(p.item)) { Report.Add("  starter: skipped unknown item " + p.item); continue; }
+                var pf = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + p.item + ".fbx");
+                if (!pf) { Report.Add("  starter: no model for " + p.item); continue; }
+                list.Add(p);
+                // footprint in the interior frame, checked against the template's rooms and keep-clear areas
+                var lb = new Bounds(Vector3.zero, Vector3.zero); bool any = false;
+                foreach (var mf in pf.GetComponentsInChildren<MeshFilter>())
+                {
+                    if (!mf.sharedMesh) continue;
+                    var b = Xform(mf.sharedMesh.bounds, pf.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix);
+                    if (!any) { lb = b; any = true; } else lb.Encapsulate(b);
+                }
+                var fb = Xform(lb, Matrix4x4.TRS(new Vector3(p.x, p.y, p.z), Quaternion.Euler(0, p.yaw, 0), Vector3.one));
+                var r = new Rect(fb.min.x, fb.min.z, fb.size.x, fb.size.z);
+                if (!Template.Rooms.Any(rm => rm.xMin - 0.06f <= r.xMin && rm.xMax + 0.06f >= r.xMax && rm.yMin - 0.06f <= r.yMin && rm.yMax + 0.06f >= r.yMax))
+                    Report.Add("  starter WARNING: " + p.item + " at " + p.x + "," + p.z + " is not inside a room");
+                if (p.mount != "rug" && p.mount != "wall" && Template.KeepClear.Any(k => k.Overlaps(r)))
+                    Report.Add("  starter WARNING: " + p.item + " at " + p.x + "," + p.z + " blocks a doorway or the hall");
+                if (p.mount != "rug" && p.mount != "wall") boxes.Add((p, fb));
+            }
+            for (int i = 0; i < boxes.Count; i++)
+                for (int j = i + 1; j < boxes.Count; j++)
+                {
+                    var a = boxes[i].b; var b = boxes[j].b;
+                    if (Mathf.Min(a.max.x, b.max.x) - Mathf.Max(a.min.x, b.min.x) > 0.02f && Mathf.Min(a.max.z, b.max.z) - Mathf.Max(a.min.z, b.min.z) > 0.02f)
+                        Report.Add("  starter WARNING: " + boxes[i].p.item + " overlaps " + boxes[j].p.item);
+                }
+            Report.Add("starter layout: " + list.Count + " pieces checked against the template");
+            return list;
+        }
+
+        // =====================================================================================================
+        // plot validation against the real scene
+        // =====================================================================================================
+        class Surroundings
+        {
+            public readonly List<Bounds> rooms = new List<Bounds>();
+            public readonly List<(Vector3 p, string what)> points = new List<(Vector3, string)>();
+            public readonly List<Renderer> renderers = new List<Renderer>();
+            public readonly List<(Bounds b, string name)> buildings = new List<(Bounds, string)>();
+            public readonly List<SidWalkerSpots> walkerSpots = new List<SidWalkerSpots>();
+            public Surroundings()
+            {
+                foreach (var r in Object.FindObjectsByType<SidRoom>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                {
+                    var b = new Bounds(r.transform.position, Vector3.zero); bool any = false;
+                    foreach (var rr in r.GetComponentsInChildren<Renderer>(true)) { if (rr.bounds.size.sqrMagnitude < 1e-6f || rr.bounds.size.x > 60) continue; if (!any) { b = rr.bounds; any = true; } else b.Encapsulate(rr.bounds); }
+                    rooms.Add(b);
+                }
+                foreach (var n in Object.FindObjectsByType<SidNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (n.homeDoor != Vector3.zero) points.Add((n.homeDoor, "home door of " + n.name));
+                foreach (var s in Object.FindObjectsByType<SidStore>(FindObjectsInactive.Include, FindObjectsSortMode.None)) points.Add((s.DoorPosition, "door of " + s.label));
+                foreach (var it in Object.FindObjectsByType<SidInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                    if (it.kind == SidKind.Door || it.kind == SidKind.Shop || it.kind == SidKind.Mailbox || it.kind == SidKind.Board || it.kind == SidKind.Taxi || it.kind == SidKind.Landmark)
+                        if (it.transform.position.y > -5) points.Add((it.transform.position, it.kind + " " + it.label));
+                foreach (var v in Object.FindObjectsByType<SidVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (v.playerCar) points.Add((v.transform.position, "your car"));
+                var home = (SidneyTownBuilder.Layout ?? SidneyTownBuilder.LoadLayout())?.L("pois")?.Cast<Dictionary<string, object>>().FirstOrDefault(p => p.S("kind") == "home");
+                if (home != null) { points.Add((home.V3("center"), "your cottage")); points.Add((home.V3("pos"), "your cottage door")); }
+                foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+                {
+                    if (t.name != "Hazel's seaside cottage" && !t.name.StartsWith("cozy_")) continue;
+                    var b = new Bounds(t.position, Vector3.zero); bool any = false;
+                    foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+                    if (any && b.min.y > -5) buildings.Add((b, t.name));
+                }
+                walkerSpots.AddRange(Object.FindObjectsByType<SidWalkerSpots>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+                foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (r.bounds.min.y > -5) renderers.Add(r);
+            }
+        }
+
+        static bool IsGround(Collider c) => c is MeshCollider && (c.name.StartsWith("Ground") || c.name.StartsWith("Surface") || c.name.StartsWith("Land"));
+        static float Ground(Vector3 p, out bool found)
+        {
+            float best = float.NegativeInfinity;
+            foreach (var h in Physics.RaycastAll(new Vector3(p.x, 40, p.z), Vector3.down, 80, GroundMask, QueryTriggerInteraction.Ignore))
+                if (IsGround(h.collider)) best = Mathf.Max(best, h.point.y);
+            found = !float.IsNegativeInfinity(best);
+            return found ? best : 0.15f;
+        }
+
+        static readonly string[] SoftWords = { "picnic", "bench", "planter", "shrub", "bush", "flower", "hedge", "birdbath", "bin", "crate", "barrel", "tuft", "grass", "clump", "rock", "boulder", "pebble", "mushroom", "fern", "stump", "a_board", "pot" };
+        static readonly string[] HardWords = { "tree", "lamp", "light", "sign", "mailbox", "car", "fence", "wall", "house", "cottage", "shop", "apartment", "ground", "surface", "land", "boat" };
+        /// <summary>The prop a collider or renderer belongs to, if it is a small soft prop we may clear away.</summary>
+        static GameObject SoftProp(GameObject go)
+        {
+            var root = PrefabUtility.GetOutermostPrefabInstanceRoot(go) ?? go;
+            var n = root.name.ToLowerInvariant();
+            if (HardWords.Any(n.Contains)) return null;
+            bool soft = SoftWords.Any(n.Contains) || root.layer == SidPerf.DetailLayer;
+            if (!soft || root.GetComponentInParent<SidRoom>(true) || root.GetComponent<SidHousing>() || root.GetComponentInChildren<SidNPC>(true)) return null;
+            var b = new Bounds(root.transform.position, Vector3.zero); bool any = false;
+            foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
+            return any && b.size.x < 6 && b.size.z < 6 && b.size.y < 4 ? root : null;
+        }
+
+        /// <summary>Oriented box of a house (or its path) in world space, for overlap queries.</summary>
+        static (Vector3 c, Vector3 half, Quaternion q) HouseBox(SidHousePlot plot, SidHouseType t, float y, float grow)
+        {
+            var o = plot.HousePosition(t, y); var q = plot.Rotation;
+            var lc = new Vector3((t.boundsMin.x + t.boundsMax.x) / 2, 0, (t.boundsMin.z + t.boundsMax.z) / 2);
+            float h0 = 0.15f, h1 = Mathf.Min(6f, t.boundsMax.y);
+            return (o + q * lc + Vector3.up * (h0 + h1) / 2, new Vector3((t.boundsMax.x - t.boundsMin.x) / 2 + grow, (h1 - h0) / 2, (t.boundsMax.z - t.boundsMin.z) / 2 + grow), q);
+        }
+        static (Vector3 c, Vector3 half, Quaternion q) PathBox(SidHousePlot plot, SidHouseType t, float y)
+        {
+            float z0 = plot.FrontZ(t) + t.stepsFront, z1 = plot.size.y / 2 + 0.2f;
+            float mid = (z0 + z1) / 2;
+            var c = plot.World(-t.BodyCentreX + t.StepsCentreX, mid, y + 1.1f);
+            return (c, new Vector3(0.7f, 0.95f, Mathf.Max(0.1f, (z1 - z0) / 2)), plot.Rotation);
+        }
+
+        static bool CheckPlot(SidHousePlot plot, List<SidHouseType> types, Surroundings world)
+        {
+            string tag = "  " + plot.id + " " + plot.label + ": ";
+            // ground under the lot, and how flat it is
+            var hs = new List<float>();
+            for (int i = 0; i <= 6; i++)
+                for (int j = 0; j <= 6; j++)
+                {
+                    var p = plot.World((i / 6f - 0.5f) * plot.size.x, (j / 6f - 0.5f) * plot.size.y);
+                    float g = Ground(p, out bool found);
+                    if (!found) { Report.Add(tag + "DROPPED: no ground at " + p.ToString("F1")); return false; }
+                    hs.Add(g);
+                }
+            hs.Sort();
+            plot.groundY = hs[hs.Count / 2];
+            float slope = hs[hs.Count - 1] - hs[0];
+            if (slope > 0.45f) { Report.Add(tag + "DROPPED: the lawn rises " + slope.ToString("F2") + " m across the lot"); return false; }
+            // roads and pavement
+            if (!SidneySurface.Load()) Report.Add(tag + "(surface plan missing: road check skipped)");
+            else
+            {
+                int pave = 0;
+                for (float x = -plot.size.x / 2; x <= plot.size.x / 2 + 0.01f; x += 0.5f)
+                    for (float z = -plot.size.y / 2; z <= plot.size.y / 2 + 0.01f; z += 0.5f)
+                    {
+                        var p = plot.World(x, z);
+                        if (SidneySurface.IsRoad(p)) { Report.Add(tag + "DROPPED: road at " + p.ToString("F1")); return false; }
+                        if (SidneySurface.ClassAt(p) == SidneySurface.Pave) pave++;
+                    }
+                if (pave > 0) Report.Add(tag + "note: " + pave + " pavement cells inside the lot edge");
+            }
+            // things that must stay reachable: home doors, shop doors, the cottage, the car...
+            foreach (var (p, what) in world.points)
+                if (plot.Contains(p, 1.2f)) { Report.Add(tag + "DROPPED: " + what + " is on the lot (" + p.ToString("F1") + ")"); return false; }
+            // which cottages fit, and is anything solid in the way?
+            var softFound = new HashSet<GameObject>();
+            foreach (var t in types)
+            {
+                if (!plot.Fits(t)) { Report.Add(tag + t.id + " does not fit (" + t.Width.ToString("F1") + " m wide, " + (t.PorchDepth + t.BackDepth).ToString("F1") + " m deep)"); continue; }
+                string why = null;
+                foreach (var (c, half, q) in new[] { HouseBox(plot, t, plot.groundY, 0.1f), PathBox(plot, t, plot.groundY) })
+                    foreach (var col in Physics.OverlapBox(c, half, q, ~(1 << 4), QueryTriggerInteraction.Ignore))
+                    {
+                        if (IsGround(col) || col is CharacterController || col.GetComponentInParent<SidNPC>() || col.GetComponentInParent<SidWalker>() || col.GetComponentInParent<SidExtra>() || col.GetComponentInParent<SidVehicle>() && !col.GetComponentInParent<SidVehicle>().playerCar) continue;
+                        var soft = SoftProp(col.gameObject);
+                        if (soft) { softFound.Add(soft); continue; }
+                        why = col.name + (col.transform.parent ? " (" + col.transform.parent.name + ")" : "");
+                        break;
+                    }
+                // neighbours' roofs overhang their walls: the eaves must not touch
+                if (why == null)
+                {
+                    var hb = HouseBox(plot, t, plot.groundY, 0f);
+                    var mine = new Bounds(hb.c, Vector3.zero);
+                    foreach (var sx in new[] { -1f, 1f }) foreach (var sz in new[] { -1f, 1f }) mine.Encapsulate(hb.c + hb.q * new Vector3(sx * hb.half.x, 0, sz * hb.half.z));
+                    mine.size = new Vector3(mine.size.x, 10, mine.size.z);
+                    foreach (var (b, name) in world.buildings)
+                    {
+                        float ox = Mathf.Min(mine.max.x, b.max.x) - Mathf.Max(mine.min.x, b.min.x), oz = Mathf.Min(mine.max.z, b.max.z) - Mathf.Max(mine.min.z, b.min.z);
+                        if (ox > 0.05f && oz > 0.05f) { why = "the roof would touch " + name; break; }
+                    }
+                }
+                if (why != null) { Report.Add(tag + t.id + " blocked by " + why); continue; }
+                plot.types.Add(t.id);
+            }
+            if (plot.types.Count == 0) { Report.Add(tag + "DROPPED: no house fits"); return false; }
+            // offer a cottage that differs from the next-door houses first
+            var near = world.buildings.Where(b => Vector2.Distance(new Vector2(b.b.center.x, b.b.center.z), plot.center) < 20).Select(b => b.name).ToList();
+            plot.types = plot.types.OrderBy(id => near.Any(n => n.StartsWith(types.First(t => t.id == id).prefab.name)) ? 1 : 0).ToList();
+            // clear soft props where a house or its path would stand, plus tufts and flowers poking through the porch
+            var zone = types.Where(t => plot.types.Contains(t.id)).SelectMany(t => new[] { HouseBox(plot, t, plot.groundY, 0.4f), PathBox(plot, t, plot.groundY) }).ToList();
+            bool InZone(Vector3 p) => zone.Any(z => { var l = Quaternion.Inverse(z.q) * (p - z.c); return Mathf.Abs(l.x) <= z.half.x && Mathf.Abs(l.z) <= z.half.z; });
+            foreach (var r in world.renderers)
+            {
+                if (!r || !plot.Contains(r.bounds.center, 0.5f) || !InZone(r.bounds.center)) continue;
+                var soft = SoftProp(r.gameObject); if (soft) softFound.Add(soft);
+            }
+            int removed = 0;
+            foreach (var go in softFound)
+            {
+                if (!go) continue;
+                var b = new Bounds(go.transform.position, Vector3.zero); foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
+                if (!InZone(b.center) && !InZone(go.transform.position)) continue;
+                Report.Add(tag + "cleared " + go.name + " at " + go.transform.position.ToString("F1"));
+                Object.DestroyImmediate(go); removed++;
+            }
+            // strollers' favourite spots on the lot move to the pavement in front of it
+            foreach (var ws in world.walkerSpots)
+            {
+                if (ws.spots == null) continue;
+                for (int i = 0; i < ws.spots.Length; i++)
+                    if (plot.Contains(ws.spots[i], 0.5f))
+                    {
+                        var to = plot.World(0, plot.size.y / 2 + 1.2f); to.y = Ground(to, out _);
+                        Report.Add(tag + "walker spot " + ws.spots[i].ToString("F1") + " moved to " + to.ToString("F1"));
+                        ws.spots[i] = to; EditorUtility.SetDirty(ws);
+                    }
+            }
+            Physics.SyncTransforms();
+            Report.Add(tag + "OK ground " + plot.groundY.ToString("F2") + " (±" + (slope / 2).ToString("F2") + "), houses " + string.Join("/", plot.types) + (removed > 0 ? ", " + removed + " props cleared" : ""));
+            Shots.Add("housing_" + plot.id + "_lot 11 " + V(plot.World(-7f, plot.size.y / 2 + 10f, plot.groundY + 6f)) + " " + V(plot.World(0, 0, plot.groundY + 1.5f)) + " 50");
+            Shots.Add("dump housing_" + plot.id + " " + V(plot.World(0, 0, plot.groundY + 1f)) + " " + (Mathf.Max(plot.size.x, plot.size.y) * 0.75f).ToString("F1", System.Globalization.CultureInfo.InvariantCulture));
+            return true;
+        }
+        static string V(Vector3 p) => string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:F2} {1:F2} {2:F2}", p.x, p.y, p.z);
+
+        static Bounds RoomVolume(SidHousePlot plot, float y)
+        {
+            var b = new Bounds(new Vector3(plot.center.x, y + Template.H / 2, plot.center.y), Vector3.zero);
+            var q = Quaternion.Euler(0, plot.yaw + 180, 0);
+            foreach (var sx in new[] { -1f, 1f }) foreach (var sz in new[] { -1f, 1f })
+                    b.Encapsulate(new Vector3(plot.center.x, y, plot.center.y) + q * new Vector3(sx * (Template.HW + Template.Garden + 0.2f), 0, sz * (Template.HD + Template.Garden + 0.2f)));
+            b.size = new Vector3(b.size.x, Template.H + 1.2f, b.size.z);
+            return b;
+        }
+        /// <summary>The interior's floor height below the town: −46 if that is clear of every other room.</summary>
+        static float RoomY(SidHousePlot plot, List<Bounds> rooms, List<Bounds> mine)
+        {
+            foreach (var y in new[] { -46f, -50f, -42f, -54f, -38f, -58f + Template.H })
+            {
+                var v = RoomVolume(plot, y);
+                if (!rooms.Concat(mine).Any(r => r.Intersects(v))) return y;
+            }
+            return float.NaN;
+        }
+
+        // =====================================================================================================
+        // the interior: one template, built once as shared meshes, placed under every plot
+        // =====================================================================================================
+        class Piece { public string name; public Mesh mesh; public Material mat; public bool shadows, ceiling, wall; public Vector3 inward; }
+
+        static class Template
+        {
+            public const float HW = 4.8f, HD = 4.2f, H = 2.8f, T = 0.15f, PT = 0.12f;
+            public const float Garden = 6f;       // lawn round the walls: what the dollhouse camera sees past the cut-away walls
+            public const float PAz = 0.8f, PBx = 1.4f;                    // partition A (bedroom front) z, partition B (bedroom side) x
+            public static readonly Rect[] Rooms = { new Rect(-HW, -HD, 2 * HW, PAz - PT / 2 + HD), new Rect(-HW, PAz - PT / 2, PBx - PT / 2 + HW, HD - PAz + PT / 2), new Rect(PBx + PT / 2, PAz + PT / 2, HW - PBx - PT / 2, HD - PAz - PT / 2) };
+            public static readonly string[] RoomNames = { "Living room", "Kitchen", "Bedroom" };
+            // nothing stands in front of the doors or in the hall from the front door to the kitchen and the bedroom
+            public static readonly Rect[] KeepClear = { new Rect(-0.9f, -HD, 1.8f, 1.4f), new Rect(-0.45f, -2.8f, 0.9f, 4.3f), new Rect(-0.45f, -1.35f, 3.5f, 0.9f), new Rect(2.0f, -0.45f, 1.2f, 1.19f), new Rect(2.05f, 0.86f, 1.1f, 1.15f) };
+            public static readonly Vector3 Arrive = new Vector3(0, 0.05f, -HD + 1.45f);       // a step in from the door, facing the room
+            public static readonly Vector3 ExitDoor = new Vector3(0, 1.0f, -HD + 0.45f);
+            public static readonly Vector3[] Lamps = { new Vector3(-2.55f, 0, -1.4f), new Vector3(-1.9f, 0, 1.9f), new Vector3(3.1f, 0, -2.4f), new Vector3(3.15f, 0, 1.6f) };
+
+            public static readonly Color Plaster = H("#F4E7D3"), PlasterBed = H("#F3E0DA"), Wainscot = H("#A9C2A4"), WainscotBed = H("#B9C8DC"),
+                Trim = H("#FFF8EE"), Ceiling = H("#FBF6EE"), Beam = H("#C49A6C"), Floor = H("#C99A68"), FloorLine = H("#B08154"),
+                Door = H("#9A6440"), Iron = H("#3B3B44"), Brass = H("#D9B45A"), Rod = H("#6B5440");
+
+            // windows: (wall, centre along the wall from its start, width); all 1.05 to 2.25 m high
+            public const float WinBottom = 1.05f, WinTop = 2.25f, DoorTop = 2.2f, ArchTop = 2.15f;
+
+            /// <summary>A straight wall: inner face from a along u, the room on the side of n; the slab runs back
+            /// from the face by thick (outer walls) or is centred on the line (partitions, trimmed on both faces).</summary>
+            public class Wall
+            {
+                public string name; public Vector2 a, u, n; public float len, thick; public bool partition;
+                public List<(float s0, float s1, float y0, float y1, int kind)> gaps = new List<(float, float, float, float, int)>();   // kind 0 door, 1 window, 2 open doorway
+                public List<Color> curtains = new List<Color>();
+                public Vector3 P(float s, float y, float w) { var p = a + u * s - n * w; return new Vector3(p.x, y, p.y); }
+                public Vector3 Size(float ds, float dy, float dw) => new Vector3(Mathf.Abs(u.x) * ds + Mathf.Abs(n.x) * dw, dy, Mathf.Abs(u.y) * ds + Mathf.Abs(n.y) * dw);
+                public void Box(SidneyPolish.MB mb, float s0, float s1, float y0, float y1, float w0, float w1, Color c)
+                {
+                    if (s1 - s0 < 0.001f || y1 - y0 < 0.001f || Mathf.Abs(w1 - w0) < 0.0005f) return;
+                    mb.Box(P((s0 + s1) / 2, (y0 + y1) / 2, (w0 + w1) / 2), Size(s1 - s0, y1 - y0, Mathf.Abs(w1 - w0)), c);
+                }
+            }
+
+            static bool Bedroom(Vector2 p) => p.x > PBx && p.y > PAz;
+            static Vector2 Face(Wall w, float s, int side) => w.a + w.u * s + w.n * (side == 0 ? 0.05f : -(w.thick + 0.05f));
+
+            public static List<Wall> Walls()
+            {
+                var front = new Wall { name = "Front", a = new Vector2(-HW, -HD), u = Vector2.right, n = Vector2.up, len = 2 * HW, thick = T };
+                front.gaps.Add((HW - 0.6f, HW + 0.6f, 0, DoorTop, 0));
+                front.gaps.Add((HW - 2.9f - 0.6f, HW - 2.9f + 0.6f, WinBottom, WinTop, 1)); front.curtains.Add(H("#EBB59F"));
+                front.gaps.Add((HW + 2.9f - 0.6f, HW + 2.9f + 0.6f, WinBottom, WinTop, 1)); front.curtains.Add(H("#A9C49B"));
+                var back = new Wall { name = "Back", a = new Vector2(-HW, HD), u = Vector2.right, n = Vector2.down, len = 2 * HW, thick = T };
+                back.gaps.Add((HW - 0.2f - 0.6f, HW - 0.2f + 0.6f, WinBottom, WinTop, 1)); back.curtains.Add(H("#F2DC9A"));
+                var left = new Wall { name = "Left", a = new Vector2(-HW, -HD), u = Vector2.up, n = Vector2.right, len = 2 * HD, thick = T };
+                left.gaps.Add((HD + 2.3f - 0.6f, HD + 2.3f + 0.6f, WinBottom, WinTop, 1)); left.curtains.Add(H("#F2DC9A"));
+                var right = new Wall { name = "Right", a = new Vector2(HW, -HD), u = Vector2.up, n = Vector2.left, len = 2 * HD, thick = T };
+                right.gaps.Add((HD - 2.2f - 0.6f, HD - 2.2f + 0.6f, WinBottom, WinTop, 1)); right.curtains.Add(H("#A9C49B"));
+                right.gaps.Add((HD + 2.6f - 0.6f, HD + 2.6f + 0.6f, WinBottom, WinTop, 1)); right.curtains.Add(H("#B9CFE6"));
+                // partitions: the slab's living/kitchen face is the "inner" face; the other face is trimmed too
+                var pa = new Wall { name = "Partition A", a = new Vector2(PBx - PT / 2, PAz - PT / 2), u = Vector2.right, n = Vector2.down, len = HW - PBx + PT / 2, thick = PT, partition = true };
+                pa.gaps.Add((2.15f - (PBx - PT / 2), 3.05f - (PBx - PT / 2), 0, ArchTop, 2));
+                var pb = new Wall { name = "Partition B", a = new Vector2(PBx - PT / 2, PAz + PT / 2), u = Vector2.up, n = Vector2.left, len = HD - PAz - PT / 2, thick = PT, partition = true };
+                return new List<Wall> { front, back, left, right, pa, pb };
+            }
+
+            static Color PlasterAt(Vector2 p) => Bedroom(p) ? PlasterBed : Plaster;
+            static Color WainscotAt(Vector2 p) => Bedroom(p) ? WainscotBed : Wainscot;
+
+            /// <summary>Every shared mesh of the template (built once per install).</summary>
+            public static List<Piece> Build()
+            {
+                var pieces = new List<Piece>();
+                Piece Add(string name, SidneyPolish.MB mb, Material mat, bool shadows = true)
+                {
+                    if (mb.Count == 0) return null;
+                    var m = mb.Build("Housing " + name); string path = GenDir + "/" + San(name) + ".asset";
+                    AssetDatabase.CreateAsset(m, path);
+                    var p = new Piece { name = name, mesh = m, mat = mat, shadows = shadows }; pieces.Add(p); return p;
+                }
+                foreach (var w in Walls())
+                {
+                    var body = new SidneyPolish.MB(); var trim = new SidneyPolish.MB(); var day = new SidneyPolish.MB();
+                    // breakpoints: every gap edge, and the partitions' meeting points (the colour changes there)
+                    var cuts = new List<float> { 0, w.len };
+                    foreach (var g in w.gaps) { cuts.Add(g.s0); cuts.Add(g.s1); }
+                    if (w.name == "Back" || w.name == "Right") cuts.Add(w.name == "Back" ? HW + PBx : HD + PAz);
+                    cuts = cuts.Where(c => c >= 0 && c <= w.len).Distinct().OrderBy(c => c).ToList();
+                    for (int i = 0; i + 1 < cuts.Count; i++)
+                    {
+                        float s0 = cuts[i], s1 = cuts[i + 1], mid = (s0 + s1) / 2;
+                        var gap = w.gaps.FirstOrDefault(g => mid > g.s0 && mid < g.s1);
+                        bool inGap = w.gaps.Any(g => mid > g.s0 && mid < g.s1);
+                        for (int side = 0; side < (w.partition ? 2 : 1); side++)
+                        {
+                            float w0 = w.partition ? side * w.thick / 2 : 0, w1 = w.partition ? (side + 1) * w.thick / 2 : w.thick;
+                            var col = PlasterAt(Face(w, mid, side));
+                            float sa = s0, sb = s1;
+                            if (!w.partition && (s0 == 0 || s1 == w.len) && (w.name == "Front" || w.name == "Back"))
+                            {   // the front and back walls run past the corners to close them
+                                if (s0 == 0) sa -= T; if (s1 == w.len) sb += T;
+                            }
+                            if (!inGap) w.Box(body, sa, sb, 0, H, w0, w1, col);
+                            else
+                            {
+                                if (gap.y0 > 0) w.Box(body, sa, sb, 0, gap.y0, w0, w1, col);
+                                w.Box(body, sa, sb, gap.y1, H, w0, w1, col);
+                            }
+                        }
+                    }
+                    for (int side = 0; side < (w.partition ? 2 : 1); side++) Mouldings(w, side, trim, day);
+                    var inward = new Vector3(w.n.x, 0, w.n.y);
+                    var pb = Add("Wall " + w.name, body, plaster); if (pb != null) { pb.wall = true; pb.inward = inward; }
+                    var pt = Add("Wall " + w.name + " trim", trim, toy); if (pt != null) { pt.wall = true; pt.inward = inward; }
+                    var pd = Add("Wall " + w.name + " daylight", day, sky, false); if (pd != null) { pd.wall = true; pd.inward = inward; }
+                }
+                // floor: warm oak boards (painted with the floor colour), a doormat inside the door
+                var floor = new SidneyPolish.MB(); var mat = new SidneyPolish.MB();
+                floor.Box(new Vector3(0, -0.06f, 0), new Vector3(2 * HW + 2 * T, 0.12f, 2 * HD + 2 * T), Floor);
+                int plank = 0;
+                for (float x = -HW + 0.2f; x < HW - 0.05f; x += 0.2f, plank++)
+                {
+                    floor.Box(new Vector3(x, 0.0015f, 0), new Vector3(0.01f, 0.003f, 2 * HD), FloorLine);
+                    for (float z = -HD + Mathf.Repeat(plank * 1.37f, 2.4f) + 0.3f; z < HD - 0.2f; z += 2.4f)
+                        floor.Box(new Vector3(x + 0.1f, 0.0015f, z), new Vector3(0.2f, 0.003f, 0.01f), FloorLine);
+                }
+                mat.Box(new Vector3(0, 0.006f, -HD + 0.72f), new Vector3(1.1f, 0.012f, 0.62f), H("#B5784A"));
+                mat.Box(new Vector3(0, 0.01f, -HD + 0.72f), new Vector3(0.9f, 0.012f, 0.44f), H("#D9A066"));
+                Add("Floor", floor, boards);
+                Add("Floor mat", mat, toy, false);
+                // ceiling with oak beams, and the pendants (all hidden together by the cut-away)
+                var ceil = new SidneyPolish.MB(); var beams = new SidneyPolish.MB(); var pend = new SidneyPolish.MB(); var bulbs = new SidneyPolish.MB();
+                ceil.Box(new Vector3(0, H + 0.06f, 0), new Vector3(2 * HW + 2 * T, 0.12f, 2 * HD + 2 * T), Ceiling);
+                foreach (var z in new[] { -2.6f, PAz, 2.6f }) beams.Box(new Vector3(0, H - 0.065f, z), new Vector3(2 * HW, 0.13f, 0.15f), Beam);
+                foreach (var l in Lamps)
+                {
+                    pend.Cyl(new Vector3(l.x, H - 0.55f, l.z), 0.008f, 0.55f, Iron, 6);
+                    pend.Cyl(new Vector3(l.x, H - 0.76f, l.z), 0.23f, 0.21f, H("#E8D9BE"), 14, null, 0.075f);
+                    bulbs.Sphere(new Vector3(l.x, H - 0.77f, l.z), 0.065f, Color.white, 8);
+                }
+                foreach (var p in new[] { Add("Ceiling", ceil, toy), Add("Ceiling beams", beams, toy), Add("Pendants", pend, toy, false), Add("Pendant bulbs", bulbs, glow, false) }) if (p != null) p.ceiling = true;
+                // the garden round the house (the dollhouse camera looks past the cut-away walls, in play and while
+                // decorating): a lawn, a paler strip along the walls, a path from the door and a low clipped hedge
+                // closing it all in, with a gap where the path leaves
+                var lawn = new SidneyPolish.MB();
+                float gx = HW + Garden, gz = HD + Garden;
+                lawn.Box(new Vector3(0, -0.145f, 0), new Vector3(2 * gx, 0.02f, 2 * gz), H("#8DB86F"));
+                lawn.Box(new Vector3(0, -0.14f, 0), new Vector3(2 * HW + 2.4f, 0.02f, 2 * HD + 2.4f), H("#A1C887"));
+                lawn.Box(new Vector3(0, -0.135f, -HD - T - (Garden - T) / 2), new Vector3(1.2f, 0.02f, Garden - T), H("#D9CBB2"));
+                var hedge = H("#6E9A5A"); float hh = 0.75f, ht = 0.5f, hy = -0.135f + hh / 2;
+                lawn.Box(new Vector3(0, hy, gz - ht / 2), new Vector3(2 * gx, hh, ht), hedge);
+                lawn.Box(new Vector3(-gx + ht / 2, hy, 0), new Vector3(ht, hh, 2 * gz - 2 * ht), hedge);
+                lawn.Box(new Vector3(gx - ht / 2, hy, 0), new Vector3(ht, hh, 2 * gz - 2 * ht), hedge);
+                foreach (var sx in new[] { -1f, 1f })
+                    lawn.Box(new Vector3(sx * (gx + 0.9f) / 2, hy, -gz + ht / 2), new Vector3(gx - 0.9f, hh, ht), hedge);
+                var pl = Add("Garden", lawn, toy, false); if (pl != null) pl.name = "Garden";
+                return pieces;
+            }
+
+            /// <summary>Skirting, wainscot with panel stiles, chair rail and crown moulding on one face of a wall,
+            /// broken around doorways; casings, sills, glazing bars and curtains at windows; the front door.</summary>
+            static void Mouldings(Wall w, int side, SidneyPolish.MB trim, SidneyPolish.MB day)
+            {
+                // wall-local depth: negative = in front of this face, into the room
+                float face = side == 0 ? 0 : w.thick;
+                float F(float d) => side == 0 ? -d : w.thick + d;               // d metres out from this face
+                // the mouldings stop at door casings and where a partition meets the wall (each room keeps its colours)
+                var stops = w.gaps.Where(g => g.kind != 1).Select(g => (a: g.s0 - 0.08f, b: g.s1 + 0.08f)).ToList();
+                if (w.name == "Back") stops.Add((HW + PBx - PT / 2, HW + PBx + PT / 2));
+                if (w.name == "Right") stops.Add((HD + PAz - PT / 2, HD + PAz + PT / 2));
+                var runs = new List<(float a, float b)> { (0, w.len) };
+                foreach (var d in stops)
+                {
+                    var next = new List<(float, float)>();
+                    foreach (var r in runs)
+                    {
+                        if (d.b <= r.a || d.a >= r.b) { next.Add(r); continue; }
+                        if (d.a > r.a) next.Add((r.a, d.a));
+                        if (d.b < r.b) next.Add((d.b, r.b));
+                    }
+                    runs = next;
+                }
+                foreach (var (ra, rb) in runs)
+                {
+                    float mid = (ra + rb) / 2;
+                    var wc = WainscotAt(Face(w, mid, side));
+                    w.Box(trim, ra, rb, 0, 0.12f, face, F(0.025f), Trim);                    // skirting
+                    w.Box(trim, ra, rb, 0.12f, 0.94f, face, F(0.012f), wc);                   // wainscot
+                    for (float s = ra + 0.3f; s < rb - 0.15f; s += 0.6f) w.Box(trim, s - 0.025f, s + 0.025f, 0.17f, 0.89f, face, F(0.02f), wc * 0.94f);
+                    w.Box(trim, ra, rb, 0.94f, 1.0f, face, F(0.035f), Trim);                  // chair rail (just under the window sills)
+                    w.Box(trim, ra, rb, H - 0.1f, H, face, F(0.05f), Trim);                   // crown
+                }
+                int curtain = 0;
+                foreach (var g in w.gaps)
+                {
+                    if (g.kind == 1)
+                    {
+                        float c = 0.07f;
+                        w.Box(trim, g.s0 - c, g.s0, g.y0, g.y1 + c, face, F(0.03f), Trim);
+                        w.Box(trim, g.s1, g.s1 + c, g.y0, g.y1 + c, face, F(0.03f), Trim);
+                        w.Box(trim, g.s0 - c, g.s1 + c, g.y1, g.y1 + c, face, F(0.03f), Trim);
+                        w.Box(trim, g.s0 - 0.1f, g.s1 + 0.1f, g.y0 - 0.05f, g.y0, F(-w.thick * 0.6f), F(0.06f), Trim);           // deep sill
+                        w.Box(trim, g.s0 - 0.03f, g.s1 + 0.03f, g.y0 - 0.15f, g.y0 - 0.05f, face, F(0.02f), Trim);           // apron
+                        // sash and glazing bars just inside the daylight panel
+                        float gw = w.thick * 0.55f, sm = (g.s0 + g.s1) / 2, ym = (g.y0 + g.y1) / 2;
+                        w.Box(trim, g.s0, g.s1, g.y0, g.y0 + 0.05f, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(trim, g.s0, g.s1, g.y1 - 0.05f, g.y1, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(trim, g.s0, g.s0 + 0.05f, g.y0, g.y1, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(trim, g.s1 - 0.05f, g.s1, g.y0, g.y1, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(trim, sm - 0.02f, sm + 0.02f, g.y0, g.y1, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(trim, g.s0, g.s1, ym - 0.02f, ym + 0.02f, gw - 0.02f, gw + 0.02f, Trim);
+                        w.Box(day, g.s0, g.s1, g.y0, g.y1, w.thick - 0.02f, w.thick - 0.01f, Color.white);
+                        // curtains either side, gathered in soft folds, on a rod above the window (just outside the
+                        // opening, so a table or a bed pushed under the window never pokes through them)
+                        var fabric = curtain < w.curtains.Count ? w.curtains[curtain] : H("#EBB59F"); curtain++;
+                        foreach (var (c0, c1) in new[] { (g.s0 - 0.3f, g.s0), (g.s1, g.s1 + 0.3f) })
+                        {
+                            w.Box(trim, c0, c1, 0.82f, g.y1 + 0.24f, F(0.08f), F(0.12f), fabric);
+                            for (int k = 0; k < 3; k++) { float fs = c0 + 0.05f + k * 0.1f; w.Box(trim, fs, fs + 0.04f, 0.84f, g.y1 + 0.22f, F(0.12f), F(0.135f), fabric * 0.92f); }
+                        }
+                        w.Box(trim, g.s0 - 0.38f, g.s1 + 0.38f, g.y1 + 0.27f, g.y1 + 0.3f, F(0.085f), F(0.115f), Rod);
+                    }
+                    else
+                    {
+                        // door casing on this face, and linings across the opening's reveals
+                        float c = 0.08f;
+                        w.Box(trim, g.s0 - c, g.s0, 0, g.y1 + c, face, F(0.03f), Trim);
+                        w.Box(trim, g.s1, g.s1 + c, 0, g.y1 + c, face, F(0.03f), Trim);
+                        w.Box(trim, g.s0 - c, g.s1 + c, g.y1, g.y1 + c, face, F(0.03f), Trim);
+                        if (side == 0)
+                        {
+                            w.Box(trim, g.s0, g.s0 + 0.02f, 0, g.y1, 0, w.thick, Trim);
+                            w.Box(trim, g.s1 - 0.02f, g.s1, 0, g.y1, 0, w.thick, Trim);
+                            w.Box(trim, g.s0, g.s1, g.y1 - 0.02f, g.y1, 0, w.thick, Trim);
+                            w.Box(trim, g.s0, g.s1, 0, 0.015f, 0, w.thick, H("#B08154"));      // threshold
+                        }
+                        if (g.kind == 0 && side == 0)
+                        {
+                            // the front door itself: oak planks, iron straps, a brass knob and a little window
+                            float dm = w.thick / 2, sm = (g.s0 + g.s1) / 2;
+                            w.Box(trim, g.s0 + 0.02f, g.s1 - 0.02f, 0.015f, g.y1 - 0.02f, dm - 0.025f, dm + 0.025f, Door);
+                            for (int k = 1; k < 4; k++) { float ps = g.s0 + k * (g.s1 - g.s0) / 4; w.Box(trim, ps - 0.006f, ps + 0.006f, 0.05f, g.y1 - 0.06f, dm - 0.032f, dm - 0.025f, Door * 0.8f); }
+                            foreach (var sy in new[] { 0.45f, 1.55f }) w.Box(trim, g.s0 + 0.12f, g.s1 - 0.3f, sy, sy + 0.05f, dm - 0.034f, dm - 0.025f, Iron);
+                            w.Box(trim, sm - 0.25f, sm + 0.25f, 1.6f, 1.98f, dm - 0.035f, dm - 0.025f, Trim);
+                            w.Box(day, sm - 0.2f, sm + 0.2f, 1.64f, 1.94f, dm - 0.04f, dm - 0.034f, Color.white);
+                            trim.Sphere(w.P(g.s1 - 0.14f, 1.0f, dm - 0.06f), 0.04f, Brass, 8);
+                        }
+                    }
+                }
+            }
+        }
+
+        static string San(string s) => new string(s.Where(ch => char.IsLetterOrDigit(ch) || ch == '_' || ch == ' ').ToArray()).Replace(' ', '_');
+        static Color H(string hex) => SidUI.Hex(hex);
+
+        /// <summary>One plot's interior: the template's meshes under a frame below the lot (turned so that you
+        /// walk in facing the way you walked up to the door), colliders, lights, the arrival spot, the way out
+        /// and the SidInteriorLayout.</summary>
+        static void BuildInterior(Transform root, SidHousePlot plot, float y, List<Piece> template)
+        {
+            var roomGo = new GameObject("Interior " + plot.id + " (" + plot.label + ")");
+            roomGo.transform.SetParent(root, false);
+            roomGo.transform.position = new Vector3(plot.center.x, y, plot.center.y);
+            var room = roomGo.AddComponent<SidRoom>();
+            var frame = new GameObject("Frame").transform; frame.SetParent(roomGo.transform, false);
+            frame.localRotation = Quaternion.Euler(0, plot.yaw + 180, 0);
+            var layout = frame.gameObject.AddComponent<SidInteriorLayout>();
+            layout.houseType = "cottage";
+            layout.size = new Vector2(2 * Template.HW, 2 * Template.HD); layout.ceiling = Template.H;
+            layout.rooms = Template.Rooms.ToList(); layout.roomNames = Template.RoomNames.ToList(); layout.keepClear = Template.KeepClear.ToList();
+            plot.room = room; plot.frame = frame;
+            foreach (var p in template)
+            {
+                var go = new GameObject(p.name); go.transform.SetParent(frame, false);
+                go.AddComponent<MeshFilter>().sharedMesh = p.mesh;
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = p.mat;
+                mr.shadowCastingMode = p.shadows ? ShadowCastingMode.On : ShadowCastingMode.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                if (p.name == "Garden") mr.receiveShadows = false;           // never darkened by the town's shadow far overhead
+                // not batching-static: decorate mode hides walls and ceiling one renderer at a time (like the cottage's Home_* meshes)
+                if (p.ceiling) layout.ceilingRenderers.Add(mr);
+                if (p.wall) { layout.wallRenderers.Add(mr); layout.wallRendererInward.Add(p.inward); }
+            }
+            // walls, floor and ceiling you can't walk or look through
+            var cols = new GameObject("Colliders").transform; cols.SetParent(frame, false);
+            void Box(Vector3 c, Vector3 s, string n = "Wall") { var g = new GameObject(n); g.transform.SetParent(cols, false); g.transform.localPosition = c; g.AddComponent<BoxCollider>().size = s; }
+            float HW = Template.HW, HD = Template.HD, H = Template.H, T = Template.T, PT = Template.PT;
+            Box(new Vector3(0, H / 2, -HD - T / 2), new Vector3(2 * HW + 2 * T, H, T));
+            Box(new Vector3(0, H / 2, HD + T / 2), new Vector3(2 * HW + 2 * T, H, T));
+            Box(new Vector3(-HW - T / 2, H / 2, 0), new Vector3(T, H, 2 * HD));
+            Box(new Vector3(HW + T / 2, H / 2, 0), new Vector3(T, H, 2 * HD));
+            float a0 = Template.PBx - PT / 2;
+            Box(new Vector3((a0 + 2.15f) / 2, H / 2, Template.PAz), new Vector3(2.15f - a0, H, PT));
+            Box(new Vector3((3.05f + HW) / 2, H / 2, Template.PAz), new Vector3(HW - 3.05f, H, PT));
+            Box(new Vector3(2.6f, (Template.ArchTop + H) / 2, Template.PAz), new Vector3(0.9f, H - Template.ArchTop, PT));
+            Box(new Vector3(Template.PBx, H / 2, (Template.PAz + HD) / 2), new Vector3(PT, H, HD - Template.PAz));
+            Box(new Vector3(0, -0.06f, 0), new Vector3(2 * HW + 2 * T, 0.12f, 2 * HD + 2 * T), "Floor");
+            Box(new Vector3(0, H + 0.06f, 0), new Vector3(2 * HW + 2 * T, 0.12f, 2 * HD + 2 * T), "Ceiling");
+            // warm pendants (no shadows: four lights at most, the forward renderer's per-pixel budget)
+            foreach (var l in Template.Lamps)
+            {
+                var lg = new GameObject("Light"); lg.transform.SetParent(frame, false); lg.transform.localPosition = new Vector3(l.x, H - 0.85f, l.z);
+                var light = lg.AddComponent<Light>(); light.type = LightType.Point; light.range = l.x > Template.PBx && l.z > Template.PAz ? 5f : 6f;
+                light.intensity = 0.9f; light.color = new Color(1f, 0.86f, 0.68f); light.shadows = LightShadows.None;      // the shop rooms' warm pendants
+            }
+            // in through the front door, facing into the room; out through it to the path (set when the house exists)
+            var arrive = new GameObject("Arrive").transform; arrive.SetParent(frame, false); arrive.localPosition = Template.Arrive; arrive.localRotation = Quaternion.identity;
+            var exit = new GameObject("Exit House"); exit.transform.SetParent(frame, false); exit.transform.localPosition = Template.ExitDoor;
+            var door = exit.AddComponent<SidInteractable>();
+            door.kind = SidKind.Door; door.id = "house_exit"; door.verb = "Exit House"; door.label = ""; door.key = "E"; door.radius = 1.8f; door.interior = false;
+            plot.arrive = arrive; plot.exitDoor = door;
+            layout.arrive = arrive; layout.exitDoor = exit.transform;
+            layout.walls = Template.Walls().Select(w => Seg(w)).ToList();
+            // partitions are two-faced: their other face is a wall of the room behind them
+            foreach (var w in Template.Walls().Where(w => w.partition))
+            {
+                var back = new Template.Wall { name = w.name + " (back)", a = w.a - w.n * w.thick + w.u * w.len, u = -w.u, n = -w.n, len = w.len, thick = w.thick, partition = true };
+                foreach (var g in w.gaps) back.gaps.Add((w.len - g.s1, w.len - g.s0, g.y0, g.y1, g.kind));
+                layout.walls.Add(Seg(back));
+            }
+            EditorUtility.SetDirty(layout);
+            Report.Add("  " + plot.id + " interior at y " + y.ToString("F0") + " (frame yaw " + (plot.yaw + 180) % 360 + "), " + layout.wallRenderers.Count + " wall and " + layout.ceilingRenderers.Count + " ceiling renderers");
+            if (Shots.All(s => !s.StartsWith("housing_interior")))
+            {
+                string Shot(string name, Vector3 cam, Vector3 look) => name + " 11 " + V(frame.TransformPoint(cam)) + " " + V(frame.TransformPoint(look)) + " 70";
+                Shots.Add(Shot("housing_interior_living", new Vector3(3.9f, 1.6f, -3.8f), new Vector3(-2.6f, 0.8f, 0.6f)));
+                Shots.Add(Shot("housing_interior_kitchen", new Vector3(0.3f, 1.6f, -1.0f), new Vector3(-2.6f, 1.0f, 3.6f)));
+                Shots.Add(Shot("housing_interior_bedroom", new Vector3(2.6f, 1.6f, -0.6f), new Vector3(3.3f, 0.7f, 3.3f)));
+                Shots.Add(Shot("housing_interior_door", new Vector3(-1.5f, 1.6f, 2.5f), new Vector3(0.3f, 1.1f, -4.2f)));
+            }
+        }
+
+        static SidWallSeg Seg(Template.Wall w)
+        {
+            var seg = new SidWallSeg { a = w.a, b = w.a + w.u * w.len, height = Template.H, inward = w.n, openings = new List<SidOpening>() };
+            foreach (var g in w.gaps) seg.openings.Add(new SidOpening { from = g.s0, to = g.s1, bottom = g.y0, top = g.y1, door = g.kind != 1 });
+            return seg;
+        }
+    }
+}

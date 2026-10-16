@@ -18,7 +18,6 @@ namespace SidneyHarbor.Game
         Vector3 shotPos, shotLook; float shotFov = 50;
         public Camera cam;
         readonly List<Renderer> hidden = new List<Renderer>();
-        Renderer[] homeRoof; (Renderer r, Vector3 n)[] homeWalls;
         float cutawayBlend;
         int dialogueSide;
         // first person: C toggles, or zoom all the way in with the wheel (zoom back out to leave)
@@ -79,33 +78,16 @@ namespace SidneyHarbor.Game
         public void Snap() { snapped = false; }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }
 
-        void FindHome()
-        {
-            var roof = new List<Renderer>(); var walls = new List<(Renderer, Vector3)>();
-            foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
-            {
-                if (!r.name.StartsWith("Home_")) continue;
-                if (r.name.StartsWith("Home_Roof")) roof.Add(r);
-                else if (r.name.StartsWith("Home_Wall"))
-                {
-                    var w = SidWorld.I;
-                    var c = r.bounds.center; var d = c - (w ? w.homeCenter : Vector3.zero); d.y = 0;
-                    walls.Add((r, d.normalized));
-                }
-            }
-            homeRoof = roof.ToArray(); homeWalls = walls.ToArray();
-        }
-
         void LateUpdate()
         {
             if (!cam) cam = GetComponent<Camera>();
             var game = SidGame.I;
             var st = SidSave.Settings;
             bool look = game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Decorate) && Cursor.lockState == CursorLockMode.Locked;
+            if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Shot)
             {
-                if (homeRoof == null) FindHome();
-                ApplyCutaway(game && game.Mode == SidGame.GameMode.Decorate);      // decorating: roof and near walls stay hidden from every angle
+                ApplyCutaway(false);
                 transform.position = Vector3.Lerp(transform.position, shotPos, 1 - Mathf.Exp(-2.5f * Time.unscaledDeltaTime));
                 var q = Quaternion.LookRotation(shotLook - transform.position);
                 transform.rotation = Quaternion.Slerp(transform.rotation, q, 1 - Mathf.Exp(-3f * Time.unscaledDeltaTime));
@@ -113,8 +95,7 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!target) return;
-            if (homeRoof == null) FindHome();
-            bool inside = SidPlayer.I && SidPlayer.I.Indoors && mode != CamMode.Dialogue;
+            bool inside =SidPlayer.I && SidPlayer.I.Indoors && mode != CamMode.Dialogue;
             if (look)
             {
                 float sens = 2.2f * st.mouse;
@@ -150,6 +131,8 @@ namespace SidneyHarbor.Game
             cutawayBlend = Mathf.MoveTowards(cutawayBlend, inside ? 1 : 0, Time.deltaTime * 2.5f);
             float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = Mathf.Lerp(70, 75, cutawayBlend);
             pitch = Mathf.Clamp(pitch, minP, maxP);
+            // Update 2.0: rooms behind doors are 3.5 m high; looking steeply down from above the ceiling only shows its top
+            if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
             Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Driving ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
             if (mode == CamMode.Dialogue && talkPartner)
@@ -178,9 +161,7 @@ namespace SidneyHarbor.Game
             if (shoulder.sqrMagnitude > 0.0001f && Physics.SphereCast(pivot, 0.2f, shoulder.normalized, out var sh, shoulder.magnitude + 0.05f, camMask, QueryTriggerInteraction.Ignore))
                 shoulder = shoulder.normalized * Mathf.Max(0, sh.distance - 0.05f);
             Vector3 dir = rot * Vector3.back;
-            float want = dist;
-            if (cutawayBlend < 0.5f && Physics.SphereCast(pivot + shoulder, 0.22f, dir, out var hit, dist, camMask, QueryTriggerInteraction.Ignore))
-                want = Mathf.Max(0.8f, hit.distance - 0.1f);
+            float want = cutawayBlend < 0.5f ? Collide(pivot + shoulder, dir, dist, camMask) : dist;
             curDist = snapped ? (want < curDist ? want : Mathf.Lerp(curDist, want, 1 - Mathf.Exp(-4 * Time.deltaTime))) : want;
             transform.position = pivot + shoulder + dir * curDist;
             // swimming: never let the camera dip under the waves
@@ -192,13 +173,113 @@ namespace SidneyHarbor.Game
             ApplyCutaway(cutawayBlend > 0.5f);
         }
 
+        /// <summary>Update 2.0: the home's own layout says which renderers are ceiling and walls, so the cottage and
+        /// plot houses cut away alike (walls between the camera and what it looks at turn shadow-only).</summary>
         void ApplyCutaway(bool on)
         {
-            if (homeRoof == null) return;
-            foreach (var r in homeRoof) if (r) r.enabled = !on;
-            var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
-            foreach (var (r, n) in homeWalls)
-                if (r) r.enabled = !on || Vector3.Dot(n, fwd) > -0.2f;   // hide walls between camera and room
+            // HomeHere, not SidHomes.Current: the cottage's doorways lie between its room rectangles, and the roof
+            // must not pop back on for the step through one
+            var home = !on ? null : mode == CamMode.Decorate ? decorHome : SidHome.HomeHere();
+            var focus = mode == CamMode.Decorate ? decorPivotNow : target ? target.position + Vector3.up : transform.position;
+            SidDecorCutaway.Apply(home, transform.position, focus);
+        }
+
+        // ---------------------------------------------------------------- decorate (Update 2.0; SidDecor sets the targets)
+        public SidHomeContext decorHome;
+        public Vector3 decorPivot; public float decorYaw, decorPitch = 55, decorDist = 9;
+        Vector3 decorPivotNow; float dYaw, dPitch, dDist; bool decorSnapped;
+        /// <summary>Where the decorate camera is looking right now (after damping).</summary>
+        public Vector3 DecorFocus => decorPivotNow;
+        /// <summary>Switch to the decorate camera; it glides there from the current view.</summary>
+        public void BeginDecorate(SidHomeContext home) { decorHome = home; mode = CamMode.Decorate; decorSnapped = false; }
+        void Decorate()
+        {
+            float k = 1 - Mathf.Exp(-12f * Time.unscaledDeltaTime);       // ~12/s: responsive, never floaty
+            if (!decorSnapped)
+            {
+                // continue from the current view so entering decorate glides instead of cutting
+                var f = transform.forward;
+                dPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-f.y, -1, 1)) * Mathf.Rad2Deg, 5, 85); dYaw = transform.eulerAngles.y;
+                dDist = Mathf.Clamp(Vector3.Distance(transform.position, decorPivot), 2, 20); decorPivotNow = transform.position + f * dDist;
+                decorSnapped = true;
+            }
+            decorPivotNow = Vector3.Lerp(decorPivotNow, decorPivot, k);
+            dYaw = Mathf.LerpAngle(dYaw, decorYaw, k); dPitch = Mathf.Lerp(dPitch, decorPitch, k); dDist = Mathf.Lerp(dDist, decorDist, k);
+            var rot = Quaternion.Euler(dPitch, dYaw, 0);
+            transform.SetPositionAndRotation(decorPivotNow - rot * Vector3.forward * dDist, rot);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 42, k);
+            if (defaultNear > 0) cam.nearClipPlane = defaultNear;
+            HideBody(null);
+            ApplyCutaway(true);
+        }
+
+        // ---------------------------------------------------------------- collision (Update 2.0)
+        public const float InteriorMaxPitch = 55;
+        const float MinDist = 0.8f;
+        static readonly RaycastHit[] castHits = new RaycastHit[16];
+        static readonly Collider[] overlaps = new Collider[16];
+        SidRoom ceilingRoom; float roomCeiling = float.NaN;
+        /// <summary>Frames this session where the camera had to be pulled out of geometry the forward cast missed (tests).</summary>
+        public static int RescuedFrames;
+
+        bool Own(Collider c) => target && c.transform.IsChildOf(target);
+
+        /// <summary>How far behind <paramref name="origin"/> (along <paramref name="dir"/>) the camera can sit, at most
+        /// <paramref name="want"/>. The forward sphere cast alone misses one-sided shells seen from behind (old open sheets,
+        /// a facade whose front faces away from the player) and anything the cast starts inside, which left the camera
+        /// inside buildings looking out through culled walls.</summary>
+        float Collide(Vector3 origin, Vector3 dir, float want, int mask)
+        {
+            float d = want;
+            if (Physics.SphereCast(origin, 0.22f, dir, out var hit, want, mask, QueryTriggerInteraction.Ignore))
+                d = Mathf.Max(MinDist, hit.distance - 0.1f);
+            // look back from the camera: front faces between it and the player block it as well
+            float back = d - 0.5f;          // stop short of the player's own capsule
+            if (back > 0.05f)
+            {
+                var from = origin + dir * d;
+                int n = Physics.SphereCastNonAlloc(from, 0.18f, -dir, castHits, back, mask, QueryTriggerInteraction.Ignore);
+                float limit = d;
+                for (int i = 0; i < n; i++)
+                {
+                    var h = castHits[i];
+                    if (h.distance <= 0 || Own(h.collider)) continue;     // 0 = overlapping the start: handled below
+                    limit = Mathf.Min(limit, d - h.distance - 0.3f);      // the surface is a sphere radius beyond the hit centre
+                }
+                d = Mathf.Max(MinDist, limit);
+            }
+            // never leave the camera inside a collider: step in until it is clear
+            bool rescued = false;
+            for (int k = 0; k < 10 && d > MinDist; k++)
+            {
+                int n = Physics.OverlapSphereNonAlloc(origin + dir * d, 0.12f, overlaps, mask, QueryTriggerInteraction.Ignore);
+                bool blocked = false;
+                for (int i = 0; i < n && !blocked; i++) blocked = !Own(overlaps[i]);
+                if (!blocked) break;
+                d = Mathf.Max(MinDist, d - 0.35f); rescued = true;
+            }
+            if (rescued) RescuedFrames++;
+            // rooms behind doors: stay under the ceiling (works without ceiling colliders too)
+            if (SidPlayer.I && SidPlayer.I.InInterior && dir.y > 0.02f)
+            {
+                float top = CeilingAbove(origin, mask);
+                if (!float.IsNaN(top)) d = Mathf.Max(MinDist, Mathf.Min(d, (top - 0.3f - origin.y) / dir.y));
+            }
+            return d;
+        }
+
+        /// <summary>Height of the ceiling over the player in a room: its collider, or for rooms built before ceiling
+        /// colliders the top of the room's shell mesh (the ceiling slab is its uppermost 12 cm).</summary>
+        float CeilingAbove(Vector3 from, int mask)
+        {
+            if (Physics.Raycast(from, Vector3.up, out var up, 6f, mask, QueryTriggerInteraction.Ignore)) return up.point.y;
+            var room = SidRoom.Current;
+            if (room != ceilingRoom)
+            {
+                ceilingRoom = room; roomCeiling = float.NaN;
+                if (room) foreach (var r in room.GetComponentsInChildren<MeshRenderer>()) if (r.name == "Shell") { roomCeiling = r.bounds.max.y - 0.12f; break; }
+            }
+            return roomCeiling;
         }
     }
 }

@@ -8,55 +8,38 @@ using UnityEngine;
 
 namespace SidneyHarbor.EditorTools
 {
-    /// <summary>Install a newly authored hero while preserving the existing polished town.</summary>
+    /// <summary>Install the playable hero into the saved scene while preserving the existing polished town.
+    /// Update 2.0: Alex is the only built-in hero; this is the scene part of SidneyWardrobe.Install (Player root,
+    /// title stage, co-op prefabs).  The approved hero portrait is protected: it is only drawn when missing.</summary>
     public static class SidneyHeroScene
     {
+        const string PortraitDir = "Assets/Sidney/Resources/Portraits";
+
         [MenuItem("Sidney Harbor/Characters/Refresh playable heroes in saved scene")]
         public static void Refresh()
         {
             var prefabs = SidLooks.Heroes.Select(h => SidneyCharacters.Prefab(h.id)).ToArray();
             if (prefabs.Any(p => !p)) throw new InvalidOperationException("Build every catalog hero prefab before refreshing the scene.");
-            if (!Environment.GetCommandLineArgs().Contains("-skipHeroPortrait")) RenderPortrait("hero_explorer");
-            var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
-            var player = UnityEngine.Object.FindAnyObjectByType<SidPlayer>();
-            if (!player) throw new InvalidOperationException("Saved scene has no player.");
-            var heroes = new SidCharacter[prefabs.Length];
-            for (int i = 0; i < prefabs.Length; i++)
-            {
-                string id = SidLooks.Heroes[i].id;
-                heroes[i] = player.GetComponentsInChildren<SidCharacter>(true).FirstOrDefault(h => h.castId == id);
-                if (!heroes[i])
-                {
-                    var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefabs[i]);
-                    instance.transform.SetParent(player.transform, false);
-                    heroes[i] = instance.GetComponent<SidCharacter>();
-                }
-                var animator = heroes[i].animator;
-                if (!animator || !animator.avatar || !animator.avatar.isValid || !animator.avatar.isHuman || !animator.runtimeAnimatorController)
-                    throw new InvalidOperationException(id + " needs a valid humanoid avatar and controller.");
-                heroes[i].gameObject.SetActive(i == 1);
-            }
-            player.heroes = heroes; player.body = heroes[Mathf.Min(1, heroes.Length - 1)];
-            var net = UnityEngine.Object.FindAnyObjectByType<SidNet>();
-            if (net) net.heroPrefabs = prefabs;
-            var stage = UnityEngine.Object.FindAnyObjectByType<SidMenuStage>();
-            if (stage) SidneyCozyTown.ConfigureTitleHeroes(stage);
-            EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
-            AssetDatabase.SaveAssets();
+            if (!Environment.GetCommandLineArgs().Contains("-skipHeroPortrait")) PortraitOnly();
+            SidneyWardrobe.SceneOnly();
             Directory.CreateDirectory("Reports/Sidney");
-            File.WriteAllText("Reports/Sidney/hero-scene.txt", "Playable heroes: " + string.Join(", ", heroes.Select(h => h.castId)) + "\nTitle displays: " + (stage ? stage.heroes.Length : 0) + "\nAlex portrait rendered; existing town preserved.\n");
-            Debug.Log("SIDNEY_HERO_SCENE installed " + heroes.Length + " heroes.");
+            File.WriteAllText("Reports/Sidney/hero-scene.txt", "Playable hero: " + string.Join(", ", SidLooks.Heroes.Select(h => h.id)) + "\nExisting town preserved; see Reports/Sidney/Update2/wardrobe-install.txt.\n");
+            Debug.Log("SIDNEY_HERO_SCENE installed " + SidLooks.Heroes.Length + " hero(es).");
         }
 
-        public static void PortraitOnly() => RenderPortrait("hero_explorer");
+        /// <summary>Draw the heroes' portraits that do not exist yet (never redraws an approved one).</summary>
+        public static void PortraitOnly()
+        {
+            foreach (var (id, _, _) in SidLooks.Heroes)
+                if (!File.Exists(PortraitDir + "/" + id + ".png")) RenderPortrait(id);
+        }
 
         static void RenderPortrait(string id)
         {
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var camera = SidneyLook.Setup(null);
             SidneyLook.SetTime(14); RenderSettings.fog = false;
-            foreach (var light in UnityEngine.Object.FindObjectsByType<Light>().Where(l => l.type == LightType.Directional)) light.intensity *= 0.72f;
+            foreach (var light in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional)) light.intensity *= 0.72f;
             RenderSettings.ambientSkyColor *= 0.72f; RenderSettings.ambientEquatorColor *= 0.72f; RenderSettings.ambientGroundColor *= 0.72f;
             var hero = (GameObject)PrefabUtility.InstantiatePrefab(SidneyCharacters.Prefab(id));
             hero.transform.SetPositionAndRotation(Vector3.zero, Quaternion.Euler(0, 180, 0));
@@ -78,9 +61,8 @@ namespace SidneyHarbor.EditorTools
             RenderTexture.active = rt;
             var texture = new Texture2D(512, 512, TextureFormat.RGBA32, false);
             texture.ReadPixels(new Rect(0, 0, 512, 512), 0, 0); texture.Apply();
-            const string folder = "Assets/Sidney/Resources/Portraits";
-            Directory.CreateDirectory(folder);
-            string path = folder + "/" + id + ".png";
+            Directory.CreateDirectory(PortraitDir);
+            string path = PortraitDir + "/" + id + ".png";
             File.WriteAllBytes(path, texture.EncodeToPNG());
             RenderTexture.active = null; camera.targetTexture = null;
             UnityEngine.Object.DestroyImmediate(texture); UnityEngine.Object.DestroyImmediate(rt);

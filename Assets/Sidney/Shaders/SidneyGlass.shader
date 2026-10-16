@@ -1,12 +1,15 @@
 // Clear glazing for balconies and display cases.
+// _Cull: Off for single-sided panes (the clear storefront glass cut from the old shop fronts); Back for the kit's
+// balcony glass, which is modelled as back-to-back quad pairs: with Cull Off every pane drew twice (double opacity,
+// and the two copies sorted against each other from frame to frame).
 Shader "Sidney/Glass"
 {
-    Properties { _Color ("Tint", Color) = (0.7,0.85,0.88,0.22) _Glossiness ("Smoothness", Range(0,1)) = 0.95 }
+    Properties { _Color ("Tint", Color) = (0.7,0.85,0.88,0.22) _Glossiness ("Smoothness", Range(0,1)) = 0.95 [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Visible faces", Float) = 0 }
     SubShader
     {
         Tags { "Queue"="Transparent" "RenderType"="Transparent" "IgnoreProjector"="True" }
         LOD 200
-        Cull Off ZWrite Off
+        Cull [_Cull] ZWrite Off
         CGPROGRAM
         #pragma surface surf Standard alpha:premul
         #pragma target 3.0

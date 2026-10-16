@@ -71,8 +71,8 @@ namespace SidneyHarbor.Game
             var m = Menu[UnityEngine.Random.Range(0, Menu.Length)];
             var o = new Order { who = p.first, name = m.name, recipe = m.recipe, max = 32, patience = 32 };
             var card = SidUI.Panel(queueRow, SidUI.Cream, SidUI.RoundLg, "Order", true); o.card = (RectTransform)card.transform; o.card.Size(330, 0);
-            var tex = Resources.Load<Texture2D>("Portraits/" + p.id);
-            var ic = SidUI.Icon(o.card, tex ? Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), Vector2.one * 0.5f) : SidUI.Circle, Color.white, 110);
+            var face = SidUI.Portrait(p.id);
+            var ic = SidUI.Icon(o.card, face ? face : SidUI.Circle, Color.white, 110);
             ((RectTransform)ic.transform).At(new Vector2(0, 1), new Vector2(20, -20), new Vector2(110, 110));
             var n = SidUI.Label(o.card, p.first, 28, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft); ((RectTransform)n.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(146, -64), new Vector2(-14, -20));
             var w = SidUI.Label(o.card, "\"" + m.name + ", please!\"\n<size=19>" + string.Join(" + ", m.recipe) + "</size>", 23, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft);

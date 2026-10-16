@@ -7,5 +7,33 @@
   "meshes": [
     "poppy_OriginalMesh"
   ],
-  "temporary_colors": false
+  "temporary_colors": false,
+  "arm_landmarks": {
+    "Left": {
+      "pit": 0.0972,
+      "elbow": 0.1822,
+      "wrist": 0.2672,
+      "tip": 0.3736,
+      "ay": 0.0574,
+      "by": 0.0,
+      "az": 0.541,
+      "bz": 0.0,
+      "tilt": 0.9905,
+      "r0": 0.0408,
+      "re": 0.0425
+    },
+    "Right": {
+      "pit": 0.0987,
+      "elbow": 0.1887,
+      "wrist": 0.2787,
+      "tip": 0.3736,
+      "ay": 0.058,
+      "by": 0.0,
+      "az": 0.5407,
+      "bz": 0.0,
+      "tilt": 0.8856,
+      "r0": 0.0402,
+      "re": 0.0433
+    }
+  }
 }
