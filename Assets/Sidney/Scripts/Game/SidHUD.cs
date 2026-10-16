@@ -13,7 +13,8 @@ namespace SidneyHarbor.Game
         public static SidHUD I;
         RectTransform root, goalCard;
         string lastGoalTitle, lastGoalText;
-        Text clock, dayLine, coins, goalTitle, goalText, prompt, hint;
+        Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
+        RectTransform promptKeyRT;
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
@@ -61,7 +62,9 @@ namespace SidneyHarbor.Game
             ((RectTransform)promptCard.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(520, 70));
             var key = SidUI.Panel(promptCard.transform, SidUI.Sage, SidUI.Round, "Key");
             ((RectTransform)key.transform).At(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48));
-            var kt = SidUI.Label(key.transform, "E", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)kt.transform).Fill();
+            promptKeyRT = (RectTransform)key.transform;
+            promptKey = SidUI.Label(key.transform, "E", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)promptKey.transform).Fill();
+            promptKey.resizeTextForBestFit = true; promptKey.resizeTextMinSize = 14; promptKey.resizeTextMaxSize = 26;
             prompt = SidUI.Label(promptCard.transform, "", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
             ((RectTransform)prompt.transform).Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
             prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = prompt.fontSize;
@@ -77,6 +80,20 @@ namespace SidneyHarbor.Game
             BuildMinimap();
             BuildTaxiTracker();
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;
+        }
+
+        string shownKey = "E";
+        /// <summary>The key badge on the prompt pill ("" hides it).  Wider keys ("Space") get a wider badge.</summary>
+        void SetPromptKey(string k)
+        {
+            k = k ?? "";
+            if (k == shownKey) return;
+            shownKey = k;
+            promptKeyRT.gameObject.SetActive(k.Length > 0);
+            float w = k.Length <= 1 ? 48 : Mathf.Min(110, 26 + 15 * k.Length);
+            promptKeyRT.sizeDelta = new Vector2(w, 48);
+            promptKey.text = k;
+            prompt.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(k.Length > 0 ? w + 30 : 28, 0), new Vector2(-16, 0));
         }
 
         void BuildMinimap()
@@ -244,11 +261,13 @@ namespace SidneyHarbor.Game
             bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             promptCard.gameObject.SetActive(showPrompt || driving || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play));
-            if (showPrompt) prompt.text = tgt.Prompt;
-            else if (SidTaxi.RideText != null) prompt.text = SidTaxi.RideText;
-            else if (driving) prompt.text = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn";
+            string keyText = "E";
+            if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
+            else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = ""; }
+            else if (driving) { bool slow = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f; prompt.text = slow ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn"; keyText = slow ? "E" : ""; }
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
-            else if (SidPlayer.I && SidPlayer.I.Swimming) prompt.text = "Swimming  ·  swim to a ledge and press Space to climb out";
+            else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  swim to a ledge and press Space to climb out"; keyText = "Space"; }
+            SetPromptKey(keyText);
             hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play);
             var cam = Camera.main;
             UpdateTaxiTracker(cam);

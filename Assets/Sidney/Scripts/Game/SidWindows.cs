@@ -200,7 +200,10 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ misc
-        public static void Confirm(string title, string text, string yes, Action onYes)
+        public static void Confirm(string title, string text, string yes, Action onYes) => Confirm(title, text, yes, onYes, "Not yet", null);
+        /// <summary>Yes/no question.  onNo runs once however the window is closed without saying yes
+        /// (the No button, the close cross or Esc).</summary>
+        public static void Confirm(string title, string text, string yes, Action onYes, string no, Action onNo)
         {
             bool longMessage = text.Length > 400 || text.Count(c => c == '\n') > 4;
             var body = Open(title, longMessage ? 1000 : 820, longMessage ? 820 : 480);
@@ -212,8 +215,9 @@ namespace SidneyHarbor.Game
             SidUI.Fit(message);
             SidUI.Label(message, text, 25, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             var row = SidUI.HStack(body, 16, 0, TextAnchor.MiddleRight); row.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, 70));
-            SidUI.Button(row, "Not yet", CloseTop, SidUI.Style.Secondary, 24, 200, 62);
-            SidUI.Button(row, yes, () => { CloseTop(); onYes(); }, SidUI.Style.Primary, 24, 220, 62);
+            var watch = stack.Peek().AddComponent<SidOnClose>(); watch.onClose = onNo;
+            SidUI.Button(row, no, CloseTop, SidUI.Style.Secondary, 24, 200, 62);
+            SidUI.Button(row, yes, () => { watch.onClose = null; CloseTop(); onYes(); }, SidUI.Style.Primary, 24, 220, 62);
         }
 
         public static void Kitchen()

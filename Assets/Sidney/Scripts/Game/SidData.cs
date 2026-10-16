@@ -7,7 +7,28 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     [Serializable] public class SidStock { public string id; public int count; }
-    [Serializable] public class SidPlaced { public string uid, item; public float x, y, z, yaw; public Vector3 Pos => new Vector3(x, y, z); }
+    /// <summary>One piece of placed furniture.  Update 2.0 stores it in the home's interior frame
+    /// (lx/ly/lz/lyaw, see SidHomeContext) so a house can be rebuilt anywhere; x/y/z/yaw are the
+    /// world pose kept for version-2 saves and for systems that read them directly.</summary>
+    [Serializable] public class SidPlaced
+    {
+        public string uid, item; public float x, y, z, yaw;
+        public bool local;                 // lx..lyaw are valid (schema >= 3)
+        public float lx, ly, lz, lyaw;
+        public string variant = "", mount = "";   // optional colour/variant id; "floor" | "wall" | "surface" | "rug"
+        public Vector3 Pos => new Vector3(x, y, z);
+        public Vector3 LocalPos => new Vector3(lx, ly, lz);
+    }
+    /// <summary>A claimed housing plot and the house standing on it (Update 2.0).</summary>
+    [Serializable] public class SidHouse
+    {
+        public string plotId = "", type = "";
+        public float x, y, z, yaw;         // world pose of the house the moment it was placed
+        public int claimedDay;
+        public bool seeded;                 // starter furniture already copied into items
+        public List<SidPlaced> items = new List<SidPlaced>();
+        public Color wallTint = Color.white, floorTint = Color.white;
+    }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
     [Serializable] public class SidPlot { public int index; public string crop = ""; public int planted = -1, watered = -1, growth; }
@@ -20,14 +41,16 @@ namespace SidneyHarbor.Game
         public int quality = 2;
         public int fps = 60;              // frame-rate cap (30 / 60); v-sync on: no more running the GPU flat out
         public string playerName = "Alex";
-        public int hero = 1;              // last chosen playable character (title screen shows them)
+        public int hero = 2;              // legacy index of the last chosen hero (2 = Alex); see modelId
+        public string modelId = "hero_explorer";   // Update 2.0: the character model shown on the title screen
     }
 
     [Serializable]
     public class SidLook
     {
         public int hair = 0, skin = 1;
-        public int hero = 1;              // stable save indices: 0 Leo, 1 Mia, 2 Alex (see SidLooks.Heroes)
+        public int hero = 2;              // stable save indices: 0 Leo, 1 Mia, 2 Alex (legacy; see modelId)
+        public string modelId = "";       // Update 2.0 wardrobe: catalog id of the worn character model ("" = hero_explorer)
         public Color hairColor = new Color(0.37f, 0.23f, 0.15f), top = new Color(0.9f, 0.87f, 0.81f), bottom = new Color(0.24f, 0.3f, 0.39f), shoes = new Color(0.42f, 0.29f, 0.2f);
     }
 
@@ -53,6 +76,10 @@ namespace SidneyHarbor.Game
         public SidLook look = new SidLook();
         public Color wallTint = Color.white, floorTint = Color.white;   // cottage paint (decorate mode)
         public int cozyStars;
+        // ---- Update 2.0 (additive: `version` stays 2 so older builds and this one read each other) ----
+        public int schema;                // 0 = pre-update save (world-space furniture), 3 = Update 2.0 (set by NewGame / Migrate)
+        public List<SidHouse> houses = new List<SidHouse>();   // claimed plots (at most one today)
+        public string activeHome = "cottage";                  // "cottage" or a SidHouse.plotId
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -90,15 +117,36 @@ namespace SidneyHarbor.Game
     {
         public static SidState State = new SidState();
         public static SidSettings Settings = new SidSettings();
+        /// <summary>Where Reports/Sidney lives: beside the project in the editor, three levels above
+        /// the player's data folder in a build (Builds/Windows/SidneyHarbor_Data).</summary>
+        public static string ReportsDir => Path.GetFullPath(Application.isEditor
+            ? Path.Combine(Application.dataPath, "..", "Reports", "Sidney")
+            : Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney"));
+        /// <summary>Value after a command-line flag (null when absent).</summary>
+        public static string Arg(string flag)
+        {
+            var args = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(args, flag);
+            return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
+        }
         // Automated tours must never replace the player's save or accessibility settings.
-        static string Dir
+        public static string Dir
         {
             get
             {
                 var args = Environment.GetCommandLineArgs();
+                string custom = Arg("-sidneySaveDir");
+                if (!string.IsNullOrEmpty(custom)) { Directory.CreateDirectory(custom); return Path.GetFullPath(custom); }
                 bool importedHeroAudit = args.Contains("-sidneyImportedHeroAudit");
                 bool expansionAudit = args.Contains("-sidneyExpansionAudit");
                 bool qualityAudit = args.Contains("-sidneyQualityAudit");
+                bool update2 = args.Contains("-sidneyUpdate2Test");
+                if (update2)
+                {
+                    string u = Path.Combine(ReportsDir, "Update2Audit", "TestSave");
+                    Directory.CreateDirectory(u);
+                    return u;
+                }
                 if (!args.Contains("-sidneyShots") && !args.Contains("-sidneyPolishAudit") && !importedHeroAudit && !expansionAudit && !qualityAudit)
                 {
                     // Portable saves stay beside the game on its drive. Preserve existing
@@ -115,7 +163,7 @@ namespace SidneyHarbor.Game
                     }
                     return portable;
                 }
-                string path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", expansionAudit ? "ExpansionAudit/TestSave" : importedHeroAudit ? "ImportedHeroAudit/TestSave" : qualityAudit ? "QualityPass/TestSave" : "TestSave"));
+                string path = Path.GetFullPath(Path.Combine(ReportsDir, expansionAudit ? "ExpansionAudit/TestSave" : importedHeroAudit ? "ImportedHeroAudit/TestSave" : qualityAudit ? "QualityPass/TestSave" : "TestSave"));
                 Directory.CreateDirectory(path);
                 return path;
             }
@@ -133,16 +181,70 @@ namespace SidneyHarbor.Game
         {
             try { File.WriteAllText(SettingsPath, JsonUtility.ToJson(Settings, true)); } catch (Exception e) { Debug.LogWarning(e.Message); }
         }
+        static string BackupPath => SavePath + ".bak";
+        /// <summary>Why the last Load() failed (null when it succeeded or there was no save).</summary>
+        public static string LastLoadError;
+        /// <summary>Run after a save is read (and after NewGame): bring older saves up to the current
+        /// schema and repair anything missing.  Systems append their own steps (housing, decor...).</summary>
+        public static event Action<SidState> OnMigrate;
+
+        static SidState Read(string path)
+        {
+            var s = JsonUtility.FromJson<SidState>(File.ReadAllText(path));
+            if (s == null) throw new Exception("empty save");
+            if (s.version != 2) throw new Exception("unknown save version " + s.version);
+            return s;
+        }
         public static bool Load()
+        {
+            LastLoadError = null;
+            if (!File.Exists(SavePath) && !File.Exists(BackupPath)) return false;
+            foreach (var path in new[] { SavePath, BackupPath, SavePath + ".tmp" })
+            {
+                if (!File.Exists(path)) continue;
+                try
+                {
+                    var s = Read(path);
+                    Migrate(s);
+                    State = s;
+                    if (path != SavePath) Debug.LogWarning("save: recovered from " + Path.GetFileName(path) + " (" + LastLoadError + ")");
+                    return true;
+                }
+                catch (Exception e) { LastLoadError = (LastLoadError == null ? "" : LastLoadError + "; ") + Path.GetFileName(path) + ": " + e.Message; }
+            }
+            Debug.LogWarning("save: could not load (" + LastLoadError + ")");
+            return false;
+        }
+        /// <summary>Keep an unreadable save next to the new one instead of overwriting it.</summary>
+        public static void QuarantineUnreadable()
         {
             try
             {
-                if (!File.Exists(SavePath)) return false;
-                var s = JsonUtility.FromJson<SidState>(File.ReadAllText(SavePath));
-                if (s == null || s.version != 2) return false;
-                State = s; return true;
+                if (!File.Exists(SavePath)) return;
+                string q = Path.Combine(Dir, "sidney_save.unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
+                File.Copy(SavePath, q, false);
+                Debug.LogWarning("save: kept the unreadable save as " + Path.GetFileName(q));
             }
-            catch (Exception e) { Debug.LogWarning("save: " + e.Message); return false; }
+            catch (Exception e) { Debug.LogWarning("save: quarantine failed: " + e.Message); }
+        }
+        public static void Migrate(SidState s)
+        {
+            if (s.inventory == null) s.inventory = new List<SidStock>();
+            if (s.home == null) s.home = new List<SidPlaced>();
+            if (s.friends == null) s.friends = new List<SidFriend>();
+            if (s.quests == null) s.quests = new List<SidQuest>();
+            if (s.garden == null) s.garden = new List<SidPlot>();
+            if (s.flags == null) s.flags = new List<string>();
+            if (s.journal == null) s.journal = new List<string>();
+            if (s.houses == null) s.houses = new List<SidHouse>();
+            if (s.look == null) s.look = new SidLook();
+            if (string.IsNullOrEmpty(s.activeHome)) s.activeHome = "cottage";
+            // furniture: drop duplicate uids (a crash between two writes could have doubled a piece)
+            var seen = new HashSet<string>();
+            s.home.RemoveAll(p => p == null || string.IsNullOrEmpty(p.item) || (p.uid != null && !seen.Add(p.uid)));
+            foreach (var h in s.houses) if (h.items == null) h.items = new List<SidPlaced>();
+            OnMigrate?.Invoke(s);
+            if (s.schema < 3) s.schema = 3;
         }
         public static void Save()
         {
@@ -150,14 +252,15 @@ namespace SidneyHarbor.Game
             {
                 string tmp = SavePath + ".tmp";
                 File.WriteAllText(tmp, JsonUtility.ToJson(State, true));
-                if (File.Exists(SavePath)) File.Delete(SavePath);
-                File.Move(tmp, SavePath);
+                // atomic swap; the previous save becomes the backup
+                if (File.Exists(SavePath)) File.Replace(tmp, SavePath, BackupPath, true);
+                else File.Move(tmp, SavePath);
             }
-            catch (Exception e) { Debug.LogWarning("save failed: " + e.Message); }
+            catch (Exception e) { Debug.LogError("save failed: " + e.Message); }
         }
         public static void NewGame(string name, SidLook look)
         {
-            State = new SidState { look = look ?? new SidLook() };
+            State = new SidState { look = look ?? new SidLook(), schema = 3 };
             Settings.playerName = string.IsNullOrWhiteSpace(name) ? "Alex" : name.Trim();
             State.Add("fabric_cream", 1); State.Add("thread", 1); State.Add("seeds_sweetpea", 3); State.Add("seeds_lettuce", 3);
         }

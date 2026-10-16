@@ -11,6 +11,7 @@ namespace SidneyHarbor.Game
         public static readonly List<SidInteractable> All = new List<SidInteractable>();
         public SidKind kind;
         public string id, label, verb = "Use";
+        public string key = "E";        // key shown on the HUD prompt badge
         public float radius = 2.0f;
         public Transform seat;          // for seats: the seat centre at floor level (forward = facing)
         public float seatTop = 0.47f;   // for seats: height of the seat surface above the seat point
@@ -21,6 +22,6 @@ namespace SidneyHarbor.Game
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
         public bool Available => available == null || available();
-        public string Prompt => verb + " · " + label;
+        public string Prompt => string.IsNullOrEmpty(label) ? verb : verb + " · " + label;
     }
 }

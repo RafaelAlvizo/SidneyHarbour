@@ -14,7 +14,21 @@ namespace SidneyHarbor.Game
         public SidPlayer player;
         public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Decorate || Mode == GameMode.Phone;
         GameMode before;
-        bool started;
+        bool started, beginning;
+
+        // ---- Update 2.0 extension points (so new systems don't each have to patch this file) ----
+        /// <summary>Extra interaction handlers by kind (Plot, Decorate...).  Checked before the built-in switch.</summary>
+        public static readonly System.Collections.Generic.Dictionary<SidKind, System.Action<SidInteractable>> Handlers = new System.Collections.Generic.Dictionary<SidKind, System.Action<SidInteractable>>();
+        /// <summary>Esc handlers, newest last; the first one (from the end) that returns true consumes the key.</summary>
+        public static readonly System.Collections.Generic.List<System.Func<bool>> EscapeHandlers = new System.Collections.Generic.List<System.Func<bool>>();
+        /// <summary>Raised in Begin after furniture/garden are loaded and before the player is placed (arg: fresh game).</summary>
+        public static event System.Action<bool> OnBegin;
+        /// <summary>Raised whenever the mode changes (old, new).</summary>
+        public static event System.Action<GameMode, GameMode> OnModeChanged;
+        /// <summary>Where "home" is for respawning (new game, reset, missing position).  Null = the cottage front path.</summary>
+        public static System.Func<SidSpawn?> HomeSpawn;
+        /// <summary>Where you wake up after sleeping (normally the bed you used).  Null = the cottage bed spot.</summary>
+        public static System.Func<SidSpawn?> BedSpawn;
 
         void Awake()
         {
@@ -35,12 +49,32 @@ namespace SidneyHarbor.Game
 
         public void SetMode(GameMode m)
         {
+            var old = Mode;
             Mode = m;
             bool locked = m == GameMode.Play;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
             if (SidHUD.I) SidHUD.I.SetVisible(m == GameMode.Play || m == GameMode.Decorate);
             if (SidCamera.I && m == GameMode.Play) SidCamera.I.mode = SidCamera.CamMode.Follow;
+            if (old != m) OnModeChanged?.Invoke(old, m);
+        }
+
+        /// <summary>Put the player somewhere, loading the room it is in (or leaving rooms for the street).</summary>
+        public void PlaceAt(SidSpawn at)
+        {
+            var room = at.room;
+            if (room) room.Load();
+            player.Teleport(at.pos, at.yaw);                 // (leaves the room you were in)
+            SidRoom.Current = room;
+            player.InInterior = at.interior || room;
+            if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
+        }
+        SidSpawn CottagePath(float lift)
+        {
+            var w = SidWorld.I;
+            var mail = w.Poi("home_spot", "mailbox");
+            Vector3 p = mail != null ? mail.V3("pos") + new Vector3(0, lift, 2.2f) : w.homeDoor;
+            return new SidSpawn { pos = p, yaw = w.homeYaw + 180 };
         }
         public void Push(GameMode m) { before = Mode; SetMode(m); }
         public void Pop() { SetMode(GameMode.Play); }
@@ -73,18 +107,27 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ start
         public void NewGame(string name, SidLook look)
         {
+            if (beginning || started) return;                 // double-clicked Begin
             SidSave.NewGame(name, look);
             SidSave.SaveSettings();
             StartCoroutine(Begin(true));
         }
         public void Continue()
         {
-            if (!SidSave.Load()) { NewGame(SidSave.Settings.playerName, new SidLook()); return; }
+            if (beginning || started) return;
+            if (!SidSave.Load())
+            {
+                // never silently overwrite progress we could not read: keep a copy beside the new save
+                if (SidSave.HasSave) SidSave.QuarantineUnreadable();
+                NewGame(SidSave.Settings.playerName, new SidLook());
+                return;
+            }
             StartCoroutine(Begin(false));
         }
 
         IEnumerator Begin(bool fresh)
         {
+            beginning = true;
             SidHUD.Create();
             yield return SidHUD.I.Fade(1, 0.6f);
             SidMenu.HideAll();
@@ -92,14 +135,14 @@ namespace SidneyHarbor.Game
             var w = SidWorld.I; var s = SidSave.State;
             SidHome.LoadFurniture();
             SidGarden.Spawn();
+            try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
             player.SetHero(SidLooks.HeroIndex(s.look));
             SidLooks.Apply(player.body, s.look);
             if (fresh || !s.hasPosition)
             {
-                var mail = w.Poi("home_spot", "mailbox");
-                Vector3 p = mail != null ? mail.V3("pos") + new Vector3(0, 0.05f, 2.2f) : w.homeDoor;
-                player.Teleport(p, w.homeYaw + 180);
-                SidCamera.I.yaw = w.homeYaw + 180; SidCamera.I.pitch = 14;
+                var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f);
+                PlaceAt(at);
+                SidCamera.I.pitch = 14;
             }
             else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
             if (fresh) w.StartDay(); else w.SetWeatherChoice(s.weatherChoice, false);
@@ -107,7 +150,7 @@ namespace SidneyHarbor.Game
             if (SidMenuStage.I) SidMenuStage.I.Hide();
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
             SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
-            started = true;
+            started = true; beginning = false;
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 1.2f);
             if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + ". Check your mailbox!", SidUI.Coral, 6);
@@ -137,7 +180,10 @@ namespace SidneyHarbor.Game
             if (!started) return;
             if (Input.GetKeyDown(KeyCode.Escape))
             {
-                if (Mode == GameMode.Play) SidMenu.ShowPause();
+                bool used = false;
+                for (int i = EscapeHandlers.Count - 1; i >= 0 && !used; i--) used = EscapeHandlers[i]();
+                if (used) { }
+                else if (Mode == GameMode.Play) SidMenu.ShowPause();
                 else if (Mode == GameMode.Phone) SidPhone.Close();
                 else if (Mode == GameMode.Decorate) SidHome.Exit();
                 else if (Mode == GameMode.Window || Mode == GameMode.Dialogue) SidWindows.CloseTop();
@@ -159,6 +205,7 @@ namespace SidneyHarbor.Game
         public void Interact(SidInteractable t)
         {
             var s = SidSave.State; var w = SidWorld.I;
+            if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }
             switch (t.kind)
             {
                 case SidKind.Seat: player.SitOn(t); break;
@@ -231,8 +278,13 @@ namespace SidneyHarbor.Game
             SidWorld.I.Sleep();
             SidQuests.OnNewDay();
             var w = SidWorld.I;
-            var bed = w.Poi("home_spot", "bed");
-            player.Teleport(bed != null ? bed.V3("pos") + new Vector3(0, 0.05f, 0) + Quaternion.Euler(0, w.homeYaw, 0) * new Vector3(0, 0, 1.6f) : w.homeInside, w.homeYaw);
+            var wake = BedSpawn != null ? BedSpawn() : null;
+            if (wake.HasValue) PlaceAt(wake.Value);
+            else
+            {
+                var bed = w.Poi("home_spot", "bed");
+                player.Teleport(bed != null ? bed.V3("pos") + new Vector3(0, 0.05f, 0) + Quaternion.Euler(0, w.homeYaw, 0) * new Vector3(0, 0, 1.6f) : w.homeInside, w.homeYaw);
+            }
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
             if (SidVehicle.Player && !player.InVehicle) SidVehicle.Player.ParkAtHome();
             yield return new WaitForSecondsRealtime(0.8f);
@@ -249,11 +301,9 @@ namespace SidneyHarbor.Game
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
             if (player.InVehicle && SidVehicle.Driving) { var v = SidVehicle.Driving; SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); if (v.door) v.door.enabled = true; }
-            var w = SidWorld.I;
-            var mail = w.Poi("home_spot", "mailbox");
-            Vector3 p = mail != null ? mail.V3("pos") + new Vector3(0, 0.1f, 2.2f) : w.homeDoor;
-            player.Teleport(p, w.homeYaw + 180);
-            if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.yaw = w.homeYaw + 180; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
+            var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.1f);
+            PlaceAt(at);
+            if (SidCamera.I) { SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
             SidAudio.Play("pop", 0.5f, true);
             SidHUD.I?.Toast("Back home safe and sound.", SidUI.Sea, 3);
         }
@@ -262,7 +312,7 @@ namespace SidneyHarbor.Game
         {
             SidTaxi.Cancel();
             if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
-            SaveNow(false); started = false; StopAllCoroutines();
+            SaveNow(false); started = false; beginning = false; StopAllCoroutines();
             if (SidHUD.I) SidHUD.I.SetVisible(false);
             SidMenu.ShowMain();
         }
