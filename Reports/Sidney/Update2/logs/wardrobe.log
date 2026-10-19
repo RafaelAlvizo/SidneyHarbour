@@ -1,0 +1,1213 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 18784)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 8320)
+VBCSCompiler prewarm took 24.23 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-19T13:53:41Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 7372)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Update2\logs\wardrobe.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.EditorTools.SidneyWardrobe.Install
+-nographics
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [6684]  Target information:
+
+Player connection [6684]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2489058077 [EditorId] 2489058077 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [6684] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [6684] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-12856" after 0.5 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-19T13:53:42.411696Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 7372, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              62aa8164cb394d48affcf691ecec6452
+  Correlation Id:          c46a7f98865654012bd16ef6eef2fca9
+  External correlation Id: 3419661816844213864
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.85s, validation: 0.25s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-19T13:53:42.7403914Z"
+[Licensing::Module] Connected to LicensingClient (PId: 7372, launch time: 0.01, total connection time: 1.18s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.03
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.31s
+[Licensing::Module] Licensing is initialized (took 0.60s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56856
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Failed to set standby worker count to 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.003510 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.841 seconds
+Domain Reload Profiling: 1961ms
+	BeginReloadAssembly (355ms)
+		CreateAndSetChildDomain (34ms)
+	RebuildCommonClasses (12ms)
+	RebuildNativeTypeToScriptingClass (42ms)
+	initialDomainReloadingComplete (161ms)
+	LoadAllAssembliesAndSetupDomain (549ms)
+		LoadAssemblies (321ms)
+		TypeCache.Refresh (377ms)
+			TypeCache.ScanAssembly (353ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (844ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (185ms)
+			ProcessInitializeOnLoadAttributes (155ms)
+			ProcessInitializeOnLoadMethodAttributes (342ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s276ms
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.22 seconds), 1 items updated, 269 evaluated
+AssetDatabase: script compilation time: 2.164742s
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.0589085
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.757 seconds
+Domain Reload Profiling: 1539ms
+	BeginReloadAssembly (396ms)
+		DisableScriptedObjects (39ms)
+		CreateAndSetChildDomain (62ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (29ms)
+	initialDomainReloadingComplete (80ms)
+	LoadAllAssembliesAndSetupDomain (262ms)
+		LoadAssemblies (224ms)
+		TypeCache.Refresh (25ms)
+			TypeCache.ScanAssembly (18ms)
+		AnalyzeDomain (17ms)
+			BuildScriptInfoCaches (12ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (758ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (169ms)
+			ProcessInitializeOnLoadAttributes (98ms)
+			ProcessInitializeOnLoadMethodAttributes (59ms)
+			AfterProcessingInitializeOnLoad (4ms)
+		AwakeInstancesAfterBackupRestoration (45ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=a3fb649a9806a9f48bc1a1f2f414d5a5): Total: 4.151 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1082 ms
+		Asset DB Callback time: managed=29 ms, native=19 ms
+		Scripting: domain reloads=1, domain reload time=835 ms, compile time=2169 ms, other=15 ms
+		Project Asset Count: scripts=257, non-scripts=2882
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 22.859ms
+	ApplyChangesToAssetFolders: 0.713ms
+	Scan: 72.749ms
+	Collect global state as custom dependencies: 17.387ms
+	CategorizeScriptCompilationAssets: 3.044ms
+	ProcessAssetsWithTransientArtifactChanges: 18.294ms
+	CategorizeAssets: 26.404ms
+	CompileScripts: 2168.619ms
+	ImportOutOfDateAssets: 776.764ms (759.361ms without children)
+		UnloadImportedAssets: 0.108ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.746ms
+		ImportSchedulerStart: 16.544ms
+	PostProcessAllAssets: 30.121ms
+		MonoPostProcessAllAssets: 29.985ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 10.986ms
+			SyncVS.PostprocessSyncProject 1.948ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.227ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.120ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.435ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.269ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.235ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.131ms
+	UnloadStreamsBegin: 1.895ms
+	PersistCurrentRevisions: 0.123ms
+	GenerateScriptTypeHashes: 0.124ms
+	GenerateScriptTypeSerializationHashes: 0.131ms
+	Untracked: 947.954ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 21.864ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 67 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 690 unused Assets / (12.7 MB). Loaded Objects now: 1349.
+Memory consumption went from 233.1 MB to 220.4 MB.
+Total: 13.697200 ms (FindLiveObjects: 0.218200 ms CreateObjectMapping: 0.025700 ms MarkObjects: 6.886900 ms  DeleteObjects: 6.415400 ms)
+
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 1351.
+Memory consumption went from 220.0 MB to 220.0 MB.
+Total: 7.619000 ms (FindLiveObjects: 0.286800 ms CreateObjectMapping: 0.024700 ms MarkObjects: 7.136200 ms  DeleteObjects: 0.005500 ms)
+
+Loaded scene 'Library/Unused/818aa3cfd5e26914da55a5626921957f'
+	Deserialize:            0.199 ms
+	Integration:            1.697 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       19.587 ms
+	Total Operation Time:   21.485 ms
+Asset Pipeline Refresh (id=0ba340bd312e1f143b887b513a1acc1c): Total: 0.054 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/fa22b204fa474d04e9c458cf4bea6124'
+	Deserialize:            0.149 ms
+	Integration:            0.868 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   1.039 ms
+Asset Pipeline Refresh (id=16dc7bf6028238240a44cf38627f2b6f): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/1ca063888d8f4b04da2ef6aa961bd739'
+	Deserialize:            0.169 ms
+	Integration:            0.841 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   1.032 ms
+Asset Pipeline Refresh (id=e101d46de87195a4995d23ec259bd503): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/d5bfa68e2fccabb4ab26e6b01d4bf84a'
+	Deserialize:            0.192 ms
+	Integration:            1.102 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   1.307 ms
+Asset Pipeline Refresh (id=0eb89ca59797bc64a93698caca24a29e): Total: 0.057 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/01da3c1fa6029b541965933bd6ffdfdf'
+	Deserialize:            0.198 ms
+	Integration:            1.015 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   1.227 ms
+Asset Pipeline Refresh (id=07e2aeca75a4aaa4f9c4c70e677e5a37): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/8b20e9453f7f29a4198b6922c4ba25e6'
+	Deserialize:            0.141 ms
+	Integration:            0.651 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   0.803 ms
+Asset Pipeline Refresh (id=34ddb23c5f007a84dafe19f4184310d5): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9a80b0f5883e743408528ea66bc21e80'
+	Deserialize:            0.146 ms
+	Integration:            0.645 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   0.801 ms
+Asset Pipeline Refresh (id=f075128373b56f243ba83780bbf30769): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/5e7ee2f01a6b94d4e9bb568d8bf81c63'
+	Deserialize:            0.155 ms
+	Integration:            0.827 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   0.996 ms
+Asset Pipeline Refresh (id=e5db1467813a2fa46aabecd75cf98c9e): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1627 unused Assets / (26.8 MB). Loaded Objects now: 1352.
+Memory consumption went from 269.8 MB to 243.0 MB.
+Total: 10.872900 ms (FindLiveObjects: 0.352000 ms CreateObjectMapping: 0.079000 ms MarkObjects: 8.428000 ms  DeleteObjects: 1.800600 ms)
+
+Loaded scene 'Library/Unused/6389b5f67e7015e448a744f80bf63074'
+	Deserialize:            0.241 ms
+	Integration:            5.970 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   6.227 ms
+Asset Pipeline Refresh (id=2fa247a395f52a74faf9b3d3661b6694): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/1730b29cebbd2ad4a9f8a7b9b7f7ec15'
+	Deserialize:            0.217 ms
+	Integration:            0.902 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   1.139 ms
+Asset Pipeline Refresh (id=1e056a7a8240c6d4fa1f03dfa8364ecf): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/038e2b56b8dba04498a4a3f394898430'
+	Deserialize:            0.251 ms
+	Integration:            0.959 ms
+	Integration of assets:  0.004 ms
+	Thread Wait Time:       0.020 ms
+	Total Operation Time:   1.234 ms
+Asset Pipeline Refresh (id=671c11890918cb84a8d3ee3ddedc160a): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/7b2cae1f66603fd46a03017b85d9c76e'
+	Deserialize:            0.144 ms
+	Integration:            0.689 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   0.846 ms
+Asset Pipeline Refresh (id=c79f8798472184848a8756ff183807f5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Library/Unused/5c8891ac98f17124d8c04fd853050ffc'
+	Deserialize:            0.221 ms
+	Integration:            1.194 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   1.427 ms
+Asset Pipeline Refresh (id=286ade96314a23e47ba5e206e3411d25): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f8cc3247fb19dae4abadb2d7e40d411a'
+	Deserialize:            0.173 ms
+	Integration:            0.873 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   1.056 ms
+Asset Pipeline Refresh (id=705f33ba2f2b16144b90a5a6f6a5b58b): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/c473787785fe478409a5074f9f3e8dcf'
+	Deserialize:            0.223 ms
+	Integration:            0.862 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   1.105 ms
+Asset Pipeline Refresh (id=61b9fbcdc57c2884f9408427427231cc): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/70ca92a321b6e5a44aec4bc27828b60b'
+	Deserialize:            0.148 ms
+	Integration:            0.702 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   0.861 ms
+Asset Pipeline Refresh (id=808a6c616961e91468b33526bac3dcd0): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1297 unused Assets / (19.1 MB). Loaded Objects now: 1352.
+Memory consumption went from 258.2 MB to 239.1 MB.
+Total: 8.795100 ms (FindLiveObjects: 0.329700 ms CreateObjectMapping: 0.037300 ms MarkObjects: 6.902200 ms  DeleteObjects: 1.338500 ms)
+
+Loaded scene 'Library/Unused/718e6064621f5544193dc9b60caaa3a0'
+	Deserialize:            0.153 ms
+	Integration:            6.886 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   7.052 ms
+Asset Pipeline Refresh (id=c66b86859d02e854480bc57f68dfc6ce): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9319558c6b2061c4798cf6a00c47d930'
+	Deserialize:            0.294 ms
+	Integration:            0.918 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   1.230 ms
+Asset Pipeline Refresh (id=8547dce02b0e46e47aacdfe0a06b7c6c): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/b4024adbaf34f3e4b8383868e57fb4b2'
+	Deserialize:            0.176 ms
+	Integration:            1.052 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   1.240 ms
+Asset Pipeline Refresh (id=db90778402b67f44ebb485e584de55a6): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/aaa6de27779816c4ea978f58bfa19856'
+	Deserialize:            0.237 ms
+	Integration:            1.124 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   1.380 ms
+Asset Pipeline Refresh (id=8bac772ac131a324b97717f16ea323a4): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f193de330aa1a2648a3499c480c136db'
+	Deserialize:            0.165 ms
+	Integration:            1.057 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.024 ms
+	Total Operation Time:   1.249 ms
+Asset Pipeline Refresh (id=c4ac3f41ef2fbff49adad31ebcbe0213): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/fdb271bc35309cc4b82ecf74abe0ae28'
+	Deserialize:            0.145 ms
+	Integration:            0.822 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   0.978 ms
+Asset Pipeline Refresh (id=f8fdb1da0503a6f4a9094e0fb160eaa1): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f9672ce3eff654346a0ef3223edf5421'
+	Deserialize:            0.294 ms
+	Integration:            1.129 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.020 ms
+	Total Operation Time:   1.446 ms
+Asset Pipeline Refresh (id=d1fa6b4937946f44889514ae639d593c): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/525458d3923b8d142afc014c63824939'
+	Deserialize:            0.306 ms
+	Integration:            0.833 ms
+	Integration of assets:  0.004 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   1.154 ms
+Asset Pipeline Refresh (id=b6af620bef5d7df44b734df7043f632d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1296 unused Assets / (18.6 MB). Loaded Objects now: 1352.
+Memory consumption went from 261.3 MB to 242.7 MB.
+Total: 9.935600 ms (FindLiveObjects: 0.347200 ms CreateObjectMapping: 0.043400 ms MarkObjects: 7.675800 ms  DeleteObjects: 1.668100 ms)
+
+Loaded scene 'Library/Unused/53f804dea41ef4a4386b3f0507bf61c1'
+	Deserialize:            0.207 ms
+	Integration:            5.415 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.018 ms
+	Total Operation Time:   5.642 ms
+Asset Pipeline Refresh (id=8235e44b9cd46ac4982dd114383313c7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/7edd8ba563a7d9249a7b15383477d894'
+	Deserialize:            0.215 ms
+	Integration:            0.662 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   0.890 ms
+Asset Pipeline Refresh (id=9fabe4806806e6d4698390161ebf4484): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/3708a03f2332db649a14c1045193441a'
+	Deserialize:            0.142 ms
+	Integration:            0.677 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   0.831 ms
+Asset Pipeline Refresh (id=34c0e1bb939b13447805d82c67a77ceb): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/b4fd60eef43d3ab458f21e6730638d24'
+	Deserialize:            0.135 ms
+	Integration:            0.755 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   0.901 ms
+Asset Pipeline Refresh (id=0f371b09af48cb34387cef0374b9477e): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1027 unused Assets / (14.8 MB). Loaded Objects now: 1352.
+Memory consumption went from 260.3 MB to 245.5 MB.
+Total: 7.934600 ms (FindLiveObjects: 0.322600 ms CreateObjectMapping: 0.036900 ms MarkObjects: 6.342000 ms  DeleteObjects: 1.005400 ms)
+
+Loaded scene 'Library/Unused/c800cbf31b1c22448bf1a695c2dde906'
+	Deserialize:            0.212 ms
+	Integration:            5.199 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.018 ms
+	Total Operation Time:   5.431 ms
+Asset Pipeline Refresh (id=a54854175e5946b4ba7ed6dd5752dc43): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/3b7007c08ba9db2458937e604a71a49e'
+	Deserialize:            0.143 ms
+	Integration:            0.614 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   0.768 ms
+Asset Pipeline Refresh (id=a262dd1fabcc988438b0b923bcd85a3a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/d9a2d602f8cd2d046b3cad879a3ddbd4'
+	Deserialize:            0.153 ms
+	Integration:            0.910 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   1.085 ms
+Asset Pipeline Refresh (id=9c414b2afb8a42d479c3869478572b67): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/7a49cef4a02a3614899a903b62459605'
+	Deserialize:            0.146 ms
+	Integration:            0.763 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   0.919 ms
+Asset Pipeline Refresh (id=7214acbcea20c8642bfea3fbea26c26c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/4cb64014de33b7440b4d2932281b88ba'
+	Deserialize:            0.234 ms
+	Integration:            0.696 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   0.950 ms
+Asset Pipeline Refresh (id=2a896bcd07927b6419b33035d7ead50d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f866ff67eab87c942bb4fb148748b0e7'
+	Deserialize:            0.197 ms
+	Integration:            0.688 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   0.905 ms
+Asset Pipeline Refresh (id=8c80e94358be45f46b75ee394816441a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/e224811a9730be346857fd0ce5dacc9e'
+	Deserialize:            0.194 ms
+	Integration:            0.695 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   0.908 ms
+Asset Pipeline Refresh (id=9676c52258627b444a51c21339ca3986): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1302 unused Assets / (11.3 MB). Loaded Objects now: 1352.
+Memory consumption went from 263.1 MB to 251.8 MB.
+Total: 8.196800 ms (FindLiveObjects: 0.433500 ms CreateObjectMapping: 0.080100 ms MarkObjects: 6.169900 ms  DeleteObjects: 1.296800 ms)
+
+Loaded scene 'Library/Unused/df59e12d82c426f4a8540e42a4c4d844'
+	Deserialize:            0.212 ms
+	Integration:            4.800 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   5.028 ms
+Asset Pipeline Refresh (id=5808804991814624e95a3a2b710f1c73): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 9d473af6d768d504caed67b62ea60e54 - Path: Assets/Sidney/Resources/SidCharacterCatalog.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 9d473af6d768d504caed67b62ea60e54' -> (Import Result ID: '69d196dfe2f947e7c5eda81d7dc0bf17') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=ab62a1fa9bf39b4fd15376b4d1231e11 DependenciesID=133c1c39eb36bad521f2ec20a8a663bf StaticDependenciesID=18cb3cd446d77c98c8a776536f6b6007 
+Asset Pipeline Refresh (id=06b8d6c7b9aa3f14a9591599b9e6f2eb): Total: 0.083 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 171 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            793.236 ms
+	Integration:            5686.544 ms
+	Integration of assets:  33.714 ms
+	Thread Wait Time:       -0.113 ms
+	Total Operation Time:   6513.382 ms
+Unloading 309 unused Assets / (345.1 KB). Loaded Objects now: 62063.
+Memory consumption went from 1.00 GB to 1.00 GB.
+Total: 19.611800 ms (FindLiveObjects: 5.944300 ms CreateObjectMapping: 1.713100 ms MarkObjects: 10.721700 ms  DeleteObjects: 0.448400 ms)
+
+Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: 'ca852376db7aea824ddbb633814d83c3') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=b3b3e3db119c6ac800ea3017d9cbc259 StaticDependenciesID=51c10dbb2aa9ac2f2d4d2676d0ea79cd 
+Asset Pipeline Refresh (id=a8742e4080cde7b4284bdbc3b93b1f4e): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_WARDROBE SidneyWardrobe.Install 2026-10-19 06:53
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    bea           Neighbours · Bea · hips 0.439 m, height 1.413 m, radius 0.443 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    daniel        Neighbours · Daniel · hips 0.439 m, height 1.426 m, radius 0.419 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    evelyn        Neighbours · Evelyn · hips 0.439 m, height 1.539 m, radius 0.44 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_0        Townsfolk · Oliver · hips 0.439 m, height 1.362 m, radius 0.383 m, ground offset 0.041
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_1        Townsfolk · Arthur · hips 0.439 m, height 1.439 m, radius 0.439 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_10       Townsfolk · George · hips 0.439 m, height 1.426 m, radius 0.419 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_11       Townsfolk · Willow · hips 0.439 m, height 1.4 m, radius 0.468 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_12       Townsfolk · Pip · hips 0.439 m, height 1.521 m, radius 0.42 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_13       Townsfolk · Nell · hips 0.439 m, height 1.521 m, radius 0.42 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_14       Townsfolk · Margot · hips 0.439 m, height 1.413 m, radius 0.518 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_15       Townsfolk · Agnes · hips 0.439 m, height 1.435 m, radius 0.449 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_16       Townsfolk · Theo · hips 0.439 m, height 1.426 m, radius 0.419 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_17       Townsfolk · Jamie · hips 0.439 m, height 1.436 m, radius 0.438 m, ground offset 0.041
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_18       Townsfolk · Frank · hips 0.439 m, height 1.426 m, radius 0.419 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_19       Townsfolk · Callum · hips 0.439 m, height 1.333 m, radius 0.383 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_2        Townsfolk · Clara · hips 0.439 m, height 1.357 m, radius 0.429 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_3        Townsfolk · Dot · hips 0.439 m, height 1.403 m, radius 0.535 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_4        Townsfolk · Edith · hips 0.439 m, height 1.435 m, radius 0.449 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_5        Townsfolk · Mabel · hips 0.439 m, height 1.539 m, radius 0.44 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_6        Townsfolk · Sam · hips 0.439 m, height 1.426 m, radius 0.419 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_7        Townsfolk · Lucy · hips 0.439 m, height 1.36 m, radius 0.468 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_8        Townsfolk · Ivy · hips 0.439 m, height 1.435 m, radius 0.475 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    folk_9        Townsfolk · Ben · hips 0.439 m, height 1.333 m, radius 0.384 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    grace         Neighbours · Grace · hips 0.439 m, height 1.435 m, radius 0.449 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    hal           Neighbours · Hal · hips 0.439 m, height 1.404 m, radius 0.541 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude hero_boy      Leo and Mia are retired from play in Update 2.0 (their assets are kept as they are)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    hero_explorer Explorers · Alex · hips 0.458 m, height 1.422 m, radius 0.389 m, ground offset 0.026
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude hero_girl     Leo and Mia are retired from play in Update 2.0 (their assets are kept as they are)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    june          Neighbours · June · hips 0.439 m, height 1.412 m, radius 0.518 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    maggie        Neighbours · Maggie · hips 0.439 m, height 1.357 m, radius 0.429 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    nora          Neighbours · Nora · hips 0.439 m, height 1.435 m, radius 0.475 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude player        the tintable base body (six hairstyles, tinted materials) only works through SidLooks.Apply
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    priya         Neighbours · Priya · hips 0.439 m, height 1.357 m, radius 0.429 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    rosa          Neighbours · Rosa · hips 0.439 m, height 1.521 m, radius 0.42 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    tom           Neighbours · Tom · hips 0.439 m, height 1.407 m, radius 0.438 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    walter        Neighbours · Walter · hips 0.439 m, height 1.403 m, radius 0.567 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude buddy         an animal or prop: no SidCharacter
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    cedar         Neighbours · Cedar · hips 0.443 m, height 1.521 m, radius 0.4 m, ground offset 0.011
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    finn          Neighbours · Finn · hips 0.369 m, height 1.313 m, radius 0.421 m, ground offset 0.028
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    hazel         Neighbours · Hazel · hips 0.405 m, height 1.429 m, radius 0.363 m, ground offset 0.028
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   wear    poppy         Neighbours · Poppy · hips 0.425 m, height 1.484 m, radius 0.388 m, ground offset 0.009
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentFemaleGeneric rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentFemale2Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentFemale3Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentMale  Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentMale2 Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE   exclude ResidentMale3 Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE catalog: 37 wearable, 10 excluded -> Assets/Sidney/Resources/SidCharacterCatalog.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE scene: Player carries hero_explorer (body hero_explorer); title displays hero_explorer; co-op hero prefabs hero_explorer
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE portraits: skipped (no graphics device; run SidneyWardrobe.RenderPortraits with -force-d3d11)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:WriteReport () (at Assets/Sidney/Editor/SidneyWardrobe.cs:400)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:72)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 400)
+
+SIDNEY_WARDROBE installed 37 wearable looks, 10 excluded
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyWardrobe:Install () (at Assets/Sidney/Editor/SidneyWardrobe.cs:73)
+
+(Filename: Assets/Sidney/Editor/SidneyWardrobe.cs Line: 73)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

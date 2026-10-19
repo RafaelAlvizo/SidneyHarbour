@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: cottage_flowers
-  m_Shader: {fileID: 46, guid: 0000000000000000f000000000000000, type: 0}
+  m_Shader: {fileID: 4800000, guid: f71a3b43d13de9a47b6904dc7ca89c7b, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -43,6 +43,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _MacroTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MainTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -61,24 +65,37 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BumpScale: 1
+    - _AOStrength: 1
+    - _BumpScale: 0
+    - _Cull: 2
     - _Cutoff: 0.5
+    - _Detail: 0.25
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
+    - _Fill: 0.1
     - _GlossMapScale: 1
     - _Glossiness: 0.18
     - _GlossyReflections: 1
+    - _Lift: 0.1
+    - _Macro: 0
     - _Metallic: 0
     - _Mode: 0
+    - _NightOnly: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _Puddles: 0
+    - _Rim: 0.1
+    - _Sat: 1.12
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _UVSec: 0
+    - _WetResponse: 1
+    - _Wetness: 0
     - _ZWrite: 1
     m_Colors:
     - _Color: {r: 0.86, g: 0.47, b: 0.53, a: 1}
+    - _CozyColor: {r: 1, g: 1, b: 1, a: 0}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

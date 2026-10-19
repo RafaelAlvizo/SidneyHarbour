@@ -1,0 +1,626 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 786a1c32b7e520b41ab168eeb5a990d7, type: 3}
+  m_Name: SidCharacterCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SidneyHarbor.Game.SidCharacterCatalog
+  entries:
+  - id: hero_explorer
+    displayName: Alex
+    fullName: Alex
+    role: Coastal explorer
+    group: Explorers
+    resource: 
+    portrait: Portraits/hero_explorer
+    hipsHeight: 0.458
+    height: 1.422
+    radius: 0.389
+    groundOffset: 0.026
+    ok: 1
+    reason: built into the Player
+  - id: maggie
+    displayName: Maggie
+    fullName: Margaret Holloway
+    role: Owner of Needle & Thread
+    group: Neighbours
+    resource: PlayerModels/maggie
+    portrait: Portraits/maggie
+    hipsHeight: 0.439
+    height: 1.357
+    radius: 0.429
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: rosa
+    displayName: Rosa
+    fullName: Rosa Delgado
+    role: Baker at Beacon Bakery
+    group: Neighbours
+    resource: PlayerModels/rosa
+    portrait: Portraits/rosa
+    hipsHeight: 0.439
+    height: 1.521
+    radius: 0.42
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: evelyn
+    displayName: Evelyn
+    fullName: Evelyn Park
+    role: Florist at Seaside Florist
+    group: Neighbours
+    resource: PlayerModels/evelyn
+    portrait: Portraits/evelyn
+    hipsHeight: 0.439
+    height: 1.539
+    radius: 0.44
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: nora
+    displayName: Nora
+    fullName: Nora Whitfield
+    role: Community organiser
+    group: Neighbours
+    resource: PlayerModels/nora
+    portrait: Portraits/nora
+    hipsHeight: 0.439
+    height: 1.435
+    radius: 0.475
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: hal
+    displayName: Hal
+    fullName: Harold Brennan
+    role: Retired fisherman
+    group: Neighbours
+    resource: PlayerModels/hal
+    portrait: Portraits/hal
+    hipsHeight: 0.439
+    height: 1.404
+    radius: 0.541
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: daniel
+    displayName: Daniel
+    fullName: Daniel Okafor
+    role: Bookseller at Sidney Booktown
+    group: Neighbours
+    resource: PlayerModels/daniel
+    portrait: Portraits/daniel
+    hipsHeight: 0.439
+    height: 1.426
+    radius: 0.419
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: june
+    displayName: June
+    fullName: June Tanaka
+    role: Watercolour painter
+    group: Neighbours
+    resource: PlayerModels/june
+    portrait: Portraits/june
+    hipsHeight: 0.439
+    height: 1.412
+    radius: 0.518
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: bea
+    displayName: Bea
+    fullName: Beatrice Lindqvist
+    role: Postmistress
+    group: Neighbours
+    resource: PlayerModels/bea
+    portrait: Portraits/bea
+    hipsHeight: 0.439
+    height: 1.413
+    radius: 0.443
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: priya
+    displayName: Priya
+    fullName: Priya Sharma
+    role: Owner of Woods & Co.
+    group: Neighbours
+    resource: PlayerModels/priya
+    portrait: Portraits/priya
+    hipsHeight: 0.439
+    height: 1.357
+    radius: 0.429
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: tom
+    displayName: Tom
+    fullName: Tom Fletcher
+    role: Grocer at Fresh Market
+    group: Neighbours
+    resource: PlayerModels/tom
+    portrait: Portraits/tom
+    hipsHeight: 0.439
+    height: 1.407
+    radius: 0.438
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: grace
+    displayName: Grace
+    fullName: Grace Mitchell
+    role: Owner of Coastal Threads
+    group: Neighbours
+    resource: PlayerModels/grace
+    portrait: Portraits/grace
+    hipsHeight: 0.439
+    height: 1.435
+    radius: 0.449
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: walter
+    displayName: Walter
+    fullName: Walter Ames
+    role: Beacon Park regular
+    group: Neighbours
+    resource: PlayerModels/walter
+    portrait: Portraits/walter
+    hipsHeight: 0.439
+    height: 1.403
+    radius: 0.567
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: poppy
+    displayName: Poppy
+    fullName: Poppy Bennett
+    role: Cafe regular and coffee enthusiast
+    group: Neighbours
+    resource: PlayerModels/poppy
+    portrait: Portraits/poppy
+    hipsHeight: 0.425
+    height: 1.484
+    radius: 0.388
+    groundOffset: 0.009
+    ok: 1
+    reason: 
+  - id: hazel
+    displayName: Hazel
+    fullName: Hazel Green
+    role: Neighbourhood gardener
+    group: Neighbours
+    resource: PlayerModels/hazel
+    portrait: Portraits/hazel
+    hipsHeight: 0.405
+    height: 1.429
+    radius: 0.363
+    groundOffset: 0.028
+    ok: 1
+    reason: 
+  - id: finn
+    displayName: Finn
+    fullName: Finn Brooks
+    role: Young harbour explorer
+    group: Neighbours
+    resource: PlayerModels/finn
+    portrait: Portraits/finn
+    hipsHeight: 0.369
+    height: 1.313
+    radius: 0.421
+    groundOffset: 0.028
+    ok: 1
+    reason: 
+  - id: cedar
+    displayName: Cedar
+    fullName: Cedar Wells
+    role: Craftsman and repair enthusiast
+    group: Neighbours
+    resource: PlayerModels/cedar
+    portrait: Portraits/cedar
+    hipsHeight: 0.443
+    height: 1.521
+    radius: 0.4
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_0
+    displayName: Oliver
+    fullName: Oliver
+    role: Sky-blue shirt, a smart vest and a proud moustache
+    group: Townsfolk
+    resource: PlayerModels/folk_0
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.362
+    radius: 0.383
+    groundOffset: 0.041
+    ok: 1
+    reason: 
+  - id: folk_1
+    displayName: Arthur
+    fullName: Arthur
+    role: Tangerine tee, overall shorts and round glasses
+    group: Townsfolk
+    resource: PlayerModels/folk_1
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.439
+    radius: 0.439
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_2
+    displayName: Clara
+    fullName: Clara
+    role: Cream blouse and a swishy skirt
+    group: Townsfolk
+    resource: PlayerModels/folk_2
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.357
+    radius: 0.429
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_3
+    displayName: Dot
+    fullName: Dot
+    role: Straw hat, a buttercup top and reading glasses
+    group: Townsfolk
+    resource: PlayerModels/folk_3
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.403
+    radius: 0.535
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_4
+    displayName: Edith
+    fullName: Edith
+    role: A sunny dress under a cosy cardigan
+    group: Townsfolk
+    resource: PlayerModels/folk_4
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.435
+    radius: 0.449
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_5
+    displayName: Mabel
+    fullName: Mabel
+    role: Lilac top, rolled trousers and a light jacket
+    group: Townsfolk
+    resource: PlayerModels/folk_5
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.539
+    radius: 0.44
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_6
+    displayName: Sam
+    fullName: Sam
+    role: Cream tee, cargo trousers and specs
+    group: Townsfolk
+    resource: PlayerModels/folk_6
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.426
+    radius: 0.419
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_7
+    displayName: Lucy
+    fullName: Lucy
+    role: Rose-pink top and bouncy pigtails
+    group: Townsfolk
+    resource: PlayerModels/folk_7
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.36
+    radius: 0.468
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_8
+    displayName: Ivy
+    fullName: Ivy
+    role: A lilac sundress
+    group: Townsfolk
+    resource: PlayerModels/folk_8
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.435
+    radius: 0.475
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_9
+    displayName: Ben
+    fullName: Ben
+    role: Sky-blue shirt and a weekend jacket
+    group: Townsfolk
+    resource: PlayerModels/folk_9
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.333
+    radius: 0.384
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_10
+    displayName: George
+    fullName: George
+    role: Sky-blue shirt and a harbour jacket
+    group: Townsfolk
+    resource: PlayerModels/folk_10
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.426
+    radius: 0.419
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_11
+    displayName: Willow
+    fullName: Willow
+    role: Beanie, a sage top and a vest
+    group: Townsfolk
+    resource: PlayerModels/folk_11
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.4
+    radius: 0.468
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_12
+    displayName: Pip
+    fullName: Pip
+    role: Rose-pink top and a baker's apron
+    group: Townsfolk
+    resource: PlayerModels/folk_12
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.521
+    radius: 0.42
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_13
+    displayName: Nell
+    fullName: Nell
+    role: Cornflower top and a summer skirt
+    group: Townsfolk
+    resource: PlayerModels/folk_13
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.521
+    radius: 0.42
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_14
+    displayName: Margot
+    fullName: Margot
+    role: Beret, a rose dress and a jacket
+    group: Townsfolk
+    resource: PlayerModels/folk_14
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.413
+    radius: 0.518
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_15
+    displayName: Agnes
+    fullName: Agnes
+    role: Teal top with a garden apron
+    group: Townsfolk
+    resource: PlayerModels/folk_15
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.435
+    radius: 0.449
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_16
+    displayName: Theo
+    fullName: Theo
+    role: Peach tee and summer shorts
+    group: Townsfolk
+    resource: PlayerModels/folk_16
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.426
+    radius: 0.419
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_17
+    displayName: Jamie
+    fullName: Jamie
+    role: Buttercup tee and easy trousers
+    group: Townsfolk
+    resource: PlayerModels/folk_17
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.436
+    radius: 0.438
+    groundOffset: 0.041
+    ok: 1
+    reason: 
+  - id: folk_18
+    displayName: Frank
+    fullName: Frank
+    role: Lilac shirt, a workshop apron and glasses
+    group: Townsfolk
+    resource: PlayerModels/folk_18
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.426
+    radius: 0.419
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: folk_19
+    displayName: Callum
+    fullName: Callum
+    role: Lilac shirt, cargo trousers and a trim beard
+    group: Townsfolk
+    resource: PlayerModels/folk_19
+    portrait: 
+    hipsHeight: 0.439
+    height: 1.333
+    radius: 0.383
+    groundOffset: 0.011
+    ok: 1
+    reason: 
+  - id: hero_boy
+    displayName: Leo
+    fullName: Leo
+    role: 
+    group: Explorers
+    resource: 
+    portrait: Portraits/hero_boy
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Leo and Mia are retired from play in Update 2.0 (their assets are kept as they are)
+  - id: hero_girl
+    displayName: Mia
+    fullName: Mia
+    role: 
+    group: Explorers
+    resource: 
+    portrait: Portraits/hero_girl
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Leo and Mia are retired from play in Update 2.0 (their assets are kept as they are)
+  - id: ResidentFemale
+    displayName: ResidentFemale
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: ResidentFemale2
+    displayName: ResidentFemale2
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: ResidentFemale3
+    displayName: ResidentFemale3
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: ResidentMale
+    displayName: ResidentMale
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: ResidentMale2
+    displayName: ResidentMale2
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: ResidentMale3
+    displayName: ResidentMale3
+    fullName: 
+    role: 
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: Generic rig with baked clips (re-import it as Humanoid and give it a SidCharacter prefab to wear it)
+  - id: buddy
+    displayName: Buddy
+    fullName: Buddy
+    role: A visitor to Sidney
+    group: Visitors
+    resource: 
+    portrait: 
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: 'an animal or prop: no SidCharacter'
+  - id: player
+    displayName: You
+    fullName: You
+    role: A visitor to Sidney
+    group: Visitors
+    resource: 
+    portrait: Portraits/player
+    hipsHeight: 0
+    height: 0
+    radius: 0
+    groundOffset: 0
+    ok: 0
+    reason: the tintable base body (six hairstyles, tinted materials) only works through SidLooks.Apply

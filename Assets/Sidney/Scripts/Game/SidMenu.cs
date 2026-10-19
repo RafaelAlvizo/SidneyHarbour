@@ -211,7 +211,8 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Unstuck me · back to my cottage", () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
+            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : "my cottage";
+            SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);

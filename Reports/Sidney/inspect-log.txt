@@ -1,5 +1,5 @@
-posed 173 humanoids with Walk_Loop at 1
-posed 173 humanoids with Walk_Loop at 1
-shot pose-front
-shot pose-side
+shot gate_P1
+shot gate_P3
+shot gate_P4
+shot gate_P7
 OK

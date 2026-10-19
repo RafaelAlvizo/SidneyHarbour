@@ -10,8 +10,8 @@ Shader "Sidney/PlotHighlight"
 {
     Properties
     {
-        _Color ("Fill", Color) = (0.45, 0.86, 0.58, 0.13)
-        _EdgeColor ("Edge glow", Color) = (0.72, 1.0, 0.80, 0.9)
+        _Color ("Fill", Color) = (0.30, 0.92, 0.70, 0.30)
+        _EdgeColor ("Edge glow", Color) = (0.86, 1.0, 0.93, 1.0)
         _EdgeWidth ("Edge band (m)", Float) = 0.35
         _Fade ("Fade", Range(0, 1)) = 1
         _Mode ("Mode (0 plot, 1 ghost)", Float) = 0

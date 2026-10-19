@@ -1,108 +1,3 @@
-materials 211
-clips 51: SH_Wave,SH_Point,SH_Clap,SH_Cast,Interact,Jump_Start,Pistol_Aim_Neutral,Hit_Chest,Sitting_Exit,Swim_Idle_Loop,Punch_Cross,Pistol_Shoot,PickUp_Table,Push_Loop,Roll,Death01,Fixing_Kneeling,Spell_Simple_Idle_Loop,Crouch_Fwd_Loop,Sitting_Talking_Loop,Jump_Land,A_TPose,Swim_Fwd_Loop,Walk_Formal_Loop,Idle_Talking_Loop,Sitting_Enter,Idle_Loop,Sword_Idle,Dance_Loop,Jog_Fwd_Loop,Hit_Head,Crouch_Idle_Loop,Idle_Torch_Loop,Punch_Jab,Walk_Loop,Sitting_Idle_Loop,Driving_Loop,Spell_Simple_Enter,Spell_Simple_Shoot,Pistol_Aim_Down,Sprint_Loop,Pistol_Idle_Loop,Spell_Simple_Exit,Pistol_Reload,Jump_Loop,Pistol_Aim_Up,Sword_Attack,SH_Bow,SH_Cheer,SH_Shrug,SH_Stretch
-blink bea/bea_Mesh: 2454 eye vertices
-blink bea/bea_Mesh_LOD1: 632 eye vertices
-prefab bea human=True
-blink daniel/daniel_Mesh: 2171 eye vertices
-blink daniel/daniel_Mesh_LOD1: 560 eye vertices
-prefab daniel human=True
-blink evelyn/evelyn_Mesh: 2454 eye vertices
-blink evelyn/evelyn_Mesh_LOD1: 632 eye vertices
-prefab evelyn human=True
-blink folk_0/folk_0_Mesh: 2171 eye vertices
-blink folk_0/folk_0_Mesh_LOD1: 560 eye vertices
-prefab folk_0 human=True
-blink folk_1/folk_1_Mesh: 2167 eye vertices
-blink folk_1/folk_1_Mesh_LOD1: 560 eye vertices
-prefab folk_1 human=True
-blink folk_10/folk_10_Mesh: 2167 eye vertices
-blink folk_10/folk_10_Mesh_LOD1: 560 eye vertices
-prefab folk_10 human=True
-blink folk_11/folk_11_Mesh: 2454 eye vertices
-blink folk_11/folk_11_Mesh_LOD1: 632 eye vertices
-prefab folk_11 human=True
-blink folk_12/folk_12_Mesh: 2454 eye vertices
-blink folk_12/folk_12_Mesh_LOD1: 632 eye vertices
-prefab folk_12 human=True
-blink folk_13/folk_13_Mesh: 2454 eye vertices
-blink folk_13/folk_13_Mesh_LOD1: 632 eye vertices
-prefab folk_13 human=True
-blink folk_14/folk_14_Mesh: 2454 eye vertices
-blink folk_14/folk_14_Mesh_LOD1: 632 eye vertices
-prefab folk_14 human=True
-blink folk_15/folk_15_Mesh: 2454 eye vertices
-blink folk_15/folk_15_Mesh_LOD1: 632 eye vertices
-prefab folk_15 human=True
-blink folk_16/folk_16_Mesh: 2171 eye vertices
-blink folk_16/folk_16_Mesh_LOD1: 560 eye vertices
-prefab folk_16 human=True
-blink folk_17/folk_17_Mesh: 2171 eye vertices
-blink folk_17/folk_17_Mesh_LOD1: 560 eye vertices
-prefab folk_17 human=True
-blink folk_18/folk_18_Mesh: 2167 eye vertices
-blink folk_18/folk_18_Mesh_LOD1: 560 eye vertices
-prefab folk_18 human=True
-blink folk_19/folk_19_Mesh: 2171 eye vertices
-blink folk_19/folk_19_Mesh_LOD1: 560 eye vertices
-prefab folk_19 human=True
-blink folk_2/folk_2_Mesh: 2454 eye vertices
-blink folk_2/folk_2_Mesh_LOD1: 632 eye vertices
-prefab folk_2 human=True
-blink folk_3/folk_3_Mesh: 2454 eye vertices
-blink folk_3/folk_3_Mesh_LOD1: 632 eye vertices
-prefab folk_3 human=True
-blink folk_4/folk_4_Mesh: 2454 eye vertices
-blink folk_4/folk_4_Mesh_LOD1: 632 eye vertices
-prefab folk_4 human=True
-blink folk_5/folk_5_Mesh: 2454 eye vertices
-blink folk_5/folk_5_Mesh_LOD1: 632 eye vertices
-prefab folk_5 human=True
-blink folk_6/folk_6_Mesh: 2171 eye vertices
-blink folk_6/folk_6_Mesh_LOD1: 560 eye vertices
-prefab folk_6 human=True
-blink folk_7/folk_7_Mesh: 2454 eye vertices
-blink folk_7/folk_7_Mesh_LOD1: 632 eye vertices
-prefab folk_7 human=True
-blink folk_8/folk_8_Mesh: 2454 eye vertices
-blink folk_8/folk_8_Mesh_LOD1: 632 eye vertices
-prefab folk_8 human=True
-blink folk_9/folk_9_Mesh: 2171 eye vertices
-blink folk_9/folk_9_Mesh_LOD1: 560 eye vertices
-prefab folk_9 human=True
-blink grace/grace_Mesh: 2454 eye vertices
-blink grace/grace_Mesh_LOD1: 632 eye vertices
-prefab grace human=True
-blink hal/hal_Mesh: 2167 eye vertices
-blink hal/hal_Mesh_LOD1: 560 eye vertices
-prefab hal human=True
-blink hero_boy/hero_boy_Mesh: 2171 eye vertices
-prefab hero_boy human=True
-blink hero_girl/hero_girl_Mesh: 2454 eye vertices
-prefab hero_girl human=True
-blink june/june_Mesh: 2454 eye vertices
-blink june/june_Mesh_LOD1: 632 eye vertices
-prefab june human=True
-blink maggie/maggie_Mesh: 2454 eye vertices
-blink maggie/maggie_Mesh_LOD1: 632 eye vertices
-prefab maggie human=True
-blink nora/nora_Mesh: 2454 eye vertices
-blink nora/nora_Mesh_LOD1: 632 eye vertices
-prefab nora human=True
-blink player/player_Mesh: 2454 eye vertices
-prefab player human=True
-blink priya/priya_Mesh: 2454 eye vertices
-blink priya/priya_Mesh_LOD1: 632 eye vertices
-prefab priya human=True
-blink rosa/rosa_Mesh: 2454 eye vertices
-blink rosa/rosa_Mesh_LOD1: 632 eye vertices
-prefab rosa human=True
-blink tom/tom_Mesh: 2171 eye vertices
-blink tom/tom_Mesh_LOD1: 560 eye vertices
-prefab tom human=True
-blink walter/walter_Mesh: 2167 eye vertices
-blink walter/walter_Mesh_LOD1: 560 eye vertices
-prefab walter human=True
-studio renders done
 seats 282
 missing npc prefab poppy
 missing npc prefab hazel
@@ -114,20 +9,22 @@ cozy far 368 hills 21
 cozy bunting spans 12
 cozy string light bulbs 585
 cozy player car at (-121.50, 0.06, -84.20)
-cozy title stage at (-9.00, 0.15, -98.00) heroes 3
+cozy title stage at (-9.00, 0.15, -98.00) heroes 1
 cozy townsfolk 100 spots 258
 surface roundabout: island r4.6, ring road to r10.6
 surface lane lines on 41 street legs
 surface surface meshes 155 quads 1132
-rebuild replaced old buildings: 119/119 (cut 207906 tris, clipped 424 at lot edges, kept 22504, colliders removed 199)
-rebuild street furniture: moved off roads 1, removed 7, benches turned 81
+rebuild lot at (-1.0, 9.0, 100.0) kept as it is: it runs 8.0 m into the old building at (7.0, 7.4, 112.0), which stays
+rebuild replaced old buildings: 118/118 (cut 187815 tris, clipped 7278 at lot edges, kept 34525, protected 1216, colliders removed 198); 38 sized down so their eaves stay clear of their neighbours
+rebuild separated kit buildings: 249 checked, 54 narrowed; 0 overlaps left (would need more than 15%)
+rebuild street furniture: moved off roads 1, removed 7, benches turned 83
 polish music notes material Particles/Standard Unlit
-polish collision: old blocks 16 mesh colliders, kit buildings 250, props 532
-polish front paths: 251 kept clear, removed 94, flower beds split 123
+polish collision: old blocks 16 mesh colliders, kit buildings 249, props 532
+polish front paths: 250 kept clear, removed 92, flower beds split 123
 polish cottage: porch furnished, garden path lined, 6 pictures, ceiling at 2.7 m
 polish taxi stand Taxi stand park: no clear pavement spot, left at (-29.51, 0.18, 39.43)
 polish taxi stands placed on the pavement: 7
-polish beach: settled 286 driftwood / rocks, removed 12 (boats on land, logs out at sea)
+polish beach: settled 288 driftwood / rocks, removed 12 (boats on land, logs out at sea)
 polish storefront books: glass area 19.47, fascia True
 polish storefront cafe: glass area 28.14, fascia True
 polish storefront supplies: glass area 22.36, fascia True
@@ -135,26 +32,113 @@ polish storefront furniture: glass area 21.21, fascia True
 polish storefront market: glass area 19.47, fascia True
 polish storefront flowers: glass area 28.14, fascia True
 polish storefront wardrobe: glass area 17.45, fascia True
-polish storefronts: 42 glass triangles replaced, 14 unreadable sign triangles replaced
+polish storefronts: 58 glass triangles replaced, 14 unreadable sign triangles replaced
 polish shops behind doors: 7 (window displays + closed doors at street level)
-polish new shop Golden Lantern Kitchen in cozy_shoprow_2 at (-82, 0, 13)
+polish new shop Golden Lantern Kitchen in cozy_shop_10 at (-82, 0, 13)
 polish new shop Harbour Homes Realty in cozy_shoprow_4 at (-50, 0, 13)
-polish new shop Saanich Motors in cozy_shoprow_3 at (-179, 0, 13)
-polish apartments: 15 enterable blocks (lobby + roof garden), 30 residents on the roofs
-polish benches nudged clear of lamp posts / trunks: 4
+polish new shop Saanich Motors in cozy_shoprow_2 at (-179, 0, 13)
+polish apartments: 14 enterable blocks (lobby + roof garden), 28 residents on the roofs
+polish benches nudged clear of lamp posts / trunks: 3
 polish cottage seat heights: furn_armchair 0.54, furn_armchair_mustard 0.54, furn_bench 0.50, furn_chair 0.51, furn_chair_sage 0.51, furn_garden_bench 0.44, furn_rocking_chair 0.57, furn_sofa 0.52, furn_sofa_navy 0.52
-polish seat heights measured: 266
-polish culling: 1220 prop LOD groups, 58 objects on the Detail layer
-Solid architectural surfaces: 54 renderers, 31 opaque materials; front/back lighting and shadows enabled.
-Placement checked 1052; grounded 240; moved clear of roads/doors/solids 152; review 0.
-navmesh sources 2464 in 4.3s, triangles 36247, probe points on mesh 4/4
+polish seat heights measured: 258
+polish culling: 1225 prop LOD groups, 58 objects on the Detail layer
+repaired Buildings_0_0: 18360 tris, 6556 open edges (14984 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 14506 back faces
+Placement checked 1055; grounded 293; moved clear of roads/doors/solids 154; review 0.
+repaired Details_0_0: 2640 tris, 1920 open edges (1920 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1920 back faces
+repaired Ground_0_0: 214 tris, 284 open edges (214 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 50 back faces
+repaired Details_0_1: 1112 tris, 8 open edges (12 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 12 back faces
+repaired Details_0_-1: 596 tris, 88 open edges (92 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 92 back faces
+repaired Ground_0_-1: 896 tris, 778 open edges (774 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 772 back faces
+repaired Buildings_-1_0: 4222 tris, 1355 open edges (3414 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3382 back faces
+repaired Ground_-1_0: 7750 tris, 4060 open edges (5338 tris in open sheets), 24 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 24 duplicate faces, added 4562 back faces
+repaired Details_1_-1: 1308 tris, 96 open edges (96 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 96 back faces
+repaired Ground_1_-1: 470 tris, 416 open edges (416 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 416 back faces
+repaired Buildings_-1_1: 3110 tris, 1173 open edges (2398 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 2360 back faces
+repaired Details_-1_1: 112 tris, 16 open edges (16 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 16 back faces
+repaired Ground_-1_1: 6642 tris, 2814 open edges (3438 tris in open sheets), 12 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 12 duplicate faces, added 2918 back faces
+repaired Buildings_-1_-1: 6252 tris, 2380 open edges (5140 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 5074 back faces
+repaired Details_-1_-1: 1536 tris, 72 open edges (192 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 192 back faces
+repaired Ground_-1_-1: 4416 tris, 2436 open edges (3336 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3024 back faces
+repaired Buildings_-1_-2: 132 tris, 88 open edges (84 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 84 back faces
+repaired Details_-1_-2: 1052 tris, 16 open edges (320 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 320 back faces
+repaired Ground_-1_-2: 5680 tris, 2579 open edges (3412 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3056 back faces
+repaired Details_-1_-3: 116 tris, 16 open edges (32 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 32 back faces
+repaired Ground_-1_-3: 42 tris, 35 open edges (42 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 12 back faces
+repaired Buildings_-2_0: 1939 tris, 793 open edges (1655 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1637 back faces
+repaired Ground_-2_0: 9448 tris, 5232 open edges (6556 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5828 back faces
+repaired Buildings_-2_1: 272 tris, 116 open edges (128 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 128 back faces
+repaired Ground_-2_1: 11044 tris, 5402 open edges (6640 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5826 back faces
+repaired Buildings_-2_-1: 1623 tris, 792 open edges (1339 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1323 back faces
+repaired Ground_-2_-1: 9782 tris, 5638 open edges (7694 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 7238 back faces
+repaired Buildings_-2_-2: 252 tris, 172 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
+repaired Ground_-2_-2: 9458 tris, 3818 open edges (4910 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4420 back faces
+repaired Buildings_-3_0: 180 tris, 166 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
+repaired Ground_-3_0: 4218 tris, 1906 open edges (2034 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 1538 back faces
+repaired Buildings_-3_1: 252 tris, 172 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
+repaired Ground_-3_1: 10964 tris, 4876 open edges (6476 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5970 back faces
+repaired Buildings_-3_-1: 92 tris, 74 open edges (68 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 68 back faces
+repaired Ground_-3_-1: 5148 tris, 2796 open edges (3516 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3098 back faces
+repaired Buildings_-3_-2: 290 tris, 224 open edges (218 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 218 back faces
+repaired Ground_-3_-2: 9820 tris, 3726 open edges (4948 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4538 back faces
+repaired Buildings_-4_0: 20 tris, 28 open edges (20 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 20 back faces
+repaired Ground_-4_0: 506 tris, 228 open edges (134 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 20 back faces
+repaired Buildings_-4_1: 24 tris, 28 open edges (24 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 24 back faces
+repaired Ground_-4_1: 2500 tris, 1254 open edges (1684 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1574 back faces
+repaired Ground_-4_-1: 182 tris, 60 open edges (50 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 18 back faces
+repaired Buildings_-4_-2: 112 tris, 60 open edges (64 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 64 back faces
+repaired Ground_-4_-2: 2712 tris, 1262 open edges (1704 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1594 back faces
+Architecture repair: 44 meshes; 324 coincident duplicates removed; 88508 back faces added to open sheets (96260 open-sheet triangles seen); materials keep Cull Back.
+kit cozy_cottage_6: removed 16 coincident duplicate faces (6237 tris, 0 open edges (0 tris in open sheets), 16 same-facing coincident, 14 opposite pairs, 0 coincident across materials)
+kit cozy_cottage_2: removed 24 coincident duplicate faces (7271 tris, 0 open edges (0 tris in open sheets), 24 same-facing coincident, 12 opposite pairs, 0 coincident across materials)
+kit cozy_house_1: removed 24 coincident duplicate faces (7830 tris, 0 open edges (0 tris in open sheets), 24 same-facing coincident, 10 opposite pairs, 0 coincident across materials)
+Kit repair: 3 meshes de-duplicated on 39 instances; balcony glass one-sided on 14 renderers.
+Foliage markers: 1923 trees, shrubs and hedges (1923 renderers); buildings, planters and lamp baskets are never faded.
+collision cozy_apartment_2: 13120 of 18528 triangles (flower boxes and lantern glass left out)
+collision cozy_house_8: 5569 of 6313 triangles (flower boxes and lantern glass left out)
+collision cozy_house_1: 6906 of 7830 triangles (flower boxes and lantern glass left out)
+collision cozy_house_3: 5929 of 6833 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_6: 5165 of 6237 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_5: 6275 of 7219 triangles (flower boxes and lantern glass left out)
+collision cozy_house_4: 5815 of 6319 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_8: 5189 of 5793 triangles (flower boxes and lantern glass left out)
+collision cozy_house_2: 6443 of 7387 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_9: 4905 of 5509 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_1: 6299 of 7243 triangles (flower boxes and lantern glass left out)
+collision cozy_house_6: 6747 of 7691 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_0: 4905 of 5509 triangles (flower boxes and lantern glass left out)
+collision cozy_house_5: 6366 of 7230 triangles (flower boxes and lantern glass left out)
+collision cozy_apartment_1: 12364 of 19184 triangles (flower boxes and lantern glass left out)
+collision cozy_house_7: 5969 of 7033 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_0: 6834 of 7678 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_7: 4825 of 5569 triangles (flower boxes and lantern glass left out)
+collision cozy_shoprow_4: 8660 of 9824 triangles (flower boxes and lantern glass left out)
+collision cozy_apartment_0: 10007 of 15355 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_3: 7082 of 8046 triangles (flower boxes and lantern glass left out)
+collision cozy_shoprow_2: 7361 of 8025 triangles (flower boxes and lantern glass left out)
+collision cozy_shoprow_1: 5760 of 6444 triangles (flower boxes and lantern glass left out)
+collision cozy_shoprow_5: 6433 of 7137 triangles (flower boxes and lantern glass left out)
+collision cozy_shoprow_3: 7715 of 8319 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_10: 5536 of 6060 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_2: 6367 of 7271 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_4: 5093 of 5697 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_9: 6297 of 7181 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_1: 5053 of 5797 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_3: 5069 of 5673 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_11: 5689 of 6213 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_2: 5113 of 5637 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_6: 6698 of 7662 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_5: 8161 of 8825 triangles (flower boxes and lantern glass left out)
+collision cozy_shop_8: 5301 of 5825 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_7: 4793 of 5397 triangles (flower boxes and lantern glass left out)
+collision cozy_cottage_4: 5525 of 6469 triangles (flower boxes and lantern glass left out)
+navmesh sources 2459 in 5.3s, triangles 36233, probe points on mesh 4/4
 streets boats at sea 30 of 30
 streets cleared from roads 1
 streets zebra crossings 82
 streets traffic lights: junctions 20 poles 72
 streets mountains 3 rings, islands 4 with 104 firs
-streets garden dressing: yard pieces 198, rooftop gardens 0 (0 pieces)
-streets meadow tufts 15952 in 51 meshes
+streets garden dressing: yard pieces 201, rooftop gardens 0 (0 pieces)
+streets meadow tufts 15871 in 51 meshes
 streets butterfly clouds 36 petal showers 24
 streets road blockers 123
 stride maggie walk 0.40 m/s, jog 2.25 m/s

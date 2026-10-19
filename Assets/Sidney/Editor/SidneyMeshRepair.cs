@@ -169,6 +169,48 @@ namespace SidneyHarbor.EditorTools
             }
         }
 
+        /// <summary>Triangles whose back is already modelled: a coplanar (within 2 mm), opposite-facing triangle overlaps
+        /// them.  Planes are hashed by quantised normal and offset; overlap is tested in the plane.</summary>
+        static bool[] Backed(Topo topo, Vector3[] v)
+        {
+            int T = topo.Count; var res = new bool[T]; var n = new Vector3[T]; var d = new float[T];
+            var map = new Dictionary<(int, int, int, int), List<int>>();
+            (int, int, int, int) Key(Vector3 nn, float dd, int dk) => (Mathf.RoundToInt(nn.x * 40), Mathf.RoundToInt(nn.y * 40), Mathf.RoundToInt(nn.z * 40), Mathf.RoundToInt(dd / 0.002f) + dk);
+            for (int t = 0; t < T; t++)
+            {
+                Vector3 a = v[topo.tris[t * 3]], b = v[topo.tris[t * 3 + 1]], c = v[topo.tris[t * 3 + 2]];
+                var cr = Vector3.Cross(b - a, c - a); if (cr.sqrMagnitude < 1e-12f) continue;
+                n[t] = cr.normalized; d[t] = Vector3.Dot(n[t], a);
+                var k = Key(n[t], d[t], 0); if (!map.TryGetValue(k, out var l)) map[k] = l = new List<int>(); l.Add(t);
+            }
+            // 2D point-in-triangle in the plane of normal nn
+            bool Inside(Vector3 p, int u, Vector3 nn)
+            {
+                Vector3 a = v[topo.tris[u * 3]], b = v[topo.tris[u * 3 + 1]], c = v[topo.tris[u * 3 + 2]];
+                float s0 = Vector3.Dot(Vector3.Cross(b - a, p - a), nn), s1 = Vector3.Dot(Vector3.Cross(c - b, p - b), nn), s2 = Vector3.Dot(Vector3.Cross(a - c, p - c), nn);
+                return (s0 >= -1e-7f && s1 >= -1e-7f && s2 >= -1e-7f) || (s0 <= 1e-7f && s1 <= 1e-7f && s2 <= 1e-7f);
+            }
+            for (int t = 0; t < T; t++)
+            {
+                if (n[t] == Vector3.zero) continue;
+                Vector3 a = v[topo.tris[t * 3]], b = v[topo.tris[t * 3 + 1]], c = v[topo.tris[t * 3 + 2]], cen = (a + b + c) / 3f;
+                for (int nx = -1; nx <= 1 && !res[t]; nx++)
+                    for (int dk = -1; dk <= 1 && !res[t]; dk++)
+                    {
+                        var kk = Key(-n[t], -d[t], dk); kk.Item1 += nx;
+                        if (!map.TryGetValue(kk, out var l)) continue;
+                        foreach (int u in l)
+                        {
+                            if (Vector3.Dot(n[u], n[t]) > -0.98f || Mathf.Abs(Vector3.Dot(n[t], v[topo.tris[u * 3]]) - d[t]) > 0.002f) continue;
+                            // overlap: either centroid inside the other, or any corner of u inside t
+                            var cu = (v[topo.tris[u * 3]] + v[topo.tris[u * 3 + 1]] + v[topo.tris[u * 3 + 2]]) / 3f;
+                            if (Inside(cen, u, n[t]) || Inside(cu, t, n[t])) { res[t] = true; break; }
+                        }
+                    }
+            }
+            return res;
+        }
+
         // ------------------------------------------------------------------ repairs
         /// <summary>A repaired copy of <paramref name="src"/>, or null when nothing needed changing.
         /// dedupe: drop same-facing duplicates. backface(submesh): give open sheets of that submesh a reversed copy 1 mm
@@ -186,8 +228,12 @@ namespace SidneyHarbor.EditorTools
             {
                 var comp = Components(topo, out int nc); var open = new bool[nc];
                 foreach (var l in topo.edges.Values) if (l.Count == 1) { before.openEdges++; open[comp[l[0]]] = true; }
+                // a sheet whose other side is already modelled (a coplanar, opposite-facing triangle of any material,
+                // triangulated differently, so it shares no corners) needs no copy: one 1 mm in front of that face would
+                // win the depth test and show the wrong material
+                var backed = Backed(topo, v);
                 for (int t = 0; t < topo.Count; t++)
-                    if (open[comp[t]]) { before.openTris++; if (!drop[t] && backface(topo.sub[t])) { copy[t] = true; added++; } }
+                    if (open[comp[t]]) { before.openTris++; if (!drop[t] && !backed[t] && backface(topo.sub[t])) { copy[t] = true; added++; } }
             }
             if (removed == 0 && added == 0) return null;
             var dst = UnityEngine.Object.Instantiate(src); dst.name = src.name + "_repaired";
@@ -354,6 +400,19 @@ namespace SidneyHarbor.EditorTools
                     var k2 = (w, new Vector3Int(Mathf.RoundToInt(nrm.x * 512), Mathf.RoundToInt(nrm.y * 512), Mathf.RoundToInt(nrm.z * 512)));
                     if (!key.TryGetValue(k2, out int j)) { j = pv.Count; key[k2] = j; pv.Add(v[i]); pn.Add(nrm); }
                     subs[topo.sub[t]].Add(j);
+                }
+            }
+            // a sliver at a seam can collect corner normals from bigger neighbours that bend the other way: give any
+            // triangle whose corners disagree with its winding its own flat normal (lighting only; winding is already right)
+            for (int s = 0; s < subs.Length; s++)
+            {
+                var l = subs[s];
+                for (int i = 0; i + 2 < l.Count; i += 3)
+                {
+                    var f = Vector3.Cross(pv[l[i + 1]] - pv[l[i]], pv[l[i + 2]] - pv[l[i]]);
+                    if (f.sqrMagnitude <= 1e-12f || Vector3.Dot(f, pn[l[i]] + pn[l[i + 1]] + pn[l[i + 2]]) >= 0) continue;
+                    var flat = f.normalized;
+                    for (int k = 0; k < 3; k++) { pv.Add(pv[l[i + k]]); pn.Add(flat); l[i + k] = pv.Count - 1; }
                 }
             }
             var dst = new Mesh { name = src.name + "_oriented", indexFormat = pv.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };

@@ -17,6 +17,7 @@ namespace SidneyHarbor.Game
         public List<string> roomNames = new List<string>();
         public List<SidWallSeg> walls = new List<SidWallSeg>();
         public List<Rect> keepClear = new List<Rect>();    // nothing may stand here (doorways, paths)
+        public List<Bounds> overhead = new List<Bounds>(); // things hanging below the ceiling (pendant shades, beams): tall pieces may not stand under them
         public Transform arrive;                           // just inside the front door, facing in
         public Transform exitDoor;                         // the Door interactable that leads outside
         public List<Renderer> ceilingRenderers = new List<Renderer>();

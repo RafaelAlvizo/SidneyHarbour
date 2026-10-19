@@ -310,6 +310,14 @@ namespace SidneyHarbor.Game
                     break;
                 }
             }
+            // tall pieces under what hangs from the ceiling (pendant shades, beams): the poly is the footprint just tested
+            if ((pose.mount == "floor" || pose.mount == "surface" || pose.mount == "rug") && L.overhead != null)
+            {
+                if (pose.mount == "surface") Corners(b, pose.pos, pose.yaw, Shrink, poly);
+                float top = pose.pos.y + b.max.y;
+                foreach (var o in L.overhead)
+                    if (top > o.min.y) { RectPoly(Rect.MinMaxRect(o.min.x, o.min.z, o.max.x, o.max.z), other); if (Overlap(poly, other)) return "It would bump into the lamp or beam overhead"; }
+            }
             var blocker = Blocker(ctx, it, b, pose, self, carried);
             if (blocker != null) return blocker;
             if (reach && pose.mount == "floor")

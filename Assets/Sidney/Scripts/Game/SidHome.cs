@@ -409,20 +409,34 @@ namespace SidneyHarbor.Game
         /// plaster and boards inside their tint setters (SidHousing), so only the cottage is painted here.</summary>
         public static void ApplyPaint() { ApplyPaint(Cottage); }
         static MaterialPropertyBlock paintBlock;
+        static readonly List<Renderer> plotShell = new List<Renderer>();
+        /// <summary>Paint a home's walls and floor: the cottage's split interior renderers, or a plot house's shell (the
+        /// renderers directly under its frame; furniture lives under the furniture root).  Per-renderer property blocks,
+        /// because every plot house shares the same plaster and board materials.</summary>
         public static void ApplyPaint(SidHomeContext ctx)
         {
-            if (ctx == null || ctx.id != "cottage") return;
+            if (ctx == null) return;
+            List<Renderer> targets;
+            if (ctx.id == "cottage") targets = SidDecorCottage.Paintable;
+            else
+            {
+                if (!ctx.frame) return;
+                plotShell.Clear();
+                foreach (Transform c in ctx.frame) { var mr = c.GetComponent<MeshRenderer>(); if (mr) plotShell.Add(mr); }
+                targets = plotShell;
+            }
             var wall = ctx.getWallTint != null ? ctx.getWallTint() : Color.white;
             var floor = ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white;
             var mpb = paintBlock ??= new MaterialPropertyBlock();
-            foreach (var r in SidDecorCottage.Paintable)
+            foreach (var r in targets)
             {
                 if (!r) continue;
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++)
                 {
                     if (!mats[i]) continue;
-                    bool isWall = mats[i].name.StartsWith("M_Interior"), isFloor = mats[i].name.StartsWith("M_Floor");
+                    var n = mats[i].name;
+                    bool isWall = n.StartsWith("M_Interior") && !n.StartsWith("M_InteriorGlow"), isFloor = n.StartsWith("M_Floor");
                     if (!isWall && !isFloor) continue;
                     r.GetPropertyBlock(mpb, i);
                     mpb.SetColor("_Color", isWall ? wall : floor);
@@ -455,7 +469,7 @@ namespace SidneyHarbor.Game
         static int Baseline(SidHomeContext ctx)
         {
             if (ctx.id == "cottage") return StarterScore();
-            var s = SidSave.State; string key = "cozybase:" + ctx.id + "=";
+            var s = SidSave.State; string key = "cozybase:" + (ctx.id == "cottage" ? "cottage" : "house") + "=";
             var f = s.flags.FirstOrDefault(x => x.StartsWith(key));
             if (f != null && int.TryParse(f.Substring(key.Length), out var v)) return v;
             int now = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);

@@ -76,6 +76,7 @@ namespace SidneyHarbor.EditorTools
                     center = SidneyJson.ToV2(pd.L("center")), size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw"),
                 };
                 if (!CheckPlot(plot, types, world)) continue;
+                CutGate(plot, types);
                 float y = RoomY(plot, world.rooms, builtRooms);
                 if (float.IsNaN(y)) { Report.Add("  " + plot.id + " DROPPED: no free height for its interior between -38 and -58"); continue; }
                 BuildInterior(root, plot, y, template);
@@ -108,7 +109,8 @@ namespace SidneyHarbor.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<Material>(MatPath);
             if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, MatPath); }
             m.shader = sh;
-            m.SetColor("_Color", new Color(0.45f, 0.86f, 0.58f, 0.13f)); m.SetColor("_EdgeColor", new Color(0.72f, 1f, 0.8f, 0.9f));
+            // a cool mint-emerald that still reads on a sunlit green lawn (the first pale green at 13% vanished into the grass)
+            m.SetColor("_Color", new Color(0.30f, 0.92f, 0.70f, 0.30f)); m.SetColor("_EdgeColor", new Color(0.86f, 1f, 0.93f, 1f));
             m.SetFloat("_EdgeWidth", 0.35f); m.SetFloat("_Fade", 1); m.SetFloat("_Mode", 0); m.SetFloat("_Cull", 0); m.SetFloat("_ZWrite", 0);
             m.SetFloat("_ColorMask", 15); m.SetFloat("_OffsetFactor", -1); m.SetFloat("_OffsetUnits", -1);
             m.renderQueue = -1;
@@ -322,6 +324,205 @@ namespace SidneyHarbor.EditorTools
             return found ? best : 0.15f;
         }
 
+        // ------------------------------------------------------------------------------- garden gate
+        const string GateDir = "Assets/Sidney/Town/Generated/HousingGates";
+        /// <summary>The old town's garden fences are part of the merged Ground_/Buildings_ chunk meshes (and their mesh
+        /// colliders), so an empty lot was sealed off from the pavement.  Cut a real opening where the plot's path meets the
+        /// street: triangles are clipped exactly against an upright box over the front edge (everything outside it is kept,
+        /// with interpolated vertices), from 6 cm above the (flat, measured) lawn to 2.6 m, so the lawn itself is never cut,
+        /// and the chunk's collider follows the new mesh.
+        /// Idempotent: a second run clips the already opened mesh again and changes nothing.</summary>
+        static void CutGate(SidHousePlot plot, List<SidHouseType> types)
+        {
+            var fit = types.Where(t => plot.types.Contains(t.id)).ToList();
+            if (fit.Count == 0) return;
+            float px0 = fit.Min(t => -t.BodyCentreX + t.StepsCentreX) - 0.95f, px1 = fit.Max(t => -t.BodyCentreX + t.StepsCentreX) + 0.95f;
+            var gate = new GateBox
+            {
+                origin = new Vector3(plot.center.x, 0, plot.center.y), rot = plot.Rotation,
+                min = new Vector3(px0, plot.groundY + 0.06f, plot.size.y / 2 - 1.6f), max = new Vector3(px1, plot.groundY + 2.6f, plot.size.y / 2 + 0.9f),
+            };
+            var town = GameObject.Find("Sidney (town)");
+            var chunks = town ? town.transform.Find("Town chunks") : null;
+            if (!chunks) { Report.Add("  " + plot.id + ": WARNING no town chunks found, garden gate not cut"); return; }
+            Directory.CreateDirectory(GateDir);
+            int removedTris = 0, meshes = 0; Material fenceMat = null; float fenceZ = 0, fenceTop = 0; int fenceN = 0;
+            foreach (var mf in chunks.GetComponentsInChildren<MeshFilter>(true))
+            {
+                // garden fences and walls live in the Ground_ chunks (with the lawns), some in Buildings_/Details_
+                if (!mf.name.StartsWith("Buildings_") && !mf.name.StartsWith("Details_") && !mf.name.StartsWith("Ground_")) continue;
+                var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (!src || !src.isReadable || !mr || !gate.Touches(mr.bounds)) continue;
+                var dst = gate.Cut(src, mf.transform.localToWorldMatrix, out int gone, out var cutStats);
+                if (gone == 0) { Object.DestroyImmediate(dst); continue; }
+                if (cutStats.n > 0)
+                {
+                    fenceZ += cutStats.zSum; fenceN += cutStats.n; fenceTop = Mathf.Max(fenceTop, cutStats.top);
+                    if (!fenceMat && cutStats.sub >= 0 && cutStats.sub < mr.sharedMaterials.Length) fenceMat = mr.sharedMaterials[cutStats.sub];
+                }
+                string baseName = src.name.EndsWith("_gate") ? src.name : src.name + "_gate";
+                dst.name = baseName;
+                string path = GateDir + "/" + baseName + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(dst, path);
+                var mc = mf.GetComponent<MeshCollider>();
+                if (mc) mc.sharedMesh = dst;          // the chunk collider may still hold the pre-repair mesh: it gets the opening too
+                mf.sharedMesh = dst;
+                removedTris += gone; meshes++;
+            }
+            // low layout boxes (garden walls, fence runs) across the opening are split either side of it
+            int split = 0; var colliders = town.transform.Find("Colliders");
+            if (colliders)
+                foreach (var bc in colliders.GetComponentsInChildren<BoxCollider>(true).ToList())
+                {
+                    var b = bc.bounds; if (b.size.y > 3.5f || !gate.Touches(b)) continue;
+                    int k = Mathf.Abs(bc.size.x * bc.transform.lossyScale.x) >= Mathf.Abs(bc.size.z * bc.transform.lossyScale.z) ? 0 : 2;
+                    float g0 = float.MaxValue, g1 = float.MinValue;
+                    foreach (var w in gate.Corners()) { var l = bc.transform.InverseTransformPoint(w); g0 = Mathf.Min(g0, l[k]); g1 = Mathf.Max(g1, l[k]); }
+                    float b0 = bc.center[k] - bc.size[k] / 2, b1 = bc.center[k] + bc.size[k] / 2;
+                    if (g1 <= b0 || g0 >= b1) continue;
+                    foreach (var (a0, a1) in new[] { (b0, Mathf.Min(g0, b1)), (Mathf.Max(g1, b0), b1) })
+                    {
+                        if (a1 - a0 < 0.05f) continue;
+                        var piece = bc.gameObject.AddComponent<BoxCollider>();
+                        var c = bc.center; c[k] = (a0 + a1) / 2; var s = bc.size; s[k] = a1 - a0;
+                        piece.center = c; piece.size = s; piece.isTrigger = bc.isTrigger; piece.sharedMaterial = bc.sharedMaterial;
+                    }
+                    Object.DestroyImmediate(bc); split++;
+                }
+            // remember the fence line: a later install finds the opening already cut and must still put the posts back
+            string note = GateDir + "/" + plot.id + "-gate.txt";
+            if (fenceN > 0) File.WriteAllText(note, (fenceZ / fenceN).ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " " + fenceTop.ToString("R", System.Globalization.CultureInfo.InvariantCulture) + " " + (fenceMat ? AssetDatabase.GetAssetPath(fenceMat) : ""));
+            else if (File.Exists(note))
+            {
+                var parts = File.ReadAllText(note).Trim().Split(new[] { ' ' }, 3);
+                fenceZ = float.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture); fenceTop = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture); fenceN = 1;
+                if (parts.Length > 2 && parts[2].Length > 0) fenceMat = AssetDatabase.LoadAssetAtPath<Material>(parts[2]);
+            }
+            // two gate posts frame the opening, so it reads as a garden gateway rather than a cut
+            if (fenceN > 0 && fenceTop - plot.groundY > 0.4f)
+            {
+                var posts = new GameObject("Gate posts " + plot.id).transform; posts.SetParent(GameObject.Find(RootName).transform, true);
+                float z = fenceZ / fenceN, h = fenceTop - plot.groundY + 0.06f;
+                foreach (float x in new[] { px0 - 0.06f, px1 + 0.06f })
+                {
+                    var post = GameObject.CreatePrimitive(PrimitiveType.Cube); post.name = "Gate post";
+                    post.transform.SetParent(posts, false);
+                    var w = plot.World(x, z, plot.groundY + h / 2); post.transform.SetPositionAndRotation(w, plot.Rotation);
+                    post.transform.localScale = new Vector3(0.14f, h, 0.14f);
+                    if (fenceMat) post.GetComponent<MeshRenderer>().sharedMaterial = fenceMat;
+                    GameObjectUtility.SetStaticEditorFlags(post, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+                    var cap = GameObject.CreatePrimitive(PrimitiveType.Cube); cap.name = "Post cap"; Object.DestroyImmediate(cap.GetComponent<Collider>());
+                    cap.transform.SetParent(post.transform, false); cap.transform.localPosition = new Vector3(0, 0.5f, 0); cap.transform.localScale = new Vector3(1.35f, 0.06f / h, 1.35f);
+                    if (fenceMat) cap.GetComponent<MeshRenderer>().sharedMaterial = fenceMat;
+                }
+            }
+            Report.Add("  " + plot.id + " " + plot.label + ": garden gate " + (px1 - px0).ToString("F1") + " m wide cut in " + meshes + " chunk meshes (" + removedTris + " triangles), " + split + " fence boxes split" + (fenceN > 0 ? ", posts at the fence line" : ""));
+        }
+
+        /// <summary>An upright box in a plot's frame (x right, z towards the street, y absolute) and the exact clipping
+        /// of meshes against it (keep what lies outside).</summary>
+        sealed class GateBox
+        {
+            public Vector3 origin, min, max; public Quaternion rot;
+            Vector3 Local(Vector3 w) { var l = Quaternion.Inverse(rot) * (w - origin); l.y = w.y; return l; }
+            public IEnumerable<Vector3> Corners()
+            {
+                for (int i = 0; i < 8; i++)
+                {
+                    var l = new Vector3((i & 1) == 0 ? min.x : max.x, (i & 2) == 0 ? min.y : max.y, (i & 4) == 0 ? min.z : max.z);
+                    var w = origin + rot * new Vector3(l.x, 0, l.z); w.y = l.y; yield return w;
+                }
+            }
+            public bool Touches(Bounds b)
+            {
+                var g = new Bounds(Corners().First(), Vector3.zero); foreach (var c in Corners()) g.Encapsulate(c);
+                return g.Intersects(b);
+            }
+            // signed distance outside plane k of the box (> 0 = outside): 0 -x, 1 +x, 2 -y, 3 +y, 4 -z, 5 +z
+            float D(Vector3 l, int k)
+            {
+                switch (k) { case 0: return min.x - l.x; case 1: return l.x - max.x; case 2: return min.y - l.y; case 3: return l.y - max.y; case 4: return min.z - l.z; default: return l.z - max.z; }
+            }
+            struct V { public Vector3 p, w, n; public Vector4 t; public Color c; public Vector4[] u; }
+            static V Lerp(V a, V b, float f)
+            {
+                var v = new V { p = Vector3.Lerp(a.p, b.p, f), w = Vector3.Lerp(a.w, b.w, f), n = Vector3.Lerp(a.n, b.n, f).normalized, t = Vector4.Lerp(a.t, b.t, f), c = Color.Lerp(a.c, b.c, f), u = new Vector4[4] };
+                for (int k = 0; k < 4; k++) v.u[k] = Vector4.Lerp(a.u[k], b.u[k], f);
+                return v;
+            }
+            public struct Stats { public float zSum, top; public int n, sub; }
+            public Mesh Cut(Mesh src, Matrix4x4 l2w, out int removed, out Stats stats)
+            {
+                removed = 0; stats = new Stats { sub = -1 }; var perSub = new Dictionary<int, int>();
+                var pos = src.vertices; var nrm = src.normals; var tan = src.tangents; var col = src.colors;
+                int n0 = pos.Length; bool hn = nrm.Length == n0, ht = tan.Length == n0, hc = col.Length == n0;
+                var uvs = new List<Vector4>[4];
+                for (int k = 0; k < 4; k++) { var l = new List<Vector4>(); src.GetUVs(k, l); uvs[k] = l.Count == n0 ? l : null; }
+                var outP = new List<Vector3>(pos); var outN = hn ? new List<Vector3>(nrm) : null; var outT = ht ? new List<Vector4>(tan) : null;
+                var outC = hc ? new List<Color>(col) : null; var outU = uvs.Select(l => l != null ? new List<Vector4>(l) : null).ToArray();
+                V Get(int i)
+                {
+                    var v = new V { p = pos[i], w = Local(l2w.MultiplyPoint3x4(pos[i])), n = hn ? nrm[i] : Vector3.up, t = ht ? tan[i] : new Vector4(1, 0, 0, 1), c = hc ? col[i] : Color.white, u = new Vector4[4] };
+                    for (int k = 0; k < 4; k++) if (uvs[k] != null) v.u[k] = uvs[k][i];
+                    return v;
+                }
+                int Add(V v)
+                {
+                    outP.Add(v.p); outN?.Add(v.n); outT?.Add(v.t); outC?.Add(v.c);
+                    for (int k = 0; k < 4; k++) outU[k]?.Add(v.u[k]);
+                    return outP.Count - 1;
+                }
+                var subs = new List<List<int>>();
+                for (int s = 0; s < src.subMeshCount; s++)
+                {
+                    var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                    for (int t = 0; t < tri.Length; t += 3)
+                    {
+                        var poly = new List<V> { Get(tri[t]), Get(tri[t + 1]), Get(tri[t + 2]) };
+                        // entirely beyond one face of the box: untouched
+                        bool outside = false;
+                        for (int k = 0; k < 6 && !outside; k++) if (D(poly[0].w, k) >= 0 && D(poly[1].w, k) >= 0 && D(poly[2].w, k) >= 0) outside = true;
+                        if (outside) { keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); continue; }
+                        removed++;
+                        foreach (var v in poly) { stats.zSum += v.w.z; stats.n++; stats.top = Mathf.Max(stats.top, Mathf.Min(v.w.y, max.y)); }
+                        perSub[s] = perSub.TryGetValue(s, out int ps) ? ps + 1 : 1;
+                        // peel off the parts outside each face in turn; what is left inside the box is dropped
+                        var inside = poly;
+                        for (int k = 0; k < 6 && inside.Count >= 3; k++)
+                        {
+                            var keepIn = new List<V>(); var outPart = new List<V>();
+                            for (int i = 0; i < inside.Count; i++)
+                            {
+                                var a = inside[i]; var b = inside[(i + 1) % inside.Count];
+                                float da = D(a.w, k), db = D(b.w, k);
+                                if (da <= 0) keepIn.Add(a); else outPart.Add(a);
+                                if ((da <= 0) != (db <= 0)) { var x = Lerp(a, b, da / (da - db)); keepIn.Add(x); outPart.Add(x); }
+                            }
+                            if (outPart.Count >= 3)
+                                for (int i = 1; i + 1 < outPart.Count; i++)
+                                {
+                                    if (Vector3.Cross(outPart[i].p - outPart[0].p, outPart[i + 1].p - outPart[0].p).sqrMagnitude < 1e-12f) continue;
+                                    keep.Add(Add(outPart[0])); keep.Add(Add(outPart[i])); keep.Add(Add(outPart[i + 1]));
+                                }
+                            inside = keepIn;
+                        }
+                    }
+                    subs.Add(keep);
+                }
+                var dst = Object.Instantiate(src);
+                dst.Clear();
+                if (outP.Count > 65535) dst.indexFormat = IndexFormat.UInt32;
+                dst.SetVertices(outP); if (outN != null) dst.SetNormals(outN); if (outT != null) dst.SetTangents(outT); if (outC != null) dst.SetColors(outC);
+                for (int k = 0; k < 4; k++) if (outU[k] != null) dst.SetUVs(k, outU[k]);
+                dst.subMeshCount = subs.Count;
+                for (int s = 0; s < subs.Count; s++) dst.SetTriangles(subs[s], s);
+                dst.RecalculateBounds();
+                if (perSub.Count > 0) stats.sub = perSub.OrderByDescending(kv => kv.Value).First().Key;
+                return dst;
+            }
+        }
+
         static readonly string[] SoftWords = { "picnic", "bench", "planter", "shrub", "bush", "flower", "hedge", "birdbath", "bin", "crate", "barrel", "tuft", "grass", "clump", "rock", "boulder", "pebble", "mushroom", "fern", "stump", "a_board", "pot" };
         static readonly string[] HardWords = { "tree", "lamp", "light", "sign", "mailbox", "car", "fence", "wall", "house", "cottage", "shop", "apartment", "ground", "surface", "land", "boat" };
         /// <summary>The prop a collider or renderer belongs to, if it is a small soft prop we may clear away.</summary>
@@ -329,12 +530,17 @@ namespace SidneyHarbor.EditorTools
         {
             var root = PrefabUtility.GetOutermostPrefabInstanceRoot(go) ?? go;
             var n = root.name.ToLowerInvariant();
-            if (HardWords.Any(n.Contains)) return null;
-            bool soft = SoftWords.Any(n.Contains) || root.layer == SidPerf.DetailLayer;
+            // a yard tree planted by the garden dressing on an empty lot is decoration, not structure:
+            // it may make way for the house (street trees and park trees stay)
+            bool yardTree = n.Contains("tree") && root.GetComponentsInParent<Transform>(true).Any(p => p.name == "Garden dressing");
+            if (HardWords.Any(n.Contains) && !yardTree) return null;
+            bool soft = yardTree || SoftWords.Any(n.Contains) || root.layer == SidPerf.DetailLayer;
             if (!soft || root.GetComponentInParent<SidRoom>(true) || root.GetComponent<SidHousing>() || root.GetComponentInChildren<SidNPC>(true)) return null;
             var b = new Bounds(root.transform.position, Vector3.zero); bool any = false;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-            return any && b.size.x < 6 && b.size.z < 6 && b.size.y < 4 ? root : null;
+            if (!any) return null;
+            return yardTree ? (b.size.x < 10 && b.size.z < 10 && b.size.y < 14 ? root : null)
+                            : (b.size.x < 6 && b.size.z < 6 && b.size.y < 4 ? root : null);
         }
 
         /// <summary>Oriented box of a house (or its path) in world space, for overlap queries.</summary>
@@ -747,6 +953,9 @@ namespace SidneyHarbor.EditorTools
             layout.houseType = "cottage";
             layout.size = new Vector2(2 * Template.HW, 2 * Template.HD); layout.ceiling = Template.H;
             layout.rooms = Template.Rooms.ToList(); layout.roomNames = Template.RoomNames.ToList(); layout.keepClear = Template.KeepClear.ToList();
+            // what hangs from the ceiling: decorate mode keeps tall pieces from standing through a lamp shade or a beam
+            layout.overhead = Template.Lamps.Select(l => new Bounds(new Vector3(l.x, Template.H - 0.44f, l.z), new Vector3(0.56f, 0.88f, 0.56f)))
+                .Concat(new[] { -2.6f, Template.PAz, 2.6f }.Select(z => new Bounds(new Vector3(0, Template.H - 0.065f, z), new Vector3(2 * Template.HW, 0.13f, 0.15f)))).ToList();
             plot.room = room; plot.frame = frame;
             foreach (var p in template)
             {

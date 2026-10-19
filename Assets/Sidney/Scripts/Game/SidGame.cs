@@ -66,8 +66,8 @@ namespace SidneyHarbor.Game
         public void PlaceAt(SidSpawn at)
         {
             var room = at.room;
-            if (room) room.Load();
-            player.Teleport(at.pos, at.yaw);                 // (leaves the room you were in)
+            player.Teleport(at.pos, at.yaw);                 // leaves (unloads) the room you were in - possibly this same one
+            if (room) room.Load();                           // so (re)load the destination afterwards
             SidRoom.Current = room;
             player.InInterior = at.interior || room;
             if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
@@ -146,6 +146,7 @@ namespace SidneyHarbor.Game
                 if (!fresh) SidHUD.I.Toast("Your saved outfit couldn't be found, so you're back in Alex's hoodie.", SidUI.Sea, 5);
             }
             SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
+            SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
             if (fresh || !s.hasPosition)
             {
                 var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f);
@@ -256,8 +257,8 @@ namespace SidneyHarbor.Game
             yield return SidHUD.I.Fade(1, 0.3f);
             var to = door.target;
             var room = SidRoom.Of(to);
+            player.Teleport(to.position, to.eulerAngles.y);     // leaves (unloads) the room you were in, even if it is this one
             if (room) room.Load();                          // rooms are only loaded while you're in them
-            player.Teleport(to.position, to.eulerAngles.y);     // (leaves the room you were in)
             SidRoom.Current = room;
             player.InInterior = door.interior;
             if (SidCamera.I) { SidCamera.I.yaw = to.eulerAngles.y; SidCamera.I.pitch = door.interior ? 22 : 12; SidCamera.I.Snap(); }
@@ -277,7 +278,12 @@ namespace SidneyHarbor.Game
             SidWorld.I.Sleep();
             SidQuests.OnNewDay();
             var w = SidWorld.I;
+            // the active house's room (and its furniture colliders) must exist before a free spot beside the bed is chosen
+            var homeCtx = SidHomes.Active;
+            bool loadedForWake = false;
+            if (homeCtx != null && homeCtx.room && !homeCtx.room.gameObject.activeSelf) { homeCtx.room.Load(); Physics.SyncTransforms(); loadedForWake = true; }
             var wake = BedSpawn != null ? BedSpawn() : null;
+            if (!wake.HasValue && loadedForWake && SidRoom.Current != homeCtx.room) homeCtx.room.Unload();
             if (wake.HasValue) PlaceAt(wake.Value);
             else
             {
@@ -312,6 +318,8 @@ namespace SidneyHarbor.Game
             SidTaxi.Cancel();
             if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
             SaveNow(false); started = false; beginning = false; StopAllCoroutines();
+            // leave any room (shop, house): rooms below the town would light the title screen as an interior
+            if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);
             SidMenu.ShowMain();
         }

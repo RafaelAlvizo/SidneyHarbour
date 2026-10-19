@@ -37,8 +37,8 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _BandMax: 1.4434305
-    - _BandMin: 0.24431893
+    - _BandMax: 1.5137615
+    - _BandMin: 0.45773682
     - _Key: 0
     - _KeyHigh: 0.03
     - _KeyLow: 0.012

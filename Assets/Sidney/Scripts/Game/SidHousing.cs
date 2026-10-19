@@ -92,9 +92,13 @@ namespace SidneyHarbor.Game
         SidHouseType DefaultType(SidHousePlot plot) { var l = TypesFor(plot); return l.Count > 0 ? l[0] : null; }
         /// <summary>What building this type here costs: the full price, or when moving only the difference
         /// to a dearer house (the house you leave is part-exchanged; moving to a smaller one is free).</summary>
+        /// <summary>What building this cottage costs now.  Your first home comes with the town's welcome deed: the
+        /// plainest cottage is free and the others cost the difference (a new life starts with 150 coins, so a price
+        /// would have kept the feature out of reach for days).  Moving pays the difference to the house you leave.</summary>
         public int CostFor(SidHouseType t)
         {
-            var own = Owned; if (own == null) return t.price;
+            var own = Owned;
+            if (own == null) { int cheapest = int.MaxValue; foreach (var x in types) cheapest = Mathf.Min(cheapest, x.price); return Mathf.Max(0, t.price - (cheapest == int.MaxValue ? 0 : cheapest)); }
             var old = Type(own.type);
             return Mathf.Max(0, t.price - (old != null ? old.price : 0));
         }

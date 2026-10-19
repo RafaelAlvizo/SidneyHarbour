@@ -339,7 +339,13 @@ namespace SidneyHarbor.Game
             else if (dt > 1e-5f) camVel = Vector3.Lerp(camVel, (cp - lastCam) / dt, 1 - Mathf.Exp(-3f * dt));
             lastCam = cp;
             // keep the volume a little ahead of a moving camera (driving) so you never run out of rain
-            fx.transform.position = cp + Vector3.ClampMagnitude(new Vector3(camVel.x, 0, camVel.z) * 0.6f, 12f);
+            // the birth plane sits above the ground being looked at (>= 15 m) and above the lens (>= 3 m): a raised camera
+            // (decorate, zoomed out, driving) no longer lifts it so high that drops fade out before they land
+            var lead = Vector3.ClampMagnitude(new Vector3(camVel.x, 0, camVel.z) * 0.6f, 12f);
+            var tgt = SidCamera.I ? SidCamera.I.target : null;
+            float ground = tgt ? tgt.position.y : cp.y - 2f;
+            float top = Mathf.Max(cp.y + 3f, ground + 15f);
+            fx.transform.position = new Vector3(cp.x + lead.x, top - SidRainFx.Height, cp.z + lead.z);
             windTimer -= dt;
             if (windTimer <= 0)
             {

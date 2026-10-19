@@ -107,9 +107,10 @@ namespace SidneyHarbor.Game
             bool afford = coins >= cost, moving = hs.Owned != null;
             SidUI.SetLabel(build, !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
                 : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
-                : "Build here  ·  " + cost.ToString("N0"));
+                : "Build here  ·  " + (cost > 0 ? cost.ToString("N0") : "free"));
             build.interactable = afford;
-            wallet.text = "You have " + coins.ToString("N0") + " coins" + (moving && cost > 0 ? "  ·  you only pay the difference" : "");
+            wallet.text = "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
+                : "  ·  the town's welcome deed covers your first cottage");
         }
 
         void Confirm()

@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     public static class SidRainFx
     {
         public const string SplashName = "Splash";
-        public const float Height = 12f;             // emitter above the anchor (the camera's height)
+        public const float Height = 12f;             // birth plane above the anchor (SidWeather keeps it >= 15 m above the ground, >= 3 m above the lens)
         public const float Lifetime = 2.2f;          // ~22 m of fall: from 12 m above the camera to well below it
         public const float FallMin = 9f, FallMax = 11f;
         public const int MaxDrops = 6500;

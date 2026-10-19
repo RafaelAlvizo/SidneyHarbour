@@ -1,0 +1,24 @@
+SidneyHousing.Install 2026-10-19 07:18
+type primrose (cozy_cottage_3, 350 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.00, 0.00, -8.00)..(4.00, 4.20, 0.00), whole (-4.65, 0.00, -8.90)..(4.65, 8.76, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
+type sagebrook (cozy_cottage_9, 450 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.15, 0.00, -8.90)..(5.15, 8.74, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
+type rosehip (cozy_cottage_5, 520 coins) from mesh(door)+mesh(porch, 3 steps): door (-0.59, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.07, 0.00, -8.90)..(5.12, 9.34, 2.92), deck -2.00/0.64/0.03/1.92/0.50, steps 3, front 2.89
+starter layout: 27 pieces checked against the template
+  P1 14 Second Street: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P1 14 Second Street: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split
+  P1 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  P3 8 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P3 8 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P3 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  P4 11 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P4 11 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P4 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  P5 30 Second Street: primrose blocked by tree_oak_0 (Garden dressing)
+  P5 30 Second Street: sagebrook blocked by tree_oak_0 (Garden dressing)
+  P5 30 Second Street: rosehip blocked by tree_oak_0 (Garden dressing)
+  P5 30 Second Street: DROPPED: no house fits
+  P7 5 Bevan Avenue: sagebrook does not fit (10.3 m wide, 11.8 m deep)
+  P7 5 Bevan Avenue: rosehip does not fit (10.2 m wide, 11.8 m deep)
+  P7 5 Bevan Avenue: OK ground 0.15 (±0.00), houses primrose
+  P7 5 Bevan Avenue: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P7 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+installed 4 plots (P1, P3, P4, P7), 3 house types, 27 starter pieces

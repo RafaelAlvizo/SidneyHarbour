@@ -42,7 +42,7 @@ namespace SidneyHarbor.EditorTools
         [MenuItem("Sidney Harbor/Update 2.0/Install NPC animation")]
         public static void Install()
         {
-            Log.Clear();
+            Log.Clear(); searches = saturated = 0;
             Folder(BaseDir); Directory.CreateDirectory(Path.GetDirectoryName(ReportPath));
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             var src = SidneyCharacters.Clips();
@@ -104,7 +104,8 @@ namespace SidneyHarbor.EditorTools
             }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
             Log.Add("scene: NPC controller on " + assigned + " NPC instances (" + skipped + " skipped)");
-            Log.Add("OK");
+            Log.Add("arm fit: " + saturated + " of " + searches + " clip/side searches could not clear the body within the cap (kept the shared angle)");
+            Log.Add(saturated * 4 > searches ? "WARN arm fit saturated on more than a quarter of the searches - check the measurement" : "OK");
             File.WriteAllLines(ReportPath, Log);
             Debug.Log("NPC_ANIMATION installed: " + bodies.Count + " bodies, " + archetypes.Count + " archetypes, " + assigned + " scene NPCs");
         }
@@ -121,6 +122,7 @@ namespace SidneyHarbor.EditorTools
             public readonly Dictionary<string, Vector2> offsets = new Dictionary<string, Vector2>();
             public Vector2 idleBefore, idleAfter, walkBefore, walkAfter, angleBefore, angleAfter;
             public float stand, walk, ankle, half;
+            public float strideWalk, strideJog;     // ground speed of the planted foot through this NPC controller (foot IK included)
             public bool measured;
         }
         class Skin
@@ -246,18 +248,20 @@ namespace SidneyHarbor.EditorTools
             var root = b.go.transform;
             Vector3 sh0 = root.InverseTransformPoint(b.upper[0].position), sh1 = root.InverseTransformPoint(b.upper[1].position);
             Vector3 el0 = root.InverseTransformPoint(b.lower[0].position), el1 = root.InverseTransformPoint(b.lower[1].position);
-            float reach0 = (el0 - sh0).magnitude * 0.6f, reach1 = (el1 - sh1).magnitude * 0.6f;
+            Vector3 wr0 = root.InverseTransformPoint(b.hand[0].position), wr1 = root.InverseTransformPoint(b.hand[1].position);
             float g0 = float.MaxValue, g1 = float.MaxValue;
             foreach (var s in b.skins)
             {
                 var v = s.verts;
                 for (int i = 0; i < v.Count; i++)
                 {
+                    // only what reads as "hands out": the hand and the outer half of the forearm.  (Counting the upper arm
+                    // measured the sleeve against the chest beside the shoulder pivot, which no arm angle can clear, so every
+                    // body was pushed to the raise cap: arms held further out, the opposite of the goal.)
                     byte c = s.cls[i]; int side;
-                    if (c == ArmL) side = 0; else if (c == ArmR) side = 1;
-                    else if (c == UpperL && (v[i] - sh0).magnitude > reach0) side = 0;
-                    else if (c == UpperR && (v[i] - sh1).magnitude > reach1) side = 1;
-                    else continue;
+                    if (c == ArmL) side = 0; else if (c == ArmR) side = 1; else continue;
+                    Vector3 elb = side == 0 ? el0 : el1, wri = side == 0 ? wr0 : wr1;
+                    if (Vector3.Dot(v[i] - elb, wri - elb) < 0.5f * (wri - elb).sqrMagnitude) continue;
                     var p = v[i]; float lateral = side == 0 ? -p.x : p.x;
                     int iy = Mathf.FloorToInt(p.y / Cell), iz = Mathf.FloorToInt((p.z - ZMin) / Cell);
                     float ext = float.MinValue;
@@ -294,6 +298,7 @@ namespace SidneyHarbor.EditorTools
         static readonly (string clip, int samples, float lo, float hi)[] Searched =
             { ("NPC_Idle", 6, -0.45f, 0.15f), ("NPC_Walk", 10, -0.45f, 0.15f), ("NPC_Jog", 8, -0.2f, 0.1f), ("NPC_Talk", 8, -0.4f, 0.15f) };
 
+        static int searches, saturated;
         static void MeasureArms(Body b, Dictionary<string, AnimationClip> neutral)
         {
             try
@@ -320,9 +325,15 @@ namespace SidneyHarbor.EditorTools
                         }
                         // a clip that never brings a hand beside the body keeps the idle's offsets (within its own range)
                         var found = !any && name != "NPC_Idle" && b.offsets.TryGetValue("NPC_Idle", out var idle) ? idle : (lo + hi) * 0.5f;
-                        b.offsets[name] = new Vector2(Mathf.Clamp(found.x, lo0, hi0), Mathf.Clamp(found.y, lo0, hi0));
                         for (int s = 0; s < 2; s++)
-                            if (any && (hi0 - found[s] < 0.02f || found[s] - lo0 < 0.02f)) Log.Add("NOTE " + b.id + " " + name + " " + (s == 0 ? "left" : "right") + " arm offset at the end of its range (" + found[s].ToString("+0.00;-0.00") + ")");
+                        {
+                            // a hand that cannot clear a bag, an apron or a flared hem within the cap is not a reason to hold
+                            // the arm out: keep the shared clip's angle (or lower) and say so
+                            if (any && hi0 - found[s] < 0.02f) { Log.Add("WARN " + b.id + " " + name + (s == 0 ? " left" : " right") + ": hand cannot clear the body within the cap; kept the shared arm angle"); found[s] = Mathf.Min(found[s], 0f); saturated++; }
+                            else if (any && found[s] - lo0 < 0.02f) Log.Add("NOTE " + b.id + " " + name + (s == 0 ? " left" : " right") + " arm lowered to the end of its range (" + found[s].ToString("+0.00;-0.00") + ")");
+                            searches++;
+                        }
+                        b.offsets[name] = new Vector2(Mathf.Clamp(found.x, lo0, hi0), Mathf.Clamp(found.y, lo0, hi0));
                     }
                     finally { Object.DestroyImmediate(work); }
                 }
@@ -504,20 +515,56 @@ namespace SidneyHarbor.EditorTools
             for (int s = 0; s < 2; s++) if (!float.IsNaN(gap[s])) { sum += Mathf.Abs(b.go.transform.InverseTransformPoint(b.hand[s].position).x) - gap[s]; n++; }
             b.half = n > 0 ? sum / n : 0;
             a.SetFloat("Speed", SidStride.WalkParam); a.Play("Locomotion", 0, 0); a.Update(0);
-            float len = 1.333f, low = float.MaxValue;
-            for (int f = 0; f < 16; f++) { a.Update(len / 16); low = Mathf.Min(low, Bottom(b)); }
-            b.walk = Mathf.Abs(low) > 0.4f ? b.stand : 0.005f - low;
+            // the planted foot, not the lowest vertex of the cycle: the rigid shoe tip dips through the ground at toe-off,
+            // and holding the hips up by that transient left the planted sole hovering for the whole walk (Poppy +15 cm)
+            float len = 1.333f; var soles = new List<float>(16);
+            for (int f = 0; f < 16; f++) { a.Update(len / 16); soles.Add(Mathf.Min(b.footL.position.y, b.footR.position.y) - b.ankle); }
+            soles.Sort(); float planted = soles[soles.Count / 2];
+            b.walk = Mathf.Abs(planted) > 0.4f ? b.stand : 0.005f - planted;
+            if (Mathf.Abs(b.walk - b.stand) > 0.03f) Log.Add("WARN " + b.id + " walking sole differs from standing by " + (b.walk - b.stand).ToString("+0.000;-0.000") + " m");
+            // stride calibration through the controller the NPC really plays (its foot IK re-places the feet, so the raw
+            // clip's stride - what SidneyStride measured - read ~40% long and the motor's cadence left the feet skating)
+            b.strideWalk = StrideSpeed(b, SidStride.WalkParam); b.strideJog = StrideSpeed(b, SidStride.JogParam);
+            Log.Add(b.id + " stride through the NPC controller: walk " + b.strideWalk.ToString("0.00") + " m/s (jog reading " + b.strideJog.ToString("0.00") + ", not used)");
             Log.Add(string.Format("{0} [{1}]: idle hand gap L {2} R {3} -> {4} {5} m, upper arm out {6:0}/{7:0} -> {8:0}/{9:0} deg; walk closest {10} {11} -> {12} {13} m; ground stand {14:+0.000;-0.000} walk {15:+0.000;-0.000} ankle {16:0.000} half-width {17:0.000}",
                 b.id, b.arch, F(b.idleBefore.x), F(b.idleBefore.y), F(b.idleAfter.x), F(b.idleAfter.y), b.angleBefore.x, b.angleBefore.y, b.angleAfter.x, b.angleAfter.y,
                 F(b.walkBefore.x), F(b.walkBefore.y), F(b.walkAfter.x), F(b.walkAfter.y), b.stand, b.walk, b.ankle, b.half));
         }
         static string F(float v) => float.IsNaN(v) ? "-" : v.ToString("0.000");
 
+        /// <summary>How fast the planted foot slides back under the body at normal playback (= how fast the body should
+        /// travel for the feet to stay put), with the locomotion blend held at <paramref name="param"/>.</summary>
+        static float StrideSpeed(Body b, float param)
+        {
+            var a = b.anim; a.speed = 1; a.SetFloat("Speed", param); a.Play("Locomotion", 0, 0); a.Update(0);
+            for (int f = 0; f < 24; f++) a.Update(1 / 30f);                    // let the blend settle
+            var root = b.go.transform;
+            const int N = 160; const float span = 2.6f; float dt = span / N;  // about two walk cycles
+            Vector3 pl = root.InverseTransformPoint(b.footL.position), pr = root.InverseTransformPoint(b.footR.position);
+            float back = 0;
+            for (int i = 0; i < N; i++)
+            {
+                a.Update(dt);
+                Vector3 nl = root.InverseTransformPoint(b.footL.position), nr = root.InverseTransformPoint(b.footR.position);
+                var d = nl.y <= nr.y ? nl - pl : nr - pr;                       // the lower foot is the planted one
+                if (d.z < 0) back -= d.z;
+                pl = nl; pr = nr;
+            }
+            return back / span;
+        }
+
         static void Apply(SidCharacter ch, Animator anim, AnimatorOverrideController oc, Body b)
         {
             if (!anim) throw new Exception(ch.name + " has no Animator");
             anim.runtimeAnimatorController = oc;
             ch.npc = true; ch.npcStandOffset = b.stand; ch.npcWalkOffset = b.walk; ch.npcAnkle = b.ankle; ch.npcHalfWidth = b.half;
+            // the motor's cadence comes from these: give the NPC the stride its own controller really has
+            // (walk only: in a jog both feet leave the ground and the planted-foot reading is not reliable, so the jog keeps
+            // SidneyStride's clip measurement)
+            bool sane = b.strideWalk > 0.15f && b.strideWalk < 1.2f;
+            var npc = ch.GetComponentInParent<SidNPC>(); var walker = ch.GetComponentInParent<SidWalker>();
+            if (sane && npc) { npc.walkSpeed = b.strideWalk; EditorUtility.SetDirty(npc); }
+            if (sane && walker) { walker.walkSpeed = b.strideWalk; EditorUtility.SetDirty(walker); }
             if (PrefabUtility.IsPartOfPrefabInstance(ch)) { PrefabUtility.RecordPrefabInstancePropertyModifications(anim); PrefabUtility.RecordPrefabInstancePropertyModifications(ch); }
             EditorUtility.SetDirty(anim); EditorUtility.SetDirty(ch);
         }

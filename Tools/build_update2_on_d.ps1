@@ -23,6 +23,8 @@ $table = [ordered]@{
     'player'   = @{ m = 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly'; g = $false; x = @('-sidneyLowMemoryBuild') }
 }
 $failed = @()
+# powershell -File passes "a,b,c" as one string
+$Steps = @($Steps | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($step in $Steps) {
     if (-not $table.Contains($step)) { throw "unknown step $step" }
     $t = $table[$step]

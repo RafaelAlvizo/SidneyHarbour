@@ -43,7 +43,10 @@ namespace SidneyHarbor.Game
             if (!scanned.Add(r)) return;
             // tree crowns clear well before the lens reaches them; hedges and shrubs only once it is nearly inside, so
             // they do not blink out beside a first-person walk along a garden
-            b.Expand(b.size.y < 2.5f ? 0.3f : 0.8f);
+            // per-side margins (Bounds.Expand grows the size, so twice the margin); a low plant still clears the near-plane
+            // corners (~0.28 m out at 52 degrees) before the lens reaches its crown
+            float margin = b.size.y < 2.5f ? 0.3f : 0.8f;
+            b.Expand(2f * margin);
             leafy.Add(new Leafy { r = r, b = b });
         }
 

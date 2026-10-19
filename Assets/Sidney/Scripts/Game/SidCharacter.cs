@@ -130,7 +130,9 @@ namespace SidneyHarbor.Game
         void NpcUpperLayer()
         {
             if (!animator || animator.layerCount < 2) return;
-            float w = animator.GetLayerWeight(1), want = umbrellaBlend > 0.001f || eating ? 0 : 1;
+            // the umbrella / snack fade the arm layer, but a wave or gesture always shows for its moment
+            bool gesture = animator.GetCurrentAnimatorStateInfo(1).IsTag("Gesture") || (animator.IsInTransition(1) && animator.GetNextAnimatorStateInfo(1).IsTag("Gesture"));
+            float w = animator.GetLayerWeight(1), want = gesture || !(umbrellaBlend > 0.001f || eating) ? 1 : 0;
             if (w != want) animator.SetLayerWeight(1, Mathf.MoveTowards(w, want, Time.deltaTime * 4));
         }
 

@@ -50,6 +50,7 @@ Material:
     - _Puddles: 1
     - _Rim: 0.05
     - _Sat: 1.15
+    - _WetResponse: 1
     - _Wetness: 0
     m_Colors:
     - _Color: {r: 1, g: 1, b: 1, a: 1}

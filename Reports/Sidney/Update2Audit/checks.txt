@@ -1,0 +1,215 @@
+INFO Update 2.0 audit 2026-10-19 07:04 1600x900
+== title and default character
+PASS title screen shows Alex (hero_explorer)
+PASS Player root carries only Alex (hero_explorer)
+PASS Leo and Mia are not in the Player root (hero_explorer)
+PASS default model is hero_explorer
+INFO shot 01-title
+INFO shot 02-character-creator
+PASS new game reaches play
+== housing
+PASS housing installed (plots + house types)
+INFO plots P1, P3, P4, P7
+P1 14 Second Street free types=primrose/sagebrook/rosehip room=-46.0
+P3 8 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
+P4 11 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
+P7 5 Bevan Avenue free types=primrose room=-46.0
+active=cottage saved=0 inside=False
+PASS at least three plots available (4)
+PASS plot highlights exist and are active near a free plot (4)
+PASS E prompt offers the plot (Choose this plot · 14 Second Street)
+INFO shot 03-plot-highlight
+PASS pressing E on the plot opens the claim window with a preview
+INFO shot 04-claim-preview
+PASS cancel closes the window and leaves the plot free
+PASS claim P1
+PASS house registered as the active home
+PASS starter furniture seeded (27)
+PASS claimed plot is no longer selectable
+PASS house base sits on the ground (0.13 vs 0.15)
+PASS house has colliders and a navmesh obstacle
+PASS house faces the street
+INFO shot 05-house-built
+FAIL door prompt reads 'Enter House' (none)
+PASS enter house #1
+PASS inside the house #1
+PASS arrival spot clear
+INFO inside, nearest prompt: none
+INFO shot 06-house-interior
+PASS exit house #1
+PASS back outside in front of the house #1
+PASS enter house #2
+PASS inside the house #2
+PASS arrival spot clear
+PASS exit house #2
+PASS back outside in front of the house #2
+PASS enter house #3
+PASS inside the house #3
+PASS arrival spot clear
+PASS exit house #3
+PASS back outside in front of the house #3
+PASS home spawn is the claimed house's front path
+PASS move to P3
+PASS moved with the furniture; first plot free again
+PASS move back to P1
+INFO P1 14 Second Street house=primrose items=27 types=primrose/sagebrook/rosehip room=-46.0
+P3 8 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
+P4 11 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
+P7 5 Bevan Avenue free types=primrose room=-46.0
+active=P1 saved=1 inside=False
+== decorating
+PASS enter the house to decorate
+PASS decoration mode starts inside your house
+PASS decorate camera + context (decor: active=True home=P1 pieces=27 saved=27 held=- cozyGain=0 stars=0 tab=seating)
+INFO shot 07-decorate-house
+PASS a free floor spot exists for a new plant
+PASS place a plant (00f77a1b41fc49d4b3a45e109075c5ce)
+PASS placing a chair on top of the plant is refused (It bumps into the rose reading chair)
+PASS a bookshelf pushed into a wall is refused (It doesn't fit inside the room)
+PASS furniture in the doorway / walkway is refused (Keep the doorway clear)
+PASS move and rotate the plant
+PASS saved pose is the snapped target (local (-3.20, 0.00, -2.10) yaw 90)
+PASS put away returns the plant to the bag
+FAIL hang wall art on a wall (Too tall to fit under the ceiling)
+FAIL a table lamp stands on the furn_dining_table (Not enough room on the walnut dining table)
+PASS the home's only bed cannot be put away
+INFO shot 08-decorate-house-view2
+PASS leaving decoration restores play camera and input
+PASS camera yaw/pitch/view restored exactly
+PASS player body visible again
+INFO shot 09-house-decorated
+PASS leave the house
+== save and reload
+PASS after reload the house stands on P1 (primrose)
+PASS active home survives reload
+PASS furniture identical after reload (27 vs 27)
+PASS each saved piece spawned exactly once (27 objects for 27 pieces)
+PASS no duplicated furniture
+PASS cottage furniture unchanged by reload
+PASS still Alex after reload
+== cottage decorating
+PASS standing in the cottage registers its home context
+PASS decoration mode starts in the cottage
+PASS cottage decorate context (decor: active=True home=cottage pieces=23 saved=23 held=- cozyGain=0 stars=0 tab=plants)
+INFO shot 10-decorate-cottage
+INFO shot 11-decorate-cottage-view1
+PASS cottage decorate exits cleanly
+== weather
+PASS SidWeather present
+PASS sunny start (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 0 rate 0)
+INFO shot 12-weather-sunny
+PASS rain begins only under a closed cloud deck (overcast 0.75 at 7.5 s)
+PASS clouds gather before the rain (overcast 0.30 after 3 s)
+PASS heavy rain under a grey sky (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 0.94 puddle 0.16 room False cottage False drops 5063 rate 3135)
+PASS rain volume emits around the camera (3135/s, 5063 drops)
+PASS streets wet and puddles forming (wet 1.00, puddles 1.00)
+INFO shot 13-weather-heavy-rain
+INFO shot 14-weather-puddles
+PASS go home in the rain
+PASS no rain inside the house (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 1.00 puddle 1.00 room True cottage False drops 0 rate 0)
+PASS outdoor weather state preserved while inside
+INFO shot 15-house-during-rain
+PASS back out into the rain
+PASS rain resumes at once outside (4835 drops)
+PASS rain stops (Easing rain 0.00/0.00 overcast 0.51/0.00 cloud 0.15 wet 0.97 puddle 0.94 room False cottage False drops 4835 rate 3135 (changing))
+PASS sky clears and streets dry (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 2976 rate 0)
+PASS it never rained under a clear sky
+INFO shot 16-weather-after
+== npc animation
+INFO npc metrics
+walter cruise 0.54 m/s walk 0.40 slide 0.286 m/s (54%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+grace cruise 0.55 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+evelyn cruise 0.57 m/s walk 0.40 slide 0.159 m/s (29%) turn-slide 0.000 clearance L -0.005 R -0.038 ground +0.014 frames w585 t0 s43
+daniel cruise 0.56 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+nora cruise 0.62 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L -0.023 R -0.058 ground +0.005 frames w0 t0 s1499
+maggie cruise 0.58 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+hal cruise 0.58 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L -0.035 R -0.064 ground +0.005 frames w0 t0 s1499
+poppy cruise 0.53 m/s walk 0.38 slide 0.187 m/s (36%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+june cruise 0.60 m/s walk 0.40 slide 0.285 m/s (47%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+finn cruise 0.55 m/s walk 0.36 slide 0.152 m/s (28%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+cedar cruise 0.54 m/s walk 0.41 slide 0.204 m/s (38%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+tom cruise 0.63 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+bea cruise 0.58 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+hazel cruise 0.55 m/s walk 0.40 slide 0.158 m/s (29%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w1499 t0 s0
+rosa cruise 0.58 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+priya cruise 0.54 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+folk_16 cruise 0.59 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+folk_15 cruise 0.55 m/s walk 0.40 slide 0.162 m/s (30%) turn-slide 0.000 clearance L -0.021 R -0.055 ground +0.005 frames w1232 t0 s263
+folk_3 cruise 0.57 m/s walk 0.40 slide 0.163 m/s (29%) turn-slide 0.287 clearance L -0.025 R -0.111 ground +0.005 frames w1196 t66 s230
+folk_4 cruise 2.32 m/s walk 0.40 slide 0.721 m/s (32%) turn-slide 0.000 clearance L -0.040 R -0.073 ground +0.005 frames w623 t0 s63
+folk_5 cruise 0.55 m/s walk 0.40 slide 0.159 m/s (29%) turn-slide 0.000 clearance L -0.045 R -0.119 ground +0.005 frames w1187 t0 s308
+folk_14 cruise 0.62 m/s walk 0.40 slide 1.334 m/s (100%) turn-slide 0.218 clearance L 0.116 R 0.116 ground +0.005 frames w1154 t69 s250
+folk_1 cruise 0.61 m/s walk 0.40 slide 1.241 m/s (99%) turn-slide 0.391 clearance L -0.027 R -0.058 ground -0.001 frames w1060 t28 s404
+folk_12 cruise 0.58 m/s walk 0.40 slide 1.422 m/s (100%) turn-slide 0.214 clearance L 0.132 R 0.134 ground +0.005 frames w1192 t39 s216
+folk_12 cruise 0.56 m/s walk 0.40 slide 1.239 m/s (100%) turn-slide 0.316 clearance L -0.100 R -0.111 ground -0.014 frames w1180 t25 s75
+folk_17 cruise 0.57 m/s walk 0.40 slide 0.165 m/s (29%) turn-slide 0.351 clearance L -0.010 R -0.088 ground +0.005 frames w1178 t38 s279
+folk_8 cruise 0.56 m/s walk 0.40 slide 0.000 m/s (0%) turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+folk_1 cruise 0.58 m/s walk 0.40 slide 0.164 m/s (29%) turn-slide 0.305 clearance L -0.026 R -0.061 ground +0.005 frames w1330 t48 s117
+folk_13 cruise 0.54 m/s walk 0.40 slide 0.535 m/s (100%) turn-slide 0.000 clearance L 0.133 R 0.133 ground +0.005 frames w1144 t0 s289
+folk_15 cruise 0.63 m/s walk 0.40 slide 1.047 m/s (102%) turn-slide 0.000 clearance L -0.050 R -0.070 ground -0.001 frames w341 t0 s1136
+folk_4 cruise 0.61 m/s walk 0.40 slide 1.362 m/s (100%) turn-slide 0.000 clearance L -0.039 R -0.069 ground +0.004 frames w1228 t0 s188
+folk_6 cruise 0.59 m/s walk 0.40 slide 0.451 m/s (101%) turn-slide 0.000 clearance L -0.061 R -0.079 ground -0.003 frames w12 t0 s82
+folk_8 cruise 0.59 m/s walk 0.40 slide 1.039 m/s (100%) turn-slide 0.461 clearance L -0.141 R -0.142 ground +0.184 frames w266 t171 s1058
+
+PASS NPCs sampled (24)
+FAIL walk cycle matches ground speed (mean foot slide 59% of distance, was ~24%)
+INFO worst hand clearance -0.142 m
+FAIL NPC feet on the ground (worst 0.184 m)
+INFO shot 17-npc-nora
+INFO shot 18-npc-poppy
+INFO shot 19-npc-cedar
+INFO shot 20-npc-street-life
+== wardrobe
+PASS character catalog installed (37 wearable looks)
+PASS Alex is the first look
+PASS Leo, Mia and the dog are not offered
+PASS wardrobe opens
+PASS wardrobe shows the catalog (37 tiles)
+INFO shot 21-wardrobe
+PASS try on folk_0
+PASS preview wears folk_0 (folk_0)
+INFO shot 22-wardrobe-try-on
+PASS cancel restores Alex
+PASS wear poppy
+PASS poppy has a valid humanoid animator
+PASS poppy keeps position and facing
+PASS poppy walk animation drives the legs (21 deg)
+PASS poppy keeps the player controller
+INFO shot 23-wearing-poppy
+PASS wear folk_0
+PASS folk_0 has a valid humanoid animator
+PASS folk_0 keeps position and facing
+PASS folk_0 walk animation drives the legs (20 deg)
+PASS folk_0 keeps the player controller
+INFO shot 24-wearing-folk_0
+PASS chosen look is saved (folk_0)
+PASS back to Alex
+== environment sweep
+FAIL environment sweep: no hidden buildings, camera never inside geometry (FAIL environment sweep: 42 buildings, 795 camera samples (213 skipped), 0 frames with a building shadows-only, 27 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 232 samples where foliage faded as intended)
+INFO env FAIL camera inside geometry near cozy_apartment_0 at (-363.49, 2.08, 9.16) player (-364.2, 0.2, 9.4)
+INFO env FAIL camera inside geometry near cozy_apartment_0 at (-335.02, 2.08, 7.56) player (-334.8, 0.2, 8.3)
+INFO env FAIL camera inside geometry near cozy_cottage_1 at (-278.98, 1.76, 193.60) player (-278.2, 0.2, 194.0)
+INFO env FAIL camera inside geometry near cozy_shop_4 at (-274.88, 2.08, 72.94) player (-274.7, 0.2, 73.7)
+INFO env FAIL camera inside geometry near cozy_cottage_3 at (-242.76, 1.79, 110.62) player (-242.0, 0.2, 111.0)
+INFO env FAIL camera inside geometry near cozy_cottage_0 at (-208.98, 1.76, -194.88) player (-208.2, 0.2, -194.5)
+INFO env FAIL camera inside geometry near cozy_cottage_6 at (-102.76, 1.79, 109.64) player (-102.0, 0.2, 110.0)
+INFO env FAIL camera inside geometry near cozy_shop_1 at (-75.28, 2.08, 60.39) player (-75.5, 0.2, 59.7)
+INFO env FAIL camera inside geometry near cozy_apartment_0 at (-51.60, 1.96, 7.32) player (-50.9, 0.1, 7.1)
+INFO env FAIL environment sweep: 42 buildings, 795 camera samples (213 skipped), 0 frames with a building shadows-only, 27 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 232 samples where foliage faded as intended
+PASS foliage fade never hides a building part
+INFO shot 25-building-close
+== regressions
+PASS a shop door exists (39 doors)
+PASS walk into Beacon Bakery
+INFO shot 26-shop-interior
+PASS the shop has a way out
+PASS back on the street
+PASS talking to walter opens the conversation
+INFO shot 27-conversation
+PASS Esc closes the conversation
+PASS Esc opens the pause menu
+INFO shot 28-pause
+PASS Esc again resumes play
+INFO street frame time 16.7 ms over 180 frames (capped)
+PASS no runtime errors or exceptions
+RESULT FAIL failures=6 errors=0

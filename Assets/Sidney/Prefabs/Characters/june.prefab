@@ -67,7 +67,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: 5929fd30a5a4cef4b9c785120a13ea69, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: 1d991396b2c666841aa75e0c509e37f2, type: 2}
+      objectReference: {fileID: 22100000, guid: d5d1e4b5c4cac8d4598ba6cff2ae953c, type: 2}
     - target: {fileID: 5866666021909216657, guid: 5929fd30a5a4cef4b9c785120a13ea69, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
@@ -123,6 +123,11 @@ MonoBehaviour:
   standingHeightOffset: 0
   lookTarget: {fileID: 0}
   lookWeight: 0
+  npc: 1
+  npcStandOffset: 0.0046681017
+  npcWalkOffset: 0.0021468
+  npcHalfWidth: 0.2060561
+  npcAnkle: 0.08429072
 --- !u!205 &7067954299979653448
 LODGroup:
   m_ObjectHideFlags: 0

@@ -309,6 +309,9 @@ namespace SidneyHarbor.Game
         static void Pendant(SidInteriorLayout L, Transform parent, Vector3 ceiling, Material shade, Material glow, Light light)
         {
             var go = new GameObject("Pendant (cottage)"); go.transform.SetParent(parent, false); go.transform.position = ceiling;
+            // decorate mode keeps tall pieces from standing through the shade
+            var lc = L.transform.InverseTransformPoint(ceiling); float drop = PendantDrop + 0.24f;
+            L.overhead.Add(new Bounds(lc + Vector3.down * drop / 2, new Vector3(0.56f, drop, 0.56f)));
             var m = new SidDecorMesh();
             var iron = SidUI.Hex("#3B3B44"); var cream = SidUI.Hex("#E8D9BE");
             m.Tube(0, -0.035f, 0.065f, 0.065f, 12, iron, true, true);                       // ceiling canopy

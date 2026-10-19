@@ -47,6 +47,7 @@ Material:
     - _Macro: 0
     - _Metallic: 0
     - _NightOnly: 0
+    - _Puddles: 0
     - _Rim: 0.1
     - _Sat: 1.3
     - _WetResponse: 0

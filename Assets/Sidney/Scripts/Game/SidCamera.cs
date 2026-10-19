@@ -124,8 +124,9 @@ namespace SidneyHarbor.Game
                 ApplyCutaway(false);
                 return;
             }
-            HideBody(null);
-            cam.nearClipPlane = defaultNear;
+            // pulled in right behind the head (a wall at the player's back): hide the body like first person does
+            HideBody(curDist < 0.6f && mode == CamMode.Follow && !SidVehicle.Driving && SidPlayer.I ? SidPlayer.I.body : null);
+            cam.nearClipPlane = curDist < 0.6f ? 0.1f : defaultNear;
             if (Input.GetKey(KeyCode.Q)) yaw -= 90 * Time.deltaTime;
             if (Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
             cutawayBlend = Mathf.MoveTowards(cutawayBlend, inside ? 1 : 0, Time.deltaTime * 2.5f);
@@ -215,7 +216,8 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- collision (Update 2.0)
         public const float InteriorMaxPitch = 55;
-        const float MinDist = 0.8f;
+        const float MinDist = 0.8f;      // closest the camera sits behind the player in open space
+        const float CloseDist = 0.25f;   // closest it may be pulled in when a wall stands right behind the player
         static readonly RaycastHit[] castHits = new RaycastHit[16];
         static readonly Collider[] overlaps = new Collider[16];
         SidRoom ceilingRoom; float roomCeiling = float.NaN;
@@ -232,7 +234,7 @@ namespace SidneyHarbor.Game
         {
             float d = want;
             if (Physics.SphereCast(origin, 0.22f, dir, out var hit, want, mask, QueryTriggerInteraction.Ignore))
-                d = Mathf.Max(MinDist, hit.distance - 0.1f);
+                d = Mathf.Max(hit.distance - 0.1f < MinDist ? CloseDist : MinDist, hit.distance - 0.1f);
             // look back from the camera: front faces between it and the player block it as well
             float back = d - 0.5f;          // stop short of the player's own capsule
             if (back > 0.05f)
@@ -246,17 +248,19 @@ namespace SidneyHarbor.Game
                     if (h.distance <= 0 || Own(h.collider)) continue;     // 0 = overlapping the start: handled below
                     limit = Mathf.Min(limit, d - h.distance - 0.3f);      // the surface is a sphere radius beyond the hit centre
                 }
-                d = Mathf.Max(MinDist, limit);
+                d = Mathf.Max(limit < MinDist ? CloseDist : MinDist, limit);
             }
-            // never leave the camera inside a collider: step in until it is clear
+            // never leave the camera inside a collider: step in until it is clear, right up to the head if a wall stands
+            // behind the player (the body is hidden that close, as in first person).  The old floor of 0.8 m meant a wall
+            // closer than that kept the camera inside it and the loop never ran.
             bool rescued = false;
-            for (int k = 0; k < 10 && d > MinDist; k++)
+            for (int k = 0; k < 16 && d > CloseDist; k++)
             {
                 int n = Physics.OverlapSphereNonAlloc(origin + dir * d, 0.12f, overlaps, mask, QueryTriggerInteraction.Ignore);
                 bool blocked = false;
                 for (int i = 0; i < n && !blocked; i++) blocked = !Own(overlaps[i]);
                 if (!blocked) break;
-                d = Mathf.Max(MinDist, d - 0.35f); rescued = true;
+                d = Mathf.Max(CloseDist, d - 0.2f); rescued = true;
             }
             if (rescued) RescuedFrames++;
             // rooms behind doors: stay under the ceiling (works without ceiling colliders too)

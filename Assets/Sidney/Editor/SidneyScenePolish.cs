@@ -109,6 +109,9 @@ namespace SidneyHarbor.EditorTools
         {
             var fixedMeshes = new Dictionary<Mesh, Mesh>(); int instances = 0, glassSlots = 0;
             var shared = AssetDatabase.LoadAssetAtPath<Material>(SidneyMaterials.Folder + "/M_GlassClear.mat");
+            // the shared glass must stay two-sided (cars, lamps and the old town's panes are single quads); a material
+            // saved while the shader was being changed could carry Cull Back
+            if (shared && shared.HasProperty("_Cull") && shared.GetFloat("_Cull") != (float)CullMode.Off) { shared.SetFloat("_Cull", (float)CullMode.Off); EditorUtility.SetDirty(shared); }
             var kitGlass = shared && shared.HasProperty("_Cull") ? KitGlass(shared) : null;
             foreach (var mf in SidneyTownBuilder.Root.GetComponentsInChildren<MeshFilter>(true))
             {

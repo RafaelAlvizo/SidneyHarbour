@@ -51,6 +51,7 @@ namespace SidneyHarbor.Game
             I.StartBeaconListener();
             GameObject root = null;
             var body = SidUI.Modal("Visit a friend", out root, 1000, 760, "Play together on the same network — or over the internet with your host's IP address", () => { Destroy(root); });
+            SidWindows.Track(root);                        // Esc closes the lobby too
             var col = SidUI.VStack(body, 16); col.Fill();
             SidUI.Label(col, "<b>Host</b> — open your town so a friend can walk in. Start or continue your game, then press <b>Open my town</b> in the pause menu… or right here:", 24, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
             SidUI.Button(col, "Open my town and start playing", () => { Destroy(root); I.Host(); if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook()); }, SidUI.Style.Primary, 26, 0, 68);
@@ -136,8 +137,9 @@ namespace SidneyHarbor.Game
             try
             {
                 OpenSocket(0); IsHost = false; hostEP = host;
-                Send(host, Msg.Hello, w => { w.Write(SidSave.Settings.playerName); WriteLook(w, SidSave.State.look); });
+                // load the save first (Continue/NewGame replace SidSave.State at once), so Hello carries the saved outfit
                 if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook());
+                Send(host, Msg.Hello, w => { w.Write(SidSave.Settings.playerName); WriteLook(w, SidSave.State.look); });
                 SidHUD.I?.Toast("Knocking on your friend's door…", SidUI.Sea);
             }
             catch (Exception e) { Debug.LogWarning(e); }
@@ -297,6 +299,7 @@ namespace SidneyHarbor.Game
                         myId = r.ReadByte(); var s = SidSave.State; s.day = r.ReadInt32(); s.minutes = r.ReadSingle(); s.weather = r.ReadByte();
                         var host = new Peer { id = 1, ep = hostEP, name = r.ReadString(), lastSeen = Time.unscaledTime }; host.look = ReadLook(r);
                         peers[1] = host; Connected = true;
+                        LookChanged();                              // now that we have an id, make sure our look is current
                         SidHUD.I?.Toast("Welcome to " + host.name + "'s Sidney!", SidUI.Coral, 5);
                         break;
                     }
