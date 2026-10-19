@@ -26,11 +26,11 @@ Begin MonoManager ReloadAssembly
 <RI> Initializing input.
 D3D11 device created for Microsoft Media Foundation video decoding.
 <RI> Input initialized.
-UnloadTime: 62.466100 ms
+UnloadTime: 2.037800 ms
 decor: cottage context - 3 rooms, 10 wall faces, 11 cut-away renderers, 4 fixed pictures
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 115 unused Assets to reduce memory usage. Loaded Objects now: 59016.
-Total: 43.751100 ms (FindLiveObjects: 4.756700 ms CreateObjectMapping: 0.446500 ms MarkObjects: 37.895500 ms  DeleteObjects: 0.154000 ms)
+Unloading 115 unused Assets to reduce memory usage. Loaded Objects now: 59052.
+Total: 10.803800 ms (FindLiveObjects: 4.359100 ms CreateObjectMapping: 0.508700 ms MarkObjects: 5.273800 ms  DeleteObjects: 0.152500 ms)
 
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05

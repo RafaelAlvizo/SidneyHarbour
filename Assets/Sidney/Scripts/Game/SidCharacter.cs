@@ -262,6 +262,7 @@ namespace SidneyHarbor.Game
                     animator.SetIKPositionWeight(goal, 0.75f); animator.SetIKPosition(goal, p);
                 }
                 footGoalsSet = true;
+                foreach (var f in footLocks) { f.locked = f.set = false; f.w = 0; f.shift = Vector3.zero; }
             }
             else
             {
@@ -275,6 +276,7 @@ namespace SidneyHarbor.Game
                 }
                 animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, 0);
                 if (!eating) animator.SetIKPositionWeight(AvatarIKGoal.RightHand, 0);
+                if (npc && layer == 0) NpcFootLock();
             }
             // holding the umbrella: the left hand grips the shaft below the canopy
             if (umbrella && umbrella.activeSelf && !(groundSeat && seatPoint && Sitting))
@@ -305,6 +307,77 @@ namespace SidneyHarbor.Game
             }
             animator.SetLookAtWeight(lookBlend, 0.25f, 0.9f, 1f, 0.6f);
             animator.SetLookAtPosition(lp);
+        }
+
+        // ------------------------------------------------------------ NPC foot locking
+        // The closed-loop stride (SidNpcMotor) gets the cycle rate close, but what's left still showed as a planted foot
+        // creeping forward. While walking straight on, a foot that lands (ball of the foot within ~1 cm of the ground) is
+        // pinned where it landed until it lifts: its IK goal is shifted so the ball stays on that spot, the ankle and
+        // rotation keep rolling as animated (heel-off), and the shift blends in and out so the knee never pops.
+        /// <summary>Set every frame by <see cref="SidNpcMotor"/>: walking straight on at pace (not turning, braking or
+        /// stopping), so a planted foot may be pinned.</summary>
+        [System.NonSerialized] public bool npcFootLock;
+        const float LockBlend = 0.08f, LockContact = 0.01f, LockMaxShift = 0.2f;
+        class FootLock { public Vector3 ballLocal, pin, shift; public float w; public bool locked, set; }
+        readonly FootLock[] footLocks = { new FootLock(), new FootLock() };
+        readonly Vector3[] lockPos = new Vector3[2], lockBall = new Vector3[2];
+        bool lockBallKnown; float lockGroundY = float.MaxValue;
+        /// <summary>The ground shift the foot lock applies to the left (0) / right (1) foot this frame (SidNpcMotor takes
+        /// it off to learn the stride the animation itself makes).</summary>
+        public Vector3 FootLockShift(int foot) { var f = footLocks[foot]; return f.shift * f.w; }
+
+        void NpcFootLock()
+        {
+            float dt = Time.deltaTime;
+            bool feetState = animator.GetCurrentAnimatorStateInfo(0).tagHash == NpcFeetId;
+            bool inTransition = animator.IsInTransition(0);
+            // the ball of the foot in the IK goal's frame, taken once standing with the feet flat (as SidNpcMotor does)
+            if (!lockBallKnown && npcAnkle > 0.01f && feetState && !inTransition && speedSmoothed < 0.02f && !Sitting)
+            {
+                float h = npcAnkle; var down = transform.forward * 1.3f * h - Vector3.up * h;
+                footLocks[0].ballLocal = Quaternion.Inverse(animator.GetIKRotation(AvatarIKGoal.LeftFoot)) * down;
+                footLocks[1].ballLocal = Quaternion.Inverse(animator.GetIKRotation(AvatarIKGoal.RightFoot)) * down;
+                lockBallKnown = true;
+            }
+            var pos = lockPos; var ball = lockBall;
+            for (int i = 0; i < 2; i++)
+            {
+                var goal = i == 0 ? AvatarIKGoal.LeftFoot : AvatarIKGoal.RightFoot;
+                pos[i] = animator.GetIKPosition(goal);
+                ball[i] = lockBallKnown ? pos[i] + animator.GetIKRotation(goal) * footLocks[i].ballLocal : pos[i];
+            }
+            // the ground: the lowest ball height seen recently (decaying upwards, so slopes and steps don't pin it)
+            lockGroundY = Mathf.Min(lockGroundY + dt * 0.05f, Mathf.Min(ball[0].y, ball[1].y));
+            bool allow = npcFootLock && lockBallKnown && feetState && !inTransition && !Sitting;
+            for (int i = 0; i < 2; i++)
+            {
+                var f = footLocks[i]; var goal = i == 0 ? AvatarIKGoal.LeftFoot : AvatarIKGoal.RightFoot;
+                bool planted = ball[i].y < lockGroundY + LockContact;
+                if (allow && planted && !f.locked) { f.locked = true; f.pin = ball[i]; f.shift = Vector3.zero; }   // landed
+                else if (f.locked && (!allow || !planted)) f.locked = false;                                       // lift-off, a turn, stopping
+                if (f.locked)
+                {
+                    var s = f.pin - ball[i]; s.y = 0;
+                    // a body warped or pushed a long way: let go rather than stretch the leg after the old spot
+                    if (s.magnitude > LockMaxShift * Scale) { f.locked = false; f.w = 0; f.shift = Vector3.zero; }
+                    else f.shift = s;
+                }
+                // (unlocked, the last shift fades out with the weight)
+                f.w = Mathf.MoveTowards(f.w, f.locked ? 1 : 0, dt / LockBlend);
+                if (f.w > 0)
+                {
+                    animator.SetIKPositionWeight(goal, 1);
+                    animator.SetIKPosition(goal, pos[i] + f.shift * f.w);
+                    f.set = true;
+                }
+                else if (f.set)
+                {
+                    // hand the foot back to its state: the feet-grounded states keep their own foot IK, the others none
+                    animator.SetIKPositionWeight(goal, feetState ? 1 : 0);
+                    animator.SetIKPosition(goal, pos[i]);
+                    f.shift = Vector3.zero; f.set = false;
+                }
+            }
         }
 
         // ------------------------------------------------------------ snacks

@@ -1,4 +1,4 @@
-INFO Update 2.0 audit 2026-10-19 08:22 1600x900
+INFO Update 2.0 audit 2026-10-19 08:37 1600x900
 == title and default character
 PASS title screen shows Alex (hero_explorer)
 PASS Player root carries only Alex (hero_explorer)
@@ -35,7 +35,7 @@ PASS enter house #1
 PASS inside the house #1
 PASS arrival spot clear
 INFO inside, nearest prompt: none
-INFO shot 06-house-interior  [cam (-158.9, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 06-house-interior  [cam (-156.2, -40.7, -119.9) pitch 43 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS exit house #1
 PASS back outside in front of the house #1
 PASS enter house #2
@@ -63,23 +63,23 @@ PASS decoration mode starts inside your house
 PASS decorate camera + context (decor: active=True home=P1 pieces=27 saved=27 held=- cozyGain=0 stars=0 tab=seating)
 INFO shot 07-decorate-house  [cam (-157.0, -36.3, -111.6) pitch 56 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS a free floor spot exists for a new plant
-PASS place a plant (9670825abf7d475c8922491068bb24cb)
+PASS place a plant (2654d1d604eb4244a242755e0a36b796)
 PASS placing a chair on top of the plant is refused (It bumps into the rose reading chair)
 PASS a bookshelf pushed into a wall is refused (It doesn't fit inside the room)
 PASS furniture in the doorway / walkway is refused (Keep the doorway clear)
 PASS move and rotate the plant
 PASS saved pose is the snapped target (local (-3.20, 0.00, -2.10) yaw 90)
 PASS put away returns the plant to the bag
-PASS hang wall art on a wall (127d53f95cca4d00993ed6199f176876)
+PASS hang wall art on a wall (adb12cab94cc45a4a16abf67cf45c91c)
 PASS a table lamp stands on a table top (furn_dining_table)
 PASS the home's only bed cannot be put away
 INFO shot 08-decorate-house-view2  [cam (-148.3, -36.3, -120.4) pitch 56 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS leaving decoration restores play camera and input
-PASS camera yaw/pitch/view restored exactly (yaw 102.2 -> 102.2, pitch 35.0 -> 35.0)
+PASS camera yaw/pitch/view restored exactly (yaw 90.0 -> 90.0, pitch 35.0 -> 35.0)
 PASS player body visible again
-INFO shot 09-house-decorated  [cam (-158.9, -41.3, -114.9) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 09-house-decorated  [cam (-159.0, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS wall paint shows in the plot house
-INFO shot 10-house-painted  [cam (-158.9, -41.3, -114.9) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 10-house-painted  [cam (-159.0, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS the house has a bed to sleep in
 PASS the bed offers Sleep
 PASS a new day begins
@@ -107,8 +107,8 @@ PASS sunny start (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 pu
 INFO shot 14-weather-sunny  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS rain begins only under a closed cloud deck (overcast 0.75 at 7.5 s)
 PASS clouds gather before the rain (overcast 0.30 after 3 s)
-PASS heavy rain under a grey sky (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 0.95 puddle 0.16 room False cottage False drops 4771 rate 3135)
-PASS rain volume emits around the camera (3135/s, 4771 drops)
+PASS heavy rain under a grey sky (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 0.94 puddle 0.16 room False cottage False drops 4804 rate 3135)
+PASS rain volume emits around the camera (3135/s, 4804 drops)
 PASS streets wet and puddles forming (wet 1.00, puddles 1.00)
 INFO shot 15-weather-heavy-rain  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0025 #B5BDC9 amb Trilight sky #B8BFD1 eq #B2B2B5 sun 0.54 vol Post w1.00 global ppfog True]
 INFO shot 16-weather-puddles  [cam (-10.0, 1.7, 56.0) pitch 9 fog Exponential 0.0025 #B5BDC9 amb Trilight sky #B8BFD1 eq #B2B2B5 sun 0.54 vol Post w1.00 global ppfog True]
@@ -117,61 +117,61 @@ PASS no rain inside the house (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0
 PASS outdoor weather state preserved while inside
 INFO shot 17-house-during-rain  [cam (-159.0, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #B5BDC9 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS back out into the rain
-PASS rain resumes at once outside (4372 drops)
-PASS rain stops (Easing rain 0.00/0.00 overcast 0.51/0.00 cloud 0.15 wet 0.97 puddle 0.94 room False cottage False drops 4372 rate 3135 (changing))
-PASS sky clears and streets dry (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 2773 rate 0)
+PASS rain resumes at once outside (4350 drops)
+PASS rain stops (Easing rain 0.00/0.00 overcast 0.51/0.00 cloud 0.15 wet 0.97 puddle 0.94 room False cottage False drops 4350 rate 3135 (changing))
+PASS sky clears and streets dry (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 2804 rate 0)
 PASS it never rained under a clear sky
 INFO shot 18-weather-after  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 == npc animation
 INFO npc metrics
-hazel cruise 0.54 m/s walk 0.45 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-evelyn cruise 0.49 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-walter cruise 0.48 m/s walk 0.42 net skate 4% slide 0.091 m/s (20% incl. jitter) stride seen 0.38 turn-slide 0.000 clearance L -0.050 R -0.058 ground +0.006 frames w1026 t0 s2
-june cruise 0.55 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-finn cruise 0.49 m/s walk 0.42 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+hazel cruise 0.55 m/s walk 0.45 net skate 0% slide 0.039 m/s (7% incl. jitter) stride seen 0.43 turn-slide 0.000 clearance L 0.006 R -0.035 ground +0.000 frames w370 t0 s1
+evelyn cruise 0.55 m/s walk 0.46 net skate 1% slide 0.078 m/s (15% incl. jitter) stride seen 0.42 turn-slide 0.000 clearance L -0.017 R -0.055 ground +0.006 frames w825 t0 s571
+walter cruise 0.51 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+june cruise 0.49 m/s walk 0.35 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.028 R -0.035 ground +0.009 frames w0 t0 s695
+finn cruise 0.43 m/s walk 0.38 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
 tom cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
 rosa cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-daniel cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-hal cruise 0.50 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.052 R -0.080 ground +0.006 frames w0 t0 s1830
+daniel cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+hal cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.052 R -0.080 ground +0.006 frames w0 t0 s1830
 grace cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-poppy cruise 0.53 m/s walk 0.46 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-priya cruise 0.54 m/s walk 0.48 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-maggie cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+poppy cruise 0.53 m/s walk 0.48 net skate 1% slide 0.034 m/s (6% incl. jitter) stride seen 0.42 turn-slide 0.000 clearance L 0.014 R 0.041 ground +0.008 frames w665 t0 s1
+priya cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
+maggie cruise 0.52 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
 bea cruise 0.49 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-nora cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.030 R -0.067 ground +0.005 frames w0 t0 s1830
-cedar cruise 0.56 m/s walk 0.49 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-folk_15 cruise 0.50 m/s walk 0.48 net skate 14% slide 0.079 m/s (16% incl. jitter) stride seen 0.34 turn-slide 0.000 clearance L -0.022 R -0.060 ground +0.005 frames w1200 t0 s238
-folk_12 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.037 R -0.072 ground +0.004 frames w0 t0 s78
-folk_4 cruise 2.32 m/s walk 0.44 net skate 0% slide 0.198 m/s (9% incl. jitter) stride seen 1.81 turn-slide 0.000 clearance L -0.029 R -0.065 ground +0.005 frames w362 t0 s53
-folk_16 cruise 0.54 m/s walk 0.49 net skate 8% slide 0.302 m/s (61% incl. jitter) stride seen 0.34 turn-slide 0.000 clearance L -0.044 R -0.069 ground -0.001 frames w69 t0 s74
-folk_6 cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.232 clearance L -0.023 R -0.091 ground +0.005 frames w0 t48 s352
-folk_13 cruise 0.49 m/s walk 0.49 net skate 20% slide 0.097 m/s (20% incl. jitter) stride seen 0.31 turn-slide 0.000 clearance L -0.031 R -0.103 ground +0.005 frames w1200 t0 s284
-folk_8 cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.369 clearance L -0.122 R -0.061 ground +0.005 frames w0 t117 s1341
-folk_15 cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.379 clearance L -0.024 R -0.089 ground +0.005 frames w0 t57 s1414
-folk_1 cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.028 R -0.026 ground -0.009 frames w0 t0 s398
-folk_17 cruise 0.52 m/s walk 0.52 net skate 16% slide 0.108 m/s (21% incl. jitter) stride seen 0.35 turn-slide 0.000 clearance L -0.004 R -0.078 ground +0.005 frames w1118 t0 s273
-folk_14 cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.033 R -0.106 ground +0.004 frames w0 t0 s276
-folk_1 cruise 0.53 m/s walk 0.45 net skate 1% slide 0.080 m/s (16% incl. jitter) stride seen 0.41 turn-slide 0.226 clearance L -0.116 R -0.058 ground +0.005 frames w957 t43 s826
-folk_8 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.235 clearance L -0.039 R -0.079 ground +0.005 frames w0 t34 s109
-folk_5 cruise 0.50 m/s walk 0.48 net skate 14% slide 0.093 m/s (19% incl. jitter) stride seen 0.33 turn-slide 0.000 clearance L -0.121 R -0.051 ground +0.005 frames w1041 t0 s784
-folk_3 cruise 0.52 m/s walk 0.49 net skate 16% slide 0.087 m/s (17% incl. jitter) stride seen 0.34 turn-slide 0.000 clearance L -0.033 R -0.115 ground +0.005 frames w919 t0 s224
+nora cruise 0.48 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.030 R -0.068 ground +0.005 frames w0 t0 s1830
+cedar cruise 0.56 m/s walk 0.49 net skate 1% slide 0.049 m/s (9% incl. jitter) stride seen 0.44 turn-slide 0.000 clearance L -0.001 R 0.001 ground +0.001 frames w839 t0 s1
+folk_13 cruise 0.49 m/s walk 0.48 net skate 2% slide 0.031 m/s (6% incl. jitter) stride seen 0.38 turn-slide 0.000 clearance L -0.031 R -0.110 ground +0.005 frames w1200 t0 s289
+folk_4 cruise 2.32 m/s walk 0.45 net skate 1% slide 0.111 m/s (5% incl. jitter) stride seen 1.79 turn-slide 0.000 clearance L -0.027 R -0.066 ground +0.005 frames w358 t0 s63
+folk_6 cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.233 clearance L -0.024 R -0.090 ground +0.006 frames w0 t43 s350
+folk_15 cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.023 R -0.090 ground +0.005 frames w0 t0 s1382
+folk_15 cruise 0.50 m/s walk 0.48 net skate 2% slide 0.037 m/s (7% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.023 R -0.060 ground +0.006 frames w1200 t0 s244
+folk_3 cruise 0.52 m/s walk 0.44 net skate 0% slide 0.037 m/s (7% incl. jitter) stride seen 0.40 turn-slide 0.000 clearance L -0.033 R -0.112 ground +0.005 frames w1068 t0 s229
+folk_8 cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.265 clearance L -0.100 R -0.067 ground +0.005 frames w0 t64 s1173
+folk_8 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.236 clearance L -0.040 R -0.078 ground +0.005 frames w0 t34 s108
+folk_17 cruise 0.52 m/s walk 0.50 net skate 3% slide 0.052 m/s (10% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.004 R -0.077 ground +0.005 frames w1136 t0 s279
+folk_16 cruise 0.54 m/s walk 0.48 net skate 25% slide 0.234 m/s (48% incl. jitter) stride seen 0.28 turn-slide 0.000 clearance L -0.044 R -0.069 ground -0.001 frames w63 t0 s74
+folk_5 cruise 0.50 m/s walk 0.48 net skate 2% slide 0.028 m/s (6% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.033 R -0.103 ground +0.005 frames w1200 t0 s308
+folk_1 cruise 0.53 m/s walk 0.45 net skate 0% slide 0.029 m/s (6% incl. jitter) stride seen 0.41 turn-slide 0.000 clearance L -0.017 R -0.052 ground +0.005 frames w1200 t0 s116
+folk_1 cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.028 R -0.026 ground -0.009 frames w0 t0 s404
+folk_14 cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.033 R -0.101 ground +0.005 frames w0 t0 s285
+folk_12 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.037 R -0.073 ground +0.005 frames w0 t0 s78
 
-PASS NPCs sampled (18)
-FAIL walk cycle matches ground speed (net skate 10% of distance; gross foot movement incl. jitter 22%; 9 visible walkers)
-INFO worst hand clearance -0.122 m
+PASS NPCs sampled (22)
+PASS walk cycle matches ground speed (net skate 3% of distance; gross foot movement incl. jitter 11%; 12 visible walkers)
+INFO worst hand clearance -0.112 m
 PASS NPC feet on the ground (worst 0.009 m)
-INFO foot strip: evelyn at 0.49 m/s, animator speed 1.44
-INFO shot 19-npc-feet-0  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 20-npc-feet-1  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 21-npc-feet-2  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 22-npc-feet-3  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 23-npc-feet-4  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 24-npc-feet-5  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 25-npc-feet-6  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 26-npc-feet-7  [cam (-5.0, 0.8, 47.5) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 27-npc-nora  [cam (-4.6, 1.2, -1.2) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 28-npc-poppy  [cam (-14.9, 1.2, -101.0) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 29-npc-cedar  [cam (-14.3, 1.2, -135.4) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO foot strip: folk_17 at 0.51 m/s, animator speed 1.25
+INFO shot 19-npc-feet-0  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 20-npc-feet-1  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 21-npc-feet-2  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 22-npc-feet-3  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 23-npc-feet-4  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 24-npc-feet-5  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 25-npc-feet-6  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 26-npc-feet-7  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 27-npc-nora  [cam (-4.5, 1.2, -1.5) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 28-npc-poppy  [cam (-14.0, 1.2, -73.4) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 29-npc-cedar  [cam (-14.0, 1.3, -88.5) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 INFO shot 30-npc-street-life  [cam (-14.0, 3.0, 60.0) pitch 8 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 == wardrobe
 PASS character catalog installed (37 wearable looks)
@@ -187,13 +187,13 @@ PASS cancel restores Alex
 PASS wear poppy
 PASS poppy has a valid humanoid animator
 PASS poppy keeps position and facing
-PASS poppy walk animation drives the legs (20 deg)
+PASS poppy walk animation drives the legs (22 deg)
 PASS poppy keeps the player controller
 INFO shot 33-wearing-poppy  [cam (-8.0, 1.4, 49.2) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS wear folk_0
 PASS folk_0 has a valid humanoid animator
 PASS folk_0 keeps position and facing
-PASS folk_0 walk animation drives the legs (19 deg)
+PASS folk_0 walk animation drives the legs (20 deg)
 PASS folk_0 keeps the player controller
 INFO shot 34-wearing-folk_0  [cam (-8.0, 1.4, 49.2) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS chosen look is saved (folk_0)
@@ -206,15 +206,15 @@ INFO shot 35-building-close  [cam (-372.5, 2.4, -49.3) pitch 357 fog Exponential
 == regressions
 PASS a shop door exists (39 doors)
 PASS walk into Beacon Bakery
-INFO shot 36-shop-interior  [cam (-122.4, -36.3, -15.8) pitch 22 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 36-shop-interior  [cam (-122.4, -36.9, -17.4) pitch 22 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS the shop has a way out
 PASS back on the street
 PASS talking to hazel opens the conversation
-INFO shot 37-conversation  [cam (-12.7, 1.9, -71.5) pitch 14 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 37-conversation  [cam (-21.7, 1.9, -56.7) pitch 14 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS Esc closes the conversation
 PASS Esc opens the pause menu
-INFO shot 38-pause  [cam (-10.2, 1.7, -73.2) pitch 12 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 38-pause  [cam (-19.2, 2.0, -57.1) pitch 12 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS Esc again resumes play
-INFO street frame time 16.7 ms over 180 frames (capped)
+INFO street frame time 16.7 ms over 181 frames (capped)
 PASS no runtime errors or exceptions
-RESULT FAIL failures=1 errors=0
+RESULT PASS failures=0 errors=0

@@ -477,15 +477,27 @@ namespace SidneyHarbor.Game
             Check(worstGround < .08f, "NPC feet on the ground (worst " + worstGround.ToString("F3") + " m)");
             // the planted foot, seen from the side: a fixed camera at foot height beside a walking neighbour, 8 frames 0.07 s
             // apart; a planted foot stays at the same spot in every frame while the body passes over it
-            var walker = SidNpcMotor.All.Where(m => m && m.body && m.Cruise < 1f && m.GetComponent<UnityEngine.AI.NavMeshAgent>() && m.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.magnitude > 0.3f)
-                .OrderBy(m => Vector3.Distance(m.transform.position, Player.transform.position)).FirstOrDefault();
+            // (the nearest walker with a clear view of its feet from one side: a wall between the camera and the feet shows nothing)
+            SidNpcMotor walker = null; Vector3 at = default, camPos = default, vel = default;
+            foreach (var m in SidNpcMotor.All.Where(m => m && m.body && m.Cruise < 1f && m.GetComponent<UnityEngine.AI.NavMeshAgent>() && m.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.magnitude > 0.3f)
+                .OrderBy(m => Vector3.Distance(m.transform.position, Player.transform.position)))
+            {
+                var v = m.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity; v.y = 0;
+                var a0 = m.transform.position + v * 0.25f;
+                foreach (float s in new[] { 1f, -1f })
+                {
+                    var c = a0 + Vector3.Cross(Vector3.up, v.normalized) * s * 2.2f + Vector3.up * 0.45f;
+                    // both ways (a cast that starts inside a wall doesn't see it), passing through the walker's own colliders
+                    var feet = a0 + Vector3.up * 0.3f; float len = Vector3.Distance(feet, c);
+                    bool Blocked(Vector3 from, Vector3 to) => Physics.RaycastAll(from, to - from, len, ~((1 << 2) | (1 << 4)), QueryTriggerInteraction.Ignore)
+                        .Any(h => !h.transform.IsChildOf(m.transform));
+                    if (!Blocked(feet, c) && !Blocked(c, feet)) { walker = m; at = a0; camPos = c; vel = v; break; }
+                }
+                if (walker) break;
+            }
             if (walker)
             {
                 var an = walker.body.animator; var keep = an.cullingMode; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-                var vel = walker.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity; vel.y = 0;
-                var side = Vector3.Cross(Vector3.up, vel.normalized);
-                var at = walker.transform.position + vel * 0.25f;
-                var camPos = at + side * 2.2f + Vector3.up * 0.45f;
                 Info("foot strip: " + walker.name + " at " + vel.magnitude.ToString("0.00") + " m/s, animator speed " + an.speed.ToString("0.00"));
                 for (int i = 0; i < 8; i++) { CameraAt(camPos, at + Vector3.up * 0.3f, 40); yield return Capture("npc-feet-" + i, i == 0 ? .05f : .07f); }
                 an.cullingMode = keep;

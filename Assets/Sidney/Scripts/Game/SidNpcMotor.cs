@@ -59,6 +59,7 @@ namespace SidneyHarbor.Game
         {
             All.Remove(this);
             if (body && body.animator) body.animator.speed = 1;
+            if (body) body.npcFootLock = false;
             turnDir = 0;
         }
 
@@ -111,6 +112,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             float dt = Time.deltaTime;
+            if (body) body.npcFootLock = false;     // set again below while walking straight on
             if (!ready || !body || dt <= 0 || (owner && !owner.enabled)) return;
             if (walkSpeed != cruiseFor) UpdateCruise();    // the owner's stride numbers (an audit may zero them for the old gait)
             var a = body.animator;
@@ -184,6 +186,9 @@ namespace SidneyHarbor.Game
             a.speed = walkSpeed > 0.05f ? Mathf.Clamp(rate, 0.6f, 2.4f) : 1;
             if (hasTurn) a.SetFloat(TurnId, turnDir);
             Steps(a, v, speedWanted, diff, dt);
+            // planted feet are pinned where they land (SidCharacter) while walking straight on at pace; let go for a turn,
+            // braking and stopping, and out of sight at the errand pace
+            body.npcFootLock = body.npc && turnDir == 0 && !errand && !hold && Mathf.Abs(diff) < 20 && v > 0.15f && speedWanted > 0.3f * cruise;
         }
 
         /// <summary>Start and Stop steps, timed to the walk cycle so neither pops.</summary>
@@ -287,6 +292,8 @@ namespace SidneyHarbor.Game
                 tBall = true;
             }
             Vector3 L = tBall ? footL.position + footL.rotation * tBallL : footL.position, R = tBall ? footR.position + footR.rotation * tBallR : footR.position;
+            // learn from the foot the animation makes, not the one the foot lock pins (that would hold any scale in place)
+            L -= body.FootLockShift(0); R -= body.FootLockShift(1);
             tMinY = Mathf.Min(tMinY + dt * 0.05f, Mathf.Min(L.y, R.y));
             if (tHave)
             {
