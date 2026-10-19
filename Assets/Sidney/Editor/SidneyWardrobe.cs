@@ -359,6 +359,8 @@ namespace SidneyHarbor.EditorTools
                     Report.Add("  portrait " + e.id);
                 }
             }
+            // the new scene and the reimports above can unload the catalog asset: load it again before writing to it
+            cat = AssetDatabase.LoadAssetAtPath<SidCharacterCatalog>(CatalogPath);
             foreach (var e in cat.entries) if (e.ok && string.IsNullOrEmpty(e.portrait) && File.Exists(PortraitDir + "/" + e.id + ".png")) e.portrait = "Portraits/" + e.id;
             EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets();
             Report.Add("portraits: " + missing.Count + " rendered");

@@ -175,7 +175,7 @@ namespace SidneyHarbor.Game
             else if (agent.isStopped) agent.isStopped = false;
 
             // ------------------------------------------------------------ gait
-            SidStride.Solve(v, walkSpeed, jogSpeed, out float p, out float r);
+            SidStride.Solve(v, StrideWalk, StrideJog, out float p, out float r);
             if (turnDir != 0) r = TurnCadence;
             param = Mathf.Lerp(param, p, 1 - Mathf.Exp(-7 * dt));
             rate = Mathf.Lerp(rate, r, 1 - Mathf.Exp(-5 * dt));
@@ -243,7 +243,71 @@ namespace SidneyHarbor.Game
         {
             if (!ready || !body || (owner && !owner.enabled)) return;
             body.groundOffset = Mathf.Lerp(body.groundOffset, groundTarget, 1 - Mathf.Exp(-6 * Time.deltaTime));
+            TrackStride();
             if (Sampling) Sample();
+        }
+
+        // ------------------------------------------------------------ stride, measured on the walking body
+        // The cadence that keeps a planted foot still is (ground speed) / (stride per second of animation). The stride
+        // the editor measured (SidneyStride / the NPC installer) differs from what the body really does in play (foot IK,
+        // grounding and the controller's blend all shape it): in the Update 2.0 tour the planted foot travelled 0.47 m per
+        // second of walk animation against 0.37 calibrated, so every walker's feet slipped backwards ~40% of the way. Each
+        // motor now measures its own planted foot while walking on screen and steers the cadence by that.
+        Transform footL, footR; Renderer seenBy;
+        Vector3 tLastL, tLastR, tLastRoot, tBallL, tBallR; float tMinY = float.MaxValue; bool tHave, tBall;
+        float strideScale = 1;       // measured stride / calibrated stride (1 until measured)
+        float relSum, expSum;        // planted-foot travel relative to the body, and the travel the calibration predicted (~5 s forgetting)
+        /// <summary>Stride per second of walk / jog animation in use (calibration x what the body is seen to do in play).</summary>
+        public float StrideWalk => walkSpeed * strideScale;
+        public float StrideJog => jogSpeed * strideScale;
+        public float StrideScale => strideScale;
+        /// <summary>The calibrated stride per second of animation at a locomotion blend value (walk and jog mix linearly).</summary>
+        float Expected(float p)
+        {
+            if (p <= SidStride.WalkParam) return walkSpeed * Mathf.Max(0, p) / SidStride.WalkParam;
+            float k = Mathf.Clamp01((p - SidStride.WalkParam) / (SidStride.JogParam - SidStride.WalkParam));
+            return Mathf.Lerp(walkSpeed, jogSpeed > walkSpeed ? jogSpeed : walkSpeed, k);
+        }
+        void TrackStride()
+        {
+            var a = body.animator;
+            if (!a || !a.isHuman || !agent || !agent.enabled) { tHave = false; return; }
+            if (!footL) { footL = a.GetBoneTransform(HumanBodyBones.LeftFoot); footR = a.GetBoneTransform(HumanBodyBones.RightFoot); seenBy = body.GetComponentInChildren<SkinnedMeshRenderer>(); }
+            if (!footL || !footR) return;
+            // off screen the animator skips its bone updates: nothing to learn there
+            if (a.cullingMode != AnimatorCullingMode.AlwaysAnimate && seenBy && !seenBy.isVisible) { tHave = false; return; }
+            float dt = Time.deltaTime; if (dt <= 0) return;
+            Vector3 root = transform.position;
+            // the ball of the foot (taken once, standing with the feet flat) is the point that stays put through a step
+            if (!tBall && body.npcAnkle > 0.01f && agent.velocity.sqrMagnitude < 0.0004f && !body.Sitting)
+            {
+                var f = transform.forward; float h = body.npcAnkle;
+                tBallL = Quaternion.Inverse(footL.rotation) * (f * 1.3f * h - Vector3.up * h);
+                tBallR = Quaternion.Inverse(footR.rotation) * (f * 1.3f * h - Vector3.up * h);
+                tBall = true;
+            }
+            Vector3 L = tBall ? footL.position + footL.rotation * tBallL : footL.position, R = tBall ? footR.position + footR.rotation * tBallR : footR.position;
+            tMinY = Mathf.Min(tMinY + dt * 0.05f, Mathf.Min(L.y, R.y));
+            if (tHave)
+            {
+                bool left = L.y < R.y; var low = left ? L : R; var lowLast = left ? tLastL : tLastR;
+                var moved = root - tLastRoot; moved.y = 0; float v = moved.magnitude / dt;
+                bool walking = v > 0.2f && turnDir == 0 && !errand && param > SidStride.WalkParam * 0.85f && a.speed > 0.3f;
+                if (walking && low.y < tMinY + 0.012f)
+                {
+                    var fwd = transform.forward; fwd.y = 0; fwd.Normalize();
+                    float rel = -Vector3.Dot((low - lowLast) - (root - tLastRoot), fwd), expected = Expected(param) * dt * a.speed;
+                    // a ratio of sums (not an average of per-frame ratios, which single noisy frames skew), across the whole
+                    // walk-to-jog blend: the same body-wide bias applies to every gait
+                    if (rel > -0.05f && rel < 0.3f && expected > 1e-5f)
+                    {
+                        float keep = Mathf.Exp(-dt / 5f);
+                        relSum = relSum * keep + rel; expSum = expSum * keep + expected;
+                        if (expSum > 0.25f) strideScale = Mathf.Clamp(relSum / expSum, 0.6f, 1.8f);
+                    }
+                }
+            }
+            tLastL = L; tLastR = R; tLastRoot = root; tHave = true;
         }
 
         // ------------------------------------------------------------ diagnostics for the automated test
@@ -257,14 +321,24 @@ namespace SidneyHarbor.Game
             public float clearanceL, clearanceR;
             /// <summary>Soles above (+) or below (-) the ground standing (m), averaged.</summary>
             public float groundOffset;
+            public float strideObserved;      // planted foot's backward travel relative to the body per second of animation (= stride at rate 1)
+            public float netSlideRatio;       // |signed forward slip of the planted foot| / distance walked: skating you can see (jitter cancels)
             public int walkFrames, turnFrames, standFrames;
         }
         /// <summary>Switch on to collect <see cref="metrics"/> on every NPC (costs a few bone reads per NPC per frame).</summary>
         public static bool Sampling;
         [System.NonSerialized] public Metrics metrics;
         Vector3 lastL, lastR, lastRoot; float minFootY = float.MaxValue, slideSum, walkDist, turnSlideSum, walkTime, turnTime; bool sampled;
+        Vector3 ballL, ballR; bool ballKnown;        // the ball of each foot in its foot bone's space (the contact point that stays put)
+        float relBackSum, animTime, fwdSlipSum;
+        /// <summary>Walking off screen and far away at the faster errand pace (not something the player sees).</summary>
+        public bool OnErrand => errand;
 
-        public void ResetMetrics() { metrics = default; sampled = false; slideSum = walkDist = turnSlideSum = walkTime = turnTime = 0; minFootY = float.MaxValue; }
+        public void ResetMetrics() { metrics = default; sampled = false; ballKnown = false; slideSum = walkDist = turnSlideSum = walkTime = turnTime = relBackSum = animTime = 0; minFootY = float.MaxValue; }
+        /// <summary>Restart the slide counters only (keeps the contact points and everything learned).</summary>
+        public void ResetSlide() { slideSum = walkDist = walkTime = turnSlideSum = turnTime = relBackSum = animTime = fwdSlipSum = 0; metrics.walkFrames = metrics.turnFrames = 0; metrics.footSlide = metrics.slideRatio = metrics.turnSlide = metrics.strideObserved = metrics.netSlideRatio = 0; }
+        /// <summary>The ball-of-foot contact points were captured (the slide metric is measured on them).</summary>
+        public bool BallKnown => ballKnown;
         /// <summary>Test hook: start collecting (from zero) or stop collecting metrics on every NPC.</summary>
         public static void SetSampling(bool on)
         {
@@ -278,7 +352,16 @@ namespace SidneyHarbor.Game
             if (!a || !a.isHuman || !agent || !agent.enabled) { sampled = false; return; }
             var l = a.GetBoneTransform(HumanBodyBones.LeftFoot); var r = a.GetBoneTransform(HumanBodyBones.RightFoot);
             if (!l || !r) return;
-            Vector3 L = l.position, R = r.position, root = transform.position;
+            // measure the ball of the foot, not the ankle: in a planted step the ankle rolls forward over the ball (heel-off),
+            // which read as ~1/3 "slide" on every body alike.  The ball sits about one ankle height down and 1.3 forward.
+            if (!ballKnown && body.npcAnkle > 0.01f && agent.velocity.sqrMagnitude < 0.0004f && !body.Sitting)      // feet flat: standing
+            {
+                var fwd = transform.forward; float h = body.npcAnkle;
+                ballL = Quaternion.Inverse(l.rotation) * (fwd * 1.3f * h - Vector3.up * h);
+                ballR = Quaternion.Inverse(r.rotation) * (fwd * 1.3f * h - Vector3.up * h);
+                ballKnown = true;
+            }
+            Vector3 L = ballKnown ? l.position + l.rotation * ballL : l.position, R = ballKnown ? r.position + r.rotation * ballR : r.position, root = transform.position;
             float dt = Time.deltaTime;
             // the lowest foot height seen recently (decaying upwards, so slopes and steps don't pin it)
             minFootY = Mathf.Min(minFootY + dt * 0.05f, Mathf.Min(L.y, R.y));
@@ -287,10 +370,19 @@ namespace SidneyHarbor.Game
                 var low = L.y < R.y ? L : R; var lowLast = L.y < R.y ? lastL : lastR;
                 var slip = low - lowLast; slip.y = 0;
                 var moved = root - lastRoot; moved.y = 0;
-                bool planted = low.y < minFootY + 0.02f;
+                bool planted = low.y < minFootY + 0.012f;
                 float v = moved.magnitude / dt;
                 if (turnDir != 0 && planted) { turnSlideSum += slip.magnitude; turnTime += dt; metrics.turnFrames++; }
-                else if (v > 0.15f && planted) { slideSum += slip.magnitude; walkDist += moved.magnitude; walkTime += dt; metrics.walkFrames++; }
+                else if (v > 0.15f && planted && ballKnown && !errand)
+                {
+                    slideSum += slip.magnitude; walkDist += moved.magnitude; walkTime += dt; metrics.walkFrames++;
+                    // how far the planted foot went back relative to the body, per second of animation played
+                    var fwd = transform.forward; fwd.y = 0; fwd.Normalize();
+                    fwdSlipSum += Vector3.Dot(slip, fwd);
+                    metrics.netSlideRatio = walkDist > 0 ? Mathf.Abs(fwdSlipSum) / walkDist : 0;
+                    relBackSum += -Vector3.Dot((low - lowLast) - (root - lastRoot), fwd); animTime += dt * a.speed;
+                    metrics.strideObserved = animTime > 0 ? relBackSum / animTime : 0;
+                }
                 else if (v < 0.02f && !body.Sitting && turnDir == 0)
                 {
                     int n = ++metrics.standFrames;
@@ -300,7 +392,7 @@ namespace SidneyHarbor.Game
                         metrics.clearanceL += (Mathf.Abs(transform.InverseTransformPoint(hl.position).x) - body.npcHalfWidth - metrics.clearanceL) / n;
                         metrics.clearanceR += (Mathf.Abs(transform.InverseTransformPoint(hr.position).x) - body.npcHalfWidth - metrics.clearanceR) / n;
                     }
-                    float sole = Mathf.Min(L.y, R.y) - body.npcAnkle;
+                    float sole = Mathf.Min(L.y, R.y) - (ballKnown ? 0 : body.npcAnkle);
                     metrics.groundOffset += (sole - (root.y + body.groundOffset) - metrics.groundOffset) / n;
                 }
                 metrics.footSlide = walkTime > 0 ? slideSum / walkTime : 0;
@@ -318,8 +410,8 @@ namespace SidneyHarbor.Game
             {
                 if (!m || !m.body) continue;
                 var x = m.metrics;
-                sb.AppendFormat("{0} cruise {1:0.00} m/s walk {2:0.00} slide {3:0.000} m/s ({4:0%}) turn-slide {5:0.000} clearance L {6:0.000} R {7:0.000} ground {8:+0.000;-0.000} frames w{9} t{10} s{11}",
-                    m.name, m.cruise, m.walkSpeed, x.footSlide, x.slideRatio, x.turnSlide, x.clearanceL, x.clearanceR, x.groundOffset, x.walkFrames, x.turnFrames, x.standFrames).AppendLine();
+                sb.AppendFormat("{0} cruise {1:0.00} m/s walk {2:0.00} net skate {13:0%} slide {3:0.000} m/s ({4:0%} incl. jitter) stride seen {12:0.00} turn-slide {5:0.000} clearance L {6:0.000} R {7:0.000} ground {8:+0.000;-0.000} frames w{9} t{10} s{11}",
+                    m.name, m.cruise, m.StrideWalk, x.footSlide, x.slideRatio, x.turnSlide, x.clearanceL, x.clearanceR, x.groundOffset, x.walkFrames, x.turnFrames, x.standFrames, x.strideObserved, x.netSlideRatio).AppendLine();
             }
             return sb.ToString();
         }

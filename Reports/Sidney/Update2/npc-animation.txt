@@ -285,77 +285,77 @@ stance poppy: ankles 0.89x the hip joints apart -> 1.08x (foot goals +0.038)
 stance hazel: ankles 0.88x the hip joints apart -> 1.08x (foot goals +0.040)
 stance finn: ankles 0.87x the hip joints apart -> 1.08x (foot goals +0.044)
 stance cedar: ankles 0.93x the hip joints apart -> 1.08x (foot goals +0.029)
-bea stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+bea stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 bea [chibi_p0]: idle hand gap L -0.047 R -0.136 -> -0.047 -0.136 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.078 -0.131 -> -0.078 -0.131 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.276
-daniel stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+daniel stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 daniel [chibi_p0]: idle hand gap L -0.029 R -0.061 -> -0.029 -0.061 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.058 -0.058 -> -0.058 -0.058 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.229
-evelyn stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+evelyn stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 evelyn [chibi_p0]: idle hand gap L -0.023 R -0.058 -> -0.023 -0.058 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.053 -0.053 -> -0.053 -0.053 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.226
-folk_0 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_0 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_0 [chibi_p0]: idle hand gap L -0.026 R -0.058 -> -0.026 -0.058 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.053 -0.055 -> -0.053 -0.055 m; ground stand +0.030 walk +0.027 ankle 0.109 half-width 0.226
-folk_1 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_1 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_1 [chibi_p0]: idle hand gap L -0.023 R -0.056 -> -0.023 -0.056 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.051 -0.052 -> -0.051 -0.052 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.224
-folk_10 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_10 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_10 [chibi_p0]: idle hand gap L -0.062 R -0.069 -> -0.062 -0.069 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.067 -> -0.133 -0.067 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.249
-folk_11 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_11 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_11 [chibi_p0]: idle hand gap L -0.033 R -0.064 -> -0.033 -0.064 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.057 -0.061 -> -0.057 -0.061 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.233
-folk_12 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_12 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_12 [chibi_p0]: idle hand gap L -0.062 R -0.059 -> -0.062 -0.059 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.054 -> -0.133 -0.054 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.244
-folk_13 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_13 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_13 [chibi_p0]: idle hand gap L -0.038 R -0.074 -> -0.038 -0.074 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.064 -0.064 -> -0.064 -0.064 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.239
-folk_14 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_14 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_14 [chibi_p0]: idle hand gap L -0.039 R -0.072 -> -0.039 -0.072 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.069 -0.069 -> -0.069 -0.069 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.240
-folk_15 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_15 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_15 [chibi_p0]: idle hand gap L -0.029 R -0.065 -> -0.029 -0.065 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.058 -0.060 -> -0.058 -0.060 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.231
-folk_16 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_16 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_16 [chibi_p0]: idle hand gap L -0.028 R -0.061 -> -0.028 -0.061 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.058 -0.057 -> -0.058 -0.057 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.230
-folk_17 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_17 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_17 [chibi_p0]: idle hand gap L -0.009 R -0.045 -> -0.009 -0.045 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.039 -0.039 -> -0.039 -0.039 m; ground stand +0.030 walk +0.027 ankle 0.109 half-width 0.212
-folk_18 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_18 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_18 [chibi_p0]: idle hand gap L -0.025 R -0.068 -> -0.025 -0.068 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.053 -0.055 -> -0.053 -0.055 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.231
-folk_19 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_19 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_19 [chibi_p0]: idle hand gap L -0.025 R -0.068 -> -0.025 -0.068 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.053 -0.055 -> -0.053 -0.055 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.231
-folk_2 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_2 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_2 [chibi_p0]: idle hand gap L -0.062 R -0.065 -> -0.062 -0.065 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.054 -> -0.133 -0.054 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.245
-folk_3 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_3 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_3 [chibi_p0]: idle hand gap L -0.041 R -0.076 -> -0.041 -0.076 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.067 -0.066 -> -0.067 -0.066 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.241
-folk_4 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_4 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_4 [chibi_p0]: idle hand gap L -0.034 R -0.067 -> -0.034 -0.067 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.064 -0.063 -> -0.064 -0.063 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.235
-folk_5 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_5 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_5 [chibi_p0]: idle hand gap L -0.040 R -0.073 -> -0.040 -0.073 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.070 -0.070 -> -0.070 -0.070 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.241
-folk_6 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_6 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_6 [chibi_p0]: idle hand gap L -0.025 R -0.068 -> -0.025 -0.068 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.053 -0.055 -> -0.053 -0.055 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.231
-folk_7 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_7 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_7 [chibi_p0]: idle hand gap L -0.041 R -0.079 -> -0.041 -0.079 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.067 -0.067 -> -0.067 -0.067 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.241
-folk_8 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_8 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_8 [chibi_p0]: idle hand gap L -0.062 R -0.071 -> -0.062 -0.071 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.060 -> -0.133 -0.060 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.248
-folk_9 stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+folk_9 stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 folk_9 [chibi_p0]: idle hand gap L -0.049 R -0.083 -> -0.049 -0.083 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.079 -0.079 -> -0.079 -0.079 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.251
-grace stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+grace stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 grace [chibi_p0]: idle hand gap L -0.026 R -0.062 -> -0.026 -0.062 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.052 -0.052 -> -0.052 -0.052 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.226
-hal stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+hal stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 hal [chibi_p0]: idle hand gap L -0.062 R -0.089 -> -0.062 -0.089 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.084 -> -0.133 -0.084 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.259
-june stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+june stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 june [chibi_p1]: idle hand gap L -0.004 R -0.041 -> 0.020 -0.039 m, upper arm out 22/9 -> 30/9 deg; walk closest -0.033 -0.034 -> -0.033 -0.034 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.206
-maggie stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+maggie stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 maggie [chibi_p0]: idle hand gap L -0.044 R -0.077 -> -0.044 -0.077 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.074 -0.075 -> -0.074 -0.075 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.245
-nora stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+nora stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 nora [chibi_p0]: idle hand gap L -0.062 R -0.048 -> -0.062 -0.048 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.042 -> -0.133 -0.042 m; ground stand +0.004 walk +0.002 ankle 0.084 half-width 0.238
-priya stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+priya stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 priya [chibi_p0]: idle hand gap L -0.007 R -0.043 -> -0.007 -0.043 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.037 -0.037 -> -0.037 -0.037 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.210
-rosa stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+rosa stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 rosa [chibi_p0]: idle hand gap L -0.031 R -0.069 -> -0.031 -0.069 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.062 -0.064 -> -0.062 -0.064 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.234
-tom stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+tom stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 tom [chibi_p0]: idle hand gap L -0.062 R -0.089 -> -0.062 -0.089 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.133 -0.084 -> -0.133 -0.084 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.259
-walter stride through the NPC controller: walk 0.37 m/s, jog 1.11 m/s
+walter stride through the NPC controller: walk 0.37 m/s (jog reading 1.11, not used)
 walter [chibi_p0]: idle hand gap L -0.042 R -0.075 -> -0.042 -0.075 m, upper arm out 22/9 -> 22/9 deg; walk closest -0.072 -0.073 -> -0.072 -0.073 m; ground stand +0.005 walk +0.002 ankle 0.084 half-width 0.243
-poppy stride through the NPC controller: walk 0.39 m/s, jog 1.15 m/s
+poppy stride through the NPC controller: walk 0.39 m/s (jog reading 1.15, not used)
 poppy [poppy]: idle hand gap L 0.002 R -0.039 -> 0.017 0.020 m, upper arm out 22/9 -> 24/18 deg; walk closest -0.013 -0.005 -> 0.021 0.020 m; ground stand +0.005 walk +0.002 ankle 0.081 half-width 0.187
-hazel stride through the NPC controller: walk 0.37 m/s, jog 1.10 m/s
+hazel stride through the NPC controller: walk 0.37 m/s (jog reading 1.10, not used)
 hazel [hazel]: idle hand gap L -0.008 R -0.026 -> -0.008 -0.026 m, upper arm out 23/9 -> 23/9 deg; walk closest -0.020 -0.022 -> -0.020 -0.022 m; ground stand +0.005 walk +0.003 ankle 0.078 half-width 0.238
-finn stride through the NPC controller: walk 0.33 m/s, jog 0.99 m/s
+finn stride through the NPC controller: walk 0.33 m/s (jog reading 0.99, not used)
 finn [finn]: idle hand gap L -0.029 R -0.026 -> -0.029 -0.026 m, upper arm out 23/9 -> 23/9 deg; walk closest -0.026 -0.020 -> -0.026 -0.020 m; ground stand +0.005 walk +0.003 ankle 0.072 half-width 0.222
-cedar stride through the NPC controller: walk 0.43 m/s, jog 1.28 m/s
+cedar stride through the NPC controller: walk 0.43 m/s (jog reading 1.28, not used)
 cedar [cedar]: idle hand gap L -0.044 R -0.013 -> -0.044 0.020 m, upper arm out 21/9 -> 21/16 deg; walk closest -0.064 0.000 -> -0.063 0.020 m; ground stand +0.005 walk +0.002 ankle 0.086 half-width 0.260
 scene: NPC controller on 169 NPC instances (0 skipped)
 arm fit: 266 of 288 clip/side searches could not clear the body within the cap (kept the shared angle)

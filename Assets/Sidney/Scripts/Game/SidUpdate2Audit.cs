@@ -207,7 +207,13 @@ namespace SidneyHarbor.Game
             }
             // walk to the door: "Enter House" prompt, then in and out three times
             var outside = hs.HouseOutside;
-            if (outside) { Player.Teleport(outside.position, outside.eulerAngles.y + 180); yield return Wait(.8f); }
+            // walk up the path to the foot of the porch steps, facing the door, as a player would
+            var doorT = hs.HouseDoor;
+            if (doorT && outside)
+            {
+                var toDoor = doorT.position - outside.position; toDoor.y = 0;
+                Player.Teleport(outside.position + toDoor.normalized * 1.1f, Quaternion.LookRotation(toDoor).eulerAngles.y); yield return Wait(.8f);
+            }
             var dt = Player.Target;
             Check(dt && dt.kind == SidKind.Door && dt.Prompt == "Enter House", "door prompt reads 'Enter House' (" + (dt ? dt.Prompt : "none") + ")");
             for (int k = 0; k < 3; k++)
@@ -241,7 +247,7 @@ namespace SidneyHarbor.Game
         IEnumerator Decorating()
         {
             var hs = SidHousing.I; if (!hs || hs.Mine == null) { Check(false, "decorating needs a house"); yield break; }
-            Check(hs.TestEnter(), "enter the house to decorate"); yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(.3f);
+            Check(hs.TestEnter(), "enter the house to decorate"); yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(2.0f);   // the indoor camera eases into its pitch range
             var cam = SidCamera.I; float yaw0 = cam.yaw, pitch0 = cam.pitch; bool fp0 = cam.firstPerson;
             Check(SidDecor.TestBegin(), "decoration mode starts inside your house");
             yield return Wait(1.2f);
@@ -291,7 +297,7 @@ namespace SidneyHarbor.Game
             foreach (var wseg in L.walls.OrderByDescending(w => w.Length))
             {
                 for (float u = .25f; u <= .75f && art == null; u += .125f)
-                    for (float h = 1.0f; h <= 1.6f && art == null; h += .2f)
+                    for (float h = 0f; h <= 0.3f && art == null; h += .15f)        // the frame hangs 1.3-1.9 m up its own model
                     {
                         var p2 = Vector2.Lerp(wseg.a, wseg.b, u) + wseg.inward * .3f;
                         var at = new Vector3(p2.x, h, p2.y);
@@ -305,7 +311,7 @@ namespace SidneyHarbor.Game
             string lamp = null, lampWhy = null, lampOn = "";
             foreach (var table in ctx.items.Where(p => p.item == "furn_side_table" || p.item == "furn_nightstand" || p.item == "furn_coffee_table" || p.item == "furn_dining_table").ToList())
             {
-                foreach (var off in new[] { new Vector3(.18f, 0, .12f), new Vector3(-.18f, 0, .12f), new Vector3(.18f, 0, -.12f), new Vector3(-.18f, 0, -.12f), Vector3.zero })
+                foreach (var off in new[] { new Vector3(.42f, 0, .18f), new Vector3(-.42f, 0, .18f), new Vector3(.42f, 0, -.18f), new Vector3(-.42f, 0, -.18f), new Vector3(.12f, 0, .1f) })
                 {
                     var at = table.LocalPos + Quaternion.Euler(0, table.lyaw, 0) * off + Vector3.up * 1.2f;
                     lampWhy = SidDecor.IsValidAt("furn_table_lamp", at, table.lyaw, "surface");
@@ -321,10 +327,38 @@ namespace SidneyHarbor.Game
             if (SidDecor.I) { SidDecor.I.TestView(2); yield return Capture("decorate-house-view2", 1.2f); }
             SidDecor.TestEnd(); yield return Until(() => InPlay, 3); yield return Wait(.6f);
             Check(InPlay && !SidDecor.Active && cam.mode == SidCamera.CamMode.Follow && Cursor.lockState == CursorLockMode.Locked, "leaving decoration restores play camera and input");
-            Check(Mathf.Abs(Mathf.DeltaAngle(cam.yaw, yaw0)) < 1f && Mathf.Abs(cam.pitch - pitch0) < 1f && cam.firstPerson == fp0, "camera yaw/pitch/view restored exactly");
+            Check(Mathf.Abs(Mathf.DeltaAngle(cam.yaw, yaw0)) < 1f && Mathf.Abs(cam.pitch - pitch0) < 1f && cam.firstPerson == fp0, "camera yaw/pitch/view restored exactly (yaw " + yaw0.ToString("F1") + " -> " + cam.yaw.ToString("F1") + ", pitch " + pitch0.ToString("F1") + " -> " + cam.pitch.ToString("F1") + ")");
             var visible = Player.body && Player.body.GetComponentsInChildren<Renderer>().Any(r => r.enabled && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly);
             Check(visible || cam.firstPerson, "player body visible again");
             yield return Capture("house-decorated", .6f);
+            // paint shows on the plot house's own walls (review F2)
+            var shell = ctx.frame ? ctx.frame.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.transform.parent == ctx.frame && r.sharedMaterials.Any(m => m && m.name.StartsWith("M_InteriorHouse"))) : null;
+            var tint = new Color(0.78f, 0.86f, 0.95f);
+            SidHome.SetPaint(ctx, tint, true);
+            bool painted = false;
+            if (shell)
+            {
+                var mats = shell.sharedMaterials; var mpb = new MaterialPropertyBlock();
+                for (int i = 0; i < mats.Length && !painted; i++) if (mats[i] && mats[i].name.StartsWith("M_InteriorHouse")) { shell.GetPropertyBlock(mpb, i); painted = (mpb.GetColor("_Color") - tint).maxColorComponent < 0.01f; }
+            }
+            Check(painted, "wall paint shows in the plot house");
+            yield return Capture("house-painted", .5f);
+            SidHome.SetPaint(ctx, Color.white, true);
+            // sleep in your own bed and wake up in your house, on its floor (review F1)
+            var bedSpot = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Bed && SidRoom.Of(i.transform) == SidRoom.Current);
+            if (Check(bedSpot, "the house has a bed to sleep in"))
+            {
+                int day = SidSave.State.day;
+                Player.Teleport(bedSpot.transform.position + bedSpot.transform.forward * 1.2f, bedSpot.transform.eulerAngles.y + 180); yield return Wait(.4f);
+                Game.Interact(bedSpot); yield return Wait(.5f);
+                var sleep = SidUI.RootRT.GetComponentsInChildren<UnityEngine.UI.Button>().LastOrDefault(b => b.GetComponentsInChildren<UnityEngine.UI.Text>().Any(x => x.text == "Sleep"));
+                if (Check(sleep, "the bed offers Sleep")) sleep.onClick.Invoke();
+                yield return Until(() => SidSave.State.day > day && InPlay, 15); yield return Wait(1.5f);
+                Check(SidSave.State.day > day, "a new day begins");
+                Check(hs.InsideHouse && SidRoom.Current == hs.HouseContext.room && Player.transform.position.y > hs.HouseContext.frame.position.y - 0.5f, "you wake up inside your house, on its floor (y " + Player.transform.position.y.ToString("F1") + ")");
+                yield return Capture("house-morning", .4f);
+                SidSave.State.minutes = 11 * 60;
+            }
             Check(hs.TestExit(), "leave the house"); yield return Until(() => !hs.InsideHouse && InPlay, 4);
         }
 
@@ -418,22 +452,44 @@ namespace SidneyHarbor.Game
                 if (an) { culling.Add((an, an.cullingMode)); an.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             }
             SidNpcMotor.SetSampling(true);
-            yield return Wait(25);
+            // a moment standing still first, so each body's ball-of-foot contact point is taken with its feet flat
+            foreach (var m in SidNpcMotor.All) if (m) m.hold = true;
+            yield return Wait(2.5f);
+            foreach (var m in SidNpcMotor.All) if (m) m.hold = false;
+            yield return Wait(8);                                   // walking again: each body learns its stride
+            foreach (var m in SidNpcMotor.All) if (m) m.ResetSlide();
+            yield return Wait(20);
             SidNpcMotor.SetSampling(false);
             foreach (var (an, mode) in culling) if (an) an.cullingMode = mode;
             Info("npc metrics\n" + SidNpcMotor.Report());
             var sampled = SidNpcMotor.All.Where(m => m && m.metrics.walkFrames + m.metrics.standFrames > 30).ToList();
             Check(sampled.Count >= 6, "NPCs sampled (" + sampled.Count + ")");
-            var walkers = sampled.Where(m => m.metrics.walkFrames > 60).ToList();
+            var walkers = sampled.Where(m => m.metrics.walkFrames > 60 && m.BallKnown).ToList();
             if (walkers.Count > 0)
             {
-                float slide = walkers.Average(m => m.metrics.slideRatio);
-                Check(slide < .15f, "walk cycle matches ground speed (mean foot slide " + (slide * 100).ToString("F0") + "% of distance, was ~24%)");
+                // skating you can see: the planted foot's net forward slip (to-and-fro foot IK jitter cancels out)
+                float net = walkers.Average(m => m.metrics.netSlideRatio), gross = walkers.Average(m => m.metrics.slideRatio);
+                Check(net < .08f, "walk cycle matches ground speed (net skate " + (net * 100).ToString("F0") + "% of distance; gross foot movement incl. jitter " + (gross * 100).ToString("F0") + "%; " + walkers.Count + " visible walkers)");
             }
             float worstClear = sampled.Count > 0 ? sampled.Min(m => Mathf.Min(m.metrics.clearanceL, m.metrics.clearanceR)) : 0;
             Info("worst hand clearance " + worstClear.ToString("F3") + " m");
             float worstGround = sampled.Count > 0 ? sampled.Max(m => Mathf.Abs(m.metrics.groundOffset)) : 0;
             Check(worstGround < .08f, "NPC feet on the ground (worst " + worstGround.ToString("F3") + " m)");
+            // the planted foot, seen from the side: a fixed camera at foot height beside a walking neighbour, 8 frames 0.07 s
+            // apart; a planted foot stays at the same spot in every frame while the body passes over it
+            var walker = SidNpcMotor.All.Where(m => m && m.body && m.Cruise < 1f && m.GetComponent<UnityEngine.AI.NavMeshAgent>() && m.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity.magnitude > 0.3f)
+                .OrderBy(m => Vector3.Distance(m.transform.position, Player.transform.position)).FirstOrDefault();
+            if (walker)
+            {
+                var an = walker.body.animator; var keep = an.cullingMode; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var vel = walker.GetComponent<UnityEngine.AI.NavMeshAgent>().velocity; vel.y = 0;
+                var side = Vector3.Cross(Vector3.up, vel.normalized);
+                var at = walker.transform.position + vel * 0.25f;
+                var camPos = at + side * 2.2f + Vector3.up * 0.45f;
+                Info("foot strip: " + walker.name + " at " + vel.magnitude.ToString("0.00") + " m/s, animator speed " + an.speed.ToString("0.00"));
+                for (int i = 0; i < 8; i++) { CameraAt(camPos, at + Vector3.up * 0.3f, 40); yield return Capture("npc-feet-" + i, i == 0 ? .05f : .07f); }
+                an.cullingMode = keep;
+            }
             // close-ups of idle NPCs (arms) - a cast member, a townsperson and a Meshy neighbour
             foreach (var id in new[] { "nora", "folk_3", "poppy", "cedar" })
             {

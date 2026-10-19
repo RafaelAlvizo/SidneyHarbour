@@ -16,21 +16,21 @@ Direct3D:
     VRAM:     8135 MB
     Driver:   31.0.21925.1001
 Begin MonoManager ReloadAssembly
-- Finished resetting the current domain, in  0.012 seconds
+- Finished resetting the current domain, in  0.013 seconds
 [Physics::Module] Selected backend (deferred post-plugins).
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
 [Physics::Module] SDK Version: 4.1.2
 [Physics::Module] Integration Version: 1.0.0
 [Physics::Module] Threading Mode: Multi-Threaded
-D3D11 device created for Microsoft Media Foundation video decoding.
 <RI> Initializing input.
+D3D11 device created for Microsoft Media Foundation video decoding.
 <RI> Input initialized.
-UnloadTime: 61.397400 ms
+UnloadTime: 62.466100 ms
 decor: cottage context - 3 rooms, 10 wall faces, 11 cut-away renderers, 4 fixed pictures
 Unloading 5 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 95 unused Assets to reduce memory usage. Loaded Objects now: 58963.
-Total: 43.636000 ms (FindLiveObjects: 6.634000 ms CreateObjectMapping: 0.629800 ms MarkObjects: 35.501800 ms  DeleteObjects: 0.224000 ms)
+Unloading 115 unused Assets to reduce memory usage. Loaded Objects now: 59016.
+Total: 43.751100 ms (FindLiveObjects: 4.756700 ms CreateObjectMapping: 0.446500 ms MarkObjects: 37.895500 ms  DeleteObjects: 0.154000 ms)
 
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05

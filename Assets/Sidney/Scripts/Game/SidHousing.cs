@@ -299,7 +299,7 @@ namespace SidneyHarbor.Game
             dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
             var door = dg.AddComponent<SidInteractable>();
             door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter House"; door.label = ""; door.key = "E";
-            door.radius = 2.4f; door.target = plot.arrive; door.interior = true;
+            door.radius = 2.8f; door.target = plot.arrive; door.interior = true;     // the prompt shows from the foot of the porch steps
             door.available = () => !h.rising;
             h.door = door;
             if (plot.exitDoor) { plot.exitDoor.target = h.outside; plot.exitDoor.interior = false; }

@@ -1,0 +1,21 @@
+# Update 2.0 review - confirmed findings (all fixed)
+
+- **HD-1** [critical] Assets/Sidney/Scripts/Game/SidGame.cs:66 - Sleeping in a plot house switches off the interior you wake up in, so the player falls through the floor
+- **HD-2** [major] Assets/Sidney/Scripts/Game/SidHome.cs:412 - Wall and floor paint never shows in plot houses (each stream expects the other to apply it)
+- **HD-3** [major] Assets/Sidney/Scripts/Game/SidHome.cs:455 - Moving house resets the cozy-star progress shown for the furniture that came along
+- **HD-4** [minor] Assets/Sidney/Scripts/Game/SidDecorPlacement.cs:253 - Tall furniture can be placed through pendant lamps and ceiling beams
+- **B1** [major] Assets/Sidney/Editor/SidneyNpcAnimation.cs:256 - The arm fit measures the armpit seam instead of the hand, so every NPC's arms end up raised to the cap (further out than before)
+- **B2** [major] Assets/Sidney/Editor/SidneyNpcAnimation.cs:508 - Walking hip lift uses the lowest vertex over the whole cycle, so NPCs float while walking (Poppy +15 cm)
+- **B4** [minor] Assets/Sidney/Scripts/Game/SidCharacter.cs:133 - NPC waves and talk gestures vanish in rain or while snacking: the whole upper-body layer is faded to 0
+- **C-RAIN-HEIGHT** [major] Assets/Sidney/Scripts/Game/SidWeather.cs:342 - Rain is spawned a fixed 12 m above the camera rather than above the ground, so drops fade out and die in mid-air whenever the camera is high
+- **D1** [major] Assets/Sidney/Editor/SidneyMeshRepair.cs:190 - Back-face repair doubles coplanar back-to-back sheets, so the copy sits 1 mm in front of the real opposite face and the wrong material shows
+- **D2** [major] Assets/Sidney/Materials/M_GlassClear.mat:28 - The shared M_GlassClear was committed with _Cull: 2 (Back), so old-town panes and lamp glass become one-sided and validation fails
+- **D3** [minor] Assets/Sidney/Scripts/Game/SidFoliageFade.cs:46 - Foliage fade margins are half what the code intends (Bounds.Expand grows the size, not each side), so shrubs fade too late
+- **E-coop-hello-stale-look** [major] Assets/Sidney/Scripts/Game/SidNet.cs:139 - A co-op visitor's saved outfit is never sent, so the host and other friends see Alex
+- **F1** [critical] Assets/Sidney/Scripts/Game/SidGame.cs:66 - Sleeping (or passing out) inside your plot house unloads the room you wake in: you drop through the floor into the void, then ResetToHome puts you outside
+- **F2** [major] Assets/Sidney/Scripts/Game/SidHome.cs:412 - Painting a plot house does nothing: each stream assumes the other one applies the tint
+- **F3** [major] Assets/Sidney/Scripts/Game/SidGame.cs:310 - 'Back to title' from inside any room (a shop or your house) lights the title screen as an interior: no sun, flat warm ambient, muffled harbour
+- **F4** [major] Assets/Sidney/Scripts/Game/SidNet.cs:139 - Co-op: a visitor's saved outfit never reaches the host; the Hello carries the look from before Continue() and Begin never broadcasts it
+- **F5** [minor] Assets/Sidney/Scripts/Game/SidHome.cs:348 - Waking at your plot house after dozing off elsewhere: the free-spot test cannot see the furniture because the room is still unloaded
+- **F6** [minor] Assets/Sidney/Scripts/Game/SidMenu.cs:214 - Pause menu says 'back to my cottage' but now sends you to your plot house
+- **F7** [minor] Assets/Sidney/Scripts/Game/SidMenu.cs:31 - Esc does not close the co-op 'Visit a friend' card on the title, despite the new one-route Esc for every surface

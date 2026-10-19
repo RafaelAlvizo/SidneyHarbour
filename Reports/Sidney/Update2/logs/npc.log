@@ -1,15 +1,15 @@
-VBCSCompilerPreWarmer: watching VBCSCompiler (PID 18776)
-VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 2528)
-VBCSCompiler prewarm took 27.12 ms
-Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 15380)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 14788)
+VBCSCompiler prewarm took 25.44 ms
 [Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
 OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-10-19T14:28:25Z
-[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
-[Licensing::Module] Successfully launched the LicensingClient (PId: 22244)
+Date: 2026-10-19T14:37:05Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 6796)
 
 COMMAND LINE ARGUMENTS:
 D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
@@ -67,31 +67,31 @@ D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
 Logging is directed to a specific file, skipping project log.
-Player connection [7904]  Target information:
+Player connection [2596]  Target information:
 
-Player connection [7904]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 3239985503 [EditorId] 3239985503 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [2596]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2509739493 [EditorId] 2509739493 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [7904] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [7904] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [2596] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [2596] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 1
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-19T14:28:26.5702373Z"
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 22244, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-19T14:37:06.4003621Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 6796, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
-[Package Manager] Connected to IPC stream "Upm-23112" after 0.4 seconds.
-[Licensing::Module] Licensing is not yet initialized.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.18.3+d7ffd15
-  Session Id:              b95d0936d2bd41fd821e9ec87ae84c8f
-  Correlation Id:          c885e93b832b716fd22b4f68456068b7
-  External correlation Id: 3743973186414312271
+  Session Id:              9e9af8ed7fb340759459190e61aa6ebd
+  Correlation Id:          1185dbef54d553fd35a4aa5c4adb7d49
+  External correlation Id: 1848625291243368670
   Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.26s, handshake: 0.06s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-19T14:28:26.8922166Z"
-[Licensing::Module] Connected to LicensingClient (PId: 22244, launch time: 0.01, total connection time: 0.89s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.56s, validation: 0.11s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-19T14:37:06.5912519Z"
+[Licensing::Module] Connected to LicensingClient (PId: 6796, launch time: 0.01, total connection time: 0.76s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
+[Package Manager] Connected to IPC stream "Upm-13076" after 0.5 seconds.
+[Licensing::Module] Licensing is not yet initialized.
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
   Id: 4674153722885-UnityPersXXXX
@@ -100,8 +100,8 @@ Input System module state changed to: Initialized.
   Expiration: Unlimited
 [Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 0.96s
-[Licensing::Module] Licensing is initialized (took 0.26s).
+[Licensing::Module] Licensing Background thread has ended after 0.84s
+[Licensing::Module] Licensing is initialized (took 0.05s).
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
@@ -127,7 +127,7 @@ Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/D
 Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56112
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56076
 CodeReloadManager initialized
 ImportWorker Server TCP listen port: 0
 AcceleratorClientConnectionCallback - disconnected - :0
@@ -135,30 +135,29 @@ Failed to set standby worker count to 0
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.002212 seconds.
+Registered in 0.002954 seconds.
 Native extension for WindowsStandalone target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  0.824 seconds
-Domain Reload Profiling: 1839ms
-	BeginReloadAssembly (333ms)
-		CreateAndSetChildDomain (21ms)
+- Finished resetting the current domain, in  0.881 seconds
+Domain Reload Profiling: 1836ms
+	BeginReloadAssembly (265ms)
+		CreateAndSetChildDomain (4ms)
 	RebuildCommonClasses (8ms)
-	RebuildNativeTypeToScriptingClass (26ms)
-	initialDomainReloadingComplete (115ms)
-	LoadAllAssembliesAndSetupDomain (531ms)
-		LoadAssemblies (312ms)
-		TypeCache.Refresh (371ms)
-			TypeCache.ScanAssembly (349ms)
+	RebuildNativeTypeToScriptingClass (27ms)
+	initialDomainReloadingComplete (110ms)
+	LoadAllAssembliesAndSetupDomain (543ms)
+		LoadAssemblies (259ms)
+		TypeCache.Refresh (366ms)
+			TypeCache.ScanAssembly (346ms)
 		AnalyzeDomain (1ms)
-	FinalizeReload (827ms)
+	FinalizeReload (883ms)
 		SetupLoadedEditorAssemblies (0ms)
-			LogAssemblyErrors (3ms)
 			InitializePlatformSupportModulesInManaged (3ms)
 			BeforeProcessingInitializeOnLoad (200ms)
-			ProcessInitializeOnLoadAttributes (155ms)
-			ProcessInitializeOnLoadMethodAttributes (314ms)
+			ProcessInitializeOnLoadAttributes (173ms)
+			ProcessInitializeOnLoadMethodAttributes (343ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -184,408 +183,128 @@ Application.AssetDatabase Initial Refresh Start
     com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
     com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
 [Subsystems] No new subsystems found in resolved package list.
-[Package Manager] Done registering packages in 0.01 seconds
-[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+[Package Manager] Done registering packages in 0.02 seconds
 Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 6s480ms
-[236/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-[261/269    2s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
-Assets\Sidney\Scripts\Game\SidWorld.cs(91,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidWorld.cs(91,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(53,57): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(53,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(58,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(58,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(85,105): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(174,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(174,25): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
-
-Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
-
-Assets\Sidney\Scripts\Game\SidCamera.cs(189,31): warning UAC1001: Field 'decorHome' type 'SidneyHarbor.Game.SidHomeContext' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-
-Assets\Sidney\Scripts\Game\SidFurniture.cs(11,31): warning UAC1001: Field 'home' type 'SidneyHarbor.Game.SidHomeContext' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-
-Assets\Sidney\Scripts\Game\SidNPC.cs(49,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-
-Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
-
-Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
-[262/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
-Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 149 defines and 271 references
-
-processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
-
-1 processor(s) skipped this assembly
-[263/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
-[264/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
-[265/269    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
-Assets\Sidney\Editor\SidneyHeroScene.cs(42,79): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHeroScene.cs(42,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(43,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(43,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(59,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(59,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(61,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(61,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(73,116): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(73,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(88,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyInspect.cs(88,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(291,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(291,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(297,97): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(297,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(298,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(298,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(299,107): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(299,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(302,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(302,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(305,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(305,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(312,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(312,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(313,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyHousing.cs(313,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyScenePolish.cs(150,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyScenePolish.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyWardrobe.cs(345,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyWardrobe.cs(345,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyPolish.cs(716,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyPolish.cs(716,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyPolish.cs(1936,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyPolish.cs(1936,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-
-Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-
-Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-[266/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
-Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
-
-processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
-
-1 processor(s) skipped this assembly
-[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
-[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
-*** Tundra build success (6.43 seconds), 9 items updated, 269 evaluated
-Assets\Sidney\Scripts\Game\SidWorld.cs(91,54): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidWorld.cs(91,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(53,57): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(53,27): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(58,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidFoliageFade.cs(58,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidPerf.cs(22,88): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidPerf.cs(22,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(94,24): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,53): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidExpansionAudit.cs(100,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(85,105): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(85,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(174,61): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidUpdate2Audit.cs(174,25): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidShots.cs(183,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidShots.cs(183,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidShots.cs(214,70): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Scripts\Game\SidShots.cs(214,40): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Scripts\Game\SidDishes.cs(13,101): warning CS0414: The field 'SidDishes.clean' is assigned but its value is never used
-Assets\Sidney\Scripts\Game\SidTrafficCar.cs(31,29): warning CS0414: The field 'SidTrafficCar.Mask' is assigned but its value is never used
-Assets\Sidney\Scripts\Game\SidCamera.cs(189,31): warning UAC1001: Field 'decorHome' type 'SidneyHarbor.Game.SidHomeContext' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-Assets\Sidney\Scripts\Game\SidFurniture.cs(11,31): warning UAC1001: Field 'home' type 'SidneyHarbor.Game.SidHomeContext' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-Assets\Sidney\Scripts\Game\SidNPC.cs(49,26): warning UAC1001: Field 'person' type 'SidneyHarbor.Game.SidPerson' is skipped by serialization (missing the [Serializable] attribute). Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1001)
-Assets\Sidney\Scripts\Game\SidWorld.cs(19,43): warning UAC1015: Field 'layout' is a dictionary type 'System.Collections.Generic.Dictionary<string, object>' but is missing [SerializeField]. Unity's dictionary serialization backend skips dictionary fields without [SerializeField], even when the field is public. Add [SerializeField] to serialize this field, or [NonSerialized] to make the intent explicit. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/Manual/script-serialization-analyzer.html#uac1015)
-Assets\Sidney\Scripts\Game\SidWorld.cs(20,49): warning UAC1009: Field 'pois' uses an unsupported type 'System.Collections.Generic.List<System.Collections.Generic.Dictionary<string, object>>'. Refer to the Serialization rules analyzer reference. (https://docs.unity3d.com/6000.6/Documentation/Manual/script-serialization-analyzer.html#uac1009)
-Assets\Sidney\Editor\SidneyHeroScene.cs(42,79): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHeroScene.cs(42,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyInspect.cs(43,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyInspect.cs(43,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyInspect.cs(59,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyInspect.cs(59,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyInspect.cs(61,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyInspect.cs(61,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyInspect.cs(73,116): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyInspect.cs(73,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyInspect.cs(88,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyInspect.cs(88,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(291,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(291,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(297,97): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(297,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(298,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(298,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(299,107): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(299,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(302,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(302,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(305,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(305,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(312,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(312,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyHousing.cs(313,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyHousing.cs(313,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyScenePolish.cs(150,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyScenePolish.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyWardrobe.cs(345,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyWardrobe.cs(345,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyPolish.cs(716,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyPolish.cs(716,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyPolish.cs(1936,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyPolish.cs(1936,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
-Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
-Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+ExitCode: 0 Duration: 0s250ms
+[238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.20 seconds), 1 items updated, 269 evaluated
+AssetDatabase: script compilation time: 0.875123s
 Total cache size 15302456
-Total cache size after purge 15302456, took 00:00:00.0563941
-AssetDatabase: script compilation time: 8.323363s
+Total cache size after purge 15302456, took 00:00:00.0596584
 Begin MonoManager ReloadAssembly
 Native extension for WindowsStandalone target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  0.772 seconds
-Domain Reload Profiling: 1572ms
-	BeginReloadAssembly (440ms)
-		DisableScriptedObjects (45ms)
-		CreateAndSetChildDomain (76ms)
-	RebuildCommonClasses (14ms)
-	RebuildNativeTypeToScriptingClass (28ms)
-	initialDomainReloadingComplete (75ms)
-	LoadAllAssembliesAndSetupDomain (241ms)
-		LoadAssemblies (243ms)
-		TypeCache.Refresh (28ms)
-			TypeCache.ScanAssembly (21ms)
-		AnalyzeDomain (13ms)
-			BuildScriptInfoCaches (9ms)
+- Finished resetting the current domain, in  1.042 seconds
+Domain Reload Profiling: 1856ms
+	BeginReloadAssembly (442ms)
+		DisableScriptedObjects (42ms)
+		CreateAndSetChildDomain (66ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (32ms)
+	initialDomainReloadingComplete (80ms)
+	LoadAllAssembliesAndSetupDomain (242ms)
+		LoadAssemblies (259ms)
+		TypeCache.Refresh (30ms)
+			TypeCache.ScanAssembly (23ms)
+		AnalyzeDomain (16ms)
+			BuildScriptInfoCaches (11ms)
 			ResolveRequiredComponents (3ms)
-	FinalizeReload (774ms)
+	FinalizeReload (1044ms)
 		SetupLoadedEditorAssemblies (0ms)
 			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (183ms)
-			ProcessInitializeOnLoadAttributes (117ms)
-			ProcessInitializeOnLoadMethodAttributes (81ms)
+			BeforeProcessingInitializeOnLoad (301ms)
+			ProcessInitializeOnLoadAttributes (126ms)
+			ProcessInitializeOnLoadMethodAttributes (86ms)
 			AfterProcessingInitializeOnLoad (5ms)
-		AwakeInstancesAfterBackupRestoration (48ms)
+		AwakeInstancesAfterBackupRestoration (56ms)
 Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
-Importing 'GUID: f634fb14be084989b18cc542c3c55c60 - Path: Assets/Sidney/Shaders/SidneyPlotHighlight.shader' with importer (ShaderImporter)
-Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
-Imported 'GUID: f634fb14be084989b18cc542c3c55c60' -> (Import Result ID: 'e5c8b0bab828c52fe98e1941e9f616f3') in 0.260 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=a674b023927a2177708b281b38ba026b DependenciesID=2058a6fff9035f40efc30d3f93477247 StaticDependenciesID=988cfcab6dcb6904aebe9d56b2ac35f1 
 
-Asset Pipeline Refresh (id=bcd0ac6b455d43c4d961cd534ac6a38d): Total: 10.817 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=3f33cf00431111c40ae707e368f80c17): Total: 3.233 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	(Values over 0.05ms)
 	Summary:
-		Imports: total=1 (actual=1, local cache=0, cache server=0)
-		Asset DB Process Time: managed=2 ms, native=1375 ms
-		Asset DB Callback time: managed=144 ms, native=101 ms
-		Scripting: domain reloads=1, domain reload time=848 ms, compile time=8327 ms, other=16 ms
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1401 ms
+		Asset DB Callback time: managed=40 ms, native=20 ms
+		Scripting: domain reloads=1, domain reload time=871 ms, compile time=881 ms, other=18 ms
 		Project Asset Count: scripts=259, non-scripts=2893
-		Asset File Changes: new=0, changed=7, moved=0, deleted=0
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 19.482ms
-	ApplyChangesToAssetFolders: 0.662ms
-	Scan: 81.301ms
-	Collect global state as custom dependencies: 18.161ms
-	OnSourceAssetsModified: 49.138ms
-	CategorizeScriptCompilationAssets: 3.019ms
-	ProcessAssetsWithTransientArtifactChanges: 17.267ms
-	CategorizeAssets: 26.034ms
-	CompileScripts: 8327.244ms
-	ImportOutOfDateAssets: 1057.623ms (775.420ms without children)
-		ImportManagerImport: 263.296ms (2.247ms without children)
-			UpdateCategorizedAssets: 0.053ms
-		UnloadImportedAssets: 0.194ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.436ms
-		ImportSchedulerStart: 18.255ms
-	PostProcessAllAssets: 181.071ms
-		ShaderAssetModifiedCallback 35.434ms
-		VCAutoAddAssetPostprocess 1.066ms
-		PostProcessCallbackCreateDeferredMaterials 0.139ms
-		MonoPostProcessAllAssets: 143.653ms
-			AssetPostprocessor.OnPostprocessAllAssets 64.013ms
-			StyleCatalogPostProcessor.OnPostprocessAllAssets 14.573ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 12.991ms
-			BuilderAssetPostprocessor.OnPostprocessAllAssets 10.895ms
-			AssetChangedListener.OnPostprocessAllAssets 3.403ms
-			SyncVS.PostprocessSyncProject 2.420ms
-			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.982ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.768ms
-			EditModeScopePostprocessor.OnPostprocessAllAssets 1.275ms
-			TextAssetPostProcessor.OnPostprocessAllAssets 1.055ms
-			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.871ms
-			CubeLutAssetImporter.OnPostprocessAllAssets 0.665ms
-			AudioMixerPostprocessor.OnPostprocessAllAssets 0.502ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.492ms
-			AssetEvents.OnPostprocessAllAssets 0.374ms
-			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.352ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.342ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.334ms
-			ThemePostprocessor.OnPostprocessAllAssets 0.276ms
-			SpeedTreePostProcessor.OnPostprocessAllAssets 0.269ms
-			ConfigAssetsTracker.OnPostprocessAllAssets 0.249ms
-			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.190ms
-			AudioContainerPostProcessor.OnPostprocessAllAssets 0.130ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.121ms
-	PostAssetChangesProfiler: 1.119ms
-	UnloadStreamsBegin: 1.920ms
-	PersistCurrentRevisions: 0.331ms
-	GenerateScriptTypeHashes: 0.138ms
-	GenerateScriptTypeSerializationHashes: 0.143ms
-	Untracked: 976.525ms
+	InvokePackagesCallback: 25.344ms
+	ApplyChangesToAssetFolders: 1.415ms
+	Scan: 80.504ms
+	Collect global state as custom dependencies: 18.099ms
+	CategorizeScriptCompilationAssets: 3.167ms
+	ProcessAssetsWithTransientArtifactChanges: 20.448ms
+	CategorizeAssets: 37.573ms
+	CompileScripts: 881.255ms
+	ImportOutOfDateAssets: 1071.560ms (1045.503ms without children)
+		UnloadImportedAssets: 0.116ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.734ms
+		ImportSchedulerStart: 25.202ms
+	PostProcessAllAssets: 40.772ms
+		MonoPostProcessAllAssets: 40.669ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 15.226ms
+			SyncVS.PostprocessSyncProject 2.992ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.953ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.502ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.596ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.390ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.312ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.155ms
+	UnloadStreamsBegin: 3.050ms
+	PersistCurrentRevisions: 0.179ms
+	GenerateScriptTypeHashes: 0.165ms
+	GenerateScriptTypeSerializationHashes: 0.167ms
+	Untracked: 1001.223ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 32.742ms
+Scanning for USB devices : 34.370ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
 Unloading 67 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 689 unused Assets / (12.7 MB). Loaded Objects now: 1352.
-Memory consumption went from 238.1 MB to 225.4 MB.
-Total: 16.694700 ms (FindLiveObjects: 0.229500 ms CreateObjectMapping: 0.028400 ms MarkObjects: 8.920800 ms  DeleteObjects: 7.365700 ms)
+Unloading 690 unused Assets / (12.8 MB). Loaded Objects now: 1349.
+Memory consumption went from 233.9 MB to 221.1 MB.
+Total: 16.737900 ms (FindLiveObjects: 0.243900 ms CreateObjectMapping: 0.044800 ms MarkObjects: 8.079800 ms  DeleteObjects: 8.185300 ms)
 
-Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 0 unused Assets / (Unknown). Loaded Objects now: 1352.
-Memory consumption went from 224.4 MB to 224.4 MB.
-Total: 7.379500 ms (FindLiveObjects: 0.180300 ms CreateObjectMapping: 0.014400 ms MarkObjects: 7.033700 ms  DeleteObjects: 0.005500 ms)
+Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 1351.
+Memory consumption went from 220.8 MB to 220.8 MB.
+Total: 7.720100 ms (FindLiveObjects: 0.266500 ms CreateObjectMapping: 0.019800 ms MarkObjects: 7.262200 ms  DeleteObjects: 0.006600 ms)
 
 Worker ready: AssetImportWorkerHW0 0
 Importing 'GUID: 11f795cb172f24e47a5e25eb2a962d18 - Path: Assets/Sidney/Animations/NPC/Base/NPC_Talk.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 11f795cb172f24e47a5e25eb2a962d18' -> (Import Result ID: '9ed6c8a9b67a768be78ae1d380466bde') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=84a4f3bf983908ce91eeb9b6198d8582 DependenciesID=5cac0e1f6ecca7159823e9474f1f7bfb StaticDependenciesID=502cf5f9cfbd3c63f45ed55f8344aa99 
+Imported 'GUID: 11f795cb172f24e47a5e25eb2a962d18' -> (Import Result ID: '9ed6c8a9b67a768be78ae1d380466bde') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=84a4f3bf983908ce91eeb9b6198d8582 DependenciesID=5cac0e1f6ecca7159823e9474f1f7bfb StaticDependenciesID=502cf5f9cfbd3c63f45ed55f8344aa99 
 Importing 'GUID: 1416386ce0bcd84419e8c18959043d97 - Path: Assets/Sidney/Animations/NPC/Base/NPC_Walk.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 1416386ce0bcd84419e8c18959043d97' -> (Import Result ID: '278296162aec2eaa0d5fd84dc8c2657a') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=29e80919c3bfe0b3eb02452866ae31ef DependenciesID=732ef0cf8b835d36f333d7f320d52af8 StaticDependenciesID=6a7feb287c60abb05d5b87a8522e4bad 
+Imported 'GUID: 1416386ce0bcd84419e8c18959043d97' -> (Import Result ID: '278296162aec2eaa0d5fd84dc8c2657a') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=29e80919c3bfe0b3eb02452866ae31ef DependenciesID=732ef0cf8b835d36f333d7f320d52af8 StaticDependenciesID=6a7feb287c60abb05d5b87a8522e4bad 
 Importing 'GUID: c524777c5fcb8ca4aa975ad8687c336b - Path: Assets/Sidney/Animations/NPC/Base/NPC_Stop.anim' with importer (NativeFormatImporter)
-Imported 'GUID: c524777c5fcb8ca4aa975ad8687c336b' -> (Import Result ID: '5069662badcb9daeb8bb5b97f381e677') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=ef7da82cb6d175ef5ac3bda32ff82874 DependenciesID=315a6ca0331efc7f5ce1e0bbfb8f8426 StaticDependenciesID=0fb2cb5075b04b9bf61f53820bbe71b4 
+Imported 'GUID: c524777c5fcb8ca4aa975ad8687c336b' -> (Import Result ID: '5069662badcb9daeb8bb5b97f381e677') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=ef7da82cb6d175ef5ac3bda32ff82874 DependenciesID=315a6ca0331efc7f5ce1e0bbfb8f8426 StaticDependenciesID=0fb2cb5075b04b9bf61f53820bbe71b4 
 Importing 'GUID: 8827f0de7c982994ea4e2896842c501c - Path: Assets/Sidney/Animations/NPC/Base/NPC_TurnStep.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 8827f0de7c982994ea4e2896842c501c' -> (Import Result ID: '5fd485de353462244cda44bb2272e753') in 0.013 seconds [static dependencies only]. Details - ImportResultOutputID=6f07a6ab4a212d0453113e0bf3a9e416 DependenciesID=59980057fa6b5038952ab7ad621cd78e StaticDependenciesID=9cd13ff81a2385cbee92f14a6b63e12d 
+Imported 'GUID: 8827f0de7c982994ea4e2896842c501c' -> (Import Result ID: '5fd485de353462244cda44bb2272e753') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=6f07a6ab4a212d0453113e0bf3a9e416 DependenciesID=59980057fa6b5038952ab7ad621cd78e StaticDependenciesID=9cd13ff81a2385cbee92f14a6b63e12d 
 Importing 'GUID: d8d1ca63c6ff5ad43a227d13d9f45c46 - Path: Assets/Sidney/Animations/NPC/Base/NPC_Start.anim' with importer (NativeFormatImporter)
-Imported 'GUID: d8d1ca63c6ff5ad43a227d13d9f45c46' -> (Import Result ID: '581d1488b5b7a2ce181d0619699d85ae') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=bb735267781c43fef4c199a0cc23487b DependenciesID=34591baecbfe092f338aaba7cfc6f68a StaticDependenciesID=759e076f0329c17d9251a8b375dc5ac2 
+Imported 'GUID: d8d1ca63c6ff5ad43a227d13d9f45c46' -> (Import Result ID: '581d1488b5b7a2ce181d0619699d85ae') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=bb735267781c43fef4c199a0cc23487b DependenciesID=34591baecbfe092f338aaba7cfc6f68a StaticDependenciesID=759e076f0329c17d9251a8b375dc5ac2 
 Importing 'GUID: 1c9dec33b44d1224fb934dea337ea04a - Path: Assets/Sidney/Animations/NPC/Base/NPC_SitIdle.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 1c9dec33b44d1224fb934dea337ea04a' -> (Import Result ID: '484a89a86d977ab96380e2e07d7007cc') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f9a7349bee7c223b627084c319eb130c DependenciesID=620fc89b979155f23f887e9c814cc8d9 StaticDependenciesID=af0b7c4c7b47b05931a0ab54b90943d4 
+Imported 'GUID: 1c9dec33b44d1224fb934dea337ea04a' -> (Import Result ID: '484a89a86d977ab96380e2e07d7007cc') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=f9a7349bee7c223b627084c319eb130c DependenciesID=620fc89b979155f23f887e9c814cc8d9 StaticDependenciesID=af0b7c4c7b47b05931a0ab54b90943d4 
 Importing 'GUID: ac1f732d055b825499ba8a53eb32a5bd - Path: Assets/Sidney/Animations/NPC/Base/NPC_SitTalk.anim' with importer (NativeFormatImporter)
 Imported 'GUID: ac1f732d055b825499ba8a53eb32a5bd' -> (Import Result ID: '2f75888db34b62b4245b8416fb1566c0') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=900d1035be212049b75eaab866713d19 DependenciesID=c5946e287b6170d35112183a2083142e StaticDependenciesID=99cf285c018a42893e6164c93a41ff2f 
 Importing 'GUID: 1da43d8810ca7224287ccdc28ba70e9f - Path: Assets/Sidney/Animations/NPC/Base/NPC_Idle.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 1da43d8810ca7224287ccdc28ba70e9f' -> (Import Result ID: '6a9e0417a74e3d364bd28950178cb5f4') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=c2fbc97ab25cd958b1432673424abddf DependenciesID=60e6b5c3bbb162ee875ab2ff06184ab7 StaticDependenciesID=2138cd73613b54e3713cfb4039af252a 
+Imported 'GUID: 1da43d8810ca7224287ccdc28ba70e9f' -> (Import Result ID: '6a9e0417a74e3d364bd28950178cb5f4') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=c2fbc97ab25cd958b1432673424abddf DependenciesID=60e6b5c3bbb162ee875ab2ff06184ab7 StaticDependenciesID=2138cd73613b54e3713cfb4039af252a 
 Importing 'GUID: eebe9125248e9174c890046719b8ed0a - Path: Assets/Sidney/Animations/NPC/Base/NPC_Jog.anim' with importer (NativeFormatImporter)
 Imported 'GUID: eebe9125248e9174c890046719b8ed0a' -> (Import Result ID: '56ef3b12ea18a0b18ac7109f66d874ee') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3647ce601a80be1d1f76839f40e9789a DependenciesID=26ad3a543b0d465733f792c7b7ec2046 StaticDependenciesID=bdd1d0fb12e2be77920847fdaa4f5344 
-Asset Pipeline Refresh (id=9aaececb9f550e64e8ac143dbe99d10c): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Asset Pipeline Refresh (id=cdcf4b466fe30644f8c91c3c8a068411): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=087682b4d287d684fb5c725dc0da9e52): Total: 0.147 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=618399e94d7cbed4ea6ff3e9f9acb071): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Importing 'GUID: 314aa492895c48342bccbc287059e1ee - Path: Assets/Sidney/Animations/NPC/SidneyNPC.controller' with importer (NativeFormatImporter)
 Imported 'GUID: 314aa492895c48342bccbc287059e1ee' -> (Import Result ID: '57d09bc239c2ef48d90067dbbb87e91d') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=f26724798681812e81813156afd2400a DependenciesID=ae8c35bba9642b1f6ff73844825c8d6c StaticDependenciesID=89b4d3e9c786e93907bb8dc8e37f3748 
-Asset Pipeline Refresh (id=eac5de8306937c841b3b1ed682aead67): Total: 0.033 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=323cb6ae7e2bd754d9aaf29b9daf9af2): Total: 0.034 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Importing 'GUID: 49bf0e5faf422fd4a9b2ca28174019ed - Path: Assets/Sidney/Animations/NPC/NPC_UpperBody.mask' with importer (NativeFormatImporter)
-Imported 'GUID: 49bf0e5faf422fd4a9b2ca28174019ed' -> (Import Result ID: 'f45af374ff7adea188c69bef5740e6d6') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=4dcfc1589c63b861545c30d68c3fc91b DependenciesID=b50198a1cc56f4562781763829db142c StaticDependenciesID=960ec64edeec3c57c32557e5c7416cb1 
+Imported 'GUID: 49bf0e5faf422fd4a9b2ca28174019ed' -> (Import Result ID: 'f45af374ff7adea188c69bef5740e6d6') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=4dcfc1589c63b861545c30d68c3fc91b DependenciesID=b50198a1cc56f4562781763829db142c StaticDependenciesID=960ec64edeec3c57c32557e5c7416cb1 
 Importing 'GUID: 314aa492895c48342bccbc287059e1ee - Path: Assets/Sidney/Animations/NPC/SidneyNPC.controller' with importer (NativeFormatImporter)
-Imported 'GUID: 314aa492895c48342bccbc287059e1ee' -> (Import Result ID: 'a2912ff413d2546173d3d3813089380e') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=a7a8f50ea5c1ccd4cf20c4fd9518bf15 DependenciesID=7069ffa965f5669047d85503482753bb StaticDependenciesID=61f92e3edce1e076829f099c164a3442 
-Asset Pipeline Refresh (id=a1213b544a49aed478fe52754e24a5c1): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Imported 'GUID: 314aa492895c48342bccbc287059e1ee' -> (Import Result ID: '0efee71b9f263aacae44c729ce5f368f') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=0d4fa9400889aca1b0afdd17804dc92c DependenciesID=9eb3ae734e2866204c067bf06b8ce79d StaticDependenciesID=54704783f68a5337ecc8d24af5c79624 
+Asset Pipeline Refresh (id=4255e424b2360a2418c3cb054e8a7b8a): Total: 0.021 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 The Animator Controller (NPC_chibi_p0) you have used is not valid. Animations will not play
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
@@ -954,7 +673,7 @@ Imported 'GUID: 6166e363dcf4110479f9ebc33dffb840' -> (Import Result ID: '513e648
 Importing 'GUID: 81822cd99238b2c4cbd53219d0f8e210 - Path: Assets/Sidney/Animations/NPC/finn/NPC_Walk_finn.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 81822cd99238b2c4cbd53219d0f8e210' -> (Import Result ID: '84788edc2ecd8e5fd6890d159df36265') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=a3340784116ed4bacfb78c872f225425 DependenciesID=98683001c8859fbdbd634d9e546ec280 StaticDependenciesID=f8283c920fa21595759495a227a01cba 
 Importing 'GUID: 810a42d32850c194da040ecf51ec98e5 - Path: Assets/Sidney/Animations/NPC/cedar/NPC_TurnStep_cedar.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 810a42d32850c194da040ecf51ec98e5' -> (Import Result ID: 'e84ee71e930975fa267a173a65371f0e') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=f83f7ab2a33aef89a3e7154cc0a0a7f4 DependenciesID=ada92a3a1b7c1f3c56f1491ed1a4a819 StaticDependenciesID=bb29f65ceba4466054f4fb5bb22cb394 
+Imported 'GUID: 810a42d32850c194da040ecf51ec98e5' -> (Import Result ID: 'e84ee71e930975fa267a173a65371f0e') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=f83f7ab2a33aef89a3e7154cc0a0a7f4 DependenciesID=ada92a3a1b7c1f3c56f1491ed1a4a819 StaticDependenciesID=bb29f65ceba4466054f4fb5bb22cb394 
 Importing 'GUID: 3295cedef0766a34e8cd03d3b4a84b8c - Path: Assets/Sidney/Animations/NPC/finn/NPC_Jog_finn.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 3295cedef0766a34e8cd03d3b4a84b8c' -> (Import Result ID: 'b3ea3262d4f271ba2476963a134c74cc') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=9f65c7823f7c74c4a517aa21bd39c828 DependenciesID=49f03d158c45ed22ae3bd8d1b7de897e StaticDependenciesID=c0f972248616e8f2142b9f82b091e307 
 Importing 'GUID: 42668c51ed0784f4ab82fbba174f83f5 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Walk_hazel.anim' with importer (NativeFormatImporter)
@@ -964,9 +683,9 @@ Imported 'GUID: 52814a7c7f9528849a72437a3266ef5a' -> (Import Result ID: 'ae48e7a
 Importing 'GUID: 62c49aaf2b186e040870f79c949bb1dc - Path: Assets/Sidney/Animations/NPC/poppy/NPC_SitIdle_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 62c49aaf2b186e040870f79c949bb1dc' -> (Import Result ID: 'ddb25ed1b8a1c6c7174a8ad33e62d17f') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=5d8581407c25a745b94430163f5a0268 DependenciesID=f28e427b0cecf70a04f15997df98ee18 StaticDependenciesID=f9cbd061d9c77e545ad7f195f352cb0c 
 Importing 'GUID: d358bc31825656340a1a0213847e1ebc - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Jog_cedar.anim' with importer (NativeFormatImporter)
-Imported 'GUID: d358bc31825656340a1a0213847e1ebc' -> (Import Result ID: '8e16499af4c06d4503beb49d43d055a1') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=eef4f1402acb0219853c510429373e07 DependenciesID=60c99f923e148ed619298eb4f41bdc1e StaticDependenciesID=834b1f4a900efcce37ca91a8e286331b 
+Imported 'GUID: d358bc31825656340a1a0213847e1ebc' -> (Import Result ID: '8e16499af4c06d4503beb49d43d055a1') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=eef4f1402acb0219853c510429373e07 DependenciesID=60c99f923e148ed619298eb4f41bdc1e StaticDependenciesID=834b1f4a900efcce37ca91a8e286331b 
 Importing 'GUID: 346897eb08e627e4fbada1a2b487dfa3 - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_SitTalk_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 346897eb08e627e4fbada1a2b487dfa3' -> (Import Result ID: '3f42cdfe89ecc6ee8e80f4e9fdbad2d7') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=1d75e2b8b292be6f149b621b2b48b870 DependenciesID=151763dbe2b055c521ba773022b2bcb4 StaticDependenciesID=598b3842028b2dbf8411a88b352c2227 
+Imported 'GUID: 346897eb08e627e4fbada1a2b487dfa3' -> (Import Result ID: '3f42cdfe89ecc6ee8e80f4e9fdbad2d7') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=1d75e2b8b292be6f149b621b2b48b870 DependenciesID=151763dbe2b055c521ba773022b2bcb4 StaticDependenciesID=598b3842028b2dbf8411a88b352c2227 
 Importing 'GUID: 444c3b8092a6e8148987164eb7619e89 - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Idle_chibi_p1.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 444c3b8092a6e8148987164eb7619e89' -> (Import Result ID: '897eff5790aec8d11e7c774264dc848c') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=b5619c4a1485b3d65b7f6f52dc451053 DependenciesID=cdc7085c3554b4dc9a5a389b2255aeaa StaticDependenciesID=7b75c2f26fba4e4171cada775aba9985 
 Importing 'GUID: c45e01dda5f39b742a9f3a001e1a17ab - Path: Assets/Sidney/Animations/NPC/hazel/NPC_SitIdle_hazel.anim' with importer (NativeFormatImporter)
@@ -982,13 +701,13 @@ Imported 'GUID: 0609e7f5490fca842a27712fc5b1c8ef' -> (Import Result ID: '507b41e
 Importing 'GUID: 166d9c76ca805414db5a7fdfcfc76ff6 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Talk_hazel.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 166d9c76ca805414db5a7fdfcfc76ff6' -> (Import Result ID: '783767cde940289bc63274a6c12a0eb8') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=8edc0acc2c489d97833044caf5f8a39c DependenciesID=f28f430df540e4d118baafbe745d11d5 StaticDependenciesID=7c0799be3df4843d46a2af3a0389e096 
 Importing 'GUID: 76f1d2db82e82b745afca966941b0fe2 - Path: Assets/Sidney/Animations/NPC/finn/NPC_TurnStep_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 76f1d2db82e82b745afca966941b0fe2' -> (Import Result ID: 'f5899af8a21ec7faec4a352994eb86b2') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=01c834e14ba359cb620a019675e0638a DependenciesID=f76b14852f7b73a19865190ec23a3588 StaticDependenciesID=55a163de36a0a6ba4048334397105165 
+Imported 'GUID: 76f1d2db82e82b745afca966941b0fe2' -> (Import Result ID: 'f5899af8a21ec7faec4a352994eb86b2') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=01c834e14ba359cb620a019675e0638a DependenciesID=f76b14852f7b73a19865190ec23a3588 StaticDependenciesID=55a163de36a0a6ba4048334397105165 
 Importing 'GUID: 96205c7560d79bb42a9d404bd866beb4 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Jog_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 96205c7560d79bb42a9d404bd866beb4' -> (Import Result ID: '82a906b61eaf56b9114b3d93c9bcf263') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=9f345bd657211605a29ac31fb9b8cbc2 DependenciesID=2fe177bec2c57dc27f5d34973f632d25 StaticDependenciesID=dcab8123ee490e232fa1d4809ea2e808 
+Imported 'GUID: 96205c7560d79bb42a9d404bd866beb4' -> (Import Result ID: '82a906b61eaf56b9114b3d93c9bcf263') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=9f345bd657211605a29ac31fb9b8cbc2 DependenciesID=2fe177bec2c57dc27f5d34973f632d25 StaticDependenciesID=dcab8123ee490e232fa1d4809ea2e808 
 Importing 'GUID: a621785d1f77f624198cb5ef5b9c6538 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Idle_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: a621785d1f77f624198cb5ef5b9c6538' -> (Import Result ID: 'c1d6cb32c70a8080240c87eef3d272e4') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=bc63b08400db30b54a5743c23ad59b2a DependenciesID=3b0b91eae1fb940c2794354459f30730 StaticDependenciesID=bb49101256c0dcacbaea30c8ef406133 
+Imported 'GUID: a621785d1f77f624198cb5ef5b9c6538' -> (Import Result ID: 'c1d6cb32c70a8080240c87eef3d272e4') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=bc63b08400db30b54a5743c23ad59b2a DependenciesID=3b0b91eae1fb940c2794354459f30730 StaticDependenciesID=bb49101256c0dcacbaea30c8ef406133 
 Importing 'GUID: c65fb0bd074c72d4da31ba34c2c565c2 - Path: Assets/Sidney/Animations/NPC/finn/NPC_SitTalk_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: c65fb0bd074c72d4da31ba34c2c565c2' -> (Import Result ID: '871dee961037dfc6a889539f6703ad50') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=8e9dbf65836ffbb21359eb5dea94b343 DependenciesID=cecc17a0f3fbeacbd5d1e6e5e14afac2 StaticDependenciesID=c9bdcc07b26dec760e6ed29486432f37 
+Imported 'GUID: c65fb0bd074c72d4da31ba34c2c565c2' -> (Import Result ID: '871dee961037dfc6a889539f6703ad50') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=8e9dbf65836ffbb21359eb5dea94b343 DependenciesID=cecc17a0f3fbeacbd5d1e6e5e14afac2 StaticDependenciesID=c9bdcc07b26dec760e6ed29486432f37 
 Importing 'GUID: 47f604e19e795af48944f6028deab0db - Path: Assets/Sidney/Animations/NPC/cedar/NPC_SitIdle_cedar.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 47f604e19e795af48944f6028deab0db' -> (Import Result ID: 'bb29cf47f4a8504be732427646af4441') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=5833a8254abfdb59a6589de994aa73bd DependenciesID=e4149e7c75d64f0dd5997443b5f0a716 StaticDependenciesID=99a334943d48a9067c56214e0168c674 
 Importing 'GUID: 5754d0b76f009e24cbaa43461b56a944 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_poppy.overrideController' with importer (NativeFormatImporter)
@@ -998,13 +717,13 @@ Imported 'GUID: 57a40eb7e90006143981617ffdcf80c5' -> (Import Result ID: '8637fa0
 Importing 'GUID: 574a82855e153fd4a99f8aaccdee5936 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_hazel.overrideController' with importer (NativeFormatImporter)
 Imported 'GUID: 574a82855e153fd4a99f8aaccdee5936' -> (Import Result ID: '52417f58dd10db360ecfb6cc3fdb581b') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=510b5400b50fe3124934818dd8c4b16d DependenciesID=f1fa176059f94a53d1622aff9434be72 StaticDependenciesID=bd6c14e0bedc19034264a8c4f6d026b8 
 Importing 'GUID: 67d3aedaf4616044681acb48f7f1fc0a - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Jog_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 67d3aedaf4616044681acb48f7f1fc0a' -> (Import Result ID: 'b3448071488aaac9dbff763c4882e27e') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=a9d158297271089afa6e2e2edf9557cc DependenciesID=c48f7903489bfa6f3ecfb08959f03010 StaticDependenciesID=ea459f4ae408a093fe483fa7924478f5 
+Imported 'GUID: 67d3aedaf4616044681acb48f7f1fc0a' -> (Import Result ID: 'b3448071488aaac9dbff763c4882e27e') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=a9d158297271089afa6e2e2edf9557cc DependenciesID=c48f7903489bfa6f3ecfb08959f03010 StaticDependenciesID=ea459f4ae408a093fe483fa7924478f5 
 Importing 'GUID: d7691941d0fffe44d894b2d4225d056a - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_TurnStep_chibi_p1.anim' with importer (NativeFormatImporter)
 Imported 'GUID: d7691941d0fffe44d894b2d4225d056a' -> (Import Result ID: 'f0e3c728607403c992d10e8ba5bb3177') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=354d4d7d94f24e0577ba34476b556357 DependenciesID=4969de1604d2480374e2c26f961d305d StaticDependenciesID=f7a8b6e8401cfe2628818505c08c6877 
 Importing 'GUID: f7cdaa07f5026be45af358d8e9b0c5c6 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Talk_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: f7cdaa07f5026be45af358d8e9b0c5c6' -> (Import Result ID: '8d8649eacb8a772b528a7840a620b526') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=92c93e4e7920783a24d2f0112c3ccf32 DependenciesID=3e05567f049784546d63f3628e8abe2d StaticDependenciesID=efcd9c47c5eac6939f2b40f8565d539f 
 Importing 'GUID: 0889c493bc2ae5243815d4bb272ab2bf - Path: Assets/Sidney/Animations/NPC/finn/NPC_Idle_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 0889c493bc2ae5243815d4bb272ab2bf' -> (Import Result ID: '997d532aeb20d5f0b10a74826320e8bc') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3ae30afcefae162bcfe73ae72971546d DependenciesID=794bf6c6ac044ce50841e9efb72f50f3 StaticDependenciesID=3b46b122a8d9a98f3e91d5c304b18baa 
+Imported 'GUID: 0889c493bc2ae5243815d4bb272ab2bf' -> (Import Result ID: '997d532aeb20d5f0b10a74826320e8bc') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=3ae30afcefae162bcfe73ae72971546d DependenciesID=794bf6c6ac044ce50841e9efb72f50f3 StaticDependenciesID=3b46b122a8d9a98f3e91d5c304b18baa 
 Importing 'GUID: 188e8a5f74c47a04daf08e1e905e6cde - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Walk_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 188e8a5f74c47a04daf08e1e905e6cde' -> (Import Result ID: 'b58c636589498469c3a0aa921f478b02') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=aedc6bf6a8aa3d9a05eaf791cf7eccce DependenciesID=dbb390ce35c61bb7efa49ff7d8f55620 StaticDependenciesID=e9636e2fde4e83ff9cca6c605bbbc2e1 
 Importing 'GUID: 28c6b66945806c04fa33adde66dc2815 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Stop_hazel.anim' with importer (NativeFormatImporter)
@@ -1014,17 +733,17 @@ Imported 'GUID: 68e486730db365f4f9876ef95cfecd4d' -> (Import Result ID: 'a1e702d
 Importing 'GUID: 78186dac2595d4344b43c6b887687545 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_SitTalk_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 78186dac2595d4344b43c6b887687545' -> (Import Result ID: 'd65bcff2b7545b01e7cae8bf9fc3afa1') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=6db41db4262d4440d48726bc5d199dbd DependenciesID=087d92520ed79f431bc6fd579b81a108 StaticDependenciesID=a96be0b1e7222858d7474d4f085cfa3b 
 Importing 'GUID: 9817328b46570b146bd90592ef2753ba - Path: Assets/Sidney/Animations/NPC/hazel/NPC_TurnStep_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 9817328b46570b146bd90592ef2753ba' -> (Import Result ID: '2fe067bde0e234822e774dfaceaa972a') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=4c9b4e62b0205514de5d28058d45974d DependenciesID=7fcb9ffecadd3d30ef05e9c15f97cf72 StaticDependenciesID=f03f3d471102a8e75a3eb6222072f3b4 
+Imported 'GUID: 9817328b46570b146bd90592ef2753ba' -> (Import Result ID: '2fe067bde0e234822e774dfaceaa972a') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=4c9b4e62b0205514de5d28058d45974d DependenciesID=7fcb9ffecadd3d30ef05e9c15f97cf72 StaticDependenciesID=f03f3d471102a8e75a3eb6222072f3b4 
 Importing 'GUID: a8cfbc950b331e34e90a0085335fd651 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Walk_poppy.anim' with importer (NativeFormatImporter)
-Imported 'GUID: a8cfbc950b331e34e90a0085335fd651' -> (Import Result ID: '1f069470a1956874bc8302c52f8334a9') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=8da5d533e829a8a465810e7b378a3703 DependenciesID=0e3fa2e329ddb7a6ab14fea5608c85d1 StaticDependenciesID=b64138f06a218c7c74a826e1242a302a 
+Imported 'GUID: a8cfbc950b331e34e90a0085335fd651' -> (Import Result ID: '1f069470a1956874bc8302c52f8334a9') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=8da5d533e829a8a465810e7b378a3703 DependenciesID=0e3fa2e329ddb7a6ab14fea5608c85d1 StaticDependenciesID=b64138f06a218c7c74a826e1242a302a 
 Importing 'GUID: f84b9eb558ee7584c931098f8a58a1b2 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_SitIdle_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: f84b9eb558ee7584c931098f8a58a1b2' -> (Import Result ID: '99b60df9db8cb2363de4369e4544336d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=93f2e7eb12ed82484ca060bdd02e0eab DependenciesID=76ba1e917441c6e110a663a5870157c9 StaticDependenciesID=d2eef0e9f29826c3e10cfd154075dd79 
 Importing 'GUID: 7940c6987ab5c224cb2f83e9cbb99737 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Jog_chibi_p0.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 7940c6987ab5c224cb2f83e9cbb99737' -> (Import Result ID: 'b1d7d22ef74acd32e6c4886f2b6334e3') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=58faf15f622da1159c4338e82480f495 DependenciesID=ba5131e1aeb35cf8a987b9b32db966ba StaticDependenciesID=dcde6e6a3f8ba7ead82db7b3ee8820cc 
+Imported 'GUID: 7940c6987ab5c224cb2f83e9cbb99737' -> (Import Result ID: 'b1d7d22ef74acd32e6c4886f2b6334e3') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=58faf15f622da1159c4338e82480f495 DependenciesID=ba5131e1aeb35cf8a987b9b32db966ba StaticDependenciesID=dcde6e6a3f8ba7ead82db7b3ee8820cc 
 Importing 'GUID: 7915405d7451d894c8ce830f556a64b9 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Stop_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 7915405d7451d894c8ce830f556a64b9' -> (Import Result ID: 'cb90a6c522148178475939a79e8dfcbe') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=328d3ba251027151ca886401c9f23756 DependenciesID=f4bd25f374ba1fdac2205373c2929ba4 StaticDependenciesID=afe6c613be84a165f3bb4fbae58cfb83 
 Importing 'GUID: 891f29931df588249b3669f0e20ac5f6 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_TurnStep_poppy.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 891f29931df588249b3669f0e20ac5f6' -> (Import Result ID: 'd390ba611409e644ffd8b7e6024299a6') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=2efea7d2ceb2b8e0b6620b57bfe121ba DependenciesID=2b4e808b1286bcc488ab8b7dc7009125 StaticDependenciesID=f1dac66dbaa793918184bb7f0110cf03 
+Imported 'GUID: 891f29931df588249b3669f0e20ac5f6' -> (Import Result ID: 'd390ba611409e644ffd8b7e6024299a6') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=2efea7d2ceb2b8e0b6620b57bfe121ba DependenciesID=2b4e808b1286bcc488ab8b7dc7009125 StaticDependenciesID=f1dac66dbaa793918184bb7f0110cf03 
 Importing 'GUID: d9524bfd7b5f7124ea5a663da4637ab9 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Idle_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: d9524bfd7b5f7124ea5a663da4637ab9' -> (Import Result ID: 'e84eb6de3559730a56028d1e798999e0') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=585d29b8d8b55075a4f762c407b7bd06 DependenciesID=3b0ada8509e9caed7469f852f77b5819 StaticDependenciesID=ad9354816141f6ce52700ec8c1927cbf 
 Importing 'GUID: f9b2da069aba0834f86daf90747cddd0 - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Start_cedar.anim' with importer (NativeFormatImporter)
@@ -1044,11 +763,11 @@ Imported 'GUID: 8afce90dc22fb7541923bcb103ab9e25' -> (Import Result ID: '67a2e9b
 Importing 'GUID: badda9e3860240b46a5a0c67acf3af1f - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Talk_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: badda9e3860240b46a5a0c67acf3af1f' -> (Import Result ID: '6711f6496f531dc498f8cd0070b13336') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=c04c3087d15e99c545aaab0fa5b82315 DependenciesID=3cc51344f2665233bd5e3917e8b2c957 StaticDependenciesID=70601009b93f43b409bb9dd4d0662941 
 Importing 'GUID: 2b9ea9bf191b9274d97f953522e32e22 - Path: Assets/Sidney/Animations/NPC/finn/NPC_Talk_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 2b9ea9bf191b9274d97f953522e32e22' -> (Import Result ID: '6c83328d9d0981a0a1d3cbb1d9405d85') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=2508396cbaf990474688e0d5de4b7456 DependenciesID=d59d36e49de1a2cf9e7f25bcfe841241 StaticDependenciesID=7cf45876c065c1c106d791b01d277e5d 
+Imported 'GUID: 2b9ea9bf191b9274d97f953522e32e22' -> (Import Result ID: '6c83328d9d0981a0a1d3cbb1d9405d85') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=2508396cbaf990474688e0d5de4b7456 DependenciesID=d59d36e49de1a2cf9e7f25bcfe841241 StaticDependenciesID=7cf45876c065c1c106d791b01d277e5d 
 Importing 'GUID: 6b28e8ff87240754cb96753912c44b84 - Path: Assets/Sidney/Animations/NPC/finn/NPC_SitIdle_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 6b28e8ff87240754cb96753912c44b84' -> (Import Result ID: '437b78879f70fff04e47ae4468d7c86c') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=c9225f3eb4f3fa1274486ce0e4d88a26 DependenciesID=95f80471eb7104e6676f4856f97fd460 StaticDependenciesID=2a05265e32ecfaa189a2164dea6156c9 
+Imported 'GUID: 6b28e8ff87240754cb96753912c44b84' -> (Import Result ID: '437b78879f70fff04e47ae4468d7c86c') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=c9225f3eb4f3fa1274486ce0e4d88a26 DependenciesID=95f80471eb7104e6676f4856f97fd460 StaticDependenciesID=2a05265e32ecfaa189a2164dea6156c9 
 Importing 'GUID: ece1831dc1863274c82ee95fcb0f7ef6 - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Start_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: ece1831dc1863274c82ee95fcb0f7ef6' -> (Import Result ID: '43dd7259ed608809ff77743d53107898') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=676153445cd7706845b7a9fc75557b13 DependenciesID=a2bc7acc87ac75abad1b84496e0b78ef StaticDependenciesID=242ded32797eba7325507fe47e3e1187 
+Imported 'GUID: ece1831dc1863274c82ee95fcb0f7ef6' -> (Import Result ID: '43dd7259ed608809ff77743d53107898') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=676153445cd7706845b7a9fc75557b13 DependenciesID=a2bc7acc87ac75abad1b84496e0b78ef StaticDependenciesID=242ded32797eba7325507fe47e3e1187 
 Importing 'GUID: ecee5a90e516217428773933d6b9577f - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Idle_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: ecee5a90e516217428773933d6b9577f' -> (Import Result ID: '90942a8a575ae7b4d6b4f481cabc4367') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=4b70af46ddc3ef2bd9d15ca963aec2e0 DependenciesID=224e70c7e32b5fe1886d9c3d9912b37b StaticDependenciesID=1214bca32c35a64ba635e19616b50698 
 Importing 'GUID: 6d198c64e7a1d4e469b489cd9046264f - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Idle_cedar.anim' with importer (NativeFormatImporter)
@@ -1065,41 +784,41 @@ Importing 'GUID: 8faf6175d59d2bb4a9f66539811261d8 - Path: Assets/Sidney/Animatio
 Imported 'GUID: 8faf6175d59d2bb4a9f66539811261d8' -> (Import Result ID: '26795163194f18f43e10c69e015dd171') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=322799a96f856f803e8633d03918a06f DependenciesID=80c3db61c5ffe594ccd18527a6539f9f StaticDependenciesID=71778918819abe6da359daa0ec4a5316 
 Importing 'GUID: cf2fc3adf1ee0754ebdaeafc98d3b25c - Path: Assets/Sidney/Animations/NPC/hazel/NPC_SitTalk_hazel.anim' with importer (NativeFormatImporter)
 Imported 'GUID: cf2fc3adf1ee0754ebdaeafc98d3b25c' -> (Import Result ID: '28e70ff9cd851af579703243e14df706') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=350b232dbd3b22d52da2bfa18fd4cb61 DependenciesID=09910609033b06ad5194b9d229e3ee79 StaticDependenciesID=e4f4a6986c567442af98c5595a7c690f 
-Asset Pipeline Refresh (id=35041cf45d2cfdd4eb4e332735093ded): Total: 0.272 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Asset Pipeline Refresh (id=577e623acb92b024281b95cf3db72752): Total: 0.275 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Importing 'GUID: 215f76d08187bf14781825187a211232 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Start_hazel.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 215f76d08187bf14781825187a211232' -> (Import Result ID: 'a441681bef93ab8ec79c853693a24307') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=e64d562e9fc33aa00079017ab62b25b4 DependenciesID=ac551bfc189e48049d1092c3d9dd5480 StaticDependenciesID=6cc433466c2b66b5189873b43795c4a5 
 Importing 'GUID: 518ccdced816a8447abbf623f9826139 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Jog_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 518ccdced816a8447abbf623f9826139' -> (Import Result ID: 'f48b7eef4a27892c387f9b61fb9fc49a') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=81fe33236b73b41d398859f519bc6388 DependenciesID=483aefb4d589de9e9f483f29a0ccf25f StaticDependenciesID=67aa50e4e109c8958c281e3941a1f5dc 
 Importing 'GUID: 6166e363dcf4110479f9ebc33dffb840 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_TurnStep_chibi_p0.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 6166e363dcf4110479f9ebc33dffb840' -> (Import Result ID: '513e64878ef4b9949e9cd26f51a4bd6c') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=8e1d838718802f899d868c3f6b442aff DependenciesID=90a2cd43e6ab1a13663fb08aaceff2ca StaticDependenciesID=4b9651b8b8ce5db9f18b1bb3273cf074 
+Imported 'GUID: 6166e363dcf4110479f9ebc33dffb840' -> (Import Result ID: '513e64878ef4b9949e9cd26f51a4bd6c') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=8e1d838718802f899d868c3f6b442aff DependenciesID=90a2cd43e6ab1a13663fb08aaceff2ca StaticDependenciesID=4b9651b8b8ce5db9f18b1bb3273cf074 
 Importing 'GUID: 81822cd99238b2c4cbd53219d0f8e210 - Path: Assets/Sidney/Animations/NPC/finn/NPC_Walk_finn.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 81822cd99238b2c4cbd53219d0f8e210' -> (Import Result ID: '34766df2088d63e207e22e2754bb3247') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=a3340784116ed4bacfb78c872f225425 DependenciesID=f28bafec83ccec240a52a1a295f58b2e StaticDependenciesID=5f2b680d48733b344643e9128fa64f5a 
 Importing 'GUID: 810a42d32850c194da040ecf51ec98e5 - Path: Assets/Sidney/Animations/NPC/cedar/NPC_TurnStep_cedar.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 810a42d32850c194da040ecf51ec98e5' -> (Import Result ID: 'cb5e1ba7152a94eb4d09bcda70fec94a') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=f83f7ab2a33aef89a3e7154cc0a0a7f4 DependenciesID=4e2090388750114f195db48c78ac5d73 StaticDependenciesID=f73e0332a5be25596f45d1ae4980bd74 
 Importing 'GUID: 3295cedef0766a34e8cd03d3b4a84b8c - Path: Assets/Sidney/Animations/NPC/finn/NPC_Jog_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 3295cedef0766a34e8cd03d3b4a84b8c' -> (Import Result ID: 'a71ef08e7f33b4444a566940852cdaa1') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=9f65c7823f7c74c4a517aa21bd39c828 DependenciesID=da95e302bdddfe16a360a0b10412e0ae StaticDependenciesID=4f05e68000a6540f8c35b5229d3594b4 
+Imported 'GUID: 3295cedef0766a34e8cd03d3b4a84b8c' -> (Import Result ID: 'a71ef08e7f33b4444a566940852cdaa1') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=9f65c7823f7c74c4a517aa21bd39c828 DependenciesID=da95e302bdddfe16a360a0b10412e0ae StaticDependenciesID=4f05e68000a6540f8c35b5229d3594b4 
 Importing 'GUID: 42668c51ed0784f4ab82fbba174f83f5 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Walk_hazel.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 42668c51ed0784f4ab82fbba174f83f5' -> (Import Result ID: '22349d79a11d0e7498dd4ff6ba7fed0e') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=bc1510c167c0ba867cafef3560d9c846 DependenciesID=133485bdfad13f597a4983dc8deb15f1 StaticDependenciesID=25f5ce3c5016a9883a443612b63085d3 
 Importing 'GUID: d358bc31825656340a1a0213847e1ebc - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Jog_cedar.anim' with importer (NativeFormatImporter)
 Imported 'GUID: d358bc31825656340a1a0213847e1ebc' -> (Import Result ID: '3eeadeb3f4f46bf7327e52a84fc9f671') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=eef4f1402acb0219853c510429373e07 DependenciesID=c2703f40b67061088cc65f306b0a1f97 StaticDependenciesID=8e102ee16e3f4c1cc00f6bad6af5320c 
 Importing 'GUID: 444c3b8092a6e8148987164eb7619e89 - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Idle_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 444c3b8092a6e8148987164eb7619e89' -> (Import Result ID: '897eff5790aec8d11e7c774264dc848c') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=b5619c4a1485b3d65b7f6f52dc451053 DependenciesID=cdc7085c3554b4dc9a5a389b2255aeaa StaticDependenciesID=7b75c2f26fba4e4171cada775aba9985 
+Imported 'GUID: 444c3b8092a6e8148987164eb7619e89' -> (Import Result ID: '897eff5790aec8d11e7c774264dc848c') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=b5619c4a1485b3d65b7f6f52dc451053 DependenciesID=cdc7085c3554b4dc9a5a389b2255aeaa StaticDependenciesID=7b75c2f26fba4e4171cada775aba9985 
 Importing 'GUID: f52e942c699e14a4bae8d4e629d0bf08 - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Stop_cedar.anim' with importer (NativeFormatImporter)
-Imported 'GUID: f52e942c699e14a4bae8d4e629d0bf08' -> (Import Result ID: '923b77dd4a0ec3120dac110066687523') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=b9d651841763d47ebde1d8a61e8d35a6 DependenciesID=68dfa77a266a2e294215b371a13bfe84 StaticDependenciesID=4662ef9412fc75451b0d4d6a021f9986 
+Imported 'GUID: f52e942c699e14a4bae8d4e629d0bf08' -> (Import Result ID: '923b77dd4a0ec3120dac110066687523') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=b9d651841763d47ebde1d8a61e8d35a6 DependenciesID=68dfa77a266a2e294215b371a13bfe84 StaticDependenciesID=4662ef9412fc75451b0d4d6a021f9986 
 Importing 'GUID: 76f1d2db82e82b745afca966941b0fe2 - Path: Assets/Sidney/Animations/NPC/finn/NPC_TurnStep_finn.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 76f1d2db82e82b745afca966941b0fe2' -> (Import Result ID: 'ea5dd01393c4de9e004de4f35e7c8204') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=01c834e14ba359cb620a019675e0638a DependenciesID=e0532fbeb5a221e41ffe9a57f69ec0d9 StaticDependenciesID=e449c3c9fe49468024ced23d31f37e6b 
 Importing 'GUID: 96205c7560d79bb42a9d404bd866beb4 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Jog_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 96205c7560d79bb42a9d404bd866beb4' -> (Import Result ID: '9ca5d363d2efe4979139eb9580ab0445') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=9f345bd657211605a29ac31fb9b8cbc2 DependenciesID=7da7860864cb8d19f38599a4859865b2 StaticDependenciesID=3fc8778a9ec064ba9a0d0c53d1ced6ed 
+Imported 'GUID: 96205c7560d79bb42a9d404bd866beb4' -> (Import Result ID: '9ca5d363d2efe4979139eb9580ab0445') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=9f345bd657211605a29ac31fb9b8cbc2 DependenciesID=7da7860864cb8d19f38599a4859865b2 StaticDependenciesID=3fc8778a9ec064ba9a0d0c53d1ced6ed 
 Importing 'GUID: a621785d1f77f624198cb5ef5b9c6538 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Idle_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: a621785d1f77f624198cb5ef5b9c6538' -> (Import Result ID: '33377f6bf2aec1934a3e58dba00f33fe') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=bc63b08400db30b54a5743c23ad59b2a DependenciesID=7e5cd25ca0b513ee1d0e7c26b846fd90 StaticDependenciesID=4bf95486399aff97a12a4040e6be9291 
+Imported 'GUID: a621785d1f77f624198cb5ef5b9c6538' -> (Import Result ID: '33377f6bf2aec1934a3e58dba00f33fe') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=bc63b08400db30b54a5743c23ad59b2a DependenciesID=7e5cd25ca0b513ee1d0e7c26b846fd90 StaticDependenciesID=4bf95486399aff97a12a4040e6be9291 
 Importing 'GUID: 57a40eb7e90006143981617ffdcf80c5 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Stop_poppy.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 57a40eb7e90006143981617ffdcf80c5' -> (Import Result ID: '2d893c3b8b4381480fb35a0ab447e1ee') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=40c1d40f44b962bdc6e681cc174c03c4 DependenciesID=7700b99966151f1654721caee5dd424f StaticDependenciesID=d5cfa2e1341a32e2aec871db1a8f3a05 
+Imported 'GUID: 57a40eb7e90006143981617ffdcf80c5' -> (Import Result ID: '2d893c3b8b4381480fb35a0ab447e1ee') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=40c1d40f44b962bdc6e681cc174c03c4 DependenciesID=7700b99966151f1654721caee5dd424f StaticDependenciesID=d5cfa2e1341a32e2aec871db1a8f3a05 
 Importing 'GUID: 67d3aedaf4616044681acb48f7f1fc0a - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Jog_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 67d3aedaf4616044681acb48f7f1fc0a' -> (Import Result ID: 'b3448071488aaac9dbff763c4882e27e') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=a9d158297271089afa6e2e2edf9557cc DependenciesID=c48f7903489bfa6f3ecfb08959f03010 StaticDependenciesID=ea459f4ae408a093fe483fa7924478f5 
+Imported 'GUID: 67d3aedaf4616044681acb48f7f1fc0a' -> (Import Result ID: 'b3448071488aaac9dbff763c4882e27e') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=a9d158297271089afa6e2e2edf9557cc DependenciesID=c48f7903489bfa6f3ecfb08959f03010 StaticDependenciesID=ea459f4ae408a093fe483fa7924478f5 
 Importing 'GUID: d7691941d0fffe44d894b2d4225d056a - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_TurnStep_chibi_p1.anim' with importer (NativeFormatImporter)
 Imported 'GUID: d7691941d0fffe44d894b2d4225d056a' -> (Import Result ID: 'f0e3c728607403c992d10e8ba5bb3177') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=354d4d7d94f24e0577ba34476b556357 DependenciesID=4969de1604d2480374e2c26f961d305d StaticDependenciesID=f7a8b6e8401cfe2628818505c08c6877 
 Importing 'GUID: 0889c493bc2ae5243815d4bb272ab2bf - Path: Assets/Sidney/Animations/NPC/finn/NPC_Idle_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 0889c493bc2ae5243815d4bb272ab2bf' -> (Import Result ID: 'a25b00b1f64e5e0d73115f7550665510') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=3ae30afcefae162bcfe73ae72971546d DependenciesID=f5e92fce2f7c0d508c73ca4af75956f9 StaticDependenciesID=496e685e8d3e36ab0bbaddf475f30a36 
+Imported 'GUID: 0889c493bc2ae5243815d4bb272ab2bf' -> (Import Result ID: 'a25b00b1f64e5e0d73115f7550665510') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=3ae30afcefae162bcfe73ae72971546d DependenciesID=f5e92fce2f7c0d508c73ca4af75956f9 StaticDependenciesID=496e685e8d3e36ab0bbaddf475f30a36 
 Importing 'GUID: 188e8a5f74c47a04daf08e1e905e6cde - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Walk_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 188e8a5f74c47a04daf08e1e905e6cde' -> (Import Result ID: 'b58c636589498469c3a0aa921f478b02') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=aedc6bf6a8aa3d9a05eaf791cf7eccce DependenciesID=dbb390ce35c61bb7efa49ff7d8f55620 StaticDependenciesID=e9636e2fde4e83ff9cca6c605bbbc2e1 
 Importing 'GUID: 28c6b66945806c04fa33adde66dc2815 - Path: Assets/Sidney/Animations/NPC/hazel/NPC_Stop_hazel.anim' with importer (NativeFormatImporter)
@@ -1107,13 +826,13 @@ Imported 'GUID: 28c6b66945806c04fa33adde66dc2815' -> (Import Result ID: '05bb699
 Importing 'GUID: 68e486730db365f4f9876ef95cfecd4d - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Walk_cedar.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 68e486730db365f4f9876ef95cfecd4d' -> (Import Result ID: '04ac1d39ecd1d02c93ef40acc614ae2e') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=03f3822f34f6408e0322c9eff2bd115c DependenciesID=5ca88b77b0bef2a3ff77128d72a5bc6e StaticDependenciesID=3518f981ce24ddd2f8e7876ca2ea001c 
 Importing 'GUID: 9817328b46570b146bd90592ef2753ba - Path: Assets/Sidney/Animations/NPC/hazel/NPC_TurnStep_hazel.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 9817328b46570b146bd90592ef2753ba' -> (Import Result ID: '75cfb9b2ce2e169bef8798d39d3012f2') in 0.008 seconds [static dependencies only]. Details - ImportResultOutputID=4c9b4e62b0205514de5d28058d45974d DependenciesID=dc2845f2ecd5241856bad74198dde46c StaticDependenciesID=1b6a9736b1d79044c30e31ccdfba82ad 
+Imported 'GUID: 9817328b46570b146bd90592ef2753ba' -> (Import Result ID: '75cfb9b2ce2e169bef8798d39d3012f2') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=4c9b4e62b0205514de5d28058d45974d DependenciesID=dc2845f2ecd5241856bad74198dde46c StaticDependenciesID=1b6a9736b1d79044c30e31ccdfba82ad 
 Importing 'GUID: a8cfbc950b331e34e90a0085335fd651 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Walk_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: a8cfbc950b331e34e90a0085335fd651' -> (Import Result ID: '0cc3246f2720b204292bb8fb50278f32') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=8da5d533e829a8a465810e7b378a3703 DependenciesID=c4bc42a1003f6e87ef1138d6ca91479a StaticDependenciesID=1b10eeed4430ff4308c3354c94bc9a75 
 Importing 'GUID: 7940c6987ab5c224cb2f83e9cbb99737 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Jog_chibi_p0.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 7940c6987ab5c224cb2f83e9cbb99737' -> (Import Result ID: 'b1d7d22ef74acd32e6c4886f2b6334e3') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=58faf15f622da1159c4338e82480f495 DependenciesID=ba5131e1aeb35cf8a987b9b32db966ba StaticDependenciesID=dcde6e6a3f8ba7ead82db7b3ee8820cc 
+Imported 'GUID: 7940c6987ab5c224cb2f83e9cbb99737' -> (Import Result ID: 'b1d7d22ef74acd32e6c4886f2b6334e3') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=58faf15f622da1159c4338e82480f495 DependenciesID=ba5131e1aeb35cf8a987b9b32db966ba StaticDependenciesID=dcde6e6a3f8ba7ead82db7b3ee8820cc 
 Importing 'GUID: 7915405d7451d894c8ce830f556a64b9 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Stop_chibi_p0.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 7915405d7451d894c8ce830f556a64b9' -> (Import Result ID: 'cb90a6c522148178475939a79e8dfcbe') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=328d3ba251027151ca886401c9f23756 DependenciesID=f4bd25f374ba1fdac2205373c2929ba4 StaticDependenciesID=afe6c613be84a165f3bb4fbae58cfb83 
+Imported 'GUID: 7915405d7451d894c8ce830f556a64b9' -> (Import Result ID: 'cb90a6c522148178475939a79e8dfcbe') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=328d3ba251027151ca886401c9f23756 DependenciesID=f4bd25f374ba1fdac2205373c2929ba4 StaticDependenciesID=afe6c613be84a165f3bb4fbae58cfb83 
 Importing 'GUID: 891f29931df588249b3669f0e20ac5f6 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_TurnStep_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 891f29931df588249b3669f0e20ac5f6' -> (Import Result ID: '5557c9a8fa169b5a91b45558d5b22dc6') in 0.009 seconds [static dependencies only]. Details - ImportResultOutputID=2efea7d2ceb2b8e0b6620b57bfe121ba DependenciesID=ab50eba90429ace836cdd95311b8f00c StaticDependenciesID=2a18b2c3c33dc479184eb664b3d9cec4 
 Importing 'GUID: d9524bfd7b5f7124ea5a663da4637ab9 - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Idle_poppy.anim' with importer (NativeFormatImporter)
@@ -1125,287 +844,287 @@ Imported 'GUID: f92d050d59feeb241b30a3c033580173' -> (Import Result ID: '4ca2aea
 Importing 'GUID: 8a2141b2548f6fc439b82b8a18fc9dcd - Path: Assets/Sidney/Animations/NPC/finn/NPC_Stop_finn.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 8a2141b2548f6fc439b82b8a18fc9dcd' -> (Import Result ID: '9c1cbfc01a19f34e108e24f1c5062621') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=35ca7b91b2af82c98c46391e7d226982 DependenciesID=190988d738301bef33ce380d24317cb4 StaticDependenciesID=e3207e52b71c5c877b5844415909f432 
 Importing 'GUID: 8afce90dc22fb7541923bcb103ab9e25 - Path: Assets/Sidney/Animations/NPC/finn/NPC_Start_finn.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 8afce90dc22fb7541923bcb103ab9e25' -> (Import Result ID: 'd0cba9ac525e6440a4d69ec312cdb286') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=75f196dcf26fb4ec8f1e46c5a872d8ae DependenciesID=121856f8f298235dbe8cd957285958e7 StaticDependenciesID=0cb957d40edf1da0ec335c1fe5b57e66 
+Imported 'GUID: 8afce90dc22fb7541923bcb103ab9e25' -> (Import Result ID: 'd0cba9ac525e6440a4d69ec312cdb286') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=75f196dcf26fb4ec8f1e46c5a872d8ae DependenciesID=121856f8f298235dbe8cd957285958e7 StaticDependenciesID=0cb957d40edf1da0ec335c1fe5b57e66 
 Importing 'GUID: ece1831dc1863274c82ee95fcb0f7ef6 - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Start_chibi_p1.anim' with importer (NativeFormatImporter)
 Imported 'GUID: ece1831dc1863274c82ee95fcb0f7ef6' -> (Import Result ID: '43dd7259ed608809ff77743d53107898') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=676153445cd7706845b7a9fc75557b13 DependenciesID=a2bc7acc87ac75abad1b84496e0b78ef StaticDependenciesID=242ded32797eba7325507fe47e3e1187 
 Importing 'GUID: ecee5a90e516217428773933d6b9577f - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Idle_chibi_p0.anim' with importer (NativeFormatImporter)
-Imported 'GUID: ecee5a90e516217428773933d6b9577f' -> (Import Result ID: '90942a8a575ae7b4d6b4f481cabc4367') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=4b70af46ddc3ef2bd9d15ca963aec2e0 DependenciesID=224e70c7e32b5fe1886d9c3d9912b37b StaticDependenciesID=1214bca32c35a64ba635e19616b50698 
+Imported 'GUID: ecee5a90e516217428773933d6b9577f' -> (Import Result ID: '90942a8a575ae7b4d6b4f481cabc4367') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=4b70af46ddc3ef2bd9d15ca963aec2e0 DependenciesID=224e70c7e32b5fe1886d9c3d9912b37b StaticDependenciesID=1214bca32c35a64ba635e19616b50698 
 Importing 'GUID: 6d198c64e7a1d4e469b489cd9046264f - Path: Assets/Sidney/Animations/NPC/cedar/NPC_Idle_cedar.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 6d198c64e7a1d4e469b489cd9046264f' -> (Import Result ID: 'c7c053c37d21a554b051c32592a16277') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=9b0ecc2d86f649974305718bc8c69555 DependenciesID=3c0aa17b97b9fc50ee7f6c90fd64f477 StaticDependenciesID=86e92e723f5f96436523681b9d4347de 
 Importing 'GUID: 2ea0252ae6786c347bf8a3b32dab7d3b - Path: Assets/Sidney/Animations/NPC/poppy/NPC_Start_poppy.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 2ea0252ae6786c347bf8a3b32dab7d3b' -> (Import Result ID: '90c680e0c3006733fccb5259d48c1a6d') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=d343985d30d55d52ce66e5bd3142a49a DependenciesID=8b05b63f911c73fe8b0f7a7339ada754 StaticDependenciesID=0c9b33074175d0cc7a03cc59984c6495 
 Importing 'GUID: 1f575d39b3f44a042aee19f7346a6bfb - Path: Assets/Sidney/Animations/NPC/chibi_p1/NPC_Walk_chibi_p1.anim' with importer (NativeFormatImporter)
-Imported 'GUID: 1f575d39b3f44a042aee19f7346a6bfb' -> (Import Result ID: 'b4fc71daac39413cf73ed10cb3ae3424') in 0.003 seconds [static dependencies only]. Details - ImportResultOutputID=3ea8f2c4c9d4d1e44a438e1ba9586373 DependenciesID=261624bca56d6edc2fad64db96a8108b StaticDependenciesID=3275f3026ccc332ca5d91d04344fb955 
+Imported 'GUID: 1f575d39b3f44a042aee19f7346a6bfb' -> (Import Result ID: 'b4fc71daac39413cf73ed10cb3ae3424') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=3ea8f2c4c9d4d1e44a438e1ba9586373 DependenciesID=261624bca56d6edc2fad64db96a8108b StaticDependenciesID=3275f3026ccc332ca5d91d04344fb955 
 Importing 'GUID: 5f745346f00e1844ab7a99f0bce0c324 - Path: Assets/Sidney/Animations/NPC/chibi_p0/NPC_Start_chibi_p0.anim' with importer (NativeFormatImporter)
 Imported 'GUID: 5f745346f00e1844ab7a99f0bce0c324' -> (Import Result ID: 'cbb203986f6df5dabb83fdef35635851') in 0.004 seconds [static dependencies only]. Details - ImportResultOutputID=f9d92b88d8a07ff6690095d63639bf09 DependenciesID=3293cbe6d030475801cfc9d16c45f9f5 StaticDependenciesID=7605267d8e55b506753ddb342a35cab7 
-Asset Pipeline Refresh (id=e175e947ea3b9f94e87673b1352c94f2): Total: 0.193 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/ca7692f253dcef941b679c215d2bdde6'
-	Deserialize:            0.435 ms
-	Integration:            6.095 ms
+Asset Pipeline Refresh (id=ca37e39aec6d9e54ba3f7f05dcf72e19): Total: 0.202 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/b9adcf72de92a74458e0c4ca65b3da77'
+	Deserialize:            0.559 ms
+	Integration:            6.546 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       27.085 ms
+	Total Operation Time:   34.191 ms
+Asset Pipeline Refresh (id=2eb5a46543557904f814ae594a49b733): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/8a6acda87f8179d439f881137eb78f42'
+	Deserialize:            0.401 ms
+	Integration:            3.421 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       25.155 ms
-	Total Operation Time:   31.688 ms
-Asset Pipeline Refresh (id=fa3239420c9d9964ba254274db223c55): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/d01f001653fd3cb4cb9422d63a1c44fe'
-	Deserialize:            0.287 ms
-	Integration:            3.056 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   3.353 ms
-Asset Pipeline Refresh (id=49b3573b60f83064d8509aee3c7b483c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/a00268caebf732f4fb311ea5cfc39115'
-	Deserialize:            0.285 ms
-	Integration:            3.606 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.014 ms
-	Total Operation Time:   3.905 ms
-Asset Pipeline Refresh (id=599ef6bc84f7fa74d8547397721dfbc9): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f308a80bfc9806f4cbc68707fb8f4a01'
-	Deserialize:            0.289 ms
-	Integration:            3.226 ms
-	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.018 ms
+	Total Operation Time:   3.842 ms
+Asset Pipeline Refresh (id=4d96d57919d6c2441adb7489ee50570d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/ea80b1afa34ce4f4f889f18098cc5f84'
+	Deserialize:            0.307 ms
+	Integration:            3.658 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.022 ms
+	Total Operation Time:   3.990 ms
+Asset Pipeline Refresh (id=2aade29cdca1d274493511b532883771): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/42da1b00153c7214c86168235c3e2308'
+	Deserialize:            0.286 ms
+	Integration:            2.901 ms
+	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.010 ms
-	Total Operation Time:   3.526 ms
-Asset Pipeline Refresh (id=7f21d7ef82f01fc4f949b5ab18d5787c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/4bf5588dc91fb8940baa26df8194a962'
-	Deserialize:            0.281 ms
-	Integration:            4.199 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   4.490 ms
-Asset Pipeline Refresh (id=9c52c62b410176c4c8aa503eced25056): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/b3100fc26b44d1e4cbf52148af196041'
-	Deserialize:            0.344 ms
-	Integration:            4.170 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.013 ms
-	Total Operation Time:   4.529 ms
-Asset Pipeline Refresh (id=3897aa81d6fc3454aba9e23485c7294d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/94a66b78240040d4eb97cad4c6ece7d5'
-	Deserialize:            0.392 ms
-	Integration:            4.068 ms
+	Total Operation Time:   3.199 ms
+Asset Pipeline Refresh (id=92c3f53bae215bd43b30ed2f7ae76967): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/5e11ca763ee13c44083d3a2c13e4a8bc'
+	Deserialize:            0.404 ms
+	Integration:            4.189 ms
 	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.015 ms
-	Total Operation Time:   4.477 ms
-Asset Pipeline Refresh (id=b6947cd29f196734f8a5e5350457b4d3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/682496ca24ff2704cb418453ce243ddc'
-	Deserialize:            0.363 ms
-	Integration:            4.227 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   4.601 ms
-Asset Pipeline Refresh (id=336060b71e10818448077a24e4e0d88a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/64ab1074549f91c43bac3efd878af0fa'
-	Deserialize:            0.277 ms
-	Integration:            5.031 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   5.318 ms
-Asset Pipeline Refresh (id=d6938168d1997e34896d648e679ba48d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/30a2d1d63372ae7429b536458cb425c8'
-	Deserialize:            0.285 ms
-	Integration:            3.517 ms
+	Total Operation Time:   4.610 ms
+Asset Pipeline Refresh (id=aeaa80031272580479b0672ee535dcf8): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f4fdab7e09b24e147aebc6632fb8ace8'
+	Deserialize:            0.300 ms
+	Integration:            4.303 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.009 ms
-	Total Operation Time:   3.811 ms
-Asset Pipeline Refresh (id=530cf274daba30440afb1c2746ec540c): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/639487ee7f486104184cf0eed903f484'
-	Deserialize:            0.303 ms
-	Integration:            3.976 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   4.290 ms
-Asset Pipeline Refresh (id=16f50ff9529cef040b4e90299f48e7b8): Total: 0.010 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/fde4606777fd40f468aae109b4527978'
-	Deserialize:            0.395 ms
-	Integration:            3.151 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.018 ms
-	Total Operation Time:   3.566 ms
-Asset Pipeline Refresh (id=c28e9f240329a3648bfe0889c107ae36): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/98a83fc5d8f379d4a97bf996cf7dfa51'
-	Deserialize:            0.319 ms
-	Integration:            3.315 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   3.643 ms
-Asset Pipeline Refresh (id=840d435fc6d815847b2be487747e9047): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/20f44039e0fa8a44099647b09b80efd3'
-	Deserialize:            0.287 ms
-	Integration:            3.997 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   4.297 ms
-Asset Pipeline Refresh (id=090e0604da6cd864a97da1289b9cdd42): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/4bcf343f5d7d21e4f886de3e3e36b027'
-	Deserialize:            0.334 ms
-	Integration:            3.255 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   3.599 ms
-Asset Pipeline Refresh (id=956953444b6862443a033ffd8998fa50): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/92b99fa8df8e21c4095918cbdf62991f'
-	Deserialize:            0.386 ms
-	Integration:            3.685 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.016 ms
-	Total Operation Time:   4.088 ms
-Asset Pipeline Refresh (id=a78ac96436fcc2449ac82b5e37bcd594): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/6a69d593dc7459d4e98faa4f6c7d5a30'
-	Deserialize:            0.389 ms
-	Integration:            4.121 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.016 ms
-	Total Operation Time:   4.528 ms
-Asset Pipeline Refresh (id=9b966a154c732d246a6b669fd19b81c8): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f8a5542f9e68d3c4d96cebb2eb4e527f'
-	Deserialize:            0.287 ms
-	Integration:            4.840 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   5.137 ms
-Asset Pipeline Refresh (id=649b429189880824b9ca577cad5d3620): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/fbc14031a23cd1c4c806412f012ff00d'
+	Total Operation Time:   4.613 ms
+Asset Pipeline Refresh (id=2dee275f6e72bc140888d04c7e70cf91): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/7b9addc83ad74e945a5ce44bf7b545e4'
 	Deserialize:            0.309 ms
-	Integration:            3.968 ms
+	Integration:            4.193 ms
 	Integration of assets:  0.003 ms
 	Thread Wait Time:       0.021 ms
-	Total Operation Time:   4.302 ms
-Asset Pipeline Refresh (id=5c6c5f092fc49434db6fb78d8923137f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/3ef4548613551ec4ab19ebbc348916a1'
-	Deserialize:            0.301 ms
-	Integration:            4.059 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   4.370 ms
-Asset Pipeline Refresh (id=a3e4a5b37ea400e4aa0d7194ce681625): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/4a429997b5fdece46a24ae4fcdfd12c7'
-	Deserialize:            0.315 ms
-	Integration:            3.537 ms
+	Total Operation Time:   4.526 ms
+Asset Pipeline Refresh (id=2aae7257dd4c91c4ebc6c6e5b533a5d5): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/46137cda69d8d8d41b7bca2b10bc4ed1'
+	Deserialize:            0.286 ms
+	Integration:            4.755 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.012 ms
-	Total Operation Time:   3.865 ms
-Asset Pipeline Refresh (id=ae6af782d5b63854a9b30fd743f45110): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/78fa59b16c3c1d449b45f8ecdc29dd31'
-	Deserialize:            0.284 ms
-	Integration:            3.778 ms
+	Total Operation Time:   5.054 ms
+Asset Pipeline Refresh (id=88c995878906a45479179a4c33d2bb55): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/cdf3e537b54f73b4484cd94db9ebdd21'
+	Deserialize:            0.312 ms
+	Integration:            3.708 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.009 ms
-	Total Operation Time:   4.072 ms
-Asset Pipeline Refresh (id=324211e4ca99bb54f99f1a97eb3a24b4): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/a1c29a7aab6a9ea42b1a9895c1702d7d'
-	Deserialize:            0.313 ms
-	Integration:            3.600 ms
+	Total Operation Time:   4.030 ms
+Asset Pipeline Refresh (id=ebbc8d5e8ca9d834aa9085b7c5dbdd8f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/d745b2f996fe58745bf5355143fe5cf0'
+	Deserialize:            0.437 ms
+	Integration:            3.583 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.014 ms
-	Total Operation Time:   3.928 ms
-Asset Pipeline Refresh (id=bc04235936b5fab4d952a67e63e858dd): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/b8937f726a4586d4cb4f68ce6e5651f7'
-	Deserialize:            0.404 ms
-	Integration:            3.993 ms
+	Total Operation Time:   4.035 ms
+Asset Pipeline Refresh (id=bd1e3a63d0d844143be9d62f0e599043): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/4083acf0db8552c49a34f2363d6ee405'
+	Deserialize:            0.430 ms
+	Integration:            4.036 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   4.484 ms
+Asset Pipeline Refresh (id=d4c4ad23bb8b5d449a7317f3f81c3480): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9befc4cfda96b244eaf33b11b6f6f772'
+	Deserialize:            0.302 ms
+	Integration:            3.024 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   3.340 ms
+Asset Pipeline Refresh (id=4fb28ae1018b2b247afa0acbe32c1e20): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/78bdcd8f9e414644890cfbe7fc83e200'
+	Deserialize:            0.287 ms
+	Integration:            3.350 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   3.648 ms
+Asset Pipeline Refresh (id=d94062800fe1087488f51292a0e9a233): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/78f1beee78e5f394ba2f163eee574f7a'
+	Deserialize:            0.285 ms
+	Integration:            4.163 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   4.460 ms
+Asset Pipeline Refresh (id=558d05e2bfb34d941bca408339293e39): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/a929319d4022d9845a4ed5548d2e3373'
+	Deserialize:            0.303 ms
+	Integration:            3.015 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   3.332 ms
+Asset Pipeline Refresh (id=1cb013a4f1d2a8b4b8c3ab213643c740): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/589f109f806af404ca5a2d5d3f9f9356'
+	Deserialize:            0.422 ms
+	Integration:            3.915 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   4.354 ms
+Asset Pipeline Refresh (id=ea3078225547643458fac4068179af8f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/34400e3c77051a94d8e6b24f0108aed0'
+	Deserialize:            0.433 ms
+	Integration:            4.051 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   4.498 ms
+Asset Pipeline Refresh (id=5801d98f6b9572d4b97323d826bdd38c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9a56a5f273f2d4b41b713cee87d2c66c'
+	Deserialize:            0.293 ms
+	Integration:            4.227 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   4.533 ms
+Asset Pipeline Refresh (id=8baf17d4176109a46835afd6047f6704): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/5d05cb63803d18e4cbd6e66b9fc07ef0'
+	Deserialize:            0.451 ms
+	Integration:            5.125 ms
 	Integration of assets:  0.004 ms
 	Thread Wait Time:       0.026 ms
-	Total Operation Time:   4.426 ms
-Asset Pipeline Refresh (id=26385473fbae4cd43ac6ce79509944bf): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/62ec2e206ea0e10449a724a7dc64df17'
-	Deserialize:            0.281 ms
-	Integration:            4.333 ms
+	Total Operation Time:   5.606 ms
+Asset Pipeline Refresh (id=c74ee9b4df377214bbc61cdcb6616033): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/37151bc05b1cc0e42836e76b996f79b2'
+	Deserialize:            0.451 ms
+	Integration:            3.794 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   4.267 ms
+Asset Pipeline Refresh (id=49a119433bcacae4392f224513e5bd47): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/e350718b2d8f10244a5974689b8015c9'
+	Deserialize:            0.401 ms
+	Integration:            3.644 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   4.626 ms
-Asset Pipeline Refresh (id=f58e0740ef504dc43a8c3cd5a420c24f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/8f7264c3dae98bf41ba82d1513f98878'
-	Deserialize:            0.278 ms
-	Integration:            3.777 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   4.062 ms
+Asset Pipeline Refresh (id=9b824160b990c2c4cbde3d4d2d1d0615): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/155afd91973ce2945899d431f9a1bcf1'
+	Deserialize:            0.402 ms
+	Integration:            3.671 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   4.065 ms
-Asset Pipeline Refresh (id=baa9484197a90e94583220ce118e144c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/e530d5a12a05b8a4097c78c4593ff527'
-	Deserialize:            0.400 ms
-	Integration:            4.093 ms
+	Thread Wait Time:       0.018 ms
+	Total Operation Time:   4.092 ms
+Asset Pipeline Refresh (id=bd67f4264ae5b3e4ea98729eef90f242): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/2d4a15f9639a6334692fc8b0abcf40e4'
+	Deserialize:            0.298 ms
+	Integration:            3.398 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   3.707 ms
+Asset Pipeline Refresh (id=d9c9b2c4ae38c6b4293d5fd9c5e373b6): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/e7572a675b34c36468231cf79db8776a'
+	Deserialize:            0.425 ms
+	Integration:            3.886 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   4.328 ms
+Asset Pipeline Refresh (id=4af02df33d38b5f438f422dd1d95e534): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/66a0bf2098ce51b46b5a69ae498258da'
+	Deserialize:            0.345 ms
+	Integration:            4.370 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.020 ms
+	Total Operation Time:   4.738 ms
+Asset Pipeline Refresh (id=3dac5e8f4842f3e4e8fe09fe6879d547): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/4432306fc337c2943b9b91a83b96e03f'
+	Deserialize:            0.412 ms
+	Integration:            3.779 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.018 ms
+	Total Operation Time:   4.210 ms
+Asset Pipeline Refresh (id=25a30a185131ca04783ef35b657e250a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9fe573f8bcf3e594f962a3a0ad4b3df1'
+	Deserialize:            0.429 ms
+	Integration:            4.275 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   4.722 ms
+Asset Pipeline Refresh (id=09e06b8fa3ff5d545b69b42168165dce): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f6f1dd3887f254d4d8425b868adc75dc'
+	Deserialize:            0.423 ms
+	Integration:            4.055 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.020 ms
+	Total Operation Time:   4.500 ms
+Asset Pipeline Refresh (id=d2f4183f9a15504459728276aae51462): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/37265b12b4dddc54295980d8d26ca7a7'
+	Deserialize:            0.288 ms
+	Integration:            3.741 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.011 ms
+	Total Operation Time:   4.041 ms
+Asset Pipeline Refresh (id=b9190feced87c824eb8b29abb0635fe3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/294a44520c379634c9d194fb935423d7'
+	Deserialize:            0.406 ms
+	Integration:            4.986 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   5.409 ms
+Asset Pipeline Refresh (id=84ae627d25d15504ca59e4d78393033c): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/05dfe783b2516674db52f15e4d311932'
+	Deserialize:            0.454 ms
+	Integration:            4.278 ms
 	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.015 ms
-	Total Operation Time:   4.510 ms
-Asset Pipeline Refresh (id=7331d6cbcb9bc824dbb3037761e72ae2): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/ed4b908dfc9aac5498f5e20d46109553'
-	Deserialize:            0.369 ms
-	Integration:            3.456 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   3.836 ms
-Asset Pipeline Refresh (id=ee15261123b8bde4fab7239aae36c723): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/719b324e11cdd2047a80f9f6dcd74b08'
-	Deserialize:            0.311 ms
-	Integration:            3.466 ms
+	Total Operation Time:   4.749 ms
+Asset Pipeline Refresh (id=e4b29ab66a176974caa236267a9a0739): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/51cd0905a21e70f4c91c0e8a177250bb'
+	Deserialize:            0.416 ms
+	Integration:            3.885 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   3.790 ms
-Asset Pipeline Refresh (id=94dcb762697b8174b8274ddcebdbab9c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/ed979a021bdeb0c47bfed8e110f429b2'
-	Deserialize:            0.281 ms
-	Integration:            4.487 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   4.320 ms
+Asset Pipeline Refresh (id=02773f1cadd09e84eb6071ec4365b234): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/24a49de41986f5946a3916acb0b6dde7'
+	Deserialize:            0.907 ms
+	Integration:            0.313 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   4.781 ms
-Asset Pipeline Refresh (id=b20b46120c35644408ba1585698e4612): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/0390aa520db8a67478d6a0c6277d001e'
-	Deserialize:            0.280 ms
-	Integration:            4.199 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   4.489 ms
-Asset Pipeline Refresh (id=d676ab097847ffc408e12008e68323a3): Total: 0.023 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/0066a8b90947b7449a7884a46ecf724f'
-	Deserialize:            0.279 ms
-	Integration:            5.059 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   1.241 ms
+Asset Pipeline Refresh (id=68d4dd816f4c9b744a66168a1af9b6a4): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/872628ce62b6cb441833678c0e548b8b'
+	Deserialize:            0.864 ms
+	Integration:            0.333 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.016 ms
+	Total Operation Time:   1.214 ms
+Asset Pipeline Refresh (id=f85e5e7d60979d042a4787c9e7f5ec30): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/aa066c244aa9fcc4fa5bcbd47d275bee'
+	Deserialize:            0.749 ms
+	Integration:            0.269 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.009 ms
-	Total Operation Time:   5.348 ms
-Asset Pipeline Refresh (id=f521ee166d4f0c4458ff35cefc0c41a3): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/e972419397b261d459cf5eae43eb1b05'
-	Deserialize:            0.866 ms
-	Integration:            0.296 ms
+	Total Operation Time:   1.028 ms
+Asset Pipeline Refresh (id=46cdc060ae9ae6f4ba93711e58afe940): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/b0c926ec6e20d73408bae91a7ce69864'
+	Deserialize:            1.035 ms
+	Integration:            0.396 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.015 ms
-	Total Operation Time:   1.179 ms
-Asset Pipeline Refresh (id=73746f83b0e2c6b4d9354e740216cd75): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/89a3961f3fff12a4bbd266024b15054f'
-	Deserialize:            0.773 ms
-	Integration:            0.258 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.014 ms
-	Total Operation Time:   1.046 ms
-Asset Pipeline Refresh (id=135bf8b2873870a47a94c2cb91e04cef): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/acb8e7cc972f0dc4b886172e65f96a8c'
-	Deserialize:            0.778 ms
-	Integration:            0.282 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   1.071 ms
-Asset Pipeline Refresh (id=f644104bfc5763c46a2012a249cb02b9): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/7844e898125a23643b4d91449973d69e'
-	Deserialize:            0.857 ms
-	Integration:            0.275 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   1.142 ms
-Asset Pipeline Refresh (id=ddbaa77ad997aaf429d6271c86a75a21): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Thread Wait Time:       0.022 ms
+	Total Operation Time:   1.455 ms
+Asset Pipeline Refresh (id=1c8786906549fe748807c834e1dc986f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
-Unloading 175 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 170 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
-	Deserialize:            886.964 ms
-	Integration:            4438.148 ms
-	Integration of assets:  40.265 ms
-	Thread Wait Time:       -0.157 ms
-	Total Operation Time:   5365.221 ms
-Unloading 640 unused Assets / (1.2 MB). Loaded Objects now: 64118.
+	Deserialize:            871.029 ms
+	Integration:            4489.865 ms
+	Integration of assets:  38.000 ms
+	Thread Wait Time:       -0.279 ms
+	Total Operation Time:   5398.615 ms
+Unloading 640 unused Assets / (1.2 MB). Loaded Objects now: 63569.
 Memory consumption went from 1.10 GB to 1.10 GB.
-Total: 24.696500 ms (FindLiveObjects: 6.853400 ms CreateObjectMapping: 3.480100 ms MarkObjects: 12.890100 ms  DeleteObjects: 0.615500 ms)
+Total: 23.367300 ms (FindLiveObjects: 7.096300 ms CreateObjectMapping: 2.089200 ms MarkObjects: 12.743500 ms  DeleteObjects: 0.621000 ms)
 
 Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
-Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: 'a39dd6dde31054d088ffb57ddc04c01d') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=a2234d3dd2f71a60bb6eb9d31177ccb3 StaticDependenciesID=4377bd2830e67f1bd6484a5c0b68dbc2 
-Asset Pipeline Refresh (id=4491d29c46cafd94a968c7182c2294b9): Total: 0.036 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: '18b208f9e2fc9b33b8fdde1b77f9e0b5') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=8b5115a63ff680d7d9dbc93be71e8f80 StaticDependenciesID=0b4fe85968bac65ff13d91473f2bbbd3 
+Asset Pipeline Refresh (id=b491fe089847ca0449a7b5740c284b62): Total: 0.035 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 NPC_ANIMATION installed: 36 bodies, 6 archetypes, 169 scene NPCs
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()

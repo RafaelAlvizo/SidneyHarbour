@@ -240,7 +240,7 @@ MonoBehaviour:
     role: Sky-blue shirt, a smart vest and a proud moustache
     group: Townsfolk
     resource: PlayerModels/folk_0
-    portrait: 
+    portrait: Portraits/folk_0
     hipsHeight: 0.439
     height: 1.362
     radius: 0.383
@@ -253,7 +253,7 @@ MonoBehaviour:
     role: Tangerine tee, overall shorts and round glasses
     group: Townsfolk
     resource: PlayerModels/folk_1
-    portrait: 
+    portrait: Portraits/folk_1
     hipsHeight: 0.439
     height: 1.439
     radius: 0.439
@@ -266,7 +266,7 @@ MonoBehaviour:
     role: Cream blouse and a swishy skirt
     group: Townsfolk
     resource: PlayerModels/folk_2
-    portrait: 
+    portrait: Portraits/folk_2
     hipsHeight: 0.439
     height: 1.357
     radius: 0.429
@@ -279,7 +279,7 @@ MonoBehaviour:
     role: Straw hat, a buttercup top and reading glasses
     group: Townsfolk
     resource: PlayerModels/folk_3
-    portrait: 
+    portrait: Portraits/folk_3
     hipsHeight: 0.439
     height: 1.403
     radius: 0.535
@@ -292,7 +292,7 @@ MonoBehaviour:
     role: A sunny dress under a cosy cardigan
     group: Townsfolk
     resource: PlayerModels/folk_4
-    portrait: 
+    portrait: Portraits/folk_4
     hipsHeight: 0.439
     height: 1.435
     radius: 0.449
@@ -305,7 +305,7 @@ MonoBehaviour:
     role: Lilac top, rolled trousers and a light jacket
     group: Townsfolk
     resource: PlayerModels/folk_5
-    portrait: 
+    portrait: Portraits/folk_5
     hipsHeight: 0.439
     height: 1.539
     radius: 0.44
@@ -318,7 +318,7 @@ MonoBehaviour:
     role: Cream tee, cargo trousers and specs
     group: Townsfolk
     resource: PlayerModels/folk_6
-    portrait: 
+    portrait: Portraits/folk_6
     hipsHeight: 0.439
     height: 1.426
     radius: 0.419
@@ -331,7 +331,7 @@ MonoBehaviour:
     role: Rose-pink top and bouncy pigtails
     group: Townsfolk
     resource: PlayerModels/folk_7
-    portrait: 
+    portrait: Portraits/folk_7
     hipsHeight: 0.439
     height: 1.36
     radius: 0.468
@@ -344,7 +344,7 @@ MonoBehaviour:
     role: A lilac sundress
     group: Townsfolk
     resource: PlayerModels/folk_8
-    portrait: 
+    portrait: Portraits/folk_8
     hipsHeight: 0.439
     height: 1.435
     radius: 0.475
@@ -357,7 +357,7 @@ MonoBehaviour:
     role: Sky-blue shirt and a weekend jacket
     group: Townsfolk
     resource: PlayerModels/folk_9
-    portrait: 
+    portrait: Portraits/folk_9
     hipsHeight: 0.439
     height: 1.333
     radius: 0.384
@@ -370,7 +370,7 @@ MonoBehaviour:
     role: Sky-blue shirt and a harbour jacket
     group: Townsfolk
     resource: PlayerModels/folk_10
-    portrait: 
+    portrait: Portraits/folk_10
     hipsHeight: 0.439
     height: 1.426
     radius: 0.419
@@ -383,7 +383,7 @@ MonoBehaviour:
     role: Beanie, a sage top and a vest
     group: Townsfolk
     resource: PlayerModels/folk_11
-    portrait: 
+    portrait: Portraits/folk_11
     hipsHeight: 0.439
     height: 1.4
     radius: 0.468
@@ -396,7 +396,7 @@ MonoBehaviour:
     role: Rose-pink top and a baker's apron
     group: Townsfolk
     resource: PlayerModels/folk_12
-    portrait: 
+    portrait: Portraits/folk_12
     hipsHeight: 0.439
     height: 1.521
     radius: 0.42
@@ -409,7 +409,7 @@ MonoBehaviour:
     role: Cornflower top and a summer skirt
     group: Townsfolk
     resource: PlayerModels/folk_13
-    portrait: 
+    portrait: Portraits/folk_13
     hipsHeight: 0.439
     height: 1.521
     radius: 0.42
@@ -422,7 +422,7 @@ MonoBehaviour:
     role: Beret, a rose dress and a jacket
     group: Townsfolk
     resource: PlayerModels/folk_14
-    portrait: 
+    portrait: Portraits/folk_14
     hipsHeight: 0.439
     height: 1.413
     radius: 0.518
@@ -435,7 +435,7 @@ MonoBehaviour:
     role: Teal top with a garden apron
     group: Townsfolk
     resource: PlayerModels/folk_15
-    portrait: 
+    portrait: Portraits/folk_15
     hipsHeight: 0.439
     height: 1.435
     radius: 0.449
@@ -448,7 +448,7 @@ MonoBehaviour:
     role: Peach tee and summer shorts
     group: Townsfolk
     resource: PlayerModels/folk_16
-    portrait: 
+    portrait: Portraits/folk_16
     hipsHeight: 0.439
     height: 1.426
     radius: 0.419
@@ -461,7 +461,7 @@ MonoBehaviour:
     role: Buttercup tee and easy trousers
     group: Townsfolk
     resource: PlayerModels/folk_17
-    portrait: 
+    portrait: Portraits/folk_17
     hipsHeight: 0.439
     height: 1.436
     radius: 0.438
@@ -474,7 +474,7 @@ MonoBehaviour:
     role: Lilac shirt, a workshop apron and glasses
     group: Townsfolk
     resource: PlayerModels/folk_18
-    portrait: 
+    portrait: Portraits/folk_18
     hipsHeight: 0.439
     height: 1.426
     radius: 0.419
@@ -487,7 +487,7 @@ MonoBehaviour:
     role: Lilac shirt, cargo trousers and a trim beard
     group: Townsfolk
     resource: PlayerModels/folk_19
-    portrait: 
+    portrait: Portraits/folk_19
     hipsHeight: 0.439
     height: 1.333
     radius: 0.383

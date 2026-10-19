@@ -1,6 +1,6 @@
-VBCSCompilerPreWarmer: watching VBCSCompiler (PID 18784)
-VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 8320)
-VBCSCompiler prewarm took 24.23 ms
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 7100)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 22028)
+VBCSCompiler prewarm took 24.64 ms
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
 Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
@@ -8,8 +8,8 @@ OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 1631
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-10-19T13:53:41Z
-[Licensing::Module] Successfully launched the LicensingClient (PId: 7372)
+Date: 2026-10-19T14:38:28Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 20468)
 
 COMMAND LINE ARGUMENTS:
 D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
@@ -67,30 +67,30 @@ D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
 Logging is directed to a specific file, skipping project log.
-Player connection [6684]  Target information:
+Player connection [15276]  Target information:
 
-Player connection [6684]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 2489058077 [EditorId] 2489058077 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [15276]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 1197929229 [EditorId] 1197929229 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [6684] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [6684] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [15276] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [15276] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 1
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Package Manager] Connected to IPC stream "Upm-12856" after 0.5 seconds.
-[Licensing::Module] Licensing is not yet initialized.
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-19T13:53:42.411696Z"
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 7372, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-19T14:38:29.2594599Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 20468, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-364" after 0.5 seconds.
+[Licensing::Module] Licensing is not yet initialized.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.18.3+d7ffd15
-  Session Id:              62aa8164cb394d48affcf691ecec6452
-  Correlation Id:          c46a7f98865654012bd16ef6eef2fca9
-  External correlation Id: 3419661816844213864
+  Session Id:              d535bb0c22b44bf5bcaa7c3b4a904f9b
+  Correlation Id:          4e0cba1a4eabf85abf682e8cd3eb3c66
+  External correlation Id: 8341503742725751303
   Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.85s, validation: 0.25s, handshake: 0.08s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-19T13:53:42.7403914Z"
-[Licensing::Module] Connected to LicensingClient (PId: 7372, launch time: 0.01, total connection time: 1.18s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.10s, handshake: 0.06s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-19T14:38:29.4254535Z"
+[Licensing::Module] Connected to LicensingClient (PId: 20468, launch time: 0.01, total connection time: 0.73s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -98,10 +98,10 @@ Input System module state changed to: Initialized.
   Product: Unity Personal
   Type: Assigned
   Expiration: Unlimited
-[Licensing::Client] Successfully updated license, isAsync: True, time: 0.03
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 1.31s
-[Licensing::Module] Licensing is initialized (took 0.60s).
+[Licensing::Module] Licensing Background thread has ended after 0.81s
+[Licensing::Module] Licensing is initialized (took 0.07s).
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
@@ -127,7 +127,7 @@ Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/D
 Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56856
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56364
 CodeReloadManager initialized
 ImportWorker Server TCP listen port: 0
 AcceleratorClientConnectionCallback - disconnected - :0
@@ -135,30 +135,30 @@ Failed to set standby worker count to 0
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.003510 seconds.
+Registered in 0.002256 seconds.
 Native extension for WindowsStandalone target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:False
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  0.841 seconds
-Domain Reload Profiling: 1961ms
-	BeginReloadAssembly (355ms)
-		CreateAndSetChildDomain (34ms)
-	RebuildCommonClasses (12ms)
-	RebuildNativeTypeToScriptingClass (42ms)
-	initialDomainReloadingComplete (161ms)
-	LoadAllAssembliesAndSetupDomain (549ms)
-		LoadAssemblies (321ms)
-		TypeCache.Refresh (377ms)
-			TypeCache.ScanAssembly (353ms)
+- Finished resetting the current domain, in  0.832 seconds
+Domain Reload Profiling: 1838ms
+	BeginReloadAssembly (336ms)
+		CreateAndSetChildDomain (11ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (30ms)
+	initialDomainReloadingComplete (110ms)
+	LoadAllAssembliesAndSetupDomain (521ms)
+		LoadAssemblies (324ms)
+		TypeCache.Refresh (367ms)
+			TypeCache.ScanAssembly (345ms)
 		AnalyzeDomain (1ms)
-	FinalizeReload (844ms)
+	FinalizeReload (834ms)
 		SetupLoadedEditorAssemblies (0ms)
 			LogAssemblyErrors (3ms)
 			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (185ms)
-			ProcessInitializeOnLoadAttributes (155ms)
-			ProcessInitializeOnLoadMethodAttributes (342ms)
+			BeforeProcessingInitializeOnLoad (176ms)
+			ProcessInitializeOnLoadAttributes (153ms)
+			ProcessInitializeOnLoadMethodAttributes (341ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -188,391 +188,411 @@ Application.AssetDatabase Initial Refresh Start
 Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s276ms
+ExitCode: 0 Duration: 0s235ms
 [238/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-*** Tundra build success (0.22 seconds), 1 items updated, 269 evaluated
-AssetDatabase: script compilation time: 2.164742s
+*** Tundra build success (0.19 seconds), 1 items updated, 269 evaluated
+AssetDatabase: script compilation time: 0.826352s
 Total cache size 15302456
-Total cache size after purge 15302456, took 00:00:00.0589085
+Total cache size after purge 15302456, took 00:00:00.0648195
 Begin MonoManager ReloadAssembly
 Native extension for WindowsStandalone target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  0.757 seconds
-Domain Reload Profiling: 1539ms
-	BeginReloadAssembly (396ms)
-		DisableScriptedObjects (39ms)
-		CreateAndSetChildDomain (62ms)
+- Finished resetting the current domain, in  0.865 seconds
+Domain Reload Profiling: 1604ms
+	BeginReloadAssembly (406ms)
+		DisableScriptedObjects (38ms)
+		CreateAndSetChildDomain (67ms)
 	RebuildCommonClasses (14ms)
-	RebuildNativeTypeToScriptingClass (29ms)
-	initialDomainReloadingComplete (80ms)
-	LoadAllAssembliesAndSetupDomain (262ms)
-		LoadAssemblies (224ms)
-		TypeCache.Refresh (25ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (69ms)
+	LoadAllAssembliesAndSetupDomain (222ms)
+		LoadAssemblies (226ms)
+		TypeCache.Refresh (24ms)
 			TypeCache.ScanAssembly (18ms)
-		AnalyzeDomain (17ms)
-			BuildScriptInfoCaches (12ms)
-			ResolveRequiredComponents (3ms)
-	FinalizeReload (758ms)
+		AnalyzeDomain (14ms)
+			BuildScriptInfoCaches (10ms)
+	FinalizeReload (867ms)
 		SetupLoadedEditorAssemblies (0ms)
-			BeforeProcessingInitializeOnLoad (169ms)
-			ProcessInitializeOnLoadAttributes (98ms)
-			ProcessInitializeOnLoadMethodAttributes (59ms)
-			AfterProcessingInitializeOnLoad (4ms)
-		AwakeInstancesAfterBackupRestoration (45ms)
+			BeforeProcessingInitializeOnLoad (192ms)
+			ProcessInitializeOnLoadAttributes (106ms)
+			ProcessInitializeOnLoadMethodAttributes (77ms)
+			AfterProcessingInitializeOnLoad (5ms)
+		AwakeInstancesAfterBackupRestoration (56ms)
 Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 307eef4ff67ca9748a8ded572078e076 - Path: Assets/Sidney/Town/Generated/HousingGates/P1-gate.txt' with importer (TextScriptImporter)
+Imported 'GUID: 307eef4ff67ca9748a8ded572078e076' -> (Import Result ID: '0901281223ede04b3af3fe4f43d10b5a') in 0.225 seconds [static dependencies only]. Details - ImportResultOutputID=e44646b5d8eb93ca00721e81c75579d5 DependenciesID=467812c1e056a39ba6e9b47701286646 StaticDependenciesID=ebd0b7c72a3ff6ea86c022301e38265e 
 
-Asset Pipeline Refresh (id=a3fb649a9806a9f48bc1a1f2f414d5a5): Total: 4.151 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=b98f446ac544801439ccc3374ec5fc55): Total: 3.233 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	(Values over 0.05ms)
 	Summary:
-		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=1082 ms
-		Asset DB Callback time: managed=29 ms, native=19 ms
-		Scripting: domain reloads=1, domain reload time=835 ms, compile time=2169 ms, other=15 ms
-		Project Asset Count: scripts=257, non-scripts=2882
-		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=3 ms, native=1440 ms
+		Asset DB Callback time: managed=125 ms, native=20 ms
+		Scripting: domain reloads=1, domain reload time=793 ms, compile time=830 ms, other=18 ms
+		Project Asset Count: scripts=259, non-scripts=2894
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 22.859ms
-	ApplyChangesToAssetFolders: 0.713ms
-	Scan: 72.749ms
-	Collect global state as custom dependencies: 17.387ms
-	CategorizeScriptCompilationAssets: 3.044ms
-	ProcessAssetsWithTransientArtifactChanges: 18.294ms
-	CategorizeAssets: 26.404ms
-	CompileScripts: 2168.619ms
-	ImportOutOfDateAssets: 776.764ms (759.361ms without children)
-		UnloadImportedAssets: 0.108ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.746ms
-		ImportSchedulerStart: 16.544ms
-	PostProcessAllAssets: 30.121ms
-		MonoPostProcessAllAssets: 29.985ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 10.986ms
-			SyncVS.PostprocessSyncProject 1.948ms
-			EditModeScopePostprocessor.OnPostprocessAllAssets 1.227ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.120ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.435ms
+	InvokePackagesCallback: 23.749ms
+	ApplyChangesToAssetFolders: 1.527ms
+	Scan: 92.386ms
+	Collect global state as custom dependencies: 17.938ms
+	OnSourceAssetsModified: 1.067ms
+	CategorizeScriptCompilationAssets: 2.921ms
+	ProcessAssetsWithTransientArtifactChanges: 21.619ms
+	CategorizeAssets: 27.204ms
+	CompileScripts: 830.367ms
+	ImportOutOfDateAssets: 1115.401ms (868.626ms without children)
+		ImportManagerImport: 227.473ms (2.327ms without children)
+		UnloadImportedAssets: 0.128ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.339ms
+		ImportSchedulerStart: 18.821ms
+	PostProcessAllAssets: 124.368ms
+		MonoPostProcessAllAssets: 123.785ms
+			AssetPostprocessor.OnPostprocessAllAssets 57.321ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 15.421ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 12.286ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 9.090ms
+			AssetChangedListener.OnPostprocessAllAssets 3.094ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 2.513ms
+			SyncVS.PostprocessSyncProject 2.200ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.278ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.193ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.173ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.691ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.666ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.532ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.470ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.387ms
+			AssetEvents.OnPostprocessAllAssets 0.360ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.340ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.332ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.273ms
 			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.269ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.235ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.131ms
-	UnloadStreamsBegin: 1.895ms
-	PersistCurrentRevisions: 0.123ms
-	GenerateScriptTypeHashes: 0.124ms
-	GenerateScriptTypeSerializationHashes: 0.131ms
-	Untracked: 947.954ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.245ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.203ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.126ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.112ms
+	PostAssetChangesProfiler: 1.410ms
+	UnloadStreamsBegin: 2.527ms
+	PersistCurrentRevisions: 0.194ms
+	GenerateScriptTypeHashes: 0.128ms
+	GenerateScriptTypeSerializationHashes: 0.132ms
+	Untracked: 929.586ms
 
 Application.AssetDatabase Initial Refresh End
-Scanning for USB devices : 21.864ms
+Scanning for USB devices : 25.264ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
 Unloading 67 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 690 unused Assets / (12.7 MB). Loaded Objects now: 1349.
-Memory consumption went from 233.1 MB to 220.4 MB.
-Total: 13.697200 ms (FindLiveObjects: 0.218200 ms CreateObjectMapping: 0.025700 ms MarkObjects: 6.886900 ms  DeleteObjects: 6.415400 ms)
+Unloading 690 unused Assets / (12.8 MB). Loaded Objects now: 1351.
+Memory consumption went from 236.5 MB to 223.7 MB.
+Total: 13.072100 ms (FindLiveObjects: 0.215700 ms CreateObjectMapping: 0.025600 ms MarkObjects: 6.466400 ms  DeleteObjects: 6.215700 ms)
 
-Unloading 1 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
 Unloading 0 unused Assets / (Unknown). Loaded Objects now: 1351.
-Memory consumption went from 220.0 MB to 220.0 MB.
-Total: 7.619000 ms (FindLiveObjects: 0.286800 ms CreateObjectMapping: 0.024700 ms MarkObjects: 7.136200 ms  DeleteObjects: 0.005500 ms)
+Memory consumption went from 222.8 MB to 222.8 MB.
+Total: 6.841600 ms (FindLiveObjects: 0.199600 ms CreateObjectMapping: 0.019400 ms MarkObjects: 6.458800 ms  DeleteObjects: 0.005400 ms)
 
-Loaded scene 'Library/Unused/818aa3cfd5e26914da55a5626921957f'
-	Deserialize:            0.199 ms
-	Integration:            1.697 ms
+Loaded scene 'Library/Unused/c3d9a8e8e542ef94eb097cc4b7d2e44d'
+	Deserialize:            0.202 ms
+	Integration:            2.051 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       19.587 ms
-	Total Operation Time:   21.485 ms
-Asset Pipeline Refresh (id=0ba340bd312e1f143b887b513a1acc1c): Total: 0.054 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/fa22b204fa474d04e9c458cf4bea6124'
-	Deserialize:            0.149 ms
-	Integration:            0.868 ms
+	Thread Wait Time:       23.337 ms
+	Total Operation Time:   25.592 ms
+Asset Pipeline Refresh (id=542bbb703ce8d3b4a8bd61a93610257e): Total: 0.061 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/e1ea316cc5c43f142b2c3e06511db959'
+	Deserialize:            0.244 ms
+	Integration:            1.042 ms
 	Integration of assets:  0.003 ms
 	Thread Wait Time:       0.019 ms
-	Total Operation Time:   1.039 ms
-Asset Pipeline Refresh (id=16dc7bf6028238240a44cf38627f2b6f): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/1ca063888d8f4b04da2ef6aa961bd739'
-	Deserialize:            0.169 ms
-	Integration:            0.841 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.019 ms
-	Total Operation Time:   1.032 ms
-Asset Pipeline Refresh (id=e101d46de87195a4995d23ec259bd503): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/d5bfa68e2fccabb4ab26e6b01d4bf84a'
-	Deserialize:            0.192 ms
-	Integration:            1.102 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   1.307 ms
-Asset Pipeline Refresh (id=0eb89ca59797bc64a93698caca24a29e): Total: 0.057 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/01da3c1fa6029b541965933bd6ffdfdf'
-	Deserialize:            0.198 ms
-	Integration:            1.015 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.012 ms
-	Total Operation Time:   1.227 ms
-Asset Pipeline Refresh (id=07e2aeca75a4aaa4f9c4c70e677e5a37): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/8b20e9453f7f29a4198b6922c4ba25e6'
-	Deserialize:            0.141 ms
-	Integration:            0.651 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   0.803 ms
-Asset Pipeline Refresh (id=34ddb23c5f007a84dafe19f4184310d5): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/9a80b0f5883e743408528ea66bc21e80'
-	Deserialize:            0.146 ms
-	Integration:            0.645 ms
+	Total Operation Time:   1.309 ms
+Asset Pipeline Refresh (id=9b85da098b3719240b3fd3d7b174e3a6): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/59a21fca6a8e2ee408b877613d79a683'
+	Deserialize:            0.255 ms
+	Integration:            0.808 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   0.801 ms
-Asset Pipeline Refresh (id=f075128373b56f243ba83780bbf30769): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/5e7ee2f01a6b94d4e9bb568d8bf81c63'
-	Deserialize:            0.155 ms
-	Integration:            0.827 ms
+	Thread Wait Time:       0.021 ms
+	Total Operation Time:   1.086 ms
+Asset Pipeline Refresh (id=54574ed3a69ab4947b621157e16e91a0): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/8066f631e06d2a44aaf7acf341e2b49f'
+	Deserialize:            0.216 ms
+	Integration:            0.758 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.017 ms
+	Total Operation Time:   0.992 ms
+Asset Pipeline Refresh (id=304af420d2930a84cb7c27de240eedcd): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/44d795cdc8412964cadc1bc29ae5a659'
+	Deserialize:            0.140 ms
+	Integration:            0.853 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.022 ms
+	Total Operation Time:   1.018 ms
+Asset Pipeline Refresh (id=ce64f82423bd92347abc904345c1f6df): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/4d58ef9453106184aa45f680420b5907'
+	Deserialize:            0.239 ms
+	Integration:            0.713 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   0.968 ms
+Asset Pipeline Refresh (id=874444c34a090534dba1cea3f43d1586): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/9ab8ca9ec2a673948a4ecaa8967d8b1c'
+	Deserialize:            0.253 ms
+	Integration:            0.762 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   1.031 ms
+Asset Pipeline Refresh (id=95d09c281af70b24f8006fa0c73b805c): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/cd8a93eea7b3db84b814a331aa5f22ad'
+	Deserialize:            0.164 ms
+	Integration:            1.107 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   1.284 ms
+Asset Pipeline Refresh (id=c20f8dc2c7fb592498c0867373e43d37): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1627 unused Assets / (21.0 MB). Loaded Objects now: 1352.
+Memory consumption went from 272.6 MB to 251.6 MB.
+Total: 9.884400 ms (FindLiveObjects: 0.366600 ms CreateObjectMapping: 0.065900 ms MarkObjects: 7.385000 ms  DeleteObjects: 1.874800 ms)
+
+Loaded scene 'Library/Unused/38db65cb3a636824d99cb1cd69f06268'
+	Deserialize:            0.242 ms
+	Integration:            6.044 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.013 ms
-	Total Operation Time:   0.996 ms
-Asset Pipeline Refresh (id=e5db1467813a2fa46aabecd75cf98c9e): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1627 unused Assets / (26.8 MB). Loaded Objects now: 1352.
-Memory consumption went from 269.8 MB to 243.0 MB.
-Total: 10.872900 ms (FindLiveObjects: 0.352000 ms CreateObjectMapping: 0.079000 ms MarkObjects: 8.428000 ms  DeleteObjects: 1.800600 ms)
-
-Loaded scene 'Library/Unused/6389b5f67e7015e448a744f80bf63074'
-	Deserialize:            0.241 ms
-	Integration:            5.970 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.014 ms
-	Total Operation Time:   6.227 ms
-Asset Pipeline Refresh (id=2fa247a395f52a74faf9b3d3661b6694): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/1730b29cebbd2ad4a9f8a7b9b7f7ec15'
-	Deserialize:            0.217 ms
-	Integration:            0.902 ms
+	Total Operation Time:   6.300 ms
+Asset Pipeline Refresh (id=f15b943eca5e4ac4da0c8cad2aea1cc0): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/c71abe21971d7a240845237a0200318e'
+	Deserialize:            0.232 ms
+	Integration:            1.156 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.024 ms
+	Total Operation Time:   1.414 ms
+Asset Pipeline Refresh (id=189d8ca58f8fba5458084b216cf53f9e): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/246d1e24adea4a148bb6673e2cc7b1a2'
+	Deserialize:            0.277 ms
+	Integration:            0.731 ms
 	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.017 ms
-	Total Operation Time:   1.139 ms
-Asset Pipeline Refresh (id=1e056a7a8240c6d4fa1f03dfa8364ecf): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/038e2b56b8dba04498a4a3f394898430'
-	Deserialize:            0.251 ms
-	Integration:            0.959 ms
-	Integration of assets:  0.004 ms
-	Thread Wait Time:       0.020 ms
-	Total Operation Time:   1.234 ms
-Asset Pipeline Refresh (id=671c11890918cb84a8d3ee3ddedc160a): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/7b2cae1f66603fd46a03017b85d9c76e'
-	Deserialize:            0.144 ms
-	Integration:            0.689 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.011 ms
-	Total Operation Time:   0.846 ms
-Asset Pipeline Refresh (id=c79f8798472184848a8756ff183807f5): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Worker ready: AssetImportWorkerHW0 0
-Loaded scene 'Library/Unused/5c8891ac98f17124d8c04fd853050ffc'
-	Deserialize:            0.221 ms
-	Integration:            1.194 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   1.427 ms
-Asset Pipeline Refresh (id=286ade96314a23e47ba5e206e3411d25): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f8cc3247fb19dae4abadb2d7e40d411a'
-	Deserialize:            0.173 ms
-	Integration:            0.873 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.008 ms
-	Total Operation Time:   1.056 ms
-Asset Pipeline Refresh (id=705f33ba2f2b16144b90a5a6f6a5b58b): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/c473787785fe478409a5074f9f3e8dcf'
-	Deserialize:            0.223 ms
-	Integration:            0.862 ms
+	Total Operation Time:   1.027 ms
+Asset Pipeline Refresh (id=6df8aca52e3cf0949a9e4b33738cc0a6): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/bfbc154ee4ab15e4284663482f0f16a6'
+	Deserialize:            0.143 ms
+	Integration:            0.596 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.019 ms
-	Total Operation Time:   1.105 ms
-Asset Pipeline Refresh (id=61b9fbcdc57c2884f9408427427231cc): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/70ca92a321b6e5a44aec4bc27828b60b'
-	Deserialize:            0.148 ms
-	Integration:            0.702 ms
+	Thread Wait Time:       0.009 ms
+	Total Operation Time:   0.749 ms
+Asset Pipeline Refresh (id=5f4852ff4e4dcc64f981567cc4adfc73): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Library/Unused/915d09f5c6c2b4946bc0ef7c03903be6'
+	Deserialize:            0.191 ms
+	Integration:            1.228 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   1.435 ms
+Asset Pipeline Refresh (id=84f3f98ea52b97445b20538433ae20b7): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/0ccc253b533c7e7499ac4a9182c76baa'
+	Deserialize:            0.218 ms
+	Integration:            0.726 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   0.958 ms
+Asset Pipeline Refresh (id=2c670648e25cf704789f4955b93a674d): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/a9e49d567d8b5094ca2ebd88d550ba6b'
+	Deserialize:            0.220 ms
+	Integration:            0.761 ms
+	Integration of assets:  0.002 ms
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   0.998 ms
+Asset Pipeline Refresh (id=31bfe8c884ab11c41aeb810e376feabd): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/664cdb65b0a3e3f48b8e26b1420a49bc'
+	Deserialize:            0.265 ms
+	Integration:            1.025 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   1.303 ms
+Asset Pipeline Refresh (id=a843d8e0d6d1749488960d4b97fd5f9c): Total: 0.019 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1297 unused Assets / (16.6 MB). Loaded Objects now: 1352.
+Memory consumption went from 261.0 MB to 244.3 MB.
+Total: 12.620700 ms (FindLiveObjects: 0.473600 ms CreateObjectMapping: 0.059900 ms MarkObjects: 9.939100 ms  DeleteObjects: 1.883000 ms)
+
+Loaded scene 'Library/Unused/d24eac94f8bb86b49bd719c2763b3f4a'
+	Deserialize:            0.159 ms
+	Integration:            5.574 ms
+	Integration of assets:  0.004 ms
+	Thread Wait Time:       0.021 ms
+	Total Operation Time:   5.757 ms
+Asset Pipeline Refresh (id=91ec9b97d55ce13439604242ed4bd681): Total: 0.014 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/5a3c2ef91afb38f4a841e9043d7d33a8'
+	Deserialize:            0.272 ms
+	Integration:            1.142 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.021 ms
+	Total Operation Time:   1.436 ms
+Asset Pipeline Refresh (id=13ca68ae287485c4197acac8438af180): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/6e38b5518d0fa7245a753fb7a14a484b'
+	Deserialize:            0.235 ms
+	Integration:            0.674 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   0.925 ms
+Asset Pipeline Refresh (id=539f684c4c2d5354b942f358675ef081): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/f54384aeccffd634c99e44b287883e6e'
+	Deserialize:            0.224 ms
+	Integration:            0.686 ms
 	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.010 ms
-	Total Operation Time:   0.861 ms
-Asset Pipeline Refresh (id=808a6c616961e91468b33526bac3dcd0): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1297 unused Assets / (19.1 MB). Loaded Objects now: 1352.
-Memory consumption went from 258.2 MB to 239.1 MB.
-Total: 8.795100 ms (FindLiveObjects: 0.329700 ms CreateObjectMapping: 0.037300 ms MarkObjects: 6.902200 ms  DeleteObjects: 1.338500 ms)
-
-Loaded scene 'Library/Unused/718e6064621f5544193dc9b60caaa3a0'
-	Deserialize:            0.153 ms
-	Integration:            6.886 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.011 ms
-	Total Operation Time:   7.052 ms
-Asset Pipeline Refresh (id=c66b86859d02e854480bc57f68dfc6ce): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/9319558c6b2061c4798cf6a00c47d930'
-	Deserialize:            0.294 ms
-	Integration:            0.918 ms
+	Total Operation Time:   0.921 ms
+Asset Pipeline Refresh (id=aaf04d544f1e8e440bdabf38df1edd86): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/df429f1ca8c4fd841ba4d294cbe7b381'
+	Deserialize:            0.214 ms
+	Integration:            0.649 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.016 ms
-	Total Operation Time:   1.230 ms
-Asset Pipeline Refresh (id=8547dce02b0e46e47aacdfe0a06b7c6c): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/b4024adbaf34f3e4b8383868e57fb4b2'
-	Deserialize:            0.176 ms
-	Integration:            1.052 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   1.240 ms
-Asset Pipeline Refresh (id=db90778402b67f44ebb485e584de55a6): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/aaa6de27779816c4ea978f58bfa19856'
-	Deserialize:            0.237 ms
-	Integration:            1.124 ms
-	Integration of assets:  0.003 ms
+	Total Operation Time:   0.879 ms
+Asset Pipeline Refresh (id=dd7fb947e088a42439e91be2500264fa): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/ae2cba2874b475249bdeef42773cd767'
+	Deserialize:            0.244 ms
+	Integration:            0.734 ms
+	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.015 ms
-	Total Operation Time:   1.380 ms
-Asset Pipeline Refresh (id=8bac772ac131a324b97717f16ea323a4): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f193de330aa1a2648a3499c480c136db'
-	Deserialize:            0.165 ms
-	Integration:            1.057 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.024 ms
-	Total Operation Time:   1.249 ms
-Asset Pipeline Refresh (id=c4ac3f41ef2fbff49adad31ebcbe0213): Total: 0.016 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/fdb271bc35309cc4b82ecf74abe0ae28'
-	Deserialize:            0.145 ms
-	Integration:            0.822 ms
+	Total Operation Time:   0.994 ms
+Asset Pipeline Refresh (id=6b75dfc4438abaa49befe911b5ee90de): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/3a84bae131e5cc54482756a36fbbb01b'
+	Deserialize:            0.142 ms
+	Integration:            0.781 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.010 ms
+	Total Operation Time:   0.934 ms
+Asset Pipeline Refresh (id=bb2bde54dde2dde47b0f3904123e76d6): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/59c9345254590b7429ea70f86d6d7787'
+	Deserialize:            0.160 ms
+	Integration:            2.395 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   0.978 ms
-Asset Pipeline Refresh (id=f8fdb1da0503a6f4a9094e0fb160eaa1): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f9672ce3eff654346a0ef3223edf5421'
-	Deserialize:            0.294 ms
-	Integration:            1.129 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.020 ms
-	Total Operation Time:   1.446 ms
-Asset Pipeline Refresh (id=d1fa6b4937946f44889514ae639d593c): Total: 0.015 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/525458d3923b8d142afc014c63824939'
-	Deserialize:            0.306 ms
-	Integration:            0.833 ms
-	Integration of assets:  0.004 ms
 	Thread Wait Time:       0.012 ms
-	Total Operation Time:   1.154 ms
-Asset Pipeline Refresh (id=b6af620bef5d7df44b734df7043f632d): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Total Operation Time:   2.569 ms
+Asset Pipeline Refresh (id=f0b4cf05cd371064ca640e6a36850054): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1296 unused Assets / (18.6 MB). Loaded Objects now: 1352.
-Memory consumption went from 261.3 MB to 242.7 MB.
-Total: 9.935600 ms (FindLiveObjects: 0.347200 ms CreateObjectMapping: 0.043400 ms MarkObjects: 7.675800 ms  DeleteObjects: 1.668100 ms)
+Unloading 1296 unused Assets / (17.8 MB). Loaded Objects now: 1352.
+Memory consumption went from 264.1 MB to 246.3 MB.
+Total: 8.842300 ms (FindLiveObjects: 0.450300 ms CreateObjectMapping: 0.066100 ms MarkObjects: 6.816300 ms  DeleteObjects: 1.292500 ms)
 
-Loaded scene 'Library/Unused/53f804dea41ef4a4386b3f0507bf61c1'
-	Deserialize:            0.207 ms
-	Integration:            5.415 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.018 ms
-	Total Operation Time:   5.642 ms
-Asset Pipeline Refresh (id=8235e44b9cd46ac4982dd114383313c7): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/7edd8ba563a7d9249a7b15383477d894'
-	Deserialize:            0.215 ms
-	Integration:            0.662 ms
+Loaded scene 'Library/Unused/cce4d0220b064b34b995634c61d61408'
+	Deserialize:            0.240 ms
+	Integration:            6.177 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.012 ms
-	Total Operation Time:   0.890 ms
-Asset Pipeline Refresh (id=9fabe4806806e6d4698390161ebf4484): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/3708a03f2332db649a14c1045193441a'
-	Deserialize:            0.142 ms
-	Integration:            0.677 ms
+	Total Operation Time:   6.431 ms
+Asset Pipeline Refresh (id=49b2844acc603ce438ede1c77f148aef): Total: 0.013 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/55c6542e5921f7347905c3390155d694'
+	Deserialize:            0.245 ms
+	Integration:            0.697 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.013 ms
+	Total Operation Time:   0.956 ms
+Asset Pipeline Refresh (id=06580f3e2fdbcaa4494a24324fa8ebc4): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/50147a36b14dd7347a664455632bf150'
+	Deserialize:            0.200 ms
+	Integration:            0.932 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.014 ms
+	Total Operation Time:   1.147 ms
+Asset Pipeline Refresh (id=0f2c534d6211cbf428705918f4ea3119): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/400f07f14afe5f245859d278a097c1cd'
+	Deserialize:            0.163 ms
+	Integration:            0.906 ms
 	Integration of assets:  0.002 ms
 	Thread Wait Time:       0.011 ms
-	Total Operation Time:   0.831 ms
-Asset Pipeline Refresh (id=34c0e1bb939b13447805d82c67a77ceb): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/b4fd60eef43d3ab458f21e6730638d24'
-	Deserialize:            0.135 ms
-	Integration:            0.755 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.009 ms
-	Total Operation Time:   0.901 ms
-Asset Pipeline Refresh (id=0f371b09af48cb34387cef0374b9477e): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Total Operation Time:   1.083 ms
+Asset Pipeline Refresh (id=caf1bbc9cd00e9d47873e2202da270a4): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Unloading 3 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1027 unused Assets / (14.8 MB). Loaded Objects now: 1352.
-Memory consumption went from 260.3 MB to 245.5 MB.
-Total: 7.934600 ms (FindLiveObjects: 0.322600 ms CreateObjectMapping: 0.036900 ms MarkObjects: 6.342000 ms  DeleteObjects: 1.005400 ms)
+Unloading 1037 unused Assets / (15.7 MB). Loaded Objects now: 1352.
+Memory consumption went from 264.9 MB to 249.2 MB.
+Total: 9.121400 ms (FindLiveObjects: 0.336400 ms CreateObjectMapping: 0.038200 ms MarkObjects: 6.905900 ms  DeleteObjects: 1.487900 ms)
 
-Loaded scene 'Library/Unused/c800cbf31b1c22448bf1a695c2dde906'
-	Deserialize:            0.212 ms
-	Integration:            5.199 ms
-	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.018 ms
-	Total Operation Time:   5.431 ms
-Asset Pipeline Refresh (id=a54854175e5946b4ba7ed6dd5752dc43): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/3b7007c08ba9db2458937e604a71a49e'
-	Deserialize:            0.143 ms
-	Integration:            0.614 ms
+Loaded scene 'Library/Unused/758e4fa4399b9fd408946c70860af422'
+	Deserialize:            0.139 ms
+	Integration:            5.894 ms
 	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.009 ms
-	Total Operation Time:   0.768 ms
-Asset Pipeline Refresh (id=a262dd1fabcc988438b0b923bcd85a3a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/d9a2d602f8cd2d046b3cad879a3ddbd4'
-	Deserialize:            0.153 ms
-	Integration:            0.910 ms
-	Integration of assets:  0.003 ms
-	Thread Wait Time:       0.019 ms
-	Total Operation Time:   1.085 ms
-Asset Pipeline Refresh (id=9c414b2afb8a42d479c3869478572b67): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/7a49cef4a02a3614899a903b62459605'
-	Deserialize:            0.146 ms
-	Integration:            0.763 ms
+	Total Operation Time:   6.043 ms
+Asset Pipeline Refresh (id=f9088985e1fd42b4886e374fce344244): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/bfd3a07b26b7f6a44886530708ddf3b5'
+	Deserialize:            0.171 ms
+	Integration:            0.937 ms
 	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.010 ms
-	Total Operation Time:   0.919 ms
-Asset Pipeline Refresh (id=7214acbcea20c8642bfea3fbea26c26c): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/4cb64014de33b7440b4d2932281b88ba'
-	Deserialize:            0.234 ms
-	Integration:            0.696 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.019 ms
-	Total Operation Time:   0.950 ms
-Asset Pipeline Refresh (id=2a896bcd07927b6419b33035d7ead50d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/f866ff67eab87c942bb4fb148748b0e7'
-	Deserialize:            0.197 ms
-	Integration:            0.688 ms
-	Integration of assets:  0.002 ms
-	Thread Wait Time:       0.017 ms
-	Total Operation Time:   0.905 ms
-Asset Pipeline Refresh (id=8c80e94358be45f46b75ee394816441a): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Loaded scene 'Library/Unused/e224811a9730be346857fd0ce5dacc9e'
-	Deserialize:            0.194 ms
-	Integration:            0.695 ms
+	Thread Wait Time:       0.008 ms
+	Total Operation Time:   1.117 ms
+Asset Pipeline Refresh (id=0adcfe99918df284985c828c1174e20d): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/419b38a893a8e5447bd58cfe62a5970d'
+	Deserialize:            0.232 ms
+	Integration:            0.709 ms
 	Integration of assets:  0.001 ms
-	Thread Wait Time:       0.017 ms
-	Total Operation Time:   0.908 ms
-Asset Pipeline Refresh (id=9676c52258627b444a51c21339ca3986): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 1302 unused Assets / (11.3 MB). Loaded Objects now: 1352.
-Memory consumption went from 263.1 MB to 251.8 MB.
-Total: 8.196800 ms (FindLiveObjects: 0.433500 ms CreateObjectMapping: 0.080100 ms MarkObjects: 6.169900 ms  DeleteObjects: 1.296800 ms)
-
-Loaded scene 'Library/Unused/df59e12d82c426f4a8540e42a4c4d844'
+	Thread Wait Time:       0.015 ms
+	Total Operation Time:   0.956 ms
+Asset Pipeline Refresh (id=91320ad70836326439d0fa2561e37b02): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/e0322b2a0d13c884a9ac7d5900c1ddb2'
+	Deserialize:            0.230 ms
+	Integration:            0.617 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.012 ms
+	Total Operation Time:   0.860 ms
+Asset Pipeline Refresh (id=c6079cb97a1a6d640a5f5b1c6b9e2f0f): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/fe091eaca47536b428826b1c96cd245a'
 	Deserialize:            0.212 ms
-	Integration:            4.800 ms
-	Integration of assets:  0.002 ms
+	Integration:            0.629 ms
+	Integration of assets:  0.001 ms
 	Thread Wait Time:       0.014 ms
-	Total Operation Time:   5.028 ms
-Asset Pipeline Refresh (id=5808804991814624e95a3a2b710f1c73): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	Total Operation Time:   0.857 ms
+Asset Pipeline Refresh (id=c1e706aa8419cca489bfffe6f158d926): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/059404972ffd5bf4f8ab3e295220345b'
+	Deserialize:            0.247 ms
+	Integration:            0.707 ms
+	Integration of assets:  0.001 ms
+	Thread Wait Time:       0.019 ms
+	Total Operation Time:   0.974 ms
+Asset Pipeline Refresh (id=afc3e913505dbb441befce75d7eca895): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Loaded scene 'Library/Unused/4fe0894fd881742449feb411c4b3a9c4'
+	Deserialize:            0.134 ms
+	Integration:            0.730 ms
+	Integration of assets:  0.004 ms
+	Thread Wait Time:       0.022 ms
+	Total Operation Time:   0.890 ms
+Asset Pipeline Refresh (id=0a004f8e372c9fc46a819d01ff1e82cb): Total: 0.011 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 1302 unused Assets / (11.6 MB). Loaded Objects now: 1352.
+Memory consumption went from 265.9 MB to 254.3 MB.
+Total: 8.631800 ms (FindLiveObjects: 0.369500 ms CreateObjectMapping: 0.040900 ms MarkObjects: 6.397000 ms  DeleteObjects: 1.455000 ms)
+
+Loaded scene 'Library/Unused/7fe3a0632183b864687cf4e0fd8d4461'
+	Deserialize:            0.138 ms
+	Integration:            5.351 ms
+	Integration of assets:  0.003 ms
+	Thread Wait Time:       0.021 ms
+	Total Operation Time:   5.513 ms
+Asset Pipeline Refresh (id=e104d3b1aabf4614fad596fc9c93d0a4): Total: 0.012 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Importing 'GUID: 9d473af6d768d504caed67b62ea60e54 - Path: Assets/Sidney/Resources/SidCharacterCatalog.asset' with importer (NativeFormatImporter)
-Imported 'GUID: 9d473af6d768d504caed67b62ea60e54' -> (Import Result ID: '69d196dfe2f947e7c5eda81d7dc0bf17') in 0.005 seconds [static dependencies only]. Details - ImportResultOutputID=ab62a1fa9bf39b4fd15376b4d1231e11 DependenciesID=133c1c39eb36bad521f2ec20a8a663bf StaticDependenciesID=18cb3cd446d77c98c8a776536f6b6007 
-Asset Pipeline Refresh (id=06b8d6c7b9aa3f14a9591599b9e6f2eb): Total: 0.083 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Imported 'GUID: 9d473af6d768d504caed67b62ea60e54' -> (Import Result ID: '69d196dfe2f947e7c5eda81d7dc0bf17') in 0.001 seconds [static dependencies only]. Details - ImportResultOutputID=ab62a1fa9bf39b4fd15376b4d1231e11 DependenciesID=133c1c39eb36bad521f2ec20a8a663bf StaticDependenciesID=18cb3cd446d77c98c8a776536f6b6007 
+Asset Pipeline Refresh (id=b9ec6f062aa46bb41b8d4ea3f2234fb4): Total: 0.024 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
 Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
 Unloading 171 Unused Serialized files (Serialized files now loaded: 0)
 Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
-	Deserialize:            793.236 ms
-	Integration:            5686.544 ms
-	Integration of assets:  33.714 ms
-	Thread Wait Time:       -0.113 ms
-	Total Operation Time:   6513.382 ms
-Unloading 309 unused Assets / (345.1 KB). Loaded Objects now: 62063.
-Memory consumption went from 1.00 GB to 1.00 GB.
-Total: 19.611800 ms (FindLiveObjects: 5.944300 ms CreateObjectMapping: 1.713100 ms MarkObjects: 10.721700 ms  DeleteObjects: 0.448400 ms)
+	Deserialize:            833.306 ms
+	Integration:            5987.614 ms
+	Integration of assets:  35.426 ms
+	Thread Wait Time:       -0.182 ms
+	Total Operation Time:   6856.164 ms
+Unloading 309 unused Assets / (458.3 KB). Loaded Objects now: 62093.
+Memory consumption went from 1.01 GB to 1.01 GB.
+Total: 20.478100 ms (FindLiveObjects: 6.229500 ms CreateObjectMapping: 1.620500 ms MarkObjects: 11.489800 ms  DeleteObjects: 0.350800 ms)
 
 Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
-Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: 'ca852376db7aea824ddbb633814d83c3') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=b3b3e3db119c6ac800ea3017d9cbc259 StaticDependenciesID=51c10dbb2aa9ac2f2d4d2676d0ea79cd 
-Asset Pipeline Refresh (id=a8742e4080cde7b4284bdbc3b93b1f4e): Total: 0.031 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
-SIDNEY_WARDROBE SidneyWardrobe.Install 2026-10-19 06:53
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: '728eae115d24322c0312d6697c572e4f') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=f63b5814f2909c9a8658c673b55cd61f StaticDependenciesID=518e3f47b10fdf55f913a6142d62c74c 
+Asset Pipeline Refresh (id=8a6bb71a383f63842aa9333500833633): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_WARDROBE SidneyWardrobe.Install 2026-10-19 07:38
 UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
 UnityEngine.StackTraceUtility:ExtractStackTrace ()
 UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)

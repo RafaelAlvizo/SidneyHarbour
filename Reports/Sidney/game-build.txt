@@ -42,52 +42,52 @@ polish benches nudged clear of lamp posts / trunks: 3
 polish cottage seat heights: furn_armchair 0.54, furn_armchair_mustard 0.54, furn_bench 0.50, furn_chair 0.51, furn_chair_sage 0.51, furn_garden_bench 0.44, furn_rocking_chair 0.57, furn_sofa 0.52, furn_sofa_navy 0.52
 polish seat heights measured: 258
 polish culling: 1225 prop LOD groups, 58 objects on the Detail layer
-repaired Buildings_0_0: 18360 tris, 6556 open edges (14984 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 14506 back faces
+repaired Buildings_0_0: 18360 tris, 6556 open edges (14984 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 8507 back faces
 Placement checked 1055; grounded 293; moved clear of roads/doors/solids 154; review 0.
 repaired Details_0_0: 2640 tris, 1920 open edges (1920 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1920 back faces
 repaired Ground_0_0: 214 tris, 284 open edges (214 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 50 back faces
 repaired Details_0_1: 1112 tris, 8 open edges (12 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 12 back faces
 repaired Details_0_-1: 596 tris, 88 open edges (92 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 92 back faces
 repaired Ground_0_-1: 896 tris, 778 open edges (774 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 772 back faces
-repaired Buildings_-1_0: 4222 tris, 1355 open edges (3414 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3382 back faces
-repaired Ground_-1_0: 7750 tris, 4060 open edges (5338 tris in open sheets), 24 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 24 duplicate faces, added 4562 back faces
+repaired Buildings_-1_0: 4222 tris, 1355 open edges (3414 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 2582 back faces
+repaired Ground_-1_0: 7750 tris, 4060 open edges (5338 tris in open sheets), 24 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 24 duplicate faces, added 4552 back faces
 repaired Details_1_-1: 1308 tris, 96 open edges (96 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 96 back faces
 repaired Ground_1_-1: 470 tris, 416 open edges (416 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 416 back faces
-repaired Buildings_-1_1: 3110 tris, 1173 open edges (2398 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 2360 back faces
+repaired Buildings_-1_1: 3110 tris, 1173 open edges (2398 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1582 back faces
 repaired Details_-1_1: 112 tris, 16 open edges (16 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 16 back faces
-repaired Ground_-1_1: 6642 tris, 2814 open edges (3438 tris in open sheets), 12 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 12 duplicate faces, added 2918 back faces
-repaired Buildings_-1_-1: 6252 tris, 2380 open edges (5140 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 5074 back faces
+repaired Ground_-1_1: 6642 tris, 2814 open edges (3438 tris in open sheets), 12 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 12 duplicate faces, added 2910 back faces
+repaired Buildings_-1_-1: 6252 tris, 2380 open edges (5140 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3521 back faces
 repaired Details_-1_-1: 1536 tris, 72 open edges (192 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 192 back faces
 repaired Ground_-1_-1: 4416 tris, 2436 open edges (3336 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3024 back faces
 repaired Buildings_-1_-2: 132 tris, 88 open edges (84 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 84 back faces
 repaired Details_-1_-2: 1052 tris, 16 open edges (320 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 320 back faces
-repaired Ground_-1_-2: 5680 tris, 2579 open edges (3412 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3056 back faces
+repaired Ground_-1_-2: 5680 tris, 2579 open edges (3412 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3050 back faces
 repaired Details_-1_-3: 116 tris, 16 open edges (32 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 32 back faces
 repaired Ground_-1_-3: 42 tris, 35 open edges (42 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 12 back faces
-repaired Buildings_-2_0: 1939 tris, 793 open edges (1655 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1637 back faces
-repaired Ground_-2_0: 9448 tris, 5232 open edges (6556 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5828 back faces
+repaired Buildings_-2_0: 1939 tris, 793 open edges (1655 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1161 back faces
+repaired Ground_-2_0: 9448 tris, 5232 open edges (6556 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5816 back faces
 repaired Buildings_-2_1: 272 tris, 116 open edges (128 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 128 back faces
-repaired Ground_-2_1: 11044 tris, 5402 open edges (6640 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5826 back faces
-repaired Buildings_-2_-1: 1623 tris, 792 open edges (1339 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1323 back faces
-repaired Ground_-2_-1: 9782 tris, 5638 open edges (7694 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 7238 back faces
+repaired Ground_-2_1: 11044 tris, 5402 open edges (6640 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5811 back faces
+repaired Buildings_-2_-1: 1623 tris, 792 open edges (1339 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 956 back faces
+repaired Ground_-2_-1: 9782 tris, 5638 open edges (7694 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 7228 back faces
 repaired Buildings_-2_-2: 252 tris, 172 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
-repaired Ground_-2_-2: 9458 tris, 3818 open edges (4910 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4420 back faces
+repaired Ground_-2_-2: 9458 tris, 3818 open edges (4910 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4400 back faces
 repaired Buildings_-3_0: 180 tris, 166 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
-repaired Ground_-3_0: 4218 tris, 1906 open edges (2034 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 1538 back faces
+repaired Ground_-3_0: 4218 tris, 1906 open edges (2034 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 1536 back faces
 repaired Buildings_-3_1: 252 tris, 172 open edges (156 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 156 back faces
-repaired Ground_-3_1: 10964 tris, 4876 open edges (6476 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5970 back faces
+repaired Ground_-3_1: 10964 tris, 4876 open edges (6476 tris in open sheets), 36 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 36 duplicate faces, added 5957 back faces
 repaired Buildings_-3_-1: 92 tris, 74 open edges (68 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 68 back faces
-repaired Ground_-3_-1: 5148 tris, 2796 open edges (3516 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3098 back faces
+repaired Ground_-3_-1: 5148 tris, 2796 open edges (3516 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 3096 back faces
 repaired Buildings_-3_-2: 290 tris, 224 open edges (218 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 218 back faces
-repaired Ground_-3_-2: 9820 tris, 3726 open edges (4948 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4538 back faces
+repaired Ground_-3_-2: 9820 tris, 3726 open edges (4948 tris in open sheets), 72 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 72 duplicate faces, added 4524 back faces
 repaired Buildings_-4_0: 20 tris, 28 open edges (20 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 20 back faces
 repaired Ground_-4_0: 506 tris, 228 open edges (134 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 20 back faces
 repaired Buildings_-4_1: 24 tris, 28 open edges (24 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 24 back faces
 repaired Ground_-4_1: 2500 tris, 1254 open edges (1684 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1574 back faces
 repaired Ground_-4_-1: 182 tris, 60 open edges (50 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 18 back faces
 repaired Buildings_-4_-2: 112 tris, 60 open edges (64 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 64 back faces
-repaired Ground_-4_-2: 2712 tris, 1262 open edges (1704 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1594 back faces
-Architecture repair: 44 meshes; 324 coincident duplicates removed; 88508 back faces added to open sheets (96260 open-sheet triangles seen); materials keep Cull Back.
+repaired Ground_-4_-2: 2712 tris, 1262 open edges (1704 tris in open sheets), 0 same-facing coincident, 0 opposite pairs, 0 coincident across materials -> removed 0 duplicate faces, added 1590 back faces
+Architecture repair: 44 meshes; 324 coincident duplicates removed; 78419 back faces added to open sheets (96260 open-sheet triangles seen); materials keep Cull Back.
 kit cozy_cottage_6: removed 16 coincident duplicate faces (6237 tris, 0 open edges (0 tris in open sheets), 16 same-facing coincident, 14 opposite pairs, 0 coincident across materials)
 kit cozy_cottage_2: removed 24 coincident duplicate faces (7271 tris, 0 open edges (0 tris in open sheets), 24 same-facing coincident, 12 opposite pairs, 0 coincident across materials)
 kit cozy_house_1: removed 24 coincident duplicate faces (7830 tris, 0 open edges (0 tris in open sheets), 24 same-facing coincident, 10 opposite pairs, 0 coincident across materials)
@@ -131,7 +131,7 @@ collision cozy_shop_5: 8161 of 8825 triangles (flower boxes and lantern glass le
 collision cozy_shop_8: 5301 of 5825 triangles (flower boxes and lantern glass left out)
 collision cozy_cottage_7: 4793 of 5397 triangles (flower boxes and lantern glass left out)
 collision cozy_cottage_4: 5525 of 6469 triangles (flower boxes and lantern glass left out)
-navmesh sources 2459 in 5.3s, triangles 36233, probe points on mesh 4/4
+navmesh sources 2459 in 5.1s, triangles 36233, probe points on mesh 4/4
 streets boats at sea 30 of 30
 streets cleared from roads 1
 streets zebra crossings 82

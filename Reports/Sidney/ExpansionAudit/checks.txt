@@ -1,29 +1,29 @@
 PASS original textured Alex remains playable
 PASS four new neighbours are present
-PASS cedar has dialogue, schedule and navigation
-PASS cedar has valid animated humanoid
-PASS cedar original textures assigned
-PASS cedar interaction opens conversation
-PASS cedar walk animation moves legs (35.1 degrees)
-PASS poppy has dialogue, schedule and navigation
-PASS poppy has valid animated humanoid
-PASS poppy original textures assigned
-PASS poppy interaction opens conversation
-PASS poppy walk animation moves legs (34.6 degrees)
-PASS finn has dialogue, schedule and navigation
-PASS finn has valid animated humanoid
-PASS finn original textures assigned
-PASS finn interaction opens conversation
-PASS finn walk animation moves legs (34.7 degrees)
 PASS hazel has dialogue, schedule and navigation
 PASS hazel has valid animated humanoid
 PASS hazel original textures assigned
 PASS hazel interaction opens conversation
-PASS hazel walk animation moves legs (34.7 degrees)
-PASS neighbour-cedar capture contains rendered pixels
-PASS neighbour-poppy capture contains rendered pixels
-PASS neighbour-finn capture contains rendered pixels
+PASS hazel walk animation moves legs (51.6 degrees)
+PASS finn has dialogue, schedule and navigation
+PASS finn has valid animated humanoid
+PASS finn original textures assigned
+PASS finn interaction opens conversation
+PASS finn walk animation moves legs (41.4 degrees)
+PASS poppy has dialogue, schedule and navigation
+PASS poppy has valid animated humanoid
+PASS poppy original textures assigned
+PASS poppy interaction opens conversation
+PASS poppy walk animation moves legs (40.4 degrees)
+PASS cedar has dialogue, schedule and navigation
+PASS cedar has valid animated humanoid
+PASS cedar original textures assigned
+PASS cedar interaction opens conversation
+PASS cedar walk animation moves legs (45.7 degrees)
 PASS neighbour-hazel capture contains rendered pixels
+PASS neighbour-finn capture contains rendered pixels
+PASS neighbour-poppy capture contains rendered pixels
+PASS neighbour-cedar capture contains rendered pixels
 PASS new-neighbours capture contains rendered pixels
 PASS Buddy has supplied mesh and fitted tail rig
 PASS pet interaction asks Buddy to follow
@@ -52,13 +52,20 @@ PASS pause menu exposes Weather
 PASS weather-menu capture contains rendered pixels
 PASS Weather has Heavy rain button
 PASS choosing weather returns to pause
-PASS menu activates heavy rain particles
+PASS weather state machine is running
+PASS menu brings heavy rain in gradually, clouds first (9.8 s, Raining rain 0.60/0.95 overcast 0.95/1.00 cloud 0.94 wet 0.05 puddle 0.00 room False cottage False drops 2088 rate 1973 (changing))
+PASS menu activates heavy rain particles (4382 drops)
+PASS rain falls from a flat volume above the camera and stops on roofs and streets
 PASS rain-in-game capture contains rendered pixels
 PASS weather choice survives save and reload
 PASS chosen rain persists through a new day
 PASS rain stops emitting indoors
+PASS a room keeps its own light whatever the weather
 PASS light rain uses gentle intensity
 PASS sunny clears rain
+PASS a sunny day starts dry under an open sky
+PASS streets stay wet and puddled for a while after the rain (Drying rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.89 puddle 0.90 room False cottage False drops 0 rate 0)
+PASS and dry out in the end (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 0 rate 0)
 PASS Automatic restores planned forecast
 PASS weather menu fits (1280, 720)
 PASS weather menu fits (1280, 720)
