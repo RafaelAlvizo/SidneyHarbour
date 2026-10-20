@@ -20,9 +20,10 @@ namespace SidneyHarbor.Game
 
         public static void Open(SidHousing hs, SidHousePlot plot)
         {
-            if (Current || !SidGame.I) return;
+            if (Current || !SidGame.I || !hs.IsFree(plot.id)) return;
             var opts = hs.TypesFor(plot);
             if (opts.Count == 0) return;
+            if (hs.Owned == null) opts.Sort((a, b) => a.price.CompareTo(b.price));
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var root = SidUI.New("Choose a house", SidUI.RootRT); root.Fill();
             var c = root.gameObject.AddComponent<SidHousingClaim>();
@@ -49,13 +50,14 @@ namespace SidneyHarbor.Game
             var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, 900));
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, 900); fit.Refresh();
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
-            Line(col, own != null ? "MOVE HOUSE" : "A PLOT FOR SALE", 18, SidUI.Heavy, SidUI.Sage, 24);
+            Line(col, own != null ? "MOVE HOUSE" : "CHOOSE YOUR HOME", 18, SidUI.Heavy, SidUI.Sage, 24);
             Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
             Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
             Line(col, "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
             list = SidUI.VStack(col, 10);
             info = Line(col, own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
+                : hs.Neighborhood ? "This will be your permanent home for this adventure. When you confirm, your neighbours will move into the remaining lots. Cancel to keep exploring. Your Bevan cottage and mailbox remain accessible."
                 : "Your cottage on Bevan Avenue stays yours. This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
             var spacer = SidUI.New("Spacer", col); spacer.Flex(1, 1);
             wallet = Line(col, "", 20, SidUI.Bold, SidUI.InkSoft, 28);
@@ -89,7 +91,7 @@ namespace SidneyHarbor.Game
                 sw.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.15f);
                 var name = SidUI.Label(br, t.label, 25, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft); ((RectTransform)name.transform).Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(98, 0), new Vector2(-150, -12));
                 var desc = SidUI.Label(br, t.desc + "  ·  " + t.dims, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft); ((RectTransform)desc.transform).Place(new Vector2(0, 0), new Vector2(1, 0.5f), new Vector2(98, 8), new Vector2(-24, -2));
-                int cost = hs.CostFor(t);
+                int cost = hs.CostFor(t, plot);
                 var tag = SidUI.Panel(br, cost == 0 ? SidUI.Sage : SidSave.State.coins >= cost ? SidUI.Gold : SidUI.Hex("#C9B8A6"), SidUI.Pill, "Price");
                 ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(124, 38));
                 var tt = SidUI.Label(tag.transform, cost == 0 ? "Free" : (hs.Owned != null ? "+" : "") + cost.ToString("N0"), 19, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill();
@@ -103,11 +105,11 @@ namespace SidneyHarbor.Game
             if (ghost) Destroy(ghost);
             ghost = hs.MakeGhost(plot, t);
             Tiles();
-            int cost = hs.CostFor(t), coins = SidSave.State.coins;
+            int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
             bool afford = coins >= cost, moving = hs.Owned != null;
             SidUI.SetLabel(build, !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
                 : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
-                : "Build here  ·  " + (cost > 0 ? cost.ToString("N0") : "free"));
+                : "Confirm home  ·  " + (cost > 0 ? cost.ToString("N0") : "free"));
             build.interactable = afford;
             wallet.text = "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
                 : "  ·  the town's welcome deed covers your first cottage");
@@ -115,13 +117,20 @@ namespace SidneyHarbor.Game
 
         void Confirm()
         {
-            var t = options[sel]; int cost = hs.CostFor(t);
+            var t = options[sel]; int cost = hs.CostFor(t, plot);
+            if (!hs.IsFree(plot.id)) { SidWindows.CloseTop(); return; }
             if (SidSave.State.coins < cost) { SidAudio.Play("ui_error", 0.5f, true); return; }
             confirmed = true;
             var g = ghost; ghost = null;
             if (view) view.selected = false;
             SidWindows.CloseTop();                 // back to Play for a moment; the build cutscene takes over at once
             hs.Build(plot, t, g, cost);
+        }
+
+        public bool TestConfirm()
+        {
+            if (!build || !build.interactable || !hs.IsFree(plot.id)) return false;
+            Confirm(); return true;
         }
 
         void Update()

@@ -54,6 +54,12 @@ namespace SidneyHarbor.Game
         public Color hairColor = new Color(0.37f, 0.23f, 0.15f), top = new Color(0.9f, 0.87f, 0.81f), bottom = new Color(0.24f, 0.3f, 0.39f), shoes = new Color(0.42f, 0.29f, 0.2f);
     }
 
+    /// <summary>A resident's permanent lot assignment. "existing" restores the authored house.</summary>
+    [Serializable] public class SidNeighbor
+    {
+        public string plotId = "", type = "", ownerId = "";
+    }
+
     /// <summary>The whole save game.</summary>
     [Serializable]
     public class SidState
@@ -80,6 +86,10 @@ namespace SidneyHarbor.Game
         public int schema;                // 0 = pre-update save (world-space furniture), 3 = Update 2.0 (set by NewGame / Migrate)
         public List<SidHouse> houses = new List<SidHouse>();   // claimed plots (at most one today)
         public string activeHome = "cottage";                  // "cottage" or a SidHouse.plotId
+        // Additive: absent fields keep existing adventures in their original housing flow.
+        public int neighborhoodVersion;
+        public bool neighborhoodPopulated;
+        public List<SidNeighbor> neighbors = new List<SidNeighbor>();
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -141,6 +151,11 @@ namespace SidneyHarbor.Game
                 bool expansionAudit = args.Contains("-sidneyExpansionAudit");
                 bool qualityAudit = args.Contains("-sidneyQualityAudit");
                 bool update2 = args.Contains("-sidneyUpdate2Test");
+                if (args.Contains("-sidneyNeighborhoodAudit"))
+                {
+                    string isolated = Path.Combine(ReportsDir, "TownOverhaul", "housing", "TestSave");
+                    Directory.CreateDirectory(isolated); return isolated;
+                }
                 if (update2)
                 {
                     string u = Path.Combine(ReportsDir, "Update2Audit", "TestSave");
@@ -237,6 +252,7 @@ namespace SidneyHarbor.Game
             if (s.flags == null) s.flags = new List<string>();
             if (s.journal == null) s.journal = new List<string>();
             if (s.houses == null) s.houses = new List<SidHouse>();
+            if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
             if (s.look == null) s.look = new SidLook();
             if (string.IsNullOrEmpty(s.activeHome)) s.activeHome = "cottage";
             // furniture: drop duplicate uids (a crash between two writes could have doubled a piece)
@@ -260,7 +276,8 @@ namespace SidneyHarbor.Game
         }
         public static void NewGame(string name, SidLook look)
         {
-            State = new SidState { look = look ?? new SidLook(), schema = 3 };
+            State = new SidState { look = look ?? new SidLook(), schema = 3,
+                neighborhoodVersion = SidNet.I && SidNet.I.Connected ? 0 : 1 };
             Settings.playerName = string.IsNullOrWhiteSpace(name) ? "Alex" : name.Trim();
             State.Add("fabric_cream", 1); State.Add("thread", 1); State.Add("seeds_sweetpea", 3); State.Add("seeds_lettuce", 3);
         }

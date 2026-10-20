@@ -1,0 +1,1 @@
+7.361138 0.210000023 Assets/Sidney/Materials/M_Trim.mat

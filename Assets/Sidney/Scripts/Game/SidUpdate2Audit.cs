@@ -168,6 +168,7 @@ namespace SidneyHarbor.Game
             var ids = hs.PlotIds.ToList();
             Info("plots " + string.Join(", ", ids) + "\n" + hs.TestState());
             Check(ids.Count >= 3, "at least three plots available (" + ids.Count + ")");
+            Check(!hs.Neighborhood || ids.All(hs.IsFree) && hs.StandingHouseCount == 0, "fresh neighborhood has every valid lot empty and selectable");
             var plot = hs.Plot(ids[0]);
             // walk up to the lot: the highlight shows and the E prompt offers it
             Player.Teleport(plot.World(0, plot.size.y / 2 + 1.6f, plot.groundY + 0.05f), plot.yaw + 180); yield return Wait(1.2f);
@@ -193,6 +194,7 @@ namespace SidneyHarbor.Game
             Check(ctx != null && SidHomes.Get(plot.id) != null && SidSave.State.activeHome == plot.id, "house registered as the active home");
             Check(ctx != null && ctx.items.Count >= 20, "starter furniture seeded (" + (ctx != null ? ctx.items.Count : 0) + ")");
             Check(!hs.IsFree(plot.id), "claimed plot is no longer selectable");
+            Check(!hs.Neighborhood || hs.ResidentCount == ids.Count - 1 && hs.StandingHouseCount == ids.Count, "confirmation populates every remaining lot exactly once");
             var view = views.FirstOrDefault(v => v && v.name.Contains(plot.id));
             var house = hs.Mine;
             if (house != null && house.root)
@@ -220,7 +222,11 @@ namespace SidneyHarbor.Game
             {
                 Check(hs.TestEnter(), "enter house #" + (k + 1)); yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(.3f);
                 Check(hs.InsideHouse && SidRoom.Current != null && Player.InInterior, "inside the house #" + (k + 1));
-                Check(!Physics.CheckCapsule(Player.transform.position + Vector3.up * .35f, Player.transform.position + Vector3.up * 1.4f, .25f, ~(1 << 2 | 1 << 4 | 1 << 8), QueryTriggerInteraction.Ignore) || true, "arrival spot clear");
+                var blockers = Physics.OverlapCapsule(Player.transform.position + Vector3.up * .35f, Player.transform.position + Vector3.up * 1.4f,
+                    .25f, ~(1 << 2 | 1 << 4 | 1 << 8), QueryTriggerInteraction.Ignore)
+                    .Where(c => c && c.transform != Player.transform && !c.transform.IsChildOf(Player.transform)).ToArray();
+                Check(blockers.Length == 0, "arrival spot clear");
+                foreach (var blocker in blockers) Info("arrival blocker: " + blocker.transform.root.name + "/" + blocker.name + " bounds " + blocker.bounds);
                 if (k == 0)
                 {
                     var et = Player.Target;
@@ -234,6 +240,7 @@ namespace SidneyHarbor.Game
             Check(outside && Vector3.Distance(Player.transform.position, outside.position) < 0.8f, "home spawn is the claimed house's front path");
             // moving: the house and its furniture go to another plot, the first plot is free again
             var other = ids.Skip(1).FirstOrDefault(id => hs.IsFree(id));
+            if (hs.Neighborhood) Check(!hs.TestClaim(ids[ids.Count - 1], ""), "confirmed home is permanent for this adventure");
             if (other != null)
             {
                 int n = ctx.items.Count;
@@ -366,6 +373,7 @@ namespace SidneyHarbor.Game
         {
             var hs = SidHousing.I; if (!hs || hs.Mine == null) { Check(false, "reload needs a house"); yield break; }
             string plot = hs.Owned.plotId, type = hs.Owned.type;
+            var neighbors = SidSave.State.neighbors.Select(n => n.plotId + "|" + n.type + "|" + n.ownerId).OrderBy(n => n).ToList();
             var before = hs.HouseContext.items.Select(p => p.uid + "|" + p.item + "|" + p.LocalPos.ToString("F2") + "|" + p.lyaw.ToString("F0")).OrderBy(s => s).ToList();
             int cottageBefore = SidSave.State.home.Count;
             Game.SaveNow(false);
@@ -373,6 +381,7 @@ namespace SidneyHarbor.Game
             Game.Continue(); yield return Until(() => InPlay && Game.Started, 30); yield return Wait(1.5f);
             Check(hs.Mine != null && hs.Owned.plotId == plot && hs.Owned.type == type, "after reload the house stands on " + plot + " (" + type + ")");
             Check(SidSave.State.activeHome == plot, "active home survives reload");
+            Check(SidSave.State.neighbors.Select(n => n.plotId + "|" + n.type + "|" + n.ownerId).OrderBy(n => n).SequenceEqual(neighbors), "resident assignments survive reload unchanged");
             var after = hs.HouseContext != null ? hs.HouseContext.items.Select(p => p.uid + "|" + p.item + "|" + p.LocalPos.ToString("F2") + "|" + p.lyaw.ToString("F0")).OrderBy(s => s).ToList() : new List<string>();
             Check(after.SequenceEqual(before), "furniture identical after reload (" + after.Count + " vs " + before.Count + ")");
             var root = hs.HouseContext != null ? hs.HouseContext.furnitureRoot : null;
@@ -465,11 +474,18 @@ namespace SidneyHarbor.Game
             var sampled = SidNpcMotor.All.Where(m => m && m.metrics.walkFrames + m.metrics.standFrames > 30).ToList();
             Check(sampled.Count >= 6, "NPCs sampled (" + sampled.Count + ")");
             var walkers = sampled.Where(m => m.metrics.walkFrames > 60 && m.BallKnown).ToList();
-            if (walkers.Count > 0)
+            float walked = walkers.Sum(m => m.SampledWalkDistance);
+            bool sufficientWalk = walkers.Count >= 3 && walked >= 3f;
+            Check(sufficientWalk, "walking sample covers at least three bodies and three metres (" + walkers.Count + " walkers, " + walked.ToString("F2") + " m)");
+            if (sufficientWalk)
             {
                 // skating you can see: the planted foot's net forward slip (to-and-fro foot IK jitter cancels out)
-                float net = walkers.Average(m => m.metrics.netSlideRatio), gross = walkers.Average(m => m.metrics.slideRatio);
-                Check(net < .08f, "walk cycle matches ground speed (net skate " + (net * 100).ToString("F0") + "% of distance; gross foot movement incl. jitter " + (gross * 100).ToString("F0") + "%; " + walkers.Count + " visible walkers)");
+                // Ratios need their actual distance denominators: a one-second walk must
+                // not have the same weight as a twenty-second walk. Keep each body's
+                // absolute net slip, so different walkers cannot cancel each other out.
+                float net = walkers.Sum(m => m.metrics.netSlideRatio * m.SampledWalkDistance) / walked;
+                float gross = walkers.Sum(m => m.metrics.slideRatio * m.SampledWalkDistance) / walked;
+                Check(net < .08f, "walk cycle matches ground speed (distance-weighted net skate " + (net * 100).ToString("F1") + "% of distance; gross foot movement incl. jitter " + (gross * 100).ToString("F1") + "%; " + walkers.Count + " visible walkers, " + walked.ToString("F2") + " m measured)");
             }
             float worstClear = sampled.Count > 0 ? sampled.Min(m => Mathf.Min(m.metrics.clearanceL, m.metrics.clearanceR)) : 0;
             Info("worst hand clearance " + worstClear.ToString("F3") + " m");
@@ -536,10 +552,32 @@ namespace SidneyHarbor.Game
                 var b = Player.body;
                 Check(b && b.castId == id && b.animator && b.animator.isHuman && b.animator.avatar.isValid && b.animator.runtimeAnimatorController, id + " has a valid humanoid animator");
                 Check(Vector3.Distance(Player.transform.position, pos) < .3f && Mathf.Abs(Mathf.DeltaAngle(Player.transform.eulerAngles.y, yaw)) < 2, id + " keeps position and facing");
-                var leg = b.animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var r0 = leg.localRotation; float turn = 0;
-                float until = Time.realtimeSinceStartup + 1.2f; while (Time.realtimeSinceStartup < until) { b.Move(1.5f); turn = Mathf.Max(turn, Quaternion.Angle(r0, leg.localRotation)); yield return null; }
-                b.Move(0);
-                Check(turn > 8, id + " walk animation drives the legs (" + turn.ToString("F0") + " deg)");
+                var animator = b.animator; var leg = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+                bool playerEnabled = Player.enabled; var culling = animator.cullingMode; float rate = animator.speed;
+                float turn = 0, peakInput = 0;
+                Info(id + " controlled rig-animation check; keyboard movement is not exercised by this fixture");
+                try
+                {
+                    // A stationary enabled player writes Speed=0 every Update. A hidden test window
+                    // also culls bone updates. Isolate the worn rig and evaluate its real controller.
+                    Player.enabled = false; animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; animator.speed = 1;
+                    b.CancelAction(); animator.Play("Locomotion", 0, 0); animator.Update(0);
+                    var r0 = leg.localRotation;
+                    float until = Time.realtimeSinceStartup + 1.2f;
+                    while (Time.realtimeSinceStartup < until)
+                    {
+                        b.Move(1.5f); yield return null;
+                        peakInput = Mathf.Max(peakInput, animator.GetFloat("Speed"));
+                        turn = Mathf.Max(turn, Quaternion.Angle(r0, leg.localRotation));
+                    }
+                }
+                finally
+                {
+                    b.Move(0); animator.SetFloat("Speed", 0); animator.speed = rate; animator.cullingMode = culling;
+                    Player.enabled = playerEnabled;
+                }
+                Check(peakInput > 1.2f, id + " rig receives sustained walking input (" + peakInput.ToString("F2") + " m/s)");
+                Check(turn > 8, id + " controlled walk animation drives the legs (" + turn.ToString("F0") + " deg)");
                 Check(Player.GetComponent<CharacterController>() && Player.GetComponent<CharacterController>().enabled, id + " keeps the player controller");
                 CameraAt(Player.transform.position + Player.transform.forward * 2.8f + Vector3.up * 1.1f, Player.transform.position + Vector3.up * .8f, 38);
                 yield return Capture("wearing-" + id, .8f);

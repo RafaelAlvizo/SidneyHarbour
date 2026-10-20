@@ -585,7 +585,8 @@ namespace SidneyHarbor.EditorTools
                 bestPos.y = SidneyCozyTownGround(bestPos.x, bestPos.z);
                 t.SetPositionAndRotation(bestPos, bestRot);
                 t.localScale = new Vector3(bestMirror, 1, 1);
-                var bcg = new GameObject("Taxi bench collider"); bcg.transform.SetParent(t.parent); bcg.transform.SetPositionAndRotation(t.TransformPoint(new Vector3(1.4f, 0.42f, -0.06f)), t.rotation);
+                var previousBench = t.Find("Taxi bench collider"); if (previousBench) UnityEngine.Object.DestroyImmediate(previousBench.gameObject);
+                var bcg = new GameObject("Taxi bench collider"); bcg.transform.SetParent(t, false); bcg.transform.localPosition = new Vector3(1.4f, 0.42f, -0.06f);
                 var bc = bcg.AddComponent<BoxCollider>(); bc.size = new Vector3(1.55f, 0.84f, 0.62f);
                 // the bench is a real bench now (the parent's mirror flips the seat points along with it)
                 Seat(t, new Vector3(1.05f, 0, 0.02f), 0, "Bench", 0.505f);

@@ -1,22 +1,160 @@
-INFO Update 2.0 audit 2026-10-19 08:37 1600x900
+INFO Update 2.0 audit 2026-10-19 11:37 1600x900
 == title and default character
 PASS title screen shows Alex (hero_explorer)
 PASS Player root carries only Alex (hero_explorer)
 PASS Leo and Mia are not in the Player root (hero_explorer)
 PASS default model is hero_explorer
 INFO shot 01-title  [cam (-13.6, 1.5, -96.5) pitch 4 fog Exponential 0.0006 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.35 vol Post w1.00 global ppfog True]
-INFO shot 02-character-creator  [cam (-15.5, 1.5, -97.0) pitch 6 fog Exponential 0.0006 #9ECCF2 amb Trilight sky #A8C2F5 eq #C2B8AB sun 1.35 vol Post w1.00 global ppfog True]
+INFO shot 02-character-creator  [cam (-15.6, 1.5, -97.0) pitch 6 fog Exponential 0.0006 #9ECCF2 amb Trilight sky #A8C2F5 eq #C2B8AB sun 1.35 vol Post w1.00 global ppfog True]
 PASS new game reaches play
 == housing
 PASS housing installed (plots + house types)
-INFO plots P1, P3, P4, P7
-P1 14 Second Street free types=primrose/sagebrook/rosehip room=-46.0
-P3 8 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
-P4 11 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
-P7 5 Bevan Avenue free types=primrose room=-46.0
-active=cottage saved=0 inside=False
-PASS at least three plots available (4)
-PASS plot highlights exist and are active near a free plot (4)
+INFO plots P1, P3, P4, P5, P7, R_-35250_-20860, R_-33950_-20860, R_-20900_-20860, R_-19250_-20860, R_-13800_-20860, R_-12600_-20860, R_-6850_-20860, R_-5600_-20860, R_-29310_-20500, R_-17640_-20450, R_-10640_-20400, R_-24640_-19700, R_-31640_-19450, R_-8310_-19185, R_-17640_-19049, R_-7792_-17565, R_-28820_-17547, R_-25180_-17518, R_-11180_-17500, R_-18180_-17454, R_-34235_-17448, R_-14820_-17441, R_-20000_-17440, R_-13000_-17426, R_-32258_-17397, R_-36212_-17387, R_-21820_-17360, R_-27000_-17342, R_-18180_-14678, R_-14820_-14673, R_-27000_-14639, R_-36212_-14636, R_-34235_-14632, R_-21820_-14602, R_-25180_-14576, R_-11180_-14523, R_-28820_-14499, R_-7792_-14475, R_-20000_-14465, R_-13000_-14434, R_-32258_-14433, R_-36760_-13000, R_-17640_-12900, R_-15310_-12800, R_-31640_-12700, R_-10640_-12600, R_-24640_-11800, R_-22310_-11800, R_-8310_-11800, R_-36760_-11652, R_-29310_-11600, R_-31640_-11190, R_-18180_-9561, R_-14820_-9548, R_-6550_-9540, R_-34235_-9539, R_-27000_-9537, R_-13000_-9528, R_-36212_-9506, R_-25180_-9495, R_-7792_-9491, R_-20000_-9486, R_-32258_-9415, R_-21820_-9384, R_-28820_-9378, R_-21820_9330, R_-14820_9334, R_-28820_9341, R_-20000_9363, R_-27000_9371, R_-11180_9380, R_-7842_9402, R_-34235_9429, R_-13000_9441, R_-6065_9474, R_-18180_9491, R_-25180_9510, R_-32258_9523, R_-36212_9542, R_-29310_11100, R_-15310_11100, R_-31640_11400, R_-22310_12100, R_-8310_12100, R_-36760_12300, R_-17640_12300, R_-29310_12380, R_-15310_12430, R_-36212_14435, R_-28820_14439, R_-25180_14441, R_-32258_14465, R_-18180_14502, R_-27000_14516, R_-21820_14528, R_-20000_14543, R_-11180_14569, R_-13000_14592, R_-7842_14623, R_-6065_14632, R_-14820_14648, R_-34235_14668, R_-14820_17397, R_-21820_17401, R_-34235_17425, R_-20000_17452, R_-6082_17454, R_-28820_17461, R_-7848_17466, R_-13000_17474, R_-18180_17496, R_-25180_17511, R_-27000_17547, R_-36212_17548, R_-11180_17549, R_-32258_17568, R_-22310_18950, R_-8310_19100, R_-17640_19200, R_-31640_19300, R_-36760_19350, R_-29310_19400, R_-24640_19400, R_-10640_19400, R_-4390_19700, R_-15310_20307, R_-8310_20447, R_-36500_21060, R_-35250_21060, R_-33950_21060, R_-29000_21060, R_-27700_21060, R_-25450_21060, R_-20200_21060, R_-18950_21060, R_-13300_21060
+P1 14 Second Street Available types=primrose/sagebrook/rosehip room=-46.0
+P3 8 Oakville Avenue Available types=primrose/sagebrook/rosehip room=-46.0
+P4 11 Oakville Avenue Available types=primrose/sagebrook/rosehip room=-46.0
+P5 30 Second Street Available types=primrose/sagebrook/rosehip room=-46.0
+P7 5 Bevan Avenue Available types=primrose room=-46.0
+R_-35250_-20860 Oakville Avenue · 352 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-33950_-20860 Oakville Avenue · 340 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-20900_-20860 Oakville Avenue · 209 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-19250_-20860 Oakville Avenue · 192 Available types=primrose/rosehip/sagebrook room=-54.0
+R_-13800_-20860 Oakville Avenue · 138 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-12600_-20860 Oakville Avenue · 126 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-6850_-20860 Oakville Avenue · 68 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-5600_-20860 Oakville Avenue · 56 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-29310_-20500 Fourth Street · 205 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-17640_-20450 Second Street · 204 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-10640_-20400 First Street · 204 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-24640_-19700 Third Street · 197 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-31640_-19450 Fourth Street · 194 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-8310_-19185 First Street · 192 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-17640_-19049 Second Street · 190 Available types=primrose/rosehip/sagebrook room=-38.0
+R_-7792_-17565 Oakville Avenue · 78 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-28820_-17547 Oakville Avenue · 288 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_-17518 Oakville Avenue · 252 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-11180_-17500 Oakville Avenue · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-18180_-17454 Oakville Avenue · 182 Available types=primrose room=-46.0
+R_-34235_-17448 Oakville Avenue · 342 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-14820_-17441 Oakville Avenue · 148 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-20000_-17440 Oakville Avenue · 200 Available types=primrose/rosehip/sagebrook room=-54.0
+R_-13000_-17426 Oakville Avenue · 130 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-32258_-17397 Oakville Avenue · 323 Available types=primrose/rosehip/sagebrook room=-54.0
+R_-36212_-17387 Oakville Avenue · 362 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-17360 Oakville Avenue · 218 Available types=primrose room=-46.0
+R_-27000_-17342 Oakville Avenue · 270 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-18180_-14678 Bevan Avenue · 182 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-14820_-14673 Bevan Avenue · 148 Available types=primrose/sagebrook room=-46.0
+R_-27000_-14639 Bevan Avenue · 270 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-36212_-14636 Bevan Avenue · 362 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-34235_-14632 Bevan Avenue · 342 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-14602 Bevan Avenue · 218 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_-14576 Bevan Avenue · 252 Available types=primrose room=-54.0
+R_-11180_-14523 Bevan Avenue · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-28820_-14499 Bevan Avenue · 288 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-7792_-14475 Bevan Avenue · 78 Available types=primrose room=-54.0
+R_-20000_-14465 Bevan Avenue · 200 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-13000_-14434 Bevan Avenue · 130 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-32258_-14433 Bevan Avenue · 323 Available types=primrose room=-46.0
+R_-36760_-13000 Fifth Street · 130 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-17640_-12900 Second Street · 129 Available types=rosehip/primrose/sagebrook room=-38.0
+R_-15310_-12800 Second Street · 128 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-31640_-12700 Fourth Street · 127 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-10640_-12600 First Street · 126 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-24640_-11800 Third Street · 118 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-22310_-11800 Third Street · 118 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_-11800 First Street · 118 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-36760_-11652 Fifth Street · 117 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-29310_-11600 Fourth Street · 116 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-31640_-11190 Fourth Street · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-18180_-9561 Bevan Avenue · 182 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-14820_-9548 Bevan Avenue · 148 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-6550_-9540 Bevan Avenue · 66 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-34235_-9539 Bevan Avenue · 342 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-27000_-9537 Bevan Avenue · 270 Available types=primrose/rosehip/sagebrook room=-54.0
+R_-13000_-9528 Bevan Avenue · 130 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-36212_-9506 Bevan Avenue · 362 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-25180_-9495 Bevan Avenue · 252 Available types=primrose room=-38.0
+R_-7792_-9491 Bevan Avenue · 78 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-20000_-9486 Bevan Avenue · 200 Available types=primrose room=-54.0
+R_-32258_-9415 Bevan Avenue · 323 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-9384 Bevan Avenue · 218 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-28820_-9378 Bevan Avenue · 288 Available types=primrose/rosehip/sagebrook room=-38.0
+R_-21820_9330 Sidney Avenue · 218 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-14820_9334 Sidney Avenue · 148 Available types=primrose/sagebrook room=-46.0
+R_-28820_9341 Sidney Avenue · 288 Available types=primrose room=-46.0
+R_-20000_9363 Sidney Avenue · 200 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-27000_9371 Sidney Avenue · 270 Available types=primrose room=-54.0
+R_-11180_9380 Sidney Avenue · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-7842_9402 Sidney Avenue · 78 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-34235_9429 Sidney Avenue · 342 Available types=primrose room=-46.0
+R_-13000_9441 Sidney Avenue · 130 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-6065_9474 Sidney Avenue · 61 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-18180_9491 Sidney Avenue · 182 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_9510 Sidney Avenue · 252 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-32258_9523 Sidney Avenue · 323 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-36212_9542 Sidney Avenue · 362 Available types=primrose room=-54.0
+R_-29310_11100 Fourth Street · 111 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-15310_11100 Second Street · 111 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-31640_11400 Fourth Street · 114 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-22310_12100 Third Street · 121 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_12100 First Street · 121 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-36760_12300 Fifth Street · 123 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-17640_12300 Second Street · 123 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-29310_12380 Fourth Street · 124 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-15310_12430 Second Street · 124 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-36212_14435 Sidney Avenue · 362 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-28820_14439 Sidney Avenue · 288 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-25180_14441 Sidney Avenue · 252 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-32258_14465 Sidney Avenue · 323 Available types=primrose room=-46.0
+R_-18180_14502 Sidney Avenue · 182 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-27000_14516 Sidney Avenue · 270 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-21820_14528 Sidney Avenue · 218 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-20000_14543 Sidney Avenue · 200 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-11180_14569 Sidney Avenue · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-13000_14592 Sidney Avenue · 130 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-7842_14623 Sidney Avenue · 78 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-6065_14632 Sidney Avenue · 61 Available types=primrose room=-54.0
+R_-14820_14648 Sidney Avenue · 148 Available types=primrose/rosehip room=-38.0
+R_-34235_14668 Sidney Avenue · 342 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-14820_17397 Mount Baker Avenue · 148 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-21820_17401 Mount Baker Avenue · 218 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-34235_17425 Mount Baker Avenue · 342 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-20000_17452 Mount Baker Avenue · 200 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-6082_17454 Mount Baker Avenue · 61 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-28820_17461 Mount Baker Avenue · 288 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-7848_17466 Mount Baker Avenue · 78 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-13000_17474 Mount Baker Avenue · 130 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-18180_17496 Mount Baker Avenue · 182 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_17511 Mount Baker Avenue · 252 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-27000_17547 Mount Baker Avenue · 270 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-36212_17548 Mount Baker Avenue · 362 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-11180_17549 Mount Baker Avenue · 112 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-32258_17568 Mount Baker Avenue · 323 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-22310_18950 Third Street · 190 Available types=primrose/rosehip/sagebrook room=-38.0
+R_-8310_19100 First Street · 191 Available types=primrose room=-38.0
+R_-17640_19200 Second Street · 192 Available types=primrose/rosehip/sagebrook room=-38.0
+R_-31640_19300 Fourth Street · 193 Available types=sagebrook/rosehip/primrose room=-46.0
+R_-36760_19350 Fifth Street · 194 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-29310_19400 Fourth Street · 194 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-24640_19400 Third Street · 194 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-10640_19400 First Street · 194 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-4390_19700 Seaport Place · 197 Available types=sagebrook/rosehip/primrose room=-54.0
+R_-15310_20307 Second Street · 203 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_20447 First Street · 204 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-36500_21060 Mount Baker Avenue · 365 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-35250_21060 Mount Baker Avenue · 352 Available types=primrose/sagebrook/rosehip room=-38.0
+R_-33950_21060 Mount Baker Avenue · 340 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-29000_21060 Mount Baker Avenue · 290 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-27700_21060 Mount Baker Avenue · 277 Available types=primrose/sagebrook/rosehip room=-54.0
+R_-25450_21060 Mount Baker Avenue · 254 Available types=primrose/sagebrook/rosehip room=-46.0
+R_-20200_21060 Mount Baker Avenue · 202 Available types=primrose/rosehip/sagebrook room=-46.0
+R_-18950_21060 Mount Baker Avenue · 190 Available types=primrose/rosehip/sagebrook room=-54.0
+R_-13300_21060 Mount Baker Avenue · 133 Available types=primrose/sagebrook/rosehip room=-54.0
+active=cottage saved=0 residents=0 standing=0 inside=False
+PASS at least three plots available (141)
+PASS fresh neighborhood has every valid lot empty and selectable
+PASS plot highlights exist and are active near a free plot (141)
 PASS E prompt offers the plot (Choose this plot · 14 Second Street)
 INFO shot 03-plot-highlight  [cam (-165.4, 6.6, -122.3) pitch 16 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #A8C2F5 eq #C2B8AB sun 1.41 vol Post w1.00 global ppfog True]
 PASS pressing E on the plot opens the claim window with a preview
@@ -26,6 +164,7 @@ PASS claim P1
 PASS house registered as the active home
 PASS starter furniture seeded (27)
 PASS claimed plot is no longer selectable
+PASS confirmation populates every remaining lot exactly once
 PASS house base sits on the ground (0.13 vs 0.15)
 PASS house has colliders and a navmesh obstacle
 PASS house faces the street
@@ -35,7 +174,7 @@ PASS enter house #1
 PASS inside the house #1
 PASS arrival spot clear
 INFO inside, nearest prompt: none
-INFO shot 06-house-interior  [cam (-156.2, -40.7, -119.9) pitch 43 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 06-house-interior  [cam (-158.9, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS exit house #1
 PASS back outside in front of the house #1
 PASS enter house #2
@@ -49,28 +188,163 @@ PASS arrival spot clear
 PASS exit house #3
 PASS back outside in front of the house #3
 PASS home spawn is the claimed house's front path
-PASS move to P3
-PASS moved with the furniture; first plot free again
-PASS move back to P1
+PASS confirmed home is permanent for this adventure
 INFO P1 14 Second Street house=primrose items=27 types=primrose/sagebrook/rosehip room=-46.0
-P3 8 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
-P4 11 Oakville Avenue free types=primrose/sagebrook/rosehip room=-46.0
-P7 5 Bevan Avenue free types=primrose room=-46.0
-active=P1 saved=1 inside=False
+P3 8 Oakville Avenue house=primrose items=0 types=primrose/sagebrook/rosehip room=-46.0
+P4 11 Oakville Avenue house=rosehip items=0 types=primrose/sagebrook/rosehip room=-46.0
+P5 30 Second Street house=sagebrook items=0 types=primrose/sagebrook/rosehip room=-46.0
+P7 5 Bevan Avenue house=primrose items=0 types=primrose room=-46.0
+R_-35250_-20860 Oakville Avenue · 352 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-33950_-20860 Oakville Avenue · 340 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-20900_-20860 Oakville Avenue · 209 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-19250_-20860 Oakville Avenue · 192 ResidentHome types=primrose/rosehip/sagebrook room=-54.0
+R_-13800_-20860 Oakville Avenue · 138 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-12600_-20860 Oakville Avenue · 126 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-6850_-20860 Oakville Avenue · 68 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-5600_-20860 Oakville Avenue · 56 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-29310_-20500 Fourth Street · 205 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-17640_-20450 Second Street · 204 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-10640_-20400 First Street · 204 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-24640_-19700 Third Street · 197 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-31640_-19450 Fourth Street · 194 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-8310_-19185 First Street · 192 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-17640_-19049 Second Street · 190 ResidentHome types=primrose/rosehip/sagebrook room=-38.0
+R_-7792_-17565 Oakville Avenue · 78 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-28820_-17547 Oakville Avenue · 288 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_-17518 Oakville Avenue · 252 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-11180_-17500 Oakville Avenue · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-18180_-17454 Oakville Avenue · 182 ResidentHome types=primrose room=-46.0
+R_-34235_-17448 Oakville Avenue · 342 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-14820_-17441 Oakville Avenue · 148 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-20000_-17440 Oakville Avenue · 200 ResidentHome types=primrose/rosehip/sagebrook room=-54.0
+R_-13000_-17426 Oakville Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-32258_-17397 Oakville Avenue · 323 ResidentHome types=primrose/rosehip/sagebrook room=-54.0
+R_-36212_-17387 Oakville Avenue · 362 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-17360 Oakville Avenue · 218 ResidentHome types=primrose room=-46.0
+R_-27000_-17342 Oakville Avenue · 270 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-18180_-14678 Bevan Avenue · 182 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-14820_-14673 Bevan Avenue · 148 ResidentHome types=primrose/sagebrook room=-46.0
+R_-27000_-14639 Bevan Avenue · 270 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-36212_-14636 Bevan Avenue · 362 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-34235_-14632 Bevan Avenue · 342 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-14602 Bevan Avenue · 218 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_-14576 Bevan Avenue · 252 ResidentHome types=primrose room=-54.0
+R_-11180_-14523 Bevan Avenue · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-28820_-14499 Bevan Avenue · 288 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-7792_-14475 Bevan Avenue · 78 ResidentHome types=primrose room=-54.0
+R_-20000_-14465 Bevan Avenue · 200 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-13000_-14434 Bevan Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-32258_-14433 Bevan Avenue · 323 ResidentHome types=primrose room=-46.0
+R_-36760_-13000 Fifth Street · 130 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-17640_-12900 Second Street · 129 ResidentHome types=rosehip/primrose/sagebrook room=-38.0
+R_-15310_-12800 Second Street · 128 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-31640_-12700 Fourth Street · 127 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-10640_-12600 First Street · 126 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-24640_-11800 Third Street · 118 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-22310_-11800 Third Street · 118 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_-11800 First Street · 118 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-36760_-11652 Fifth Street · 117 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-29310_-11600 Fourth Street · 116 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-31640_-11190 Fourth Street · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-18180_-9561 Bevan Avenue · 182 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-14820_-9548 Bevan Avenue · 148 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-6550_-9540 Bevan Avenue · 66 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-34235_-9539 Bevan Avenue · 342 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-27000_-9537 Bevan Avenue · 270 ResidentHome types=primrose/rosehip/sagebrook room=-54.0
+R_-13000_-9528 Bevan Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-36212_-9506 Bevan Avenue · 362 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-25180_-9495 Bevan Avenue · 252 ResidentHome types=primrose room=-38.0
+R_-7792_-9491 Bevan Avenue · 78 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-20000_-9486 Bevan Avenue · 200 ResidentHome types=primrose room=-54.0
+R_-32258_-9415 Bevan Avenue · 323 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-21820_-9384 Bevan Avenue · 218 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-28820_-9378 Bevan Avenue · 288 ResidentHome types=primrose/rosehip/sagebrook room=-38.0
+R_-21820_9330 Sidney Avenue · 218 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-14820_9334 Sidney Avenue · 148 ResidentHome types=primrose/sagebrook room=-46.0
+R_-28820_9341 Sidney Avenue · 288 ResidentHome types=primrose room=-46.0
+R_-20000_9363 Sidney Avenue · 200 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-27000_9371 Sidney Avenue · 270 ResidentHome types=primrose room=-54.0
+R_-11180_9380 Sidney Avenue · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-7842_9402 Sidney Avenue · 78 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-34235_9429 Sidney Avenue · 342 ResidentHome types=primrose room=-46.0
+R_-13000_9441 Sidney Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-6065_9474 Sidney Avenue · 61 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-18180_9491 Sidney Avenue · 182 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_9510 Sidney Avenue · 252 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-32258_9523 Sidney Avenue · 323 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-36212_9542 Sidney Avenue · 362 ResidentHome types=primrose room=-54.0
+R_-29310_11100 Fourth Street · 111 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-15310_11100 Second Street · 111 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-31640_11400 Fourth Street · 114 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-22310_12100 Third Street · 121 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_12100 First Street · 121 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-36760_12300 Fifth Street · 123 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-17640_12300 Second Street · 123 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-29310_12380 Fourth Street · 124 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-15310_12430 Second Street · 124 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-36212_14435 Sidney Avenue · 362 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-28820_14439 Sidney Avenue · 288 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-25180_14441 Sidney Avenue · 252 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-32258_14465 Sidney Avenue · 323 ResidentHome types=primrose room=-46.0
+R_-18180_14502 Sidney Avenue · 182 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-27000_14516 Sidney Avenue · 270 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-21820_14528 Sidney Avenue · 218 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-20000_14543 Sidney Avenue · 200 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-11180_14569 Sidney Avenue · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-13000_14592 Sidney Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-7842_14623 Sidney Avenue · 78 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-6065_14632 Sidney Avenue · 61 ResidentHome types=primrose room=-54.0
+R_-14820_14648 Sidney Avenue · 148 ResidentHome types=primrose/rosehip room=-38.0
+R_-34235_14668 Sidney Avenue · 342 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-14820_17397 Mount Baker Avenue · 148 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-21820_17401 Mount Baker Avenue · 218 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-34235_17425 Mount Baker Avenue · 342 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-20000_17452 Mount Baker Avenue · 200 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-6082_17454 Mount Baker Avenue · 61 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-28820_17461 Mount Baker Avenue · 288 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-7848_17466 Mount Baker Avenue · 78 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-13000_17474 Mount Baker Avenue · 130 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-18180_17496 Mount Baker Avenue · 182 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-25180_17511 Mount Baker Avenue · 252 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-27000_17547 Mount Baker Avenue · 270 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-36212_17548 Mount Baker Avenue · 362 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-11180_17549 Mount Baker Avenue · 112 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-32258_17568 Mount Baker Avenue · 323 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-22310_18950 Third Street · 190 ResidentHome types=primrose/rosehip/sagebrook room=-38.0
+R_-8310_19100 First Street · 191 ResidentHome types=primrose room=-38.0
+R_-17640_19200 Second Street · 192 ResidentHome types=primrose/rosehip/sagebrook room=-38.0
+R_-31640_19300 Fourth Street · 193 ResidentHome types=sagebrook/rosehip/primrose room=-46.0
+R_-36760_19350 Fifth Street · 194 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-29310_19400 Fourth Street · 194 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-24640_19400 Third Street · 194 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-10640_19400 First Street · 194 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-4390_19700 Seaport Place · 197 ResidentHome types=sagebrook/rosehip/primrose room=-54.0
+R_-15310_20307 Second Street · 203 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-8310_20447 First Street · 204 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-36500_21060 Mount Baker Avenue · 365 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-35250_21060 Mount Baker Avenue · 352 ResidentHome types=primrose/sagebrook/rosehip room=-38.0
+R_-33950_21060 Mount Baker Avenue · 340 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-29000_21060 Mount Baker Avenue · 290 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-27700_21060 Mount Baker Avenue · 277 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+R_-25450_21060 Mount Baker Avenue · 254 ResidentHome types=primrose/sagebrook/rosehip room=-46.0
+R_-20200_21060 Mount Baker Avenue · 202 ResidentHome types=primrose/rosehip/sagebrook room=-46.0
+R_-18950_21060 Mount Baker Avenue · 190 ResidentHome types=primrose/rosehip/sagebrook room=-54.0
+R_-13300_21060 Mount Baker Avenue · 133 ResidentHome types=primrose/sagebrook/rosehip room=-54.0
+active=P1 saved=1 residents=140 standing=141 inside=False
 == decorating
 PASS enter the house to decorate
 PASS decoration mode starts inside your house
 PASS decorate camera + context (decor: active=True home=P1 pieces=27 saved=27 held=- cozyGain=0 stars=0 tab=seating)
 INFO shot 07-decorate-house  [cam (-157.0, -36.3, -111.6) pitch 56 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS a free floor spot exists for a new plant
-PASS place a plant (2654d1d604eb4244a242755e0a36b796)
+PASS place a plant (723a76c610774a54afad2ea4ddb30713)
 PASS placing a chair on top of the plant is refused (It bumps into the rose reading chair)
 PASS a bookshelf pushed into a wall is refused (It doesn't fit inside the room)
 PASS furniture in the doorway / walkway is refused (Keep the doorway clear)
 PASS move and rotate the plant
 PASS saved pose is the snapped target (local (-3.20, 0.00, -2.10) yaw 90)
 PASS put away returns the plant to the bag
-PASS hang wall art on a wall (adb12cab94cc45a4a16abf67cf45c91c)
+PASS hang wall art on a wall (9d62169142b84ded931fc797d5d5ea8f)
 PASS a table lamp stands on a table top (furn_dining_table)
 PASS the home's only bed cannot be put away
 INFO shot 08-decorate-house-view2  [cam (-148.3, -36.3, -120.4) pitch 56 fog Exponential 0.0005 #9ECCF2 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
@@ -89,6 +363,7 @@ PASS leave the house
 == save and reload
 PASS after reload the house stands on P1 (primrose)
 PASS active home survives reload
+PASS resident assignments survive reload unchanged
 PASS furniture identical after reload (29 vs 29)
 PASS each saved piece spawned exactly once (29 objects for 29 pieces)
 PASS no duplicated furniture
@@ -107,8 +382,8 @@ PASS sunny start (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 pu
 INFO shot 14-weather-sunny  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS rain begins only under a closed cloud deck (overcast 0.75 at 7.5 s)
 PASS clouds gather before the rain (overcast 0.30 after 3 s)
-PASS heavy rain under a grey sky (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 0.94 puddle 0.16 room False cottage False drops 4804 rate 3135)
-PASS rain volume emits around the camera (3135/s, 4804 drops)
+PASS heavy rain under a grey sky (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0.95 wet 0.94 puddle 0.16 room False cottage False drops 4769 rate 3135)
+PASS rain volume emits around the camera (3135/s, 4769 drops)
 PASS streets wet and puddles forming (wet 1.00, puddles 1.00)
 INFO shot 15-weather-heavy-rain  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0025 #B5BDC9 amb Trilight sky #B8BFD1 eq #B2B2B5 sun 0.54 vol Post w1.00 global ppfog True]
 INFO shot 16-weather-puddles  [cam (-10.0, 1.7, 56.0) pitch 9 fog Exponential 0.0025 #B5BDC9 amb Trilight sky #B8BFD1 eq #B2B2B5 sun 0.54 vol Post w1.00 global ppfog True]
@@ -117,61 +392,62 @@ PASS no rain inside the house (Raining rain 0.95/0.95 overcast 1.00/1.00 cloud 0
 PASS outdoor weather state preserved while inside
 INFO shot 17-house-during-rain  [cam (-159.0, -41.3, -116.0) pitch 35 fog Exponential 0.0005 #B5BDC9 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS back out into the rain
-PASS rain resumes at once outside (4350 drops)
-PASS rain stops (Easing rain 0.00/0.00 overcast 0.51/0.00 cloud 0.15 wet 0.97 puddle 0.94 room False cottage False drops 4350 rate 3135 (changing))
-PASS sky clears and streets dry (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 2804 rate 0)
+PASS rain resumes at once outside (4382 drops)
+PASS rain stops (Easing rain 0.00/0.00 overcast 0.51/0.00 cloud 0.15 wet 0.97 puddle 0.94 room False cottage False drops 4382 rate 3135 (changing))
+PASS sky clears and streets dry (Clear rain 0.00/0.00 overcast 0.00/0.00 cloud 0.15 wet 0.00 puddle 0.00 room False cottage False drops 2366 rate 0)
 PASS it never rained under a clear sky
 INFO shot 18-weather-after  [cam (-14.0, 4.2, 62.0) pitch 10 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 == npc animation
 INFO npc metrics
-hazel cruise 0.55 m/s walk 0.45 net skate 0% slide 0.039 m/s (7% incl. jitter) stride seen 0.43 turn-slide 0.000 clearance L 0.006 R -0.035 ground +0.000 frames w370 t0 s1
-evelyn cruise 0.55 m/s walk 0.46 net skate 1% slide 0.078 m/s (15% incl. jitter) stride seen 0.42 turn-slide 0.000 clearance L -0.017 R -0.055 ground +0.006 frames w825 t0 s571
-walter cruise 0.51 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-june cruise 0.49 m/s walk 0.35 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.028 R -0.035 ground +0.009 frames w0 t0 s695
-finn cruise 0.43 m/s walk 0.38 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-tom cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-rosa cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-daniel cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-hal cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.052 R -0.080 ground +0.006 frames w0 t0 s1830
-grace cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-poppy cruise 0.53 m/s walk 0.48 net skate 1% slide 0.034 m/s (6% incl. jitter) stride seen 0.42 turn-slide 0.000 clearance L 0.014 R 0.041 ground +0.008 frames w665 t0 s1
-priya cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-maggie cruise 0.52 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-bea cruise 0.49 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0
-nora cruise 0.48 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.030 R -0.068 ground +0.005 frames w0 t0 s1830
-cedar cruise 0.56 m/s walk 0.49 net skate 1% slide 0.049 m/s (9% incl. jitter) stride seen 0.44 turn-slide 0.000 clearance L -0.001 R 0.001 ground +0.001 frames w839 t0 s1
-folk_13 cruise 0.49 m/s walk 0.48 net skate 2% slide 0.031 m/s (6% incl. jitter) stride seen 0.38 turn-slide 0.000 clearance L -0.031 R -0.110 ground +0.005 frames w1200 t0 s289
-folk_4 cruise 2.32 m/s walk 0.45 net skate 1% slide 0.111 m/s (5% incl. jitter) stride seen 1.79 turn-slide 0.000 clearance L -0.027 R -0.066 ground +0.005 frames w358 t0 s63
-folk_6 cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.233 clearance L -0.024 R -0.090 ground +0.006 frames w0 t43 s350
-folk_15 cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.023 R -0.090 ground +0.005 frames w0 t0 s1382
-folk_15 cruise 0.50 m/s walk 0.48 net skate 2% slide 0.037 m/s (7% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.023 R -0.060 ground +0.006 frames w1200 t0 s244
-folk_3 cruise 0.52 m/s walk 0.44 net skate 0% slide 0.037 m/s (7% incl. jitter) stride seen 0.40 turn-slide 0.000 clearance L -0.033 R -0.112 ground +0.005 frames w1068 t0 s229
-folk_8 cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.265 clearance L -0.100 R -0.067 ground +0.005 frames w0 t64 s1173
-folk_8 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.236 clearance L -0.040 R -0.078 ground +0.005 frames w0 t34 s108
-folk_17 cruise 0.52 m/s walk 0.50 net skate 3% slide 0.052 m/s (10% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.004 R -0.077 ground +0.005 frames w1136 t0 s279
-folk_16 cruise 0.54 m/s walk 0.48 net skate 25% slide 0.234 m/s (48% incl. jitter) stride seen 0.28 turn-slide 0.000 clearance L -0.044 R -0.069 ground -0.001 frames w63 t0 s74
-folk_5 cruise 0.50 m/s walk 0.48 net skate 2% slide 0.028 m/s (6% incl. jitter) stride seen 0.39 turn-slide 0.000 clearance L -0.033 R -0.103 ground +0.005 frames w1200 t0 s308
-folk_1 cruise 0.53 m/s walk 0.45 net skate 0% slide 0.029 m/s (6% incl. jitter) stride seen 0.41 turn-slide 0.000 clearance L -0.017 R -0.052 ground +0.005 frames w1200 t0 s116
-folk_1 cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.028 R -0.026 ground -0.009 frames w0 t0 s404
-folk_14 cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.033 R -0.101 ground +0.005 frames w0 t0 s285
-folk_12 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.037 R -0.073 ground +0.005 frames w0 t0 s78
+hazel cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.499 clearance L -0.003 R -0.004 ground +0.014 frames w0 t68 s2 measured distance 0.00 m
+evelyn cruise 0.53 m/s walk 0.45 net skate 4% slide 0.065 m/s (12% incl. jitter) stride seen 0.44 turn-slide 0.000 clearance L -0.025 R -0.020 ground +0.012 frames w987 t0 s2 measured distance 8.68 m
+walter cruise 0.57 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+june cruise 0.49 m/s walk 0.34 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+finn cruise 0.44 m/s walk 0.33 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+tom cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+rosa cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+daniel cruise 0.48 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+hal cruise 0.52 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.052 R -0.083 ground -0.001 frames w0 t0 s1830 measured distance 0.00 m
+grace cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+poppy cruise 0.53 m/s walk 0.35 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+priya cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+maggie cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+bea cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+nora cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.030 R -0.068 ground +0.005 frames w0 t0 s1830 measured distance 0.00 m
+cedar cruise 0.57 m/s walk 0.43 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L 0.000 R 0.000 ground +0.000 frames w0 t0 s0 measured distance 0.00 m
+folk_12 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.035 R -0.074 ground +0.005 frames w0 t0 s78 measured distance 0.00 m
+folk_15 cruise 0.57 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.319 clearance L -0.024 R -0.088 ground +0.005 frames w0 t31 s1443 measured distance 0.00 m
+folk_15 cruise 0.50 m/s walk 0.44 net skate 3% slide 0.063 m/s (12% incl. jitter) stride seen 0.40 turn-slide 0.000 clearance L -0.024 R -0.059 ground +0.005 frames w595 t0 s250 measured distance 5.09 m
+folk_17 cruise 0.52 m/s walk 0.50 net skate 2% slide 0.050 m/s (10% incl. jitter) stride seen 0.40 turn-slide 0.000 clearance L -0.005 R -0.078 ground +0.005 frames w1145 t0 s269 measured distance 9.71 m
+folk_8 cruise 0.51 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.236 clearance L -0.039 R -0.077 ground +0.005 frames w0 t34 s109 measured distance 0.00 m
+folk_3 cruise 0.52 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.034 R -0.115 ground +0.005 frames w0 t0 s221 measured distance 0.00 m
+folk_5 cruise 0.50 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.034 R -0.104 ground +0.005 frames w0 t0 s299 measured distance 0.00 m
+folk_1 cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.017 R -0.054 ground +0.005 frames w0 t0 s108 measured distance 0.00 m
+folk_13 cruise 0.49 m/s walk 0.49 net skate 3% slide 0.034 m/s (7% incl. jitter) stride seen 0.38 turn-slide 0.000 clearance L -0.031 R -0.103 ground +0.005 frames w1200 t0 s280 measured distance 9.81 m
+folk_6 cruise 0.53 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.224 clearance L -0.023 R -0.092 ground +0.004 frames w0 t48 s352 measured distance 0.00 m
+folk_14 cruise 0.56 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.032 R -0.111 ground +0.005 frames w0 t0 s238 measured distance 0.00 m
+folk_8 cruise 0.54 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.355 clearance L -0.122 R -0.061 ground +0.005 frames w0 t117 s1347 measured distance 0.00 m
+folk_1 cruise 0.55 m/s walk 0.37 net skate 0% slide 0.000 m/s (0% incl. jitter) stride seen 0.00 turn-slide 0.000 clearance L -0.028 R -0.026 ground -0.010 frames w0 t0 s395 measured distance 0.00 m
+folk_4 cruise 2.32 m/s walk 0.45 net skate 0% slide 0.042 m/s (2% incl. jitter) stride seen 1.83 turn-slide 0.000 clearance L -0.028 R -0.065 ground +0.005 frames w5 t0 s66 measured distance 0.19 m
+folk_16 cruise 0.54 m/s walk 0.37 net skate 42% slide 0.316 m/s (76% incl. jitter) stride seen 0.19 turn-slide 0.378 clearance L -0.044 R -0.069 ground -0.001 frames w46 t25 s74 measured distance 0.32 m
 
-PASS NPCs sampled (22)
-PASS walk cycle matches ground speed (net skate 3% of distance; gross foot movement incl. jitter 11%; 12 visible walkers)
-INFO worst hand clearance -0.112 m
-PASS NPC feet on the ground (worst 0.009 m)
+PASS NPCs sampled (18)
+PASS walking sample covers at least three bodies and three metres (4 walkers, 33.28 m)
+PASS walk cycle matches ground speed (distance-weighted net skate 3.1% of distance; gross foot movement incl. jitter 10.0%; 4 visible walkers, 33.28 m measured)
+INFO worst hand clearance -0.122 m
+PASS NPC feet on the ground (worst 0.012 m)
 INFO foot strip: folk_17 at 0.51 m/s, animator speed 1.25
-INFO shot 19-npc-feet-0  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 20-npc-feet-1  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 21-npc-feet-2  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 22-npc-feet-3  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 23-npc-feet-4  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 24-npc-feet-5  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 25-npc-feet-6  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 26-npc-feet-7  [cam (-9.7, 0.8, 46.0) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 27-npc-nora  [cam (-4.5, 1.2, -1.5) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 28-npc-poppy  [cam (-14.0, 1.2, -73.4) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
-INFO shot 29-npc-cedar  [cam (-14.0, 1.3, -88.5) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 19-npc-feet-0  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 20-npc-feet-1  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 21-npc-feet-2  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 22-npc-feet-3  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 23-npc-feet-4  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 24-npc-feet-5  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 25-npc-feet-6  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 26-npc-feet-7  [cam (-9.4, 0.8, 46.4) pitch 4 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 27-npc-nora  [cam (-7.9, 1.2, -1.7) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 28-npc-poppy  [cam (-15.0, 1.2, -61.6) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 29-npc-cedar  [cam (-8.7, 1.2, -107.2) pitch 5 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 INFO shot 30-npc-street-life  [cam (-14.0, 3.0, 60.0) pitch 8 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 == wardrobe
 PASS character catalog installed (37 wearable looks)
@@ -179,7 +455,7 @@ PASS Alex is the first look
 PASS Leo, Mia and the dog are not offered
 PASS wardrobe opens
 PASS wardrobe shows the catalog (37 tiles)
-INFO shot 31-wardrobe  [cam (-8.0, 1.4, 55.1) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 31-wardrobe  [cam (-8.1, 1.4, 55.2) pitch 7 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS try on folk_0
 PASS preview wears folk_0 (folk_0)
 INFO shot 32-wardrobe-try-on  [cam (-8.0, 1.4, 55.1) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
@@ -187,34 +463,38 @@ PASS cancel restores Alex
 PASS wear poppy
 PASS poppy has a valid humanoid animator
 PASS poppy keeps position and facing
-PASS poppy walk animation drives the legs (22 deg)
+INFO poppy controlled rig-animation check; keyboard movement is not exercised by this fixture
+PASS poppy rig receives sustained walking input (1.50 m/s)
+PASS poppy controlled walk animation drives the legs (37 deg)
 PASS poppy keeps the player controller
 INFO shot 33-wearing-poppy  [cam (-8.0, 1.4, 49.2) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS wear folk_0
 PASS folk_0 has a valid humanoid animator
 PASS folk_0 keeps position and facing
-PASS folk_0 walk animation drives the legs (20 deg)
+INFO folk_0 controlled rig-animation check; keyboard movement is not exercised by this fixture
+PASS folk_0 rig receives sustained walking input (1.50 m/s)
+PASS folk_0 controlled walk animation drives the legs (37 deg)
 PASS folk_0 keeps the player controller
 INFO shot 34-wearing-folk_0  [cam (-8.0, 1.4, 49.2) pitch 6 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS chosen look is saved (folk_0)
 PASS back to Alex
 == environment sweep
-PASS environment sweep: no hidden buildings, camera never inside geometry (PASS environment sweep: 42 buildings, 795 camera samples (213 skipped), 0 frames with a building shadows-only, 0 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 250 samples where foliage faded as intended)
-INFO env PASS environment sweep: 42 buildings, 795 camera samples (213 skipped), 0 frames with a building shadows-only, 0 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 250 samples where foliage faded as intended
+PASS environment sweep: no hidden buildings, camera never inside geometry (PASS environment sweep: 42 buildings, 794 camera samples (214 skipped), 0 frames with a building shadows-only, 0 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 219 samples where foliage faded as intended)
+INFO env PASS environment sweep: 42 buildings, 794 camera samples (214 skipped), 0 frames with a building shadows-only, 0 frames with the camera inside geometry, 0 frames rescued by the camera penetration check, 219 samples where foliage faded as intended
 PASS foliage fade never hides a building part
 INFO shot 35-building-close  [cam (-372.5, 2.4, -49.3) pitch 357 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 == regressions
 PASS a shop door exists (39 doors)
 PASS walk into Beacon Bakery
-INFO shot 36-shop-interior  [cam (-122.4, -36.9, -17.4) pitch 22 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
+INFO shot 36-shop-interior  [cam (-122.4, -36.3, -15.8) pitch 22 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #DBD1C2 eq #CCBDAB sun 0.00 vol Post w1.00 global ppfog True]
 PASS the shop has a way out
 PASS back on the street
 PASS talking to hazel opens the conversation
-INFO shot 37-conversation  [cam (-21.7, 1.9, -56.7) pitch 14 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 37-conversation  [cam (-8.8, 1.9, -70.9) pitch 14 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS Esc closes the conversation
 PASS Esc opens the pause menu
-INFO shot 38-pause  [cam (-19.2, 2.0, -57.1) pitch 12 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
+INFO shot 38-pause  [cam (-10.2, 1.7, -73.1) pitch 12 fog Exponential 0.0005 #A1CBF0 amb Trilight sky #AAC1F3 eq #C3B7AA sun 1.41 vol Post w1.00 global ppfog True]
 PASS Esc again resumes play
-INFO street frame time 16.7 ms over 181 frames (capped)
+INFO street frame time 16.7 ms over 180 frames (capped)
 PASS no runtime errors or exceptions
 RESULT PASS failures=0 errors=0

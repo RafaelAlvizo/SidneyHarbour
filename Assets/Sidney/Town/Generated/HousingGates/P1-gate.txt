@@ -1,1 +1,1 @@
-6.320001 1.98 Assets/Sidney/Materials/M_Wood.mat
+6.325245 0.8378 Assets/Sidney/Town/Generated/Environment/M_WhiteBoundary.mat

@@ -27,6 +27,12 @@ namespace SidneyHarbor.Game
         public static Goal Current()
         {
             var s = SidSave.State;
+            var housing = SidHousing.I;
+            if (housing && housing.Neighborhood && housing.Ready && housing.Owned == null)
+            {
+                var p = housing.NearestFreePlot(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
+                if (p != null) return new Goal { title = "A place to call home", text = "Explore the green lots. Press E to preview a home, then confirm your favourite plot. M opens the map.", where = p.World(0, p.size.y / 2) };
+            }
             foreach (var st in Story)
             {
                 if (s.Flag(st.flag)) continue;
@@ -54,7 +60,7 @@ namespace SidneyHarbor.Game
         public static Vector3? Where(string key)
         {
             var w = SidWorld.I; if (!w) return null;
-            if (key == "mailbox") return w.Poi("home_spot", "mailbox")?.V3("pos");
+            if (key == "mailbox") return SidHousing.I && SidHousing.I.HouseMailbox ? SidHousing.I.HouseMailbox.position : w.Poi("home_spot", "mailbox")?.V3("pos");
             if (key == "sewing") return SidHome.UseSpot("sewing") ?? w.Poi("home_spot", "sewing")?.V3("pos");     // wherever the table stands now
             if (key == "garden") return w.Poi("home_spot", "garden")?.V3("pos");
             if (key == "board") return w.Poi("board", "board")?.V3("pos");

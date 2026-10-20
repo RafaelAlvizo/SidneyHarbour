@@ -83,19 +83,167 @@ namespace SidneyHarbor.EditorTools
                 builtRooms.Add(RoomVolume(plot, y));
                 plots.Add(plot);
             }
+            // Every eligible authored residential house is a candidate, including the Storybook
+            // replacements of the original merged houses. Beacon commercial buildings are excluded.
+            var residential = ResidentialHouses().ToList();
+            foreach (var source in residential)
+            {
+                var plot = ResidentialPlot(source);
+                if (plots.Any(p => PlotBounds(p).Overlaps(PlotBounds(plot))))
+                { Report.Add("  " + plot.id + " reserved: overlaps another residential boundary"); continue; }
+                source.SetActive(false);
+                Physics.SyncTransforms();
+                bool valid = CheckPlot(plot, types, world);
+                source.SetActive(true);
+                foreach (var yard in plot.existingYard) if (yard) yard.SetActive(true);
+                Physics.SyncTransforms();
+                if (!valid) continue;
+                float y = RoomY(plot, world.rooms, builtRooms);
+                if (float.IsNaN(y)) { Report.Add("  " + plot.id + " reserved: no separate interior space"); continue; }
+                CutGate(plot, types);
+                BuildInterior(root, plot, y, template);
+                builtRooms.Add(RoomVolume(plot, y));
+                plots.Add(plot);
+            }
+            // Authored properties already have their own perimeter. Only the original vacant
+            // lawns need a new boundary; an inset second fence would cut through retained gardens.
+            foreach (var plot in plots.Where(p => !p.existingHouse)) WhiteFence(root, plot);
+            var backdrops = residential.Where(go => !plots.Any(p => p.existingHouse == go) && !NamedResidence(go)).ToList();
+            foreach (var go in plots.Where(p => p.existingHouse).Select(p => p.existingHouse).Concat(backdrops))
+            {
+                var extent = SidneyRebuild.LocalExtent(go.transform);
+                var ob = go.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                if (!ob) ob = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+                ob.center = new Vector3(extent.center.x, 1, extent.center.z);
+                ob.size = new Vector3(extent.size.x, 2, extent.size.z);
+                ob.carving = true; ob.carveOnlyStationary = true;
+            }
             if (plots.Count == 0) throw new Exception("SidneyHousing: no plot passed validation (see " + ReportDir + "/housing-install.txt)");
 
             var housing = game.GetComponent<SidHousing>();
             if (!housing) housing = game.AddComponent<SidHousing>();
             housing.plots = plots; housing.types = types; housing.starter = starter;
+            housing.neighborhoodBackdropHomes = backdrops;
             housing.highlight = highlight; housing.toy = toy;
+            housing.mailboxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "mailbox_post.fbx");
             EditorUtility.SetDirty(housing);
             Report.Add("installed " + plots.Count + " plots (" + string.Join(", ", plots.Select(p => p.id)) + "), " + types.Count + " house types, " + starter.Count + " starter pieces");
+            Report.Add("ordinary homes with constrained footprints: " + backdrops.Count + "; hidden until confirmation, then restored in their authored positions; named residences remain available");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             Directory.CreateDirectory(ReportDir);
             File.WriteAllLines(ReportDir + "/housing-install.txt", Report);
             File.WriteAllLines(ReportDir + "/housing-inspect.txt", Shots);
             foreach (var l in Report) Debug.Log("SIDNEY_HOUSING " + l);
+        }
+
+        static IEnumerable<GameObject> ResidentialHouses()
+        {
+            return Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings")
+                    && (t.name.StartsWith("cozy_house_", StringComparison.Ordinal) || t.name.StartsWith("cozy_cottage_", StringComparison.Ordinal))
+                    && Mathf.Abs(t.position.z) > 85 && t.position.x < -35)
+                .OrderBy(t => t.position.z).ThenBy(t => t.position.x).Select(t => t.gameObject).ToList();
+        }
+
+        static bool NamedResidence(GameObject source)
+        {
+            // Hazel's relocated home has an NPC door on its porch, inside the building footprint.
+            // Other townsfolk keep their street-side home destinations when the neighborhood fills.
+            return Object.FindObjectsByType<SidNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(n => n.homeDoor != Vector3.zero && (n.homeDoor - source.transform.position).sqrMagnitude < 9);
+        }
+
+        /// <summary>Remove only this installer's duplicate inset fences from converted properties.
+        /// The town's authored boundary meshes and their corrected white geometry are untouched.</summary>
+        public static int RemoveDuplicateResidentialFences()
+        {
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var root = GameObject.Find(RootName);
+            if (!housing || !root) return 0;
+            int removed = 0;
+            foreach (var plot in housing.plots.Where(p => p.existingHouse))
+            {
+                var fence = root.transform.Find("White garden fence " + plot.id);
+                if (fence) { Object.DestroyImmediate(fence.gameObject); removed++; }
+                string asset = GenDir + "/Fence_" + plot.id + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(asset)) AssetDatabase.DeleteAsset(asset);
+            }
+            Physics.SyncTransforms();
+            Debug.Log("SIDNEY_HOUSING removed " + removed + " duplicate residential fences; authored boundaries preserved.");
+            return removed;
+        }
+
+        // Bake lawns while homes are hidden; occupied originals carve their actual footprint at runtime.
+        public static List<GameObject> PrepareNavBake()
+        {
+            var changed = new List<GameObject>(); var hs = Object.FindAnyObjectByType<SidHousing>();
+            if (!hs) return changed;
+            foreach (var p in hs.plots)
+                foreach (var go in p.existingYard.Concat(new[] { p.existingHouse }))
+                    if (go && go.activeSelf) { go.SetActive(false); changed.Add(go); }
+            foreach (var go in hs.neighborhoodBackdropHomes) if (go && go.activeSelf) { go.SetActive(false); changed.Add(go); }
+            Physics.SyncTransforms(); return changed;
+        }
+        public static void RestoreNavBake(List<GameObject> changed)
+        {
+            foreach (var go in changed) if (go) go.SetActive(true);
+            Physics.SyncTransforms();
+        }
+
+        static SidHousePlot ResidentialPlot(GameObject source)
+        {
+            var tr = source.transform;
+            var extent = SidneyRebuild.LocalExtent(tr);
+            var front = tr.forward; front.y = 0; front.Normalize();
+            const float depth = 13.2f;
+            float porch = Mathf.Max(2.92f, extent.max.z * tr.lossyScale.z);
+            var c = tr.position - front * (depth / 2 - SidHousePlot.Setback - porch);
+            string id = "R_" + Mathf.RoundToInt(tr.position.x * 100) + "_" + Mathf.RoundToInt(tr.position.z * 100);
+            string street;
+            if (Mathf.Abs(front.x) > .5f)
+            {
+                var streets = new[] { (-380f, "Fifth Street"), (-305f, "Fourth Street"), (-235f, "Third Street"), (-165f, "Second Street"), (-95f, "First Street"), (-26f, "Seaport Place") };
+                street = streets.OrderBy(s => Mathf.Abs(s.Item1 - (tr.position.x + front.x * 10))).First().Item2;
+            }
+            else street = tr.position.z > 170 ? "Mount Baker Avenue" : tr.position.z > 85 ? "Sidney Avenue" : tr.position.z < -170 ? "Oakville Avenue" : "Bevan Avenue";
+            return new SidHousePlot { id = id, label = street + " · " + Mathf.Abs(Mathf.RoundToInt(Mathf.Abs(front.x) > .5f ? tr.position.z : tr.position.x)),
+                street = street, blurb = "A sheltered residential garden with a path to " + street + ".",
+                center = new Vector2(c.x, c.z), size = new Vector2(Mathf.Max(11.4f, extent.size.x * tr.lossyScale.x + .8f), depth), yaw = tr.eulerAngles.y,
+                existingHouse = source, neighborhoodOnly = true };
+        }
+
+        static Rect PlotBounds(SidHousePlot p)
+        {
+            var a = p.World(-p.size.x / 2, -p.size.y / 2); var b = p.World(p.size.x / 2, p.size.y / 2);
+            return Rect.MinMaxRect(Mathf.Min(a.x, b.x), Mathf.Min(a.z, b.z), Mathf.Max(a.x, b.x), Mathf.Max(a.z, b.z));
+        }
+
+        static void WhiteFence(Transform parent, SidHousePlot plot)
+        {
+            var go = new GameObject("White garden fence " + plot.id); go.transform.SetParent(parent, false);
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            go.transform.SetPositionAndRotation(plot.World(0, 0), plot.Rotation);
+            var mesh = new SidHousingMesh(); var white = SidUI.Hex("#F8F4E9");
+            float hx = plot.size.x / 2, hz = plot.size.y / 2;
+            void Run(Vector3 a, Vector3 b)
+            {
+                var delta = b - a; float length = delta.magnitude; var q = Quaternion.LookRotation(delta);
+                int n = Mathf.Max(1, Mathf.CeilToInt(length / .38f));
+                for (int i = 0; i <= n; i++) mesh.Box(Vector3.Lerp(a, b, i / (float)n) + Vector3.up * .38f, new Vector3(.09f, .76f, .075f), white, q);
+                foreach (float y in new[] { .22f, .57f }) mesh.Box((a + b) / 2 + Vector3.up * y, new Vector3(.065f, .065f, length), white, q);
+                var bc = go.AddComponent<BoxCollider>();
+                bc.center = (a + b) / 2 + Vector3.up * .38f;
+                bc.size = new Vector3(Mathf.Abs(delta.x) + .09f, .76f, Mathf.Abs(delta.z) + .09f);
+            }
+            // A wide, permanent gate accommodates every offered porch alignment and the player capsule.
+            Run(new Vector3(-hx, 0, hz), new Vector3(-1.7f, 0, hz));
+            Run(new Vector3(1.7f, 0, hz), new Vector3(hx, 0, hz));
+            Run(new Vector3(-hx, 0, -hz), new Vector3(-hx, 0, hz));
+            Run(new Vector3(hx, 0, -hz), new Vector3(hx, 0, hz));
+            var m = mesh.Build(go.name); string path = GenDir + "/Fence_" + plot.id + ".asset";
+            AssetDatabase.CreateAsset(m, path);
+            go.AddComponent<MeshFilter>().sharedMesh = m; go.AddComponent<MeshRenderer>().sharedMaterial = toy;
         }
 
         // =====================================================================================================
@@ -284,7 +432,7 @@ namespace SidneyHarbor.EditorTools
             public readonly List<Bounds> rooms = new List<Bounds>();
             public readonly List<(Vector3 p, string what)> points = new List<(Vector3, string)>();
             public readonly List<Renderer> renderers = new List<Renderer>();
-            public readonly List<(Bounds b, string name)> buildings = new List<(Bounds, string)>();
+            public readonly List<(Bounds b, string name, Transform root)> buildings = new List<(Bounds, string, Transform)>();
             public readonly List<SidWalkerSpots> walkerSpots = new List<SidWalkerSpots>();
             public Surroundings()
             {
@@ -307,7 +455,7 @@ namespace SidneyHarbor.EditorTools
                     if (t.name != "Hazel's seaside cottage" && !t.name.StartsWith("cozy_")) continue;
                     var b = new Bounds(t.position, Vector3.zero); bool any = false;
                     foreach (var r in t.GetComponentsInChildren<Renderer>()) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
-                    if (any && b.min.y > -5) buildings.Add((b, t.name));
+                    if (any && b.min.y > -5) buildings.Add((b, t.name, t));
                 }
                 walkerSpots.AddRange(Object.FindObjectsByType<SidWalkerSpots>(FindObjectsInactive.Include, FindObjectsSortMode.None));
                 foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)) if (r.bounds.min.y > -5) renderers.Add(r);
@@ -319,7 +467,7 @@ namespace SidneyHarbor.EditorTools
         {
             float best = float.NegativeInfinity;
             foreach (var h in Physics.RaycastAll(new Vector3(p.x, 40, p.z), Vector3.down, 80, GroundMask, QueryTriggerInteraction.Ignore))
-                if (IsGround(h.collider)) best = Mathf.Max(best, h.point.y);
+                if (IsGround(h.collider) && h.normal.y > .65f && h.point.y <= p.y + .5f && h.point.y >= p.y - .75f) best = Mathf.Max(best, h.point.y);
             found = !float.IsNegativeInfinity(best);
             return found ? best : 0.15f;
         }
@@ -347,7 +495,9 @@ namespace SidneyHarbor.EditorTools
             if (!chunks) { Report.Add("  " + plot.id + ": WARNING no town chunks found, garden gate not cut"); return; }
             Directory.CreateDirectory(GateDir);
             int removedTris = 0, meshes = 0; Material fenceMat = null; float fenceZ = 0, fenceTop = 0; int fenceN = 0;
-            foreach (var mf in chunks.GetComponentsInChildren<MeshFilter>(true))
+            var whiteBoundaries = town.transform.Find("White residential boundaries");
+            var gateMeshes = chunks.GetComponentsInChildren<MeshFilter>(true).Concat(whiteBoundaries ? whiteBoundaries.GetComponentsInChildren<MeshFilter>(true) : new MeshFilter[0]);
+            foreach (var mf in gateMeshes)
             {
                 // garden fences and walls live in the Ground_ chunks (with the lawns), some in Buildings_/Details_
                 if (!mf.name.StartsWith("Buildings_") && !mf.name.StartsWith("Details_") && !mf.name.StartsWith("Ground_")) continue;
@@ -399,25 +549,7 @@ namespace SidneyHarbor.EditorTools
                 fenceZ = float.Parse(parts[0], System.Globalization.CultureInfo.InvariantCulture); fenceTop = float.Parse(parts[1], System.Globalization.CultureInfo.InvariantCulture); fenceN = 1;
                 if (parts.Length > 2 && parts[2].Length > 0) fenceMat = AssetDatabase.LoadAssetAtPath<Material>(parts[2]);
             }
-            // two gate posts frame the opening, so it reads as a garden gateway rather than a cut
-            if (fenceN > 0 && fenceTop - plot.groundY > 0.4f)
-            {
-                var posts = new GameObject("Gate posts " + plot.id).transform; posts.SetParent(GameObject.Find(RootName).transform, true);
-                float z = fenceZ / fenceN, h = fenceTop - plot.groundY + 0.06f;
-                foreach (float x in new[] { px0 - 0.06f, px1 + 0.06f })
-                {
-                    var post = GameObject.CreatePrimitive(PrimitiveType.Cube); post.name = "Gate post";
-                    post.transform.SetParent(posts, false);
-                    var w = plot.World(x, z, plot.groundY + h / 2); post.transform.SetPositionAndRotation(w, plot.Rotation);
-                    post.transform.localScale = new Vector3(0.14f, h, 0.14f);
-                    if (fenceMat) post.GetComponent<MeshRenderer>().sharedMaterial = fenceMat;
-                    GameObjectUtility.SetStaticEditorFlags(post, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
-                    var cap = GameObject.CreatePrimitive(PrimitiveType.Cube); cap.name = "Post cap"; Object.DestroyImmediate(cap.GetComponent<Collider>());
-                    cap.transform.SetParent(post.transform, false); cap.transform.localPosition = new Vector3(0, 0.5f, 0); cap.transform.localScale = new Vector3(1.35f, 0.06f / h, 1.35f);
-                    if (fenceMat) cap.GetComponent<MeshRenderer>().sharedMaterial = fenceMat;
-                }
-            }
-            Report.Add("  " + plot.id + " " + plot.label + ": garden gate " + (px1 - px0).ToString("F1") + " m wide cut in " + meshes + " chunk meshes (" + removedTris + " triangles), " + split + " fence boxes split" + (fenceN > 0 ? ", posts at the fence line" : ""));
+            Report.Add("  " + plot.id + " " + plot.label + ": garden gate " + (px1 - px0).ToString("F1") + " m wide cut in " + meshes + " chunk meshes (" + removedTris + " triangles), " + split + " fence boxes split; low white boundary installed separately");
         }
 
         /// <summary>An upright box in a plot's frame (x right, z towards the street, y absolute) and the exact clipping
@@ -526,19 +658,21 @@ namespace SidneyHarbor.EditorTools
         static readonly string[] SoftWords = { "picnic", "bench", "planter", "shrub", "bush", "flower", "hedge", "birdbath", "bin", "crate", "barrel", "tuft", "grass", "clump", "rock", "boulder", "pebble", "mushroom", "fern", "stump", "a_board", "pot" };
         static readonly string[] HardWords = { "tree", "lamp", "light", "sign", "mailbox", "car", "fence", "wall", "house", "cottage", "shop", "apartment", "ground", "surface", "land", "boat" };
         /// <summary>The prop a collider or renderer belongs to, if it is a small soft prop we may clear away.</summary>
-        static GameObject SoftProp(GameObject go)
+        static GameObject SoftProp(GameObject go, SidHousePlot plot)
         {
             var root = PrefabUtility.GetOutermostPrefabInstanceRoot(go) ?? go;
             var n = root.name.ToLowerInvariant();
             // a yard tree planted by the garden dressing on an empty lot is decoration, not structure:
             // it may make way for the house (street trees and park trees stay)
-            bool yardTree = n.Contains("tree") && root.GetComponentsInParent<Transform>(true).Any(p => p.name == "Garden dressing");
+            bool yardTree = n.Contains("tree") && (root.GetComponentsInParent<Transform>(true).Any(p => p.name == "Garden dressing") || n.StartsWith("garden_tree", StringComparison.Ordinal));
             if (HardWords.Any(n.Contains) && !yardTree) return null;
             bool soft = yardTree || SoftWords.Any(n.Contains) || root.layer == SidPerf.DetailLayer;
             if (!soft || root.GetComponentInParent<SidRoom>(true) || root.GetComponent<SidHousing>() || root.GetComponentInChildren<SidNPC>(true)) return null;
             var b = new Bounds(root.transform.position, Vector3.zero); bool any = false;
             foreach (var r in root.GetComponentsInChildren<Renderer>(true)) { if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds); }
             if (!any) return null;
+            if (plot != null && plot.Contains(root.transform.position, .5f) && (yardTree || n.StartsWith("flowerbed", StringComparison.Ordinal)))
+                return b.size.x < 18 && b.size.z < 18 && b.size.y < 16 ? root : null;
             return yardTree ? (b.size.x < 10 && b.size.z < 10 && b.size.y < 14 ? root : null)
                             : (b.size.x < 6 && b.size.z < 6 && b.size.y < 4 ? root : null);
         }
@@ -603,7 +737,7 @@ namespace SidneyHarbor.EditorTools
                     foreach (var col in Physics.OverlapBox(c, half, q, ~(1 << 4), QueryTriggerInteraction.Ignore))
                     {
                         if (IsGround(col) || col is CharacterController || col.GetComponentInParent<SidNPC>() || col.GetComponentInParent<SidWalker>() || col.GetComponentInParent<SidExtra>() || col.GetComponentInParent<SidVehicle>() && !col.GetComponentInParent<SidVehicle>().playerCar) continue;
-                        var soft = SoftProp(col.gameObject);
+                        var soft = SoftProp(col.gameObject, plot);
                         if (soft) { softFound.Add(soft); continue; }
                         why = col.name + (col.transform.parent ? " (" + col.transform.parent.name + ")" : "");
                         break;
@@ -615,8 +749,9 @@ namespace SidneyHarbor.EditorTools
                     var mine = new Bounds(hb.c, Vector3.zero);
                     foreach (var sx in new[] { -1f, 1f }) foreach (var sz in new[] { -1f, 1f }) mine.Encapsulate(hb.c + hb.q * new Vector3(sx * hb.half.x, 0, sz * hb.half.z));
                     mine.size = new Vector3(mine.size.x, 10, mine.size.z);
-                    foreach (var (b, name) in world.buildings)
+                    foreach (var (b, name, building) in world.buildings)
                     {
+                        if (plot.existingHouse && (building == plot.existingHouse.transform || building.IsChildOf(plot.existingHouse.transform))) continue;
                         float ox = Mathf.Min(mine.max.x, b.max.x) - Mathf.Max(mine.min.x, b.min.x), oz = Mathf.Min(mine.max.z, b.max.z) - Mathf.Max(mine.min.z, b.min.z);
                         if (ox > 0.05f && oz > 0.05f) { why = "the roof would touch " + name; break; }
                     }
@@ -634,7 +769,7 @@ namespace SidneyHarbor.EditorTools
             foreach (var r in world.renderers)
             {
                 if (!r || !plot.Contains(r.bounds.center, 0.5f) || !InZone(r.bounds.center)) continue;
-                var soft = SoftProp(r.gameObject); if (soft) softFound.Add(soft);
+                var soft = SoftProp(r.gameObject, plot); if (soft) softFound.Add(soft);
             }
             int removed = 0;
             foreach (var go in softFound)
@@ -643,7 +778,9 @@ namespace SidneyHarbor.EditorTools
                 var b = new Bounds(go.transform.position, Vector3.zero); foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
                 if (!InZone(b.center) && !InZone(go.transform.position)) continue;
                 Report.Add(tag + "cleared " + go.name + " at " + go.transform.position.ToString("F1"));
-                Object.DestroyImmediate(go); removed++;
+                if (plot.existingHouse) { plot.existingYard.Add(go); go.SetActive(false); }
+                else Object.DestroyImmediate(go);
+                removed++;
             }
             // strollers' favourite spots on the lot move to the pavement in front of it
             foreach (var ws in world.walkerSpots)

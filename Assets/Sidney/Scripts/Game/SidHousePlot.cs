@@ -20,6 +20,10 @@ namespace SidneyHarbor.Game
         public SidRoom room;
         public Transform frame, arrive;
         public SidInteractable exitDoor;             // its target (the path outside) is set when the house exists
+        // Retained architecture is hidden only while a new adventure chooses its home.
+        public GameObject existingHouse;
+        public List<GameObject> existingYard = new List<GameObject>();
+        public bool neighborhoodOnly;
 
         /// <summary>Lawn between the bottom porch step and the street edge of the lot.</summary>
         public const float Setback = 1.1f;

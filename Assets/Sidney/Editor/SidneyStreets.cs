@@ -48,7 +48,7 @@ namespace SidneyHarbor.EditorTools
         {
             var hits = Physics.RaycastAll(new Vector3(x, 40, z), Vector3.down, 80, GroundMask, QueryTriggerInteraction.Ignore);
             float best = float.NegativeInfinity;
-            foreach (var h in hits) if (h.collider is MeshCollider) best = Mathf.Max(best, h.point.y);
+            foreach (var h in hits) if (SidneyScenePolish.IsGround(h.collider) && h.normal.y > .6f) best = Mathf.Max(best, h.point.y);
             return float.IsNegativeInfinity(best) ? fallback : best;
         }
 
@@ -61,10 +61,11 @@ namespace SidneyHarbor.EditorTools
                 var pa = SidCozyData.Nodes[a]; var pb = SidCozyData.Nodes[b];
                 var dir = (pb - pa).normalized; float L = Vector3.Distance(pa, pb);
                 float hw = SidTraffic.HalfWidth(a, b);
-                float sa = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(a, -dir, adj));
-                float sb = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(b, dir, adj));
+                float sa = Crossing(a, b, adj) ? SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(a, -dir, adj)) : -.5f;
+                float sb = Crossing(b, a, adj) ? SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(b, dir, adj)) : -.5f;
                 float w = SidTraffic.CrosswalkWidth;
-                foreach (var (d0, d1) in new[] { (-0.5f, sa), (sa + w, L - sb - w), (L - sb, L + 0.5f) })
+                float wa = Crossing(a, b, adj) ? w : 0, wb = Crossing(b, a, adj) ? w : 0;
+                foreach (var (d0, d1) in new[] { (-0.5f, sa), (sa + wa, L - sb - wb), (L - sb, L + 0.5f) })
                     if (d1 - d0 > 0.2f) yield return (pa + dir * ((d0 + d1) / 2), dir, hw, d1 - d0);
             }
         }
@@ -89,18 +90,38 @@ namespace SidneyHarbor.EditorTools
         }
 
         // ------------------------------------------------------------ zebra crossings + traffic lights
-        public static void Streets(Transform root)
+        static bool Crossing(string node, string neighbor, Dictionary<string, List<string>> adj)
         {
-            var adj = Adj();
-            var parent = new GameObject("Streets").transform; parent.SetParent(root);
-            // zebra stripes on every leg of every junction (one mesh)
+            if (!adj.TryGetValue(node, out var connected) || connected.Count < 3) return false;
+            var p = SidCozyData.Nodes[node]; var direction = (SidCozyData.Nodes[neighbor] - p).normalized;
+            float start = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(node, -direction, adj));
+            var across = Vector3.Cross(Vector3.up, direction);
+            float width = SidTraffic.HalfWidth(node, neighbor);
+            foreach (float along in new[] { start + .2f, start + SidTraffic.CrosswalkWidth - .2f })
+                foreach (float offset in new[] { -width + .65f, 0, width - .65f })
+                    if (SidneySurface.ClassAt(p + direction * along + across * offset) != SidneySurface.Road) return false;
+            return true;
+        }
+
+        public static void RebuildCrosswalks(Transform root)
+        {
+            var parent = root.Find("Streets");
+            if (!parent) { parent = new GameObject("Streets").transform; parent.SetParent(root); }
+            foreach (var old in parent.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name == "Zebra crossings").ToArray())
+                UnityEngine.Object.DestroyImmediate(old.gameObject);
+            Crosswalks(parent, Adj());
+        }
+
+        static void Crosswalks(Transform parent, Dictionary<string, List<string>> adj)
+        {
+            // Only supported legs of actual intersections. Dead ends and plaza entrances are pedestrian space.
             var v = new List<Vector3>(); var col = new List<Color>(); var tri = new List<int>();
             void Quad(Vector3 c, Vector3 along, Vector3 across, float l, float w)
             {
                 int i = v.Count;
                 foreach (var (sa, sw) in new[] { (-1, -1), (-1, 1), (1, 1), (1, -1) })
                 {
-                    var p = c + along * (sa * l / 2) + across * (sw * w / 2); p.y = Ground(p.x, p.z) + 0.025f;
+                    var p = c + along * (sa * l / 2) + across * (sw * w / 2); p.y = SidneySurface.RoadY + 0.025f;
                     v.Add(p); col.Add(new Color(0.97f, 0.96f, 0.93f));
                 }
                 tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
@@ -109,6 +130,7 @@ namespace SidneyHarbor.EditorTools
             foreach (var node in adj.Keys)
                 foreach (var nb in adj[node])
                 {
+                    if (!Crossing(node, nb, adj)) continue;
                     var p = SidCozyData.Nodes[node]; var dir = (SidCozyData.Nodes[nb] - p).normalized;
                     float hw = SidTraffic.HalfWidth(node, nb);
                     float s = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(node, -dir, adj));
@@ -125,6 +147,13 @@ namespace SidneyHarbor.EditorTools
             zg.AddComponent<MeshFilter>().sharedMesh = mesh;
             var zr = zg.AddComponent<MeshRenderer>(); zr.sharedMaterial = SidneyCozyTown.ToyMat("M_Zebra", Color.white); zr.shadowCastingMode = ShadowCastingMode.Off;
             Log.Add("zebra crossings " + bands);
+        }
+
+        public static void Streets(Transform root)
+        {
+            var adj = Adj();
+            var parent = new GameObject("Streets").transform; parent.SetParent(root);
+            Crosswalks(parent, adj);
             // traffic lights at every junction where three or more streets meet
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "traffic_light.fbx");
             if (!prefab) { Log.Add("missing traffic_light.fbx"); return; }

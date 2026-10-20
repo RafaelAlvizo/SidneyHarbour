@@ -4,6 +4,14 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 ## Play
 
+### Town and neighborhood overhaul (October 19, 2026)
+
+Use **Play.cmd** for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 141 validated lots offers a cottage covered by your welcome deed. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. Your chosen home, neighbors, and furnishings persist on reload. Existing adventures retain their established housing behavior.
+
+Beacon Avenue's buildings and layout are preserved. The residential streets now use low white boundaries; marina walking surfaces and berths are corrected; the waterfront has grey shingle and calmer coastal colors; the shell park keeps its landmark with clearer paths and seating. Traffic uses safe spawn checks, physical obstacle clearance, and junction admission that prevents a following car from blocking its leader.
+
+See [the town audit and validation report](Reports/Sidney/TownOverhaul/REPORT.md) and [six fixed before/after views](Reports/Sidney/TownOverhaul/comparison.html). The older downloadable ZIP mentioned below is a previous release; the rebuilt `Builds/Windows` folder contains this milestone.
+
 ### Meshy town expansion (October 15, 2026)
 
 The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **Hazel** in the park, **Finn** at the wharf and fishing pier, and **Cedar** along Beacon Avenue. They have conversations, friendships, daily schedules, and fitted animation rigs. Their original textures and face artwork are retained.
@@ -28,7 +36,7 @@ Original assets are in `ArtSource/ImportedHero/MeshyOriginal`; `Tools/prepare_im
 
 Double-click **Play.cmd**, or extract the complete `Builds/SidneyHarbor-Meshy-Town-Windows.zip` onto D: and use its **Play.cmd**. Keep the executable and its data folder together. Unity and Blender are not required to play. The launcher puts temporary files and logs on the game's drive; saves live in `UserData` beside the executable. Existing Sidney saves are copied from the former location on the first launch.
 
-Begin your stay at cottage 16. Read the mailbox, accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your cottage. The commission and three neighbourhood chores remain repeatable.
+On a new solo adventure, choose your home first, then read its mailbox. Existing adventures can continue from cottage 16. Accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your cottage. The commission and three neighbourhood chores remain repeatable.
 
 Press **M** to choose a walking destination. Stores have open doorways: walk inside and approach the counter, then press **E**. Seventeen commercial interiors offer groceries, sewing supplies, furniture, clothing choices, café service, flowers, or social-club activities. The blue market on the pier is accessible from the waterfront dock. Other residential houses are private; your own cottage is enterable.
 

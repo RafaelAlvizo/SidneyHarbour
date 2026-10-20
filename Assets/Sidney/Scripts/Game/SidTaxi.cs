@@ -79,11 +79,19 @@ namespace SidneyHarbor.Game
                     foreach (var (u, v) in new[] { (x, y), (y, x) })
                         if (d.ContainsKey(u) && d.ContainsKey(v) && d[v] < d[u] && u != a && v != a) cands.Add((u, v));
             if (cands.Count == 0) { SidTravel.Teleport(placeId); return; }
-            var (sa, sb) = cands[rng.Next(cands.Count)];
-            car = net.Spawn(taxiPrefab, sa, sb, 0.35f, rng.Next());
+            string sa = null, sb = null;
+            int first = rng.Next(cands.Count);
+            for (int attempt = 0; attempt < cands.Count; attempt++)
+            {
+                (sa, sb) = cands[(first + attempt) % cands.Count];
+                car = net.Spawn(taxiPrefab, sa, sb, 0.35f, rng.Next());
+                if (car) break;
+            }
+            if (!car) { SidHUD.I?.Toast("The nearby streets are busy. Please try calling again in a moment.", SidUI.Coral, 4); return; }
             car.name = "Your taxi";
             car.cruiseOverride = 9.5f;
             var route = net.RouteTo(sb, a, b);
+            if (route == null) { Cleanup(); SidHUD.I?.Toast("No clear taxi route is available just now.", SidUI.Coral, 4); return; }
             car.SetRoute(route, t, OnPickup);
             state = St.Coming; timer = 0; Watch();
             SidAudio.Play("phone", 0.4f, true);
@@ -190,7 +198,7 @@ namespace SidneyHarbor.Game
                     if (state == St.Riding && play) { bool h = Input.GetKey(KeyCode.Space) || TestHurry; Time.timeScale = h ? 3f : 1f; hurrying = h; }
                     // a cab that hasn't got anywhere for a while (blocked, lost): skip ahead
                     moveCheckT += Time.deltaTime;
-                    if (moveCheckT > 18f)
+                    if (moveCheckT > 90f)
                     {
                         bool stuck = Vector3.Distance(car.transform.position, moveCheckPos) < 4f;
                         Watch();
@@ -224,9 +232,10 @@ namespace SidneyHarbor.Game
                 var net = SidTraffic.I;
                 if (net.Kerb(pl.transform.position, out var a, out var b, out var t, out _))
                 {
-                    Destroy(car.gameObject);
                     float len = Vector3.Distance(SidCozyData.Nodes[a], SidCozyData.Nodes[b]);
-                    car = net.Spawn(taxiPrefab, a, b, Mathf.Max(0.02f, t - 22f / len), Random.Range(0, 99999));
+                    var replacement = net.Spawn(taxiPrefab, a, b, Mathf.Max(0.02f, t - 22f / len), Random.Range(0, 99999));
+                    if (!replacement) { Watch(); yield break; }
+                    Destroy(car.gameObject); car = replacement;
                     car.name = "Your taxi"; car.cruiseOverride = 9.5f;
                     car.SetRoute(new List<string>(), t, OnPickup);
                     Watch();

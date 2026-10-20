@@ -1,32 +1,658 @@
-SidneyHousing.Install 2026-10-19 07:38
+SidneyHousing.Install 2026-10-19 09:49
 type primrose (cozy_cottage_3, 350 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.00, 0.00, -8.00)..(4.00, 4.20, 0.00), whole (-4.65, 0.00, -8.90)..(4.65, 8.76, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
 type sagebrook (cozy_cottage_9, 450 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.15, 0.00, -8.90)..(5.15, 8.74, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
 type rosehip (cozy_cottage_5, 520 coins) from mesh(door)+mesh(porch, 3 steps): door (-0.59, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.07, 0.00, -8.90)..(5.12, 9.34, 2.92), deck -2.00/0.64/0.03/1.92/0.50, steps 3, front 2.89
 starter layout: 27 pieces checked against the template
-  P1 14 Second Street: cleared picnic_table at (-148.6, 0.2, -115.4)
-  P1 14 Second Street: cleared tree_cherry_0 at (-150.7, 0.2, -110.8)
-  P1 14 Second Street: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip, 2 props cleared
-  P1 14 Second Street: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split, posts at the fence line
+  P1 14 Second Street: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P1 14 Second Street: garden gate 2.6 m wide cut in 1 chunk meshes (21 triangles), 0 fence boxes split; low white boundary installed separately
   P1 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
-  P3 8 Oakville Avenue: cleared tree_arbutus_0 at (-53.5, 0.2, -146.5)
-  P3 8 Oakville Avenue: cleared shrub_2 at (-58.3, 0.0, -143.2)
-  P3 8 Oakville Avenue: cleared shrub_1 at (-59.8, 0.0, -149.9)
-  P3 8 Oakville Avenue: cleared shrub_1 at (-54.3, 0.0, -141.2)
-  P3 8 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip, 4 props cleared
-  P3 8 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P3 8 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P3 8 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
   P3 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
-  P4 11 Oakville Avenue: cleared planter at (-52.7, 0.2, -173.1)
-  P4 11 Oakville Avenue: cleared shrub_2 at (-59.0, 0.0, -180.4)
-  P4 11 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip, 2 props cleared
-  P4 11 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P4 11 Oakville Avenue: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  P4 11 Oakville Avenue: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
   P4 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
-  P5 30 Second Street: primrose blocked by tree_oak_0 (Garden dressing)
-  P5 30 Second Street: sagebrook blocked by tree_oak_0 (Garden dressing)
-  P5 30 Second Street: rosehip blocked by tree_oak_0 (Garden dressing)
-  P5 30 Second Street: DROPPED: no house fits
+  P5 30 Second Street: cleared tree_oak_0 at (-150.0, 0.2, -191.8)
+  P5 30 Second Street: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip, 1 props cleared
+  P5 30 Second Street: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  P5 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
   P7 5 Bevan Avenue: sagebrook does not fit (10.3 m wide, 11.8 m deep)
   P7 5 Bevan Avenue: rosehip does not fit (10.2 m wide, 11.8 m deep)
   P7 5 Bevan Avenue: OK ground 0.15 (±0.00), houses primrose
-  P7 5 Bevan Avenue: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split
+  P7 5 Bevan Avenue: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
   P7 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
-installed 4 plots (P1, P3, P4, P7), 3 house types, 27 starter pieces
+  R_-35250_-20860 Oakville Avenue · 352: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-35250_-20860 Oakville Avenue · 352: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-35250_-20860 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-33950_-20860 Oakville Avenue · 340: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-33950_-20860 Oakville Avenue · 340: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-33950_-20860 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-20900_-20860 Oakville Avenue · 209: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-20900_-20860 Oakville Avenue · 209: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20900_-20860 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-19250_-20860 Oakville Avenue · 192: OK ground 0.15 (±0.00), houses primrose/rosehip/sagebrook
+  R_-19250_-20860 Oakville Avenue · 192: garden gate 2.6 m wide cut in 2 chunk meshes (10 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-19250_-20860 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-13800_-20860 Oakville Avenue · 138: OK ground 0.15 (±0.00), houses sagebrook/rosehip/primrose
+  R_-13800_-20860 Oakville Avenue · 138: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13800_-20860 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-12600_-20860 Oakville Avenue · 126: OK ground 0.15 (±0.00), houses sagebrook/rosehip/primrose
+  R_-12600_-20860 Oakville Avenue · 126: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-12600_-20860 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-6850_-20860 Oakville Avenue · 68: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-6850_-20860 Oakville Avenue · 68: garden gate 2.6 m wide cut in 1 chunk meshes (6 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-6850_-20860 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-5600_-20860 Oakville Avenue · 56: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-5600_-20860 Oakville Avenue · 56: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-5600_-20860 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-29310_-20500 Fourth Street · 205: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-29310_-20500 Fourth Street · 205: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29310_-20500 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_-20450 Second Street · 204: note: 23 pavement cells inside the lot edge
+  R_-17640_-20450 Second Street · 204: OK ground 0.15 (±0.02), houses primrose/rosehip/sagebrook
+  R_-17640_-20450 Second Street · 204: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-17640_-20450 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-8310_-20450 reserved: overlaps another residential boundary
+  R_-36760_-20400 reserved: overlaps another residential boundary
+  R_-15310_-20400 reserved: overlaps another residential boundary
+  R_-10640_-20400 First Street · 204: note: 24 pavement cells inside the lot edge
+  R_-10640_-20400 First Street · 204: OK ground 0.15 (±0.02), houses sagebrook/rosehip/primrose
+  R_-10640_-20400 First Street · 204: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-10640_-20400 interior at y -54 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-24640_-19700 Third Street · 197: note: 23 pavement cells inside the lot edge
+  R_-24640_-19700 Third Street · 197: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-24640_-19700 Third Street · 197: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-24640_-19700 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-31640_-19450 Fourth Street · 194: note: 23 pavement cells inside the lot edge
+  R_-31640_-19450 Fourth Street · 194: OK ground 0.15 (±0.02), houses primrose/rosehip/sagebrook
+  R_-31640_-19450 Fourth Street · 194: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-31640_-19450 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-22310_-19450 reserved: overlaps another residential boundary
+  R_-8310_-19185 First Street · 192: OK ground 0.15 (±0.17), houses primrose/sagebrook/rosehip
+  R_-8310_-19185 First Street · 192: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-8310_-19185 interior at y -54 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_-19049 Second Street · 190: note: 23 pavement cells inside the lot edge
+  R_-17640_-19049 Second Street · 190: OK ground 0.15 (±0.02), houses primrose/rosehip/sagebrook
+  R_-17640_-19049 Second Street · 190: garden gate 2.6 m wide cut in 1 chunk meshes (31 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-17640_-19049 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-7792_-17565 Oakville Avenue · 78: cleared flowerbed_long at (-73.6, 0.2, -174.3)
+  R_-7792_-17565 Oakville Avenue · 78: cleared flowerbed_long at (-82.2, 0.2, -174.3)
+  R_-7792_-17565 Oakville Avenue · 78: cleared shrub at (-83.4, 0.0, -176.3)
+  R_-7792_-17565 Oakville Avenue · 78: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-7792_-17565 Oakville Avenue · 78: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7792_-17565 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-28820_-17547 Oakville Avenue · 288: cleared flowerbed_long at (-283.7, 0.2, -174.6)
+  R_-28820_-17547 Oakville Avenue · 288: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-28820_-17547 Oakville Avenue · 288: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_-17547 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-25180_-17518 Oakville Avenue · 252: cleared flowerbed_long at (-247.2, 0.2, -174.3)
+  R_-25180_-17518 Oakville Avenue · 252: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-25180_-17518 Oakville Avenue · 252: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_-17518 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-11180_-17500 Oakville Avenue · 112: cleared flowerbed_long at (-107.4, 0.2, -174.1)
+  R_-11180_-17500 Oakville Avenue · 112: cleared flowerbed_long at (-116.2, 0.2, -174.1)
+  R_-11180_-17500 Oakville Avenue · 112: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-11180_-17500 Oakville Avenue · 112: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-11180_-17500 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-18180_-17454 Oakville Avenue · 182: sagebrook blocked by Buildings_-2_-2 (Sidney_-2_-2)
+  R_-18180_-17454 Oakville Avenue · 182: rosehip blocked by Buildings_-2_-2 (Sidney_-2_-2)
+  R_-18180_-17454 Oakville Avenue · 182: cleared flowerbed_long at (-177.7, 0.2, -173.6)
+  R_-18180_-17454 Oakville Avenue · 182: cleared flowerbed_long at (-185.9, 0.2, -171.2)
+  R_-18180_-17454 Oakville Avenue · 182: OK ground 0.15 (±0.09), houses primrose, 2 props cleared
+  R_-18180_-17454 Oakville Avenue · 182: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_-17454 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-34235_-17448 Oakville Avenue · 342: cleared flowerbed_long at (-346.4, 0.2, -171.2)
+  R_-34235_-17448 Oakville Avenue · 342: cleared flowerbed_long at (-338.3, 0.2, -173.6)
+  R_-34235_-17448 Oakville Avenue · 342: cleared shrub at (-347.3, 0.0, -174.1)
+  R_-34235_-17448 Oakville Avenue · 342: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-34235_-17448 Oakville Avenue · 342: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_-17448 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-14820_-17441 Oakville Avenue · 148: cleared flowerbed_long at (-143.8, 0.2, -173.5)
+  R_-14820_-17441 Oakville Avenue · 148: cleared flowerbed_long at (-152.6, 0.2, -173.5)
+  R_-14820_-17441 Oakville Avenue · 148: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-14820_-17441 Oakville Avenue · 148: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_-17441 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-20000_-17440 Oakville Avenue · 200: cleared flowerbed_long at (-204.0, 0.2, -173.5)
+  R_-20000_-17440 Oakville Avenue · 200: cleared shrub at (-204.9, 0.0, -175.0)
+  R_-20000_-17440 Oakville Avenue · 200: OK ground 0.15 (±0.09), houses primrose/rosehip/sagebrook, 2 props cleared
+  R_-20000_-17440 Oakville Avenue · 200: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_-17440 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-13000_-17426 Oakville Avenue · 130: cleared flowerbed_long at (-125.6, 0.2, -173.4)
+  R_-13000_-17426 Oakville Avenue · 130: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-13000_-17426 Oakville Avenue · 130: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_-17426 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-32258_-17397 Oakville Avenue · 323: cleared flowerbed_long at (-318.5, 0.2, -172.6)
+  R_-32258_-17397 Oakville Avenue · 323: OK ground 0.15 (±0.08), houses primrose/rosehip/sagebrook, 1 props cleared
+  R_-32258_-17397 Oakville Avenue · 323: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_-17397 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-36212_-17387 Oakville Avenue · 362: cleared shrub at (-367.5, 0.0, -173.5)
+  R_-36212_-17387 Oakville Avenue · 362: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-36212_-17387 Oakville Avenue · 362: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_-17387 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-21820_-17360 Oakville Avenue · 218: sagebrook blocked by Buildings_-2_-2 (Sidney_-2_-2)
+  R_-21820_-17360 Oakville Avenue · 218: rosehip blocked by Buildings_-2_-2 (Sidney_-2_-2)
+  R_-21820_-17360 Oakville Avenue · 218: cleared flowerbed_long at (-214.2, 0.2, -172.7)
+  R_-21820_-17360 Oakville Avenue · 218: cleared flowerbed_long at (-222.2, 0.2, -172.7)
+  R_-21820_-17360 Oakville Avenue · 218: cleared shrub at (-223.2, 0.0, -174.2)
+  R_-21820_-17360 Oakville Avenue · 218: OK ground 0.15 (±0.09), houses primrose, 3 props cleared
+  R_-21820_-17360 Oakville Avenue · 218: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_-17360 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-27000_-17342 Oakville Avenue · 270: cleared flowerbed_long at (-274.1, 0.2, -170.1)
+  R_-27000_-17342 Oakville Avenue · 270: cleared flowerbed_long at (-265.9, 0.2, -170.1)
+  R_-27000_-17342 Oakville Avenue · 270: cleared shrub at (-275.1, 0.0, -173.0)
+  R_-27000_-17342 Oakville Avenue · 270: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-27000_-17342 Oakville Avenue · 270: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_-17342 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-18180_-14678 Bevan Avenue · 182: cleared flowerbed_long at (-177.5, 0.2, -150.1)
+  R_-18180_-14678 Bevan Avenue · 182: OK ground 0.15 (±0.09), houses sagebrook/rosehip/primrose, 1 props cleared
+  R_-18180_-14678 Bevan Avenue · 182: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_-14678 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-14820_-14673 Bevan Avenue · 148: rosehip blocked by mailbox_post (Props)
+  R_-14820_-14673 Bevan Avenue · 148: cleared flowerbed_long at (-144.2, 0.2, -147.6)
+  R_-14820_-14673 Bevan Avenue · 148: cleared shrub at (-153.1, 0.0, -147.1)
+  R_-14820_-14673 Bevan Avenue · 148: cleared shrub at (-143.3, 0.0, -146.1)
+  R_-14820_-14673 Bevan Avenue · 148: OK ground 0.15 (±0.09), houses primrose/sagebrook, 3 props cleared
+  R_-14820_-14673 Bevan Avenue · 148: garden gate 1.9 m wide cut in 1 chunk meshes (108 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_-14673 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-27000_-14639 Bevan Avenue · 270: cleared flowerbed_long at (-274.3, 0.2, -147.3)
+  R_-27000_-14639 Bevan Avenue · 270: cleared furn_garden_bench at (-274.3, 0.2, -149.1)
+  R_-27000_-14639 Bevan Avenue · 270: cleared shrub at (-264.6, 0.0, -146.8)
+  R_-27000_-14639 Bevan Avenue · 270: OK ground 0.15 (±0.08), houses primrose/rosehip/sagebrook, 3 props cleared
+  R_-27000_-14639 Bevan Avenue · 270: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_-14639 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-36212_-14636 Bevan Avenue · 362: cleared flowerbed_long at (-357.6, 0.2, -147.3)
+  R_-36212_-14636 Bevan Avenue · 362: cleared flowerbed_long at (-366.6, 0.2, -147.3)
+  R_-36212_-14636 Bevan Avenue · 362: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-36212_-14636 Bevan Avenue · 362: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_-14636 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-34235_-14632 Bevan Avenue · 342: cleared flowerbed_long at (-337.6, 0.2, -146.7)
+  R_-34235_-14632 Bevan Avenue · 342: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-34235_-14632 Bevan Avenue · 342: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_-14632 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-21820_-14602 Bevan Avenue · 218: cleared flowerbed_long at (-222.9, 0.2, -146.9)
+  R_-21820_-14602 Bevan Avenue · 218: cleared flowerbed_long at (-213.5, 0.2, -146.9)
+  R_-21820_-14602 Bevan Avenue · 218: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-21820_-14602 Bevan Avenue · 218: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_-14602 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-25180_-14576 Bevan Avenue · 252: sagebrook blocked by Buildings_-3_-2 (Sidney_-3_-2)
+  R_-25180_-14576 Bevan Avenue · 252: rosehip blocked by Buildings_-3_-2 (Sidney_-3_-2)
+  R_-25180_-14576 Bevan Avenue · 252: cleared flowerbed_long at (-247.7, 0.2, -149.1)
+  R_-25180_-14576 Bevan Avenue · 252: cleared garden_tree at (-247.3, 0.2, -148.0)
+  R_-25180_-14576 Bevan Avenue · 252: OK ground 0.15 (±0.08), houses primrose, 2 props cleared
+  R_-25180_-14576 Bevan Avenue · 252: garden gate 1.9 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_-14576 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-11180_-14523 Bevan Avenue · 112: cleared flowerbed_long at (-116.3, 0.2, -148.5)
+  R_-11180_-14523 Bevan Avenue · 112: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-11180_-14523 Bevan Avenue · 112: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-11180_-14523 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-28820_-14499 Bevan Avenue · 288: cleared flowerbed_long at (-284.0, 0.2, -145.9)
+  R_-28820_-14499 Bevan Avenue · 288: cleared flowerbed_long at (-292.4, 0.2, -145.9)
+  R_-28820_-14499 Bevan Avenue · 288: cleared shrub at (-282.8, 0.0, -144.4)
+  R_-28820_-14499 Bevan Avenue · 288: cleared shrub at (-293.6, 0.0, -144.4)
+  R_-28820_-14499 Bevan Avenue · 288: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 4 props cleared
+  R_-28820_-14499 Bevan Avenue · 288: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_-14499 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-7792_-14475 Bevan Avenue · 78: sagebrook blocked by Buildings_-1_-2 (Sidney_-1_-2)
+  R_-7792_-14475 Bevan Avenue · 78: rosehip blocked by Buildings_-1_-2 (Sidney_-1_-2)
+  R_-7792_-14475 Bevan Avenue · 78: cleared flowerbed_long at (-73.8, 0.2, -148.0)
+  R_-7792_-14475 Bevan Avenue · 78: cleared flowerbed_long at (-82.0, 0.2, -145.6)
+  R_-7792_-14475 Bevan Avenue · 78: OK ground 0.15 (±0.08), houses primrose, 2 props cleared
+  R_-7792_-14475 Bevan Avenue · 78: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7792_-14475 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-20000_-14465 Bevan Avenue · 200: cleared flowerbed_long at (-195.3, 0.2, -145.5)
+  R_-20000_-14465 Bevan Avenue · 200: cleared flowerbed_long at (-204.7, 0.2, -145.5)
+  R_-20000_-14465 Bevan Avenue · 200: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-20000_-14465 Bevan Avenue · 200: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_-14465 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-13000_-14434 Bevan Avenue · 130: cleared flowerbed_long at (-134.6, 0.2, -147.6)
+  R_-13000_-14434 Bevan Avenue · 130: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-13000_-14434 Bevan Avenue · 130: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_-14434 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-32258_-14433 Bevan Avenue · 323: sagebrook blocked by Buildings_-3_-2 (Sidney_-3_-2)
+  R_-32258_-14433 Bevan Avenue · 323: rosehip blocked by Buildings_-3_-2 (Sidney_-3_-2)
+  R_-32258_-14433 Bevan Avenue · 323: cleared flowerbed_long at (-318.5, 0.2, -145.2)
+  R_-32258_-14433 Bevan Avenue · 323: cleared flowerbed_long at (-326.7, 0.2, -145.2)
+  R_-32258_-14433 Bevan Avenue · 323: OK ground 0.15 (±0.08), houses primrose, 2 props cleared
+  R_-32258_-14433 Bevan Avenue · 323: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_-14433 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-36760_-13000 Fifth Street · 130: OK ground 0.15 (±0.17), houses sagebrook/rosehip/primrose
+  R_-36760_-13000 Fifth Street · 130: garden gate 2.6 m wide cut in 1 chunk meshes (34 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36760_-13000 interior at y -54 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_-12900 Second Street · 129: note: 23 pavement cells inside the lot edge
+  R_-17640_-12900 Second Street · 129: OK ground 0.15 (±0.02), houses rosehip/primrose/sagebrook
+  R_-17640_-12900 Second Street · 129: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-17640_-12900 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-15310_-12800 Second Street · 128: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-15310_-12800 Second Street · 128: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-15310_-12800 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-31640_-12700 Fourth Street · 127: note: 23 pavement cells inside the lot edge
+  R_-31640_-12700 Fourth Street · 127: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-31640_-12700 Fourth Street · 127: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-31640_-12700 interior at y -54 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-10640_-12600 First Street · 126: note: 24 pavement cells inside the lot edge
+  R_-10640_-12600 First Street · 126: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-10640_-12600 First Street · 126: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-10640_-12600 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-24640_-11800 Third Street · 118: note: 25 pavement cells inside the lot edge
+  R_-24640_-11800 Third Street · 118: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-24640_-11800 Third Street · 118: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-24640_-11800 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-22310_-11800 Third Street · 118: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-22310_-11800 Third Street · 118: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-22310_-11800 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-8310_-11800 First Street · 118: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-8310_-11800 First Street · 118: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-8310_-11800 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-36760_-11652 Fifth Street · 117: OK ground 0.15 (±0.00), houses sagebrook/rosehip/primrose
+  R_-36760_-11652 Fifth Street · 117: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36760_-11652 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-29310_-11600 Fourth Street · 116: OK ground 0.15 (±0.00), houses primrose/rosehip/sagebrook
+  R_-29310_-11600 Fourth Street · 116: garden gate 2.6 m wide cut in 1 chunk meshes (32 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29310_-11600 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_-11483 Second Street · 115: note: 23 pavement cells inside the lot edge
+  R_-17640_-11483 Second Street · 115: DROPPED: home door of hazel is on the lot ((-174.9, 0.2, -114.8))
+  R_-31640_-11190 Fourth Street · 112: note: 23 pavement cells inside the lot edge
+  R_-31640_-11190 Fourth Street · 112: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-31640_-11190 Fourth Street · 112: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-31640_-11190 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-18180_-9561 Bevan Avenue · 182: cleared flowerbed_long at (-177.4, 0.2, -94.7)
+  R_-18180_-9561 Bevan Avenue · 182: cleared flowerbed_long at (-186.2, 0.2, -92.3)
+  R_-18180_-9561 Bevan Avenue · 182: OK ground 0.15 (±0.09), houses primrose/rosehip/sagebrook, 2 props cleared
+  R_-18180_-9561 Bevan Avenue · 182: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_-9561 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-14820_-9548 Bevan Avenue · 148: cleared flowerbed_long at (-152.5, 0.2, -94.6)
+  R_-14820_-9548 Bevan Avenue · 148: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-14820_-9548 Bevan Avenue · 148: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_-9548 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-6550_-9540 Bevan Avenue · 66: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-6550_-9540 Bevan Avenue · 66: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-6550_-9540 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-34235_-9539 Bevan Avenue · 342: cleared flowerbed_long at (-347.0, 0.2, -94.0)
+  R_-34235_-9539 Bevan Avenue · 342: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-34235_-9539 Bevan Avenue · 342: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_-9539 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-27000_-9537 Bevan Avenue · 270: cleared flowerbed_long at (-265.8, 0.2, -94.5)
+  R_-27000_-9537 Bevan Avenue · 270: cleared flowerbed_long at (-274.2, 0.2, -92.1)
+  R_-27000_-9537 Bevan Avenue · 270: OK ground 0.15 (±0.09), houses primrose/rosehip/sagebrook, 2 props cleared
+  R_-27000_-9537 Bevan Avenue · 270: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_-9537 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-13000_-9528 Bevan Avenue · 130: cleared flowerbed_long at (-125.9, 0.2, -93.9)
+  R_-13000_-9528 Bevan Avenue · 130: cleared flowerbed_long at (-134.1, 0.2, -93.9)
+  R_-13000_-9528 Bevan Avenue · 130: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-13000_-9528 Bevan Avenue · 130: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_-9528 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-36212_-9506 Bevan Avenue · 362: cleared flowerbed_long at (-357.6, 0.2, -94.2)
+  R_-36212_-9506 Bevan Avenue · 362: cleared flowerbed_long at (-366.6, 0.2, -94.2)
+  R_-36212_-9506 Bevan Avenue · 362: OK ground 0.15 (±0.08), houses sagebrook/rosehip/primrose, 2 props cleared
+  R_-36212_-9506 Bevan Avenue · 362: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_-9506 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-25180_-9495 Bevan Avenue · 252: sagebrook blocked by Buildings_-3_-1 (Sidney_-3_-1)
+  R_-25180_-9495 Bevan Avenue · 252: rosehip blocked by Buildings_-3_-1 (Sidney_-3_-1)
+  R_-25180_-9495 Bevan Avenue · 252: cleared flowerbed_long at (-247.7, 0.2, -94.0)
+  R_-25180_-9495 Bevan Avenue · 252: cleared flowerbed_long at (-255.9, 0.2, -94.0)
+  R_-25180_-9495 Bevan Avenue · 252: OK ground 0.15 (±0.08), houses primrose, 2 props cleared
+  R_-25180_-9495 Bevan Avenue · 252: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_-9495 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-7792_-9491 Bevan Avenue · 78: cleared flowerbed_long at (-82.1, 0.2, -94.0)
+  R_-7792_-9491 Bevan Avenue · 78: cleared shrub at (-83.2, 0.0, -95.5)
+  R_-7792_-9491 Bevan Avenue · 78: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-7792_-9491 Bevan Avenue · 78: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7792_-9491 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-20000_-9486 Bevan Avenue · 200: sagebrook blocked by Buildings_-2_-1 (Sidney_-2_-1)
+  R_-20000_-9486 Bevan Avenue · 200: rosehip blocked by Buildings_-2_-1 (Sidney_-2_-1)
+  R_-20000_-9486 Bevan Avenue · 200: cleared flowerbed_long at (-195.9, 0.2, -91.6)
+  R_-20000_-9486 Bevan Avenue · 200: cleared flowerbed_long at (-204.1, 0.2, -94.0)
+  R_-20000_-9486 Bevan Avenue · 200: OK ground 0.15 (±0.09), houses primrose, 2 props cleared
+  R_-20000_-9486 Bevan Avenue · 200: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_-9486 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-32258_-9415 Bevan Avenue · 323: cleared flowerbed_long at (-327.0, 0.2, -93.3)
+  R_-32258_-9415 Bevan Avenue · 323: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-32258_-9415 Bevan Avenue · 323: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_-9415 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-21820_-9384 Bevan Avenue · 218: cleared flowerbed_long at (-213.6, 0.2, -92.9)
+  R_-21820_-9384 Bevan Avenue · 218: OK ground 0.15 (±0.09), houses primrose/rosehip/sagebrook, 1 props cleared
+  R_-21820_-9384 Bevan Avenue · 218: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_-9384 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-28820_-9378 Bevan Avenue · 288: cleared flowerbed_long at (-284.1, 0.2, -90.5)
+  R_-28820_-9378 Bevan Avenue · 288: cleared flowerbed_long at (-292.3, 0.2, -92.9)
+  R_-28820_-9378 Bevan Avenue · 288: cleared shrub at (-283.1, 0.0, -93.4)
+  R_-28820_-9378 Bevan Avenue · 288: OK ground 0.15 (±0.08), houses primrose/rosehip/sagebrook, 3 props cleared
+  R_-28820_-9378 Bevan Avenue · 288: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_-9378 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-21820_9330 Sidney Avenue · 218: cleared flowerbed_long at (-222.2, 0.2, 90.0)
+  R_-21820_9330 Sidney Avenue · 218: cleared flowerbed_long at (-214.2, 0.2, 92.9)
+  R_-21820_9330 Sidney Avenue · 218: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-21820_9330 Sidney Avenue · 218: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_9330 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-14820_9334 Sidney Avenue · 148: rosehip blocked by mailbox_post (Props)
+  R_-14820_9334 Sidney Avenue · 148: cleared flowerbed_long at (-143.7, 0.2, 92.4)
+  R_-14820_9334 Sidney Avenue · 148: cleared flowerbed_long at (-152.7, 0.2, 92.4)
+  R_-14820_9334 Sidney Avenue · 148: OK ground 0.15 (±0.08), houses primrose/sagebrook, 2 props cleared
+  R_-14820_9334 Sidney Avenue · 148: garden gate 1.9 m wide cut in 1 chunk meshes (116 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_9334 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-28820_9341 Sidney Avenue · 288: sagebrook blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-28820_9341 Sidney Avenue · 288: rosehip blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-28820_9341 Sidney Avenue · 288: cleared flowerbed_long at (-284.1, 0.2, 92.5)
+  R_-28820_9341 Sidney Avenue · 288: cleared flowerbed_long at (-292.3, 0.2, 92.5)
+  R_-28820_9341 Sidney Avenue · 288: cleared shrub at (-293.2, 0.0, 94.0)
+  R_-28820_9341 Sidney Avenue · 288: OK ground 0.15 (±0.08), houses primrose, 3 props cleared
+  R_-28820_9341 Sidney Avenue · 288: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_9341 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-20000_9363 Sidney Avenue · 200: cleared flowerbed_long at (-195.1, 0.2, 92.7)
+  R_-20000_9363 Sidney Avenue · 200: cleared flowerbed_long at (-204.4, 0.2, 92.7)
+  R_-20000_9363 Sidney Avenue · 200: cleared furn_garden_bench at (-197.7, 0.2, 90.8)
+  R_-20000_9363 Sidney Avenue · 200: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-20000_9363 Sidney Avenue · 200: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_9363 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-27000_9371 Sidney Avenue · 270: sagebrook blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-27000_9371 Sidney Avenue · 270: rosehip blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-27000_9371 Sidney Avenue · 270: cleared shrub at (-275.0, 0.0, 93.3)
+  R_-27000_9371 Sidney Avenue · 270: OK ground 0.15 (±0.09), houses primrose, 1 props cleared
+  R_-27000_9371 Sidney Avenue · 270: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_9371 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-11180_9380 Sidney Avenue · 112: cleared flowerbed_long at (-107.5, 0.2, 92.9)
+  R_-11180_9380 Sidney Avenue · 112: cleared flowerbed_long at (-116.1, 0.2, 92.9)
+  R_-11180_9380 Sidney Avenue · 112: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-11180_9380 Sidney Avenue · 112: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-11180_9380 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-7842_9402 Sidney Avenue · 78: cleared flowerbed_long at (-74.3, 0.2, 93.6)
+  R_-7842_9402 Sidney Avenue · 78: cleared flowerbed_long at (-82.5, 0.2, 93.6)
+  R_-7842_9402 Sidney Avenue · 78: cleared garden_tree at (-83.9, 0.2, 90.9)
+  R_-7842_9402 Sidney Avenue · 78: cleared shrub at (-83.6, 0.0, 94.6)
+  R_-7842_9402 Sidney Avenue · 78: cleared shrub at (-73.3, 0.0, 94.6)
+  R_-7842_9402 Sidney Avenue · 78: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 5 props cleared
+  R_-7842_9402 Sidney Avenue · 78: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7842_9402 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-34235_9429 Sidney Avenue · 342: sagebrook blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-34235_9429 Sidney Avenue · 342: rosehip blocked by Buildings_-3_0 (Sidney_-3_0)
+  R_-34235_9429 Sidney Avenue · 342: cleared garden_tree at (-337.6, 0.2, 91.0)
+  R_-34235_9429 Sidney Avenue · 342: cleared flowerbed_long at (-346.4, 0.2, 93.4)
+  R_-34235_9429 Sidney Avenue · 342: OK ground 0.15 (±0.08), houses primrose, 2 props cleared
+  R_-34235_9429 Sidney Avenue · 342: garden gate 1.9 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_9429 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-13000_9441 Sidney Avenue · 130: cleared flowerbed_long at (-125.8, 0.2, 91.1)
+  R_-13000_9441 Sidney Avenue · 130: cleared flowerbed_long at (-134.2, 0.2, 93.5)
+  R_-13000_9441 Sidney Avenue · 130: cleared shrub at (-124.6, 0.0, 94.0)
+  R_-13000_9441 Sidney Avenue · 130: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-13000_9441 Sidney Avenue · 130: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_9441 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-6065_9474 Sidney Avenue · 61: cleared flowerbed_long at (-56.0, 0.2, 93.8)
+  R_-6065_9474 Sidney Avenue · 61: cleared flowerbed_long at (-65.3, 0.2, 93.8)
+  R_-6065_9474 Sidney Avenue · 61: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-6065_9474 Sidney Avenue · 61: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-6065_9474 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-18180_9491 Sidney Avenue · 182: cleared flowerbed_long at (-186.4, 0.2, 94.0)
+  R_-18180_9491 Sidney Avenue · 182: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-18180_9491 Sidney Avenue · 182: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_9491 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-25180_9510 Sidney Avenue · 252: cleared flowerbed_long at (-247.5, 0.2, 94.2)
+  R_-25180_9510 Sidney Avenue · 252: cleared flowerbed_long at (-256.1, 0.2, 91.8)
+  R_-25180_9510 Sidney Avenue · 252: cleared shrub at (-257.2, 0.0, 94.7)
+  R_-25180_9510 Sidney Avenue · 252: OK ground 0.15 (±0.09), houses sagebrook/rosehip/primrose, 3 props cleared
+  R_-25180_9510 Sidney Avenue · 252: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_9510 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-32258_9523 Sidney Avenue · 323: cleared flowerbed_long at (-327.3, 0.2, 94.3)
+  R_-32258_9523 Sidney Avenue · 323: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-32258_9523 Sidney Avenue · 323: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_9523 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-36212_9542 Sidney Avenue · 362: sagebrook blocked by Buildings_-4_0 (Sidney_-4_0)
+  R_-36212_9542 Sidney Avenue · 362: rosehip blocked by Buildings_-4_0 (Sidney_-4_0)
+  R_-36212_9542 Sidney Avenue · 362: cleared flowerbed_long at (-358.1, 0.2, 94.5)
+  R_-36212_9542 Sidney Avenue · 362: cleared flowerbed_long at (-366.2, 0.2, 94.5)
+  R_-36212_9542 Sidney Avenue · 362: cleared shrub at (-367.1, 0.0, 96.0)
+  R_-36212_9542 Sidney Avenue · 362: cleared shrub at (-357.1, 0.0, 96.0)
+  R_-36212_9542 Sidney Avenue · 362: OK ground 0.15 (±0.09), houses primrose, 4 props cleared
+  R_-36212_9542 Sidney Avenue · 362: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_9542 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-10640_11000 First Street · 110: DROPPED: no ground at (-111.2, 0.2, 106.0)
+  R_-29310_11100 Fourth Street · 111: OK ground 0.15 (±0.17), houses primrose/sagebrook/rosehip
+  R_-29310_11100 Fourth Street · 111: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29310_11100 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-24640_11100 Third Street · 111: DROPPED: no ground at (-255.6, 0.2, 107.2)
+  R_-15310_11100 Second Street · 111: OK ground 0.15 (±0.17), houses primrose/sagebrook/rosehip
+  R_-15310_11100 Second Street · 111: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-15310_11100 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-31640_11400 Fourth Street · 114: note: 24 pavement cells inside the lot edge
+  R_-31640_11400 Fourth Street · 114: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-31640_11400 Fourth Street · 114: garden gate 2.6 m wide cut in 1 chunk meshes (32 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-31640_11400 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-22310_12100 Third Street · 121: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-22310_12100 Third Street · 121: garden gate 2.6 m wide cut in 2 chunk meshes (84 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-22310_12100 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-8310_12100 First Street · 121: OK ground 0.15 (±0.00), houses sagebrook/rosehip/primrose
+  R_-8310_12100 First Street · 121: garden gate 2.6 m wide cut in 2 chunk meshes (84 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-8310_12100 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-36760_12300 Fifth Street · 123: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-36760_12300 Fifth Street · 123: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36760_12300 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_12300 Second Street · 123: note: 23 pavement cells inside the lot edge
+  R_-17640_12300 Second Street · 123: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-17640_12300 Second Street · 123: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-17640_12300 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-29310_12380 Fourth Street · 124: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-29310_12380 Fourth Street · 124: garden gate 2.6 m wide cut in 1 chunk meshes (34 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29310_12380 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-15310_12430 Second Street · 124: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-15310_12430 Second Street · 124: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-15310_12430 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-36212_14435 Sidney Avenue · 362: cleared flowerbed_long at (-357.8, 0.2, 145.3)
+  R_-36212_14435 Sidney Avenue · 362: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-36212_14435 Sidney Avenue · 362: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_14435 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-28820_14439 Sidney Avenue · 288: cleared flowerbed_long at (-292.8, 0.2, 145.3)
+  R_-28820_14439 Sidney Avenue · 288: cleared flowerbed_long at (-283.6, 0.2, 145.3)
+  R_-28820_14439 Sidney Avenue · 288: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-28820_14439 Sidney Avenue · 288: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_14439 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-25180_14441 Sidney Avenue · 252: cleared flowerbed_long at (-247.6, 0.2, 147.7)
+  R_-25180_14441 Sidney Avenue · 252: cleared flowerbed_long at (-256.0, 0.2, 145.3)
+  R_-25180_14441 Sidney Avenue · 252: cleared shrub at (-246.5, 0.0, 144.8)
+  R_-25180_14441 Sidney Avenue · 252: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-25180_14441 Sidney Avenue · 252: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_14441 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-32258_14465 Sidney Avenue · 323: sagebrook blocked by Buildings_-3_1 (Sidney_-3_1)
+  R_-32258_14465 Sidney Avenue · 323: rosehip blocked by Buildings_-3_1 (Sidney_-3_1)
+  R_-32258_14465 Sidney Avenue · 323: cleared flowerbed_long at (-326.6, 0.2, 148.0)
+  R_-32258_14465 Sidney Avenue · 323: cleared shrub at (-327.6, 0.0, 145.1)
+  R_-32258_14465 Sidney Avenue · 323: cleared shrub at (-317.6, 0.0, 145.1)
+  R_-32258_14465 Sidney Avenue · 323: OK ground 0.15 (±0.09), houses primrose, 3 props cleared
+  R_-32258_14465 Sidney Avenue · 323: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_14465 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-18180_14502 Sidney Avenue · 182: cleared flowerbed_long at (-177.6, 0.2, 145.9)
+  R_-18180_14502 Sidney Avenue · 182: cleared shrub at (-187.1, 0.0, 145.4)
+  R_-18180_14502 Sidney Avenue · 182: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-18180_14502 Sidney Avenue · 182: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_14502 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-27000_14516 Sidney Avenue · 270: cleared flowerbed_long at (-265.4, 0.2, 146.1)
+  R_-27000_14516 Sidney Avenue · 270: cleared flowerbed_long at (-274.6, 0.2, 146.1)
+  R_-27000_14516 Sidney Avenue · 270: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-27000_14516 Sidney Avenue · 270: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_14516 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-21820_14528 Sidney Avenue · 218: cleared flowerbed_long at (-214.2, 0.2, 146.2)
+  R_-21820_14528 Sidney Avenue · 218: cleared shrub at (-223.2, 0.0, 145.7)
+  R_-21820_14528 Sidney Avenue · 218: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-21820_14528 Sidney Avenue · 218: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_14528 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-20000_14543 Sidney Avenue · 200: cleared flowerbed_long at (-204.3, 0.2, 146.3)
+  R_-20000_14543 Sidney Avenue · 200: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-20000_14543 Sidney Avenue · 200: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_14543 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-11180_14569 Sidney Avenue · 112: cleared flowerbed_long at (-116.5, 0.2, 147.1)
+  R_-11180_14569 Sidney Avenue · 112: cleared flowerbed_long at (-107.1, 0.2, 147.1)
+  R_-11180_14569 Sidney Avenue · 112: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-11180_14569 Sidney Avenue · 112: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-11180_14569 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-13000_14592 Sidney Avenue · 130: cleared flowerbed_long at (-134.0, 0.2, 149.2)
+  R_-13000_14592 Sidney Avenue · 130: cleared flowerbed_long at (-126.0, 0.2, 146.8)
+  R_-13000_14592 Sidney Avenue · 130: cleared shrub at (-135.0, 0.0, 146.3)
+  R_-13000_14592 Sidney Avenue · 130: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-13000_14592 Sidney Avenue · 130: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_14592 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-7842_14623 Sidney Avenue · 78: cleared flowerbed_long at (-83.1, 0.2, 147.1)
+  R_-7842_14623 Sidney Avenue · 78: cleared flowerbed_long at (-73.7, 0.2, 147.1)
+  R_-7842_14623 Sidney Avenue · 78: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-7842_14623 Sidney Avenue · 78: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7842_14623 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-6065_14632 Sidney Avenue · 61: sagebrook blocked by Buildings_-1_1 (Sidney_-1_1)
+  R_-6065_14632 Sidney Avenue · 61: rosehip blocked by Buildings_-1_1 (Sidney_-1_1)
+  R_-6065_14632 Sidney Avenue · 61: cleared flowerbed_long at (-64.7, 0.2, 147.2)
+  R_-6065_14632 Sidney Avenue · 61: cleared shrub at (-65.7, 0.0, 145.7)
+  R_-6065_14632 Sidney Avenue · 61: cleared shrub at (-55.6, 0.0, 146.7)
+  R_-6065_14632 Sidney Avenue · 61: OK ground 0.15 (±0.08), houses primrose, 3 props cleared
+  R_-6065_14632 Sidney Avenue · 61: garden gate 1.9 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-6065_14632 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-14820_14648 Sidney Avenue · 148: sagebrook blocked by Buildings_-2_1 (Sidney_-2_1)
+  R_-14820_14648 Sidney Avenue · 148: cleared flowerbed_long at (-144.0, 0.2, 149.8)
+  R_-14820_14648 Sidney Avenue · 148: cleared shrub at (-153.4, 0.0, 146.9)
+  R_-14820_14648 Sidney Avenue · 148: cleared shrub at (-143.0, 0.0, 146.9)
+  R_-14820_14648 Sidney Avenue · 148: OK ground 0.15 (±0.09), houses primrose/rosehip, 3 props cleared
+  R_-14820_14648 Sidney Avenue · 148: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_14648 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-34235_14668 Sidney Avenue · 342: cleared flowerbed_long at (-338.2, 0.2, 150.0)
+  R_-34235_14668 Sidney Avenue · 342: cleared shrub at (-337.1, 0.0, 147.1)
+  R_-34235_14668 Sidney Avenue · 342: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-34235_14668 Sidney Avenue · 342: garden gate 2.6 m wide cut in 1 chunk meshes (140 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_14668 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-14820_17397 Mount Baker Avenue · 148: cleared flowerbed_long at (-143.1, 0.2, 172.9)
+  R_-14820_17397 Mount Baker Avenue · 148: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-14820_17397 Mount Baker Avenue · 148: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-14820_17397 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-21820_17401 Mount Baker Avenue · 218: cleared flowerbed_long at (-222.4, 0.2, 170.7)
+  R_-21820_17401 Mount Baker Avenue · 218: cleared flowerbed_long at (-214.0, 0.2, 173.1)
+  R_-21820_17401 Mount Baker Avenue · 218: cleared shrub at (-212.9, 0.0, 174.6)
+  R_-21820_17401 Mount Baker Avenue · 218: cleared shrub at (-223.5, 0.0, 173.6)
+  R_-21820_17401 Mount Baker Avenue · 218: OK ground 0.15 (±0.08), houses primrose/rosehip/sagebrook, 4 props cleared
+  R_-21820_17401 Mount Baker Avenue · 218: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-21820_17401 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-34235_17425 Mount Baker Avenue · 342: cleared flowerbed_long at (-338.3, 0.2, 173.3)
+  R_-34235_17425 Mount Baker Avenue · 342: cleared flowerbed_long at (-346.4, 0.2, 173.3)
+  R_-34235_17425 Mount Baker Avenue · 342: cleared shrub at (-337.4, 0.0, 174.8)
+  R_-34235_17425 Mount Baker Avenue · 342: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-34235_17425 Mount Baker Avenue · 342: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-34235_17425 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-20000_17452 Mount Baker Avenue · 200: cleared flowerbed_long at (-204.5, 0.2, 173.6)
+  R_-20000_17452 Mount Baker Avenue · 200: cleared flowerbed_long at (-195.5, 0.2, 173.6)
+  R_-20000_17452 Mount Baker Avenue · 200: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-20000_17452 Mount Baker Avenue · 200: garden gate 2.6 m wide cut in 1 chunk meshes (2 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20000_17452 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-6082_17454 Mount Baker Avenue · 61: cleared flowerbed_long at (-56.7, 0.2, 171.2)
+  R_-6082_17454 Mount Baker Avenue · 61: cleared flowerbed_long at (-65.0, 0.2, 174.1)
+  R_-6082_17454 Mount Baker Avenue · 61: cleared shrub at (-55.7, 0.0, 174.1)
+  R_-6082_17454 Mount Baker Avenue · 61: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-6082_17454 Mount Baker Avenue · 61: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-6082_17454 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-28820_17461 Mount Baker Avenue · 288: cleared flowerbed_long at (-292.5, 0.2, 173.7)
+  R_-28820_17461 Mount Baker Avenue · 288: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-28820_17461 Mount Baker Avenue · 288: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-28820_17461 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-7848_17466 Mount Baker Avenue · 78: cleared flowerbed_long at (-73.8, 0.2, 171.4)
+  R_-7848_17466 Mount Baker Avenue · 78: cleared flowerbed_long at (-83.1, 0.2, 171.4)
+  R_-7848_17466 Mount Baker Avenue · 78: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-7848_17466 Mount Baker Avenue · 78: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-7848_17466 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-13000_17474 Mount Baker Avenue · 130: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip
+  R_-13000_17474 Mount Baker Avenue · 130: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13000_17474 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-18180_17496 Mount Baker Avenue · 182: cleared flowerbed_long at (-177.7, 0.2, 174.1)
+  R_-18180_17496 Mount Baker Avenue · 182: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-18180_17496 Mount Baker Avenue · 182: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18180_17496 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-25180_17511 Mount Baker Avenue · 252: cleared flowerbed_long at (-247.6, 0.2, 174.2)
+  R_-25180_17511 Mount Baker Avenue · 252: cleared flowerbed_long at (-256.0, 0.2, 174.2)
+  R_-25180_17511 Mount Baker Avenue · 252: cleared shrub at (-257.0, 0.0, 175.7)
+  R_-25180_17511 Mount Baker Avenue · 252: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-25180_17511 Mount Baker Avenue · 252: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25180_17511 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-27000_17547 Mount Baker Avenue · 270: cleared flowerbed_long at (-265.9, 0.2, 172.2)
+  R_-27000_17547 Mount Baker Avenue · 270: cleared flowerbed_long at (-274.1, 0.2, 172.2)
+  R_-27000_17547 Mount Baker Avenue · 270: cleared shrub at (-275.1, 0.0, 175.1)
+  R_-27000_17547 Mount Baker Avenue · 270: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 3 props cleared
+  R_-27000_17547 Mount Baker Avenue · 270: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27000_17547 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-36212_17548 Mount Baker Avenue · 362: cleared flowerbed_long at (-366.8, 0.2, 172.2)
+  R_-36212_17548 Mount Baker Avenue · 362: cleared flowerbed_long at (-357.5, 0.2, 174.6)
+  R_-36212_17548 Mount Baker Avenue · 362: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip, 2 props cleared
+  R_-36212_17548 Mount Baker Avenue · 362: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36212_17548 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-11180_17549 Mount Baker Avenue · 112: cleared flowerbed_long at (-107.4, 0.2, 174.6)
+  R_-11180_17549 Mount Baker Avenue · 112: OK ground 0.15 (±0.08), houses primrose/sagebrook/rosehip, 1 props cleared
+  R_-11180_17549 Mount Baker Avenue · 112: garden gate 2.6 m wide cut in 1 chunk meshes (4 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-11180_17549 interior at y -46 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-32258_17568 Mount Baker Avenue · 323: cleared flowerbed_long at (-318.5, 0.2, 174.8)
+  R_-32258_17568 Mount Baker Avenue · 323: cleared flowerbed_long at (-326.7, 0.2, 174.8)
+  R_-32258_17568 Mount Baker Avenue · 323: cleared shrub at (-327.7, 0.0, 176.3)
+  R_-32258_17568 Mount Baker Avenue · 323: OK ground 0.15 (±0.08), houses sagebrook/rosehip/primrose, 3 props cleared
+  R_-32258_17568 Mount Baker Avenue · 323: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-32258_17568 interior at y -54 (frame yaw 0), 16 wall and 4 ceiling renderers
+  R_-22310_18950 Third Street · 190: OK ground 0.15 (±0.07), houses primrose/rosehip/sagebrook
+  R_-22310_18950 Third Street · 190: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-22310_18950 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-15310_19000 Second Street · 190: DROPPED: no ground at (-154.9, 0.2, 186.0)
+  R_-8310_19100 First Street · 191: sagebrook blocked by Buildings_-1_1 (Sidney_-1_1)
+  R_-8310_19100 First Street · 191: rosehip blocked by Buildings_-1_1 (Sidney_-1_1)
+  R_-8310_19100 First Street · 191: OK ground 0.15 (±0.00), houses primrose
+  R_-8310_19100 First Street · 191: garden gate 1.9 m wide cut in 1 chunk meshes (22 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-8310_19100 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-17640_19200 Second Street · 192: note: 24 pavement cells inside the lot edge
+  R_-17640_19200 Second Street · 192: OK ground 0.15 (±0.02), houses primrose/rosehip/sagebrook
+  R_-17640_19200 Second Street · 192: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-17640_19200 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-31640_19300 Fourth Street · 193: note: 23 pavement cells inside the lot edge
+  R_-31640_19300 Fourth Street · 193: OK ground 0.15 (±0.02), houses sagebrook/rosehip/primrose
+  R_-31640_19300 Fourth Street · 193: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-31640_19300 interior at y -46 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-36760_19350 Fifth Street · 194: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-36760_19350 Fifth Street · 194: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36760_19350 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-29310_19400 Fourth Street · 194: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-29310_19400 Fourth Street · 194: garden gate 2.6 m wide cut in 1 chunk meshes (34 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29310_19400 interior at y -38 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-24640_19400 Third Street · 194: note: 24 pavement cells inside the lot edge
+  R_-24640_19400 Third Street · 194: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-24640_19400 Third Street · 194: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-24640_19400 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-10640_19400 First Street · 194: note: 25 pavement cells inside the lot edge
+  R_-10640_19400 First Street · 194: OK ground 0.15 (±0.02), houses primrose/sagebrook/rosehip
+  R_-10640_19400 First Street · 194: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-10640_19400 interior at y -38 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-4390_19700 Seaport Place · 197: note: 552 pavement cells inside the lot edge
+  R_-4390_19700 Seaport Place · 197: OK ground 0.18 (±0.02), houses sagebrook/rosehip/primrose
+  R_-4390_19700 Seaport Place · 197: garden gate 2.6 m wide cut in 0 chunk meshes (0 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-4390_19700 interior at y -54 (frame yaw 270), 16 wall and 4 ceiling renderers
+  R_-15310_20307 Second Street · 203: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-15310_20307 Second Street · 203: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-15310_20307 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-8310_20447 First Street · 204: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-8310_20447 First Street · 204: garden gate 2.6 m wide cut in 1 chunk meshes (31 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-8310_20447 interior at y -46 (frame yaw 90), 16 wall and 4 ceiling renderers
+  R_-36500_21060 Mount Baker Avenue · 365: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-36500_21060 Mount Baker Avenue · 365: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-36500_21060 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-35250_21060 Mount Baker Avenue · 352: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-35250_21060 Mount Baker Avenue · 352: garden gate 2.6 m wide cut in 2 chunk meshes (91 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-35250_21060 interior at y -38 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-33950_21060 Mount Baker Avenue · 340: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-33950_21060 Mount Baker Avenue · 340: garden gate 2.6 m wide cut in 1 chunk meshes (31 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-33950_21060 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-29000_21060 Mount Baker Avenue · 290: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-29000_21060 Mount Baker Avenue · 290: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-29000_21060 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-27700_21060 Mount Baker Avenue · 277: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-27700_21060 Mount Baker Avenue · 277: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-27700_21060 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-25450_21060 Mount Baker Avenue · 254: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-25450_21060 Mount Baker Avenue · 254: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-25450_21060 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-20200_21060 Mount Baker Avenue · 202: OK ground 0.15 (±0.00), houses primrose/rosehip/sagebrook
+  R_-20200_21060 Mount Baker Avenue · 202: garden gate 2.6 m wide cut in 1 chunk meshes (24 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-20200_21060 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-18950_21060 Mount Baker Avenue · 190: OK ground 0.15 (±0.00), houses primrose/rosehip/sagebrook
+  R_-18950_21060 Mount Baker Avenue · 190: garden gate 2.6 m wide cut in 1 chunk meshes (91 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-18950_21060 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-13300_21060 Mount Baker Avenue · 133: OK ground 0.15 (±0.00), houses primrose/sagebrook/rosehip
+  R_-13300_21060 Mount Baker Avenue · 133: garden gate 2.6 m wide cut in 1 chunk meshes (34 triangles), 0 fence boxes split; low white boundary installed separately
+  R_-13300_21060 interior at y -54 (frame yaw 180), 16 wall and 4 ceiling renderers
+  R_-6900_21060 reserved: overlaps another residential boundary
+  R_-5800_21060 reserved: overlaps another residential boundary
+installed 141 plots (P1, P3, P4, P5, P7, R_-35250_-20860, R_-33950_-20860, R_-20900_-20860, R_-19250_-20860, R_-13800_-20860, R_-12600_-20860, R_-6850_-20860, R_-5600_-20860, R_-29310_-20500, R_-17640_-20450, R_-10640_-20400, R_-24640_-19700, R_-31640_-19450, R_-8310_-19185, R_-17640_-19049, R_-7792_-17565, R_-28820_-17547, R_-25180_-17518, R_-11180_-17500, R_-18180_-17454, R_-34235_-17448, R_-14820_-17441, R_-20000_-17440, R_-13000_-17426, R_-32258_-17397, R_-36212_-17387, R_-21820_-17360, R_-27000_-17342, R_-18180_-14678, R_-14820_-14673, R_-27000_-14639, R_-36212_-14636, R_-34235_-14632, R_-21820_-14602, R_-25180_-14576, R_-11180_-14523, R_-28820_-14499, R_-7792_-14475, R_-20000_-14465, R_-13000_-14434, R_-32258_-14433, R_-36760_-13000, R_-17640_-12900, R_-15310_-12800, R_-31640_-12700, R_-10640_-12600, R_-24640_-11800, R_-22310_-11800, R_-8310_-11800, R_-36760_-11652, R_-29310_-11600, R_-31640_-11190, R_-18180_-9561, R_-14820_-9548, R_-6550_-9540, R_-34235_-9539, R_-27000_-9537, R_-13000_-9528, R_-36212_-9506, R_-25180_-9495, R_-7792_-9491, R_-20000_-9486, R_-32258_-9415, R_-21820_-9384, R_-28820_-9378, R_-21820_9330, R_-14820_9334, R_-28820_9341, R_-20000_9363, R_-27000_9371, R_-11180_9380, R_-7842_9402, R_-34235_9429, R_-13000_9441, R_-6065_9474, R_-18180_9491, R_-25180_9510, R_-32258_9523, R_-36212_9542, R_-29310_11100, R_-15310_11100, R_-31640_11400, R_-22310_12100, R_-8310_12100, R_-36760_12300, R_-17640_12300, R_-29310_12380, R_-15310_12430, R_-36212_14435, R_-28820_14439, R_-25180_14441, R_-32258_14465, R_-18180_14502, R_-27000_14516, R_-21820_14528, R_-20000_14543, R_-11180_14569, R_-13000_14592, R_-7842_14623, R_-6065_14632, R_-14820_14648, R_-34235_14668, R_-14820_17397, R_-21820_17401, R_-34235_17425, R_-20000_17452, R_-6082_17454, R_-28820_17461, R_-7848_17466, R_-13000_17474, R_-18180_17496, R_-25180_17511, R_-27000_17547, R_-36212_17548, R_-11180_17549, R_-32258_17568, R_-22310_18950, R_-8310_19100, R_-17640_19200, R_-31640_19300, R_-36760_19350, R_-29310_19400, R_-24640_19400, R_-10640_19400, R_-4390_19700, R_-15310_20307, R_-8310_20447, R_-36500_21060, R_-35250_21060, R_-33950_21060, R_-29000_21060, R_-27700_21060, R_-25450_21060, R_-20200_21060, R_-18950_21060, R_-13300_21060), 3 house types, 27 starter pieces
+ordinary homes with constrained footprints: 9; hidden until confirmation, then restored in their authored positions; named residences remain available

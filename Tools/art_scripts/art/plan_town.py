@@ -279,6 +279,15 @@ for x in STREETS.values():
     zs = sorted(AVENUES.values())
     for a, b in zip(zs[:-1], zs[1:]):
         edges.append([nid(x, a), nid(x, b)])
+# Keep stable node IDs while fitting turns to the existing street and buildings.
+# The marina's pedestrian forecourt starts at x=-53; the southeast apartment
+# projects into the former x=-40 turnaround. Neither needs a geometry rebuild.
+nodes['-40,160'] = [-55.0, 160]
+nodes['-40,-80'] = [-48.0, -80]
+# Western nodes were on the exact asphalt boundary; leave room for the body
+# corners beyond the centre path during a U-turn.
+for z in AVENUES.values():
+    nodes['%d,%d' % (round(AV_WEST), round(z))] = [AV_WEST + 2.0, z]
 traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.9, 'beaconLane': 2.6, 'roundabout': [-26.0, 0.0, 7.5]}
 
 # ---------------------------------------------------------------- taxi stands & places

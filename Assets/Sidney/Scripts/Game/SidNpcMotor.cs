@@ -336,6 +336,8 @@ namespace SidneyHarbor.Game
         public static bool Sampling;
         [System.NonSerialized] public Metrics metrics;
         Vector3 lastL, lastR, lastRoot; float minFootY = float.MaxValue, slideSum, walkDist, turnSlideSum, walkTime, turnTime; bool sampled;
+        /// <summary>Ground distance represented by the current planted-foot walking metrics.</summary>
+        public float SampledWalkDistance => walkDist;
         Vector3 ballL, ballR; bool ballKnown;        // the ball of each foot in its foot bone's space (the contact point that stays put)
         float relBackSum, animTime, fwdSlipSum;
         /// <summary>Walking off screen and far away at the faster errand pace (not something the player sees).</summary>
@@ -417,8 +419,8 @@ namespace SidneyHarbor.Game
             {
                 if (!m || !m.body) continue;
                 var x = m.metrics;
-                sb.AppendFormat("{0} cruise {1:0.00} m/s walk {2:0.00} net skate {13:0%} slide {3:0.000} m/s ({4:0%} incl. jitter) stride seen {12:0.00} turn-slide {5:0.000} clearance L {6:0.000} R {7:0.000} ground {8:+0.000;-0.000} frames w{9} t{10} s{11}",
-                    m.name, m.cruise, m.StrideWalk, x.footSlide, x.slideRatio, x.turnSlide, x.clearanceL, x.clearanceR, x.groundOffset, x.walkFrames, x.turnFrames, x.standFrames, x.strideObserved, x.netSlideRatio).AppendLine();
+                sb.AppendFormat("{0} cruise {1:0.00} m/s walk {2:0.00} net skate {13:0%} slide {3:0.000} m/s ({4:0%} incl. jitter) stride seen {12:0.00} turn-slide {5:0.000} clearance L {6:0.000} R {7:0.000} ground {8:+0.000;-0.000} frames w{9} t{10} s{11} measured distance {14:0.00} m",
+                    m.name, m.cruise, m.StrideWalk, x.footSlide, x.slideRatio, x.turnSlide, x.clearanceL, x.clearanceR, x.groundOffset, x.walkFrames, x.turnFrames, x.standFrames, x.strideObserved, x.netSlideRatio, m.SampledWalkDistance).AppendLine();
             }
             return sb.ToString();
         }

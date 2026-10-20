@@ -98,6 +98,8 @@ namespace SidneyHarbor.Game
             if (w) map.AddPin(w.homeDoor, SidUI.Coral, "Your cottage", 28, priority: 90);
             var house = SidHousing.I ? SidHousing.I.HouseStore : null;
             if (house) map.AddPin(house.DoorPosition, SidUI.Coral, "Your house", 28, priority: 91);
+            if (SidHousing.I) foreach (var plot in SidHousing.I.plots)
+                if (SidHousing.I.IsFree(plot.id)) map.AddPin(plot.World(0, 0), SidUI.Sage, "Available: " + plot.label, 18, priority: 40);
             if (SidVehicle.Player) map.AddPin(SidVehicle.Player.transform.position, SidUI.Hex("#5E8A58"), "Your car", 25, priority: 85,
                 follow: () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null);
             map.AddPin(Vector3.zero, SidUI.Hex("#E9A931"), "Taxi", 24, priority: 84,
@@ -140,6 +142,7 @@ namespace SidneyHarbor.Game
             SidUI.Label(today, weather, 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             var legend = InfoCard(side, "PLACES", SidUI.Cream);
             LegendRow(legend, SidUI.Gold, "Shops · E at the door");
+            if (SidHousing.I && SidHousing.I.Neighborhood && SidHousing.I.Owned == null) LegendRow(legend, SidUI.Sage, "Green lots · Choose your home");
             LegendRow(legend, SidUI.SageDark, "Apartments & roof gardens");
             LegendRow(legend, SidUI.Sea, "Fishing spots");
             LegendRow(legend, SidUI.Hex("#9C7FA8"), "Postcard landmarks");

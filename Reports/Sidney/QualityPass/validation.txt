@@ -1,11 +1,11 @@
 RESULT PASS
-scene objects 13089
+scene objects 18873
 NOTE extreme scale (1399.00, 3600.00, 1.00) on Sidney (town)/Cozy town/Beyond the edge/Meadow
 NOTE transparent-queue material outside glass/fx: M_StorefrontClear [Sidney/Glass]
 NOTE transparent-queue material outside glass/fx: Font Material [GUI/Text Shader]
-renderers 6376, disabled 0 (hidden until needed: interiors, LOD and night lights), missing scripts 0, meshless 0, empty material slots 0, unsupported shaders 0, extreme scales 1, odd transparent 80, bad colliders 0
+renderers 9553, disabled 0 (hidden until needed: interiors, LOD and night lights), missing scripts 0, meshless 0, empty material slots 0, unsupported shaders 0, extreme scales 1, odd transparent 80, bad colliders 0
 prefabs checked 89
-foliage: 1917 markers, 1917 renderers; 1248 renderers with a leaf material that are not foliage (buildings' flower boxes, planters, baskets: never faded)
+foliage: 1916 markers, 1916 renderers; 1248 renderers with a leaf material that are not foliage (buildings' flower boxes, planters, baskets: never faded)
 building overlaps over 5 cm: 0 (over 30 cm: 0)
-geometry: 112 town / kit / cottage meshes, coincident duplicates 0, open edges 234769 (open sheets of the old blocks carry their own back faces)
-rooms checked for ceilings 28
+geometry: 128 town / kit / cottage meshes, coincident duplicates 0, open edges 238545 (open sheets of the old blocks carry their own back faces)
+rooms checked for ceilings 165

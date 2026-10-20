@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 using UnityEngine.AI;
@@ -20,18 +21,23 @@ namespace SidneyHarbor.Game
         public List<SidHousePlot> plots = new List<SidHousePlot>();
         public List<SidHouseType> types = new List<SidHouseType>();
         public List<SidStarterPiece> starter = new List<SidStarterPiece>();
+        // Ordinary homes with constrained footprints still join the neighborhood after confirmation,
+        // but never advertise a plot that the measured player cottages cannot safely occupy.
+        public List<GameObject> neighborhoodBackdropHomes = new List<GameObject>();
         public Material highlight;          // Resources/Fx/M_PlotHighlight (Sidney/PlotHighlight)
         public Material toy;                // vertex-coloured Sidney/Toy, for the stepping stones and the stone skirt
+        public GameObject mailboxPrefab;
 
         /// <summary>A house standing on a plot right now.</summary>
         public class House
         {
             public SidHouse save; public SidHousePlot plot; public SidHouseType type;
             public GameObject root; public Transform model, outside, furniture;
-            public SidInteractable door; public SidStore store; public SidHomeContext ctx;
-            public bool rising;
+            public SidInteractable door, mailbox; public SidStore store; public SidHomeContext ctx;
+            public bool rising, resident;
         }
         readonly Dictionary<string, House> houses = new Dictionary<string, House>();
+        readonly Dictionary<string, SidHousePlot> plotLookup = new Dictionary<string, SidHousePlot>();
         readonly List<SidHousePlotView> views = new List<SidHousePlotView>();
         static readonly List<(string text, Color color)> notes = new List<(string, Color)>();
         Transform runtime;
@@ -40,12 +46,27 @@ namespace SidneyHarbor.Game
         public bool Building { get; private set; }
         /// <summary>The installer's data is here (plots and measured cottages); without it nothing in the save is touched.</summary>
         public bool Ready => plots.Count > 0 && types.Count > 0;
+        public bool Neighborhood => SidSave.State != null && SidSave.State.neighborhoodVersion > 0;
+        public enum PlotAvailability { Unavailable, Available, PlayerHome, ResidentHome }
+        public PlotAvailability Availability(string plotId)
+        {
+            var p = Plot(plotId);
+            if (p == null || !p.frame || !p.arrive || p.types.Count == 0 || (!Neighborhood && p.neighborhoodOnly)) return PlotAvailability.Unavailable;
+            if (Owned != null && Owned.plotId == plotId) return PlotAvailability.PlayerHome;
+            if (Neighborhood) foreach (var n in SidSave.State.neighbors) if (n.plotId == plotId) return PlotAvailability.ResidentHome;
+            if (Neighborhood && SidSave.State.neighborhoodPopulated) return PlotAvailability.Unavailable;
+            return PlotAvailability.Available;
+        }
+        public int ResidentCount => Neighborhood ? SidSave.State.neighbors.Count : 0;
+        public int StandingHouseCount => houses.Count + plots.Count(p => p.existingHouse && p.existingHouse.activeSelf && Neighborhood);
+        public int OrdinaryHomesVisible => plots.Count(p => p.existingHouse && p.existingHouse.activeSelf) + neighborhoodBackdropHomes.Count(go => go && go.activeSelf);
         static readonly int FadeId = Shader.PropertyToID("_Fade");
         const string PreviewName = "House preview";
 
         void Awake()
         {
             I = this;
+            foreach (var p in plots) if (p != null && !string.IsNullOrEmpty(p.id)) plotLookup[p.id] = p;
             runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
             foreach (var p in plots) if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
         }
@@ -66,13 +87,56 @@ namespace SidneyHarbor.Game
         void OnDestroy() { if (I == this) I = null; }
 
         // ------------------------------------------------------------ queries
-        public SidHousePlot Plot(string id) { foreach (var p in plots) if (p.id == id) return p; return null; }
+        public SidHousePlot Plot(string id) { return id != null && plotLookup.TryGetValue(id, out var p) ? p : plots.Find(p => p.id == id); }
+        /// <summary>Reuse only a retained post belonging to this converted property's frontage.</summary>
+        public Transform AuthoredMailbox(SidHousePlot plot)
+        {
+            if (!Neighborhood || plot == null || !plot.existingHouse) return null;
+            var town = GameObject.Find("Sidney (town)");
+            var props = town ? town.transform.Find("Props") : null;
+            if (!props) return null;
+            var desired = plot.World(-1.35f, plot.size.y / 2 - .35f);
+            Transform nearest = null; float nearestDistance = 9f;
+            foreach (Transform post in props)
+            {
+                // Direct authored roots only: runtime house mailboxes and nested model parts cannot match.
+                if (post.name != "mailbox_post" || !post.gameObject.activeInHierarchy || !MailboxFrontage(plot, post.position)) continue;
+                float distance = (post.position - desired).sqrMagnitude;
+                if (distance > nearestDistance) continue;
+                float gateDistance = (post.position - plot.World(0, plot.size.y / 2)).sqrMagnitude;
+                bool belongsElsewhere = false;
+                foreach (var other in plots)
+                {
+                    if (other == plot || !MailboxFrontage(other, post.position)) continue;
+                    float otherDistance = (post.position - other.World(0, other.size.y / 2)).sqrMagnitude;
+                    if (otherDistance < gateDistance - .01f || (Mathf.Abs(otherDistance - gateDistance) <= .01f && string.CompareOrdinal(other.id, plot.id) < 0))
+                    { belongsElsewhere = true; break; }
+                }
+                if (!belongsElsewhere) { nearest = post; nearestDistance = distance; }
+            }
+            return nearest;
+        }
+        static bool MailboxFrontage(SidHousePlot plot, Vector3 position)
+        {
+            var local = plot.Local(position);
+            return Mathf.Abs(local.x) <= Mathf.Min(3f, plot.size.x / 2 - .25f)
+                && Mathf.Abs(local.y - plot.size.y / 2) <= 2.5f && Mathf.Abs(position.y - plot.groundY) <= .6f;
+        }
+        public SidHousePlot NearestFreePlot(Vector3 at)
+        {
+            SidHousePlot nearest = null; float distance = float.PositiveInfinity;
+            foreach (var p in plots) if (IsFree(p.id))
+            {
+                float d = (p.World(0, p.size.y / 2) - at).sqrMagnitude;
+                if (d < distance) { nearest = p; distance = d; }
+            }
+            return nearest;
+        }
         public SidHouseType Type(string id) { foreach (var t in types) if (t.id == id) return t; return null; }
         /// <summary>No house stands on this plot (and it has at least one house that fits).</summary>
         public bool IsFree(string plotId)
         {
-            if (houses.ContainsKey(plotId)) return false;
-            var p = Plot(plotId); return p != null && p.types.Count > 0;
+            return Availability(plotId) == PlotAvailability.Available;
         }
         /// <summary>Your house's save entry (one home at a time), or null.</summary>
         public SidHouse Owned => SidSave.State != null && SidSave.State.houses != null && SidSave.State.houses.Count > 0 ? SidSave.State.houses[0] : null;
@@ -95,10 +159,10 @@ namespace SidneyHarbor.Game
         /// <summary>What building this cottage costs now.  Your first home comes with the town's welcome deed: the
         /// plainest cottage is free and the others cost the difference (a new life starts with 150 coins, so a price
         /// would have kept the feature out of reach for days).  Moving pays the difference to the house you leave.</summary>
-        public int CostFor(SidHouseType t)
+        public int CostFor(SidHouseType t, SidHousePlot plot = null)
         {
             var own = Owned;
-            if (own == null) { int cheapest = int.MaxValue; foreach (var x in types) cheapest = Mathf.Min(cheapest, x.price); return Mathf.Max(0, t.price - (cheapest == int.MaxValue ? 0 : cheapest)); }
+            if (own == null) { int cheapest = int.MaxValue; foreach (var x in plot != null ? TypesFor(plot) : types) cheapest = Mathf.Min(cheapest, x.price); return Mathf.Max(0, t.price - (cheapest == int.MaxValue ? 0 : cheapest)); }
             var old = Type(own.type);
             return Mathf.Max(0, t.price - (old != null ? old.price : 0));
         }
@@ -117,7 +181,9 @@ namespace SidneyHarbor.Game
         {
             int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 8f, p.z), Vector3.down, hits, 24f, GroundMask, QueryTriggerInteraction.Ignore);
             float best = float.NegativeInfinity;
-            for (int i = 0; i < n; i++) if (IsGround(hits[i].collider)) best = Mathf.Max(best, hits[i].point.y);
+            // Old ground chunks also contain fence caps. They must not become a building's ground.
+            for (int i = 0; i < n; i++) if (IsGround(hits[i].collider) && hits[i].normal.y > .65f && hits[i].point.y <= fallback + .5f && hits[i].point.y >= fallback - .75f)
+                best = Mathf.Max(best, hits[i].point.y);
             return float.IsNegativeInfinity(best) ? fallback : best;
         }
 
@@ -145,8 +211,114 @@ namespace SidneyHarbor.Game
             if (views.Count == 0) foreach (var p in plots) views.Add(SidHousePlotView.Create(runtime, p, highlight));
             var s = SidSave.State;
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
+            RestoreNeighborhood();
             foreach (var h in s.houses) if (Spawn(h, false) == null) Debug.LogWarning("housing: could not rebuild the house on '" + h.plotId + "'");
+            if (fresh && Neighborhood) StartCoroutine(Welcome());
             if (notes.Count > 0) StartCoroutine(ShowNotes());
+        }
+
+        IEnumerator Welcome()
+        {
+            while (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) yield return null;
+            yield return new WaitForSecondsRealtime(7);
+            if (Owned == null) SidHUD.I?.Toast("Find your favourite green lot in the neighborhood. Press E to preview your home; confirm when you're ready for your neighbours to move in.", SidUI.Sage, 9);
+        }
+
+        static uint StableHash(string text)
+        {
+            uint hash = 2166136261;
+            unchecked { foreach (char ch in text) hash = (hash ^ ch) * 16777619; }
+            return hash;
+        }
+
+        // Run only after confirmation or while loading a populated neighborhood. The saved assignments
+        // are authoritative; new lots added by a later build get a deterministic resident once.
+        void Populate(SidState s)
+        {
+            if (s.neighborhoodVersion <= 0 || s.houses.Count == 0) return;
+            s.neighborhoodPopulated = true;
+            foreach (var p in plots.OrderBy(p => p.id, StringComparer.Ordinal))
+            {
+                if (!p.frame || !p.arrive || p.types.Count == 0 || s.houses.Any(h => h.plotId == p.id) || s.neighbors.Any(n => n.plotId == p.id)) continue;
+                var options = TypesFor(p).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+                if (options.Count == 0) continue;
+                s.neighbors.Add(new SidNeighbor { plotId = p.id, ownerId = "resident:" + p.id,
+                    type = p.existingHouse ? "existing" : options[(int)(StableHash(p.id) % (uint)options.Count)].id });
+            }
+        }
+
+        void RestoreNeighborhood()
+        {
+            var s = SidSave.State;
+            foreach (var go in neighborhoodBackdropHomes) if (go) go.SetActive(!Neighborhood || s.neighborhoodPopulated);
+            foreach (var p in plots)
+            {
+                bool resident = Neighborhood && s.neighbors.Exists(n => n.plotId == p.id);
+                if (p.existingHouse) p.existingHouse.SetActive(!Neighborhood || resident);
+                foreach (var yard in p.existingYard) if (yard) yard.SetActive(!Neighborhood || resident);
+            }
+            if (!Neighborhood) return;
+            foreach (var n in s.neighbors)
+            {
+                var p = Plot(n.plotId);
+                if (p == null || p.existingHouse || houses.ContainsKey(n.plotId)) continue;
+                Spawn(new SidHouse { plotId = n.plotId, type = n.type, seeded = true }, false, true);
+            }
+            Physics.SyncTransforms();
+        }
+
+        // A fresh neighborhood has walkable lawns. Move only agents caught in a soon-to-be solid
+        // footprint onto its street approach, preserving their current route and daily schedule.
+        void ClearBuildingFootprints(SidHousePlot selected, SidHouseType selectedType)
+        {
+            if (!Neighborhood || SidSave.State.neighborhoodPopulated) return;
+            var footprints = new List<(Bounds bounds, Vector3 pavement, Vector3 forward, float ground)>();
+            Bounds WorldBounds(GameObject go)
+            {
+                var bounds = new Bounds(go.transform.position, Vector3.zero);
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    if (!mf.sharedMesh) continue; var b = mf.sharedMesh.bounds;
+                    for (int k = 0; k < 8; k++) bounds.Encapsulate(mf.transform.TransformPoint(new Vector3((k & 1) == 0 ? b.min.x : b.max.x, (k & 2) == 0 ? b.min.y : b.max.y, (k & 4) == 0 ? b.min.z : b.max.z)));
+                }
+                return bounds;
+            }
+            foreach (var p in plots)
+            {
+                Bounds b;
+                if (p != selected && p.existingHouse) b = WorldBounds(p.existingHouse);
+                else
+                {
+                    var options = TypesFor(p).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+                    var t = p == selected ? selectedType : options.Count > 0 ? options[(int)(StableHash(p.id) % (uint)options.Count)] : null;
+                    if (t == null) continue;
+                    var pos = p.HousePosition(t, p.groundY); b = new Bounds(pos, Vector3.zero);
+                    for (int k = 0; k < 8; k++) b.Encapsulate(pos + p.Rotation * new Vector3((k & 1) == 0 ? t.boundsMin.x : t.boundsMax.x, (k & 2) == 0 ? 0 : t.boundsMax.y, (k & 4) == 0 ? t.boundsMin.z : t.boundsMax.z));
+                }
+                b.Expand(.8f); footprints.Add((b, p.World(0, p.size.y / 2 + 1.1f), p.Forward, p.groundY));
+            }
+            foreach (var go in neighborhoodBackdropHomes) if (go)
+            {
+                var b = WorldBounds(go); var f = go.transform.forward;
+                var at = go.transform.position + f * 5.2f; b.Expand(.8f);
+                footprints.Add((b, at, f, go.transform.position.y));
+            }
+            // A constrained background property is not selectable but also returns at confirmation.
+            var parked = SidVehicle.Player;
+            if (parked && SidVehicle.Driving != parked && footprints.Any(f => f.bounds.Contains(parked.transform.position + Vector3.up * .5f)))
+                parked.ParkAtHome();
+            foreach (var agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
+            {
+                if (!agent.enabled || !agent.isOnNavMesh || agent.transform.position.y < -5) continue;
+                foreach (var footprint in footprints)
+                {
+                    if (!footprint.bounds.Contains(agent.transform.position + Vector3.up * .5f)) continue;
+                    var at = SafeSpot(footprint.pavement, footprint.forward, footprint.ground);
+                    bool hadPath = agent.hasPath; var destination = agent.destination;
+                    if (SidNavMesh.PlaceAgent(agent, at, 1.5f) && hadPath) agent.SetDestination(destination);
+                    break;
+                }
+            }
         }
 
         void OnPlot(SidInteractable it)
@@ -170,8 +342,8 @@ namespace SidneyHarbor.Game
         /// over to the real house, which rises out of the lawn with a few sparkles.</summary>
         public void Build(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
         {
-            if (Building) { if (ghost) Destroy(ghost); return; }
-            StartCoroutine(BuildRoutine(plot, type, ghost, cost));
+            if (Building || plot == null || type == null || !IsFree(plot.id) || !plot.types.Contains(type.id) || !plot.Fits(type)) { if (ghost) Destroy(ghost); return; }
+            StartCoroutine(BuildRoutine(plot, type, ghost, CostFor(type, plot)));
         }
 
         IEnumerator BuildRoutine(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
@@ -185,10 +357,12 @@ namespace SidneyHarbor.Game
             if (cost > 0) SidAudio.Play("coin", 0.6f);
             // nobody stands where the walls go up: you step out onto the front path behind a short fade, a car parked on the lawn goes home
             var car = SidVehicle.Player;
-            if (car && SidVehicle.Driving != car && plot.Contains(car.transform.position, 1f)) car.ParkAtHome();
+            if (car && SidVehicle.Driving != car && (plot.Contains(car.transform.position, 1f)
+                || Neighborhood && !s.neighborhoodPopulated && plots.Any(p => p.Contains(car.transform.position, 1f)))) car.ParkAtHome();
             var pl = SidPlayer.I;
-            bool onLot = pl && plot.Contains(pl.transform.position, 0.8f);
+            bool onLot = pl && (plot.Contains(pl.transform.position, 0.8f) || Neighborhood && plots.Any(p => p.Contains(pl.transform.position, .5f)));
             if (onLot && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
+            ClearBuildingFootprints(plot, type);
             var h = Claim(plot, type, true);
             if (h == null)
             {
@@ -215,6 +389,9 @@ namespace SidneyHarbor.Game
             if (ghost) Destroy(ghost);
             SidAudio.Play("place", 0.6f);
             Finish(h);
+            ClearBuildingFootprints(plot, type); // residents may have walked into a lawn during the build animation
+            Populate(s);
+            RestoreNeighborhood();
             yield return new WaitForSecondsRealtime(0.7f);
             if (SidHUD.I) yield return SidHUD.I.Fade(1, 0.25f);
             // back behind you, looking at your new front door
@@ -257,7 +434,8 @@ namespace SidneyHarbor.Game
         /// the house there.  Furniture lives in the interior frame, so moving simply brings it along.</summary>
         House Claim(SidHousePlot plot, SidHouseType type, bool rise)
         {
-            if (!type.prefab || !plot.frame || !plot.arrive) return null;      // (installer data missing: change nothing)
+            if (!type.prefab || !plot.frame || !plot.arrive || !IsFree(plot.id) || !plot.Fits(type) || !plot.types.Contains(type.id)) return null;
+            if (Neighborhood && Owned != null) return null; // the welcome deed is permanent for this adventure
             var s = SidSave.State;
             var h = Owned;
             if (h != null) { if (houses.TryGetValue(h.plotId, out var old)) Despawn(old); }
@@ -267,16 +445,16 @@ namespace SidneyHarbor.Game
             return Spawn(h, rise);
         }
 
-        House Spawn(SidHouse save, bool rise)
+        House Spawn(SidHouse save, bool rise, bool resident = false)
         {
             var plot = Plot(save.plotId); var type = Type(save.type);
             if (plot == null || type == null || !type.prefab || !plot.frame || !plot.arrive) return null;
             if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
-            var h = new House { save = save, plot = plot, type = type, rising = rise };
+            var h = new House { save = save, plot = plot, type = type, rising = rise, resident = resident };
             var pos = plot.HousePosition(type, BaseHeight(plot, type));
             // the plot decides the pose; the save's copy is kept honest for anything that reads it
             save.x = pos.x; save.y = pos.y; save.z = pos.z; save.yaw = plot.yaw;
-            h.root = new GameObject("Your house (" + plot.label + ")");
+            h.root = new GameObject((resident ? "Neighbour's house (" : "Your house (") + plot.label + ")");
             h.root.transform.SetParent(runtime, false);
             h.root.transform.SetPositionAndRotation(pos, plot.Rotation);
             var model = Instantiate(type.prefab, h.root.transform, false);
@@ -294,7 +472,30 @@ namespace SidneyHarbor.Game
             ob.shape = NavMeshObstacleShape.Box; ob.center = type.obstacle.center; ob.size = type.obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
             Physics.SyncTransforms();
             Path(h);
+            if (resident) { houses[plot.id] = h; return h; }
             h.outside = OutsideSpot(h);
+            var authoredMailbox = AuthoredMailbox(plot);
+            if (authoredMailbox || mailboxPrefab)
+            {
+                var post = authoredMailbox;
+                if (!post)
+                {
+                    var box = Instantiate(mailboxPrefab, h.root.transform, false); box.name = "Your mailbox";
+                    var at = plot.World(-1.35f, plot.size.y / 2 - .35f);
+                    at.y = GroundAt(at, plot.groundY); box.transform.SetPositionAndRotation(at, plot.Rotation);
+                    if (!box.GetComponentInChildren<Collider>()) { var col = box.AddComponent<CapsuleCollider>(); col.radius = .18f; col.height = 1.2f; col.center = new Vector3(0, .6f, 0); }
+                    post = box.transform;
+                }
+                // Only the prompt belongs to this house when the visual is an authored town prop.
+                // Destroying or resetting a runtime home must leave that original post untouched.
+                var prompt = new GameObject("Check mailbox");
+                prompt.transform.SetParent(authoredMailbox ? h.root.transform : post, false);
+                if (authoredMailbox) prompt.transform.position = post.position + Vector3.up;
+                else prompt.transform.localPosition = Vector3.up;
+                h.mailbox = prompt.AddComponent<SidInteractable>(); h.mailbox.kind = SidKind.Mailbox;
+                h.mailbox.id = "house_mailbox"; h.mailbox.label = "Your mailbox"; h.mailbox.verb = "Check"; h.mailbox.radius = 1.8f;
+                h.mailbox.available = () => !h.rising;
+            }
             var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);
             dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
             var door = dg.AddComponent<SidInteractable>();
@@ -337,7 +538,7 @@ namespace SidneyHarbor.Game
 
         void Despawn(House h)
         {
-            SidHomes.Unregister(h.plot.id);
+            if (!h.resident) SidHomes.Unregister(h.plot.id);
             if (h.store && SidHUD.I) SidHUD.I.UnpinStore(h.store);
             // switched off first, so its door, store and colliders leave the registries this frame, not at its end
             if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }
@@ -564,6 +765,7 @@ namespace SidneyHarbor.Game
         {
             if (s == null) return;
             if (s.houses == null) s.houses = new List<SidHouse>();
+            if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
             if (!Ready) return;             // a scene without the installer's data must not judge (and refund) saved houses
             var seen = new HashSet<string>();
             for (int i = 0; i < s.houses.Count; i++)
@@ -599,6 +801,20 @@ namespace SidneyHarbor.Game
             }
             if (string.IsNullOrEmpty(s.activeHome) || (s.activeHome != "cottage" && !s.houses.Exists(x => x.plotId == s.activeHome)))
                 s.activeHome = s.houses.Count > 0 ? s.houses[0].plotId : "cottage";
+            if (s.neighborhoodVersion > 0)
+            {
+                var residentPlots = new HashSet<string>();
+                s.neighbors.RemoveAll(n => n == null || Plot(n.plotId) == null || !residentPlots.Add(n.plotId) || s.houses.Any(h => h.plotId == n.plotId));
+                foreach (var n in s.neighbors)
+                {
+                    var p = Plot(n.plotId);
+                    if (p.existingHouse) n.type = "existing";
+                    else if (!p.types.Contains(n.type)) n.type = DefaultType(p)?.id ?? "";
+                    if (string.IsNullOrEmpty(n.ownerId)) n.ownerId = "resident:" + p.id;
+                }
+                if (s.houses.Count > 0) Populate(s);
+                else { s.neighborhoodPopulated = false; s.neighbors.Clear(); }
+            }
         }
         void Evict(SidState s, SidHouse h, bool refund)
         {
@@ -625,8 +841,11 @@ namespace SidneyHarbor.Game
             var t = string.IsNullOrEmpty(type) ? (plot != null ? DefaultType(plot) : null) : Type(type);
             if (plot == null || t == null || Building || !IsFree(plotId) || !plot.Fits(t) || !plot.types.Contains(t.id)) return false;
             if (SidHousingClaim.IsOpen) SidHousingClaim.Current.Abort();
+            ClearBuildingFootprints(plot, t);
             var h = Claim(plot, t, false);
             if (h == null) return false;
+            Populate(SidSave.State);
+            RestoreNeighborhood();
             var pl = SidPlayer.I;
             if (pl && plot.Contains(pl.transform.position, 0.8f)) pl.Teleport(h.outside.position, plot.yaw + 180);
             SidGame.I?.SaveNow(false);
@@ -637,11 +856,12 @@ namespace SidneyHarbor.Game
         public bool TestEnter() { var h = Mine; if (h == null || !h.door || h.rising || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.door); return true; }
         /// <summary>Leave through the interior's front door.</summary>
         public bool TestExit() { var h = Mine; if (h == null || !h.plot.exitDoor || !h.plot.exitDoor.target || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.plot.exitDoor); return true; }
-        public IEnumerable<string> PlotIds { get { foreach (var p in plots) yield return p.id; } }
+        public IEnumerable<string> PlotIds { get { foreach (var p in plots) if (Neighborhood || !p.neighborhoodOnly) yield return p.id; } }
         /// <summary>You are standing in your house's interior (its room is loaded and you're inside its walls).</summary>
         public bool InsideHouse { get { var h = Mine; return h != null && SidRoom.Current == h.plot.room && h.ctx != null && SidPlayer.I && h.ctx.Contains(SidPlayer.I.transform.position); } }
         public Transform HouseDoor { get { var h = Mine; return h != null && h.door ? h.door.transform : null; } }
         public Transform HouseOutside => Mine?.outside;
+        public Transform HouseMailbox => Mine != null && Mine.mailbox ? Mine.mailbox.transform : null;
         public SidHomeContext HouseContext => Mine?.ctx;
         /// <summary>One line per plot plus the active home, for the test log.</summary>
         public string TestState()
@@ -650,11 +870,11 @@ namespace SidneyHarbor.Game
             foreach (var p in plots)
             {
                 houses.TryGetValue(p.id, out var h);
-                sb.Append(p.id).Append(' ').Append(p.label).Append(h != null ? " house=" + h.type.id + " items=" + h.save.items.Count : " free")
+                sb.Append(p.id).Append(' ').Append(p.label).Append(h != null ? " house=" + h.type.id + " items=" + h.save.items.Count : " " + Availability(p.id))
                   .Append(" types=").Append(string.Join("/", p.types)).Append(" room=").Append(p.room ? p.room.transform.position.y.ToString("0.0") : "-").Append('\n');
             }
             var s = SidSave.State;
-            sb.Append("active=").Append(s != null ? s.activeHome : "-").Append(" saved=").Append(s != null ? s.houses.Count : 0).Append(" inside=").Append(InsideHouse);
+            sb.Append("active=").Append(s != null ? s.activeHome : "-").Append(" saved=").Append(s != null ? s.houses.Count : 0).Append(" residents=").Append(ResidentCount).Append(" standing=").Append(StandingHouseCount).Append(" inside=").Append(InsideHouse);
             return sb.ToString();
         }
     }
