@@ -1,0 +1,11 @@
+zebra crossings 72
+residential: pink entry tree moved laterally/inward to (-202.000, 0.150, 89.900) to clear the original gate and straight approach at R_-20000_9363
+taxi stands: 8 bench colliders attached to their visual stands; marina position=(-48.00, 0.18, 169.00); driving/turning corridor clear=True
+parking: 64 validated curb bays; 41 excess parked cars deactivated; 0 occupied bay candidates skipped
+marina: 0 oversized boats proportionally fitted to existing berths; 0 boats beyond pier ends moored in existing south berths; 28 waterline origins retained at -1.70
+shore: 0 sandy material slots changed to grey coastal shingle; subdued Salish Sea water palette
+park: 7 benches face the sea or preserved shell landmark; 1 obstructing planted props moved clear of existing paths
+validation: active parked cars=64; parked junction intrusions=0; overlapping marina boat bounds=0; boats beyond finger piers=0
+walking validation: 1042 ground rays along marina approach, main deck, all finger piers and shell park path; unsupported=0; steps over .28m=0; largest height change=0.039m
+entry validation: R_-20000_9363 street-to-lawn approach; 45 player capsules over 0.9m corridor, radius=0.33m, stepOffset=0.35m; blocked=0
+building audit: 249 primary building wall boxes (including dormant residential houses); structural overlaps over .12m=0; Beacon building transforms unchanged by this pass

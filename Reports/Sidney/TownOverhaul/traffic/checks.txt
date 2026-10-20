@@ -1,0 +1,65 @@
+PASS fresh isolated adventure starts
+PASS traffic fixture claims a valid home before testing populated streets
+PASS inhabited traffic fixture has one house per plot and every other lot occupied (141 houses, 140 residents)
+PASS road graph and ambient cars available
+PASS ambient population respects capacity cap (18)
+PASS occupied lane spawn rejected
+PASS car stops before a solid barrier (advance 9.84m)
+PASS car resumes safely after temporary barrier removal
+SAMPLE remaining=600 cars=18 moving=13 worstWait=14.0 visitedDirectedEdges=16 recoveries=0
+SAMPLE remaining=570 cars=18 moving=13 worstWait=19.3 visitedDirectedEdges=37 recoveries=0
+SAMPLE remaining=540 cars=18 moving=14 worstWait=19.3 visitedDirectedEdges=58 recoveries=0
+SAMPLE remaining=510 cars=18 moving=14 worstWait=19.3 visitedDirectedEdges=76 recoveries=0
+SAMPLE remaining=480 cars=18 moving=17 worstWait=19.3 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=450 cars=18 moving=14 worstWait=19.3 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=420 cars=18 moving=13 worstWait=19.9 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=390 cars=18 moving=15 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=360 cars=18 moving=12 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=330 cars=18 moving=12 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=300 cars=18 moving=11 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=270 cars=18 moving=13 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=240 cars=18 moving=15 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=210 cars=18 moving=12 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=180 cars=18 moving=16 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=150 cars=18 moving=13 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=120 cars=18 moving=14 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=90 cars=18 moving=14 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=60 cars=18 moving=17 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+SAMPLE remaining=30 cars=18 moving=12 worstWait=24.1 visitedDirectedEdges=82 recoveries=0
+PASS no vehicle footprint overlaps (0 samples)
+PASS no static scenery penetrations (42642 sampled car bodies, 0 contacts)
+PASS every car stays on a connected directed route
+PASS all sampled vehicles remain within paved road corridors/roundabout
+PASS junction owners remain live and match their held junction
+PASS normal soak needs no fallback despawns (0)
+PASS no permanent stationary queue (maximum 24.1s)
+PASS car makes sustained progress: Traffic roadtrip_0 2848m, 41 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 2813m, 42 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 3243m, 48 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 3124m, 46 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 2942m, 43 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 2585m, 38 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 3265m, 48 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 3035m, 44 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 2989m, 44 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 3133m, 46 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 3342m, 49 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 2581m, 37 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 2846m, 41 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 2577m, 39 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 2902m, 42 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 3046m, 46 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 3310m, 48 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 2774m, 41 junctions
+INFO simulated 600s; visited 82 of 82 directed edges
+PASS live taxi service is available
+PASS marina has a connected taxi kerb
+PASS request dispatches a real taxi for Beacon pickup
+PASS same taxi reaches pickup without rescue or teleport
+PASS taxi drives to an accessible pickup door
+PASS player boards the arriving taxi
+PASS same taxi drops the player beside marina kerb without fallback
+PASS taxi ride covers real streets and junctions (215m)
+PASS pickup and ride retain collision-free road travel without traffic recovery
+PASS no runtime errors (0)
+RESULT PASS failures=0

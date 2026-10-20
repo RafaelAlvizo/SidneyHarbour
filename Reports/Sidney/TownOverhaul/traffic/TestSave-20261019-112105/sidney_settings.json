@@ -1,0 +1,21 @@
+{
+    "music": 0.550000011920929,
+    "sfx": 0.800000011920929,
+    "ambience": 0.699999988079071,
+    "voice": 0.8999999761581421,
+    "mouse": 1.0,
+    "textScale": 1.0,
+    "invertY": false,
+    "reduceMotion": false,
+    "highContrast": false,
+    "subtitles": true,
+    "alwaysRun": false,
+    "showMinimap": true,
+    "cameraBob": false,
+    "firstPerson": false,
+    "quality": 2,
+    "fps": 60,
+    "playerName": "Traffic verification",
+    "hero": 2,
+    "modelId": "hero_explorer"
+}

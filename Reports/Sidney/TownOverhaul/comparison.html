@@ -1,0 +1,132 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sidney Harbour — fixed camera comparison</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eff3ef;color:#243b35;font:16px/1.6 system-ui,sans-serif}
+main{max-width:1240px;margin:auto;padding:40px 24px}h1{font-size:32px;margin:0}p{max-width:850px}
+section{margin:36px 0}h2{font-size:21px}.comparison{--cut:50%;position:relative;aspect-ratio:16/9;overflow:hidden;background:#d3ddd6;border-radius:8px}
+.comparison img{display:block;width:100%;height:100%;object-fit:contain}.before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.comparison:after{content:"";position:absolute;left:var(--cut);top:0;bottom:0;width:2px;background:white;pointer-events:none}
+.label{position:absolute;top:14px;background:#1d302ccf;color:white;padding:4px 12px;border-radius:4px}.left{left:14px}.right{right:14px}
+input[type=range]{position:absolute;bottom:16px;left:10%;width:80%;z-index:2;accent-color:#fff}details{font-size:13px;margin-top:8px}pre{white-space:pre-wrap}
+a{color:#145d67}footer{padding:24px 0;font-size:14px}
+</style><main><h1>Sidney Harbour</h1><p>Six fixed views before and after the town overhaul. Drag each slider to compare. Both sets use 1600 × 900 pixels, sunny 13:00 lighting, the same camera positions, fields of view, and starting random seed. Moving residents, traffic, and water animation can differ. The after views show the populated neighborhood following a confirmed home choice.</p>
+<p><a href="before/cameras.json">Before camera manifest</a> · <a href="after/cameras.json">After camera manifest</a> · <a href="REPORT.md">Audit and validation report</a></p>
+<section><h2>Beacon Avenue</h2><div class="comparison">
+      <img src="after/01-beacon.png" alt="After: Beacon Avenue">
+      <div class="before"><img src="before/01-beacon.png" alt="Before: Beacon Avenue"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare Beacon Avenue"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;01-beacon&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: -150.0,
+    &quot;y&quot;: 3.200000047683716,
+    &quot;z&quot;: 9.5
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: -110.0,
+    &quot;y&quot;: 2.0,
+    &quot;z&quot;: 9.5
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section>
+<section><h2>South residential</h2><div class="comparison">
+      <img src="after/02-residential-south.png" alt="After: South residential">
+      <div class="before"><img src="before/02-residential-south.png" alt="Before: South residential"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare South residential"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;02-residential-south&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: -158.0,
+    &quot;y&quot;: 13.0,
+    &quot;z&quot;: -72.0
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: -130.0,
+    &quot;y&quot;: 1.0,
+    &quot;z&quot;: -103.0
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section>
+<section><h2>North residential</h2><div class="comparison">
+      <img src="after/03-residential-north.png" alt="After: North residential">
+      <div class="before"><img src="before/03-residential-north.png" alt="Before: North residential"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare North residential"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;03-residential-north&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: -285.0,
+    &quot;y&quot;: 15.0,
+    &quot;z&quot;: 79.0
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: -260.0,
+    &quot;y&quot;: 1.0,
+    &quot;z&quot;: 112.0
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section>
+<section><h2>Marina</h2><div class="comparison">
+      <img src="after/04-marina.png" alt="After: Marina">
+      <div class="before"><img src="before/04-marina.png" alt="Before: Marina"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare Marina"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;04-marina&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: -10.0,
+    &quot;y&quot;: 8.0,
+    &quot;z&quot;: 147.0
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: 45.0,
+    &quot;y&quot;: -1.0,
+    &quot;z&quot;: 178.0
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section>
+<section><h2>Shoreline</h2><div class="comparison">
+      <img src="after/05-shoreline.png" alt="After: Shoreline">
+      <div class="before"><img src="before/05-shoreline.png" alt="Before: Shoreline"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare Shoreline"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;05-shoreline&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: -26.0,
+    &quot;y&quot;: 7.0,
+    &quot;z&quot;: -50.0
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: 12.0,
+    &quot;y&quot;: -1.0,
+    &quot;z&quot;: -99.0
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section>
+<section><h2>Shell park</h2><div class="comparison">
+      <img src="after/06-shell-park.png" alt="After: Shell park">
+      <div class="before"><img src="before/06-shell-park.png" alt="Before: Shell park"></div>
+      <span class="label left">Before</span><span class="label right">After</span>
+      <input type="range" min="0" max="100" value="50" aria-label="Compare Shell park"
+        oninput="this.parentElement.style.setProperty('--cut',this.value+'%')">
+    </div><details><summary>Fixed camera</summary><pre>{
+  &quot;id&quot;: &quot;06-shell-park&quot;,
+  &quot;position&quot;: {
+    &quot;x&quot;: 8.0,
+    &quot;y&quot;: 4.5,
+    &quot;z&quot;: 48.0
+  },
+  &quot;look&quot;: {
+    &quot;x&quot;: -4.0,
+    &quot;y&quot;: 2.0,
+    &quot;z&quot;: 30.0
+  },
+  &quot;fov&quot;: 55.0
+}</pre></details></section><footer>Captured from the actual Unity player. Normal player saves were not used.</footer></main></html>

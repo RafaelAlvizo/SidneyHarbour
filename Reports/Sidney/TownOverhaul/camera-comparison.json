@@ -1,0 +1,12 @@
+{
+  "pass": true,
+  "views": 6,
+  "matched": [
+    "camera transforms",
+    "FOV",
+    "resolution",
+    "seed",
+    "time",
+    "weather"
+  ]
+}

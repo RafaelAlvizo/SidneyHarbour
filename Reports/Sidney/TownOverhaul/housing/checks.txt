@@ -1,0 +1,97 @@
+START neighborhood acceptance; isolated save directory: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\TownOverhaul\housing\TestSave-20261019-113522
+PASS fresh adventure 0 reaches play
+PASS expanded residential set contains at least ten valid lots (141)
+PASS every valid lot is available before choosing
+PASS managed neighborhood starts without houses
+PASS all ordinary residential homes, including constrained nonselectable properties, start hidden
+PASS every available lot has an interior and at least one fitting house
+PASS welcome deed affords a house on every plot
+PASS first objective guides the player to a plot
+PASS lot P1 exposes the real E interaction
+PASS preview highlights the selected lot
+PASS cancel leaves ownership and neighborhood unchanged
+PASS walking NPC can enter a vacant lawn before selection
+PASS player car is parked on a different vacant lot before confirmation
+PASS confirm uses the actual house-selection action
+PASS chosen lot is the permanent active home: P1
+PASS real selector defaults to this plot's cheapest fitting cottage and the welcome deed pays in full
+PASS parked player car returns to its safe cottage parking before other lots fill
+PASS NPC inside a vacant lot is relocated to navigable pavement before houses appear
+PASS every other lot has exactly one resident house
+PASS constrained residential properties return only after confirmation
+PASS resident lot assignments are unique
+PASS a confirmed home cannot silently move to another lot
+PASS welcome letter remains accessible at the selected home's mailbox
+PASS player house carves its footprint for NPC navigation
+PASS player-width street-to-gate approach is clear, including merged fences and trees
+PASS reload restores player and all resident assignments deterministically
+PASS reload introduces no duplicate houses or lost furniture
+PASS selected home front door opens
+PASS selected home's interior is reachable
+PASS selected home's exit opens
+PASS exit returns to the correct front path
+PASS fresh adventure 1 reaches play
+PASS expanded residential set contains at least ten valid lots (141)
+PASS every valid lot is available before choosing
+PASS managed neighborhood starts without houses
+PASS all ordinary residential homes, including constrained nonselectable properties, start hidden
+PASS every available lot has an interior and at least one fitting house
+PASS welcome deed affords a house on every plot
+PASS first objective guides the player to a plot
+PASS lot R_-20000_9363 exposes the real E interaction
+PASS preview highlights the selected lot
+PASS cancel leaves ownership and neighborhood unchanged
+PASS confirm uses the actual house-selection action
+PASS chosen lot is the permanent active home: R_-20000_9363
+PASS real selector defaults to this plot's cheapest fitting cottage and the welcome deed pays in full
+PASS every other lot has exactly one resident house
+PASS constrained residential properties return only after confirmation
+PASS resident lot assignments are unique
+PASS a confirmed home cannot silently move to another lot
+PASS welcome letter remains accessible at the selected home's mailbox
+PASS confirmation reuses the authored mailbox without adding a second visual
+PASS confirmation keeps the welcome-letter prompt at the retained mailbox with runtime-owned cleanup
+PASS player house carves its footprint for NPC navigation
+PASS player-width street-to-gate approach is clear, including merged fences and trees
+PASS reload restores player and all resident assignments deterministically
+PASS reload introduces no duplicate houses or lost furniture
+PASS reload reuses the authored mailbox without adding a second visual
+PASS reload keeps the welcome-letter prompt at the retained mailbox with runtime-owned cleanup
+PASS selected home front door opens
+PASS selected home's interior is reachable
+PASS selected home's exit opens
+PASS exit returns to the correct front path
+PASS fresh adventure 2 reaches play
+PASS expanded residential set contains at least ten valid lots (141)
+PASS every valid lot is available before choosing
+PASS managed neighborhood starts without houses
+PASS all ordinary residential homes, including constrained nonselectable properties, start hidden
+PASS every available lot has an interior and at least one fitting house
+PASS welcome deed affords a house on every plot
+PASS first objective guides the player to a plot
+PASS lot R_-13300_21060 exposes the real E interaction
+PASS preview highlights the selected lot
+PASS cancel leaves ownership and neighborhood unchanged
+PASS confirm uses the actual house-selection action
+PASS chosen lot is the permanent active home: R_-13300_21060
+PASS real selector defaults to this plot's cheapest fitting cottage and the welcome deed pays in full
+PASS every other lot has exactly one resident house
+PASS constrained residential properties return only after confirmation
+PASS resident lot assignments are unique
+PASS a confirmed home cannot silently move to another lot
+PASS welcome letter remains accessible at the selected home's mailbox
+PASS player house carves its footprint for NPC navigation
+PASS player-width street-to-gate approach is clear, including merged fences and trees
+PASS reload restores player and all resident assignments deterministically
+PASS reload introduces no duplicate houses or lost furniture
+PASS selected home front door opens
+PASS selected home's interior is reachable
+PASS selected home's exit opens
+PASS exit returns to the correct front path
+PASS acceptance tour exercises an existing property's authored mailbox
+PASS legacy save loads without resetting inventory or opting into new housing
+PASS legacy save preserves all authored residential homes
+PASS legacy first house can still be claimed
+PASS legacy house-moving feature still works
+PASS no Unity errors or exceptions during housing tour
+RESULT PASS failures=0 errors=0

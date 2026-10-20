@@ -1,0 +1,1 @@
+No primary wall-box overlaps over 0.12 m found.

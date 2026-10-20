@@ -1,0 +1,43 @@
+PASS fresh isolated adventure starts
+PASS road graph and ambient cars available
+PASS ambient population respects capacity cap (18)
+PASS occupied lane spawn rejected
+FAIL straight road candidate exists for obstruction test
+SAMPLE remaining=60 cars=18 moving=16 worstWait=1.4 visitedDirectedEdges=17 recoveries=0
+SAMPLE remaining=30 cars=18 moving=7 worstWait=30.7 visitedDirectedEdges=33 recoveries=0
+DETAIL stalled -372,0 -> -305,0 at (-316.1, 0.1, -2.6) blocked by red light
+DETAIL stalled -372,0 -> -305,0 at (-316.1, 0.1, -2.6) blocked by junction queue
+DETAIL stalled -372,0 -> -305,0 at (-320.5, 0.1, -2.6) blocked by Traffic roadtrip_2
+DETAIL stalled -305,-160 -> -305,-80 at (-303.1, 0.1, -91.1) blocked by red light
+DETAIL stalled -305,-160 -> -305,-80 at (-303.1, 0.1, -95.5) blocked by Traffic roadtrip_2
+DETAIL stalled -235,-160 -> -235,-80 at (-233.1, 0.1, -91.1) blocked by red light
+DETAIL stalled -40,160 -> -95,160 at (-41.3, 0.2, 160.9) blocked by solid Taxi bench collider
+DETAIL stalled -305,-160 -> -305,-80 at (-303.1, 0.1, -91.1) blocked by junction queue
+PASS no vehicle footprint overlaps (0 samples)
+PASS no static scenery penetrations (4230 sampled car bodies, 0 contacts)
+PASS every car stays on a connected directed route
+PASS all sampled vehicles remain within paved road corridors/roundabout
+PASS junction owners remain live and match their held junction
+PASS normal soak needs no fallback despawns (0)
+PASS no permanent stationary queue (maximum 60.3s)
+PASS car makes sustained progress: Traffic roadtrip_0 307m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 158m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 194m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 322m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 209m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 71m, 1 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 390m, 6 junctions
+FAIL car makes sustained progress: Traffic roadtrip_2 0m, 0 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 286m, 4 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 144m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 449m, 6 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 136m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 190m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 142m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 154m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 72m, 2 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 197m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 74m, 1 junctions
+INFO simulated 60s; visited 46 of 82 directed edges
+PASS no runtime errors (0)
+RESULT FAIL failures=2

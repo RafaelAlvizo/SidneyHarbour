@@ -1,0 +1,5 @@
+PASS 1612 directed lane samples matched authored Road class (1); 0 non-road samples.
+Read-only check of Assets/Sidney/Resources/sidney_cozy.json against Assets/Sidney/Town/Generated/surface_plan.bytes.
+Sampled both directions of all 41 street edges at 2m intervals, from 16m to strictly before length-16m, using the authored 1.9m side-street and 2.6m Beacon lane offsets.
+Includes corrected endpoint positions: five western deadends at x=-370; marina at (-55,160); southeast at (-48,-80). Stable node IDs are retained.
+This checks straight route/surface agreement. graph-checks.txt separately covers complete turnaround footprints and scene solids; checks.txt records live traffic and taxi verification.

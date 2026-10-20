@@ -1,0 +1,194 @@
+Traffic graph regression: 2460 routes, 0 failures
+PASS road graph loads
+PASS bidirectional road -372,160 <-> -305,160
+PASS road is axis aligned -372,160 <-> -305,160
+PASS road has room for junction exclusions -372,160 <-> -305,160
+PASS vehicle footprint fits road -372,160 <-> -305,160
+PASS bidirectional road -305,160 <-> -235,160
+PASS road is axis aligned -305,160 <-> -235,160
+PASS road has room for junction exclusions -305,160 <-> -235,160
+PASS vehicle footprint fits road -305,160 <-> -235,160
+PASS bidirectional road -235,160 <-> -165,160
+PASS road is axis aligned -235,160 <-> -165,160
+PASS road has room for junction exclusions -235,160 <-> -165,160
+PASS vehicle footprint fits road -235,160 <-> -165,160
+PASS bidirectional road -165,160 <-> -95,160
+PASS road is axis aligned -165,160 <-> -95,160
+PASS road has room for junction exclusions -165,160 <-> -95,160
+PASS vehicle footprint fits road -165,160 <-> -95,160
+PASS bidirectional road -95,160 <-> -40,160
+PASS road is axis aligned -95,160 <-> -40,160
+PASS road has room for junction exclusions -95,160 <-> -40,160
+PASS vehicle footprint fits road -95,160 <-> -40,160
+PASS bidirectional road -372,80 <-> -305,80
+PASS road is axis aligned -372,80 <-> -305,80
+PASS road has room for junction exclusions -372,80 <-> -305,80
+PASS vehicle footprint fits road -372,80 <-> -305,80
+PASS bidirectional road -305,80 <-> -235,80
+PASS road is axis aligned -305,80 <-> -235,80
+PASS road has room for junction exclusions -305,80 <-> -235,80
+PASS vehicle footprint fits road -305,80 <-> -235,80
+PASS bidirectional road -235,80 <-> -165,80
+PASS road is axis aligned -235,80 <-> -165,80
+PASS road has room for junction exclusions -235,80 <-> -165,80
+PASS vehicle footprint fits road -235,80 <-> -165,80
+PASS bidirectional road -165,80 <-> -95,80
+PASS road is axis aligned -165,80 <-> -95,80
+PASS road has room for junction exclusions -165,80 <-> -95,80
+PASS vehicle footprint fits road -165,80 <-> -95,80
+PASS bidirectional road -95,80 <-> -40,80
+PASS road is axis aligned -95,80 <-> -40,80
+PASS road has room for junction exclusions -95,80 <-> -40,80
+PASS vehicle footprint fits road -95,80 <-> -40,80
+PASS bidirectional road -372,0 <-> -305,0
+PASS road is axis aligned -372,0 <-> -305,0
+PASS road has room for junction exclusions -372,0 <-> -305,0
+PASS vehicle footprint fits road -372,0 <-> -305,0
+PASS bidirectional road -305,0 <-> -235,0
+PASS road is axis aligned -305,0 <-> -235,0
+PASS road has room for junction exclusions -305,0 <-> -235,0
+PASS vehicle footprint fits road -305,0 <-> -235,0
+PASS bidirectional road -235,0 <-> -165,0
+PASS road is axis aligned -235,0 <-> -165,0
+PASS road has room for junction exclusions -235,0 <-> -165,0
+PASS vehicle footprint fits road -235,0 <-> -165,0
+PASS bidirectional road -165,0 <-> -95,0
+PASS road is axis aligned -165,0 <-> -95,0
+PASS road has room for junction exclusions -165,0 <-> -95,0
+PASS vehicle footprint fits road -165,0 <-> -95,0
+PASS bidirectional road -95,0 <-> -32,0
+PASS road is axis aligned -95,0 <-> -32,0
+PASS road has room for junction exclusions -95,0 <-> -32,0
+PASS vehicle footprint fits road -95,0 <-> -32,0
+PASS bidirectional road -372,-80 <-> -305,-80
+PASS road is axis aligned -372,-80 <-> -305,-80
+PASS road has room for junction exclusions -372,-80 <-> -305,-80
+PASS vehicle footprint fits road -372,-80 <-> -305,-80
+PASS bidirectional road -305,-80 <-> -235,-80
+PASS road is axis aligned -305,-80 <-> -235,-80
+PASS road has room for junction exclusions -305,-80 <-> -235,-80
+PASS vehicle footprint fits road -305,-80 <-> -235,-80
+PASS bidirectional road -235,-80 <-> -165,-80
+PASS road is axis aligned -235,-80 <-> -165,-80
+PASS road has room for junction exclusions -235,-80 <-> -165,-80
+PASS vehicle footprint fits road -235,-80 <-> -165,-80
+PASS bidirectional road -165,-80 <-> -95,-80
+PASS road is axis aligned -165,-80 <-> -95,-80
+PASS road has room for junction exclusions -165,-80 <-> -95,-80
+PASS vehicle footprint fits road -165,-80 <-> -95,-80
+PASS bidirectional road -95,-80 <-> -40,-80
+PASS road is axis aligned -95,-80 <-> -40,-80
+PASS road has room for junction exclusions -95,-80 <-> -40,-80
+PASS vehicle footprint fits road -95,-80 <-> -40,-80
+PASS bidirectional road -372,-160 <-> -305,-160
+PASS road is axis aligned -372,-160 <-> -305,-160
+PASS road has room for junction exclusions -372,-160 <-> -305,-160
+PASS vehicle footprint fits road -372,-160 <-> -305,-160
+PASS bidirectional road -305,-160 <-> -235,-160
+PASS road is axis aligned -305,-160 <-> -235,-160
+PASS road has room for junction exclusions -305,-160 <-> -235,-160
+PASS vehicle footprint fits road -305,-160 <-> -235,-160
+PASS bidirectional road -235,-160 <-> -165,-160
+PASS road is axis aligned -235,-160 <-> -165,-160
+PASS road has room for junction exclusions -235,-160 <-> -165,-160
+PASS vehicle footprint fits road -235,-160 <-> -165,-160
+PASS bidirectional road -165,-160 <-> -95,-160
+PASS road is axis aligned -165,-160 <-> -95,-160
+PASS road has room for junction exclusions -165,-160 <-> -95,-160
+PASS vehicle footprint fits road -165,-160 <-> -95,-160
+PASS bidirectional road -95,-160 <-> -40,-160
+PASS road is axis aligned -95,-160 <-> -40,-160
+PASS road has room for junction exclusions -95,-160 <-> -40,-160
+PASS vehicle footprint fits road -95,-160 <-> -40,-160
+PASS bidirectional road -305,-160 <-> -305,-80
+PASS road is axis aligned -305,-160 <-> -305,-80
+PASS road has room for junction exclusions -305,-160 <-> -305,-80
+PASS vehicle footprint fits road -305,-160 <-> -305,-80
+PASS bidirectional road -305,-80 <-> -305,0
+PASS road is axis aligned -305,-80 <-> -305,0
+PASS road has room for junction exclusions -305,-80 <-> -305,0
+PASS vehicle footprint fits road -305,-80 <-> -305,0
+PASS bidirectional road -305,0 <-> -305,80
+PASS road is axis aligned -305,0 <-> -305,80
+PASS road has room for junction exclusions -305,0 <-> -305,80
+PASS vehicle footprint fits road -305,0 <-> -305,80
+PASS bidirectional road -305,80 <-> -305,160
+PASS road is axis aligned -305,80 <-> -305,160
+PASS road has room for junction exclusions -305,80 <-> -305,160
+PASS vehicle footprint fits road -305,80 <-> -305,160
+PASS bidirectional road -235,-160 <-> -235,-80
+PASS road is axis aligned -235,-160 <-> -235,-80
+PASS road has room for junction exclusions -235,-160 <-> -235,-80
+PASS vehicle footprint fits road -235,-160 <-> -235,-80
+PASS bidirectional road -235,-80 <-> -235,0
+PASS road is axis aligned -235,-80 <-> -235,0
+PASS road has room for junction exclusions -235,-80 <-> -235,0
+PASS vehicle footprint fits road -235,-80 <-> -235,0
+PASS bidirectional road -235,0 <-> -235,80
+PASS road is axis aligned -235,0 <-> -235,80
+PASS road has room for junction exclusions -235,0 <-> -235,80
+PASS vehicle footprint fits road -235,0 <-> -235,80
+PASS bidirectional road -235,80 <-> -235,160
+PASS road is axis aligned -235,80 <-> -235,160
+PASS road has room for junction exclusions -235,80 <-> -235,160
+PASS vehicle footprint fits road -235,80 <-> -235,160
+PASS bidirectional road -165,-160 <-> -165,-80
+PASS road is axis aligned -165,-160 <-> -165,-80
+PASS road has room for junction exclusions -165,-160 <-> -165,-80
+PASS vehicle footprint fits road -165,-160 <-> -165,-80
+PASS bidirectional road -165,-80 <-> -165,0
+PASS road is axis aligned -165,-80 <-> -165,0
+PASS road has room for junction exclusions -165,-80 <-> -165,0
+PASS vehicle footprint fits road -165,-80 <-> -165,0
+PASS bidirectional road -165,0 <-> -165,80
+PASS road is axis aligned -165,0 <-> -165,80
+PASS road has room for junction exclusions -165,0 <-> -165,80
+PASS vehicle footprint fits road -165,0 <-> -165,80
+PASS bidirectional road -165,80 <-> -165,160
+PASS road is axis aligned -165,80 <-> -165,160
+PASS road has room for junction exclusions -165,80 <-> -165,160
+PASS vehicle footprint fits road -165,80 <-> -165,160
+PASS bidirectional road -95,-160 <-> -95,-80
+PASS road is axis aligned -95,-160 <-> -95,-80
+PASS road has room for junction exclusions -95,-160 <-> -95,-80
+PASS vehicle footprint fits road -95,-160 <-> -95,-80
+PASS bidirectional road -95,-80 <-> -95,0
+PASS road is axis aligned -95,-80 <-> -95,0
+PASS road has room for junction exclusions -95,-80 <-> -95,0
+PASS vehicle footprint fits road -95,-80 <-> -95,0
+PASS bidirectional road -95,0 <-> -95,80
+PASS road is axis aligned -95,0 <-> -95,80
+PASS road has room for junction exclusions -95,0 <-> -95,80
+PASS vehicle footprint fits road -95,0 <-> -95,80
+PASS bidirectional road -95,80 <-> -95,160
+PASS road is axis aligned -95,80 <-> -95,160
+PASS road has room for junction exclusions -95,80 <-> -95,160
+PASS vehicle footprint fits road -95,80 <-> -95,160
+PASS invalid route input rejected without exception
+PASS taxi destination connects: home
+PASS taxi destination connects: beacon
+PASS taxi destination connects: plaza
+PASS taxi destination connects: park
+PASS taxi destination connects: wharf
+PASS taxi destination connects: pier
+PASS taxi destination connects: marina
+PASS taxi destination connects: library
+PASS turnaround footprint on road and clear of solids: -372,160 at (-370.00, 0.00, 160.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,160 at (-55.00, 0.00, 160.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,80 at (-370.00, 0.00, 80.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,80 at (-40.00, 0.00, 80.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,0 at (-370.00, 0.00, 0.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -32,0 at (-32.00, 0.00, 0.00) (141 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,-80 at (-370.00, 0.00, -80.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,-80 at (-48.00, 0.00, -80.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,-160 at (-370.00, 0.00, -160.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,-160 at (-40.00, 0.00, -160.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS red approach cannot reserve a junction
+PASS blocked follower cannot reserve ahead of its queue leader
+PASS unobstructed queue leader is eligible at stop line
+PASS green approach can reserve junction
+PASS opposing traffic cannot steal occupied junction after repeated retries
+PASS non-owner cannot release an occupied junction
+PASS next car enters after owner leaves
+PASS destroyed junction owner is safely reclaimed
+PASS checked every origin and directed destination (2460 routes)
