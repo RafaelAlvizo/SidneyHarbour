@@ -4,6 +4,8 @@
 /Logs/
 /UserSettings/
 /Builds/
+/Build/
+/Play.cmd/
 /LocalToolData/
 /UserData/
 *.csproj
