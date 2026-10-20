@@ -1,0 +1,14 @@
+PASS copied existing adventure loads
+PASS saved Bevan Avenue home retained, pass 0
+PASS sidewalk mailbox removed with its colliders, pass 0
+PASS garden mailbox visual and interaction retained, pass 0
+PASS welcome-letter quest still targets garden mailbox, pass 0
+PASS garden mailbox opens its window, pass 0
+PASS home doorway, interior and furniture remain configured, pass 0
+PASS saved Bevan Avenue home retained, pass 1
+PASS sidewalk mailbox removed with its colliders, pass 1
+PASS garden mailbox visual and interaction retained, pass 1
+PASS welcome-letter quest still targets garden mailbox, pass 1
+PASS garden mailbox opens its window, pass 1
+PASS home doorway, interior and furniture remain configured, pass 1
+RESULT PASS failures=0
