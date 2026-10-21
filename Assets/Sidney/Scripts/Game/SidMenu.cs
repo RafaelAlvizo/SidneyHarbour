@@ -138,7 +138,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ character creator
         /// <summary>A new life: Alex (the starting hero of Update 2.0) and your name.  Other looks are found later in
-        /// the wardrobe (your cottage dresser, Coastal Threads, the phone's Actions).</summary>
+        /// the wardrobe (your dresser at home, Coastal Threads, the phone's Actions).</summary>
         public static void ShowCreator()
         {
             Ensure();
@@ -177,7 +177,7 @@ namespace SidneyHarbor.Game
             blurb.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(288, 80), new Vector2(-34, -100));
             var tip = SidUI.Panel(alex.transform, new Color(1, 1, 1, 0.65f), SidUI.Pill, "Wardrobe tip");
             ((RectTransform)tip.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(286, 22), new Vector2(-28, 70));
-            var tt = SidUI.Label(tip.transform, "Fancy a new look later? Try the dresser in your cottage or Coastal Threads.", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.MiddleCenter);
+            var tt = SidUI.Label(tip.transform, "Fancy a new look later? Try the dresser at home or Coastal Threads.", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.MiddleCenter);
             tt.rectTransform.Fill(10); tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 13; tt.resizeTextMaxSize = tt.fontSize;
             var nameRow = SidUI.HStack(cr, 14); nameRow.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 210), new Vector2(-44, 280));
             var nl = SidUI.Label(nameRow, "Your name", 24, SidUI.Heavy, SidUI.InkSoft); ((RectTransform)nl.transform).Size(184, 64);
@@ -211,7 +211,7 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
-            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : "my cottage";
+            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);

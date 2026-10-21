@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
             ("sewed_quilt", "Your First Quilt", "Sew the quilt at your sewing table", "sewing"),
             ("delivered_first", "Your First Quilt", "Deliver the quilt", "recipient"),
             ("decorated", "Make It Home", "Buy something at Woods & Co. and place it at home (press H at home)", "shop:furniture"),
-            ("planted", "Make It Home", "Plant seeds in your garden beds", "garden"),
+            ("planted", "Make It Home", "Plant seeds in the community garden beds on Bevan Avenue", "garden"),
             ("picnic_ready", "Picnic at the Bandshell", "Bring a scone and a bouquet for Nora's evening picnic", "nora"),
         };
 
@@ -28,7 +28,8 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             var housing = SidHousing.I;
-            if (housing && housing.Neighborhood && housing.Ready && housing.Owned == null)
+            // a new life starts by choosing a home (only a town that still had the starter cottage let you skip it)
+            if (housing && (housing.Neighborhood || !(SidWorld.I && SidWorld.I.HasCottage)) && housing.Ready && housing.Owned == null)
             {
                 var p = housing.NearestFreePlot(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
                 if (p != null) return new Goal { title = "A place to call home", text = "Explore the green lots. Press E to preview a home, then confirm your favourite plot. M opens the map.", where = p.World(0, p.size.y / 2) };
