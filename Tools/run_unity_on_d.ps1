@@ -5,6 +5,7 @@ param(
     [switch]$SkipPortrait,
     [switch]$LowMemory,
     [string]$LogDir = 'Reports/Sidney/TexturedHero',
+    [string]$UnityPath = '',
     [string[]]$ExtraArgs = @()
 )
 $ErrorActionPreference = 'Stop'
@@ -33,7 +34,9 @@ if ($Graphics) { $unityArgs += '-force-d3d11' } else { $unityArgs += '-nographic
 if ($SkipPortrait) { $unityArgs += '-skipHeroPortrait' }
 if ($LowMemory) { $unityArgs += '-sidneyLowMemoryBuild' }
 $unityArgs += $ExtraArgs
-$unity = Join-Path $projectRoot '../Toolchain/UnityPortable/Editor/Unity.exe'
+if (-not $UnityPath) { $UnityPath = Join-Path $projectRoot '../Toolchain/UnityPortable/Editor/Unity.exe' }
+if (-not (Test-Path -LiteralPath $UnityPath)) { throw "Unity editor not found: $UnityPath" }
+$unity = (Resolve-Path -LiteralPath $UnityPath).Path
 $process = Start-Process -FilePath $unity -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
 # Wait for the editor itself; Unity's long-lived licensing helper can outlive
 # a successful batch build and must not keep this wrapper waiting forever.

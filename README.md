@@ -4,6 +4,8 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 ## Play
 
+To play the latest `SidneyHarbourMain` after a teammate pushes, close Unity and double-click **Update.cmd**, then **Play.cmd**. The shared steps are in [UPDATE.md](UPDATE.md).
+
 ### Town and neighborhood overhaul (October 19, 2026)
 
 Use **Play.cmd** for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 141 validated lots offers a cottage covered by your welcome deed. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. Your chosen home, neighbors, and furnishings persist on reload. Existing adventures retain their established housing behavior.
