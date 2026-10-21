@@ -1,0 +1,21 @@
+{
+    "music": 0.0,
+    "sfx": 0.0,
+    "ambience": 0.007692307699471712,
+    "voice": 0.8999999761581421,
+    "mouse": 1.0,
+    "textScale": 1.0,
+    "invertY": false,
+    "reduceMotion": false,
+    "highContrast": false,
+    "subtitles": true,
+    "alwaysRun": false,
+    "showMinimap": true,
+    "cameraBob": false,
+    "firstPerson": false,
+    "quality": 2,
+    "fps": 60,
+    "playerName": "Isabella",
+    "hero": 2,
+    "modelId": "hero_explorer"
+}
