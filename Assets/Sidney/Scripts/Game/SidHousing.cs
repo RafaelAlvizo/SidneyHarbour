@@ -88,22 +88,20 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ queries
         public SidHousePlot Plot(string id) { return id != null && plotLookup.TryGetValue(id, out var p) ? p : plots.Find(p => p.id == id); }
-        /// <summary>Reuse only a retained post belonging to this converted property's frontage.</summary>
+        /// <summary>Find the retained town mailbox belonging to this lot, including its sidewalk frontage.</summary>
         public Transform AuthoredMailbox(SidHousePlot plot)
         {
-            if (!Neighborhood || plot == null || !plot.existingHouse) return null;
+            if (plot == null) return null;
             var town = GameObject.Find("Sidney (town)");
             var props = town ? town.transform.Find("Props") : null;
             if (!props) return null;
-            var desired = plot.World(-1.35f, plot.size.y / 2 - .35f);
-            Transform nearest = null; float nearestDistance = 9f;
+            Transform nearest = null; float nearestDistance = float.PositiveInfinity;
             foreach (Transform post in props)
             {
                 // Direct authored roots only: runtime house mailboxes and nested model parts cannot match.
                 if (post.name != "mailbox_post" || !post.gameObject.activeInHierarchy || !MailboxFrontage(plot, post.position)) continue;
-                float distance = (post.position - desired).sqrMagnitude;
-                if (distance > nearestDistance) continue;
                 float gateDistance = (post.position - plot.World(0, plot.size.y / 2)).sqrMagnitude;
+                if (gateDistance >= nearestDistance) continue;
                 bool belongsElsewhere = false;
                 foreach (var other in plots)
                 {
@@ -112,15 +110,18 @@ namespace SidneyHarbor.Game
                     if (otherDistance < gateDistance - .01f || (Mathf.Abs(otherDistance - gateDistance) <= .01f && string.CompareOrdinal(other.id, plot.id) < 0))
                     { belongsElsewhere = true; break; }
                 }
-                if (!belongsElsewhere) { nearest = post; nearestDistance = distance; }
+                if (!belongsElsewhere) { nearest = post; nearestDistance = gateDistance; }
             }
             return nearest;
         }
         static bool MailboxFrontage(SidHousePlot plot, Vector3 position)
         {
             var local = plot.Local(position);
-            return Mathf.Abs(local.x) <= Mathf.Min(3f, plot.size.x / 2 - .25f)
-                && Mathf.Abs(local.y - plot.size.y / 2) <= 2.5f && Mathf.Abs(position.y - plot.groundY) <= .6f;
+            // Measured residential sidewalks extend up to 4.1 m beyond the validated lawn.
+            // Stay within this property's width and front side so a neighbour's post cannot be borrowed.
+            return Mathf.Abs(local.x) <= plot.size.x / 2 - .25f
+                && local.y >= -plot.size.y / 2 && local.y <= plot.size.y / 2 + 5f
+                && Mathf.Abs(position.y - plot.groundY) <= .6f;
         }
         public SidHousePlot NearestFreePlot(Vector3 at)
         {

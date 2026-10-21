@@ -36,14 +36,22 @@ namespace SidneyHarbor.EditorTools
                 "Removed sidewalk posts: " + matches.Length + "\nOther authored posts retained: " + (posts.Length - matches.Length)
                 + "\nFunctional housing mailbox prefab and Bevan home plot retained.\n");
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            BuildUpdate();
+        }
+
+        public static void BuildUpdate()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             EditorUtility.UnloadUnusedAssetsImmediate();
             GC.Collect();
+            string output = SidSave.Arg("-sidneyPlayerOutput") ?? "Build/Sidney Harbour.exe";
+            Directory.CreateDirectory("Reports/Sidney/MailboxCreation");
             var result = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = new[] { "Assets/Sidney/Scenes/Sidney.unity" },
-                locationPathName = "Build/Sidney Harbour.exe",
+                locationPathName = output,
                 target = BuildTarget.StandaloneWindows64, options = BuildOptions.None
             });
-            File.WriteAllText("Reports/Sidney/MailboxCleanup/build.txt", result.summary.result
+            File.WriteAllText("Reports/Sidney/MailboxCreation/build.txt", result.summary.result
                 + " errors=" + result.summary.totalErrors + " time=" + result.summary.totalTime);
             if (result.summary.result != BuildResult.Succeeded) throw new Exception("Mailbox cleanup build failed.");
         }
