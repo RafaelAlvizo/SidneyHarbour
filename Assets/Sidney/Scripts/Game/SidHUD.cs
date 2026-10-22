@@ -149,7 +149,7 @@ namespace SidneyHarbor.Game
             LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, SidMapMarkers.Cat.Taxi, "taxi");
             // markers that stay on the rim, pointing the way, when they're out of view (later ones draw on top)
             EdgeMarker(SidMapMarkers.Cat.Home, null, 30, SidMapMarkers.HomeDoor, false);
-            EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
+            EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
             EdgeMarker(SidMapMarkers.Cat.Goal, "flag", 32, () => goalWhere, true);
             EdgeMarker(SidMapMarkers.Cat.Destination, "pin", 32, () => SidRoute.Destination, true);
             youMarker = SidMapMarkers.PlayerMarker(mapOverlay, 30, true); youMarker.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));

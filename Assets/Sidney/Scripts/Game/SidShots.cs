@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             log.Add("taxi ride ended after " + (Time.realtimeSinceStartup - t0).ToString("0") + "s (x3), player at " + SidPlayer.I.transform.position + " park stand " + SidCozyData.Get("park").stand);
             yield return Shot("04g-taxi-dropoff", 1.5f);
             // your car waits at the cottage (and shows on the minimap)
-            if (SidVehicle.Player)
+            if (SidVehicle.Available)
             {
                 var car = SidVehicle.Player;
                 Teleport(car.transform.position - car.transform.right * 2.6f - car.transform.forward * 3f, car.transform.eulerAngles.y + 25, 12.0f);

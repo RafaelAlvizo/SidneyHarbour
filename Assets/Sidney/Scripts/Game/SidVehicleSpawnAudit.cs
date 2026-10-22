@@ -103,6 +103,28 @@ namespace SidneyHarbor.Game
             Check(SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play, "adventure reaches play");
             yield return new WaitForSecondsRealtime(1);
         }
+        void VerifyHome(SidVehicle car, string context)
+        {
+            var housing = SidHousing.I;
+            var plot = housing && housing.Owned != null ? housing.Plot(housing.Owned.plotId) : null;
+            float nearest = float.PositiveInfinity;
+            var frontage = plot != null ? plot.World(0, plot.size.y / 2 + 1.1f) : Vector3.zero;
+            foreach (var edge in SidCozyData.Edges)
+            {
+                var a = SidCozyData.Nodes[edge.a]; var delta = SidCozyData.Nodes[edge.b] - a;
+                if (delta.sqrMagnitude > .01f) nearest = Mathf.Min(nearest, Vector3.Distance(frontage, a + delta * Mathf.Clamp01(Vector3.Dot(frontage - a, delta) / delta.sqrMagnitude)));
+            }
+            Check(plot != null && car.gameObject.activeInHierarchy && Vector3.Distance(car.transform.position, frontage) <= nearest + 20.01f,
+                context + " parks near its owned house using the closest street, not the legacy fixed position");
+        }
+        bool ClaimHome(bool distant)
+        {
+            var housing = SidHousing.I;
+            var choices = housing.plots.Where(p => housing.IsFree(p.id) && housing.TypesFor(p).Count > 0);
+            var ordered = distant ? choices.OrderByDescending(p => (p.World(0, 0) - SidCozyData.CarPos).sqrMagnitude) : choices.OrderBy(p => (p.World(0, 0) - SidCozyData.CarPos).sqrMagnitude);
+            var plot = ordered.FirstOrDefault();
+            return plot != null && housing.TestClaim(plot.id, "");
+        }
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(4);
@@ -137,7 +159,14 @@ namespace SidneyHarbor.Game
             var actual = SidVehicle.Player;
             Check(actual, "player car available");
             if (!actual) { Finish(); yield break; }
+            if (SidHousing.I.Owned == null)
+            {
+                Check(!actual.gameObject.activeInHierarchy && !SidVehiclePlacement.Waiting(actual.transform) && !SidSave.State.hasCar, "no house means no visible car or queued spawn");
+                Check(ClaimHome(false), "choosing a house automatically makes the player car available");
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
             VerifyBody(actual, "initial session");
+            VerifyHome(actual, "initial session");
             Write("INFO home parking position=" + actual.transform.position + " dimensions=" + SidVehiclePlacement.Measure(actual.transform));
             CaptureParking(actual, "home-street");
             Check(SidVehiclePlacement.ParkingClear(actual.transform, SidVehiclePlacement.Measure(actual.transform), actual.transform.position, actual.transform.rotation),
@@ -237,11 +266,20 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 3; i++)
             {
                 actual.ParkAtHome(); yield return new WaitForSecondsRealtime(.2f); VerifyBody(actual, "repeated parking " + i);
+                VerifyHome(actual, "repeated parking " + i);
             }
             SidGame.I.SaveNow(false); SidGame.I.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
             SidGame.I.Continue(); yield return Playing(); VerifyBody(actual, "save/reload");
+            VerifyHome(actual, "save/reload");
             SidGame.I.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
-            SidGame.I.NewGame("Next player's life", new SidLook { modelId = SidLooks.DefaultModel }); yield return Playing(); VerifyBody(actual, "next new player");
+            SidGame.I.NewGame("Next player's life", new SidLook { modelId = SidLooks.DefaultModel }); yield return Playing();
+            Check(!actual.gameObject.activeInHierarchy && !SidVehiclePlacement.Waiting(actual.transform), "new life removes previous house's car and reservations");
+            SidGame.I.SaveNow(false); SidGame.I.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
+            SidGame.I.Continue(); yield return Playing();
+            Check(!actual.gameObject.activeInHierarchy && !SidSave.State.hasCar, "saved homeless player still has no car after reload");
+            Check(ClaimHome(true), "a distant newly chosen house enables the car automatically");
+            yield return new WaitForSecondsRealtime(1.5f);
+            VerifyBody(actual, "next new player"); VerifyHome(actual, "distant home");
             SidGame.I.SaveNow(false);
             yield return new WaitForEndOfFrame();
             var screenshot = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(folder, "final.png"), screenshot.EncodeToPNG()); Destroy(screenshot);

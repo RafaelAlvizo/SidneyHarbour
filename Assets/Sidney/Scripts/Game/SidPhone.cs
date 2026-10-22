@@ -156,7 +156,7 @@ namespace SidneyHarbor.Game
             map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 26), Vector3.zero, "Your taxi", 26, 84,
                 () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
             if (SidVehicle.Player) map.AddPin(SidMapMarkers.Badge(fr, Cat.Car, "car", 28), Vector3.zero, "Your car", 28, 85,
-                () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null,
+                () => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null,
                 onClick: () => { if (SidVehicle.Player) Head(SidVehicle.Player.transform.position, "Your car"); });
             var home = SidMapMarkers.HomeDoor();
             if (home.HasValue)

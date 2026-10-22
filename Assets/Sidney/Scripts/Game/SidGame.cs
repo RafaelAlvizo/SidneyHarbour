@@ -157,7 +157,7 @@ namespace SidneyHarbor.Game
             }
             else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
             if (fresh) w.StartDay(); else w.SetWeatherChoice(s.weatherChoice, false);
-            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();          // your car always waits on Bevan Avenue
+            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
             if (SidMenuStage.I) SidMenuStage.I.Hide();
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
             SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
@@ -180,7 +180,8 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.RidingIn && !player.InInterior; }
-            if (SidVehicle.Player) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; s.hasCar = true; }
+            s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
+            if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();
             if (toast) SidHUD.I?.Toast("Game saved", SidUI.Sea, 2);
         }

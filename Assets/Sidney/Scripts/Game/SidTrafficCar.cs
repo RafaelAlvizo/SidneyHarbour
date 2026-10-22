@@ -411,7 +411,7 @@ namespace SidneyHarbor.Game
             foreach (var c in net.Cars) if (c && c != this) Check(c.transform.position, c.ProjectedRadius(fwd), c.ProjectedRadius(sideDir), c.diagnosticName);
             var pl = SidPlayer.I;
             if (pl && !pl.RidingIn && !pl.InVehicle) Check(pl.transform.position, .4f, .4f, "player");
-            if (SidVehicle.Player)
+            if (SidVehicle.Available)
             {
                 var c = SidVehicle.Player; var tr = c.transform;
                 float Radius(Vector3 axis) => Mathf.Abs(Vector3.Dot(tr.right, axis)) * c.halfExtents.x + Mathf.Abs(Vector3.Dot(tr.forward, axis)) * c.halfExtents.z;
