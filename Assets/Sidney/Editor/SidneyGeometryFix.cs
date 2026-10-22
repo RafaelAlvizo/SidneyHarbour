@@ -817,5 +817,489 @@ namespace SidneyHarbor.EditorTools
             p.y = Mathf.Clamp(best, minY, maxY);
             return p;
         }
+
+        // ------------------------------------------------------------------ pass 2
+        // Pass 2 repairs the exact triangles behind the five screenshot defects, found by ray-picking the screenshot
+        // views (the first pass above aimed at roof materials, Ground stair heuristics and the marina gangway).
+        // It edits only the listed triangles/vertices of three generated meshes and adds three small closing meshes.
+
+        [MenuItem("Sidney Harbor/Repair screenshot geometry (pass 2)")]
+        public static void ApplyPass2()
+        {
+            Log.Clear();
+            Directory.CreateDirectory(OutDir);
+            Directory.CreateDirectory(Reports);
+            var scene = EditorSceneManager.OpenScene(Scene, OpenSceneMode.Single);
+            town = GameObject.Find("Sidney (town)")?.transform;
+            if (!town) throw new InvalidOperationException("SidneyGeometryFix needs the saved Sidney scene.");
+            sea = SidneyTownBuilder.LoadLayout().F("seaY", -1.7f);
+            Physics.SyncTransforms();
+            var before = BeaconSignature();
+            RemoveMarketNeighbourWall();
+            ReseatCoveStairs();
+            FillPlazaBeachGap();
+            CloseCoveSouthEdge();
+            CapBreakwaterRoot();
+            Physics.SyncTransforms();
+            if (!before.SequenceEqual(BeaconSignature()))
+                throw new InvalidOperationException("Beacon building transforms changed; scene has not been saved.");
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            File.WriteAllLines(Reports + "/repair-pass2.txt", Log);
+            foreach (var l in Log) Debug.Log("SIDNEY_GEOM2 " + l);
+        }
+
+        static MeshFilter ChunkFilter(string name)
+        {
+            var chunks = town.Find("Town chunks");
+            return chunks ? chunks.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(m => m.name == name) : null;
+        }
+
+        static bool Generated(Mesh m) => m && SidneyMeshRepair.CanRead(m) &&
+            AssetDatabase.GetAssetPath(m).StartsWith("Assets/Sidney/Town/Generated/", StringComparison.Ordinal);
+
+        static Vector3[] WorldVerts(MeshFilter mf)
+        {
+            var v = mf.sharedMesh.vertices; var w = mf.transform.localToWorldMatrix;
+            for (int i = 0; i < v.Length; i++) v[i] = w.MultiplyPoint3x4(v[i]);
+            return v;
+        }
+
+        static int[] SubsOf(MeshRenderer mr, string material) => Enumerable.Range(0, mr.sharedMaterials.Length)
+            .Where(i => mr.sharedMaterials[i] && mr.sharedMaterials[i].name == material).ToArray();
+
+        static bool Near(Vector3 a, Vector3 b) => (a - b).sqrMagnitude <= 0.03f * 0.03f;
+
+        /// <summary>The triangle (start index into the submesh) whose world corners are p, q, r in any order.</summary>
+        static bool FindTriangle(Mesh mesh, Vector3[] w, IEnumerable<int> subs, Vector3 p, Vector3 q, Vector3 r, out int sub, out int start)
+        {
+            foreach (int s in subs)
+            {
+                var tri = mesh.GetTriangles(s);
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    var c = new[] { w[tri[t]], w[tri[t + 1]], w[tri[t + 2]] };
+                    if (new[] { p, q, r }.All(x => c.Any(y => Near(x, y)))) { sub = s; start = t; return true; }
+                }
+            }
+            sub = -1; start = -1; return false;
+        }
+
+        /// <summary>Highest point of the given submeshes straight above/below (x, z), or NaN.</summary>
+        static float SurfaceY(Mesh mesh, Vector3[] w, IEnumerable<int> subs, float x, float z)
+        {
+            float best = float.NaN;
+            foreach (int s in subs)
+            {
+                var tri = mesh.GetTriangles(s);
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    var a = w[tri[t]]; var b = w[tri[t + 1]]; var c = w[tri[t + 2]];
+                    float d = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+                    if (Mathf.Abs(d) < 1e-6f) continue;
+                    float l1 = ((b.z - c.z) * (x - c.x) + (c.x - b.x) * (z - c.z)) / d;
+                    float l2 = ((c.z - a.z) * (x - c.x) + (a.x - c.x) * (z - c.z)) / d;
+                    float l3 = 1 - l1 - l2;
+                    if (l1 < -1e-4f || l2 < -1e-4f || l3 < -1e-4f) continue;
+                    float y = l1 * a.y + l2 * b.y + l3 * c.y;
+                    if (float.IsNaN(best) || y > best) best = y;
+                }
+            }
+            return best;
+        }
+
+        /// <summary>uv of a point on the ground plane, continuing the mapping of a reference triangle (x, z).</summary>
+        static Func<Vector3, Vector2> PlanarUv(Vector3 a, Vector3 b, Vector3 c, Vector2 ua, Vector2 ub, Vector2 uc)
+        {
+            float d = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+            return p =>
+            {
+                float s = ((p.x - a.x) * (c.z - a.z) - (c.x - a.x) * (p.z - a.z)) / d;
+                float t = ((b.x - a.x) * (p.z - a.z) - (p.x - a.x) * (b.z - a.z)) / d;
+                return ua + (ub - ua) * s + (uc - ua) * t;
+            };
+        }
+
+        /// <summary>uv of a point on an upright face, from (distance along the reference wall, height).</summary>
+        static Func<float, float, Vector2> WallUv(Vector3[] refPts, Vector2[] refUv, Vector3 origin, Vector3 dir)
+        {
+            var q = refPts.Select(p => new Vector3(Vector3.Dot(new Vector3(p.x - origin.x, 0, p.z - origin.z), dir), 0, p.y)).ToArray();
+            var f = PlanarUv(q[0], q[1], q[2], refUv[0], refUv[1], refUv[2]);
+            return (s, y) => f(new Vector3(s, 0, y));
+        }
+
+        /// <summary>Flat-shaded triangles in world space, one submesh per material.</summary>
+        class Piece
+        {
+            public readonly List<Vector3> v = new List<Vector3>();
+            public readonly List<Vector4> uv = new List<Vector4>();
+            public readonly List<Color> col = new List<Color>();
+            public readonly List<List<int>> tris = new List<List<int>>();
+            public readonly List<Material> mats = new List<Material>();
+            /// <summary>UV0.zw of the chunk vertex this piece continues (the town chunks carry a 4-component UV0).</summary>
+            public Vector2 zw;
+            public int Sub(Material m)
+            {
+                int i = mats.IndexOf(m);
+                if (i < 0) { mats.Add(m); tris.Add(new List<int>()); i = mats.Count - 1; }
+                return i;
+            }
+            /// <summary>One triangle wound so its front face points along 'facing'.</summary>
+            public void Tri(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 facing, Func<Vector3, Vector2> map, Color color)
+            {
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), facing) < 0) { var t = b; b = c; c = t; }
+                int k = v.Count; v.Add(a); v.Add(b); v.Add(c);
+                foreach (var q in new[] { a, b, c }) { var m = map(q); uv.Add(new Vector4(m.x, m.y, zw.x, zw.y)); }
+                col.Add(color); col.Add(color); col.Add(color);
+                tris[sub].AddRange(new[] { k, k + 1, k + 2 });
+            }
+            /// <summary>An upright strip from 'from' to 'to' (tops at their heights) down to bottom(x, z).</summary>
+            public void Face(int sub, Vector3 from, Vector3 to, Vector3 facing, Func<float, float, float> bottom,
+                Func<float, float, Vector2> wallUv, float s0, Color color)
+            {
+                var d = to - from; d.y = 0; float len = d.magnitude; int n = Mathf.Max(1, Mathf.CeilToInt(len));
+                Func<Vector3, Vector2> map = q => wallUv(s0 + new Vector2(q.x - from.x, q.z - from.z).magnitude, q.y);
+                for (int i = 0; i < n; i++)
+                {
+                    var a0 = Vector3.Lerp(from, to, i / (float)n); var a1 = Vector3.Lerp(from, to, (i + 1) / (float)n);
+                    var b0 = new Vector3(a0.x, bottom(a0.x, a0.z), a0.z); var b1 = new Vector3(a1.x, bottom(a1.x, a1.z), a1.z);
+                    Tri(sub, a0, a1, b1, facing, map, color);
+                    Tri(sub, a0, b1, b0, facing, map, color);
+                }
+            }
+        }
+
+        /// <summary>Save the piece as its own mesh asset and object beside the town chunks, with the chunk's layer,
+        /// static flags, shadows and a matching mesh collider.</summary>
+        static void Emit(Piece p, string name, MeshRenderer like)
+        {
+            var mesh = new Mesh { name = name.Replace(' ', '_'), indexFormat = IndexFormat.UInt32 };
+            mesh.SetVertices(p.v); mesh.SetUVs(0, p.uv); mesh.SetColors(p.col);
+            mesh.subMeshCount = p.tris.Count;
+            for (int s = 0; s < p.tris.Count; s++) mesh.SetTriangles(p.tris[s], s);
+            mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+            string path = OutDir + "/" + mesh.name + ".asset";
+            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
+            AssetDatabase.CreateAsset(mesh, path);
+            var go = new GameObject(name);
+            go.transform.SetParent(town, true);
+            go.layer = like.gameObject.layer;
+            GameObjectUtility.SetStaticEditorFlags(go, GameObjectUtility.GetStaticEditorFlags(like.gameObject));
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterials = p.mats.ToArray();
+            mr.shadowCastingMode = like.shadowCastingMode; mr.receiveShadows = like.receiveShadows;
+            go.AddComponent<MeshCollider>().sharedMesh = mesh;
+            Log.Add(name + ": " + p.v.Count / 3 + " triangles -> " + path);
+        }
+
+        static Vector3 CrossXZ(Vector3 a0, Vector3 a1, Vector3 b0, Vector3 b1)
+        {
+            float d = (a1.x - a0.x) * (b1.z - b0.z) - (a1.z - a0.z) * (b1.x - b0.x);
+            float t = ((b0.x - a0.x) * (b1.z - b0.z) - (b0.z - a0.z) * (b1.x - b0.x)) / d;
+            return Vector3.Lerp(a0, a1, t);
+        }
+
+        static Color ColorOf(Mesh m, int vertex) { var c = m.colors; return c.Length > vertex ? c[vertex] : Color.white; }
+
+        static Vector2 ZwOf(Mesh m, int vertex)
+        {
+            var uv = new List<Vector4>(); m.GetUVs(0, uv);
+            return uv.Count > vertex ? new Vector2(uv[vertex].z, uv[vertex].w) : Vector2.zero;
+        }
+
+        /// <summary>Issue 1: the giant red triangle between Fresh Market and cozy_apartment_1 is the west wall of the old
+        /// building on the apartment's lot (x = -77.8, 0.15..18.25 m), left standing by the lot cut; the storefront polish
+        /// then gave only one of its two triangles a back face, so from the street it reads as half a quad. Drop that wall
+        /// with its cornice, top trim, corner pilaster and facade slivers on the same lot edge. The market's own east wall
+        /// (M_Shingle at x = -77.8, up to 7.65 m), its trims and its corner pier stay.</summary>
+        static void RemoveMarketNeighbourWall()
+        {
+            var mf = ChunkFilter("Buildings_-1_-1"); var mr = mf ? mf.GetComponent<MeshRenderer>() : null; var src = mf ? mf.sharedMesh : null;
+            if (!mr || !Generated(src)) { Log.Add("market wall: skipped, Buildings_-1_-1 has no generated readable mesh"); return; }
+            var mats = mr.sharedMaterials; var w = WorldVerts(mf);
+            var subs = new List<List<int>>(); int removed = 0;
+            for (int s = 0; s < src.subMeshCount; s++)
+            {
+                var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                string mat = s < mats.Length && mats[s] ? mats[s].name : "";
+                bool wallMat = mat == "M_Brick" || mat == "M_Plaster" || mat == "M_Trim";
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    var p = new[] { w[tri[t]], w[tri[t + 1]], w[tri[t + 2]] };
+                    bool lot = wallMat && p.All(q => q.x >= -77.86f && q.x <= -76.85f && q.z >= -36.6f && q.z <= -12.28f);
+                    if (lot && mat == "M_Trim" && p.Min(q => q.y) < 18f) lot = false;
+                    if (lot && p.All(q => q.x >= -78.1f && q.x <= -77.5f && q.z >= -12.52f) && p.Max(q => q.y) <= 4.8f) lot = false;
+                    if (lot)
+                    {
+                        Log.Add("market wall: drop sub " + s + " " + mat + " tri " + t / 3 + " " + p[0].ToString("F2") + " " + p[1].ToString("F2") + " " + p[2].ToString("F2"));
+                        removed++; continue;
+                    }
+                    keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                }
+                subs.Add(keep);
+            }
+            if (removed == 0) { Log.Add("market wall: nothing left to remove (already applied)"); return; }
+            if (removed > 40) { Log.Add("market wall: " + removed + " matches is more than the leftover wall; mesh left unchanged"); return; }
+            Commit(mf, src, subs, "_noneighbour");
+            var mc = mf.GetComponent<MeshCollider>();
+            Log.Add("market wall: removed " + removed + " triangles from " + AssetDatabase.GetAssetPath(src)
+                + "; collider mesh " + (mc && mc.sharedMesh ? AssetDatabase.GetAssetPath(mc.sharedMesh) : "none"));
+        }
+
+        /// <summary>Issue 2: the beach steps at the cove's back wall (x -15.8..-14.2, z -34.75..-32.25) are four 0.12 m
+        /// slabs at the old promenade level (tops .18/.13/.08/.03); the shingle beach slopes away below them, so they float
+        /// up to 0.33 m over it, stop 0.2 m short of the wall face and 0.42 m under its top. Move the flight back against
+        /// the wall and spread the four treads from the beach to the wall top, each block reaching into the shingle.
+        /// The flight's own ramp collider is laid along the new nosings.</summary>
+        static void ReseatCoveStairs()
+        {
+            var mf = ChunkFilter("Ground_-1_-1"); var mr = mf ? mf.GetComponent<MeshRenderer>() : null; var src = mf ? mf.sharedMesh : null;
+            if (!mr || !Generated(src)) { Log.Add("cove stairs: skipped, Ground_-1_-1 has no generated readable mesh"); return; }
+            var w = WorldVerts(mf);
+            float[] tops = { .18f, .13f, .08f, .03f }, bottoms = { .06f, .01f, -.04f, -.09f };
+            var level = new Dictionary<int, (int slab, bool top)>(); int tris = 0; bool moved = false;
+            foreach (int s in SubsOf(mr, "M_ConcreteSmooth"))
+            {
+                var tri = src.GetTriangles(s);
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    var ids = new[] { tri[t], tri[t + 1], tri[t + 2] };
+                    if (!ids.All(i => w[i].x >= -16.05f && w[i].x <= -14.15f && w[i].z >= -34.8f && w[i].z <= -32.2f && w[i].y > -0.6f && w[i].y < 0.65f)) continue;
+                    if (ids.Any(i => w[i].y > 0.5f || w[i].y < -0.5f)) moved = true;
+                    tris++;
+                    foreach (int i in ids)
+                    {
+                        int hit = -1; bool top = false;
+                        for (int k = 0; k < 4; k++)
+                        {
+                            if (Mathf.Abs(w[i].y - tops[k]) < 0.006f) { hit = k; top = true; }
+                            else if (Mathf.Abs(w[i].y - bottoms[k]) < 0.006f) { hit = k; top = false; }
+                        }
+                        if (hit < 0) { if (!moved) Log.Add("cove stairs: unexpected vertex " + w[i].ToString("F3")); continue; }
+                        level[i] = (hit, top);
+                    }
+                }
+            }
+            if (moved) { Log.Add("cove stairs: already seated"); return; }
+            if (tris != 48 || level.Count != 144)
+            {
+                Log.Add("cove stairs: expected 48 triangles / 144 vertices of four slabs, found " + tris + " / " + level.Count + "; mesh left unchanged");
+                return;
+            }
+            var shingle = SubsOf(mr, "M_CoastalShingle").Concat(SubsOf(mr, "M_CoastalWetShingle")).ToArray();
+            float wallX = -16f, wallTop = float.NaN;
+            foreach (int s in SubsOf(mr, "M_Stone"))
+                foreach (int i in src.GetTriangles(s))
+                    if (Mathf.Abs(w[i].x - wallX) < 0.03f && w[i].z <= -12.9f && w[i].z >= -54.1f && (float.IsNaN(wallTop) || w[i].y > wallTop)) wallTop = w[i].y;
+            float footX = -14.4f, zMid = -33.5f;
+            float foot = SurfaceY(src, w, shingle, footX, zMid);
+            if (float.IsNaN(wallTop) || float.IsNaN(foot) || wallTop < 0.4f || wallTop > 0.9f || foot < -0.9f || foot > 0f)
+            {
+                Log.Add("cove stairs: wall top " + wallTop + " / beach " + foot + " out of range; mesh left unchanged");
+                return;
+            }
+            float rise = (wallTop - foot) / 4f, deep = foot - 0.13f;
+            // UV0 of the town chunks is a 4-component channel: edit xy only and write it back with the same layout
+            var v = src.vertices; var uv = new List<Vector4>(); src.GetUVs(0, uv); var iw = mf.transform.worldToLocalMatrix;
+            // texel density of an old tread top, reused for a box projection on the taller blocks
+            float density = 0f;
+            if (uv.Count == v.Length)
+                foreach (int s in SubsOf(mr, "M_ConcreteSmooth"))
+                {
+                    var tri = src.GetTriangles(s);
+                    for (int t = 0; t < tri.Length && density == 0f; t += 3)
+                    {
+                        if (!Enumerable.Range(0, 3).All(c => level.TryGetValue(tri[t + c], out var l) && l.slab == 0 && l.top)) continue;
+                        int a = tri[t], b = tri[t + 1], c2 = tri[t + 2];
+                        Vector2 ua = uv[a], ub = uv[b], uc = uv[c2];
+                        density = ((ub - ua).magnitude / (w[b] - w[a]).magnitude + (uc - ua).magnitude / (w[c2] - w[a]).magnitude
+                            + (uc - ub).magnitude / (w[c2] - w[b]).magnitude) / 3f;
+                    }
+                }
+            foreach (int s in SubsOf(mr, "M_ConcreteSmooth"))
+            {
+                var tri = src.GetTriangles(s);
+                for (int t = 0; t < tri.Length; t += 3)
+                {
+                    if (!level.ContainsKey(tri[t])) continue;
+                    var n = Vector3.Cross(w[tri[t + 1]] - w[tri[t]], w[tri[t + 2]] - w[tri[t]]);
+                    for (int c = 0; c < 3; c++)
+                    {
+                        int i = tri[t + c]; var (slab, top) = level[i];
+                        var p = new Vector3(w[i].x - 0.2f, top ? wallTop - slab * rise : deep, w[i].z);
+                        v[i] = iw.MultiplyPoint3x4(p);
+                        if (density > 0)
+                        {
+                            var xy = Mathf.Abs(n.y) > 0.5f ? new Vector2(p.x, p.z) * density
+                                : Mathf.Abs(n.x) > 0.5f ? new Vector2(p.z, p.y) * density : new Vector2(p.x, p.y) * density;
+                            uv[i] = new Vector4(xy.x, xy.y, uv[i].z, uv[i].w);
+                        }
+                    }
+                }
+            }
+            src.vertices = v;
+            if (density > 0) src.SetUVs(0, uv);
+            src.RecalculateBounds();
+            EditorUtility.SetDirty(src);
+            foreach (var mc in mf.GetComponents<MeshCollider>())
+                if (mc.sharedMesh == src) { mc.sharedMesh = null; mc.sharedMesh = src; }
+            Log.Add("cove stairs: 4 treads moved 0.2 m onto the wall face (x " + wallX + ") and spread from beach " + foot.ToString("F3")
+                + " to wall top " + wallTop.ToString("F3") + " (rise " + rise.ToString("F3") + " m, blocks down to " + deep.ToString("F3") + ") in " + AssetDatabase.GetAssetPath(src));
+
+            var ramp = town.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(b => b.name == "Collider ramp" &&
+                Vector3.Distance(b.transform.position, new Vector3(-15f, -0.1f, zMid)) < 0.6f);
+            if (!ramp) { Log.Add("cove stairs: no layout ramp collider found at the flight"); return; }
+            var low = new Vector3(footX, foot, zMid); var high = new Vector3(wallX, wallTop, zMid);
+            var d = high - low; var up = new Vector3(d.y, -d.x, 0).normalized;
+            string was = ramp.transform.position.ToString("F3") + " " + ramp.transform.eulerAngles.ToString("F1") + " " + ramp.size.ToString("F2");
+            ramp.transform.SetPositionAndRotation((low + high) * 0.5f - up * 0.1f, Quaternion.LookRotation(Vector3.forward, up));
+            ramp.center = Vector3.zero; ramp.size = new Vector3(d.magnitude, 0.2f, 2.5f);
+            Log.Add("cove stairs: ramp collider " + was + " -> " + ramp.transform.position.ToString("F3") + " " + ramp.transform.eulerAngles.ToString("F1") + " " + ramp.size.ToString("F2"));
+        }
+
+        /// <summary>Issue 3: between the pier plaza (pavers, y .15) and the north end of the cove beach the chunk has only
+        /// one paver triangle, (-13.2,-8)(8,-8)(-13.2,-13.3); its long edge leaves a wedge open down to the water (the white
+        /// or teal band seen from the plaza and from the beach). Pave the wedge up to the seawall coping and the beach edge
+        /// and close the 0.15 m..beach drop with a low concrete face.</summary>
+        static void FillPlazaBeachGap()
+        {
+            const string name = "Ground plaza beach edge";
+            if (town.Find(name)) { Log.Add("plaza gap: already applied"); return; }
+            var g = ChunkFilter("Ground_-1_-1"); var gr = g ? g.GetComponent<MeshRenderer>() : null;
+            var s0 = ChunkFilter("Ground_0_-1"); var sr = s0 ? s0.GetComponent<MeshRenderer>() : null;
+            if (!gr || !sr || !SidneyMeshRepair.CanRead(g.sharedMesh) || !SidneyMeshRepair.CanRead(s0.sharedMesh)) { Log.Add("plaza gap: skipped, chunks missing"); return; }
+            Mesh gm = g.sharedMesh, sm = s0.sharedMesh; var gw = WorldVerts(g); var sw = WorldVerts(s0);
+            var A = new Vector3(8f, .15f, -8f); var C = new Vector3(-13.2f, .15f, -13.3f);
+            var B = new Vector3(2f, .15f, -13f); var Ain = new Vector3(7.74f, .15f, -7.69f); var Bin = new Vector3(1.74f, .15f, -12.69f);
+            if (!FindTriangle(gm, gw, SubsOf(gr, "M_Pavers"), new Vector3(-13.2f, .15f, -8f), A, C, out int pSub, out int pt))
+            { Log.Add("plaza gap: paver triangle (-13.2,-8)(8,-8)(-13.2,-13.3) not found; skipped"); return; }
+            if (!FindTriangle(sm, sw, SubsOf(sr, "M_ConcreteSmooth"), Ain, B, Bin, out _, out _))
+            { Log.Add("plaza gap: seawall coping (7.74,-7.69)(2,-13)(1.74,-12.69) not found; skipped"); return; }
+            if (!FindTriangle(sm, sw, SubsOf(sr, "M_ConcreteSmooth"), new Vector3(8f, -4.5f, -8f), A, B, out int cSub, out int ct))
+            { Log.Add("plaza gap: seawall face (8,-4.5,-8)(8,.15,-8)(2,.15,-13) not found; skipped"); return; }
+            var shingle = SubsOf(gr, "M_CoastalShingle").Concat(SubsOf(gr, "M_CoastalWetShingle")).ToArray();
+            // the beach lies south of this edge: sample just inside it
+            Func<float, float, float> beach = (x, z) => { float y = SurfaceY(gm, gw, shingle, x, z - 0.06f); return (float.IsNaN(y) ? sea : y) - 0.12f; };
+            if (float.IsNaN(SurfaceY(gm, gw, shingle, B.x - 0.05f, B.z - 0.06f)) || float.IsNaN(SurfaceY(gm, gw, shingle, C.x, C.z - 0.06f)))
+            { Log.Add("plaza gap: beach edge not found under (2,-13)..(-13.2,-13.3); skipped"); return; }
+            var I = CrossXZ(Ain, Bin, A, C); I.y = .15f;
+
+            var piece = new Piece();
+            var ptri = gm.GetTriangles(pSub); var guv = gm.uv;
+            var paverUv = guv.Length == gm.vertexCount ? PlanarUv(gw[ptri[pt]], gw[ptri[pt + 1]], gw[ptri[pt + 2]], guv[ptri[pt]], guv[ptri[pt + 1]], guv[ptri[pt + 2]])
+                : (Func<Vector3, Vector2>)(q => new Vector2(q.x, q.z) * 0.25f);
+            int ps = piece.Sub(gr.sharedMaterials[pSub]); var pc = ColorOf(gm, ptri[pt]);
+            piece.zw = ZwOf(gm, ptri[pt]);
+            piece.Tri(ps, I, Bin, C, Vector3.up, paverUv, pc);
+            piece.Tri(ps, Bin, B, C, Vector3.up, paverUv, pc);
+            var ctri = sm.GetTriangles(cSub); var suv = sm.uv;
+            var refP = new[] { sw[ctri[ct]], sw[ctri[ct + 1]], sw[ctri[ct + 2]] };
+            var dir = (B - A); dir.y = 0; dir.Normalize();
+            var wallUv = suv.Length == sm.vertexCount ? WallUv(refP, new[] { suv[ctri[ct]], suv[ctri[ct + 1]], suv[ctri[ct + 2]] }, A, dir)
+                : (s, y) => new Vector2(s, y) * 0.25f;
+            float sAtB = Vector3.Dot(new Vector3(B.x - A.x, 0, B.z - A.z), dir);
+            piece.zw = ZwOf(sm, ctri[ct]);
+            piece.Face(piece.Sub(sr.sharedMaterials[cSub]), B, C, Vector3.back, beach, wallUv, sAtB, ColorOf(sm, ctri[ct]));
+            Emit(piece, name, gr);
+            Log.Add("plaza gap: paved " + I.ToString("F2") + " " + Bin.ToString("F2") + " " + B.ToString("F2") + " " + C.ToString("F2")
+                + "; beach face from " + beach(B.x - 0.05f, B.z).ToString("F2") + " to " + beach(C.x, C.z).ToString("F2"));
+        }
+
+        /// <summary>Issue 4: at the south end of the cove the promenade pavers stop on the diagonal (-16,-50)..(-0.5,-56)
+        /// with no face down to the lower shingle, and the old revetment triangle (-4.85,-4.5,-52.79)(0,.15,-54)(-1.5,.15,-60)
+        /// fills the corner up to promenade level: from the beach it is a grey wedge standing out of the shingle with water
+        /// (the white strip) showing under the paver edge. Drop that triangle, pave the corner it covered and close the
+        /// paver edge with a low concrete face down to the beach and a seawall face down to the water.</summary>
+        static void CloseCoveSouthEdge()
+        {
+            const string name = "Ground cove south edge";
+            if (town.Find(name)) { Log.Add("cove south edge: already applied"); return; }
+            var g = ChunkFilter("Ground_-1_-1"); var gr = g ? g.GetComponent<MeshRenderer>() : null;
+            var r = ChunkFilter("Ground_0_-1"); var rr = r ? r.GetComponent<MeshRenderer>() : null;
+            if (!gr || !rr || !SidneyMeshRepair.CanRead(g.sharedMesh) || !Generated(r.sharedMesh)) { Log.Add("cove south edge: skipped, chunks missing"); return; }
+            Mesh gm = g.sharedMesh, rm = r.sharedMesh; var gw = WorldVerts(g); var rw = WorldVerts(r);
+            var P = new Vector3(-16f, .15f, -50f); var S = new Vector3(-0.5f, .15f, -56f); var R = new Vector3(0f, .15f, -54f);
+            if (!FindTriangle(gm, gw, SubsOf(gr, "M_Pavers"), S, new Vector3(-20f, .15f, -50f), P, out int pSub, out int pt))
+            { Log.Add("cove south edge: paver triangle (-0.5,-56)(-20,-50)(-16,-50) not found; skipped"); return; }
+            var rockA = new Vector3(-4.85f, -4.5f, -52.79f); var rockC = new Vector3(-1.5f, .15f, -60f);
+            if (!FindTriangle(rm, rw, SubsOf(rr, "M_Rock"), rockA, R, rockC, out int rSub, out int rt))
+            { Log.Add("cove south edge: revetment triangle in Ground_0_-1 not found; skipped"); return; }
+            var conc = SubsOf(gr, "M_ConcreteSmooth");
+            var seawallTop = new Vector3(-3f, .15f, -66f);
+            if (!FindTriangle(gm, gw, conc, new Vector3(-3f, -4.5f, -66f), seawallTop, new Vector3(-3.5f, .15f, -73f), out int cSub, out int ct))
+            { Log.Add("cove south edge: seawall (-3,-66)..(-3.5,-73) not found; skipped"); return; }
+            var shingle = SubsOf(gr, "M_CoastalShingle").Concat(SubsOf(gr, "M_CoastalWetShingle")).ToArray();
+            // the beach lies north of this edge: sample just inside it
+            Func<float, float, float> beach = (x, z) => { float y = SurfaceY(gm, gw, shingle, x, z + 0.06f); return (float.IsNaN(y) ? sea : y) - 0.12f; };
+            var Q = Vector3.Lerp(P, S, (-54f - P.z) / (S.z - P.z));
+            if (float.IsNaN(SurfaceY(gm, gw, shingle, Q.x, Q.z + 0.05f)) || float.IsNaN(SurfaceY(gm, gw, shingle, R.x - 0.05f, R.z + 0.05f)))
+            { Log.Add("cove south edge: shingle edge not found at z -54; skipped"); return; }
+
+            var piece = new Piece();
+            var ptri = gm.GetTriangles(pSub); var guv = gm.uv;
+            var paverUv = guv.Length == gm.vertexCount ? PlanarUv(gw[ptri[pt]], gw[ptri[pt + 1]], gw[ptri[pt + 2]], guv[ptri[pt]], guv[ptri[pt + 1]], guv[ptri[pt + 2]])
+                : (Func<Vector3, Vector2>)(q => new Vector2(q.x, q.z) * 0.25f);
+            piece.zw = ZwOf(gm, ptri[pt]);
+            piece.Tri(piece.Sub(gr.sharedMaterials[pSub]), Q, R, S, Vector3.up, paverUv, ColorOf(gm, ptri[pt]));
+            var ctri = gm.GetTriangles(cSub);
+            var refP = new[] { gw[ctri[ct]], gw[ctri[ct + 1]], gw[ctri[ct + 2]] };
+            var along = new Vector3(-0.5f, 0, -7f).normalized;
+            var wallUv = guv.Length == gm.vertexCount ? WallUv(refP, new[] { guv[ctri[ct]], guv[ctri[ct + 1]], guv[ctri[ct + 2]] }, seawallTop, along)
+                : (s, y) => new Vector2(s, y) * 0.25f;
+            int cs = piece.Sub(gr.sharedMaterials[cSub]); var cc = ColorOf(gm, ctri[ct]);
+            piece.zw = ZwOf(gm, ctri[ct]);
+            var towardBeach = new Vector3(0.25f, 0, 1f).normalized;
+            piece.Face(cs, P, Q, towardBeach, beach, wallUv, 0f, cc);
+            piece.Face(cs, Q, R, Vector3.forward, beach, wallUv, (Q - P).magnitude, cc);
+            piece.Face(cs, R, S, new Vector3(1f, 0, -0.25f).normalized, (x, z) => sea - 0.25f, wallUv, 0f, cc);
+            Emit(piece, name, gr);
+
+            var subs = new List<List<int>>();
+            for (int s = 0; s < rm.subMeshCount; s++)
+            {
+                var tri = rm.GetTriangles(s).ToList();
+                if (s == rSub) tri.RemoveRange(rt, 3);
+                subs.Add(tri);
+            }
+            Commit(r, rm, subs, "_norevetment");
+            Log.Add("cove south edge: dropped revetment triangle " + rockA.ToString("F2") + " " + R.ToString("F2") + " " + rockC.ToString("F2")
+                + " from " + AssetDatabase.GetAssetPath(rm) + "; paved corner " + Q.ToString("F2") + " " + R.ToString("F2") + " " + S.ToString("F2"));
+        }
+
+        /// <summary>Issue 5: the rubble breakwater south of the marina (gravel top at 1.2 m, rock faces down to -5 m) ends at
+        /// the promenade (0.15..0.3 m) with no end: from the promenade its top and north face read as one big white sheet
+        /// sloping into the sea, with water visible underneath. Close the root with a rock end face on its own four
+        /// corner vertices; the breakwater's size and placement stay as they are.</summary>
+        static void CapBreakwaterRoot()
+        {
+            const string name = "Ground breakwater end cap";
+            if (town.Find(name)) { Log.Add("breakwater: already applied"); return; }
+            var g = ChunkFilter("Ground_-1_1"); var gr = g ? g.GetComponent<MeshRenderer>() : null;
+            if (!gr || !SidneyMeshRepair.CanRead(g.sharedMesh)) { Log.Add("breakwater: skipped, Ground_-1_1 missing"); return; }
+            Mesh gm = g.sharedMesh; var gw = WorldVerts(g); var rock = SubsOf(gr, "M_Rock");
+            var T1 = new Vector3(-15.07f, 1.2f, 136f); var T2 = new Vector3(-14.93f, 1.2f, 140f);
+            var B1 = new Vector3(-15.33f, -5f, 129.01f); var B2 = new Vector3(-14.67f, -5f, 146.99f);
+            if (!FindTriangle(gm, gw, rock, B1, T1, new Vector3(-8.96f, 1.2f, 135.78f), out _, out _) ||
+                !FindTriangle(gm, gw, rock, T2, B2, new Vector3(-8.56f, -5f, 146.77f), out int nSub, out int nt))
+            { Log.Add("breakwater: root rock faces not found at x -15; skipped"); return; }
+            var tri = gm.GetTriangles(nSub); var uv = gm.uv;
+            float density = 0.25f;
+            if (uv.Length == gm.vertexCount)
+            {
+                int a = tri[nt], b = tri[nt + 1], c = tri[nt + 2];
+                density = ((uv[b] - uv[a]).magnitude / (gw[b] - gw[a]).magnitude + (uv[c] - uv[a]).magnitude / (gw[c] - gw[a]).magnitude
+                    + (uv[c] - uv[b]).magnitude / (gw[c] - gw[b]).magnitude) / 3f;
+            }
+            var piece = new Piece();
+            int s = piece.Sub(gr.sharedMaterials[nSub]); var col = ColorOf(gm, tri[nt]);
+            piece.zw = ZwOf(gm, tri[nt]);
+            Func<Vector3, Vector2> map = q => new Vector2(q.z, q.y) * density;
+            piece.Tri(s, T1, T2, B2, Vector3.left, map, col);
+            piece.Tri(s, T1, B2, B1, Vector3.left, map, col);
+            Emit(piece, name, gr);
+            Log.Add("breakwater: end face " + T1.ToString("F2") + " " + T2.ToString("F2") + " " + B2.ToString("F2") + " " + B1.ToString("F2"));
+        }
     }
 }
