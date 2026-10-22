@@ -836,6 +836,7 @@ namespace SidneyHarbor.EditorTools
             Physics.SyncTransforms();
             var before = BeaconSignature();
             RemoveMarketNeighbourWall();
+            RemoveBeaconLotWalls();
             ReseatCoveStairs();
             FillPlazaBeachGap();
             CloseCoveSouthEdge();
@@ -1046,6 +1047,54 @@ namespace SidneyHarbor.EditorTools
             var mc = mf.GetComponent<MeshCollider>();
             Log.Add("market wall: removed " + removed + " triangles from " + AssetDatabase.GetAssetPath(src)
                 + "; collider mesh " + (mc && mc.sharedMesh ? AssetDatabase.GetAssetPath(mc.sharedMesh) : "none"));
+        }
+
+        /// <summary>The same leftover as issue 1 on three more Beacon Avenue lots that now hold kit buildings: the old
+        /// building's side wall (one triangle of its quad back-faced by the storefront polish), cornice, top trim, corner
+        /// pilaster and facade slivers. x = the wall plane, side = +1/-1 towards the replaced lot, top = old wall height.</summary>
+        static readonly (string chunk, float x, int side, float z0, float z1, float top)[] BeaconLotWalls =
+        {
+            ("Buildings_-1_-1", -51.8f, -1, -36.5f, -12.5f, 17.35f),
+            ("Buildings_-2_0", -130.8f, -1, 12.5f, 36.5f, 14.2f),
+            ("Buildings_-2_-1", -147.8f, +1, -36.5f, -12.5f, 14.2f),
+        };
+
+        static void RemoveBeaconLotWalls()
+        {
+            foreach (var wall in BeaconLotWalls)
+            {
+                string tag = "lot wall " + wall.chunk + " x " + wall.x;
+                var mf = ChunkFilter(wall.chunk); var mr = mf ? mf.GetComponent<MeshRenderer>() : null; var src = mf ? mf.sharedMesh : null;
+                if (!mr || !Generated(src)) { Log.Add(tag + ": skipped, no generated readable mesh"); continue; }
+                float lo = wall.side > 0 ? wall.x - 0.06f : wall.x - 1.0f, hi = wall.side > 0 ? wall.x + 1.0f : wall.x + 0.06f;
+                var mats = mr.sharedMaterials; var w = WorldVerts(mf);
+                var subs = new List<List<int>>(); int removed = 0;
+                for (int s = 0; s < src.subMeshCount; s++)
+                {
+                    var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                    string mat = s < mats.Length && mats[s] ? mats[s].name : "";
+                    bool wallMat = mat == "M_Brick" || mat == "M_Plaster" || mat == "M_Trim";
+                    for (int t = 0; t < tri.Length; t += 3)
+                    {
+                        var p = new[] { w[tri[t]], w[tri[t + 1]], w[tri[t + 2]] };
+                        bool lot = wallMat && p.All(q => q.x >= lo && q.x <= hi && q.z >= wall.z0 - 0.3f && q.z <= wall.z1 + 0.3f);
+                        if (lot && mat == "M_Trim" && p.Min(q => q.y) < wall.top + 0.7f) lot = false;   // the shops' own trims
+                        if (lot && p.Max(q => q.y) <= 4.8f) lot = false;                                // ground-floor piers
+                        if (lot && p.All(q => Mathf.Abs(q.x - wall.x) < 0.06f) && p.Max(q => q.y) <= 7.75f) lot = false;   // the neighbour shop's side wall
+                        if (lot)
+                        {
+                            Log.Add(tag + ": drop sub " + s + " " + mat + " tri " + t / 3 + " " + p[0].ToString("F2") + " " + p[1].ToString("F2") + " " + p[2].ToString("F2"));
+                            removed++; continue;
+                        }
+                        keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                    }
+                    subs.Add(keep);
+                }
+                if (removed == 0) { Log.Add(tag + ": nothing left to remove (already applied)"); continue; }
+                if (removed > 40) { Log.Add(tag + ": " + removed + " matches is more than the leftover wall; mesh left unchanged"); continue; }
+                Commit(mf, src, subs, "_noneighbour");
+                Log.Add(tag + ": removed " + removed + " triangles from " + AssetDatabase.GetAssetPath(src));
+            }
         }
 
         /// <summary>Issue 2: the beach steps at the cove's back wall (x -15.8..-14.2, z -34.75..-32.25) are four 0.12 m
