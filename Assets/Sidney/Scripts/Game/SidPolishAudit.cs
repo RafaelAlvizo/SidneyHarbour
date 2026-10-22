@@ -18,11 +18,13 @@ namespace SidneyHarbor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (Environment.GetCommandLineArgs().Contains("-sidneyPolishAudit") || Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit")) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPolishAudit") || Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit")
+                || (SidSave.Arg("-sidneyUiCopyAudit") != null && SidSave.Arg("-sidneySaveDir") != null)) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
         }
         void Awake()
         {
             folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit") ? "ImportedHeroAudit" : "PolishAudit"));
+            if (SidSave.Arg("-sidneyUiCopyAudit") != null) folder = Path.GetFullPath(SidSave.Arg("-sidneyUiCopyAudit"));
             Directory.CreateDirectory(folder);
             Application.logMessageReceived += OnLog;
             StartCoroutine(Run());
@@ -76,9 +78,84 @@ namespace SidneyHarbor.Game
                 Check(corners.All(p => p.x >= -1 && p.y >= -1 && p.x <= Screen.width + 1 && p.y <= Screen.height + 1), context + " popup stays on screen");
             }
         }
+        bool Shows(string text) => SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.isActiveAndEnabled && t.text == text);
+
+        IEnumerator UiCopyTour()
+        {
+            Screen.SetResolution(1600, 900, false);
+            yield return new WaitForSecondsRealtime(1);
+            SidMenu.ShowMain();
+            yield return Capture("01-main-menu", 1);
+            Check(Shows("New life in Sidney") && Shows("Visit a friend (co-op)"), "main buttons use sentence case and retain Sidney");
+            Check(Shows("A cozy life by the sea  \u00b7  Sidney, British Columbia"), "ribbon starts with A and retains place names");
+            CheckText("main menu");
+            SidUI.RootRT.GetComponentsInChildren<Button>().First(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Settings")).onClick.Invoke();
+            yield return Capture("02-settings"); CheckText("settings");
+            Check(Shows("Comfort & accessibility") && Shows("Voice chat"), "settings headings and labels use sentence case");
+            SidMenu.Back(); yield return null;
+            SidMenu.ShowCreator(); yield return Capture("03-new-life"); CheckText("new life");
+            var input = SidUI.RootRT.GetComponentInChildren<InputField>();
+            input.text = "Ada McKenzie";
+            var begin = SidUI.RootRT.GetComponentsInChildren<Button>().First(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Begin your new life"));
+            begin.onClick.Invoke();
+            float deadline = Time.realtimeSinceStartup + 40;
+            while (!SidGame.I.Started && Time.realtimeSinceStartup < deadline) yield return null;
+            Check(SidGame.I.Started, "new life begins from the real menu");
+            if (SidGame.I.Started)
+            {
+                yield return new WaitForSecondsRealtime(2);
+                Check(SidSave.Settings.playerName == "Ada McKenzie", "player-entered name casing is preserved");
+                SidWorld.I.clockRunning = false; SidSave.State.minutes = 720;
+                var housing = SidHousing.I;
+                var plot = housing.plots.First(p => housing.IsFree(p.id));
+                SidGame.I.Interact(housing.View(plot).prompt);
+                yield return Capture("04-choose-home"); CheckText("choose home");
+                Check(Shows("Choose your home"), "house-selection heading uses sentence case");
+                Check(SidHousingClaim.Current && SidHousingClaim.Current.TestConfirm(), "house selection still confirms");
+                deadline = Time.realtimeSinceStartup + 30;
+                while ((housing.Mine == null || housing.Building) && Time.realtimeSinceStartup < deadline) yield return null;
+                Check(housing.Mine != null && !housing.Building, "home creation completes");
+                SidSave.State.SetFlag("read_letter");
+                yield return new WaitForSecondsRealtime(2);
+                SidPhone.Open("journal");
+                yield return Capture("05-journal"); CheckText("journal");
+                Check(Shows("Settling in") && Shows("Find Nora by the Beacon Park Bandshell"), "journal preserves Nora and the full landmark name");
+                SidPhone.Open("map");
+                yield return Capture("06-map"); CheckText("map");
+                Check(Shows("Current goal") && Shows("Find Nora by the Beacon Park Bandshell"), "map uses the same goal wording and sentence-case headings");
+                Check(Shows("Your cottage") && Shows("Beacon Avenue shops"), "destination buttons use sentence case and retain the avenue's proper name");
+                SidPhone.Open("actions"); yield return Capture("07-actions"); CheckText("actions");
+                SidPhone.Close(); yield return null;
+                SidWindows.Controls(); yield return Capture("08-controls"); CheckText("controls");
+                Check(Shows("Walking around") && Shows("W A S D") && Shows("E / F"), "control headings use sentence case while key names stay intact");
+                SidWindows.CloseAll(); yield return null;
+                SidWindows.Shop("supplies", null); yield return Capture("09-shop"); CheckText("shop");
+                Check(Shows("Needle & Thread"), "shop's proper name is preserved");
+                SidWindows.CloseAll(); yield return null;
+                SidWindows.Kitchen(); yield return Capture("10-kitchen"); CheckText("kitchen");
+                Check(Shows("Your kitchen"), "kitchen heading uses sentence case");
+                SidWindows.CloseAll(); yield return null;
+                SidCafe.Open(); yield return Capture("11-cafe"); CheckText("cafe");
+                Check(Shows("Behind the counter") && Shows("In the cup") && Shows("Earl Grey"), "activity UI preserves Earl Grey while common headings use sentence case");
+                SidMini.Active.Quit(); yield return null;
+                SidGame.I.SaveNow(false); SidGame.I.QuitToMenu();
+                yield return Capture("12-returning-menu", 1);
+                Check(Shows("Continue") && Shows("New life in Sidney"), "returning players see the same default button casing");
+                SidGame.I.Continue(); deadline = Time.realtimeSinceStartup + 40;
+                while (!SidGame.I.Started && Time.realtimeSinceStartup < deadline) yield return null;
+                Check(SidGame.I.Started && SidQuests.Current().title == "Settling in"
+                    && SidQuests.Current().text == "Find Nora by the Beacon Park Bandshell", "goal wording stays consistent after save/reload");
+            }
+            Check(errors == 0, "no Unity errors during UI copy tour");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(3);
+            if (SidSave.Arg("-sidneyUiCopyAudit") != null) { yield return UiCopyTour(); yield break; }
             var game = SidGame.I;
             bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
             if (imported)
@@ -89,7 +166,8 @@ namespace SidneyHarbor.Game
                 Check(SidLooks.Heroes.Length == 1 && SidPlayer.I.heroes.Length == 1 && SidPlayer.I.heroes[0].castId == "hero_explorer", "Alex is the only built-in playable hero");
                 Check(SidMenuStage.I && SidMenuStage.I.heroes.Length == 1 && SidMenuStage.I.heroes[0].castId == "hero_explorer", "Alex is the only title preview hero");
                 var alex = SidUI.RootRT.GetComponentsInChildren<Image>().FirstOrDefault(b => b.name == "Hero Alex");
-                Check(alex, "creator shows Alex's card");
+                Check(!alex, "creator omits Alex's card");
+                Check(!SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text.Contains("You'll arrive as Alex")), "creator omits Alex introduction");
                 yield return Capture("creator-alex",1); CheckText("Alex creator");
                 Check(SidMenuStage.I.Shown && SidMenuStage.I.Shown.castId == "hero_explorer" && SidMenuStage.I.Shown.gameObject.activeSelf, "creator previews Alex");
                 Check(Resources.Load<Texture2D>("Portraits/hero_explorer"), "Alex portrait included");
@@ -98,6 +176,15 @@ namespace SidneyHarbor.Game
                 Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(.5f);
                 var begin=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="Begin your new life"));
                 Check(begin,"creator has start button"); if (begin) begin.onClick.Invoke();
+                if (Environment.GetCommandLineArgs().Contains("-sidneyCreatorOnly"))
+                {
+                    yield return new WaitForSecondsRealtime(5);
+                    Check(game.Started && game.Mode == SidGame.GameMode.Play, "creator begins a playable new life");
+                    results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+                    File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+                    Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+                    yield break;
+                }
             }
             else game.NewGame("Polish verification", new SidLook());
             yield return new WaitForSecondsRealtime(5);

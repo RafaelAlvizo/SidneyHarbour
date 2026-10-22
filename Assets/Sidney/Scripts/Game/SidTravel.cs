@@ -10,6 +10,20 @@ namespace SidneyHarbor.Game
     {
         public static bool Busy => SidTaxi.Busy;
 
+        /// <summary>Sentence-case window captions; the authored location names and world signs stay intact.</summary>
+        public static string DestinationLabel(SidCozyData.Place place)
+        {
+            switch (place.id)
+            {
+                case "home": return "Your cottage";
+                case "beacon": return "Beacon Avenue shops";
+                case "plaza": return "Beacon Plaza & noticeboard";
+                case "wharf": return "Fish Market & wharf";
+                case "pier": return "Fishing pier";
+                default: return place.label;
+            }
+        }
+
         static readonly (string id, Color c, string blurb)[] Info =
         {
             ("home", SidUI.Hex("#E8907A"), "Your cottage on Bevan Avenue"),
@@ -39,7 +53,7 @@ namespace SidneyHarbor.Game
                 ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(64, 64));
                 var ic = Resources.Load<Sprite>("UI/icon_taxi");
                 if (ic) { var t0 = SidUI.Icon(dot.transform, ic, Color.white, 40); ((RectTransform)t0.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40)); }
-                var t = SidUI.Label(b.transform, "<b>" + p.label + "</b>\n<size=19><color=#6D625A>" + (info.blurb ?? "") + (p.id == fromStand ? "  · you are here" : "") + "</color></size>", 25, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
+                var t = SidUI.Label(b.transform, "<b>" + DestinationLabel(p) + "</b>\n<size=19><color=#6D625A>" + (info.blurb ?? "") + (p.id == fromStand ? "  · you are here" : "") + "</color></size>", 25, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
                 ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(104, 8), new Vector2(-16, -8));
                 if (p.id == fromStand) b.interactable = false;
             }

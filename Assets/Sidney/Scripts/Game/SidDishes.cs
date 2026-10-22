@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
 
         void Begin()
         {
-            Frame("Washing Up", "A quiet moment at the kitchen sink", SidUI.Hex("#7FA6BF"));
+            Frame("Washing up", "A quiet moment at the kitchen sink", SidUI.Hex("#7FA6BF"));
             var water = SidUI.Panel(stage, SidUI.Hex("#CFE3E6"), SidUI.RoundLg, "Water"); ((RectTransform)water.transform).Fill();
             plate = SidUI.Icon(water.transform, SidUI.Circle, SidUI.Hex("#F6F2EA"), 520); plateRT = (RectTransform)plate.transform; plateRT.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(520, 520));
             var rim = SidUI.Icon(plateRT, SidUI.Ring, SidUI.Hex("#7FA6BF"), 520); ((RectTransform)rim.transform).Fill(18);

@@ -38,7 +38,7 @@ namespace SidneyHarbor.Game
             commission = s.Quest("commission");
             int pi = commission != null && !commission.done ? commission.stage : s.day % 8;
             patternName = commission != null && !commission.done ? commission.data : "A quilt of your own";
-            Frame("Quilt Studio", patternName + (commission != null && !commission.done ? " · for " + SidCast.Get(commission.target)?.first : ""), SidUI.Hex("#B5747A"));
+            Frame("Quilt studio", patternName + (commission != null && !commission.done ? " · for " + SidCast.Get(commission.target)?.first : ""), SidUI.Hex("#B5747A"));
             Pattern(pi);
             // left: the quilt top
             var board = SidUI.Panel(stage, SidUI.Hex("#E8DCC8"), SidUI.RoundLg, "Board", true);
@@ -71,7 +71,7 @@ namespace SidneyHarbor.Game
             var side = SidUI.VStack(stage, 18); side.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(800, 0), new Vector2(0, 0));
             var how = SidUI.Label(side, "Pick a fabric, then click the patches. Patches of the same shade belong together — give each shade one fabric." + (commission != null && !commission.done ? "\n\nRequested colours: " + string.Join(", ", SidQuests.PaletteFor(commission).Select2(SidCatalog.Name)) : ""), 25, SidUI.Body, SidUI.InkSoft);
             ((RectTransform)how.transform).Size(0, 190);
-            var sl = SidUI.Label(side, "YOUR FABRICS", 20, SidUI.Heavy, SidUI.Sage); ((RectTransform)sl.transform).Size(0, 30);
+            var sl = SidUI.Label(side, "Your fabrics", 20, SidUI.Heavy, SidUI.Sage); ((RectTransform)sl.transform).Size(0, 30);
             swatchRow = SidUI.Grid(side, new Vector2(150, 150), new Vector2(14, 14), 5); swatchRow.Size(0, 330);
             foreach (var st in s.inventory)
             {

@@ -500,7 +500,7 @@ namespace SidneyHarbor.Game
             var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);
             dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
             var door = dg.AddComponent<SidInteractable>();
-            door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter House"; door.label = ""; door.key = "E";
+            door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter house"; door.label = ""; door.key = "E";
             door.radius = 2.8f; door.target = plot.arrive; door.interior = true;     // the prompt shows from the foot of the porch steps
             door.available = () => !h.rising;
             h.door = door;

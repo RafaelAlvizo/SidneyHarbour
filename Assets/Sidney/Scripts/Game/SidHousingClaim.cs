@@ -50,7 +50,7 @@ namespace SidneyHarbor.Game
             var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, 900));
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, 900); fit.Refresh();
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
-            Line(col, own != null ? "MOVE HOUSE" : "CHOOSE YOUR HOME", 18, SidUI.Heavy, SidUI.Sage, 24);
+            Line(col, own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
             Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
             Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
             Line(col, "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
@@ -91,6 +91,7 @@ namespace SidneyHarbor.Game
                 sw.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.15f);
                 var name = SidUI.Label(br, t.label, 25, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft); ((RectTransform)name.transform).Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(98, 0), new Vector2(-150, -12));
                 var desc = SidUI.Label(br, t.desc + "  ·  " + t.dims, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft); ((RectTransform)desc.transform).Place(new Vector2(0, 0), new Vector2(1, 0.5f), new Vector2(98, 8), new Vector2(-24, -2));
+                br.Size(0, Mathf.Max(112, 2 * (SidUI.TextHeight(desc, 410) + 10)));
                 int cost = hs.CostFor(t, plot);
                 var tag = SidUI.Panel(br, cost == 0 ? SidUI.Sage : SidSave.State.coins >= cost ? SidUI.Gold : SidUI.Hex("#C9B8A6"), SidUI.Pill, "Price");
                 ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(124, 38));
@@ -113,6 +114,12 @@ namespace SidneyHarbor.Game
             build.interactable = afford;
             wallet.text = "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
                 : "  ·  the town's welcome deed covers your first cottage");
+            wallet.rectTransform.Size(0, SidUI.TextHeight(wallet, 532) + 6);
+            var column = (RectTransform)wallet.transform.parent;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(column);
+            var fit = column.parent.GetComponent<SidScreenFit>();
+            fit.designSize = new Vector2(600, Mathf.Max(900, LayoutUtility.GetPreferredHeight(column)));
+            fit.Refresh();
         }
 
         void Confirm()

@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
         public static readonly Binding[] All =
         {
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
-            B(Walking, "Shift", "Jog while held (or always jog, in Settings)", 2, "Shift", "jog"),
+            B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
             B(Walking, "Space", "Jump"),
             B(Walking, "E / F", "Talk, use, sit, open doors, get in your car", 3, "E", "interact"),
             B(Walking, "Mouse", "Look around"),

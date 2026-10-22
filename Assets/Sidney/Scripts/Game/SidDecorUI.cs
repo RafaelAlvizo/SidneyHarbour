@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
             // header: where the clock sits in play (the HUD hides the clock, the minimap and the goal while decorating)
             var head = SidUI.Panel(root, Card, SidUI.RoundLg, "Header", true);
             var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, 128));
-            var kicker = SidUI.Label(hr, "DECORATING", 17, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
+            var kicker = SidUI.Label(hr, "Decorating", 17, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
             kicker.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -42), new Vector2(-20, -14));
             homeLabel = SidUI.Label(hr, "", 32, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             homeLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -84), new Vector2(-20, -38));
@@ -277,7 +277,7 @@ namespace SidneyHarbor.Game
             switch (st)
             {
                 case "floor": case "rug": case "surface": case "wall":
-                    controlsTitle.text = st == "wall" ? "HANGING IT" : st == "surface" ? "SETTING IT ON A TOP" : st == "rug" ? "LAYING THE RUG" : "PLACING IT";
+                    controlsTitle.text = st == "wall" ? "Hanging it" : st == "surface" ? "Setting it on a top" : st == "rug" ? "Laying the rug" : "Placing it";
                     R("Click", st == "wall" ? "Hang it here" : "Set it down here");
                     if (st == "wall") R("Move", "Slide it along any wall");
                     else if (st == "surface") R("Move", "Over a table, shelf or counter");
@@ -289,14 +289,14 @@ namespace SidneyHarbor.Game
                     R("Right-drag", "Turn the view");
                     break;
                 case "hover":
-                    controlsTitle.text = "MOVING THINGS";
+                    controlsTitle.text = "Moving things";
                     R("Click", "Pick it up to move or turn it");
                     R("Delete", "Put it away in your bag");
                     R("Right-drag", "Turn the view  ·  Q / E 90°");
                     R("H · Esc", "Done decorating");
                     break;
                 default:
-                    controlsTitle.text = "DECORATING";
+                    controlsTitle.text = "Decorating";
                     R("Click", "Pick a piece up, or choose one below");
                     R("Right-drag", "Turn the view  ·  Q / E 90°");
                     R("W A S D", "Look around the house");

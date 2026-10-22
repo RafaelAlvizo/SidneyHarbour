@@ -133,14 +133,14 @@ namespace SidneyHarbor.Game
             AddSidebarScrollbar(sideView);
             SidUI.Label(side, "Sidney-by-the-Sea", 31, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             SidUI.Label(side, "Saanich Peninsula, British Columbia", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.UpperLeft);
-            var goalCard = InfoCard(side, "CURRENT GOAL", SidUI.Hex("#E7F1E8"));
+            var goalCard = InfoCard(side, "Current goal", SidUI.Hex("#E7F1E8"));
             SidUI.Label(goalCard, goal.text, 22, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             var s = SidSave.State;
-            var today = InfoCard(side, "TODAY", SidUI.Cream);
-            SidUI.Label(today, s.DayName + ", " + s.Season + " " + s.DayOfSeason + " · " + s.Clock, 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+            var today = InfoCard(side, "Today", SidUI.Cream);
+            SidUI.Label(today, s.DayName + ", " + s.Season.ToLowerInvariant() + " " + s.DayOfSeason + " · " + s.Clock, 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             string weather = w && w.rain > 0.6f ? "Heavy rain" : w && w.rain > 0.12f ? "Light rain" : s.weather == 0 ? "Sunny, the odd shower" : s.weather == 1 ? "Cloudy with showers" : "Showery, some heavy";
             SidUI.Label(today, weather, 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            var legend = InfoCard(side, "PLACES", SidUI.Cream);
+            var legend = InfoCard(side, "Places", SidUI.Cream);
             LegendRow(legend, SidUI.Gold, "Shops · E at the door");
             if (SidHousing.I && SidHousing.I.Neighborhood && SidHousing.I.Owned == null) LegendRow(legend, SidUI.Sage, "Green lots · Choose your home");
             LegendRow(legend, SidUI.SageDark, "Apartments & roof gardens");
@@ -152,7 +152,7 @@ namespace SidneyHarbor.Game
             if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
             {
                 var id = pl.id;
-                SidUI.Button(side, pl.label, () => { Close(); SidTravel.Go(id); }, SidUI.Style.Secondary, 19, 0, 54);
+                SidUI.Button(side, SidTravel.DestinationLabel(pl), () => { Close(); SidTravel.Go(id); }, SidUI.Style.Secondary, 19, 0, 54);
             }
         }
 
@@ -240,7 +240,7 @@ namespace SidneyHarbor.Game
                 if (q.id == "commission") Card(col, "Commission: " + q.data, "For " + SidCast.Get(q.target)?.name + " · " + q.reward + " coins" + (s.Count("quilt") > 0 ? " · quilt ready!" : ""), SidUI.Hex("#E3F0EC"));
                 if (q.id == "post") Card(col, "Bea's post round", "Letters for: " + string.Join(", ", q.data.Split(',').Select(x => SidCast.Get(x)?.first)), SidUI.Hex("#E7EEF6"));
                 if (q.id == "hal_fish") Card(col, "Fish for Hal", "Catch " + q.data + " fish from the pier.", SidUI.Hex("#E7EEF6"));
-                if (q.id == "thimbles") Card(col, "The Missing Thimbles", "Found " + s.Count("thimble") + " of 5. They glint in the sun.", SidUI.Hex("#F3E7EF"));
+                if (q.id == "thimbles") Card(col, "The missing thimbles", "Found " + s.Count("thimble") + " of 5. They glint in the sun.", SidUI.Hex("#F3E7EF"));
             }
             Card(col, "Your Sidney so far", "Quilts made: " + s.quiltsMade + " · Fish caught: " + s.fishCaught + " · Coffees served: " + s.coffeesServed + " · Bouquets: " + s.flowersArranged + " · Days in Sidney: " + s.day, SidUI.Cream);
         }
