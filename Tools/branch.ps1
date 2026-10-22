@@ -46,6 +46,60 @@ function Write-BuildInfo([string]$Name, [string]$Commit, [bool]$Dirty) {
     ) | Set-Content -LiteralPath (Join-Path $dir 'build-info.txt') -Encoding ascii
 }
 
+function Start-BuiltGame([string]$Name, [string]$Commit) {
+    $dir = Join-Path $projectRoot 'Builds\Windows'
+    $exe = Join-Path $dir 'SidneyHarbor.exe'
+    $data = Join-Path $dir 'SidneyHarbor_Data\globalgamemanagers'
+    if (-not (Test-Path -LiteralPath $exe)) {
+        Stop-Branch "Cannot open the game: $exe is missing."
+    }
+    if (-not (Test-Path -LiteralPath $data)) {
+        Stop-Branch 'Cannot open the game: SidneyHarbor_Data is missing. The branch build did not finish.'
+    }
+    $infoPath = Join-Path $dir 'build-info.txt'
+    if (Test-Path -LiteralPath $infoPath) {
+        $stamp = @{}
+        Get-Content -LiteralPath $infoPath | ForEach-Object {
+            $pair = $_.Split('=', 2)
+            if ($pair.Length -eq 2) { $stamp[$pair[0]] = $pair[1] }
+        }
+        if ($stamp['branch'] -and $stamp['branch'] -ne $Name) {
+            Stop-Branch "Build on disk is $($stamp['branch']), not $Name. Run Branch.cmd again."
+        }
+        if ($stamp['commit'] -and $stamp['commit'] -ne $Commit -and $stamp['dirty'] -eq '0') {
+            Stop-Branch "Build on disk is commit $($stamp['commit']), not $Commit. Run Branch.cmd again."
+        }
+    }
+    $logs = Join-Path $projectRoot 'LocalToolData\PlayerLogs'
+    $temp = Join-Path $projectRoot 'LocalToolData\PlayerTemp'
+    New-Item -ItemType Directory -Force -Path $logs, $temp | Out-Null
+    $env:TEMP = $temp
+    $env:TMP = $temp
+    Write-Host "Starting $Name ($Commit)"
+    Write-Host "  $exe"
+    $proc = Start-Process -FilePath $exe -WorkingDirectory $dir -ArgumentList @(
+        '-logFile', (Join-Path $logs 'player.log'),
+        '-crash-report-folder', $logs
+    ) -PassThru
+    if (-not $proc) {
+        Stop-Branch 'Windows did not start SidneyHarbor.exe.'
+    }
+}
+
+function Ask-OpenGame([string]$Name, [string]$Commit) {
+    Write-Host ''
+    Write-Host "Build ready: $Name ($Commit)"
+    Write-Host 'Open this game now?'
+    Write-Host '  1) Yes'
+    Write-Host '  2) No'
+    while ($true) {
+        $ans = (Read-Host '1 or 2').Trim()
+        if ($ans -eq '1') { Start-BuiltGame $Name $Commit; return $true }
+        if ($ans -eq '2') { Write-Host 'Not opening the game.'; return $false }
+        Write-Host 'Type 1 for Yes or 2 for No.'
+    }
+}
+
 function DataStamp {
     $data = Join-Path $projectRoot 'Builds\Windows\SidneyHarbor_Data\globalgamemanagers'
     if (Test-Path -LiteralPath $data) { return (Get-Item -LiteralPath $data).LastWriteTimeUtc }
@@ -172,9 +226,9 @@ if ($dirty.Count -eq 0 -and (Test-Path -LiteralPath $info) -and ((DataStamp) -gt
 if ($dirty.Count -gt 0) { $needsBuild = $true }
 
 if (-not $needsBuild) {
-    Write-Host "Already built $current at $commit. Starting that game."
+    Write-Host "Already built $current at $commit."
     Write-Host "If the world looks old, delete Builds\Windows\build-info.txt and run Branch.cmd again."
-    Start-Process -FilePath (Join-Path $projectRoot 'Play.cmd')
+    [void](Ask-OpenGame $current $commit)
     exit 0
 }
 
@@ -212,6 +266,5 @@ if (Test-Path -LiteralPath $report) {
 }
 Write-BuildInfo $current $commit ($dirty.Count -gt 0)
 Write-Host "Build finished: $current ($commit). Data stamped $afterData"
-Write-Host 'Starting Play.cmd.'
-Start-Process -FilePath (Join-Path $projectRoot 'Play.cmd')
+[void](Ask-OpenGame $current $commit)
 exit 0

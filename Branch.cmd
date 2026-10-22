@@ -9,6 +9,6 @@ echo.
 if errorlevel 1 (
     echo Branch build failed.
 ) else (
-    echo Play.cmd is opening that build.
+    echo Branch.cmd finished.
 )
 pause
