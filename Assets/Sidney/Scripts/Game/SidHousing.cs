@@ -394,6 +394,7 @@ namespace SidneyHarbor.Game
             ClearBuildingFootprints(plot, type); // residents may have walked into a lawn during the build animation
             Populate(s);
             RestoreNeighborhood();
+            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
             yield return new WaitForSecondsRealtime(0.7f);
             if (SidHUD.I) yield return SidHUD.I.Fade(1, 0.25f);
             // back behind you, looking at your new front door
@@ -849,6 +850,7 @@ namespace SidneyHarbor.Game
             if (h == null) return false;
             Populate(SidSave.State);
             RestoreNeighborhood();
+            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
             var pl = SidPlayer.I;
             if (pl && plot.Contains(pl.transform.position, 0.8f)) pl.Teleport(h.outside.position, plot.yaw + 180);
             SidGame.I?.SaveNow(false);

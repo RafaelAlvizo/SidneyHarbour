@@ -10,6 +10,7 @@ namespace SidneyHarbor.Game
     public class SidVehicle : MonoBehaviour
     {
         public static SidVehicle Player;          // the player's car
+        public static bool Available => Player && Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
         public static SidVehicle Driving;         // the car being driven right now (if any)
         public Transform[] wheels;                // FL, FR, RL, RR
         public float maxSpeed = 13f, reverseSpeed = 4.5f, accel = 4.2f, brake = 11f, drag = 1.6f, wheelBase = 2.2f, maxSteer = 34f, wheelRadius = 0.36f;
@@ -50,7 +51,7 @@ namespace SidneyHarbor.Game
                 engine.clip = SidAudio.Clip("car_engine"); engine.loop = true; engine.spatialBlend = 0.6f; engine.volume = 0; engine.minDistance = 4; engine.maxDistance = 40;
                 if (engine.clip) engine.Play();
             }
-            if (!placementRequested) Stage(transform.position, transform.eulerAngles.y);
+            if (!placementRequested) { if (playerCar) ParkAtHome(); else Stage(transform.position, transform.eulerAngles.y); }
         }
         void OnDestroy()
         {
@@ -59,14 +60,41 @@ namespace SidneyHarbor.Game
             if (Driving == this) Driving = null;
         }
 
-        /// <summary>Back in its spot on Bevan Avenue (new session, each morning).</summary>
+        public void WaitForHome()
+        {
+            speed = 0; steer = 0; placementRequested = true;
+            if (Driving == this) Exit();
+            SidVehiclePlacement.Forget(transform);
+            if (SidSave.State != null) SidSave.State.hasCar = false;
+            gameObject.SetActive(false);
+        }
+
+        /// <summary>Park on the street near the owned house; no house means no player car.</summary>
         public void ParkAtHome()
         {
+            var housing = SidHousing.I;
+            var plot = housing && housing.Owned != null ? housing.Plot(housing.Owned.plotId) : null;
+            if (plot == null) { WaitForHome(); return; }
             if (Driving == this || !SidCozyData.Load()) return;
-            var p = SidCozyData.CarPos;
+            var p = plot.World(0, plot.size.y / 2 + 1.1f);
+            var parking = p;
+            var heading = Vector3.right; float nearest = float.PositiveInfinity;
+            foreach (var edge in SidCozyData.Edges)
+            {
+                var a = SidCozyData.Nodes[edge.a]; var delta = SidCozyData.Nodes[edge.b] - a;
+                if (delta.sqrMagnitude < .01f) continue;
+                var at = a + delta * Mathf.Clamp01(Vector3.Dot(p - a, delta) / delta.sqrMagnitude);
+                float distance = (at - p).sqrMagnitude;
+                if (distance < nearest)
+                {
+                    nearest = distance; heading = delta.normalized;
+                    var right = Vector3.Cross(Vector3.up, heading);
+                    parking = at + right * Mathf.Sign(Vector3.Dot(p - at, right)) * (SidTraffic.HalfWidth(edge.a, edge.b) - 1.15f);
+                }
+            }
             speed = 0; steer = 0;
             placementRequested = true;
-            if (!SidVehiclePlacement.Place(transform, p, SidCozyData.CarYaw)) return;
+            if (!SidVehiclePlacement.Place(transform, parking, Quaternion.LookRotation(heading).eulerAngles.y, true, 20)) return;
             if (door) door.enabled = true;
             var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true;
         }
@@ -74,6 +102,7 @@ namespace SidneyHarbor.Game
         /// <summary>Pose the car somewhere for the title screen.</summary>
         public void Stage(Vector3 pos, float yaw, bool street = true)
         {
+            if (playerCar && (!SidHousing.I || SidHousing.I.Owned == null)) { WaitForHome(); return; }
             speed = 0; steer = 0; placementRequested = true;
             SidVehiclePlacement.Place(transform, pos, yaw, street);
         }
@@ -83,6 +112,7 @@ namespace SidneyHarbor.Game
 
         public void Enter()
         {
+            if (playerCar && !Available) return;
             var p = SidPlayer.I; if (!p || Driving || Time.frameCount <= ExitFrame + 2) return;
             Driving = this; enteredFrame = Time.frameCount;
             p.EnterVehicle(this);

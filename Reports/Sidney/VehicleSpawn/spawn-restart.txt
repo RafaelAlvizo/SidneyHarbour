@@ -1,9 +1,9 @@
 INFO initial ambient cars=18
 INFO authored parked cars=105 initially active=64 deferred=0
+INFO relocated parking (-209.80, 0.07, 164.15) -> (-209.80, 0.09, 164.05)
+INFO relocated parking (-209.80, 0.07, -155.85) -> (-209.80, 0.09, -156.05)
 INFO relocated parking (-54.68, 0.07, -6.45) -> (-54.68, 0.09, -6.35)
 INFO relocated parking (-72.32, 0.07, 6.45) -> (-72.32, 0.09, 6.35)
-INFO relocated parking (-209.80, 0.07, -155.85) -> (-209.80, 0.09, -156.05)
-INFO relocated parking (-209.80, 0.07, 164.15) -> (-209.80, 0.09, 164.05)
 PASS authored parking stays available instead of disappearing during validation
 PASS intentionally hidden scenery cars remain hidden
 PASS all authored parked bodies are pairwise separated
@@ -15,7 +15,8 @@ PASS player car available
 PASS initial session has a live body without solid penetration
 PASS initial session remains at street level, never on another roof
 PASS initial session has its entire footprint on asphalt, clear of sidewalk and kerb
-INFO home parking position=(-124.50, 0.06, -84.15) dimensions=Center: (0.00, 1.01, 0.00), Extents: (0.92, 1.02, 1.75)
+PASS initial session parks near its owned house using the closest street, not the legacy fixed position
+INFO home parking position=(-365.00, 0.06, 164.15) dimensions=Center: (0.00, 1.01, 0.00), Extents: (0.92, 1.02, 1.75)
 PASS home parking leaves room for future traffic and taxis
 PASS sidewalk fallback reproduction has a live body without solid penetration
 PASS sidewalk fallback reproduction remains at street level, never on another roof
@@ -42,19 +43,28 @@ PASS all ambient/taxi variants admit clear lanes and reject duplicates before ph
 PASS repeated parking 0 has a live body without solid penetration
 PASS repeated parking 0 remains at street level, never on another roof
 PASS repeated parking 0 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS repeated parking 0 parks near its owned house using the closest street, not the legacy fixed position
 PASS repeated parking 1 has a live body without solid penetration
 PASS repeated parking 1 remains at street level, never on another roof
 PASS repeated parking 1 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS repeated parking 1 parks near its owned house using the closest street, not the legacy fixed position
 PASS repeated parking 2 has a live body without solid penetration
 PASS repeated parking 2 remains at street level, never on another roof
 PASS repeated parking 2 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS repeated parking 2 parks near its owned house using the closest street, not the legacy fixed position
 PASS adventure reaches play
 PASS save/reload has a live body without solid penetration
 PASS save/reload remains at street level, never on another roof
 PASS save/reload has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS save/reload parks near its owned house using the closest street, not the legacy fixed position
 PASS adventure reaches play
+PASS new life removes previous house's car and reservations
+PASS adventure reaches play
+PASS saved homeless player still has no car after reload
+PASS a distant newly chosen house enables the car automatically
 PASS next new player has a live body without solid penetration
 PASS next new player remains at street level, never on another roof
 PASS next new player has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS distant home parks near its owned house using the closest street, not the legacy fixed position
 PASS no Unity errors or exceptions
 RESULT PASS failures=0 errors=0

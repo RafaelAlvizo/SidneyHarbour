@@ -101,7 +101,7 @@ namespace SidneyHarbor.Game
             if (SidHousing.I) foreach (var plot in SidHousing.I.plots)
                 if (SidHousing.I.IsFree(plot.id)) map.AddPin(plot.World(0, 0), SidUI.Sage, "Available: " + plot.label, 18, priority: 40);
             if (SidVehicle.Player) map.AddPin(SidVehicle.Player.transform.position, SidUI.Hex("#5E8A58"), "Your car", 25, priority: 85,
-                follow: () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null);
+                follow: () => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null);
             map.AddPin(Vector3.zero, SidUI.Hex("#E9A931"), "Taxi", 24, priority: 84,
                 follow: () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
             var board = w ? w.Poi("board", "board") : null;

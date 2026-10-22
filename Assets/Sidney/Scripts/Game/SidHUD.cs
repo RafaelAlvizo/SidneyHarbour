@@ -124,7 +124,7 @@ namespace SidneyHarbor.Game
             mapPins.Add(((RectTransform)n.transform, new Vector3(0, 0, 99999)));
             // v0.10: every shop (gold bag) and apartment lobby (teal) on the minimap
             foreach (var st in SidStore.All.OrderBy(x => x.kind == SidStore.Kind.Shop ? 1 : 0)) StorePin(st);
-            LivePin(() => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform : null, "car", SidUI.Hex("#5E8A58"));
+            LivePin(() => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform : null, "car", SidUI.Hex("#5E8A58"));
             LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, "taxi", SidUI.Hex("#E9A931"));
         }
 

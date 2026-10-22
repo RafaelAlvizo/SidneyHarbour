@@ -97,7 +97,7 @@ namespace SidneyHarbor.Game
             foreach (var car in Cars) if (car && Vector3.SqrMagnitude(car.transform.position - p) < 10 * 10) return false;
             var player = SidPlayer.I;
             if (player && Vector3.SqrMagnitude(player.transform.position - p) < 10 * 10) return false;
-            if (SidVehicle.Player && Vector3.SqrMagnitude(SidVehicle.Player.transform.position - p) < 8 * 8) return false;
+            if (SidVehicle.Available && Vector3.SqrMagnitude(SidVehicle.Player.transform.position - p) < 8 * 8) return false;
             foreach (var n in SidNPC.All) if (n && !n.atHome && Vector3.SqrMagnitude(n.transform.position - p) < 5 * 5) return false;
             foreach (var w in SidWalker.All) if (w && w.Visible && Vector3.SqrMagnitude(w.transform.position - p) < 5 * 5) return false;
             return SidVehiclePlacement.TryPose(null, new Bounds(Vector3.up, new Vector3(1.9f, 2, 3.6f)),

@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     {
         const float Gap = .18f;
         static readonly Dictionary<Transform, Bounds> vehicles = new Dictionary<Transform, Bounds>();
-        struct Request { public Vector3 position; public float yaw; public bool street; }
+        struct Request { public Vector3 position; public float yaw; public bool street; public float maxDistance; }
         static readonly Dictionary<Transform, Request> pending = new Dictionary<Transform, Request>();
         static RaycastHit[] groundHits = new RaycastHit[64];
         static SidVehiclePlacement instance;
@@ -57,7 +57,7 @@ namespace SidneyHarbor.Game
             foreach (var pair in pending.ToArray())
             {
                 if (!pair.Key) { pending.Remove(pair.Key); vehicles.Remove(pair.Key); continue; }
-                Place(pair.Key, pair.Value.position, pair.Value.yaw, pair.Value.street);
+                Place(pair.Key, pair.Value.position, pair.Value.yaw, pair.Value.street, pair.Value.maxDistance);
             }
         }
         public static void Register(Transform root, Bounds bounds) { vehicles[root] = bounds; }
@@ -265,12 +265,14 @@ namespace SidneyHarbor.Game
             }
             return true;
         }
-        public static bool Find(Transform self, Bounds shape, Vector3 desired, float yaw, out Vector3 position, out Quaternion rotation, bool street = true)
+        public static bool Find(Transform self, Bounds shape, Vector3 desired, float yaw, out Vector3 position, out Quaternion rotation, bool street = true, float maxDistance = float.PositiveInfinity)
         {
             var b = Scaled(shape, self); var trafficHalf = TrafficExtents();
             bool Candidate(Vector3 at, out Vector3 posePosition, out Quaternion poseRotation)
             {
-                return TryPose(self, shape, at, yaw, out posePosition, out poseRotation, street) && ParkingClear(b, posePosition, poseRotation, trafficHalf);
+                return TryPose(self, shape, at, yaw, out posePosition, out poseRotation, street)
+                    && (posePosition - desired).sqrMagnitude <= maxDistance * maxDistance
+                    && ParkingClear(b, posePosition, poseRotation, trafficHalf);
             }
             if (Candidate(desired, out position, out rotation)) return true;
             if (float.IsNaN(yaw) || float.IsInfinity(yaw) || float.IsNaN(desired.sqrMagnitude) || float.IsInfinity(desired.sqrMagnitude)) return false;
@@ -279,7 +281,7 @@ namespace SidneyHarbor.Game
             {
                 // Search along actual curbside road bays, rather than stepping laterally
                 // from one narrow bay straight onto the sidewalk or into a traffic lane.
-                float reach = Mathf.Max(b.size.x, b.size.z) * 12 + 8;
+                float reach = Mathf.Min(maxDistance, Mathf.Max(b.size.x, b.size.z) * 12 + 8);
                 var bays = new List<Vector3>();
                 foreach (var edge in SidCozyData.Edges)
                 {
@@ -321,14 +323,16 @@ namespace SidneyHarbor.Game
                 }
             return false;
         }
-        public static bool Place(Transform root, Vector3 desired, float yaw, bool street = true)
+        public static bool Place(Transform root, Vector3 desired, float yaw, bool street = true, float maxDistance = float.PositiveInfinity)
         {
             Ensure();
+            var player = root.GetComponent<SidVehicle>();
+            if (player && player.playerCar && (!SidHousing.I || SidHousing.I.Owned == null)) { player.WaitForHome(); return false; }
             if (!vehicles.TryGetValue(root, out var shape)) Register(root, shape = Measure(root));
-            if (!Find(root, shape, desired, yaw, out var p, out var q, street))
+            if (!Find(root, shape, desired, yaw, out var p, out var q, street, maxDistance))
             {
                 if (!pending.ContainsKey(root)) Debug.LogWarning("Vehicle placement deferred: " + root.name + " near " + desired);
-                pending[root] = new Request { position = desired, yaw = yaw, street = street };
+                pending[root] = new Request { position = desired, yaw = yaw, street = street, maxDistance = maxDistance };
                 root.gameObject.SetActive(false); return false;
             }
             pending.Remove(root); root.SetPositionAndRotation(p, q); root.gameObject.SetActive(true);
