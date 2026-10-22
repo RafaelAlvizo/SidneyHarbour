@@ -243,7 +243,13 @@ namespace SidneyHarbor.Game
             Toggle(a, "First-person view (C to switch)", s.firstPerson, v => { s.firstPerson = v; if (SidCamera.I) SidCamera.I.firstPerson = v; });
             SidUI.Label(b, "Comfort & accessibility", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(b, "Text size", (s.textScale - 0.8f) / 0.6f, v => s.textScale = 0.8f + v * 0.6f);
-            Toggle(b, "Show minimap", s.showMinimap, v => s.showMinimap = v);
+            // minimap: off, turning with the camera, or north kept at the top
+            var mm = SidUI.HStack(b, 10); mm.Size(0, 64);
+            SidUI.Label(mm, "Minimap", 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(104, 58);
+            var mapModes = new[] { "Off", "Turns", "North up" }; var mapButtons = new Button[3];
+            void PaintMapModes() { int on = !s.showMinimap ? 0 : s.minimapNorthUp ? 2 : 1; for (int j = 0; j < 3; j++) { mapButtons[j].targetGraphic.color = j == on ? SidUI.Sage : SidUI.Cream; mapButtons[j].GetComponentInChildren<Text>().color = j == on ? Color.white : SidUI.Ink; } }
+            for (int i = 0; i < 3; i++) { int k = i; mapButtons[i] = SidUI.Button(mm, mapModes[i], () => { s.showMinimap = k > 0; s.minimapNorthUp = k == 2; PaintMapModes(); }, SidUI.Style.Secondary, 22, 108, 58); }
+            PaintMapModes();
             Toggle(b, "Reduce motion", s.reduceMotion, v => s.reduceMotion = v);
             Toggle(b, "Subtitles for voices", s.subtitles, v => s.subtitles = v);
             SidUI.Label(b, "Graphics", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);

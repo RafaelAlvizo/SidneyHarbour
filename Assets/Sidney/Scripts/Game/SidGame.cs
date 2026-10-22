@@ -274,7 +274,7 @@ namespace SidneyHarbor.Game
         IEnumerator SleepRoutine(bool passedOut)
         {
             SetMode(GameMode.Cutscene);
-            SidTaxi.Cancel();
+            SidTaxi.Cancel(); SidRoute.End();       // you wake up at home: yesterday's route is done
             if (player.IsSeated) player.Stand();
             yield return SidHUD.I.Fade(1, 1.2f);
             SidWorld.I.Sleep();
@@ -318,7 +318,7 @@ namespace SidneyHarbor.Game
         public void PassOut() { if (Mode != GameMode.Cutscene) StartCoroutine(SleepRoutine(true)); }
         public void QuitToMenu()
         {
-            SidTaxi.Cancel();
+            SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
             SaveNow(false); started = false; beginning = false; StopAllCoroutines();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior

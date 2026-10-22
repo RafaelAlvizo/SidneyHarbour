@@ -242,7 +242,41 @@ namespace SidneyHarbor.Game
             SidWindows.CloseAll();
             SidPhone.Open("map");
             yield return Shot("08-phone-map", 2);
-            SidPhone.Close();
+            // directions: pick a place (as a right-click would), start the route from its card, follow it on the minimap
+            var bakery = SidStore.Get("cafe");
+            var atlas = FindAnyObjectByType<SidMapView>();
+            if (bakery && atlas && atlas.onMark != null)
+            {
+                SidTaxi.Cancel();                       // on foot: the walking route, not the cab's streets
+                atlas.onMark(bakery.DoorPosition);
+                yield return Shot("08b-phone-place-card", 1.5f);
+                var start = GameObject.Find("Button Start route");
+                if (start) start.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                yield return Shot("08c-route-minimap", 2);
+                var plan = SidRoute.Current;
+                log.Add("route active " + SidRoute.Active + " mode " + (plan != null ? plan.mode.ToString() : "-") + " points " + (plan != null ? plan.points.Count : 0) +
+                    " left " + SidRoute.Remaining.ToString("0") + " m, step: " + SidRoute.NextStep(SidPlayer.I.transform.eulerAngles.y));
+                var drive = SidRoute.Make(SidPlayer.I.transform.position, bakery.DoorPosition, SidRoute.Mode.Drive);
+                log.Add("street route points " + drive.points.Count + " length " + drive.Length.ToString("0") + " m; taxi stop for the marina " + SidTravel.Stop(SidCozyData.Get("marina").stand, "Marina").stand);
+                SidPhone.Open("map");
+                yield return Shot("08d-phone-route", 2);
+                SidRoute.End();
+                // a taxi to a place picked on the map (not a taxi stand)
+                var view = FindAnyObjectByType<SidMapView>();
+                var marina = SidCozyData.Get("marina");
+                if (view && marina != null)
+                {
+                    view.onMark(marina.stand + new Vector3(6, 0, 4));
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    var taxiHere = GameObject.Find("Button Taxi here");
+                    if (taxiHere) taxiHere.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
+                    yield return Shot("08e-taxi-to-place", 2);
+                    log.Add("taxi to a picked place: coming " + SidTaxi.Coming + ", route " + SidRoute.Active + " (" + (SidRoute.Current != null ? SidRoute.Current.mode.ToString() : "-") + "), step: " + SidRoute.NextStep(SidPlayer.I.transform.eulerAngles.y));
+                    SidTaxi.Cancel(); SidRoute.End();
+                }
+                if (SidPhone.IsOpen) SidPhone.Close();
+            }
+            else SidPhone.Close();
             SidPhone.Open("friends");
             yield return Shot("09-phone-friends", 2);
             SidPhone.Close();

@@ -16,7 +16,7 @@ namespace SidneyHarbor.EditorTools
     public static class SidneyGameBuilder
     {
         const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
-        static readonly Rect MapWorld = new Rect(-420, -300, 640, 560);
+        static readonly Rect MapWorld = SidMapMarkers.World;      // the area both in-game maps place their markers on
         static List<string> log = new List<string>();
         static GameObject Prop(string id) => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Sidney/Props/" + id + ".fbx");
 

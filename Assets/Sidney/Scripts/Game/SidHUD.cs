@@ -19,9 +19,17 @@ namespace SidneyHarbor.Game
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
-        // minimap
-        RawImage mapImg; RectTransform mapRT, mapArrow, mapRoot; Texture2D mapTex; Rect mapWorld;
+        // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
+        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; Texture2D mapTex;
+        SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
+        float mapScale = 3.2f;     // pixels per metre at the minimap (zooms out while driving)
+        Vector3? goalWhere;
+        bool activitiesPinned;
         readonly List<(RectTransform rt, Vector3 pos)> mapPins = new List<(RectTransform, Vector3)>();
+        readonly List<(RectTransform rt, Vector2 dir)> compass = new List<(RectTransform, Vector2)>();
+        readonly List<(CanvasGroup g, System.Func<bool> open)> activityPins = new List<(CanvasGroup, System.Func<bool>)>();
+        sealed class EdgePin { public RectTransform rt, pointer; public Text distance; public System.Func<Vector3?> where; public float size; public bool pulse; }
+        readonly List<EdgePin> edgePins = new List<EdgePin>();
         RectTransform taxiCard, taxiMark, taxiArrow; Text taxiText, taxiMarkText;
         readonly List<(RectTransform rt, System.Func<Transform> who)> livePins = new List<(RectTransform, System.Func<Transform>)>();
 
@@ -113,32 +121,87 @@ namespace SidneyHarbor.Game
             var mask = SidUI.New("Mask", mapRoot); mask.Fill(8);
             var mi = mask.gameObject.AddComponent<Image>(); mi.sprite = SidUI.Circle; var m = mask.gameObject.AddComponent<Mask>(); m.showMaskGraphic = true; mi.color = SidUI.Hex("#BFD6D3");
             mapRT = SidUI.New("Map", mask);
-            mapImg = mapRT.gameObject.AddComponent<RawImage>(); mapImg.texture = mapTex; mapImg.raycastTarget = false;
-            var b = SidWorld.I ? SidWorld.I.layout.L("map_bounds") : null;
-            mapWorld = b != null ? new Rect((float)(double)b[0], (float)(double)b[1], (float)(double)b[2] - (float)(double)b[0], (float)(double)b[3] - (float)(double)b[1]) : new Rect(-420, -300, 640, 560);
+            var img = mapRT.gameObject.AddComponent<RawImage>(); img.texture = mapTex; img.raycastTarget = false;
+            var line = SidUI.New("Route", mapRT); line.Fill();
+            routeLine = line.gameObject.AddComponent<SidRouteLine>(); routeLine.width = 6; routeLine.casing = 2;
+            mapRT.anchorMin = mapRT.anchorMax = new Vector2(0.5f, 0.5f); mapRT.anchoredPosition = Vector2.zero;
             var ring = SidUI.Icon(mapRoot, SidUI.Ring, SidUI.Paper, 260); ((RectTransform)ring.transform).Fill(0);
-            mapArrow = SidUI.New("You", mapRoot); mapArrow.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26, 26));
-            var ai = mapArrow.gameObject.AddComponent<Image>(); ai.sprite = SidUI.Circle; ai.color = SidUI.Coral;
-            var dot = SidUI.Icon(mapArrow, SidUI.Circle, Color.white, 10); ((RectTransform)dot.transform).At(new Vector2(0.5f, 1), new Vector2(0, 2), new Vector2(10, 10));
-            var n = SidUI.Label(mapRoot, "N", 20, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "North"); ((RectTransform)n.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
-            mapPins.Add(((RectTransform)n.transform, new Vector3(0, 0, 99999)));
-            // v0.10: every shop (gold bag) and apartment lobby (teal) on the minimap
+            // N E S W on the rim, turning with the map; north on a coral disc so it reads at a glance
+            foreach (var (letter, dir) in new[] { ("N", Vector2.up), ("E", Vector2.right), ("S", Vector2.down), ("W", Vector2.left) })
+            {
+                RectTransform rt;
+                if (letter == "N")
+                {
+                    var disc = SidUI.Icon(mapRoot, SidUI.Circle, SidUI.Heart, 26); disc.name = "North";
+                    rt = (RectTransform)disc.transform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                    SidUI.Label(rt, "N", 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
+                }
+                else
+                {
+                    var t = SidUI.Label(mapRoot, letter, 15, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleCenter, "Compass " + letter);
+                    rt = t.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f); rt.sizeDelta = new Vector2(24, 24);
+                }
+                compass.Add((rt, dir));
+            }
+            mapOverlay = SidUI.New("Markers", mapRoot); mapOverlay.Fill();
+            // shops (gold bag) and apartment lobbies (teal); your home is an edge marker below
             foreach (var st in SidStore.All.OrderBy(x => x.kind == SidStore.Kind.Shop ? 1 : 0)) StorePin(st);
-            LivePin(() => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform : null, "car", SidUI.Hex("#5E8A58"));
-            LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, "taxi", SidUI.Hex("#E9A931"));
+            LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, SidMapMarkers.Cat.Taxi, "taxi");
+            // markers that stay on the rim, pointing the way, when they're out of view (later ones draw on top)
+            EdgeMarker(SidMapMarkers.Cat.Home, null, 30, SidMapMarkers.HomeDoor, false);
+            EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
+            EdgeMarker(SidMapMarkers.Cat.Goal, "flag", 32, () => goalWhere, true);
+            EdgeMarker(SidMapMarkers.Cat.Destination, "pin", 32, () => SidRoute.Destination, true);
+            youMarker = SidMapMarkers.PlayerMarker(mapOverlay, 30, true); youMarker.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
+            youMarker.pivot = new Vector2(0.5f, 0.5f);
+            youArrow = (RectTransform)youMarker.Find("Arrow"); youCone = (RectTransform)youMarker.Find("Cone");
+            youCone.SetParent(mask, true); youCone.SetAsLastSibling();      // the cone under every marker, the arrow over them
+        }
+
+        /// <summary>A marker kept inside the minimap: where it is when it's in view, otherwise on the rim with a little
+        /// pointer towards it (and, for your goal and destination, how far it is).</summary>
+        void EdgeMarker(SidMapMarkers.Cat cat, string glyph, float size, System.Func<Vector3?> where, bool distance)
+        {
+            var rt = SidMapMarkers.Badge(mapOverlay, cat, glyph, size);
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            var pointer = SidUI.Icon(rt, SidMapMarkers.Pointer, SidMapMarkers.ColorOf(cat), 16);
+            var prt = (RectTransform)pointer.transform; prt.anchorMin = prt.anchorMax = prt.pivot = new Vector2(0.5f, 0.5f);
+            Text dist = null;
+            if (distance)
+            {
+                dist = SidUI.Label(rt, "", 14, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter, "Distance");
+                var o = dist.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.2f, 0.15f, 0.12f, 0.85f); o.effectDistance = new Vector2(1.2f, -1.2f);
+                dist.horizontalOverflow = HorizontalWrapMode.Overflow;
+                dist.rectTransform.anchorMin = dist.rectTransform.anchorMax = dist.rectTransform.pivot = new Vector2(0.5f, 0.5f);
+                dist.rectTransform.sizeDelta = new Vector2(70, 18);
+            }
+            edgePins.Add(new EdgePin { rt = rt, pointer = prt, distance = dist, where = where, size = size, pulse = distance });
+        }
+
+        /// <summary>The activities you can start out in town, on the turning map (faded while they're closed).</summary>
+        void PinActivities()
+        {
+            activitiesPinned = true;
+            foreach (var spot in SidMapMarkers.Activities())
+            {
+                var rt = SidMapMarkers.Badge(mapRT, SidMapMarkers.Cat.Activity, spot.glyph, 24);
+                mapPins.Add((rt, spot.pos));
+                if (spot.open != null) activityPins.Add((rt.gameObject.AddComponent<CanvasGroup>(), spot.open));
+            }
         }
 
         /// <summary>Minimap badge for a door you can go through.  Update 2.0: also for stores that appear
         /// later (a house built on a claimed plot) — the HUD is built once, before they exist; pinning the
-        /// same store twice is harmless, and <see cref="UnpinStore"/> takes the badge away with the store.</summary>
+        /// same store twice is harmless, and <see cref="UnpinStore"/> takes the badge away with the store.
+        /// Homes are left out: your own home is a rim marker that follows <see cref="SidMapMarkers.HomeDoor"/>
+        /// (the cottage is not yours on an adventure where you chose a house).</summary>
         public void StorePin(SidStore st)
         {
-            if (!st || !mapRT || storePins.ContainsKey(st)) return;
+            if (!st || !mapRT || storePins.ContainsKey(st) || st.kind == SidStore.Kind.Home) return;
             bool shop = st.kind == SidStore.Kind.Shop || st.kind == SidStore.Kind.Counter;
-            var badge = Resources.Load<Sprite>("Fx/T_Marker_" + (shop ? "Shop" : st.kind == SidStore.Kind.Home ? "Home" : "Apartment"));
-            var pin = badge ? SidUI.Icon(mapRT, badge, Color.white, shop ? 30 : 22) : SidUI.Icon(mapRT, SidUI.Circle, SidStore.ColorOf(st.kind), shop ? 18 : 12);
-            mapPins.Add(((RectTransform)pin.transform, st.DoorPosition));
-            storePins[st] = (RectTransform)pin.transform;
+            var pin = SidMapMarkers.Badge(mapRT, shop ? SidMapMarkers.Cat.Shop : SidMapMarkers.Cat.Apartment, null, shop ? 30 : 22);
+            mapPins.Add((pin, st.DoorPosition));
+            storePins[st] = pin;
         }
         public void UnpinStore(SidStore st)
         {
@@ -149,14 +212,11 @@ namespace SidneyHarbor.Game
         }
         readonly Dictionary<SidStore, RectTransform> storePins = new Dictionary<SidStore, RectTransform>();
 
-        /// <summary>A marker that follows something that moves (your car, your taxi).</summary>
-        public void LivePin(System.Func<Transform> who, string icon, Color c)
+        /// <summary>A marker that follows something that moves (your taxi).</summary>
+        public void LivePin(System.Func<Transform> who, SidMapMarkers.Cat cat, string glyph)
         {
-            var pin = SidUI.Icon(mapRT, SidUI.Circle, c, 34);
-            var o = pin.gameObject.AddComponent<Outline>(); o.effectColor = Color.white; o.effectDistance = new Vector2(2, -2);
-            var sp = Resources.Load<Sprite>("UI/icon_" + icon);
-            if (sp) { var ic = SidUI.Icon(pin.transform, sp, Color.white, 24); ((RectTransform)ic.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(24, 24)); }
-            livePins.Add(((RectTransform)pin.transform, who));
+            var pin = SidMapMarkers.Badge(mapRT, cat, glyph, 30);
+            livePins.Add((pin, who));
         }
 
         void BuildTaxiTracker()
@@ -315,36 +375,73 @@ namespace SidneyHarbor.Game
                 b.rt.gameObject.SetActive(vis);
                 if (vis) { RectTransformUtility.ScreenPointToLocalPointInRectangle(barkLayer, sp, null, out var lp); b.rt.anchoredPosition = lp; b.rt.anchorMin = b.rt.anchorMax = new Vector2(0.5f, 0.5f); }
             }
-            // minimap: map scrolls and rotates with the camera
-            if (mapTex && SidPlayer.I)
+            SidRoute.Tick();
+            goalWhere = q.where;
+            UpdateMinimap(cam);
+        }
+
+        /// <summary>The map scrolls under you and turns with the camera (or keeps north up); your arrow shows where
+        /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
+        void UpdateMinimap(Camera cam)
+        {
+            bool showMap = mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating;
+            if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
+            goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
+            if (!showMap) return;
+            if (!activitiesPinned && SidWorld.I) PinActivities();
+            var p = SidPlayer.I.transform.position;
+            var world = SidMapMarkers.World;
+            mapScale = Mathf.Lerp(mapScale, SidVehicle.Driving || SidTaxi.Riding ? 2.1f : 3.2f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
+            mapRT.sizeDelta = new Vector2(world.width, world.height) * mapScale;
+            mapRT.pivot = SidMapMarkers.UV(p);
+            mapRT.anchoredPosition = Vector2.zero;
+            float camYaw = cam ? cam.transform.eulerAngles.y : 0;
+            float turn = SidSave.Settings.minimapNorthUp ? 0 : camYaw;
+            var spin = Quaternion.Euler(0, 0, turn); var unspin = Quaternion.Euler(0, 0, -turn);
+            mapRT.localRotation = spin;
+            float facing = SidPlayer.I.transform.eulerAngles.y;      // the player rides along in the car
+            youArrow.localRotation = Quaternion.Euler(0, 0, turn - facing);
+            youCone.localRotation = Quaternion.Euler(0, 0, turn - camYaw);
+            foreach (var (rt, dir) in compass) rt.anchoredPosition = spin * dir * (dir == Vector2.up ? 127 : 121);     // north sits on the frame like a tab
+            foreach (var (rt, wp) in mapPins)
             {
-                mapRoot.gameObject.SetActive(SidSave.Settings.showMinimap && !decorating);
-                var p = SidPlayer.I.transform.position;
-                float scale = 3.2f;   // pixels per metre at the minimap
-                mapRT.sizeDelta = new Vector2(mapWorld.width * scale, mapWorld.height * scale);
-                mapRT.anchorMin = mapRT.anchorMax = new Vector2(0.5f, 0.5f);
-                mapRT.pivot = new Vector2((p.x - mapWorld.x) / mapWorld.width, (p.z - mapWorld.y) / mapWorld.height);
-                mapRT.anchoredPosition = Vector2.zero;
-                float camYaw = cam ? cam.transform.eulerAngles.y : 0;
-                mapRT.localRotation = Quaternion.Euler(0, 0, camYaw);
-                mapArrow.localRotation = Quaternion.Euler(0, 0, camYaw - SidPlayer.I.transform.eulerAngles.y);
-                foreach (var (rt, wp) in mapPins)
+                if (!rt) continue;
+                rt.anchorMin = rt.anchorMax = SidMapMarkers.UV(wp);
+                rt.anchoredPosition = Vector2.zero; rt.localRotation = unspin;
+            }
+            foreach (var (rt, who) in livePins)
+            {
+                var t = who();
+                rt.gameObject.SetActive(t);
+                if (!t) continue;
+                rt.anchorMin = rt.anchorMax = SidMapMarkers.UV(t.position);
+                rt.anchoredPosition = Vector2.zero; rt.localRotation = unspin; rt.SetAsLastSibling();
+            }
+            if (Time.frameCount % 30 == 0) foreach (var (g, open) in activityPins) if (g) g.alpha = open() ? 1 : 0.45f;
+            const float rim = 88;      // inside the compass letters
+            float beat = SidSave.Settings.reduceMotion ? 1 : 1 + 0.08f * Mathf.Sin(Time.unscaledTime * 4);
+            foreach (var e in edgePins)
+            {
+                var at = e.where();
+                if (e.rt.gameObject.activeSelf != at.HasValue) e.rt.gameObject.SetActive(at.HasValue);
+                if (!at.HasValue) continue;
+                var flat = new Vector2(at.Value.x - p.x, at.Value.z - p.z);
+                Vector2 off = spin * (flat * mapScale);
+                bool outside = off.magnitude > rim;
+                if (outside) off = off.normalized * rim;
+                e.rt.anchoredPosition = off;
+                e.rt.localScale = Vector3.one * (e.pulse ? beat : 1);
+                e.pointer.gameObject.SetActive(outside);
+                var n = off.sqrMagnitude > 0.01f ? off.normalized : Vector2.up;
+                if (outside) { e.pointer.anchoredPosition = n * (e.size * 0.5f + 4); e.pointer.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(n.y, n.x) * Mathf.Rad2Deg - 90); }
+                if (e.distance)
                 {
-                    if (!rt) continue;
-                    if (wp.z > 9999) { rt.anchoredPosition = Quaternion.Euler(0, 0, camYaw) * new Vector2(0, 108); continue; }
-                    rt.anchorMin = rt.anchorMax = new Vector2((wp.x - mapWorld.x) / mapWorld.width, (wp.z - mapWorld.y) / mapWorld.height);
-                    rt.anchoredPosition = Vector2.zero; rt.localRotation = Quaternion.Euler(0, 0, -camYaw);
-                }
-                foreach (var (rt, who) in livePins)
-                {
-                    var t = who();
-                    rt.gameObject.SetActive(t);
-                    if (!t) continue;
-                    var wp = t.position;
-                    rt.anchorMin = rt.anchorMax = new Vector2((wp.x - mapWorld.x) / mapWorld.width, (wp.z - mapWorld.y) / mapWorld.height);
-                    rt.anchoredPosition = Vector2.zero; rt.localRotation = Quaternion.Euler(0, 0, -camYaw); rt.SetAsLastSibling();
+                    e.distance.gameObject.SetActive(outside);
+                    if (outside) { e.distance.text = SidMapMarkers.Distance(flat.magnitude); e.distance.rectTransform.anchoredPosition = -n * (e.size * 0.5f + 11); }
                 }
             }
+            routeLine.Show(SidRoute.Current, SidRoute.Version);
+            youMarker.SetAsLastSibling();
         }
     }
 }

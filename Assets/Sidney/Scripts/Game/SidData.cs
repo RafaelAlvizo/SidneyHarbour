@@ -38,6 +38,7 @@ namespace SidneyHarbor.Game
     {
         public float music = 0.55f, sfx = 0.8f, ambience = 0.7f, voice = 0.9f, mouse = 1.0f, textScale = 1.0f;
         public bool invertY, reduceMotion, highContrast, subtitles = true, alwaysRun, showMinimap = true, cameraBob, firstPerson;
+        public bool minimapNorthUp;       // false: the minimap turns with the camera; true: north stays at the top
         public int quality = 2;
         public int fps = 60;              // frame-rate cap (30 / 60); v-sync on: no more running the GPU flat out
         public string playerName = "Alex";
