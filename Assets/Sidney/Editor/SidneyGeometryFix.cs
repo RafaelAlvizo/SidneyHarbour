@@ -40,6 +40,7 @@ namespace SidneyHarbor.EditorTools
             RestoreOverbroadEdits();
             DiagnoseBuildings();
             RepairRoofShards();
+            RepairKitRoofSpikes();
             RepairMarinaApproach();
             RepairMarinaOverwaterSheet();
             RepairDisconnectedStairs();
@@ -161,8 +162,8 @@ namespace SidneyHarbor.EditorTools
                 Directory.CreateDirectory(Reports + "/shots");
                 var shots = new (string id, Vector3 pos, Vector3 look, float fov)[]
                 {
-                    ("01-market-gable", new Vector3(-56.0f, 1.7f, -12.0f), new Vector3(-72.0f, 12.0f, -24.0f), 52),
-                    ("02-market-up", new Vector3(-54.0f, 1.9f, -18.5f), new Vector3(-68.0f, 14.5f, -26.0f), 48),
+                    ("01-market-gable", new Vector3(-72.0f, 1.55f, -7.5f), new Vector3(-73.0f, 18.0f, -24.0f), 50),
+                    ("02-market-up", new Vector3(-70.0f, 1.8f, -10.0f), new Vector3(-72.5f, 22.0f, -23.5f), 48),
                     ("01b-market-street", new Vector3(-60.0f, 1.5f, -6.0f), new Vector3(-74.0f, 10.0f, -22.0f), 58),
                     ("03-marina-approach", new Vector3(-12.5f, 1.55f, 149.5f), new Vector3(-3.5f, -0.15f, 160.5f), 60),
                     ("04-shore-south", new Vector3(-18f, 2.2f, -70f), new Vector3(-2f, 0.2f, -95f), 58),
@@ -199,13 +200,38 @@ namespace SidneyHarbor.EditorTools
             return b;
         }
 
-        static List<Bounds> OccupiedSolids()
+        static List<Bounds> OccupiedRendererSolids()
         {
             var list = new List<Bounds>();
             foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
             {
                 var p = GameObject.Find(parentName)?.transform; if (!p) continue;
                 foreach (Transform b in p) if (b.gameObject.activeSelf) list.Add(WorldBounds(b));
+            }
+            foreach (var c in town.GetComponentsInChildren<BoxCollider>(true))
+                if (c.name.StartsWith("Collider solid") && c.size.y >= 2.5f) list.Add(c.bounds);
+            return list;
+        }
+
+        static List<Bounds> OccupiedSolids()
+        {
+            var list = new List<Bounds>();
+            foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
+            {
+                var p = GameObject.Find(parentName)?.transform; if (!p) continue;
+                foreach (Transform b in p)
+                {
+                    if (!b.gameObject.activeSelf) continue;
+                    var boxes = b.GetComponentsInChildren<BoxCollider>(true)
+                        .Where(c => c.enabled && c.size.y >= 2f).ToArray();
+                    if (boxes.Length > 0)
+                    {
+                        var bb = boxes[0].bounds;
+                        for (int i = 1; i < boxes.Length; i++) bb.Encapsulate(boxes[i].bounds);
+                        list.Add(bb);
+                    }
+                    else list.Add(WorldBounds(b));
+                }
             }
             foreach (var c in town.GetComponentsInChildren<BoxCollider>(true))
                 if (c.name.StartsWith("Collider solid") && c.size.y >= 2.5f) list.Add(c.bounds);
@@ -222,6 +248,18 @@ namespace SidneyHarbor.EditorTools
                     p.z >= b.min.z - pad.z && p.z <= b.max.z + pad.z) return true;
             }
             return false;
+        }
+
+        static float HostRoofTop(List<Bounds> boxes, Vector3 p)
+        {
+            float top = float.NaN;
+            for (int i = 0; i < boxes.Count; i++)
+            {
+                var b = boxes[i];
+                if (p.x < b.min.x - 0.4f || p.x > b.max.x + 0.4f || p.z < b.min.z - 0.4f || p.z > b.max.z + 0.4f) continue;
+                if (float.IsNaN(top) || b.max.y > top) top = b.max.y;
+            }
+            return top;
         }
 
         static string San(string s) => new string(s.Select(c => char.IsLetterOrDigit(c) || c == '_' || c == '-' ? c : '_').ToArray());
@@ -270,6 +308,7 @@ namespace SidneyHarbor.EditorTools
             var marker = town.Find("Repaired roof shards v1");
             if (marker) Object.DestroyImmediate(marker.gameObject);
             var solids = OccupiedSolids();
+            var keepSolids = OccupiedRendererSolids();
             var padKeep = new Vector3(0.25f, 1.2f, 0.25f);
             var padAlley = new Vector3(-0.45f, 0.15f, -0.45f);
             int meshes = 0, dropped = 0;
@@ -291,20 +330,31 @@ namespace SidneyHarbor.EditorTools
                     bool roof = s < mats.Length && RoofMat(mats[s]);
                     for (int t = 0; t < tri.Length; t += 3)
                     {
-                        if (!roof) { keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); continue; }
-                        roofCount++;
                         var a = w.MultiplyPoint3x4(v[tri[t]]); var b = w.MultiplyPoint3x4(v[tri[t + 1]]); var c = w.MultiplyPoint3x4(v[tri[t + 2]]);
                         var mid = (a + b + c) / 3f;
-                        float spanY = Mathf.Max(a.y, b.y, c.y) - Mathf.Min(a.y, b.y, c.y);
+                        float hiY = Mathf.Max(a.y, b.y, c.y);
+                        float spanY = hiY - Mathf.Min(a.y, b.y, c.y);
                         float e1 = Vector3.Distance(a, b), e2 = Vector3.Distance(b, c), e3 = Vector3.Distance(c, a);
                         float longest = Mathf.Max(e1, Mathf.Max(e2, e3));
                         float area = Vector3.Cross(b - a, c - a).magnitude * 0.5f;
-                        bool alley = mid.x > -88f && mid.x < -60f && mid.z > -36f && mid.z < -8f && mid.y > 3.2f;
-                        bool shard = !Inside(solids, mid, padKeep) && mid.y > 2.2f && (spanY > 3.2f || longest > 7.5f || area > 8f);
-                        bool market = alley && !Inside(solids, mid, padAlley) && (spanY > 2.0f || longest > 5.0f || area > 4f);
-                        if (shard || market)
+                        bool alley = mid.x > -88f && mid.x < -58f && mid.z > -38f && mid.z < -6f;
+                        float hostTop = HostRoofTop(solids, mid);
+                        // Renderer bounds of the curved apartment swallow the alley and even include the
+                        // leftover spike, so Inside() used to keep the triangles we need to delete.
+                        // Collider footprints do not. Giant / floating RoofTile faces in this gap are
+                        // lot-clip leftovers (M_RoofTile #DE7D63), not the market gable.
+                        bool aboveHost = roof && alley && !float.IsNaN(hostTop) && hiY > hostTop + 2.5f;
+                        bool skyNeedle = roof && alley && (hiY > 16f || mid.y > 14.5f);
+                        bool giant = roof && alley && (longest > 8f || area > 6f);
+                        if (roof) roofCount++;
+                        bool shard = roof && !Inside(keepSolids, mid, padKeep) && mid.y > 2.2f && (spanY > 3.2f || longest > 7.5f || area > 8f);
+                        bool market = roof && alley && mid.y > 3.2f && (spanY > 2.0f || longest > 5.0f || area > 4f)
+                            && !Inside(solids, mid, padAlley);
+                        if (shard || market || aboveHost || skyNeedle || giant)
                         {
-                            if (removed < 8) Log.Add("roof drop " + mf.name + " mid=" + mid.ToString("F1") + " area=" + area.ToString("F1") + " spanY=" + spanY.ToString("F1"));
+                            if (removed < 12) Log.Add("roof drop " + mf.name + " mid=" + mid.ToString("F1") + " hiY=" + hiY.ToString("F1")
+                                + " spanY=" + spanY.ToString("F1") + " L=" + longest.ToString("F1") + " area=" + area.ToString("F1")
+                                + " roof=" + roof + " inside=" + Inside(solids, mid, padAlley) + " giant=" + giant + " needle=" + skyNeedle);
                             removed++; continue;
                         }
                         keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
@@ -318,6 +368,74 @@ namespace SidneyHarbor.EditorTools
             }
             new GameObject("Repaired roof shards v1").transform.SetParent(town, false);
             Log.Add("roof shards: dropped " + dropped + " leftover roof triangles in " + meshes + " Buildings_ meshes");
+        }
+
+        /// <summary>Log the market-gap kit footprints and drop M_RoofTile sky-spike triangles that
+        /// live on kit meshes (the apartment uses M_RoofFlat; terracotta leftover should not be there).
+        /// Does not rewrite shared kit FBX: Commit clones non-Generated meshes.</summary>
+        static void RepairKitRoofSpikes()
+        {
+            if (town.Find("Repaired kit roof spikes v1")) { Log.Add("kit roofs: already applied"); return; }
+            foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
+            {
+                var p = GameObject.Find(parentName)?.transform; if (!p) continue;
+                foreach (Transform b in p)
+                {
+                    if (Mathf.Abs(b.position.x + 70f) > 45f || Mathf.Abs(b.position.z + 18f) > 40f) continue;
+                    var rb = WorldBounds(b);
+                    var box = b.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.enabled && c.size.y >= 2f);
+                    Log.Add("kit near market " + b.name + " pos=" + b.position.ToString("F1")
+                        + " rend=" + rb.min.ToString("F1") + ".." + rb.max.ToString("F1")
+                        + (box ? " box=" + box.bounds.min.ToString("F1") + ".." + box.bounds.max.ToString("F1") : " box=none"));
+                }
+            }
+            int meshes = 0, dropped = 0;
+            foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
+            {
+                var p = GameObject.Find(parentName)?.transform; if (!p) continue;
+                foreach (Transform b in p)
+                {
+                    if (!b.gameObject.activeSelf) continue;
+                    if (Mathf.Abs(b.position.x + 65f) > 25f || Mathf.Abs(b.position.z + 13f) > 25f) continue;
+                    var box = b.GetComponentsInChildren<BoxCollider>(true).FirstOrDefault(c => c.enabled && c.size.y >= 2f);
+                    float cut = box ? box.bounds.max.y + 4f : b.position.y + 24f;
+                    foreach (var mf in b.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        var mr = mf.GetComponent<MeshRenderer>(); var src = mf.sharedMesh;
+                        if (!mr || !SidneyMeshRepair.CanRead(src)) continue;
+                        var mats = mr.sharedMaterials; var v = src.vertices; var w = mf.transform.localToWorldMatrix;
+                        var subs = new List<List<int>>(); int removed = 0;
+                        for (int s = 0; s < src.subMeshCount; s++)
+                        {
+                            var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                            string matName = s < mats.Length && mats[s] ? mats[s].name : "";
+                            bool tile = matName.IndexOf("RoofTile", StringComparison.OrdinalIgnoreCase) >= 0;
+                            bool roof = RoofMat(s < mats.Length ? mats[s] : null);
+                            for (int t = 0; t < tri.Length; t += 3)
+                            {
+                                var a = w.MultiplyPoint3x4(v[tri[t]]); var b3 = w.MultiplyPoint3x4(v[tri[t + 1]]); var c = w.MultiplyPoint3x4(v[tri[t + 2]]);
+                                float hiY = Mathf.Max(a.y, b3.y, c.y);
+                                float e1 = Vector3.Distance(a, b3), e2 = Vector3.Distance(b3, c), e3 = Vector3.Distance(c, a);
+                                float longest = Mathf.Max(e1, Mathf.Max(e2, e3));
+                                if (tile || (roof && (hiY > 28f || longest > 14f)))
+                                {
+                                    if (removed < 8) Log.Add("kit spike " + b.name + "/" + mf.name + " mat=" + matName
+                                        + " hiY=" + hiY.ToString("F1") + " L=" + longest.ToString("F1") + " cut=" + cut.ToString("F1"));
+                                    removed++; continue;
+                                }
+                                keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                            }
+                            subs.Add(keep);
+                        }
+                        if (removed == 0) continue;
+                        Commit(mf, src, subs, "_kitnoshard");
+                        meshes++; dropped += removed;
+                        Log.Add("kit roofs: " + removed + " spike triangles out of " + b.name + "/" + mf.name);
+                    }
+                }
+            }
+            new GameObject("Repaired kit roof spikes v1").transform.SetParent(town, false);
+            Log.Add("kit roofs: dropped " + dropped + " spike triangles in " + meshes + " kit meshes");
         }
 
         struct Edge { public Vector3 a, b, high; }
