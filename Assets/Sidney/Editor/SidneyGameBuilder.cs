@@ -471,7 +471,13 @@ namespace SidneyHarbor.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.bakeCollisionMeshes = true;
             Directory.CreateDirectory("Builds/Windows");
-            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Windows/SidneyHarbor.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None };
+            var flags = BuildOptions.None;
+            if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "-sidneyForceFullPlayer", StringComparison.OrdinalIgnoreCase)))
+            {
+                flags |= BuildOptions.CleanBuildCache;
+                log.Add("player build: forcing full content rebuild (-sidneyForceFullPlayer)");
+            }
+            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Windows/SidneyHarbor.exe", target = BuildTarget.StandaloneWindows64, options = flags };
             var report = BuildPipeline.BuildPlayer(opts);
             log.Add("player build: " + report.summary.result + " size " + (report.summary.totalSize / 1048576) + " MB errors " + report.summary.totalErrors + " time " + report.summary.totalTime);
         }

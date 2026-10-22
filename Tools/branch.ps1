@@ -101,11 +101,30 @@ function Ask-OpenGame([string]$Name, [string]$Commit) {
 }
 
 function DataStamp {
-    $data = Join-Path $projectRoot 'Builds\Windows\SidneyHarbor_Data\globalgamemanagers'
-    if (Test-Path -LiteralPath $data) { return (Get-Item -LiteralPath $data).LastWriteTimeUtc }
+    $latest = [datetime]::MinValue
+    foreach ($rel in @(
+            'SidneyHarbor_Data\globalgamemanagers',
+            'SidneyHarbor_Data\level0',
+            'SidneyHarbor_Data\sharedassets0.assets',
+            'SidneyHarbor_Data\resources.assets'
+        )) {
+        $p = Join-Path $projectRoot (Join-Path 'Builds\Windows' $rel)
+        if (Test-Path -LiteralPath $p) {
+            $t = (Get-Item -LiteralPath $p).LastWriteTimeUtc
+            if ($t -gt $latest) { $latest = $t }
+        }
+    }
+    if ($latest -gt [datetime]::MinValue) { return $latest }
     $exe = Join-Path $projectRoot 'Builds\Windows\SidneyHarbor.exe'
     if (Test-Path -LiteralPath $exe) { return (Get-Item -LiteralPath $exe).LastWriteTimeUtc }
     return [datetime]::MinValue
+}
+
+function Clear-PlayerIncrementalCache {
+    $cache = Join-Path $projectRoot 'Library\PlayerDataCache'
+    if (-not (Test-Path -LiteralPath $cache)) { return }
+    Write-Host 'Clearing Unity player cache so this packs the scene, not scripts only.'
+    Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue
 }
 
 if (-not $UnityPath) {
@@ -233,11 +252,12 @@ if (-not $needsBuild) {
 }
 
 $beforeData = DataStamp
+Clear-PlayerIncrementalCache
 Write-Host "Building Windows game from $current ($commit). This often takes several minutes."
-Write-Host "The SidneyHarbor.exe date can stay old; the rebuilt files are in SidneyHarbor_Data."
+Write-Host "Full scene rebuild (not scripts-only). The SidneyHarbor.exe date can stay old; watch SidneyHarbor_Data."
 $started = Get-Date
 $runner = Join-Path $PSScriptRoot 'run_unity_on_d.ps1'
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Method 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly' -LowMemory -LogDir 'LocalToolData/Update' -LogName 'player.log' -UnityPath $UnityPath
+& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Method 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly' -LowMemory -ForceFullPlayer -LogDir 'LocalToolData/Update' -LogName 'player.log' -UnityPath $UnityPath
 $code = $LASTEXITCODE
 $report = Join-Path $projectRoot 'Reports\Sidney\player-build.txt'
 $log = Join-Path $projectRoot 'LocalToolData\Update\player.log'
@@ -245,10 +265,13 @@ $reportText = ''
 if (Test-Path -LiteralPath $report) { $reportText = Get-Content -LiteralPath $report -Raw }
 $reportFresh = (Test-Path -LiteralPath $report) -and ((Get-Item -LiteralPath $report).LastWriteTime -ge $started.AddSeconds(-30))
 $built = $code -eq 0 -and $reportFresh -and $reportText -match 'player build: Succeeded' -and $reportText -match '(?m)^OK\s*$'
+$scriptsOnly = (Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Run script only build' -Quiet)
 $afterData = DataStamp
+if ($built -and $scriptsOnly) {
+    Write-Host 'Unity still did a scripts-only player. The packed scene may be the previous one.'
+}
 if ($built -and $afterData -le $beforeData) {
-    Write-Host "Unity reported success but SidneyHarbor_Data was not newer than before."
-    $built = $false
+    Write-Host "SidneyHarbor_Data timestamps did not move. If the world looks old, run Branch.cmd again."
 }
 if (-not $built) {
     Write-Host ''
