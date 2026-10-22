@@ -1,0 +1,94 @@
+restore: removed Repaired stairs v1 marker so a tighter pass can run
+restore: retargeted 0 MeshFilters off GeometryFix nowaterdiag copies
+buildings mf=Buildings_0_0 mesh=Buildings_0_0_cut readable=True verts=49890 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_0_0_cut.asset
+buildings mf=Buildings_-1_0 mesh=17_StorefrontSource readable=True verts=37649 skip=True path=Assets/Sidney/Town/Generated/Polish/17_StorefrontSource.asset
+buildings mf=Buildings_-1_1 mesh=Buildings_-1_1_cut readable=True verts=23618 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-1_1_cut.asset
+buildings mf=Buildings_-1_-1 mesh=19_StorefrontSource readable=True verts=50450 skip=True path=Assets/Sidney/Town/Generated/Polish/19_StorefrontSource.asset
+buildings mf=Buildings_-1_-2 mesh=Buildings_-1_-2_cut_gate readable=True verts=30198 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-1_-2_cut_gate.asset
+buildings mf=Buildings_-2_0 mesh=21_StorefrontSource readable=True verts=37959 skip=True path=Assets/Sidney/Town/Generated/Polish/21_StorefrontSource.asset
+buildings mf=Buildings_-2_1 mesh=Buildings_-2_1_cut readable=True verts=27602 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-2_1_cut.asset
+buildings mf=Buildings_-2_-1 mesh=23_StorefrontSource readable=True verts=39896 skip=True path=Assets/Sidney/Town/Generated/Polish/23_StorefrontSource.asset
+buildings mf=Buildings_-2_-2 mesh=Buildings_-2_-2_cut_gate readable=True verts=21246 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-2_-2_cut_gate.asset
+buildings mf=Buildings_-3_0 mesh=Buildings_-3_0_cut readable=True verts=43089 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_0_cut.asset
+buildings mf=Buildings_-3_1 mesh=Buildings_-3_1_cut readable=True verts=23350 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_1_cut.asset
+buildings mf=Buildings_-3_-1 mesh=Buildings_-3_-1_cut readable=True verts=40542 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-1_cut.asset
+buildings mf=Buildings_-3_-2 mesh=Buildings_-3_-2_cut readable=True verts=23292 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-2_cut.asset
+buildings mf=Buildings_-4_0 mesh=Buildings_-4_0_cut readable=True verts=2848 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_0_cut.asset
+buildings mf=Buildings_-4_1 mesh=Buildings_-4_1_cut readable=True verts=4418 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_1_cut.asset
+buildings mf=Buildings_-4_-1 mesh=Buildings_-4_-1_cut readable=True verts=4566 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_-1_cut.asset
+buildings mf=Buildings_-4_-2 mesh=Buildings_-4_-2_cut_gate readable=True verts=5968 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-4_-2_cut_gate.asset
+roof shards: Buildings_0_0 roofTris=24 drop=0
+roof drop Buildings_-1_0 mid=(-110.0, 6.1, 103.6) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_0 mid=(-110.0, 6.1, 103.6) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_0 mid=(-113.6, 6.2, 103.7) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_0 mid=(-113.6, 6.2, 103.7) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_0 mid=(-110.0, 6.2, 103.8) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_0 mid=(-110.0, 6.2, 103.8) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-1_0 roofTris=76 drop=6
+roof shards: Buildings_-1_1 roofTris=50 drop=0
+roof drop Buildings_-1_-1 mid=(-82.3, 11.9, -12.1) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_-1 mid=(-82.3, 12.0, -12.1) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_-1 mid=(-82.3, 11.9, -30.9) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+roof drop Buildings_-1_-1 mid=(-82.3, 12.0, -30.9) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-1_-1 roofTris=32 drop=4
+roof drop Buildings_-2_0 mid=(-183.9, 6.7, 107.3) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-2_0 mid=(-183.9, 6.7, 107.3) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-2_0 mid=(-179.7, 6.7, 107.2) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-2_0 mid=(-179.7, 6.7, 107.2) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-2_0 roofTris=24 drop=4
+roof shards: Buildings_-2_1 roofTris=50 drop=0
+roof shards: Buildings_-2_-1 roofTris=24 drop=0
+roof drop Buildings_-3_0 mid=(-271.7, 6.4, 105.0) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-271.7, 6.4, 105.0) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-268.3, 6.4, 104.9) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-268.3, 6.4, 104.9) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-250.0, 6.1, 104.8) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-250.0, 6.1, 104.8) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-253.6, 6.1, 104.9) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-253.6, 6.1, 104.9) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-250.0, 6.2, 105.0) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_0 mid=(-250.0, 6.2, 105.0) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-3_0 roofTris=30 drop=10
+roof drop Buildings_-3_1 mid=(-253.6, 6.3, 133.7) hiY=6.4 spanY=0.1 L=10.7 area=1.6 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_1 mid=(-253.6, 6.3, 133.7) hiY=6.4 spanY=0.1 L=10.7 area=1.6 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-3_1 roofTris=42 drop=2
+roof shards: Buildings_-3_-1 roofTris=12 drop=0
+roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.7) hiY=6.5 spanY=0.0 L=12.2 area=0.0 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.7) hiY=6.5 spanY=0.0 L=12.2 area=0.0 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_-2 mid=(-249.8, 6.5, -186.8) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_-2 mid=(-249.8, 6.5, -186.8) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.9) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.9) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-3_-2 roofTris=42 drop=6
+roof shards: Buildings_-4_0 roofTris=2 drop=0
+roof drop Buildings_-4_1 mid=(-360.1, 6.4, 186.7) hiY=6.4 spanY=0.0 L=12.4 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-4_1 mid=(-360.1, 6.4, 186.7) hiY=6.4 spanY=0.0 L=12.4 area=0.1 roof=True inside=False giant=False needle=False
+roof drop Buildings_-4_1 mid=(-364.2, 6.4, 186.8) hiY=6.5 spanY=0.1 L=12.4 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-4_1 mid=(-364.2, 6.4, 186.8) hiY=6.5 spanY=0.1 L=12.4 area=1.9 roof=True inside=False giant=False needle=False
+roof drop Buildings_-4_1 mid=(-360.1, 6.5, 186.9) hiY=6.5 spanY=0.1 L=12.4 area=1.8 roof=True inside=False giant=False needle=False
+roof drop Buildings_-4_1 mid=(-360.1, 6.5, 186.9) hiY=6.5 spanY=0.1 L=12.4 area=1.8 roof=True inside=False giant=False needle=False
+roof shards: Buildings_-4_1 roofTris=10 drop=6
+roof shards: Buildings_-4_-1 roofTris=0 drop=0
+roof shards: dropped 38 leftover roof triangles in 7 Buildings_ meshes
+kit near market cozy_shop_0 pos=(-108.5, 0.2, -12.5) rend=(-113.5, 0.2, -27.4)..(-103.5, 12.3, -10.7) box=(-112.5, 0.2, -26.0)..(-104.5, 6.9, -13.2)
+kit near market cozy_apartment_1 pos=(-64.8, 0.2, -12.5) rend=(-77.5, 0.1, -37.3)..(-52.5, 20.4, -9.8) box=(-75.9, 0.2, -33.2)..(-53.7, 11.8, -13.1)
+kit near market cozy_shop_10 pos=(-82.3, 0.2, 12.5) rend=(-86.8, 0.2, 10.7)..(-77.8, 12.7, 27.4) box=(-85.7, 0.2, 13.2)..(-78.9, 7.5, 26.0)
+kit near market cozy_apartment_0 pos=(-66.8, 0.2, 12.5) rend=(-77.8, 0.1, 9.7)..(-56.7, 17.4, 37.3) box=(-76.1, 0.2, 13.1)..(-57.5, 10.1, 33.8)
+kit near market cozy_shoprow_4 pos=(-49.8, 0.2, 12.5) rend=(-55.8, 0.2, 10.7)..(-43.8, 17.2, 29.8) box=(-54.7, 0.2, 13.2)..(-44.9, 9.9, 28.3)
+kit near market cozy_shoprow_2 pos=(-39.2, 0.2, 12.5) rend=(-43.8, 0.2, 10.7)..(-34.5, 14.4, 28.5) box=(-42.8, 0.2, 13.2)..(-35.5, 7.8, 27.1)
+kit near market cozy_shop_4 pos=(-103.1, 0.2, -49.8) rend=(-113.7, 0.2, -55.6)..(-101.6, 11.7, -43.9) box=(-112.5, 0.2, -54.4)..(-103.7, 4.3, -45.1)
+kit near market cozy_shop_3 pos=(-86.4, 0.2, -52.8) rend=(-87.9, 0.2, -58.6)..(-73.8, 12.6, -46.9) box=(-85.8, 0.2, -57.4)..(-75.0, 4.3, -48.1)
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+kit roofs: 12 spike triangles out of cozy_apartment_1/cozy_apartment_1
+kit roofs: dropped 12 spike triangles in 1 kit meshes
+marina approach: already applied
+marina sheet: already applied
+stairs: 0 flights snapped (0 vertices)
+shoreline: already applied

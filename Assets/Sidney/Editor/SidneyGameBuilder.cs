@@ -16,7 +16,7 @@ namespace SidneyHarbor.EditorTools
     public static class SidneyGameBuilder
     {
         const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
-        static readonly Rect MapWorld = new Rect(-420, -300, 640, 560);
+        static readonly Rect MapWorld = SidMapMarkers.World;      // the area both in-game maps place their markers on
         static List<string> log = new List<string>();
         static GameObject Prop(string id) => AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Sidney/Props/" + id + ".fbx");
 
@@ -471,7 +471,13 @@ namespace SidneyHarbor.EditorTools
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.bakeCollisionMeshes = true;
             Directory.CreateDirectory("Builds/Windows");
-            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Windows/SidneyHarbor.exe", target = BuildTarget.StandaloneWindows64, options = BuildOptions.None };
+            var flags = BuildOptions.None;
+            if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "-sidneyForceFullPlayer", StringComparison.OrdinalIgnoreCase)))
+            {
+                flags |= BuildOptions.CleanBuildCache;
+                log.Add("player build: forcing full content rebuild (-sidneyForceFullPlayer)");
+            }
+            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Windows/SidneyHarbor.exe", target = BuildTarget.StandaloneWindows64, options = flags };
             var report = BuildPipeline.BuildPlayer(opts);
             log.Add("player build: " + report.summary.result + " size " + (report.summary.totalSize / 1048576) + " MB errors " + report.summary.totalErrors + " time " + report.summary.totalTime);
         }
