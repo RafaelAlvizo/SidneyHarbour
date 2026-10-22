@@ -69,11 +69,14 @@ namespace SidneyHarbor.Game
             var p = LanePosition(a, b, t);
             var dir = (SidCozyData.Nodes[b] - SidCozyData.Nodes[a]).normalized;
             if (!SpawnClear(p, dir)) return null;
-            var go = Instantiate(prefab, transform);
+            var shape = SidVehiclePlacement.Measure(prefab.transform);
+            if (!SidVehiclePlacement.TryPose(prefab.transform, shape, p, Quaternion.LookRotation(dir).eulerAngles.y, out p, out var rotation)) return null;
+            var go = Instantiate(prefab, p, rotation, transform);
             go.name = "Traffic " + prefab.name;
             var car = go.GetComponent<SidTrafficCar>() ?? go.AddComponent<SidTrafficCar>();
-            car.Init(this, a, b, t, seed);
+            car.Init(this, a, b, t, seed, p);
             Cars.Add(car);
+            Physics.SyncTransforms();
             return car;
         }
 
@@ -83,7 +86,7 @@ namespace SidneyHarbor.Game
         {
             var pa = SidCozyData.Nodes[a]; var pb = SidCozyData.Nodes[b];
             var p = Vector3.Lerp(pa, pb, t) + Vector3.Cross(Vector3.up, (pb - pa).normalized) * LaneFor(a, b);
-            p.y = SidCozyData.Ground(p, .06f); return p;
+            p.y = SidVehiclePlacement.Ground(p, out float height) ? height : .06f; return p;
         }
 
         public bool SpawnClear(Vector3 p, Vector3 dir)
@@ -97,7 +100,8 @@ namespace SidneyHarbor.Game
             if (SidVehicle.Player && Vector3.SqrMagnitude(SidVehicle.Player.transform.position - p) < 8 * 8) return false;
             foreach (var n in SidNPC.All) if (n && !n.atHome && Vector3.SqrMagnitude(n.transform.position - p) < 5 * 5) return false;
             foreach (var w in SidWalker.All) if (w && w.Visible && Vector3.SqrMagnitude(w.transform.position - p) < 5 * 5) return false;
-            return !Physics.CheckBox(p + Vector3.up, new Vector3(1.02f, .65f, 2.2f), Quaternion.LookRotation(dir), WorldMask, QueryTriggerInteraction.Ignore);
+            return SidVehiclePlacement.TryPose(null, new Bounds(Vector3.up, new Vector3(1.9f, 2, 3.6f)),
+                p, Quaternion.LookRotation(dir).eulerAngles.y, out _, out _);
         }
 
         /// <summary>Only the unblocked head of an approach may reserve its junction.</summary>
