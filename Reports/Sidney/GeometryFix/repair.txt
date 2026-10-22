@@ -1,0 +1,38 @@
+restore: removed Repaired stairs v1 marker so a tighter pass can run
+restore: retargeted 0 MeshFilters off GeometryFix nowaterdiag copies
+buildings mf=Buildings_0_0 mesh=Buildings_0_0_cut readable=True verts=49890 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_0_0_cut.asset
+buildings mf=Buildings_-1_0 mesh=17_StorefrontSource readable=True verts=37649 skip=True path=Assets/Sidney/Town/Generated/Polish/17_StorefrontSource.asset
+buildings mf=Buildings_-1_1 mesh=Buildings_-1_1_cut readable=True verts=23618 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-1_1_cut.asset
+buildings mf=Buildings_-1_-1 mesh=19_StorefrontSource readable=True verts=50450 skip=True path=Assets/Sidney/Town/Generated/Polish/19_StorefrontSource.asset
+buildings mf=Buildings_-1_-2 mesh=Buildings_-1_-2_cut_gate readable=True verts=30198 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-1_-2_cut_gate.asset
+buildings mf=Buildings_-2_0 mesh=21_StorefrontSource readable=True verts=37959 skip=True path=Assets/Sidney/Town/Generated/Polish/21_StorefrontSource.asset
+buildings mf=Buildings_-2_1 mesh=Buildings_-2_1_cut readable=True verts=27602 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-2_1_cut.asset
+buildings mf=Buildings_-2_-1 mesh=23_StorefrontSource readable=True verts=39896 skip=True path=Assets/Sidney/Town/Generated/Polish/23_StorefrontSource.asset
+buildings mf=Buildings_-2_-2 mesh=Buildings_-2_-2_cut_gate readable=True verts=21246 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-2_-2_cut_gate.asset
+buildings mf=Buildings_-3_0 mesh=Buildings_-3_0_cut readable=True verts=43089 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_0_cut.asset
+buildings mf=Buildings_-3_1 mesh=Buildings_-3_1_cut readable=True verts=23350 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_1_cut.asset
+buildings mf=Buildings_-3_-1 mesh=Buildings_-3_-1_cut readable=True verts=40542 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-1_cut.asset
+buildings mf=Buildings_-3_-2 mesh=Buildings_-3_-2_cut readable=True verts=23292 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-2_cut.asset
+buildings mf=Buildings_-4_0 mesh=Buildings_-4_0_cut readable=True verts=2848 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_0_cut.asset
+buildings mf=Buildings_-4_1 mesh=Buildings_-4_1_cut readable=True verts=4418 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_1_cut.asset
+buildings mf=Buildings_-4_-1 mesh=Buildings_-4_-1_cut readable=True verts=4566 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_-1_cut.asset
+buildings mf=Buildings_-4_-2 mesh=Buildings_-4_-2_cut_gate readable=True verts=5968 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-4_-2_cut_gate.asset
+roof shards: Buildings_0_0 roofTris=24 drop=0
+roof shards: Buildings_-1_0 roofTris=76 drop=0
+roof shards: Buildings_-1_1 roofTris=50 drop=0
+roof shards: Buildings_-1_-1 roofTris=32 drop=0
+roof shards: Buildings_-2_0 roofTris=24 drop=0
+roof shards: Buildings_-2_1 roofTris=50 drop=0
+roof shards: Buildings_-2_-1 roofTris=24 drop=0
+roof shards: Buildings_-3_0 roofTris=30 drop=0
+roof shards: Buildings_-3_1 roofTris=42 drop=0
+roof shards: Buildings_-3_-1 roofTris=12 drop=0
+roof shards: Buildings_-3_-2 roofTris=42 drop=0
+roof shards: Buildings_-4_0 roofTris=2 drop=0
+roof shards: Buildings_-4_1 roofTris=10 drop=0
+roof shards: Buildings_-4_-1 roofTris=0 drop=0
+roof shards: dropped 0 leftover roof triangles in 0 Buildings_ meshes
+marina approach: already applied
+marina sheet: already applied
+stairs: 0 flights snapped (0 vertices)
+shoreline: already applied

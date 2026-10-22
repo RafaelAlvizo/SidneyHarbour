@@ -55,5 +55,11 @@ namespace SidneyHarbor.EditorTools
             EditorUtility.SetDirty(nav); EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
         }
+
+        [MenuItem("Sidney Harbor/Town Overhaul/Repair screenshot geometry")]
+        public static void GeometryBugs()
+        {
+            SidneyGeometryFix.Apply();
+        }
     }
 }
