@@ -76,7 +76,7 @@ namespace SidneyHarbor.Game
                     h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.75f;
                 }
             }
-            if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y);
+            if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y, false);
         }
 
         /// <summary>Character creator: every new life starts as Alex, who waves at you.</summary>
@@ -84,7 +84,7 @@ namespace SidneyHarbor.Game
         {
             title = false;
             Pick();
-            if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y);
+            if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y, false);
         }
 
         /// <summary>Alex stands in front of the wall, looks at you and waves.</summary>

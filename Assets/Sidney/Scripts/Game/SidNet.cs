@@ -25,6 +25,15 @@ namespace SidneyHarbor.Game
         UdpClient sock, beaconSock; Thread rx, beaconRx; volatile bool alive;
         readonly ConcurrentQueue<(IPEndPoint from, byte[] data)> inbox = new ConcurrentQueue<(IPEndPoint, byte[])>();
         readonly Dictionary<byte, Peer> peers = new Dictionary<byte, Peer>();
+        public static IEnumerable<Vector3> RemotePositions
+        {
+            get
+            {
+                if (!I) yield break;
+                foreach (var peer in I.peers.Values)
+                    if (peer.hasPosition && (!peer.avatar || peer.avatar.activeInHierarchy)) yield return peer.pos;
+            }
+        }
         readonly Dictionary<byte, SidLook> pendingLooks = new Dictionary<byte, SidLook>();   // outfits of visitors whose first State hasn't arrived
         readonly Dictionary<string, (IPEndPoint ep, string name, float seen, int players)> found = new Dictionary<string, (IPEndPoint, string, float, int)>();
         IPEndPoint hostEP; byte myId; byte nextId = 2; float sendTimer, beaconTimer, clockTimer;
@@ -36,6 +45,7 @@ namespace SidneyHarbor.Game
 
         class Peer
         {
+            public bool hasPosition;
             public byte id; public string name; public IPEndPoint ep; public float lastSeen;
             public GameObject avatar; public SidCharacter body; public Vector3 pos; public float yaw, speed; public byte flags;
             public AudioSource voice; public float[] ring = new float[16000 * 2]; public int writePos, readPos;
@@ -313,6 +323,7 @@ namespace SidneyHarbor.Game
                             if (pendingLooks.TryGetValue(id, out var early)) { p.look = early; pendingLooks.Remove(id); }
                         }
                         p.pos = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.yaw = r.ReadSingle(); p.speed = r.ReadSingle(); p.flags = r.ReadByte();
+                        p.hasPosition = true;
                         p.lastSeen = Time.unscaledTime;
                         Relay(data, id);
                         break;
