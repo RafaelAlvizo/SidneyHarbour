@@ -34,11 +34,7 @@ namespace SidneyHarbor.Game
             return Vector3.Distance(Flat(p), Flat(I.car.transform.position)) < 7.5f ? I.door : null;
         }
         /// <summary>"north-east" etc: where the cab is, seen from p.</summary>
-        public static string Compass(Vector3 from, Vector3 to)
-        {
-            var d = to - from; float a = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (a < 0) a += 360;
-            return new[] { "north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west" }[Mathf.RoundToInt(a / 45f) % 8];
-        }
+        public static string Compass(Vector3 from, Vector3 to) => SidMapMarkers.Heading(SidMapMarkers.Bearing(from, to));
         public static float Eta(Vector3 p) => I && I.car ? Vector3.Distance(Flat(p), Flat(I.car.transform.position)) / 6.5f + 2f : 0;                // automated tour: hurry without a key press
         public static string RideText => Riding && I.dest != null ? "Riding to " + I.dest.label + "  ·  hold Space to hurry" : null;
 
