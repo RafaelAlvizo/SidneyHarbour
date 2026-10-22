@@ -293,7 +293,7 @@ traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.9, 'beaconLane': 2.6, 'roun
 # ---------------------------------------------------------------- taxi stands & places
 home = next(p for p in L['pois'] if p['kind'] == 'home')
 places = [
-    {'id': 'home', 'label': 'Your Cottage', 'stand': [-121.0, -85.8], 'yaw': 90, 'look': [-114.0, -94.0]},
+    {'id': 'home', 'label': 'Bevan Avenue', 'stand': [-121.0, -85.8], 'yaw': 90, 'look': [-114.0, -94.0]},
     {'id': 'beacon', 'label': 'Beacon Avenue Shops', 'stand': [-100.0, -11.0], 'yaw': 90, 'look': [-100.0, -20.0]},
     {'id': 'plaza', 'label': 'Beacon Plaza & Noticeboard', 'stand': [-42.0, 11.0], 'yaw': 270, 'look': [-10.0, 0.0]},
     {'id': 'park', 'label': 'Beacon Park Bandshell', 'stand': [-31.0, 40.0], 'yaw': 180, 'look': [-5.0, 30.0]},

@@ -138,7 +138,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ character creator
         /// <summary>A new life: choose your name. Other looks are found later in
-        /// the wardrobe (your cottage dresser, Coastal Threads, the phone's Actions).</summary>
+        /// the wardrobe (your dresser at home, Coastal Threads, the phone's Actions).</summary>
         public static void ShowCreator()
         {
             Ensure();
@@ -194,7 +194,7 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
-            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : "my cottage";
+            string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);

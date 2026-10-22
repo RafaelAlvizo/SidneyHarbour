@@ -1,0 +1,29 @@
+PASS the old cottage lot is installed as plot P8 with its own interior
+PASS fresh adventure starts
+PASS the starter cottage is gone from the town
+PASS a new life starts with no home and no furniture (homes 0, pieces 0)
+PASS nothing in town is your home yet
+PASS the cottage lot is available to build on (Available, houses primrose/sagebrook/rosehip)
+PASS the lot is clear lawn
+PASS the first goal is choosing a home (A place to call home)
+PASS you start on Bevan Avenue in front of the lot ((-110.8, 0.2, -86.5))
+PASS standing on the lot is outdoors (no cottage interior, no decorating)
+PASS unstuck without a house goes back to Bevan Avenue
+PASS a house is built on the cottage lot through the claim window
+PASS exactly one home (1 saved, 1 registered: P8)
+PASS every piece of furniture is in the new house (27)
+PASS the lot's mailbox post is the house's mailbox
+PASS the welcome letter waits in your own mailbox
+PASS home is the new house's front path
+PASS the front door opens
+PASS inside the house, decorating applies to it
+PASS you wake up beside the new house's bed
+PASS and back out
+PASS after reloading, still exactly one home on the lot
+PASS the next new life finds the lot vacant again
+PASS building elsewhere also leaves exactly one home
+PASS a neighbour moves onto the cottage lot (ResidentHome)
+PASS and their house stands there
+PASS an old save's added cottage furniture moves to the bag (the starter set does not)
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0

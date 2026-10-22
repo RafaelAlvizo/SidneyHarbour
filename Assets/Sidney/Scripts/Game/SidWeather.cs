@@ -251,7 +251,7 @@ namespace SidneyHarbor.Game
         void SetupShelters()
         {
             for (int i = 0; i < 4; i++) { dryA[i] = new Vector4(0, 0, -1, -1); dryB[i] = new Vector4(1, 0, 0, 0); dryC[i] = Vector4.zero; }
-            if (world && world.homeSize.sqrMagnitude > 0.01f)
+            if (world && world.HasCottage && world.homeSize.sqrMagnitude > 0.01f)
             {
                 // the walk-in cottage (same footprint as SidWorld.InHome): dry floor and furniture, no drops inside
                 hasHome = true; rainTop = world.homeFloor + 2.6f;

@@ -57,8 +57,8 @@ namespace SidneyHarbor.Game
             list = SidUI.VStack(col, 10);
             info = Line(col, own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
-                : hs.Neighborhood ? "This will be your permanent home for this adventure. When you confirm, your neighbours will move into the remaining lots. Cancel to keep exploring. Your Bevan cottage and mailbox remain accessible."
-                : "Your cottage on Bevan Avenue stays yours. This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
+                : hs.Neighborhood ? "This will be your permanent home for this adventure. When you confirm, your neighbours will move into the remaining lots. Cancel to keep exploring."
+                : "This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
             var spacer = SidUI.New("Spacer", col); spacer.Flex(1, 1);
             wallet = Line(col, "", 20, SidUI.Bold, SidUI.InkSoft, 28);
             var row = SidUI.HStack(col, 14, 0, TextAnchor.MiddleRight); row.Size(0, 66);

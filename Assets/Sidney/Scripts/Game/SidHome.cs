@@ -54,8 +54,8 @@ namespace SidneyHarbor.Game
         public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : null;
 
         // ------------------------------------------------------------ homes and their furniture
-        /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage.
-        /// Plot houses re-register themselves in SidGame.OnBegin, which spawns their furniture.</summary>
+        /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage, if the
+        /// town still has one.  Plot houses re-register themselves in SidGame.OnBegin, which spawns their furniture.</summary>
         public static void LoadFurniture()
         {
             if (!I) return;
@@ -63,6 +63,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             foreach (var f in I.live.Values) if (f) Destroy(f.gameObject);
             I.live.Clear();
+            if (!SidWorld.I || !SidWorld.I.HasCottage) return;           // your only home is the house you build
             var ctx = SidDecorCottage.Context(I.transform);
             if (ctx == null) { Debug.LogError("decor: the cottage context could not be built; no furniture spawned"); return; }
             ctx.items = s.home;
@@ -504,6 +505,7 @@ namespace SidneyHarbor.Game
         /// from the starter set.</summary>
         static void Migrate(SidState s)
         {
+            RetiredCottage(s);
             if (s.schema >= 3 || s.home == null || s.home.Count == 0) return;
             if (!SidDecorCottage.Frame(out var origin, out var yaw)) return;          // converted on spawn instead
             foreach (var p in s.home)
@@ -527,6 +529,24 @@ namespace SidneyHarbor.Game
                 if (Collides(m.p, s.home)) { m.p.lx = m.pos.x; m.p.ly = m.pos.y; m.p.lz = m.pos.z; m.p.lyaw = m.yaw; m.p.mount = m.mount; }
             foreach (var p in s.home) { var w = SidDecorCottage.ToWorld(p.LocalPos, origin, yaw); p.x = w.x; p.y = w.y; p.z = w.z; p.yaw = Mathf.Repeat(yaw + p.lyaw, 360); }
             s.cozyStars = StarsFor(Mathf.Max(0, CozyScore(s.home, s.wallTint, s.floorTint) - StarterScore()));
+        }
+        /// <summary>Saves from before the starter cottage was retired: what you added to it beyond its starter set waits
+        /// in your bag for the house you choose (which comes furnished), and the cottage list is emptied.</summary>
+        static void RetiredCottage(SidState s)
+        {
+            if (!SidWorld.I || SidWorld.I.HasCottage || s.home == null || s.home.Count == 0) return;
+            SidDecorCottage.Load();
+            var starter = SidDecorCottage.Starters.Select(st => st.item).ToList();
+            int bagged = 0;
+            foreach (var p in s.home)
+            {
+                if (p == null || SidCatalog.Get(p.item) == null || starter.Remove(p.item)) continue;
+                s.Add(p.item, 1); bagged++;
+            }
+            s.home.Clear();
+            Debug.Log("decor: the starter cottage is gone; " + bagged + " added pieces moved to the bag");
+            SidHousing.Note(bagged > 0 ? "The old Bevan Avenue cottage is gone and its lot is free to build on. The " + bagged + " piece" + (bagged > 1 ? "s" : "") + " of furniture you added there " + (bagged > 1 ? "are" : "is") + " in your bag."
+                : "The old Bevan Avenue cottage is gone and its lot is free to build on.", SidUI.Sea);
         }
         static readonly Vector2[] qa = new Vector2[4], qb = new Vector2[4];
         /// <summary>Would this saved piece overlap another saved piece (footprints and heights, from the catalogue)?</summary>

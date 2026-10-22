@@ -95,7 +95,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I) map.AddPin(SidPlayer.I.transform.position, SidUI.Coral, "You", 30, priority: 100,
                 follow: () => SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null);
             if (goal.where.HasValue) map.AddPin(goal.where.Value, SidUI.Heart, "Goal", 26, priority: 95);
-            if (w) map.AddPin(w.homeDoor, SidUI.Coral, "Your cottage", 28, priority: 90);
+            if (w && w.HasCottage) map.AddPin(w.homeDoor, SidUI.Coral, "Your cottage", 28, priority: 90);
             var house = SidHousing.I ? SidHousing.I.HouseStore : null;
             if (house) map.AddPin(house.DoorPosition, SidUI.Coral, "Your house", 28, priority: 91);
             if (SidHousing.I) foreach (var plot in SidHousing.I.plots)
@@ -214,7 +214,7 @@ namespace SidneyHarbor.Game
             SidUI.Label(column, "Your look & your home", 28, SidUI.Title);
             var home = SidUI.HStack(column, 18);
             SidUI.Button(home, "Change outfit", () => { Close(); SidWindows.Wardrobe(); }, SidUI.Style.Secondary, 24, 340, 72);
-            // inside your cottage or a house of your own (any registered home): the same test SidHome.Enter makes
+            // inside a home of your own (any registered home): the same test SidHome.Enter makes
             if (SidPlayer.I && !SidPlayer.I.InVehicle && !SidPlayer.I.RidingIn && SidHome.HomeHere() != null)
                 SidUI.Button(home, "Decorate  ·  H", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);
             // the keys for all of this, from the one controls table

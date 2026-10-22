@@ -246,8 +246,12 @@ namespace SidneyHarbor.Game
             SidPhone.Open("friends");
             yield return Shot("09-phone-friends", 2);
             SidPhone.Close();
-            // home interior + decorating
-            Teleport(w.homeInside, w.homeYaw + 180, 16.5f);
+            // home interior + decorating (with the starter cottage gone, a house on its old lot)
+            if (w.HasCottage) Teleport(w.homeInside, w.homeYaw + 180, 16.5f);
+            else if (SidHousing.I && (SidHousing.I.Owned != null || SidHousing.I.TestClaim("P8", null)) && SidHousing.I.HouseContext != null)
+            {
+                g.PlaceAt(SidHousing.I.HouseContext.entrance); SidSave.State.minutes = 16.5f * 60;
+            }
             yield return Shot("10-home-cutaway", 3);
             SidSave.State.Add("furn_armchair_mustard", 1); SidSave.State.Add("furn_plant_tall", 1);
             SidHome.Enter();

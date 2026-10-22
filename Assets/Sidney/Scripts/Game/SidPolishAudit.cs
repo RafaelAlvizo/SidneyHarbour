@@ -123,7 +123,7 @@ namespace SidneyHarbor.Game
                 SidPhone.Open("map");
                 yield return Capture("06-map"); CheckText("map");
                 Check(Shows("Current goal") && Shows("Find Nora by the Beacon Park Bandshell"), "map uses the same goal wording and sentence-case headings");
-                Check(Shows("Your cottage") && Shows("Beacon Avenue shops"), "destination buttons use sentence case and retain the avenue's proper name");
+                Check(Shows("Bevan Avenue") && Shows("Beacon Avenue shops"), "destination buttons use sentence case and retain the avenues' proper names");
                 SidPhone.Open("actions"); yield return Capture("07-actions"); CheckText("actions");
                 SidPhone.Close(); yield return null;
                 SidWindows.Controls(); yield return Capture("08-controls"); CheckText("controls");

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "_comment": "Update 2.0 housing plots (SidHousing).  center = world [x, z] of the lot, size = [width along the street, depth], yaw = the way the front faces (towards the street).  Edges sit 0.25 m behind the pavement.  P2 and P6 from the audit were dropped: their neighbours' roofs come within 0.1-0.6 m of the lot.  types: kit cottages you can build (prefab = Assets/Sidney/Town/Cozy/<prefab>.fbx), measured again from the mesh by SidneyHousing.Install; porch values are the offline measurement used when the mesh cannot be read.  starter: the furniture a new house comes with, in the interior frame (origin on the floor in the middle, +z towards the back wall, +x to the right as you walk in, yaw relative to it).",
+  "_comment": "Update 2.0 housing plots (SidHousing).  center = world [x, z] of the lot, size = [width along the street, depth], yaw = the way the front faces (towards the street).  Edges sit 0.25 m behind the pavement.  P2 and P6 from the audit were dropped: their neighbours' roofs come within 0.1-0.6 m of the lot.  P8 is the lot of the retired starter cottage (SidneyCottageLot.Apply adds it to an installed scene); fence = false because the town already fences that corner.  types: kit cottages you can build (prefab = Assets/Sidney/Town/Cozy/<prefab>.fbx), measured again from the mesh by SidneyHousing.Install; porch values are the offline measurement used when the mesh cannot be read.  starter: the furniture a new house comes with, in the interior frame (origin on the floor in the middle, +z towards the back wall, +x to the right as you walk in, yaw relative to it).",
   "plots": [
     { "id": "P1", "label": "14 Second Street", "street": "Second Street", "center": [-150.9, -116.0], "size": [11.0, 12.3], "yaw": 270,
       "blurb": "A sunny lawn on Second Street, right across the road from Hazel's seaside cottage." },
@@ -11,7 +11,9 @@
     { "id": "P5", "label": "30 Second Street", "street": "Second Street", "center": [-150.9, -192.0], "size": [11.0, 12.3], "yaw": 270,
       "blurb": "A peaceful spot at the far end of Second Street, with room for a garden." },
     { "id": "P7", "label": "5 Bevan Avenue", "street": "Bevan Avenue", "center": [-55.0, -94.5], "size": [9.5, 13.0], "yaw": 0,
-      "blurb": "On Bevan Avenue, the same street as your first cottage, close to the harbour." }
+      "blurb": "On Bevan Avenue, a few doors from the community garden, close to the harbour." },
+    { "id": "P8", "label": "12 Bevan Avenue", "street": "Bevan Avenue", "center": [-111.8, -97.86], "size": [12.0, 13.2], "yaw": 0, "fence": false,
+      "blurb": "The big corner lot where Bevan Avenue meets First Street, with the community garden beds just out back." }
   ],
   "types": [
     { "id": "primrose", "label": "Primrose Cottage", "prefab": "cozy_cottage_3", "interior": "cottage", "price": 350, "swatch": "#F7EAD0",
