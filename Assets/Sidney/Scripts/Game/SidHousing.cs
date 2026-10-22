@@ -12,8 +12,9 @@ namespace SidneyHarbor.Game
     /// with real porch steps, simple box colliders and a carved navmesh), its front door into an interior
     /// below the town and back out, and its place in the save.  Lives on the Sidney Game root; the plot list,
     /// the measured cottages and one interior per plot are prepared by SidneyHarbor.EditorTools.SidneyHousing.
-    /// One home at a time: building on a plot makes it your home (respawn, map pin), your starter cottage
-    /// stays yours, and choosing another plot later moves the house there with everything in it.</summary>
+    /// One home at a time: a new life starts without one (the starter cottage was retired; its lot is plot P8),
+    /// building on a plot makes it your home (respawn, map pin), and choosing another plot later moves the house
+    /// there with everything in it.</summary>
     public class SidHousing : MonoBehaviour
     {
         public static SidHousing I;
@@ -143,7 +144,7 @@ namespace SidneyHarbor.Game
         public SidHouse Owned => SidSave.State != null && SidSave.State.houses != null && SidSave.State.houses.Count > 0 ? SidSave.State.houses[0] : null;
         /// <summary>Your house as it stands in town right now, or null.</summary>
         public House Mine { get { var o = Owned; return o != null && houses.TryGetValue(o.plotId ?? "", out var h) ? h : null; } }
-        /// <summary>Your house when it is your active home (where you respawn), or null (the cottage).</summary>
+        /// <summary>Your house when it is your active home (where you respawn), or null.</summary>
         public House Active { get { var h = Mine; return h != null && SidSave.State.activeHome == h.plot.id ? h : null; } }
         /// <summary>Your house's door store, for map pins (null until it stands).</summary>
         public SidStore HouseStore { get { var h = Mine; return h != null && !h.rising ? h.store : null; } }
@@ -500,7 +501,7 @@ namespace SidneyHarbor.Game
             var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);
             dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
             var door = dg.AddComponent<SidInteractable>();
-            door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter House"; door.label = ""; door.key = "E";
+            door.kind = SidKind.Door; door.id = "house_door"; door.verb = "Enter house"; door.label = ""; door.key = "E";
             door.radius = 2.8f; door.target = plot.arrive; door.interior = true;     // the prompt shows from the foot of the porch steps
             door.available = () => !h.rising;
             h.door = door;
@@ -823,7 +824,8 @@ namespace SidneyHarbor.Game
             if (refund) { var t = Type(h.type); if (t != null) s.coins += t.price; }
             Debug.LogWarning("housing: removed saved house on '" + h.plotId + "' (" + (h.items?.Count ?? 0) + " pieces to the bag" + (refund ? ", refunded" : "") + ")");
         }
-        static void Note(string text, Color c) { if (!notes.Exists(n => n.text == text)) notes.Add((text, c)); }
+        /// <summary>A toast for the next Begin (save checks run before the HUD exists).</summary>
+        public static void Note(string text, Color c) { if (!notes.Exists(n => n.text == text)) notes.Add((text, c)); }
         IEnumerator ShowNotes()
         {
             var g = SidGame.I;

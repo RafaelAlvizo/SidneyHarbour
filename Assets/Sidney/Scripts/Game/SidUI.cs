@@ -144,6 +144,7 @@ namespace SidneyHarbor.Game
             if (shadow) r.GetChild(0).SetAsFirstSibling();
             return img;
         }
+        /// <summary>Author UI copy in sentence case; retain proper names, key bindings and player-entered text.</summary>
         public static Text Label(Transform parent, string text, int size = 26, Font font = null, Color? color = null, TextAnchor align = TextAnchor.MiddleLeft, string name = "Label")
         {
             var r = New(name, parent);

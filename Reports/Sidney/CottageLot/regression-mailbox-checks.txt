@@ -1,0 +1,71 @@
+PASS fresh adventure starts: 0
+PASS each existing mailbox belongs to at most one lot across 142 plots
+PASS real scene covers sidewalk, nearby and missing mailbox cases
+INFO existing mailboxes matched to lots: 73
+PASS cancelling preview does not create a mailbox: 0
+PASS real house confirmation succeeds: R_-7792_-17565
+PASS home is created: 0
+PASS reuse existing post or create only when absent: adventure 0 load 0
+PASS exactly the expected mailbox count after build/reload: 0/0
+PASS mail interaction and quest target stay enabled: 0/0
+PASS mail prompt is attached to the retained post: 0/0
+PASS mailbox opens welcome letter: 0/0
+PASS home interior and furnishings retained
+PASS saved home reloads: 0
+PASS reuse existing post or create only when absent: adventure 0 load 1
+PASS exactly the expected mailbox count after build/reload: 0/1
+PASS mail interaction and quest target stay enabled: 0/1
+PASS mail prompt is attached to the retained post: 0/1
+PASS mailbox opens welcome letter: 0/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 1
+PASS cancelling preview does not create a mailbox: 1
+PASS real house confirmation succeeds: R_-27000_-17342
+PASS home is created: 1
+PASS reuse existing post or create only when absent: adventure 1 load 0
+PASS exactly the expected mailbox count after build/reload: 1/0
+PASS mail interaction and quest target stay enabled: 1/0
+PASS mail prompt is attached to the retained post: 1/0
+PASS mailbox opens welcome letter: 1/0
+PASS home interior and furnishings retained
+PASS saved home reloads: 1
+PASS reuse existing post or create only when absent: adventure 1 load 1
+PASS exactly the expected mailbox count after build/reload: 1/1
+PASS mail interaction and quest target stay enabled: 1/1
+PASS mail prompt is attached to the retained post: 1/1
+PASS mailbox opens welcome letter: 1/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 2
+PASS cancelling preview does not create a mailbox: 2
+PASS real house confirmation succeeds: P1
+PASS home is created: 2
+PASS reuse existing post or create only when absent: adventure 2 load 0
+PASS exactly the expected mailbox count after build/reload: 2/0
+PASS mail interaction and quest target stay enabled: 2/0
+PASS mailbox opens welcome letter: 2/0
+PASS home interior and furnishings retained
+PASS saved home reloads: 2
+PASS reuse existing post or create only when absent: adventure 2 load 1
+PASS exactly the expected mailbox count after build/reload: 2/1
+PASS mail interaction and quest target stay enabled: 2/1
+PASS mailbox opens welcome letter: 2/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 3
+PASS cancelling preview does not create a mailbox: 3
+PASS real house confirmation succeeds: R_-7792_-17565
+PASS home is created: 3
+PASS reuse existing post or create only when absent: adventure 3 load 0
+PASS exactly the expected mailbox count after build/reload: 3/0
+PASS mail interaction and quest target stay enabled: 3/0
+PASS mail prompt is attached to the retained post: 3/0
+PASS mailbox opens welcome letter: 3/0
+PASS home interior and furnishings retained
+PASS saved home reloads: 3
+PASS reuse existing post or create only when absent: adventure 3 load 1
+PASS exactly the expected mailbox count after build/reload: 3/1
+PASS mail interaction and quest target stay enabled: 3/1
+PASS mail prompt is attached to the retained post: 3/1
+PASS mailbox opens welcome letter: 3/1
+PASS home interior and furnishings retained
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0

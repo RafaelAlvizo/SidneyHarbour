@@ -28,9 +28,9 @@ namespace SidneyHarbor.Game
         public static event System.Action<bool> OnBegin;
         /// <summary>Raised whenever the mode changes (old, new).</summary>
         public static event System.Action<GameMode, GameMode> OnModeChanged;
-        /// <summary>Where "home" is for respawning (new game, reset, missing position).  Null = the cottage front path.</summary>
+        /// <summary>Where "home" is for respawning (new game, reset, missing position).  Null = Bevan Avenue, by the corner lot.</summary>
         public static System.Func<SidSpawn?> HomeSpawn;
-        /// <summary>Where you wake up after sleeping (normally the bed you used).  Null = the cottage bed spot.</summary>
+        /// <summary>Where you wake up after sleeping (normally the bed you used).  Null = home, as for HomeSpawn.</summary>
         public static System.Func<SidSpawn?> BedSpawn;
 
         void Awake()
@@ -72,7 +72,9 @@ namespace SidneyHarbor.Game
             player.InInterior = at.interior || room;
             if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
         }
-        SidSpawn CottagePath(float lift)
+        /// <summary>The pavement on Bevan Avenue in front of the old cottage mailbox, facing the corner lot: where a new
+        /// life starts and where you go back to before you have a house.</summary>
+        SidSpawn BevanPath(float lift)
         {
             var w = SidWorld.I;
             var mail = w.Poi("home_spot", "mailbox");
@@ -149,20 +151,20 @@ namespace SidneyHarbor.Game
             SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
             if (fresh || !s.hasPosition)
             {
-                var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f);
+                var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f);
                 PlaceAt(at);
                 SidCamera.I.pitch = 14;
             }
             else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
             if (fresh) w.StartDay(); else w.SetWeatherChoice(s.weatherChoice, false);
-            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();          // your car always waits at the cottage
+            if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();          // your car always waits on Bevan Avenue
             if (SidMenuStage.I) SidMenuStage.I.Hide();
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
             SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
             started = true; beginning = false;
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 1.2f);
-            if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && SidHousing.I.Neighborhood ? ". Explore the green lots and choose a home!" : ". Check your mailbox!"), SidUI.Coral, 6);
+            if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Explore the green lots and choose a home!" : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());
         }
 
@@ -285,6 +287,7 @@ namespace SidneyHarbor.Game
             var wake = BedSpawn != null ? BedSpawn() : null;
             if (!wake.HasValue && loadedForWake && SidRoom.Current != homeCtx.room) homeCtx.room.Unload();
             if (wake.HasValue) PlaceAt(wake.Value);
+            else if (!w.HasCottage) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));     // no bed of your own yet
             else
             {
                 var bed = w.Poi("home_spot", "bed");
@@ -306,7 +309,7 @@ namespace SidneyHarbor.Game
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
             if (player.InVehicle && SidVehicle.Driving) { var v = SidVehicle.Driving; SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); if (v.door) v.door.enabled = true; }
-            var at = (HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.1f);
+            var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.1f);
             PlaceAt(at);
             if (SidCamera.I) { SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
             SidAudio.Play("pop", 0.5f, true);
@@ -319,7 +322,7 @@ namespace SidneyHarbor.Game
             if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
             SaveNow(false); started = false; beginning = false; StopAllCoroutines();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
-            if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? CottagePath(0.05f));
+            if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);
             SidMenu.ShowMain();
         }

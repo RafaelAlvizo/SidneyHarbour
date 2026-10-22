@@ -29,6 +29,7 @@ namespace SidneyHarbor.Game
         public float Speed => speed;
         public float cruiseOverride = -1;
         BoxCollider body;
+        Bounds footprint;
         readonly RaycastHit[] sweepHits = new RaycastHit[24];
         float freeTravel = 99, progressAt, obstacleGap;
         string obstacleNote;
@@ -54,22 +55,17 @@ namespace SidneyHarbor.Game
         }
         static readonly int Mask = ~((1 << 2) | (1 << 4));
 
-        public void Init(SidTraffic n, string a, string b, float t, int seed)
+        internal void Init(SidTraffic n, string a, string b, float t, int seed, Vector3 admittedPosition)
         {
             net = n; from = a; to = b; rng = new System.Random(seed);
             diagnosticName = name;
             cruise = 7.2f + (float)rng.NextDouble() * 2.2f;
             foreach (var r in GetComponentsInChildren<Transform>(true)) r.gameObject.layer = 2;
+            var bounds = SidVehiclePlacement.Measure(transform);
             var bc = body = GetComponent<BoxCollider>() ?? gameObject.AddComponent<BoxCollider>();
-            var bounds = new Bounds(); bool any = false;
-            foreach (var r in GetComponentsInChildren<Renderer>())
-                for (int k = 0; k < 8; k++)
-                {
-                    var p = transform.InverseTransformPoint(r.bounds.center + Vector3.Scale(r.bounds.extents,
-                        new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1)));
-                    if (!any) { bounds = new Bounds(p, Vector3.zero); any = true; } else bounds.Encapsulate(p);
-                }
             bc.center = bounds.center; bc.size = bounds.size;
+            footprint = bounds;
+            SidVehiclePlacement.Register(transform, footprint);
             var rb = gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None;
             var w = new List<Transform>();
             foreach (var nm in new[] { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" }) { var x = Find(transform, nm); if (x) w.Add(x); }
@@ -80,6 +76,7 @@ namespace SidneyHarbor.Game
             if (engine.clip) { engine.time = (float)rng.NextDouble() * engine.clip.length; engine.Play(); }
             Lamps(bc.center, bc.size);
             BuildEdge(from, to, t);
+            path[0] = admittedPosition;
             transform.position = path[0];
             if (path.Count > 1) transform.rotation = Quaternion.LookRotation(Flat(path[1] - path[0]));
             speed = cruise * 0.6f;
@@ -115,11 +112,11 @@ namespace SidneyHarbor.Game
             dir = (pb - pa).normalized;
             var right = Vector3.Cross(Vector3.up, dir);
             var p = Vector3.Lerp(pa, pb, t) + right * net.LaneFor(a, b);
-            p.y = SidCozyData.Ground(p, 0.05f);
+            p.y = SidVehiclePlacement.Ground(p, out float height) ? height : .05f;
             return p;
         }
 
-        void Add(Vector3 p) { p.y = SidCozyData.Ground(p, p.y); path.Add(p); }
+        void Add(Vector3 p) { if (SidVehiclePlacement.Ground(p, out float height)) p.y = height; path.Add(p); }
 
         /// <summary>Straight lane run along edge a->b starting at fraction t (stops short of b).</summary>
         void BuildEdge(string a, string b, float t)
@@ -358,15 +355,18 @@ namespace SidneyHarbor.Game
             if (stuckFor > 7f) { stuckFor = 0; SidAudio.PlayAt("car_horn", transform.position, 0.35f); }
             float step = Mathf.Min(speed * dt, freeTravel);
             if (dt > 0 && step < speed * dt) speed = step / dt;
-            if (to3.magnitude <= step + 0.05f) { idx++; }
             var dir = to3.sqrMagnitude > 1e-4f ? to3.normalized : transform.forward;
             var np = pos + dir * Mathf.Min(step, to3.magnitude);
             np.y = Mathf.Lerp(pos.y, target.y, 1 - Mathf.Exp(-8 * dt));
+            var rotation = speed > .05f ? Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-6 * dt)) : transform.rotation;
+            if (!SidVehiclePlacement.VehiclesClear(transform, footprint, np, rotation, .01f))
+            { speed = 0; BlockedBy = "occupied vehicle footprint"; return; }
+            if (to3.magnitude <= step + 0.05f) { idx++; }
             transform.position = np;
             DistanceTravelled += Vector3.Distance(pos, np);
             if (Vector3.Distance(progressAnchor, np) > 1)
             { progressAnchor = np; progressAt = Time.time; }
-            if (speed > 0.05f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(dir), 1 - Mathf.Exp(-6 * dt));
+            transform.rotation = rotation;
             spin += speed * dt / 0.335f * Mathf.Rad2Deg;      // the road-trip car's tyre radius (0.37 made the wheels skid)
             for (int i = 0; i < wheels.Length; i++) wheels[i].localRotation = Quaternion.Euler(spin, 0, 0);
             if (engine) engine.pitch = 0.75f + speed / 10f * 0.6f;
@@ -437,6 +437,7 @@ namespace SidneyHarbor.Game
 
         void OnDestroy()
         {
+            SidVehiclePlacement.Forget(transform);
             if (!net) return;
             net.Forget(this);
         }

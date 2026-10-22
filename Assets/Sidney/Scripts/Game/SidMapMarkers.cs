@@ -189,9 +189,10 @@ namespace SidneyHarbor.Game
             var house = housing ? housing.HouseStore : null;
             if (house) return house.DoorPosition;
             if (housing && housing.Neighborhood) return null;
+            if (!SidWorld.I || !SidWorld.I.HasCottage) return null;
             var cottage = SidStore.Get("home");
             if (cottage) return cottage.DoorPosition;
-            return SidWorld.I ? SidWorld.I.homeDoor : (Vector3?)null;
+            return SidWorld.I.homeDoor;
         }
 
         /// <summary>Something to do in town, for both maps and the legend.</summary>

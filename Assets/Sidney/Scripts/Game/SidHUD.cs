@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
             clockCard = ((RectTransform)card.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(330, 128));
             clock = SidUI.Label(card.transform, "8:30 am", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             ((RectTransform)clock.transform).Place(Vector2.zero, Vector2.one, new Vector2(26, 0), new Vector2(-80, -14));
-            dayLine = SidUI.Label(card.transform, "Monday · Spring 1", 21, SidUI.Bold, SidUI.InkSoft, TextAnchor.LowerLeft);
+            dayLine = SidUI.Label(card.transform, "Monday · spring 1", 21, SidUI.Bold, SidUI.InkSoft, TextAnchor.LowerLeft);
             ((RectTransform)dayLine.transform).Place(Vector2.zero, Vector2.one, new Vector2(28, 18), new Vector2(-20, 0));
             weatherIcon = SidUI.Icon(card.transform, SidUI.Circle, SidUI.Gold, 46);
             ((RectTransform)weatherIcon.transform).At(new Vector2(1, 1), new Vector2(-24, -24), new Vector2(46, 46));
@@ -70,7 +70,7 @@ namespace SidneyHarbor.Game
             var goal = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.9f), SidUI.RoundLg, "Goal", true);
             var gr = ((RectTransform)goal.transform).At(new Vector2(1, 1), new Vector2(-32, -330), new Vector2(380, 120));
             goalCard = gr;
-            goalTitle = SidUI.Label(gr, "SETTLING IN", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
+            goalTitle = SidUI.Label(gr, "Settling in", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
             ((RectTransform)goalTitle.transform).Place(Vector2.zero, Vector2.one, new Vector2(24, 0), new Vector2(-20, -16));
             goalText = SidUI.Label(gr, "", 23, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             ((RectTransform)goalText.transform).Place(Vector2.zero, Vector2.one, new Vector2(24, 12), new Vector2(-20, -44));
@@ -336,14 +336,14 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State; var game = SidGame.I;
             clock.text = s.Clock;
-            dayLine.text = s.DayName + " · " + s.Season + " " + s.DayOfSeason;
+            dayLine.text = s.DayName + " · " + s.Season.ToLowerInvariant() + " " + s.DayOfSeason;
             coins.text = s.coins.ToString("N0");
             float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : (hh >= 20.5f || hh < 6) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
             if (lastGoalTitle != q.title || lastGoalText != q.text)
             {
                 lastGoalTitle = q.title; lastGoalText = q.text;
-                goalTitle.text = q.title.ToUpperInvariant(); goalText.text = q.text;
+                goalTitle.text = q.title; goalText.text = q.text;
                 float titleHeight = SidUI.TextHeight(goalTitle, 336), textHeight = SidUI.TextHeight(goalText, 336);
                 goalCard.sizeDelta = new Vector2(380, Mathf.Max(120, titleHeight + textHeight + 42));
                 goalTitle.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -18 - titleHeight), new Vector2(-20, -18));

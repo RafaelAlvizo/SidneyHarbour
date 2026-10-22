@@ -19,6 +19,10 @@ namespace SidneyHarbor.Game
         public Dictionary<string, object> layout;
         public List<Dictionary<string, object>> pois = new List<Dictionary<string, object>>();
         public Vector3 homeCenter, homeDoor, homeInside; public Vector2 homeSize; public float homeYaw, homeFloor;
+        /// <summary>The walk-in starter cottage still stands.  SidneyCottageLot retired it (its lot is now plot P8, and a
+        /// new life starts by choosing a home), so this is false in the current scene; the home_* points remain for the
+        /// Bevan Avenue spawn, the community garden and old saves.</summary>
+        public bool HasCottage { get; private set; }
         /// <summary>Cumulus cover and falling rain (0..1), kept by SidWeather for every reader (umbrellas, gardens, HUD...).
         /// Writing them directly still works (shot tours): the weather settles at the written values.</summary>
         public float cloud = 0.3f, rain;
@@ -85,6 +89,7 @@ namespace SidneyHarbor.Game
             {
                 homeDoor = home.V3("pos"); homeInside = home.V3("inside"); homeCenter = home.V3("center"); homeYaw = home.F("yaw") - 180;
                 var sz = home.L("size"); homeSize = new Vector2((float)(double)sz[0], (float)(double)sz[1]); homeFloor = home.F("floor");
+                HasCottage = GameObject.Find("Sidney_Home");          // the cottage's town chunk
             }
             shore = layout.L("shore")?.Select(p => SidneyJson.ToV2(p as List<object>)).ToList() ?? new List<Vector2>();
             seaY = layout.F("seaY", -1.7f);
@@ -140,6 +145,7 @@ namespace SidneyHarbor.Game
         /// <summary>Is a world position inside the player's cottage?</summary>
         public bool InHome(Vector3 p)
         {
+            if (!HasCottage) return false;
             var local = Quaternion.Euler(0, -homeYaw, 0) * (p - homeCenter);
             return Mathf.Abs(local.x) < homeSize.x / 2 + 0.05f && Mathf.Abs(local.z) < homeSize.y / 2 + 0.05f && p.y > homeFloor - 0.4f && p.y < homeFloor + 2.6f;
         }

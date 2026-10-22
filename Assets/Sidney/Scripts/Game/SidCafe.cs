@@ -13,9 +13,9 @@ namespace SidneyHarbor.Game
         class Order { public string who, name; public string[] recipe; public float patience, max; public RectTransform card; public Image bar; }
         static readonly (string name, string[] recipe)[] Menu = {
             ("Latte", new[] { "Espresso", "Steamed milk" }), ("Cappuccino", new[] { "Espresso", "Milk foam" }), ("Americano", new[] { "Espresso", "Hot water" }),
-            ("London fog", new[] { "Earl grey", "Steamed milk", "Vanilla" }), ("Hot chocolate", new[] { "Cocoa", "Steamed milk" }), ("Mocha", new[] { "Espresso", "Cocoa", "Steamed milk" }),
-            ("Scone & tea", new[] { "Earl grey", "Scone" }), ("Cinnamon bun", new[] { "Cinnamon bun" }) };
-        static readonly string[] Ingredients = { "Espresso", "Steamed milk", "Milk foam", "Hot water", "Earl grey", "Cocoa", "Vanilla", "Scone", "Cinnamon bun" };
+            ("London fog", new[] { "Earl Grey", "Steamed milk", "Vanilla" }), ("Hot chocolate", new[] { "Cocoa", "Steamed milk" }), ("Mocha", new[] { "Espresso", "Cocoa", "Steamed milk" }),
+            ("Scone & tea", new[] { "Earl Grey", "Scone" }), ("Cinnamon bun", new[] { "Cinnamon bun" }) };
+        static readonly string[] Ingredients = { "Espresso", "Steamed milk", "Milk foam", "Hot water", "Earl Grey", "Cocoa", "Vanilla", "Scone", "Cinnamon bun" };
         readonly List<Order> queue = new List<Order>();
         readonly List<string> cup = new List<string>();
         RectTransform queueRow, cupStack; Text timerT, earnT; float shift = 120, nextCustomer; int served, earned, mistakes;
@@ -24,13 +24,13 @@ namespace SidneyHarbor.Game
 
         void Begin()
         {
-            Frame("Behind the Counter", "Beacon Bakery · Rosa is counting on you", SidUI.Hex("#B98A5E"));
+            Frame("Behind the counter", "Beacon Bakery · Rosa is counting on you", SidUI.Hex("#B98A5E"));
             queueRow = SidUI.HStack(stage, 20, 0, TextAnchor.UpperLeft, true); queueRow.Place(new Vector2(0, 0.55f), Vector2.one, Vector2.zero, Vector2.zero);
             var bottom = SidUI.New("Bottom", stage); bottom.Place(Vector2.zero, new Vector2(1, 0.53f), Vector2.zero, Vector2.zero);
             var grid = SidUI.Grid(bottom, new Vector2(230, 84), new Vector2(14, 14), 3); grid.Place(Vector2.zero, new Vector2(0.62f, 1), Vector2.zero, Vector2.zero);
             foreach (var ing in Ingredients) { var i = ing; SidUI.Button(grid, ing, () => { if (cup.Count < 4) { cup.Add(i); RedrawCup(); SidAudio.Play("pour", 0.4f, true); } }, SidUI.Style.Tile, 22); }
             var right = SidUI.Panel(bottom, SidUI.Cream, SidUI.RoundLg, "Cup"); var rr = ((RectTransform)right.transform).Place(new Vector2(0.64f, 0), Vector2.one, Vector2.zero, Vector2.zero);
-            var ct = SidUI.Label(rr, "IN THE CUP", 20, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft); ((RectTransform)ct.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -50), new Vector2(-20, -14));
+            var ct = SidUI.Label(rr, "In the cup", 20, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft); ((RectTransform)ct.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(26, -50), new Vector2(-20, -14));
             cupStack = SidUI.VStack(rr, 8, 0); cupStack.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(26, 100), new Vector2(-26, -60));
             var row = SidUI.HStack(rr, 12, 0, TextAnchor.MiddleCenter); row.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(20, 18), new Vector2(-20, 86));
             SidUI.Button(row, "Start over", () => { cup.Clear(); RedrawCup(); }, SidUI.Style.Secondary, 22, 180, 62);

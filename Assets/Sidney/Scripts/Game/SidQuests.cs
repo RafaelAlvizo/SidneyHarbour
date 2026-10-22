@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Story chain ("Settling In"), daily noticeboard commissions and side errands.
+    /// <summary>Story chain ("Settling in"), daily noticeboard commissions and side errands.
     /// Progress is stored in SidState.flags / quests; this class turns state into goals.</summary>
     public static class SidQuests
     {
@@ -13,22 +13,23 @@ namespace SidneyHarbor.Game
         // ---- main story stages (flags)
         static readonly (string flag, string title, string text, string where)[] Story =
         {
-            ("read_letter", "Settling In", "Read the welcome letter in your mailbox", "mailbox"),
-            ("met_nora", "Settling In", "Find Nora by the Beacon Park bandshell", "nora"),
-            ("took_commission", "Settling In", "Check the Harbour Noticeboard by the wharf", "board"),
-            ("bought_fabric", "Your First Quilt", "Buy fabric and thread at Needle & Thread", "shop:supplies"),
-            ("sewed_quilt", "Your First Quilt", "Sew the quilt at your sewing table", "sewing"),
-            ("delivered_first", "Your First Quilt", "Deliver the quilt", "recipient"),
-            ("decorated", "Make It Home", "Buy something at Woods & Co. and place it at home (press H at home)", "shop:furniture"),
-            ("planted", "Make It Home", "Plant seeds in your garden beds", "garden"),
-            ("picnic_ready", "Picnic at the Bandshell", "Bring a scone and a bouquet for Nora's evening picnic", "nora"),
+            ("read_letter", "Settling in", "Read the welcome letter in your mailbox", "mailbox"),
+            ("met_nora", "Settling in", "Find Nora by the Beacon Park Bandshell", "nora"),
+            ("took_commission", "Settling in", "Check the Harbour Noticeboard by the wharf", "board"),
+            ("bought_fabric", "Your first quilt", "Buy fabric and thread at Needle & Thread", "shop:supplies"),
+            ("sewed_quilt", "Your first quilt", "Sew the quilt at your sewing table", "sewing"),
+            ("delivered_first", "Your first quilt", "Deliver the quilt", "recipient"),
+            ("decorated", "Make it home", "Buy something at Woods & Co. and place it at home (press H at home)", "shop:furniture"),
+            ("planted", "Make it home", "Plant seeds in the community garden beds on Bevan Avenue", "garden"),
+            ("picnic_ready", "Picnic at the bandshell", "Bring a scone and a bouquet for Nora's evening picnic", "nora"),
         };
 
         public static Goal Current()
         {
             var s = SidSave.State;
             var housing = SidHousing.I;
-            if (housing && housing.Neighborhood && housing.Ready && housing.Owned == null)
+            // a new life starts by choosing a home (only a town that still had the starter cottage let you skip it)
+            if (housing && (housing.Neighborhood || !(SidWorld.I && SidWorld.I.HasCottage)) && housing.Ready && housing.Owned == null)
             {
                 var p = housing.NearestFreePlot(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
                 if (p != null) return new Goal { title = "A place to call home", text = "Explore the green lots. Press E to preview a home, then confirm your favourite plot. M opens the map.", where = p.World(0, p.size.y / 2) };
@@ -53,7 +54,7 @@ namespace SidneyHarbor.Game
             var fish = s.Quest("hal_fish");
             if (fish != null && !fish.done) return new Goal { title = "Hal's request", text = "Catch " + fish.data + " fish for Hal (" + Mathf.Min(s.fishCaught - fish.stage, int.Parse(fish.data)) + "/" + fish.data + ")" };
             var th = s.Quest("thimbles");
-            if (th != null && !th.done) return new Goal { title = "The Missing Thimbles", text = "Find Maggie's thimbles around town (" + s.Count("thimble") + "/5)" };
+            if (th != null && !th.done) return new Goal { title = "The missing thimbles", text = "Find Maggie's thimbles around town (" + s.Count("thimble") + "/5)" };
             return new Goal { title = "Life in Sidney", text = s.Hours > 21 ? "It's getting late. Head home to bed" : "Explore, visit friends, or check the noticeboard" };
         }
 

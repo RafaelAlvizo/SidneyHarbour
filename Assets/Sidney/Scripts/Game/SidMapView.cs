@@ -95,7 +95,8 @@ namespace SidneyHarbor.Game
                 street ? new Color(0.29f, 0.23f, 0.21f, 0.9f) : SidUI.Hex("#2F5F6B"), TextAnchor.MiddleCenter, "Name " + text);
             t.horizontalOverflow = HorizontalWrapMode.Overflow;
             var o = t.gameObject.AddComponent<Outline>(); o.effectColor = new Color(1, 0.98f, 0.94f, 0.9f); o.effectDistance = new Vector2(1.5f, -1.5f);
-            var rt = t.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one * 0.5f; rt.sizeDelta = new Vector2(10, 24);
+            var rt = t.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.one * 0.5f;
+            rt.sizeDelta = new Vector2(10, Mathf.Max(24, Mathf.Ceil(t.preferredHeight)));
             if (vertical) rt.localRotation = Quaternion.Euler(0, 0, 90);
             labels.Add(new Name { rt = rt, text = t, position = position, street = street });
         }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Raised beds behind the cottage: plant seeds, water them each day, watch them
+    /// <summary>The community garden's raised beds on Bevan Avenue: plant seeds, water them each day, watch them
     /// grow overnight, harvest and sell or gift.  Rain waters everything for you.</summary>
     public static class SidGarden
     {

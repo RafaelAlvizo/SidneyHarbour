@@ -152,7 +152,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             if (!s.Flag("read_letter"))
             {
-                Letter("A letter for you", "Dear " + SidSave.Settings.playerName + ",\n\nWelcome to Sidney-by-the-Sea! The cottage on Bevan has been waiting for someone to love it again, and I'm so glad it's you.\n\nCome and find me by the bandshell in Beacon Park when you've unpacked — it's at the bottom of Beacon Avenue, past the roundabout. I'll introduce you to everyone.\n\nThe kettle's always on,\nNora Whitfield\n\nP.S. The Noticeboard by the wharf is where we post odd jobs. I hear you're handy with a needle...", "Nora", () => { s.SetFlag("read_letter"); SidHUD.I.Toast("New goal: find Nora in Beacon Park", SidUI.Coral); });
+                Letter("A letter for you", "Dear " + SidSave.Settings.playerName + ",\n\nWelcome to Sidney-by-the-Sea, and welcome home! A new house is a fresh start, and I'm so glad you chose our little town for yours.\n\nCome and find me by the bandshell in Beacon Park when you've unpacked — it's at the bottom of Beacon Avenue, past the roundabout. I'll introduce you to everyone.\n\nThe kettle's always on,\nNora Whitfield\n\nP.S. The Noticeboard by the wharf is where we post odd jobs. I hear you're handy with a needle...", "Nora", () => { s.SetFlag("read_letter"); SidHUD.I.Toast("New goal: find Nora in Beacon Park", SidUI.Coral); });
                 return;
             }
             if (s.Friend("bea").Hearts >= 8 && !s.Flag("bea_letter"))
@@ -247,7 +247,7 @@ namespace SidneyHarbor.Game
                 if (!s.Spend(price)) { SidHUD.I.Toast("Not enough coins", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return; }
                 s.Add(sel.id, 1); SidAudio.Play("coin", 0.6f);
                 if (sel.id.StartsWith("fabric") || sel.id == "thread") { if (s.Count("thread") > 0 && s.inventory.Count(i => i.id.StartsWith("fabric")) > 0) s.SetFlag("bought_fabric"); }
-                if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your cottage. Press H at home to decorate!", SidUI.Sage, 5);
+                if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);
                 else SidHUD.I.Toast("Bought " + sel.name, SidUI.Sage, 2.5f);
                 if (keeper) s.Friend(keeper.person.id).points += 2;
                 var sub = stack.Peek().GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Subtitle"); if (sub) sub.text = (keeper ? keeper.person.first + " · " : "") + "You have " + s.coins + " coins";
@@ -319,7 +319,7 @@ namespace SidneyHarbor.Game
         public static void Kitchen()
         {
             var s = SidSave.State;
-            var body = Open("Your Kitchen", 900, 560, "Cook something nice, or put the kettle on");
+            var body = Open("Your kitchen", 900, 560, "Cook something nice, or put the kettle on");
             var col = SidUI.VStack(body, 16); col.Fill();
             SidUI.Button(col, "Put the kettle on (a cup of tea)", () => { s.Add("tea", 1); SidAudio.Play("kettle", 0.6f); SidHUD.I.Toast("A fresh cup of tea. Lovely.", SidUI.Sage); CloseTop(); }, SidUI.Style.Secondary, 26, 0, 70);
             bool canPicnic = s.Count("bread") > 0 && (s.Count("lettuce") > 0 || s.Count("tomato") > 0);
@@ -358,7 +358,7 @@ namespace SidneyHarbor.Game
                 var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
                 v.padding = new RectOffset(26, 26, 20, 22); v.spacing = 10;
                 v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
-                SidUI.Label(card.transform, group.ToUpperInvariant(), 18, SidUI.Heavy, SidUI.SageDark);
+                SidUI.Label(card.transform, group, 18, SidUI.Heavy, SidUI.SageDark);
                 foreach (var b in entries) SidUI.KeyHint(card.transform, b.keys, b.action, 19);
             }
             var done = SidUI.Button(body, "Got it", CloseTop, SidUI.Style.Primary, 26, 240, 66);

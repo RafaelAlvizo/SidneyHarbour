@@ -8,7 +8,7 @@ To play the latest `SidneyHarbourMain` after a teammate pushes, close Unity and 
 
 ### Town and neighborhood overhaul (October 19, 2026)
 
-Use **Play.cmd** for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 141 validated lots offers a cottage covered by your welcome deed. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. Your chosen home, neighbors, and furnishings persist on reload. Existing adventures retain their established housing behavior.
+Use **Play.cmd** for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.
 
 Beacon Avenue's buildings and layout are preserved. The residential streets now use low white boundaries; marina walking surfaces and berths are corrected; the waterfront has grey shingle and calmer coastal colors; the shell park keeps its landmark with clearer paths and seating. Traffic uses safe spawn checks, physical obstacle clearance, and junction admission that prevents a following car from blocking its leader.
 
@@ -22,7 +22,7 @@ The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **H
 
 Your driveable car, traffic, and 108 parked cars use the supplied road-trip model in five paint colours. Taxis use the yellow version. The harbour has 37 instances of the supplied fishing boat in four colours, with 14 original sailing boats and 10 moored sailboats retained. Colour masks preserve the car's windows, tires, roof and luggage, and the boat's wooden details.
 
-**Hazel's seaside cottage** replaces a residential cottage southwest of your home, at approximately (-180, -115). It is an exterior model with collision. Its source export had no UVs or materials, so its simple temporary colours can be replaced when a textured export arrives. Your original home and furnished interior are retained.
+**Hazel's seaside cottage** replaces a residential cottage southwest of your home, at approximately (-180, -115). It is an exterior model with collision. Its source export had no UVs or materials, so its simple temporary colours can be replaced when a textured export arrives. The original starter cottage has since been retired; its lot is now plot P8.
 
 Press **Esc → Weather → Light rain or Heavy rain**, then **Resume**. Sunny clears the rain; Automatic forecast restores the daily weather. The choice persists with your save and across days.
 
@@ -38,9 +38,9 @@ Original assets are in `ArtSource/ImportedHero/MeshyOriginal`; `Tools/prepare_im
 
 Double-click **Play.cmd**, or extract the complete `Builds/SidneyHarbor-Meshy-Town-Windows.zip` onto D: and use its **Play.cmd**. Keep the executable and its data folder together. Unity and Blender are not required to play. The launcher puts temporary files and logs on the game's drive; saves live in `UserData` beside the executable. Existing Sidney saves are copied from the former location on the first launch.
 
-On a new solo adventure, choose your home first, then read its mailbox. Existing adventures can continue from cottage 16. Accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your cottage. The commission and three neighbourhood chores remain repeatable.
+On a new solo adventure, choose your home first, then read its mailbox. Existing adventures without a house start by choosing one too. Accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your home. The commission and three neighbourhood chores remain repeatable.
 
-Press **M** to open the town map. Click any place (or right-click anywhere to drop your own marker) and a card shows how far it is with the way there drawn on the map. **Start route** draws the route on your minimap (blue dots on foot, a blue line along the streets in a car or taxi). It re-plans if you wander off and ends when you arrive; while it's on, opening the map shows its card with **End route**. **Taxi here** calls a cab to take you to that exact spot; the route then follows the ride and any short walk after the drop-off. The map names every street and area, and its legend shows or hides activities, shops, apartments, taxi stands, landmarks and friends. On the minimap, the blue arrow is you (the soft cone is where the camera looks), N/E/S/W turn around the rim, and your home, car, goal and destination stay on the rim when they're out of view. **Esc → Settings → Minimap** switches between a map that turns with the camera and one that keeps north at the top. Stores have open doorways: walk inside and approach the counter, then press **E**. Seventeen commercial interiors offer groceries, sewing supplies, furniture, clothing choices, café service, flowers, or social-club activities. The blue market on the pier is accessible from the waterfront dock. Other residential houses are private; your own cottage is enterable.
+Press **M** to open the town map. Click any place (or right-click anywhere to drop your own marker) and a card shows how far it is with the way there drawn on the map. **Start route** draws the route on your minimap (blue dots on foot, a blue line along the streets in a car or taxi). It re-plans if you wander off and ends when you arrive; while it's on, opening the map shows its card with **End route**. **Taxi here** calls a cab to take you to that exact spot; the route then follows the ride and any short walk after the drop-off. The map names every street and area, and its legend shows or hides activities, shops, apartments, taxi stands, landmarks and friends. On the minimap, the blue arrow is you (the soft cone is where the camera looks), N/E/S/W turn around the rim, and your home, car, goal and destination stay on the rim when they're out of view. **Esc → Settings → Minimap** switches between a map that turns with the camera and one that keeps north at the top. Stores have open doorways: walk inside and approach the counter, then press **E**. Seventeen commercial interiors offer groceries, sewing supplies, furniture, clothing choices, café service, flowers, or social-club activities. The blue market on the pier is accessible from the waterfront dock. Other residential houses are private; your own house is enterable.
 
 ## Life in town
 
@@ -48,7 +48,7 @@ The playable town spans approximately 360 × 224 metres, with coastal terraces, 
 
 Forty-one named residents include walkers, social pairs, seated neighbours, and shopkeepers. Talk with **E**, type a message, or choose a conversation topic. Replies are written locally for the game and keyed to topics; this is offline NPC conversation. Different topics build friendship up to three times per day. Bread, bouquets, and packed picnics make gifts, once per neighbour per day. Nearby neighbours greet you and respond to gestures.
 
-Your car waits outside your cottage. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands or the map.
+Your car waits on Bevan Avenue. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands or the map.
 
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
@@ -56,7 +56,7 @@ Choose your playable character during creation or at the wardrobe. **C** switche
 
 | Activity | Where | Play |
 | --- | --- | --- |
-| Quilt commissions | Cottage sewing table | Choose fabrics, reproduce a patchwork, time twelve stitches, then deliver the quilt. |
+| Quilt commissions | Your home's sewing table | Choose fabrics, reproduce a patchwork, time twelve stitches, then deliver the quilt. |
 | Catch and release | Old pier | Wait for a bite, press Space to hook, hold/release to keep line tension in the safe band. |
 | Café service | Café or bakery counter | Read four orders and assemble the ingredients in order. Three mistakes end the shift; retry freely. |
 | Bouquet workshop | Florist counter | Follow three four-flower arrangements; keep the bouquet to give away. |
@@ -64,9 +64,9 @@ Choose your playable character during creation or at the wardrobe. **C** switche
 | The Notions Cabinet | Social club / bookshop | Find eight matching pairs in sixteen drawers. |
 | Thread Rush | Social club / bookshop | Sort falling notions into four baskets with 1–4 or the mouse before time runs out. |
 
-Each activity displays its instructions before it starts. The first three successful completions of each additional activity pay coins each day; later attempts remain available as practice. Leaving an unfinished game has no fee. Rest in your cottage bed to advance the day and refresh chores, friendship opportunities, gifts, and activity rewards. The daylight clock moves slowly into a warm evening and waits for you to rest.
+Each activity displays its instructions before it starts. The first three successful completions of each additional activity pay coins each day; later attempts remain available as practice. Leaving an unfinished game has no fee. Rest in your own bed to advance the day and refresh chores, friendship opportunities, gifts, and activity rewards. The daylight clock moves slowly into a warm evening and waits for you to rest.
 
-Nine furniture items can be bought, placed, rotated, moved, and returned to inventory. The catalogue includes a patchwork rug, potted flowers, side table, floor lamp, reading chair, bookcase, flower box, bistro set, and sofa. It preserves space at the cottage doorway and caps placed furniture at 30 pieces.
+Nine furniture items can be bought, placed, rotated, moved, and returned to inventory. The catalogue includes a patchwork rug, potted flowers, side table, floor lamp, reading chair, bookcase, flower box, bistro set, and sofa. It preserves space at the doorway and caps placed furniture at 30 pieces.
 
 ## Controls
 
@@ -117,9 +117,9 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | W A S D / Space | Swim / climb out at a ledge |
 | T / V (hold) | Chat / voice chat with visiting friends |
 
-**Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your cottage, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
+**Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 
-The pause menu also has Settings (three graphics presets: Gentle, Balanced, Beautiful; a 30 / 60 FPS cap), Weather, and an "Unstuck me" return to your cottage.
+The pause menu also has Settings (three graphics presets: Gentle, Balanced, Beautiful; a 30 / 60 FPS cap), Weather, and an "Unstuck me" return to your house (or Bevan Avenue before you have one).
 
 ## Saves and compatibility
 

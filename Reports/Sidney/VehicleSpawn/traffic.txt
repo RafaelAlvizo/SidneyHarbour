@@ -1,0 +1,47 @@
+PASS fresh isolated adventure starts
+PASS traffic fixture claims a valid home before testing populated streets
+PASS inhabited traffic fixture has one house per plot and every other lot occupied (142 houses, 141 residents)
+PASS road graph and ambient cars available
+PASS ambient population respects capacity cap (18)
+PASS occupied lane spawn rejected
+PASS car stops before a solid barrier (advance 9.84m)
+PASS car resumes safely after temporary barrier removal
+SAMPLE remaining=60 cars=18 moving=12 worstWait=14.2 visitedDirectedEdges=15 recoveries=0
+SAMPLE remaining=30 cars=18 moving=13 worstWait=18.9 visitedDirectedEdges=38 recoveries=0
+PASS no vehicle footprint overlaps (0 samples)
+PASS no static scenery penetrations (4122 sampled car bodies, 0 contacts)
+PASS every car stays on a connected directed route
+PASS all sampled vehicles remain within paved road corridors/roundabout
+PASS junction owners remain live and match their held junction
+PASS normal soak needs no fallback despawns (0)
+PASS no permanent stationary queue (maximum 18.9s)
+PASS car makes sustained progress: Traffic roadtrip_0 321m, 6 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 237m, 4 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 236m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 291m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 285m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 255m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 313m, 6 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 338m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 362m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 205m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 321m, 6 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 194m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 422m, 8 junctions
+PASS car makes sustained progress: Traffic roadtrip_3 265m, 5 junctions
+PASS car makes sustained progress: Traffic roadtrip_4 221m, 3 junctions
+PASS car makes sustained progress: Traffic roadtrip_0 219m, 4 junctions
+PASS car makes sustained progress: Traffic roadtrip_1 260m, 6 junctions
+PASS car makes sustained progress: Traffic roadtrip_2 328m, 6 junctions
+INFO simulated 60s; visited 58 of 82 directed edges
+PASS live taxi service is available
+PASS marina has a connected taxi kerb
+PASS request dispatches a real taxi for Beacon pickup
+PASS same taxi reaches pickup without rescue or teleport
+PASS taxi drives to an accessible pickup door
+PASS player boards the arriving taxi
+PASS same taxi drops the player beside marina kerb without fallback
+PASS taxi ride covers real streets and junctions (215m)
+PASS pickup and ride retain collision-free road travel without traffic recovery
+PASS no runtime errors (0)
+RESULT PASS failures=0

@@ -56,7 +56,7 @@ namespace SidneyHarbor.Game
             n.BeginTalk();
             SidCamera.I.talkPartner = n.transform; SidCamera.I.mode = SidCamera.CamMode.Dialogue;
             root.SetActive(true);
-            nameT.text = person.name; roleT.text = person.role.ToUpperInvariant();
+            nameT.text = person.name; roleT.text = person.role;
             var face = SidUI.Portrait(person.id);       // cached; a new Sprite per conversation used to leak
             portrait.sprite = face ? face : SidUI.Circle;
             portrait.color = face ? Color.white : SidUI.Sage;
@@ -150,7 +150,7 @@ namespace SidneyHarbor.Game
             s.SetFlag("picnic_ready"); s.Friend("nora").points += 150; s.coins += 100;
             foreach (var n in SidNPC.All) n.body.Do(SidCharacter.Action.Clap);
             SidHUD.I.Toast("The neighbours gather at the bandshell. Welcome to Sidney!", SidUI.Coral, 6);
-            Say("You brought Rosa's scones AND flowers? You're officially one of us now. Everyone — this is " + SidSave.Settings.playerName + "! Let's eat!",
+            Say("You brought Rosa's scones and flowers? You're officially one of us now. Everyone — this is " + SidSave.Settings.playerName + "! Let's eat!",
                 new[] { ("Thank you, everyone.", (Action)Close) });
         }
 

@@ -1,0 +1,60 @@
+INFO initial ambient cars=18
+INFO authored parked cars=105 initially active=64 deferred=0
+INFO relocated parking (-54.68, 0.07, -6.45) -> (-54.68, 0.09, -6.35)
+INFO relocated parking (-72.32, 0.07, 6.45) -> (-72.32, 0.09, 6.35)
+INFO relocated parking (-209.80, 0.07, -155.85) -> (-209.80, 0.09, -156.05)
+INFO relocated parking (-209.80, 0.07, 164.15) -> (-209.80, 0.09, 164.05)
+PASS authored parking stays available instead of disappearing during validation
+PASS intentionally hidden scenery cars remain hidden
+PASS all authored parked bodies are pairwise separated
+PASS authored parking leaves traffic lanes and the roundabout clear
+PASS every active authored parked car stays fully on asphalt
+PASS roundabout road supports vehicles at asphalt height instead of the old ground underneath
+PASS adventure reaches play
+PASS player car available
+PASS initial session has a live body without solid penetration
+PASS initial session remains at street level, never on another roof
+PASS initial session has its entire footprint on asphalt, clear of sidewalk and kerb
+INFO home parking position=(-124.50, 0.06, -84.15) dimensions=Center: (0.00, 1.01, 0.00), Extents: (0.92, 1.02, 1.75)
+PASS home parking leaves room for future traffic and taxis
+PASS sidewalk fallback reproduction has a live body without solid penetration
+PASS sidewalk fallback reproduction remains at street level, never on another roof
+PASS sidewalk fallback reproduction has its entire footprint on asphalt, clear of sidewalk and kerb
+INFO street replacement position=(-128.40, 0.09, -6.55)
+PASS sidewalk over underlying road cannot be accepted as a road support
+PASS asphalt center is insufficient when part of the vehicle overhangs the sidewalk
+PASS same-frame arrival uses a different space
+PASS roof collider is never accepted as ground
+PASS ground-following cannot ratchet a vehicle onto another car
+PASS moving cars can pass a parked car through a positive gap smaller than spawn clearance
+PASS 24 synchronous arrivals preserve separation across yaw, dimensions, scale and disabled layer-2 bodies
+PASS missing ground rejects placement without using a fallback height
+PASS nonfinite spawn variables fail closed
+PASS a newly joined collider-free peer blocks vehicle admission
+PASS known visitor positions reserve space before the avatar is created
+PASS a visitor in an underground interior does not occupy the street above
+PASS no free space defers placement instead of creating a collision
+PASS deferred placement retries and succeeds after space becomes free
+PASS player can enter the safely placed car
+PASS player car drives, steers and rotates its wheels after placement
+PASS player can stop and exit the car
+PASS all ambient/taxi variants admit clear lanes and reject duplicates before physics advances (5)
+PASS repeated parking 0 has a live body without solid penetration
+PASS repeated parking 0 remains at street level, never on another roof
+PASS repeated parking 0 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS repeated parking 1 has a live body without solid penetration
+PASS repeated parking 1 remains at street level, never on another roof
+PASS repeated parking 1 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS repeated parking 2 has a live body without solid penetration
+PASS repeated parking 2 remains at street level, never on another roof
+PASS repeated parking 2 has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS adventure reaches play
+PASS save/reload has a live body without solid penetration
+PASS save/reload remains at street level, never on another roof
+PASS save/reload has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS adventure reaches play
+PASS next new player has a live body without solid penetration
+PASS next new player remains at street level, never on another roof
+PASS next new player has its entire footprint on asphalt, clear of sidewalk and kerb
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
