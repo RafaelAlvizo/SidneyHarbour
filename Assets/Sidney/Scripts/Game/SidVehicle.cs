@@ -23,12 +23,16 @@ namespace SidneyHarbor.Game
         Transform[] visuals; Vector3[] visualScale;
         Vector3 groundNormal = Vector3.up;
         BoxCollider box;
+        Bounds footprint;
+        bool placementRequested;
         static readonly int Mask = ~((1 << 2) | (1 << 4));      // ignore 'Ignore Raycast' and water layers
 
         void Awake()
         {
             if (playerCar) Player = this;
             box = GetComponent<BoxCollider>();
+            footprint = SidVehiclePlacement.Measure(transform);
+            SidVehiclePlacement.Register(transform, footprint);
             if (wheels == null || wheels.Length < 4)
             {
                 var list = new List<Transform>();
@@ -46,7 +50,13 @@ namespace SidneyHarbor.Game
                 engine.clip = SidAudio.Clip("car_engine"); engine.loop = true; engine.spatialBlend = 0.6f; engine.volume = 0; engine.minDistance = 4; engine.maxDistance = 40;
                 if (engine.clip) engine.Play();
             }
-            SnapToGround(true);
+            if (!placementRequested) Stage(transform.position, transform.eulerAngles.y);
+        }
+        void OnDestroy()
+        {
+            SidVehiclePlacement.Forget(transform);
+            if (Player == this) Player = null;
+            if (Driving == this) Driving = null;
         }
 
         /// <summary>Back in its spot on Bevan Avenue (new session, each morning).</summary>
@@ -54,15 +64,19 @@ namespace SidneyHarbor.Game
         {
             if (Driving == this || !SidCozyData.Load()) return;
             var p = SidCozyData.CarPos;
-            transform.SetPositionAndRotation(new Vector3(p.x, 0.5f, p.z), Quaternion.Euler(0, SidCozyData.CarYaw, 0));
             speed = 0; steer = 0;
-            SnapToGround(true);
+            placementRequested = true;
+            if (!SidVehiclePlacement.Place(transform, p, SidCozyData.CarYaw)) return;
             if (door) door.enabled = true;
             var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true;
         }
 
         /// <summary>Pose the car somewhere for the title screen.</summary>
-        public void Stage(Vector3 pos, float yaw) { transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); speed = 0; SnapToGround(true); }
+        public void Stage(Vector3 pos, float yaw, bool street = true)
+        {
+            speed = 0; steer = 0; placementRequested = true;
+            SidVehiclePlacement.Place(transform, pos, yaw, street);
+        }
 
         /// <summary>Frame the player last got out of a car: the same E press must not put them straight back in.</summary>
         public static int ExitFrame = -10;
@@ -131,7 +145,8 @@ namespace SidneyHarbor.Game
             if (Mathf.Abs(speed) > 0.05f)
             {
                 float yawRate = speed / wheelBase * Mathf.Tan(steer * Mathf.Deg2Rad) * Mathf.Rad2Deg;
-                transform.Rotate(0, yawRate * dt, 0, Space.World);
+                var turned = Quaternion.AngleAxis(yawRate * dt, Vector3.up) * transform.rotation;
+                if (SidVehiclePlacement.VehiclesClear(transform, footprint, transform.position, turned, .01f)) transform.rotation = turned;
             }
             // move with a forward sweep: walls, fences, other cars and people get a cute bump
             if (Mathf.Abs(speed) > 0.01f)
@@ -173,7 +188,7 @@ namespace SidneyHarbor.Game
                 {
                     var next = transform.position + dir * dist;
                     // don't roll into the sea or off the edge of the world
-                    if (!Physics.Raycast(next + Vector3.up * 3, Vector3.down, out var g, 8, Mask, QueryTriggerInteraction.Ignore) || g.point.y < -0.6f) speed = 0;
+                    if (!SidVehiclePlacement.Ground(next, out _) || !SidVehiclePlacement.VehiclesClear(transform, footprint, next, transform.rotation, .01f)) speed = 0;
                     else transform.position = next;
                 }
             }
@@ -259,14 +274,12 @@ namespace SidneyHarbor.Game
 
         void SnapToGround(bool instant)
         {
-            if (box) box.enabled = false;
-            var f = transform.position + transform.forward * halfExtents.z * 0.8f + Vector3.up * 2.5f;
-            var b = transform.position - transform.forward * halfExtents.z * 0.8f + Vector3.up * 2.5f;
-            bool hf = Physics.Raycast(f, Vector3.down, out var hitF, 6, Mask, QueryTriggerInteraction.Ignore);
-            bool hb = Physics.Raycast(b, Vector3.down, out var hitB, 6, Mask, QueryTriggerInteraction.Ignore);
-            if (box) box.enabled = true;
+            var f = transform.position + transform.forward * halfExtents.z * 0.8f;
+            var b = transform.position - transform.forward * halfExtents.z * 0.8f;
+            bool hf = SidVehiclePlacement.Ground(f, out float hitF);
+            bool hb = SidVehiclePlacement.Ground(b, out float hitB);
             if (!hf && !hb) return;
-            float yF = hf ? hitF.point.y : hitB.point.y, yB = hb ? hitB.point.y : hitF.point.y;
+            float yF = hf ? hitF : hitB, yB = hb ? hitB : hitF;
             float y = (yF + yB) * 0.5f;
             var p = transform.position;
             p.y = instant ? y : Mathf.Lerp(p.y, y, 1 - Mathf.Exp(-14 * Time.deltaTime));
