@@ -6,6 +6,8 @@
 /Builds/
 /Build/
 /Play.cmd
+/Branch.cmd
+/Tools/branch.ps1
 /LocalToolData/
 /UserData/
 *.csproj

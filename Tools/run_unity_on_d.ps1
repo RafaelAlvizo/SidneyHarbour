@@ -4,6 +4,7 @@ param(
     [switch]$Graphics,
     [switch]$SkipPortrait,
     [switch]$LowMemory,
+    [switch]$ForceFullPlayer,
     [string]$LogDir = 'Reports/Sidney/TexturedHero',
     [string]$UnityPath = '',
     [string[]]$ExtraArgs = @()
@@ -33,6 +34,7 @@ if ($Method) { $unityArgs += @('-executeMethod',$Method) }
 if ($Graphics) { $unityArgs += '-force-d3d11' } else { $unityArgs += '-nographics' }
 if ($SkipPortrait) { $unityArgs += '-skipHeroPortrait' }
 if ($LowMemory) { $unityArgs += '-sidneyLowMemoryBuild' }
+if ($ForceFullPlayer) { $unityArgs += '-sidneyForceFullPlayer' }
 $unityArgs += $ExtraArgs
 if (-not $UnityPath) { $UnityPath = Join-Path $projectRoot '../Toolchain/UnityPortable/Editor/Unity.exe' }
 if (-not (Test-Path -LiteralPath $UnityPath)) { throw "Unity editor not found: $UnityPath" }

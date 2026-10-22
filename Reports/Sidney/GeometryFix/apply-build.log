@@ -1,0 +1,1871 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 19696)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 1960)
+VBCSCompiler prewarm took 63.89 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-22T17:44:36Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 10408)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\GeometryFix\apply-build.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.EditorTools.SidneyTownOverhaul.GeometryBugs
+-force-d3d11
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [7468]  Target information:
+
+Player connection [7468]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 4069215408 [EditorId] 4069215408 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [7468] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [7468] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Package Manager] Connected to IPC stream "Upm-7088" after 0.7 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-10-22T17:44:38.5024883Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 10408, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              cffa68f92b3048eb9b479555249c68d2
+  Correlation Id:          6e29f2db493b20495bd587d1726d8b72
+  External correlation Id: 5601638023380285041
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 1.93s, validation: 0.08s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-10-22T17:44:38.654209Z"
+[Licensing::Module] Connected to LicensingClient (PId: 10408, launch time: 0.01, total connection time: 2.08s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 2.15s
+[Licensing::Module] Licensing is initialized (took 0.99s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Radeon RX 580 Series (ID=0x67df)
+    Vendor:   ATI
+    VRAM:     8135 MB
+    Driver:   31.0.21925.1001
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56088
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Failed to set standby worker count to 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.029518 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  3.054 seconds
+Domain Reload Profiling: 4357ms
+	BeginReloadAssembly (279ms)
+		CreateAndSetChildDomain (14ms)
+	RebuildCommonClasses (9ms)
+	RebuildNativeTypeToScriptingClass (31ms)
+	initialDomainReloadingComplete (153ms)
+	LoadAllAssembliesAndSetupDomain (829ms)
+		LoadAssemblies (264ms)
+		TypeCache.Refresh (640ms)
+			TypeCache.ScanAssembly (601ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (3055ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (184ms)
+			ProcessInitializeOnLoadAttributes (206ms)
+			ProcessInitializeOnLoadMethodAttributes (2508ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 17 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.02 seconds
+[ScriptCompilation] Requested script compilation because: AssetDatabase observed changes in script compilation related files
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 7s694ms
+[211/269    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[265/269    3s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+Assets\Sidney\Editor\SidneyHeroScene.cs(42,79): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHeroScene.cs(42,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(150,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(159,103): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(159,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(162,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(162,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(167,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(167,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(180,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyCottageLot.cs(180,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(43,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(43,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(59,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(59,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(61,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(61,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(73,116): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(73,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(88,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyInspect.cs(88,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMailboxCleanup.cs(30,27): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(219,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(219,20): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(230,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(230,20): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyWardrobe.cs(345,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyWardrobe.cs(345,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyScenePolish.cs(150,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyScenePolish.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(582,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(582,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(588,97): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(588,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(589,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(589,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(590,107): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(590,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(593,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(593,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(597,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(597,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(604,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(604,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(605,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyHousing.cs(605,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(717,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(717,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyTownEnvironment.cs(729,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyTownEnvironment.cs(729,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1937,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyPolish.cs(1937,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+[266/269    0s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 147 defines and 303 references
+
+processors: zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+1 processor(s) skipped this assembly
+[267/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[268/269    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+*** Tundra build success (7.44 seconds), 5 items updated, 269 evaluated
+Assets\Sidney\Editor\SidneyHeroScene.cs(42,79): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHeroScene.cs(42,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,73): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyGameBuilder.cs(84,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(150,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(159,103): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(159,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(162,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(162,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(167,64): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(167,29): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(180,69): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyCottageLot.cs(180,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(43,86): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(43,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(59,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(59,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(61,90): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(61,43): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(73,116): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(73,39): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyInspect.cs(88,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyInspect.cs(88,34): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMailboxCleanup.cs(30,27): warning CS0618: 'Object.FindFirstObjectByType<T>()' is obsolete: 'FindFirstObjectByType has been deprecated because it relies on instance ID ordering. Use FindAnyObjectByType instead, which does not depend on ordering.'
+Assets\Sidney\Editor\SidneyHousing.cs(219,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(219,20): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(230,82): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(230,20): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyNpcAnimation.cs(97,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyWardrobe.cs(345,67): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyWardrobe.cs(345,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,58): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(257,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(268,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,60): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(278,23): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,66): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(288,30): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,85): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyMeshyExpansion.cs(323,21): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyScenePolish.cs(150,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyScenePolish.cs(150,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(582,98): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(582,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(588,97): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(588,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(589,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(589,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(590,107): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(590,36): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(593,101): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(593,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(597,100): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(597,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(604,108): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(604,38): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyHousing.cs(605,99): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyHousing.cs(605,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(717,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(717,28): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyTownEnvironment.cs(729,96): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyTownEnvironment.cs(729,31): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyPolish.cs(1937,115): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyPolish.cs(1937,32): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,111): warning CS0618: 'FindObjectsSortMode' is obsolete: 'FindObjectsSortMode has been deprecated. Use the FindObjectsByType overloads that do not take a FindObjectsSortMode parameter.'
+Assets\Sidney\Editor\SidneyStorefrontPolish.cs(35,35): warning CS0618: 'Object.FindObjectsByType<T>(FindObjectsInactive, FindObjectsSortMode)' is obsolete: 'FindObjectsByType with FindObjectsSortMode parameter has been deprecated. Use FindObjectsByType<T>() or FindObjectsByType<T>(FindObjectsInactive) instead. InstanceID will be replaced in the future with EntityId and previous sort order cannot be maintained.'
+Total cache size 15302456
+Total cache size after purge 15302456, took 00:00:00.0783655
+AssetDatabase: script compilation time: 10.588670s
+Begin MonoManager ReloadAssembly
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.790 seconds
+Domain Reload Profiling: 1791ms
+	BeginReloadAssembly (463ms)
+		DisableScriptedObjects (44ms)
+		CreateAndSetChildDomain (70ms)
+	RebuildCommonClasses (15ms)
+	RebuildNativeTypeToScriptingClass (28ms)
+	initialDomainReloadingComplete (88ms)
+	LoadAllAssembliesAndSetupDomain (405ms)
+		LoadAssemblies (412ms)
+		TypeCache.Refresh (26ms)
+			TypeCache.ScanAssembly (19ms)
+		AnalyzeDomain (14ms)
+			BuildScriptInfoCaches (9ms)
+	FinalizeReload (792ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (181ms)
+			ProcessInitializeOnLoadAttributes (125ms)
+			ProcessInitializeOnLoadMethodAttributes (70ms)
+			AfterProcessingInitializeOnLoad (7ms)
+		AwakeInstancesAfterBackupRestoration (49ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: 011a9fd834b47b24298412ff03cbd40b - Path: Assets/Sidney/Town/Generated/Cut/Buildings_0_0_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 011a9fd834b47b24298412ff03cbd40b' -> (Import Result ID: 'fdf810ab68317bdac98d9577cd930048') in 0.072 seconds [static dependencies only]. Details - ImportResultOutputID=fa7ff62305c6755e66b45025d7d47da4 DependenciesID=9f2ce5d9ad76ed80d56b89526fd0f074 StaticDependenciesID=ba115fceb218bf6b9524a253a1663e4f 
+Importing 'GUID: 21d2d75ebd05edc4c8054fe02a5ce8d1 - Path: Assets/Sidney/Town/Generated/Polish/23_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 21d2d75ebd05edc4c8054fe02a5ce8d1' -> (Import Result ID: '28b0b7d0118dea1a53ad298ed37aee5d') in 0.024 seconds [static dependencies only]. Details - ImportResultOutputID=3636150e14523cef3b33858af9734d9a DependenciesID=efb942410634d3cf8376d7a55cd9e067 StaticDependenciesID=93eca8c5df0532c86bbd06c3187d4ca8 
+Importing 'GUID: 23be4ba79510c7d46a8899ef5df73476 - Path: Assets/Sidney/Town/Generated/Polish/21_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 23be4ba79510c7d46a8899ef5df73476' -> (Import Result ID: '855a93c4b8b0c5c4283dfc7ffbc9e977') in 0.022 seconds [static dependencies only]. Details - ImportResultOutputID=1c1427852ae98a3ea43930c2d290bab8 DependenciesID=4145c78d5df3a0d297785416e74148c9 StaticDependenciesID=0000793f676f3c2f9b4e3a6d2ac0ec4a 
+Importing 'GUID: 85a89f808be094e4b863afe53bbdb2c9 - Path: Assets/Sidney/Town/Generated/Polish/17_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 85a89f808be094e4b863afe53bbdb2c9' -> (Import Result ID: '8fbfc374f27e67899ffb15dbc495fdb0') in 0.024 seconds [static dependencies only]. Details - ImportResultOutputID=b174be29f766f66f2820194df6987fbf DependenciesID=bae351e8ff40a8f89a54a3047f18ba29 StaticDependenciesID=bc4dcb3e4c318b8180f2216a31ba0b16 
+Importing 'GUID: c76e003766f249144b034b39de539894 - Path: Assets/Sidney/Town/Generated/Cut/Buildings_-1_1_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: c76e003766f249144b034b39de539894' -> (Import Result ID: 'ec7e55ae63b8e1851ed7bfdb51f3fe97') in 0.021 seconds [static dependencies only]. Details - ImportResultOutputID=d43fae140ecf926be95ee2982a1032ab DependenciesID=8ca9a621e839cd2693bba10837763fea StaticDependenciesID=1cac52eca1dd147884f1b0e37184694e 
+Importing 'GUID: 7ed24bfd988218e4a95b41bafbb3105d - Path: Assets/Sidney/Town/Generated/Polish/19_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7ed24bfd988218e4a95b41bafbb3105d' -> (Import Result ID: '9a10b419db652f79296abbd7596a9c86') in 0.032 seconds [static dependencies only]. Details - ImportResultOutputID=2afd5d15f3f9cf248f8c6d64234ea3ea DependenciesID=2756341a983daf4ccd7928b3a6902666 StaticDependenciesID=755d95ed9dae817aff7ae54dcf3ac8eb 
+
+Asset Pipeline Refresh (id=e6ad9768a8f51dc499f0fa2f156bd62e): Total: 13.719 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=6 (actual=6, local cache=0, cache server=0)
+		Asset DB Process Time: managed=2 ms, native=1861 ms
+		Asset DB Callback time: managed=157 ms, native=31 ms
+		Scripting: domain reloads=1, domain reload time=1056 ms, compile time=10593 ms, other=16 ms
+		Project Asset Count: scripts=261, non-scripts=3128
+		Asset File Changes: new=0, changed=7, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 33.251ms
+	ApplyChangesToAssetFolders: 0.992ms
+	Scan: 494.918ms
+	Collect global state as custom dependencies: 13.044ms
+	OnSourceAssetsModified: 0.957ms
+	CategorizeScriptCompilationAssets: 3.007ms
+	ProcessAssetsWithTransientArtifactChanges: 19.262ms
+	CategorizeAssets: 30.097ms
+	CompileScripts: 10592.785ms
+	ImportOutOfDateAssets: 1016.279ms (793.301ms without children)
+		ImportManagerImport: 202.116ms (3.209ms without children)
+			UpdateCategorizedAssets: 0.085ms
+		UnloadImportedAssets: 0.116ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.510ms
+		ImportSchedulerStart: 20.225ms
+	PostProcessAllAssets: 158.564ms
+		VCAutoAddAssetPostprocess 1.259ms
+		PostProcessCallbackCreateDeferredMaterials 0.085ms
+		MonoPostProcessAllAssets: 156.339ms
+			AssetPostprocessor.OnPostprocessAllAssets 66.222ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 33.570ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 13.248ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 10.204ms
+			AssetChangedListener.OnPostprocessAllAssets 3.689ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.999ms
+			SyncVS.PostprocessSyncProject 1.961ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.303ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.126ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.852ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.822ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.676ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.514ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.503ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.458ms
+			AssetEvents.OnPostprocessAllAssets 0.437ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.312ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.280ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.277ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.214ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.201ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.190ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.144ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.126ms
+	PostAssetChangesProfiler: 0.645ms
+	UnloadStreamsBegin: 2.775ms
+	PersistCurrentRevisions: 1.426ms
+	GenerateScriptTypeHashes: 0.150ms
+	GenerateScriptTypeSerializationHashes: 0.154ms
+	Untracked: 1314.984ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.20 seconds
+Scanning for USB devices : 22.612ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 49 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 684 unused Assets / (9.3 MB). Loaded Objects now: 1394.
+Memory consumption went from 241.6 MB to 232.3 MB.
+Total: 12.649800 ms (FindLiveObjects: 0.226400 ms CreateObjectMapping: 0.028600 ms MarkObjects: 7.489000 ms  DeleteObjects: 4.749500 ms)
+
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Worker ready: AssetImportWorkerHW0 0
+Unloading 169 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            2158.037 ms
+	Integration:            51780.805 ms
+	Integration of assets:  399.123 ms
+	Thread Wait Time:       -0.773 ms
+	Total Operation Time:   54337.191 ms
+Unloading 242 unused Assets / (99.0 KB). Loaded Objects now: 82352.
+Memory consumption went from 1.05 GB to 1.05 GB.
+Total: 74.906400 ms (FindLiveObjects: 8.971700 ms CreateObjectMapping: 2.114500 ms MarkObjects: 61.987300 ms  DeleteObjects: 0.864800 ms)
+
+Importing 'GUID: 2b07994658e18254cbd8f5afede951e9 - Path: Assets/Sidney/Town/Generated/GeometryFix/cozy_apartment_1_kitnoshard.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2b07994658e18254cbd8f5afede951e9' -> (Import Result ID: '0888a826d4b2fbecd11b0227a2b1cb5a') in 0.036 seconds [static dependencies only]. Details - ImportResultOutputID=0d5fa6fba67fc2d5989f60607b4c33ea DependenciesID=c9bf46a932ce8df0b1869655c742cd0c StaticDependenciesID=3d6282661ac7767348e1d56a6bb3eb4e 
+
+Asset Pipeline Refresh (id=e64db4cf42ae63641bc5ceed19b22620): Total: 1.636 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=1 (actual=1, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=1488 ms
+		Asset DB Callback time: managed=37 ms, native=110 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=261, non-scripts=3129
+		Asset File Changes: new=1, changed=1, moved=0, deleted=0
+		Scan Filter Count: 6
+	ApplyChangesToAssetFolders: 0.140ms
+	Scan: 596.930ms
+	Collect global state as custom dependencies: 38.498ms
+	OnSourceAssetsModified: 1.529ms
+	CategorizeAssets: 9.246ms
+	ImportOutOfDateAssets: 789.965ms (0.539ms without children)
+		ImportManagerImport: 786.737ms (0.377ms without children)
+		ReloadNativeAssets: 1.481ms
+		UnloadImportedAssets: 0.224ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.492ms
+		ImportSchedulerStart: 0.474ms
+	PostProcessAllAssets: 34.333ms
+		MonoPostProcessAllAssets: 34.189ms
+			AssetPostprocessor.OnPostprocessAllAssets 33.822ms
+	PostAssetChangesProfiler: 111.651ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.189ms
+	UnloadStreamsBegin: 7.614ms
+	PersistCurrentRevisions: 0.205ms
+	Untracked: 18.642ms
+
+Importing 'GUID: 23be4ba79510c7d46a8899ef5df73476 - Path: Assets/Sidney/Town/Generated/Polish/21_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 23be4ba79510c7d46a8899ef5df73476' -> (Import Result ID: '197bb5dbc51806c48aef500c0e126f35') in 0.013 seconds [static dependencies only]. Details - ImportResultOutputID=1c1427852ae98a3ea43930c2d290bab8 DependenciesID=267c6a33618ac2acd0baa88d59434e5b StaticDependenciesID=e1d79a962e05b20d1b2f725800834d7d 
+Importing 'GUID: 85a89f808be094e4b863afe53bbdb2c9 - Path: Assets/Sidney/Town/Generated/Polish/17_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 85a89f808be094e4b863afe53bbdb2c9' -> (Import Result ID: 'dc893240412015b3bf090cb281e49cff') in 0.022 seconds [static dependencies only]. Details - ImportResultOutputID=b174be29f766f66f2820194df6987fbf DependenciesID=4e3929a1a0671e725a8f7e1b62414a98 StaticDependenciesID=219f933cd3829d446268370ec67d3f08 
+Importing 'GUID: c633436e4b45142479114c212f82bd74 - Path: Assets/Sidney/Town/Generated/Cut/Buildings_-3_-2_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: c633436e4b45142479114c212f82bd74' -> (Import Result ID: '3c3bb4fb4afcfd612cf6f214377f63f1') in 0.018 seconds [static dependencies only]. Details - ImportResultOutputID=79505872f76cf6edba7b3a22896767d5 DependenciesID=b475d22e950ce8d17617e99770c86265 StaticDependenciesID=6f438f7b4d8da5ab28b567c01552f07f 
+Importing 'GUID: c7228997cf46c7844af11c9a6bfee592 - Path: Assets/Sidney/Town/Generated/Cut/Buildings_-3_0_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: c7228997cf46c7844af11c9a6bfee592' -> (Import Result ID: '2bc11bd79710363cfc2fda469103db38') in 0.021 seconds [static dependencies only]. Details - ImportResultOutputID=6b68f360a12bb92110d6775c39d2250d DependenciesID=a51a011181314d00e4f9a11a5b886f1b StaticDependenciesID=66cd7ad993a953d48f9c71b66cd25cb5 
+Importing 'GUID: 18393f95de3f2e14588a2298fb10fdf9 - Path: Assets/Sidney/Town/Generated/Cut/Buildings_-4_1_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 18393f95de3f2e14588a2298fb10fdf9' -> (Import Result ID: '03260d8b0bb14954c29d5c48aefcb2b1') in 0.011 seconds [static dependencies only]. Details - ImportResultOutputID=b4d31ce1546462f57d91a084570c5eb7 DependenciesID=601d2d1fafd80236e61601ca1f3ca400 StaticDependenciesID=7b85b333b61ae67f87e67ea7e9267876 
+Importing 'GUID: aa790b2300d492b41b9177f000e3f5fb - Path: Assets/Sidney/Town/Generated/Cut/Buildings_-3_1_cut.asset' with importer (NativeFormatImporter)
+Imported 'GUID: aa790b2300d492b41b9177f000e3f5fb' -> (Import Result ID: '9b53e583cd2fc809859b998b6b067b67') in 0.017 seconds [static dependencies only]. Details - ImportResultOutputID=151e1bfec5b8a6985e11bbbeae4a7426 DependenciesID=56f44943f0e1685df4ebbb3d3eec997a StaticDependenciesID=8cea9f97c5700d6a896ca4be0db7199b 
+Importing 'GUID: 7ed24bfd988218e4a95b41bafbb3105d - Path: Assets/Sidney/Town/Generated/Polish/19_StorefrontSource.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7ed24bfd988218e4a95b41bafbb3105d' -> (Import Result ID: '6e864079414ffd13a776a256f1830c21') in 0.016 seconds [static dependencies only]. Details - ImportResultOutputID=2afd5d15f3f9cf248f8c6d64234ea3ea DependenciesID=a3f7467b3b57c06804423a2ff09fdfba StaticDependenciesID=6a31f4517573f8b0aff33c0409819578 
+
+Asset Pipeline Refresh (id=74c2232ac4870724d9c813ab1dcb2673): Total: 2.193 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=7 (actual=7, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2108 ms
+		Asset DB Callback time: managed=0 ms, native=83 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=261, non-scripts=3129
+		Asset File Changes: new=0, changed=7, moved=0, deleted=0
+		Scan Filter Count: 13
+	Scan: 50.411ms
+	Collect global state as custom dependencies: 0.477ms
+	OnSourceAssetsModified: 0.153ms
+	CategorizeAssets: 2.913ms
+	ImportOutOfDateAssets: 2001.664ms (0.292ms without children)
+		ImportManagerImport: 1999.487ms (0.657ms without children)
+			UpdateCategorizedAssets: 0.105ms
+		ReloadNativeAssets: 0.951ms
+		UnloadImportedAssets: 0.265ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.384ms
+		ImportSchedulerStart: 0.275ms
+	PostProcessAllAssets: 1.266ms
+		MonoPostProcessAllAssets: 0.764ms
+			AssetChangedListener.OnPostprocessAllAssets 0.254ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.140ms
+	PostAssetChangesProfiler: 82.999ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.390ms
+	PersistCurrentRevisions: 0.324ms
+	Untracked: 52.490ms
+
+Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: '33385cc719bfca8a1c2050c0ce61b7df') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=c65a1e3fd3f16e9151b30e63bf19c856 StaticDependenciesID=d4e7d1feda13b85cc4ffa30ad7526ce0 
+Asset Pipeline Refresh (id=6e6eea6b50577d24292f422a99c010dd): Total: 0.165 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_GEOM restore: removed Repaired stairs v1 marker so a tighter pass can run
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM restore: retargeted 0 MeshFilters off GeometryFix nowaterdiag copies
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_0_0 mesh=Buildings_0_0_cut readable=True verts=49890 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_0_0_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-1_0 mesh=17_StorefrontSource readable=True verts=37649 skip=True path=Assets/Sidney/Town/Generated/Polish/17_StorefrontSource.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-1_1 mesh=Buildings_-1_1_cut readable=True verts=23618 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-1_1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-1_-1 mesh=19_StorefrontSource readable=True verts=50450 skip=True path=Assets/Sidney/Town/Generated/Polish/19_StorefrontSource.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-1_-2 mesh=Buildings_-1_-2_cut_gate readable=True verts=30198 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-1_-2_cut_gate.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-2_0 mesh=21_StorefrontSource readable=True verts=37959 skip=True path=Assets/Sidney/Town/Generated/Polish/21_StorefrontSource.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-2_1 mesh=Buildings_-2_1_cut readable=True verts=27602 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-2_1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-2_-1 mesh=23_StorefrontSource readable=True verts=39896 skip=True path=Assets/Sidney/Town/Generated/Polish/23_StorefrontSource.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-2_-2 mesh=Buildings_-2_-2_cut_gate readable=True verts=21246 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-2_-2_cut_gate.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-3_0 mesh=Buildings_-3_0_cut readable=True verts=43089 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_0_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-3_1 mesh=Buildings_-3_1_cut readable=True verts=23350 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-3_-1 mesh=Buildings_-3_-1_cut readable=True verts=40542 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-3_-2 mesh=Buildings_-3_-2_cut readable=True verts=23292 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-3_-2_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-4_0 mesh=Buildings_-4_0_cut readable=True verts=2848 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_0_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-4_1 mesh=Buildings_-4_1_cut readable=True verts=4418 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-4_-1 mesh=Buildings_-4_-1_cut readable=True verts=4566 skip=False path=Assets/Sidney/Town/Generated/Cut/Buildings_-4_-1_cut.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM buildings mf=Buildings_-4_-2 mesh=Buildings_-4_-2_cut_gate readable=True verts=5968 skip=True path=Assets/Sidney/Town/Generated/HousingGates/Buildings_-4_-2_cut_gate.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_0_0 roofTris=24 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-110.0, 6.1, 103.6) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-110.0, 6.1, 103.6) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-113.6, 6.2, 103.7) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-113.6, 6.2, 103.7) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-110.0, 6.2, 103.8) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_0 mid=(-110.0, 6.2, 103.8) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-1_0 roofTris=76 drop=6
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-1_1 roofTris=50 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_-1 mid=(-82.3, 11.9, -12.1) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_-1 mid=(-82.3, 12.0, -12.1) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_-1 mid=(-82.3, 11.9, -30.9) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-1_-1 mid=(-82.3, 12.0, -30.9) hiY=12.0 spanY=0.1 L=0.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-1_-1 roofTris=32 drop=4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-2_0 mid=(-183.9, 6.7, 107.3) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-2_0 mid=(-183.9, 6.7, 107.3) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-2_0 mid=(-179.7, 6.7, 107.2) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-2_0 mid=(-179.7, 6.7, 107.2) hiY=6.7 spanY=0.1 L=12.3 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-2_0 roofTris=24 drop=4
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-2_1 roofTris=50 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-2_-1 roofTris=24 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-271.7, 6.4, 105.0) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-271.7, 6.4, 105.0) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-268.3, 6.4, 104.9) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-268.3, 6.4, 104.9) hiY=6.5 spanY=0.1 L=10.0 area=1.5 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-250.0, 6.1, 104.8) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-250.0, 6.1, 104.8) hiY=6.1 spanY=0.0 L=10.9 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-253.6, 6.1, 104.9) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-253.6, 6.1, 104.9) hiY=6.2 spanY=0.1 L=10.9 area=1.7 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-250.0, 6.2, 105.0) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_0 mid=(-250.0, 6.2, 105.0) hiY=6.2 spanY=0.1 L=10.9 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-3_0 roofTris=30 drop=10
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_1 mid=(-253.6, 6.3, 133.7) hiY=6.4 spanY=0.1 L=10.7 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_1 mid=(-253.6, 6.3, 133.7) hiY=6.4 spanY=0.1 L=10.7 area=1.6 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-3_1 roofTris=42 drop=2
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-3_-1 roofTris=12 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.7) hiY=6.5 spanY=0.0 L=12.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.7) hiY=6.5 spanY=0.0 L=12.2 area=0.0 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-249.8, 6.5, -186.8) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-249.8, 6.5, -186.8) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.9) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-3_-2 mid=(-253.8, 6.5, -186.9) hiY=6.6 spanY=0.1 L=12.2 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-3_-2 roofTris=42 drop=6
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-4_0 roofTris=2 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-360.1, 6.4, 186.7) hiY=6.4 spanY=0.0 L=12.4 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-360.1, 6.4, 186.7) hiY=6.4 spanY=0.0 L=12.4 area=0.1 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-364.2, 6.4, 186.8) hiY=6.5 spanY=0.1 L=12.4 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-364.2, 6.4, 186.8) hiY=6.5 spanY=0.1 L=12.4 area=1.9 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-360.1, 6.5, 186.9) hiY=6.5 spanY=0.1 L=12.4 area=1.8 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof drop Buildings_-4_1 mid=(-360.1, 6.5, 186.9) hiY=6.5 spanY=0.1 L=12.4 area=1.8 roof=True inside=False giant=False needle=False
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-4_1 roofTris=10 drop=6
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: Buildings_-4_-1 roofTris=0 drop=0
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM roof shards: dropped 38 leftover roof triangles in 7 Buildings_ meshes
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shop_0 pos=(-108.5, 0.2, -12.5) rend=(-113.5, 0.2, -27.4)..(-103.5, 12.3, -10.7) box=(-112.5, 0.2, -26.0)..(-104.5, 6.9, -13.2)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_apartment_1 pos=(-64.8, 0.2, -12.5) rend=(-77.5, 0.1, -37.3)..(-52.5, 20.4, -9.8) box=(-75.9, 0.2, -33.2)..(-53.7, 11.8, -13.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shop_10 pos=(-82.3, 0.2, 12.5) rend=(-86.8, 0.2, 10.7)..(-77.8, 12.7, 27.4) box=(-85.7, 0.2, 13.2)..(-78.9, 7.5, 26.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_apartment_0 pos=(-66.8, 0.2, 12.5) rend=(-77.8, 0.1, 9.7)..(-56.7, 17.4, 37.3) box=(-76.1, 0.2, 13.1)..(-57.5, 10.1, 33.8)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shoprow_4 pos=(-49.8, 0.2, 12.5) rend=(-55.8, 0.2, 10.7)..(-43.8, 17.2, 29.8) box=(-54.7, 0.2, 13.2)..(-44.9, 9.9, 28.3)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shoprow_2 pos=(-39.2, 0.2, 12.5) rend=(-43.8, 0.2, 10.7)..(-34.5, 14.4, 28.5) box=(-42.8, 0.2, 13.2)..(-35.5, 7.8, 27.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shop_4 pos=(-103.1, 0.2, -49.8) rend=(-113.7, 0.2, -55.6)..(-101.6, 11.7, -43.9) box=(-112.5, 0.2, -54.4)..(-103.7, 4.3, -45.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit near market cozy_shop_3 pos=(-86.4, 0.2, -52.8) rend=(-87.9, 0.2, -58.6)..(-73.8, 12.6, -46.9) box=(-85.8, 0.2, -57.4)..(-75.0, 4.3, -48.1)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=21.2 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit spike cozy_apartment_1/cozy_apartment_1 mat=M_RoofFlat hiY=16.3 L=23.1 cut=15.8
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit roofs: 12 spike triangles out of cozy_apartment_1/cozy_apartment_1
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM kit roofs: dropped 12 spike triangles in 1 kit meshes
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM marina approach: already applied
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM marina sheet: already applied
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM stairs: 0 flights snapped (0 vertices)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shoreline: already applied
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 01-market-gable
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 02-market-up
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 01b-market-street
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 03-marina-approach
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 04-shore-south
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 05-promenade
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 06-beach-cutoff
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 07-user-white
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+SIDNEY_GEOM shot 08-stairs-wall
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyGeometryFix:Apply () (at Assets/Sidney/Editor/SidneyGeometryFix.cs:57)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:GeometryBugs () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:62)
+
+(Filename: Assets/Sidney/Editor/SidneyGeometryFix.cs Line: 57)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0
