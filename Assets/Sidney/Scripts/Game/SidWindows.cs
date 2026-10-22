@@ -152,7 +152,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             if (!s.Flag("read_letter"))
             {
-                Letter("A letter for you", "Dear " + SidSave.Settings.playerName + ",\n\nWelcome to Sidney-by-the-Sea! The cottage on Bevan has been waiting for someone to love it again, and I'm so glad it's you.\n\nCome and find me by the bandshell in Beacon Park when you've unpacked — it's at the bottom of Beacon Avenue, past the roundabout. I'll introduce you to everyone.\n\nThe kettle's always on,\nNora Whitfield\n\nP.S. The Noticeboard by the wharf is where we post odd jobs. I hear you're handy with a needle...", "Nora", () => { s.SetFlag("read_letter"); SidHUD.I.Toast("New goal: find Nora in Beacon Park", SidUI.Coral); });
+                Letter("A letter for you", "Dear " + SidSave.Settings.playerName + ",\n\nWelcome to Sidney-by-the-Sea, and welcome home! A new house is a fresh start, and I'm so glad you chose our little town for yours.\n\nCome and find me by the bandshell in Beacon Park when you've unpacked — it's at the bottom of Beacon Avenue, past the roundabout. I'll introduce you to everyone.\n\nThe kettle's always on,\nNora Whitfield\n\nP.S. The Noticeboard by the wharf is where we post odd jobs. I hear you're handy with a needle...", "Nora", () => { s.SetFlag("read_letter"); SidHUD.I.Toast("New goal: find Nora in Beacon Park", SidUI.Coral); });
                 return;
             }
             if (s.Friend("bea").Hearts >= 8 && !s.Flag("bea_letter"))
@@ -247,7 +247,7 @@ namespace SidneyHarbor.Game
                 if (!s.Spend(price)) { SidHUD.I.Toast("Not enough coins", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return; }
                 s.Add(sel.id, 1); SidAudio.Play("coin", 0.6f);
                 if (sel.id.StartsWith("fabric") || sel.id == "thread") { if (s.Count("thread") > 0 && s.inventory.Count(i => i.id.StartsWith("fabric")) > 0) s.SetFlag("bought_fabric"); }
-                if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your cottage. Press H at home to decorate!", SidUI.Sage, 5);
+                if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);
                 else SidHUD.I.Toast("Bought " + sel.name, SidUI.Sage, 2.5f);
                 if (keeper) s.Friend(keeper.person.id).points += 2;
                 var sub = stack.Peek().GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Subtitle"); if (sub) sub.text = (keeper ? keeper.person.first + " · " : "") + "You have " + s.coins + " coins";

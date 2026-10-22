@@ -1,0 +1,5 @@
+SidneyHousing.AddVacantPlot P8 2026-10-21 14:10
+  P8 12 Bevan Avenue: OK ground 0.15 (±0.09), houses primrose/sagebrook/rosehip
+  P8 12 Bevan Avenue: garden gate 2.6 m wide cut in 1 chunk meshes (8 triangles), 0 fence boxes split; low white boundary installed separately
+  P8 interior at y -46 (frame yaw 180), 16 wall and 4 ceiling renderers
+added P8; 142 plots installed

@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
 
         static readonly (string id, Color c, string blurb)[] Info =
         {
-            ("home", SidUI.Hex("#E8907A"), "Your cottage on Bevan Avenue"),
+            ("home", SidUI.Hex("#E8907A"), "The corner lot and the community garden"),
             ("beacon", SidUI.Hex("#6FAE8C"), "Bakery, market, sewing and furniture shops"),
             ("plaza", SidUI.Hex("#E2B04A"), "The roundabout, noticeboard and the wharf"),
             ("park", SidUI.Hex("#7FB8E0"), "Lawns, flowers and the bandshell"),

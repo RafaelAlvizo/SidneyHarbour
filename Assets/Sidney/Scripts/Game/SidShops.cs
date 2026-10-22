@@ -23,14 +23,14 @@ namespace SidneyHarbor.Game
                     break;
                 case "realestate":
                     SidWindows.Confirm("Harbour Homes Realty",
-                        "\"Welcome in! This week's listings: a seaside cottage on Bevan Avenue, a loft above Beacon Avenue with a roof garden, " +
+                        "\"Welcome in! This week's listings: a big corner lot on Bevan Avenue, a loft above Beacon Avenue with a roof garden, " +
                         "and a little blue boathouse at the marina. Bigger homes and renovations are coming to Sidney soon. Take a brochure?\"",
                         "Take a brochure", () => { SidAudio.Play("pickup", 0.5f); SidHUD.I?.Toast("You took a glossy brochure. Dream big!", SidUI.Sage, 3); });
                     break;
                 case "dealership":
                     SidWindows.Confirm("Saanich Motors",
                         "\"Have a look around! The mint coupé and the butter-yellow wagon just came in. " +
-                        "Your own car is parked by your cottage, and a test drive of the new models is coming soon.\"",
+                        "Your own car is parked on Bevan Avenue, and a test drive of the new models is coming soon.\"",
                         "Grab a keyring", () => { SidAudio.Play("pickup", 0.5f); SidHUD.I?.Toast("A little Saanich Motors keyring. Cute!", SidUI.Sage, 3); });
                     break;
             }

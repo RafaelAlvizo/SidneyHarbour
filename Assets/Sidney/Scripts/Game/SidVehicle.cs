@@ -49,7 +49,7 @@ namespace SidneyHarbor.Game
             SnapToGround(true);
         }
 
-        /// <summary>Back in its spot outside your cottage (new session, each morning).</summary>
+        /// <summary>Back in its spot on Bevan Avenue (new session, each morning).</summary>
         public void ParkAtHome()
         {
             if (Driving == this || !SidCozyData.Load()) return;

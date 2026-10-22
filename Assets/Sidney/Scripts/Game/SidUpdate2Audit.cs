@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             yield return Section("housing", Housing());
             yield return Section("decorating", Decorating());
             yield return Section("save and reload", Reload());
-            yield return Section("cottage decorating", Cottage());
+            if (world.HasCottage) yield return Section("cottage decorating", Cottage());       // (retired: its lot is plot P8)
             yield return Section("weather", Weather());
             yield return Section("npc animation", Npcs());
             yield return Section("wardrobe", Wardrobe());

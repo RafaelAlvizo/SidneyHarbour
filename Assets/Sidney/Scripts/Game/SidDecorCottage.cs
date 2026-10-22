@@ -25,7 +25,8 @@ namespace SidneyHarbor.Game
         static SidHomeContext ctx;
         static readonly List<string> wallIds = new List<string>();
 
-        static bool Load()
+        /// <summary>Read Resources/sidney_cottage.json once (fills <see cref="Starters"/>).</summary>
+        public static bool Load()
         {
             if (loaded) return data != null;
             loaded = true;

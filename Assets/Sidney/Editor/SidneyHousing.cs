@@ -107,7 +107,9 @@ namespace SidneyHarbor.EditorTools
             }
             // Authored properties already have their own perimeter. Only the original vacant
             // lawns need a new boundary; an inset second fence would cut through retained gardens.
-            foreach (var plot in plots.Where(p => !p.existingHouse)) WhiteFence(root, plot);
+            // ("fence": false marks a vacant lot that already has the town's own boundary, like P8)
+            var unfenced = new HashSet<string>(data.L("plots").Cast<Dictionary<string, object>>().Where(pd => !pd.B("fence", true)).Select(pd => pd.S("id")));
+            foreach (var plot in plots.Where(p => !p.existingHouse && !unfenced.Contains(p.id))) WhiteFence(root, plot);
             var backdrops = residential.Where(go => !plots.Any(p => p.existingHouse == go) && !NamedResidence(go)).ToList();
             foreach (var go in plots.Where(p => p.existingHouse).Select(p => p.existingHouse).Concat(backdrops))
             {
@@ -135,6 +137,81 @@ namespace SidneyHarbor.EditorTools
             File.WriteAllLines(ReportDir + "/housing-install.txt", Report);
             File.WriteAllLines(ReportDir + "/housing-inspect.txt", Shots);
             foreach (var l in Report) Debug.Log("SIDNEY_HOUSING " + l);
+        }
+
+        /// <summary>Add (or rebuild) one vacant lot of Resources/sidney_plots.json in the saved scene without touching
+        /// the other plots: the same checks, garden gate, interior and white fence ("fence": false skips it) as Install, with the interior made
+        /// from the template meshes an earlier install already generated.  The caller opens and saves the scene.</summary>
+        public static SidHousePlot AddVacantPlot(string id)
+        {
+            Report.Clear(); Shots.Clear();
+            Report.Add("SidneyHousing.AddVacantPlot " + id + " " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            var data = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText(PlotsPath));
+            var pd = data.L("plots").Cast<Dictionary<string, object>>().FirstOrDefault(p => p.S("id") == id);
+            if (pd == null) throw new Exception("SidneyHousing: no plot '" + id + "' in " + PlotsPath);
+            var housing = Object.FindAnyObjectByType<SidHousing>(); var root = GameObject.Find(RootName);
+            if (!housing || !root || housing.types.Count == 0) throw new Exception("SidneyHousing: install housing before adding a plot.");
+            var old = housing.plots.FirstOrDefault(p => p.id == id);
+            if (old != null) { if (old.room) Object.DestroyImmediate(old.room.gameObject); housing.plots.Remove(old); }
+            var oldFence = root.transform.Find("White garden fence " + id); if (oldFence) Object.DestroyImmediate(oldFence.gameObject);
+            toy = housing.toy;
+            var source = housing.plots.FirstOrDefault(p => !p.existingHouse && p.frame);
+            if (source == null) throw new Exception("SidneyHousing: no installed interior to copy the template from.");
+            var template = TemplateFrom(source.frame);
+            Physics.SyncTransforms();
+            var plot = new SidHousePlot
+            {
+                id = pd.S("id"), label = pd.S("label"), street = pd.S("street"), blurb = pd.S("blurb"),
+                center = SidneyJson.ToV2(pd.L("center")), size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw"),
+            };
+            var world = new Surroundings();
+            bool ok = CheckPlot(plot, housing.types, world);
+            float y = float.NaN;
+            if (ok)
+            {
+                CutGate(plot, housing.types);
+                y = RoomY(plot, world.rooms, housing.plots.Where(p => p.room).Select(p => RoomVolume(p, p.room.transform.position.y)).ToList());
+                if (float.IsNaN(y)) Report.Add("  " + plot.id + " DROPPED: no free height for its interior between -38 and -58");
+            }
+            Directory.CreateDirectory(ReportDir);
+            if (!ok || float.IsNaN(y))
+            {
+                File.WriteAllLines(ReportDir + "/housing-add-" + id + ".txt", Report);
+                throw new Exception("SidneyHousing: plot " + id + " did not pass validation (see " + ReportDir + "/housing-add-" + id + ".txt)");
+            }
+            BuildInterior(root.transform, plot, y, template);
+            if (pd.B("fence", true)) WhiteFence(root.transform, plot);
+            else
+            {
+                string fenceAsset = GenDir + "/Fence_" + id + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(fenceAsset)) AssetDatabase.DeleteAsset(fenceAsset);
+            }
+            housing.plots.Add(plot);
+            EditorUtility.SetDirty(housing);
+            Report.Add("added " + plot.id + "; " + housing.plots.Count + " plots installed");
+            File.WriteAllLines(ReportDir + "/housing-add-" + id + ".txt", Report);
+            foreach (var l in Report) Debug.Log("SIDNEY_HOUSING " + l);
+            return plot;
+        }
+
+        /// <summary>The template pieces as an installed interior holds them (the shared meshes under its frame).</summary>
+        static List<Piece> TemplateFrom(Transform frame)
+        {
+            var layout = frame.GetComponent<SidInteriorLayout>();
+            var pieces = new List<Piece>();
+            foreach (Transform c in frame)
+            {
+                var mf = c.GetComponent<MeshFilter>(); var mr = c.GetComponent<MeshRenderer>();
+                if (!mf || !mr || !mf.sharedMesh || !AssetDatabase.GetAssetPath(mf.sharedMesh).StartsWith(GenDir + "/", StringComparison.Ordinal)) continue;
+                int wall = layout ? layout.wallRenderers.IndexOf(mr) : -1;
+                pieces.Add(new Piece
+                {
+                    name = c.name, mesh = mf.sharedMesh, mat = mr.sharedMaterial, shadows = mr.shadowCastingMode == ShadowCastingMode.On,
+                    ceiling = layout && layout.ceilingRenderers.Contains(mr), wall = wall >= 0, inward = wall >= 0 ? layout.wallRendererInward[wall] : Vector3.zero,
+                });
+            }
+            if (pieces.Count == 0) throw new Exception("SidneyHousing: " + frame.parent.name + " holds no template meshes.");
+            return pieces;
         }
 
         static IEnumerable<GameObject> ResidentialHouses()
@@ -189,6 +266,72 @@ namespace SidneyHarbor.EditorTools
         {
             foreach (var go in changed) if (go) go.SetActive(true);
             Physics.SyncTransforms();
+        }
+
+        const string RemnantDir = "Assets/Sidney/Town/Generated/LotCleanup";
+        /// <summary>The merged Buildings_ chunks still hold the eaves and flat roof skins of the original houses the
+        /// Storybook and cozy models now cover.  While a new life hides a lot's house they hang in the air over the lawn
+        /// (and later cut through the house built there), so every triangle that lies wholly in the air over a lot and
+        /// inside the lot's own house is removed; with the house shown it was hidden by it anyway.  Idempotent.</summary>
+        public static int ClearFloatingRemnants(List<string> log)
+        {
+            var hs = Object.FindAnyObjectByType<SidHousing>();
+            var chunks = GameObject.Find("Sidney (town)")?.transform.Find("Town chunks");
+            if (!hs || !chunks) return 0;
+            var houses = hs.plots.Where(p => p.existingHouse).Select(p => (plot: p, box: MeshBounds(p.existingHouse))).ToList();
+            int total = 0;
+            foreach (var mf in chunks.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                if (!mf.name.StartsWith("Buildings_", StringComparison.Ordinal) || !mr || !mesh || !mesh.isReadable) continue;
+                var near = houses.Where(h => mr.bounds.Intersects(h.box)).ToList();
+                if (near.Count == 0) continue;
+                var v = mesh.vertices; var m = mf.transform.localToWorldMatrix;
+                var subs = new List<List<int>>(); int removed = 0;
+                for (int s = 0; s < mesh.subMeshCount; s++)
+                {
+                    var tri = mesh.GetTriangles(s); var keep = new List<int>(tri.Length);
+                    for (int t = 0; t < tri.Length; t += 3)
+                    {
+                        Vector3 a = m.MultiplyPoint3x4(v[tri[t]]), b = m.MultiplyPoint3x4(v[tri[t + 1]]), c = m.MultiplyPoint3x4(v[tri[t + 2]]);
+                        var mid = (a + b + c) / 3; float low = Mathf.Min(a.y, Mathf.Min(b.y, c.y));
+                        bool drop = near.Any(h => low >= h.plot.groundY + 1.2f && h.plot.Contains(mid, 0.5f)
+                            && mid.x > h.box.min.x - .75f && mid.x < h.box.max.x + .75f && mid.z > h.box.min.z - .75f && mid.z < h.box.max.z + .75f && mid.y < h.box.max.y);
+                        if (drop) { removed++; continue; }
+                        keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                    }
+                    subs.Add(keep);
+                }
+                if (removed == 0) continue;
+                string path = AssetDatabase.GetAssetPath(mesh);
+                var dst = path.StartsWith("Assets/Sidney/Town/Generated/", StringComparison.Ordinal) ? mesh : Object.Instantiate(mesh);
+                for (int s = 0; s < subs.Count; s++) dst.SetTriangles(subs[s], s);
+                if (dst != mesh)
+                {
+                    dst.name = mesh.name + "_lots";
+                    Directory.CreateDirectory(RemnantDir);
+                    string to = RemnantDir + "/" + mf.name + "_lots.asset";
+                    if (AssetDatabase.LoadAssetAtPath<Mesh>(to)) AssetDatabase.DeleteAsset(to);
+                    AssetDatabase.CreateAsset(dst, to);
+                }
+                else EditorUtility.SetDirty(dst);
+                foreach (var mc in mf.GetComponents<MeshCollider>()) if (mc.sharedMesh == mesh) { mc.sharedMesh = null; mc.sharedMesh = dst; }
+                mf.sharedMesh = dst;
+                total += removed;
+                log?.Add("floating remnants: " + removed + " triangles out of " + mf.name + " (" + string.Join(", ", near.Select(h => h.plot.id)) + ")");
+            }
+            Physics.SyncTransforms();
+            return total;
+        }
+        static Bounds MeshBounds(GameObject go)
+        {
+            var bounds = new Bounds(go.transform.position, Vector3.zero);
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh) continue; var b = mf.sharedMesh.bounds;
+                for (int k = 0; k < 8; k++) bounds.Encapsulate(mf.transform.TransformPoint(new Vector3((k & 1) == 0 ? b.min.x : b.max.x, (k & 2) == 0 ? b.min.y : b.max.y, (k & 4) == 0 ? b.min.z : b.max.z)));
+            }
+            return bounds;
         }
 
         static SidHousePlot ResidentialPlot(GameObject source)
@@ -449,7 +592,8 @@ namespace SidneyHarbor.EditorTools
                         if (it.transform.position.y > -5) points.Add((it.transform.position, it.kind + " " + it.label));
                 foreach (var v in Object.FindObjectsByType<SidVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (v.playerCar) points.Add((v.transform.position, "your car"));
                 var home = (SidneyTownBuilder.Layout ?? SidneyTownBuilder.LoadLayout())?.L("pois")?.Cast<Dictionary<string, object>>().FirstOrDefault(p => p.S("kind") == "home");
-                if (home != null) { points.Add((home.V3("center"), "your cottage")); points.Add((home.V3("pos"), "your cottage door")); }
+                // (the starter cottage was retired: SidneyCottageLot made its lot a plot)
+                if (home != null && GameObject.Find("Sidney_Home")) { points.Add((home.V3("center"), "your cottage")); points.Add((home.V3("pos"), "your cottage door")); }
                 foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
                 {
                     if (t.name != "Hazel's seaside cottage" && !t.name.StartsWith("cozy_")) continue;

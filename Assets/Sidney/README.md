@@ -1,7 +1,7 @@
 # Sidney Harbour — "A New Life in Sidney"
 
 A cozy third-person life game set in Sidney-by-the-Sea, British Columbia, for players
-who want a gentle, beautiful place to spend an evening: quilting, decorating a cottage,
+who want a gentle, beautiful place to spend an evening: quilting, decorating a home,
 gardening, fishing off the pier, helping at the bakery and getting to know the neighbours.
 
 ## October 2026 polish update
@@ -47,7 +47,7 @@ text/popups adapt to the larger-text setting.
 | Tab or M | phone & map |
 | J | journal |
 | I | bag |
-| H | decorate (when you're in the cottage) |
+| H | decorate (when you're in your home) |
 | 1 / 2 / 3 / 4 | wave / clap / dance / point |
 | 5 / 6 / 7 / 8 | cheer / bow / shrug / stretch |
 | B / G / X | actions menu / sit on the ground or stand / stop gesture |
@@ -76,7 +76,7 @@ Twelve townsfolk, most of them over 40. Each one has:
 
 ### Story
 "Settling In" takes you through the main chain:
-1. the letter in your mailbox
+1. choosing your home, then the letter in its mailbox
 2. meeting Nora
 3. the noticeboard
 4. your first quilt
@@ -100,7 +100,7 @@ Twelve townsfolk, most of them over 40. Each one has:
 * **Gardening:** plant, water, grow overnight, harvest.
 
 ### Home
-Your craftsman cottage on Bevan Avenue. It has a real interior and a dollhouse cut-away camera. The decorating mode lets you place, rotate, move and store about 37 pieces of furniture, with wall snapping.
+A new life starts without a house: explore the green lots and build the cottage you like on the one you choose. It becomes your only home, with a real interior and a dollhouse cut-away camera. The old starter cottage on Bevan Avenue is gone; its corner lot is one of the plots, and its garden beds are now the community garden. The decorating mode lets you place, rotate, move and store about 37 pieces of furniture, with wall snapping.
 
 ### UI
 * A cinematic title screen and a character creator (hairstyles, colours, skin tones).
