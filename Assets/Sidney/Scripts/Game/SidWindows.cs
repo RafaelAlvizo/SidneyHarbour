@@ -319,7 +319,7 @@ namespace SidneyHarbor.Game
         public static void Kitchen()
         {
             var s = SidSave.State;
-            var body = Open("Your Kitchen", 900, 560, "Cook something nice, or put the kettle on");
+            var body = Open("Your kitchen", 900, 560, "Cook something nice, or put the kettle on");
             var col = SidUI.VStack(body, 16); col.Fill();
             SidUI.Button(col, "Put the kettle on (a cup of tea)", () => { s.Add("tea", 1); SidAudio.Play("kettle", 0.6f); SidHUD.I.Toast("A fresh cup of tea. Lovely.", SidUI.Sage); CloseTop(); }, SidUI.Style.Secondary, 26, 0, 70);
             bool canPicnic = s.Count("bread") > 0 && (s.Count("lettuce") > 0 || s.Count("tomato") > 0);
@@ -358,7 +358,7 @@ namespace SidneyHarbor.Game
                 var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
                 v.padding = new RectOffset(26, 26, 20, 22); v.spacing = 10;
                 v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
-                SidUI.Label(card.transform, group.ToUpperInvariant(), 18, SidUI.Heavy, SidUI.SageDark);
+                SidUI.Label(card.transform, group, 18, SidUI.Heavy, SidUI.SageDark);
                 foreach (var b in entries) SidUI.KeyHint(card.transform, b.keys, b.action, 19);
             }
             var done = SidUI.Button(body, "Got it", CloseTop, SidUI.Style.Primary, 26, 240, 66);

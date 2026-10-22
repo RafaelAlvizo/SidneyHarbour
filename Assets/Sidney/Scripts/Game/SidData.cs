@@ -364,7 +364,7 @@ namespace SidneyHarbor.Game
             G("scone", "Blueberry scone", "Food", 4, "Rosa's famous scones.", new Color(0.85f, 0.68f, 0.45f));
             G("bread", "Sourdough loaf", "Food", 7, "Crusty, still warm.", new Color(0.8f, 0.6f, 0.35f));
             G("picnic", "Picnic basket", "Food", 0, "Sandwiches, scones and lemonade for a sunny afternoon.", new Color(0.75f, 0.6f, 0.4f), 30);
-            G("tea", "London fog", "Food", 5, "Earl grey latte with vanilla.", new Color(0.7f, 0.6f, 0.5f));
+            G("tea", "London fog", "Food", 5, "Earl Grey latte with vanilla.", new Color(0.7f, 0.6f, 0.5f));
             // fresh market produce
             G("apples", "Bag of apples", "Food", 6, "Crunchy Saanich apples.", new Color(0.86f, 0.3f, 0.28f));
             G("carrots", "Bunch of carrots", "Food", 4, "Sweet, with their green tops on.", new Color(0.95f, 0.55f, 0.2f));

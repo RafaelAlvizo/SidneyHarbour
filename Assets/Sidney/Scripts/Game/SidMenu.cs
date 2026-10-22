@@ -58,17 +58,17 @@ namespace SidneyHarbor.Game
             var ribbon = SidUI.Panel(r, SidUI.Hex("#FBEFD9"), SidUI.Pill, "Ribbon", true);
             var rr = ((RectTransform)ribbon.transform).At(new Vector2(0, 1), new Vector2(78, -360), new Vector2(580, 58));
             var edge = ribbon.gameObject.AddComponent<Outline>(); edge.effectColor = SidUI.Hex("#B98A60"); edge.effectDistance = new Vector2(2, -2);
-            var tag = SidUI.Label(rr, "a cozy life by the sea  ·  Sidney, British Columbia", 30, SidUI.Hand, SidUI.Hex("#8A5A3C"), TextAnchor.MiddleCenter);
+            var tag = SidUI.Label(rr, "A cozy life by the sea  ·  Sidney, British Columbia", 30, SidUI.Hand, SidUI.Hex("#8A5A3C"), TextAnchor.MiddleCenter);
             ((RectTransform)tag.transform).Fill(6);
             // buttons with little icons, like painted wooden signs
             var col = SidUI.VStack(r, 16, 0, TextAnchor.UpperLeft, true);
             col.At(new Vector2(0, 1), new Vector2(84, -448), new Vector2(520, 470));
             if (SidSave.HasSave) MenuButton(col, "Continue", "play", () => SidGame.I.Continue(), true);
-            MenuButton(col, "New Life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
-            MenuButton(col, "Visit a Friend (Co-op)", "people", () => SidNet.ShowLobby(), false);
+            MenuButton(col, "New life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
+            MenuButton(col, "Visit a friend (co-op)", "people", () => SidNet.ShowLobby(), false);
             MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
             MenuButton(col, "Quit", "door", Application.Quit, false);
-            var ver = SidUI.Label(r, Version + " · Made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
+            var ver = SidUI.Label(r, Version + " · made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
             ((RectTransform)ver.transform).Place(new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(0, 20), new Vector2(-30, 60));
         }
 
@@ -137,7 +137,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ character creator
-        /// <summary>A new life: Alex (the starting hero of Update 2.0) and your name.  Other looks are found later in
+        /// <summary>A new life: choose your name. Other looks are found later in
         /// the wardrobe (your dresser at home, Coastal Threads, the phone's Actions).</summary>
         public static void ShowCreator()
         {
@@ -150,35 +150,17 @@ namespace SidneyHarbor.Game
             SidSave.State.minutes = 16.5f * 60;
             var r = SidUI.New("Creator", SidUI.RootRT); r.Fill(); I.creator = r.gameObject;
             var card = SidUI.Panel(r, new Color(0.99f, 0.965f, 0.92f, 0.95f), SidUI.RoundLg, "Card", true);
-            var cr = ((RectTransform)card.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(1000, 900));
+            var cr = ((RectTransform)card.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(1000, 460));
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = cr.sizeDelta; fit.Refresh();
             var t = SidUI.Label(cr, "Who's moving to Sidney?", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             float titleHeight = SidUI.TextHeight(t, 912);
             t.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -32 - titleHeight), new Vector2(-44, -32));
-            var sub = SidUI.Label(cr, "You'll arrive as Alex. Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
+            var sub = SidUI.Label(cr, "Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             float subtitleTop = 40 + titleHeight, subtitleHeight = SidUI.TextHeight(sub, 912);
             sub.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -subtitleTop - subtitleHeight), new Vector2(-44, -subtitleTop));
-            // Alex's card: portrait, name and a little about them
-            var hero = SidLooks.Heroes[0];
-            var alex = SidUI.Panel(cr, SidUI.Hex("#E3F0DC"), SidUI.RoundLg, "Hero " + hero.name);
-            ((RectTransform)alex.transform).Place(Vector2.zero, Vector2.one, new Vector2(40, 330), new Vector2(-40, -subtitleTop - subtitleHeight - 22));
-            // a round medallion: the square studio portrait clipped to a disc of its own backdrop colour, with a white rim
-            var frame = SidUI.Panel(alex.transform, SidUI.Hex("#E9DFCB"), SidUI.Circle, "Frame");
-            ((RectTransform)frame.transform).At(new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(220, 220));
-            frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
-            var portrait = SidUI.Portrait(hero.id);
-            if (portrait) ((RectTransform)SidUI.Icon(frame.transform, portrait, Color.white, 220).transform).Fill();
-            else ((RectTransform)SidUI.Monogram(frame.transform, hero.name, 208, SidUI.Sage).transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(208, 208));
-            var rim = SidUI.Icon(alex.transform, SidUI.Ring, new Color(1, 1, 1, 0.9f), 228);
-            ((RectTransform)rim.transform).At(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(228, 228));
-            var who = SidUI.Label(alex.transform, hero.name, 40, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft, "Name");
-            who.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(286, -92), new Vector2(-30, -34));
-            var blurb = SidUI.Label(alex.transform, hero.blurb, 21, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "About");
-            blurb.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(288, 80), new Vector2(-34, -100));
-            var tip = SidUI.Panel(alex.transform, new Color(1, 1, 1, 0.65f), SidUI.Pill, "Wardrobe tip");
-            ((RectTransform)tip.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(286, 22), new Vector2(-28, 70));
-            var tt = SidUI.Label(tip.transform, "Fancy a new look later? Try the dresser at home or Coastal Threads.", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.MiddleCenter);
-            tt.rectTransform.Fill(10); tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 13; tt.resizeTextMaxSize = tt.fontSize;
+            // Keep the name row clear of the measured heading, including larger text settings.
+            fit.designSize = new Vector2(1000, Mathf.Max(460, subtitleTop + subtitleHeight + 32 + 280));
+            fit.Refresh();
             var nameRow = SidUI.HStack(cr, 14); nameRow.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 210), new Vector2(-44, 280));
             var nl = SidUI.Label(nameRow, "Your name", 24, SidUI.Heavy, SidUI.InkSoft); ((RectTransform)nl.transform).Size(184, 64);
             var field = SidUI.Panel(nameRow, Color.white, SidUI.Round, "Name"); ((RectTransform)field.transform).Size(0, 64).Flex(1);
@@ -188,6 +170,7 @@ namespace SidneyHarbor.Game
             it.horizontalOverflow = ph.horizontalOverflow = HorizontalWrapMode.Overflow;
             it.verticalOverflow = ph.verticalOverflow = VerticalWrapMode.Truncate;
             input.textComponent = it; input.placeholder = ph; input.characterLimit = 16; it.supportRichText = false;
+            var hero = SidLooks.Heroes[0];
             input.text = SidSave.Settings.playerName == hero.name ? "" : SidSave.Settings.playerName;
             var line = SidUI.Label(cr, "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
             ((RectTransform)line.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 128), new Vector2(-44, 190));
@@ -248,22 +231,22 @@ namespace SidneyHarbor.Game
             var cols = SidUI.HStack(parent, 50, 0, TextAnchor.UpperLeft, true); cols.Fill();
             var a = SidUI.VStack(cols, 14); a.Flex(1, 1);
             var b = SidUI.VStack(cols, 14); b.Flex(1, 1);
-            SidUI.Label(a, "SOUND", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
+            SidUI.Label(a, "Sound", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(a, "Music", s.music, v => s.music = v);
             Slider(a, "Effects", s.sfx, v => s.sfx = v);
             Slider(a, "Ambience", s.ambience, v => s.ambience = v);
             Slider(a, "Voice chat", s.voice, v => s.voice = v);
-            SidUI.Label(a, "CONTROLS", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
+            SidUI.Label(a, "Controls", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(a, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(0.2f, v * 2f));
             Toggle(a, "Invert camera Y", s.invertY, v => s.invertY = v);
             Toggle(a, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v);
             Toggle(a, "First-person view (C to switch)", s.firstPerson, v => { s.firstPerson = v; if (SidCamera.I) SidCamera.I.firstPerson = v; });
-            SidUI.Label(b, "COMFORT & ACCESSIBILITY", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
+            SidUI.Label(b, "Comfort & accessibility", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(b, "Text size", (s.textScale - 0.8f) / 0.6f, v => s.textScale = 0.8f + v * 0.6f);
             Toggle(b, "Show minimap", s.showMinimap, v => s.showMinimap = v);
             Toggle(b, "Reduce motion", s.reduceMotion, v => s.reduceMotion = v);
             Toggle(b, "Subtitles for voices", s.subtitles, v => s.subtitles = v);
-            SidUI.Label(b, "GRAPHICS", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
+            SidUI.Label(b, "Graphics", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             var row = SidUI.HStack(b, 10); row.Size(0, 64);
             var names = new[] { "Gentle", "Balanced", "Beautiful" };
             for (int i = 0; i < 3; i++) { int k = i; SidUI.Button(row, names[i], () => { s.quality = k; SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); }, s.quality == i ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 170, 58); }
