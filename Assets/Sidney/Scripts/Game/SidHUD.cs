@@ -20,8 +20,8 @@ namespace SidneyHarbor.Game
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
         // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
-        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone, whereCard; Texture2D mapTex;
-        Text whereText, aimText;
+        RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; Texture2D mapTex;
+        SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
         float mapScale = 3.2f;     // pixels per metre at the minimap (zooms out while driving)
         Vector3? goalWhere;
         bool activitiesPinned;
@@ -122,6 +122,8 @@ namespace SidneyHarbor.Game
             var mi = mask.gameObject.AddComponent<Image>(); mi.sprite = SidUI.Circle; var m = mask.gameObject.AddComponent<Mask>(); m.showMaskGraphic = true; mi.color = SidUI.Hex("#BFD6D3");
             mapRT = SidUI.New("Map", mask);
             var img = mapRT.gameObject.AddComponent<RawImage>(); img.texture = mapTex; img.raycastTarget = false;
+            var line = SidUI.New("Route", mapRT); line.Fill();
+            routeLine = line.gameObject.AddComponent<SidRouteLine>(); routeLine.width = 6; routeLine.casing = 2;
             mapRT.anchorMin = mapRT.anchorMax = new Vector2(0.5f, 0.5f); mapRT.anchoredPosition = Vector2.zero;
             var ring = SidUI.Icon(mapRoot, SidUI.Ring, SidUI.Paper, 260); ((RectTransform)ring.transform).Fill(0);
             // N E S W on the rim, turning with the map; north on a coral disc so it reads at a glance
@@ -149,20 +151,11 @@ namespace SidneyHarbor.Game
             EdgeMarker(SidMapMarkers.Cat.Home, null, 30, SidMapMarkers.HomeDoor, false);
             EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
             EdgeMarker(SidMapMarkers.Cat.Goal, "flag", 32, () => goalWhere, true);
-            EdgeMarker(SidMapMarkers.Cat.Destination, "pin", 32, () => SidMapMarkers.Destination, true);
+            EdgeMarker(SidMapMarkers.Cat.Destination, "pin", 32, () => SidRoute.Destination, true);
             youMarker = SidMapMarkers.PlayerMarker(mapOverlay, 30, true); youMarker.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
             youMarker.pivot = new Vector2(0.5f, 0.5f);
             youArrow = (RectTransform)youMarker.Find("Arrow"); youCone = (RectTransform)youMarker.Find("Cone");
             youCone.SetParent(mask, true); youCone.SetAsLastSibling();      // the cone under every marker, the arrow over them
-            // where you are and where you're facing, under the minimap; a second line for the way to your goal
-            var card = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.RoundLg, "Where", true);
-            whereCard = ((RectTransform)card.transform).At(new Vector2(1, 1), new Vector2(-20, -304), new Vector2(340, 44));
-            whereText = SidUI.Label(whereCard, "", 20, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter);
-            whereText.resizeTextForBestFit = true; whereText.resizeTextMinSize = 14; whereText.resizeTextMaxSize = whereText.fontSize;
-            whereText.verticalOverflow = VerticalWrapMode.Truncate;
-            aimText = SidUI.Label(whereCard, "", 18, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter);
-            aimText.resizeTextForBestFit = true; aimText.resizeTextMinSize = 13; aimText.resizeTextMaxSize = aimText.fontSize;
-            aimText.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
         /// <summary>A marker kept inside the minimap: where it is when it's in view, otherwise on the rim with a little
@@ -382,7 +375,7 @@ namespace SidneyHarbor.Game
                 b.rt.gameObject.SetActive(vis);
                 if (vis) { RectTransformUtility.ScreenPointToLocalPointInRectangle(barkLayer, sp, null, out var lp); b.rt.anchoredPosition = lp; b.rt.anchorMin = b.rt.anchorMax = new Vector2(0.5f, 0.5f); }
             }
-            if (SidPlayer.I) SidMapMarkers.CheckArrival(SidPlayer.I.transform.position);
+            SidRoute.Tick();
             goalWhere = q.where;
             UpdateMinimap(cam);
         }
@@ -393,8 +386,7 @@ namespace SidneyHarbor.Game
         {
             bool showMap = mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating;
             if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
-            if (whereCard.gameObject.activeSelf != showMap) whereCard.gameObject.SetActive(showMap);
-            goalCard.anchoredPosition = new Vector2(-32, showMap ? -(304 + whereCard.sizeDelta.y + 12) : -36);
+            goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;
             if (!activitiesPinned && SidWorld.I) PinActivities();
             var p = SidPlayer.I.transform.position;
@@ -448,41 +440,8 @@ namespace SidneyHarbor.Game
                     if (outside) { e.distance.text = SidMapMarkers.Distance(flat.magnitude); e.distance.rectTransform.anchoredPosition = -n * (e.size * 0.5f + 11); }
                 }
             }
+            routeLine.Show(SidRoute.Current, SidRoute.Version);
             youMarker.SetAsLastSibling();
-            UpdateWhere(p, facing);
-        }
-
-        string lastWhere, lastAim;
-        /// <summary>"Beacon Ave · facing north-east" and, when there is one, the way to your destination or goal.</summary>
-        void UpdateWhere(Vector3 p, float facing)
-        {
-            if (Time.frameCount % 10 != 0 && lastWhere != null) return;
-            string where = SidMapMarkers.WhereIs(p) + "  ·  facing " + SidMapMarkers.Heading(facing);
-            string aim = null;
-            var dest = SidMapMarkers.Destination; var target = dest ?? goalWhere;
-            if (target.HasValue)
-            {
-                var d = target.Value - p; d.y = 0;
-                string name = dest.HasValue ? SidMapMarkers.DestinationLabel : "Goal";
-                if (d.magnitude < 6) aim = name + ": right here";
-                else
-                {
-                    float bearing = SidMapMarkers.Bearing(p, target.Value), rel = Mathf.DeltaAngle(facing, bearing);
-                    string side = Mathf.Abs(rel) < 30 ? "ahead" : Mathf.Abs(rel) > 150 ? "behind you" : rel > 0 ? "to your right" : "to your left";
-                    aim = name + ": " + SidMapMarkers.Distance(d.magnitude) + " " + side + " (" + SidMapMarkers.HeadingShort(bearing) + ")";
-                }
-            }
-            if (where == lastWhere && aim == lastAim) return;
-            lastWhere = where; lastAim = aim;
-            whereText.text = where; aimText.text = aim ?? "";
-            aimText.gameObject.SetActive(aim != null);
-            whereCard.sizeDelta = new Vector2(340, aim != null ? 70 : 44);
-            if (aim != null)
-            {
-                whereText.rectTransform.Place(new Vector2(0, 0.5f), Vector2.one, new Vector2(14, 0), new Vector2(-14, -4));
-                aimText.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(14, 4), new Vector2(-14, 0));
-            }
-            else whereText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(14, 0), new Vector2(-14, 0));
         }
     }
 }

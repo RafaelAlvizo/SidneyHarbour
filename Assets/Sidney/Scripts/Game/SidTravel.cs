@@ -49,10 +49,22 @@ namespace SidneyHarbor.Game
         public static void Go(string placeId) => SidTaxi.Request(placeId);
 
         /// <summary>Fallback when no taxi can reach the player (no street nearby): a quick fade.</summary>
-        public static void Teleport(string placeId)
+        public static void Teleport(string placeId) => Teleport(SidCozyData.Get(placeId));
+        public static void Teleport(SidCozyData.Place p)
         {
-            var p = SidCozyData.Get(placeId); if (p == null || !SidHUD.I) return;
+            if (p == null || !SidHUD.I) return;
             SidHUD.I.StartCoroutine(Fade(p));
+        }
+
+        /// <summary>A stop made on the spot for a place picked on the phone map: on the nearest walkable ground,
+        /// facing the place itself.</summary>
+        public static SidCozyData.Place Stop(Vector3 at, string label)
+        {
+            var stand = at;
+            SidNavMesh.Ensure();
+            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 30, UnityEngine.AI.NavMesh.AllAreas)) stand = hit.position;
+            stand.y = 0;
+            return new SidCozyData.Place { id = "map", label = string.IsNullOrEmpty(label) ? "your marker" : label, stand = stand, look = new Vector3(at.x, 0, at.z), yaw = 0 };
         }
         static IEnumerator Fade(SidCozyData.Place p)
         {

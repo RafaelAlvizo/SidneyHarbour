@@ -41,15 +41,18 @@ namespace SidneyHarbor.Game
         void Awake() { I = this; }
 
         // ------------------------------------------------------------ calling
-        public static void Request(string placeId)
+        public static void Request(string placeId) => Request(SidCozyData.Get(placeId));
+        /// <summary>A taxi to any stop, including one made on the spot for a place picked on the phone map.</summary>
+        public static void Request(SidCozyData.Place p)
         {
-            if (!I) { SidTravel.Teleport(placeId); return; }
-            I.Call(placeId);
+            if (p == null) return;
+            if (!I) { SidTravel.Teleport(p); return; }
+            I.Call(p);
         }
 
-        void Call(string placeId)
+        void Call(SidCozyData.Place p)
         {
-            var p = SidCozyData.Get(placeId); var pl = SidPlayer.I; var net = SidTraffic.I;
+            var pl = SidPlayer.I; var net = SidTraffic.I;
             if (p == null || !pl) return;
             if (Busy) { SidHUD.I?.Toast(state == St.Riding ? "You're already on your way." : "Your taxi is already coming — wait by the kerb.", SidUI.Coral, 3); return; }
             if (Vector3.Distance(Flat(pl.transform.position), Flat(p.stand)) < 14) { SidHUD.I?.Toast("You're already at " + p.label + "!", SidUI.Sea, 3); return; }
@@ -57,7 +60,7 @@ namespace SidneyHarbor.Game
             Cleanup();
             dest = p;
             if (!taxiPrefab || !net || !net.BuildGraph() || !net.Kerb(pl.transform.position, out var a, out var b, out var t, out var dist) || dist > 70)
-            { SidTravel.Teleport(placeId); return; }
+            { SidTravel.Teleport(p); return; }
             // start somewhere a few streets away that leads naturally towards the pickup
             var d = net.DistancesTo(a, b, out var towards);
             var rng = new System.Random(System.Environment.TickCount);
@@ -74,7 +77,7 @@ namespace SidneyHarbor.Game
                 foreach (var (x, y) in SidCozyData.Edges)
                     foreach (var (u, v) in new[] { (x, y), (y, x) })
                         if (d.ContainsKey(u) && d.ContainsKey(v) && d[v] < d[u] && u != a && v != a) cands.Add((u, v));
-            if (cands.Count == 0) { SidTravel.Teleport(placeId); return; }
+            if (cands.Count == 0) { SidTravel.Teleport(p); return; }
             string sa = null, sb = null;
             int first = rng.Next(cands.Count);
             for (int attempt = 0; attempt < cands.Count; attempt++)
@@ -111,11 +114,11 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var net = SidTraffic.I;
             if (!pl || !car) return;
             if (door) { Destroy(door.gameObject); door = null; }
-            if (!net.Kerb(dest.stand, out var a, out var b, out var t, out _)) { Cleanup(); SidTravel.Teleport(dest.id); return; }
+            if (!net.Kerb(dest.stand, out var a, out var b, out var t, out _)) { Cleanup(); SidTravel.Teleport(dest); return; }
             List<string> route;
             if (car.From == a && car.To == b && t > car.EdgeT() + 0.05f) route = new List<string>();
             else route = net.RouteTo(car.To, a, b);
-            if (route == null) { Cleanup(); SidTravel.Teleport(dest.id); return; }
+            if (route == null) { Cleanup(); SidTravel.Teleport(dest); return; }
             SidAudio.Play("car_door", 0.6f);
             pl.Ride(car.transform);
             car.SetRoute(route, t, OnDropoff);

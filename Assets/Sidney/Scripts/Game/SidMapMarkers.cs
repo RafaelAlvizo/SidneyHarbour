@@ -280,6 +280,13 @@ namespace SidneyHarbor.Game
             return Mathf.Sqrt(across * across + off * off);
         }
 
+        /// <summary>The street at a point (within 10 m of its middle), or null.</summary>
+        public static string StreetAt(Vector3 p)
+        {
+            var best = Streets.Select(s => (s, d: DistanceTo(s, p))).OrderBy(x => x.d).FirstOrDefault();
+            return best.s.name != null && best.d < 10 ? best.s.name : null;
+        }
+
         /// <summary>A short "where am I": the shop you're in, the street you're on, a named area, or the nearest street.</summary>
         public static string WhereIs(Vector3 p)
         {
@@ -307,24 +314,5 @@ namespace SidneyHarbor.Game
         public static float Bearing(Vector3 from, Vector3 to) { var d = to - from; return Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 360); }
         /// <summary>"120 m" / "1.2 km".</summary>
         public static string Distance(float m) => m < 1000 ? Mathf.RoundToInt(m / 5f) * 5 + " m" : (m / 1000f).ToString("0.0") + " km";
-
-        // ------------------------------------------------------------ your destination
-        public static Vector3? Destination { get; private set; }
-        public static string DestinationLabel { get; private set; }
-        public static void SetDestination(Vector3 p, string label)
-        {
-            Destination = p; DestinationLabel = string.IsNullOrEmpty(label) ? "Your marker" : label;
-            SidHUD.I?.Toast("Destination: " + DestinationLabel + ". Follow the dark flag on your minimap.", ColorOf(Cat.Destination), 4);
-        }
-        public static void ClearDestination() { Destination = null; DestinationLabel = null; }
-        /// <summary>Called by the HUD every frame: clears the destination once you get there.</summary>
-        public static void CheckArrival(Vector3 at)
-        {
-            if (!Destination.HasValue) return;
-            var d = Destination.Value - at; d.y = 0;
-            if (d.magnitude > 9) return;
-            SidHUD.I?.Toast("You've arrived at " + DestinationLabel + ".", SidUI.Sage, 3);
-            ClearDestination();
-        }
     }
 }

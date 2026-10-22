@@ -26,7 +26,7 @@ namespace SidneyHarbor.Game
         }
         sealed class Name { public RectTransform rt; public Text text; public Vector3 position; public bool street; }
 
-        RectTransform viewport, atlas, names;
+        RectTransform viewport, atlas, names, routes;
         Rect world;
         Vector2 fitSize, lastViewport, lastPointer;
         float zoom = 1;
@@ -47,6 +47,8 @@ namespace SidneyHarbor.Game
             zoomText = readout; zoomIn = plus; zoomOut = minus;
             atlas.anchorMin = atlas.anchorMax = atlas.pivot = Vector2.one * 0.5f;
             names = SidUI.New("Names", viewport); names.Fill();       // above the atlas, under every pin
+            routes = SidUI.New("Routes", viewport);                  // over the names, under the pins; kept on top of the atlas
+            routes.anchorMin = routes.anchorMax = routes.pivot = Vector2.one * 0.5f;
             RefreshSize();
         }
 
@@ -100,6 +102,23 @@ namespace SidneyHarbor.Game
 
         public void ZoomBy(float factor) => SetZoom(zoom * factor, Vector2.zero);
         public void ResetView() { zoom = 1; atlas.anchoredPosition = Vector2.zero; RefreshSize(); }
+        /// <summary>A layer exactly over the map picture, above the street names and below the pins (route lines).</summary>
+        public RectTransform RouteLayer => routes;
+
+        /// <summary>Zoom and pan so a route fits, a little above the middle (a place card covers the bottom).</summary>
+        public void Frame(IList<Vector3> points)
+        {
+            if (points == null || points.Count == 0) return;
+            Vector2 min = UV(points[0]), max = min;
+            foreach (var p in points) { var u = UV(p); min = Vector2.Min(min, u); max = Vector2.Max(max, u); }
+            var span = Vector2.Scale(max - min, fitSize);
+            var room = viewport.rect.size * new Vector2(0.7f, 0.5f);
+            zoom = Mathf.Clamp(Mathf.Min(room.x / Mathf.Max(span.x, 1), room.y / Mathf.Max(span.y, 1)), 1, 3.5f);
+            atlas.sizeDelta = fitSize * zoom;
+            atlas.anchoredPosition = -Vector2.Scale((min + max) * 0.5f - Vector2.one * 0.5f, atlas.sizeDelta) + new Vector2(0, viewport.rect.height * 0.12f);
+            ClampPan(); RefreshPins(); RefreshControls();
+        }
+
         public void Focus(Vector3 position)
         {
             zoom = Mathf.Max(zoom, 2.2f);
@@ -129,6 +148,8 @@ namespace SidneyHarbor.Game
         public void OnPointerClick(PointerEventData e)
         {
             if (e.button != PointerEventData.InputButton.Right || onMark == null) return;
+            var hit = e.pointerPressRaycast.gameObject;             // the map itself, not a card or panel laid over it
+            if (hit != gameObject && hit != atlas.gameObject) return;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, e.position, e.pressEventCamera, out var point);
             var uv = Vector2.Scale(point - atlas.anchoredPosition, new Vector2(1 / atlas.sizeDelta.x, 1 / atlas.sizeDelta.y)) + Vector2.one * 0.5f;
             if (uv.x < 0 || uv.x > 1 || uv.y < 0 || uv.y > 1) return;
@@ -175,6 +196,7 @@ namespace SidneyHarbor.Game
         void RefreshPins()
         {
             occupied.Clear();
+            routes.sizeDelta = atlas.sizeDelta; routes.anchoredPosition = atlas.anchoredPosition;
             var bounds = viewport.rect;
             bounds.xMin += 6; bounds.xMax -= 6; bounds.yMin += 6; bounds.yMax -= 6;
             // street and area names grow a little as you zoom in
