@@ -3,6 +3,7 @@ using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using Cat = SidneyHarbor.Game.SidMapMarkers.Cat;
 
 namespace SidneyHarbor.Game
 {
@@ -78,50 +79,141 @@ namespace SidneyHarbor.Game
             var plus = SidUI.Button(toolbar, "+", () => map.ZoomBy(1.3f), SidUI.Style.Secondary, 25, 54, 50);
             SidUI.Button(toolbar, "Whole town", () => map.ResetView(), SidUI.Style.Secondary, 19, 156, 50);
             SidUI.Button(toolbar, "Find me", () => { if (SidPlayer.I) map.Focus(SidPlayer.I.transform.position); }, SidUI.Style.Primary, 19, 130, 50);
+            SidUI.Button(toolbar, "Show goal", () => { if (goal.where.HasValue) map.Focus(goal.where.Value); }, SidUI.Style.Secondary, 19, 140, 50).interactable = goal.where.HasValue;
+            var endRoute = SidUI.Button(toolbar, "End route", SidRoute.End, SidUI.Style.Secondary, 19, 150, 50);
             var frame = SidUI.Panel(mapColumn, SidUI.Hex("#AED6DA"), SidUI.RoundLg, "Map viewport");
             var fr = ((RectTransform)frame.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 38), new Vector2(0, -66));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
             var img = SidUI.New("Atlas", fr);
             var ri = img.gameObject.AddComponent<RawImage>(); ri.texture = Resources.Load<Texture2D>("sidney_map");
-            Rect world = new Rect(-420, -300, 640, 560);
-            var bounds = w && w.layout != null ? w.layout.L("map_bounds") : null;
-            if (bounds != null && bounds.Count >= 4)
-                world = new Rect(Convert.ToSingle(bounds[0]), Convert.ToSingle(bounds[1]), Convert.ToSingle(bounds[2]) - Convert.ToSingle(bounds[0]), Convert.ToSingle(bounds[3]) - Convert.ToSingle(bounds[1]));
             Canvas.ForceUpdateCanvases();
-            map = frame.gameObject.AddComponent<SidMapView>(); map.Init(img, world, percentage, plus, minus);
-            var hint = SidUI.Label(mapColumn, "Scroll to zoom · Drag to explore · N ↑", 18, SidUI.Bold, SidUI.InkSoft);
+            map = frame.gameObject.AddComponent<SidMapView>(); map.Init(img, SidMapMarkers.World, percentage, plus, minus);
+            var routeLine = SidUI.New("Route", map.RouteLayer).Fill().gameObject.AddComponent<SidRouteLine>();     // pans and zooms with the map
+            routeLine.width = 9; routeLine.casing = 3;
+            var hint = SidUI.Label(mapColumn, "Scroll to zoom · Drag to explore · Click a place for directions or a taxi · Right-click to drop a marker", 18, SidUI.Bold, SidUI.InkSoft);
             hint.rectTransform.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 30));
 
-            if (SidPlayer.I) map.AddPin(SidPlayer.I.transform.position, SidUI.Coral, "You", 30, priority: 100,
-                follow: () => SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null);
-            if (goal.where.HasValue) map.AddPin(goal.where.Value, SidUI.Heart, "Goal", 26, priority: 95);
-            if (w && w.HasCottage) map.AddPin(w.homeDoor, SidUI.Coral, "Your cottage", 28, priority: 90);
-            var house = SidHousing.I ? SidHousing.I.HouseStore : null;
-            if (house) map.AddPin(house.DoorPosition, SidUI.Coral, "Your house", 28, priority: 91);
-            if (SidHousing.I) foreach (var plot in SidHousing.I.plots)
-                if (SidHousing.I.IsFree(plot.id)) map.AddPin(plot.World(0, 0), SidUI.Sage, "Available: " + plot.label, 18, priority: 40);
-            if (SidVehicle.Player) map.AddPin(SidVehicle.Player.transform.position, SidUI.Hex("#5E8A58"), "Your car", 25, priority: 85,
-                follow: () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null);
-            map.AddPin(Vector3.zero, SidUI.Hex("#E9A931"), "Taxi", 24, priority: 84,
-                follow: () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
-            var board = w ? w.Poi("board", "board") : null;
-            if (board != null) map.AddPin(board.V3("pos"), SidUI.Gold, "Noticeboard", priority: 80);
-            if (w)
+            // street and area names, then the pins from least to most important (later pins draw on top)
+            foreach (var street in SidMapMarkers.Streets)
+                foreach (var spot in street.NameSpots()) map.AddName(street.name.ToUpperInvariant(), spot, true, street.northSouth);
+            // an area whose name a pin already carries (The Cove, the marina, the fishing pier) isn't printed twice
+            var pinned = new HashSet<string>(SidMapMarkers.Activities().Select(a => a.label), StringComparer.OrdinalIgnoreCase);
+            if (w) foreach (var p in w.Pois("postcard")) pinned.Add(p.S("label"));
+            foreach (var area in SidMapMarkers.Areas.Where(a => !pinned.Contains(a.name))) map.AddName(area.name, area.pos, false, area.vertical);
+            // picking a place (a pin, or a right-click anywhere) opens a card with the way there, like a maps app
+            Vector3? picked = null; string pickedLabel = null; SidRoute.Plan preview = null; int previewKey = 0;
+            RectTransform placeCard = null; Text placeTitle = null, placeInfo = null; Button placeGo = null, placeTaxi = null;
+            bool RoutingTo(Vector3 p) => SidRoute.Active && (SidRoute.Destination.Value - p).sqrMagnitude < 1;
+            void Head(Vector3 p, string label)
             {
-                foreach (var p in w.Pois("postcard")) map.AddPin(p.V3("pos"), SidUI.Hex("#9C7FA8"), p.S("label"), priority: 70);
-                foreach (var p in w.Pois("fishing").Take(2)) map.AddPin(p.V3("pos"), SidUI.Sea, "Fishing", priority: 60);
+                picked = p; pickedLabel = label;
+                preview = SidRoute.Make(SidRoute.From(), p, SidRoute.HowNow()); previewKey++;
+                map.Frame(preview.points);
+                var from = SidRoute.From();
+                placeTitle.text = label;
+                placeInfo.text = SidRoute.Summary(preview.Length, preview.mode) + " · to the " + SidMapMarkers.Heading(SidMapMarkers.Bearing(from, p));
+                SidUI.SetLabel(placeGo, RoutingTo(p) ? "End route" : "Start route");
+                placeTaxi.interactable = !SidTaxi.Busy && !SidVehicle.Driving;
+                placeCard.gameObject.SetActive(true);
             }
-            var shopIcon = Resources.Load<Sprite>("Fx/T_Marker_Shop"); var flatIcon = Resources.Load<Sprite>("Fx/T_Marker_Apartment");
-            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
-                map.AddPin(st.DoorPosition, SidStore.ColorOf(st.kind), st.label, 28, shopIcon, 50);
-            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Apartment))
-                map.AddPin(st.DoorPosition, SidStore.ColorOf(st.kind), null, 18, flatIcon);
-            if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places) map.AddPin(pl.stand, SidUI.Hex("#F2C14E"), null, 14);
+            void Unpick() { picked = null; preview = null; placeCard.gameObject.SetActive(false); }
+            map.onMark = p => Head(p, "Your marker");
             foreach (var n in SidNPC.All.Where(n => !n.atHome && SidSave.State.Friend(n.person.id).met))
             {
                 var npc = n;
-                map.AddPin(n.transform.position, SidUI.Hex("#E8C9A0"), n.person.first, 16, priority: 10,
-                    follow: () => npc && !npc.atHome ? (Vector3?)npc.transform.position : null);
+                map.AddPin(SidMapMarkers.Badge(fr, Cat.Friend, "person", 20), n.transform.position, n.person.first, 20, 10,
+                    () => npc && !npc.atHome ? (Vector3?)npc.transform.position : null, Cat.Friend);
+            }
+            if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
+            {
+                var stand = pl; map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 20), pl.stand, null, 20, 6, layer: Cat.Taxi, onClick: () => Head(stand.stand, stand.label + " taxi stand"));
+            }
+            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Apartment))
+            {
+                var flat = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Apartment, null, 20), st.DoorPosition, null, 20, 5, layer: Cat.Apartment, onClick: () => Head(flat.DoorPosition, flat.label));
+            }
+            if (w) foreach (var p in w.Pois("postcard"))
+            {
+                var at = p.V3("pos"); var label = p.S("label");
+                map.AddPin(SidMapMarkers.Badge(fr, Cat.Landmark, "landmark", 22), at, label, 22, 30, layer: Cat.Landmark, onClick: () => Head(at, label));
+            }
+            if (SidHousing.I && SidHousing.I.Neighborhood && SidHousing.I.Owned == null) foreach (var plot in SidHousing.I.plots)
+                if (SidHousing.I.IsFree(plot.id))
+                {
+                    var at = plot.World(0, 0); var label = "Available: " + plot.label;
+                    map.AddPin(SidMapMarkers.Badge(fr, Cat.Lot, "plot", 18), at, label, 18, 40, layer: Cat.Lot, onClick: () => Head(at, label), captionZoom: 2);
+                }
+            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
+            {
+                var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 50, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label));
+            }
+            foreach (var spot in SidMapMarkers.Activities())
+            {
+                var a = spot; bool closed = a.open != null && !a.open();
+                map.AddPin(SidMapMarkers.Badge(fr, Cat.Activity, a.glyph, 28), a.pos, a.label + (closed ? " · closed now" : ""), 28, 60,
+                    layer: Cat.Activity, onClick: () => Head(a.pos, a.label), open: a.open);
+            }
+            map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 26), Vector3.zero, "Your taxi", 26, 84,
+                () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
+            if (SidVehicle.Player) map.AddPin(SidMapMarkers.Badge(fr, Cat.Car, "car", 28), Vector3.zero, "Your car", 28, 85,
+                () => SidVehicle.Player && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null,
+                onClick: () => { if (SidVehicle.Player) Head(SidVehicle.Player.transform.position, "Your car"); });
+            var home = SidMapMarkers.HomeDoor();
+            if (home.HasValue)
+            {
+                string homeLabel = SidHousing.I && SidHousing.I.HouseStore ? "Your house" : "Your cottage";
+                map.AddPin(SidMapMarkers.Badge(fr, Cat.Home, null, 34), home.Value, homeLabel, 34, 90, onClick: () => Head(home.Value, homeLabel));
+            }
+            if (goal.where.HasValue) map.AddPin(SidMapMarkers.Badge(fr, Cat.Goal, "flag", 32), goal.where.Value, "Goal · " + goal.title, 32, 95,
+                onClick: () => Head(goal.where.Value, goal.title), pulse: true);
+            map.AddPin(SidMapMarkers.Badge(fr, Cat.Destination, "pin", 32), Vector3.zero, "Destination", 32, 97, () => picked ?? SidRoute.Destination, pulse: true);
+            if (SidPlayer.I) map.AddPin(SidMapMarkers.PlayerMarker(fr, 34, true), SidPlayer.I.transform.position, "You", 34, 100,
+                () => SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null, animate: FaceYou);
+            // a north arrow in the corner: this map always keeps north at the top
+            var rose = SidUI.Icon(fr, SidUI.Circle, SidUI.Paper, 60); rose.name = "North arrow";
+            ((RectTransform)rose.transform).At(new Vector2(1, 1), new Vector2(-14, -14), new Vector2(60, 60));
+            var roseShadow = rose.gameObject.AddComponent<Shadow>(); roseShadow.effectColor = new Color(0, 0, 0, 0.25f); roseShadow.effectDistance = new Vector2(0, -2);
+            var needle = SidUI.Icon(rose.transform, SidMapMarkers.Pointer, SidUI.Heart, 28); ((RectTransform)needle.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 7), new Vector2(28, 28));
+            var north = SidUI.Label(rose.transform, "N", 16, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); north.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(30, 22));
+            // the place card along the bottom of the map: name, how far, and Start route / Taxi here
+            var cardPanel = SidUI.Panel(fr, SidUI.Paper, SidUI.RoundLg, "Place card", true);
+            placeCard = ((RectTransform)cardPanel.transform).At(new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(660, 150));
+            placeTitle = SidUI.Label(placeCard, "", 26, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
+            placeTitle.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -50), new Vector2(-80, -14));
+            placeTitle.horizontalOverflow = HorizontalWrapMode.Wrap; placeTitle.verticalOverflow = VerticalWrapMode.Truncate;
+            placeTitle.resizeTextForBestFit = true; placeTitle.resizeTextMinSize = 18; placeTitle.resizeTextMaxSize = placeTitle.fontSize;
+            placeInfo = SidUI.Label(placeCard, "", 18, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft);
+            placeInfo.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -80), new Vector2(-24, -52));
+            var cardClose = SidUI.CloseButton(placeCard, Unpick, 44); ((RectTransform)cardClose.transform).At(new Vector2(1, 1), new Vector2(-14, -14), new Vector2(44, 44));
+            var cardButtons = SidUI.HStack(placeCard, 12); cardButtons.Place(Vector2.zero, new Vector2(1, 0), new Vector2(24, 14), new Vector2(-24, 66));
+            placeGo = SidUI.Button(cardButtons, "Start route", () =>
+            {
+                if (!picked.HasValue) return;
+                if (RoutingTo(picked.Value)) { SidRoute.End(); Unpick(); return; }
+                var to = picked.Value; var label = pickedLabel;
+                SidRoute.Start(to, label);
+                Close();
+                SidHUD.I?.Toast("Route to " + label + " started. Follow the blue line on your minimap.", SidUI.Sea, 4);
+            }, SidUI.Style.Primary, 21, 230, 52);
+            placeTaxi = SidUI.Button(cardButtons, "Taxi here", () =>
+            {
+                if (!picked.HasValue) return;
+                var to = picked.Value; var label = pickedLabel;
+                SidRoute.Start(to, label);          // the minimap shows the ride, then any walk left after the drop-off
+                Close();
+                SidTaxi.Request(SidTravel.Stop(to, label));
+            }, SidUI.Style.Secondary, 21, 200, 52);
+            placeCard.gameObject.SetActive(false);
+            // already on a route: its card is up as soon as the map opens, with End route on it
+            if (SidRoute.Active)
+            {
+                picked = SidRoute.Destination; pickedLabel = SidRoute.Label;
+                placeTitle.text = SidRoute.Label;
+                placeInfo.text = SidRoute.Current != null ? "On your way · " + SidRoute.Summary(SidRoute.Remaining, SidRoute.Current.mode) : "On your way";
+                SidUI.SetLabel(placeGo, "End route");
+                placeTaxi.interactable = !SidTaxi.Busy && !SidVehicle.Driving;
+                placeCard.gameObject.SetActive(true);
+                if (SidRoute.Current != null) map.Frame(SidRoute.Current.points);
             }
 
             // All sidebar text contributes its measured wrapped height to a single scrollable column.
@@ -133,20 +225,54 @@ namespace SidneyHarbor.Game
             AddSidebarScrollbar(sideView);
             SidUI.Label(side, "Sidney-by-the-Sea", 31, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             SidUI.Label(side, "Saanich Peninsula, British Columbia", 18, SidUI.Bold, SidUI.SageDark, TextAnchor.UpperLeft);
+            if (SidPlayer.I)
+            {
+                var here = InfoCard(side, "You are here", SidUI.Hex("#E6EEFB"));
+                SidUI.Label(here, SidMapMarkers.WhereIs(SidPlayer.I.transform.position) + " · facing " + SidMapMarkers.Heading(SidPlayer.I.transform.eulerAngles.y), 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+            }
             var goalCard = InfoCard(side, "Current goal", SidUI.Hex("#E7F1E8"));
             SidUI.Label(goalCard, goal.text, 22, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+            if (goal.where.HasValue) SidUI.Button(goalCard, "Show on map", () => map.Focus(goal.where.Value), SidUI.Style.Secondary, 19, 0, 50);
+            var destCard = InfoCard(side, "Destination", SidUI.Hex("#E9ECF5"));
+            var destText = SidUI.Label(destCard, "", 19, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+            string destShown = null;
+            map.onRefresh = () =>
+            {
+                // the line: the place you're looking at, else the route you're on
+                if (preview != null) routeLine.Show(preview, -previewKey);
+                else routeLine.Show(SidRoute.Current, SidRoute.Version);
+                string text = "Click any place on the map for directions or a taxi, or right-click to drop your own marker. Your minimap shows the way.";
+                if (SidRoute.Active && SidRoute.Current != null)
+                {
+                    float facing = SidPlayer.I ? SidPlayer.I.transform.eulerAngles.y : 0;
+                    text = "<b>" + SidRoute.Label + "</b>\n" + SidRoute.Summary(SidRoute.Remaining, SidRoute.Current.mode) + "\n" + (SidRoute.NextStep(facing) ?? "");
+                }
+                if (text != destShown) { destShown = text; destText.text = text; }
+                endRoute.interactable = SidRoute.Active;
+                if (preview == null && picked.HasValue && !SidRoute.Active) Unpick();      // the route ended (toolbar, arrival)
+            };
             var s = SidSave.State;
             var today = InfoCard(side, "Today", SidUI.Cream);
             SidUI.Label(today, s.DayName + ", " + s.Season.ToLowerInvariant() + " " + s.DayOfSeason + " · " + s.Clock, 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             string weather = w && w.rain > 0.6f ? "Heavy rain" : w && w.rain > 0.12f ? "Light rain" : s.weather == 0 ? "Sunny, the odd shower" : s.weather == 1 ? "Cloudy with showers" : "Showery, some heavy";
             SidUI.Label(today, weather, 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            var legend = InfoCard(side, "Places", SidUI.Cream);
-            LegendRow(legend, SidUI.Gold, "Shops · E at the door");
-            if (SidHousing.I && SidHousing.I.Neighborhood && SidHousing.I.Owned == null) LegendRow(legend, SidUI.Sage, "Green lots · Choose your home");
-            LegendRow(legend, SidUI.SageDark, "Apartments & roof gardens");
-            LegendRow(legend, SidUI.Sea, "Fishing spots");
-            LegendRow(legend, SidUI.Hex("#9C7FA8"), "Postcard landmarks");
-            LegendRow(legend, SidUI.Heart, "Your current goal");
+            // the legend: the same markers as the map; click a row to show or hide that kind of place
+            var legend = InfoCard(side, "On the map", SidUI.Cream);
+            LegendRow(legend, row => SidMapMarkers.PlayerMarker(row, 30, false).Size(30, 30), "You · the arrow shows where you face");
+            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Home, null, 30), "Your home");
+            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Car, "car", 30), "Your car");
+            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Goal, "flag", 30), "Current goal");
+            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Destination, "pin", 30), "Your destination");
+            SidUI.Label(legend, "Click to show or hide:", 16, SidUI.Heavy, SidUI.InkSoft);
+            LayerRow(legend, Cat.Activity, "star", "Activities · faded when closed");
+            LayerRow(legend, Cat.Shop, null, "Shops · E at the door");
+            if (SidHousing.I && SidHousing.I.Neighborhood && SidHousing.I.Owned == null) LayerRow(legend, Cat.Lot, "plot", "Free lots · choose your home");
+            LayerRow(legend, Cat.Apartment, null, "Apartments & roof gardens");
+            LayerRow(legend, Cat.Taxi, "taxi", "Taxi stands");
+            LayerRow(legend, Cat.Landmark, "landmark", "Postcard landmarks");
+            LayerRow(legend, Cat.Friend, "person", "Friends you've met");
+            ToggleRow(legend, row => { var t = SidUI.Label(row, "Aa", 18, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); t.rectTransform.Size(30, 30); return t.rectTransform; },
+                "Street & area names", () => SidMapMarkers.StreetNames, v => SidMapMarkers.StreetNames = v);
             SidUI.Label(side, "Call a taxi", 25, SidUI.Title, SidUI.Ink);
             SidUI.Label(side, "Choose a destination. Your cab comes to you.", 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
@@ -184,11 +310,35 @@ namespace SidneyHarbor.Game
             SidUI.Label(rect, heading, 16, SidUI.Heavy, SidUI.SageDark);
             return rect;
         }
-        static void LegendRow(Transform parent, Color color, string text)
+        /// <summary>The "You" pin: the arrow turns to where you face, the cone to where the camera looks.</summary>
+        static void FaceYou(RectTransform icon)
         {
-            var row = SidUI.HStack(parent, 10);
-            SidUI.Icon(row, SidUI.Circle, color, 16);
+            if (!SidPlayer.I) return;
+            var arrow = icon.Find("Arrow"); if (arrow) arrow.localRotation = Quaternion.Euler(0, 0, -SidPlayer.I.transform.eulerAngles.y);
+            var cone = icon.Find("Cone"); var cam = Camera.main;
+            if (cone) { cone.gameObject.SetActive(cam); if (cam) cone.localRotation = Quaternion.Euler(0, 0, -cam.transform.eulerAngles.y); }
+        }
+
+        static RectTransform LegendRow(Transform parent, Func<RectTransform, RectTransform> icon, string text)
+        {
+            var row = SidUI.HStack(parent, 12); row.Size(0, 38);
+            icon(row);
             SidUI.Label(row, text, 18, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+            return row;
+        }
+        static void LayerRow(Transform parent, Cat cat, string glyph, string text) =>
+            ToggleRow(parent, row => SidMapMarkers.Badge(row, cat, glyph, 30), text, () => SidMapMarkers.IsShown(cat), v => SidMapMarkers.Shown[cat] = v);
+        /// <summary>A legend row that switches its markers on the map on and off.</summary>
+        static void ToggleRow(Transform parent, Func<RectTransform, RectTransform> icon, string text, Func<bool> get, Action<bool> set)
+        {
+            var row = LegendRow(parent, icon, text);
+            var state = SidUI.Label(row, "", 14, SidUI.Heavy, SidUI.SageDark, TextAnchor.MiddleRight); state.rectTransform.Size(64, 30);
+            var group = row.gameObject.AddComponent<CanvasGroup>();
+            var hit = row.gameObject.AddComponent<Image>(); hit.color = new Color(1, 1, 1, 0.001f);
+            var button = row.gameObject.AddComponent<Button>(); button.targetGraphic = hit; button.transition = Selectable.Transition.None;
+            void Paint() { bool on = get(); state.text = on ? "SHOWN" : "HIDDEN"; state.color = on ? SidUI.SageDark : SidUI.InkSoft; group.alpha = on ? 1 : 0.5f; }
+            button.onClick.AddListener(() => { SidAudio.Click(); set(!get()); Paint(); });
+            Paint();
         }
 
         static void Actions()
