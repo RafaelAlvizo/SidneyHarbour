@@ -44,7 +44,10 @@ def engine_refs(editor):
     if editor:
         refs += glob.glob(os.path.join(managed, 'UnityEditor*.dll'))
     refs.append(os.path.join(DATA, 'NetStandard', 'ref', '2.1.0', 'netstandard.dll'))
-    pkgs = ['UnityEngine.UI.dll', 'Unity.Postprocessing.Runtime.dll', 'Unity.TextMeshPro.dll']
+    pkgs = ['UnityEngine.UI.dll', 'Unity.Postprocessing.Runtime.dll', 'Unity.TextMeshPro.dll',
+            # online play (SidOnline / SidNetPlayer): Netcode for GameObjects + Multiplayer Services
+            'Unity.Netcode.Runtime.dll', 'Unity.Networking.Transport.dll', 'Unity.Collections.dll',
+            'Unity.Services.Core.dll', 'Unity.Services.Authentication.dll', 'Unity.Services.Multiplayer.dll']
     if editor:
         pkgs += ['UnityEditor.UI.dll', 'Unity.Postprocessing.Editor.dll', 'Unity.TextMeshPro.Editor.dll']
     refs += [os.path.join(LIB, p) for p in pkgs if os.path.exists(os.path.join(LIB, p))]

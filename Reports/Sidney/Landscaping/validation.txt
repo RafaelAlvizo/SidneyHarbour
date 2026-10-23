@@ -1,0 +1,3 @@
+Checked=739 moved/grounded=0 aligned=0 resized=0 unresolved=0
+
+PASS foliage stays rendered; close-range clipping preserves shadow modes.

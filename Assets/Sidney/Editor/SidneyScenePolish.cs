@@ -33,6 +33,7 @@ namespace SidneyHarbor.EditorTools
             SidneyRoundaboutPolish.Apply(SidneyTownBuilder.Root);
             Physics.SyncTransforms();
             SettleProps(gameRoot);
+            Log.AddRange(SidneyLandscaping.FixPlants());
             TagFoliage();
             Log.AddRange(SidneyMeshRepair.Log);
             Directory.CreateDirectory("Reports/Sidney");

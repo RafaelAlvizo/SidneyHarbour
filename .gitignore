@@ -14,3 +14,8 @@
 *.sln
 *.blend1
 *.tmp
+# local environment / credential files (never commit; see Docs/ONLINE.md)
+/env.local.txt
+.env
+.env.*
+*.local.txt
