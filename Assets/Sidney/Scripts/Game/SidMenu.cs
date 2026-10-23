@@ -229,8 +229,8 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.Settings;
             var cols = SidUI.HStack(parent, 50, 0, TextAnchor.UpperLeft, true); cols.Fill();
-            var a = SidUI.VStack(cols, 14); a.Flex(1, 1);
-            var b = SidUI.VStack(cols, 14); b.Flex(1, 1);
+            var a = SidUI.VStack(cols, 14); a.Flex(1, 1); a.GetComponent<LayoutElement>().preferredWidth = 0;
+            var b = SidUI.VStack(cols, 14); b.Flex(1, 1); b.GetComponent<LayoutElement>().preferredWidth = 0;
             SidUI.Label(a, "Sound", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(a, "Music", s.music, v => s.music = v);
             Slider(a, "Effects", s.sfx, v => s.sfx = v);
@@ -248,17 +248,20 @@ namespace SidneyHarbor.Game
             SidUI.Label(mm, "Minimap", 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(104, 58);
             var mapModes = new[] { "Off", "Turns", "North up" }; var mapButtons = new Button[3];
             void PaintMapModes() { int on = !s.showMinimap ? 0 : s.minimapNorthUp ? 2 : 1; for (int j = 0; j < 3; j++) { mapButtons[j].targetGraphic.color = j == on ? SidUI.Sage : SidUI.Cream; mapButtons[j].GetComponentInChildren<Text>().color = j == on ? Color.white : SidUI.Ink; } }
-            for (int i = 0; i < 3; i++) { int k = i; mapButtons[i] = SidUI.Button(mm, mapModes[i], () => { s.showMinimap = k > 0; s.minimapNorthUp = k == 2; PaintMapModes(); }, SidUI.Style.Secondary, 22, 108, 58); }
+            for (int i = 0; i < 3; i++) { int k = i; mapButtons[i] = SidUI.Button(mm, mapModes[i], () => { s.showMinimap = k > 0; s.minimapNorthUp = k == 2; PaintMapModes(); }, SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)mapButtons[i].transform).Flex(1); }
             PaintMapModes();
             Toggle(b, "Reduce motion", s.reduceMotion, v => s.reduceMotion = v);
             Toggle(b, "Subtitles for voices", s.subtitles, v => s.subtitles = v);
             SidUI.Label(b, "Graphics", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             var row = SidUI.HStack(b, 10); row.Size(0, 64);
             var names = new[] { "Gentle", "Balanced", "Beautiful" };
-            for (int i = 0; i < 3; i++) { int k = i; SidUI.Button(row, names[i], () => { s.quality = k; SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); }, s.quality == i ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 170, 58); }
+            var qualityButtons = new Button[3];
+            void PaintQuality() { for (int j = 0; j < 3; j++) SidUI.SetChoice(qualityButtons[j], s.quality == j); }
+            for (int i = 0; i < 3; i++) { int k = i; qualityButtons[i] = SidUI.Button(row, names[i], () => { s.quality = k; PaintQuality(); SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); }, SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)qualityButtons[i].transform).Flex(1); }
+            PaintQuality();
             var fr = SidUI.HStack(b, 10); fr.Size(0, 64);
             SidUI.Label(fr, "Frame rate", 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(160, 58);
-            foreach (var cap in new[] { 30, 60 }) { int c = cap; SidUI.Button(fr, c + " FPS", () => { s.fps = c; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + c + " FPS", SidUI.Sea, 2); }, s.fps == cap ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 130, 58); }
+            foreach (var cap in new[] { 30, 60 }) { int c = cap; SidUI.Button(fr, c + " FPS", () => { s.fps = c; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + c + " FPS", SidUI.Sea, 2); }, s.fps == cap ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)fr.GetChild(fr.childCount - 1)).Flex(1); }
             Toggle(b, "Fullscreen", Screen.fullScreen, v => Screen.fullScreen = v);
             SidUI.Label(b, "Text size changes apply to newly opened windows.", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 30);
         }
@@ -266,8 +269,9 @@ namespace SidneyHarbor.Game
         static void Slider(Transform parent, string label, float value, Action<float> set)
         {
             var row = SidUI.HStack(parent, 14); row.Size(0, 52);
-            SidUI.Label(row, label, 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(220, 50);
-            var bg = SidUI.Panel(row, new Color(0, 0, 0, 0.1f), SidUI.Pill, "Track"); ((RectTransform)bg.transform).Size(260, 18);
+            var caption = SidUI.Label(row, label, 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(0, 50).Flex(1);
+            var captionLayout = caption.GetComponent<LayoutElement>(); captionLayout.minWidth = 0; captionLayout.preferredWidth = 0;
+            var bg = SidUI.Panel(row, new Color(0, 0, 0, 0.1f), SidUI.Pill, "Track"); ((RectTransform)bg.transform).Size(0, 18).Flex(1);
             var sl = bg.gameObject.AddComponent<UnityEngine.UI.Slider>();
             var fillArea = SidUI.New("Fill Area", bg.transform); fillArea.Fill();
             var fill = SidUI.Panel(fillArea, SidUI.Sage, SidUI.Pill, "Fill"); ((RectTransform)fill.transform).Fill();
@@ -287,7 +291,7 @@ namespace SidneyHarbor.Game
             bool v = value;
             var btn = box.gameObject.AddComponent<Button>();
             btn.onClick.AddListener(() => { v = !v; set(v); box.color = v ? SidUI.Sage : new Color(0, 0, 0, 0.12f); kr.anchorMin = kr.anchorMax = new Vector2(v ? 0.73f : 0.27f, 0.5f); SidAudio.Click(); });
-            SidUI.Label(row, label, 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(400, 50);
+            SidUI.Label(row, label, 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(0, 50).Flex(1);
         }
     }
 }
