@@ -580,7 +580,7 @@ namespace SidneyHarbor.Game
                 SyncWorld(pl, plot.frame);
                 save.items.Add(pl);
             }
-            save.seeded = true;
+            save.seeded = true; save.interior = SidHouseInterior.Version;
         }
         /// <summary>Keep the world copy of a piece's pose (version-2 readers) in step with the interior frame.</summary>
         static void SyncWorld(SidPlaced pl, Transform frame)
@@ -794,6 +794,7 @@ namespace SidneyHarbor.Game
                 }
                 if (float.IsNaN(h.x) || float.IsNaN(h.y) || float.IsNaN(h.z) || float.IsNaN(h.yaw)) { h.x = h.y = h.z = h.yaw = 0; }   // recomputed from the plot on spawn
                 if (h.items.Count > 0) h.seeded = true;
+                if (h.interior < SidHouseInterior.Version) { SidHouseInterior.Widen(h.items); h.interior = SidHouseInterior.Version; }
             }
             // one home at a time: keep the one you live in
             if (s.houses.Count > 1)

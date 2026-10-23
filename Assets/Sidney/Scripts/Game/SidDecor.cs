@@ -185,27 +185,12 @@ namespace SidneyHarbor.Game
         {
             var pl = SidPlayer.I; if (!pl || h == null || !h.layout) return;
             var feet = pl.transform.position;
+            Physics.SyncTransforms();
             if (!SidHome.Crowded(feet)) return;
-            var lp = h.ToLocal(feet);
-            for (float r = 0.3f; r <= 3.01f; r += 0.3f)
-                for (int k = 0; k < 12; k++)
-                {
-                    float a = k * 30 * Mathf.Deg2Rad;
-                    var q = new Vector3(lp.x + Mathf.Cos(a) * r, 0, lp.z + Mathf.Sin(a) * r);
-                    if (!h.layout.InsideRooms(new Vector2(q.x, q.z), 0.3f)) continue;
-                    var w = h.ToWorld(q) + Vector3.up * 0.05f;
-                    if (SidHome.Crowded(w)) continue;
-                    Nudge(pl, w); return;
-                }
-            Nudge(pl, h.entrance.pos);
-        }
-        static void Nudge(SidPlayer pl, Vector3 p)
-        {
-            // not Teleport: that would leave the room you're in
-            var cc = pl.GetComponent<CharacterController>();
-            if (cc) cc.enabled = false;
-            pl.transform.position = p;
-            if (cc) cc.enabled = true;
+            if (pl.Navigation.FindStanding(feet, h.frame.position.y, feet, null, out var standing))
+                pl.Navigation.Place(standing);
+            else if (pl.Navigation.Floor(h.entrance.pos, h.entrance.pos.y, out standing))
+                pl.Navigation.Place(standing);
         }
 
         // ------------------------------------------------------------ frame
