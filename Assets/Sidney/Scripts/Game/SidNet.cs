@@ -60,11 +60,11 @@ namespace SidneyHarbor.Game
             Ensure();
             I.StartBeaconListener();
             GameObject root = null;
-            var body = SidUI.Modal("Visit a friend", out root, 1000, 760, "Play together on the same network — or over the internet with your host's IP address", () => { Destroy(root); });
+            var body = SidUI.Modal("Visit a friend", out root, 1000, 760, "Play together on the same network — or over the internet with your host's IP address", () => { SidWindows.CloseTop(); });
             SidWindows.Track(root);                        // Esc closes the lobby too
             var col = SidUI.VStack(body, 16); col.Fill();
             SidUI.Label(col, "<b>Host</b> — open your town so a friend can walk in. Start or continue your game, then press <b>Open my town</b> in the pause menu… or right here:", 24, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
-            SidUI.Button(col, "Open my town and start playing", () => { Destroy(root); I.Host(); if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook()); }, SidUI.Style.Primary, 26, 0, 68);
+            SidUI.Button(col, "Open my town and start playing", () => { SidWindows.CloseTop(); I.Host(); if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook()); }, SidUI.Style.Primary, 26, 0, 68);
             SidUI.Label(col, "<b>Join</b> — towns open on your network:", 24, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 40);
             var list = SidUI.VStack(col, 10); list.Size(0, 230);
             var ipRow = SidUI.HStack(col, 12); ipRow.Size(0, 66);
@@ -73,7 +73,7 @@ namespace SidneyHarbor.Game
             var it = SidUI.Label(field.transform, "", 26, SidUI.Bold, SidUI.Ink); ((RectTransform)it.transform).Fill(14);
             var ph = SidUI.Label(field.transform, "Host IP address", 26, SidUI.Body, new Color(0.6f, 0.55f, 0.5f)); ((RectTransform)ph.transform).Fill(14);
             input.textComponent = it; input.placeholder = ph;
-            SidUI.Button(ipRow, "Join", () => { if (IPAddress.TryParse(input.text.Trim(), out var ip)) { Destroy(root); I.Join(new IPEndPoint(ip, GamePort)); } }, SidUI.Style.Primary, 26, 180, 60);
+            SidUI.Button(ipRow, "Join", () => { if (IPAddress.TryParse(input.text.Trim(), out var ip)) { SidWindows.CloseTop(); I.Join(new IPEndPoint(ip, GamePort)); } }, SidUI.Style.Primary, 26, 180, 60);
             I.StartCoroutine(I.RefreshList(list, root));
         }
 
@@ -88,7 +88,7 @@ namespace SidneyHarbor.Game
                 foreach (var h in hosts)
                 {
                     var ep = h.ep;
-                    SidUI.Button(list, h.name + "'s Sidney · " + h.players + " here · " + ep.Address, () => { Destroy(root); Join(ep); }, SidUI.Style.Secondary, 24, 0, 60);
+                    SidUI.Button(list, h.name + "'s Sidney · " + h.players + " here · " + ep.Address, () => { SidWindows.CloseTop(); Join(ep); }, SidUI.Style.Secondary, 24, 0, 60);
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }
