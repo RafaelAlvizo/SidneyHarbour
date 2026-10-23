@@ -355,7 +355,7 @@ namespace SidneyHarbor.Game
             promptCard.gameObject.SetActive(showPrompt || driving || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play));
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
-            else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = ""; }
+            else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
             else if (driving) { bool slow = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f; prompt.text = slow ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn"; keyText = slow ? "E" : ""; }
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  swim to a ledge and press Space to climb out"; keyText = "Space"; }
