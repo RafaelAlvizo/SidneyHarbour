@@ -189,6 +189,20 @@ namespace SidneyHarbor.Game
             img.gameObject.AddComponent<SidHover>();
             return b;
         }
+        /// <summary>Shared green feedback for selectable choices and contextual actions.</summary>
+        public static void SetChoice(Button button, bool active)
+        {
+            button.targetGraphic.color = Color.white;
+            var colors = button.colors;
+            colors.normalColor = active ? Sage : Cream;
+            colors.highlightedColor = Sage;
+            colors.pressedColor = SageDark;
+            colors.selectedColor = colors.normalColor;
+            colors.disabledColor = Hex("#C9C2B5");
+            button.colors = colors;
+            button.GetComponent<Image>().color = active ? SageDark : Hex("#E0CCB3");
+            button.GetComponentInChildren<Text>().color = active ? Color.white : Ink;
+        }
         public static void SetLabel(Button b, string s) { var t = b.GetComponentInChildren<Text>(); if (t) t.text = s; }
 
         public static RectTransform Scroll(Transform parent, out RectTransform content, bool vertical = true)

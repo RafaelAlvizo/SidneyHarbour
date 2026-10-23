@@ -77,10 +77,18 @@ namespace SidneyHarbor.Game
             percentage.horizontalOverflow = HorizontalWrapMode.Overflow;
             percentage.rectTransform.Size(96, 48);
             var plus = SidUI.Button(toolbar, "+", () => map.ZoomBy(1.3f), SidUI.Style.Secondary, 25, 54, 50);
-            SidUI.Button(toolbar, "Whole town", () => map.ResetView(), SidUI.Style.Secondary, 19, 156, 50);
-            SidUI.Button(toolbar, "Find me", () => { if (SidPlayer.I) map.Focus(SidPlayer.I.transform.position); }, SidUI.Style.Primary, 19, 130, 50);
-            SidUI.Button(toolbar, "Show goal", () => { if (goal.where.HasValue) map.Focus(goal.where.Value); }, SidUI.Style.Secondary, 19, 140, 50).interactable = goal.where.HasValue;
+            var viewButtons = new List<Button>();
+            void SelectView(int selected) { for (int i = 0; i < viewButtons.Count; i++) SidUI.SetChoice(viewButtons[i], i == selected); }
+            viewButtons.Add(SidUI.Button(toolbar, "Whole town", () => { map.ResetView(); SelectView(0); }, SidUI.Style.Secondary, 19, 156, 50));
+            viewButtons.Add(SidUI.Button(toolbar, "Find me", () => { if (SidPlayer.I) { map.Focus(SidPlayer.I.transform.position); SelectView(1); } }, SidUI.Style.Secondary, 19, 130, 50));
+            viewButtons.Add(SidUI.Button(toolbar, "Show goal", () => { if (goal.where.HasValue) { map.Focus(goal.where.Value); SelectView(2); } }, SidUI.Style.Secondary, 19, 140, 50));
+            viewButtons[1].interactable = SidPlayer.I;
+            viewButtons[2].interactable = goal.where.HasValue;
+            SelectView(0);
             var endRoute = SidUI.Button(toolbar, "End route", SidRoute.End, SidUI.Style.Secondary, 19, 150, 50);
+            endRoute.interactable = SidRoute.Active;
+            SidUI.SetChoice(endRoute, SidRoute.Active);
+            bool hadRoute = SidRoute.Active;
             var frame = SidUI.Panel(mapColumn, SidUI.Hex("#AED6DA"), SidUI.RoundLg, "Map viewport");
             var fr = ((RectTransform)frame.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 38), new Vector2(0, -66));
             frame.gameObject.AddComponent<Mask>().showMaskGraphic = true;
@@ -249,6 +257,7 @@ namespace SidneyHarbor.Game
                 }
                 if (text != destShown) { destShown = text; destText.text = text; }
                 endRoute.interactable = SidRoute.Active;
+                if (hadRoute != SidRoute.Active) { hadRoute = SidRoute.Active; SidUI.SetChoice(endRoute, hadRoute); }
                 if (preview == null && picked.HasValue && !SidRoute.Active) Unpick();      // the route ended (toolbar, arrival)
             };
             var s = SidSave.State;
