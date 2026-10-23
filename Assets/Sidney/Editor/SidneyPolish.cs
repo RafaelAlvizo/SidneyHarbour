@@ -36,6 +36,7 @@ namespace SidneyHarbor.EditorTools
         {
             Log.Clear(); meshCount = 0; rng = new System.Random(909);
             if (AssetDatabase.IsValidFolder(GenDir)) AssetDatabase.DeleteAsset(GenDir);
+            if (AssetDatabase.IsValidFolder(InteriorDir)) AssetDatabase.DeleteAsset(InteriorDir);      // the in-place interior pass's meshes
             Directory.CreateDirectory(GenDir);
             AssetDatabase.Refresh();
             toy = SidneyCozyTown.ToyMat("M_InteriorToy", Color.white);
@@ -155,7 +156,7 @@ namespace SidneyHarbor.EditorTools
             var go = new GameObject(name); go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(frame.GetColumn(3), frame.rotation);
             var mesh = mb.Build(name);
-            AssetDatabase.CreateAsset(mesh, GenDir + "/" + (meshCount++) + "_" + San(name) + ".asset");
+            AssetDatabase.CreateAsset(mesh, emitDir + "/" + (meshCount++) + "_" + San(name) + ".asset");
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat ? mat : toy;
             mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
@@ -683,7 +684,7 @@ namespace SidneyHarbor.EditorTools
         // =====================================================================================================
         // shop interiors
         // =====================================================================================================
-        class Room
+        internal class Room
         {
             public Matrix4x4 frame;            // origin: floor centre, +Z towards the street / door
             public float hw, hd, height;       // half width, half depth, ceiling height
@@ -738,6 +739,7 @@ namespace SidneyHarbor.EditorTools
                 var room = ClosedRoom(store, inside, rot.eulerAngles.y, rw, rd, 3.5f, fn, out var arrive, out var roomRoot, -rw * 0.2f);
                 float counterZ = -room.hd + 0.95f;
                 Furnish(roomRoot, room, fn, counterZ, p);
+                FinishRoom(roomRoot, room, fn);
                 var keeper = Spot(roomRoot, "Keeper", room.L(0, 0.02f, counterZ), room.Yaw(0));
                 var counter = counters.FirstOrDefault(i => i.id == fn);
                 if (counter) { counter.transform.SetParent(roomRoot, true); counter.transform.position = room.L(0, 1.0f, counterZ + 1.5f); counter.radius = 2.4f; }
@@ -839,9 +841,43 @@ namespace SidneyHarbor.EditorTools
             Emit(g, "Door glass", parent, Matrix4x4.TRS(at, rot, Vector3.one), DoorGlazing(), false);
         }
 
-        /// <summary>Walls with wainscoting, skirting and crown moulding, a ceiling, pendant lights, windows on the back wall.
+        /// <summary>Walls with wainscoting, skirting and crown moulding, a ceiling, pendant lights.  The back wall's windows
+        /// come later (BackWindows), once the room is furnished and it is known where they can go.
         /// open: the street side is left to the shop front (its facade and windows); closed rooms get a fourth wall.</summary>
         static void Shell(Transform parent, Room r, string key, bool open)
+        {
+            float hw = r.hw, hd = r.hd, h = r.height, t = 0.12f;
+            float frontZ = open ? hd + 0.02f : hd;
+            float len = frontZ + hd;
+            float zc = (frontZ - hd) / 2;
+            foreach (var sx in new[] { -1f, 1f }) Wall(parent, r.frame, new Vector3(sx * (hw + t / 2), h / 2, zc), new Vector3(t, h, len));
+            Wall(parent, r.frame, new Vector3(0, h / 2, -hd - t / 2), new Vector3(hw * 2 + t * 2, h, t));
+            if (!open)
+            {
+                Wall(parent, r.frame, new Vector3(0, h / 2, hd + t / 2), new Vector3(hw * 2 + t * 2, h, t));
+                Wall(parent, r.frame, new Vector3(0, -0.06f, 0), new Vector3(hw * 2 + t * 2, 0.12f, hd * 2 + t * 2), "Floor");
+            }
+            // Update 2.0: the ceiling collides too, so the camera stays inside the room instead of rising through it
+            Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
+            Emit(ShellMesh(r, key, open), "Shell", parent, r.frame);
+            // pendant lights down the room
+            var lamps = new MB(); var bulbs = new MB();
+            for (float z = -hd + 1.8f; z < frontZ - 1.2f; z += 3.2f)
+                foreach (var x in hw > 3.4f ? new[] { -hw * 0.45f, hw * 0.45f } : new[] { 0f })
+                {
+                    lamps.Cyl(new Vector3(x, h - 0.7f, z), 0.006f, 0.7f, H("#3B3B44"), 5);
+                    lamps.Cyl(new Vector3(x, h - 0.92f, z), 0.24f, 0.22f, key == "chinese" ? H("#C8342B") : H("#2F4F4F") * 1.4f, 14, null, 0.07f);
+                    bulbs.Sphere(new Vector3(x, h - 0.93f, z), 0.07f, Color.white, 8);
+                }
+            Emit(lamps, "Pendants", parent, r.frame, null, false);
+            Emit(bulbs, "Pendant bulbs", parent, r.frame, glow, false);
+            for (float z = -hd + 2.2f; z < frontZ - 0.5f; z += 5.5f)
+                PointLight(parent, r.L(0, h - 1.1f, z), Mathf.Max(hw * 2, 6.5f) * 1.1f, 0.85f, new Color(1f, 0.88f, 0.72f));
+        }
+
+        /// <summary>The room's walls, floor and ceiling as one mesh (room frame): the same wainscot, chair rail, skirting
+        /// and crown on every wall, the door wall included (broken round the door frame).</summary>
+        static MB ShellMesh(Room r, string key, bool open)
         {
             var pal = Palette.TryGetValue(key, out var pp) ? pp : Palette["lobby"];
             Color wall = H(pal.wall), lower = H(pal.lower), ceiling = H(pal.ceiling), trim = H(pal.trim);
@@ -859,14 +895,12 @@ namespace SidneyHarbor.EditorTools
                 Panel(new Vector3(sx * (hw - 0.03f), 1.06f, zc), new Vector3(0.05f, 0.06f, len - 0.02f), trim);            // chair rail
                 Panel(new Vector3(sx * (hw - 0.03f), 0.06f, zc), new Vector3(0.06f, 0.12f, len - 0.02f), trim * 0.92f);    // skirting
                 Panel(new Vector3(sx * (hw - 0.04f), h - 0.06f, zc), new Vector3(0.08f, 0.12f, len - 0.02f), trim);        // crown
-                Wall(parent, r.frame, new Vector3(sx * (hw + t / 2), h / 2, zc), new Vector3(t, h, len));
             }
             Panel(new Vector3(0, h / 2, -hd - t / 2), new Vector3(hw * 2 + t * 2, h, t), wall);
             Panel(new Vector3(0, 0.52f, -hd + 0.012f), new Vector3(hw * 2 - 0.02f, 1.04f, 0.025f), lower);
             Panel(new Vector3(0, 1.06f, -hd + 0.03f), new Vector3(hw * 2 - 0.02f, 0.06f, 0.05f), trim);
             Panel(new Vector3(0, 0.06f, -hd + 0.03f), new Vector3(hw * 2 - 0.02f, 0.12f, 0.06f), trim * 0.92f);
             Panel(new Vector3(0, h - 0.06f, -hd + 0.04f), new Vector3(hw * 2 - 0.02f, 0.12f, 0.08f), trim);
-            Wall(parent, r.frame, new Vector3(0, h / 2, -hd - t / 2), new Vector3(hw * 2 + t * 2, h, t));
             if (!open)
             {
                 // closed rooms: front wall with the door opening (door at doorX, 1.4 wide, 2.5 high)
@@ -876,6 +910,14 @@ namespace SidneyHarbor.EditorTools
                 Panel(new Vector3(r.doorX, (2.5f + h) / 2, hd + t / 2), new Vector3(1.5f, h - 2.5f, t), wall);
                 Panel(new Vector3((-hw + dl) / 2, 0.52f, hd - 0.012f), new Vector3(dl + hw, 1.04f, 0.025f), lower);
                 Panel(new Vector3((dr + hw) / 2, 0.52f, hd - 0.012f), new Vector3(hw - dr, 1.04f, 0.025f), lower);
+                // chair rail and skirting either side of the door frame (its casing is 0.81 out from the door's middle)
+                float fl = r.doorX - 0.81f, fr = r.doorX + 0.81f;
+                foreach (var (x0, x1) in new[] { (-hw + 0.01f, fl), (fr, hw - 0.01f) })
+                {
+                    if (x1 - x0 < 0.05f) continue;
+                    Panel(new Vector3((x0 + x1) / 2, 1.06f, hd - 0.03f), new Vector3(x1 - x0, 0.06f, 0.05f), trim);
+                    Panel(new Vector3((x0 + x1) / 2, 0.06f, hd - 0.03f), new Vector3(x1 - x0, 0.12f, 0.06f), trim * 0.92f);
+                }
                 Panel(new Vector3(0, h - 0.06f, hd - 0.04f), new Vector3(hw * 2 - 0.02f, 0.12f, 0.08f), trim);
                 // the door itself (closed, painted) with frame and a brass knob
                 Panel(new Vector3(r.doorX, 1.25f, hd - 0.02f), new Vector3(1.4f, 2.5f, 0.05f), lower * 0.85f);
@@ -883,44 +925,14 @@ namespace SidneyHarbor.EditorTools
                 Panel(new Vector3(r.doorX - 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
                 Panel(new Vector3(r.doorX + 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
                 mb.Sphere(new Vector3(r.doorX + 0.5f, 1.05f, hd - 0.08f), 0.045f, H("#D9B45A"), 8);
-                Wall(parent, r.frame, new Vector3(0, h / 2, hd + t / 2), new Vector3(hw * 2 + t * 2, h, t));
                 // a floor of its own (closed rooms float in the dark below the town)
                 Panel(new Vector3(0, -0.06f, 0), new Vector3(hw * 2 + t * 2, 0.12f, hd * 2 + t * 2), H("#C99A68"));
                 for (float x = -hw + 0.6f; x < hw; x += 0.6f) Panel(new Vector3(x, 0.001f, 0), new Vector3(0.012f, 0.002f, hd * 2), H("#B38556"));
-                Wall(parent, r.frame, new Vector3(0, -0.06f, 0), new Vector3(hw * 2 + t * 2, 0.12f, hd * 2 + t * 2), "Floor");
             }
             // ceiling with a few beams
             Panel(new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), ceiling);
-            // Update 2.0: the ceiling collides too, so the camera stays inside the room instead of rising through it
-            Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
             for (float z = -hd + 1.6f; z < frontZ - 0.8f; z += 2.6f) Panel(new Vector3(0, h - 0.07f, z), new Vector3(hw * 2, 0.14f, 0.16f), Color.Lerp(ceiling, lower, 0.35f));
-            // windows on the back wall: frames and a soft daylight panel
-            int nWin = hw > 3.6f ? 2 : 1;
-            for (int k = 0; k < nWin; k++)
-            {
-                float x = nWin == 1 ? 0 : (k == 0 ? -hw * 0.5f : hw * 0.5f);
-                Panel(new Vector3(x, 1.95f, -hd + 0.05f), new Vector3(1.3f, 1.35f, 0.06f), trim);
-                Panel(new Vector3(x, 1.95f, -hd + 0.085f), new Vector3(0.05f, 1.2f, 0.03f), trim);
-                Panel(new Vector3(x, 1.95f, -hd + 0.085f), new Vector3(1.15f, 0.05f, 0.03f), trim);
-                Panel(new Vector3(x, 1.25f, -hd + 0.12f), new Vector3(1.45f, 0.06f, 0.18f), trim);
-                // the daylight panel's face sat exactly on the frame's (both at -hd + 0.08) and fought it; it now sits just in front
-                var wmb = new MB(); wmb.Box(new Vector3(x, 1.95f, -hd + 0.088f), new Vector3(1.16f, 1.2f, 0.01f), Color.white);
-                Emit(wmb, "Window light", parent, r.frame, sky, false);
-            }
-            Emit(mb, "Shell", parent, r.frame);
-            // pendant lights down the room
-            var lamps = new MB(); var bulbs = new MB();
-            for (float z = -hd + 1.8f; z < frontZ - 1.2f; z += 3.2f)
-                foreach (var x in hw > 3.4f ? new[] { -hw * 0.45f, hw * 0.45f } : new[] { 0f })
-                {
-                    lamps.Cyl(new Vector3(x, h - 0.7f, z), 0.006f, 0.7f, H("#3B3B44"), 5);
-                    lamps.Cyl(new Vector3(x, h - 0.92f, z), 0.24f, 0.22f, key == "chinese" ? H("#C8342B") : H("#2F4F4F") * 1.4f, 14, null, 0.07f);
-                    bulbs.Sphere(new Vector3(x, h - 0.93f, z), 0.07f, Color.white, 8);
-                }
-            Emit(lamps, "Pendants", parent, r.frame, null, false);
-            Emit(bulbs, "Pendant bulbs", parent, r.frame, glow, false);
-            for (float z = -hd + 2.2f; z < frontZ - 0.5f; z += 5.5f)
-                PointLight(parent, r.L(0, h - 1.1f, z), Mathf.Max(hw * 2, 6.5f) * 1.1f, 0.85f, new Color(1f, 0.88f, 0.72f));
+            return mb;
         }
 
         // ------------------------------------------------------------ fittings shared by the shops
@@ -1042,7 +1054,7 @@ namespace SidneyHarbor.EditorTools
                     mb.Cyl(gl, 0.2f, 0.04f, dark, 10); mb.Cyl(gl + Vector3.up * 0.04f, 0.03f, 0.8f, dark, 6);
                     mb.Sphere(gl + Vector3.up * 1.05f, 0.24f, H("#7FB2C9"), 12); mb.Sphere(gl + new Vector3(0.05f, 1.12f, -0.12f), 0.12f, H("#8DBF6E"), 6, new Vector3(1, 1, 0.6f));
                     Put("furn_rug_rect", parent, r.L(far * 0.6f, 0.01f, (zCounter + zFront) / 2), r.Yaw(90), false);
-                    Put("furn_plant_tall", parent, r.L(-far * (hw - 0.7f), 0, zFront - 0.3f), 20);
+                    Put("furn_plant_tall", parent, r.L(CornerPlant(r).x, 0, CornerPlant(r).y), r.Yaw(0));
                     break;
                 }
                 case "supplies":
@@ -1193,7 +1205,7 @@ namespace SidneyHarbor.EditorTools
                             }
                         }
                     // a long window bench along the other wall
-                    Put("furn_plant_tall", parent, r.L(-far * (hw - 0.6f), 0, zFront - 0.3f), 0);
+                    Put("furn_plant_tall", parent, r.L(CornerPlant(r).x, 0, CornerPlant(r).y), r.Yaw(0));
                     Put("furn_plant_tall", parent, r.L(far * (hw - 0.6f), 0, zCounter + 1.0f), 90);
                     break;
                 }
@@ -1308,16 +1320,14 @@ namespace SidneyHarbor.EditorTools
                     {
                         Put("furn_dining_table", parent, r.L(far * (hw - 1.6f), 0, z1), r.Yaw(0));
                         foreach (var s in new[] { -1f, 1f }) { var ch = Put("furn_chair_sage", parent, r.L(far * (hw - 1.6f) + s * 0.95f, 0, z1), r.Yaw(s > 0 ? -90 : 90)); if (ch) Seat(ch.transform, Vector3.zero, 0, "Chair"); }
-                        Put("furn_vase_flowers", parent, r.L(far * (hw - 1.6f), 0.76f, z1), 0, false);
                     }
                     Put("furn_bed_double", parent, r.L(-far * (hw - 1.3f), 0, z0 + 0.8f), r.Yaw(far > 0 ? 90 : -90));
                     Put("furn_nightstand", parent, r.L(-far * (hw - 0.45f), 0, z0 - 0.6f), r.Yaw(far > 0 ? 90 : -90));
-                    Put("furn_table_lamp", parent, r.L(-far * (hw - 0.45f), 0.55f, z0 - 0.6f), 0, false);
                     var rk = Put("furn_rocking_chair", parent, r.L(-far * (hw - 1.0f), 0, z1 + 0.3f), r.Yaw(far > 0 ? 120 : -120));
                     if (rk) Seat(rk.transform, new Vector3(0, 0, 0.05f), 0, "Rocking chair");
                     Put("furn_clock", parent, r.L(-far * (hw - 0.4f), 0, zFront - 0.6f), r.Yaw(far > 0 ? 90 : -90));
-                    Put("furn_wall_art", parent, r.L(far * (hw - 0.05f), 1.6f, z0 + 0.4f), r.Yaw(far > 0 ? -90 : 90), false);
-                    Put("furn_wall_art_2", parent, r.L(-far * (hw - 0.05f), 1.6f, z1), r.Yaw(far > 0 ? 90 : -90), false);
+                    Put("furn_wall_art", parent, r.L(far * (hw - 0.05f), ArtPivot, z0 + 0.4f), r.Yaw(far > 0 ? -90 : 90), false);
+                    Put("furn_wall_art_2", parent, r.L(-far * (hw - 0.05f), ArtPivot, z1), r.Yaw(far > 0 ? 90 : -90), false);
                     Put("furn_bookshelf", parent, r.L(-hw * 0.5f, 0, backZ + 0.1f), r.Yaw(0));
                     Put("furn_dresser", parent, r.L(hw * 0.5f, 0, backZ + 0.15f), r.Yaw(0));
                     break;
@@ -1547,6 +1557,7 @@ namespace SidneyHarbor.EditorTools
                 ShopDoorOutside(parent, b, s.label, s.sign, s.ink, s.board, arrive, out var outside, SidStore.Kind.Shop, s.id);
                 Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back outside", "Leave", outside, false, 1.8f);
                 FurnishClosed(roomRoot, room, s.id);
+                FinishRoom(roomRoot, room, s.id);
                 var st = parent.gameObject.AddComponent<SidStore>(); st.id = s.id; st.label = s.label; st.kind = SidStore.Kind.Shop; st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();
                 Log.Add("new shop " + s.label + " in " + b.name + " at " + b.position.ToString("F0"));
             }
@@ -1658,28 +1669,16 @@ namespace SidneyHarbor.EditorTools
                     Extra(parent, r, "folk_5", Vector3.zero, 0, agentSeat, work: true);
                     Extra(parent, r, "folk_14", new Vector3(hw * 0.45f, 0, -hd + 1.05f), 0, work: true);
                     // listing boards
-                    var lb = new MB();
-                    foreach (var sx in new[] { -1f, 1f })
-                        for (int k = 0; k < 3; k++)
-                        {
-                            float z = -hd + 3.2f + k * 1.5f; if (z > hd - 1) break;
-                            var rot = Quaternion.Euler(0, sx > 0 ? -90 : 90, 0);
-                            var c = new Vector3(sx * (hw - 0.03f), 1.6f, z);
-                            lb.Box(c, new Vector3(0.9f, 0.9f, 0.03f), H("#FBF7EF"), rot);
-                            lb.Box(c + rot * new Vector3(0, 0.12f, -0.02f), new Vector3(0.7f, 0.45f, 0.01f), H(BookCols[(k * 2 + (sx > 0 ? 1 : 0)) % BookCols.Length]) * 1.1f, rot);
-                            lb.Box(c + rot * new Vector3(0, 0.05f, -0.03f), new Vector3(0.3f, 0.22f, 0.01f), H("#F4EBDB"), rot);
-                            lb.Box(c + rot * new Vector3(0, 0.22f, -0.035f), new Vector3(0.36f, 0.1f, 0.01f), H("#B5654A"), rot * Quaternion.Euler(0, 0, 0));
-                            lb.Box(c + rot * new Vector3(0, -0.3f, -0.02f), new Vector3(0.6f, 0.04f, 0.01f), H("#3F6E7A"), rot);
-                        }
-                    Emit(lb, "Listings", parent, r.frame, null, false);
+                    Emit(Listings(r), "Listings", parent, r.frame, null, false);
                     // model house on a plinth
                     var mh = new Vector3(0, 0, -0.9f);
                     mb.Box(mh + new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.9f, 0.9f), H("#F4F1EA"));
                     mb.Box(mh + new Vector3(0, 1.05f, 0), new Vector3(0.5f, 0.3f, 0.4f), H("#F2D7A0"));
-                    mb.Box(mh + new Vector3(0, 1.28f, 0), new Vector3(0.55f, 0.06f, 0.45f), H("#6E7F9A"), Quaternion.Euler(0, 0, 0));
+                    ModelHouseRoof(mb, mh);
                     mb.Box(mh + new Vector3(0, 0.91f, 0), new Vector3(0.75f, 0.02f, 0.65f), H("#7DB84A"));
                     Wall(parent, r.frame, mh + Vector3.up * 0.45f, new Vector3(0.9f, 0.9f, 0.9f), "Plinth");
-                    var sofa = Put("furn_sofa_navy", parent, r.L(0, 0, hd - 1.6f), r.Yaw(0));
+                    var (sofaAt, sofaYaw) = RealtySofa(r);
+                    var sofa = Put("furn_sofa_navy", parent, r.L(sofaAt.x, 0, sofaAt.z), r.Yaw(sofaYaw));
                     if (sofa) { Seat(sofa.transform, new Vector3(-0.4f, 0, 0.05f), 0, "Sofa"); Seat(sofa.transform, new Vector3(0.4f, 0, 0.05f), 0, "Sofa"); }
                     Put("furn_plant_tall", parent, r.L(-hw + 0.6f, 0, hd - 0.7f), 0);
                     Put("furn_plant_tall", parent, r.L(hw - 0.6f, 0, -hd + 0.6f), 0);
@@ -1783,6 +1782,7 @@ namespace SidneyHarbor.EditorTools
                 ShopDoorOutside(parent, b, flats, "Lobby", H("#FFFFFF"), H("#5E7D86"), lobbyArrive, out var outside, SidStore.Kind.Apartment, "lobby");
                 Door(lobby, room.L(0, 1.0f, room.hd - 0.35f), "Out to the street", "Leave", outside, false, 1.8f);
                 Lobby(lobby, room, roofSpot, n);
+                FinishRoom(lobby, room, "lobby");
                 var st = parent.gameObject.AddComponent<SidStore>(); st.id = "flats_" + n; st.label = flats; st.kind = SidStore.Kind.Apartment; st.outside = outside; st.room = lobby.GetComponent<SidRoom>();
                 // the lift back down on the roof: a little lift-house door
                 var down = Spot(lobby, "Lobby from roof", room.L(-room.hw + 1.4f, 0.05f, -room.hd + 1.6f), room.Yaw(0));
@@ -1853,9 +1853,9 @@ namespace SidneyHarbor.EditorTools
             }
             Put("furn_rug_round", parent, r.L(-hw + 2.6f, 0.01f, 0.9f), 0, false);
             Put("furn_coffee_table", parent, r.L(-hw + 2.5f, 0, 0.9f), r.Yaw(90));
-            Put("furn_plant_tall", parent, r.L(-hw + 0.6f, 0, hd - 0.6f), 0);
-            Put("furn_plant_tall", parent, r.L(hw - 0.6f, 0, hd - 0.6f), 70);
-            Put("furn_wall_art", parent, r.L(0.9f, 1.6f, -hd + 0.05f), r.Yaw(0), false);
+            Put("furn_plant_tall", parent, r.L(-hw + PlantInset, 0, hd - PlantInset), r.Yaw(0));
+            Put("furn_plant_tall", parent, r.L(hw - PlantInset, 0, hd - PlantInset), r.Yaw(0));
+            Put("furn_wall_art", parent, r.L(0.9f, ArtPivot, -hd + 0.05f), r.Yaw(0), false);
             Put("furn_clock", parent, r.L(hw - 0.5f, 0, hd - 1.6f), r.Yaw(-90));
             if (index % 2 == 1) Extra(parent, r, "folk_" + ((index * 3 + 12) % 20), new Vector3(1.4f, 0, 0.6f), 210);
             Emit(mb, "Lobby fittings", parent, r.frame);
