@@ -40,6 +40,7 @@ namespace SidneyHarbor.EditorTools
             Marina();
             CoastalSurfaces();
             ParkAndPromenade();
+            Log.AddRange(SidneyLandscaping.FixPlants(treesOnly: true));
             Physics.SyncTransforms();
             Validate();
             Directory.CreateDirectory("Reports/Sidney/TownOverhaul");

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>Marks a tree, shrub or hedge as foliage the follow camera may look through: <see cref="SidFoliageFade"/>
-    /// turns its renderers shadows-only while the camera is inside them. Added at build time (SidneyTownBuilder.Configure
+    /// clips only fragments immediately touching the camera lens. Added at build time (SidneyTownBuilder.Configure
     /// and SidneyScenePolish.TagFoliage, which also covers the garden dressing and roof gardens).
     /// Update 2.0: the old fade picked anything with a "Leaf" material, and every storybook building has an M_LeafBlob
     /// flower box, so whole buildings vanished when the camera brushed them. Scenes built before the markers existed fall
