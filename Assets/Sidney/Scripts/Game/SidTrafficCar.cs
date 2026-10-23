@@ -137,43 +137,111 @@ namespace SidneyHarbor.Game
             var p = transform.position; p.y = 0;
             return Mathf.Clamp01(Vector3.Dot(p - pa, d) / Mathf.Max(0.01f, d.sqrMagnitude));
         }
+        public float EdgeLength => Vector3.Distance(SidCozyData.Nodes[from], SidCozyData.Nodes[to]);
+        /// <summary>On a straight run along from -> to (not still turning through the junction behind).</summary>
+        public bool OnStraight => idx >= turnEnds;
 
         // ------------------------------------------------------------ routing
         /// <summary>Drive through these nodes (after the current one), then stop at fraction stopAt
-        /// along the last edge and call back.  An empty route stops on the current edge.</summary>
-        public void SetRoute(IEnumerable<string> nodes, float stopAt, Action arrived)
+        /// along the last edge and call back.  An empty route stops on the current edge.
+        /// False (and the old plan kept) if the route doesn't follow the streets.</summary>
+        public bool SetRoute(IEnumerable<string> nodes, float stopAt, Action arrived)
         {
-            if (nodes == null) { Debug.LogWarning("Rejected missing traffic route"); return; }
+            if (nodes == null) { Debug.LogWarning("Rejected missing traffic route"); return false; }
             var planned = new Queue<string>(nodes); var previous = to;
             foreach (var next in planned)
             {
-                if (!net.ValidEdge(previous, next)) { Debug.LogWarning("Rejected disconnected traffic route: " + previous + " -> " + next); return; }
+                if (!net.ValidEdge(previous, next)) { Debug.LogWarning("Rejected disconnected traffic route: " + previous + " -> " + next); return false; }
                 previous = next;
             }
-            route = planned; stopT = Mathf.Clamp01(stopAt); onArrive = arrived; arriving = false;
+            route = planned; stopT = Mathf.Clamp01(stopAt); onArrive = arrived; arriving = false; pullOver = false;
             upcoming = null;
-            if (route.Count == 0 && !Parked)
+            if (Parked) return true;                                    // Depart() plans the way out
+            float t1 = 1 - net.approach / EdgeLength;
+            if (route.Count == 0)
             {
-                // the stop is on the edge we are already on: re-plan the rest of this run
-                float t = EdgeT();
-                path.Clear(); idx = 0; turnEnds = 0;
-                float end = Mathf.Max(t + 0.02f, Mathf.Min(stopAt, 1 - net.approach / Vector3.Distance(SidCozyData.Nodes[from], SidCozyData.Nodes[to])));
-                for (int i = 1; i <= 4; i++) path.Add(Lane(from, to, Mathf.Lerp(t, end, i / 4f), out _));
-                arriving = true;
+                // the stop is on the edge we are already on: re-plan the rest of this run.  A junction
+                // reserved for a turn we no longer take must not stay held while we wait at the kerb.
+                if (reserved) { net.ReleaseJunction(to, this); reserved = false; }
+                ReplanRun(Mathf.Min(stopT, t1));
+                arriving = true; pendingSignal = 1;
             }
+            else
+            {
+                // a run cut short for an earlier stop must reach the junction again
+                ReplanRun(t1);
+                upcoming = route.Peek(); pendingSignal = SignalFor(upcoming);
+            }
+            return true;
         }
         /// <summary>Forget any route and just wander like ordinary traffic.</summary>
-        public void Release() { route = null; stopT = -1; onArrive = null; arriving = false; }
+        public void Release()
+        {
+            bool cutShort = arriving && !Parked;
+            route = null; stopT = -1; onArrive = null; arriving = false; pullOver = false;
+            // a run planned to end at the kerb must reach the junction (and queue for it) again
+            if (cutShort) { ReplanRun(1 - net.approach / EdgeLength); pendingSignal = 0; signal = 0; }
+        }
         /// <summary>Pull away from a kerbside stop.</summary>
         public void Depart()
         {
             if (!Parked) return;
             Parked = false;
-            if (route != null && route.Count == 0 && stopT >= 0 && stopT > EdgeT() + 0.01f) { SetRoute(route, stopT, onArrive); return; }
-            float t = EdgeT(), len = Vector3.Distance(SidCozyData.Nodes[from], SidCozyData.Nodes[to]);
-            float t1 = Mathf.Max(t + 0.01f, 1 - net.approach / len);
-            path.Clear(); idx = 0; turnEnds = 0;
-            for (int i = 1; i <= 3; i++) path.Add(Lane(from, to, Mathf.Lerp(t, t1, i / 3f), out _));
+            if (route != null && (route.Count > 0 || stopT > EdgeT() + 0.01f) && SetRoute(route.ToArray(), stopT, onArrive)) return;
+            ReplanRun(1 - net.approach / EdgeLength);
+        }
+
+        /// <summary>Replace the straight run along from -> to (after any turn still being driven)
+        /// with one that ends at fraction tEnd.</summary>
+        void ReplanRun(float tEnd)
+        {
+            float t0;
+            if (idx >= turnEnds)
+            {
+                t0 = EdgeT(); path.Clear(); idx = 0; turnEnds = 0;
+                if (signalOffAt >= 0) { signal = 0; signalOffAt = -1; }
+            }
+            else { t0 = net.approach / EdgeLength; path.RemoveRange(turnEnds, path.Count - turnEnds); }
+            tEnd = Mathf.Max(tEnd, t0 + 0.02f);
+            for (int i = 1; i <= 4; i++) path.Add(Lane(from, to, Mathf.Lerp(t0, tEnd, i / 4f), out _));
+        }
+
+        /// <summary>Indicator for the turn from this edge onto 'next'.</summary>
+        int SignalFor(string next)
+        {
+            var pa = SidCozyData.Nodes[from]; var pb = SidCozyData.Nodes[to];
+            var outD = next != null ? (SidCozyData.Nodes[next] - pb).normalized : -((pb - pa).normalized);
+            float cross = Vector3.Cross((pb - pa).normalized, outD).y;
+            return next == from ? -1 : cross > 0.3f ? 1 : cross < -0.3f ? -1 : 0;
+        }
+
+        // ------------------------------------------------------------ pulling over (taxi passengers hopping out)
+        bool pullOver;
+        /// <summary>Stop at the kerb as soon as it is safe and call back: further along this street, or
+        /// just past the next junction when that is too close (never in a junction or on a crossing).</summary>
+        public void PullOver(Action stopped)
+        {
+            onArrive = stopped;
+            if (Parked) { onArrive = null; stopped?.Invoke(); return; }
+            pullOver = true;
+            TryPullOver();
+        }
+
+        /// <summary>Kerbside stops keep this far (as a fraction of the street) from either junction.</summary>
+        float KerbMargin(float len) => Mathf.Min(0.45f, Mathf.Max(16, net.approach + 3) / len);
+
+        void TryPullOver()
+        {
+            // mid-turn, or already admitted to the junction ahead: settle on the next street instead
+            if (!pullOver || idx < turnEnds || reserved) return;
+            float len = EdgeLength, m = KerbMargin(len);
+            float stop = Mathf.Max(EdgeT() + (speed * speed / (2 * 2.6f) + 1.5f) / len, m);
+            if (arriving && stopT <= stop) { pullOver = false; return; }      // already pulling in sooner than that
+            if (stop > 1 - m) return;
+            pullOver = false;
+            route = new Queue<string>(); stopT = stop; upcoming = null;
+            ReplanRun(stop);
+            arriving = true; pendingSignal = 1;
         }
 
         string ChooseNext(string at, string cameFrom, bool consume)
@@ -244,6 +312,8 @@ namespace SidneyHarbor.Game
             var pa = SidCozyData.Nodes[from]; var pb = SidCozyData.Nodes[to];
             float len = Vector3.Distance(pa, pb);
             float t0 = net.approach / len, t1 = 1 - net.approach / len;
+            // asked to pull over too close to the last junction: the first safe kerb on this street
+            if (pullOver) { pullOver = false; route = new Queue<string>(); stopT = KerbMargin(len); }
             bool final = route != null && route.Count == 0 && stopT >= 0;
             if (final) { t1 = Mathf.Clamp(stopT, t0 + 0.01f, Mathf.Max(t0 + 0.01f, t1)); arriving = true; }
             for (int i = 1; i <= 4; i++) path.Add(Lane(from, to, Mathf.Lerp(t0, Mathf.Max(t0, t1), i / 4f), out _));
@@ -252,9 +322,7 @@ namespace SidneyHarbor.Game
             if (!final)
             {
                 upcoming = ChooseNext(to, from, false);
-                var outD = upcoming != null ? (SidCozyData.Nodes[upcoming] - pb).normalized : -((pb - pa).normalized);
-                float cross = Vector3.Cross((pb - pa).normalized, outD).y;
-                pendingSignal = upcoming == from ? -1 : cross > 0.3f ? 1 : cross < -0.3f ? -1 : 0;
+                pendingSignal = SignalFor(upcoming);
             }
             else pendingSignal = 1;          // pulling over to the kerb
         }
@@ -282,11 +350,15 @@ namespace SidneyHarbor.Game
                 return;
             }
             while (idx < path.Count && Vector3.Distance(transform.position, path[idx]) < .03f) idx++;
+            if (pullOver) TryPullOver();
             if (idx >= path.Count)
             {
                 if (arriving)
                 {
                     arriving = false; Parked = true; speed = 0;
+                    // kerbside stops are clear of the junctions: a parked car must not keep one held
+                    if (heldNode != null) { net.ReleaseJunction(heldNode, this); heldNode = null; }
+                    if (reserved) { net.ReleaseJunction(to, this); reserved = false; }
                     var cb = onArrive; onArrive = null; cb?.Invoke();
                     return;
                 }
