@@ -402,10 +402,11 @@ namespace SidneyHarbor.Game
     /// and up to the bed, the sewing table, the sink, the stove...?  Answers "what would this pose cut off".</summary>
     public static class SidDecorReach
     {
-        const float Cell = 0.2f, Clear = 0.24f;           // a body needs ~0.48 m to pass
+        const float Cell = 0.2f;
+        static float Clear;
         static bool[] blocked = new bool[0]; static bool[] seen = new bool[0]; static int[] queue = new int[0];
         static int nx, nz; static Vector2 origin;
-        struct Target { public Vector2 p; public float r; public string name; }
+        struct Target { public Vector2 p; public float r; public string name; public Rect room; public bool isRoom; }
         static readonly List<Target> targets = new List<Target>();
         static readonly List<bool> baseline = new List<bool>();
         static readonly Vector2[] q = new Vector2[4];
@@ -421,14 +422,14 @@ namespace SidneyHarbor.Game
                 Run(ctx, self, carried, false, b, pose);
                 Targets(ctx, self, null, pose);
                 baseline.Clear();
-                for (int i = 0; i < targets.Count; i++) baseline.Add(Reached(targets[i].p, targets[i].r));
+                for (int i = 0; i < targets.Count; i++) baseline.Add(Reached(targets[i]));
                 baseCtx = ctx; baseSelf = self; baseCount = SidHome.PieceCount;
             }
             Run(ctx, self, carried, true, b, pose);
             Targets(ctx, self, self, pose);
             for (int i = 0; i < targets.Count; i++)
             {
-                if (Reached(targets[i].p, targets[i].r)) continue;
+                if (Reached(targets[i])) continue;
                 if (i < baseline.Count && !baseline[i]) continue;      // already out of reach before: not this piece's doing
                 return targets[i].name;
             }
@@ -438,6 +439,15 @@ namespace SidneyHarbor.Game
         /// <summary>Forget the cached "before" picture (a piece was placed, moved or put away).</summary>
         public static void Invalidate() { baseCtx = null; }
 
+        /// <summary>Can you walk to a world point from the front door, past the furniture as it stands now?
+        /// (The answer holds until the next reach query.)</summary>
+        public static System.Func<Vector3, bool> FromDoor(SidHomeContext ctx)
+        {
+            if (ctx.layout.rooms.Count == 0) return _ => true;
+            Run(ctx, null, null, false, default, default);
+            return w => Reached(new Target { p = SidDecorPlacement.XZ(ctx.ToLocal(w)), r = 0.3f });
+        }
+
         static void Targets(SidHomeContext ctx, SidFurniture self, SidFurniture held, SidPose pose)
         {
             targets.Clear();
@@ -446,8 +456,10 @@ namespace SidneyHarbor.Game
             {
                 var r = L.rooms[i];
                 string name = i < L.roomNames.Count && !string.IsNullOrEmpty(L.roomNames[i]) ? "the " + SidDecorPlacement.Lower(L.roomNames[i]) : "a room";
-                targets.Add(new Target { p = r.center, r = Mathf.Max(r.width, r.height), name = name });
+                targets.Add(new Target { p = r.center, r = Mathf.Max(r.width, r.height), name = name, room = r, isRoom = true });
             }
+            if (SidPlayer.I && ctx.Contains(SidPlayer.I.transform.position))
+                targets.Add(new Target { p = SidDecorPlacement.XZ(ctx.ToLocal(SidPlayer.I.transform.position)), r = Cell, name = "where you're standing" });
             foreach (var f in SidHome.Pieces) if (f && f.home == ctx && f != self) Uses(f, f.lpos, f.lyaw);
             if (held) Uses(held, pose.pos, pose.yaw);
         }
@@ -462,8 +474,9 @@ namespace SidneyHarbor.Game
             }
         }
 
-        static bool Reached(Vector2 p, float r)
+        static bool Reached(Target target)
         {
+            var p = target.p; float r = target.r;
             int cx0 = Mathf.Max(0, Mathf.FloorToInt((p.x - r - origin.x) / Cell)), cx1 = Mathf.Min(nx - 1, Mathf.CeilToInt((p.x + r - origin.x) / Cell));
             int cz0 = Mathf.Max(0, Mathf.FloorToInt((p.y - r - origin.y) / Cell)), cz1 = Mathf.Min(nz - 1, Mathf.CeilToInt((p.y + r - origin.y) / Cell));
             float r2 = r * r;
@@ -472,7 +485,7 @@ namespace SidneyHarbor.Game
                 {
                     int i = z * nx + x; if (!seen[i]) continue;
                     var c = origin + new Vector2((x + 0.5f) * Cell, (z + 0.5f) * Cell);
-                    if ((c - p).sqrMagnitude <= r2) return true;
+                    if (target.isRoom ? target.room.Contains(c) : (c - p).sqrMagnitude <= r2) return true;
                 }
             return false;
         }
@@ -480,6 +493,9 @@ namespace SidneyHarbor.Game
         static void Run(SidHomeContext ctx, SidFurniture self, List<SidFurniture> carried, bool withPose, Bounds b, SidPose pose)
         {
             var L = ctx.layout;
+            // Resolve the capsule once per grid rebuild, rather than per wall/cell query.
+            var scale = ctx.frame.lossyScale;
+            Clear = SidPlayerNavigation.ClearanceRadius / Mathf.Max(0.001f, Mathf.Min(Mathf.Abs(scale.x), Mathf.Abs(scale.z)));
             // grid over the rooms
             float x0 = float.MaxValue, z0 = float.MaxValue, x1 = float.MinValue, z1 = float.MinValue;
             foreach (var r in L.rooms) { x0 = Mathf.Min(x0, r.xMin); z0 = Mathf.Min(z0, r.yMin); x1 = Mathf.Max(x1, r.xMax); z1 = Mathf.Max(z1, r.yMax); }
@@ -560,7 +576,7 @@ namespace SidneyHarbor.Game
             if (s < -Clear || s > len + Clear) return false;
             float dist = Mathf.Abs(Vector2.Dot(c - w.a, w.inward));
             if (dist > Clear) return false;
-            if (w.openings != null) foreach (var op in w.openings) if (op.door && s > op.from + 0.02f && s < op.to - 0.02f) return false;
+            if (w.openings != null) foreach (var op in w.openings) if (op.door && s > op.from + Clear && s < op.to - Clear) return false;
             return true;
         }
         static bool InDoorway(SidInteriorLayout L, Vector2 c)

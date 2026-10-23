@@ -97,4 +97,37 @@ namespace SidneyHarbor.Game
         public string item, mount = "floor";
         public float x, y, z, yaw;
     }
+
+    /// <summary>Generations of the house interior template.  Version 1 widened it by <see cref="Grow"/> on every
+    /// side (10.8 × 9.6 m): the space went in either side of the hall and between the bedroom's dresser and bed
+    /// (they left a gap nobody could walk through), so a saved piece keeps the walls and neighbours it stood by.</summary>
+    public static class SidHouseInterior
+    {
+        public const int Version = 1;
+        public const float Grow = 0.6f;
+        public static float X(float x) => x > 2.0f ? x + Grow : x < -0.5f ? x - Grow : x;
+        public static float Z(float z) => z > 2.1f ? z + Grow : z < -2.0f ? z - Grow : z;
+
+        /// <summary>Move furniture saved in an older interior to where it belongs in this one.</summary>
+        public static void Widen(List<SidPlaced> items)
+        {
+            var delta = new Dictionary<SidPlaced, Vector2>();
+            foreach (var p in items) if (p != null && p.local) delta[p] = new Vector2(X(p.lx) - p.lx, Z(p.lz) - p.lz);
+            // a vase goes with the table it stands on, whichever side of the new space the table's centre is
+            foreach (var p in items)
+            {
+                if (p == null || !p.local || p.mount == "wall" || p.ly < 0.05f) continue;
+                foreach (var host in items)
+                    if (host != null && host != p && host.local && host.ly < 0.05f && Holds(host, p)) { delta[p] = delta[host]; break; }
+            }
+            foreach (var d in delta) { d.Key.lx += d.Value.x; d.Key.lz += d.Value.y; }
+        }
+        static bool Holds(SidPlaced host, SidPlaced p)
+        {
+            var it = SidCatalog.Get(host.item);
+            if (it == null || !it.IsHost) return false;
+            var l = Quaternion.Euler(0, -host.lyaw, 0) * new Vector3(p.lx - host.lx, 0, p.lz - host.lz);
+            return l.x >= it.box.min.x && l.x <= it.box.max.x && l.z >= it.box.min.z && l.z <= it.box.max.z;
+        }
+    }
 }

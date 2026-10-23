@@ -1,0 +1,43 @@
+PASS load isolated copy of player save
+PASS enter saved house
+INFO saved feet local=(0.000, 46.160, -6.465) floor=-46
+INFO nearby Ground_-1_-1 bounds=Center: (-57.00, -1.63, -73.25), Extents: (73.00, 2.87, 78.25)
+INFO nearby Ground_-2_-1 bounds=Center: (-202.00, 0.60, -73.25), Extents: (168.00, 0.64, 78.25)
+INFO nearby Colliders bounds=Center: (-111.80, 0.19, -92.56), Extents: (0.86, 0.06, 0.16)
+INFO the save was made outside the house: no stuck position to replay
+PASS saved furniture moved into the current interior
+INFO saved bed local=(3.85, 0.00, 3.72)
+PASS clear entrance P8
+INFO P8 traversed edges=1484 blocked corner edges=0
+PASS no standing spot is cut off from the front door P8 (0)
+PASS reachable room P8/Living room
+PASS reachable room P8/Kitchen
+PASS reachable room P8/Bedroom
+PASS safe seat exit furn_chair in P8
+PASS safe seat exit furn_chair_sage in P8
+PASS safe seat exit furn_sofa in P8
+PASS safe seat exit furn_sofa in P8
+PASS safe seat exit furn_armchair in P8
+PASS safe seat exit furn_chair in P8
+PASS reachable furn_bed_double in P8
+PASS reachable furn_dresser in P8
+PASS recover from elevated bed-edge overlap P8
+PASS bed supplies a supported wake position P8/0
+PASS wake position is reachable from the front door P8 local=(2.58, 0.03, 3.52)
+PASS move after waking without a furniture wedge P8/0
+PASS bed supplies a supported wake position P8/1
+PASS move after waking without a furniture wedge P8/1
+PASS bed supplies a supported wake position P8/2
+PASS move after waking without a furniture wedge P8/2
+PASS bed supplies a supported wake position P8/3
+PASS move after waking without a furniture wedge P8/3
+PASS bed supplies a supported wake position P8/4
+PASS move after waking without a furniture wedge P8/4
+PASS bed supplies a supported wake position P8/5
+PASS move after waking without a furniture wedge P8/5
+PASS bed supplies a supported wake position P8/6
+PASS move after waking without a furniture wedge P8/6
+PASS bed supplies a supported wake position P8/7
+PASS move after waking without a furniture wedge P8/7
+PASS bed hemmed in on every side still wakes onto clear floor P8
+RESULT PASS failures=0 errors=0

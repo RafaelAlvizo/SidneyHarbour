@@ -335,6 +335,7 @@ namespace SidneyHarbor.Game
         static SidSpawn? WakeSpot()
         {
             var pl = SidPlayer.I; if (!pl) return null;
+            Physics.SyncTransforms();
             SidFurniture bed = null; float best = 3.5f;
             var here = SidHomes.Current;
             if (here != null) foreach (var f in Pieces) if (f && f.home == here && Role(f) == "bed") { float d = Vector3.Distance(f.transform.position, pl.transform.position); if (d < best) { best = d; bed = f; } }
@@ -342,21 +343,32 @@ namespace SidneyHarbor.Game
             if (!bed) return null;
             var ctx = bed.home; var b = bed.bounds;
             var tries = new[] { new Vector3(b.max.x + 0.45f, 0, b.center.z + 0.2f), new Vector3(b.min.x - 0.45f, 0, b.center.z + 0.2f), new Vector3(b.center.x, 0, b.max.z + 0.5f) };
+            // clear floor is not enough: a nook between the bed and a dresser can be clear and still sealed off
+            var fromDoor = SidDecorReach.FromDoor(ctx);
+            bool Open(Vector3 w) => ctx.layout.InsideRooms(SidDecorPlacement.XZ(ctx.ToLocal(w)), SidPlayerNavigation.ClearanceRadius) && fromDoor(w);
             foreach (var t in tries)
             {
                 var lp = bed.lpos + Quaternion.Euler(0, bed.lyaw, 0) * t; lp.y = 0;
                 var world = ctx.ToWorld(lp);
-                if (!ctx.layout.InsideRooms(new Vector2(lp.x, lp.z), 0.3f) || Crowded(world)) continue;
-                var away = world - bed.transform.position; away.y = 0;
-                return new SidSpawn { pos = world + Vector3.up * 0.05f, yaw = away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : ctx.entrance.yaw, room = ctx.room, interior = ctx.room != null };
+                if (!pl.Navigation.Floor(world, ctx.frame.position.y, out world) || !pl.Navigation.CanLeave(world) || !Open(world)) continue;
+                return Beside(world);
             }
+            // a bed hemmed in on those sides: any open floor around it, then the front door
+            if (pl.Navigation.FindStanding(bed.transform.position, ctx.frame.position.y, bed.transform.position, bed.transform, out var near, 0, Open)) return Beside(near);
             var e = ctx.entrance; e.room = ctx.room; e.interior = ctx.room != null;
+            if (pl.Navigation.Floor(e.pos, ctx.frame.position.y, out var door)) e.pos = door;
             return e;
+            SidSpawn Beside(Vector3 world)
+            {
+                var away = world - bed.transform.position; away.y = 0;
+                return new SidSpawn { pos = world, yaw = away.sqrMagnitude > 0.01f ? Quaternion.LookRotation(away).eulerAngles.y : ctx.entrance.yaw, room = ctx.room, interior = ctx.room != null };
+            }
         }
         /// <summary>Would a standing player overlap something solid here?</summary>
         public static bool Crowded(Vector3 feet)
         {
-            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * 0.36f, feet + Vector3.up * 1.45f, 0.28f, probe, SidDecorPlacement.Mask, QueryTriggerInteraction.Ignore);
+            if (SidPlayer.I) return !SidPlayer.I.Navigation.Clear(feet);
+            int n = Physics.OverlapCapsuleNonAlloc(feet + Vector3.up * 0.36f, feet + Vector3.up * 1.42f, SidPlayerNavigation.DefaultRadius, probe, SidDecorPlacement.Mask, QueryTriggerInteraction.Ignore);
             var player = SidPlayer.I ? SidPlayer.I.transform : null;
             for (int i = 0; i < n; i++) if (probe[i] && !(player && probe[i].transform.IsChildOf(player))) return true;
             return false;
