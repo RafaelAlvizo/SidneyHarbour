@@ -1,0 +1,26 @@
+PASS game starts
+PASS all 61 floating and sailing boats have solid collision
+PASS boat surfaces collide on the player layer
+PASS fishing boats, moored sailboats and sailing boats are available
+PASS boat_small: swimming bumps into the real hull without automatic boarding
+PASS boat_small: Space boards a clear deck or roof
+PASS boat_small: moving deck counts as ground for the Space jump
+PASS boat_small: deck carries the player through translation, bobbing and rotation (error=0.000)
+PASS boat_small: hull collision is restored after carrying
+PASS boat_small: jumping releases moving-deck support
+PASS boat_small: a moving hull pushes a stationary swimmer instead of passing through (travel=(-3.610, 0.157, -0.023))
+PASS boat: swimming bumps into the real hull without automatic boarding
+PASS boat: Space boards a clear deck or roof
+PASS boat: moving deck counts as ground for the Space jump
+PASS boat: deck carries the player through translation, bobbing and rotation (error=0.000)
+PASS boat: hull collision is restored after carrying
+PASS boat: jumping releases moving-deck support
+PASS boat: a moving hull pushes a stationary swimmer instead of passing through (travel=(-0.967, -0.001, -1.464))
+PASS boat_sail: swimming bumps into the real hull without automatic boarding
+PASS boat_sail: Space boards a clear deck or roof
+PASS boat_sail: moving deck counts as ground for the Space jump
+PASS boat_sail: deck carries the player through translation, bobbing and rotation (error=0.000)
+PASS boat_sail: hull collision is restored after carrying
+PASS boat_sail: jumping releases moving-deck support
+PASS boat_sail: a moving hull pushes a stationary swimmer instead of passing through (travel=(-1.903, -0.001, -2.223))
+RESULT PASS failures=0 errors=0

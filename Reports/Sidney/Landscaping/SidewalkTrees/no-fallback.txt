@@ -1,0 +1,1 @@
+PASS generation rejects an unplaceable tree instead of retaining/using pavement; fixture was temporary and scene was not saved.

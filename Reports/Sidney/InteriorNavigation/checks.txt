@@ -1,14 +1,66 @@
-PASS load isolated copy of player save
-PASS enter saved house
-INFO saved feet local=(0.000, 46.160, -6.465) floor=-46
-INFO nearby Ground_-1_-1 bounds=Center: (-57.00, -1.63, -73.25), Extents: (73.00, 2.87, 78.25)
-INFO nearby Ground_-2_-1 bounds=Center: (-202.00, 0.60, -73.25), Extents: (168.00, 0.64, 78.25)
-INFO nearby Colliders bounds=Center: (-111.80, 0.19, -92.56), Extents: (0.86, 0.06, 0.16)
-INFO the save was made outside the house: no stuck position to replay
-PASS saved furniture moved into the current interior
-INFO saved bed local=(3.85, 0.00, 3.72)
+PASS game starts
+PASS walk between bed and dresser at 30 fps while facing away
+PASS reverse out of furniture gap at 30 fps
+PASS walk between bed and dresser at 60 fps while facing away
+PASS reverse out of furniture gap at 60 fps
+PASS walk between bed and dresser at 120 fps while facing away
+PASS reverse out of furniture gap at 120 fps
+PASS slide along wall without crossing it
+PASS releasing movement stops horizontal drift
+PASS escape an existing furniture overlap
+PASS standing search rejects missing floor
+PASS standing capsule rejects low ceiling
+PASS stand from sofa beside coffee table on clear approach floor
+PASS standing uses seat floor height even when seated from an elevated approach
+PASS standing never keeps the player in a seat with no free floor
+PASS pushing a normal wall does not teleport the player
+PASS outdoor stair height restored
+PASS decorating allows furniture beside a clear doorway
+PASS decorating rejects sealing the bedroom off from the entrance
+PASS decorating rejects a gap without full capsule clearance
+PASS claim furnished house P1
+PASS enter house through real door P1
+PASS house loads P1
+PASS clear entrance P1
+INFO P1 traversed edges=1494 blocked corner edges=0
+PASS no standing spot is cut off from the front door P1 (0)
+PASS reachable room P1/Living room
+PASS reachable room P1/Kitchen
+PASS reachable room P1/Bedroom
+PASS safe seat exit furn_chair in P1
+PASS safe seat exit furn_chair_sage in P1
+PASS safe seat exit furn_sofa in P1
+PASS safe seat exit furn_sofa in P1
+PASS safe seat exit furn_armchair in P1
+PASS safe seat exit furn_chair in P1
+PASS reachable furn_bed_double in P1
+PASS reachable furn_dresser in P1
+PASS recover from elevated bed-edge overlap P1
+PASS bed supplies a supported wake position P1/0
+PASS wake position is reachable from the front door P1 local=(2.58, 0.03, 3.52)
+PASS move after waking without a furniture wedge P1/0
+PASS bed supplies a supported wake position P1/1
+PASS move after waking without a furniture wedge P1/1
+PASS bed supplies a supported wake position P1/2
+PASS move after waking without a furniture wedge P1/2
+PASS bed supplies a supported wake position P1/3
+PASS move after waking without a furniture wedge P1/3
+PASS bed supplies a supported wake position P1/4
+PASS move after waking without a furniture wedge P1/4
+PASS bed supplies a supported wake position P1/5
+PASS move after waking without a furniture wedge P1/5
+PASS bed supplies a supported wake position P1/6
+PASS move after waking without a furniture wedge P1/6
+PASS bed supplies a supported wake position P1/7
+PASS move after waking without a furniture wedge P1/7
+PASS bed hemmed in on every side still wakes onto clear floor P1
+PASS exit house P1
+PASS door returns to outdoors P1
+PASS claim furnished house P8
+PASS enter house through real door P8
+PASS house loads P8
 PASS clear entrance P8
-INFO P8 traversed edges=1484 blocked corner edges=0
+INFO P8 traversed edges=1483 blocked corner edges=0
 PASS no standing spot is cut off from the front door P8 (0)
 PASS reachable room P8/Living room
 PASS reachable room P8/Kitchen
@@ -40,4 +92,11 @@ PASS move after waking without a furniture wedge P8/6
 PASS bed supplies a supported wake position P8/7
 PASS move after waking without a furniture wedge P8/7
 PASS bed hemmed in on every side still wakes onto clear floor P8
+PASS exit house P8
+PASS door returns to outdoors P8
+PASS a non-house interior is available
+PASS enter non-house interior through door
+PASS non-house entrance has standing clearance
+PASS non-house seat exits onto clear floor: Sofa
+PASS non-house seat exits onto clear floor: Sofa
 RESULT PASS failures=0 errors=0

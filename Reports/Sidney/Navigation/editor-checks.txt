@@ -1,0 +1,40 @@
+promenade_park: boulder (33.77, 0.12, 27.37) -> (28.16, 0.25, 29.62)
+promenade_park: boulder (26.21, 0.09, 14.49) -> (22.71, 0.25, 19.15)
+promenade_park: boulder (28.55, 0.15, 16.57) -> (25.39, 0.25, 20.77)
+promenade_park: boulder (23.63, 0.07, 13.02) -> (20.86, 0.25, 17.92)
+promenade_park: boulder (20.65, 0.16, 11.92) -> (18.55, 0.25, 15.63)
+promenade_park: boulder (17.43, 0.14, 10.03) -> (15.14, 0.25, 14.07)
+promenade_park: boulder (15.15, 0.10, 8.49) -> (12.77, 0.25, 12.70)
+promenade_park: boulder (18.47, 0.07, 10.06) -> (15.79, 0.25, 14.80)
+PASS four town boundaries extend beneath the sea floor
+PASS swimmer capsule cannot cross (-116.00, -1.78, -275.00)
+PASS swimmer capsule cannot cross (170.00, -1.78, -10.00)
+PASS swimmer capsule cannot cross (-402.00, -1.78, -10.00)
+PASS swimmer capsule cannot cross (-116.00, -1.78, 255.00)
+PASS harbour water belongs to swimming footprint
+PASS city streets are outside swimming footprint
+PASS no swimming outside shared boundary (-403.00, -2.00, 0.00)
+PASS no swimming outside shared boundary (171.00, -2.00, 0.00)
+PASS no swimming outside shared boundary (100.00, -2.00, -276.00)
+PASS no swimming outside shared boundary (100.00, -2.00, 256.00)
+PATH TOTAL promenade_park clear=28 review=0
+PASS all promenade samples have standing clearance
+PASS park path clear of flowerbed at (-4.10, 0.30, 22.80)
+PATH park_inner (-4.10, 0.30, 22.80) blockers=Collider solid@(-5.72, 0.73, 27.54)/(14.48, 0.85, 12.81);Collider solid@(-7.61, 3.30, 24.84)/(7.06, 6.00, 5.19);Buildings_-1_0@(-59.84, 6.45, 66.10)/(123.03, 12.60, 109.90)
+PASS park path clear of flowerbed at (-2.80, 0.30, 25.30)
+PATH park_inner (-2.80, 0.30, 25.30) blockers=Collider solid@(-5.72, 0.73, 27.54)/(14.48, 0.85, 12.81);Buildings_-1_0@(-59.84, 6.45, 66.10)/(123.03, 12.60, 109.90)
+PASS park path clear of flowerbed at (-1.60, 0.30, 27.90)
+PATH park_inner (-1.60, 0.30, 27.90) blockers=Collider solid@(-5.72, 0.73, 27.54)/(14.48, 0.85, 12.81);Buildings_-1_0@(-59.84, 6.45, 66.10)/(123.03, 12.60, 109.90)
+PASS park path clear of flowerbed at (-0.60, 0.30, 30.40)
+PATH park_inner (-0.60, 0.30, 30.40) blockers=Buildings_-1_0@(-59.84, 6.45, 66.10)/(123.03, 12.60, 109.90)
+PATH TOTAL park_inner clear=26 review=4
+PATH promenade_south (-14.00, 0.15, -14.00) blockers=
+PATH promenade_south (-14.00, 0.15, -26.00) blockers=
+PATH promenade_south (-14.00, 0.15, -38.00) blockers=
+PATH promenade_south (-14.00, 0.15, -50.00) blockers=
+PATH TOTAL promenade_south clear=16 review=4
+PATH TOTAL fishing_pier clear=11 review=0
+PATH breakwater (-15.00, 1.20, 138.00) blockers=
+PATH breakwater (118.00, 1.20, 238.00) blockers=beacon_light@(118.00, 4.20, 238.00)/(1.80, 6.00, 1.80)
+PATH TOTAL breakwater clear=4 review=2
+RESULT checks=16 failures=0

@@ -35,6 +35,7 @@ Shader "Sidney/Lit"
         _Fill ("Soft shadow fill", Range(0,1)) = 0.22
         _Rim ("Warm rim", Range(0,1)) = 0.14
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Visible faces", Float) = 2
+        [HideInInspector] _SidneyFoliageClip ("Near-lens foliage clipping", Float) = 0
     }
     SubShader
     {
@@ -53,6 +54,7 @@ Shader "Sidney/Lit"
         half _SidneyRain;        // global rain intensity now (ripples)
         half _SidneyWet;         // global lagged street wetness (SidWeather)
         half _SidneyPuddle;      // global puddle growth, lags the wetness
+        float _SidneyFoliageClip;
         half _WetResponse, _Puddles;
         float4 _SidneyDryA[4];   // dry boxes (xz centre, xz half size) ...
         float4 _SidneyDryB[4];   // ... (cos yaw, sin yaw, bottom y, top y); unused slots have a negative size
@@ -111,6 +113,9 @@ Shader "Sidney/Lit"
 
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
+            #if !defined(UNITY_PASS_SHADOWCASTER)
+            if (_SidneyFoliageClip > 0.5) clip(distance(IN.worldPos, _WorldSpaceCameraPos) - 0.35);
+            #endif
             float2 uv = IN.uv_MainTex;
             half3 t = tex2D(_MainTex, uv).rgb;
             half3 avg = tex2Dlod(_MainTex, float4(uv, 0, 12)).rgb;          // whole-texture average

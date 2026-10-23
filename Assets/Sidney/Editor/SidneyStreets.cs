@@ -491,6 +491,7 @@ namespace SidneyHarbor.EditorTools
                 var bp = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + id + ".fbx");
                 var b = (GameObject)PrefabUtility.InstantiatePrefab(bp); b.transform.SetParent(parent); b.name = id;
                 var s = b.AddComponent<SidSailing>();
+                SidneyBoatCollision.Configure(b);
                 float speed = id == "boat_kayak" ? 1.2f : id.StartsWith("boat_sail") ? 3.2f : id == "boat_ferry" ? 4.5f : 3.8f;     // m/s along the loop
                 float perimeter = Mathf.PI * (3 * (rx + rz) - Mathf.Sqrt((3 * rx + rz) * (rx + 3 * rz)));
                 s.center = center; s.rx = rx; s.rz = rz; s.period = perimeter / speed * (rng.Next(2) == 0 ? 1 : -1); s.phase = (float)rng.NextDouble(); s.seaY = seaY + 0.1f;

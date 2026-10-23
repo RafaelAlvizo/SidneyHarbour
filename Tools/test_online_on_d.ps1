@@ -1,0 +1,66 @@
+param(
+    # basic: host + 1 visitor who leaves on purpose.
+    # three: host + visitor + a late joiner whose game is killed (dropped connection), then the host leaves.
+    [ValidateSet('basic','three')] [string]$Scenario = 'basic',
+    [int]$Port = 7787,
+    [int]$Width = 960, [int]$Height = 540,
+    [string]$Exe = '',
+    # through Unity Relay with a session code (needs the Unity Cloud project link) instead of LAN over 127.0.0.1
+    [switch]$Relay
+)
+# Runs several copies of the built game on this machine (LAN mode over 127.0.0.1, or -Relay), each with its own save folder,
+# log and the SidOnlineTest routine, then summarises them with Tools/online_test_report.py.
+# Everything stays on D: (LocalToolData/Online/test/<scenario>-<time>).
+$ErrorActionPreference = 'Stop'
+$root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+if (-not $Exe) { $Exe = Join-Path $root 'Builds/Windows/SidneyHarbor.exe' }
+if (-not (Test-Path -LiteralPath $Exe)) { throw "Build the player first: $Exe" }
+$out = Join-Path $root ('LocalToolData/Online/test/' + $Scenario + $(if ($Relay) { '-relay' } else { '' }) + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+New-Item -ItemType Directory -Force -Path $out | Out-Null
+$env:TEMP = $env:TMP = Join-Path $root 'LocalToolData/Temp'
+
+function Start-Copy([string]$role, [string[]]$extra) {
+    $save = Join-Path $out ('save-' + $role)
+    New-Item -ItemType Directory -Force -Path $save | Out-Null
+    # light settings so several copies fit on one machine (the save folder is this copy's own)
+    Set-Content -LiteralPath (Join-Path $save 'sidney_settings.json') -Value ('{"quality":0,"fps":30,"playerName":"' + $role + '"}') -Encoding ascii
+    $argList = @('-screen-width', $Width, '-screen-height', $Height, '-screen-fullscreen', '0', '-force-d3d11',
+        '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
+        '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
+        '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
+    $p = Start-Process -FilePath $Exe -ArgumentList $argList -PassThru
+    Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
+    return $p
+}
+
+$procs = @{}
+if ($Relay) {
+    # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
+    $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', 'host')
+    $codeFile = Join-Path $out 'host-code.txt'; $wait = (Get-Date).AddSeconds(120)
+    while (-not (Test-Path $codeFile) -and (Get-Date) -lt $wait -and -not $procs.host.HasExited) { Start-Sleep -Seconds 1 }
+    if (-not (Test-Path $codeFile)) { Write-Output 'the host never opened a Relay session (see host-player.log)'; if (-not $procs.host.HasExited) { Stop-Process -Id $procs.host.Id -Force }; exit 6 }
+    $code = (Get-Content $codeFile -Raw).Trim()
+    Write-Output "session code: $code"
+    $join = @('-sidneyOnlineJoin', $code)
+} else {
+    $procs.host = Start-Copy 'host' @('-sidneyOnlineHostLan', $Port, '-sidneyOnlineListen', '127.0.0.1', '-sidneyOnlineTestScript', 'host')
+    Start-Sleep -Seconds 20
+    $join = @('-sidneyOnlineJoinLan', ('127.0.0.1:' + $Port))
+}
+if ($Scenario -eq 'basic') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
+} else {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestSeconds', '62'))
+    Start-Sleep -Seconds 15
+    $procs.late = Start-Copy 'late' $join
+    Start-Sleep -Seconds 37
+    Write-Output 'killing the late joiner (dropped connection test)'
+    Stop-Process -Id $procs.late.Id -Force
+}
+# host quits on its own once the visitors are gone (or after its QuitAt); wait for everyone
+$deadline = (Get-Date).AddMinutes(4)
+while ((Get-Date) -lt $deadline -and ($procs.Values | Where-Object { -not $_.HasExited })) { Start-Sleep -Seconds 2 }
+foreach ($p in $procs.Values) { if (-not $p.HasExited) { Write-Output ("still running after 4 min, stopping pid {0}" -f $p.Id); Stop-Process -Id $p.Id -Force } }
+Write-Output "results: $out"
+& python (Join-Path $PSScriptRoot 'online_test_report.py') $out

@@ -10,6 +10,7 @@ Shader "Sidney/Foliage"
         _Wind ("Wind strength", Range(0,1)) = 0.35
         _Translucency ("Translucency", Range(0,1)) = 0.35
         _Glossiness ("Smoothness", Range(0,1)) = 0.25
+        [HideInInspector] _SidneyFoliageClip ("Near-lens foliage clipping", Float) = 0
     }
     SubShader
     {
@@ -22,6 +23,7 @@ Shader "Sidney/Foliage"
         #pragma multi_compile_instancing
         sampler2D _MainTex; fixed4 _Color; half _Wind, _Translucency, _Glossiness;
         half _SidneyWind, _SidneyNight;
+        float _SidneyFoliageClip;
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float facing : VFACE; };
         void vert (inout appdata_full v)
         {
@@ -35,6 +37,9 @@ Shader "Sidney/Foliage"
         }
         void surf (Input IN, inout SurfaceOutputStandard o)
         {
+            #if !defined(UNITY_PASS_SHADOWCASTER)
+            if (_SidneyFoliageClip > 0.5) clip(distance(IN.worldPos, _WorldSpaceCameraPos) - 0.35);
+            #endif
             fixed4 c = tex2D(_MainTex, IN.uv_MainTex);
             half3 tint = IN.color.rgb;
             #ifndef UNITY_COLORSPACE_GAMMA

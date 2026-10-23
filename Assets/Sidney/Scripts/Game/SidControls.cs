@@ -61,7 +61,7 @@ namespace SidneyHarbor.Game
             B(Driving, "Space (hold)", "Hurry a taxi ride along"),
             B(Driving, "E (in a taxi)", "Hop out early: the driver pulls over"),
             B(Sea, "W A S D", "Swim"),
-            B(Sea, "Space", "Climb out at a ledge"),
+            B(Sea, "Space", "Climb onto a ledge or boat"),
             B(Together, "T", "Chat with visiting friends"),
             B(Together, "V (hold)", "Voice chat"),
         };

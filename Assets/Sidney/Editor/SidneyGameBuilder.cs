@@ -414,7 +414,7 @@ namespace SidneyHarbor.EditorTools
             var sources = new List<NavMeshBuildSource>();
             NavMeshBuilder.CollectSources(bounds, ~0, NavMeshCollectGeometry.PhysicsColliders, 0, new List<NavMeshBuildMarkup>(), sources);
             // keep characters' own capsules out of the bake
-            sources.RemoveAll(s => s.component && (s.component.GetComponent<SidNPC>() || s.component.GetComponent<CharacterController>() || s.component.GetComponentInParent<SidVehicle>() || s.component.GetComponentInParent<SidWalker>() || s.component.GetComponentInParent<SidExtra>()));
+            sources.RemoveAll(s => s.component && (s.component.GetComponent<SidNPC>() || s.component.GetComponent<CharacterController>() || s.component.GetComponentInParent<SidVehicle>() || s.component.GetComponentInParent<SidWalker>() || s.component.GetComponentInParent<SidExtra>() || s.component.GetComponentInParent<SidBoat>()));
             // townsfolk keep to the pavements and cross the road only at the zebra crossings
             sources.AddRange(SidneyStreets.RoadBlockers());
             var t0 = DateTime.Now;

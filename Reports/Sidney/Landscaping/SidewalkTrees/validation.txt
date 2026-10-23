@@ -1,0 +1,3 @@
+Checked=328 moved/grounded=0 aligned=0 resized=0 unresolved=0
+
+PASS every checked trunk footprint is fully on grass/soil, outside roads, sidewalks and entrances; repeat repair makes no moves.

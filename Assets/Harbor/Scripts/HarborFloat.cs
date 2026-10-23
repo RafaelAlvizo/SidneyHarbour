@@ -1,6 +1,7 @@
 using UnityEngine;
 namespace SidneyHarbor
 {
+    [DefaultExecutionOrder(-200)]
     public class HarborFloat:MonoBehaviour
     {
         Vector3 origin;Quaternion rotation;float phase;
