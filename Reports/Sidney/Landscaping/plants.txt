@@ -1,0 +1,4 @@
+Checked=739 moved/grounded=3 aligned=0 resized=0 unresolved=0
+MOVE Sidney Game/Garden dressing/tree_oak_1 (-357.215, 0.300, -43.478) -> (-357.039, 0.300, -43.302)
+MOVE Sidney (town)/Props/flowerbed_long (-51.880, 0.150, 149.970) -> (-52.313, 0.150, 150.220)
+MOVE Sidney (town)/Props/planter_large (1.125, 0.300, 9.016) -> (1.190, 0.300, 9.257)
