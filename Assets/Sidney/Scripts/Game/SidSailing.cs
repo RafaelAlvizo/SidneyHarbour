@@ -3,6 +3,7 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>A boat out on the water, slowly sailing a long lazy loop and bobbing on the swell.</summary>
+    [DefaultExecutionOrder(-200)]
     public class SidSailing : MonoBehaviour
     {
         public Vector3 center; public float rx = 120, rz = 80, period = 300, phase, seaY = -1.6f;

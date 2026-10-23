@@ -73,6 +73,7 @@ namespace SidneyHarbor.Game
             return target;
         }
         public float seaY = -1.7f;               // height of the sea surface (from the layout)
+        public SidNavigationArea NavigationArea { get; private set; }
         float lampTimer, cycleTimer;
         public event Action<int> OnNewDay;
         public ParticleSystem rainFx;
@@ -93,6 +94,7 @@ namespace SidneyHarbor.Game
             }
             shore = layout.L("shore")?.Select(p => SidneyJson.ToV2(p as List<object>)).ToList() ?? new List<Vector2>();
             seaY = layout.F("seaY", -1.7f);
+            NavigationArea = new SidNavigationArea(layout.L("bounds"), FindObjectsByType<MeshFilter>(FindObjectsSortMode.None));
             if (!sun) sun = FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
             // last, so the cottage footprint and the sea level are known when it sets up its shelters
             weather = GetComponent<SidWeather>(); if (!weather) weather = gameObject.AddComponent<SidWeather>();

@@ -1,0 +1,19 @@
+param([int]$TimeoutSeconds = 240, [string]$BuildDirectory = 'Builds/Windows')
+$ErrorActionPreference = 'Stop'
+$projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$report = Join-Path $projectRoot 'Reports/Sidney/BoatNavigation'
+$cache = Join-Path $projectRoot 'LocalToolData/BoatNavigation'
+$save = Join-Path $cache ('Save-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+foreach ($path in @($report, $cache, $save)) { New-Item -ItemType Directory -Force -Path $path | Out-Null }
+$env:TEMP = $env:TMP = $cache
+$arguments = @('-sidneyBoatAudit', ('"' + $report + '"'), '-sidneySaveDir', ('"' + $save + '"'),
+    '-force-d3d11', '-screen-width', '960', '-screen-height', '540', '-screen-fullscreen', '0',
+    '-logFile', ('"' + (Join-Path $cache 'player.log') + '"'), '-crash-report-folder', ('"' + $cache + '"'))
+$started = Get-Date
+$process = Start-Process -FilePath (Join-Path $projectRoot ($BuildDirectory + '/SidneyHarbor.exe')) -ArgumentList $arguments -WindowStyle Hidden -PassThru
+if (!$process.WaitForExit($TimeoutSeconds * 1000)) { Stop-Process -Id $process.Id; throw 'Boat navigation audit timed out.' }
+$result = Join-Path $report 'runtime-checks.txt'
+if (!(Test-Path -LiteralPath $result) -or (Get-Item -LiteralPath $result).LastWriteTime -lt $started) { throw 'No fresh boat test report.' }
+Get-Content -LiteralPath $result
+if ($process.ExitCode -ne 0 -or !(Select-String -LiteralPath $result -Pattern '^RESULT PASS failures=0 errors=0$' -Quiet)) { exit 1 }
+exit 0

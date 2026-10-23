@@ -71,6 +71,7 @@ namespace SidneyHarbor.EditorTools
             SidneyRebuild.Buildings(chunks, storybook);
             foreach (var l in SidneyRebuild.Log) Debug.Log("SIDNEY_REBUILD " + l);
             Boundaries();
+            SidneyNavigationCollision.ClearPaths(root.transform, Layout);
             return root;
         }
 
@@ -170,7 +171,8 @@ namespace SidneyHarbor.EditorTools
             var b = Layout.L("bounds");
             if (b == null) return;
             float x0 = (float)(double)b[0], z0 = (float)(double)b[1], x1 = (float)(double)b[2], z1 = (float)(double)b[3];
-            void Wall(Vector3 c, Vector3 s) { var g = new GameObject("Town edge"); g.transform.SetParent(CollidersRoot); g.transform.position = c; g.AddComponent<BoxCollider>().size = s; }
+            // Continue below the sea floor: the same walls must contain swimmers.
+            void Wall(Vector3 c, Vector3 s) { var g = new GameObject("Town edge"); g.transform.SetParent(CollidersRoot); c.y = -20; s.y = 80; g.transform.position = c; g.AddComponent<BoxCollider>().size = s; }
             Wall(new Vector3(x0, 10, (z0 + z1) / 2), new Vector3(1, 20, z1 - z0));
             Wall(new Vector3((x0 + x1) / 2, 10, z0), new Vector3(x1 - x0, 20, 1));
             Wall(new Vector3((x0 + x1) / 2, 10, z1), new Vector3(x1 - x0, 20, 1));
@@ -268,7 +270,7 @@ namespace SidneyHarbor.EditorTools
                     // Update 2.0: the camera's foliage fade takes only marked plants (it used to take every building with a flower box)
                     SidFoliage.Tag(go);
                     break;
-                case "boat": case "boat_small": go.AddComponent<HarborFloat>(); break;
+                case "boat": case "boat_small": go.AddComponent<HarborFloat>(); SidneyBoatCollision.Configure(go); break;
                 case "beacon_light": Capsule(go, .9f, 6); break;
                 case "life_ring": Capsule(go, .1f, 1.8f); break;
             }

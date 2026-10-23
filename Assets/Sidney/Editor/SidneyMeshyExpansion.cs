@@ -296,6 +296,8 @@ namespace SidneyHarbor.EditorTools
                 if(t.name.StartsWith("boat_small"))boat.transform.localScale=Vector3.one*.62f;
             }
             Report.Add(retained+" original moored sailboats retained");
+            foreach (var b in Object.FindObjectsByType<SidSailing>(FindObjectsSortMode.None)) SidneyBoatCollision.Configure(b.gameObject);
+            foreach (var b in Object.FindObjectsByType<HarborFloat>(FindObjectsSortMode.None)) SidneyBoatCollision.Configure(b.gameObject);
             Report.Add(n+" fishing boats installed; "+boats.Count(b=>b.name.StartsWith("boat_sail"))+" original sailing boats retained");
         }
         /// <summary>Update 2.0: every cottage part gets one consistent outward winding (closed parts by signed volume) and

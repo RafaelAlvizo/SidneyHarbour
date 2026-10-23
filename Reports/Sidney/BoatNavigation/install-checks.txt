@@ -1,0 +1,7 @@
+PASS installed tested Windows build
+PASS 25 boat runtime checks
+PASS 17 swimming and navigation runtime checks
+PASS installed Assembly-CSharp.dll SHA256 matches tested preview
+PASS preserved 3 save files
+Backup: Builds\WindowsBeforeBoats-20261023-122902
+Assembly SHA256: 458A9E0F8E3E1B8EC0394A0CC18E4D7C01F8EB2973F2C8FB678C517E9482E2CF

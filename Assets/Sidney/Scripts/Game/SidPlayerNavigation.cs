@@ -78,6 +78,39 @@ namespace SidneyHarbor.Game
             return found && Clear(feet);
         }
 
+        // Cast from above the town so a swimmer below terrain cannot mistake its
+        // back face (or a missing downward hit) for open water.
+        public bool DryLandAbove(Vector3 at, float sea)
+        {
+            int count = Physics.RaycastNonAlloc(new Vector3(at.x, sea + 60, at.z), Vector3.down,
+                rays, 60.03f, ~((1 << 2) | (1 << 4) | (1 << 8)), QueryTriggerInteraction.Ignore);
+            if (count == rays.Length) return true;
+            for (int i = 0; i < count; i++)
+                if (Solid(rays[i].collider) && !rays[i].collider.GetComponentInParent<SidBoat>()
+                    && rays[i].normal.y > .5f && rays[i].point.y >= sea - .03f) return true;
+            return false;
+        }
+
+        public SidBoat BoatBelow(Vector3 feet)
+        {
+            int count = Physics.RaycastNonAlloc(feet + Vector3.up * .15f, Vector3.down, rays, .4f,
+                ~((1 << 2) | (1 << 4) | (1 << 8)), QueryTriggerInteraction.Ignore);
+            float nearest = float.MaxValue; SidBoat boat = null;
+            for (int i = 0; i < count; i++)
+                if (Solid(rays[i].collider) && rays[i].normal.y >= .85f && rays[i].distance < nearest)
+                { nearest = rays[i].distance; boat = rays[i].collider.GetComponentInParent<SidBoat>(); }
+            return boat;
+        }
+
+        public SidBoat OverlappingBoat(Vector3 feet, float inset)
+        {
+            Capsule(feet, inset, out var bottom, out var top, out var radius);
+            int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, overlaps, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+                if (Solid(overlaps[i]) && overlaps[i].GetComponentInParent<SidBoat>() is SidBoat boat) return boat;
+            return null;
+        }
+
         // A recovery must not place someone on the other side of a wall or another piece.
         bool LocalRoute(Vector3 from, Vector3 to, Transform seatOwner)
         {
@@ -161,7 +194,10 @@ namespace SidneyHarbor.Game
             var horizontal = wish.sqrMagnitude > 0.0001f ? wish.normalized * speed : Vector3.zero;
             // Resolve steering separately from gravity: a downward contact on a furniture
             // edge must not consume the entire diagonal move and cancel backing away.
-            var flags = controller.Move(horizontal * dt);
+            var destination = before + horizontal * dt;
+            if (!interior && SidWorld.I?.NavigationArea != null)
+                destination = SidWorld.I.NavigationArea.Clamp(destination, ClearanceRadius + .5f);
+            var flags = controller.Move(destination - before);
             flags |= controller.Move(Vector3.up * Mathf.Max(-25f, verticalSpeed) * dt);
             Velocity = dt > 0 ? (controller.transform.position - before) / dt : Vector3.zero;
             if (!interior) { hasSafe = false; embeddedTime = wedgedTime = 0; return flags; }

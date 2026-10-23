@@ -25,6 +25,10 @@ namespace SidneyHarbor.Game
         public bool Swimming { get; private set; }
         public const float SwimDepth = 0.08f;      // how far the root sits below the water surface while swimming
         float strokeDist;
+        Vector3 safeDry, safeWater;
+        bool hasDry, hasWater;
+        SidBoat standingBoat;
+        Vector3 boatFeet;
         CharacterController cc;
         SidPlayerNavigation navigation;
         Vector3 beforeSeat;
@@ -181,6 +185,8 @@ namespace SidneyHarbor.Game
         {
             if (IsSeated) Stand(true);
             Navigation.Reset();
+            hasDry = hasWater = false;
+            standingBoat = null;
             body?.CancelAction(); body?.Eat(false);
             if (InVehicle) { var v = InVehicle; SidVehicle.Driving = null; ExitVehicle(p, yaw); if (v.door) v.door.enabled = true; if (SidCamera.I) SidCamera.I.target = transform; }
             if (RidingIn) { RidingIn = null; if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true; }
@@ -198,6 +204,7 @@ namespace SidneyHarbor.Game
             if (IsSeated) Stand(true);
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
+            standingBoat = null;
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
             body?.Move(0);
         }
@@ -215,6 +222,9 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             if (InVehicle) { Target = null; Indoors = false; return; }
             if (RidingIn) { transform.SetPositionAndRotation(RidingIn.position, RidingIn.rotation); Target = null; Indoors = false; return; }
+            // Boats update first. Sync their hulls before swimming or querying a deck.
+            if (SidBoat.All.Count > 0) Physics.SyncTransforms();
+            CarryByBoat();
             bool control = game && game.Mode == SidGame.GameMode.Play && !frozen;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
@@ -257,22 +267,37 @@ namespace SidneyHarbor.Game
             if (SidCamera.I && SidCamera.I.FirstPersonActive) transform.rotation = Quaternion.Euler(0, SidCamera.I.yaw, 0);
             // the sea: once the floor drops away below chest height we float and swim
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
-            bool deep = !InInterior && FloorBelow() < sea - 1.15f && transform.position.y < sea + 0.6f;
-            if (deep != Swimming) SetSwimming(deep);
-            if (Swimming) { Swim(wish, run, control, sea); return; }
+            var area = SidWorld.I?.NavigationArea;
+            bool outdoors = !InInterior && !Indoors;
+            // Validate before entering the swim branch; otherwise the old fall rescue
+            // was never reached by someone swimming outside or underneath the town.
+            if (outdoors && ((area != null && !area.Contains(transform.position, SidPlayerNavigation.ClearanceRadius))
+                || transform.position.y < sea - 2f))
+            { RecoverOutdoors(); return; }
+            bool waterHere = outdoors && WaterAccessible(transform.position, sea);
+            if (Swimming && !waterHere) { RecoverOutdoors(); return; }
+            bool deep = waterHere && FloorBelow() < sea - 1.15f && transform.position.y < sea + 0.6f;
+            if (!Swimming && deep) SetSwimming(true);
+            if (Swimming) { Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return; }
+            if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
+                && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
             if (transform.position.y < -60f && game) { game.ResetToHome(); return; }      // fell out of the world somehow
             // gravity, then jumping (Space) with a little coyote time
-            bool grounded = cc.isGrounded && vy <= 0.5f;
+            bool grounded = (cc.isGrounded || (standingBoat && Navigation.BoatBelow(transform.position) == standingBoat)) && vy <= 0.5f;
             if (grounded) lastGrounded = Time.time;
             vy = grounded ? -2f : Mathf.Max(-25f, vy - 18f * Time.deltaTime);
             if (control && Input.GetKeyDown(KeyCode.Space) && Time.time - lastGrounded < 0.15f && !airborne)
             {
                 vy = JumpSpeed; airborne = true; lastGrounded = -1;
+                standingBoat = null;
                 body?.Jump(); SidAudio.Play("hop", 0.45f, true);
             }
             var flags = Navigation.Move(wish, speedNow, vy, Time.deltaTime, Indoors || InInterior);
+            if (outdoors && (flags & CollisionFlags.Below) != 0 && Navigation.Floor(transform.position, transform.position.y, out var safe))
+            { safeDry = safe; hasDry = true; }
             if (vy > 0 && (flags & CollisionFlags.Above) != 0) vy = 0;
             if (airborne && cc.isGrounded && vy <= 0) { airborne = false; SidAudio.Play("pop", 0.3f, true); }
+            RememberBoatSupport();
             body?.SetGrounded(!airborne || (cc.isGrounded && vy <= 0));
             var hv = Navigation.Velocity; hv.y = 0;
             // faster than the townsfolk: play the walk / jog cycles quicker so the feet keep up
@@ -389,30 +414,110 @@ namespace SidneyHarbor.Game
         void SetSwimming(bool on)
         {
             Swimming = on;
+            if (on) standingBoat = null;
             body?.Swim(on);
             if (on) { vy = 0; airborne = false; body?.SetGrounded(true); SidAudio.Play("splash", 0.55f, true); }
         }
 
+        void RememberBoatSupport()
+        {
+            standingBoat = !Swimming && !InInterior && !airborne && vy <= 0 ? Navigation.BoatBelow(transform.position) : null;
+            if (standingBoat) boatFeet = standingBoat.transform.InverseTransformPoint(transform.position);
+        }
+
+        void CarryByBoat()
+        {
+            if (!standingBoat) return;
+            if (Swimming || InInterior || airborne) { standingBoat = null; return; }
+            var destination = standingBoat.transform.TransformPoint(boatFeet);
+            var area = SidWorld.I?.NavigationArea;
+            if (area != null && !area.Contains(destination, SidPlayerNavigation.ClearanceRadius + .5f))
+            { if (IsSeated) Stand(true); standingBoat = null; return; }
+            var delta = destination - transform.position;
+            if (IsSeated)
+            {
+                transform.position = destination;
+                if (groundSeatPoint) groundSeatPoint.position += delta;
+                beforeSeat += delta; seatFloorY += delta.y;
+            }
+            else if (cc.enabled) standingBoat.Carry(cc, delta);
+        }
+
+        bool WaterAccessible(Vector3 at, float sea) => SidWorld.I?.NavigationArea != null
+            && SidWorld.I.NavigationArea.Contains(at, SidPlayerNavigation.ClearanceRadius + .5f)
+            && SidWorld.I.NavigationArea.WaterAt(at) && !Navigation.DryLandAbove(at, sea);
+
+        void RecoverOutdoors()
+        {
+            float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
+            if (Swimming && hasWater && WaterAccessible(safeWater, sea) && Navigation.Clear(safeWater))
+            { Navigation.Place(safeWater); vy = speedNow = 0; return; }
+            SetSwimming(false); hasWater = false;
+            if (hasDry && Navigation.Floor(safeDry, safeDry.y, out var dry))
+            { Navigation.Place(dry); vy = speedNow = 0; airborne = false; SidCamera.I?.Snap(); }
+            else SidGame.I?.ResetToHome();
+        }
+
         /// <summary>Gentle breaststroke: float at the surface with a little bob, camera-relative steering,
         /// and climb out wherever a ledge (sea wall, pier, slipway) is within reach.</summary>
-        void Swim(Vector3 wish, bool run, bool control, float sea)
+        internal void Swim(Vector3 wish, bool run, bool climbPressed, float sea, float dt)
         {
-            float dt = Time.deltaTime;
+            if (!ResolveBoatOverlap(sea)) { RecoverOutdoors(); return; }
             float target = wish.magnitude * (run ? 2.9f : 1.9f);
             speedNow = Mathf.MoveTowards(speedNow, target, 3.5f * dt);
             if (wish.sqrMagnitude > 0.001f)
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(wish.normalized, Vector3.up), turnSpeed * 0.5f * dt);
             float floatY = sea - SwimDepth + Mathf.Sin(Time.time * 2.1f) * 0.05f;
             float up = Mathf.Clamp((floatY - transform.position.y) * 3.5f, -4f, 3f);
-            var flags = cc.Move((transform.forward * speedNow + Vector3.up * up) * dt);
+            // Swimming cannot step up ramps or automatically walk onto a beach.
+            cc.stepOffset = 0;
+            var before = transform.position;
+            var delta = wish.sqrMagnitude > .001f ? wish.normalized * speedNow * dt : Vector3.zero;
+            // Small substeps prevent a slow frame from skipping a narrow strip of land.
+            int steps = Mathf.Max(1, Mathf.CeilToInt(delta.magnitude / .15f));
+            delta /= steps;
+            for (int i = 0; i < steps; i++)
+            {
+                var at = transform.position;
+                if (WaterAccessible(at + delta, sea)) cc.Move(delta);
+                else
+                {
+                    var x = new Vector3(delta.x, 0, 0); var z = new Vector3(0, 0, delta.z);
+                    if (WaterAccessible(at + x, sea)) cc.Move(x);
+                    if (WaterAccessible(transform.position + z, sea)) cc.Move(z);
+                }
+            }
+            cc.Move(Vector3.up * up * dt);
+            // Let a falling swimmer settle down from the entry height, while rejecting
+            // collision responses that lift a floating capsule up a beach without Space.
+            if (!WaterAccessible(transform.position, sea) || transform.position.y > Mathf.Max(sea + .05f, before.y)) Navigation.Place(before);
+            safeWater = transform.position; hasWater = true;
             body?.Move(speedNow);
             if (body && body.animator) body.animator.speed = 1;
             strokeDist += speedNow * dt;
             if (strokeDist > 1.6f) { strokeDist = 0; SidAudio.Play("splash", 0.12f, true); }
             Target = null;
-            // reach a ledge while pushing toward it (or press Space / E): pull ourselves out
-            bool push = (flags & CollisionFlags.Sides) != 0 && wish.sqrMagnitude > 0.1f;
-            if (control && (push || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.E))) TryClimbOut(sea);
+            if (climbPressed) TryClimbOut(sea);
+        }
+
+        bool ResolveBoatOverlap(float sea)
+        {
+            var at = transform.position;
+            var boat = Navigation.OverlappingBoat(at, 0);
+            if (!boat) return true;
+            // Moving mesh contact can choose an upward recovery onto a deck. A
+            // swimmer instead needs the nearest clear water beside the real hull.
+            var outward = Vector3.ProjectOnPlane(at - boat.transform.position, Vector3.up).normalized;
+            if (outward.sqrMagnitude < .01f) outward = -transform.forward;
+            for (int ring = 1; ring <= 40; ring++)
+                for (int sample = 0; sample < 16; sample++)
+                {
+                    var direction = Quaternion.AngleAxis(sample * 22.5f, Vector3.up) * outward;
+                    var candidate = at + direction * (ring * .05f);
+                    if (!WaterAccessible(candidate, sea) || !Navigation.Clear(candidate)) continue;
+                    Navigation.Place(candidate); return true;
+                }
+            return false;
         }
 
         void TryClimbOut(float sea)
@@ -421,11 +526,19 @@ namespace SidneyHarbor.Game
             {
                 var probe = transform.position + transform.forward * reach;
                 if (!Physics.Raycast(new Vector3(probe.x, sea + 2.8f, probe.z), Vector3.down, out var hit, 4f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
-                if (hit.point.y < sea - 0.3f || hit.point.y > sea + 2.6f || hit.normal.y < 0.7f) continue;
-                var c = hit.point + Vector3.up * (cc.height * 0.5f + 0.08f);
-                if (Physics.CheckCapsule(c - Vector3.up * (cc.height * 0.5f - cc.radius), c + Vector3.up * (cc.height * 0.5f - cc.radius), cc.radius * 0.9f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
-                cc.enabled = false; transform.position = hit.point + Vector3.up * 0.05f; cc.enabled = true;
+                if (hit.point.y < sea + .03f || hit.point.y > sea + 2.6f || hit.normal.y < 0.85f) continue;
+                var feet = hit.point + Vector3.up * .025f;
+                if (SidWorld.I?.NavigationArea == null || !SidWorld.I.NavigationArea.Contains(feet, SidPlayerNavigation.ClearanceRadius + .5f)
+                    || !Navigation.Floor(feet, feet.y, out feet) || !Navigation.CanLeave(feet)) continue;
+                // A ledge is reachable over a low seawall, but never through a tall wall.
+                float climbY = Mathf.Max(transform.position.y + 2.7f, feet.y + .2f);
+                var above = new Vector3(feet.x, climbY, feet.z);
+                if (Physics.Linecast(new Vector3(transform.position.x, climbY, transform.position.z), above, GroundMask, QueryTriggerInteraction.Ignore)
+                    || Physics.Linecast(above, feet + Vector3.up * .2f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
+                Navigation.Place(feet);
+                safeDry = feet; hasDry = true; hasWater = false;
                 SetSwimming(false); speedNow = 0; vy = 0;
+                RememberBoatSupport();
                 body?.Jump(); SidAudio.Play("hop", 0.45f, true);
                 if (SidCamera.I) SidCamera.I.Snap();
                 return;
