@@ -65,7 +65,7 @@ namespace SidneyHarbor.Game
             col.At(new Vector2(0, 1), new Vector2(84, -448), new Vector2(520, 470));
             if (SidSave.HasSave) MenuButton(col, "Continue", "play", () => SidGame.I.Continue(), true);
             MenuButton(col, "New life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
-            MenuButton(col, "Visit a friend (co-op)", "people", () => SidNet.ShowLobby(), false);
+            MenuButton(col, "Play together (online)", "people", () => SidOnline.ShowLobby(), false);
             MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
             MenuButton(col, "Quit", "door", Application.Quit, false);
             var ver = SidUI.Label(r, Version + " · made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
