@@ -1,0 +1,17 @@
+PASS load isolated copy of player save
+PASS enter saved house
+INFO saved feet local=(2.172, 1.064, 2.357) floor=-46
+INFO nearby Ceiling bounds=Center: (-111.80, -43.14, -97.86), Extents: (4.95, 0.06, 4.35)
+INFO nearby Wall bounds=Center: (-113.20, -44.60, -100.36), Extents: (0.06, 1.40, 1.70)
+INFO nearby furn_bed_double bounds=Center: (-115.05, -45.40, -100.98), Extents: (0.82, 0.60, 1.05)
+INFO nearby furn_dresser bounds=Center: (-113.54, -45.10, -99.41), Extents: (0.26, 0.90, 0.55)
+INFO direction=0 escaped=False displacement=0.000 local=(2.172, 1.064, 2.357) vy=-2 grounded=True
+INFO direction=1 escaped=False displacement=0.386 local=(1.790, 0.010, 2.411) vy=-2 grounded=True
+INFO direction=2 escaped=False displacement=0.384 local=(1.790, 0.010, 2.401) vy=-2 grounded=True
+INFO direction=3 escaped=True displacement=1.133 local=(1.781, 0.010, 3.421) vy=-2 grounded=True
+INFO direction=4 escaped=False displacement=1.513 local=(2.172, 1.064, 3.870) vy=-2 grounded=True
+INFO direction=5 escaped=False displacement=1.513 local=(2.172, 1.064, 3.870) vy=-2 grounded=True
+INFO direction=6 escaped=False displacement=0.000 local=(2.172, 1.064, 2.357) vy=-2 grounded=True
+INFO direction=7 escaped=False displacement=0.000 local=(2.172, 1.064, 2.357) vy=-2 grounded=True
+PASS can escape saved stuck position using movement with real gravity
+RESULT PASS failures=0 errors=0

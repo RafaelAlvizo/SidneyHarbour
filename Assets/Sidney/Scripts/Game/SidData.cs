@@ -26,6 +26,7 @@ namespace SidneyHarbor.Game
         public float x, y, z, yaw;         // world pose of the house the moment it was placed
         public int claimedDay;
         public bool seeded;                 // starter furniture already copied into items
+        public int interior;                // SidHouseInterior.Version the items were placed in (0 = the first 9.6 × 8.4 m template)
         public List<SidPlaced> items = new List<SidPlaced>();
         public Color wallTint = Color.white, floorTint = Color.white;
     }

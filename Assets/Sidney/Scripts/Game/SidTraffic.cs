@@ -241,8 +241,9 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        /// <summary>Distance (along streets) from every node to goal, never using the edge goal-banned.</summary>
-        public Dictionary<string, float> DistancesTo(string goal, string banned, out Dictionary<string, string> towards)
+        /// <summary>Distance (along streets) from every node to goal, never using the edge goal-banned,
+        /// nor any directed edge "from>to" listed in blocked (a street a taxi got stuck on).</summary>
+        public Dictionary<string, float> DistancesTo(string goal, string banned, out Dictionary<string, string> towards, ICollection<string> blocked = null)
         {
             towards = new Dictionary<string, string>();
             var dist = new Dictionary<string, float>();
@@ -255,6 +256,7 @@ namespace SidneyHarbor.Game
                 foreach (var nb in Adj[cur])
                 {
                     if ((cur == goal && nb == banned) || (nb == goal && cur == banned)) continue;
+                    if (blocked != null && blocked.Contains(nb + ">" + cur)) continue;
                     float nd = dist[cur] + Vector3.Distance(SidCozyData.Nodes[cur], SidCozyData.Nodes[nb]);
                     if (!dist.TryGetValue(nb, out var old) || nd < old) { dist[nb] = nd; towards[nb] = cur; if (!open.Contains(nb)) open.Add(nb); }
                 }
@@ -263,18 +265,34 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Nodes to drive through after 'start' to reach the kerb stop on edge a -> b
-        /// (ends with a, b).  Null if the street network doesn't connect.</summary>
-        public List<string> RouteTo(string start, string a, string b)
+        /// (ends with a, b).  Null if the street network doesn't connect.  Given cameFrom (the node
+        /// the car is driving away from), a route that would begin with a U-turn in the junction
+        /// goes round the block instead, unless that is a long detour.  Streets in blocked are avoided
+        /// whenever another way exists.</summary>
+        public List<string> RouteTo(string start, string a, string b, string cameFrom = null, ICollection<string> blocked = null)
         {
             if (!BuildGraph() || !ValidEdge(a, b) || start == null || !Adj.ContainsKey(start)) return null;
-            var dist = DistancesTo(a, b, out var towards);
+            var dist = DistancesTo(a, b, out var towards, blocked);
             // a stop on a dead-end street is only reachable through b: allow the U-turn at the end
-            if (start != a && !dist.ContainsKey(start)) dist = DistancesTo(a, null, out towards);
-            var nodes = new List<string>();
-            if (start != a)
+            if (start != a && !dist.ContainsKey(start)) dist = DistancesTo(a, null, out towards, blocked);
+            if (blocked != null && start != a && !dist.ContainsKey(start)) return RouteTo(start, a, b, cameFrom);     // no way round: try anyway
+            if (start != a && !dist.ContainsKey(start)) return null;
+            string first = start == a ? b : towards[start];
+            if (cameFrom != null && first == cameFrom)
             {
-                if (!dist.ContainsKey(start)) return null;
-                var n = start;
+                float bestCost = (start == a ? 0 : dist[start]) + 260;
+                foreach (var nb in Adj[start])
+                {
+                    // skip the way back, and any street whose quickest way on leads straight back here
+                    if (nb == cameFrom || !dist.TryGetValue(nb, out var rest) || (nb != a && towards[nb] == start)) continue;
+                    float cost = Vector3.Distance(SidCozyData.Nodes[start], SidCozyData.Nodes[nb]) + rest;
+                    if (cost < bestCost) { bestCost = cost; first = nb; }
+                }
+            }
+            var nodes = new List<string>();
+            if (start != a || first != b)
+            {
+                var n = first; nodes.Add(n);
                 int guard = 0;
                 while (n != a && guard++ < 200) { n = towards[n]; nodes.Add(n); }
             }

@@ -26,6 +26,10 @@ namespace SidneyHarbor.Game
         public const float SwimDepth = 0.08f;      // how far the root sits below the water surface while swimming
         float strokeDist;
         CharacterController cc;
+        SidPlayerNavigation navigation;
+        Vector3 beforeSeat;
+        float seatFloorY;
+        public SidPlayerNavigation Navigation => navigation ?? (navigation = new SidPlayerNavigation(GetComponent<CharacterController>()));
         Vector3 velocity; float vy, stepDist, speedNow, lastGrounded = -1; bool airborne;
         const float JumpSpeed = 5.6f;
         public bool frozen;
@@ -34,6 +38,7 @@ namespace SidneyHarbor.Game
         void Awake()
         {
             I = this; cc = GetComponent<CharacterController>(); if (!body) body = GetComponentInChildren<SidCharacter>();
+            navigation = new SidPlayerNavigation(cc);
             Physics.IgnoreLayerCollision(gameObject.layer, 8);       // the shore walls (layer 8) only keep townsfolk and cars out of the sea
             // the scene's own Alex: every other look borrows her controller, culling and layer, and she stays (hidden) for an instant switch back
             if (heroes != null) foreach (var h in heroes) if (h && h.castId == SidLooks.DefaultModel) builtIn = h;
@@ -158,7 +163,7 @@ namespace SidneyHarbor.Game
         public Transform RidingIn { get; private set; }
         public void Ride(Transform taxi)
         {
-            if (IsSeated) Stand();
+            if (IsSeated) Stand(true);
             body?.CancelAction();
             RidingIn = taxi; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
             if (body) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false; body.Move(0); }
@@ -174,7 +179,8 @@ namespace SidneyHarbor.Game
 
         public void Teleport(Vector3 p, float yaw)
         {
-            if (IsSeated) Stand();
+            if (IsSeated) Stand(true);
+            Navigation.Reset();
             body?.CancelAction(); body?.Eat(false);
             if (InVehicle) { var v = InVehicle; SidVehicle.Driving = null; ExitVehicle(p, yaw); if (v.door) v.door.enabled = true; if (SidCamera.I) SidCamera.I.target = transform; }
             if (RidingIn) { RidingIn = null; if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true; }
@@ -189,7 +195,7 @@ namespace SidneyHarbor.Game
         public SidVehicle InVehicle { get; private set; }
         public void EnterVehicle(SidVehicle v)
         {
-            if (IsSeated) Stand();
+            if (IsSeated) Stand(true);
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
@@ -255,20 +261,20 @@ namespace SidneyHarbor.Game
             if (deep != Swimming) SetSwimming(deep);
             if (Swimming) { Swim(wish, run, control, sea); return; }
             if (transform.position.y < -60f && game) { game.ResetToHome(); return; }      // fell out of the world somehow
-            Vector3 move = transform.forward * speedNow;
             // gravity, then jumping (Space) with a little coyote time
             bool grounded = cc.isGrounded && vy <= 0.5f;
             if (grounded) lastGrounded = Time.time;
-            vy = grounded ? -2f : vy - 18f * Time.deltaTime;
+            vy = grounded ? -2f : Mathf.Max(-25f, vy - 18f * Time.deltaTime);
             if (control && Input.GetKeyDown(KeyCode.Space) && Time.time - lastGrounded < 0.15f && !airborne)
             {
                 vy = JumpSpeed; airborne = true; lastGrounded = -1;
                 body?.Jump(); SidAudio.Play("hop", 0.45f, true);
             }
-            cc.Move((move + Vector3.up * vy) * Time.deltaTime);
+            var flags = Navigation.Move(wish, speedNow, vy, Time.deltaTime, Indoors || InInterior);
+            if (vy > 0 && (flags & CollisionFlags.Above) != 0) vy = 0;
             if (airborne && cc.isGrounded && vy <= 0) { airborne = false; SidAudio.Play("pop", 0.3f, true); }
             body?.SetGrounded(!airborne || (cc.isGrounded && vy <= 0));
-            var hv = cc.velocity; hv.y = 0;
+            var hv = Navigation.Velocity; hv.y = 0;
             // faster than the townsfolk: play the walk / jog cycles quicker so the feet keep up
             float v = Mathf.Min(hv.magnitude, speedNow + 0.2f);
             body?.Move(v / AnimRate);
@@ -340,6 +346,8 @@ namespace SidneyHarbor.Game
                 groundSeatPoint.SetParent(transform.parent, false);
             }
             groundSeatPoint.SetPositionAndRotation(floor.point, transform.rotation);
+            beforeSeat = transform.position;
+            seatFloorY = floor.point.y;
             cc.enabled = false; transform.position = floor.point;
             GroundSitting = true; Target = null; velocity = Vector3.zero; speedNow = 0; vy = 0;
             body.Move(0); body.animator.speed = 1; body.SitAt(groundSeatPoint, 0, true);
@@ -481,6 +489,10 @@ namespace SidneyHarbor.Game
         {
             if (!seat || !seat.seat) return;
             if (IsSeated) Stand();
+            beforeSeat = transform.position;
+            // Seat points are authored on the floor, not on the cushion. The approach
+            // may have been on a furniture edge, so never reuse its height for standing.
+            seatFloorY = SidHomes.Current?.frame.position.y ?? seat.seat.position.y;
             SeatedOn = seat; seat.occupied = true;
             cc.enabled = false;
             transform.position = seat.seat.position - seat.seat.forward * 0.05f;
@@ -490,17 +502,33 @@ namespace SidneyHarbor.Game
             body?.Move(0);
             if (body) body.SitAt(seat.seat, seat.seatTop);
         }
-        public void Stand()
+        public void Stand(bool relocating = false)
         {
             if (!IsSeated) return;
+            Vector3 standAt = beforeSeat;
+            if (!relocating)
+            {
+                Physics.SyncTransforms();
+                // Return to the floor we approached from, not a fixed offset inside the
+                // coffee table. Search locally if furniture has moved while we were seated.
+                if (!Navigation.Floor(beforeSeat, seatFloorY, out standAt) || !Navigation.CanLeave(standAt))
+                {
+                    var owner = SeatedOn ? SeatedOn.GetComponentInParent<SidFurniture>() : null;
+                    var origin = SeatedOn && SeatedOn.seat ? SeatedOn.seat.position : transform.position;
+                    // Never keep someone in the seat: indoors the motor frees a crowded spot itself.
+                    if (!Navigation.FindStanding(beforeSeat, seatFloorY, origin, owner ? owner.transform : null, out standAt))
+                        standAt = beforeSeat;
+                }
+            }
             body?.Sit(false);
             body?.Eat(false);
             if (SeatedOn)
             {
                 var s = SeatedOn; SeatedOn = null; s.occupied = false;
-                transform.position = s.seat.position + s.seat.forward * 0.55f;
             }
-            GroundSitting = false; velocity = Vector3.zero; speedNow = 0; vy = 0;
+            GroundSitting = false; velocity = Vector3.zero; speedNow = 0; vy = 0; airborne = false; lastGrounded = -1;
+            transform.position = standAt;
+            Navigation.Reset();
             cc.enabled = true;
         }
 
