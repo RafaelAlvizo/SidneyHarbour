@@ -36,7 +36,24 @@ Install Unity 6000.6.4f1 there, or run:
 
 $lock = Join-Path $projectRoot 'Temp\UnityLockfile'
 if (Test-Path -LiteralPath $lock) {
-    Stop-Update 'Unity already has this project open. Close Unity, then run Update.cmd again.'
+    if (Get-Process -Name Unity -ErrorAction SilentlyContinue) {
+        Stop-Update 'A Unity editor is running and this project has a lock file. Close Unity, then run Update.cmd again.'
+    }
+    $lockHandle = $null
+    try {
+        # Delete only after gaining exclusive access, and keep that access until
+        # deletion so another editor cannot acquire the lock between these steps.
+        $lockHandle = [System.IO.FileStream]::new(
+            $lock, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite,
+            [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::DeleteOnClose)
+    } catch [System.IO.FileNotFoundException] {
+        # Unity may have finished closing since the existence check.
+    } catch {
+        Stop-Update "Cannot clear the Unity lock file. Close Unity and check access to ${lock}: $($_.Exception.Message)"
+    } finally {
+        if ($null -ne $lockHandle) { $lockHandle.Dispose() }
+    }
+    Write-Host 'Cleared a stale Unity lock file.'
 }
 
 Write-Host "Fetching $Branch..."
