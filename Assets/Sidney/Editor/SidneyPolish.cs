@@ -153,12 +153,19 @@ namespace SidneyHarbor.EditorTools
         static GameObject Emit(MB mb, string name, Transform parent, Matrix4x4 frame, Material mat = null, bool shadows = true)
         {
             if (mb.Count == 0) return null;
-            var go = new GameObject(name); go.transform.SetParent(parent, false);
+            var go = Reuse(parent, name); if (!go) go = new GameObject(name);
+            go.transform.SetParent(parent, false);
             go.transform.SetPositionAndRotation(frame.GetColumn(3), frame.rotation);
             var mesh = mb.Build(name);
-            AssetDatabase.CreateAsset(mesh, emitDir + "/" + (meshCount++) + "_" + San(name) + ".asset");
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat ? mat : toy;
+            string path = emitDir + "/" + (meshCount++) + "_" + San(name) + ".asset";
+            // the in-place pass refills its earlier mesh at the same path, so a rerun keeps the same asset
+            var earlier = emitDir == GenDir ? null : AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (earlier) { EditorUtility.CopySerialized(mesh, earlier); earlier.name = Path.GetFileNameWithoutExtension(path); EditorUtility.SetDirty(earlier); UnityEngine.Object.DestroyImmediate(mesh); mesh = earlier; }
+            else AssetDatabase.CreateAsset(mesh, path);
+            var mf = go.GetComponent<MeshFilter>(); if (!mf) mf = go.AddComponent<MeshFilter>();
+            mf.sharedMesh = mesh;
+            var mr = go.GetComponent<MeshRenderer>(); if (!mr) mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat ? mat : toy;
             mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off; mr.reflectionProbeUsage = ReflectionProbeUsage.Off;
             GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
             return go;
@@ -168,9 +175,11 @@ namespace SidneyHarbor.EditorTools
 
         static void Wall(Transform parent, Matrix4x4 frame, Vector3 center, Vector3 size, string name = "Wall")
         {
-            var g = new GameObject(name); g.transform.SetParent(parent, false);
+            var g = Reuse(parent, name); if (!g) g = new GameObject(name);
+            g.transform.SetParent(parent, false);
             g.transform.SetPositionAndRotation(frame.MultiplyPoint3x4(center), frame.rotation);
-            var b = g.AddComponent<BoxCollider>(); b.size = size;
+            var b = g.GetComponent<BoxCollider>(); if (!b) b = g.AddComponent<BoxCollider>();
+            b.size = size; b.enabled = true;
         }
 
         static GameObject Put(string id, Transform parent, Vector3 pos, float yaw, bool collider = true, float scale = 1)
@@ -861,7 +870,9 @@ namespace SidneyHarbor.EditorTools
             Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
             Emit(ShellMesh(r, key, open), "Shell", parent, r.frame);
             // pendant lights down the room
+            // (the restaurant hangs paper lanterns instead: pendant shades ran through them)
             var lamps = new MB(); var bulbs = new MB();
+            if (key != "chinese")
             for (float z = -hd + 1.8f; z < frontZ - 1.2f; z += 3.2f)
                 foreach (var x in hw > 3.4f ? new[] { -hw * 0.45f, hw * 0.45f } : new[] { 0f })
                 {
@@ -1242,16 +1253,16 @@ namespace SidneyHarbor.EditorTools
                     mb.Box(wb + new Vector3(0, 0.912f, 0.1f), new Vector3(0.7f, 0.006f, 0.9f), H("#F2D7DC"));
                     Bucket(wb + new Vector3(0.1f, 0.91f, 0.3f), H("#E95D7A"));
                     Wall(parent, r.frame, wb + new Vector3(0, 0.45f, 0), new Vector3(0.9f, 0.9f, 1.8f), "Workbench");
-                    // hanging plants
+                    // hanging plants, over the flower stands (out of the pendant lamps' row)
                     for (float z = zCounter + 1.6f; z < zFront; z += 2.2f)
-                        foreach (var x in new[] { -hw * 0.5f, hw * 0.5f })
+                        foreach (var x in new[] { -HangingPlantX(r), HangingPlantX(r) })
                         {
                             mb.Cyl(new Vector3(x, r.height - 0.8f, z), 0.006f, 0.8f, H("#C9A26E"), 4);
                             mb.Cyl(new Vector3(x, r.height - 1.05f, z), 0.16f, 0.22f, H("#E7A07F"), 10, null, 0.2f);
                             mb.Sphere(new Vector3(x, r.height - 0.95f, z), 0.24f, H("#6CBE52"), 8, new Vector3(1.1f, 0.8f, 1.1f));
                             for (int k = 0; k < 4; k++) mb.Sphere(new Vector3(x + Mathf.Cos(k * 1.6f) * 0.2f, r.height - 1.15f - k * 0.08f, z + Mathf.Sin(k * 1.6f) * 0.2f), 0.08f, H("#5C9E3D"), 6);
                         }
-                    Put("furn_plant_tall", parent, r.L(-far * 1.0f, 0, zFront - 0.2f), 10);
+                    Put("furn_plant_tall", parent, r.L(CornerPlant(r).x, 0, CornerPlant(r).y), r.Yaw(0));
                     Put("furn_vase_flowers", parent, r.L(-0.9f, 1.0f, zCounter), 0, false);
                     break;
                 }

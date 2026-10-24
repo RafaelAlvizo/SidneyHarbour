@@ -1,2 +1,2 @@
-player build: Succeeded size 1165 MB errors 0 time 00:01:27.1327741
+player build: Succeeded size 1165 MB errors 0 time 00:02:03.2344984
 OK

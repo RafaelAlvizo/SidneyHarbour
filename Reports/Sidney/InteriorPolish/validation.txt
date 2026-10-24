@@ -1,23 +1,23 @@
 RESULT PASS problems=0 rooms=166
 
 == Seaview Apartments at (-35.80, -46.00, -214.00) inner 9.0 x 7.0 x 3.3
-INFO Seaview Apartments: standing floor 47.0 m2, reached from the door 47.0 m2
+INFO Seaview Apartments: standing floor 46.7 m2, reached from the door 46.7 m2
 INFO Seaview Apartments: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Harbour Lofts at (-35.80, -53.00, -178.00) inner 9.0 x 7.0 x 3.3
-INFO Harbour Lofts: standing floor 46.1 m2, reached from the door 46.1 m2
+INFO Harbour Lofts: standing floor 45.9 m2, reached from the door 45.9 m2
 INFO Harbour Lofts: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Gulf Islands House at (-349.50, -32.00, 23.43) inner 9.0 x 7.0 x 3.3
-INFO Gulf Islands House: standing floor 43.1 m2, reached from the door 43.1 m2
+INFO Gulf Islands House: standing floor 42.9 m2, reached from the door 42.9 m2
 INFO Gulf Islands House: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Shoal Harbour Flats at (-276.80, -39.00, 23.43) inner 9.0 x 7.0 x 3.3
-INFO Shoal Harbour Flats: standing floor 42.3 m2, reached from the door 42.3 m2
+INFO Shoal Harbour Flats: standing floor 42.0 m2, reached from the door 42.0 m2
 INFO Shoal Harbour Flats: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Iroquois Court at (-143.80, -46.00, 23.16) inner 9.0 x 7.0 x 3.3
-INFO Iroquois Court: standing floor 44.2 m2, reached from the door 44.2 m2
+INFO Iroquois Court: standing floor 43.9 m2, reached from the door 43.9 m2
 INFO Iroquois Court: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Resthaven Rooms at (-66.80, -53.00, 23.43) inner 9.0 x 7.0 x 3.3
@@ -25,7 +25,7 @@ INFO Resthaven Rooms: standing floor 44.0 m2, reached from the door 44.0 m2
 INFO Resthaven Rooms: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Beacon Flats at (-35.80, -32.00, -142.00) inner 9.0 x 7.0 x 3.3
-INFO Beacon Flats: standing floor 47.0 m2, reached from the door 47.0 m2
+INFO Beacon Flats: standing floor 46.8 m2, reached from the door 46.8 m2
 INFO Beacon Flats: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Marina Court at (-35.80, -39.00, -106.00) inner 9.0 x 7.0 x 3.3
@@ -37,19 +37,19 @@ INFO Bevan House: standing floor 46.7 m2, reached from the door 46.7 m2
 INFO Bevan House: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Tulista Terrace at (-330.50, -53.00, -23.43) inner 9.0 x 7.0 x 3.3
-INFO Tulista Terrace: standing floor 41.4 m2, reached from the door 41.4 m2
+INFO Tulista Terrace: standing floor 41.2 m2, reached from the door 41.2 m2
 INFO Tulista Terrace: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Roberts Bay Rooms at (-285.80, -32.00, -23.16) inner 9.0 x 7.0 x 3.3
-INFO Roberts Bay Rooms: standing floor 42.2 m2, reached from the door 42.2 m2
+INFO Roberts Bay Rooms: standing floor 42.0 m2, reached from the door 42.0 m2
 INFO Roberts Bay Rooms: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Lochside Lofts at (-211.80, -39.00, -23.16) inner 9.0 x 7.0 x 3.3
-INFO Lochside Lofts: standing floor 43.3 m2, reached from the door 43.3 m2
+INFO Lochside Lofts: standing floor 43.0 m2, reached from the door 43.0 m2
 INFO Lochside Lofts: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Saanich View at (-136.80, -46.00, -23.43) inner 9.0 x 7.0 x 3.3
-INFO Saanich View: standing floor 44.1 m2, reached from the door 44.1 m2
+INFO Saanich View: standing floor 43.9 m2, reached from the door 43.9 m2
 INFO Saanich View: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Orchard Court at (-64.80, -53.00, -23.16) inner 9.0 x 7.0 x 3.3
@@ -57,7 +57,7 @@ INFO Orchard Court: standing floor 43.0 m2, reached from the door 43.0 m2
 INFO Orchard Court: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
 
 == Golden Lantern Kitchen at (-82.30, -53.00, 17.50) inner 11.0 x 10.0 x 3.4
-INFO Golden Lantern Kitchen: standing floor 75.9 m2, reached from the door 75.9 m2
+INFO Golden Lantern Kitchen: standing floor 72.7 m2, reached from the door 72.7 m2
 INFO Golden Lantern Kitchen: 2 furnishings, 1 service points, 12 seats, 3 lights, 2 back windows
 
 == Harbour Homes Realty at (-49.80, -32.00, 17.50) inner 10.0 x 8.0 x 3.4
@@ -65,31 +65,31 @@ INFO Harbour Homes Realty: standing floor 53.8 m2, reached from the door 53.8 m2
 INFO Harbour Homes Realty: 5 furnishings, 1 service points, 5 seats, 1 lights, 2 back windows
 
 == Saanich Motors at (-178.50, -39.00, 17.50) inner 16.0 x 12.0 x 4.6
-INFO Saanich Motors: standing floor 134.0 m2, reached from the door 134.0 m2
+INFO Saanich Motors: standing floor 130.9 m2, reached from the door 130.9 m2
 INFO Saanich Motors: 4 furnishings, 1 service points, 2 seats, 2 lights, 2 back windows
 
 == Beacon Bakery at (-119.80, -39.00, -21.50) inner 11.0 x 12.0 x 3.5
-INFO Beacon Bakery: standing floor 88.6 m2, reached from the door 88.6 m2
+INFO Beacon Bakery: standing floor 86.7 m2, reached from the door 86.7 m2
 INFO Beacon Bakery: 29 furnishings, 1 service points, 18 seats, 2 lights, 2 back windows
 
 == Coastal Threads at (-35.65, -46.00, -21.50) inner 8.5 x 12.0 x 3.5
-INFO Coastal Threads: standing floor 67.8 m2, reached from the door 67.8 m2
+INFO Coastal Threads: standing floor 66.1 m2, reached from the door 66.1 m2
 INFO Coastal Threads: 1 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
 
 == Fresh Market at (-82.30, -32.00, -21.50) inner 8.5 x 12.0 x 3.5
-INFO Fresh Market: standing floor 63.6 m2, reached from the door 63.6 m2
+INFO Fresh Market: standing floor 57.4 m2, reached from the door 57.4 m2
 INFO Fresh Market: 0 furnishings, 1 service points, 0 seats, 2 lights, 0 back windows
 
 == Needle & Thread at (-125.80, -46.00, 21.50) inner 9.4 x 12.0 x 3.5
-INFO Needle & Thread: standing floor 78.8 m2, reached from the door 78.8 m2
+INFO Needle & Thread: standing floor 72.8 m2, reached from the door 72.8 m2
 INFO Needle & Thread: 3 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
 
 == Seaside Florist at (-45.80, -39.00, -21.50) inner 11.0 x 12.0 x 3.5
-INFO Seaside Florist: standing floor 94.8 m2, reached from the door 94.8 m2
+INFO Seaside Florist: standing floor 96.4 m2, reached from the door 96.4 m2
 INFO Seaside Florist: 2 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
 
 == Sidney Booktown at (-152.30, -32.00, -21.50) inner 8.5 x 12.0 x 3.5
-INFO Sidney Booktown: standing floor 64.0 m2, reached from the door 64.0 m2
+INFO Sidney Booktown: standing floor 59.2 m2, reached from the door 59.2 m2
 INFO Sidney Booktown: 8 furnishings, 1 service points, 5 seats, 2 lights, 0 back windows
 
 == Woods & Co. at (-108.00, -53.00, 21.50) inner 9.0 x 12.0 x 3.5

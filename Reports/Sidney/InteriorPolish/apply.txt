@@ -1,7 +1,54 @@
 rooms polished: 24; unused room window meshes removed: 0
-== Needle & Thread (supplies) 9.4 x 12.0, door at x -1.88
-back windows at x -2.45, 2.45; blocked [-1.66, -1.54] [-1.48, 1.45] [1.54, 1.66]
-== Saanich View (lobby) 9.0 x 7.0, door at x 0.00
+== Sidney Booktown (books) 8.5 x 12.0, door at x -1.70
+moved furn_plant_tall to (-3.60, 0.00, 5.30)
+back windows at x none (the wall is furnished); blocked [-4.12, -0.56] [0.56, 4.12]
+solid now: (3.50, 2.40, 0.40) at (-2.35, 1.20, -5.60)
+solid now: (3.50, 2.40, 0.40) at (2.35, 1.20, -5.60)
+solid now: (0.50, 1.29, 0.60) at (3.05, 0.65, -3.10)
+== Beacon Bakery (cafe) 11.0 x 12.0, door at x -2.20
+moved furn_plant_tall to (-4.85, 0.00, 5.30)
+back windows at x -2.75, 2.75; blocked [-1.71, -1.54] [-1.51, -1.39] [-1.28, -1.04] [-1.03, -0.84] [-0.83, -0.64] [-0.63, -0.04] [-0.03, 0.56] [0.57, 0.76] [0.77, 0.96] [0.97, 1.09] [1.12, 1.39] [1.42, 1.54] [1.54, 1.71]
+solid now: (2.60, 1.70, 0.50) at (0.00, 0.85, -5.65)
+== Golden Lantern Kitchen (chinese) 11.0 x 10.0, door at x 0.00
+back windows at x -3.10, 3.10; blocked [-2.31, -2.19] [-2.16, -2.04] [-1.36, -1.24] [-1.01, -0.89] [-0.71, -0.59] [-0.56, -0.44] [0.24, 0.36] [0.59, 0.71] [0.89, 1.01] [1.04, 1.16] [1.84, 1.96] [2.19, 2.31]
+solid now: (0.40, 0.45, 0.50) at (-4.70, 0.23, 3.35)
+solid now: (0.40, 0.45, 0.50) at (-3.90, 0.23, 2.05)
+solid now: (0.40, 0.45, 0.50) at (-3.10, 0.23, 3.35)
+solid now: (0.40, 0.45, 0.50) at (3.10, 0.23, 3.35)
+solid now: (0.40, 0.45, 0.50) at (3.90, 0.23, 2.05)
+solid now: (0.40, 0.45, 0.50) at (4.70, 0.23, 0.05)
+solid now: (0.40, 0.45, 0.50) at (4.70, 0.23, 3.35)
+== Saanich Motors (dealership) 16.0 x 12.0, door at x 0.00
+back windows at x -4.00, 4.00; blocked [-8.00, -7.78] [-7.70, -7.33] [-7.28, -7.12] [-7.06, -6.74]
+solid now: (0.60, 2.37, 0.50) at (-3.10, 1.18, -0.75)
+solid now: (0.60, 2.37, 0.50) at (1.70, 1.18, -2.15)
+solid now: (0.60, 2.37, 0.50) at (6.50, 1.18, -0.75)
+== Seaview Apartments (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Harbour Lofts (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Gulf Islands House (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Shoal Harbour Flats (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Iroquois Court (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Resthaven Rooms (lobby) 9.0 x 7.0, door at x 0.00
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
@@ -9,35 +56,8 @@ back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Seaside Florist (flowers) 11.0 x 12.0, door at x -2.20
-back windows at x -2.75, 2.75; blocked 
-== Golden Lantern Kitchen (chinese) 11.0 x 10.0, door at x 0.00
-back windows at x -3.10, 3.10; blocked [-2.31, -2.19] [-2.16, -2.04] [-1.36, -1.24] [-1.01, -0.89] [-0.71, -0.59] [-0.56, -0.44] [0.24, 0.36] [0.59, 0.71] [0.89, 1.01] [1.04, 1.16] [1.84, 1.96] [2.19, 2.31]
-== Harbour Homes Realty (realestate) 10.0 x 8.0, door at x 0.00
-moved furn_sofa_navy to (3.85, 0.00, 3.48)
-listing pictures turned to face the room
-model house: removed 0 floating roof triangles
-back windows at x -2.50, 2.50; blocked [3.76, 3.98] [4.06, 4.43] [4.48, 4.64] [4.69, 5.02]
-== Sidney Booktown (books) 8.5 x 12.0, door at x -1.70
-moved furn_plant_tall to (-3.60, 0.00, 5.30)
-back windows at x none (the wall is furnished); blocked [-4.12, -0.56] [0.56, 4.12]
-== Fresh Market (market) 8.5 x 12.0, door at x -1.70
-back windows at x none (the wall is furnished); blocked [-3.67, -0.15] [0.13, 3.41] [3.53, 3.69]
-== Tulista Terrace (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Saanich Motors (dealership) 16.0 x 12.0, door at x 0.00
-back windows at x -4.00, 4.00; blocked [-8.00, -7.78] [-7.70, -7.33] [-7.28, -7.12] [-7.06, -6.74]
-== Shoal Harbour Flats (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Gulf Islands House (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Iroquois Court (lobby) 9.0 x 7.0, door at x 0.00
+solid now: (0.10, 0.43, 0.80) at (-1.65, 0.21, 0.90)
+== Marina Court (lobby) 9.0 x 7.0, door at x 0.00
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
@@ -45,40 +65,83 @@ back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Marina Court (lobby) 9.0 x 7.0, door at x 0.00
+== Tulista Terrace (lobby) 9.0 x 7.0, door at x 0.00
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Beacon Bakery (cafe) 11.0 x 12.0, door at x -2.20
-moved furn_plant_tall to (-4.85, 0.00, 5.30)
-back windows at x -2.75, 2.75; blocked [-1.71, -1.54] [-1.51, -1.39] [-1.28, -1.04] [-1.03, -0.84] [-0.83, -0.64] [-0.63, -0.04] [-0.03, 0.56] [0.57, 0.76] [0.77, 0.96] [0.97, 1.09] [1.12, 1.39] [1.42, 1.54] [1.54, 1.71]
-== Coastal Threads (wardrobe) 8.5 x 12.0, door at x -1.70
-back windows at x -1.03, 0.83; blocked [-2.84, -2.65] [-2.02, -1.84] [1.63, 1.80] [2.88, 3.05]
-== Orchard Court (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Seaview Apartments (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Resthaven Rooms (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.30) at (-2.35, 0.21, 0.65)
+solid now: (0.10, 0.43, 0.10) at (-1.65, 0.21, 0.55)
+solid now: (0.10, 0.43, 0.60) at (-1.65, 0.21, 1.00)
 == Roberts Bay Rooms (lobby) 9.0 x 7.0, door at x 0.00
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
-== Woods & Co. (furniture) 9.0 x 12.0, door at x -1.80
-removed furn_vase_flowers (its table already has its own)
-removed furn_table_lamp (its table already has its own)
-back windows at x -0.85, 1.05; blocked [-2.83, -1.67] [1.84, 2.10] [2.12, 2.24] [2.26, 2.38] [2.40, 2.66]
-== Harbour Lofts (lobby) 9.0 x 7.0, door at x 0.00
-moved furn_plant_tall to (-3.85, 0.00, 2.85)
-moved furn_plant_tall to (3.85, 0.00, 2.85)
-back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.30) at (-2.35, 0.21, 0.65)
+solid now: (0.10, 0.43, 0.10) at (-1.65, 0.21, 0.55)
+solid now: (0.10, 0.43, 0.60) at (-1.65, 0.21, 1.00)
 == Lochside Lofts (lobby) 9.0 x 7.0, door at x 0.00
 moved furn_plant_tall to (-3.85, 0.00, 2.85)
 moved furn_plant_tall to (3.85, 0.00, 2.85)
 back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.30) at (-2.35, 0.21, 0.65)
+solid now: (0.10, 0.43, 0.10) at (-1.65, 0.21, 0.55)
+solid now: (0.10, 0.43, 0.60) at (-1.65, 0.21, 1.00)
+== Saanich View (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+solid now: (0.10, 0.43, 0.30) at (-2.35, 0.21, 0.65)
+solid now: (0.10, 0.43, 0.10) at (-1.65, 0.21, 0.55)
+solid now: (0.10, 0.43, 0.60) at (-1.65, 0.21, 1.00)
+== Orchard Court (lobby) 9.0 x 7.0, door at x 0.00
+moved furn_plant_tall to (-3.85, 0.00, 2.85)
+moved furn_plant_tall to (3.85, 0.00, 2.85)
+back windows at x -1.25, 2.25; blocked [-3.91, -3.68] [-3.46, -3.34] [-3.18, -3.02] [-2.86, -2.74] [-2.52, -2.29] [-2.25, -2.05] [0.44, 0.72] [0.76, 0.88] [0.92, 1.04] [1.08, 1.36]
+== Seaside Florist (flowers) 11.0 x 12.0, door at x -2.20
+moved furn_plant_tall to (-4.85, 0.00, 5.30)
+hanging plants moved over the stands: 0 vertices
+back windows at x -2.75, 2.75; blocked 
+solid now: (0.10, 1.02, 0.30) at (-0.25, 0.51, -2.55)
+solid now: (0.10, 1.02, 0.30) at (-0.05, 0.51, -2.55)
+== Woods & Co. (furniture) 9.0 x 12.0, door at x -1.80
+back windows at x -0.85, 1.05; blocked [-2.83, -1.67] [1.84, 2.10] [2.12, 2.24] [2.26, 2.38] [2.40, 2.66]
+solid now: (0.80, 0.43, 0.10) at (2.30, 0.21, -1.65)
+== Fresh Market (market) 8.5 x 12.0, door at x -1.70
+back windows at x none (the wall is furnished); blocked [-3.67, -0.15] [0.13, 3.41] [3.53, 3.69]
+solid now: (0.10, 0.67, 0.10) at (-3.65, 0.33, -5.65)
+solid now: (3.50, 2.00, 0.40) at (-1.95, 1.00, -5.40)
+solid now: (0.60, 0.32, 1.40) at (-3.40, 0.16, 3.60)
+solid now: (0.10, 1.33, 0.10) at (-0.25, 0.67, -5.65)
+solid now: (3.30, 1.80, 0.20) at (1.75, 0.90, -5.60)
+solid now: (0.10, 1.80, 0.10) at (0.25, 0.90, -5.85)
+solid now: (0.10, 1.80, 0.10) at (0.25, 0.90, -5.35)
+solid now: (0.10, 1.80, 0.10) at (1.35, 0.90, -5.85)
+solid now: (0.10, 1.75, 0.10) at (1.35, 0.88, -5.35)
+solid now: (0.10, 1.80, 0.10) at (2.45, 0.90, -5.85)
+solid now: (0.10, 1.77, 0.10) at (2.45, 0.88, -5.35)
+solid now: (0.20, 1.80, 0.20) at (3.60, 0.90, -5.60)
+solid now: (0.10, 1.80, 0.10) at (3.65, 0.90, -5.85)
+solid now: (0.10, 1.80, 0.10) at (3.65, 0.90, -5.35)
+== Harbour Homes Realty (realestate) 10.0 x 8.0, door at x 0.00
+moved furn_sofa_navy to (3.85, 0.00, 3.48)
+listing pictures turned to face the room
+model house: removed 0 floating roof triangles
+back windows at x -2.50, 2.50; blocked [3.76, 3.98] [4.06, 4.43] [4.48, 4.64] [4.69, 5.02]
+== Needle & Thread (supplies) 9.4 x 12.0, door at x -1.88
+back windows at x -2.45, 2.45; blocked [-1.66, -1.54] [-1.48, 1.45] [1.54, 1.66]
+solid now: (0.60, 1.76, 0.60) at (-3.60, 0.88, 3.60)
+solid now: (3.00, 2.27, 0.30) at (-0.10, 1.13, -5.65)
+solid now: (0.80, 0.53, 0.80) at (-0.40, 0.27, -2.80)
+solid now: (0.80, 0.53, 0.80) at (-0.40, 0.27, 2.60)
+solid now: (0.10, 0.91, 0.10) at (1.35, 0.46, -2.85)
+solid now: (0.10, 0.89, 0.10) at (1.35, 0.45, -2.05)
+solid now: (0.10, 0.87, 0.10) at (1.35, 0.44, -1.25)
+solid now: (0.10, 0.91, 0.10) at (1.35, 0.46, -0.45)
+solid now: (0.10, 1.95, 0.20) at (1.65, 0.98, -5.70)
+== Coastal Threads (wardrobe) 8.5 x 12.0, door at x -1.70
+back windows at x -1.03, 0.83; blocked [-2.84, -2.65] [-2.02, -1.84] [1.63, 1.80] [2.88, 3.05]
+solid now: (0.10, 2.24, 0.20) at (-2.75, 1.12, -5.70)
+solid now: (0.10, 2.24, 0.20) at (-2.45, 1.12, -5.70)
+solid now: (0.20, 2.24, 0.20) at (-2.20, 1.12, -5.70)
+solid now: (0.20, 2.24, 0.20) at (-1.90, 1.12, -5.70)
+solid now: (0.60, 1.93, 0.40) at (2.10, 0.97, 5.30)

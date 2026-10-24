@@ -28,6 +28,27 @@ namespace SidneyHarbor.EditorTools
         const float PlantInset = 0.65f;     // a tall plant's leaves reach 0.62 m from its pot
         static string emitDir = GenDir;     // where Emit saves meshes (the in-place pass keeps its own folder)
 
+        // objects an earlier run of the in-place pass made, handed back to Emit and Wall by name so a rerun keeps them
+        // (and the scene file stays as it was); what is not asked for again is removed at the end of the room
+        static readonly List<GameObject> reusable = new List<GameObject>();
+        static void Release(IEnumerable<Transform> olds)
+        {
+            foreach (var t in olds)
+            {
+                if (reusable.Contains(t.gameObject)) continue;
+                reusable.Add(t.gameObject);
+                foreach (var c in t.GetComponents<Collider>()) c.enabled = false;      // out of the measurements until reused
+            }
+        }
+        static GameObject Reuse(Transform parent, string name)
+        {
+            var go = reusable.FirstOrDefault(g => g && g.name == name && g.transform.parent == parent);
+            if (go) reusable.Remove(go);
+            return go;
+        }
+        static void DropUnreused() { foreach (var g in reusable) if (g) Object.DestroyImmediate(g); reusable.Clear(); }
+        static bool Released(Transform t) => reusable.Contains(t.gameObject);
+
         internal static Room RoomFromShell(Transform shell, float doorX)
         {
             var b = shell.GetComponent<MeshFilter>().sharedMesh.bounds;
@@ -38,6 +59,9 @@ namespace SidneyHarbor.EditorTools
         /// <summary>The café's and the bookshop's tall plant: in the front corner away from the door, clear of the
         /// tables and the bookcases it used to stand in.</summary>
         static Vector2 CornerPlant(Room r) => new Vector2(-Far(r) * (r.hw - PlantInset), r.hd - 0.7f);
+        /// <summary>The florist's hanging plants: over the flower stands along the side walls (at half the width they
+        /// hung through the pendant lamps).</summary>
+        static float HangingPlantX(Room r) => r.hw - 1.3f;
         /// <summary>The realty's waiting sofa: against the door wall to the right of the door, facing the desks.</summary>
         static (Vector3 at, float yaw) RealtySofa(Room r) => (new Vector3(r.hw - 1.15f, 0, r.hd - 0.52f), 180);
 
@@ -72,7 +96,7 @@ namespace SidneyHarbor.EditorTools
         /// settled, and the back windows put where they can be seen.</summary>
         static List<string> FinishRoom(Transform roomRoot, Room r, string key)
         {
-            if (!roomRoot.Find("Rugs") && !roomRoot.Find("Door mat"))
+            if (!roomRoot.Find("Rugs") && !roomRoot.Cast<Transform>().Any(t => t.name == "Door mat" && !Released(t)))
             {
                 var mat = new MB();
                 mat.Box(new Vector3(r.doorX, 0.006f, r.hd - 0.6f), new Vector3(1.3f, 0.012f, 0.8f), H("#9C7148"));
@@ -81,7 +105,82 @@ namespace SidneyHarbor.EditorTools
             }
             var log = Settle(roomRoot, r);
             log.AddRange(BackWindows(roomRoot, r, key));
+            log.AddRange(SolidFittings(roomRoot, r));
             return log;
+        }
+
+        // ------------------------------------------------------------ nothing you can walk through
+        const string FittingCollider = "Fitting collider";
+
+        /// <summary>Spots (room frame, 0.1 m cells) where a furnishing stands at body height (0.15–1.75 m), at least
+        /// 0.15 m out from the walls, with no collider there: the player walks through it as if it were a ghost.
+        /// Each cell keeps the height of the tallest geometry in it.</summary>
+        internal static Dictionary<Vector2Int, float> GhostCells(Transform roomRoot, Room r)
+        {
+            Physics.SyncTransforms();
+            var tops = new Dictionary<Vector2Int, float>(); var body = new HashSet<Vector2Int>();
+            foreach (var m in LocalMeshes(roomRoot, r))
+            {
+                var n = m.filter.name;
+                if (n == "Shell" || n == "Windows" || n == "Window light" || n == "Rugs" || n == "Door mat") continue;
+                if (m.b.max.y < 0.15f || m.b.min.y > 1.75f) continue;
+                void Add(Vector3 p)
+                {
+                    if (p.y > 2.4f || Mathf.Abs(p.x) > r.hw - 0.15f || Mathf.Abs(p.z) > r.hd - 0.15f) return;
+                    var c = new Vector2Int(Mathf.FloorToInt(p.x / 0.1f), Mathf.FloorToInt(p.z / 0.1f));
+                    tops[c] = tops.TryGetValue(c, out var y) ? Mathf.Max(y, p.y) : p.y;
+                    if (p.y >= 0.15f && p.y <= 1.75f) body.Add(c);
+                }
+                foreach (var p in m.v) Add(p);
+                for (int i = 0; i < m.t.Length; i += 3) Add((m.v[m.t[i]] + m.v[m.t[i + 1]] + m.v[m.t[i + 2]]) / 3);
+            }
+            var ghosts = new Dictionary<Vector2Int, float>();
+            foreach (var kv in tops.Where(t => body.Contains(t.Key)))
+            {
+                var centre = r.frame.MultiplyPoint3x4(new Vector3((kv.Key.x + 0.5f) * 0.1f, 0.95f, (kv.Key.y + 0.5f) * 0.1f));
+                bool covered = Physics.OverlapBox(centre, new Vector3(0.05f, 0.8f, 0.05f), r.frame.rotation, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(c => c.enabled && !c.isTrigger && c.transform.IsChildOf(roomRoot));
+                if (!covered) ghosts[kv.Key] = kv.Value;
+            }
+            return ghosts;
+        }
+
+        /// <summary>The ghost cells grouped into pieces (touching cells), each as a box in the room frame from the floor
+        /// to the top of what stands there.</summary>
+        internal static List<Bounds> GhostPieces(Dictionary<Vector2Int, float> ghosts)
+        {
+            var pieces = new List<Bounds>(); var seen = new HashSet<Vector2Int>();
+            foreach (var start in ghosts.Keys.OrderBy(c => c.x).ThenBy(c => c.y))
+            {
+                if (!seen.Add(start)) continue;
+                var queue = new Queue<Vector2Int>(); queue.Enqueue(start);
+                float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue, top = 0;
+                while (queue.Count > 0)
+                {
+                    var c = queue.Dequeue();
+                    x0 = Mathf.Min(x0, c.x * 0.1f); x1 = Mathf.Max(x1, (c.x + 1) * 0.1f); z0 = Mathf.Min(z0, c.y * 0.1f); z1 = Mathf.Max(z1, (c.y + 1) * 0.1f);
+                    top = Mathf.Max(top, ghosts[c]);
+                    for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++)
+                        {
+                            var nb = new Vector2Int(c.x + dx, c.y + dz);
+                            if (ghosts.ContainsKey(nb) && seen.Add(nb)) queue.Enqueue(nb);
+                        }
+                }
+                top = Mathf.Min(top, 2.4f);
+                pieces.Add(new Bounds(new Vector3((x0 + x1) / 2, top / 2, (z0 + z1) / 2), new Vector3(x1 - x0, top, z1 - z0)));
+            }
+            return pieces;
+        }
+
+        /// <summary>Give every furnishing without a collider a box that fits it (baskets, a dress form, stools,
+        /// mannequins, a globe, cabinets and shelves on the back wall, balloon weights...).  Idempotent.</summary>
+        static List<string> SolidFittings(Transform roomRoot, Room r)
+        {
+            Release(roomRoot.Cast<Transform>().Where(t => t.name == FittingCollider).ToList());
+            var pieces = GhostPieces(GhostCells(roomRoot, r));
+            foreach (var b in pieces) Wall(roomRoot, r.frame, b.center, b.size, FittingCollider);
+            Physics.SyncTransforms();
+            return pieces.Select(b => "solid now: " + b.size.ToString("F2") + " at " + b.center.ToString("F2")).ToList();
         }
 
         // ------------------------------------------------------------ measuring a room's meshes in its own frame
@@ -221,7 +320,9 @@ namespace SidneyHarbor.EditorTools
         /// usual place or the nearest stretch of wall with nothing in front of it (none if there is no such stretch).</summary>
         static List<string> BackWindows(Transform roomRoot, Room r, string key)
         {
-            foreach (var old in roomRoot.Cast<Transform>().Where(t => t.name == "Windows" || t.name == "Window light").ToList()) Object.DestroyImmediate(old.gameObject);
+            var earlier = roomRoot.Cast<Transform>().Where(t => t.name == "Windows" || t.name == "Window light").ToList();
+            Release(earlier.Where(t => emitDir != GenDir));
+            foreach (var old in earlier.Where(t => !Released(t))) Object.DestroyImmediate(old.gameObject);      // the build's own (in the shell before)
             var blocked = BackWallBlocked(LocalMeshes(roomRoot, r), r);
             const float half = 0.73f;           // the sill is 1.45 wide
             var placed = new List<float>();
@@ -261,8 +362,7 @@ namespace SidneyHarbor.EditorTools
         {
             var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
             var log = new List<string>();
-            // the pass's own meshes (windows, mats, the model roof) are made afresh each time
-            if (AssetDatabase.IsValidFolder(InteriorDir)) AssetDatabase.DeleteAsset(InteriorDir);
+            // the pass's own meshes (windows, mats, the model roof) are refilled where they are; leftovers go at the end
             Directory.CreateDirectory(InteriorDir); AssetDatabase.Refresh();
             toy = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Town/Generated/M_InteriorToy.mat");
             sky = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Town/Generated/M_WindowDaylight.mat");
@@ -271,7 +371,7 @@ namespace SidneyHarbor.EditorTools
             int rooms = 0;
             try
             {
-                foreach (var room in Object.FindObjectsByType<SidRoom>(FindObjectsInactive.Include).OrderBy(x => x.transform.position.x).ThenBy(x => x.transform.position.z))
+                foreach (var room in Object.FindObjectsByType<SidRoom>(FindObjectsInactive.Include).OrderBy(x => x.GetComponentInParent<SidStore>(true) ? x.GetComponentInParent<SidStore>(true).id : x.name, StringComparer.Ordinal))
                 {
                     if (room.GetComponentInChildren<SidInteriorLayout>(true)) continue;        // houses: their own template and audits
                     var shell = room.transform.Find("Shell"); var store = room.GetComponentInParent<SidStore>(true);
@@ -282,7 +382,7 @@ namespace SidneyHarbor.EditorTools
                     var r = RoomFromShell(shell, probe.frame.inverse.MultiplyPoint3x4(exit.transform.position).x);
                     string key = store.kind == SidStore.Kind.Apartment ? "lobby" : store.id;
                     log.Add("== " + store.label + " (" + key + ") " + (2 * r.hw).ToString("F1") + " x " + (2 * r.hd).ToString("F1") + ", door at x " + r.doorX.ToString("F2"));
-                    foreach (var old in room.transform.Cast<Transform>().Where(t => t.name == "Door mat" || t.name == "Model house roof").ToList()) Object.DestroyImmediate(old.gameObject);
+                    Release(room.transform.Cast<Transform>().Where(t => t.name == "Door mat" || t.name == "Model house roof" || t.name == FittingCollider).ToList());
                     // the door wall gets its chair rail and skirting; the windows leave the shell (BackWindows puts them back)
                     Overwrite(shell.GetComponent<MeshFilter>(), ShellMesh(r, key, false));
                     Transform Local(Transform t, Vector3 at, float yaw) { t.SetPositionAndRotation(r.L(at.x, at.y, at.z), Quaternion.Euler(0, r.Yaw(yaw), 0)); log.Add("moved " + t.name + " to " + at.ToString("F2")); return t; }
@@ -291,6 +391,18 @@ namespace SidneyHarbor.EditorTools
                     if (key == "lobby")
                         foreach (var plant in pieces.Where(t => t.name == "furn_plant_tall"))
                             Local(plant, new Vector3(Mathf.Sign(Lp(plant).x) * (r.hw - PlantInset), 0, r.hd - PlantInset), 0);
+                    if (key == "flowers")
+                    {
+                        // the tall plant stood in the entrance; the hanging plants (all of the fittings above 2 m) hung in the lamps
+                        foreach (var plant in pieces.Where(t => t.name == "furn_plant_tall"))
+                            Local(plant, new Vector3(CornerPlant(r).x, 0, CornerPlant(r).y), 0);
+                        var fittings = room.transform.Find("Fittings");
+                        if (fittings) log.Add("hanging plants moved over the stands: " + Shift(fittings.GetComponent<MeshFilter>(), p => p.y > 2.0f && Mathf.Abs(Mathf.Abs(p.x) - r.hw * 0.5f) < 0.5f,
+                            p => new Vector3(Mathf.Sign(p.x) * (HangingPlantX(r) - r.hw * 0.5f), 0, 0)) + " vertices");
+                    }
+                    if (key == "chinese")
+                        foreach (var lamp in room.transform.Cast<Transform>().Where(t => t.name == "Pendants" || t.name == "Pendant bulbs").ToList())
+                        { log.Add("removed " + lamp.name + " (the lanterns hang there)"); Object.DestroyImmediate(lamp.gameObject); }
                     if (key == "cafe" || key == "books")
                         foreach (var plant in pieces.Where(t => t.name == "furn_plant_tall" && Lp(t).z > 0))
                             Local(plant, new Vector3(CornerPlant(r).x, 0, CornerPlant(r).y), 0);
@@ -313,16 +425,19 @@ namespace SidneyHarbor.EditorTools
                         var roof = new MB(); ModelHouseRoof(roof, mh); Emit(roof, "Model house roof", room.transform, r.frame);
                     }
                     log.AddRange(FinishRoom(room.transform, r, key));
+                    DropUnreused();
                     rooms++;
                 }
             }
-            finally { emitDir = GenDir; }
+            finally { emitDir = GenDir; reusable.Clear(); }
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             // the rooms' old daylight panels now belong to nothing (the shop-window strips at street level still do)
             var used = new HashSet<string>(AssetDatabase.GetDependencies(scene.path, true));
             int removed = 0;
             foreach (var path in AssetDatabase.FindAssets("t:Mesh", new[] { GenDir }).Select(AssetDatabase.GUIDToAssetPath).Where(p => p.EndsWith("_Windowlight.asset") && !used.Contains(p)).ToList())
                 if (AssetDatabase.DeleteAsset(path)) removed++;
+            foreach (var path in AssetDatabase.FindAssets("t:Mesh", new[] { InteriorDir }).Select(AssetDatabase.GUIDToAssetPath).Where(p => !used.Contains(p)).ToList())
+                AssetDatabase.DeleteAsset(path);
             log.Insert(0, "rooms polished: " + rooms + "; unused room window meshes removed: " + removed);
             Directory.CreateDirectory("Reports/Sidney/InteriorPolish");
             File.WriteAllLines("Reports/Sidney/InteriorPolish/apply.txt", log);
@@ -336,6 +451,16 @@ namespace SidneyHarbor.EditorTools
             if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(mf.sharedMesh))) { mf.sharedMesh = fresh; return; }
             EditorUtility.CopySerialized(fresh, mf.sharedMesh); EditorUtility.SetDirty(mf.sharedMesh);
             Object.DestroyImmediate(fresh);
+        }
+
+        /// <summary>Move the vertices of a saved generated mesh that match, each by its own offset.</summary>
+        static int Shift(MeshFilter mf, Func<Vector3, bool> which, Func<Vector3, Vector3> by)
+        {
+            var mesh = mf.sharedMesh; var v = mesh.vertices; int moved = 0;
+            for (int i = 0; i < v.Length; i++) if (which(v[i])) { v[i] += by(v[i]); moved++; }
+            if (moved == 0) return 0;
+            mesh.vertices = v; mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
+            return moved;
         }
 
         /// <summary>Remove the triangles lying wholly inside a box (mesh space) from a saved generated mesh.</summary>
@@ -620,6 +745,9 @@ namespace SidneyHarbor.EditorTools
                             Fail(s.name + ": " + p.name + " runs " + depth.ToString("F2") + " m into " + (owner ? owner.name : o.name) + " at " + V(s.Local(c.bounds.center)));
                         }
                 }
+                // nothing you can walk through
+                foreach (var g in SidneyPolish.GhostPieces(SidneyPolish.GhostCells(s.room.transform, r)))
+                    Fail(s.name + ": you can walk through the furnishing at " + V(g.center) + " (" + g.size.x.ToString("F2") + " x " + g.size.z.ToString("F2") + " m, " + g.size.y.ToString("F2") + " m tall): it has no collider");
                 // windows: something standing in front of one hides it (and its daylight shows round the edges)
                 var blocked = SidneyPolish.BackWallBlocked(meshes, r);
                 foreach (var w in meshes.Where(m => m.filter.name == "Window light"))
