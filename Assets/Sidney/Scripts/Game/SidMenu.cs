@@ -256,6 +256,7 @@ namespace SidneyHarbor.Game
             string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);
+            if (profile || SidOnline.InSession) SidUI.Button(col, "People & friends · P", () => SidPeople.Open(), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);
@@ -298,6 +299,7 @@ namespace SidneyHarbor.Game
             Slider(a, "Effects", s.sfx, v => s.sfx = v);
             Slider(a, "Ambience", s.ambience, v => s.ambience = v);
             Slider(a, "Voice chat", s.voice, v => s.voice = v);
+            SidUI.Button(a, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, SidUI.Style.Secondary, 20, 0, 54);
             SidUI.Label(a, "Controls", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(a, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(0.2f, v * 2f));
             Toggle(a, "Invert camera Y", s.invertY, v => s.invertY = v);
@@ -328,7 +330,7 @@ namespace SidneyHarbor.Game
             SidUI.Label(b, "Text size changes apply to newly opened windows.", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 30);
         }
 
-        static void Slider(Transform parent, string label, float value, Action<float> set)
+        internal static void Slider(Transform parent, string label, float value, Action<float> set)
         {
             var row = SidUI.HStack(parent, 14); row.Size(0, 52);
             var caption = SidUI.Label(row, label, 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(0, 50).Flex(1);
@@ -344,7 +346,7 @@ namespace SidneyHarbor.Game
             sl.minValue = 0; sl.maxValue = 1; sl.value = Mathf.Clamp01(value);
             sl.onValueChanged.AddListener(v => set(v));
         }
-        static void Toggle(Transform parent, string label, bool value, Action<bool> set)
+        internal static void Toggle(Transform parent, string label, bool value, Action<bool> set)
         {
             var row = SidUI.HStack(parent, 14); row.Size(0, 52);
             var box = SidUI.Panel(row, value ? SidUI.Sage : new Color(0, 0, 0, 0.12f), SidUI.Pill, "Toggle"); ((RectTransform)box.transform).Size(76, 40);

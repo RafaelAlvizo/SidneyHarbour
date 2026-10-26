@@ -6,10 +6,13 @@ namespace SidneyHarbor.Game
     /// <summary>Presentation data supplied by the existing network transports. No additional position messages.</summary>
     public static class SidPlayerIdentity
     {
+        public enum VoiceBadge { None, Talking, TalkingMuted, MicOff }
         public sealed class Player
         {
             public string Name { get; internal set; }
             public bool Local { get; internal set; }
+            /// <summary>What the nameplate shows about voice chat (set by SidNetPlayer from SidVoice).</summary>
+            public VoiceBadge Voice;
             public bool Active, Hidden, Interior, HasPosition;
             public Vector3 Position, MapPosition;
             public Transform Target;
