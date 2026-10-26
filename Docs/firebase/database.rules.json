@@ -2,6 +2,7 @@
   "rules": {
     "sidneyHarbor": {
       "nametags": {
+        ".read": "auth != null && query.orderByKey && query.limitToFirst <= 20",
         "$key": {
           ".read": true,
           ".write": "auth != null && (data.exists() ? data.child('uid').val() === auth.uid : newData.child('uid').val() === auth.uid)",
@@ -24,6 +25,50 @@
           "stats": {
             "$stat": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 40)" }
           },
+          "$other": { ".validate": false }
+        }
+      },
+      "social": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+          "friends": {
+            "$other": {
+              ".write": "auth != null && $other !== $uid && (auth.uid === $uid || (auth.uid === $other && (!newData.exists() || root.child('sidneyHarbor/social/' + $other + '/inbox/' + $uid).exists())))",
+              ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber()"
+            }
+          },
+          "inbox": {
+            "$from": {
+              ".write": "auth != null && $from !== $uid && ((auth.uid === $from && (!newData.exists() || (!root.child('sidneyHarbor/social/' + $uid + '/blocked/' + $from).exists() && !root.child('sidneyHarbor/social/' + $uid + '/friends/' + $from).exists()))) || (auth.uid === $uid && !newData.exists()))",
+              ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber()"
+            }
+          },
+          "sent": {
+            "$to": {
+              ".write": "auth != null && $to !== $uid && (auth.uid === $uid || (auth.uid === $to && !newData.exists()))",
+              ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber()"
+            }
+          },
+          "blocked": {
+            "$other": {
+              ".write": "auth != null && auth.uid === $uid && $other !== $uid",
+              ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber()"
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "presence": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('sidneyHarbor/social/' + $uid + '/friends/' + auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.hasChildren(['online', 'at'])",
+          "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "online": { ".validate": "newData.isBoolean()" },
+          "at": { ".validate": "newData.isNumber()" },
+          "where": { ".validate": "newData.isString() && newData.val().length <= 60" },
+          "code": { ".validate": "newData.isString() && newData.val().length <= 16" },
           "$other": { ".validate": false }
         }
       }

@@ -54,9 +54,11 @@ shared save folder, so all existing tests behave as before. `-sidneyRequireAccou
 * **Authentication → Email/Password**: the accounts (display name = nametag).
 * **Realtime Database**, everything under `sidneyHarbor/`:
   * `nametags/<key>` = `{ uid, name, at }`, where key = lower-case nametag with `.` → `,` (`john smith jr,`).
-    Anyone can look up one key (the availability hint works before signing in); the list can't be downloaded.
+    Anyone can look up one key (the availability hint works before signing in); signed-in players can also list them by prefix, 20 at a time (Find players).
   * `users/<uid>` = `{ nametag, nametagKey, motto, createdAt, lastSeen, stats: { day, coins, friends, bestHearts, quilts, fish, coffees, flowers, playMinutes, look, home } }`.
     Readable by signed-in players, writable only by its owner. No email is stored here.
+  * `social/<uid>/...` and `presence/<uid>`: friends, requests, blocks and online status (see `Docs/SOCIAL.md`).
+    Since the friends update, signed-in players can also list nametags by prefix (Find players, 20 at a time).
 
 The rules make uniqueness the server's job, not just the game's: a nametag can only be created by the account it names,
 only if it is free, only under the key that matches its name, and only together with that account's profile pointing

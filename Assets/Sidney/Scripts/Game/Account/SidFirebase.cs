@@ -129,11 +129,16 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ Realtime Database
         /// <summary>GET / PUT / PATCH / DELETE <see cref="Root"/>/<paramref name="path"/>.json.  Build paths from
         /// <see cref="Seg"/>-escaped segments; a PATCH on "" writes several paths at once, atomically.</summary>
-        public static IEnumerator Db(string method, string path, string idToken, object body, Action<Reply> done)
+        public static IEnumerator Db(string method, string path, string idToken, object body, Action<Reply> done) => Db(method, path, idToken, body, null, done);
+        /// <summary>The same with query parameters (e.g. orderBy / startAt / limitToFirst), values already JSON-quoted
+        /// where the database expects it; they are URL-escaped here.</summary>
+        public static IEnumerator Db(string method, string path, string idToken, object body, IDictionary<string, string> query, Action<Reply> done)
         {
             if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
-            string url = Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json"
-                + (string.IsNullOrEmpty(idToken) ? "" : "?auth=" + Uri.EscapeDataString(idToken));
+            var q = new List<string>();
+            if (!string.IsNullOrEmpty(idToken)) q.Add("auth=" + Uri.EscapeDataString(idToken));
+            if (query != null) foreach (var kv in query) q.Add(Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(kv.Value));
+            string url = Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
             yield return Send(method, url, body == null ? null : Json(body), "application/json", done);
         }
         /// <summary>One escaped path segment (nametag keys contain spaces and commas).</summary>

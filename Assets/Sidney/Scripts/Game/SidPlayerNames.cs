@@ -17,6 +17,8 @@ namespace SidneyHarbor.Game
             public Transform head;
             public string name;
             public float scale;
+            public Image dot; public Outline rim; public Color rimColor;
+            public SidPlayerIdentity.VoiceBadge voice;
         }
         readonly Dictionary<SidPlayerIdentity.Player, Plate> plates = new Dictionary<SidPlayerIdentity.Player, Plate>();
         readonly List<SidPlayerIdentity.Player> removed = new List<SidPlayerIdentity.Player>();
@@ -64,14 +66,21 @@ namespace SidneyHarbor.Game
                 show = screen.z > .1f && (top - camera.transform.position).sqrMagnitude < 70 * 70 &&
                     screen.x > 0 && screen.x < Screen.width && screen.y > 0 && screen.y < Screen.height;
                 if (!show) { plate.root.gameObject.SetActive(false); plate.leader.gameObject.SetActive(false); continue; }
-                if (plate.name != player.Name || plate.scale != SidUI.Scale)
+                if (plate.name != player.Name || plate.scale != SidUI.Scale || plate.voice != player.Voice)
                 {
-                    plate.name = player.Name; plate.scale = SidUI.Scale; plate.label.text = player.Name;
+                    bool badge = player.Voice != SidPlayerIdentity.VoiceBadge.None;
+                    plate.name = player.Name; plate.scale = SidUI.Scale; plate.voice = player.Voice; plate.label.text = player.Name;
                     plate.label.fontSize = Mathf.RoundToInt(21 * SidUI.Scale);
                     plate.label.resizeTextMaxSize = plate.label.fontSize;
-                    float width = Mathf.Clamp(plate.label.preferredWidth + 30, 84, 300);
-                    plate.root.sizeDelta = new Vector2(width, Mathf.Max(38 * SidUI.Scale, SidUI.TextHeight(plate.label, width - 20) + 8));
+                    plate.label.rectTransform.offsetMin = new Vector2(badge ? 30 : 10, 2);
+                    float width = Mathf.Clamp(plate.label.preferredWidth + (badge ? 50 : 30), 84, 320);
+                    plate.root.sizeDelta = new Vector2(width, Mathf.Max(38 * SidUI.Scale, SidUI.TextHeight(plate.label, width - (badge ? 40 : 20)) + 8));
+                    // voice chat: a green dot (and rim) while they talk, grey if you muted them, coral when their mic is off
+                    plate.dot.gameObject.SetActive(badge);
+                    plate.dot.color = player.Voice == SidPlayerIdentity.VoiceBadge.Talking ? SidUI.Sage : player.Voice == SidPlayerIdentity.VoiceBadge.TalkingMuted ? SidUI.InkSoft : SidUI.Coral;
+                    plate.rim.effectColor = player.Voice == SidPlayerIdentity.VoiceBadge.Talking ? SidUI.Sage : plate.rimColor;
                 }
+                if (player.Voice == SidPlayerIdentity.VoiceBadge.Talking) plate.dot.transform.localScale = Vector3.one * (1f + 0.22f * Mathf.Sin(Time.unscaledTime * 12f));
                 RectTransformUtility.ScreenPointToLocalPointInRectangle(layer, screen, null, out var anchor);
                 var size = plate.root.sizeDelta; bool placed = false; Rect rect = default;
                 for (int row = 0; row < 5 && !placed; row++)
@@ -104,11 +113,14 @@ namespace SidneyHarbor.Game
             var rim = root.gameObject.AddComponent<Outline>(); rim.effectColor = color; rim.effectDistance = new Vector2(1.5f, -1.5f);
             var leader = SidUI.Panel(leaders, color, SidUI.Pill, "Name leader"); leader.raycastTarget = false;
             var line = (RectTransform)leader.transform; line.anchorMin = line.anchorMax = line.pivot = Vector2.one * .5f; line.SetAsFirstSibling();
+            var dot = SidUI.Icon(root, SidUI.Circle, SidUI.Sage, 14); dot.name = "Voice dot";
+            ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(12, 0), new Vector2(14, 14));
+            dot.gameObject.SetActive(false);
             var label = SidUI.Label(root, player.Name, 21, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter, "Username");
             label.supportRichText = false; label.horizontalOverflow = HorizontalWrapMode.Wrap; label.verticalOverflow = VerticalWrapMode.Truncate;
             label.resizeTextForBestFit = true; label.resizeTextMinSize = 15; label.resizeTextMaxSize = label.fontSize;
             label.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(10, 2), new Vector2(-10, -2));
-            return new Plate { root = root, leader = line, label = label };
+            return new Plate { root = root, leader = line, label = label, dot = dot, rim = rim, rimColor = color };
         }
     }
 }
