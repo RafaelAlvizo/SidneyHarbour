@@ -14,6 +14,7 @@ plus a text chat (**T**).
 | `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window, session code / LAN hosting and joining, the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, 3-player cap), arrival next to the host, disconnect handling, session badge, chat window. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner's copy follows the local `SidPlayer` and publishes position/yaw (owner-authoritative `NetworkTransform`, interpolated) plus a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
+| `Assets/Sidney/Scripts/Game/Online/SidNetPlayerSleep.cs` | The bed half of `SidNetPlayer`. Owner-written: the day the player is in bed for (`inBedFor`, -1 while up). The host checks every connected client each frame and, once all of them are in bed for tonight, sends `MorningRpc` (next day + wake time) to everyone; each game then runs its own morning (garden growth, quests, waking beside its bed). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetCars.cs` | Runs on every machine during a session: a copy of each friend's car in this town, each car following the pose its driver publishes, the local seat state machine (board, switch to passenger, get out), door prompts, and on the host a seat tidy-up a few times a second. |
 | `Assets/Sidney/Scripts/Game/SidCarSettings.cs` + `SidCarSettingsView.cs` | The Car security window (F beside your own car) and the friends / allowed-driver lists. |
 | `Assets/Sidney/Resources/Online/SidNetPlayer.prefab` | The player prefab (NetworkObject + NetworkTransform + SidNetPlayer), created by `SidneyOnlineSetup.CreatePlayerPrefab`. |
@@ -37,6 +38,12 @@ Design choices:
   promoted. If the owner takes the permission back mid-drive, the host moves the driver to a passenger seat.
 * **Car security** is saved in the owner's save (`carAccess`, `carDrivers`); the friends list and the player's id
   (`playerId`, a GUID made on first use) are in `sidney_settings.json`. Players are recognised by that id, not by name.
+* **Sleeping together:** in a session the night only ends when **every connected player** is in bed. Going to bed
+  darkens the screen and shows who is still up ("Wake up" or **Esc** gets you out of bed again; the clock keeps
+  running meanwhile). When the last player lies down the host starts the next morning for everyone at once. A player
+  who leaves stops counting, one who joins must sleep too, and the night is skipped only once (each bed counts for
+  one day). At 2 am everyone passes out as in single player and the clock holds there until the last player has; if
+  the session ends while you lie in bed, you simply sleep through on your own.
 * **Not synchronized yet (on purpose):** taxis (a riding player's avatar is hidden), NPCs, traffic,
   houses/furniture, inventories and quests. Each player's NPCs and traffic run locally.
 
@@ -89,10 +96,11 @@ Authentication for Relay; the name friends see above your head is your nametag.
 
 ## Testing
 
-`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3 [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode
+`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3|sleep|sleep3 [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode
 over 127.0.0.1, or with `-Relay` through Unity Relay with a real session code), each running a scripted routine (walk, jog, emotes, sit, jump, teleport, chat; `cars` / `cars3`: the shared-car routine in
 `SidOnlineTestCars.cs`: passengers under "Owner only", driving with passengers, the driver getting out, a selected visitor
-driving the host's car, and the permission taken back mid-drive). It then writes
+driving the host's car, and the permission taken back mid-drive; `sleep` / `sleep3`: `SidOnlineTestSleep.cs`: no morning while
+anyone is up, getting up again, a player leaving while the others sleep, and exactly one morning for everyone). It then writes
 `LocalToolData/Online/test/<run>/report.md`: per observer/owner latency, position error, step size, animation and
 flag agreement, plus each copy's ownership/camera/duplicate checks and join/leave events.
 
@@ -119,7 +127,7 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/2`: builds from before shared cars can't join a newer host (and the reverse).
+* The protocol is now `SidneyOnline/3` (sleeping together): older builds can't join a newer host (and the reverse).
 * NPCs, traffic, shops, quests, houses and furniture are each player's own (their own save). A friend's house only
   exists in their world.
 * All players start as Alex unless they picked another outfit in the wardrobe. A name appears over a friend when they

@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
         public const ushort DefaultPort = 7777;
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.</summary>
-        public const string Protocol = "SidneyOnline/2";      // 2: shared cars, seats and car security
+        public const string Protocol = "SidneyOnline/3";      // 2: shared cars, seats and car security; 3: sleeping together
         public enum Link { None, Relay, Direct }
 
         public static Link Kind => I ? I.kind : Link.None;
