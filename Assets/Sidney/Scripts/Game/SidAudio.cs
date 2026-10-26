@@ -97,7 +97,7 @@ namespace SidneyHarbor.Game
                 rainMuffle.enabled = f < 20000f;
             }
             // music: pick a playlist for the time of day
-            string want2 = forcedTrack ?? (SidVehicle.Driving ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
+            string want2 = forcedTrack ?? (SidVehicle.Inside ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
             if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var a = useA ? musicA : musicB; var b = useA ? musicB : musicA;

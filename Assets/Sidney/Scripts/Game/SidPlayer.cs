@@ -188,7 +188,7 @@ namespace SidneyHarbor.Game
             hasDry = hasWater = false;
             standingBoat = null;
             body?.CancelAction(); body?.Eat(false);
-            if (InVehicle) { var v = InVehicle; SidVehicle.Driving = null; ExitVehicle(p, yaw); if (v.door) v.door.enabled = true; if (SidCamera.I) SidCamera.I.target = transform; }
+            if (InVehicle) { SidVehicle.Abandon(InVehicle); ExitVehicle(p, yaw); if (SidCamera.I) SidCamera.I.target = transform; }
             if (RidingIn) { RidingIn = null; if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true; }
             cc.enabled = false; transform.position = p; transform.rotation = Quaternion.Euler(0, yaw, 0); cc.enabled = true;
             InInterior = false;
@@ -313,7 +313,10 @@ namespace SidneyHarbor.Game
             var taxiDoor = SidTaxi.DoorNear(transform.position);      // anywhere near a waiting taxi, E hops in
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
-            if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) game.Interact(Target);
+            // beside your own car, F is "Car settings"; everywhere else it is a second E
+            bool settingsKey = control && Input.GetKeyDown(KeyCode.F) && SidCarSettings.PromptVisible;
+            if (settingsKey) SidCarSettings.Open();
+            else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)
             {
                 if (Input.GetKeyDown(KeyCode.B)) { SidPhone.Open("actions"); return; }

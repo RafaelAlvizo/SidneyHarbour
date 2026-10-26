@@ -10,9 +10,10 @@ namespace SidneyHarbor.Game
     /// <summary>One per connected player (the Netcode player prefab, Resources/Online/SidNetPlayer).  The owner's
     /// copy never shows a body: it follows the local SidPlayer, whose controller, camera and save stay exactly as in
     /// single player, and publishes where it is (owner-authoritative NetworkTransform) and what it is doing (Pose).
-    /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.</summary>
+    /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.
+    /// Cars, seats and driving permissions are in SidNetPlayerCar.cs.</summary>
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
-    public class SidNetPlayer : NetworkBehaviour
+    public partial class SidNetPlayer : NetworkBehaviour
     {
         public static readonly List<SidNetPlayer> All = new List<SidNetPlayer>();
         /// <summary>This machine's own player object (null outside a session).</summary>
@@ -48,6 +49,7 @@ namespace SidneyHarbor.Game
         bool published, wasGesture; float clockTimer;
         // everyone else
         SidCharacter body; string bodyModel; uint lastFlags; float lastSeatTop; bool shown, announced;
+        Transform carSeat;                     // the car seat the avatar sits in (null: walking about)
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), GroundedId = Animator.StringToHash("Grounded"), ActNumId = Animator.StringToHash("ActId");
 
@@ -62,6 +64,7 @@ namespace SidneyHarbor.Game
                 Local = this;
                 playerName.Value = Fixed(SidSave.Settings.playerName);
                 model.Value = Fixed(SidLooks.DefaultModel);
+                playerKey.Value = Fixed(SidSave.Settings.PlayerId);
             }
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
@@ -110,6 +113,7 @@ namespace SidneyHarbor.Game
             var next = active ? Measure(pl) : default;
             var cur = pose.Value;
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
+            PublishCar(active);
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
             var an = active && pl.body ? pl.body.animator : null;
             bool gesture = an && an.isActiveAndEnabled && (an.GetCurrentAnimatorStateInfo(0).IsTag("Gesture") || (an.IsInTransition(0) && an.GetNextAnimatorStateInfo(0).IsTag("Gesture")));
@@ -133,7 +137,8 @@ namespace SidneyHarbor.Game
             if (b && b.Dancing) f |= Dancing;
             if (pl.Swimming) f |= Swimming;
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId)) f |= Airborne;
-            if (pl.InVehicle || pl.RidingIn) f |= Hidden;          // vehicles are not shared yet: hide rather than float down the road
+            // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
+            if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
             if (pl.InInterior) f |= Interior;
             return new Pose { anim = Q(an ? an.GetFloat(SpeedId) : 0), rate = Q(an ? an.speed : 1), seatTop = pl.SeatedOn ? pl.SeatedOn.seatTop : 0, flags = f };
         }
@@ -186,14 +191,16 @@ namespace SidneyHarbor.Game
             }
             if (active && (!body || bodyModel != ModelId)) SpawnAvatar(ModelId);
             if (!body) return;
-            bool show = active && !ps.Has(Hidden);
+            var seatAt = active ? SidNetCars.SeatFor(this) : null;     // a car seat the host gave them, in that car as seen here
+            bool show = active && (seatAt || !ps.Has(Hidden));
             if (show != shown)
             {
                 shown = show;
                 foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.enabled = show;
                 if (show) SidHUD.I?.Bark(transform, PlayerName, 4);
             }
-            if (!active) return;
+            if (!active) { SitInCar(null); return; }
+            if (SitInCar(seatAt)) return;                               // riding along: nothing else to replay
             body.Move(ps.anim);
             if (body.animator) body.animator.speed = ps.rate > 0.05f ? ps.rate : 1f;
             uint changed = ps.flags ^ lastFlags;
@@ -209,6 +216,32 @@ namespace SidneyHarbor.Game
             if ((changed & Airborne) != 0) { if (ps.Has(Airborne)) body.Jump(); else body.SetGrounded(true); }
             lastFlags = ps.flags; lastSeatTop = ps.seatTop;
         }
+
+        /// <summary>Seat the avatar in a car (it rides there as the car's child, so it moves with the car exactly as
+        /// this machine shows it) or, with null, bring it back to the walking body.  True while seated.</summary>
+        bool SitInCar(Transform seatAt)
+        {
+            if (!body) return false;
+            if (seatAt == carSeat) return seatAt;
+            carSeat = seatAt;
+            var t = body.transform;
+            if (seatAt)
+            {
+                t.SetParent(seatAt, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity;
+                body.Move(0); if (body.animator) body.animator.speed = 1;
+                body.Talk(false); body.Dance(false); body.Swim(false); body.SetGrounded(true);
+                var car = seatAt.GetComponentInParent<SidVehicle>();
+                body.SitAt(seatAt, car ? car.seatTop : 0.3f);
+                return true;
+            }
+            t.SetParent(transform, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity;
+            body.Sit(false);
+            lastFlags = 0; lastSeatTop = -1;              // pick up whatever they are doing now
+            return false;
+        }
+
+        /// <summary>SidNetCars, before a car copy goes away: take the avatar out of it first.</summary>
+        internal void LeaveCarSeat() => SitInCar(null);
 
         /// <summary>Dress the avatar: a wardrobe model when the friend wears one we have, otherwise Alex (built into the
         /// Player root).  The body is a stripped copy - animation only, no colliders, brains or audio.</summary>
@@ -229,7 +262,7 @@ namespace SidneyHarbor.Game
             worn.transform.localPosition = Vector3.zero; worn.transform.localRotation = Quaternion.identity; worn.transform.localScale = Vector3.one;
             worn.gameObject.name = "Avatar " + modelId;
             worn.gameObject.SetActive(true);
-            body = worn; lastFlags = 0; lastSeatTop = 0; shown = true;
+            body = worn; lastFlags = 0; lastSeatTop = 0; shown = true; carSeat = null;
             body.Move(0);
             SidOnline.Log("avatar for player " + OwnerClientId + " (" + PlayerName + "): " + modelId);
         }
@@ -259,7 +292,7 @@ namespace SidneyHarbor.Game
         void DropAvatar()
         {
             if (body) Destroy(body.gameObject);
-            body = null; bodyModel = null; shown = false;
+            body = null; bodyModel = null; shown = false; carSeat = null;
         }
     }
 }

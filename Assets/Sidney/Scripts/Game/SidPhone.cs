@@ -183,7 +183,7 @@ namespace SidneyHarbor.Game
             map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 26), Vector3.zero, "Your taxi", 26, 84,
                 () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
             if (SidVehicle.Player) map.AddPin(SidMapMarkers.Badge(fr, Cat.Car, "car", 28), Vector3.zero, "Your car", 28, 85,
-                () => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null,
+                () => SidVehicle.Available && SidVehicle.Inside != SidVehicle.Player ? (Vector3?)SidVehicle.Player.transform.position : null,
                 onClick: () => { if (SidVehicle.Player) Head(SidVehicle.Player.transform.position, "Your car"); });
             var home = SidMapMarkers.HomeDoor();
             if (home.HasValue)
@@ -435,6 +435,20 @@ namespace SidneyHarbor.Game
             var view = SidUI.Scroll(content, out var c); view.Fill();
             var grid = c.gameObject.AddComponent<GridLayoutGroup>(); grid.cellSize = new Vector2(690, 150); grid.spacing = new Vector2(16, 16); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 2;
             SidUI.Fit(c);
+            // players first: friends online (who "Friends only" lets drive your car) and anyone visiting now
+            foreach (var e in SidCarSettings.Roster(SidSave.Settings.playerFriends))
+            {
+                bool friend = SidSave.Settings.IsFriend(e.id);
+                var card = SidUI.Panel(c, SidUI.Cream, SidUI.RoundLg, "Player " + e.name);
+                var mono = SidUI.Monogram(card.transform, e.name, 110, SidUI.SoftTint(e.id));
+                ((RectTransform)mono.transform).At(new Vector2(0, 0.5f), new Vector2(20, 0), new Vector2(110, 110));
+                var t = SidUI.Label(card.transform, "<b>" + e.name + "</b>\n<size=19>" + (e.here ? "Playing in town now" : "Not in town right now") + "</size>" + (friend ? "\n<color=#D9656B>♥</color> <size=19>Friend</size>" : ""), 24, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
+                ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(156, 8), new Vector2(-230, -8));
+                var id = e.id; var name = e.name;
+                var b = SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidCarSettings.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
+                ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(190, 54));
+                SidUI.SetChoice(b, friend);
+            }
             foreach (var p in SidCast.People)
             {
                 var f = s.Friend(p.id);

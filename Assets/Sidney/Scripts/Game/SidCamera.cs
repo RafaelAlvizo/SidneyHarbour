@@ -22,7 +22,7 @@ namespace SidneyHarbor.Game
         int dialogueSide;
         // first person: C toggles, or zoom all the way in with the wheel (zoom back out to leave)
         public bool firstPerson;
-        public bool FirstPersonActive => firstPerson && mode == CamMode.Follow && target && SidPlayer.I && (target == SidPlayer.I.transform || SidVehicle.Driving);
+        public bool FirstPersonActive => firstPerson && mode == CamMode.Follow && target && SidPlayer.I && (target == SidPlayer.I.transform || SidVehicle.Inside);
         Vector3 eyeSmooth; SidCharacter fpBody; float defaultNear = -1;
 
         public void SetFirstPerson(bool on)
@@ -47,8 +47,8 @@ namespace SidneyHarbor.Game
 
         Vector3 EyePosition()
         {
-            var drv = SidVehicle.Driving;
-            if (drv) return drv.transform.TransformPoint(new Vector3(-0.32f, 1.22f, -0.1f));     // the driver's seat
+            var car = SidVehicle.Inside;
+            if (car) return car.Eye(SidVehicle.Driving ? 0 : car.RideSeat);     // the driver's (or our passenger) seat
             var pl = SidPlayer.I; var b = pl.body;
             var flat = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var head = b && b.animator && b.animator.isHuman ? b.animator.GetBoneTransform(HumanBodyBones.Head) : null;
@@ -102,17 +102,17 @@ namespace SidneyHarbor.Game
                 yaw += Input.GetAxis("Mouse X") * sens;
                 pitch += Input.GetAxis("Mouse Y") * sens * (st.invertY ? 1 : -1);
                 float wheel = Input.GetAxis("Mouse ScrollWheel");
-                float minD = SidVehicle.Driving ? 5f : 1.6f;
+                float minD = SidVehicle.Inside ? 5f : 1.6f;
                 if (firstPerson) { if (wheel < -0.01f) SetFirstPerson(false); }
                 else if (wheel > 0.01f && distance <= minD + 0.01f && mode == CamMode.Follow) SetFirstPerson(true);
-                else distance = Mathf.Clamp(distance - wheel * 6f, minD, SidVehicle.Driving ? 12f : 9f);
+                else distance = Mathf.Clamp(distance - wheel * 6f, minD, SidVehicle.Inside ? 12f : 9f);
             }
             if (game && game.Mode == SidGame.GameMode.Play && Input.GetKeyDown(KeyCode.C)) SetFirstPerson(!firstPerson);
             if (defaultNear < 0) defaultNear = cam.nearClipPlane;
             if (FirstPersonActive)
             {
                 pitch = Mathf.Clamp(pitch, -80, 80);
-                HideBody(SidVehicle.Driving ? null : SidPlayer.I.body);
+                HideBody(SidVehicle.Inside ? null : SidPlayer.I.body);
                 var eye = EyePosition();
                 eyeSmooth = snapped ? Vector3.Lerp(eyeSmooth, eye, 1 - Mathf.Exp(-25 * Time.deltaTime)) : eye;
                 if (SidPlayer.I.Swimming && SidWorld.I) eyeSmooth.y = Mathf.Max(eyeSmooth.y, SidWorld.I.seaY + 0.3f);
@@ -125,7 +125,7 @@ namespace SidneyHarbor.Game
                 return;
             }
             // pulled in right behind the head (a wall at the player's back): hide the body like first person does
-            HideBody(curDist < 0.6f && mode == CamMode.Follow && !SidVehicle.Driving && SidPlayer.I ? SidPlayer.I.body : null);
+            HideBody(curDist < 0.6f && mode == CamMode.Follow && !SidVehicle.Inside && SidPlayer.I ? SidPlayer.I.body : null);
             cam.nearClipPlane = curDist < 0.6f ? 0.1f : defaultNear;
             if (Input.GetKey(KeyCode.Q)) yaw -= 90 * Time.deltaTime;
             if (Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             // Update 2.0: rooms behind doors are 3.5 m high; looking steeply down from above the ceiling only shows its top
             if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
-            Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Driving ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
+            Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Inside ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
             if (mode == CamMode.Dialogue && talkPartner)
             {
                 // three-quarter two-shot: camera off to one side of the pair, nearer the player, so the
@@ -169,7 +169,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.Swimming && SidWorld.I && transform.position.y < SidWorld.I.seaY + 0.35f)
                 transform.position = new Vector3(transform.position.x, SidWorld.I.seaY + 0.35f, transform.position.z);
             transform.rotation = rot;
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Driving ? 58 + Mathf.Abs(SidVehicle.Driving.Speed) * 0.5f : 52, Time.deltaTime * 3);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : 52, Time.deltaTime * 3);
             snapped = true;
             ApplyCutaway(cutawayBlend > 0.5f);
         }
