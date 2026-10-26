@@ -37,6 +37,7 @@ namespace SidneyHarbor.Game
         readonly Dictionary<byte, SidLook> pendingLooks = new Dictionary<byte, SidLook>();   // outfits of visitors whose first State hasn't arrived
         readonly Dictionary<string, (IPEndPoint ep, string name, float seen, int players)> found = new Dictionary<string, (IPEndPoint, string, float, int)>();
         IPEndPoint hostEP; byte myId; byte nextId = 2; float sendTimer, beaconTimer, clockTimer;
+        float nameTimer; SidPlayerIdentity.Player localIdentity;
         public GameObject avatarPrefab;
         public GameObject[] heroPrefabs;
         // voice
@@ -45,6 +46,7 @@ namespace SidneyHarbor.Game
 
         class Peer
         {
+            public SidPlayerIdentity.Player identity;
             public bool hasPosition;
             public byte id; public string name; public IPEndPoint ep; public float lastSeen;
             public GameObject avatar; public SidCharacter body; public Vector3 pos; public float yaw, speed; public byte flags;
@@ -98,7 +100,8 @@ namespace SidneyHarbor.Game
         void OpenSocket(int port)
         {
             Close();
-            sock = new UdpClient(port);
+            string listen = SidSave.Arg("-sidneyClassicListen");
+            sock = string.IsNullOrEmpty(listen) ? new UdpClient(port) : new UdpClient(new IPEndPoint(IPAddress.Parse(listen), port));
             sock.Client.ReceiveBufferSize = 1 << 20;
             alive = true;
             rx = new Thread(() =>
@@ -160,6 +163,10 @@ namespace SidneyHarbor.Game
             alive = false;
             try { sock?.Close(); } catch { }
             sock = null;
+            SidPlayerIdentity.Leave(this); localIdentity = null;
+            nameTimer = 0;
+            foreach (var p in peers.Values) { SidPlayerIdentity.Leave(p); DropAvatar(p); }
+            peers.Clear(); pendingLooks.Clear(); Connected = IsHost = false;
         }
         void OnDestroy() { if (Connected) Broadcast(Msg.Bye, w => w.Write(myId)); Close(); try { beaconSock?.Close(); } catch { } }
         void OnApplicationQuit() { OnDestroy(); }
@@ -212,15 +219,21 @@ namespace SidneyHarbor.Game
             while (inbox.TryDequeue(out var m)) Handle(m.from, m.data);
             if (!Connected && !IsHost) return;
             float dt = Time.unscaledDeltaTime;
+            localIdentity = localIdentity ?? SidPlayerIdentity.Join(this, true, SidSave.Settings.playerName);
+            if (localIdentity.Name != SidSave.Settings.playerName) SidPlayerIdentity.Rename(localIdentity, SidSave.Settings.playerName);
             sendTimer -= dt;
+            nameTimer -= dt;
             var pl = SidPlayer.I;
+            if (pl) localIdentity.Move(pl.transform.position, pl.transform, pl.body, SidGame.I && SidGame.I.Started, pl.InVehicle || pl.RidingIn, pl.InInterior);
             if (sendTimer <= 0 && pl && sock != null)
             {
                 sendTimer = 1f / 15f;
                 var p = pl.transform.position; float y = pl.transform.eulerAngles.y;
                 float spd = pl.body && pl.body.animator ? pl.body.animator.GetFloat("Speed") : 0;
                 byte flags = (byte)((pl.IsSeated ? 1 : 0) | (SidDialogue.IsOpen ? 2 : 0) | (pl.body && pl.body.animator && pl.body.animator.GetBool("Dance") ? 4 : 0) | (pl.GroundSitting ? 8 : 0));
-                Broadcast(Msg.State, w => { w.Write(myId); w.Write(p.x); w.Write(p.y); w.Write(p.z); w.Write(y); w.Write(spd); w.Write(flags); });
+                bool includeName = nameTimer <= 0; if (includeName) nameTimer = 1;
+                // Optional trailing metadata: older builds read the original fields and ignore the suffix.
+                Broadcast(Msg.State, w => { w.Write(myId); w.Write(p.x); w.Write(p.y); w.Write(p.z); w.Write(y); w.Write(spd); w.Write(flags); if (includeName) w.Write(SidSave.Settings.playerName); });
             }
             if (IsHost)
             {
@@ -244,6 +257,7 @@ namespace SidneyHarbor.Game
             // remote avatars
             foreach (var p in peers.Values.ToList())
             {
+                if (!Connected && !IsHost) break;
                 if (Time.unscaledTime - p.lastSeen > 8) { RemovePeer(p); continue; }
                 if (!p.avatar) SpawnAvatar(p);
                 if (!p.avatar) continue;
@@ -253,6 +267,9 @@ namespace SidneyHarbor.Game
                 p.body.Move(p.speed);
                 if ((p.flags & 8) != 0) p.body.SitAt(t, 0, true); else p.body.Sit((p.flags & 1) != 0);
                 p.body.Talk((p.flags & 2) != 0); p.body.Dance((p.flags & 4) != 0);
+                p.identity = p.identity ?? SidPlayerIdentity.Join(p, false, p.name);
+                if (p.identity.Name != p.name) SidPlayerIdentity.Rename(p.identity, p.name);
+                p.identity.Move(t.position, t, p.body, p.hasPosition);
             }
             Voice();
         }
@@ -323,6 +340,7 @@ namespace SidneyHarbor.Game
                             if (pendingLooks.TryGetValue(id, out var early)) { p.look = early; pendingLooks.Remove(id); }
                         }
                         p.pos = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.yaw = r.ReadSingle(); p.speed = r.ReadSingle(); p.flags = r.ReadByte();
+                        if (r.BaseStream.Position < r.BaseStream.Length) p.name = r.ReadString();
                         p.hasPosition = true;
                         p.lastSeen = Time.unscaledTime;
                         Relay(data, id);
@@ -421,14 +439,16 @@ namespace SidneyHarbor.Game
                 }
             });
             p.voice.Play();
-            SidHUD.I?.Bark(p.avatar.transform, p.name, 4);
         }
 
         void RemovePeer(Peer p)
         {
-            if (p.avatar) Destroy(p.avatar);
+            bool hostLeft = !IsHost && p.id == 1;
+            SidPlayerIdentity.Leave(p);
+            DropAvatar(p);
             peers.Remove(p.id);
             SidHUD.I?.Toast(p.name + " has gone home", SidUI.Sea);
+            if (hostLeft) Close();
         }
 
         // ------------------------------------------------------------ chat & voice

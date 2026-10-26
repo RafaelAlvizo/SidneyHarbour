@@ -1,0 +1,94 @@
+PASS 1280x720 Title settings graphics Button Gentle stays inside its row
+PASS 1280x720 Title settings graphics Button Balanced stays inside its row
+PASS 1280x720 Title settings graphics Button Beautiful stays inside its row
+PASS 1280x720 Title settings graphics equal button widths
+PASS 1280x720 Title settings graphics aligned with consistent gaps
+PASS 1280x720 End route disabled without route
+PASS 1280x720 Whole town reflects initial overview
+PASS 1280x720 Find me becomes green and clears previous view
+PASS 1280x720 Find me still focuses player
+PASS 1280x720 Whole town becomes green when clicked
+PASS 1280x720 Whole town still resets zoom
+PASS 1280x720 Show goal becomes green when clicked
+PASS 1280x720 End route enabled and green with route
+PASS 1280x720 shared green hover and press feedback
+PASS 1280x720 End route still cancels route then becomes disabled
+PASS 1280x720 Phone settings graphics Button Gentle stays inside its row
+PASS 1280x720 Phone settings graphics Button Balanced stays inside its row
+PASS 1280x720 Phone settings graphics Button Beautiful stays inside its row
+PASS 1280x720 Phone settings graphics equal button widths
+PASS 1280x720 Phone settings graphics aligned with consistent gaps
+PASS 1280x720 sound and mouse slider tracks align
+PASS 1280x720 Minimap modes Button Off stays inside its row
+PASS 1280x720 Minimap modes Button Turns stays inside its row
+PASS 1280x720 Minimap modes Button North up stays inside its row
+PASS 1280x720 Minimap modes equal button widths
+PASS 1280x720 Minimap modes aligned with consistent gaps
+PASS 1280x720 quality selection updates settings and colors 0
+PASS 1280x720 quality selection updates settings and colors 1
+PASS 1280x720 quality selection updates settings and colors 2
+PASS 1280x720 Modal settings graphics Button Gentle stays inside its row
+PASS 1280x720 Modal settings graphics Button Balanced stays inside its row
+PASS 1280x720 Modal settings graphics Button Beautiful stays inside its row
+PASS 1280x720 Modal settings graphics equal button widths
+PASS 1280x720 Modal settings graphics aligned with consistent gaps
+PASS 1920x1080 End route disabled without route
+PASS 1920x1080 Whole town reflects initial overview
+PASS 1920x1080 Find me becomes green and clears previous view
+PASS 1920x1080 Find me still focuses player
+PASS 1920x1080 Whole town becomes green when clicked
+PASS 1920x1080 Whole town still resets zoom
+PASS 1920x1080 Show goal becomes green when clicked
+PASS 1920x1080 End route enabled and green with route
+PASS 1920x1080 shared green hover and press feedback
+PASS 1920x1080 End route still cancels route then becomes disabled
+PASS 1920x1080 Phone settings graphics Button Gentle stays inside its row
+PASS 1920x1080 Phone settings graphics Button Balanced stays inside its row
+PASS 1920x1080 Phone settings graphics Button Beautiful stays inside its row
+PASS 1920x1080 Phone settings graphics equal button widths
+PASS 1920x1080 Phone settings graphics aligned with consistent gaps
+PASS 1920x1080 sound and mouse slider tracks align
+PASS 1920x1080 Minimap modes Button Off stays inside its row
+PASS 1920x1080 Minimap modes Button Turns stays inside its row
+PASS 1920x1080 Minimap modes Button North up stays inside its row
+PASS 1920x1080 Minimap modes equal button widths
+PASS 1920x1080 Minimap modes aligned with consistent gaps
+PASS 1920x1080 quality selection updates settings and colors 0
+PASS 1920x1080 quality selection updates settings and colors 1
+PASS 1920x1080 quality selection updates settings and colors 2
+PASS 1920x1080 Modal settings graphics Button Gentle stays inside its row
+PASS 1920x1080 Modal settings graphics Button Balanced stays inside its row
+PASS 1920x1080 Modal settings graphics Button Beautiful stays inside its row
+PASS 1920x1080 Modal settings graphics equal button widths
+PASS 1920x1080 Modal settings graphics aligned with consistent gaps
+PASS 1024x768 End route disabled without route
+PASS 1024x768 Whole town reflects initial overview
+PASS 1024x768 Find me becomes green and clears previous view
+PASS 1024x768 Find me still focuses player
+PASS 1024x768 Whole town becomes green when clicked
+PASS 1024x768 Whole town still resets zoom
+PASS 1024x768 Show goal becomes green when clicked
+PASS 1024x768 End route enabled and green with route
+PASS 1024x768 shared green hover and press feedback
+PASS 1024x768 End route still cancels route then becomes disabled
+PASS 1024x768 Phone settings graphics Button Gentle stays inside its row
+PASS 1024x768 Phone settings graphics Button Balanced stays inside its row
+PASS 1024x768 Phone settings graphics Button Beautiful stays inside its row
+PASS 1024x768 Phone settings graphics equal button widths
+PASS 1024x768 Phone settings graphics aligned with consistent gaps
+PASS 1024x768 sound and mouse slider tracks align
+PASS 1024x768 Minimap modes Button Off stays inside its row
+PASS 1024x768 Minimap modes Button Turns stays inside its row
+PASS 1024x768 Minimap modes Button North up stays inside its row
+PASS 1024x768 Minimap modes equal button widths
+PASS 1024x768 Minimap modes aligned with consistent gaps
+PASS 1024x768 quality selection updates settings and colors 0
+PASS 1024x768 quality selection updates settings and colors 1
+PASS 1024x768 quality selection updates settings and colors 2
+PASS 1024x768 Modal settings graphics Button Gentle stays inside its row
+PASS 1024x768 Modal settings graphics Button Balanced stays inside its row
+PASS 1024x768 Modal settings graphics Button Beautiful stays inside its row
+PASS 1024x768 Modal settings graphics equal button widths
+PASS 1024x768 Modal settings graphics aligned with consistent gaps
+PASS 1024x768 zero runtime errors
+RESULT PASS failures=0

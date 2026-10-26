@@ -19,6 +19,17 @@ namespace SidneyHarbor.Game
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
+        readonly Vector3[] speechCorners = new Vector3[4];
+        internal void ReserveSpeechRects(RectTransform layer, List<Rect> occupied)
+        {
+            foreach (var bark in barks)
+            {
+                if (!bark.rt || !bark.rt.gameObject.activeInHierarchy) continue;
+                bark.rt.GetWorldCorners(speechCorners);
+                var min = layer.InverseTransformPoint(speechCorners[0]); var max = layer.InverseTransformPoint(speechCorners[2]);
+                occupied.Add(Rect.MinMaxRect(min.x - 4, min.y - 4, max.x + 4, max.y + 4));
+            }
+        }
         // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
         RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; Texture2D mapTex;
         SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
@@ -93,7 +104,9 @@ namespace SidneyHarbor.Game
             // toasts (top-centre)
             toastBox = SidUI.VStack(root, 10, 0, TextAnchor.UpperCenter, false);
             toastBox.At(new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(700, 400));
+            var nameLeaders = SidUI.New("Player name leaders", root); nameLeaders.Fill();
             barkLayer = SidUI.New("Barks", root); barkLayer.Fill();
+            var playerNames = SidUI.New("Player names", root); playerNames.Fill(); playerNames.gameObject.AddComponent<SidPlayerNames>().Init(nameLeaders);
             BuildMinimap();
             BuildTaxiTracker();
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;

@@ -1,0 +1,3 @@
+PASS session and local identity ready
+PASS guest exits without runtime errors
+RESULT PASS failures=0

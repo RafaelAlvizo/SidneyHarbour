@@ -44,6 +44,7 @@ namespace SidneyHarbor.Game
         public SidCharacter Avatar => body;
 
         NetworkTransform netTransform;
+        SidPlayerIdentity.Player identity;
         // owner
         bool published, wasGesture; float clockTimer;
         // everyone else
@@ -63,11 +64,15 @@ namespace SidneyHarbor.Game
                 playerName.Value = Fixed(SidSave.Settings.playerName);
                 model.Value = Fixed(SidLooks.DefaultModel);
             }
+            identity = SidPlayerIdentity.Join(this, IsOwner, PlayerName);
+            playerName.OnValueChanged += NameChanged;
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
 
         public override void OnNetworkDespawn()
         {
+            playerName.OnValueChanged -= NameChanged;
+            SidPlayerIdentity.Leave(this); identity = null;
             All.Remove(this);
             if (Local == this) Local = null;
             // a friend leaving while we stay online; when our own session ends SidOnline says so once instead
@@ -77,7 +82,8 @@ namespace SidneyHarbor.Game
             DropAvatar();
         }
 
-        public override void OnDestroy() { All.Remove(this); if (Local == this) Local = null; DropAvatar(); base.OnDestroy(); }
+        public override void OnDestroy() { SidPlayerIdentity.Leave(this); All.Remove(this); if (Local == this) Local = null; DropAvatar(); base.OnDestroy(); }
+        void NameChanged(FixedString64Bytes before, FixedString64Bytes after) => SidPlayerIdentity.Rename(identity, after.ToString());
 
         static FixedString64Bytes Fixed(string s)
         {
@@ -90,6 +96,9 @@ namespace SidneyHarbor.Game
         {
             if (!IsSpawned) return;
             if (IsOwner) Publish(); else Present();
+            var pl = IsOwner ? SidPlayer.I : null;
+            identity?.Move(pl ? pl.transform.position : transform.position, pl ? pl.transform : transform,
+                pl ? pl.body : body, Current.Has(Active), Current.Has(Hidden), Current.Has(Interior));
         }
 
         // ------------------------------------------------------------ owner: mirror the local player
@@ -191,7 +200,6 @@ namespace SidneyHarbor.Game
             {
                 shown = show;
                 foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.enabled = show;
-                if (show) SidHUD.I?.Bark(transform, PlayerName, 4);
             }
             if (!active) return;
             body.Move(ps.anim);
