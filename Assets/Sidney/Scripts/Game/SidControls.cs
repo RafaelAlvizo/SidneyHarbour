@@ -63,9 +63,11 @@ namespace SidneyHarbor.Game
             B(Driving, "E (in a taxi)", "Hop out early: the driver pulls over"),
             B(Sea, "W A S D", "Swim"),
             B(Sea, "Space", "Climb onto a ledge or boat"),
-            B(Together, "T", "Chat with visiting friends"),
+            B(Together, "T", "Chat with everyone in town (Enter sends, Esc closes)"),
+            B(Together, "V (hold)", "Talk to players near you (push-to-talk)"),
+            B(Together, "N", "Mute or unmute your microphone"),
+            B(Together, "P", "People & friends: mute, block, friend requests, join friends"),
             B(Together, "E (friend's car)", "Drive it if they let you, or ride along as a passenger"),
-            B(Together, "V (hold)", "Voice chat"),
         };
 
         public static IEnumerable<Binding> In(string group) => All.Where(b => b.group == group);

@@ -82,7 +82,9 @@ namespace SidneyHarbor.Game
         static FixedString512Bytes AllowedKeys()
         {
             var s = SidSave.State; if (s == null) return default;
+            // friends: the ones marked in car security, and account friends who are in town now
             IEnumerable<string> ids = s.carAccess == SidCarAccess.Friends ? SidSave.Settings.playerFriends.Select(f => f.id)
+                    .Concat(All.Where(p => p && !p.IsOwner && SidFriends.IsFriend(p.AccountId)).Select(p => p.Key)).Distinct()
                 : s.carAccess == SidCarAccess.Selected ? s.carDrivers.Select(d => d.id) : Enumerable.Empty<string>();
             var here = new HashSet<string>(All.Where(p => p).Select(p => p.Key));
             var sb = new StringBuilder();

@@ -284,8 +284,11 @@ namespace SidneyHarbor.Game
             Application.Quit();
         }
 
+        bool written;      // the final result is on disk: a flush during quitting must not turn it back into "incomplete"
         void Write(bool final)
         {
+            if (written) return;
+            written = final;
             try
             {
                 File.WriteAllLines(Path.Combine(dir, role + "-samples.csv"), samples);
