@@ -1,0 +1,10 @@
+Unity 6000.6.4f1. Player build succeeded with zero errors.
+169 interface flow checks and 93 Map/Settings regression checks passed.
+Resolutions: 1280x720, 1920x1080, 1024x768.
+Verified pointer raycasts, rapid Actions/Map switching, nested and external modals, pause/settings, wardrobe cancel, conversations, cutscene takeover, return to title and Continue.
+Hosted three local sessions with listening restricted to 127.0.0.1; transitions preserved the connection and returning to title left the session.
+Root cause: modes did not own the lifetime/visibility of UI surfaces; unrestricted phone opening and multiple input handlers could leave previous surfaces active. Deferred Destroy also left old surfaces active for the rest of the frame.
+Menus now deactivate synchronously, covered windows relinquish graphics/input, and close returns to the correct mode.
+Installed files verified by SHA256: 193
+Original save/settings files unchanged by SHA256: 3
+No scene, prefab, material or existing GUID changes. No commit or push.

@@ -15,6 +15,8 @@ namespace SidneyHarbor.Game
 
         public static void Open(string which)
         {
+            var game = SidGame.I;
+            if (!game || !game.Started || (game.Mode != SidGame.GameMode.Play && game.Mode != SidGame.GameMode.Phone)) return;
             if (root) { Show(which); return; }
             SidGame.I.SetMode(SidGame.GameMode.Phone);
             var dim = SidUI.Panel(SidUI.RootRT, new Color(0, 0, 0, 0.35f), null, "Phone"); dim.sprite = null; ((RectTransform)dim.transform).Fill();
@@ -38,14 +40,31 @@ namespace SidneyHarbor.Game
         public static bool IsOpen => root;
         public static void Close()
         {
-            if (root) UnityEngine.Object.Destroy(root);
-            root = null;
+            if (!root) return;
+            Dismiss();
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Phone)
+                SidGame.I.SetMode(SidGame.GameMode.Play);
+        }
+
+        static void Dismiss()
+        {
+            if (root) { root.SetActive(false); UnityEngine.Object.Destroy(root); }
+            root = null; content = null; tab = null; tabsById.Clear();
             SidSave.SaveSettings(); SidGame.ApplySettings();
-            SidGame.I.SetMode(SidGame.GameMode.Play);
+        }
+
+        // A modal can cover the phone and return to it. All other departures end this phone session.
+        internal static void SyncMode(SidGame.GameMode mode)
+        {
+            if (!root) return;
+            if (mode != SidGame.GameMode.Phone && mode != SidGame.GameMode.Window) { Dismiss(); return; }
+            root.SetActive(mode == SidGame.GameMode.Phone);
+            if (root.activeSelf) root.transform.SetAsLastSibling();
         }
 
         static void Show(string which)
         {
+            if (!content || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Phone) return;
             tab = which; SidUI.Clear(content);
             foreach (var pair in tabsById)
             {

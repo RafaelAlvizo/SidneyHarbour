@@ -16,6 +16,8 @@ namespace SidneyHarbor.Game
         public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Phone;
         GameMode before;
         bool started, beginning;
+        int modeChangedFrame = -1;
+        internal bool CanUseGameplayInput => started && Mode == GameMode.Play && Time.frameCount != modeChangedFrame;
         /// <summary>A game is running (false on the title screen and while a new game is fading in).</summary>
         public bool Started => started;
 
@@ -53,7 +55,12 @@ namespace SidneyHarbor.Game
         public void SetMode(GameMode m)
         {
             var old = Mode;
+            SidWindows.PrepareMode(old, m);
             Mode = m;
+            if (old != m) modeChangedFrame = Time.frameCount;
+            SidMenu.SyncMode(m);
+            SidPhone.SyncMode(m);
+            SidDialogue.SyncMode(m);
             bool locked = m == GameMode.Play;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
@@ -190,16 +197,15 @@ namespace SidneyHarbor.Game
         void Update()
         {
             // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
-            if (Input.GetKeyDown(KeyCode.Escape) && !beginning) SidWindows.Escape();
-            if (!started) return;
-            if (Mode == GameMode.Play)
+            if (Input.GetKeyDown(KeyCode.Escape) && !beginning) { SidWindows.Escape(); return; }
+            if (!started || Time.frameCount == modeChangedFrame) return;
+            if (CanUseGameplayInput)
             {
-                if (Input.GetKeyDown(KeyCode.Tab)) SidPhone.Open("map");
-                if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
-                if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
-                if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
-                if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
-                if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
+                if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
+                else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
+                else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
+                else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.Tab)) SidPhone.Close();
         }
@@ -207,6 +213,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ interaction
         public void Interact(SidInteractable t)
         {
+            if (Mode != GameMode.Play) return;
             var s = SidSave.State; var w = SidWorld.I;
             if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }
             switch (t.kind)

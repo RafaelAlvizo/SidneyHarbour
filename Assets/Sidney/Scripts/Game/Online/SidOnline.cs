@@ -97,7 +97,7 @@ namespace SidneyHarbor.Game
         public static void ShowLobby()
         {
             Ensure();
-            if (I.lobby) return;
+            if (I.lobby && I.lobby.activeSelf) return;
             if (InSession) { I.Say("You're already in a session: " + Code); }
             var body = SidUI.Modal("Play together", out var root, 1060, 900, "Up to " + MaxPlayers + " players in one Sidney · everyone keeps their own save", SidWindows.CloseTop);
             I.lobby = root;
@@ -395,6 +395,8 @@ namespace SidneyHarbor.Game
         /// <summary>The session is up: close the lobby and step into town (your own save, or a new life).</summary>
         void Began(bool asHost)
         {
+            // Entering a town is a transition into play, not a return to the title (which leaves the session).
+            if (SidGame.I && !SidGame.I.Started) SidGame.I.SetMode(SidGame.GameMode.Cutscene);
             CloseLobby();
             status = "";
             hosting = asHost; arrivalPending = !asHost; arrivalDeadline = -1;

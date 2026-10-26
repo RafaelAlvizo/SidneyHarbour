@@ -133,7 +133,23 @@ namespace SidneyHarbor.Game
         {
             if (!I) return;
             if (I.tour != null) I.StopCoroutine(I.tour);
-            foreach (var g in new[] { I.main, I.creator, I.pause, I.settings }) if (g) Destroy(g);
+            I.tour = null;
+            if (I.pause) Time.timeScale = 1;
+            foreach (var g in new[] { I.main, I.creator, I.pause, I.settings })
+                if (g) { g.SetActive(false); Destroy(g); }
+            I.main = I.creator = I.pause = I.settings = null;
+        }
+
+        internal static void SyncMode(SidGame.GameMode mode)
+        {
+            if (!I) return;
+            if (mode != SidGame.GameMode.Menu && mode != SidGame.GameMode.Paused && mode != SidGame.GameMode.Window)
+            { HideAll(); return; }
+            bool menu = mode == SidGame.GameMode.Menu, paused = mode == SidGame.GameMode.Paused;
+            if (I.main) I.main.SetActive(menu && !I.creator && !I.settings);
+            if (I.creator) I.creator.SetActive(menu && !I.settings);
+            if (I.pause) I.pause.SetActive(paused && !I.settings);
+            if (I.settings) I.settings.SetActive(menu || paused);
         }
 
         // ------------------------------------------------------------ character creator
@@ -187,6 +203,7 @@ namespace SidneyHarbor.Game
         public static void ShowPause()
         {
             Ensure();
+            if (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play || I.pause) return;
             SidGame.I.SetMode(SidGame.GameMode.Paused);
             Time.timeScale = 0;
             var body = SidUI.Modal("Paused", out var root, 640, 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
@@ -204,7 +221,7 @@ namespace SidneyHarbor.Game
         public static void HidePause()
         {
             Time.timeScale = 1;
-            if (I && I.pause) Destroy(I.pause);
+            if (I && I.pause) { I.pause.SetActive(false); Destroy(I.pause); I.pause = null; }
             if (I && I.settings) CloseSettings();
             SidGame.I.SetMode(SidGame.GameMode.Play);
         }
@@ -217,12 +234,14 @@ namespace SidneyHarbor.Game
             var body = SidUI.Modal("Settings", out var root, 1100, 860, null, CloseSettings);
             I.settings = root;
             SettingsPanel(body);
+            SyncMode(SidGame.I.Mode);
         }
         /// <summary>The settings card's cross, and Esc over it (title or pause): keep the choices and close.</summary>
         static void CloseSettings()
         {
             SidSave.SaveSettings(); SidGame.ApplySettings();
-            if (I && I.settings) Destroy(I.settings);
+            if (I && I.settings) { I.settings.SetActive(false); Destroy(I.settings); I.settings = null; }
+            if (SidGame.I) SyncMode(SidGame.I.Mode);
         }
 
         public static void SettingsPanel(RectTransform parent)
