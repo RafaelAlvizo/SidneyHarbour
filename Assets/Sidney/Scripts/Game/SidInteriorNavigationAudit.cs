@@ -31,7 +31,7 @@ namespace SidneyHarbor.Game
         { if (type == LogType.Error || type == LogType.Exception) { errors++; Write("ERROR " + text); } }
         void Write(string text) { lines.Add(text); File.WriteAllLines(Path.Combine(folder, "checks.txt"), lines); }
         void Check(bool ok, string text) { if (!ok) failures++; Write((ok ? "PASS " : "FAIL ") + text); }
-        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(240); Check(false, "finished within four minutes"); Finish(); }
+        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(420); Check(false, "finished within seven minutes"); Finish(); }
         void Finish() { Write("RESULT " + (failures + errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors); Application.Quit(failures + errors == 0 ? 0 : 1); }
         IEnumerator Until(System.Func<bool> test)
         { float end = Time.realtimeSinceStartup + 30; while (!test() && Time.realtimeSinceStartup < end) yield return null; }
@@ -74,26 +74,77 @@ namespace SidneyHarbor.Game
                 yield return Until(() => !Player.InInterior && SidGame.I.Mode == SidGame.GameMode.Play);
                 Check(!Player.InInterior, "door returns to outdoors " + plot);
             }
-            var shopDoor = SidInteractable.All.FirstOrDefault(d => d && d.kind == SidKind.Door && d.interior && d.target
-                && SidRoom.Of(d.target) && !d.target.GetComponentInParent<SidInteriorLayout>());
-            Check(shopDoor, "a non-house interior is available");
-            if (shopDoor)
-            {
-                SidGame.I.Interact(shopDoor);
-                yield return Until(() => Player.InInterior && SidGame.I.Mode == SidGame.GameMode.Play);
-                Check(Player.InInterior && SidRoom.Current == SidRoom.Of(shopDoor.target), "enter non-house interior through door");
-                Player.enabled = false; Physics.SyncTransforms();
-                var entry = Player.transform.position;
-                Check(Player.Navigation.Floor(entry, entry.y, out var floor), "non-house entrance has standing clearance");
-                foreach (var seat in SidRoom.Current.GetComponentsInChildren<SidInteractable>().Where(s => s.seat))
-                {
-                    if (!Player.Navigation.FindStanding(seat.seat.position, entry.y, entry, null, out var approach)) continue;
-                    Player.Navigation.Place(approach); Player.SitOn(seat); Player.Stand();
-                    Check(!Player.IsSeated && Player.Navigation.Clear(Player.transform.position), "non-house seat exits onto clear floor: " + seat.label);
-                }
-                Player.Navigation.Place(entry); Player.enabled = true;
-            }
+            // every shop and lobby: in through its street door, everything inside within reach, back out to the pavement
+            var streetDoors = SidInteractable.All.Where(d => d && d.kind == SidKind.Door && d.interior && d.target && !SidRoom.Of(d.transform)
+                && SidRoom.Of(d.target) && !d.target.GetComponentInParent<SidInteriorLayout>()).GroupBy(d => SidRoom.Of(d.target)).Select(g => g.First()).ToList();
+            Check(streetDoors.Count > 0, "non-house interiors are available (" + streetDoors.Count + ")");
+            foreach (var door in streetDoors) yield return AuditRoom(door);
             Finish();
+        }
+
+        IEnumerator AuditRoom(SidInteractable door)
+        {
+            var room = SidRoom.Of(door.target); var store = door.GetComponentInParent<SidStore>();
+            string name = store ? store.label : room.name;
+            SidGame.I.Interact(door);
+            yield return Until(() => Player.InInterior && SidRoom.Current == room && SidGame.I.Mode == SidGame.GameMode.Play);
+            Check(Player.InInterior && SidRoom.Current == room, "enter through the street door: " + name);
+            if (SidRoom.Current != room) yield break;
+            Player.enabled = false; Physics.SyncTransforms();
+            var entry = Player.transform.position;
+            Check(Player.Navigation.Floor(entry, entry.y, out _), "standing clearance on arrival: " + name);
+            // flood the floor from the arrival spot with the real standing capsule
+            var shell = room.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r.name == "Shell");
+            var area = shell ? shell.bounds : new Bounds(entry, new Vector3(20, 4, 20));
+            const float cell = 0.25f;
+            int nx = Mathf.CeilToInt(area.size.x / cell), nz = Mathf.CeilToInt(area.size.z / cell);
+            var points = new Vector3[nx * nz]; var free = new bool[points.Length]; var seen = new bool[points.Length];
+            int start = -1; float best = float.MaxValue;
+            for (int z = 0; z < nz; z++) for (int x = 0; x < nx; x++)
+            {
+                int i = z * nx + x;
+                var at = new Vector3(area.min.x + (x + .5f) * cell, entry.y, area.min.z + (z + .5f) * cell);
+                free[i] = Player.Navigation.Floor(at, entry.y, out points[i]);
+                float d = Vector3.ProjectOnPlane(at - entry, Vector3.up).sqrMagnitude;
+                if (free[i] && d < best) { best = d; start = i; }
+            }
+            if (start >= 0)
+            {
+                var queue = new Queue<int>(); queue.Enqueue(start); seen[start] = true;
+                while (queue.Count > 0)
+                {
+                    int i = queue.Dequeue(), x = i % nx, z = i / nx;
+                    foreach (int j in new[] { x > 0 ? i - 1 : -1, x + 1 < nx ? i + 1 : -1, z > 0 ? i - nx : -1, z + 1 < nz ? i + nx : -1 })
+                        if (j >= 0 && free[j] && !seen[j] && Mathf.Abs(points[j].y - points[i].y) < .35f) { seen[j] = true; queue.Enqueue(j); }
+                }
+            }
+            bool Reach(SidInteractable it) => Enumerable.Range(0, seen.Length).Any(i =>
+            { if (!seen[i]) return false; var d = it.transform.position - points[i]; d.y *= .5f; return d.magnitude <= it.radius; });
+            var inside = room.GetComponentsInChildren<SidInteractable>().ToList();
+            foreach (var it in inside.Where(t => t.kind != SidKind.Seat))
+                Check(Reach(it), "reach '" + (string.IsNullOrEmpty(it.label) ? it.verb : it.label) + "' from the door: " + name);
+            var sealedOff = Enumerable.Range(0, free.Length).Where(i => free[i] && !seen[i]).ToList();
+            var frame = shell ? shell.transform : room.transform;
+            // shops: the staff strip behind a counter can be closed off by the shopkeeper standing in it; nobody arrives
+            // there, so a pocket that small is reported, and only a real piece of the shop floor cut off fails
+            string pocket = sealedOff.Count + string.Concat(sealedOff.Take(12).Select(i => " " + frame.InverseTransformPoint(points[i]).ToString("F2")));
+            if (sealedOff.Count * cell * cell <= 1.5f) { if (sealedOff.Count > 0) Write("INFO small pocket out of reach in " + name + ": " + pocket); }
+            else Check(false, "no floor cut off from the door: " + name + " (" + pocket + ")");
+            foreach (var seat in inside.Where(s => s.seat && !s.occupied))
+            {
+                if (!Player.Navigation.FindStanding(seat.seat.position, entry.y, entry, null, out var approach)) { Check(false, "approach floor beside " + seat.label + ": " + name); continue; }
+                Player.Navigation.Place(approach); Player.SitOn(seat); Player.Stand();
+                Check(!Player.IsSeated && Player.Navigation.Clear(Player.transform.position), "seat exits onto clear floor: " + seat.label + " in " + name);
+            }
+            Player.Navigation.Place(entry); Player.enabled = true;
+            var exit = inside.FirstOrDefault(d => d.kind == SidKind.Door && store && d.target == store.outside);
+            Check(exit, "a way back out to the street: " + name);
+            if (!exit) yield break;
+            SidGame.I.Interact(exit);
+            yield return Until(() => !Player.InInterior && SidGame.I.Mode == SidGame.GameMode.Play);
+            Physics.SyncTransforms();
+            Check(!Player.InInterior && SidRoom.Current == null && Vector3.Distance(Player.transform.position, store.outside.position) < .6f
+                && Player.Navigation.Clear(Player.transform.position), "out onto clear pavement in front of the door: " + name);
         }
 
         IEnumerator ReplayStuck()

@@ -16,7 +16,7 @@ Direct3D:
     VRAM:     8034 MB
     Driver:   32.0.101.7088
 Begin MonoManager ReloadAssembly
-- Finished resetting the current domain, in  0.008 seconds
+- Finished resetting the current domain, in  0.015 seconds
 [Physics::Module] Selected backend (deferred post-plugins).
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
@@ -26,7 +26,7 @@ Begin MonoManager ReloadAssembly
 <RI> Initializing input.
 XInput1_3.dll not found. Trying XInput9_1_0.dll instead...
 <RI> Input initialized.
-UnloadTime: 1.500400 ms
+UnloadTime: 7.039200 ms
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.

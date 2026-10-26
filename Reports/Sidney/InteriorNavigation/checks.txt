@@ -94,9 +94,230 @@ PASS move after waking without a furniture wedge P8/7
 PASS bed hemmed in on every side still wakes onto clear floor P8
 PASS exit house P8
 PASS door returns to outdoors P8
-PASS a non-house interior is available
-PASS enter non-house interior through door
-PASS non-house entrance has standing clearance
-PASS non-house seat exits onto clear floor: Sofa
-PASS non-house seat exits onto clear floor: Sofa
+PASS non-house interiors are available (25)
+PASS enter through the street door: Resthaven Rooms
+PASS standing clearance on arrival: Resthaven Rooms
+PASS reach 'Out to the street' from the door: Resthaven Rooms
+PASS reach 'Lift to the roof garden' from the door: Resthaven Rooms
+PASS seat exits onto clear floor: Sofa in Resthaven Rooms
+PASS seat exits onto clear floor: Sofa in Resthaven Rooms
+PASS a way back out to the street: Resthaven Rooms
+PASS out onto clear pavement in front of the door: Resthaven Rooms
+PASS enter through the street door: Marina Court
+PASS standing clearance on arrival: Marina Court
+PASS reach 'Out to the street' from the door: Marina Court
+PASS reach 'Lift to the roof garden' from the door: Marina Court
+PASS seat exits onto clear floor: Sofa in Marina Court
+PASS seat exits onto clear floor: Sofa in Marina Court
+PASS a way back out to the street: Marina Court
+PASS out onto clear pavement in front of the door: Marina Court
+PASS enter through the street door: Woods & Co.
+PASS standing clearance on arrival: Woods & Co.
+PASS reach 'Woods & Co.' from the door: Woods & Co.
+PASS reach 'Back out to the street' from the door: Woods & Co.
+INFO small pocket out of reach in Woods & Co.: 11 (1.50, 0.03, -5.00) (1.25, 0.03, -5.00) (1.00, 0.03, -5.00) (0.75, 0.03, -5.00) (1.25, 0.03, -5.25) (1.00, 0.03, -5.25) (0.75, 0.03, -5.25) (1.25, 0.03, -5.50) (1.00, 0.03, -5.50) (0.75, 0.03, -5.50) (0.50, 0.03, -5.50)
+PASS seat exits onto clear floor: Sofa in Woods & Co.
+PASS seat exits onto clear floor: Sofa in Woods & Co.
+PASS seat exits onto clear floor: Armchair in Woods & Co.
+PASS seat exits onto clear floor: Chair in Woods & Co.
+PASS seat exits onto clear floor: Chair in Woods & Co.
+PASS seat exits onto clear floor: Rocking chair in Woods & Co.
+PASS a way back out to the street: Woods & Co.
+PASS out onto clear pavement in front of the door: Woods & Co.
+PASS enter through the street door: Golden Lantern Kitchen
+PASS standing clearance on arrival: Golden Lantern Kitchen
+PASS reach 'Back outside' from the door: Golden Lantern Kitchen
+PASS reach 'Golden Lantern Kitchen' from the door: Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS seat exits onto clear floor: Stool in Golden Lantern Kitchen
+PASS a way back out to the street: Golden Lantern Kitchen
+PASS out onto clear pavement in front of the door: Golden Lantern Kitchen
+PASS enter through the street door: Roberts Bay Rooms
+PASS standing clearance on arrival: Roberts Bay Rooms
+PASS reach 'Out to the street' from the door: Roberts Bay Rooms
+PASS reach 'Lift to the roof garden' from the door: Roberts Bay Rooms
+PASS seat exits onto clear floor: Sofa in Roberts Bay Rooms
+PASS a way back out to the street: Roberts Bay Rooms
+PASS out onto clear pavement in front of the door: Roberts Bay Rooms
+PASS enter through the street door: Seaside Florist
+PASS standing clearance on arrival: Seaside Florist
+PASS reach 'Seaside Florist' from the door: Seaside Florist
+PASS reach 'Back out to the street' from the door: Seaside Florist
+PASS a way back out to the street: Seaside Florist
+PASS out onto clear pavement in front of the door: Seaside Florist
+PASS enter through the street door: Bevan House
+PASS standing clearance on arrival: Bevan House
+PASS reach 'Out to the street' from the door: Bevan House
+PASS reach 'Lift to the roof garden' from the door: Bevan House
+PASS seat exits onto clear floor: Sofa in Bevan House
+PASS a way back out to the street: Bevan House
+PASS out onto clear pavement in front of the door: Bevan House
+PASS enter through the street door: Fresh Market
+PASS standing clearance on arrival: Fresh Market
+PASS reach 'Fresh Market' from the door: Fresh Market
+PASS reach 'Back out to the street' from the door: Fresh Market
+PASS a way back out to the street: Fresh Market
+PASS out onto clear pavement in front of the door: Fresh Market
+PASS enter through the street door: Seaview Apartments
+PASS standing clearance on arrival: Seaview Apartments
+PASS reach 'Out to the street' from the door: Seaview Apartments
+PASS reach 'Lift to the roof garden' from the door: Seaview Apartments
+PASS seat exits onto clear floor: Sofa in Seaview Apartments
+PASS a way back out to the street: Seaview Apartments
+PASS out onto clear pavement in front of the door: Seaview Apartments
+PASS enter through the street door: Sidney Booktown
+PASS standing clearance on arrival: Sidney Booktown
+PASS reach 'Sidney Booktown' from the door: Sidney Booktown
+PASS reach 'Back out to the street' from the door: Sidney Booktown
+PASS seat exits onto clear floor: Chair in Sidney Booktown
+PASS seat exits onto clear floor: Chair in Sidney Booktown
+PASS seat exits onto clear floor: Chair in Sidney Booktown
+PASS seat exits onto clear floor: Chair in Sidney Booktown
+PASS seat exits onto clear floor: Armchair in Sidney Booktown
+PASS a way back out to the street: Sidney Booktown
+PASS out onto clear pavement in front of the door: Sidney Booktown
+PASS enter through the street door: Tulista Terrace
+PASS standing clearance on arrival: Tulista Terrace
+PASS reach 'Out to the street' from the door: Tulista Terrace
+PASS reach 'Lift to the roof garden' from the door: Tulista Terrace
+PASS seat exits onto clear floor: Sofa in Tulista Terrace
+PASS seat exits onto clear floor: Sofa in Tulista Terrace
+PASS a way back out to the street: Tulista Terrace
+PASS out onto clear pavement in front of the door: Tulista Terrace
+PASS enter through the street door: Harbour Lofts
+PASS standing clearance on arrival: Harbour Lofts
+PASS reach 'Out to the street' from the door: Harbour Lofts
+PASS reach 'Lift to the roof garden' from the door: Harbour Lofts
+PASS seat exits onto clear floor: Sofa in Harbour Lofts
+PASS seat exits onto clear floor: Sofa in Harbour Lofts
+PASS a way back out to the street: Harbour Lofts
+PASS out onto clear pavement in front of the door: Harbour Lofts
+PASS enter through the street door: Saanich Motors
+PASS standing clearance on arrival: Saanich Motors
+PASS reach 'Back outside' from the door: Saanich Motors
+PASS reach 'Saanich Motors' from the door: Saanich Motors
+PASS seat exits onto clear floor: Chair in Saanich Motors
+PASS seat exits onto clear floor: Chair in Saanich Motors
+PASS a way back out to the street: Saanich Motors
+PASS out onto clear pavement in front of the door: Saanich Motors
+PASS enter through the street door: Gulf Islands House
+PASS standing clearance on arrival: Gulf Islands House
+PASS reach 'Out to the street' from the door: Gulf Islands House
+PASS reach 'Lift to the roof garden' from the door: Gulf Islands House
+PASS seat exits onto clear floor: Sofa in Gulf Islands House
+PASS a way back out to the street: Gulf Islands House
+PASS out onto clear pavement in front of the door: Gulf Islands House
+PASS enter through the street door: Orchard Court
+PASS standing clearance on arrival: Orchard Court
+PASS reach 'Out to the street' from the door: Orchard Court
+PASS reach 'Lift to the roof garden' from the door: Orchard Court
+PASS seat exits onto clear floor: Sofa in Orchard Court
+PASS seat exits onto clear floor: Sofa in Orchard Court
+PASS a way back out to the street: Orchard Court
+PASS out onto clear pavement in front of the door: Orchard Court
+PASS enter through the street door: Saanich View
+PASS standing clearance on arrival: Saanich View
+PASS reach 'Out to the street' from the door: Saanich View
+PASS reach 'Lift to the roof garden' from the door: Saanich View
+PASS seat exits onto clear floor: Sofa in Saanich View
+PASS a way back out to the street: Saanich View
+PASS out onto clear pavement in front of the door: Saanich View
+PASS enter through the street door: Shoal Harbour Flats
+PASS standing clearance on arrival: Shoal Harbour Flats
+PASS reach 'Out to the street' from the door: Shoal Harbour Flats
+PASS reach 'Lift to the roof garden' from the door: Shoal Harbour Flats
+PASS seat exits onto clear floor: Sofa in Shoal Harbour Flats
+PASS seat exits onto clear floor: Sofa in Shoal Harbour Flats
+PASS a way back out to the street: Shoal Harbour Flats
+PASS out onto clear pavement in front of the door: Shoal Harbour Flats
+PASS enter through the street door: Iroquois Court
+PASS standing clearance on arrival: Iroquois Court
+PASS reach 'Out to the street' from the door: Iroquois Court
+PASS reach 'Lift to the roof garden' from the door: Iroquois Court
+PASS seat exits onto clear floor: Sofa in Iroquois Court
+PASS a way back out to the street: Iroquois Court
+PASS out onto clear pavement in front of the door: Iroquois Court
+PASS enter through the street door: Beacon Flats
+PASS standing clearance on arrival: Beacon Flats
+PASS reach 'Out to the street' from the door: Beacon Flats
+PASS reach 'Lift to the roof garden' from the door: Beacon Flats
+PASS seat exits onto clear floor: Sofa in Beacon Flats
+PASS a way back out to the street: Beacon Flats
+PASS out onto clear pavement in front of the door: Beacon Flats
+PASS enter through the street door: Lochside Lofts
+PASS standing clearance on arrival: Lochside Lofts
+PASS reach 'Out to the street' from the door: Lochside Lofts
+PASS reach 'Lift to the roof garden' from the door: Lochside Lofts
+PASS seat exits onto clear floor: Sofa in Lochside Lofts
+PASS seat exits onto clear floor: Sofa in Lochside Lofts
+PASS a way back out to the street: Lochside Lofts
+PASS out onto clear pavement in front of the door: Lochside Lofts
+PASS enter through the street door: Needle & Thread
+PASS standing clearance on arrival: Needle & Thread
+PASS reach 'Needle & Thread' from the door: Needle & Thread
+PASS reach 'Back out to the street' from the door: Needle & Thread
+PASS a way back out to the street: Needle & Thread
+PASS out onto clear pavement in front of the door: Needle & Thread
+PASS enter through the street door: Harbour Homes Realty
+PASS standing clearance on arrival: Harbour Homes Realty
+PASS reach 'Back outside' from the door: Harbour Homes Realty
+PASS reach 'Harbour Homes Realty' from the door: Harbour Homes Realty
+PASS seat exits onto clear floor: Chair in Harbour Homes Realty
+PASS seat exits onto clear floor: Chair in Harbour Homes Realty
+PASS seat exits onto clear floor: Sofa in Harbour Homes Realty
+PASS seat exits onto clear floor: Sofa in Harbour Homes Realty
+PASS a way back out to the street: Harbour Homes Realty
+PASS out onto clear pavement in front of the door: Harbour Homes Realty
+PASS enter through the street door: Beacon Bakery
+PASS standing clearance on arrival: Beacon Bakery
+PASS reach 'Beacon Bakery' from the door: Beacon Bakery
+PASS reach 'Back out to the street' from the door: Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS seat exits onto clear floor: Cafe chair in Beacon Bakery
+PASS a way back out to the street: Beacon Bakery
+PASS out onto clear pavement in front of the door: Beacon Bakery
+PASS enter through the street door: Coastal Threads
+PASS standing clearance on arrival: Coastal Threads
+PASS reach 'Coastal Threads' from the door: Coastal Threads
+PASS reach 'Back out to the street' from the door: Coastal Threads
+INFO small pocket out of reach in Coastal Threads: 11 (0.50, 0.03, -5.50) (0.75, 0.03, -5.50) (1.00, 0.03, -5.50) (1.25, 0.03, -5.50) (1.50, 0.03, -5.50) (0.75, 0.03, -5.25) (1.00, 0.03, -5.25) (1.25, 0.03, -5.25) (0.75, 0.03, -5.00) (1.00, 0.03, -5.00) (1.25, 0.03, -5.00)
+PASS a way back out to the street: Coastal Threads
+PASS out onto clear pavement in front of the door: Coastal Threads
+PASS enter through the street door: Your house
+PASS standing clearance on arrival: Your house
+PASS reach 'Exit House' from the door: Your house
+PASS reach 'Stove' from the door: Your house
+PASS reach 'Sink' from the door: Your house
+PASS reach 'Sewing table' from the door: Your house
+PASS reach 'Bed' from the door: Your house
+PASS reach 'Dresser' from the door: Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS seat exits onto clear floor: Seat in Your house
+PASS a way back out to the street: Your house
+PASS out onto clear pavement in front of the door: Your house
 RESULT PASS failures=0 errors=0
