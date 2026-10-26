@@ -221,10 +221,15 @@ namespace SidneyHarbor.Game
         public static void Close()
         {
             if (!I || !I.root.activeSelf) return;
+            SyncMode(SidGame.GameMode.Play);
+            SidGame.I.SetMode(SidGame.GameMode.Play);
+        }
+        internal static void SyncMode(SidGame.GameMode mode)
+        {
+            if (mode == SidGame.GameMode.Dialogue || !IsOpen) return;
             I.root.SetActive(false);
             if (I.npc) I.npc.EndTalk();
             SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.talkPartner = null;
-            SidGame.I.SetMode(SidGame.GameMode.Play);
         }
         public static bool IsOpen => I && I.root.activeSelf;
     }
