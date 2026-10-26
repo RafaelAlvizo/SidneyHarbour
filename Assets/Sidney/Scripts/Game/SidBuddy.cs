@@ -35,7 +35,7 @@ namespace SidneyHarbor.Game
             var p=SidPlayer.I;
             if (agent && agent.enabled && agent.isOnNavMesh)
             {
-                bool follow=Following && p && !p.InInterior && !SidVehicle.Driving;
+                bool follow=Following && p && !p.InInterior && !SidVehicle.Inside;
                 if(!follow) { if(agent.hasPath)agent.ResetPath(); }
                 else if(Time.time>nextPath)
                 {

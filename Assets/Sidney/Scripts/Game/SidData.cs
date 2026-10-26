@@ -33,6 +33,11 @@ namespace SidneyHarbor.Game
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
     [Serializable] public class SidPlot { public int index; public string crop = ""; public int planted = -1, watered = -1, growth; }
+    /// <summary>Another online player, remembered by the id their game publishes (SidSettings.playerId) and the name
+    /// they last had (shown while they are away).</summary>
+    [Serializable] public class SidPlayerRef { public string id = "", name = ""; }
+    /// <summary>Who may drive your car online.  Anyone may still ride along as a passenger.</summary>
+    public enum SidCarAccess { Everyone, Friends, Selected, OwnerOnly }
 
     [Serializable]
     public class SidSettings
@@ -45,6 +50,20 @@ namespace SidneyHarbor.Game
         public string playerName = "Alex";
         public int hero = 2;              // legacy index of the last chosen hero (2 = Alex); see modelId
         public string modelId = "hero_explorer";   // Update 2.0: the character model shown on the title screen
+        // ---- online (additive) ----
+        public string playerId = "";      // this copy's player id, made on first use: how friends and car permissions recognise you
+        public List<SidPlayerRef> playerFriends = new List<SidPlayerRef>();   // online friends (the "Friends only" car setting)
+
+        /// <summary>This copy's player id, made and saved the first time it is needed.</summary>
+        public string PlayerId
+        {
+            get
+            {
+                if (string.IsNullOrEmpty(playerId)) { playerId = Guid.NewGuid().ToString("N"); SidSave.SaveSettings(); }
+                return playerId;
+            }
+        }
+        public bool IsFriend(string id) => !string.IsNullOrEmpty(id) && playerFriends != null && playerFriends.Exists(f => f.id == id);
     }
 
     [Serializable]
@@ -92,6 +111,9 @@ namespace SidneyHarbor.Game
         public int neighborhoodVersion;
         public bool neighborhoodPopulated;
         public List<SidNeighbor> neighbors = new List<SidNeighbor>();
+        // Car security (additive): who may drive your car when friends visit online.
+        public SidCarAccess carAccess = SidCarAccess.OwnerOnly;
+        public List<SidPlayerRef> carDrivers = new List<SidPlayerRef>();   // "Selected players"
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -234,6 +256,8 @@ namespace SidneyHarbor.Game
         {
             try { if (File.Exists(SettingsPath)) Settings = JsonUtility.FromJson<SidSettings>(File.ReadAllText(SettingsPath)) ?? new SidSettings(); }
             catch (Exception e) { Debug.LogWarning("settings: " + e.Message); Settings = new SidSettings(); }
+            if (Settings.playerFriends == null) Settings.playerFriends = new List<SidPlayerRef>();
+            Settings.playerFriends.RemoveAll(f => f == null || string.IsNullOrEmpty(f.id));
         }
         public static void SaveSettings()
         {
@@ -296,6 +320,8 @@ namespace SidneyHarbor.Game
             if (s.journal == null) s.journal = new List<string>();
             if (s.houses == null) s.houses = new List<SidHouse>();
             if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
+            if (s.carDrivers == null) s.carDrivers = new List<SidPlayerRef>();
+            s.carDrivers.RemoveAll(d => d == null || string.IsNullOrEmpty(d.id));
             if (s.look == null) s.look = new SidLook();
             if (string.IsNullOrEmpty(s.activeHome)) s.activeHome = "cottage";
             // furniture: drop duplicate uids (a crash between two writes could have doubled a piece)

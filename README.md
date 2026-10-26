@@ -50,6 +50,8 @@ Forty-one named residents include walkers, social pairs, seated neighbours, and 
 
 Your car waits on Bevan Avenue. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands or the map.
 
+**Shared cars online.** When friends visit, everyone's car is in town and seats four. Beside your own car, **F – Car settings** opens **Car security**: choose who can drive it (**Everyone**, **Friends only**, **Selected players** or **Owner only**, the default) and pick friends or allowed drivers from the players who have visited. Your choice is saved with your game, and your friends list is kept with your settings. Anyone can press E at a friend's car to ride along: the driver's door gives you the wheel when the seat is free and you're allowed, otherwise a passenger seat. Passengers have no controls, are seen sitting in the car by everyone, and get out with E when the car stops. When the driver gets out, the passengers stay in their seats.
+
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
 ## Activities
@@ -111,11 +113,13 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Space | Brake (hold during a taxi ride to hurry it along) |
 | H | Horn |
 | E | Get out |
+| F (by your car) | Car security: choose who can drive it |
 
 | In the sea · playing together | |
 | --- | --- |
 | W A S D / Space | Swim / climb out at a ledge |
 | T / V (hold) | Chat / voice chat with visiting friends |
+| E (friend's car) | Drive it if they let you, or ride along as a passenger |
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 

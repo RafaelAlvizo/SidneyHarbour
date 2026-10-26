@@ -1,0 +1,15 @@
+Unity 6000.6.4f1. Windows player build succeeded with zero errors.
+Acceptance checks passed: 288.
+Two multiplayer transports verified through loopback: Netcode/Unity Transport and classic UDP.
+Three concurrent players plus a fresh reconnecting process. Join/leave, live movement, renamed usernames, map open during joins, server shutdown and offline cleanup passed.
+Three viewport sizes: 1280x720, 1920x1080 and 1024x768. Username glyph geometry, readable captures, screen bounds and clustered-label separation checked.
+Existing Map/Settings checks passed: routes, zoom, view buttons, disabled states and responsive settings rows.
+Root cause: remote names were only short-lived speech barks; the map did not consume network membership or player positions.
+Persistent pooled nameplates and live map markers now read a shared presentation roster driven by existing network lifecycle and positions. No additional Netcode position messages.
+Classic UDP names use optional trailing metadata at most once a second in existing State packets; older readers retain the original fields.
+Local map arrow remains blue and names the local user with (you). Remote players use teal person markers. Cluster displacement has location leaders; offscreen markers have direction pointers.
+Player labels are plain text, ignore markup, follow the head/camera, do not intercept clicks and render behind modal interfaces. Head labels and chat have separate layers.
+No existing scene, prefab, material or GUID changes.
+Installed files verified by SHA256: 193.
+Original save/settings files unchanged by SHA256: 3.
+No commit or push.

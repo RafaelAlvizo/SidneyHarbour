@@ -483,12 +483,14 @@ namespace SidneyHarbor.Game
             foreach (var c in net.Cars) if (c && c != this) Check(c.transform.position, c.ProjectedRadius(fwd), c.ProjectedRadius(sideDir), c.diagnosticName);
             var pl = SidPlayer.I;
             if (pl && !pl.RidingIn && !pl.InVehicle) Check(pl.transform.position, .4f, .4f, "player");
-            if (SidVehicle.Available)
+            void CheckCar(SidVehicle c, string label)
             {
-                var c = SidVehicle.Player; var tr = c.transform;
+                var tr = c.transform;
                 float Radius(Vector3 axis) => Mathf.Abs(Vector3.Dot(tr.right, axis)) * c.halfExtents.x + Mathf.Abs(Vector3.Dot(tr.forward, axis)) * c.halfExtents.z;
-                Check(tr.position, Radius(fwd), Radius(sideDir), "player vehicle");
+                Check(tr.position, Radius(fwd), Radius(sideDir), label);
             }
+            if (SidVehicle.Available) CheckCar(SidVehicle.Player, "player vehicle");
+            foreach (var c in SidNetCars.Copies) if (c && c.isActiveAndEnabled) CheckCar(c, "friend's vehicle");     // online: friends' cars
             foreach (var n in SidNPC.All) if (n && n.isActiveAndEnabled && !n.atHome) Check(n.transform.position, .35f, .35f, "pedestrian");
             foreach (var w in SidWalker.All) if (w && w.isActiveAndEnabled && w.Visible) Check(w.transform.position, .35f, .35f, "walker");
             // Include buildings, parked cars and props, above the road/kerb surface.

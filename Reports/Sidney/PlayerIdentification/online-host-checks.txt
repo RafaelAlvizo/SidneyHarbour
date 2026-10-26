@@ -1,0 +1,90 @@
+PASS session and local identity ready
+PASS first visitor joins live roster
+PASS both usernames persist beyond old four-second bark lifetime
+PASS nameplates never intercept gameplay input
+PASS open map shows own username and visitor
+PASS local map marker is explicitly identified
+PASS late joiner enters server
+PASS late joiner appears without reopening map
+PASS exactly two remote person markers, plus blue local arrow
+PASS existing network stream updates moving visitor position
+PASS open map marker follows network movement
+PASS username changes propagate through existing transport
+PASS map renders username literally, without markup interpretation
+PASS all clustered players named on map (1280, 720)
+PASS map usernames contain rendered glyph geometry
+PASS map name fits screen: Harbour host (you)
+PASS map name fits screen: <Isla> visitor
+PASS map name fits screen: Late guest
+PASS map clustered names do not overlap 0/1
+PASS map clustered names do not overlap 0/2
+PASS map clustered names do not overlap 1/2
+PASS all clustered players named in world (1280, 720)
+PASS world usernames contain rendered glyph geometry
+PASS world name fits screen: Harbour host
+PASS world name fits screen: <Isla> visitor
+PASS world name fits screen: Late guest
+PASS world clustered names do not overlap 0/1
+PASS world clustered names do not overlap 0/2
+PASS world clustered names do not overlap 1/2
+PASS all clustered players named on map (1920, 1080)
+PASS map usernames contain rendered glyph geometry
+PASS map name fits screen: Harbour host (you)
+PASS map name fits screen: <Isla> visitor
+PASS map name fits screen: Late guest
+PASS map clustered names do not overlap 0/1
+PASS map clustered names do not overlap 0/2
+PASS map clustered names do not overlap 1/2
+PASS all clustered players named in world (1920, 1080)
+PASS world usernames contain rendered glyph geometry
+PASS world name fits screen: Harbour host
+PASS world name fits screen: <Isla> visitor
+PASS world name fits screen: Late guest
+PASS world clustered names do not overlap 0/1
+PASS world clustered names do not overlap 0/2
+PASS world clustered names do not overlap 1/2
+PASS all clustered players named on map (1024, 768)
+PASS map usernames contain rendered glyph geometry
+PASS map name fits screen: Harbour host (you)
+PASS map name fits screen: <Isla> visitor
+PASS map name fits screen: Late guest
+PASS map clustered names do not overlap 0/1
+PASS map clustered names do not overlap 0/2
+PASS map clustered names do not overlap 1/2
+PASS all clustered players named in world (1024, 768)
+PASS world usernames contain rendered glyph geometry
+PASS world name fits screen: Harbour host
+PASS world name fits screen: <Isla> visitor
+PASS world name fits screen: Late guest
+PASS world clustered names do not overlap 0/1
+PASS world clustered names do not overlap 0/2
+PASS world clustered names do not overlap 1/2
+PASS all three clustered characters have nameplates
+PASS world usernames contain rendered glyph geometry
+PASS world name fits screen: Harbour host
+PASS world name fits screen: <Isla> visitor
+PASS world name fits screen: Late guest
+PASS world clustered names do not overlap 0/1
+PASS world clustered names do not overlap 0/2
+PASS world clustered names do not overlap 1/2
+PASS world nameplate also updates username
+PASS world usernames contain rendered glyph geometry
+PASS world name fits screen: Harbour host
+PASS world name fits screen: <Isla> visitor
+PASS world name fits screen: Late guest
+PASS world clustered names do not overlap 0/1
+PASS world clustered names do not overlap 0/2
+PASS world clustered names do not overlap 1/2
+PASS first-person view hides own obstructing nameplate
+PASS departed guest removed from roster
+PASS departed guest removed from open map
+PASS departed guest nameplate removed
+PASS fresh client rejoins an already open map
+PASS rejoin has new identity with no stale marker
+PASS Whole town reset preserved
+PASS map focus/zoom preserved
+PASS ending session removes every network identity
+PASS offline map retains only original local arrow
+PASS offline gameplay has no stale network nameplates
+PASS zero runtime errors
+RESULT PASS failures=0

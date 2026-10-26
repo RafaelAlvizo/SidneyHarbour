@@ -254,7 +254,7 @@ namespace SidneyHarbor.Game
                     break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
-                case SidKind.Vehicle: { var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Enter(); break; }
+                case SidKind.Vehicle: { var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
                 case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
@@ -320,7 +320,7 @@ namespace SidneyHarbor.Game
         {
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
-            if (player.InVehicle && SidVehicle.Driving) { var v = SidVehicle.Driving; SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); if (v.door) v.door.enabled = true; }
+            if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
             var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.1f);
             PlaceAt(at);
             if (SidCamera.I) { SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
@@ -331,7 +331,7 @@ namespace SidneyHarbor.Game
         public void QuitToMenu()
         {
             SidTaxi.Cancel(); SidRoute.End();
-            if (player.InVehicle && SidVehicle.Driving) { SidVehicle.Driving = null; player.ExitVehicle(player.transform.position, 0); }
+            if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
             SaveNow(false); SidAccount.SyncStats(true); started = false; beginning = false; StopAllCoroutines();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));

@@ -60,7 +60,7 @@ namespace SidneyHarbor.Game
             return SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero;
         }
         /// <summary>How you're getting there right now.</summary>
-        public static Mode HowNow() => SidVehicle.Driving || SidTaxi.Riding || SidTaxi.Coming || SidTaxi.Waiting ? Mode.Drive : Mode.Walk;
+        public static Mode HowNow() => SidVehicle.Inside || SidTaxi.Riding || SidTaxi.Coming || SidTaxi.Waiting ? Mode.Drive : Mode.Walk;
 
         public static Plan Make(Vector3 from, Vector3 to, Mode mode)
         {

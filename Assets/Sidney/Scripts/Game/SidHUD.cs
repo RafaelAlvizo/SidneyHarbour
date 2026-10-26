@@ -15,10 +15,21 @@ namespace SidneyHarbor.Game
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
         Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
-        RectTransform promptKeyRT;
+        RectTransform promptKeyRT, carSettingsChip;
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
+        readonly Vector3[] speechCorners = new Vector3[4];
+        internal void ReserveSpeechRects(RectTransform layer, List<Rect> occupied)
+        {
+            foreach (var bark in barks)
+            {
+                if (!bark.rt || !bark.rt.gameObject.activeInHierarchy) continue;
+                bark.rt.GetWorldCorners(speechCorners);
+                var min = layer.InverseTransformPoint(speechCorners[0]); var max = layer.InverseTransformPoint(speechCorners[2]);
+                occupied.Add(Rect.MinMaxRect(min.x - 4, min.y - 4, max.x + 4, max.y + 4));
+            }
+        }
         // minimap: the town turns under you (or stays north-up); markers that matter stay on the rim when out of view
         RectTransform mapRT, mapRoot, mapOverlay, youMarker, youArrow, youCone; Texture2D mapTex;
         SidRouteLine routeLine;    // the way to your destination, drawn on the turning map under every pin
@@ -86,6 +97,16 @@ namespace SidneyHarbor.Game
             ((RectTransform)prompt.transform).Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
             prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = prompt.fontSize;
             prompt.verticalOverflow = VerticalWrapMode.Truncate;
+            // car security, beside your own car (placed next to the prompt in LateUpdate)
+            var carChip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Pill, "Car settings chip", true);
+            carSettingsChip = ((RectTransform)carChip.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(280, 70));
+            var carKey = SidUI.Panel(carSettingsChip, SidUI.Sage, SidUI.Round, "Key");
+            ((RectTransform)carKey.transform).At(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48));
+            SidUI.Label(carKey.transform, "F", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var carText = SidUI.Label(carSettingsChip, "Car settings", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
+            carText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
+            carText.resizeTextForBestFit = true; carText.resizeTextMinSize = 18; carText.resizeTextMaxSize = carText.fontSize;
+            carSettingsChip.gameObject.SetActive(false);
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -93,7 +114,9 @@ namespace SidneyHarbor.Game
             // toasts (top-centre)
             toastBox = SidUI.VStack(root, 10, 0, TextAnchor.UpperCenter, false);
             toastBox.At(new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(700, 400));
+            var nameLeaders = SidUI.New("Player name leaders", root); nameLeaders.Fill();
             barkLayer = SidUI.New("Barks", root); barkLayer.Fill();
+            var playerNames = SidUI.New("Player names", root); playerNames.Fill(); playerNames.gameObject.AddComponent<SidPlayerNames>().Init(nameLeaders);
             BuildMinimap();
             BuildTaxiTracker();
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;
@@ -149,7 +172,7 @@ namespace SidneyHarbor.Game
             LivePin(() => SidTaxi.Riding ? null : SidTaxi.Car, SidMapMarkers.Cat.Taxi, "taxi");
             // markers that stay on the rim, pointing the way, when they're out of view (later ones draw on top)
             EdgeMarker(SidMapMarkers.Cat.Home, null, 30, SidMapMarkers.HomeDoor, false);
-            EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Available && SidVehicle.Driving != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
+            EdgeMarker(SidMapMarkers.Cat.Car, "car", 28, () => SidVehicle.Available && SidVehicle.Inside != SidVehicle.Player ? SidVehicle.Player.transform.position : (Vector3?)null, false);
             EdgeMarker(SidMapMarkers.Cat.Goal, "flag", 32, () => goalWhere, true);
             EdgeMarker(SidMapMarkers.Cat.Destination, "pin", 32, () => SidRoute.Destination, true);
             youMarker = SidMapMarkers.PlayerMarker(mapOverlay, 30, true); youMarker.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
@@ -352,11 +375,24 @@ namespace SidneyHarbor.Game
             var tgt = SidPlayer.I ? SidPlayer.I.Target : null;
             bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
-            promptCard.gameObject.SetActive(showPrompt || driving || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play));
+            bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
+            bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
+            promptCard.gameObject.SetActive(promptShown);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
             else if (driving) { bool slow = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f; prompt.text = slow ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn"; keyText = slow ? "E" : ""; }
+            else if (riding)
+            {
+                var car = SidVehicle.Riding; bool slow = Mathf.Abs(car.Speed) < 1.5f;
+                var driver = SidNetCars.DriverOf(SidNetCars.OwnerOf(car));
+                prompt.text = slow ? "Get out of the car" : (driver ? driver.PlayerName + " is driving" : "Riding along") + "  ·  " + Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f) + " km/h";
+                keyText = slow ? "E" : "";
+            }
+            // beside your own car: "F · Car settings", to the right of the E prompt (or in its place)
+            bool carChip = SidCarSettings.PromptVisible;
+            if (carSettingsChip.gameObject.activeSelf != carChip) carSettingsChip.gameObject.SetActive(carChip);
+            if (carChip) carSettingsChip.anchoredPosition = new Vector2(promptShown ? 260 + 16 + carSettingsChip.sizeDelta.x / 2 : 0, 150);
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
             SetPromptKey(keyText);
@@ -391,7 +427,7 @@ namespace SidneyHarbor.Game
             if (!activitiesPinned && SidWorld.I) PinActivities();
             var p = SidPlayer.I.transform.position;
             var world = SidMapMarkers.World;
-            mapScale = Mathf.Lerp(mapScale, SidVehicle.Driving || SidTaxi.Riding ? 2.1f : 3.2f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
+            mapScale = Mathf.Lerp(mapScale, SidVehicle.Inside || SidTaxi.Riding ? 2.1f : 3.2f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
             mapRT.sizeDelta = new Vector2(world.width, world.height) * mapScale;
             mapRT.pivot = SidMapMarkers.UV(p);
             mapRT.anchoredPosition = Vector2.zero;

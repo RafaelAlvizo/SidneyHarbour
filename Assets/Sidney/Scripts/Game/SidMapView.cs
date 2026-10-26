@@ -8,6 +8,7 @@ namespace SidneyHarbor.Game
 {
     /// <summary>A clipped atlas with cursor-centred zoom, bounded dragging, street names and readable pins.
     /// Pins belong to a layer the legend can hide; clicking one (or right-clicking the map) picks a destination.</summary>
+    [DefaultExecutionOrder(250)]
     public sealed class SidMapView : MonoBehaviour, IScrollHandler, IBeginDragHandler, IDragHandler, IPointerClickHandler
     {
         sealed class Pin
@@ -23,6 +24,9 @@ namespace SidneyHarbor.Game
             public int priority;
             public SidMapMarkers.Cat? layer;
             public bool visible, pulse;
+            public bool player;
+            public RectTransform leader, pointer;
+            public string playerName; public bool interior;
         }
         sealed class Name { public RectTransform rt; public Text text; public Vector3 position; public bool street; }
 
@@ -33,6 +37,10 @@ namespace SidneyHarbor.Game
         readonly List<Pin> pins = new List<Pin>();
         readonly List<Name> labels = new List<Name>();
         readonly List<Rect> occupied = new List<Rect>();
+        readonly List<Rect> playerOccupied = new List<Rect>();
+        readonly Dictionary<SidPlayerIdentity.Player, Pin> playerPins = new Dictionary<SidPlayerIdentity.Player, Pin>();
+        readonly List<SidPlayerIdentity.Player> departed = new List<SidPlayerIdentity.Player>();
+        Pin localPlayer; bool trackPlayers; RectTransform playerLayer; SidPlayerIdentity.Player ownPlayer;
         Text zoomText;
         Button zoomIn, zoomOut;
         public float Zoom => zoom;
@@ -85,6 +93,62 @@ namespace SidneyHarbor.Game
             }
             pins.Add(pin);
             pins.Sort((a, b) => b.priority.CompareTo(a.priority));
+        }
+
+        /// <summary>Live session markers. You keep the blue direction arrow; visitors use teal person badges.</summary>
+        public void TrackPlayers(Action<RectTransform> faceYou)
+        {
+            trackPlayers = true;
+            playerLayer = SidUI.New("Online players", viewport); playerLayer.Fill();
+            localPlayer = PlayerPin(SidMapMarkers.PlayerMarker(viewport, 34, true), "You", 34, 110,
+                () => ownPlayer != null && ownPlayer.HasPosition ? ownPlayer.MapPosition : SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null, faceYou);
+            SyncPlayers();
+        }
+        Pin PlayerPin(RectTransform icon, string name, float size, int priority, Func<Vector3?> position, Action<RectTransform> animate = null)
+        {
+            AddPin(icon, Vector3.zero, name, size, priority, position, animate: animate);
+            var pin = pins.Find(p => p.icon == icon); pin.player = true;
+            icon.SetParent(playerLayer, false); pin.caption.SetParent(playerLayer, false);
+            pin.text.supportRichText = false; pin.text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            var line = SidUI.Panel(icon, SidUI.Sea, SidUI.Pill, "Player position leader"); line.raycastTarget = false;
+            pin.leader = (RectTransform)line.transform; pin.leader.anchorMin = pin.leader.anchorMax = pin.leader.pivot = Vector2.one * .5f; pin.leader.SetAsFirstSibling();
+            var pointer = SidUI.Icon(icon, SidMapMarkers.Pointer, SidUI.Sea, 12);
+            pin.pointer = (RectTransform)pointer.transform; pin.pointer.anchorMin = pin.pointer.anchorMax = pin.pointer.pivot = Vector2.one * .5f;
+            return pin;
+        }
+        void SyncPlayers()
+        {
+            var roster = SidPlayerIdentity.Players;
+            departed.Clear();
+            foreach (var pair in playerPins)
+            {
+                bool present = false; for (int i = 0; i < roster.Count; i++) if (roster[i] == pair.Key) { present = true; break; }
+                if (present) continue;
+                pair.Value.icon.gameObject.SetActive(false); Destroy(pair.Value.icon.gameObject);
+                pair.Value.caption.gameObject.SetActive(false); Destroy(pair.Value.caption.gameObject);
+                pins.Remove(pair.Value); departed.Add(pair.Key);
+            }
+            foreach (var player in departed) playerPins.Remove(player);
+            SidPlayerIdentity.Player own = null;
+            foreach (var player in roster)
+            {
+                if (player.Local) { own = player; continue; }
+                if (!playerPins.TryGetValue(player, out var pin))
+                {
+                    var peer = player;
+                    pin = PlayerPin(SidMapMarkers.Badge(viewport, SidMapMarkers.Cat.Player, "person", 28), player.Name, 28, 105,
+                        () => peer.HasPosition ? (Vector3?)peer.MapPosition : null);
+                    pin.icon.name = "Online player marker"; playerPins.Add(player, pin);
+                }
+                if (pin.playerName != player.Name || pin.interior != player.Interior)
+                {
+                    pin.playerName = player.Name; pin.interior = player.Interior;
+                    pin.text.text = player.Name + (player.Interior ? " (indoors)" : "");
+                }
+            }
+            string ownName = own != null ? own.Name : null;
+            ownPlayer = own;
+            if (localPlayer.playerName != ownName) { localPlayer.playerName = ownName; localPlayer.text.text = own != null ? ownName + " (you)" : "You"; }
         }
 
         /// <summary>A street or area name printed on the map: streets in small capitals along the road (turned for
@@ -190,6 +254,7 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             if (!atlas) return;
+            if (trackPlayers) SyncPlayers();
             if (viewport.rect.size != lastViewport) RefreshSize();
             RefreshPins();
             onRefresh?.Invoke();
@@ -197,6 +262,7 @@ namespace SidneyHarbor.Game
         void RefreshPins()
         {
             occupied.Clear();
+            playerOccupied.Clear();
             routes.sizeDelta = atlas.sizeDelta; routes.anchoredPosition = atlas.anchoredPosition;
             var bounds = viewport.rect;
             bounds.xMin += 6; bounds.xMax -= 6; bounds.yMin += 6; bounds.yMax -= 6;
@@ -217,10 +283,38 @@ namespace SidneyHarbor.Game
             {
                 var pos = pin.follow != null ? pin.follow() : (Vector3?)pin.position;
                 var at = pos.HasValue ? InView(pos.Value) : Vector2.zero;
-                pin.visible = pos.HasValue && bounds.Contains(at) && (!pin.layer.HasValue || SidMapMarkers.IsShown(pin.layer.Value));
+                var actual = at;
+                if (pin.player && pos.HasValue)
+                    at = new Vector2(Mathf.Clamp(at.x, bounds.xMin + pin.size, bounds.xMax - pin.size), Mathf.Clamp(at.y, bounds.yMin + pin.size, bounds.yMax - pin.size));
+                pin.visible = pos.HasValue && (pin.player || bounds.Contains(at)) && (!pin.layer.HasValue || SidMapMarkers.IsShown(pin.layer.Value));
                 if (pin.icon.gameObject.activeSelf != pin.visible) pin.icon.gameObject.SetActive(pin.visible);
                 if (pin.caption) pin.caption.gameObject.SetActive(false);
                 if (!pin.visible) continue;
+                if (pin.player)
+                {
+                    // Small, bounded displacements keep co-located players distinguishable; a line retains the true location.
+                    for (int attempt = 0; attempt < 20; attempt++)
+                    {
+                        var rect = new Rect(at - Vector2.one * (pin.size * .5f + 2), Vector2.one * (pin.size + 4));
+                        bool collision = false; foreach (var reserved in playerOccupied) if (reserved.Overlaps(rect)) { collision = true; break; }
+                        if (!collision) break;
+                        float step = 38 * (1 + attempt / 4);
+                        var offset = attempt % 4 == 0 ? Vector2.right : attempt % 4 == 1 ? Vector2.left : attempt % 4 == 2 ? Vector2.up : Vector2.down;
+                        at = actual + offset * step;
+                        at.x = Mathf.Clamp(at.x, bounds.xMin + pin.size, bounds.xMax - pin.size); at.y = Mathf.Clamp(at.y, bounds.yMin + pin.size, bounds.yMax - pin.size);
+                    }
+                    var delta = actual - at; bool outside = !bounds.Contains(actual);
+                    pin.pointer.gameObject.SetActive(outside);
+                    if (outside) { pin.pointer.anchoredPosition = delta.normalized * (pin.size * .5f + 7); pin.pointer.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90); }
+                    float length = Mathf.Max(0, delta.magnitude - pin.size * .5f);
+                    pin.leader.gameObject.SetActive(!outside && length > 3);
+                    if (!outside && length > 3)
+                    {
+                        pin.leader.sizeDelta = new Vector2(2, length); pin.leader.anchoredPosition = delta.normalized * (pin.size * .5f + length * .5f);
+                        pin.leader.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(delta.y, delta.x) * Mathf.Rad2Deg - 90);
+                    }
+                    playerOccupied.Add(new Rect(at - Vector2.one * (pin.size * .5f + 3), Vector2.one * (pin.size + 6)));
+                }
                 pin.icon.anchoredPosition = at;
                 if (pin.pulse) pin.icon.localScale = Vector3.one * beat;
                 if (pin.group && Time.frameCount % 30 == 0) pin.group.alpha = pin.open() ? 1 : 0.45f;
@@ -231,17 +325,23 @@ namespace SidneyHarbor.Game
             {
                 if (!pin.visible || !pin.caption || zoom < pin.captionZoom) continue;
                 float width = Mathf.Ceil(pin.text.preferredWidth) + 12;
+                if (pin.player) width = Mathf.Min(width, 280);
                 float height = Mathf.Ceil(pin.text.fontSize * 1.35f) + 8;
+                if (pin.player) height = Mathf.Max(height, SidUI.TextHeight(pin.text, width - 8) + 8);
                 var at = pin.icon.anchoredPosition; float gap = pin.size * 0.5f + 5;
-                var offsets = new[] { new Vector2(gap, -height * 0.5f), new Vector2(-gap - width, -height * 0.5f), new Vector2(-width * 0.5f, gap), new Vector2(-width * 0.5f, -gap - height) };
-                foreach (var offset in offsets)
+                for (int attempt = 0; attempt < (pin.player ? 24 : 4); attempt++)
                 {
+                    float row = attempt / 4 * (height + 4);
+                    var offset = attempt % 4 == 0 ? new Vector2(gap, -height * .5f + row) : attempt % 4 == 1 ? new Vector2(-gap - width, -height * .5f - row)
+                        : attempt % 4 == 2 ? new Vector2(-width * .5f, gap + row) : new Vector2(-width * .5f, -gap - height - row);
                     var rect = new Rect(at + offset, new Vector2(width, height));
+                    if (pin.player) { rect.x = Mathf.Clamp(rect.x, bounds.xMin, bounds.xMax - width); rect.y = Mathf.Clamp(rect.y, bounds.yMin, bounds.yMax - height); }
                     if (rect.xMin < bounds.xMin || rect.xMax > bounds.xMax || rect.yMin < bounds.yMin || rect.yMax > bounds.yMax) continue;
                     bool collision = false;
-                    foreach (var reserved in occupied) if (reserved.Overlaps(rect)) { collision = true; break; }
+                    foreach (var reserved in pin.player ? playerOccupied : occupied) if (reserved.Overlaps(rect)) { collision = true; break; }
                     if (collision) continue;
                     occupied.Add(rect); pin.caption.anchoredPosition = rect.position; pin.caption.sizeDelta = rect.size;
+                    if (pin.player) playerOccupied.Add(rect);
                     pin.caption.gameObject.SetActive(true); break;
                 }
             }
