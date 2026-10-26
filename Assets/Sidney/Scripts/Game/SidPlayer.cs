@@ -225,7 +225,7 @@ namespace SidneyHarbor.Game
             // Boats update first. Sync their hulls before swimming or querying a deck.
             if (SidBoat.All.Count > 0) Physics.SyncTransforms();
             CarryByBoat();
-            bool control = game && game.Mode == SidGame.GameMode.Play && !frozen;
+            bool control = game && game.CanUseGameplayInput && !frozen;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
             if (IsSeated)
@@ -314,9 +314,9 @@ namespace SidneyHarbor.Game
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
             if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) game.Interact(Target);
-            if (control)
+            if (control && game.Mode == SidGame.GameMode.Play)
             {
-                if (Input.GetKeyDown(KeyCode.B)) SidPhone.Open("actions");
+                if (Input.GetKeyDown(KeyCode.B)) { SidPhone.Open("actions"); return; }
                 if (Input.GetKeyDown(KeyCode.G)) SitOnGround();
                 if (input.sqrMagnitude < 0.01f && !airborne)
                     for (int i = 1; i <= 8; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i)) PlayEmote(i);

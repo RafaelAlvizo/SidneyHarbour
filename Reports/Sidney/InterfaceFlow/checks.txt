@@ -1,0 +1,170 @@
+PASS 1280x720 map cannot open over title before a game starts
+PASS 1280x720 title settings exclusively visible
+PASS 1280x720 settings closes synchronously back to title
+PASS 1280x720 online lobby hides title and owns input
+PASS 1280x720 online lobby returns to title
+PASS 1280x720 classic lobby cross restores title mode
+PASS 1280x720 game begins without menu remnants
+PASS 1280x720 hosting from title enters town without leaving session or retaining lobby
+PASS 1280x720 actions opens normally
+PASS 1280x720 Actions to map, same frame: phone owns mode
+PASS 1280x720 Actions to map, same frame: no title, pause or actions behind map
+PASS 1280x720 Actions to map, same frame: exactly one visible map
+PASS 1280x720 Actions to map, same frame: map fits screen
+PASS 1280x720 Repeated rapid tab changes: phone owns mode
+PASS 1280x720 Repeated rapid tab changes: no title, pause or actions behind map
+PASS 1280x720 Repeated rapid tab changes: exactly one visible map
+PASS 1280x720 Repeated rapid tab changes: map fits screen
+PASS 1280x720 Rendered map after actions: map receives pointer input
+PASS 1280x720 map keeps world clock running and stops player movement
+PASS 1280x720 controls suspends phone without discarding it
+PASS 1280x720 nested window exclusively visible
+PASS 1280x720 closing top window immediately restores previous window
+PASS 1280x720 Modal back to map: phone owns mode
+PASS 1280x720 Modal back to map: no title, pause or actions behind map
+PASS 1280x720 Modal back to map: exactly one visible map
+PASS 1280x720 Modal back to map: map fits screen
+PASS 1280x720 Rendered map after modal: map receives pointer input
+PASS 1280x720 phone shortcuts cannot replace modal input
+PASS 1280x720 External modal back to map: phone owns mode
+PASS 1280x720 External modal back to map: no title, pause or actions behind map
+PASS 1280x720 External modal back to map: exactly one visible map
+PASS 1280x720 External modal back to map: map fits screen
+PASS 1280x720 Rendered map after external modal: map receives pointer input
+PASS 1280x720 map and modal transitions preserve online session
+PASS 1280x720 phone closes synchronously
+PASS 1280x720 gameplay input and cursor restored
+PASS 1280x720 pause cannot duplicate or be covered by map shortcut
+PASS 1280x720 pause settings exclusively visible
+PASS 1280x720 settings returns to pause without unpausing
+PASS 1280x720 controls hides underlying pause
+PASS 1280x720 controls returns to paused state
+PASS 1280x720 actions outfit keeps existing wardrobe flow
+PASS 1280x720 wardrobe cancel restores gameplay
+PASS 1280x720 map cannot replace an active conversation
+PASS 1280x720 mode departure removes stale conversation
+PASS 1280x720 conversation takeover removes obsolete modal
+PASS 1280x720 cutscene takeover removes map immediately
+PASS 1280x720 return to title removes map and modal without restoring obsolete mode
+PASS 1280x720 returning to title still leaves online session
+PASS 1280x720 Continue after return to title: phone owns mode
+PASS 1280x720 Continue after return to title: no title, pause or actions behind map
+PASS 1280x720 Continue after return to title: exactly one visible map
+PASS 1280x720 Continue after return to title: map fits screen
+PASS 1280x720 Rendered map after continue: map receives pointer input
+PASS 1280x720 Escape closes map in one step
+PASS 1280x720 title transition from pause cannot leave game frozen
+PASS 1920x1080 map cannot open over title before a game starts
+PASS 1920x1080 title settings exclusively visible
+PASS 1920x1080 settings closes synchronously back to title
+PASS 1920x1080 online lobby hides title and owns input
+PASS 1920x1080 online lobby returns to title
+PASS 1920x1080 classic lobby cross restores title mode
+PASS 1920x1080 game begins without menu remnants
+PASS 1920x1080 hosting from title enters town without leaving session or retaining lobby
+PASS 1920x1080 actions opens normally
+PASS 1920x1080 Actions to map, same frame: phone owns mode
+PASS 1920x1080 Actions to map, same frame: no title, pause or actions behind map
+PASS 1920x1080 Actions to map, same frame: exactly one visible map
+PASS 1920x1080 Actions to map, same frame: map fits screen
+PASS 1920x1080 Repeated rapid tab changes: phone owns mode
+PASS 1920x1080 Repeated rapid tab changes: no title, pause or actions behind map
+PASS 1920x1080 Repeated rapid tab changes: exactly one visible map
+PASS 1920x1080 Repeated rapid tab changes: map fits screen
+PASS 1920x1080 Rendered map after actions: map receives pointer input
+PASS 1920x1080 map keeps world clock running and stops player movement
+PASS 1920x1080 controls suspends phone without discarding it
+PASS 1920x1080 nested window exclusively visible
+PASS 1920x1080 closing top window immediately restores previous window
+PASS 1920x1080 Modal back to map: phone owns mode
+PASS 1920x1080 Modal back to map: no title, pause or actions behind map
+PASS 1920x1080 Modal back to map: exactly one visible map
+PASS 1920x1080 Modal back to map: map fits screen
+PASS 1920x1080 Rendered map after modal: map receives pointer input
+PASS 1920x1080 phone shortcuts cannot replace modal input
+PASS 1920x1080 External modal back to map: phone owns mode
+PASS 1920x1080 External modal back to map: no title, pause or actions behind map
+PASS 1920x1080 External modal back to map: exactly one visible map
+PASS 1920x1080 External modal back to map: map fits screen
+PASS 1920x1080 Rendered map after external modal: map receives pointer input
+PASS 1920x1080 map and modal transitions preserve online session
+PASS 1920x1080 phone closes synchronously
+PASS 1920x1080 gameplay input and cursor restored
+PASS 1920x1080 pause cannot duplicate or be covered by map shortcut
+PASS 1920x1080 pause settings exclusively visible
+PASS 1920x1080 settings returns to pause without unpausing
+PASS 1920x1080 controls hides underlying pause
+PASS 1920x1080 controls returns to paused state
+PASS 1920x1080 actions outfit keeps existing wardrobe flow
+PASS 1920x1080 wardrobe cancel restores gameplay
+PASS 1920x1080 map cannot replace an active conversation
+PASS 1920x1080 mode departure removes stale conversation
+PASS 1920x1080 conversation takeover removes obsolete modal
+PASS 1920x1080 cutscene takeover removes map immediately
+PASS 1920x1080 return to title removes map and modal without restoring obsolete mode
+PASS 1920x1080 returning to title still leaves online session
+PASS 1920x1080 Continue after return to title: phone owns mode
+PASS 1920x1080 Continue after return to title: no title, pause or actions behind map
+PASS 1920x1080 Continue after return to title: exactly one visible map
+PASS 1920x1080 Continue after return to title: map fits screen
+PASS 1920x1080 Rendered map after continue: map receives pointer input
+PASS 1920x1080 Escape closes map in one step
+PASS 1920x1080 title transition from pause cannot leave game frozen
+PASS 1024x768 map cannot open over title before a game starts
+PASS 1024x768 title settings exclusively visible
+PASS 1024x768 settings closes synchronously back to title
+PASS 1024x768 online lobby hides title and owns input
+PASS 1024x768 online lobby returns to title
+PASS 1024x768 classic lobby cross restores title mode
+PASS 1024x768 game begins without menu remnants
+PASS 1024x768 hosting from title enters town without leaving session or retaining lobby
+PASS 1024x768 actions opens normally
+PASS 1024x768 Actions to map, same frame: phone owns mode
+PASS 1024x768 Actions to map, same frame: no title, pause or actions behind map
+PASS 1024x768 Actions to map, same frame: exactly one visible map
+PASS 1024x768 Actions to map, same frame: map fits screen
+PASS 1024x768 Repeated rapid tab changes: phone owns mode
+PASS 1024x768 Repeated rapid tab changes: no title, pause or actions behind map
+PASS 1024x768 Repeated rapid tab changes: exactly one visible map
+PASS 1024x768 Repeated rapid tab changes: map fits screen
+PASS 1024x768 Rendered map after actions: map receives pointer input
+PASS 1024x768 map keeps world clock running and stops player movement
+PASS 1024x768 controls suspends phone without discarding it
+PASS 1024x768 nested window exclusively visible
+PASS 1024x768 closing top window immediately restores previous window
+PASS 1024x768 Modal back to map: phone owns mode
+PASS 1024x768 Modal back to map: no title, pause or actions behind map
+PASS 1024x768 Modal back to map: exactly one visible map
+PASS 1024x768 Modal back to map: map fits screen
+PASS 1024x768 Rendered map after modal: map receives pointer input
+PASS 1024x768 phone shortcuts cannot replace modal input
+PASS 1024x768 External modal back to map: phone owns mode
+PASS 1024x768 External modal back to map: no title, pause or actions behind map
+PASS 1024x768 External modal back to map: exactly one visible map
+PASS 1024x768 External modal back to map: map fits screen
+PASS 1024x768 Rendered map after external modal: map receives pointer input
+PASS 1024x768 map and modal transitions preserve online session
+PASS 1024x768 phone closes synchronously
+PASS 1024x768 gameplay input and cursor restored
+PASS 1024x768 pause cannot duplicate or be covered by map shortcut
+PASS 1024x768 pause settings exclusively visible
+PASS 1024x768 settings returns to pause without unpausing
+PASS 1024x768 controls hides underlying pause
+PASS 1024x768 controls returns to paused state
+PASS 1024x768 actions outfit keeps existing wardrobe flow
+PASS 1024x768 wardrobe cancel restores gameplay
+PASS 1024x768 map cannot replace an active conversation
+PASS 1024x768 mode departure removes stale conversation
+PASS 1024x768 conversation takeover removes obsolete modal
+PASS 1024x768 cutscene takeover removes map immediately
+PASS 1024x768 return to title removes map and modal without restoring obsolete mode
+PASS 1024x768 returning to title still leaves online session
+PASS 1024x768 Continue after return to title: phone owns mode
+PASS 1024x768 Continue after return to title: no title, pause or actions behind map
+PASS 1024x768 Continue after return to title: exactly one visible map
+PASS 1024x768 Continue after return to title: map fits screen
+PASS 1024x768 Rendered map after continue: map receives pointer input
+PASS 1024x768 Escape closes map in one step
+PASS 1024x768 title transition from pause cannot leave game frozen
+PASS 1024x768 zero runtime errors
+RESULT PASS failures=0

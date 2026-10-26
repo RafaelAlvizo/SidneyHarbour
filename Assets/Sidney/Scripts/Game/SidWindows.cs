@@ -19,9 +19,22 @@ namespace SidneyHarbor.Game
             readonly List<(GameObject root, Action close)> items = new List<(GameObject, Action)>();
             public int Count { get { Prune(); return items.Count; } }
             public GameObject Peek() { Prune(); return items.Count > 0 ? items[items.Count - 1].root : null; }
-            public void Push(GameObject root, Action close = null) { Prune(); items.Add((root, close)); }
+            public void Push(GameObject root, Action close = null) { Prune(); items.Add((root, close)); ShowTop(); }
             public (GameObject root, Action close) Pop() { var e = items[items.Count - 1]; items.RemoveAt(items.Count - 1); return e; }
             public bool Contains(GameObject root) { Prune(); return items.Exists(e => e.root == root); }
+            public void ShowTop()
+            {
+                Prune();
+                for (int i = 0; i < items.Count; i++)
+                {
+                    // Keep a covered window's coroutines and undo state alive, but remove its graphics and input.
+                    var group = items[i].root.GetComponent<CanvasGroup>();
+                    if (!group) group = items[i].root.AddComponent<CanvasGroup>();
+                    bool top = i == items.Count - 1;
+                    group.alpha = top ? 1 : 0; group.interactable = group.blocksRaycasts = top;
+                    if (top) items[i].root.transform.SetAsLastSibling();
+                }
+            }
             void Prune() { for (int i = items.Count - 1; i >= 0; i--) if (!items[i].root) items.RemoveAt(i); }
         }
         static readonly WindowStack stack = new WindowStack();
@@ -32,6 +45,23 @@ namespace SidneyHarbor.Game
         static void Hook() { SidGame.OnModeChanged -= ModeChanged; SidGame.OnModeChanged += ModeChanged; escFrame = modeFrame = -1; returnMode = SidGame.GameMode.Play; }
         static void ModeChanged(SidGame.GameMode from, SidGame.GameMode to) => modeFrame = Time.frameCount;
 
+        // Capture the caller before externally built windows switch mode, and discard obsolete surfaces
+        // when gameplay/title/cutscenes take over. Never restore a previous mode during that transition.
+        internal static void PrepareMode(SidGame.GameMode from, SidGame.GameMode to)
+        {
+            if (to == SidGame.GameMode.Window)
+            {
+                if (from != to && stack.Count == 0) returnMode = ReturnTo(from);
+                return;
+            }
+            while (stack.Count > 0) Dismiss(stack.Pop());
+            returnMode = SidGame.GameMode.Play;
+        }
+
+        static SidGame.GameMode ReturnTo(SidGame.GameMode mode) =>
+            mode == SidGame.GameMode.Paused || mode == SidGame.GameMode.Menu || mode == SidGame.GameMode.Decorate
+            || mode == SidGame.GameMode.Phone || mode == SidGame.GameMode.Minigame ? mode : SidGame.GameMode.Play;
+
         /// <summary>Is any window open?</summary>
         public static bool HasOpen => stack.Count > 0;
 
@@ -40,8 +70,7 @@ namespace SidneyHarbor.Game
         {
             if (stack.Count > 0) return;
             var m = SidGame.I ? SidGame.I.Mode : SidGame.GameMode.Play;
-            returnMode = m == SidGame.GameMode.Paused || m == SidGame.GameMode.Menu || m == SidGame.GameMode.Decorate
-                || m == SidGame.GameMode.Phone || m == SidGame.GameMode.Minigame ? m : SidGame.GameMode.Play;
+            if (m != SidGame.GameMode.Window) returnMode = ReturnTo(m);
         }
         static void Restore()
         {
@@ -53,6 +82,7 @@ namespace SidneyHarbor.Game
         }
         static void Dismiss((GameObject root, Action close) e)
         {
+            if (e.root) e.root.SetActive(false);
             if (e.close != null) { try { e.close(); } catch (Exception ex) { Debug.LogException(ex); } }
             if (e.root) UnityEngine.Object.Destroy(e.root);
         }
@@ -62,7 +92,7 @@ namespace SidneyHarbor.Game
             Remember();
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var body = SidUI.Modal(title, out var root, w, h, sub, CloseTop);
-            stack.Push(root);
+            Track(root);
             SidAudio.Play("ui_open", 0.5f, true);
             return body;
         }
@@ -75,15 +105,29 @@ namespace SidneyHarbor.Game
                 return;
             }
             Dismiss(stack.Pop());
-            if (stack.Count == 0) Restore();
+            if (stack.Count == 0) Restore(); else stack.ShowTop();
         }
-        /// <summary>Put a window built elsewhere on the stack (the caller has already set the mode).</summary>
-        public static void Track(GameObject root) { Remember(); stack.Push(root); }
+        /// <summary>Put a window built elsewhere on the stack and give it exclusive window input.</summary>
+        public static void Track(GameObject root) => Push(root, null);
         /// <summary>Like Track, with the window's own way of closing: <paramref name="close"/> runs whenever it is
         /// closed through the stack (its buttons should call CloseTop, Esc does too); the root is destroyed after.</summary>
-        public static void Push(GameObject root, Action close) { Remember(); stack.Push(root, close); }
+        public static void Push(GameObject root, Action close)
+        {
+            if (!root || stack.Contains(root)) return;
+            Remember(); stack.Push(root, close);
+            if (SidGame.I) SidGame.I.SetMode(SidGame.GameMode.Window);
+        }
         public static bool IsTracked(GameObject root) => root && stack.Contains(root);
-        public static void CloseAll() { while (stack.Count > 0) Dismiss(stack.Pop()); Restore(); }
+        public static void CloseAll()
+        {
+            if (stack.Count == 0)
+            {
+                if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Window) Restore();
+                return;
+            }
+            while (stack.Count > 0) Dismiss(stack.Pop());
+            Restore();
+        }
 
         /// <summary>The one route for Esc on every surface (SidGame calls it each time Esc goes down, the title screen
         /// included): the newest SidGame.EscapeHandlers hook first (a held decoration...), then the top window, an open
@@ -168,7 +212,7 @@ namespace SidneyHarbor.Game
             Remember();
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var dim = SidUI.Panel(SidUI.RootRT, SidUI.Shade, null, "Letter"); ((RectTransform)dim.transform).Fill(); dim.sprite = null;
-            stack.Push(dim.gameObject);
+            Track(dim.gameObject);
             var paper = SidUI.Panel(dim.transform, SidUI.Hex("#FBF6EA"), SidUI.Round, "Paper", true);
             var pr = ((RectTransform)paper.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(860, 900));
             paper.transform.localRotation = Quaternion.Euler(0, 0, -1.2f);
