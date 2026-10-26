@@ -1,0 +1,32 @@
+{
+  "rules": {
+    "sidneyHarbor": {
+      "nametags": {
+        "$key": {
+          ".read": true,
+          ".write": "auth != null && (data.exists() ? data.child('uid').val() === auth.uid : newData.child('uid').val() === auth.uid)",
+          ".validate": "newData.hasChildren(['uid', 'name', 'at']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().toLowerCase().replace('.', ',') === $key && newData.parent().parent().child('users').child(auth.uid).child('nametagKey').val() === $key",
+          "uid": { ".validate": "newData.isString()" },
+          "name": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 20 && newData.val().matches(/^[A-Za-z0-9][A-Za-z0-9 ._-]*[A-Za-z0-9.]$/) && newData.val().matches(/[A-Za-z]/) && !newData.val().contains('  ')" },
+          "at": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      },
+      "users": {
+        "$uid": {
+          ".read": "auth != null",
+          ".write": "auth != null && auth.uid === $uid",
+          "nametag": { ".validate": "newData.isString() && newData.parent().child('nametagKey').isString() && newData.parent().parent().parent().child('nametags').child(newData.parent().child('nametagKey').val()).child('name').val() === newData.val()" },
+          "nametagKey": { ".validate": "newData.isString() && newData.parent().parent().parent().child('nametags').child(newData.val()).child('uid').val() === $uid && (!data.exists() || data.val() === newData.val() || !newData.parent().parent().parent().child('nametags').child(data.val()).exists())" },
+          "motto": { ".validate": "newData.isString() && newData.val().length <= 80" },
+          "createdAt": { ".validate": "newData.isNumber()" },
+          "lastSeen": { ".validate": "newData.isNumber()" },
+          "stats": {
+            "$stat": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 40)" }
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}

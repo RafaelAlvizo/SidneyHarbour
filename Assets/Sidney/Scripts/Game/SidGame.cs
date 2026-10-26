@@ -48,6 +48,7 @@ namespace SidneyHarbor.Game
         {
             if (!player) player = SidPlayer.I;
             SidShots.Boot();
+            SidAccount.Boot();                                   // signs a remembered account back in (automated runs skip accounts)
             if (System.Environment.GetCommandLineArgs().Contains("-sidneyAutoplay")) { NewGame("Alex", new SidLook { modelId = SidLooks.DefaultModel }); return; }
             SidMenu.ShowMain();
         }
@@ -120,6 +121,7 @@ namespace SidneyHarbor.Game
         public void NewGame(string name, SidLook look)
         {
             if (beginning || started) return;                 // double-clicked Begin
+            if (!SidAccount.CanPlay) { Debug.LogWarning("account: sign in to play"); return; }
             SidSave.NewGame(name, look);
             SidSave.SaveSettings();
             StartCoroutine(Begin(true));
@@ -127,6 +129,7 @@ namespace SidneyHarbor.Game
         public void Continue()
         {
             if (beginning || started) return;
+            if (!SidAccount.CanPlay) { Debug.LogWarning("account: sign in to play"); return; }
             if (!SidSave.Load())
             {
                 // never silently overwrite progress we could not read: keep a copy beside the new save
@@ -190,6 +193,7 @@ namespace SidneyHarbor.Game
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();
+            SidAccount.SyncStats(toast);                      // the profile's numbers follow the save
             if (toast) SidHUD.I?.Toast("Game saved", SidUI.Sea, 2);
         }
 
@@ -328,7 +332,7 @@ namespace SidneyHarbor.Game
         {
             SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
-            SaveNow(false); started = false; beginning = false; StopAllCoroutines();
+            SaveNow(false); SidAccount.SyncStats(true); started = false; beginning = false; StopAllCoroutines();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);

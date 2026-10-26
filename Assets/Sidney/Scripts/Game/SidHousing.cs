@@ -223,6 +223,7 @@ namespace SidneyHarbor.Game
         {
             while (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) yield return null;
             yield return new WaitForSecondsRealtime(7);
+            if (!SidGame.I.Started) yield break;        // back on the title within those seconds: no hint over it
             if (Owned == null) SidHUD.I?.Toast("Find your favourite green lot in the neighborhood. Press E to preview your home; confirm when you're ready for your neighbours to move in.", SidUI.Sage, 9);
         }
 

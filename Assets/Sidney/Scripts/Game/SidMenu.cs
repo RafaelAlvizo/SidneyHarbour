@@ -12,6 +12,7 @@ namespace SidneyHarbor.Game
         static SidMenu I;
         GameObject main, creator, pause, settings;
         Coroutine tour;
+        string builtFor;                    // the account state the title's panel was built for (see RefreshMain)
         static readonly (Vector3 pos, Vector3 look, float hour)[] Tour = {
             (new Vector3(-150, 9, -13), new Vector3(-60, 3, 4), 11.0f),        // down Beacon Avenue under the bunting
             (new Vector3(55, 18, -55), new Vector3(-15, 2, 25), 13.5f),        // the harbour, wharf and park from the water
@@ -21,6 +22,9 @@ namespace SidneyHarbor.Game
             (new Vector3(-60, 3.5f, -10), new Vector3(-26, 3, 0), 19.4f) };    // golden hour at the roundabout
 
         static void Ensure() { if (!I) I = new GameObject("Menus").AddComponent<SidMenu>(); }
+        void Awake() { SidAccount.Changed += AccountChanged; }
+        void OnDestroy() { SidAccount.Changed -= AccountChanged; }
+        static void AccountChanged() => RefreshMain();
         /// <summary>Shown on the title screen.</summary>
         public const string Version = "Update 2.0";
 
@@ -42,6 +46,25 @@ namespace SidneyHarbor.Game
             var stage = SidMenuStage.I;
             if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
             else I.tour = I.StartCoroutine(I.CameraTour());
+            BuildMain();
+        }
+
+        /// <summary>Player accounts: rebuild the title's buttons (or its sign-in card) when the account changes, keeping
+        /// the camera tour.  Only when something the panel shows changed, unless <paramref name="force"/>d (switching
+        /// between the sign-in forms), so a half-typed form isn't wiped.</summary>
+        public static void RefreshMain(bool force = false)
+        {
+            if (!I || !I.main || I.creator) return;
+            if (!force && I.builtFor == AccountKey()) return;
+            I.main.SetActive(false); Destroy(I.main); I.main = null;
+            BuildMain();
+            if (SidGame.I) SyncMode(SidGame.I.Mode);
+        }
+        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave);
+
+        static void BuildMain()
+        {
+            I.builtFor = AccountKey();
             var r = SidUI.New("Main menu", SidUI.RootRT); r.Fill(); I.main = r.gameObject;
             // the clay logo, with a cream ribbon underneath
             var logoSprite = Resources.Load<Sprite>("UI/logo");
@@ -62,14 +85,28 @@ namespace SidneyHarbor.Game
             ((RectTransform)tag.transform).Fill(6);
             // buttons with little icons, like painted wooden signs
             var col = SidUI.VStack(r, 16, 0, TextAnchor.UpperLeft, true);
-            col.At(new Vector2(0, 1), new Vector2(84, -448), new Vector2(520, 470));
-            if (SidSave.HasSave) MenuButton(col, "Continue", "play", () => SidGame.I.Continue(), true);
-            MenuButton(col, "New life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
-            MenuButton(col, "Play together (online)", "people", () => SidOnline.ShowLobby(), false);
-            MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
-            MenuButton(col, "Quit", "door", Application.Quit, false);
+            bool profile = SidAccount.CanPlay && !SidAccount.Automated;
+            col.At(new Vector2(0, 1), new Vector2(84, -448), new Vector2(520, profile ? 560 : 470));
+            if (!SidAccount.CanPlay)
+            {
+                // nobody plays without an account: the sign-in card on the right; settings and quit stay here
+                SidAccountUI.Gate(r);
+                MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
+                MenuButton(col, "Quit", "door", Application.Quit, false);
+            }
+            else
+            {
+                if (SidSave.HasSave) MenuButton(col, "Continue", "play", () => SidGame.I.Continue(), true);
+                MenuButton(col, "New life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
+                MenuButton(col, "Play together (online)", "people", () => SidOnline.ShowLobby(), false);
+                if (profile) SidAccountUI.ButtonAvatar(MenuButton(col, "My profile", null, SidAccountUI.OpenProfile, false));
+                MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
+                MenuButton(col, "Quit", "door", Application.Quit, false);
+                if (profile) SidAccountUI.Chip(r);
+            }
             var ver = SidUI.Label(r, Version + " · made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
             ((RectTransform)ver.transform).Place(new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(0, 20), new Vector2(-30, 60));
+            if (profile) SidAccountUI.AskLegacy();
         }
 
         static Button MenuButton(Transform parent, string label, string icon, Action onClick, bool primary)
@@ -171,7 +208,9 @@ namespace SidneyHarbor.Game
             var t = SidUI.Label(cr, "Who's moving to Sidney?", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             float titleHeight = SidUI.TextHeight(t, 912);
             t.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -32 - titleHeight), new Vector2(-44, -32));
-            var sub = SidUI.Label(cr, "Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
+            // player accounts: the town knows you by your (unique) nametag; it is changed in My profile
+            bool account = SidAccount.Current == SidAccount.Status.Ready && !SidAccount.Automated;
+            var sub = SidUI.Label(cr, account ? "Everyone in Sidney will know you by your nametag. Make yourself at home." : "Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             float subtitleTop = 40 + titleHeight, subtitleHeight = SidUI.TextHeight(sub, 912);
             sub.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -subtitleTop - subtitleHeight), new Vector2(-44, -subtitleTop));
             // Keep the name row clear of the measured heading, including larger text settings.
@@ -188,12 +227,14 @@ namespace SidneyHarbor.Game
             input.textComponent = it; input.placeholder = ph; input.characterLimit = 16; it.supportRichText = false;
             var hero = SidLooks.Heroes[0];
             input.text = SidSave.Settings.playerName == hero.name ? "" : SidSave.Settings.playerName;
-            var line = SidUI.Label(cr, "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
+            if (account) { nl.text = "Nametag"; input.characterLimit = SidNametag.Max; input.text = SidAccount.Nametag; input.interactable = false; }
+            var line = SidUI.Label(cr, account ? "A cottage by the sea, a little green car, and a fresh start. You can change your nametag in My profile."
+                : "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
             ((RectTransform)line.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 128), new Vector2(-44, 190));
             var foot = SidUI.New("Footer", cr); foot.Place(Vector2.zero, new Vector2(1, 0), new Vector2(44, 30), new Vector2(-44, 104));
             SidUI.Footer(foot, "Back", () => { Destroy(I.creator); ShowMain(); }, "Begin your new life", () =>
             {
-                string n = string.IsNullOrWhiteSpace(input.text) ? hero.name : input.text;
+                string n = account ? SidAccount.Nametag : string.IsNullOrWhiteSpace(input.text) ? hero.name : input.text;
                 SidSave.Settings.hero = SidLooks.LegacyAlexIndex; SidSave.Settings.modelId = SidLooks.DefaultModel;   // the title shows Alex next time
                 SidGame.I.NewGame(n, look);
             }, out _, 70);
@@ -206,13 +247,15 @@ namespace SidneyHarbor.Game
             if (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play || I.pause) return;
             SidGame.I.SetMode(SidGame.GameMode.Paused);
             Time.timeScale = 0;
-            var body = SidUI.Modal("Paused", out var root, 640, 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
+            bool profile = SidAccount.SignedIn && !SidAccount.Automated;
+            var body = SidUI.Modal("Paused", out var root, 640, profile ? 890 : 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
             string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
+            if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);

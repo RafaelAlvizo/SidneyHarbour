@@ -27,8 +27,9 @@ namespace SidneyHarbor.Game
             var screen = SidUI.Panel(br, SidUI.Paper, SidUI.RoundLg, "Screen"); var sr = ((RectTransform)screen.transform).Fill(16);
             var tabs = SidUI.HStack(sr, 10, 0, TextAnchor.MiddleLeft); tabs.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -86), new Vector2(-90, -16));
             tabsById.Clear();
-            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("friends", "Friends"), ("bag", "Bag"), ("actions", "Actions"), ("settings", "Settings") })
+            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("friends", "Friends"), ("bag", "Bag"), ("actions", "Actions"), ("profile", "Profile"), ("settings", "Settings") })
             {
+                if (id == "profile" && (SidAccount.Automated || !SidAccount.SignedIn)) continue;     // player accounts
                 var k = id;
                 tabsById[k] = SidUI.Button(tabs, label, () => Show(k), SidUI.Style.Secondary, 23, 174, 60);
             }
@@ -78,6 +79,7 @@ namespace SidneyHarbor.Game
                 case "friends": Friends(); break;
                 case "bag": Bag(); break;
                 case "actions": Actions(); break;
+                case "profile": SidAccountUI.ProfilePanel(content); break;
                 default: SidMenu.SettingsPanel(content); break;
             }
         }
