@@ -185,9 +185,50 @@ namespace SidneyHarbor.Game
                 return path;
             }
         }
-        static string SavePath => Path.Combine(Dir, "sidney_save.json");
+        /// <summary>Player accounts: the signed-in account (Firebase uid) whose own folder, Dir/accounts/&lt;uid&gt;, holds
+        /// the save game.  Null = Dir itself (automated runs, and the save from before accounts, which an account can
+        /// adopt).  Settings stay in Dir: they belong to the computer, not the account.</summary>
+        public static string AccountId;
+        static string SaveDir
+        {
+            get
+            {
+                string d = Dir;
+                if (string.IsNullOrEmpty(AccountId)) return d;
+                string a = Path.Combine(d, "accounts", AccountId);
+                Directory.CreateDirectory(a);
+                return a;
+            }
+        }
+        static string SavePath => Path.Combine(SaveDir, "sidney_save.json");
         static string SettingsPath => Path.Combine(Dir, "sidney_settings.json");
         public static bool HasSave => File.Exists(SavePath);
+        static string LegacySavePath => Path.Combine(Dir, "sidney_save.json");
+        /// <summary>A town saved before accounts (in Dir itself) that the signed-in account could make its own.</summary>
+        public static bool HasLegacySave => !string.IsNullOrEmpty(AccountId) && File.Exists(LegacySavePath);
+        /// <summary>The pre-account save, read only to describe it (null when it can't be read).</summary>
+        public static SidState PeekLegacySave()
+        {
+            try { return File.Exists(LegacySavePath) ? Read(LegacySavePath) : null; } catch { return null; }
+        }
+        /// <summary>Move the pre-account save (and its backup) into the signed-in account's folder.  Never overwrites
+        /// a save the account already has.</summary>
+        public static bool AdoptLegacySave()
+        {
+            if (!HasLegacySave || HasSave) return false;
+            try
+            {
+                string to = SaveDir;
+                foreach (var name in new[] { "sidney_save.json", "sidney_save.json.bak" })
+                {
+                    string from = Path.Combine(Dir, name);
+                    if (File.Exists(from)) File.Move(from, Path.Combine(to, name));
+                }
+                Debug.Log("save: the pre-account save now belongs to account " + AccountId);
+                return true;
+            }
+            catch (Exception e) { Debug.LogWarning("save: could not adopt the pre-account save: " + e.Message); return false; }
+        }
 
         public static void LoadSettings()
         {
@@ -238,7 +279,7 @@ namespace SidneyHarbor.Game
             try
             {
                 if (!File.Exists(SavePath)) return;
-                string q = Path.Combine(Dir, "sidney_save.unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
+                string q = Path.Combine(SaveDir, "sidney_save.unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss") + ".json");
                 File.Copy(SavePath, q, false);
                 Debug.LogWarning("save: kept the unreadable save as " + Path.GetFileName(q));
             }

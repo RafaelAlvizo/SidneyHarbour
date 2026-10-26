@@ -1,0 +1,100 @@
+# Player accounts
+
+Everyone needs an account to play Sidney Harbour. The title screen shows a sign-in card until the player is signed in
+and holds a **nametag**, a unique name that the whole town sees (letters, the online name tags, the profile).
+
+## For players
+
+* **Create account**: nametag, email, password (6+ characters). A hint under the nametag field says whether it is
+  free while you type. If it's taken you get a suggestion: *"John Smith" is already taken. How about "John Smith Jr."?*
+* **Sign in**: email + password. **Keep me signed in on this computer** (on by default) signs you straight in next
+  time. Without internet a remembered account still plays (the profile chip says *Offline*) and reconnects by itself.
+* **Forgot your password?** sends a reset link by email.
+* **My profile** is on the title screen (the chip in the top-right corner, or the *My profile* button), in the pause
+  menu and on the phone (**Profile** tab). It shows your portrait (the outfit you wear), nametag, motto, when you
+  joined, and your life in Sidney (days, coins, friends, best friendship, quilts, fish, time played, home). From there:
+  edit your motto, change your nametag (the old one becomes free), verify your email, change your password or get a
+  reset link, sign out, or delete your account (asks for your password; frees your nametag; your town saved on this PC
+  stays).
+* Each account has **its own save** on this computer. A town saved before accounts existed is offered (once) to the
+  first account that signs in: *Is this your town?*
+
+## Nametag rules
+
+3–20 characters: letters, numbers, spaces, `.` `-` `_`; must start with a letter or number, end with a letter, number or
+full stop, and contain a letter. Spaces are tidied (`"  John   Smith "` → `John Smith`). Uniqueness ignores case:
+`John Smith` blocks `john smith`, but `John Smith Jr.` is a different nametag. A few names are reserved (admin, support,
+Sidney Harbour...). See `SidNametag.cs`.
+
+## How it works
+
+| Piece | What it does |
+|---|---|
+| `Scripts/Game/Account/SidFirebase.cs` | Firebase over REST with `UnityWebRequest` (no SDK): Auth (Identity Toolkit + Secure Token) and the Realtime Database. Error codes → player-friendly messages. |
+| `Scripts/Game/Account/SidAccount.cs` | The account state machine (`Unconfigured / Restoring / SignedOut / NeedsNametag / Ready`), sessions (refresh token in `UserData/sidney_account.json`), register / sign in / nametag claim and change / motto / password / verification / delete, offline play + reconnect, profile stats sync (at most once a minute, on manual saves and on quitting to the title). |
+| `Scripts/Game/Account/SidAccountUI.cs` | The sign-in card, the profile chip, the profile (window and phone tab) and its dialogs. |
+| `Scripts/Game/Account/SidAccountForm.cs` | Tab / Shift+Tab / Enter in the forms, and the live nametag check (0.5 s after typing stops). |
+| `Scripts/Game/Account/SidNametag.cs` | Nametag cleaning, rules, database key, suggestions. |
+| `Scripts/Game/Account/SidAccountTest.cs` + `Tools/test_account_on_d.ps1` | End-to-end test against the real project (only with `-sidneyAccountTest`). |
+| `Editor/SidneyFirebaseConfig.cs` | Copies the web config from `env.local.txt` into `Resources/Account/firebase.json` (git-ignored) on editor load and before every player build. |
+| `Docs/firebase/database.rules.json` | The Realtime Database rules (published Oct 26, 2026). |
+
+Hooks in existing files: `SidGame.Start` calls `SidAccount.Boot()`; `NewGame` / `Continue` refuse to start without an
+account; `SaveNow` / `QuitToMenu` sync the profile stats; `SidMenu` builds the sign-in card or the play buttons (+ chip,
+*My profile*, the old-town question) and rebuilds when the account changes; the creator uses the nametag; the pause menu
+has *My profile*; `SidPhone` has the Profile tab; `SidSave.AccountId` puts the save in `UserData/accounts/<uid>/`
+(settings stay machine-wide in `UserData/`). The in-game name (`SidSave.Settings.playerName`, used by dialogue,
+letters and the online name tags) is the nametag.
+
+**Automated runs** (any other `-sidney...` flag: tours, audits, online tests) skip accounts completely and keep the
+shared save folder, so all existing tests behave as before. `-sidneyRequireAccount` puts the gate back for them.
+
+### Data in Firebase (project `stitchinggame-1941e`)
+
+* **Authentication → Email/Password**: the accounts (display name = nametag).
+* **Realtime Database**, everything under `sidneyHarbor/`:
+  * `nametags/<key>` = `{ uid, name, at }`, where key = lower-case nametag with `.` → `,` (`john smith jr,`).
+    Anyone can look up one key (the availability hint works before signing in); the list can't be downloaded.
+  * `users/<uid>` = `{ nametag, nametagKey, motto, createdAt, lastSeen, stats: { day, coins, friends, bestHearts, quilts, fish, coffees, flowers, playMinutes, look, home } }`.
+    Readable by signed-in players, writable only by its owner. No email is stored here.
+
+The rules make uniqueness the server's job, not just the game's: a nametag can only be created by the account it names,
+only if it is free, only under the key that matches its name, and only together with that account's profile pointing
+at it. Changing nametag must release the old one in the same write (one nametag per account). Claims, changes and
+deletions are single atomic multi-path writes, so two players racing for one nametag can't both get it.
+
+### Configuration
+
+`env.local.txt` (project root, git-ignored) holds the Firebase **web** config (`apiKey`, `authDomain`, `databaseURL`,
+`projectId`, ...). Those values are public identifiers; access is controlled by the rules above. The build copies them
+into the game (`Resources/Account/firebase.json`, also git-ignored). **A build made without `env.local.txt` shows
+"Accounts aren't set up" and can't start a game.** In the editor, `env.local.txt` is read directly.
+
+Firebase console settings this relies on: Authentication → Sign-in method → **Email/Password enabled** (it is), and the
+rules in `Docs/firebase/database.rules.json` published under Realtime Database → Rules. Password-reset and
+verification emails use Firebase's default templates (Authentication → Templates).
+
+## Testing
+
+```
+powershell -File Tools/test_account_on_d.ps1
+```
+
+Needs a fresh player build (`Tools/build_update2_on_d.ps1 -Steps player`). Runs the game windowed with its own save
+folder and `-sidneyAccountTest`: creates two throwaway accounts (`sidtest-<id>-a/b@example.com`), checks the gate, the
+forms, nametag rules and uniqueness (in the game and directly against the server), the profile on the title, pause menu
+and phone, sessions (relaunch, offline + reconnect, wrong / changed passwords, *keep me signed in* off), per-account
+saves, adopting an old save, and deletion, then deletes both accounts (also when something failed). Results:
+`LocalToolData/Account/test/<time>/checks.txt` + screenshots.
+
+Oct 26, 2026: 71/71 PASS on two runs. Regression: the interface-flow audit (`-sidneyInterfaceFlowAudit`, an automated
+run, so no account gate) passes at 1280×720, 1920×1080 and 1024×768 with zero runtime errors.
+
+## Not done yet / next steps
+
+* Saves are per account but stay on the computer. The profile's numbers sync, the town itself doesn't (a cloud save
+  could live under `sidneyHarbor/saves/<uid>`).
+* Sign-in with Google or Apple, and seeing other players' profiles online (the data is readable already).
+* The refresh token in `UserData/sidney_account.json` is stored as plain text (like most game launchers). Sign out on
+  shared computers, or untick *Keep me signed in*.
+* Nametags are ASCII only (no accents) because the database rules check the key with `toLowerCase()`.

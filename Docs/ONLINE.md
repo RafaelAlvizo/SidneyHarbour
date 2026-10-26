@@ -71,6 +71,10 @@ Sessions/Relay need, and movement must never go through Realtime Database. The c
 not secrets (access is controlled by Firebase Security Rules), and no service-account or admin key was provided
 or used. The file is git-ignored and was not copied into the project. See "Next steps" for where Firebase fits.
 
+**Update (player accounts, branch `player-account`):** Firebase now holds the player accounts and their unique
+nametags (see `Docs/ACCOUNTS.md`); the build copies the web config into the game. Online sessions still use Unity
+Authentication for Relay; the name friends see above your head is your nametag.
+
 ## Testing
 
 `Tools/test_online_on_d.ps1 -Scenario basic|three [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode

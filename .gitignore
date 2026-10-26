@@ -19,3 +19,6 @@
 .env
 .env.*
 *.local.txt
+# player accounts: the Firebase web config copied from env.local.txt at build time (see Docs/ACCOUNTS.md)
+/Assets/Sidney/Resources/Account/
+/Assets/Sidney/Resources/Account.meta

@@ -1,0 +1,219 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Text;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.Networking;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Firebase over plain REST (UnityWebRequest, no SDK to install): Authentication with email and password
+    /// (Identity Toolkit + Secure Token APIs) and the Realtime Database.  The web config is read from
+    /// Resources/Account/firebase.json, which the editor writes from the git-ignored env.local.txt (SidneyFirebaseConfig);
+    /// in the editor env.local.txt itself is the fallback.  Everything Sidney Harbour stores lives under <see cref="Root"/>,
+    /// beside whatever else the Firebase project holds.  See Docs/ACCOUNTS.md.</summary>
+    public static class SidFirebase
+    {
+        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = ""; }
+
+        /// <summary>The database branch the game owns (its rules are in Docs/firebase/database.rules.json).</summary>
+        public const string Root = "sidneyHarbor";
+        const int TimeoutSeconds = 20;
+
+        static Config cfg; static bool loaded;
+        public static Config Cfg { get { Load(); return cfg; } }
+        public static bool Configured => Cfg != null;
+        /// <summary>Why there is no config (null when there is one).</summary>
+        public static string ConfigProblem { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { cfg = null; loaded = false; ConfigProblem = null; SimulateOffline = false; }
+
+        static void Load()
+        {
+            if (loaded) return;
+            loaded = true;
+            string text = null, from = null;
+            var asset = Resources.Load<TextAsset>("Account/firebase");
+            if (asset) { text = asset.text; from = "Resources/Account/firebase.json"; }
+#if UNITY_EDITOR
+            if (text == null)
+            {
+                string env = System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "env.local.txt"));
+                if (System.IO.File.Exists(env)) { text = System.IO.File.ReadAllText(env); from = "env.local.txt"; }
+            }
+#endif
+            if (text == null) { ConfigProblem = "This build has no Firebase config (Resources/Account/firebase.json). See Docs/ACCOUNTS.md."; return; }
+            var c = Parse(text);
+            if (string.IsNullOrEmpty(c.apiKey) || string.IsNullOrEmpty(c.databaseURL))
+            { ConfigProblem = "The Firebase config in " + from + " has no apiKey or databaseURL."; return; }
+            c.databaseURL = c.databaseURL.TrimEnd('/');
+            cfg = c;
+        }
+
+        /// <summary>Reads the fields of a Firebase web config from JSON or from the JavaScript snippet the console
+        /// shows (<c>apiKey: "..."</c>).  Shared with the editor tool that writes the Resources copy.</summary>
+        public static Config Parse(string text)
+        {
+            string F(string name) { var m = Regex.Match(text ?? "", "\"?" + name + "\"?\\s*[:=]\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value.Trim() : ""; }
+            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId") };
+        }
+
+        // ------------------------------------------------------------ replies
+        /// <summary>One HTTP exchange.  <see cref="error"/> is null on success, otherwise the Firebase code
+        /// (EMAIL_EXISTS, INVALID_LOGIN_CREDENTIALS...), PERMISSION_DENIED (database rules), NETWORK or HTTP_n.</summary>
+        public class Reply
+        {
+            public long status;
+            public string text = "", error, message = "";
+            public bool Ok => error == null;
+            public bool Network => error == "NETWORK" || status >= 500;
+            object value; bool parsed;
+            /// <summary>The parsed body (Dictionary / List / string / double / bool, or null for JSON null).</summary>
+            public object Value { get { if (!parsed) { parsed = true; try { value = string.IsNullOrEmpty(text) ? null : SidneyJson.Parse(text); } catch { value = null; } } return value; } }
+            public Dictionary<string, object> Json => Value as Dictionary<string, object>;
+        }
+
+        /// <summary>Account test only: every request fails as if the computer were offline.</summary>
+        internal static bool SimulateOffline;
+
+        static IEnumerator Send(string method, string url, string body, string contentType, Action<Reply> done)
+        {
+            if (SimulateOffline) { yield return null; done(new Reply { error = "NETWORK", message = "simulated offline" }); yield break; }
+            using (var req = new UnityWebRequest(url, method))
+            {
+                if (body != null) { req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)); req.SetRequestHeader("Content-Type", contentType); }
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.timeout = TimeoutSeconds;
+                yield return req.SendWebRequest();
+                var r = new Reply { status = req.responseCode, text = req.downloadHandler != null ? req.downloadHandler.text ?? "" : "" };
+                if (req.result == UnityWebRequest.Result.ConnectionError || req.result == UnityWebRequest.Result.DataProcessingError || r.status == 0)
+                { r.error = "NETWORK"; r.message = req.error ?? ""; }
+                else if (r.status < 200 || r.status >= 300) ReadError(r);
+                done(r);
+            }
+        }
+
+        static void ReadError(Reply r)
+        {
+            var j = r.Json;
+            object e = null; j?.TryGetValue("error", out e);
+            if (e is Dictionary<string, object> d) r.message = d.S("message");      // Auth: {"error":{"code":400,"message":"EMAIL_EXISTS"}}
+            else if (e is string s) r.message = s;                                   // Database: {"error":"Permission denied"}
+            var code = Regex.Match(r.message, "^[A-Z][A-Z_]+");
+            if (code.Success && code.Value.Length > 3) r.error = code.Value;          // "WEAK_PASSWORD : Password should be..."
+            else if (r.status == 401 || r.message.IndexOf("Permission denied", StringComparison.OrdinalIgnoreCase) >= 0) r.error = "PERMISSION_DENIED";
+            else if (r.message.IndexOf("API key", StringComparison.OrdinalIgnoreCase) >= 0) r.error = "API_KEY_INVALID";
+            else r.error = "HTTP_" + r.status;
+        }
+
+        // ------------------------------------------------------------ Authentication
+        /// <summary>POST identitytoolkit accounts:<paramref name="op"/> (signUp, signInWithPassword, lookup, update,
+        /// sendOobCode, delete).</summary>
+        public static IEnumerator Auth(string op, Dictionary<string, object> body, Action<Reply> done)
+        {
+            if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
+            yield return Send("POST", "https://identitytoolkit.googleapis.com/v1/accounts:" + op + "?key=" + Uri.EscapeDataString(Cfg.apiKey), Json(body), "application/json", done);
+        }
+
+        /// <summary>A fresh ID token for a refresh token (the reply has id_token, refresh_token, user_id, expires_in).</summary>
+        public static IEnumerator Refresh(string refreshToken, Action<Reply> done)
+        {
+            if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
+            yield return Send("POST", "https://securetoken.googleapis.com/v1/token?key=" + Uri.EscapeDataString(Cfg.apiKey),
+                "grant_type=refresh_token&refresh_token=" + Uri.EscapeDataString(refreshToken ?? ""), "application/x-www-form-urlencoded", done);
+        }
+
+        // ------------------------------------------------------------ Realtime Database
+        /// <summary>GET / PUT / PATCH / DELETE <see cref="Root"/>/<paramref name="path"/>.json.  Build paths from
+        /// <see cref="Seg"/>-escaped segments; a PATCH on "" writes several paths at once, atomically.</summary>
+        public static IEnumerator Db(string method, string path, string idToken, object body, Action<Reply> done)
+        {
+            if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
+            string url = Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json"
+                + (string.IsNullOrEmpty(idToken) ? "" : "?auth=" + Uri.EscapeDataString(idToken));
+            yield return Send(method, url, body == null ? null : Json(body), "application/json", done);
+        }
+        /// <summary>One escaped path segment (nametag keys contain spaces and commas).</summary>
+        public static string Seg(string s) => Uri.EscapeDataString(s ?? "");
+        /// <summary>{".sv": "timestamp"}: the server writes its own clock (ms since 1970).</summary>
+        public static Dictionary<string, object> ServerTime => new Dictionary<string, object> { { ".sv", "timestamp" } };
+
+        // ------------------------------------------------------------ messages
+        public const string RulesMissing = "The Sidney Harbour account server isn't set up yet (database rules missing). See Docs/ACCOUNTS.md.";
+
+        /// <summary>What to tell the player about a failed reply.</summary>
+        public static string Friendly(Reply r)
+        {
+            switch (r.error)
+            {
+                case null: return null;
+                case "NETWORK": return "Can't reach the Sidney Harbour servers. Check your internet connection and try again.";
+                case "NOT_CONFIGURED": return ConfigProblem;
+                case "EMAIL_EXISTS": return "There's already an account with that email. Try signing in instead.";
+                case "INVALID_EMAIL": case "MISSING_EMAIL": return "That doesn't look like an email address.";
+                case "WEAK_PASSWORD": return "Choose a stronger password (at least 6 characters).";
+                case "PASSWORD_DOES_NOT_MEET_REQUIREMENTS": return "That password doesn't meet the requirements: " + r.message.Replace("PASSWORD_DOES_NOT_MEET_REQUIREMENTS", "").Trim(' ', ':');
+                case "MISSING_PASSWORD": return "Type your password.";
+                case "INVALID_LOGIN_CREDENTIALS": case "INVALID_PASSWORD": case "EMAIL_NOT_FOUND": return "That email and password don't match. Check them and try again.";
+                case "USER_DISABLED": return "This account has been switched off.";
+                case "TOO_MANY_ATTEMPTS_TRY_LATER": return "Too many tries. Wait a few minutes, then try again.";
+                case "OPERATION_NOT_ALLOWED": case "PASSWORD_LOGIN_DISABLED": return "Email sign-in is switched off in the game's Firebase project (Authentication → Sign-in method).";
+                case "CREDENTIAL_TOO_OLD_LOGIN_AGAIN": return "For your safety, type your password again.";
+                case "TOKEN_EXPIRED": case "INVALID_REFRESH_TOKEN": case "INVALID_ID_TOKEN": case "USER_NOT_FOUND": return "Your session has ended. Please sign in again.";
+                case "PERMISSION_DENIED": return RulesMissing;
+                case "API_KEY_INVALID": return "This build's Firebase key isn't valid. See Docs/ACCOUNTS.md.";
+                default: return "Something went wrong (" + r.error + "). Please try again.";
+            }
+        }
+
+        /// <summary>The session can't be renewed: sign in again (as opposed to a network hiccup).</summary>
+        public static bool SessionGone(Reply r) => r.error == "TOKEN_EXPIRED" || r.error == "INVALID_REFRESH_TOKEN" || r.error == "USER_NOT_FOUND"
+            || r.error == "USER_DISABLED" || r.error == "INVALID_ID_TOKEN" || r.error == "INVALID_GRANT_TYPE" || r.error == "MISSING_REFRESH_TOKEN";
+
+        // ------------------------------------------------------------ JSON out (the reader is SidneyJson)
+        public static string Json(object v) { var sb = new StringBuilder(); Write(sb, v); return sb.ToString(); }
+        static void Write(StringBuilder sb, object v)
+        {
+            switch (v)
+            {
+                case null: sb.Append("null"); break;
+                case string s: Quote(sb, s); break;
+                case bool b: sb.Append(b ? "true" : "false"); break;
+                case IDictionary<string, object> d:
+                {
+                    sb.Append('{'); bool first = true;
+                    foreach (var kv in d) { if (!first) sb.Append(','); first = false; Quote(sb, kv.Key); sb.Append(':'); Write(sb, kv.Value); }
+                    sb.Append('}'); break;
+                }
+                case IFormattable f: sb.Append(f.ToString(null, CultureInfo.InvariantCulture)); break;
+                case IEnumerable list:
+                {
+                    sb.Append('['); bool first = true;
+                    foreach (var x in list) { if (!first) sb.Append(','); first = false; Write(sb, x); }
+                    sb.Append(']'); break;
+                }
+                default: Quote(sb, v.ToString()); break;
+            }
+        }
+        static void Quote(StringBuilder sb, string s)
+        {
+            sb.Append('"');
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    default: if (c < ' ') sb.Append("\\u").Append(((int)c).ToString("x4")); else sb.Append(c); break;
+                }
+            }
+            sb.Append('"');
+        }
+    }
+}
