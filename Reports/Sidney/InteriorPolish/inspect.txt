@@ -1,0 +1,687 @@
+RESULT FAIL problems=160 rooms=166
+
+== Seaview Apartments at (-35.80, -46.00, -214.00) inner 9.0 x 7.0 x 3.3
+INFO Seaview Apartments: standing floor 47.4 m2, reached from the door 47.4 m2
+FAIL Seaview Apartments: furn_plant_tall pokes 0.01 m through the wall at (3.91, 0.88, 2.88)
+FAIL Seaview Apartments: furn_plant_tall runs 0.45 m into Wall at (3.91, 0.88, 2.88)
+FAIL Seaview Apartments: furn_plant_tall runs 0.17 m into Wall at (3.91, 0.88, 2.88)
+FAIL Seaview Apartments: furn_plant_tall runs 0.34 m into furn_clock at (3.91, 0.88, 2.88)
+FAIL Seaview Apartments: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Seaview Apartments: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Seaview Apartments: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Seaview Apartments: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Seaview Apartments: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Seaview Apartments: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Seaview Apartments: no mat inside the door
+
+== Harbour Lofts at (-35.80, -53.00, -178.00) inner 9.0 x 7.0 x 3.3
+INFO Harbour Lofts: standing floor 46.6 m2, reached from the door 46.6 m2
+FAIL Harbour Lofts: furn_plant_tall pokes 0.01 m through the wall at (3.91, 0.88, 2.88)
+FAIL Harbour Lofts: furn_plant_tall runs 0.17 m into Wall at (3.91, 0.88, 2.88)
+FAIL Harbour Lofts: furn_plant_tall runs 0.34 m into furn_clock at (3.91, 0.88, 2.88)
+FAIL Harbour Lofts: furn_plant_tall runs 0.45 m into Wall at (3.91, 0.88, 2.88)
+FAIL Harbour Lofts: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Harbour Lofts: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Harbour Lofts: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Harbour Lofts: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Harbour Lofts: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Harbour Lofts: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Harbour Lofts: no mat inside the door
+
+== Gulf Islands House at (-349.50, -32.00, 23.43) inner 9.0 x 7.0 x 3.3
+INFO Gulf Islands House: standing floor 43.0 m2, reached from the door 43.0 m2
+FAIL Gulf Islands House: furn_plant_tall pokes 0.02 m through the wall at (-3.90, 0.88, 2.92)
+FAIL Gulf Islands House: furn_plant_tall pokes 0.01 m through the wall at (3.92, 0.88, 2.91)
+FAIL Gulf Islands House: furn_plant_tall runs 0.13 m into Wall at (3.92, 0.88, 2.91)
+FAIL Gulf Islands House: furn_plant_tall runs 0.50 m into Wall at (3.92, 0.88, 2.91)
+FAIL Gulf Islands House: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Gulf Islands House: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Gulf Islands House: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Gulf Islands House: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Gulf Islands House: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Gulf Islands House: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Gulf Islands House: no mat inside the door
+
+== Shoal Harbour Flats at (-276.80, -39.00, 23.43) inner 9.0 x 7.0 x 3.3
+INFO Shoal Harbour Flats: standing floor 42.2 m2, reached from the door 42.2 m2
+FAIL Shoal Harbour Flats: furn_plant_tall pokes 0.02 m through the wall at (-3.90, 0.88, 2.92)
+FAIL Shoal Harbour Flats: furn_plant_tall pokes 0.01 m through the wall at (3.92, 0.88, 2.91)
+FAIL Shoal Harbour Flats: furn_plant_tall runs 0.50 m into Wall at (3.92, 0.88, 2.91)
+FAIL Shoal Harbour Flats: furn_plant_tall runs 0.13 m into Wall at (3.92, 0.88, 2.91)
+FAIL Shoal Harbour Flats: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Shoal Harbour Flats: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Shoal Harbour Flats: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Shoal Harbour Flats: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Shoal Harbour Flats: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Shoal Harbour Flats: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Shoal Harbour Flats: no mat inside the door
+
+== Iroquois Court at (-143.80, -46.00, 23.16) inner 9.0 x 7.0 x 3.3
+INFO Iroquois Court: standing floor 44.2 m2, reached from the door 44.2 m2
+FAIL Iroquois Court: furn_plant_tall pokes 0.02 m through the wall at (-3.90, 0.88, 2.92)
+FAIL Iroquois Court: furn_plant_tall pokes 0.01 m through the wall at (3.92, 0.88, 2.91)
+FAIL Iroquois Court: furn_plant_tall runs 0.13 m into Wall at (3.92, 0.88, 2.91)
+FAIL Iroquois Court: furn_plant_tall runs 0.50 m into Wall at (3.92, 0.88, 2.91)
+FAIL Iroquois Court: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Iroquois Court: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Iroquois Court: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Iroquois Court: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Iroquois Court: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Iroquois Court: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Iroquois Court: no mat inside the door
+
+== Resthaven Rooms at (-66.80, -53.00, 23.43) inner 9.0 x 7.0 x 3.3
+INFO Resthaven Rooms: standing floor 43.9 m2, reached from the door 43.9 m2
+FAIL Resthaven Rooms: furn_plant_tall pokes 0.02 m through the wall at (-3.90, 0.88, 2.92)
+FAIL Resthaven Rooms: furn_plant_tall pokes 0.01 m through the wall at (3.92, 0.88, 2.91)
+FAIL Resthaven Rooms: furn_plant_tall runs 0.50 m into Wall at (3.92, 0.88, 2.91)
+FAIL Resthaven Rooms: furn_plant_tall runs 0.13 m into Wall at (3.92, 0.88, 2.91)
+FAIL Resthaven Rooms: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Resthaven Rooms: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Resthaven Rooms: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Resthaven Rooms: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Resthaven Rooms: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Resthaven Rooms: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Resthaven Rooms: no mat inside the door
+
+== Beacon Flats at (-35.80, -32.00, -142.00) inner 9.0 x 7.0 x 3.3
+INFO Beacon Flats: standing floor 47.4 m2, reached from the door 47.4 m2
+FAIL Beacon Flats: furn_plant_tall pokes 0.01 m through the wall at (3.91, 0.88, 2.88)
+FAIL Beacon Flats: furn_plant_tall runs 0.45 m into Wall at (3.91, 0.88, 2.88)
+FAIL Beacon Flats: furn_plant_tall runs 0.17 m into Wall at (3.91, 0.88, 2.88)
+FAIL Beacon Flats: furn_plant_tall runs 0.34 m into furn_clock at (3.91, 0.88, 2.88)
+FAIL Beacon Flats: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Beacon Flats: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Beacon Flats: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Beacon Flats: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Beacon Flats: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Beacon Flats: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Beacon Flats: no mat inside the door
+
+== Marina Court at (-35.80, -39.00, -106.00) inner 9.0 x 7.0 x 3.3
+INFO Marina Court: standing floor 46.3 m2, reached from the door 46.3 m2
+FAIL Marina Court: furn_plant_tall pokes 0.01 m through the wall at (3.91, 0.88, 2.88)
+FAIL Marina Court: furn_plant_tall runs 0.17 m into Wall at (3.91, 0.88, 2.88)
+FAIL Marina Court: furn_plant_tall runs 0.34 m into furn_clock at (3.91, 0.88, 2.88)
+FAIL Marina Court: furn_plant_tall runs 0.45 m into Wall at (3.91, 0.88, 2.88)
+FAIL Marina Court: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Marina Court: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Marina Court: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Marina Court: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Marina Court: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Marina Court: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Marina Court: no mat inside the door
+
+== Bevan House at (-35.80, -46.00, -70.00) inner 9.0 x 7.0 x 3.3
+INFO Bevan House: standing floor 47.2 m2, reached from the door 47.2 m2
+FAIL Bevan House: furn_plant_tall pokes 0.01 m through the wall at (3.91, 0.88, 2.88)
+FAIL Bevan House: furn_plant_tall runs 0.45 m into Wall at (3.91, 0.88, 2.88)
+FAIL Bevan House: furn_plant_tall runs 0.17 m into Wall at (3.91, 0.88, 2.88)
+FAIL Bevan House: furn_plant_tall runs 0.34 m into furn_clock at (3.91, 0.88, 2.88)
+FAIL Bevan House: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Bevan House: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Bevan House: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Bevan House: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Bevan House: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Bevan House: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Bevan House: no mat inside the door
+
+== Tulista Terrace at (-330.50, -53.00, -23.43) inner 9.0 x 7.0 x 3.3
+INFO Tulista Terrace: standing floor 41.3 m2, reached from the door 41.3 m2
+FAIL Tulista Terrace: furn_plant_tall runs 0.45 m into Wall at (3.88, 0.88, 2.89)
+FAIL Tulista Terrace: furn_plant_tall runs 0.14 m into Wall at (3.88, 0.88, 2.89)
+FAIL Tulista Terrace: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Tulista Terrace: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Tulista Terrace: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Tulista Terrace: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Tulista Terrace: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Tulista Terrace: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Tulista Terrace: no mat inside the door
+
+== Roberts Bay Rooms at (-285.80, -32.00, -23.16) inner 9.0 x 7.0 x 3.3
+INFO Roberts Bay Rooms: standing floor 42.1 m2, reached from the door 42.1 m2
+FAIL Roberts Bay Rooms: furn_plant_tall runs 0.45 m into Wall at (3.88, 0.88, 2.89)
+FAIL Roberts Bay Rooms: furn_plant_tall runs 0.14 m into Wall at (3.88, 0.88, 2.89)
+FAIL Roberts Bay Rooms: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Roberts Bay Rooms: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Roberts Bay Rooms: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Roberts Bay Rooms: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Roberts Bay Rooms: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Roberts Bay Rooms: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Roberts Bay Rooms: no mat inside the door
+
+== Lochside Lofts at (-211.80, -39.00, -23.16) inner 9.0 x 7.0 x 3.3
+INFO Lochside Lofts: standing floor 43.2 m2, reached from the door 43.2 m2
+FAIL Lochside Lofts: furn_plant_tall runs 0.45 m into Wall at (3.88, 0.88, 2.89)
+FAIL Lochside Lofts: furn_plant_tall runs 0.14 m into Wall at (3.88, 0.88, 2.89)
+FAIL Lochside Lofts: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Lochside Lofts: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Lochside Lofts: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Lochside Lofts: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Lochside Lofts: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Lochside Lofts: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Lochside Lofts: no mat inside the door
+
+== Saanich View at (-136.80, -46.00, -23.43) inner 9.0 x 7.0 x 3.3
+INFO Saanich View: standing floor 44.0 m2, reached from the door 44.0 m2
+FAIL Saanich View: furn_plant_tall runs 0.45 m into Wall at (3.88, 0.88, 2.89)
+FAIL Saanich View: furn_plant_tall runs 0.14 m into Wall at (3.88, 0.88, 2.89)
+FAIL Saanich View: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Saanich View: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Saanich View: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Saanich View: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Saanich View: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Saanich View: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Saanich View: no mat inside the door
+
+== Orchard Court at (-64.80, -53.00, -23.16) inner 9.0 x 7.0 x 3.3
+INFO Orchard Court: standing floor 42.9 m2, reached from the door 42.9 m2
+FAIL Orchard Court: furn_plant_tall runs 0.45 m into Wall at (3.88, 0.88, 2.89)
+FAIL Orchard Court: furn_plant_tall runs 0.14 m into Wall at (3.88, 0.88, 2.89)
+FAIL Orchard Court: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.30)
+FAIL Orchard Court: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Orchard Court: something stands in front of the window at x -2.25 (x -2.86 to -2.74)
+FAIL Orchard Court: something stands in front of the window at x -2.25 (x -2.52 to -2.29)
+FAIL Orchard Court: something stands in front of the window at x -2.25 (x -2.25 to -2.05)
+INFO Orchard Court: 7 furnishings, 0 service points, 2 seats, 1 lights, 2 back windows
+FAIL Orchard Court: no mat inside the door
+
+== Golden Lantern Kitchen at (-82.30, -53.00, 17.50) inner 11.0 x 10.0 x 3.4
+INFO Golden Lantern Kitchen: standing floor 76.5 m2, reached from the door 76.5 m2
+FAIL Golden Lantern Kitchen: furn_plant_tall pokes 0.02 m through the wall at (-4.90, 0.88, 4.42)
+FAIL Golden Lantern Kitchen: furn_plant_tall pokes 0.02 m through the wall at (4.92, 0.88, 4.40)
+FAIL Golden Lantern Kitchen: something stands in front of the window at x -2.75 (x -2.31 to -2.19)
+FAIL Golden Lantern Kitchen: something stands in front of the window at x 2.75 (x 2.19 to 2.31)
+INFO Golden Lantern Kitchen: 2 furnishings, 1 service points, 12 seats, 3 lights, 2 back windows
+FAIL Golden Lantern Kitchen: no mat inside the door
+
+== Harbour Homes Realty at (-49.80, -32.00, 17.50) inner 10.0 x 8.0 x 3.4
+INFO Harbour Homes Realty: standing floor 52.2 m2, reached from the door 52.2 m2
+FAIL Harbour Homes Realty: the entrance aisle is blocked at (0.00, 0.00, 2.95)
+INFO Harbour Homes Realty: 5 furnishings, 1 service points, 5 seats, 1 lights, 2 back windows
+FAIL Harbour Homes Realty: no mat inside the door
+
+== Saanich Motors at (-178.50, -39.00, 17.50) inner 16.0 x 12.0 x 4.6
+INFO Saanich Motors: standing floor 136.6 m2, reached from the door 136.6 m2
+FAIL Saanich Motors: furn_plant_tall pokes 0.02 m through the wall at (7.40, 0.88, 5.42)
+INFO Saanich Motors: 4 furnishings, 1 service points, 2 seats, 2 lights, 2 back windows
+FAIL Saanich Motors: no mat inside the door
+
+== Beacon Bakery at (-119.80, -39.00, -21.50) inner 11.0 x 12.0 x 3.5
+INFO Beacon Bakery: standing floor 89.0 m2, reached from the door 89.0 m2
+FAIL Beacon Bakery: furn_side_table runs 0.17 m into furn_plant_tall at (-4.50, 0.34, 3.20)
+FAIL Beacon Bakery: furn_chair runs 0.14 m into furn_plant_tall at (-5.25, 0.49, 3.20)
+INFO Beacon Bakery: 29 furnishings, 1 service points, 18 seats, 2 lights, 2 back windows
+
+== Coastal Threads at (-35.65, -46.00, -21.50) inner 8.5 x 12.0 x 3.5
+INFO Coastal Threads: standing floor 67.8 m2, reached from the door 67.8 m2
+FAIL Coastal Threads: something stands in front of the window at x -2.13 (x -2.84 to -2.65)
+FAIL Coastal Threads: something stands in front of the window at x -2.13 (x -2.02 to -1.84)
+FAIL Coastal Threads: something stands in front of the window at x 2.13 (x 1.63 to 1.80)
+INFO Coastal Threads: 1 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
+
+== Fresh Market at (-82.30, -32.00, -21.50) inner 8.5 x 12.0 x 3.5
+INFO Fresh Market: standing floor 63.6 m2, reached from the door 63.6 m2
+FAIL Fresh Market: something stands in front of the window at x -2.12 (x -3.67 to -0.15)
+FAIL Fresh Market: something stands in front of the window at x 2.13 (x 0.13 to 3.41)
+INFO Fresh Market: 0 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
+
+== Needle & Thread at (-125.80, -46.00, 21.50) inner 9.4 x 12.0 x 3.5
+INFO Needle & Thread: standing floor 78.8 m2, reached from the door 78.8 m2
+INFO Needle & Thread: 3 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
+
+== Seaside Florist at (-45.80, -39.00, -21.50) inner 11.0 x 12.0 x 3.5
+INFO Seaside Florist: standing floor 94.3 m2, reached from the door 94.3 m2
+INFO Seaside Florist: 2 furnishings, 1 service points, 0 seats, 2 lights, 2 back windows
+
+== Sidney Booktown at (-152.30, -32.00, -21.50) inner 8.5 x 12.0 x 3.5
+INFO Sidney Booktown: standing floor 63.4 m2, reached from the door 63.4 m2
+FAIL Sidney Booktown: furn_plant_tall runs 0.07 m into Wall at (-3.56, 0.88, 3.88)
+FAIL Sidney Booktown: furn_plant_tall runs 0.55 m into Wall at (-3.56, 0.88, 3.88)
+FAIL Sidney Booktown: something stands in front of the window at x -2.12 (x -4.12 to -0.56)
+FAIL Sidney Booktown: something stands in front of the window at x 2.13 (x 0.56 to 4.12)
+INFO Sidney Booktown: 8 furnishings, 1 service points, 5 seats, 2 lights, 2 back windows
+
+== Woods & Co. at (-108.00, -53.00, 21.50) inner 9.0 x 12.0 x 3.5
+INFO Woods & Co.: standing floor 70.4 m2, reached from the door 70.4 m2
+FAIL Woods & Co.: furn_table_lamp stands -0.03 m off the surface below it at (-4.05, 0.79, -3.00)
+FAIL Woods & Co.: furn_wall_art reaches into the crown moulding / ceiling (top 3.50 of 3.50)
+FAIL Woods & Co.: furn_wall_art hangs at 3.20 m, not at eye level
+FAIL Woods & Co.: furn_wall_art_2 reaches into the crown moulding / ceiling (top 3.55 of 3.50)
+FAIL Woods & Co.: furn_wall_art_2 hangs at 3.20 m, not at eye level
+FAIL Woods & Co.: something stands in front of the window at x -2.25 (x -2.83 to -1.67)
+FAIL Woods & Co.: something stands in front of the window at x 2.25 (x 1.84 to 2.10)
+FAIL Woods & Co.: something stands in front of the window at x 2.25 (x 2.12 to 2.24)
+FAIL Woods & Co.: something stands in front of the window at x 2.25 (x 2.26 to 2.38)
+FAIL Woods & Co.: something stands in front of the window at x 2.25 (x 2.40 to 2.66)
+INFO Woods & Co.: 18 furnishings, 1 service points, 6 seats, 2 lights, 2 back windows
+
+== Interior P1 (14 Second Street) (house) at (-150.90, -46.00, -116.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior P3 (8 Oakville Avenue) (house) at (-57.00, -46.00, -145.70) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior P4 (11 Oakville Avenue) (house) at (-56.00, -46.00, -174.45) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior P5 (30 Second Street) (house) at (-150.90, -46.00, -192.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior P7 (5 Bevan Avenue) (house) at (-55.00, -46.00, -94.50) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior P8 (12 Bevan Avenue) (house) at (-111.80, -46.00, -97.86) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-10640_-12600 (First Street · 126) (house) at (-108.98, -38.00, -126.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-10640_19400 (First Street · 194) (house) at (-108.98, -38.00, 194.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-10640_-20400 (First Street · 204) (house) at (-108.98, -54.00, -204.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-11180_-14523 (Bevan Avenue · 112) (house) at (-111.80, -46.00, -142.65) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-11180_14569 (Sidney Avenue · 112) (house) at (-111.80, -46.00, 143.11) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-11180_-17500 (Oakville Avenue · 112) (house) at (-111.80, -46.00, -177.58) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-11180_17549 (Mount Baker Avenue · 112) (house) at (-111.80, -46.00, 177.55) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-11180_9380 (Sidney Avenue · 112) (house) at (-111.80, -46.00, 96.06) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-12600_-20860 (Oakville Avenue · 126) (house) at (-126.00, -46.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_-14434 (Bevan Avenue · 130) (house) at (-130.00, -54.00, -141.88) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_14592 (Sidney Avenue · 130) (house) at (-130.00, -54.00, 143.34) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_-17426 (Oakville Avenue · 130) (house) at (-130.00, -38.00, -176.38) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_17474 (Mount Baker Avenue · 130) (house) at (-130.00, -54.00, 176.79) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_9441 (Sidney Avenue · 130) (house) at (-130.00, -54.00, 96.99) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13000_-9528 (Bevan Avenue · 130) (house) at (-130.00, -38.00, -97.86) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13300_21060 (Mount Baker Avenue · 133) (house) at (-133.00, -54.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-13800_-20860 (Oakville Avenue · 138) (house) at (-138.00, -54.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_14648 (Sidney Avenue · 148) (house) at (-148.20, -38.00, 143.90) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_-14673 (Bevan Avenue · 148) (house) at (-148.20, -46.00, -144.67) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_17397 (Mount Baker Avenue · 148) (house) at (-148.20, -46.00, 176.55) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_-17441 (Oakville Avenue · 148) (house) at (-148.20, -54.00, -176.67) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_9334 (Sidney Avenue · 148) (house) at (-148.20, -46.00, 95.41) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-14820_-9548 (Bevan Avenue · 148) (house) at (-148.20, -54.00, -98.06) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-15310_11100 (Second Street · 111) (house) at (-150.52, -38.00, 111.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-15310_12430 (Second Street · 124) (house) at (-150.52, -46.00, 124.30) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-15310_-12800 (Second Street · 128) (house) at (-150.52, -38.00, -128.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-15310_20307 (Second Street · 203) (house) at (-150.52, -46.00, 203.07) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-17640_12300 (Second Street · 123) (house) at (-178.98, -46.00, 123.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-17640_-12900 (Second Street · 129) (house) at (-178.98, -38.00, -129.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-17640_-19049 (Second Street · 190) (house) at (-178.98, -38.00, -190.49) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-17640_19200 (Second Street · 192) (house) at (-178.98, -38.00, 192.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-17640_-20450 (Second Street · 204) (house) at (-178.98, -46.00, -204.50) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_14502 (Sidney Avenue · 182) (house) at (-181.80, -54.00, 142.78) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_-14678 (Bevan Avenue · 182) (house) at (-181.80, -46.00, -144.73) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_-17454 (Oakville Avenue · 182) (house) at (-181.80, -46.00, -176.72) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_17496 (Mount Baker Avenue · 182) (house) at (-181.80, -46.00, 177.54) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_9491 (Sidney Avenue · 182) (house) at (-181.80, -46.00, 97.36) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18180_-9561 (Bevan Avenue · 182) (house) at (-181.80, -46.00, -97.83) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-18950_21060 (Mount Baker Avenue · 190) (house) at (-189.50, -54.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-19250_-20860 (Oakville Avenue · 192) (house) at (-192.50, -54.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_-14465 (Bevan Avenue · 200) (house) at (-200.00, -54.00, -142.07) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_14543 (Sidney Avenue · 200) (house) at (-200.00, -38.00, 142.85) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_-17440 (Oakville Avenue · 200) (house) at (-200.00, -54.00, -176.98) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_17452 (Mount Baker Avenue · 200) (house) at (-200.00, -54.00, 177.10) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_9363 (Sidney Avenue · 200) (house) at (-200.00, -54.00, 96.21) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20000_-9486 (Bevan Avenue · 200) (house) at (-200.00, -54.00, -96.92) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20200_21060 (Mount Baker Avenue · 202) (house) at (-202.00, -46.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-20900_-20860 (Oakville Avenue · 209) (house) at (-209.00, -46.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_14528 (Sidney Avenue · 218) (house) at (-218.20, -46.00, 142.70) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_-14602 (Bevan Avenue · 218) (house) at (-218.20, -46.00, -143.59) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_-17360 (Oakville Avenue · 218) (house) at (-218.20, -46.00, -175.92) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_17401 (Mount Baker Avenue · 218) (house) at (-218.20, -46.00, 176.59) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_9330 (Sidney Avenue · 218) (house) at (-218.20, -46.00, 95.88) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-21820_-9384 (Bevan Avenue · 218) (house) at (-218.20, -46.00, -96.43) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-22310_-11800 (Third Street · 118) (house) at (-220.52, -46.00, -118.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-22310_12100 (Third Street · 121) (house) at (-220.52, -46.00, 121.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-22310_18950 (Third Street · 190) (house) at (-220.52, -38.00, 189.50) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-24640_-11800 (Third Street · 118) (house) at (-248.98, -46.00, -118.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-24640_19400 (Third Street · 194) (house) at (-248.98, -38.00, 194.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-24640_-19700 (Third Street · 197) (house) at (-248.98, -46.00, -197.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_14441 (Sidney Avenue · 252) (house) at (-251.80, -46.00, 142.36) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_-14576 (Bevan Avenue · 252) (house) at (-251.80, -54.00, -143.70) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_17511 (Mount Baker Avenue · 252) (house) at (-251.80, -46.00, 177.69) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_-17518 (Oakville Avenue · 252) (house) at (-251.80, -54.00, -177.52) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_-9495 (Bevan Avenue · 252) (house) at (-251.80, -38.00, -97.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25180_9510 (Sidney Avenue · 252) (house) at (-251.80, -46.00, 97.68) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-25450_21060 (Mount Baker Avenue · 254) (house) at (-254.50, -46.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_14516 (Sidney Avenue · 270) (house) at (-270.00, -38.00, 142.58) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_-14639 (Bevan Avenue · 270) (house) at (-270.00, -46.00, -144.34) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_-17342 (Oakville Avenue · 270) (house) at (-270.00, -38.00, -175.48) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_17547 (Mount Baker Avenue · 270) (house) at (-270.00, -54.00, 177.81) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_9371 (Sidney Avenue · 270) (house) at (-270.00, -54.00, 95.89) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27000_-9537 (Bevan Avenue · 270) (house) at (-270.00, -54.00, -97.95) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-27700_21060 (Mount Baker Avenue · 277) (house) at (-277.00, -54.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_14439 (Sidney Avenue · 288) (house) at (-288.20, -54.00, 142.04) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_-14499 (Bevan Avenue · 288) (house) at (-288.20, -54.00, -142.41) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_17461 (Mount Baker Avenue · 288) (house) at (-288.20, -46.00, 177.19) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_-17547 (Oakville Avenue · 288) (house) at (-288.20, -46.00, -177.77) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_9341 (Sidney Avenue · 288) (house) at (-288.20, -46.00, 95.99) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-28820_-9378 (Bevan Avenue · 288) (house) at (-288.20, -38.00, -95.84) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29000_21060 (Mount Baker Avenue · 290) (house) at (-290.00, -46.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29310_11100 (Fourth Street · 111) (house) at (-290.52, -38.00, 111.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29310_-11600 (Fourth Street · 116) (house) at (-290.52, -46.00, -116.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29310_12380 (Fourth Street · 124) (house) at (-290.52, -46.00, 123.80) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29310_19400 (Fourth Street · 194) (house) at (-290.52, -38.00, 194.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-29310_-20500 (Fourth Street · 205) (house) at (-290.52, -46.00, -205.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-31640_-11190 (Fourth Street · 112) (house) at (-318.98, -46.00, -111.90) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-31640_11400 (Fourth Street · 114) (house) at (-318.98, -46.00, 114.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-31640_-12700 (Fourth Street · 127) (house) at (-318.98, -54.00, -127.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-31640_19300 (Fourth Street · 193) (house) at (-318.98, -46.00, 193.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-31640_-19450 (Fourth Street · 194) (house) at (-318.98, -46.00, -194.50) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_-14433 (Bevan Avenue · 323) (house) at (-322.58, -46.00, -142.28) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_14465 (Sidney Avenue · 323) (house) at (-322.58, -46.00, 142.60) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_-17397 (Oakville Avenue · 323) (house) at (-322.58, -54.00, -176.55) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_17568 (Mount Baker Avenue · 323) (house) at (-322.58, -54.00, 177.87) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_-9415 (Bevan Avenue · 323) (house) at (-322.58, -54.00, -96.73) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-32258_9523 (Sidney Avenue · 323) (house) at (-322.58, -54.00, 97.81) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-33950_-20860 (Oakville Avenue · 340) (house) at (-339.50, -54.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-33950_21060 (Mount Baker Avenue · 340) (house) at (-339.50, -54.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_-14632 (Bevan Avenue · 342) (house) at (-342.35, -54.00, -143.74) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_14668 (Sidney Avenue · 342) (house) at (-342.35, -38.00, 144.62) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_17425 (Mount Baker Avenue · 342) (house) at (-342.35, -46.00, 176.83) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_-17448 (Oakville Avenue · 342) (house) at (-342.35, -46.00, -177.06) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_9429 (Sidney Avenue · 342) (house) at (-342.35, -46.00, 96.35) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-34235_-9539 (Bevan Avenue · 342) (house) at (-342.35, -46.00, -97.97) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-35250_-20860 (Oakville Avenue · 352) (house) at (-352.50, -46.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-35250_21060 (Mount Baker Avenue · 352) (house) at (-352.50, -38.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_14435 (Sidney Avenue · 362) (house) at (-362.12, -54.00, 141.77) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_-14636 (Bevan Avenue · 362) (house) at (-362.12, -46.00, -143.87) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_-17387 (Oakville Avenue · 362) (house) at (-362.12, -54.00, -176.45) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_17548 (Mount Baker Avenue · 362) (house) at (-362.12, -54.00, 177.92) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_-9506 (Bevan Avenue · 362) (house) at (-362.12, -54.00, -97.64) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36212_9542 (Sidney Avenue · 362) (house) at (-362.12, -54.00, 97.47) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36500_21060 (Mount Baker Avenue · 365) (house) at (-365.00, -54.00, 208.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36760_-11652 (Fifth Street · 117) (house) at (-365.02, -46.00, -116.52) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36760_12300 (Fifth Street · 123) (house) at (-365.02, -46.00, 123.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36760_-13000 (Fifth Street · 130) (house) at (-365.02, -54.00, -130.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-36760_19350 (Fifth Street · 194) (house) at (-365.02, -46.00, 193.50) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-4390_19700 (Seaport Place · 197) (house) at (-46.48, -54.00, 197.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-5600_-20860 (Oakville Avenue · 56) (house) at (-56.00, -54.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-6065_14632 (Sidney Avenue · 61) (house) at (-60.65, -54.00, 143.80) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-6065_9474 (Sidney Avenue · 61) (house) at (-60.65, -54.00, 97.23) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-6082_17454 (Mount Baker Avenue · 61) (house) at (-60.83, -46.00, 177.12) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-6550_-9540 (Bevan Avenue · 66) (house) at (-65.50, -54.00, -97.98) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-6850_-20860 (Oakville Avenue · 68) (house) at (-68.50, -46.00, -206.02) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7792_-14475 (Bevan Avenue · 78) (house) at (-77.92, -54.00, -142.69) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7792_-17565 (Oakville Avenue · 78) (house) at (-77.92, -38.00, -178.23) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7792_-9491 (Bevan Avenue · 78) (house) at (-77.92, -38.00, -96.97) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7842_14623 (Sidney Avenue · 78) (house) at (-78.42, -46.00, 143.65) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7842_9402 (Sidney Avenue · 78) (house) at (-78.42, -46.00, 96.60) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-7848_17466 (Mount Baker Avenue · 78) (house) at (-78.48, -54.00, 177.17) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-8310_-11800 (First Street · 118) (house) at (-80.52, -46.00, -118.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-8310_12100 (First Street · 121) (house) at (-80.52, -46.00, 121.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-8310_19100 (First Street · 191) (house) at (-80.52, -38.00, 191.00) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-8310_-19185 (First Street · 192) (house) at (-80.52, -54.00, -191.85) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Interior R_-8310_20447 (First Street · 204) (house) at (-80.52, -46.00, 204.47) inner 10.8 x 9.6 x 2.8
+  (furnished at runtime: SidInteriorNavigationAudit floods it)
+
+== Street doors
+INFO Fish Market: Counter without a room
+INFO 24 street doors checked

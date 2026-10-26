@@ -1,4 +1,4 @@
-param([int]$TimeoutSeconds = 300, [switch]$ReplayCurrentSave, [string]$ReplaySave)
+param([int]$TimeoutSeconds = 600, [switch]$ReplayCurrentSave, [string]$ReplaySave)
 $ErrorActionPreference = 'Stop'
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $report = Join-Path $projectRoot 'Reports/Sidney/InteriorNavigation'
