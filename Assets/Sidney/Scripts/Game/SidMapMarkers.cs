@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
         public static Vector2 UV(Vector3 p) => new Vector2((p.x - World.xMin) / World.width, (p.z - World.yMin) / World.height);
 
         // ------------------------------------------------------------ categories
-        public enum Cat { You, Home, Car, Taxi, Goal, Destination, Activity, Shop, Apartment, Lot, Landmark, Friend }
+        public enum Cat { You, Home, Car, Taxi, Goal, Destination, Activity, Shop, Apartment, Lot, Landmark, Friend, Player }
 
         public static Color ColorOf(Cat c)
         {
@@ -34,6 +34,7 @@ namespace SidneyHarbor.Game
                 case Cat.Apartment: return SidStore.ColorOf(SidStore.Kind.Apartment);
                 case Cat.Lot: return SidUI.Sage;
                 case Cat.Landmark: return SidUI.Hex("#9A7B66");
+                case Cat.Player: return SidUI.Sea;
                 default: return SidUI.Hex("#D9B485");
             }
         }

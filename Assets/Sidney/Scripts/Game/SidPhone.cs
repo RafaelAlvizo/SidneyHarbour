@@ -194,8 +194,7 @@ namespace SidneyHarbor.Game
             if (goal.where.HasValue) map.AddPin(SidMapMarkers.Badge(fr, Cat.Goal, "flag", 32), goal.where.Value, "Goal · " + goal.title, 32, 95,
                 onClick: () => Head(goal.where.Value, goal.title), pulse: true);
             map.AddPin(SidMapMarkers.Badge(fr, Cat.Destination, "pin", 32), Vector3.zero, "Destination", 32, 97, () => picked ?? SidRoute.Destination, pulse: true);
-            if (SidPlayer.I) map.AddPin(SidMapMarkers.PlayerMarker(fr, 34, true), SidPlayer.I.transform.position, "You", 34, 100,
-                () => SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null, animate: FaceYou);
+            map.TrackPlayers(FaceYou);
             // a north arrow in the corner: this map always keeps north at the top
             var rose = SidUI.Icon(fr, SidUI.Circle, SidUI.Paper, 60); rose.name = "North arrow";
             ((RectTransform)rose.transform).At(new Vector2(1, 1), new Vector2(-14, -14), new Vector2(60, 60));
