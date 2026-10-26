@@ -1,7 +1,9 @@
 param(
     # basic: host + 1 visitor who leaves on purpose.
     # three: host + visitor + a late joiner whose game is killed (dropped connection), then the host leaves.
-    [ValidateSet('basic','three')] [string]$Scenario = 'basic',
+    # cars: shared cars - the visitor rides in the host's car (owner only), then drives it once selected, then loses it.
+    # cars3: cars, plus a third player without a car riding in the back.
+    [ValidateSet('basic','three','cars','cars3')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -34,9 +36,11 @@ function Start-Copy([string]$role, [string[]]$extra) {
 }
 
 $procs = @{}
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
-    $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', 'host')
+    $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
     $codeFile = Join-Path $out 'host-code.txt'; $wait = (Get-Date).AddSeconds(120)
     while (-not (Test-Path $codeFile) -and (Get-Date) -lt $wait -and -not $procs.host.HasExited) { Start-Sleep -Seconds 1 }
     if (-not (Test-Path $codeFile)) { Write-Output 'the host never opened a Relay session (see host-player.log)'; if (-not $procs.host.HasExited) { Stop-Process -Id $procs.host.Id -Force }; exit 6 }
@@ -44,11 +48,14 @@ if ($Relay) {
     Write-Output "session code: $code"
     $join = @('-sidneyOnlineJoin', $code)
 } else {
-    $procs.host = Start-Copy 'host' @('-sidneyOnlineHostLan', $Port, '-sidneyOnlineListen', '127.0.0.1', '-sidneyOnlineTestScript', 'host')
+    $procs.host = Start-Copy 'host' @('-sidneyOnlineHostLan', $Port, '-sidneyOnlineListen', '127.0.0.1', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
     Start-Sleep -Seconds 20
     $join = @('-sidneyOnlineJoinLan', ('127.0.0.1:' + $Port))
 }
-if ($Scenario -eq 'basic') {
+if ($Scenario -like 'cars*') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'carguest'))
+    if ($Scenario -eq 'cars3') { Start-Sleep -Seconds 6; $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'carthird')) }
+} elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestSeconds', '62'))

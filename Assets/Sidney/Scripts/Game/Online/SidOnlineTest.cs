@@ -14,9 +14,10 @@ namespace SidneyHarbor.Game
     /// [-sidneyOnlineTestQuitAt N], together with the usual -sidneyOnlineHostLan / -sidneyOnlineJoinLan.
     /// It plays a fixed routine (walking, jogging, emotes, sitting, a teleport, a chat line), logs where this player and
     /// every remote avatar are against Netcode server time (ROLE-samples.csv, compared by Tools/online_test_report.py),
-    /// checks ownership / camera / duplicates (ROLE-checks.txt), takes screenshots of the others, then quits.</summary>
+    /// checks ownership / camera / duplicates (ROLE-checks.txt), takes screenshots of the others, then quits.
+    /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
-    public class SidOnlineTest : MonoBehaviour
+    public partial class SidOnlineTest : MonoBehaviour
     {
         string role, dir, script; float seconds = 60, quitAt = -1;
         readonly List<string> samples = new List<string>(), checks = new List<string>(), events = new List<string>();
@@ -69,7 +70,7 @@ namespace SidneyHarbor.Game
             Check(true, "joined a session (" + SidOnline.Kind + ", client " + SidOnline.Net.LocalClientId + ")");
             try { File.WriteAllText(Path.Combine(dir, role + "-code.txt"), SidOnline.Code ?? ""); } catch { }    // the test script hands a Relay code to the visitors
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
-            yield return script == "host" ? HostRoutine() : WalkerRoutine();
+            yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : WalkerRoutine();
             Finish();
         }
 
@@ -234,7 +235,7 @@ namespace SidneyHarbor.Game
             var ids = SidNetPlayer.All.Where(p => p).Select(p => p.OwnerClientId).ToList();
             if (owned != 1 && seen.Add("owned " + owned)) Event("PROBLEM: " + owned + " player objects owned here");
             if (ids.Count != ids.Distinct().Count() && seen.Add("dup")) Event("PROBLEM: duplicate player objects " + string.Join(" ", ids));
-            if (SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && SidCamera.I.target != SidPlayer.I.transform && !SidVehicle.Driving && seen.Add("cam")) Event("PROBLEM: camera follows " + (SidCamera.I.target ? SidCamera.I.target.name : "nothing"));
+            if (SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && SidCamera.I.target != SidPlayer.I.transform && !SidVehicle.Inside && seen.Add("cam")) Event("PROBLEM: camera follows " + (SidCamera.I.target ? SidCamera.I.target.name : "nothing"));
             if (seen.Add("count " + ids.Count)) Event("players in session: " + ids.Count + " [" + string.Join(" ", ids) + "]");
             foreach (var id in ids) if (present.Add(id) && id != net.LocalClientId) Event("client " + id + " joined");
             foreach (var gone in present.Where(id => !ids.Contains(id)).ToList()) { present.Remove(gone); Event("client " + gone + " left"); }

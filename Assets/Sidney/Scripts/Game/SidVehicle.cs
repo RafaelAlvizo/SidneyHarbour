@@ -6,26 +6,47 @@ namespace SidneyHarbor.Game
     /// <summary>The player's own little car: walk up and press E to get in, WASD to drive,
     /// Space to brake, H for a friendly toot, E to get out.  Arcade handling that sticks to
     /// the ground, steers like a real car (bicycle model), stops gently at walls, people
-    /// and the water's edge, and spins its wheels.</summary>
+    /// and the water's edge, and spins its wheels.
+    /// Online (SidNetCars), friends' cars are copies of this one, everyone's car has passenger seats, and a car
+    /// driven on another machine follows that driver's pose instead of simulating.</summary>
     public class SidVehicle : MonoBehaviour
     {
         public static SidVehicle Player;          // the player's car
         public static bool Available => Player && Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
         public static SidVehicle Driving;         // the car being driven right now (if any)
+        public static SidVehicle Riding;          // the car we ride in as a passenger (online)
+        /// <summary>The car we're in, driving or riding.</summary>
+        public static SidVehicle Inside => Driving ? Driving : Riding;
         public Transform[] wheels;                // FL, FR, RL, RR
         public float maxSpeed = 13f, reverseSpeed = 4.5f, accel = 4.2f, brake = 11f, drag = 1.6f, wheelBase = 2.2f, maxSteer = 34f, wheelRadius = 0.36f;
         public Vector3 halfExtents = new Vector3(0.9f, 0.6f, 1.7f);
         public SidInteractable door;
         public bool playerCar;
         public AudioSource engine;
+        /// <summary>Seat centres at cushion-floor level (forward = facing); [0] is the driver's.  The road-trip car seats four,
+        /// set low enough that the big-headed townsfolk clear its roof.</summary>
+        public Vector3[] seatSpots = { new Vector3(-0.34f, 0.16f, -0.05f), new Vector3(0.34f, 0.16f, -0.05f), new Vector3(-0.34f, 0.18f, -0.75f), new Vector3(0.34f, 0.18f, -0.75f) };
+        public float seatTop = 0.3f;              // seat cushion above a seat spot
         public float Speed => speed;
+        public float Steer => steer;
+        public int SeatCount => seatSpots.Length;
+        /// <summary>A friend's car shown on this machine (SidNetCars made it); NetOwner is their Netcode client id.</summary>
+        public bool Remote { get; private set; }
+        public ulong NetOwner { get; private set; }
+        /// <summary>Our passenger seat while Riding.</summary>
+        public int RideSeat { get; private set; }
+        public SidInteractable PassengerDoor => passengerDoor;
         float speed, steer, wheelSpin, bump, hornAt, idleLook, squash;
         int enteredFrame = -10;
         Transform[] visuals; Vector3[] visualScale;
+        Transform[] seatAnchors;
+        SidInteractable passengerDoor;
         Vector3 groundNormal = Vector3.up;
         BoxCollider box;
         Bounds footprint;
         bool placementRequested;
+        // driven on another machine: the driver's pose, received through SidNetCars
+        bool following, followDriven; Vector3 followPos; Quaternion followRot = Quaternion.identity; float followSpeed, followSteer;
         static readonly int Mask = ~((1 << 2) | (1 << 4));      // ignore 'Ignore Raycast' and water layers
 
         void Awake()
@@ -40,8 +61,25 @@ namespace SidneyHarbor.Game
                 foreach (var n in new[] { "Wheel_FL", "Wheel_FR", "Wheel_RL", "Wheel_RR" }) { var t = FindDeep(transform, n); if (t) list.Add(t); }
                 wheels = list.ToArray();
             }
+            // the passenger side mirrors the driver's door; only offered while friends are here (a copied car brings its own)
+            var pd = transform.Find("Passenger door");
+            passengerDoor = pd ? pd.GetComponent<SidInteractable>() : null;
+            if (!passengerDoor && door)
+            {
+                passengerDoor = new GameObject("Passenger door").AddComponent<SidInteractable>();
+                passengerDoor.transform.SetParent(transform, false);
+                var d = door.transform.localPosition; passengerDoor.transform.localPosition = new Vector3(-d.x, d.y, d.z);
+                passengerDoor.kind = SidKind.Vehicle; passengerDoor.id = "passenger"; passengerDoor.verb = "Ride along"; passengerDoor.label = door.label; passengerDoor.radius = door.radius;
+            }
+            if (passengerDoor) passengerDoor.available = () => SidOnline.InSession;
         }
         static Transform FindDeep(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var r = FindDeep(c, n); if (r) return r; } return null; }
+
+        /// <summary>SidNetCars: make this (still inactive) copy the car of online player <paramref name="owner"/>.</summary>
+        public void MakeRemote(ulong owner)
+        {
+            Remote = true; NetOwner = owner; playerCar = false; placementRequested = true;
+        }
 
         void Start()
         {
@@ -51,19 +89,50 @@ namespace SidneyHarbor.Game
                 engine.clip = SidAudio.Clip("car_engine"); engine.loop = true; engine.spatialBlend = 0.6f; engine.volume = 0; engine.minDistance = 4; engine.maxDistance = 40;
                 if (engine.clip) engine.Play();
             }
+            else if (engine.clip && !engine.isPlaying) engine.Play();
             if (!placementRequested) { if (playerCar) ParkAtHome(); else Stage(transform.position, transform.eulerAngles.y); }
         }
+
+        /// <summary>Where someone sits in seat <paramref name="i"/> (made on first use).</summary>
+        public Transform Seat(int i)
+        {
+            if (seatAnchors == null || seatAnchors.Length != seatSpots.Length) seatAnchors = new Transform[seatSpots.Length];
+            i = Mathf.Clamp(i, 0, seatSpots.Length - 1);
+            if (!seatAnchors[i])
+            {
+                var t = transform.Find("Seat " + i);
+                if (!t) { t = new GameObject("Seat " + i).transform; t.SetParent(transform, false); }
+                t.localPosition = seatSpots[i]; t.localRotation = Quaternion.identity;
+                seatAnchors[i] = t;
+            }
+            return seatAnchors[i];
+        }
+        /// <summary>First-person eye for whoever sits in <paramref name="seat"/>.</summary>
+        public Vector3 Eye(int seat) => transform.TransformPoint(seatSpots[Mathf.Clamp(seat, 0, seatSpots.Length - 1)] + new Vector3(0.02f, 1.06f, -0.05f));
+
+        /// <summary>SidNetCars, every frame: follow a pose driven on another machine (on), or simulate here again (off).</summary>
+        public void Follow(bool on, Vector3 pos, Quaternion rot, float netSpeed, float netSteer, bool driven)
+        {
+            if (on && !following && (transform.position - pos).sqrMagnitude > 64) transform.SetPositionAndRotation(pos, rot);
+            if (on != following) speed = 0;
+            following = on;
+            followPos = pos; followRot = rot; followSpeed = netSpeed; followSteer = netSteer; followDriven = driven;
+        }
+        public bool Following => following;
+        public void StopFollowing() { if (following) { following = false; speed = 0; } }
         void OnDestroy()
         {
             SidVehiclePlacement.Forget(transform);
             if (Player == this) Player = null;
             if (Driving == this) Driving = null;
+            if (Riding == this) Riding = null;
         }
 
         public void WaitForHome()
         {
             speed = 0; steer = 0; placementRequested = true;
             if (Driving == this) Exit();
+            if (Riding == this) GetOut();
             SidVehiclePlacement.Forget(transform);
             if (SidSave.State != null) SidSave.State.hasCar = false;
             gameObject.SetActive(false);
@@ -75,7 +144,7 @@ namespace SidneyHarbor.Game
             var housing = SidHousing.I;
             var plot = housing && housing.Owned != null ? housing.Plot(housing.Owned.plotId) : null;
             if (plot == null) { WaitForHome(); return; }
-            if (Driving == this || !SidCozyData.Load()) return;
+            if (Driving == this || Riding == this || SidNetCars.Occupied(this) || !SidCozyData.Load()) return;   // never from under a friend
             var p = plot.World(0, plot.size.y / 2 + 1.1f);
             var parking = p;
             var heading = Vector3.right; float nearest = float.PositiveInfinity;
@@ -110,37 +179,121 @@ namespace SidneyHarbor.Game
         /// <summary>Frame the player last got out of a car: the same E press must not put them straight back in.</summary>
         public static int ExitFrame = -10;
 
+        /// <summary>E at one of the doors: get in and drive, or, while friends are here, ask the host for a seat
+        /// (the driver's door asks to drive, the passenger door to ride along).</summary>
+        public void Use(SidInteractable from)
+        {
+            if (SidOnline.InSession) { SidNetCars.Request(this, from != passengerDoor); return; }
+            Enter();
+        }
+
         public void Enter()
         {
             if (playerCar && !Available) return;
-            var p = SidPlayer.I; if (!p || Driving || Time.frameCount <= ExitFrame + 2) return;
+            var p = SidPlayer.I; if (!p || Driving || p.InVehicle || Time.frameCount <= ExitFrame + 2) return;
             Driving = this; enteredFrame = Time.frameCount;
             p.EnterVehicle(this);
             if (door) door.enabled = false;
-            if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14; }
+            CameraIn();
             SidAudio.Play("car_door", 0.6f);
             SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · E to get out", SidUI.Sea, 5);
         }
 
-        public void Exit()
+        /// <summary>Online: sit in passenger seat <paramref name="seat"/> (the host gave it to us).  No controls.</summary>
+        public void Board(int seat)
+        {
+            var p = SidPlayer.I; if (!p || p.InVehicle) return;
+            Riding = this; RideSeat = Mathf.Clamp(seat, 1, seatSpots.Length - 1); enteredFrame = Time.frameCount;
+            p.EnterVehicle(this);
+            CameraIn();
+            SidAudio.Play("car_door", 0.6f);
+            SidHUD.I?.Toast("Riding along  ·  E to get out when the car stops", SidUI.Sea, 4);
+        }
+
+        /// <summary>Online: the owner no longer lets us drive (or the host moved us): keep our place as a passenger.</summary>
+        public void MoveToPassengerSeat(int seat)
         {
             if (Driving != this) return;
-            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Slow down to get out", SidUI.Coral, 2); return; }
-            // find a free spot beside the car: driver's side first, then the other side, then behind
-            Vector3[] tries = { -transform.right * 1.9f, transform.right * 1.9f, -transform.forward * 3.2f, transform.forward * 3.2f };
-            Vector3 spot = transform.position - transform.right * 1.9f;
+            Driving = null; Riding = this; RideSeat = Mathf.Clamp(seat, 1, seatSpots.Length - 1);
+            if (door) door.enabled = true;
+        }
+
+        void CameraIn()
+        {
+            if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 7f); SidCamera.I.yaw = transform.eulerAngles.y; SidCamera.I.pitch = 14; }
+        }
+        void CameraOut()
+        {
+            if (SidCamera.I) { SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
+        }
+
+        /// <summary>A free spot to stand beside the car: our own side first, then the other side, then behind and in front.</summary>
+        Vector3 ExitSpot(bool rightSide)
+        {
+            var side = rightSide ? transform.right : -transform.right;
+            Vector3[] tries = { side * 1.9f, -side * 1.9f, -transform.forward * 3.2f, transform.forward * 3.2f };
+            Vector3 spot = transform.position + side * 1.9f;
             foreach (var o in tries)
             {
                 var c = transform.position + o + Vector3.up * 1.0f;
                 if (!Physics.CheckCapsule(c - Vector3.up * 0.55f, c + Vector3.up * 0.55f, 0.32f, Mask, QueryTriggerInteraction.Ignore)) { spot = transform.position + o; break; }
             }
             if (Physics.Raycast(spot + Vector3.up * 3, Vector3.down, out var hit, 8, Mask, QueryTriggerInteraction.Ignore)) spot.y = hit.point.y + 0.05f;
+            return spot;
+        }
+
+        public void Exit()
+        {
+            if (Driving != this) return;
+            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Slow down to get out", SidUI.Coral, 2); return; }
+            var spot = ExitSpot(false);
             Driving = null; speed = 0; ExitFrame = Time.frameCount;
             SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
             if (door) door.enabled = true;
-            if (SidCamera.I) { SidCamera.I.target = SidPlayer.I.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
+            CameraOut();
             SidAudio.Play("car_door", 0.6f);
             if (this == Player) { var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
+            SidNetCars.Left(this);
+        }
+
+        /// <summary>A passenger gets out on their own side (the car must be all but stopped).</summary>
+        public void GetOut()
+        {
+            if (Riding != this) return;
+            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Wait for the car to slow down to get out", SidUI.Coral, 2); return; }
+            var spot = ExitSpot(seatSpots[RideSeat].x > 0);
+            Riding = null; ExitFrame = Time.frameCount;
+            SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
+            CameraOut();
+            SidAudio.Play("car_door", 0.6f);
+            SidNetCars.Left(this);
+        }
+
+        /// <summary>Out now, at whatever speed (online: the car went away, or the host took our seat).</summary>
+        public void Eject()
+        {
+            var p = SidPlayer.I;
+            if (!p || p.InVehicle != this) return;
+            var spot = ExitSpot(Riding == this && seatSpots[RideSeat].x > 0);
+            if (Driving == this) { Driving = null; speed = 0; if (door) door.enabled = true; }
+            if (Riding == this) Riding = null;
+            ExitFrame = Time.frameCount;
+            p.ExitVehicle(spot, transform.eulerAngles.y);
+            CameraOut();
+            SidAudio.Play("car_door", 0.6f);
+            if (this == Player) { var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
+            SidNetCars.Left(this);
+        }
+
+        /// <summary>We're leaving the car some other way (a teleport, "Unstuck me", the title screen, the car going
+        /// away): forget the seat without looking for a spot; the caller puts the player somewhere.</summary>
+        public static void Abandon(SidVehicle v)
+        {
+            if (!v) return;
+            if (Driving == v) { Driving = null; v.speed = 0; if (v.door) v.door.enabled = true; }
+            if (Riding == v) Riding = null;
+            ExitFrame = Time.frameCount;
+            SidNetCars.Left(v);
         }
 
         float testThrottle, testSteer, testUntil;
@@ -151,6 +304,10 @@ namespace SidneyHarbor.Game
         {
             bool driving = Driving == this;
             var game = SidGame.I;
+            // a passenger has no controls, only the door
+            if (Riding == this && game && game.Mode == SidGame.GameMode.Play && Time.frameCount > enteredFrame + 2
+                && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) GetOut();
+            if (following && !driving) { FollowNet(Time.deltaTime); return; }
             bool control = driving && game && game.Mode == SidGame.GameMode.Play;
             float throttle = 0, steerIn = 0; bool handbrake = false;
             if (control)
@@ -172,11 +329,13 @@ namespace SidneyHarbor.Game
             // steering: tighter at low speed, gentler at high speed
             float steerMax = Mathf.Lerp(maxSteer, maxSteer * 0.38f, Mathf.Abs(speed) / maxSpeed);
             steer = Mathf.MoveTowards(steer, steerIn * steerMax, 110 * dt);
+            // two cars already touching (online, two friends parked in one bay) may still drive apart
+            bool boxedIn = Mathf.Abs(speed) > 0.01f && !SidVehiclePlacement.VehiclesClear(transform, footprint, transform.position, transform.rotation, .01f);
             if (Mathf.Abs(speed) > 0.05f)
             {
                 float yawRate = speed / wheelBase * Mathf.Tan(steer * Mathf.Deg2Rad) * Mathf.Rad2Deg;
                 var turned = Quaternion.AngleAxis(yawRate * dt, Vector3.up) * transform.rotation;
-                if (SidVehiclePlacement.VehiclesClear(transform, footprint, transform.position, turned, .01f)) transform.rotation = turned;
+                if (boxedIn || SidVehiclePlacement.VehiclesClear(transform, footprint, transform.position, turned, .01f)) transform.rotation = turned;
             }
             // move with a forward sweep: walls, fences, other cars and people get a cute bump
             if (Mathf.Abs(speed) > 0.01f)
@@ -218,24 +377,15 @@ namespace SidneyHarbor.Game
                 {
                     var next = transform.position + dir * dist;
                     // don't roll into the sea or off the edge of the world
-                    if (!SidVehiclePlacement.Ground(next, out _) || !SidVehiclePlacement.VehiclesClear(transform, footprint, next, transform.rotation, .01f)) speed = 0;
+                    if (!SidVehiclePlacement.Ground(next, out _) || !(boxedIn || SidVehiclePlacement.VehiclesClear(transform, footprint, next, transform.rotation, .01f))) speed = 0;
                     else transform.position = next;
                 }
             }
             AnimateSquash(dt);
             SnapToGround(false);
-            // wheels
-            wheelSpin += speed * dt / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg;
-            for (int i = 0; i < wheels.Length; i++)
-                if (wheels[i]) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? steer : 0, 0) * Quaternion.Euler(wheelSpin, 0, 0);
-            // engine hum
-            if (engine && engine.clip)
-            {
-                float target = driving ? 0.25f + Mathf.Abs(speed) / maxSpeed * 0.35f : 0;
-                engine.volume = Mathf.MoveTowards(engine.volume, target * SidSave.Settings.sfx, dt);
-                engine.pitch = 0.8f + Mathf.Abs(speed) / maxSpeed * 0.9f;
-            }
+            WheelsAndEngine(driving, dt);
             if (driving && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            CarryPassenger();
             // camera settles behind the car when the mouse is idle
             if (driving && SidCamera.I)
             {
@@ -244,6 +394,42 @@ namespace SidneyHarbor.Game
                 if (idleLook <= 0 && Mathf.Abs(speed) > 1f)
                     SidCamera.I.yaw = Mathf.LerpAngle(SidCamera.I.yaw, transform.eulerAngles.y + (speed < 0 ? 0 : 0), 1 - Mathf.Exp(-1.8f * dt));
             }
+        }
+
+        void WheelsAndEngine(bool driven, float dt)
+        {
+            wheelSpin += speed * dt / Mathf.Max(0.1f, wheelRadius) * Mathf.Rad2Deg;
+            for (int i = 0; i < wheels.Length; i++)
+                if (wheels[i]) wheels[i].localRotation = Quaternion.Euler(0, i < 2 ? steer : 0, 0) * Quaternion.Euler(wheelSpin, 0, 0);
+            // engine hum
+            if (engine && engine.clip)
+            {
+                float target = driven ? 0.25f + Mathf.Abs(speed) / maxSpeed * 0.35f : 0;
+                engine.volume = Mathf.MoveTowards(engine.volume, target * SidSave.Settings.sfx, dt);
+                engine.pitch = 0.8f + Mathf.Abs(speed) / maxSpeed * 0.9f;
+            }
+        }
+
+        /// <summary>Our own (hidden) player root rides in its seat, so everything that asks where we are gets the car.</summary>
+        void CarryPassenger()
+        {
+            if (Riding == this && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(Seat(RideSeat).position, transform.rotation);
+        }
+
+        /// <summary>Glide after the pose the driver's machine sends (about 30 times a second): no physics here.</summary>
+        void FollowNet(float dt)
+        {
+            if ((transform.position - followPos).sqrMagnitude > 64) transform.SetPositionAndRotation(followPos, followRot);
+            else
+            {
+                float k = 1 - Mathf.Exp(-14f * dt);
+                transform.SetPositionAndRotation(Vector3.Lerp(transform.position, followPos, k), Quaternion.Slerp(transform.rotation, followRot, k));
+            }
+            speed = followSpeed;
+            steer = Mathf.MoveTowards(steer, followSteer, 110 * dt);
+            AnimateSquash(dt);
+            WheelsAndEngine(followDriven, dt);
+            CarryPassenger();
         }
 
         /// <summary>A pedestrian right against the bumper, in the direction we're moving.</summary>
@@ -290,7 +476,7 @@ namespace SidneyHarbor.Game
             if (visuals == null)
             {
                 var list = new List<Transform>();
-                foreach (Transform c in transform) if (c.GetComponentInChildren<Renderer>() && !c.GetComponent<SidInteractable>()) list.Add(c);
+                foreach (Transform c in transform) if (c.GetComponentInChildren<Renderer>() && !c.GetComponent<SidInteractable>() && !c.name.StartsWith("Seat ")) list.Add(c);
                 visuals = list.ToArray(); visualScale = new Vector3[visuals.Length];
                 for (int i = 0; i < visuals.Length; i++) visualScale[i] = visuals[i].localScale;
             }
