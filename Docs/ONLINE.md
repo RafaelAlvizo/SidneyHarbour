@@ -1,7 +1,7 @@
 # Online play (first version)
 
-Sidney Harbour can now host **2–3 players in the same town** using **Unity Netcode for GameObjects 2.13.3** with
-**Unity Multiplayer Services 2.4.1** (Sessions + Relay) and Unity Transport 2.7.4.
+Sidney Harbour can now host **up to 8 players in the same town** (public or private, see below) using
+**Unity Netcode for GameObjects 2.13.3** with **Unity Multiplayer Services 2.4.1** (Sessions + Relay) and Unity Transport 2.7.4.
 
 Everyone keeps their own character, camera, controls and save. Each player sees the others walking, jogging,
 swimming, sitting, dancing, waving and jumping in real time. They also share the host's time of day and weather,
@@ -11,7 +11,7 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 
 | Piece | What it does |
 |---|---|
-| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window, session code / LAN hosting and joining, the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, 3-player cap), arrival next to the host, disconnect handling, session badge, chat window. |
+| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (Play public / Play private / same network), public matchmaking, private towns with a code, LAN hosting and joining, the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, session badge, chat window. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner predicts the local `SidPlayer`; the host validates player contact and publishes position/yaw (server-authoritative `NetworkTransform`, interpolated). The owner publishes a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerSleep.cs` | The bed half of `SidNetPlayer`. Owner-written: the day the player is in bed for (`inBedFor`, -1 while up). The host checks every connected client each frame and, once all of them are in bed for tonight, sends `MorningRpc` (next day + wake time) to everyone; each game then runs its own morning (garden growth, quests, waking beside its bed). |
@@ -20,6 +20,7 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 | `Assets/Sidney/Resources/Online/SidNetPlayer.prefab` | The player prefab (NetworkObject + NetworkTransform + SidNetPlayer), created by `SidneyOnlineSetup.CreatePlayerPrefab`. |
 | `Assets/Sidney/Editor/SidneyOnlineSetup.cs` | Menu **Sidney Harbor → Online → Create network player prefab** (re-creates the prefab; idempotent). |
 | `Assets/Sidney/Scripts/Game/Online/SidOnlineTest.cs` + `Tools/test_online_on_d.ps1` + `Tools/online_test_report.py` | Automated multi-copy test on one PC (only active with `-sidneyOnlineTest`). |
+| `Assets/Sidney/Scripts/Game/Online/SidOnlineTestServers.cs` + `Tools/test_servers_on_d.ps1` | Public / private town test: bad code, full town, a private town bigger than the old limit, Play public skipping a private town and filling a public one. |
 
 Design choices:
 
@@ -50,13 +51,62 @@ Design choices:
 * **Not synchronized yet (on purpose):** taxis (a riding player's avatar is hidden), NPCs, traffic,
   inventories and quests. Each player's NPCs and traffic run locally. Classic UDP houses remain local.
 
+## Public and private towns
+
+Every online town is a Unity Multiplayer Services **session** hosted by one player (Relay, no port forwarding).
+
+| | Public town | Private town |
+|---|---|---|
+| How you get in | **Play public**: no code, no invite | **Create a private town**, or **Join with code** |
+| Found by matchmaking | Yes | **Never** |
+| Size | `SidOnline.PublicCapacity` (8) | `SidOnline.PrivateCapacity` (8) |
+| Badge | `Public town · 3/8 here` | `Private · code BJ8MHQ · 3/8 here` |
+
+* **Play public** searches for public sessions with a free place that run the same protocol, busiest first so towns
+  fill up, and tries up to three (a town can fill or close between the search and the knock; Lobby joins are rate
+  limited, so it waits 3 s between tries). If none has room it opens a new public town and you are its host. Two
+  players who both find nothing at the same moment each open one; later players join the busier one.
+* **Private towns are excluded from public matchmaking three ways:** the session is created with `IsPrivate = true`
+  (Lobby never returns private sessions in a search), it is tagged `access = private` while the search asks for
+  `access = public`, and its host refuses any player whose connection data says they came through matchmaking
+  (`SidneyOnline/6|public`): "That town is private: only people with its code can join."
+* Session properties (all public, indexed): `proto` = `SidOnline.Protocol` (string index 1), `access` = public/private
+  (2), `pool` (3) = `town`, or `-sidneyOnlinePool NAME` so automated tests only match each other.
+* Codes still work for any town: the friends list's **Join** button uses the code of the town a friend is in, public or
+  private (the badge copies it either way).
+* **Messages** (coral in the lobby, a toast when started from the friends list): a code no town uses ("No town uses the
+  code …"), a full town ("That town is full …", from Lobby or from the host), a private town reached through
+  matchmaking, another game version, no connection to Unity's services ("Check your internet connection"), a host who
+  doesn't answer, too many tries in a row. `SidOnline.LastProblem` holds the kind (tests read it).
+
+### Town size
+
+The old limit was 3. The new default is **8 players per town** (public and private), set in one place:
+`SidOnline.PrivateCapacity` / `SidOnline.PublicCapacity`, clamped to **`SidOnline.CapacityCeiling` = 16**. The host's
+connection approval enforces it, Lobby enforces it too (`MaxPlayers` of the session and its Relay allocation), and
+`-sidneyOnlineCapacity N` overrides both for testing. Why 8 and not more:
+
+* **Relay and Lobby are not the limit** (100 per session/allocation).
+* **The host is a player's own PC and connection.** It relays every player's 30 Hz movement and pose to everyone else,
+  so its upload grows with players²: roughly 0.5 Mbit/s at 8 players, about 2 Mbit/s at 16; forwarded voice adds 64
+  kbit/s per speaker per listener in range (two people talking in a crowd of 8: ~0.9 Mbit/s).
+* **Every machine draws every player**: an avatar, a copy of their car, and a copy of their house interior when they
+  share it. These copies are what cost memory on smaller PCs.
+* **House interiors** sit in room slots below the town: shared ones in slots 0…N-1, an owner's not-yet-shared one
+  in slot 20 + its place (`SidHouseSession`), so a town must stay below 20 players. Hence the ceiling of 16.
+* The transport's packet queue is raised to `CapacityCeiling × 16` (256) so a full town's packets fit in a frame.
+
+Everyone in a town must still go to bed for the night to end (at 2 am everyone passes out anyway).
+
 ## Play (players)
 
 Title screen → **Play together (online)**:
 
-* **Host an online session** → you start playing and a badge at the top shows the **session code**
+* **Play public → Find a public town** → you're placed in a public town with room, next to its host, or a new public
+  town opens with you as host. No code needed.
+* **Play private → Create a private town** → you start playing and a badge at the top shows the **code**
   (press **Esc** and click the badge to copy it). Send the code to your friends.
-* **Join with code** → type the code. You arrive next to the host.
+* **Play private → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
 * **Host on this network / Join by IP** → the same game over your Wi-Fi/LAN, no Unity services needed
   (the host's address is shown on their badge; UDP port 7777; allow Sidney Harbour through Windows Firewall
   on **private** networks when Windows asks).
@@ -64,8 +114,10 @@ Title screen → **Play together (online)**:
 * **Classic co-op (older builds)** opens the old UDP co-op (`SidNet`), unchanged.
 
 Command-line shortcuts (also used by the tests):
-`-sidneyOnlineHost`, `-sidneyOnlineJoin CODE`, `-sidneyOnlineHostLan [port]`, `-sidneyOnlineJoinLan IP[:port]`,
-`-sidneyOnlineName NAME`, `-sidneyOnlineListen 127.0.0.1` (LAN host reachable from this PC only).
+`-sidneyOnlinePublic` (Play public), `-sidneyOnlineHost` (a private town), `-sidneyOnlineJoin CODE`,
+`-sidneyOnlineHostLan [port]`, `-sidneyOnlineJoinLan IP[:port]`, `-sidneyOnlineName NAME`,
+`-sidneyOnlineListen 127.0.0.1` (LAN host reachable from this PC only), `-sidneyOnlineCapacity N` (town size, 2–16),
+`-sidneyOnlinePool NAME` (public matchmaking among copies started with the same pool only).
 To run two copies on one PC, give each its own save folder:
 `-sidneySaveDir D:\somewhere\save2` (saves live next to the game in `Builds/Windows/UserData` otherwise).
 
@@ -107,6 +159,20 @@ anyone is up, getting up again, a player leaving while the others sleep, and exa
 `LocalToolData/Online/test/<run>/report.md`: per observer/owner latency, position error, step size, animation and
 flag agreement, plus each copy's ownership/camera/duplicate checks and join/leave events.
 
+`Tools/test_servers_on_d.ps1 [-Town 4]` (Relay only) checks public and private towns with at most `-Town` copies running
+at once: a full private town of 2 refuses a probe as "full" (after a made-up code was refused as a bad code), a private
+town of `-Town` players (default 4, more than the old limit) all see each other, then with that private town still open
+one player chooses Play public and must open a new public town (not land in the private one) and a second player must
+join it without a code. Results: `LocalToolData/Online/test/servers-<time>/summary.txt`.
+
+**Oct 27, 2026 (one PC, real Unity Relay/Lobby): OVERALL PASS, 10 copies, every check passed.** Made-up code →
+Lobby `SessionNotFound` → "No town uses the code QQ7QQ7…"; full town of 2 → Lobby "session is full" → "That town is
+full…"; 4 players in one private town, each seeing the 3 others, badge `Private · code NKPJM6 · 4/8 here`; with that
+private town open in the same pool the public search returned 0 towns, so Play public opened a new public town, and
+the next Play public joined it (same town, no code typed). LAN `test_online_on_d.ps1 -Scenario basic`: PASS on both
+copies. Not exercised yet: 5–8 players at once (this PC can't run that many copies), the host's own "private" refusal
+(Lobby already hides private towns from the search, so no matchmade player reached one), and separate PCs.
+
 ### Results (Oct 23, 2026, one PC)
 
 | Check | Result |
@@ -130,14 +196,16 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/4` (host-checked chat, proximity voice, account ids; sleeping together): older builds can't join a newer host (and the reverse).
+* The protocol is now `SidneyOnline/6` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
+* No host migration: when a public town's host leaves, that town closes for everyone in it ("The public town closed")
+  and each player carries on alone; Play public again finds or opens another.
 * NPCs, traffic, shops, quests, houses and furniture are each player's own (their own save). A friend's house only
   exists in their world.
 * All players start as Alex unless they picked another outfit in the wardrobe. A name appears over a friend when they
   arrive or chat, but there are no permanent name tags yet.
 * A late joiner can see a couple of small catch-up jumps in its first ~6 s while Netcode's clock settles.
 * When the host leaves, the session ends for everyone (no host migration yet). Everyone keeps playing alone.
-* Up to 3 players (`SidOnline.MaxPlayers`).
+* Up to 8 players per town by default (`SidOnline.PrivateCapacity` / `PublicCapacity`, at most 16; `SidOnline.MaxPlayers` is the current town's size).
 * Testing in the Unity Editor needs a second instance (a build, or the Multiplayer Play Mode package, not installed).
 
 ## Next steps toward a persistent shared world

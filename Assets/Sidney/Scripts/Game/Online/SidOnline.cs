@@ -19,34 +19,64 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Online play with Netcode for GameObjects: up to <see cref="MaxPlayers"/> people in one Sidney.
-    /// Host and join with a short session code through Unity Multiplayer Services (Relay: no port forwarding), or
-    /// directly by IP on a LAN.  The host is the server; every machine keeps its own SidPlayer, camera and save, and
-    /// a SidNetPlayer per player shows the others.  The host's clock and weather are everyone's.  Nothing here runs
-    /// until the lobby is opened (or an -sidneyOnline* flag is passed), so single player is untouched.</summary>
+    /// Two kinds of online town, both through Unity Multiplayer Services (Relay: no port forwarding):
+    /// <b>public</b> towns anyone can be matched into without a code (Play public finds one with room, or opens a new
+    /// one), and <b>private</b> towns only reachable with their session code (they never appear in a search, and their
+    /// host turns away anyone who arrives through matchmaking).  Friends can also play directly by IP on a LAN.  The
+    /// host is the server; every machine keeps its own SidPlayer, camera and save, and a SidNetPlayer per player shows
+    /// the others.  The host's clock and weather are everyone's.  Nothing here runs until the lobby is opened (or an
+    /// -sidneyOnline* flag is passed), so single player is untouched.</summary>
     public class SidOnline : MonoBehaviour
     {
         public static SidOnline I;
-        public const int MaxPlayers = 3;
+        /// <summary>Players per private town (and per LAN game), host included.  8 suits a client-hosted town: the
+        /// host's upload grows with players² (30 Hz movement + pose for each player to every other one, plus forwarded
+        /// voice) and every machine draws an avatar, a car and a house interior per player.  Relay and Lobby would allow
+        /// 100.  -sidneyOnlineCapacity N sets both sizes (tests).</summary>
+        public static int PrivateCapacity = 8;
+        /// <summary>Players per public town, host included (the matchmaking size).</summary>
+        public static int PublicCapacity = 8;
+        /// <summary>The most either size may be set to: guest house interiors take room slots 0..N-1 below the town and
+        /// an owner's not-yet-shared interior takes slot 20 + its place (SidHouseSession), so N must stay under 20; 16
+        /// also keeps a home connection's upload reasonable for the host.</summary>
+        public const int CapacityCeiling = 16;
         public const ushort DefaultPort = 7777;
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
-        /// older build is turned away with a clear reason instead of misreading the newer one.</summary>
-        public const string Protocol = "SidneyOnline/6";      // 6: sleeping together + host-validated player contacts; server-validated houses, access and visitor permissions
+        /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
+        /// only finds towns running this same protocol.</summary>
+        public const string Protocol = "SidneyOnline/6";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts
         public enum Link { None, Relay, Direct }
+        /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
+        public enum Access { None, Public, Private, Lan }
+        /// <summary>Why the last attempt to play online failed (None after a success), for the lobby's message and tests.</summary>
+        public enum Problem { None, BadCode, Full, Private, Version, Offline, Busy, Other }
 
         public static Link Kind => I ? I.kind : Link.None;
+        public static Access Town => I ? I.access : Access.None;
+        public static bool IsPublic => InSession && I.access == Access.Public;
         public static bool InSession => I && I.kind != Link.None && I.net && I.net.IsListening;
         public static bool IsHost => InSession && I.net.IsServer;
+        /// <summary>How many players fit in this town (host included); outside a town, the size of a new private one.</summary>
+        public static int MaxPlayers => InSession ? I.capacity : Room(false);
         /// <summary>What friends type to join: the Relay session code, or the host's LAN address.</summary>
         public static string Code => I ? I.code : null;
         public static NetworkManager Net => I ? I.net : null;
+        public static string Status => I ? I.status : "";
+        public static Problem LastProblem => I ? I.problem : Problem.None;
         /// <summary>Session codes need this build linked to a Unity Cloud project (ProjectSettings cloudProjectId)
         /// with Relay and Lobby enabled; LAN play works without it.</summary>
         public static bool RelayAvailable => !string.IsNullOrEmpty(Application.cloudProjectId);
 
+        // how a visitor got here, sent after the protocol in the connection data: a private town refuses "public"
+        const string RoutePublic = "public", RouteCode = "code", RouteLan = "lan";
+
         NetworkManager net; UnityTransport transport; ISession session;
-        Link kind; string code; bool busy, hosting, arrivalPending; float arrivalDeadline;
+        Link kind; Access access; int capacity; string code; bool busy, hosting, arrivalPending; float arrivalDeadline;
+        Problem problem;
         GameObject lobby, badge; Text statusLabel, badgeText; string status = "";
         static Mutex profileLock;
+
+        static int Room(bool isPublic) => Mathf.Clamp(isPublic ? PublicCapacity : PrivateCapacity, 2, CapacityCeiling);
 
         static SidOnline Ensure()
         {
@@ -77,8 +107,9 @@ namespace SidneyHarbor.Game
             Ensure().StartCoroutine(I.AutoStart());
         }
 
-        /// <summary>-sidneyOnlineHost | -sidneyOnlineJoin CODE | -sidneyOnlineHostLan [port] | -sidneyOnlineJoinLan IP[:port],
-        /// with -sidneyOnlineName NAME: skip the lobby once the title screen is up.</summary>
+        /// <summary>-sidneyOnlinePublic | -sidneyOnlineHost (a private town) | -sidneyOnlineJoin CODE | -sidneyOnlineHostLan [port] |
+        /// -sidneyOnlineJoinLan IP[:port], with -sidneyOnlineName NAME, -sidneyOnlineCapacity N (both town sizes) and
+        /// -sidneyOnlinePool NAME (public matchmaking among these copies only): skip the lobby once the title screen is up.</summary>
         IEnumerator AutoStart()
         {
             while (!SidGame.I) yield return null;
@@ -86,7 +117,9 @@ namespace SidneyHarbor.Game
             var name = Arg("-sidneyOnlineName");
             if (!string.IsNullOrEmpty(name)) SidSave.Settings.playerName = name;
             string v;
+            if (int.TryParse(Arg("-sidneyOnlineCapacity"), out var size)) PrivateCapacity = PublicCapacity = size;
             if (!string.IsNullOrEmpty(v = Arg("-sidneyOnlineJoin"))) JoinRelay(v);
+            else if (Arg("-sidneyOnlinePublic") != null) PlayPublic();
             else if (Arg("-sidneyOnlineHost") != null) HostRelay();
             else if ((v = Arg("-sidneyOnlineHostLan")) != null) HostDirect(ushort.TryParse(v, out var port) ? port : DefaultPort);
             else if (!string.IsNullOrEmpty(v = Arg("-sidneyOnlineJoinLan"))) JoinDirect(v);
@@ -98,30 +131,54 @@ namespace SidneyHarbor.Game
             Ensure();
             if (I.lobby && I.lobby.activeSelf) return;
             if (InSession) { I.Say("You're already in a session: " + Code); }
-            var body = SidUI.Modal("Play together", out var root, 1060, 900, "Up to " + MaxPlayers + " players in one Sidney · everyone keeps their own save", SidWindows.CloseTop);
+            int pub = Room(true), priv = Room(false);
+            var body = SidUI.Modal("Play together", out var root, 1060, 860, (pub == priv ? "Up to " + pub + " players in a town" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
             I.lobby = root;
             SidWindows.Track(root);                        // Esc closes the lobby too
-            var col = SidUI.VStack(body, 12); col.Fill();
-            SidUI.Label(col, "<b>Online</b> — host, then share the code. Friends anywhere type it in to join (Unity Relay, no port forwarding).", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 62);
-            var hostButton = SidUI.Button(col, "Host an online session", () => I.HostRelay(), SidUI.Style.Primary, 26, 0, 64);
-            var codeRow = SidUI.HStack(col, 12); codeRow.Size(0, 62);
-            var codeField = Field(codeRow, "Session code", 420);
-            codeField.characterLimit = 16;
-            var joinButton = SidUI.Button(codeRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Primary, 24, 280, 60);
+            var col = SidUI.VStack(body, 14); col.Fill();
+            var cards = SidUI.HStack(col, 20, 0, TextAnchor.UpperLeft, true); cards.Size(0, 326);      // at least; the cards take the window's spare height
+            var publicCard = Card(cards, "Play public", "Hop into an open town with other players. No code or invite needed: if every public town is full, a new one opens for you.");
+            SidUI.Button(publicCard, "Find a public town", () => I.PlayPublic(), SidUI.Style.Primary, 26, 0, 64);
+            SidUI.Label(publicCard, "Anyone can join · up to " + pub + " players", 19, SidUI.Bold, SidUI.Sea).rectTransform.Size(0, 30);
+            var privateCard = Card(cards, "Play private", "A town only for people you give its code to. Private towns never show up in public play. Up to " + priv + " players.");
+            SidUI.Button(privateCard, "Create a private town", () => I.HostRelay(), SidUI.Style.Primary, 24, 0, 60);
+            var codeRow = SidUI.HStack(privateCard, 10); codeRow.Size(0, 60);
+            var codeField = Field(codeRow, "Enter code", 220);
+            codeField.characterLimit = 12;
+            codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
+            ((RectTransform)SidUI.Button(codeRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
             if (!RelayAvailable)
             {
-                hostButton.interactable = joinButton.interactable = codeField.interactable = false;
-                foreach (var g in new[] { hostButton.gameObject, codeRow.gameObject }) g.AddComponent<CanvasGroup>().alpha = 0.4f;   // look unavailable too
-                SidUI.Label(col, "Session codes need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
+                foreach (var card in new[] { publicCard, privateCard }) { var g = card.parent.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
+                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
             }
-            SidUI.Label(col, "<b>Same network</b> — host on your Wi-Fi or LAN, or join the host's IP address (UDP port " + DefaultPort + ").", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 62);
-            SidUI.Button(col, "Host on this network", () => I.HostDirect(DefaultPort), SidUI.Style.Secondary, 24, 0, 60);
-            var ipRow = SidUI.HStack(col, 12); ipRow.Size(0, 62);
-            var ipField = Field(ipRow, "Host IP, e.g. 192.168.1.20", 420);
-            SidUI.Button(ipRow, "Join by IP", () => I.JoinDirect(ipField.text), SidUI.Style.Secondary, 24, 280, 60);
-            I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, SidUI.Sea);
+            SidUI.Label(col, "<b>Same network</b> — host on your Wi-Fi or LAN, or join the host's IP address (UDP port " + DefaultPort + ").", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
+            var lanRow = SidUI.HStack(col, 12); lanRow.Size(0, 60);
+            SidUI.Button(lanRow, "Host on this network", () => I.HostDirect(DefaultPort), SidUI.Style.Secondary, 22, 300, 60);
+            var ipField = Field(lanRow, "Host IP, e.g. 192.168.1.20", 360);
+            ((RectTransform)SidUI.Button(lanRow, "Join by IP", () => I.JoinDirect(ipField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
             I.statusLabel.rectTransform.Size(0, 58);
             SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
+        }
+
+        /// <summary>One of the lobby's two choices: a card with a heading and a line of explanation; returns its column.</summary>
+        static RectTransform Card(Transform parent, string title, string blurb)
+        {
+            var card = SidUI.Panel(parent, SidUI.Cream, SidUI.RoundLg, "Card " + title);
+            ((RectTransform)card.transform).Flex();
+            var col = SidUI.VStack(card.transform, 12, 22); col.Fill();
+            SidUI.Label(col, title, 30, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 40);
+            SidUI.Label(col, blurb, 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 84);
+            return col;
+        }
+
+        /// <summary>Play public from anywhere (the lobby's button does the same): a public town with room, or a new one.</summary>
+        public static void FindPublicTown()
+        {
+            Ensure();
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            I.PlayPublic();
         }
 
         /// <summary>Join a friend's online town by its session code (the Join button in the friends list).</summary>
@@ -151,16 +208,18 @@ namespace SidneyHarbor.Game
             lobby = null; statusLabel = null;
         }
 
-        void Say(string s)
+        /// <summary>The lobby's status line: progress in blue, a problem (<paramref name="why"/>) in coral.</summary>
+        void Say(string s, Problem why = Problem.None)
         {
-            status = s; Log(s);
-            if (statusLabel) statusLabel.text = s;
+            status = s; problem = why; Log(s);
+            if (statusLabel) { statusLabel.text = s; statusLabel.color = why != Problem.None ? SidUI.Coral : SidUI.Sea; }
         }
 
         // ------------------------------------------------------------ network manager
         /// <summary>The Netcode manager is made on first use (no scene changes): host-authoritative, scene management
-        /// off (everyone already has the town loaded), the player prefab from Resources.</summary>
-        void Prepare()
+        /// off (everyone already has the town loaded), the player prefab from Resources.  <paramref name="route"/> is
+        /// how this machine is about to arrive (sent to the host with the protocol).</summary>
+        void Prepare(string route)
         {
             if (!net)
             {
@@ -172,6 +231,8 @@ namespace SidneyHarbor.Game
                 transport = go.AddComponent<UnityTransport>();
                 transport.ConnectTimeoutMS = 1000; transport.MaxConnectAttempts = 15;    // a wrong address fails in ~15 s
                 transport.DisconnectTimeoutMS = 10000;                                    // a vanished peer is noticed in 10 s
+                // the host's send/receive queues hold every connection's packets for a frame: room for a full town
+                transport.MaxPacketQueueSize = Mathf.Max(transport.MaxPacketQueueSize, CapacityCeiling * 16);
                 net = go.AddComponent<NetworkManager>();
                 net.NetworkConfig = new NetworkConfig
                 {
@@ -185,18 +246,29 @@ namespace SidneyHarbor.Game
                 net.OnClientStopped += _ => Ended(net.DisconnectReason);
                 net.OnTransportFailure += () => Log("transport failure");
             }
-            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol);
+            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route);
         }
 
+        /// <summary>Netcode needs a moment to finish shutting down after a failed attempt before it can start again.</summary>
+        async Task Settle()
+        {
+            for (int i = 0; i < 100 && net && (net.ShutdownInProgress || net.IsListening); i++) await Task.Delay(50);
+        }
+
+        /// <summary>Host: let a player in only with the same protocol, while there's room, and (in a private town) only
+        /// if they came with the code: the session search already hides private towns, this is the second lock.</summary>
         void Approve(NetworkManager.ConnectionApprovalRequest req, NetworkManager.ConnectionApprovalResponse res)
         {
             bool self = req.ClientNetworkId == NetworkManager.ServerClientId;
             string payload = req.Payload != null ? Encoding.UTF8.GetString(req.Payload) : "";
+            int bar = payload.IndexOf('|');
+            string version = bar < 0 ? payload : payload.Substring(0, bar), route = bar < 0 ? "" : payload.Substring(bar + 1);
             res.CreatePlayerObject = true;
-            if (!self && payload != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + payload + " vs " + Protocol + "). Update both games."; }
-            else if (!self && net.ConnectedClientsIds.Count >= MaxPlayers) { res.Approved = false; res.Reason = "That town is full (" + MaxPlayers + " players)."; }
+            if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
+            else if (!self && route == RoutePublic && access != Access.Public) { res.Approved = false; res.Reason = "That town is private: only people with its code can join."; }
+            else if (!self && net.ConnectedClientsIds.Count >= capacity) { res.Approved = false; res.Reason = "That town is full (" + capacity + " of " + capacity + " players)."; }
             else res.Approved = true;
-            Log("approval for client " + req.ClientNetworkId + ": " + (res.Approved ? "ok" : res.Reason));
+            Log("approval for client " + req.ClientNetworkId + " (" + (route.Length > 0 ? route : "?") + "): " + (res.Approved ? "ok" : res.Reason));
         }
 
         void ClientConnected(ulong id)
@@ -209,17 +281,18 @@ namespace SidneyHarbor.Game
         void Ended(string reason)
         {
             if (kind == Link.None) return;                 // we left on purpose: Leave already tidied up
-            bool wasHost = hosting;
-            var s = session; session = null; kind = Link.None; code = null; arrivalPending = false;
+            bool wasHost = hosting, wasPublic = access == Access.Public;
+            var s = session; session = null; kind = Link.None; access = Access.None; code = null; arrivalPending = false;
             if (s != null) _ = LeaveQuietly(s);
             HideBadge();
             Log("session ended: " + reason);
-            SidChat.Note(wasHost ? "Your online session closed." : "The online session ended.");
+            SidChat.Note(wasHost ? "Your online session closed." : wasPublic ? "The public town closed." : "The online session ended.");
             // our own reasons (a full town, another version) read well; Netcode's generic ones ("[Disconnect Event]...") don't
             bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[");
-            string why = plain ? reason : wasHost ? "the session closed" : "the host left or the connection dropped";
-            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasHost ? "Your online session closed" : "The online session ended: " + why) + ". You're playing on your own now.", SidUI.Coral, 6);
-            else Say("Couldn't join: " + (plain ? reason : "no town answered (check the code or address, and that the host is still playing)"));
+            string why = plain ? reason.TrimEnd('.') : wasHost ? "the session closed" : "the host left or the connection dropped";
+            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasHost ? "Your online session closed" : (wasPublic ? "The public town closed: " : "The online session ended: ") + why) + ". You're playing on your own now.", SidUI.Coral, 6);
+            else if (plain) Say("Couldn't join. " + char.ToUpperInvariant(reason[0]) + reason.Substring(1), Classify(reason));
+            else Say("Couldn't join: no town answered. Check the code or address, and that the host is still playing.", Problem.Offline);
         }
 
         static async Task LeaveQuietly(ISession s)
@@ -232,7 +305,7 @@ namespace SidneyHarbor.Game
         {
             if (!I || I.kind == Link.None) return;
             var me = I; var s = me.session;
-            me.session = null; me.kind = Link.None; me.code = null; me.arrivalPending = false;
+            me.session = null; me.kind = Link.None; me.access = Access.None; me.code = null; me.arrivalPending = false;
             me.HideBadge();
             Log("leaving the session");
             SidChat.Note("You left the online session.");
@@ -280,6 +353,30 @@ namespace SidneyHarbor.Game
             return "sidney" + Guid.NewGuid().ToString("N").Substring(0, 8);
         }
 
+        /// <summary>Searchable session properties: the protocol (string index 1), public or private (2) and the
+        /// matchmaking pool (3).  A private session can't be found by a search at all; the tag is one more lock.</summary>
+        static Dictionary<string, SessionProperty> Tags(bool isPublic) => new Dictionary<string, SessionProperty>
+        {
+            ["proto"] = new SessionProperty(Protocol, VisibilityPropertyOptions.Public, PropertyIndex.String1),
+            ["access"] = new SessionProperty(isPublic ? RoutePublic : "private", VisibilityPropertyOptions.Public, PropertyIndex.String2),
+            ["pool"] = new SessionProperty(Pool, VisibilityPropertyOptions.Public, PropertyIndex.String3),
+        };
+        /// <summary>Public towns are matched within a pool: "town" for everyone, or -sidneyOnlinePool NAME so automated
+        /// tests only find each other.</summary>
+        static string Pool { get { var p = Arg("-sidneyOnlinePool"); return string.IsNullOrEmpty(p) ? "town" : p; } }
+
+        SessionOptions Options(bool isPublic)
+        {
+            var name = (SidSave.Settings.playerName ?? "Sidney").Trim();
+            capacity = Room(isPublic); access = isPublic ? Access.Public : Access.Private;     // before the host approves itself
+            return new SessionOptions
+            {
+                MaxPlayers = capacity, IsPrivate = !isPublic, SessionProperties = Tags(isPublic),
+                Name = (name.Length > 0 ? name : "Sidney") + (isPublic ? "'s public Sidney" : "'s Sidney"),
+            }.WithRelayNetwork();
+        }
+
+        /// <summary>Play private: open a town of our own that only people with its code can join.</summary>
         async void HostRelay()
         {
             if (busy || InSession) return;
@@ -288,30 +385,84 @@ namespace SidneyHarbor.Game
             {
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
-                Prepare();
-                Say("Opening your town to friends…");
-                var name = (SidSave.Settings.playerName ?? "Sidney").Trim();
-                var options = new SessionOptions { MaxPlayers = MaxPlayers, IsPrivate = true, Name = (name.Length > 0 ? name : "Sidney") + "'s Sidney" }.WithRelayNetwork();
-                var s = await MultiplayerService.Instance.CreateSessionAsync(options);
+                Prepare(RouteCode);
+                Say("Opening your private town…");
+                var s = await MultiplayerService.Instance.CreateSessionAsync(Options(false));
                 Attach(s);
                 Began(true);
             }
-            catch (Exception e) { Failed("Couldn't host", e); }
+            catch (Exception e) { Failed("Couldn't open a private town", e, null); }
             finally { busy = false; }
         }
 
-        async void JoinRelay(string typed)
+        /// <summary>Play public: join a public town that has room (the busiest one first, so towns fill up), or open a
+        /// new public town when none has.  No code involved; private towns are never candidates.</summary>
+        async void PlayPublic()
         {
             if (busy || InSession) return;
-            var c = new string((typed ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
-            if (c.Length < 4) { Say("Type the code your friend shared."); return; }
             busy = true;
             try
             {
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
-                Prepare();
-                Say("Knocking on the door of session " + c + "…");
+                Prepare(RoutePublic);
+                Say("Looking for a public town with room…");
+                var s = await FindPublic();
+                if (s != null) { Attach(s); Began(false); return; }
+                Say("Every public town is full or closed, so you're opening a new one…");
+                await Settle();
+                s = await MultiplayerService.Instance.CreateSessionAsync(Options(true));
+                Attach(s);
+                Began(true);
+            }
+            catch (Exception e) { Failed("Couldn't play public", e, null); }
+            finally { busy = false; }
+        }
+
+        async Task<ISession> FindPublic()
+        {
+            var query = new QuerySessionsOptions { Count = 10 };
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex1, Protocol, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex2, RoutePublic, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex3, Pool, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.AvailableSlots, "0", FilterOperation.Greater));
+            query.SortOptions.Add(new SortOption(SortOrder.Ascending, SortField.AvailableSlots));
+            var found = await MultiplayerService.Instance.QuerySessionsAsync(query);
+            Log("public towns with room: " + found.Sessions.Count);
+            // a town can fill up or close between the search and the knock: try a few (joins are rate limited)
+            int tried = 0;
+            foreach (var info in found.Sessions.Take(3))
+            {
+                if (tried++ > 0) await Task.Delay(3000);
+                if (!busy) return null;
+                Say("Joining a public town (" + (info.MaxPlayers - info.AvailableSlots) + " of " + info.MaxPlayers + " players)…");
+                try
+                {
+                    await Settle();
+                    var s = await MultiplayerService.Instance.JoinSessionByIdAsync(info.Id);
+                    if (net.IsConnectedClient && !s.IsPrivate) return s;
+                    Log("public town " + info.Id + " turned us away: " + (s.IsPrivate ? "it is private" : net.DisconnectReason));
+                    await LeaveQuietly(s);
+                }
+                catch (SessionException e) { Log("public town " + info.Id + ": " + e.Error + " " + e.Message); }
+            }
+            return null;
+        }
+
+        /// <summary>Join a town by its code: a private town (Play private), or the town a friend is in.</summary>
+        async void JoinRelay(string typed)
+        {
+            if (busy || InSession) return;
+            var c = new string((typed ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
+            if (c.Length < 4) { Say("Type the code your friend shared: 6 letters and numbers, like BJ8MHQ.", Problem.BadCode); return; }
+            busy = true;
+            try
+            {
+                Say("Signing in to Unity Gaming Services…");
+                await SignIn();
+                await Settle();
+                Prepare(RouteCode);
+                Say("Knocking on the door of town " + c + "…");
                 ISession s = null;
                 for (int attempt = 0; s == null; attempt++)
                 {
@@ -326,11 +477,11 @@ namespace SidneyHarbor.Game
                         if (!busy) return;
                     }
                 }
-                if (!net.IsConnectedClient) { var why = net.DisconnectReason; await LeaveQuietly(s); throw new Exception(string.IsNullOrEmpty(why) ? "the host didn't answer" : why); }
+                if (!net.IsConnectedClient) { var why = net.DisconnectReason; await LeaveQuietly(s); throw new Exception(string.IsNullOrEmpty(why) ? "Its host didn't answer: they may have just left, or a firewall is blocking the game." : why); }
                 Attach(s);
                 Began(false);
             }
-            catch (Exception e) { Failed("Couldn't join " + c, e); }
+            catch (Exception e) { Failed("Couldn't join " + c, e, c); }
             finally { busy = false; }
         }
 
@@ -355,6 +506,7 @@ namespace SidneyHarbor.Game
         void Attach(ISession s)
         {
             session = s; kind = Link.Relay; code = s.Code;
+            access = s.IsPrivate ? Access.Private : Access.Public; capacity = s.MaxPlayers > 0 ? s.MaxPlayers : Room(!s.IsPrivate);
             s.RemovedFromSession += () => { if (session == s) Ended("you were removed from the session"); };
             s.Deleted += () => { if (session == s) Ended("the host closed the session"); };
             Log("session " + s.Id + " code " + s.Code + (s.IsHost ? " (host)" : ""));
@@ -366,15 +518,16 @@ namespace SidneyHarbor.Game
             if (busy || InSession) return;
             try
             {
-                Prepare();
+                Prepare(RouteLan);
                 // listen on every network card (-sidneyOnlineListen 127.0.0.1 keeps a local test off the network)
                 var listen = Arg("-sidneyOnlineListen");
                 transport.SetConnectionData("127.0.0.1", port, string.IsNullOrEmpty(listen) ? "0.0.0.0" : listen);
+                access = Access.Lan; capacity = Room(false);
                 if (!net.StartHost()) throw new Exception("port " + port + " is busy (is another copy hosting?)");
                 kind = Link.Direct; code = LanAddress() + (port != DefaultPort ? ":" + port : "");
                 Began(true);
             }
-            catch (Exception e) { if (net && net.IsListening) net.Shutdown(); kind = Link.None; Failed("Couldn't host", e); }
+            catch (Exception e) { if (net && net.IsListening) net.Shutdown(); kind = Link.None; access = Access.None; Failed("Couldn't host", e, null); }
         }
 
         void JoinDirect(string typed)
@@ -387,17 +540,17 @@ namespace SidneyHarbor.Game
             if (!IPAddress.TryParse(host, out var ip))
             {
                 try { ip = Dns.GetHostAddresses(host).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); } catch { ip = null; }
-                if (ip == null) { Say("That doesn't look like an address. Ask the host for the IP shown at the top of their screen."); return; }
+                if (ip == null) { Say("That doesn't look like an address. Ask the host for the IP shown at the top of their screen.", Problem.BadCode); return; }
             }
             try
             {
-                Prepare();
+                Prepare(RouteLan);
                 transport.SetConnectionData(ip.ToString(), port);
                 if (!net.StartClient()) throw new Exception("Netcode refused to start");
-                kind = Link.Direct; code = ip + (port != DefaultPort ? ":" + port : "");
+                kind = Link.Direct; access = Access.Lan; capacity = Room(false); code = ip + (port != DefaultPort ? ":" + port : "");
                 StartCoroutine(WaitForDirect());
             }
-            catch (Exception e) { kind = Link.None; Failed("Couldn't join", e); }
+            catch (Exception e) { kind = Link.None; access = Access.None; Failed("Couldn't join", e, null); }
         }
 
         IEnumerator WaitForDirect()
@@ -407,7 +560,7 @@ namespace SidneyHarbor.Game
             while (kind == Link.Direct && net.IsListening && !net.IsConnectedClient) yield return null;
             busy = false;
             if (kind == Link.Direct && net.IsConnectedClient) Began(false);
-            else if (kind == Link.Direct) Ended("no town answered at " + code);      // Ended has usually said so already
+            else if (kind == Link.Direct) Ended("No town answered at " + code + ".");      // Ended has usually said so already
         }
 
         static string LanAddress()
@@ -424,13 +577,49 @@ namespace SidneyHarbor.Game
             catch { return "127.0.0.1"; }
         }
 
-        void Failed(string what, Exception e)
+        void Failed(string what, Exception e, string typedCode)
         {
             Debug.LogWarning("SidOnline: " + what + ": " + e);
-            var msg = e is AggregateException a && a.InnerException != null ? a.InnerException.Message : e.Message;
-            Say(what + ": " + msg);
-            if (!lobby) SidHUD.I?.Toast(what + ": " + msg, SidUI.Coral, 6);      // started from the friends list
-            if (!InSession) HideBadge();
+            var why = Explain(e, typedCode, out var msg);
+            Say(what + ". " + msg, why);
+            if (!lobby) SidHUD.I?.Toast(what + ". " + msg, SidUI.Coral, 6);      // started from the friends list
+            if (!InSession) { HideBadge(); access = Access.None; }
+        }
+
+        /// <summary>What went wrong, in words a player can act on: a code no town uses, a full town, no connection to
+        /// Unity's services, and so on.  Multiplayer Services reports most of these as a SessionException whose message
+        /// comes from Lobby ("...session is full", "...not found"); the host's own refusals arrive as Netcode reasons.</summary>
+        static Problem Explain(Exception e, string typedCode, out string message)
+        {
+            while (e is AggregateException a && a.InnerException != null) e = a.InnerException;
+            var raw = e.Message ?? "";
+            var error = e is SessionException se ? se.Error : SessionError.None;
+            bool Says(string s) => raw.IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0;
+            var problem = Classify(raw);
+            if (problem == Problem.Full) message = Says("That town is full") ? raw : "That town is full. Try again in a little while, or ask someone inside to make room.";
+            else if (problem != Problem.Other) message = raw;              // the host's own reasons read well already
+            else if (typedCode != null && (error == SessionError.SessionNotFound || Says("not found") || Says("join code") || Says("invalid code")))
+            { problem = Problem.BadCode; message = "No town uses the code " + typedCode + ". Check it with your friend (6 letters and numbers) and try again."; }
+            else if (error == SessionError.RateLimitExceeded || Says("too many requests") || Says("rate limit"))
+            { problem = Problem.Busy; message = "Too many tries in a row. Wait a few seconds, then try again."; }
+            else if (error == SessionError.NetworkSetupFailed || error == SessionError.NetworkManagerStartFailed || error == SessionError.AllocationNotFound)
+            { problem = Problem.Offline; message = "Couldn't connect to that town: its host may have just left, or your connection dropped. Try again."; }
+            else if (e is RequestFailedException rf && (rf.ErrorCode == CommonErrorCodes.TransportError || rf.ErrorCode == CommonErrorCodes.Timeout || rf.ErrorCode == CommonErrorCodes.ServiceUnavailable)
+                || Says("resolve") || Says("cannot connect") || Says("unreachable") || Says("timed out") || Says("timeout") || Says("no internet") || Says("network error"))
+            { problem = Problem.Offline; message = "Couldn't reach Unity's online services. Check your internet connection, then try again."; }
+            else message = "Something went wrong: " + raw.TrimEnd('.') + ".";
+            return problem;
+        }
+
+        /// <summary>The kind of refusal behind a reason (the host's own, or Lobby's): full, private, another version.</summary>
+        static Problem Classify(string reason)
+        {
+            bool Says(string s) => (reason ?? "").IndexOf(s, StringComparison.OrdinalIgnoreCase) >= 0;
+            return Says("is full") || Says("lobby full") || Says("session full") || Says("at capacity") ? Problem.Full
+                : Says("is private") ? Problem.Private
+                : Says("different version") ? Problem.Version
+                : Says("answer") ? Problem.Offline                // "No town answered at ...", "Its host didn't answer..."
+                : Problem.Other;
         }
 
         // ------------------------------------------------------------ in town
@@ -440,15 +629,16 @@ namespace SidneyHarbor.Game
             // Entering a town is a transition into play, not a return to the title (which leaves the session).
             if (SidGame.I && !SidGame.I.Started) SidGame.I.SetMode(SidGame.GameMode.Cutscene);
             CloseLobby();
-            status = "";
+            status = ""; problem = Problem.None;
             hosting = asHost; arrivalPending = !asHost; arrivalDeadline = -1;
-            Log((asHost ? "hosting" : "joined") + " (" + kind + ") code " + code + " as client " + net.LocalClientId);
+            Log((asHost ? "hosting" : "joined") + " (" + kind + ", " + access + ", " + capacity + " players) code " + code + " as client " + net.LocalClientId);
             if (SidGame.I && !SidGame.I.Started)
             {
                 if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook());
             }
             ShowBadge();
-            SidChat.Note(asHost ? "You opened your town. Press T to chat; hold V to talk to players nearby." : "You joined an online town. Press T to chat; hold V to talk to players nearby.");
+            string town = access == Access.Public ? "a public town" : access == Access.Private ? "a private town" : "an online town";
+            SidChat.Note((asHost ? "You opened " + town + "." : "You joined " + town + ".") + " Press T to chat; hold V to talk to players nearby.");
             if (asHost) StartCoroutine(HostWelcome());
         }
 
@@ -456,7 +646,10 @@ namespace SidneyHarbor.Game
         {
             while (InSession && SidGame.I && !SidGame.I.Started) yield return null;
             yield return new WaitForSecondsRealtime(2.5f);
-            if (InSession) SidHUD.I?.Toast(kind == Link.Relay ? "Your town is open! Friends join with code " + code + " (Esc, then click the badge to copy it)." : "Your town is open on this network: friends join " + code + ".", SidUI.Sea, 8);
+            if (!InSession) yield break;
+            SidHUD.I?.Toast(access == Access.Public ? "Your public town is open! Players who choose Play public will join you here (up to " + capacity + ")."
+                : kind == Link.Relay ? "Your private town is open! Friends join with code " + code + " (Esc, then click the badge to copy it)."
+                : "Your town is open on this network: friends join " + code + ".", SidUI.Sea, 8);
         }
 
         void Update()
@@ -481,7 +674,7 @@ namespace SidneyHarbor.Game
                 if (badge.activeSelf != show) badge.SetActive(show);
                 // above the pause menu's shade, so it can be clicked there (the cursor is locked while playing)
                 if (show && g.Mode == SidGame.GameMode.Paused && badge.transform.GetSiblingIndex() != badge.transform.parent.childCount - 1) badge.transform.SetAsLastSibling();
-                if (show && badgeText) badgeText.text = (kind == Link.Relay ? "Online · code " : "Same network · ") + code + " · " + SidNetPlayer.All.Count + "/" + MaxPlayers + " here";
+                if (show && badgeText) badgeText.text = (access == Access.Public ? "Public town" : kind == Link.Relay ? "Private · code " + code : "Same network · " + code) + " · " + SidNetPlayer.All.Count + "/" + capacity + " here";
             }
         }
 
@@ -514,7 +707,7 @@ namespace SidneyHarbor.Game
             var b = SidUI.Button(SidUI.RootRT, "", () =>
             {
                 GUIUtility.systemCopyBuffer = code ?? "";
-                SidHUD.I?.Toast("Copied " + code + " — paste it to your friends.", SidUI.Sea, 3);
+                SidHUD.I?.Toast("Copied " + code + " — paste it to your friends" + (access == Access.Public ? " to bring them straight to this town." : "."), SidUI.Sea, 3);
             }, SidUI.Style.Secondary, 20, 560, 50);
             badge = b.gameObject; badge.name = "Online badge";
             var le = badge.GetComponent<LayoutElement>(); if (le) le.ignoreLayout = true;
