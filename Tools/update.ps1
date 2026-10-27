@@ -1,6 +1,7 @@
 param(
     [string]$UnityPath = '',
-    [string]$Branch = 'SidneyHarbourMain'
+    [string]$Branch = 'SidneyHarbourMain',
+    [switch]$FullPlayer
 )
 # Pull SidneyHarbourMain, then rebuild Builds\Windows\SidneyHarbor.exe from the Sidney scene.
 # HarborBuild.BuildAll writes a different scene to that same exe, so this uses PlayerOnly.
@@ -103,9 +104,30 @@ if (-not $needsBuild) {
 }
 
 Write-Host 'Building the Windows game. This often takes several minutes.'
+if ($FullPlayer) {
+    $cache = Join-Path $projectRoot 'Library\PlayerDataCache'
+    if (Test-Path -LiteralPath $cache) {
+        Write-Host 'Clearing Library\PlayerDataCache so this packs the scene, not scripts only.'
+        Remove-Item -LiteralPath $cache -Recurse -Force -ErrorAction SilentlyContinue
+        if (Test-Path -LiteralPath $cache) {
+            Stop-Update 'Could not delete Library\PlayerDataCache. Close Unity and run this again.'
+        }
+    } else {
+        Write-Host 'Library\PlayerDataCache is already gone. Unity will pack a fresh player.'
+    }
+    Write-Host 'The exe date can stay old. New content lands in Builds\Windows\SidneyHarbor_Data.'
+}
 $started = Get-Date
 $runner = Join-Path $PSScriptRoot 'run_unity_on_d.ps1'
-& powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner -Method 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly' -LowMemory -LogDir 'LocalToolData/Update' -LogName 'player.log' -UnityPath $UnityPath
+$runnerArgs = @(
+    '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $runner,
+    '-Method', 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly',
+    '-LowMemory',
+    '-LogDir', 'LocalToolData/Update', '-LogName', 'player.log',
+    '-UnityPath', $UnityPath
+)
+if ($FullPlayer) { $runnerArgs += '-ForceFullPlayer' }
+& powershell.exe @runnerArgs
 $code = $LASTEXITCODE
 $report = Join-Path $projectRoot 'Reports\Sidney\player-build.txt'
 $log = Join-Path $projectRoot 'LocalToolData\Update\player.log'
@@ -113,6 +135,10 @@ $reportText = ''
 if (Test-Path -LiteralPath $report) { $reportText = Get-Content -LiteralPath $report -Raw }
 $reportFresh = (Test-Path -LiteralPath $report) -and ((Get-Item -LiteralPath $report).LastWriteTime -ge $started.AddSeconds(-30))
 $built = $code -eq 0 -and $reportFresh -and $reportText -match 'player build: Succeeded' -and $reportText -match '(?m)^OK\s*$'
+if ($FullPlayer -and $built -and (Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Run script only build' -Quiet)) {
+    Write-Host 'Unity still did a scripts-only player. The packed scene may be the previous one.'
+    Write-Host 'Check the dates inside Builds\Windows\SidneyHarbor_Data.'
+}
 if (-not $built) {
     Write-Host ''
     Write-Host "Build failed (Unity exit $code)."
