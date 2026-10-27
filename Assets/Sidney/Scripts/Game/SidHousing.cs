@@ -54,6 +54,7 @@ namespace SidneyHarbor.Game
             var p = Plot(plotId);
             if (p == null || !p.frame || !p.arrive || p.types.Count == 0 || (!Neighborhood && p.neighborhoodOnly)) return PlotAvailability.Unavailable;
             if (Owned != null && Owned.plotId == plotId) return PlotAvailability.PlayerHome;
+            if (SidHouseSecurity.HasOtherHouse(plotId)) return PlotAvailability.ResidentHome;
             if (Neighborhood) foreach (var n in SidSave.State.neighbors) if (n.plotId == plotId) return PlotAvailability.ResidentHome;
             if (Neighborhood && SidSave.State.neighborhoodPopulated) return PlotAvailability.Unavailable;
             return PlotAvailability.Available;
@@ -144,6 +145,7 @@ namespace SidneyHarbor.Game
         public SidHouse Owned => SidSave.State != null && SidSave.State.houses != null && SidSave.State.houses.Count > 0 ? SidSave.State.houses[0] : null;
         /// <summary>Your house as it stands in town right now, or null.</summary>
         public House Mine { get { var o = Owned; return o != null && houses.TryGetValue(o.plotId ?? "", out var h) ? h : null; } }
+        public GameObject StandingRoot(string plotId) => houses.TryGetValue(plotId, out var h) ? h.root : null;
         /// <summary>Your house when it is your active home (where you respawn), or null.</summary>
         public House Active { get { var h = Mine; return h != null && SidSave.State.activeHome == h.plot.id ? h : null; } }
         /// <summary>Your house's door store, for map pins (null until it stands).</summary>
@@ -507,7 +509,11 @@ namespace SidneyHarbor.Game
             door.radius = 2.8f; door.target = plot.arrive; door.interior = true;     // the prompt shows from the foot of the porch steps
             door.available = () => !h.rising;
             h.door = door;
-            if (plot.exitDoor) { plot.exitDoor.target = h.outside; plot.exitDoor.interior = false; }
+            if (plot.exitDoor)
+            {
+                plot.exitDoor.target = h.outside; plot.exitDoor.interior = false;
+                plot.exitDoor.verb = "Exit house"; plot.exitDoor.label = ""; plot.exitDoor.key = "E";
+            }
             var st = h.root.AddComponent<SidStore>();
             st.id = "house"; st.label = "Your house"; st.kind = SidStore.Kind.Home; st.outside = h.outside; st.room = plot.room;
             h.store = st;

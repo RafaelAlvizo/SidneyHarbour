@@ -43,6 +43,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ opening
         public static void Open(string place = null)
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Closet, () => Open(place))) return;
             var pl = SidPlayer.I; var g = SidGame.I;
             if (!pl || !g || Current || !SidUI.RootRT) return;
             if (pl.Swimming || pl.InVehicle || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change clothes.", SidUI.Sea, 3); return; }
@@ -274,6 +275,7 @@ namespace SidneyHarbor.Game
 
         void Wear()
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Closet, Wear)) return;
             var pl = SidPlayer.I;
             if (closing || !pl || loading) return;                 // still trying it on: the next click keeps it
             string id = selected;

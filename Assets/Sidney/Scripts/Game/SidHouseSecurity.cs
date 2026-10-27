@@ -1,0 +1,407 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Door UI, persistence and client presentation of server decisions. Authority lives in
+    /// SidNetPlayerHouse; these local checks improve feedback but never grant a network action themselves.</summary>
+    public sealed class SidHouseSecurity : MonoBehaviour
+    {
+        sealed class Request { public Action<bool> done; public float until; }
+        static readonly Dictionary<string, SidSharedHouse> homes = new Dictionary<string, SidSharedHouse>();
+        static readonly Dictionary<int, Request> requests = new Dictionary<int, Request>();
+        static int serial, authorized;
+        static SidHouseSecurity instance;
+        static GameObject panel;
+        static string draftId;
+        static int draftRevision;
+        static SidHouse draft;
+        static readonly Dictionary<string, int> bagChanges = new Dictionary<string, int>();
+        static bool cancelDraft, committing, clearing;
+        static bool savePending;
+        static float saveAt, reconcileAt;
+        static SidHouseAction? currentAction;
+        public static event Action Changed;
+        public static IEnumerable<SidSharedHouse> Houses => homes.Values;
+        public static SidSharedHouse Own => SidNetPlayer.Local ? homes.Values.FirstOrDefault(h => h.client == SidNetPlayer.Local.OwnerClientId) : null;
+        public static bool IsOpen => panel;
+        public static bool Busy => committing || requests.Count > 0;
+        internal static string LastRefusal { get; private set; }
+        public static SidHousePolicy Policy => SidHousing.I?.Owned?.security;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Boot()
+        {
+            if (instance) return;
+            var go = new GameObject("House access"); DontDestroyOnLoad(go);
+            instance = go.AddComponent<SidHouseSecurity>();
+        }
+        void OnEnable() => SidFriends.Changed += FriendsChanged;
+        void OnDisable() => SidFriends.Changed -= FriendsChanged;
+        static void FriendsChanged() { if (SidNetPlayer.Local && Own != null) SidNetPlayer.Local.RefreshHouseFriends(); Changed?.Invoke(); }
+
+        void Update()
+        {
+            if (!SidOnline.InSession && homes.Count > 0) ClearSession();
+            if (SidOnline.InSession && SidGame.I && SidGame.I.Started && Time.unscaledTime >= reconcileAt)
+            {
+                reconcileAt = Time.unscaledTime + 1;
+                SidHouseSession.PendingOwn();
+                foreach (var h in homes.Values.ToArray()) if (SidHouseSession.Context(h.Id) == null) SidHouseSession.Apply(h);
+            }
+            if (savePending && Time.unscaledTime >= saveAt && draftId == null && SidGame.I && SidGame.I.Started)
+            { savePending = false; SidGame.I.SaveNow(false); }
+            if (currentAction.HasValue && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && SidPlayer.I && !SidPlayer.I.IsSeated) currentAction = null;
+            foreach (var id in requests.Where(p => Time.unscaledTime >= p.Value.until).Select(p => p.Key).ToArray())
+                Answer(id, false, "The server did not answer. Please try again.");
+        }
+
+        public static bool HasOtherHouse(string plot) => SidOnline.InSession && homes.Values.Any(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId));
+        public static SidSharedHouse Get(string id) => id != null && homes.TryGetValue(id, out var h) ? h : null;
+        public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I && ctx == SidHousing.I.HouseContext;
+        public static bool PromptVisible
+        {
+            get
+            {
+                var g = SidGame.I; var pl = SidPlayer.I; var ctx = SidHomes.Current;
+                if (!g || !g.CanUseGameplayInput || !pl || pl.IsSeated || pl.InVehicle || pl.RidingIn || !IsOwner(ctx)) return false;
+                var door = SidHousing.I.Mine?.plot.exitDoor;
+                return door && (pl.transform.position - door.transform.position).sqrMagnitude <= door.radius * door.radius;
+            }
+        }
+
+        public static SidInteractable ExitNear
+        {
+            get
+            {
+                var ctx = SidHomes.Current; var pl = SidPlayer.I;
+                if (ctx == null || !pl) return null;
+                var door = ctx.guest ? SidHouseSession.Exit(ctx.sharedId) : IsOwner(ctx) ? SidHousing.I.Mine?.plot.exitDoor : null;
+                return door && (pl.transform.position - door.transform.position).sqrMagnitude <= door.radius * door.radius ? door : null;
+            }
+        }
+
+        public static void Open()
+        {
+            if (!PromptVisible || panel || Policy == null) return;
+            var body = SidUI.Modal("House security", out panel, 1120, 940,
+                "Your home, your rules. Choose who can visit and what they can do.", SidWindows.CloseTop);
+            SidWindows.Track(panel); panel.AddComponent<SidHouseSecurityView>().Build(body);
+            SidAudio.Play("ui_open", .5f, true);
+        }
+
+        public static void ChangePolicy(SidHousePolicy policy)
+        {
+            if (Policy == null || !IsOwner(SidHomes.Current) || Busy) return;
+            policy.Normalize();
+            if (policy.allowed.Count > 256) { SidHUD.I?.Toast("Your welcome list is full. Remove someone before adding another player.", SidUI.Coral); return; }
+            if (SidOnline.InSession && Own != null)
+            {
+                if (!SidNetPlayer.Local || Own == null) { SidHUD.I?.Toast("Your house is still connecting. Please try again.", SidUI.Coral); return; }
+                SidNetPlayer.Local.ChangeHousePolicy(Ask(ok => Changed?.Invoke()), policy);
+            }
+            else
+            {
+                SidHousing.I.Owned.security = policy;
+                SidGame.I.SaveNow(false); Changed?.Invoke();
+            }
+        }
+
+        public static List<SidPlayerRef> PlayerList()
+        {
+            var people = new Dictionary<string, SidPlayerRef>();
+            foreach (var p in Policy?.allowed ?? new List<SidPlayerRef>()) if (p != null && !string.IsNullOrEmpty(p.id)) people[p.id] = new SidPlayerRef { id = p.id, name = p.name };
+            foreach (var p in SidFriends.Friends) people["account:" + p.uid] = new SidPlayerRef { id = "account:" + p.uid, name = p.name };
+            foreach (var p in SidNetPlayer.All) if (p && p.IsSpawned && !p.IsOwner && !string.IsNullOrEmpty(p.HouseIdentity)) people[p.HouseIdentity] = new SidPlayerRef { id = p.HouseIdentity, name = p.PlayerName };
+            return people.Values.OrderBy(p => p.name, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        internal static void Receive(string json)
+        {
+            var h = JsonUtility.FromJson<SidSharedHouse>(json);
+            if (h?.house == null) return;
+            if (homes.TryGetValue(h.Id, out var previous) && previous.revision >= h.revision) return;
+            homes[h.Id] = h;
+            if (draftId == h.Id)
+            {
+                if (!LocalAllowed(h, SidHouseAction.Decorate)) AbortDecor();
+            }
+            else SidHouseSession.Apply(h);
+            if (SidNetPlayer.Local && h.client == SidNetPlayer.Local.OwnerClientId && SidHousing.I?.Owned?.plotId == h.house.plotId)
+            {
+                SidHousing.I.Owned.security = h.house.security;
+                if (draftId != h.Id && previous != null && JsonUtility.ToJson(previous.house) != JsonUtility.ToJson(h.house))
+                {
+                    SidHome.RewardCozy(SidHousing.I.HouseContext);
+                    savePending = true; saveAt = Time.unscaledTime + .3f;
+                }
+            }
+            if (currentAction.HasValue && SidHomes.Current?.sharedId == h.Id && !LocalAllowed(h, currentAction.Value))
+            { CloseActivity(); SidHUD.I?.Toast("The owner changed this house's visitor permissions.", SidUI.Coral); }
+            Changed?.Invoke();
+        }
+
+        static bool LocalAllowed(SidSharedHouse h, SidHouseAction action)
+        {
+            var me = SidNetPlayer.Local;
+            return me && (h.client == me.OwnerClientId || h.house.security.Allows(h.owner, me.HouseIdentity,
+                h.friends.Contains(me.HouseIdentity), action));
+        }
+
+        internal static void Remove(string id)
+        {
+            SidHouseSession.Remove(id); homes.Remove(id); Changed?.Invoke();
+        }
+        public static void ClearSession()
+        {
+            if (clearing) return;
+            clearing = true;
+            try
+            {
+                if (savePending && SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
+                savePending = false;
+                AbortDecor();
+                foreach (var id in requests.Keys.ToArray()) Answer(id, false, "The online session ended.");
+                SidHouseSession.Clear(); homes.Clear(); currentAction = null;
+                if (panel) SidWindows.CloseTop();
+                Changed?.Invoke();
+            }
+            finally { clearing = false; }
+        }
+
+        internal static int Ask(Action<bool> done)
+        {
+            int id = ++serial;
+            requests[id] = new Request { done = done, until = Time.unscaledTime + 10 };
+            return id;
+        }
+        internal static void Answer(int id, bool ok, string why)
+        {
+            if (!requests.TryGetValue(id, out var r)) return;
+            requests.Remove(id);
+            if (!ok) LastRefusal = why;
+            if (!ok && !string.IsNullOrEmpty(why)) SidHUD.I?.Toast(why, SidUI.Coral, 5);
+            r.done?.Invoke(ok);
+        }
+
+        /// <summary>Returns true when this call has been handled asynchronously (or refused). Re-entry of the
+        /// approved continuation is scoped to this stack only, not a persistent client-side permission token.</summary>
+        public static bool Gate(SidHouseAction action, Action continuation, SidHomeContext home = null)
+        {
+            if (authorized > 0) return false;
+            home = home ?? SidHomes.Current;
+            if (home == null || !SidOnline.InSession) return false;
+            if (IsOwner(home) && string.IsNullOrEmpty(home.sharedId)) return false;
+            if (string.IsNullOrEmpty(home.sharedId) || !SidNetPlayer.Local || Get(home.sharedId) == null)
+            { SidHUD.I?.Toast("This house is still connecting. Please try again.", SidUI.Coral); return true; }
+            if (Busy) return true;
+            var id = home.sharedId;
+            SidNetPlayer.Local.RequestHouse(Ask(ok =>
+            {
+                if (!ok || SidHomes.Current != home) return;
+                currentAction = action;
+                authorized++;
+                try { continuation(); } finally { authorized--; }
+            }), id, action);
+            return true;
+        }
+
+        public static void Run(SidHouseAction action, Action continuation)
+        { if (!Gate(action, continuation)) continuation(); }
+
+        public static bool Intercept(SidInteractable t)
+        {
+            if (!t || authorized > 0 || !SidOnline.InSession) return false;
+            var ctx = SidHomes.Current;
+            if (t.kind == SidKind.Door)
+            {
+                if (SidHousing.I?.Mine?.door == t && Own == null) return false;
+                if (ctx != null && (t == SidHouseSession.Exit(ctx.sharedId) || IsOwner(ctx) && t == SidHousing.I.Mine.plot.exitDoor))
+                { currentAction = null; return false; }
+                string plot = t.id != null && t.id.StartsWith("online_house:") ? t.id.Substring("online_house:".Length)
+                    : SidHousing.I?.Mine?.door == t ? SidHousing.I.Owned.plotId : null;
+                if (plot == null) return false;
+                ChooseDoor(plot); return true;
+            }
+            if (ctx == null) return false;
+            var action = t.kind == SidKind.Wardrobe ? SidHouseAction.Closet : t.kind == SidKind.Sink ? SidHouseAction.Chores
+                : t.kind == SidKind.Decorate ? SidHouseAction.Decorate : SidHouseAction.Other;
+            return Gate(action, () => SidGame.I.Interact(t), ctx);
+        }
+
+        static void ChooseDoor(string plot)
+        {
+            var choices = homes.Values.Where(h => h.house.plotId == plot).OrderBy(h => h.name).ToArray();
+            if (choices.Length == 0) { SidHUD.I?.Toast("This house is still connecting. Please try again.", SidUI.Coral); return; }
+            if (choices.Length == 1) { Enter(choices[0]); return; }
+            var body = SidUI.Modal("Visit a home", out var chooser, 860, 540,
+                "These players have a home at this address. Choose who to visit.", SidWindows.CloseTop);
+            SidWindows.Track(chooser);
+            var col = SidUI.VStack(body, 14); col.Fill();
+            foreach (var h in choices)
+            {
+                var choice = h;
+                var b = SidUI.Button(col, h.name + (h == Own ? " (your home)" : "'s home"),
+                    () => { SidWindows.CloseTop(); Enter(choice); }, SidUI.Style.Secondary, 25, 0, 64);
+                b.GetComponentInChildren<UnityEngine.UI.Text>().supportRichText = false;
+            }
+        }
+
+        public static void Enter(SidSharedHouse h)
+        {
+            // An explicit chooser click closes its window in this frame. The hotkey frame guard must not
+            // discard that deliberate continuation; gameplay still has to be in Play mode.
+            if (h == null || Busy || !SidNetPlayer.Local || !SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) return;
+            SidGame.I.SetMode(SidGame.GameMode.Cutscene);
+            SidNetPlayer.Local.RequestHouse(Ask(ok =>
+            {
+                if (!SidGame.I || !SidGame.I.Started) return;
+                SidGame.I.SetMode(SidGame.GameMode.Play);
+                var ctx = SidHouseSession.Context(h.Id);
+                if (ok && ctx != null) SidGame.I.EnterSharedHouse(ctx.entrance);
+            }), h.Id, SidHouseAction.Enter);
+        }
+
+        static void CloseActivity()
+        {
+            currentAction = null;
+            if (SidMini.Active) SidMini.Active.Quit();
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Window) SidWindows.CloseAll();
+            if (SidPlayer.I && SidPlayer.I.IsSeated) SidPlayer.I.Stand();
+        }
+        public static void Evict(string why)
+        {
+            var ctx = SidHomes.Current;
+            if (ctx == null || string.IsNullOrEmpty(ctx.sharedId)) return;
+            var outside = ctx.outside;
+            AbortDecor(); CloseActivity();
+            if (SidGame.I && SidGame.I.Started) { SidGame.I.PlaceAt(outside); SidGame.I.SetMode(SidGame.GameMode.Play); }
+            SidHUD.I?.Toast(why, SidUI.Coral, 5);
+        }
+
+        internal static void EvictTo(string why, Vector3 position, float yaw)
+        {
+            AbortDecor(); CloseActivity();
+            if (SidGame.I && SidGame.I.Started)
+            { SidGame.I.PlaceAt(new SidSpawn { pos = position, yaw = yaw }); SidGame.I.SetMode(SidGame.GameMode.Play); }
+            SidHUD.I?.Toast(why, SidUI.Coral, 5);
+        }
+
+        internal static void DecorBegin(SidHomeContext ctx)
+        {
+            if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return;
+            var h = Get(ctx.sharedId); if (h == null) return;
+            draftId = h.Id; draftRevision = h.revision; draft = h.Copy().house;
+            bagChanges.Clear();
+            cancelDraft = false;
+        }
+
+        static void AbortDecor()
+        {
+            if (draftId == null) return;
+            cancelDraft = true;
+            if (SidDecor.Active) SidDecor.I.End(true);
+            else FinishDecor(false);
+        }
+        internal static bool DecorEnd(SidHomeContext ctx)
+        {
+            if (draftId == null || ctx.sharedId != draftId) return false;
+            if (cancelDraft || !SidOnline.InSession || !SidNetPlayer.Local) { FinishDecor(false); return true; }
+            var proposal = JsonUtility.FromJson<SidHouse>(JsonUtility.ToJson(draft));
+            proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint();
+            committing = true;
+            SidGame.I.SetMode(SidGame.GameMode.Cutscene);
+            SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal);
+            return true;
+        }
+        static void FinishDecor(bool ok)
+        {
+            var id = draftId; if (id == null) return;
+            draftId = null; committing = false;
+            if (!ok) foreach (var change in bagChanges) SidSave.State.Add(change.Key, -change.Value);
+            bagChanges.Clear();
+            var h = Get(id);
+            if (h != null) SidHouseSession.Apply(h);
+            else if (draft != null && SidHousing.I?.Owned?.plotId == draft.plotId)
+                SidHome.SyncShared(SidHousing.I.HouseContext, draft);
+            draft = null;
+            if (ok && h != null && IsOwner(SidHouseSession.Context(id))) SidHome.RewardCozy(SidHouseSession.Context(id));
+            if (SidGame.I && SidGame.I.Started)
+            {
+                if (SidGame.I.Mode == SidGame.GameMode.Cutscene) SidGame.I.SetMode(SidGame.GameMode.Play);
+                SidGame.I.SaveNow(false);
+            }
+        }
+
+        internal static bool IsDraft(SidHomeContext ctx) => ctx != null && draftId != null && ctx.sharedId == draftId;
+        internal static void BagChange(SidHomeContext ctx, string item, int count)
+        {
+            if (!IsDraft(ctx)) return;
+            bagChanges.TryGetValue(item, out var old); bagChanges[item] = old + count;
+        }
+        internal static string SaveJson(SidState state)
+        {
+            if (draftId == null) return JsonUtility.ToJson(state, true);
+            var copy = JsonUtility.FromJson<SidState>(JsonUtility.ToJson(state));
+            if (Own != null && Own.Id == draftId)
+            {
+                var original = copy.houses.FindIndex(h => h.plotId == Own.house.plotId);
+                if (original >= 0) copy.houses[original] = Own.Copy().house;
+            }
+            // Bags use the same transaction boundary as the house. Purchases made during decorating are retained.
+            foreach (var change in bagChanges) copy.Add(change.Key, -change.Value);
+            return JsonUtility.ToJson(copy, true);
+        }
+
+        /// <summary>Validate a complete decorating transaction on the host using the existing placement rules.
+        /// The trial is synchronous and rolled back before a rejection is sent; no invalid state is broadcast.</summary>
+        internal static string ValidateDecor(SidHomeContext ctx, SidHouse before, SidHouse after)
+        {
+            var old = before.items;
+            foreach (var p in after.items)
+                if (old.Any(o => o.uid == p.uid && o.item != p.item)) return "Furniture types cannot be replaced through a move.";
+            foreach (var role in old.Select(p => SidCatalog.Get(p.item)?.essential).Where(s => !string.IsNullOrEmpty(s)).Distinct())
+                if (!after.items.Any(p => SidCatalog.Get(p.item)?.essential == role)) return "The home's essential furniture must stay.";
+            bool color(Color c) => !float.IsNaN(c.r + c.g + c.b + c.a) && c.r >= 0 && c.r <= 1 && c.g >= 0 && c.g <= 1 && c.b >= 0 && c.b <= 1 && c.a == 1;
+            if (!color(after.wallTint) || !color(after.floorTint)) return "Choose a valid paint colour.";
+            string error = null;
+            bool active = ctx.room && ctx.room.gameObject.activeSelf;
+            try
+            {
+                // A visitor may decorate while the host is outdoors. Physics rules still need the room's colliders.
+                if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
+                SidHome.SyncShared(ctx, after);
+                foreach (var p in after.items)
+                {
+                    var previous = old.Find(o => o.uid == p.uid);
+                    if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
+                    var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
+                    if (!f) { error = "That furniture is unavailable."; break; }
+                    var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
+                    if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && SidDecorPlacement.IsOn(f, x));
+                    if (p.mount == "wall")
+                    {
+                        float best = float.MaxValue;
+                        for (int i = 0; i < ctx.layout.walls.Count; i++)
+                        {
+                            var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
+                            var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
+                            float dist = (point - w.a - d * t).sqrMagnitude;
+                            if (dist < best) { best = dist; pose.wall = i; }
+                        }
+                    }
+                    error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, null);
+                    if (error != null) break;
+                }
+            }
+            finally
+            {
+                try { SidHome.SyncShared(ctx, before); }
+                finally { if (ctx.room && !active) ctx.room.gameObject.SetActive(false); }
+            }
+            return error;
+        }
+    }
+}

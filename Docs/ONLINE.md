@@ -44,8 +44,11 @@ Design choices:
   who leaves stops counting, one who joins must sleep too, and the night is skipped only once (each bed counts for
   one day). At 2 am everyone passes out as in single player and the clock holds there until the last player has; if
   the session ends while you lie in bed, you simply sleep through on your own.
+* **Shared houses:** the host validates entry, owner settings and visitor permissions. House owners use
+  **F** near the inside door; **E** exits. Privacy and welcome lists persist with the house. Approved
+  furniture edits synchronize through the host. See [House security](HOUSE_SECURITY.md).
 * **Not synchronized yet (on purpose):** taxis (a riding player's avatar is hidden), NPCs, traffic,
-  houses/furniture, inventories and quests. Each player's NPCs and traffic run locally.
+  inventories and quests. Each player's NPCs and traffic run locally. Classic UDP houses remain local.
 
 ## Play (players)
 

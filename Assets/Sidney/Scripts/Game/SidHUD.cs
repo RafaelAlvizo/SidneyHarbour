@@ -15,7 +15,7 @@ namespace SidneyHarbor.Game
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
         Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
-        RectTransform promptKeyRT, carSettingsChip;
+        RectTransform promptKeyRT, carSettingsChip, houseSettingsChip;
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
@@ -107,6 +107,12 @@ namespace SidneyHarbor.Game
             carText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
             carText.resizeTextForBestFit = true; carText.resizeTextMinSize = 18; carText.resizeTextMaxSize = carText.fontSize;
             carSettingsChip.gameObject.SetActive(false);
+            houseSettingsChip = (RectTransform)Instantiate(carSettingsChip.gameObject, root, false).transform;
+            houseSettingsChip.name = "House settings chip";
+            houseSettingsChip.sizeDelta = new Vector2(410, 70);
+            houseSettingsChip.anchoredPosition = new Vector2(0, 235);
+            foreach (var text in houseSettingsChip.GetComponentsInChildren<Text>(true))
+                if (text.text == "Car settings") text.text = "Change house settings";
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -391,6 +397,8 @@ namespace SidneyHarbor.Game
             }
             // beside your own car: "F · Car settings", to the right of the E prompt (or in its place)
             bool carChip = SidCarSettings.PromptVisible;
+            bool houseChip = SidHouseSecurity.PromptVisible;
+            if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);
             if (carSettingsChip.gameObject.activeSelf != carChip) carSettingsChip.gameObject.SetActive(carChip);
             if (carChip) carSettingsChip.anchoredPosition = new Vector2(promptShown ? 260 + 16 + carSettingsChip.sizeDelta.x / 2 : 0, 150);
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";

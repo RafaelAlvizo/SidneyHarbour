@@ -72,11 +72,13 @@ namespace SidneyHarbor.Game
             playerName.OnValueChanged += NameChanged;
             inBedFor.OnValueChanged += BedChanged;
             SocialSpawned();
+            HouseSpawned();
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
 
         public override void OnNetworkDespawn()
         {
+            HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
             inBedFor.OnValueChanged -= BedChanged;
             SidPlayerIdentity.Leave(this); identity = null;
@@ -104,6 +106,7 @@ namespace SidneyHarbor.Game
         {
             if (!IsSpawned) return;
             if (IsOwner) Publish(); else Present();
+            HouseTick();
             var pl = IsOwner ? SidPlayer.I : null;
             identity?.Move(pl ? pl.transform.position : transform.position, pl ? pl.transform : transform,
                 pl ? pl.body : body, Current.Has(Active), Current.Has(Hidden), Current.Has(Interior));
@@ -130,6 +133,7 @@ namespace SidneyHarbor.Game
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
             PublishCar(active);
             PublishBed(active);
+            PublishHouse();
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
             var an = active && pl.body ? pl.body.animator : null;

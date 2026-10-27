@@ -222,7 +222,8 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ interaction
         public void Interact(SidInteractable t)
         {
-            if (Mode != GameMode.Play) return;
+            if (Mode != GameMode.Play || !t) return;
+            if (SidHouseSecurity.Intercept(t)) return;
             var s = SidSave.State; var w = SidWorld.I;
             if (Handlers.TryGetValue(t.kind, out var handler)) { handler(t); return; }
             switch (t.kind)
@@ -246,7 +247,7 @@ namespace SidneyHarbor.Game
                     break;
                 }
                 case SidKind.Bed: SidWindows.Confirm("Go to bed?", (s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.")
-                    + (SidOnline.InSession ? "\nThe night ends once everyone in town is asleep." : ""), "Sleep", () => StartCoroutine(SleepRoutine(false))); break;
+                    + (SidOnline.InSession ? "\nThe night ends once everyone in town is asleep." : ""), "Sleep", () => SidHouseSecurity.Run(SidHouseAction.Other, () => StartCoroutine(SleepRoutine(false)))); break;
                 case SidKind.Sewing: SidQuilt.Open(); break;
                 case SidKind.Sink: SidDishes.Open(); break;
                 case SidKind.Kitchen: SidWindows.Kitchen(); break;
@@ -271,17 +272,26 @@ namespace SidneyHarbor.Game
         /// <summary>Walk through a door into a room (shop, lobby) or out again, or ride the lift to a roof garden.</summary>
         IEnumerator GoThrough(SidInteractable door)
         {
+            var to = door.target;
+            if (!to) yield break;
+            yield return GoToHouse(new SidSpawn { pos = to.position, yaw = to.eulerAngles.y, room = SidRoom.Of(to), interior = door.interior });
+        }
+
+        public void EnterSharedHouse(SidSpawn entrance) => StartCoroutine(GoToHouse(entrance));
+
+        IEnumerator GoToHouse(SidSpawn at)
+        {
             SetMode(GameMode.Cutscene);
             if (player.IsSeated) player.Stand();
             SidAudio.Play("pop", 0.35f, true);
             yield return SidHUD.I.Fade(1, 0.3f);
-            var to = door.target;
-            var room = SidRoom.Of(to);
-            player.Teleport(to.position, to.eulerAngles.y);     // leaves (unloads) the room you were in, even if it is this one
+            var room = at.room;
+            player.Teleport(at.pos, at.yaw);     // leaves (unloads) the room you were in, even if it is this one
             if (room) room.Load();                          // rooms are only loaded while you're in them
             SidRoom.Current = room;
-            player.InInterior = door.interior;
-            if (SidCamera.I) { SidCamera.I.yaw = to.eulerAngles.y; SidCamera.I.pitch = door.interior ? 22 : 12; SidCamera.I.Snap(); }
+            player.InInterior = at.interior;
+            if (!at.interior) SidNetPlayer.Local?.LeaveHouse();
+            if (SidCamera.I) { SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = at.interior ? 22 : 12; SidCamera.I.Snap(); }
             yield return new WaitForSecondsRealtime(0.15f);
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 0.45f);
