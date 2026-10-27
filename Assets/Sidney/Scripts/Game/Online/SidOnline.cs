@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
         public const ushort DefaultPort = 7777;
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.</summary>
-        public const string Protocol = "SidneyOnline/3";      // 2: shared cars, seats and car security; 3: sleeping together
+        public const string Protocol = "SidneyOnline/4";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together
         public enum Link { None, Relay, Direct }
 
         public static Link Kind => I ? I.kind : Link.None;
@@ -46,7 +46,6 @@ namespace SidneyHarbor.Game
         NetworkManager net; UnityTransport transport; ISession session;
         Link kind; string code; bool busy, hosting, arrivalPending; float arrivalDeadline;
         GameObject lobby, badge; Text statusLabel, badgeText; string status = "";
-        static readonly List<string> chatLog = new List<string>();
         static Mutex profileLock;
 
         static SidOnline Ensure()
@@ -123,6 +122,15 @@ namespace SidneyHarbor.Game
             I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, SidUI.Sea);
             I.statusLabel.rectTransform.Size(0, 58);
             SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
+        }
+
+        /// <summary>Join a friend's online town by its session code (the Join button in the friends list).</summary>
+        public static void JoinByCode(string code)
+        {
+            Ensure();
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            SidHUD.I?.Toast("Joining your friend's town...", SidUI.Sea, 3);
+            I.JoinRelay(code);
         }
 
         static InputField Field(Transform parent, string hint, float width)
@@ -206,6 +214,7 @@ namespace SidneyHarbor.Game
             if (s != null) _ = LeaveQuietly(s);
             HideBadge();
             Log("session ended: " + reason);
+            SidChat.Note(wasHost ? "Your online session closed." : "The online session ended.");
             // our own reasons (a full town, another version) read well; Netcode's generic ones ("[Disconnect Event]...") don't
             bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[");
             string why = plain ? reason : wasHost ? "the session closed" : "the host left or the connection dropped";
@@ -226,6 +235,7 @@ namespace SidneyHarbor.Game
             me.session = null; me.kind = Link.None; me.code = null; me.arrivalPending = false;
             me.HideBadge();
             Log("leaving the session");
+            SidChat.Note("You left the online session.");
             if (s != null) _ = LeaveQuietly(s);              // Multiplayer Services shuts Netcode down itself
             else if (me.net && me.net.IsListening) me.net.Shutdown();
             SidHUD.I?.Toast("You left the online session.", SidUI.Sea, 3);
@@ -302,13 +312,44 @@ namespace SidneyHarbor.Game
                 await SignIn();
                 Prepare();
                 Say("Knocking on the door of session " + c + "…");
-                var s = await MultiplayerService.Instance.JoinSessionByCodeAsync(c);
+                ISession s = null;
+                for (int attempt = 0; s == null; attempt++)
+                {
+                    try { s = await MultiplayerService.Instance.JoinSessionByCodeAsync(c); }
+                    catch (SessionException e) when (e.Error == SessionError.SessionConflict && attempt < 6)
+                    {
+                        // our last visit (a crash or a dropped connection) is still on the member list until the host
+                        // notices it is gone and clears it (see Dropped): wait a moment and knock again
+                        Log("join: " + e.Message + " (attempt " + (attempt + 1) + ")");
+                        Say("Your last visit to this town is still being closed. Trying again…");
+                        await Task.Delay(5000);
+                        if (!busy) return;
+                    }
+                }
                 if (!net.IsConnectedClient) { var why = net.DisconnectReason; await LeaveQuietly(s); throw new Exception(string.IsNullOrEmpty(why) ? "the host didn't answer" : why); }
                 Attach(s);
                 Began(false);
             }
             catch (Exception e) { Failed("Couldn't join " + c, e); }
             finally { busy = false; }
+        }
+
+        /// <summary>This player's Unity Services id while signed in to them (Relay sessions), otherwise "".</summary>
+        internal static string ServicesId => UnityServices.State == ServicesInitializationState.Initialized && AuthenticationService.Instance.IsSignedIn ? AuthenticationService.Instance.PlayerId ?? "" : "";
+
+        /// <summary>Host: a player's game dropped out of the Relay session (crashed, lost its connection).  Take them
+        /// off the session's member list now, so their place is free and they can come back with the code; until then the
+        /// session refuses them as "already a member".  A player who left properly is already off the list.</summary>
+        internal static void Dropped(string servicesId)
+        {
+            var s = I ? I.session : null;
+            if (s == null || !s.IsHost || string.IsNullOrEmpty(servicesId) || !s.Players.Any(p => p.Id == servicesId)) return;
+            _ = RemoveQuietly(s, servicesId);
+        }
+        static async Task RemoveQuietly(ISession s, string playerId)
+        {
+            try { await s.AsHost().RemovePlayerAsync(playerId); Log("took dropped player " + playerId + " off the session"); }
+            catch (Exception e) { Log("couldn't take " + playerId + " off the session: " + e.Message); }
         }
 
         void Attach(ISession s)
@@ -388,6 +429,7 @@ namespace SidneyHarbor.Game
             Debug.LogWarning("SidOnline: " + what + ": " + e);
             var msg = e is AggregateException a && a.InnerException != null ? a.InnerException.Message : e.Message;
             Say(what + ": " + msg);
+            if (!lobby) SidHUD.I?.Toast(what + ": " + msg, SidUI.Coral, 6);      // started from the friends list
             if (!InSession) HideBadge();
         }
 
@@ -406,6 +448,7 @@ namespace SidneyHarbor.Game
                 if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook());
             }
             ShowBadge();
+            SidChat.Note(asHost ? "You opened your town. Press T to chat; hold V to talk to players nearby." : "You joined an online town. Press T to chat; hold V to talk to players nearby.");
             if (asHost) StartCoroutine(HostWelcome());
         }
 
@@ -482,37 +525,7 @@ namespace SidneyHarbor.Game
         void HideBadge() { if (badge) Destroy(badge); badge = null; badgeText = null; }
 
         // ------------------------------------------------------------ chat (T)
-        public static void OpenChat()
-        {
-            if (!InSession || !SidNetPlayer.Local) return;
-            GameObject root = null;
-            var body = SidUI.Modal("Chat", out root, 900, 560, Code, SidWindows.CloseTop);
-            SidGame.I.SetMode(SidGame.GameMode.Window);
-            SidWindows.Track(root);
-            var log = SidUI.Label(body, string.Join("\n", chatLog.Skip(Mathf.Max(0, chatLog.Count - 8))), 24, SidUI.Body, SidUI.InkSoft, TextAnchor.LowerLeft);
-            ((RectTransform)log.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 90), Vector2.zero);
-            var field = SidUI.Panel(body, Color.white, SidUI.Round, "Input"); ((RectTransform)field.transform).Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 64));
-            var input = field.gameObject.AddComponent<InputField>();
-            var it = SidUI.Label(field.transform, "", 26, SidUI.Bold, SidUI.Ink); ((RectTransform)it.transform).Fill(14);
-            input.textComponent = it; input.characterLimit = 140;
-            input.onEndEdit.AddListener(txt =>
-            {
-                if (string.IsNullOrWhiteSpace(txt) || !SidNetPlayer.Local) return;
-                SidNetPlayer.Local.SendChat(txt);
-                chatLog.Add(SidSave.Settings.playerName + ": " + txt.Trim());
-                if (SidPlayer.I) SidHUD.I?.Bark(SidPlayer.I.transform, txt, 6);
-                SidWindows.CloseTop();
-            });
-            input.ActivateInputField();
-        }
-
-        public static void OnChat(SidNetPlayer from, string text)
-        {
-            if (!from || string.IsNullOrWhiteSpace(text)) return;
-            chatLog.Add(from.PlayerName + ": " + text);
-            if (from.Avatar) SidHUD.I?.Bark(from.transform, text, 6);
-            SidAudio.Play("chat", 0.4f, true);
-            Log("chat from " + from.PlayerName + ": " + text);
-        }
+        /// <summary>The chat box (SidChat); the T key reaches it through SidNet.OpenChat.</summary>
+        public static void OpenChat() => SidChat.Open();
     }
 }

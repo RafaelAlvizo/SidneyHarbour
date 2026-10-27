@@ -19,7 +19,7 @@ namespace SidneyHarbor.Game
         internal static readonly (SidCarAccess access, string name, string about)[] Options =
         {
             (SidCarAccess.Everyone, "Everyone", "Any player in your town can take the wheel."),
-            (SidCarAccess.Friends, "Friends only", "Only players on your friends list can drive. Mark your friends below."),
+            (SidCarAccess.Friends, "Friends only", "Only your friends can drive: your account friends, and anyone you mark below."),
             (SidCarAccess.Selected, "Selected players", "Only the players you pick can drive. They stay allowed next time they visit."),
             (SidCarAccess.OwnerOnly, "Owner only", "Nobody but you can drive your car."),
         };

@@ -214,6 +214,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
                 else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
+                else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.Tab)) SidPhone.Close();
         }

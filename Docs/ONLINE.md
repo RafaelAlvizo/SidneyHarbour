@@ -5,7 +5,7 @@ Sidney Harbour can now host **2–3 players in the same town** using **Unity Net
 
 Everyone keeps their own character, camera, controls and save. Each player sees the others walking, jogging,
 swimming, sitting, dancing, waving and jumping in real time. They also share the host's time of day and weather,
-plus a text chat (**T**).
+plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): see `Docs/SOCIAL.md`.
 
 ## How it works
 
@@ -127,7 +127,7 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/3` (sleeping together): older builds can't join a newer host (and the reverse).
+* The protocol is now `SidneyOnline/4` (host-checked chat, proximity voice, account ids; sleeping together): older builds can't join a newer host (and the reverse).
 * NPCs, traffic, shops, quests, houses and furniture are each player's own (their own save). A friend's house only
   exists in their world.
 * All players start as Alex unless they picked another outfit in the wardrobe. A name appears over a friend when they
@@ -147,4 +147,4 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
    coins and the house plot, never positions every frame.
 4. Host migration (`WithHostMigration`) or a dedicated server (Unity Multiplay / a headless build) so the town
    doesn't end when the host leaves.
-5. Voice chat (Unity Vivox), player name tags, friends list / invites, minimap markers for friends.
+5. ~~Voice chat, friends list / invites~~: done on branch `social-features-v1` (`Docs/SOCIAL.md`; voice runs over Netcode, not Vivox). Minimap markers for friends.

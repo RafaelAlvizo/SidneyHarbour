@@ -212,6 +212,18 @@ namespace SidneyHarbor.Game
             SaveStored(); Raise();
         }
 
+        /// <summary>For other systems' requests (friends, presence): a valid ID token, renewed when it is about to run
+        /// out.  done(token, null), or done(null, why) when signed out, offline or the session has ended.</summary>
+        public static IEnumerator Token(Action<string, string> done)
+        {
+            if (!I || Automated || !SignedIn || string.IsNullOrEmpty(stored.uid)) { done(null, "Sign in with an account first."); yield break; }
+            if (Offline) { done(null, SidFirebase.Friendly(new SidFirebase.Reply { error = "NETWORK" })); yield break; }
+            var op = new Op();
+            yield return I.Fresh(op);
+            if (op.changed) Raise();
+            done(op.error == null ? idToken : null, op.error);
+        }
+
         /// <summary>Copy the save's numbers into the profile and send them (at most once a minute unless forced).</summary>
         public static void SyncStats(bool force = false)
         {
@@ -398,6 +410,9 @@ namespace SidneyHarbor.Game
             yield return Reauth(op, password);
             if (op.error != null) yield break;
             string uid = stored.uid, key = stored.profile.nametagKey, nametag = stored.profile.nametag;
+            // friends, requests, blocks and presence first, on their own: an older rules file must not stop the deletion
+            var social = SidFriends.CleanupPatch(uid);
+            if (social.Count > 0) yield return SidFirebase.Db("PATCH", "", idToken, social, x => { if (!x.Ok) Debug.LogWarning("account: friends not cleaned up (" + x.error + ")"); });
             var patch = new D { { "users/" + uid, null } };
             if (!string.IsNullOrEmpty(key)) patch["nametags/" + key] = null;
             SidFirebase.Reply r = null;

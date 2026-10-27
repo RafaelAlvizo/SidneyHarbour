@@ -214,6 +214,8 @@ namespace SidneyHarbor.Game
             SidUI.New("Gap", left).Size(0, 4);
             SidUI.Button(left, "Edit my motto", EditMotto, SidUI.Style.Secondary, 22, 0, 56);
             SidUI.Button(left, "Change nametag", ChangeNametag, SidUI.Style.Secondary, 22, 0, 56);
+            int requests = SidFriends.RequestCount;
+            SidUI.Button(left, "Friends" + (requests > 0 ? " · " + requests + (requests == 1 ? " request" : " requests") : ""), () => SidPeople.Open(requests > 0 ? "requests" : "friends"), SidUI.Style.Secondary, 22, 0, 56).name = "Button Friends";
 
             // ---- life in Sidney
             var right = SidUI.VStack(cols, 12); right.Flex(1, 1); right.GetComponent<LayoutElement>().preferredWidth = 0;

@@ -38,6 +38,15 @@ namespace SidneyHarbor.Game
     [Serializable] public class SidPlayerRef { public string id = "", name = ""; }
     /// <summary>Who may drive your car online.  Anyone may still ride along as a passenger.</summary>
     public enum SidCarAccess { Everyone, Friends, Selected, OwnerOnly }
+    /// <summary>What you have turned down for one other player (SidSocial): their voice, their chat lines, how loud
+    /// they are, or blocked altogether.  Remembered by their account id (or their player id without an account).</summary>
+    [Serializable] public class SidSocialMute
+    {
+        public string id = "", name = "";
+        public bool voice, chat, blocked;
+        public float volume = 1f;           // 0..2
+        public bool Default => !voice && !chat && !blocked && Mathf.Abs(volume - 1f) < 0.01f;
+    }
 
     [Serializable]
     public class SidSettings
@@ -53,6 +62,15 @@ namespace SidneyHarbor.Game
         // ---- online (additive) ----
         public string playerId = "";      // this copy's player id, made on first use: how friends and car permissions recognise you
         public List<SidPlayerRef> playerFriends = new List<SidPlayerRef>();   // online friends (the "Friends only" car setting)
+        // ---- social: chat and proximity voice (additive; the voice chat volume is `voice` above) ----
+        public bool voiceOn = true;       // take part in voice chat during online sessions
+        public bool openMic;              // false: push-to-talk (hold V); true: talk whenever the mic hears you
+        public bool micMuted;             // N: your microphone is off for everyone
+        public float micGain = 1f;        // 0..2
+        public float micSensitivity = 0.5f;   // open mic: 0 = only loud speech opens it .. 1 = whispers do
+        public string micDevice = "";     // "" = the system's default microphone
+        public float voiceRange = 24f;    // when you host: how far voices carry (m)
+        public List<SidSocialMute> socialMutes = new List<SidSocialMute>();
 
         /// <summary>This copy's player id, made and saved the first time it is needed.</summary>
         public string PlayerId
@@ -258,6 +276,10 @@ namespace SidneyHarbor.Game
             catch (Exception e) { Debug.LogWarning("settings: " + e.Message); Settings = new SidSettings(); }
             if (Settings.playerFriends == null) Settings.playerFriends = new List<SidPlayerRef>();
             Settings.playerFriends.RemoveAll(f => f == null || string.IsNullOrEmpty(f.id));
+            if (Settings.socialMutes == null) Settings.socialMutes = new List<SidSocialMute>();
+            Settings.socialMutes.RemoveAll(m => m == null || string.IsNullOrEmpty(m.id));
+            if (Settings.micDevice == null) Settings.micDevice = "";
+            Settings.voiceRange = Mathf.Clamp(Settings.voiceRange <= 0 ? 24f : Settings.voiceRange, SidVoice.MinRange, SidVoice.MaxRange);
         }
         public static void SaveSettings()
         {

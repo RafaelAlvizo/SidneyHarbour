@@ -118,7 +118,9 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | In the sea · playing together | |
 | --- | --- |
 | W A S D / Space | Swim / climb out at a ledge |
-| T / V (hold) | Chat / voice chat with visiting friends |
+| T | Chat with everyone in town |
+| V (hold) · N | Talk to players near you · mute your microphone |
+| P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |
 | E (friend's car) | Drive it if they let you, or ride along as a passenger |
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.

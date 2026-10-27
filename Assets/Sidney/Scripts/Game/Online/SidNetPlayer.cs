@@ -11,8 +11,8 @@ namespace SidneyHarbor.Game
     /// copy never shows a body: it follows the local SidPlayer, whose controller, camera and save stay exactly as in
     /// single player, and publishes where it is (owner-authoritative NetworkTransform) and what it is doing (Pose).
     /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.
-    /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; sleeping through the night together in
-    /// SidNetPlayerSleep.cs.</summary>
+    /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; chat, voice and account ids in SidNetPlayerSocial.cs;
+    /// sleeping through the night together in SidNetPlayerSleep.cs.</summary>
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public partial class SidNetPlayer : NetworkBehaviour
     {
@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
         NetworkTransform netTransform;
         SidPlayerIdentity.Player identity;
         // owner
-        bool published, wasGesture; float clockTimer;
+        bool published, wasGesture; float clockTimer, socialTimer;
         // everyone else
         SidCharacter body; string bodyModel; uint lastFlags; float lastSeatTop; bool shown, announced;
         Transform carSeat;                     // the car seat the avatar sits in (null: walking about)
@@ -71,6 +71,7 @@ namespace SidneyHarbor.Game
             identity = SidPlayerIdentity.Join(this, IsOwner, PlayerName);
             playerName.OnValueChanged += NameChanged;
             inBedFor.OnValueChanged += BedChanged;
+            SocialSpawned();
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
 
@@ -84,11 +85,12 @@ namespace SidneyHarbor.Game
             // a friend leaving while we stay online; when our own session ends SidOnline says so once instead
             bool ending = !NetworkManager || NetworkManager.ShutdownInProgress || !NetworkManager.IsListening;
             if (!IsOwner && announced && !ending) { SidHUD.I?.Toast(PlayerName + " has gone home", SidUI.Sea); }
+            SocialDespawned(ending);
             SidOnline.Log("despawned player " + OwnerClientId + (ending ? " (session ending)" : ""));
             DropAvatar();
         }
 
-        public override void OnDestroy() { SidPlayerIdentity.Leave(this); All.Remove(this); if (Local == this) Local = null; DropAvatar(); base.OnDestroy(); }
+        public override void OnDestroy() { SidPlayerIdentity.Leave(this); All.Remove(this); if (Local == this) Local = null; DropAvatar(); if (Speaker) Destroy(Speaker.gameObject); base.OnDestroy(); }
         void NameChanged(FixedString64Bytes before, FixedString64Bytes after) => SidPlayerIdentity.Rename(identity, after.ToString());
 
         static FixedString64Bytes Fixed(string s)
@@ -105,6 +107,7 @@ namespace SidneyHarbor.Game
             var pl = IsOwner ? SidPlayer.I : null;
             identity?.Move(pl ? pl.transform.position : transform.position, pl ? pl.transform : transform,
                 pl ? pl.body : body, Current.Has(Active), Current.Has(Hidden), Current.Has(Interior));
+            if (identity != null) identity.Voice = VoiceBadgeNow();
         }
 
         // ------------------------------------------------------------ owner: mirror the local player
@@ -127,6 +130,7 @@ namespace SidneyHarbor.Game
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
             PublishCar(active);
             PublishBed(active);
+            if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
             var an = active && pl.body ? pl.body.animator : null;
             bool gesture = an && an.isActiveAndEnabled && (an.GetCurrentAnimatorStateInfo(0).IsTag("Gesture") || (an.IsInTransition(0) && an.GetNextAnimatorStateInfo(0).IsTag("Gesture")));
@@ -181,17 +185,6 @@ namespace SidneyHarbor.Game
         [Rpc(SendTo.NotOwner)]
         void GestureRpc(byte action) { if (body && body.isActiveAndEnabled && action > 0) body.Do((SidCharacter.Action)action); }
 
-        /// <summary>Say something to everyone in the session (the T chat window).</summary>
-        public void SendChat(string text)
-        {
-            if (!IsOwner || string.IsNullOrWhiteSpace(text)) return;
-            text = text.Trim(); if (text.Length > 140) text = text.Substring(0, 140);
-            while (System.Text.Encoding.UTF8.GetByteCount(text) > FixedString512Bytes.UTF8MaxLengthInBytes) text = text.Substring(0, text.Length - 1);
-            ChatRpc(new FixedString512Bytes(text));
-        }
-        [Rpc(SendTo.NotMe)]
-        void ChatRpc(FixedString512Bytes text) => SidOnline.OnChat(this, text.ToString());
-
         // ------------------------------------------------------------ everyone else: the avatar
         void Present()
         {
@@ -201,6 +194,7 @@ namespace SidneyHarbor.Game
             {
                 announced = true;
                 SidHUD.I?.Toast(PlayerName + " has come to visit!", SidUI.Coral, 5);
+                SidChat.Arrived(this);
                 SidAudio.Play("bell", 0.6f);
             }
             if (active && (!body || bodyModel != ModelId)) SpawnAvatar(ModelId);
