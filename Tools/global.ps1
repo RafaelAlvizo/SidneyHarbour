@@ -307,7 +307,7 @@ function Show-UnityOpenHelp($Lock) {
         'Unity has this project open (Unity.exe is running and Temp\UnityLockfile exists).',
         'Global did not close it. Unsaved editor work is still in Unity.',
         '',
-        'Manual option 2 closes Unity the same way as close unity.cmd.',
+        'Manual option 2 closes Unity.',
         'Use it only when you can lose unsaved editor changes, then run this step again.',
         "Lock file: $($Lock.LockPath)"
     )
@@ -441,7 +441,7 @@ function Invoke-TeamUpdate([string]$UnityPath) {
         Write-Host '  Tools\update.ps1 is missing, so Global cannot update.' -ForegroundColor Red
         return 1
     }
-    Write-Host '  Running Tools\update.ps1 (the same updater as Update.cmd).'
+    Write-Host '  Running Tools\update.ps1.'
     Write-Host '  It may check out SidneyHarbourMain and fast-forward.'
     Write-Host '  It will not merge, rebase, reset, or stash.'
     Write-Host '  If a rebuild runs, Library\PlayerDataCache is deleted first.'
@@ -465,7 +465,7 @@ function Show-UpdateFailedHelp {
         '  - Unity failed the player build. See LocalToolData\Update\player.log.',
         '  - Unity still has this project open.',
         '',
-        'Update.cmd may already have switched the branch to SidneyHarbourMain',
+        'The updater may already have switched the branch to SidneyHarbourMain',
         'before a later step failed. Global will not switch the branch back.',
         'The local exe, if one already existed, is still the previous build',
         'until a build prints that it succeeded.'
@@ -474,7 +474,7 @@ function Show-UpdateFailedHelp {
 
 function Invoke-UpdateAction {
     Write-Head 'UPDATE SIDNEYHARBOURMAIN'
-    Write-Host '  Same work as Update.cmd. This step does not open the game.'
+    Write-Host '  Fast-forward SidneyHarbourMain. This step does not open the game.'
     Write-Host '  A rebuild, when one is needed, stays in this folder''s Builds\Windows.'
     $unity = Resolve-UnityEditor
     Show-UnityChoice $unity
@@ -784,7 +784,7 @@ function Invoke-Automatic {
     Write-Head 'AUTOMATIC'
     Write-Host '  1. Find Unity and make sure this project is not open in the editor.'
     Write-Host '  2. Read git. Stop if an update would need a repair.'
-    Write-Host '  3. Run Update.cmd''s updater. Rebuild locally only when the game is behind.'
+    Write-Host '  3. Fast-forward SidneyHarbourMain. Rebuild locally only when the game is behind.'
     Write-Host '  4. If that finishes, open this folder''s SidneyHarbor.exe.'
     Write-Host ''
 

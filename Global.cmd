@@ -9,7 +9,7 @@ REM   Tools\global.ps1   the actions behind each number.
 REM   global fix.txt     prompt for Codex when Unity's path differs on a PC.
 REM   global.local.txt   optional UNITY_PATH= for this PC only. Git ignores *.local.txt.
 REM
-REM Automatic runs the checks, then Update.cmd's updater, then the local game.
+REM Automatic checks this PC, fast-forwards SidneyHarbourMain, rebuilds locally, then plays.
 REM Manual is one number at a time.
 REM Git is reported. It is not repaired: no stash, reset, merge, rebase, or discard.
 REM New Windows builds stay in this folder's Builds\Windows.
@@ -96,11 +96,11 @@ echo          Branch, uncommitted files, whether Unity is open, and the local ex
 echo          Read only. Nothing is pulled, built, or closed.
 echo.
 echo %ESC%[96m    2%ESC%[0m   Close Unity
-echo          Force-closes the editor and Hub, same programs as close unity.cmd.
+echo          Force-closes the editor, Hub, crash handler, shader compiler, and licensing client.
 echo          Asks again first. Unsaved editor work is lost. Git files stay.
 echo.
 echo %ESC%[96m    3%ESC%[0m   Update main
-echo          Fast-forward SidneyHarbourMain, like Update.cmd. No merge or discard.
+echo          Fast-forward SidneyHarbourMain. No merge or discard.
 echo          Rebuilds Builds\Windows here when the exe is older than the commit,
 echo          after deleting Library\PlayerDataCache so the town is repacked.
 echo.

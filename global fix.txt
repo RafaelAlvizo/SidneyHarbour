@@ -32,7 +32,7 @@ Fix the path like this:
      Example:
          UNITY_PATH=C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
      *.local.txt is already gitignored. Do not commit global.local.txt.
-     Do not put that personal path into Global.cmd, Tools\global.ps1, Update.cmd,
+     Do not put that personal path into Global.cmd, Tools\global.ps1,
      Open in Unity.cmd, or any other tracked file, unless the shared relative
      toolchain path is wrong for the whole team AND the user explicitly asked
      to change the shared default.
@@ -49,7 +49,8 @@ Leave the new build local:
     on this machine, inside this clone.
   - Do not copy, move, upload, or publish that build to a shared folder, a
     network drive, a zip for the team, another clone, or a teammate's Builds folder.
-  - Do not git add Builds/, Play.cmd, Branch.cmd, Tools\branch.ps1, or global.local.txt.
+  - Do not git add Builds/, Branch.cmd, Tools\branch.ps1, or global.local.txt.
+  - Do not recreate Update.cmd, Play.cmd, or close unity.cmd. Global.cmd is the launcher.
   - Play must launch the exe in THIS folder, not a build found somewhere else.
   - After a build, Reports\Sidney\player-build.txt may show as a git change.
     Leave that file alone unless the user asks. Do not revert it just to tidy git.

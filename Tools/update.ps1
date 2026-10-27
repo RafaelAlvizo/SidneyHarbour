@@ -20,7 +20,7 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 if ($dirty.Count -gt 0) {
     Write-Host 'Uncommitted changes:'
     $dirty | ForEach-Object { Write-Host "  $_" }
-    Stop-Update 'Commit or set aside those changes, then run Update.cmd again.'
+    Stop-Update 'Commit or set aside those changes, then run Global.cmd again.'
 }
 
 if (-not $UnityPath) {
@@ -38,7 +38,7 @@ Install Unity 6000.6.4f1 there, or run:
 $lock = Join-Path $projectRoot 'Temp\UnityLockfile'
 if (Test-Path -LiteralPath $lock) {
     if (Get-Process -Name Unity -ErrorAction SilentlyContinue) {
-        Stop-Update 'A Unity editor is running and this project has a lock file. Close Unity, then run Update.cmd again.'
+        Stop-Update 'A Unity editor is running and this project has a lock file. Close Unity from Global.cmd, then run Global.cmd again.'
     }
     $lockHandle = $null
     try {
@@ -66,30 +66,11 @@ $before = (git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 git pull --ff-only origin $Branch
 if ($LASTEXITCODE -ne 0) {
-    Stop-Update "Could not fast-forward $Branch. Local commits and origin have diverged. Push or set those commits aside, then run Update.cmd again."
+    Stop-Update "Could not fast-forward $Branch. Local commits and origin have diverged. Push or set those commits aside, then run Global.cmd again."
 }
 $after = (git rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 Write-Host "SidneyHarbourMain is $after"
-
-$play = Join-Path $projectRoot 'Play.cmd'
-if (-not (Test-Path -LiteralPath $play)) {
-    @'
-@echo off
-cd /d "%~dp0"
-if exist "Builds\Windows\SidneyHarbor.exe" (
-    if not exist "LocalToolData\PlayerTemp" mkdir "LocalToolData\PlayerTemp"
-    if not exist "LocalToolData\PlayerLogs" mkdir "LocalToolData\PlayerLogs"
-    set "TEMP=%~dp0LocalToolData\PlayerTemp"
-    set "TMP=%~dp0LocalToolData\PlayerTemp"
-    start "" "Builds\Windows\SidneyHarbor.exe" -logFile "%~dp0LocalToolData\PlayerLogs\player.log" -crash-report-folder "%~dp0LocalToolData\PlayerLogs"
-) else (
-    echo The Windows build has not been generated. Double-click Update.cmd first.
-    pause
-)
-'@ | Set-Content -LiteralPath $play -Encoding ascii
-    Write-Host 'Created Play.cmd'
-}
 
 $exe = Join-Path $projectRoot 'Builds\Windows\SidneyHarbor.exe'
 $needsBuild = $true
@@ -99,7 +80,7 @@ if ($before -eq $after -and (Test-Path -LiteralPath $exe)) {
     if ($exeTime -ge $commitTime) { $needsBuild = $false }
 }
 if (-not $needsBuild) {
-    Write-Host 'Already up to date. Play.cmd will open this version.'
+    Write-Host 'Already up to date. Global.cmd can open this version.'
     exit 0
 }
 
@@ -147,16 +128,16 @@ if (-not $built) {
         Write-Host 'Last lines of the Unity log:'
         Get-Content -LiteralPath $log -Tail 20 | ForEach-Object { Write-Host "  $_" }
     }
-    Stop-Update 'Play.cmd still opens the previous build. See LocalToolData\Update\player.log.'
+    Stop-Update 'Global.cmd still opens the previous build. See LocalToolData\Update\player.log.'
 }
 
 git checkout -- 'Reports/Sidney/player-build.txt'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-Write-Host 'Build finished. Play.cmd will open this version.'
+Write-Host 'Build finished. Global.cmd can open this version.'
 $left = @(git status --porcelain)
 if ($left.Count -gt 0) {
     Write-Host 'Unity also changed tracked files:'
     $left | ForEach-Object { Write-Host "  $_" }
-    Write-Host 'You can play now. The next Update.cmd will stop until those files are committed or discarded.'
+    Write-Host 'You can play from Global.cmd. The next update will stop until those files are committed or discarded.'
 }
 exit 0
