@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/5";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data
+        public const string Protocol = "SidneyOnline/6";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }

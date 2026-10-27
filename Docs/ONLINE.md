@@ -12,7 +12,7 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 | Piece | What it does |
 |---|---|
 | `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (Play public / Play private / same network), public matchmaking, private towns with a code, LAN hosting and joining, the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, session badge, chat window. |
-| `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner's copy follows the local `SidPlayer` and publishes position/yaw (owner-authoritative `NetworkTransform`, interpolated) plus a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
+| `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner predicts the local `SidPlayer`; the host validates player contact and publishes position/yaw (server-authoritative `NetworkTransform`, interpolated). The owner publishes a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerSleep.cs` | The bed half of `SidNetPlayer`. Owner-written: the day the player is in bed for (`inBedFor`, -1 while up). The host checks every connected client each frame and, once all of them are in bed for tonight, sends `MorningRpc` (next day + wake time) to everyone; each game then runs its own morning (garden growth, quests, waking beside its bed). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetCars.cs` | Runs on every machine during a session: a copy of each friend's car in this town, each car following the pose its driver publishes, the local seat state machine (board, switch to passenger, get out), door prompts, and on the host a seat tidy-up a few times a second. |
@@ -24,11 +24,11 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 
 Design choices:
 
-* **Host = server** (client-hosted), **owner-authoritative movement**. Each player moves their own existing
-  `SidPlayer` locally (no input lag) and only *mirrors* it onto the network object, so single-player code,
-  the heroes, the camera and the save system are untouched.
+* **Host = server** (client-hosted), **host-validated movement**. Each player predicts with the existing
+  `SidPlayer` controller; the host sweeps movement against accepted player bodies and acknowledges positions.
+  See [Player contacts](PLAYER_COLLISIONS.md) for reconciliation, spawn handling and test commands.
 * **No duplicates / ownership:** Netcode spawns exactly one `SidNetPlayer` per connected client (the player
-  prefab). Only its owner writes it, and the local machine never draws an avatar for itself.
+  prefab). The host writes its transform; its owner writes pose and appearance. The local machine never draws a duplicate avatar.
 * **Scene management is off:** every player already has the single town scene loaded; nothing is re-loaded on join.
 * **Shared cars:** each player's own car is shown in everyone's town (a copy of the local road-trip car).
   **The host owns the seats**: a player asks for one; the host gives the driver's seat only when it is free and the
@@ -69,7 +69,7 @@ Every online town is a Unity Multiplayer Services **session** hosted by one play
 * **Private towns are excluded from public matchmaking three ways:** the session is created with `IsPrivate = true`
   (Lobby never returns private sessions in a search), it is tagged `access = private` while the search asks for
   `access = public`, and its host refuses any player whose connection data says they came through matchmaking
-  (`SidneyOnline/5|public`): "That town is private: only people with its code can join."
+  (`SidneyOnline/6|public`): "That town is private: only people with its code can join."
 * Session properties (all public, indexed): `proto` = `SidOnline.Protocol` (string index 1), `access` = public/private
   (2), `pool` (3) = `town`, or `-sidneyOnlinePool NAME` so automated tests only match each other.
 * Codes still work for any town: the friends list's **Join** button uses the code of the town a friend is in, public or
@@ -196,7 +196,7 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/5` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
+* The protocol is now `SidneyOnline/6` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
 * No host migration: when a public town's host leaves, that town closes for everyone in it ("The public town closed")
   and each player carries on alone; Play public again finds or opens another.
 * NPCs, traffic, shops, quests, houses and furniture are each player's own (their own save). A friend's house only

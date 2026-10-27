@@ -1,0 +1,29 @@
+PASS joined a session (Direct, client 0)
+PASS own car parked at our new home
+PASS a car starts as owner only
+PASS "F · Car settings" shows beside our own car
+PASS the car security window opens (car_settings_owner_only)
+PASS and closes back to play
+PASS the visitor's car stands in our town too
+PASS every visitor got in as a passenger (2/2)
+PASS each passenger has a passenger seat of their own [1 2]
+PASS the passengers are shown sitting in our car
+PASS we take the driver's seat of our car
+PASS passengers stay in their seats while the car moves (3.0 m/s)
+PASS the car drove 6.5 m
+PASS we got out
+PASS the passengers stay in the car when the driver gets out
+PASS and nobody took the wheel
+PASS the passengers got out on their own
+PASS the car security window opens (car_settings_selected)
+PASS and closes back to play
+PASS the setting and the allowed driver are in the save file
+PASS the selected visitor took the driver's seat
+PASS our car follows the visitor's driving here (3.1 m)
+PASS owner only again: the visitor no longer drives
+PASS our car is ours to drive again
+PASS where the visitor left our car is saved
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 2 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

@@ -1,28 +1,30 @@
 # Updating Sidney Harbour
 
-Everyone uses the same two clicks in this folder.
+Double-click **Global.cmd** in this folder.
 
 ## Once
 
-Clone this project. Unity **6000.6.4f1** is expected at `../Toolchain/UnityPortable/Editor/Unity.exe` (the `Toolchain` folder beside this repo). If Unity is installed somewhere else, run the command below with `-UnityPath`.
+Clone this project. Unity **6000.6.4f1** is expected at `../Toolchain/UnityPortable/Editor/Unity.exe` (the `Toolchain` folder beside this repo). If Unity is installed somewhere else, give `global fix.txt` to Codex, or create `global.local.txt` with one line: `UNITY_PATH=` and the full path to `Unity.exe`. That file is gitignored.
 
 ## When a teammate has pushed
 
-1. Close Unity if this project is open.
-2. Commit or set aside your own uncommitted work. Update stops when the project is dirty, so a pull cannot mix with local edits.
-3. Double-click **Update.cmd** and wait. It pulls `SidneyHarbourMain`. When that branch has commits newer than your game, it rebuilds `Builds\Windows\SidneyHarbor.exe`. A build often takes several minutes. If the branch and the game already match, it finishes immediately.
-4. Double-click **Play.cmd**.
+1. Double-click **Global.cmd**.
+2. If Unity has this project open, choose **Manual**, then **Close Unity**. Unsaved editor work is lost.
+3. **Automatic** fast-forwards `SidneyHarbourMain` when your files are committed or set aside, rebuilds `Builds\Windows\SidneyHarbor.exe` in this folder when the game is behind, then opens that local exe. A build often takes several minutes.
+4. **Manual** does one step at a time: status, close Unity, update, build this working tree, or play.
 
-Later clicks of **Play.cmd** open that same build. They do not pull. When someone pushes more work, run **Update.cmd** again, then use **Play.cmd**.
+**Branch.cmd** is still there when you want to build a chosen branch instead of `SidneyHarbourMain`.
 
 ## What stays on each machine
 
-`Play.cmd` and the `Builds` folder are not shared. Each person keeps their own launcher and their own build. If `Play.cmd` is missing, **Update.cmd** creates the standard one and leaves an existing one unchanged. Do not force-add `Play.cmd` or `Builds` to Git.
+The `Builds` folder is not shared. Each person keeps their own build. Do not force-add `Builds` to Git.
 
 ## Command
 
+Global calls the updater directly:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File Tools\update.ps1
+powershell -ExecutionPolicy Bypass -File Tools\update.ps1 -FullPlayer
 ```
 
-`-UnityPath "D:\Path\To\Unity.exe"` overrides the editor. `-Branch SidneyHarbourMain` is the default branch.
+`-UnityPath` overrides the editor. `-Branch SidneyHarbourMain` is the default branch. `-FullPlayer` deletes `Library\PlayerDataCache` before the player build so Unity repacks the town.

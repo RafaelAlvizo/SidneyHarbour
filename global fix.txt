@@ -1,0 +1,70 @@
+PROMPT FOR CODEX
+Project: Sidney Harbour
+Give Codex this whole file when Global.cmd cannot find Unity on THIS computer.
+Path settings differ per person. Do not assume D:\WORK\VIDEOGAMES\SidneyHarbor.
+
+Read first:
+  - Global.cmd
+  - Tools\global.ps1
+  - global.local.txt if it already exists
+  - ProjectSettings\ProjectVersion.txt
+  - .gitignore
+
+Goal:
+  Make Global.cmd work on this PC without baking this PC's drive letters into
+  the shared script, and without publishing a Windows build to the rest of the team.
+
+Fix the path like this:
+  1. Find Unity Editor for the version in ProjectSettings\ProjectVersion.txt
+     (currently 6000.6.4f1). The executable is named Unity.exe.
+     Prefer, in this order:
+       a. A UNITY_PATH already set in global.local.txt, if that file exists.
+       b. The portable editor beside this repo:
+          <this-repo>\..\Toolchain\UnityPortable\Editor\Unity.exe
+       c. Unity Hub:
+          Editor\<exact version>\Editor\Unity.exe
+          under Program Files\Unity\Hub\Editor, or the per-user Hub editor folder.
+     Do not silently switch the project to a different Unity version.
+  2. If the editor is somewhere else, write ONLY this file in the repo root:
+         global.local.txt
+     with one setting, and nothing else that contains secrets:
+         UNITY_PATH=<full path to Unity.exe>
+     Example:
+         UNITY_PATH=C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
+     *.local.txt is already gitignored. Do not commit global.local.txt.
+     Do not put that personal path into Global.cmd, Tools\global.ps1,
+     Open in Unity.cmd, or any other tracked file, unless the shared relative
+     toolchain path is wrong for the whole team AND the user explicitly asked
+     to change the shared default.
+  3. Edit Global.cmd or Tools\global.ps1 only if the menu or the lookup itself
+     is broken on this machine (wrong search order, a bug, a missing file).
+     Keep the numbered menu. Keep Automatic and Manual.
+     Do not hardcode this computer's drive letter into those shared files.
+
+Leave the new build local:
+  - The Windows player is built only to:
+      <this-repo>\Builds\Windows\SidneyHarbor.exe
+    Unity writes that relative path itself. Do not add a second output folder.
+  - Builds\ is gitignored. The exe, SidneyHarbor_Data, and build-info.txt stay
+    on this machine, inside this clone.
+  - Do not copy, move, upload, or publish that build to a shared folder, a
+    network drive, a zip for the team, another clone, or a teammate's Builds folder.
+  - Do not git add Builds/, Branch.cmd, Tools\branch.ps1, or global.local.txt.
+  - Do not recreate Update.cmd, Play.cmd, or close unity.cmd. Global.cmd is the launcher.
+  - Play must launch the exe in THIS folder, not a build found somewhere else.
+  - After a build, Reports\Sidney\player-build.txt may show as a git change.
+    Leave that file alone unless the user asks. Do not revert it just to tidy git.
+
+Do not repair git while fixing paths:
+  - No stash, reset, clean, checkout, switch, commit, push, merge, rebase, or restore.
+  - Global.cmd may explain a dirty tree or a failed fast-forward. Do not add
+    commands that fix those. Update, when the user runs it, is allowed to keep
+    calling the existing Tools\update.ps1 (fast-forward SidneyHarbourMain only).
+  - Do not close Unity unless the user asks.
+
+Done when:
+  - Global.cmd, Manual option 7 (Unity paths), shows Unity as found.
+  - The path used is either the shared toolchain, Unity Hub for the exact
+    editor version, or global.local.txt on this PC.
+  - A later build would write only to this clone's Builds\Windows.
+  - git status does not show global.local.txt or Builds\Windows\SidneyHarbor.exe.
