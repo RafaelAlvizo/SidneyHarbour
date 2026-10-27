@@ -39,6 +39,16 @@ namespace SidneyHarbor.Game
             }
         }
 
+        /// <summary>A point on a wall or ceiling the cut-away has made see-through (SidPlayerNames: a name behind
+        /// a wall you can see through stays up).</summary>
+        public static bool SeesThrough(Vector3 point)
+        {
+            if (home == null) return false;
+            for (int i = 0; i < ceilings.Count; i++) if (ceilings[i].r && ceilings[i].bounds.SqrDistance(point) < .01f) return true;
+            for (int i = 0; i < walls.Count; i++) if (walls[i].r && walls[i].hidden && walls[i].bounds.SqrDistance(point) < .01f) return true;
+            return false;
+        }
+
         public static void Restore()
         {
             foreach (var s in ceilings) if (s.r) s.r.enabled = s.enabled;
@@ -49,7 +59,7 @@ namespace SidneyHarbor.Game
         static void Capture(SidHomeContext h)
         {
             var L = h.layout;
-            foreach (var r in L.ceilingRenderers) if (r) ceilings.Add(new Saved { r = r, enabled = r.enabled, mode = r.shadowCastingMode });
+            foreach (var r in L.ceilingRenderers) if (r) ceilings.Add(new Saved { r = r, enabled = r.enabled, mode = r.shadowCastingMode, bounds = r.bounds });
             for (int i = 0; i < L.wallRenderers.Count; i++)
             {
                 var r = L.wallRenderers[i]; if (!r) continue;
