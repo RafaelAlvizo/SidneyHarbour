@@ -16,6 +16,8 @@ namespace SidneyHarbor.Game
         float embeddedTime, wedgedTime;
         public Vector3 Velocity { get; private set; }
         public int Recoveries { get; private set; }
+        public bool PlayerSupport { get; private set; }
+        public float MaxContactCorrection { get; private set; }
 
         public SidPlayerNavigation(CharacterController controller)
         {
@@ -54,6 +56,7 @@ namespace SidneyHarbor.Game
 
         public bool Clear(Vector3 feet, float inset = 0)
         {
+            if (!SidPlayerContacts.ClearLocal(feet)) return false;
             Capsule(feet, inset, out var bottom, out var top, out var radius);
             int count = Physics.OverlapCapsuleNonAlloc(bottom, top, radius, overlaps, ~0, QueryTriggerInteraction.Ignore);
             if (count == overlaps.Length) return false;
@@ -148,7 +151,7 @@ namespace SidneyHarbor.Game
             feet = near; return false;
         }
 
-        public void Reset() { hasSafe = false; embeddedTime = wedgedTime = 0; Velocity = Vector3.zero; }
+        public void Reset() { hasSafe = false; embeddedTime = wedgedTime = 0; Velocity = Vector3.zero; PlayerSupport = false; }
 
         // CharacterController.isGrounded also reports contact on the rounded SIDE of
         // the capsule. That can leave the feet hanging beside a bed, with no floor below.
@@ -186,6 +189,7 @@ namespace SidneyHarbor.Game
 
         public CollisionFlags Move(Vector3 wish, float speed, float verticalSpeed, float dt, bool interior)
         {
+            PlayerSupport = false;
             // Furniture edges are not stairs. Keep the outdoor stair height outside.
             float step = interior ? Mathf.Min(outdoorStep, 0.12f) : outdoorStep;
             if (!Mathf.Approximately(controller.stepOffset, step)) controller.stepOffset = step;
@@ -197,8 +201,8 @@ namespace SidneyHarbor.Game
             var destination = before + horizontal * dt;
             if (!interior && SidWorld.I?.NavigationArea != null)
                 destination = SidWorld.I.NavigationArea.Clamp(destination, ClearanceRadius + .5f);
-            var flags = controller.Move(destination - before);
-            flags |= controller.Move(Vector3.up * Mathf.Max(-25f, verticalSpeed) * dt);
+            var flags = MoveBody(destination - before);
+            flags |= MoveBody(Vector3.up * Mathf.Max(-25f, verticalSpeed) * dt);
             Velocity = dt > 0 ? (controller.transform.position - before) / dt : Vector3.zero;
             if (!interior) { hasSafe = false; embeddedTime = wedgedTime = 0; return flags; }
             var at = controller.transform.position;
@@ -217,7 +221,7 @@ namespace SidneyHarbor.Game
             float requested = horizontal.magnitude * dt;
             float travelled = Vector3.ProjectOnPlane(at - before, Vector3.up).magnitude;
             bool stalled = requested > .001f && travelled < requested * .15f && verticalSpeed <= 0;
-            bool unsupported = !FootSupport(at);
+            bool unsupported = !FootSupport(at) && !PlayerSupport;
             // A plain wall on a supported floor is not a trap: the player can back away.
             // A suspended capsule or a pocket with no clear direction needs recovery even
             // when PhysX reports grounded and there is no measurable penetration.
@@ -240,6 +244,36 @@ namespace SidneyHarbor.Game
             bool enabled = controller.enabled;
             controller.enabled = false; controller.transform.position = feet; controller.enabled = enabled;
             Reset();
+        }
+
+        public CollisionFlags MoveBody(Vector3 delta)
+        {
+            var before = controller.transform.position;
+            var target = SidPlayerContacts.Move(before, delta, out var contact);
+            PlayerSupport |= (contact & CollisionFlags.Below) != 0;
+            return controller.Move(target - before) | contact;
+        }
+
+        internal void Correct(Vector3 target, bool warp = false)
+        {
+            var error = target - controller.transform.position;
+            if (error.sqrMagnitude < .0000001f) return;
+            if (warp || !controller.enabled)
+            {
+                bool enabled = controller.enabled; controller.enabled = false;
+                controller.transform.position = target; controller.enabled = enabled;
+            }
+            else
+            {
+                var before = controller.transform.position;
+                // Reconciliation is not a step input. Leave room for the controller's skin
+                // and prevent its stair solver from adding a vertical step to a small ack.
+                float step = controller.stepOffset;
+                controller.stepOffset = 0;
+                controller.Move(Vector3.ClampMagnitude(error, .08f));
+                controller.stepOffset = step;
+                MaxContactCorrection = Mathf.Max(MaxContactCorrection, (controller.transform.position - before).magnitude);
+            }
         }
     }
 }

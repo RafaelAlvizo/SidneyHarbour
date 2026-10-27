@@ -1,0 +1,71 @@
+PASS No penetration speed=2.3 dt=0.06666667 direction=-1
+PASS No tunnelling 2.3 0.06666667 -1
+PASS No penetration speed=2.3 dt=0.06666667 direction=1
+PASS No tunnelling 2.3 0.06666667 1
+PASS No penetration speed=2.3 dt=0.03333334 direction=-1
+PASS No tunnelling 2.3 0.03333334 -1
+PASS No penetration speed=2.3 dt=0.03333334 direction=1
+PASS No tunnelling 2.3 0.03333334 1
+PASS No penetration speed=2.3 dt=0.01666667 direction=-1
+PASS No tunnelling 2.3 0.01666667 -1
+PASS No penetration speed=2.3 dt=0.01666667 direction=1
+PASS No tunnelling 2.3 0.01666667 1
+PASS No penetration speed=2.3 dt=0.25 direction=-1
+PASS No tunnelling 2.3 0.25 -1
+PASS No penetration speed=2.3 dt=0.25 direction=1
+PASS No tunnelling 2.3 0.25 1
+PASS No penetration speed=5.2 dt=0.06666667 direction=-1
+PASS No tunnelling 5.2 0.06666667 -1
+PASS No penetration speed=5.2 dt=0.06666667 direction=1
+PASS No tunnelling 5.2 0.06666667 1
+PASS No penetration speed=5.2 dt=0.03333334 direction=-1
+PASS No tunnelling 5.2 0.03333334 -1
+PASS No penetration speed=5.2 dt=0.03333334 direction=1
+PASS No tunnelling 5.2 0.03333334 1
+PASS No penetration speed=5.2 dt=0.01666667 direction=-1
+PASS No tunnelling 5.2 0.01666667 -1
+PASS No penetration speed=5.2 dt=0.01666667 direction=1
+PASS No tunnelling 5.2 0.01666667 1
+PASS No penetration speed=5.2 dt=0.25 direction=-1
+PASS No tunnelling 5.2 0.25 -1
+PASS No penetration speed=5.2 dt=0.25 direction=1
+PASS No tunnelling 5.2 0.25 1
+PASS No penetration speed=30 dt=0.06666667 direction=-1
+PASS No tunnelling 30 0.06666667 -1
+PASS No penetration speed=30 dt=0.06666667 direction=1
+PASS No tunnelling 30 0.06666667 1
+PASS No penetration speed=30 dt=0.03333334 direction=-1
+PASS No tunnelling 30 0.03333334 -1
+PASS No penetration speed=30 dt=0.03333334 direction=1
+PASS No tunnelling 30 0.03333334 1
+PASS No penetration speed=30 dt=0.01666667 direction=-1
+PASS No tunnelling 30 0.01666667 -1
+PASS No penetration speed=30 dt=0.01666667 direction=1
+PASS No tunnelling 30 0.01666667 1
+PASS No penetration speed=30 dt=0.25 direction=-1
+PASS No tunnelling 30 0.25 -1
+PASS No penetration speed=30 dt=0.25 direction=1
+PASS No tunnelling 30 0.25 1
+PASS No penetration speed=200 dt=0.06666667 direction=-1
+PASS No tunnelling 200 0.06666667 -1
+PASS No penetration speed=200 dt=0.06666667 direction=1
+PASS No tunnelling 200 0.06666667 1
+PASS No penetration speed=200 dt=0.03333334 direction=-1
+PASS No tunnelling 200 0.03333334 -1
+PASS No penetration speed=200 dt=0.03333334 direction=1
+PASS No tunnelling 200 0.03333334 1
+PASS No penetration speed=200 dt=0.01666667 direction=-1
+PASS No tunnelling 200 0.01666667 -1
+PASS No penetration speed=200 dt=0.01666667 direction=1
+PASS No tunnelling 200 0.01666667 1
+PASS No penetration speed=200 dt=0.25 direction=-1
+PASS No tunnelling 200 0.25 -1
+PASS No penetration speed=200 dt=0.25 direction=1
+PASS No tunnelling 200 0.25 1
+PASS Landing cannot pass through a player
+PASS Jumping cannot pass upward through a player
+PASS Real vertical clearance allows passing above a body
+PASS Glancing contact slides without penetration or upward push
+PASS Hidden vehicle occupants do not leave phantom blockers
+PASS Blocked steering preserves jump ascent
+PASS Jump descent retains world-tested ground height

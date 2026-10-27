@@ -1,0 +1,21 @@
+PASS joined a session (Direct, client 1)
+PASS own car parked at our new home
+PASS the host's car stands in our town
+PASS where the host parked it
+PASS no "Car settings" beside someone else's car
+PASS owner only: the driver's door offers a ride, not the wheel (Ride along · host's car)
+PASS asking to drive without permission seats us as a passenger (seat 1)
+PASS we ride along while the host drives
+PASS we move with the car, without controls
+PASS still riding after the driver got out, and not driving
+PASS a passenger gets out on their own
+PASS the host selected us as a driver
+PASS the door now offers the wheel (Drive · host's car)
+PASS we drive the host's car
+PASS the host's car moved under our driving (11.5 m)
+PASS when the host took the permission back we stopped driving
+PASS out of the car
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 2 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

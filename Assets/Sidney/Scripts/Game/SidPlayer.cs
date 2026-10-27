@@ -183,6 +183,8 @@ namespace SidneyHarbor.Game
 
         public void Teleport(Vector3 p, float yaw)
         {
+            SidNetPlayer.Local?.MarkMotionWarp();
+            if (SidNet.I) SidNet.I.MarkContactWarp();
             if (IsSeated) Stand(true);
             Navigation.Reset();
             hasDry = hasWater = false;
@@ -210,6 +212,8 @@ namespace SidneyHarbor.Game
         }
         public void ExitVehicle(Vector3 at, float yaw)
         {
+            SidNetPlayer.Local?.MarkMotionWarp();
+            if (SidNet.I) SidNet.I.MarkContactWarp();
             InVehicle = null;
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true;
             if (body && SidSave.State != null) SidLooks.Apply(body, SidSave.State.look);   // only the chosen hairstyle
@@ -283,7 +287,7 @@ namespace SidneyHarbor.Game
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
             if (transform.position.y < -60f && game) { game.ResetToHome(); return; }      // fell out of the world somehow
             // gravity, then jumping (Space) with a little coyote time
-            bool grounded = (cc.isGrounded || (standingBoat && Navigation.BoatBelow(transform.position) == standingBoat)) && vy <= 0.5f;
+            bool grounded = (cc.isGrounded || Navigation.PlayerSupport || (standingBoat && Navigation.BoatBelow(transform.position) == standingBoat)) && vy <= 0.5f;
             if (grounded) lastGrounded = Time.time;
             vy = grounded ? -2f : Mathf.Max(-25f, vy - 18f * Time.deltaTime);
             if (control && Input.GetKeyDown(KeyCode.Space) && Time.time - lastGrounded < 0.15f && !airborne)
@@ -296,7 +300,7 @@ namespace SidneyHarbor.Game
             if (outdoors && (flags & CollisionFlags.Below) != 0 && Navigation.Floor(transform.position, transform.position.y, out var safe))
             { safeDry = safe; hasDry = true; }
             if (vy > 0 && (flags & CollisionFlags.Above) != 0) vy = 0;
-            if (airborne && cc.isGrounded && vy <= 0) { airborne = false; SidAudio.Play("pop", 0.3f, true); }
+            if (airborne && (cc.isGrounded || Navigation.PlayerSupport) && vy <= 0) { airborne = false; SidAudio.Play("pop", 0.3f, true); }
             RememberBoatSupport();
             body?.SetGrounded(!airborne || (cc.isGrounded && vy <= 0));
             var hv = Navigation.Velocity; hv.y = 0;
@@ -486,15 +490,15 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < steps; i++)
             {
                 var at = transform.position;
-                if (WaterAccessible(at + delta, sea)) cc.Move(delta);
+                if (WaterAccessible(at + delta, sea)) Navigation.MoveBody(delta);
                 else
                 {
                     var x = new Vector3(delta.x, 0, 0); var z = new Vector3(0, 0, delta.z);
-                    if (WaterAccessible(at + x, sea)) cc.Move(x);
-                    if (WaterAccessible(transform.position + z, sea)) cc.Move(z);
+                    if (WaterAccessible(at + x, sea)) Navigation.MoveBody(x);
+                    if (WaterAccessible(transform.position + z, sea)) Navigation.MoveBody(z);
                 }
             }
-            cc.Move(Vector3.up * up * dt);
+            Navigation.MoveBody(Vector3.up * up * dt);
             // Let a falling swimmer settle down from the entry height, while rejecting
             // collision responses that lift a floating capsule up a beach without Space.
             if (!WaterAccessible(transform.position, sea) || transform.position.y > Mathf.Max(sea + .05f, before.y)) Navigation.Place(before);
