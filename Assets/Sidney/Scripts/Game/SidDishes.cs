@@ -13,7 +13,11 @@ namespace SidneyHarbor.Game
         Texture2D dirt; RawImage dirtImg; Image plate; RectTransform plateRT; int plateIndex; float clean; Text count;
         Color32[] px; const int S = 256;
 
-        public static void Open() { new GameObject("Dishes").AddComponent<SidDishes>().Begin(); }
+        public static void Open()
+        {
+            if (SidHouseSecurity.Gate(SidHouseAction.Chores, Open)) return;
+            new GameObject("Dishes").AddComponent<SidDishes>().Begin();
+        }
 
         void Begin()
         {
@@ -72,8 +76,12 @@ namespace SidneyHarbor.Game
                     plateIndex++; SidAudio.Play("chime_soft", 0.5f, true);
                     if (plateIndex >= 5)
                     {
-                        var s = SidSave.State; s.dishesWashed++;
-                        Results("Sparkling!", 3, "The kitchen is tidy and the kettle's on.\nA clean kitchen makes a happy cottage.");
+                        running = false;
+                        SidHouseSecurity.Run(SidHouseAction.Chores, () =>
+                        {
+                            var s = SidSave.State; s.dishesWashed++;
+                            Results("Sparkling!", 3, "The kitchen is tidy and the kettle's on.\nA clean kitchen makes a happy cottage.");
+                        });
                     }
                     else NewPlate();
                 }

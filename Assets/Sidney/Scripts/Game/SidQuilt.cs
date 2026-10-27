@@ -22,6 +22,7 @@ namespace SidneyHarbor.Game
 
         public static void Open()
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Other, Open)) return;
             var s = SidSave.State;
             int fabrics = 0; foreach (var i in s.inventory) if (i.id.StartsWith("fabric")) fabrics += i.count;
             if (s.Count("thread") < 1 || fabrics < 2)
@@ -210,6 +211,7 @@ namespace SidneyHarbor.Game
 
         void Finish()
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Other, Finish)) return;
             var s = SidSave.State;
             float score = Score(out var notes) * 0.75f + (stitchHits / (float)stitchTotal) * 0.25f;
             int stars = score > 0.8f ? 3 : score > 0.55f ? 2 : 1;

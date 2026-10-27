@@ -1,0 +1,319 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Unity.Collections;
+using Unity.Netcode;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>House state and decisions belong to the host. All requests are bound to the sender's player
+    /// object; knowing another house/player ID never grants ownership. No client writes another player's house.</summary>
+    public partial class SidNetPlayer
+    {
+        static readonly Dictionary<ulong, SidSharedHouse> serverHouses = new Dictionary<ulong, SidSharedHouse>();
+        readonly NetworkVariable<FixedString128Bytes> houseInside = new NetworkVariable<FixedString128Bytes>();
+        readonly NetworkVariable<FixedString128Bytes> houseIdentity = new NetworkVariable<FixedString128Bytes>();
+        public string HouseInside => houseInside.Value.ToString();
+        public string HouseIdentity => houseIdentity.Value.ToString();
+        float houseTimer, houseTokens = 12, houseStamp;
+        float policeTimer, enterUntil;
+        float leaveUntil;
+        string leavingHouse;
+        float identifyAfter;
+        bool sendingIdentity, verifyingIdentity;
+        readonly List<string> verifiedFriends = new List<string>();
+        string publishedPlot;
+
+        void HouseSpawned()
+        {
+            if (IsServer && IsOwner) serverHouses.Clear();
+            if (IsOwner) { publishedPlot = null; houseTimer = 0; }
+        }
+
+        void PublishHouse()
+        {
+            if (!IsOwner || !SidGame.I || !SidGame.I.Started || (houseTimer -= Time.unscaledDeltaTime) > 0) return;
+            houseTimer = 1;
+            if (string.IsNullOrEmpty(HouseIdentity))
+            {
+                if (!sendingIdentity && Time.unscaledTime >= identifyAfter) StartCoroutine(SendHouseIdentity());
+                return;
+            }
+            var own = SidHousing.I ? SidHousing.I.Owned : null;
+            string plot = own?.plotId ?? "";
+            if (publishedPlot == plot && (own == null || SidHouseSecurity.Own != null)) return;
+            if (string.IsNullOrEmpty(Key)) return;
+            publishedPlot = plot;
+            HouseRegisterRpc(own == null ? "" : JsonUtility.ToJson(own));
+            HouseRosterRpc();
+        }
+
+        IEnumerator SendHouseIdentity()
+        {
+            sendingIdentity = true; identifyAfter = Time.unscaledTime + 30;
+            string token = "", uid = "";
+            if (SidAccount.SignedIn && !SidAccount.Automated)
+            {
+                string error = null;
+                yield return SidAccount.Token((value, why) => { token = value; error = why; });
+                if (error != null) { sendingIdentity = false; yield break; }
+                uid = SidAccount.Uid;
+            }
+            if (IsSpawned) HouseIdentifyRpc(token ?? "", uid, SidSave.Settings.PlayerId);
+            sendingIdentity = false;
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseIdentifyRpc(string token, string uid, string key, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc) || verifyingIdentity || token == null || token.Length > 16000 || uid == null || uid.Length > 80
+                || !Guid.TryParseExact(key, "N", out _)) return;
+            StartCoroutine(VerifyHouseIdentity(token, uid, key));
+        }
+
+        IEnumerator VerifyHouseIdentity(string token, string uid, string key)
+        {
+            verifyingIdentity = true;
+            try
+            {
+                string identity;
+                var friends = new List<string>();
+                if (string.IsNullOrEmpty(uid))
+                {
+                    if (!string.IsNullOrEmpty(AccountId)) yield break;
+                    identity = "local:" + key;
+                }
+                else
+                {
+                    // Never accept an owner-written account ID as proof. The host checks the sign-in token
+                    // with the existing account service. Tokens are neither saved, broadcast nor logged.
+                    SidFirebase.Reply reply = null;
+                    yield return SidFirebase.Auth("lookup", new Dictionary<string, object> { { "idToken", token } }, r => reply = r);
+                    var user = reply != null && reply.Ok ? reply.Json.L("users")?.FirstOrDefault() as Dictionary<string, object> : null;
+                    if (user == null || user.S("localId") != uid) yield break;
+                    identity = "account:" + uid;
+                    yield return SidFirebase.Db("GET", "social/" + SidFirebase.Seg(uid) + "/friends", token, null, r => reply = r);
+                    if (reply.Ok && reply.Value is Dictionary<string, object> data)
+                        friends.AddRange(data.Keys.Select(id => "account:" + id));
+                    // Failed friend reads fail closed: Friends only never falls back to a client assertion.
+                }
+                if (!IsSpawned || !string.IsNullOrEmpty(HouseIdentity) && HouseIdentity != identity
+                    || All.Any(p => p && p != this && p.IsSpawned && p.HouseIdentity == identity)) yield break;
+                houseIdentity.Value = new FixedString128Bytes(identity);
+                verifiedFriends.Clear(); verifiedFriends.AddRange(friends);
+                if (serverHouses.TryGetValue(OwnerClientId, out var h) && !h.friends.OrderBy(s => s).SequenceEqual(verifiedFriends.OrderBy(s => s)))
+                { h.friends = verifiedFriends.ToList(); h.revision++; BroadcastPolicy(h); }
+            }
+            finally { verifyingIdentity = false; }
+        }
+
+        void HouseDespawned()
+        {
+            if (IsServer && serverHouses.TryGetValue(OwnerClientId, out var h))
+            {
+                bool running = NetworkManager && NetworkManager.IsListening && !NetworkManager.ShutdownInProgress;
+                if (running) foreach (var p in All.ToArray()) if (p && p.IsSpawned && p.HouseInside == h.Id) p.RevokeHouse("The house owner has left town.");
+                serverHouses.Remove(OwnerClientId);
+                var relay = Host;
+                if (running && relay) relay.HouseGoneRpc(h.Id);
+            }
+            if (IsOwner) { SidHouseSecurity.ClearSession(); if (IsServer) serverHouses.Clear(); }
+        }
+
+        void HouseTick()
+        {
+            if (!IsServer || (policeTimer -= Time.unscaledDeltaTime) > 0) return;
+            policeTimer = .25f;
+            foreach (var h in serverHouses.Values)
+            {
+                var ctx = SidHouseSession.Context(h.Id);
+                if (ctx == null || !ctx.Contains(transform.position, .2f)) continue;
+                // A reliable exit request can arrive before the owner's movement sample. Do not mistake
+                // that old position for a new trespass; other houses and every action are still checked.
+                if (leavingHouse == h.Id && Time.unscaledTime < leaveUntil) return;
+                if (h.client == OwnerClientId) { houseInside.Value = new FixedString128Bytes(h.Id); return; }
+                if (HouseInside != h.Id || !Allowed(h, this, SidHouseAction.Enter))
+                    RevokeHouse("Ask the owner before entering this house.", ctx);
+                return;
+            }
+            if (Time.unscaledTime > enterUntil && !string.IsNullOrEmpty(HouseInside)) houseInside.Value = default;
+        }
+
+        bool HouseSender(RpcParams rpc)
+        {
+            if (rpc.Receive.SenderClientId != OwnerClientId) return false;
+            houseTokens = Mathf.Min(12, houseTokens + (Time.unscaledTime - houseStamp) * 6);
+            houseStamp = Time.unscaledTime;
+            if (houseTokens < 1) return false;
+            houseTokens--; return true;
+        }
+
+        static bool ReadHouse(string json, out SidHouse h)
+        {
+            h = null;
+            if (string.IsNullOrEmpty(json) || json.Length > 120000) return false;
+            try { h = JsonUtility.FromJson<SidHouse>(json); } catch { return false; }
+            if (h == null || h.items == null || h.items.Count > 512 || h.security == null) return false;
+            h.security.Normalize();
+            if (h.security.allowed.Count > 256) return false;
+            var housing = SidHousing.I; var plot = housing ? housing.Plot(h.plotId) : null;
+            var type = housing ? housing.Type(h.type) : null;
+            if (plot == null || !plot.frame || !plot.room || !plot.arrive || type == null || !plot.types.Contains(type.id) || !plot.Fits(type)) return false;
+            var ids = new HashSet<string>();
+            foreach (var p in h.items)
+                if (p == null || string.IsNullOrEmpty(p.uid) || p.uid.Length > 128 || !ids.Add(p.uid) || SidCatalog.Get(p.item) == null
+                    || !p.local || (p.mount != "floor" && p.mount != "rug" && p.mount != "wall" && p.mount != "surface")
+                    || !Finite(p.lx) || !Finite(p.ly) || !Finite(p.lz) || !Finite(p.lyaw)
+                    || Mathf.Abs(p.lx) > 50 || Mathf.Abs(p.lz) > 50 || p.ly < -1 || p.ly > 15) return false;
+            return true;
+        }
+
+        static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseRegisterRpc(string json, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc)) return;
+            if (serverHouses.TryGetValue(OwnerClientId, out var old))
+            {
+                if (string.IsNullOrEmpty(json)) { serverHouses.Remove(OwnerClientId); HouseGoneRpc(old.Id); return; }
+                if (!ReadHouse(json, out var moved)) return;
+                if (old.house.plotId == moved.plotId) { HouseSnapshotRpc(Wire(old)); return; }
+                foreach (var p in All.ToArray()) if (p && p.IsSpawned && p.HouseInside == old.Id) p.RevokeHouse("This house has moved.");
+                serverHouses.Remove(OwnerClientId); HouseGoneRpc(old.Id);
+            }
+            if (!ReadHouse(json, out var h) || string.IsNullOrEmpty(HouseIdentity)
+                || serverHouses.Values.Any(x => x.owner == HouseIdentity)) return;
+            int slot = 0; while (serverHouses.Values.Any(x => x.slot == slot)) slot++;
+            var record = new SidSharedHouse { owner = HouseIdentity, client = OwnerClientId, name = PlayerName,
+                slot = slot, revision = 1, house = h, friends = verifiedFriends.ToList() };
+            serverHouses[OwnerClientId] = record;
+            HouseSnapshotRpc(Wire(record));
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseRosterRpc(RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc)) return;
+            foreach (var h in serverHouses.Values) HouseSnapshotToRpc(Wire(h), RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        }
+
+        static string Wire(SidSharedHouse h)
+        {
+            var copy = h.Copy();
+            // Clients only need the entry decision for players in this session, not an owner's full social graph.
+            copy.friends = h.friends.Where(id => All.Any(p => p && p.IsSpawned && p.HouseIdentity == id)).ToList();
+            return JsonUtility.ToJson(copy);
+        }
+
+        [Rpc(SendTo.ClientsAndHost)]
+        void HouseSnapshotRpc(string json) => SidHouseSecurity.Receive(json);
+        [Rpc(SendTo.SpecifiedInParams)]
+        void HouseSnapshotToRpc(string json, RpcParams rpc = default) => SidHouseSecurity.Receive(json);
+        [Rpc(SendTo.ClientsAndHost)]
+        void HouseGoneRpc(string id) => SidHouseSecurity.Remove(id);
+
+        internal void ChangeHousePolicy(int request, SidHousePolicy policy) => HousePolicyRpc(request, JsonUtility.ToJson(policy));
+        internal void RefreshHouseFriends()
+        {
+            if (SidAccount.SignedIn && !SidAccount.Automated) { if (!sendingIdentity) StartCoroutine(SendHouseIdentity()); }
+        }
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HousePolicyRpc(int request, string json, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc) || !serverHouses.TryGetValue(OwnerClientId, out var h) || json == null || json.Length > 40000)
+            { Reply(request, false, "Your house is still connecting. Please try again."); return; }
+            var ctx = SidHouseSession.Context(h.Id);
+            // The owner must actually be at their door; client UI visibility is not the authorization check.
+            if (ctx == null || !Near(transform.position, SidHouseSession.ExitPosition(h.Id), 4))
+            { Reply(request, false, "Stand near your front door to change house settings."); return; }
+            SidHousePolicy policy;
+            try { policy = JsonUtility.FromJson<SidHousePolicy>(json); } catch { Reply(request, false, "Those settings couldn't be read."); return; }
+            if (policy == null || policy.allowed != null && policy.allowed.Count > 256)
+            { Reply(request, false, "Your welcome list is full. Remove someone before adding another player."); return; }
+            policy.Normalize(); h.house.security = policy; h.friends = verifiedFriends.ToList(); h.revision++;
+            BroadcastPolicy(h); Reply(request, true, "");
+        }
+
+        void BroadcastPolicy(SidSharedHouse h)
+        {
+            HouseSnapshotRpc(Wire(h));
+            foreach (var p in All.ToArray())
+                if (p && p.IsSpawned && p.HouseInside == h.Id && !Allowed(h, p, SidHouseAction.Enter)) p.RevokeHouse("This home's access has changed.");
+        }
+
+        internal void RequestHouse(int request, string id, SidHouseAction action) => HouseUseRpc(request, id, (byte)action);
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseUseRpc(int request, string id, byte action, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
+            var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
+            if (h == null || action > (byte)SidHouseAction.Other || !Allowed(h, this, (SidHouseAction)action))
+            { Reply(request, false, "The owner hasn't allowed this visit or action."); return; }
+            var ctx = SidHouseSession.Context(id);
+            bool enter = action == (byte)SidHouseAction.Enter;
+            bool near = enter ? Near(transform.position, SidHouseSession.DoorPosition(id), 6)
+                : ctx != null && ctx.Contains(transform.position, .8f) && HouseInside == id;
+            if (!near) { Reply(request, false, enter ? "Move closer to the front door." : "You must be inside this house."); return; }
+            if (enter) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
+            Reply(request, true, "");
+        }
+
+        static bool Near(Vector3 a, Vector3 b, float radius) => (a - b).sqrMagnitude <= radius * radius;
+        internal static bool Allowed(SidSharedHouse h, SidNetPlayer p, SidHouseAction action)
+        {
+            if (h == null || !p) return false;
+            // Ownership is the server's client binding, never a name/ID supplied in an action request.
+            if (h.client == p.OwnerClientId) return true;
+            if (h.owner == p.HouseIdentity) return false;
+            return h.house.security.Allows(h.owner, p.HouseIdentity, h.friends.Contains(p.HouseIdentity), action);
+        }
+
+        internal void LeaveHouse() { if (IsOwner && IsSpawned) HouseExitRpc(); }
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseExitRpc(RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != OwnerClientId) return;
+            leavingHouse = HouseInside; leaveUntil = Time.unscaledTime + 1;
+            houseInside.Value = default;
+        }
+
+        void RevokeHouse(string why, SidHomeContext context = null)
+        {
+            var ctx = context ?? SidHouseSession.Context(HouseInside);
+            houseInside.Value = default;
+            if (ctx != null) HouseEvictedRpc(why, ctx.outside.pos, ctx.outside.yaw, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        }
+        [Rpc(SendTo.SpecifiedInParams)]
+        void HouseEvictedRpc(string why, Vector3 position, float yaw, RpcParams rpc = default) => SidHouseSecurity.EvictTo(why, position, yaw);
+
+        void Reply(int request, bool ok, string why) => HouseReplyRpc(request, ok, why, RpcTarget.Single(OwnerClientId, RpcTargetUse.Temp));
+        [Rpc(SendTo.SpecifiedInParams)]
+        void HouseReplyRpc(int request, bool ok, string why, RpcParams rpc = default) => SidHouseSecurity.Answer(request, ok, why);
+
+        internal void CommitHouse(int request, string id, int revision, SidHouse house) => HouseEditRpc(request, id, revision, JsonUtility.ToJson(house));
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HouseEditRpc(int request, string id, int revision, string json, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
+            var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
+            var ctx = SidHouseSession.Context(id);
+            if (h == null || ctx == null || !Allowed(h, this, SidHouseAction.Decorate) || HouseInside != id || !ctx.Contains(transform.position, 1)
+                || h.revision != revision || !ReadHouse(json, out var edited) || edited.plotId != h.house.plotId || edited.type != h.house.type)
+            { if (h != null) HouseSnapshotRpc(Wire(h)); Reply(request, false, "The house changed or decorating is no longer allowed. Your changes were returned."); return; }
+            string invalid = SidHouseSecurity.ValidateDecor(ctx, h.house, edited);
+            if (invalid != null) { HouseSnapshotRpc(Wire(h)); Reply(request, false, invalid); return; }
+            // Only furniture and paint come from the edit. Policy, ownership and friendships never do.
+            foreach (var p in edited.items)
+            {
+                var world = ctx.ToWorld(p.LocalPos);
+                p.x = world.x; p.y = world.y; p.z = world.z; p.yaw = ctx.YawToWorld(p.lyaw);
+            }
+            h.house.items = edited.items; h.house.wallTint = edited.wallTint; h.house.floorTint = edited.floorTint; h.revision++;
+            HouseSnapshotRpc(Wire(h)); Reply(request, true, "");
+        }
+    }
+}

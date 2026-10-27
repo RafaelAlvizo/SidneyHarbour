@@ -362,16 +362,17 @@ namespace SidneyHarbor.Game
 
         public static void Kitchen()
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Other, Kitchen)) return;
             var s = SidSave.State;
             var body = Open("Your kitchen", 900, 560, "Cook something nice, or put the kettle on");
             var col = SidUI.VStack(body, 16); col.Fill();
-            SidUI.Button(col, "Put the kettle on (a cup of tea)", () => { s.Add("tea", 1); SidAudio.Play("kettle", 0.6f); SidHUD.I.Toast("A fresh cup of tea. Lovely.", SidUI.Sage); CloseTop(); }, SidUI.Style.Secondary, 26, 0, 70);
+            SidUI.Button(col, "Put the kettle on (a cup of tea)", () => SidHouseSecurity.Run(SidHouseAction.Other, () => { s.Add("tea", 1); SidAudio.Play("kettle", 0.6f); SidHUD.I.Toast("A fresh cup of tea. Lovely.", SidUI.Sage); CloseTop(); }), SidUI.Style.Secondary, 26, 0, 70);
             bool canPicnic = s.Count("bread") > 0 && (s.Count("lettuce") > 0 || s.Count("tomato") > 0);
-            var b = SidUI.Button(col, canPicnic ? "Pack a picnic basket (bread + garden veg)" : "Pack a picnic basket — needs bread and lettuce or tomatoes", () =>
+            var b = SidUI.Button(col, canPicnic ? "Pack a picnic basket (bread + garden veg)" : "Pack a picnic basket — needs bread and lettuce or tomatoes", () => SidHouseSecurity.Run(SidHouseAction.Other, () =>
             {
                 s.Add("bread", -1); if (s.Count("lettuce") > 0) s.Add("lettuce", -1); else s.Add("tomato", -1);
                 s.Add("picnic", 1); SidHUD.I.Toast("Picnic basket packed!", SidUI.Sage); CloseTop();
-            }, SidUI.Style.Primary, 24, 0, 70);
+            }), SidUI.Style.Primary, 24, 0, 70);
             b.interactable = canPicnic;
             SidUI.Button(col, "Wash the dishes", () => { CloseTop(); SidDishes.Open(); }, SidUI.Style.Secondary, 26, 0, 70);
         }

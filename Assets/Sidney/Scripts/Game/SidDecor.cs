@@ -91,12 +91,14 @@ namespace SidneyHarbor.Game
 
         public void Begin(SidHomeContext home)
         {
+            if (SidHouseSecurity.Gate(SidHouseAction.Decorate, () => Begin(home), home)) return;
             var g = SidGame.I; var pl = SidPlayer.I; var cam = SidCamera.I;
             if (!CanBegin || home == null || !home.layout || !home.frame || !g || !pl || !cam || !cam.cam) return;
             if (!madeMats) Materials();
             if (pl.IsSeated) pl.Stand();                         // never left sitting on a chair you then move
             if (SidTaxi.Coming || SidTaxi.Waiting) SidTaxi.Cancel();
             ctx = home; hold = Hold.None; held = null; hover = null; refusal = null;
+            SidHouseSecurity.DecorBegin(home);
             camYaw0 = cam.yaw; camPitch0 = cam.pitch; camDist0 = cam.distance; fp0 = cam.firstPerson;
             Frame(pl.transform.position, cam.transform.eulerAngles.y);
             enteredFrame = Time.frameCount;
@@ -144,7 +146,7 @@ namespace SidneyHarbor.Game
                 ctx = null; exitedFrame = Time.frameCount;
                 var g = SidGame.I;
                 if (g && g.Mode == SidGame.GameMode.Decorate) g.SetMode(SidGame.GameMode.Play);    // locks the cursor again
-                if (g && g.Started)
+                if (g && g.Started && !SidHouseSecurity.DecorEnd(home))
                 {
                     SidHome.RewardCozy(home);
                     if (force) SidSave.Save(); else g.SaveNow(false);
