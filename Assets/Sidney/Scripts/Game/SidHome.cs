@@ -192,7 +192,7 @@ namespace SidneyHarbor.Game
             var go = Instantiate(prefab, ctx.ToWorld(pl.LocalPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
             go.name = pl.item;
             var f = go.AddComponent<SidFurniture>();
-            f.uid = pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
+            f.uid = ctx.guest ? ctx.sharedId + ":" + pl.uid : pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
             f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
             f.bounds = ModelBounds(pl.item); f.baseScale = go.transform.localScale;
             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
@@ -202,7 +202,7 @@ namespace SidneyHarbor.Game
             f.box.isTrigger = f.mount == "rug" || f.mount == "wall";
             Functional(f);
             SyncWorld(ctx, pl);
-            live[pl.uid] = f;
+            live[f.uid] = f;
             return f;
         }
 
@@ -218,7 +218,7 @@ namespace SidneyHarbor.Game
         {
             if (!f || f.home == null || f.placed == null) return;
             if (!f.home.items.Contains(f.placed)) f.home.items.Add(f.placed);
-            if (SidSave.State.Count(f.item) > 0) SidSave.State.Add(f.item, -1);
+            if (SidSave.State.Count(f.item) > 0) { SidSave.State.Add(f.item, -1); SidHouseSecurity.BagChange(f.home, f.item, -1); }
             SidDecorReach.Invalidate();
         }
         /// <summary>Commit a pose (frame space): the save entry, the legacy world pose and the transform.</summary>
@@ -240,6 +240,30 @@ namespace SidneyHarbor.Game
             SidDecorReach.Invalidate();
         }
 
+        internal static void ClearShared(SidHomeContext ctx)
+        {
+            if (!I || ctx == null) return;
+            foreach (var f in Pieces.Where(f => f && f.home == ctx).ToArray()) Despawn(f);
+        }
+
+        /// <summary>Apply an approved snapshot in place. Other homes, bags and local-save migrations are untouched.</summary>
+        internal static void SyncShared(SidHomeContext ctx, SidHouse source)
+        {
+            if (!I || ctx == null || source?.items == null) return;
+            var items = source.items.Select(p => JsonUtility.FromJson<SidPlaced>(JsonUtility.ToJson(p))).ToList();
+            var existing = Pieces.Where(f => f && f.home == ctx).ToArray();
+            foreach (var f in existing) if (!items.Exists(p => p.uid == f.placed.uid && p.item == f.item)) Despawn(f);
+            ctx.items.Clear(); ctx.items.AddRange(items);
+            foreach (var p in items)
+            {
+                var f = existing.FirstOrDefault(x => x && x.placed.uid == p.uid && x.item == p.item);
+                if (!f) I.Spawn(ctx, p);
+                else { f.placed = p; SetPose(f, new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 }); }
+            }
+            ctx.setWallTint?.Invoke(source.wallTint); ctx.setFloorTint?.Invoke(source.floorTint);
+            ApplyPaint(ctx); Physics.SyncTransforms();
+        }
+
         static string Role(SidFurniture f) { var it = f ? f.Item : null; return it != null ? it.essential : ""; }
         /// <summary>Could this piece go back in the bag?  Never the last bed / sewing table / sink / stove / fridge of a home.</summary>
         public static bool CanPutAway(SidFurniture f, out string why)
@@ -254,7 +278,8 @@ namespace SidneyHarbor.Game
         public static void PutAway(SidFurniture f)
         {
             if (!f) return;
-            if (f.home != null && f.placed != null && f.home.items.Remove(f.placed)) SidSave.State.Add(f.item, 1);
+            if (f.home != null && f.placed != null && f.home.items.Remove(f.placed))
+            { SidSave.State.Add(f.item, 1); SidHouseSecurity.BagChange(f.home, f.item, 1); }
             Despawn(f);
         }
 
@@ -499,6 +524,7 @@ namespace SidneyHarbor.Game
         /// <summary>Pay out any newly earned stars (coins + a toast).  Returns the stars this home has now.</summary>
         public static int RewardCozy(SidHomeContext ctx)
         {
+            if (ctx == null || ctx.guest || SidHouseSecurity.IsDraft(ctx)) return SidSave.State.cozyStars;
             var s = SidSave.State; int stars = StarsFor(CozyGain(ctx));
             if (stars > s.cozyStars)
             {

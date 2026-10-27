@@ -37,8 +37,11 @@ Design choices:
   promoted. If the owner takes the permission back mid-drive, the host moves the driver to a passenger seat.
 * **Car security** is saved in the owner's save (`carAccess`, `carDrivers`); the friends list and the player's id
   (`playerId`, a GUID made on first use) are in `sidney_settings.json`. Players are recognised by that id, not by name.
+* **Shared houses:** the host validates entry, owner settings and visitor permissions. House owners use
+  **F** near the inside door; **E** exits. Privacy and welcome lists persist with the house. Approved
+  furniture edits synchronize through the host. See [House security](HOUSE_SECURITY.md).
 * **Not synchronized yet (on purpose):** taxis (a riding player's avatar is hidden), NPCs, traffic,
-  houses/furniture, inventories and quests. Each player's NPCs and traffic run locally.
+  inventories and quests. Each player's NPCs and traffic run locally. Classic UDP houses remain local.
 
 ## Play (players)
 

@@ -1,0 +1,97 @@
+PASS Session and server identity ready
+PASS Own house registered
+PASS Phase public
+PASS Shared address opens owner chooser
+PASS Chooser button enters intended owner's house
+PASS Chosen guest room exits normally
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision False (The owner hasn't allowed this visit or action.)
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Closet reply
+PASS Closet server decision False (The owner hasn't allowed this visit or action.)
+PASS Other reply
+PASS Other server decision False (The owner hasn't allowed this visit or action.)
+PASS Visitor E exits with all visitor permissions disabled
+PASS Exit clears authoritative interior membership
+PASS Phase private
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase friends
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase selected
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision False (The owner hasn't allowed this visit or action.)
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Closet reply
+PASS Closet server decision False (The owner hasn't allowed this visit or action.)
+PASS Other reply
+PASS Other server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase removed
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase all
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision True
+PASS Chores reply
+PASS Chores server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Other reply
+PASS Other server decision True
+PASS Phase chores-off
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Decorate reply
+PASS Decorate server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Other reply
+PASS Other server decision True
+PASS Phase evicted
+PASS Private mode evicts visitor
+PASS Evicted onto the street safely
+PASS Phase edit
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision True
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Closet reply
+PASS Closet server decision True
+PASS Other reply
+PASS Other server decision False (The owner hasn't allowed this visit or action.)
+PASS Decorating transaction answered
+PASS Host validates decorating transaction, expected True
+PASS Decorating cannot change privacy
+PASS Allowed visitor's paint synchronized
+PASS Visitor opens actual decorating UI
+PASS Actual decorating transaction completed
+PASS Decorating UI paint accepted by host
+PASS Phase invalid-edit
+PASS Decorating transaction answered
+PASS Host validates decorating transaction, expected False
+PASS Decorating cannot change privacy
+PASS Decorating draft opened for revocation test
+PASS Draft stays separate from canonical house
+PASS Phase edit-revoked
+PASS Decorating transaction answered
+PASS Host validates decorating transaction, expected False
+PASS Decorating cannot change privacy
+PASS Revocation ends active decorating
+PASS Rejected draft keeps a purchase made during decorating
+PASS Purchased item and its coin charge remain consistent
+PASS Owner finished UI tests

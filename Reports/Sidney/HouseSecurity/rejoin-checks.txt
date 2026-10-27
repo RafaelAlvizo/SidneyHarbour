@@ -1,0 +1,12 @@
+PASS Session and server identity ready
+PASS Own house registered
+PASS Owner still present after rejoin
+PASS Enter reply
+PASS Enter server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Decorate reply
+PASS Decorate server decision False (The owner hasn't allowed this visit or action.)
+PASS Visitor never gets owner settings prompt
+PASS Host departure returns to offline play
+PASS No stranded guest room after owner departure

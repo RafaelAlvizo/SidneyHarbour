@@ -1,0 +1,4 @@
+Installed 193 player files; each verified with SHA256.
+Real account/settings/save files unchanged: 4.
+No UserData files copied or replaced.
+No commit, push or staging performed.

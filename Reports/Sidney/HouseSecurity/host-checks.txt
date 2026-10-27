@@ -1,0 +1,52 @@
+PASS Session and server identity ready
+PASS House claimed in isolated save
+PASS Own house registered
+PASS Three owners synchronized
+PASS Same-plot saved adventures tested
+PASS Owner interiors occupy separate slots
+PASS Policy synchronized Public
+PASS Independent permission toggles
+PASS Both visitors completed public
+PASS Policy synchronized Private
+PASS Independent permission toggles
+PASS Both visitors completed private
+PASS Policy synchronized Friends
+PASS Independent permission toggles
+PASS Both visitors completed friends
+PASS Policy synchronized Selected
+PASS Independent permission toggles
+PASS Both visitors completed selected
+PASS Policy synchronized Selected
+PASS Independent permission toggles
+PASS Both visitors completed removed
+PASS Policy synchronized Public
+PASS Independent permission toggles
+PASS Both visitors completed all
+PASS Policy synchronized Public
+PASS Independent permission toggles
+PASS Both visitors completed chores-off
+PASS Policy synchronized Private
+PASS Independent permission toggles
+PASS Both visitors completed evicted
+PASS Policy synchronized Selected
+PASS Independent permission toggles
+PASS Both visitors completed edit
+PASS Both visitors completed invalid-edit
+PASS Policy synchronized Selected
+PASS Independent permission toggles
+PASS Both visitors completed edit-revoked
+PASS Owner F prompt appears only near the inside door
+PASS House panel blocks gameplay (1024, 768)
+PASS All house buttons fit inside card (1024, 768)
+PASS House panel blocks gameplay (1280, 720)
+PASS All house buttons fit inside card (1280, 720)
+PASS House panel blocks gameplay (1920, 1080)
+PASS All house buttons fit inside card (1920, 1080)
+PASS Closing security restores gameplay
+PASS E exit remains available beside F settings
+PASS Owner uses the real E exit interaction
+PASS Owner door transition returns to street
+PASS Visitor left
+PASS Remembered visitor rejoined and retained access
+PASS Owner settings unchanged by visitor requests
+PASS Session presentation cleared after leaving

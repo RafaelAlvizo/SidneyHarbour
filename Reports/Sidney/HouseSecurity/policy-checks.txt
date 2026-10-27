@@ -1,0 +1,1667 @@
+PASS Public 0 owner Enter
+PASS Public 0 chosen friend=False Enter
+PASS Public 0 chosen friend=True Enter
+PASS Public 0 stranger friend=False Enter
+PASS Public 0 stranger friend=True Enter
+PASS Public 0 owner Decorate
+PASS Public 0 chosen friend=False Decorate
+PASS Public 0 chosen friend=True Decorate
+PASS Public 0 stranger friend=False Decorate
+PASS Public 0 stranger friend=True Decorate
+PASS Public 0 owner Chores
+PASS Public 0 chosen friend=False Chores
+PASS Public 0 chosen friend=True Chores
+PASS Public 0 stranger friend=False Chores
+PASS Public 0 stranger friend=True Chores
+PASS Public 0 owner Closet
+PASS Public 0 chosen friend=False Closet
+PASS Public 0 chosen friend=True Closet
+PASS Public 0 stranger friend=False Closet
+PASS Public 0 stranger friend=True Closet
+PASS Public 0 owner Other
+PASS Public 0 chosen friend=False Other
+PASS Public 0 chosen friend=True Other
+PASS Public 0 stranger friend=False Other
+PASS Public 0 stranger friend=True Other
+PASS Policy JSON roundtrip Public 0
+PASS Public 1 owner Enter
+PASS Public 1 chosen friend=False Enter
+PASS Public 1 chosen friend=True Enter
+PASS Public 1 stranger friend=False Enter
+PASS Public 1 stranger friend=True Enter
+PASS Public 1 owner Decorate
+PASS Public 1 chosen friend=False Decorate
+PASS Public 1 chosen friend=True Decorate
+PASS Public 1 stranger friend=False Decorate
+PASS Public 1 stranger friend=True Decorate
+PASS Public 1 owner Chores
+PASS Public 1 chosen friend=False Chores
+PASS Public 1 chosen friend=True Chores
+PASS Public 1 stranger friend=False Chores
+PASS Public 1 stranger friend=True Chores
+PASS Public 1 owner Closet
+PASS Public 1 chosen friend=False Closet
+PASS Public 1 chosen friend=True Closet
+PASS Public 1 stranger friend=False Closet
+PASS Public 1 stranger friend=True Closet
+PASS Public 1 owner Other
+PASS Public 1 chosen friend=False Other
+PASS Public 1 chosen friend=True Other
+PASS Public 1 stranger friend=False Other
+PASS Public 1 stranger friend=True Other
+PASS Policy JSON roundtrip Public 1
+PASS Public 2 owner Enter
+PASS Public 2 chosen friend=False Enter
+PASS Public 2 chosen friend=True Enter
+PASS Public 2 stranger friend=False Enter
+PASS Public 2 stranger friend=True Enter
+PASS Public 2 owner Decorate
+PASS Public 2 chosen friend=False Decorate
+PASS Public 2 chosen friend=True Decorate
+PASS Public 2 stranger friend=False Decorate
+PASS Public 2 stranger friend=True Decorate
+PASS Public 2 owner Chores
+PASS Public 2 chosen friend=False Chores
+PASS Public 2 chosen friend=True Chores
+PASS Public 2 stranger friend=False Chores
+PASS Public 2 stranger friend=True Chores
+PASS Public 2 owner Closet
+PASS Public 2 chosen friend=False Closet
+PASS Public 2 chosen friend=True Closet
+PASS Public 2 stranger friend=False Closet
+PASS Public 2 stranger friend=True Closet
+PASS Public 2 owner Other
+PASS Public 2 chosen friend=False Other
+PASS Public 2 chosen friend=True Other
+PASS Public 2 stranger friend=False Other
+PASS Public 2 stranger friend=True Other
+PASS Policy JSON roundtrip Public 2
+PASS Public 3 owner Enter
+PASS Public 3 chosen friend=False Enter
+PASS Public 3 chosen friend=True Enter
+PASS Public 3 stranger friend=False Enter
+PASS Public 3 stranger friend=True Enter
+PASS Public 3 owner Decorate
+PASS Public 3 chosen friend=False Decorate
+PASS Public 3 chosen friend=True Decorate
+PASS Public 3 stranger friend=False Decorate
+PASS Public 3 stranger friend=True Decorate
+PASS Public 3 owner Chores
+PASS Public 3 chosen friend=False Chores
+PASS Public 3 chosen friend=True Chores
+PASS Public 3 stranger friend=False Chores
+PASS Public 3 stranger friend=True Chores
+PASS Public 3 owner Closet
+PASS Public 3 chosen friend=False Closet
+PASS Public 3 chosen friend=True Closet
+PASS Public 3 stranger friend=False Closet
+PASS Public 3 stranger friend=True Closet
+PASS Public 3 owner Other
+PASS Public 3 chosen friend=False Other
+PASS Public 3 chosen friend=True Other
+PASS Public 3 stranger friend=False Other
+PASS Public 3 stranger friend=True Other
+PASS Policy JSON roundtrip Public 3
+PASS Public 4 owner Enter
+PASS Public 4 chosen friend=False Enter
+PASS Public 4 chosen friend=True Enter
+PASS Public 4 stranger friend=False Enter
+PASS Public 4 stranger friend=True Enter
+PASS Public 4 owner Decorate
+PASS Public 4 chosen friend=False Decorate
+PASS Public 4 chosen friend=True Decorate
+PASS Public 4 stranger friend=False Decorate
+PASS Public 4 stranger friend=True Decorate
+PASS Public 4 owner Chores
+PASS Public 4 chosen friend=False Chores
+PASS Public 4 chosen friend=True Chores
+PASS Public 4 stranger friend=False Chores
+PASS Public 4 stranger friend=True Chores
+PASS Public 4 owner Closet
+PASS Public 4 chosen friend=False Closet
+PASS Public 4 chosen friend=True Closet
+PASS Public 4 stranger friend=False Closet
+PASS Public 4 stranger friend=True Closet
+PASS Public 4 owner Other
+PASS Public 4 chosen friend=False Other
+PASS Public 4 chosen friend=True Other
+PASS Public 4 stranger friend=False Other
+PASS Public 4 stranger friend=True Other
+PASS Policy JSON roundtrip Public 4
+PASS Public 5 owner Enter
+PASS Public 5 chosen friend=False Enter
+PASS Public 5 chosen friend=True Enter
+PASS Public 5 stranger friend=False Enter
+PASS Public 5 stranger friend=True Enter
+PASS Public 5 owner Decorate
+PASS Public 5 chosen friend=False Decorate
+PASS Public 5 chosen friend=True Decorate
+PASS Public 5 stranger friend=False Decorate
+PASS Public 5 stranger friend=True Decorate
+PASS Public 5 owner Chores
+PASS Public 5 chosen friend=False Chores
+PASS Public 5 chosen friend=True Chores
+PASS Public 5 stranger friend=False Chores
+PASS Public 5 stranger friend=True Chores
+PASS Public 5 owner Closet
+PASS Public 5 chosen friend=False Closet
+PASS Public 5 chosen friend=True Closet
+PASS Public 5 stranger friend=False Closet
+PASS Public 5 stranger friend=True Closet
+PASS Public 5 owner Other
+PASS Public 5 chosen friend=False Other
+PASS Public 5 chosen friend=True Other
+PASS Public 5 stranger friend=False Other
+PASS Public 5 stranger friend=True Other
+PASS Policy JSON roundtrip Public 5
+PASS Public 6 owner Enter
+PASS Public 6 chosen friend=False Enter
+PASS Public 6 chosen friend=True Enter
+PASS Public 6 stranger friend=False Enter
+PASS Public 6 stranger friend=True Enter
+PASS Public 6 owner Decorate
+PASS Public 6 chosen friend=False Decorate
+PASS Public 6 chosen friend=True Decorate
+PASS Public 6 stranger friend=False Decorate
+PASS Public 6 stranger friend=True Decorate
+PASS Public 6 owner Chores
+PASS Public 6 chosen friend=False Chores
+PASS Public 6 chosen friend=True Chores
+PASS Public 6 stranger friend=False Chores
+PASS Public 6 stranger friend=True Chores
+PASS Public 6 owner Closet
+PASS Public 6 chosen friend=False Closet
+PASS Public 6 chosen friend=True Closet
+PASS Public 6 stranger friend=False Closet
+PASS Public 6 stranger friend=True Closet
+PASS Public 6 owner Other
+PASS Public 6 chosen friend=False Other
+PASS Public 6 chosen friend=True Other
+PASS Public 6 stranger friend=False Other
+PASS Public 6 stranger friend=True Other
+PASS Policy JSON roundtrip Public 6
+PASS Public 7 owner Enter
+PASS Public 7 chosen friend=False Enter
+PASS Public 7 chosen friend=True Enter
+PASS Public 7 stranger friend=False Enter
+PASS Public 7 stranger friend=True Enter
+PASS Public 7 owner Decorate
+PASS Public 7 chosen friend=False Decorate
+PASS Public 7 chosen friend=True Decorate
+PASS Public 7 stranger friend=False Decorate
+PASS Public 7 stranger friend=True Decorate
+PASS Public 7 owner Chores
+PASS Public 7 chosen friend=False Chores
+PASS Public 7 chosen friend=True Chores
+PASS Public 7 stranger friend=False Chores
+PASS Public 7 stranger friend=True Chores
+PASS Public 7 owner Closet
+PASS Public 7 chosen friend=False Closet
+PASS Public 7 chosen friend=True Closet
+PASS Public 7 stranger friend=False Closet
+PASS Public 7 stranger friend=True Closet
+PASS Public 7 owner Other
+PASS Public 7 chosen friend=False Other
+PASS Public 7 chosen friend=True Other
+PASS Public 7 stranger friend=False Other
+PASS Public 7 stranger friend=True Other
+PASS Policy JSON roundtrip Public 7
+PASS Public 8 owner Enter
+PASS Public 8 chosen friend=False Enter
+PASS Public 8 chosen friend=True Enter
+PASS Public 8 stranger friend=False Enter
+PASS Public 8 stranger friend=True Enter
+PASS Public 8 owner Decorate
+PASS Public 8 chosen friend=False Decorate
+PASS Public 8 chosen friend=True Decorate
+PASS Public 8 stranger friend=False Decorate
+PASS Public 8 stranger friend=True Decorate
+PASS Public 8 owner Chores
+PASS Public 8 chosen friend=False Chores
+PASS Public 8 chosen friend=True Chores
+PASS Public 8 stranger friend=False Chores
+PASS Public 8 stranger friend=True Chores
+PASS Public 8 owner Closet
+PASS Public 8 chosen friend=False Closet
+PASS Public 8 chosen friend=True Closet
+PASS Public 8 stranger friend=False Closet
+PASS Public 8 stranger friend=True Closet
+PASS Public 8 owner Other
+PASS Public 8 chosen friend=False Other
+PASS Public 8 chosen friend=True Other
+PASS Public 8 stranger friend=False Other
+PASS Public 8 stranger friend=True Other
+PASS Policy JSON roundtrip Public 8
+PASS Public 9 owner Enter
+PASS Public 9 chosen friend=False Enter
+PASS Public 9 chosen friend=True Enter
+PASS Public 9 stranger friend=False Enter
+PASS Public 9 stranger friend=True Enter
+PASS Public 9 owner Decorate
+PASS Public 9 chosen friend=False Decorate
+PASS Public 9 chosen friend=True Decorate
+PASS Public 9 stranger friend=False Decorate
+PASS Public 9 stranger friend=True Decorate
+PASS Public 9 owner Chores
+PASS Public 9 chosen friend=False Chores
+PASS Public 9 chosen friend=True Chores
+PASS Public 9 stranger friend=False Chores
+PASS Public 9 stranger friend=True Chores
+PASS Public 9 owner Closet
+PASS Public 9 chosen friend=False Closet
+PASS Public 9 chosen friend=True Closet
+PASS Public 9 stranger friend=False Closet
+PASS Public 9 stranger friend=True Closet
+PASS Public 9 owner Other
+PASS Public 9 chosen friend=False Other
+PASS Public 9 chosen friend=True Other
+PASS Public 9 stranger friend=False Other
+PASS Public 9 stranger friend=True Other
+PASS Policy JSON roundtrip Public 9
+PASS Public 10 owner Enter
+PASS Public 10 chosen friend=False Enter
+PASS Public 10 chosen friend=True Enter
+PASS Public 10 stranger friend=False Enter
+PASS Public 10 stranger friend=True Enter
+PASS Public 10 owner Decorate
+PASS Public 10 chosen friend=False Decorate
+PASS Public 10 chosen friend=True Decorate
+PASS Public 10 stranger friend=False Decorate
+PASS Public 10 stranger friend=True Decorate
+PASS Public 10 owner Chores
+PASS Public 10 chosen friend=False Chores
+PASS Public 10 chosen friend=True Chores
+PASS Public 10 stranger friend=False Chores
+PASS Public 10 stranger friend=True Chores
+PASS Public 10 owner Closet
+PASS Public 10 chosen friend=False Closet
+PASS Public 10 chosen friend=True Closet
+PASS Public 10 stranger friend=False Closet
+PASS Public 10 stranger friend=True Closet
+PASS Public 10 owner Other
+PASS Public 10 chosen friend=False Other
+PASS Public 10 chosen friend=True Other
+PASS Public 10 stranger friend=False Other
+PASS Public 10 stranger friend=True Other
+PASS Policy JSON roundtrip Public 10
+PASS Public 11 owner Enter
+PASS Public 11 chosen friend=False Enter
+PASS Public 11 chosen friend=True Enter
+PASS Public 11 stranger friend=False Enter
+PASS Public 11 stranger friend=True Enter
+PASS Public 11 owner Decorate
+PASS Public 11 chosen friend=False Decorate
+PASS Public 11 chosen friend=True Decorate
+PASS Public 11 stranger friend=False Decorate
+PASS Public 11 stranger friend=True Decorate
+PASS Public 11 owner Chores
+PASS Public 11 chosen friend=False Chores
+PASS Public 11 chosen friend=True Chores
+PASS Public 11 stranger friend=False Chores
+PASS Public 11 stranger friend=True Chores
+PASS Public 11 owner Closet
+PASS Public 11 chosen friend=False Closet
+PASS Public 11 chosen friend=True Closet
+PASS Public 11 stranger friend=False Closet
+PASS Public 11 stranger friend=True Closet
+PASS Public 11 owner Other
+PASS Public 11 chosen friend=False Other
+PASS Public 11 chosen friend=True Other
+PASS Public 11 stranger friend=False Other
+PASS Public 11 stranger friend=True Other
+PASS Policy JSON roundtrip Public 11
+PASS Public 12 owner Enter
+PASS Public 12 chosen friend=False Enter
+PASS Public 12 chosen friend=True Enter
+PASS Public 12 stranger friend=False Enter
+PASS Public 12 stranger friend=True Enter
+PASS Public 12 owner Decorate
+PASS Public 12 chosen friend=False Decorate
+PASS Public 12 chosen friend=True Decorate
+PASS Public 12 stranger friend=False Decorate
+PASS Public 12 stranger friend=True Decorate
+PASS Public 12 owner Chores
+PASS Public 12 chosen friend=False Chores
+PASS Public 12 chosen friend=True Chores
+PASS Public 12 stranger friend=False Chores
+PASS Public 12 stranger friend=True Chores
+PASS Public 12 owner Closet
+PASS Public 12 chosen friend=False Closet
+PASS Public 12 chosen friend=True Closet
+PASS Public 12 stranger friend=False Closet
+PASS Public 12 stranger friend=True Closet
+PASS Public 12 owner Other
+PASS Public 12 chosen friend=False Other
+PASS Public 12 chosen friend=True Other
+PASS Public 12 stranger friend=False Other
+PASS Public 12 stranger friend=True Other
+PASS Policy JSON roundtrip Public 12
+PASS Public 13 owner Enter
+PASS Public 13 chosen friend=False Enter
+PASS Public 13 chosen friend=True Enter
+PASS Public 13 stranger friend=False Enter
+PASS Public 13 stranger friend=True Enter
+PASS Public 13 owner Decorate
+PASS Public 13 chosen friend=False Decorate
+PASS Public 13 chosen friend=True Decorate
+PASS Public 13 stranger friend=False Decorate
+PASS Public 13 stranger friend=True Decorate
+PASS Public 13 owner Chores
+PASS Public 13 chosen friend=False Chores
+PASS Public 13 chosen friend=True Chores
+PASS Public 13 stranger friend=False Chores
+PASS Public 13 stranger friend=True Chores
+PASS Public 13 owner Closet
+PASS Public 13 chosen friend=False Closet
+PASS Public 13 chosen friend=True Closet
+PASS Public 13 stranger friend=False Closet
+PASS Public 13 stranger friend=True Closet
+PASS Public 13 owner Other
+PASS Public 13 chosen friend=False Other
+PASS Public 13 chosen friend=True Other
+PASS Public 13 stranger friend=False Other
+PASS Public 13 stranger friend=True Other
+PASS Policy JSON roundtrip Public 13
+PASS Public 14 owner Enter
+PASS Public 14 chosen friend=False Enter
+PASS Public 14 chosen friend=True Enter
+PASS Public 14 stranger friend=False Enter
+PASS Public 14 stranger friend=True Enter
+PASS Public 14 owner Decorate
+PASS Public 14 chosen friend=False Decorate
+PASS Public 14 chosen friend=True Decorate
+PASS Public 14 stranger friend=False Decorate
+PASS Public 14 stranger friend=True Decorate
+PASS Public 14 owner Chores
+PASS Public 14 chosen friend=False Chores
+PASS Public 14 chosen friend=True Chores
+PASS Public 14 stranger friend=False Chores
+PASS Public 14 stranger friend=True Chores
+PASS Public 14 owner Closet
+PASS Public 14 chosen friend=False Closet
+PASS Public 14 chosen friend=True Closet
+PASS Public 14 stranger friend=False Closet
+PASS Public 14 stranger friend=True Closet
+PASS Public 14 owner Other
+PASS Public 14 chosen friend=False Other
+PASS Public 14 chosen friend=True Other
+PASS Public 14 stranger friend=False Other
+PASS Public 14 stranger friend=True Other
+PASS Policy JSON roundtrip Public 14
+PASS Public 15 owner Enter
+PASS Public 15 chosen friend=False Enter
+PASS Public 15 chosen friend=True Enter
+PASS Public 15 stranger friend=False Enter
+PASS Public 15 stranger friend=True Enter
+PASS Public 15 owner Decorate
+PASS Public 15 chosen friend=False Decorate
+PASS Public 15 chosen friend=True Decorate
+PASS Public 15 stranger friend=False Decorate
+PASS Public 15 stranger friend=True Decorate
+PASS Public 15 owner Chores
+PASS Public 15 chosen friend=False Chores
+PASS Public 15 chosen friend=True Chores
+PASS Public 15 stranger friend=False Chores
+PASS Public 15 stranger friend=True Chores
+PASS Public 15 owner Closet
+PASS Public 15 chosen friend=False Closet
+PASS Public 15 chosen friend=True Closet
+PASS Public 15 stranger friend=False Closet
+PASS Public 15 stranger friend=True Closet
+PASS Public 15 owner Other
+PASS Public 15 chosen friend=False Other
+PASS Public 15 chosen friend=True Other
+PASS Public 15 stranger friend=False Other
+PASS Public 15 stranger friend=True Other
+PASS Policy JSON roundtrip Public 15
+PASS Friends 0 owner Enter
+PASS Friends 0 chosen friend=False Enter
+PASS Friends 0 chosen friend=True Enter
+PASS Friends 0 stranger friend=False Enter
+PASS Friends 0 stranger friend=True Enter
+PASS Friends 0 owner Decorate
+PASS Friends 0 chosen friend=False Decorate
+PASS Friends 0 chosen friend=True Decorate
+PASS Friends 0 stranger friend=False Decorate
+PASS Friends 0 stranger friend=True Decorate
+PASS Friends 0 owner Chores
+PASS Friends 0 chosen friend=False Chores
+PASS Friends 0 chosen friend=True Chores
+PASS Friends 0 stranger friend=False Chores
+PASS Friends 0 stranger friend=True Chores
+PASS Friends 0 owner Closet
+PASS Friends 0 chosen friend=False Closet
+PASS Friends 0 chosen friend=True Closet
+PASS Friends 0 stranger friend=False Closet
+PASS Friends 0 stranger friend=True Closet
+PASS Friends 0 owner Other
+PASS Friends 0 chosen friend=False Other
+PASS Friends 0 chosen friend=True Other
+PASS Friends 0 stranger friend=False Other
+PASS Friends 0 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 0
+PASS Friends 1 owner Enter
+PASS Friends 1 chosen friend=False Enter
+PASS Friends 1 chosen friend=True Enter
+PASS Friends 1 stranger friend=False Enter
+PASS Friends 1 stranger friend=True Enter
+PASS Friends 1 owner Decorate
+PASS Friends 1 chosen friend=False Decorate
+PASS Friends 1 chosen friend=True Decorate
+PASS Friends 1 stranger friend=False Decorate
+PASS Friends 1 stranger friend=True Decorate
+PASS Friends 1 owner Chores
+PASS Friends 1 chosen friend=False Chores
+PASS Friends 1 chosen friend=True Chores
+PASS Friends 1 stranger friend=False Chores
+PASS Friends 1 stranger friend=True Chores
+PASS Friends 1 owner Closet
+PASS Friends 1 chosen friend=False Closet
+PASS Friends 1 chosen friend=True Closet
+PASS Friends 1 stranger friend=False Closet
+PASS Friends 1 stranger friend=True Closet
+PASS Friends 1 owner Other
+PASS Friends 1 chosen friend=False Other
+PASS Friends 1 chosen friend=True Other
+PASS Friends 1 stranger friend=False Other
+PASS Friends 1 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 1
+PASS Friends 2 owner Enter
+PASS Friends 2 chosen friend=False Enter
+PASS Friends 2 chosen friend=True Enter
+PASS Friends 2 stranger friend=False Enter
+PASS Friends 2 stranger friend=True Enter
+PASS Friends 2 owner Decorate
+PASS Friends 2 chosen friend=False Decorate
+PASS Friends 2 chosen friend=True Decorate
+PASS Friends 2 stranger friend=False Decorate
+PASS Friends 2 stranger friend=True Decorate
+PASS Friends 2 owner Chores
+PASS Friends 2 chosen friend=False Chores
+PASS Friends 2 chosen friend=True Chores
+PASS Friends 2 stranger friend=False Chores
+PASS Friends 2 stranger friend=True Chores
+PASS Friends 2 owner Closet
+PASS Friends 2 chosen friend=False Closet
+PASS Friends 2 chosen friend=True Closet
+PASS Friends 2 stranger friend=False Closet
+PASS Friends 2 stranger friend=True Closet
+PASS Friends 2 owner Other
+PASS Friends 2 chosen friend=False Other
+PASS Friends 2 chosen friend=True Other
+PASS Friends 2 stranger friend=False Other
+PASS Friends 2 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 2
+PASS Friends 3 owner Enter
+PASS Friends 3 chosen friend=False Enter
+PASS Friends 3 chosen friend=True Enter
+PASS Friends 3 stranger friend=False Enter
+PASS Friends 3 stranger friend=True Enter
+PASS Friends 3 owner Decorate
+PASS Friends 3 chosen friend=False Decorate
+PASS Friends 3 chosen friend=True Decorate
+PASS Friends 3 stranger friend=False Decorate
+PASS Friends 3 stranger friend=True Decorate
+PASS Friends 3 owner Chores
+PASS Friends 3 chosen friend=False Chores
+PASS Friends 3 chosen friend=True Chores
+PASS Friends 3 stranger friend=False Chores
+PASS Friends 3 stranger friend=True Chores
+PASS Friends 3 owner Closet
+PASS Friends 3 chosen friend=False Closet
+PASS Friends 3 chosen friend=True Closet
+PASS Friends 3 stranger friend=False Closet
+PASS Friends 3 stranger friend=True Closet
+PASS Friends 3 owner Other
+PASS Friends 3 chosen friend=False Other
+PASS Friends 3 chosen friend=True Other
+PASS Friends 3 stranger friend=False Other
+PASS Friends 3 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 3
+PASS Friends 4 owner Enter
+PASS Friends 4 chosen friend=False Enter
+PASS Friends 4 chosen friend=True Enter
+PASS Friends 4 stranger friend=False Enter
+PASS Friends 4 stranger friend=True Enter
+PASS Friends 4 owner Decorate
+PASS Friends 4 chosen friend=False Decorate
+PASS Friends 4 chosen friend=True Decorate
+PASS Friends 4 stranger friend=False Decorate
+PASS Friends 4 stranger friend=True Decorate
+PASS Friends 4 owner Chores
+PASS Friends 4 chosen friend=False Chores
+PASS Friends 4 chosen friend=True Chores
+PASS Friends 4 stranger friend=False Chores
+PASS Friends 4 stranger friend=True Chores
+PASS Friends 4 owner Closet
+PASS Friends 4 chosen friend=False Closet
+PASS Friends 4 chosen friend=True Closet
+PASS Friends 4 stranger friend=False Closet
+PASS Friends 4 stranger friend=True Closet
+PASS Friends 4 owner Other
+PASS Friends 4 chosen friend=False Other
+PASS Friends 4 chosen friend=True Other
+PASS Friends 4 stranger friend=False Other
+PASS Friends 4 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 4
+PASS Friends 5 owner Enter
+PASS Friends 5 chosen friend=False Enter
+PASS Friends 5 chosen friend=True Enter
+PASS Friends 5 stranger friend=False Enter
+PASS Friends 5 stranger friend=True Enter
+PASS Friends 5 owner Decorate
+PASS Friends 5 chosen friend=False Decorate
+PASS Friends 5 chosen friend=True Decorate
+PASS Friends 5 stranger friend=False Decorate
+PASS Friends 5 stranger friend=True Decorate
+PASS Friends 5 owner Chores
+PASS Friends 5 chosen friend=False Chores
+PASS Friends 5 chosen friend=True Chores
+PASS Friends 5 stranger friend=False Chores
+PASS Friends 5 stranger friend=True Chores
+PASS Friends 5 owner Closet
+PASS Friends 5 chosen friend=False Closet
+PASS Friends 5 chosen friend=True Closet
+PASS Friends 5 stranger friend=False Closet
+PASS Friends 5 stranger friend=True Closet
+PASS Friends 5 owner Other
+PASS Friends 5 chosen friend=False Other
+PASS Friends 5 chosen friend=True Other
+PASS Friends 5 stranger friend=False Other
+PASS Friends 5 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 5
+PASS Friends 6 owner Enter
+PASS Friends 6 chosen friend=False Enter
+PASS Friends 6 chosen friend=True Enter
+PASS Friends 6 stranger friend=False Enter
+PASS Friends 6 stranger friend=True Enter
+PASS Friends 6 owner Decorate
+PASS Friends 6 chosen friend=False Decorate
+PASS Friends 6 chosen friend=True Decorate
+PASS Friends 6 stranger friend=False Decorate
+PASS Friends 6 stranger friend=True Decorate
+PASS Friends 6 owner Chores
+PASS Friends 6 chosen friend=False Chores
+PASS Friends 6 chosen friend=True Chores
+PASS Friends 6 stranger friend=False Chores
+PASS Friends 6 stranger friend=True Chores
+PASS Friends 6 owner Closet
+PASS Friends 6 chosen friend=False Closet
+PASS Friends 6 chosen friend=True Closet
+PASS Friends 6 stranger friend=False Closet
+PASS Friends 6 stranger friend=True Closet
+PASS Friends 6 owner Other
+PASS Friends 6 chosen friend=False Other
+PASS Friends 6 chosen friend=True Other
+PASS Friends 6 stranger friend=False Other
+PASS Friends 6 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 6
+PASS Friends 7 owner Enter
+PASS Friends 7 chosen friend=False Enter
+PASS Friends 7 chosen friend=True Enter
+PASS Friends 7 stranger friend=False Enter
+PASS Friends 7 stranger friend=True Enter
+PASS Friends 7 owner Decorate
+PASS Friends 7 chosen friend=False Decorate
+PASS Friends 7 chosen friend=True Decorate
+PASS Friends 7 stranger friend=False Decorate
+PASS Friends 7 stranger friend=True Decorate
+PASS Friends 7 owner Chores
+PASS Friends 7 chosen friend=False Chores
+PASS Friends 7 chosen friend=True Chores
+PASS Friends 7 stranger friend=False Chores
+PASS Friends 7 stranger friend=True Chores
+PASS Friends 7 owner Closet
+PASS Friends 7 chosen friend=False Closet
+PASS Friends 7 chosen friend=True Closet
+PASS Friends 7 stranger friend=False Closet
+PASS Friends 7 stranger friend=True Closet
+PASS Friends 7 owner Other
+PASS Friends 7 chosen friend=False Other
+PASS Friends 7 chosen friend=True Other
+PASS Friends 7 stranger friend=False Other
+PASS Friends 7 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 7
+PASS Friends 8 owner Enter
+PASS Friends 8 chosen friend=False Enter
+PASS Friends 8 chosen friend=True Enter
+PASS Friends 8 stranger friend=False Enter
+PASS Friends 8 stranger friend=True Enter
+PASS Friends 8 owner Decorate
+PASS Friends 8 chosen friend=False Decorate
+PASS Friends 8 chosen friend=True Decorate
+PASS Friends 8 stranger friend=False Decorate
+PASS Friends 8 stranger friend=True Decorate
+PASS Friends 8 owner Chores
+PASS Friends 8 chosen friend=False Chores
+PASS Friends 8 chosen friend=True Chores
+PASS Friends 8 stranger friend=False Chores
+PASS Friends 8 stranger friend=True Chores
+PASS Friends 8 owner Closet
+PASS Friends 8 chosen friend=False Closet
+PASS Friends 8 chosen friend=True Closet
+PASS Friends 8 stranger friend=False Closet
+PASS Friends 8 stranger friend=True Closet
+PASS Friends 8 owner Other
+PASS Friends 8 chosen friend=False Other
+PASS Friends 8 chosen friend=True Other
+PASS Friends 8 stranger friend=False Other
+PASS Friends 8 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 8
+PASS Friends 9 owner Enter
+PASS Friends 9 chosen friend=False Enter
+PASS Friends 9 chosen friend=True Enter
+PASS Friends 9 stranger friend=False Enter
+PASS Friends 9 stranger friend=True Enter
+PASS Friends 9 owner Decorate
+PASS Friends 9 chosen friend=False Decorate
+PASS Friends 9 chosen friend=True Decorate
+PASS Friends 9 stranger friend=False Decorate
+PASS Friends 9 stranger friend=True Decorate
+PASS Friends 9 owner Chores
+PASS Friends 9 chosen friend=False Chores
+PASS Friends 9 chosen friend=True Chores
+PASS Friends 9 stranger friend=False Chores
+PASS Friends 9 stranger friend=True Chores
+PASS Friends 9 owner Closet
+PASS Friends 9 chosen friend=False Closet
+PASS Friends 9 chosen friend=True Closet
+PASS Friends 9 stranger friend=False Closet
+PASS Friends 9 stranger friend=True Closet
+PASS Friends 9 owner Other
+PASS Friends 9 chosen friend=False Other
+PASS Friends 9 chosen friend=True Other
+PASS Friends 9 stranger friend=False Other
+PASS Friends 9 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 9
+PASS Friends 10 owner Enter
+PASS Friends 10 chosen friend=False Enter
+PASS Friends 10 chosen friend=True Enter
+PASS Friends 10 stranger friend=False Enter
+PASS Friends 10 stranger friend=True Enter
+PASS Friends 10 owner Decorate
+PASS Friends 10 chosen friend=False Decorate
+PASS Friends 10 chosen friend=True Decorate
+PASS Friends 10 stranger friend=False Decorate
+PASS Friends 10 stranger friend=True Decorate
+PASS Friends 10 owner Chores
+PASS Friends 10 chosen friend=False Chores
+PASS Friends 10 chosen friend=True Chores
+PASS Friends 10 stranger friend=False Chores
+PASS Friends 10 stranger friend=True Chores
+PASS Friends 10 owner Closet
+PASS Friends 10 chosen friend=False Closet
+PASS Friends 10 chosen friend=True Closet
+PASS Friends 10 stranger friend=False Closet
+PASS Friends 10 stranger friend=True Closet
+PASS Friends 10 owner Other
+PASS Friends 10 chosen friend=False Other
+PASS Friends 10 chosen friend=True Other
+PASS Friends 10 stranger friend=False Other
+PASS Friends 10 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 10
+PASS Friends 11 owner Enter
+PASS Friends 11 chosen friend=False Enter
+PASS Friends 11 chosen friend=True Enter
+PASS Friends 11 stranger friend=False Enter
+PASS Friends 11 stranger friend=True Enter
+PASS Friends 11 owner Decorate
+PASS Friends 11 chosen friend=False Decorate
+PASS Friends 11 chosen friend=True Decorate
+PASS Friends 11 stranger friend=False Decorate
+PASS Friends 11 stranger friend=True Decorate
+PASS Friends 11 owner Chores
+PASS Friends 11 chosen friend=False Chores
+PASS Friends 11 chosen friend=True Chores
+PASS Friends 11 stranger friend=False Chores
+PASS Friends 11 stranger friend=True Chores
+PASS Friends 11 owner Closet
+PASS Friends 11 chosen friend=False Closet
+PASS Friends 11 chosen friend=True Closet
+PASS Friends 11 stranger friend=False Closet
+PASS Friends 11 stranger friend=True Closet
+PASS Friends 11 owner Other
+PASS Friends 11 chosen friend=False Other
+PASS Friends 11 chosen friend=True Other
+PASS Friends 11 stranger friend=False Other
+PASS Friends 11 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 11
+PASS Friends 12 owner Enter
+PASS Friends 12 chosen friend=False Enter
+PASS Friends 12 chosen friend=True Enter
+PASS Friends 12 stranger friend=False Enter
+PASS Friends 12 stranger friend=True Enter
+PASS Friends 12 owner Decorate
+PASS Friends 12 chosen friend=False Decorate
+PASS Friends 12 chosen friend=True Decorate
+PASS Friends 12 stranger friend=False Decorate
+PASS Friends 12 stranger friend=True Decorate
+PASS Friends 12 owner Chores
+PASS Friends 12 chosen friend=False Chores
+PASS Friends 12 chosen friend=True Chores
+PASS Friends 12 stranger friend=False Chores
+PASS Friends 12 stranger friend=True Chores
+PASS Friends 12 owner Closet
+PASS Friends 12 chosen friend=False Closet
+PASS Friends 12 chosen friend=True Closet
+PASS Friends 12 stranger friend=False Closet
+PASS Friends 12 stranger friend=True Closet
+PASS Friends 12 owner Other
+PASS Friends 12 chosen friend=False Other
+PASS Friends 12 chosen friend=True Other
+PASS Friends 12 stranger friend=False Other
+PASS Friends 12 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 12
+PASS Friends 13 owner Enter
+PASS Friends 13 chosen friend=False Enter
+PASS Friends 13 chosen friend=True Enter
+PASS Friends 13 stranger friend=False Enter
+PASS Friends 13 stranger friend=True Enter
+PASS Friends 13 owner Decorate
+PASS Friends 13 chosen friend=False Decorate
+PASS Friends 13 chosen friend=True Decorate
+PASS Friends 13 stranger friend=False Decorate
+PASS Friends 13 stranger friend=True Decorate
+PASS Friends 13 owner Chores
+PASS Friends 13 chosen friend=False Chores
+PASS Friends 13 chosen friend=True Chores
+PASS Friends 13 stranger friend=False Chores
+PASS Friends 13 stranger friend=True Chores
+PASS Friends 13 owner Closet
+PASS Friends 13 chosen friend=False Closet
+PASS Friends 13 chosen friend=True Closet
+PASS Friends 13 stranger friend=False Closet
+PASS Friends 13 stranger friend=True Closet
+PASS Friends 13 owner Other
+PASS Friends 13 chosen friend=False Other
+PASS Friends 13 chosen friend=True Other
+PASS Friends 13 stranger friend=False Other
+PASS Friends 13 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 13
+PASS Friends 14 owner Enter
+PASS Friends 14 chosen friend=False Enter
+PASS Friends 14 chosen friend=True Enter
+PASS Friends 14 stranger friend=False Enter
+PASS Friends 14 stranger friend=True Enter
+PASS Friends 14 owner Decorate
+PASS Friends 14 chosen friend=False Decorate
+PASS Friends 14 chosen friend=True Decorate
+PASS Friends 14 stranger friend=False Decorate
+PASS Friends 14 stranger friend=True Decorate
+PASS Friends 14 owner Chores
+PASS Friends 14 chosen friend=False Chores
+PASS Friends 14 chosen friend=True Chores
+PASS Friends 14 stranger friend=False Chores
+PASS Friends 14 stranger friend=True Chores
+PASS Friends 14 owner Closet
+PASS Friends 14 chosen friend=False Closet
+PASS Friends 14 chosen friend=True Closet
+PASS Friends 14 stranger friend=False Closet
+PASS Friends 14 stranger friend=True Closet
+PASS Friends 14 owner Other
+PASS Friends 14 chosen friend=False Other
+PASS Friends 14 chosen friend=True Other
+PASS Friends 14 stranger friend=False Other
+PASS Friends 14 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 14
+PASS Friends 15 owner Enter
+PASS Friends 15 chosen friend=False Enter
+PASS Friends 15 chosen friend=True Enter
+PASS Friends 15 stranger friend=False Enter
+PASS Friends 15 stranger friend=True Enter
+PASS Friends 15 owner Decorate
+PASS Friends 15 chosen friend=False Decorate
+PASS Friends 15 chosen friend=True Decorate
+PASS Friends 15 stranger friend=False Decorate
+PASS Friends 15 stranger friend=True Decorate
+PASS Friends 15 owner Chores
+PASS Friends 15 chosen friend=False Chores
+PASS Friends 15 chosen friend=True Chores
+PASS Friends 15 stranger friend=False Chores
+PASS Friends 15 stranger friend=True Chores
+PASS Friends 15 owner Closet
+PASS Friends 15 chosen friend=False Closet
+PASS Friends 15 chosen friend=True Closet
+PASS Friends 15 stranger friend=False Closet
+PASS Friends 15 stranger friend=True Closet
+PASS Friends 15 owner Other
+PASS Friends 15 chosen friend=False Other
+PASS Friends 15 chosen friend=True Other
+PASS Friends 15 stranger friend=False Other
+PASS Friends 15 stranger friend=True Other
+PASS Policy JSON roundtrip Friends 15
+PASS Selected 0 owner Enter
+PASS Selected 0 chosen friend=False Enter
+PASS Selected 0 chosen friend=True Enter
+PASS Selected 0 stranger friend=False Enter
+PASS Selected 0 stranger friend=True Enter
+PASS Selected 0 owner Decorate
+PASS Selected 0 chosen friend=False Decorate
+PASS Selected 0 chosen friend=True Decorate
+PASS Selected 0 stranger friend=False Decorate
+PASS Selected 0 stranger friend=True Decorate
+PASS Selected 0 owner Chores
+PASS Selected 0 chosen friend=False Chores
+PASS Selected 0 chosen friend=True Chores
+PASS Selected 0 stranger friend=False Chores
+PASS Selected 0 stranger friend=True Chores
+PASS Selected 0 owner Closet
+PASS Selected 0 chosen friend=False Closet
+PASS Selected 0 chosen friend=True Closet
+PASS Selected 0 stranger friend=False Closet
+PASS Selected 0 stranger friend=True Closet
+PASS Selected 0 owner Other
+PASS Selected 0 chosen friend=False Other
+PASS Selected 0 chosen friend=True Other
+PASS Selected 0 stranger friend=False Other
+PASS Selected 0 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 0
+PASS Selected 1 owner Enter
+PASS Selected 1 chosen friend=False Enter
+PASS Selected 1 chosen friend=True Enter
+PASS Selected 1 stranger friend=False Enter
+PASS Selected 1 stranger friend=True Enter
+PASS Selected 1 owner Decorate
+PASS Selected 1 chosen friend=False Decorate
+PASS Selected 1 chosen friend=True Decorate
+PASS Selected 1 stranger friend=False Decorate
+PASS Selected 1 stranger friend=True Decorate
+PASS Selected 1 owner Chores
+PASS Selected 1 chosen friend=False Chores
+PASS Selected 1 chosen friend=True Chores
+PASS Selected 1 stranger friend=False Chores
+PASS Selected 1 stranger friend=True Chores
+PASS Selected 1 owner Closet
+PASS Selected 1 chosen friend=False Closet
+PASS Selected 1 chosen friend=True Closet
+PASS Selected 1 stranger friend=False Closet
+PASS Selected 1 stranger friend=True Closet
+PASS Selected 1 owner Other
+PASS Selected 1 chosen friend=False Other
+PASS Selected 1 chosen friend=True Other
+PASS Selected 1 stranger friend=False Other
+PASS Selected 1 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 1
+PASS Selected 2 owner Enter
+PASS Selected 2 chosen friend=False Enter
+PASS Selected 2 chosen friend=True Enter
+PASS Selected 2 stranger friend=False Enter
+PASS Selected 2 stranger friend=True Enter
+PASS Selected 2 owner Decorate
+PASS Selected 2 chosen friend=False Decorate
+PASS Selected 2 chosen friend=True Decorate
+PASS Selected 2 stranger friend=False Decorate
+PASS Selected 2 stranger friend=True Decorate
+PASS Selected 2 owner Chores
+PASS Selected 2 chosen friend=False Chores
+PASS Selected 2 chosen friend=True Chores
+PASS Selected 2 stranger friend=False Chores
+PASS Selected 2 stranger friend=True Chores
+PASS Selected 2 owner Closet
+PASS Selected 2 chosen friend=False Closet
+PASS Selected 2 chosen friend=True Closet
+PASS Selected 2 stranger friend=False Closet
+PASS Selected 2 stranger friend=True Closet
+PASS Selected 2 owner Other
+PASS Selected 2 chosen friend=False Other
+PASS Selected 2 chosen friend=True Other
+PASS Selected 2 stranger friend=False Other
+PASS Selected 2 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 2
+PASS Selected 3 owner Enter
+PASS Selected 3 chosen friend=False Enter
+PASS Selected 3 chosen friend=True Enter
+PASS Selected 3 stranger friend=False Enter
+PASS Selected 3 stranger friend=True Enter
+PASS Selected 3 owner Decorate
+PASS Selected 3 chosen friend=False Decorate
+PASS Selected 3 chosen friend=True Decorate
+PASS Selected 3 stranger friend=False Decorate
+PASS Selected 3 stranger friend=True Decorate
+PASS Selected 3 owner Chores
+PASS Selected 3 chosen friend=False Chores
+PASS Selected 3 chosen friend=True Chores
+PASS Selected 3 stranger friend=False Chores
+PASS Selected 3 stranger friend=True Chores
+PASS Selected 3 owner Closet
+PASS Selected 3 chosen friend=False Closet
+PASS Selected 3 chosen friend=True Closet
+PASS Selected 3 stranger friend=False Closet
+PASS Selected 3 stranger friend=True Closet
+PASS Selected 3 owner Other
+PASS Selected 3 chosen friend=False Other
+PASS Selected 3 chosen friend=True Other
+PASS Selected 3 stranger friend=False Other
+PASS Selected 3 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 3
+PASS Selected 4 owner Enter
+PASS Selected 4 chosen friend=False Enter
+PASS Selected 4 chosen friend=True Enter
+PASS Selected 4 stranger friend=False Enter
+PASS Selected 4 stranger friend=True Enter
+PASS Selected 4 owner Decorate
+PASS Selected 4 chosen friend=False Decorate
+PASS Selected 4 chosen friend=True Decorate
+PASS Selected 4 stranger friend=False Decorate
+PASS Selected 4 stranger friend=True Decorate
+PASS Selected 4 owner Chores
+PASS Selected 4 chosen friend=False Chores
+PASS Selected 4 chosen friend=True Chores
+PASS Selected 4 stranger friend=False Chores
+PASS Selected 4 stranger friend=True Chores
+PASS Selected 4 owner Closet
+PASS Selected 4 chosen friend=False Closet
+PASS Selected 4 chosen friend=True Closet
+PASS Selected 4 stranger friend=False Closet
+PASS Selected 4 stranger friend=True Closet
+PASS Selected 4 owner Other
+PASS Selected 4 chosen friend=False Other
+PASS Selected 4 chosen friend=True Other
+PASS Selected 4 stranger friend=False Other
+PASS Selected 4 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 4
+PASS Selected 5 owner Enter
+PASS Selected 5 chosen friend=False Enter
+PASS Selected 5 chosen friend=True Enter
+PASS Selected 5 stranger friend=False Enter
+PASS Selected 5 stranger friend=True Enter
+PASS Selected 5 owner Decorate
+PASS Selected 5 chosen friend=False Decorate
+PASS Selected 5 chosen friend=True Decorate
+PASS Selected 5 stranger friend=False Decorate
+PASS Selected 5 stranger friend=True Decorate
+PASS Selected 5 owner Chores
+PASS Selected 5 chosen friend=False Chores
+PASS Selected 5 chosen friend=True Chores
+PASS Selected 5 stranger friend=False Chores
+PASS Selected 5 stranger friend=True Chores
+PASS Selected 5 owner Closet
+PASS Selected 5 chosen friend=False Closet
+PASS Selected 5 chosen friend=True Closet
+PASS Selected 5 stranger friend=False Closet
+PASS Selected 5 stranger friend=True Closet
+PASS Selected 5 owner Other
+PASS Selected 5 chosen friend=False Other
+PASS Selected 5 chosen friend=True Other
+PASS Selected 5 stranger friend=False Other
+PASS Selected 5 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 5
+PASS Selected 6 owner Enter
+PASS Selected 6 chosen friend=False Enter
+PASS Selected 6 chosen friend=True Enter
+PASS Selected 6 stranger friend=False Enter
+PASS Selected 6 stranger friend=True Enter
+PASS Selected 6 owner Decorate
+PASS Selected 6 chosen friend=False Decorate
+PASS Selected 6 chosen friend=True Decorate
+PASS Selected 6 stranger friend=False Decorate
+PASS Selected 6 stranger friend=True Decorate
+PASS Selected 6 owner Chores
+PASS Selected 6 chosen friend=False Chores
+PASS Selected 6 chosen friend=True Chores
+PASS Selected 6 stranger friend=False Chores
+PASS Selected 6 stranger friend=True Chores
+PASS Selected 6 owner Closet
+PASS Selected 6 chosen friend=False Closet
+PASS Selected 6 chosen friend=True Closet
+PASS Selected 6 stranger friend=False Closet
+PASS Selected 6 stranger friend=True Closet
+PASS Selected 6 owner Other
+PASS Selected 6 chosen friend=False Other
+PASS Selected 6 chosen friend=True Other
+PASS Selected 6 stranger friend=False Other
+PASS Selected 6 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 6
+PASS Selected 7 owner Enter
+PASS Selected 7 chosen friend=False Enter
+PASS Selected 7 chosen friend=True Enter
+PASS Selected 7 stranger friend=False Enter
+PASS Selected 7 stranger friend=True Enter
+PASS Selected 7 owner Decorate
+PASS Selected 7 chosen friend=False Decorate
+PASS Selected 7 chosen friend=True Decorate
+PASS Selected 7 stranger friend=False Decorate
+PASS Selected 7 stranger friend=True Decorate
+PASS Selected 7 owner Chores
+PASS Selected 7 chosen friend=False Chores
+PASS Selected 7 chosen friend=True Chores
+PASS Selected 7 stranger friend=False Chores
+PASS Selected 7 stranger friend=True Chores
+PASS Selected 7 owner Closet
+PASS Selected 7 chosen friend=False Closet
+PASS Selected 7 chosen friend=True Closet
+PASS Selected 7 stranger friend=False Closet
+PASS Selected 7 stranger friend=True Closet
+PASS Selected 7 owner Other
+PASS Selected 7 chosen friend=False Other
+PASS Selected 7 chosen friend=True Other
+PASS Selected 7 stranger friend=False Other
+PASS Selected 7 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 7
+PASS Selected 8 owner Enter
+PASS Selected 8 chosen friend=False Enter
+PASS Selected 8 chosen friend=True Enter
+PASS Selected 8 stranger friend=False Enter
+PASS Selected 8 stranger friend=True Enter
+PASS Selected 8 owner Decorate
+PASS Selected 8 chosen friend=False Decorate
+PASS Selected 8 chosen friend=True Decorate
+PASS Selected 8 stranger friend=False Decorate
+PASS Selected 8 stranger friend=True Decorate
+PASS Selected 8 owner Chores
+PASS Selected 8 chosen friend=False Chores
+PASS Selected 8 chosen friend=True Chores
+PASS Selected 8 stranger friend=False Chores
+PASS Selected 8 stranger friend=True Chores
+PASS Selected 8 owner Closet
+PASS Selected 8 chosen friend=False Closet
+PASS Selected 8 chosen friend=True Closet
+PASS Selected 8 stranger friend=False Closet
+PASS Selected 8 stranger friend=True Closet
+PASS Selected 8 owner Other
+PASS Selected 8 chosen friend=False Other
+PASS Selected 8 chosen friend=True Other
+PASS Selected 8 stranger friend=False Other
+PASS Selected 8 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 8
+PASS Selected 9 owner Enter
+PASS Selected 9 chosen friend=False Enter
+PASS Selected 9 chosen friend=True Enter
+PASS Selected 9 stranger friend=False Enter
+PASS Selected 9 stranger friend=True Enter
+PASS Selected 9 owner Decorate
+PASS Selected 9 chosen friend=False Decorate
+PASS Selected 9 chosen friend=True Decorate
+PASS Selected 9 stranger friend=False Decorate
+PASS Selected 9 stranger friend=True Decorate
+PASS Selected 9 owner Chores
+PASS Selected 9 chosen friend=False Chores
+PASS Selected 9 chosen friend=True Chores
+PASS Selected 9 stranger friend=False Chores
+PASS Selected 9 stranger friend=True Chores
+PASS Selected 9 owner Closet
+PASS Selected 9 chosen friend=False Closet
+PASS Selected 9 chosen friend=True Closet
+PASS Selected 9 stranger friend=False Closet
+PASS Selected 9 stranger friend=True Closet
+PASS Selected 9 owner Other
+PASS Selected 9 chosen friend=False Other
+PASS Selected 9 chosen friend=True Other
+PASS Selected 9 stranger friend=False Other
+PASS Selected 9 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 9
+PASS Selected 10 owner Enter
+PASS Selected 10 chosen friend=False Enter
+PASS Selected 10 chosen friend=True Enter
+PASS Selected 10 stranger friend=False Enter
+PASS Selected 10 stranger friend=True Enter
+PASS Selected 10 owner Decorate
+PASS Selected 10 chosen friend=False Decorate
+PASS Selected 10 chosen friend=True Decorate
+PASS Selected 10 stranger friend=False Decorate
+PASS Selected 10 stranger friend=True Decorate
+PASS Selected 10 owner Chores
+PASS Selected 10 chosen friend=False Chores
+PASS Selected 10 chosen friend=True Chores
+PASS Selected 10 stranger friend=False Chores
+PASS Selected 10 stranger friend=True Chores
+PASS Selected 10 owner Closet
+PASS Selected 10 chosen friend=False Closet
+PASS Selected 10 chosen friend=True Closet
+PASS Selected 10 stranger friend=False Closet
+PASS Selected 10 stranger friend=True Closet
+PASS Selected 10 owner Other
+PASS Selected 10 chosen friend=False Other
+PASS Selected 10 chosen friend=True Other
+PASS Selected 10 stranger friend=False Other
+PASS Selected 10 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 10
+PASS Selected 11 owner Enter
+PASS Selected 11 chosen friend=False Enter
+PASS Selected 11 chosen friend=True Enter
+PASS Selected 11 stranger friend=False Enter
+PASS Selected 11 stranger friend=True Enter
+PASS Selected 11 owner Decorate
+PASS Selected 11 chosen friend=False Decorate
+PASS Selected 11 chosen friend=True Decorate
+PASS Selected 11 stranger friend=False Decorate
+PASS Selected 11 stranger friend=True Decorate
+PASS Selected 11 owner Chores
+PASS Selected 11 chosen friend=False Chores
+PASS Selected 11 chosen friend=True Chores
+PASS Selected 11 stranger friend=False Chores
+PASS Selected 11 stranger friend=True Chores
+PASS Selected 11 owner Closet
+PASS Selected 11 chosen friend=False Closet
+PASS Selected 11 chosen friend=True Closet
+PASS Selected 11 stranger friend=False Closet
+PASS Selected 11 stranger friend=True Closet
+PASS Selected 11 owner Other
+PASS Selected 11 chosen friend=False Other
+PASS Selected 11 chosen friend=True Other
+PASS Selected 11 stranger friend=False Other
+PASS Selected 11 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 11
+PASS Selected 12 owner Enter
+PASS Selected 12 chosen friend=False Enter
+PASS Selected 12 chosen friend=True Enter
+PASS Selected 12 stranger friend=False Enter
+PASS Selected 12 stranger friend=True Enter
+PASS Selected 12 owner Decorate
+PASS Selected 12 chosen friend=False Decorate
+PASS Selected 12 chosen friend=True Decorate
+PASS Selected 12 stranger friend=False Decorate
+PASS Selected 12 stranger friend=True Decorate
+PASS Selected 12 owner Chores
+PASS Selected 12 chosen friend=False Chores
+PASS Selected 12 chosen friend=True Chores
+PASS Selected 12 stranger friend=False Chores
+PASS Selected 12 stranger friend=True Chores
+PASS Selected 12 owner Closet
+PASS Selected 12 chosen friend=False Closet
+PASS Selected 12 chosen friend=True Closet
+PASS Selected 12 stranger friend=False Closet
+PASS Selected 12 stranger friend=True Closet
+PASS Selected 12 owner Other
+PASS Selected 12 chosen friend=False Other
+PASS Selected 12 chosen friend=True Other
+PASS Selected 12 stranger friend=False Other
+PASS Selected 12 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 12
+PASS Selected 13 owner Enter
+PASS Selected 13 chosen friend=False Enter
+PASS Selected 13 chosen friend=True Enter
+PASS Selected 13 stranger friend=False Enter
+PASS Selected 13 stranger friend=True Enter
+PASS Selected 13 owner Decorate
+PASS Selected 13 chosen friend=False Decorate
+PASS Selected 13 chosen friend=True Decorate
+PASS Selected 13 stranger friend=False Decorate
+PASS Selected 13 stranger friend=True Decorate
+PASS Selected 13 owner Chores
+PASS Selected 13 chosen friend=False Chores
+PASS Selected 13 chosen friend=True Chores
+PASS Selected 13 stranger friend=False Chores
+PASS Selected 13 stranger friend=True Chores
+PASS Selected 13 owner Closet
+PASS Selected 13 chosen friend=False Closet
+PASS Selected 13 chosen friend=True Closet
+PASS Selected 13 stranger friend=False Closet
+PASS Selected 13 stranger friend=True Closet
+PASS Selected 13 owner Other
+PASS Selected 13 chosen friend=False Other
+PASS Selected 13 chosen friend=True Other
+PASS Selected 13 stranger friend=False Other
+PASS Selected 13 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 13
+PASS Selected 14 owner Enter
+PASS Selected 14 chosen friend=False Enter
+PASS Selected 14 chosen friend=True Enter
+PASS Selected 14 stranger friend=False Enter
+PASS Selected 14 stranger friend=True Enter
+PASS Selected 14 owner Decorate
+PASS Selected 14 chosen friend=False Decorate
+PASS Selected 14 chosen friend=True Decorate
+PASS Selected 14 stranger friend=False Decorate
+PASS Selected 14 stranger friend=True Decorate
+PASS Selected 14 owner Chores
+PASS Selected 14 chosen friend=False Chores
+PASS Selected 14 chosen friend=True Chores
+PASS Selected 14 stranger friend=False Chores
+PASS Selected 14 stranger friend=True Chores
+PASS Selected 14 owner Closet
+PASS Selected 14 chosen friend=False Closet
+PASS Selected 14 chosen friend=True Closet
+PASS Selected 14 stranger friend=False Closet
+PASS Selected 14 stranger friend=True Closet
+PASS Selected 14 owner Other
+PASS Selected 14 chosen friend=False Other
+PASS Selected 14 chosen friend=True Other
+PASS Selected 14 stranger friend=False Other
+PASS Selected 14 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 14
+PASS Selected 15 owner Enter
+PASS Selected 15 chosen friend=False Enter
+PASS Selected 15 chosen friend=True Enter
+PASS Selected 15 stranger friend=False Enter
+PASS Selected 15 stranger friend=True Enter
+PASS Selected 15 owner Decorate
+PASS Selected 15 chosen friend=False Decorate
+PASS Selected 15 chosen friend=True Decorate
+PASS Selected 15 stranger friend=False Decorate
+PASS Selected 15 stranger friend=True Decorate
+PASS Selected 15 owner Chores
+PASS Selected 15 chosen friend=False Chores
+PASS Selected 15 chosen friend=True Chores
+PASS Selected 15 stranger friend=False Chores
+PASS Selected 15 stranger friend=True Chores
+PASS Selected 15 owner Closet
+PASS Selected 15 chosen friend=False Closet
+PASS Selected 15 chosen friend=True Closet
+PASS Selected 15 stranger friend=False Closet
+PASS Selected 15 stranger friend=True Closet
+PASS Selected 15 owner Other
+PASS Selected 15 chosen friend=False Other
+PASS Selected 15 chosen friend=True Other
+PASS Selected 15 stranger friend=False Other
+PASS Selected 15 stranger friend=True Other
+PASS Policy JSON roundtrip Selected 15
+PASS Private 0 owner Enter
+PASS Private 0 chosen friend=False Enter
+PASS Private 0 chosen friend=True Enter
+PASS Private 0 stranger friend=False Enter
+PASS Private 0 stranger friend=True Enter
+PASS Private 0 owner Decorate
+PASS Private 0 chosen friend=False Decorate
+PASS Private 0 chosen friend=True Decorate
+PASS Private 0 stranger friend=False Decorate
+PASS Private 0 stranger friend=True Decorate
+PASS Private 0 owner Chores
+PASS Private 0 chosen friend=False Chores
+PASS Private 0 chosen friend=True Chores
+PASS Private 0 stranger friend=False Chores
+PASS Private 0 stranger friend=True Chores
+PASS Private 0 owner Closet
+PASS Private 0 chosen friend=False Closet
+PASS Private 0 chosen friend=True Closet
+PASS Private 0 stranger friend=False Closet
+PASS Private 0 stranger friend=True Closet
+PASS Private 0 owner Other
+PASS Private 0 chosen friend=False Other
+PASS Private 0 chosen friend=True Other
+PASS Private 0 stranger friend=False Other
+PASS Private 0 stranger friend=True Other
+PASS Policy JSON roundtrip Private 0
+PASS Private 1 owner Enter
+PASS Private 1 chosen friend=False Enter
+PASS Private 1 chosen friend=True Enter
+PASS Private 1 stranger friend=False Enter
+PASS Private 1 stranger friend=True Enter
+PASS Private 1 owner Decorate
+PASS Private 1 chosen friend=False Decorate
+PASS Private 1 chosen friend=True Decorate
+PASS Private 1 stranger friend=False Decorate
+PASS Private 1 stranger friend=True Decorate
+PASS Private 1 owner Chores
+PASS Private 1 chosen friend=False Chores
+PASS Private 1 chosen friend=True Chores
+PASS Private 1 stranger friend=False Chores
+PASS Private 1 stranger friend=True Chores
+PASS Private 1 owner Closet
+PASS Private 1 chosen friend=False Closet
+PASS Private 1 chosen friend=True Closet
+PASS Private 1 stranger friend=False Closet
+PASS Private 1 stranger friend=True Closet
+PASS Private 1 owner Other
+PASS Private 1 chosen friend=False Other
+PASS Private 1 chosen friend=True Other
+PASS Private 1 stranger friend=False Other
+PASS Private 1 stranger friend=True Other
+PASS Policy JSON roundtrip Private 1
+PASS Private 2 owner Enter
+PASS Private 2 chosen friend=False Enter
+PASS Private 2 chosen friend=True Enter
+PASS Private 2 stranger friend=False Enter
+PASS Private 2 stranger friend=True Enter
+PASS Private 2 owner Decorate
+PASS Private 2 chosen friend=False Decorate
+PASS Private 2 chosen friend=True Decorate
+PASS Private 2 stranger friend=False Decorate
+PASS Private 2 stranger friend=True Decorate
+PASS Private 2 owner Chores
+PASS Private 2 chosen friend=False Chores
+PASS Private 2 chosen friend=True Chores
+PASS Private 2 stranger friend=False Chores
+PASS Private 2 stranger friend=True Chores
+PASS Private 2 owner Closet
+PASS Private 2 chosen friend=False Closet
+PASS Private 2 chosen friend=True Closet
+PASS Private 2 stranger friend=False Closet
+PASS Private 2 stranger friend=True Closet
+PASS Private 2 owner Other
+PASS Private 2 chosen friend=False Other
+PASS Private 2 chosen friend=True Other
+PASS Private 2 stranger friend=False Other
+PASS Private 2 stranger friend=True Other
+PASS Policy JSON roundtrip Private 2
+PASS Private 3 owner Enter
+PASS Private 3 chosen friend=False Enter
+PASS Private 3 chosen friend=True Enter
+PASS Private 3 stranger friend=False Enter
+PASS Private 3 stranger friend=True Enter
+PASS Private 3 owner Decorate
+PASS Private 3 chosen friend=False Decorate
+PASS Private 3 chosen friend=True Decorate
+PASS Private 3 stranger friend=False Decorate
+PASS Private 3 stranger friend=True Decorate
+PASS Private 3 owner Chores
+PASS Private 3 chosen friend=False Chores
+PASS Private 3 chosen friend=True Chores
+PASS Private 3 stranger friend=False Chores
+PASS Private 3 stranger friend=True Chores
+PASS Private 3 owner Closet
+PASS Private 3 chosen friend=False Closet
+PASS Private 3 chosen friend=True Closet
+PASS Private 3 stranger friend=False Closet
+PASS Private 3 stranger friend=True Closet
+PASS Private 3 owner Other
+PASS Private 3 chosen friend=False Other
+PASS Private 3 chosen friend=True Other
+PASS Private 3 stranger friend=False Other
+PASS Private 3 stranger friend=True Other
+PASS Policy JSON roundtrip Private 3
+PASS Private 4 owner Enter
+PASS Private 4 chosen friend=False Enter
+PASS Private 4 chosen friend=True Enter
+PASS Private 4 stranger friend=False Enter
+PASS Private 4 stranger friend=True Enter
+PASS Private 4 owner Decorate
+PASS Private 4 chosen friend=False Decorate
+PASS Private 4 chosen friend=True Decorate
+PASS Private 4 stranger friend=False Decorate
+PASS Private 4 stranger friend=True Decorate
+PASS Private 4 owner Chores
+PASS Private 4 chosen friend=False Chores
+PASS Private 4 chosen friend=True Chores
+PASS Private 4 stranger friend=False Chores
+PASS Private 4 stranger friend=True Chores
+PASS Private 4 owner Closet
+PASS Private 4 chosen friend=False Closet
+PASS Private 4 chosen friend=True Closet
+PASS Private 4 stranger friend=False Closet
+PASS Private 4 stranger friend=True Closet
+PASS Private 4 owner Other
+PASS Private 4 chosen friend=False Other
+PASS Private 4 chosen friend=True Other
+PASS Private 4 stranger friend=False Other
+PASS Private 4 stranger friend=True Other
+PASS Policy JSON roundtrip Private 4
+PASS Private 5 owner Enter
+PASS Private 5 chosen friend=False Enter
+PASS Private 5 chosen friend=True Enter
+PASS Private 5 stranger friend=False Enter
+PASS Private 5 stranger friend=True Enter
+PASS Private 5 owner Decorate
+PASS Private 5 chosen friend=False Decorate
+PASS Private 5 chosen friend=True Decorate
+PASS Private 5 stranger friend=False Decorate
+PASS Private 5 stranger friend=True Decorate
+PASS Private 5 owner Chores
+PASS Private 5 chosen friend=False Chores
+PASS Private 5 chosen friend=True Chores
+PASS Private 5 stranger friend=False Chores
+PASS Private 5 stranger friend=True Chores
+PASS Private 5 owner Closet
+PASS Private 5 chosen friend=False Closet
+PASS Private 5 chosen friend=True Closet
+PASS Private 5 stranger friend=False Closet
+PASS Private 5 stranger friend=True Closet
+PASS Private 5 owner Other
+PASS Private 5 chosen friend=False Other
+PASS Private 5 chosen friend=True Other
+PASS Private 5 stranger friend=False Other
+PASS Private 5 stranger friend=True Other
+PASS Policy JSON roundtrip Private 5
+PASS Private 6 owner Enter
+PASS Private 6 chosen friend=False Enter
+PASS Private 6 chosen friend=True Enter
+PASS Private 6 stranger friend=False Enter
+PASS Private 6 stranger friend=True Enter
+PASS Private 6 owner Decorate
+PASS Private 6 chosen friend=False Decorate
+PASS Private 6 chosen friend=True Decorate
+PASS Private 6 stranger friend=False Decorate
+PASS Private 6 stranger friend=True Decorate
+PASS Private 6 owner Chores
+PASS Private 6 chosen friend=False Chores
+PASS Private 6 chosen friend=True Chores
+PASS Private 6 stranger friend=False Chores
+PASS Private 6 stranger friend=True Chores
+PASS Private 6 owner Closet
+PASS Private 6 chosen friend=False Closet
+PASS Private 6 chosen friend=True Closet
+PASS Private 6 stranger friend=False Closet
+PASS Private 6 stranger friend=True Closet
+PASS Private 6 owner Other
+PASS Private 6 chosen friend=False Other
+PASS Private 6 chosen friend=True Other
+PASS Private 6 stranger friend=False Other
+PASS Private 6 stranger friend=True Other
+PASS Policy JSON roundtrip Private 6
+PASS Private 7 owner Enter
+PASS Private 7 chosen friend=False Enter
+PASS Private 7 chosen friend=True Enter
+PASS Private 7 stranger friend=False Enter
+PASS Private 7 stranger friend=True Enter
+PASS Private 7 owner Decorate
+PASS Private 7 chosen friend=False Decorate
+PASS Private 7 chosen friend=True Decorate
+PASS Private 7 stranger friend=False Decorate
+PASS Private 7 stranger friend=True Decorate
+PASS Private 7 owner Chores
+PASS Private 7 chosen friend=False Chores
+PASS Private 7 chosen friend=True Chores
+PASS Private 7 stranger friend=False Chores
+PASS Private 7 stranger friend=True Chores
+PASS Private 7 owner Closet
+PASS Private 7 chosen friend=False Closet
+PASS Private 7 chosen friend=True Closet
+PASS Private 7 stranger friend=False Closet
+PASS Private 7 stranger friend=True Closet
+PASS Private 7 owner Other
+PASS Private 7 chosen friend=False Other
+PASS Private 7 chosen friend=True Other
+PASS Private 7 stranger friend=False Other
+PASS Private 7 stranger friend=True Other
+PASS Policy JSON roundtrip Private 7
+PASS Private 8 owner Enter
+PASS Private 8 chosen friend=False Enter
+PASS Private 8 chosen friend=True Enter
+PASS Private 8 stranger friend=False Enter
+PASS Private 8 stranger friend=True Enter
+PASS Private 8 owner Decorate
+PASS Private 8 chosen friend=False Decorate
+PASS Private 8 chosen friend=True Decorate
+PASS Private 8 stranger friend=False Decorate
+PASS Private 8 stranger friend=True Decorate
+PASS Private 8 owner Chores
+PASS Private 8 chosen friend=False Chores
+PASS Private 8 chosen friend=True Chores
+PASS Private 8 stranger friend=False Chores
+PASS Private 8 stranger friend=True Chores
+PASS Private 8 owner Closet
+PASS Private 8 chosen friend=False Closet
+PASS Private 8 chosen friend=True Closet
+PASS Private 8 stranger friend=False Closet
+PASS Private 8 stranger friend=True Closet
+PASS Private 8 owner Other
+PASS Private 8 chosen friend=False Other
+PASS Private 8 chosen friend=True Other
+PASS Private 8 stranger friend=False Other
+PASS Private 8 stranger friend=True Other
+PASS Policy JSON roundtrip Private 8
+PASS Private 9 owner Enter
+PASS Private 9 chosen friend=False Enter
+PASS Private 9 chosen friend=True Enter
+PASS Private 9 stranger friend=False Enter
+PASS Private 9 stranger friend=True Enter
+PASS Private 9 owner Decorate
+PASS Private 9 chosen friend=False Decorate
+PASS Private 9 chosen friend=True Decorate
+PASS Private 9 stranger friend=False Decorate
+PASS Private 9 stranger friend=True Decorate
+PASS Private 9 owner Chores
+PASS Private 9 chosen friend=False Chores
+PASS Private 9 chosen friend=True Chores
+PASS Private 9 stranger friend=False Chores
+PASS Private 9 stranger friend=True Chores
+PASS Private 9 owner Closet
+PASS Private 9 chosen friend=False Closet
+PASS Private 9 chosen friend=True Closet
+PASS Private 9 stranger friend=False Closet
+PASS Private 9 stranger friend=True Closet
+PASS Private 9 owner Other
+PASS Private 9 chosen friend=False Other
+PASS Private 9 chosen friend=True Other
+PASS Private 9 stranger friend=False Other
+PASS Private 9 stranger friend=True Other
+PASS Policy JSON roundtrip Private 9
+PASS Private 10 owner Enter
+PASS Private 10 chosen friend=False Enter
+PASS Private 10 chosen friend=True Enter
+PASS Private 10 stranger friend=False Enter
+PASS Private 10 stranger friend=True Enter
+PASS Private 10 owner Decorate
+PASS Private 10 chosen friend=False Decorate
+PASS Private 10 chosen friend=True Decorate
+PASS Private 10 stranger friend=False Decorate
+PASS Private 10 stranger friend=True Decorate
+PASS Private 10 owner Chores
+PASS Private 10 chosen friend=False Chores
+PASS Private 10 chosen friend=True Chores
+PASS Private 10 stranger friend=False Chores
+PASS Private 10 stranger friend=True Chores
+PASS Private 10 owner Closet
+PASS Private 10 chosen friend=False Closet
+PASS Private 10 chosen friend=True Closet
+PASS Private 10 stranger friend=False Closet
+PASS Private 10 stranger friend=True Closet
+PASS Private 10 owner Other
+PASS Private 10 chosen friend=False Other
+PASS Private 10 chosen friend=True Other
+PASS Private 10 stranger friend=False Other
+PASS Private 10 stranger friend=True Other
+PASS Policy JSON roundtrip Private 10
+PASS Private 11 owner Enter
+PASS Private 11 chosen friend=False Enter
+PASS Private 11 chosen friend=True Enter
+PASS Private 11 stranger friend=False Enter
+PASS Private 11 stranger friend=True Enter
+PASS Private 11 owner Decorate
+PASS Private 11 chosen friend=False Decorate
+PASS Private 11 chosen friend=True Decorate
+PASS Private 11 stranger friend=False Decorate
+PASS Private 11 stranger friend=True Decorate
+PASS Private 11 owner Chores
+PASS Private 11 chosen friend=False Chores
+PASS Private 11 chosen friend=True Chores
+PASS Private 11 stranger friend=False Chores
+PASS Private 11 stranger friend=True Chores
+PASS Private 11 owner Closet
+PASS Private 11 chosen friend=False Closet
+PASS Private 11 chosen friend=True Closet
+PASS Private 11 stranger friend=False Closet
+PASS Private 11 stranger friend=True Closet
+PASS Private 11 owner Other
+PASS Private 11 chosen friend=False Other
+PASS Private 11 chosen friend=True Other
+PASS Private 11 stranger friend=False Other
+PASS Private 11 stranger friend=True Other
+PASS Policy JSON roundtrip Private 11
+PASS Private 12 owner Enter
+PASS Private 12 chosen friend=False Enter
+PASS Private 12 chosen friend=True Enter
+PASS Private 12 stranger friend=False Enter
+PASS Private 12 stranger friend=True Enter
+PASS Private 12 owner Decorate
+PASS Private 12 chosen friend=False Decorate
+PASS Private 12 chosen friend=True Decorate
+PASS Private 12 stranger friend=False Decorate
+PASS Private 12 stranger friend=True Decorate
+PASS Private 12 owner Chores
+PASS Private 12 chosen friend=False Chores
+PASS Private 12 chosen friend=True Chores
+PASS Private 12 stranger friend=False Chores
+PASS Private 12 stranger friend=True Chores
+PASS Private 12 owner Closet
+PASS Private 12 chosen friend=False Closet
+PASS Private 12 chosen friend=True Closet
+PASS Private 12 stranger friend=False Closet
+PASS Private 12 stranger friend=True Closet
+PASS Private 12 owner Other
+PASS Private 12 chosen friend=False Other
+PASS Private 12 chosen friend=True Other
+PASS Private 12 stranger friend=False Other
+PASS Private 12 stranger friend=True Other
+PASS Policy JSON roundtrip Private 12
+PASS Private 13 owner Enter
+PASS Private 13 chosen friend=False Enter
+PASS Private 13 chosen friend=True Enter
+PASS Private 13 stranger friend=False Enter
+PASS Private 13 stranger friend=True Enter
+PASS Private 13 owner Decorate
+PASS Private 13 chosen friend=False Decorate
+PASS Private 13 chosen friend=True Decorate
+PASS Private 13 stranger friend=False Decorate
+PASS Private 13 stranger friend=True Decorate
+PASS Private 13 owner Chores
+PASS Private 13 chosen friend=False Chores
+PASS Private 13 chosen friend=True Chores
+PASS Private 13 stranger friend=False Chores
+PASS Private 13 stranger friend=True Chores
+PASS Private 13 owner Closet
+PASS Private 13 chosen friend=False Closet
+PASS Private 13 chosen friend=True Closet
+PASS Private 13 stranger friend=False Closet
+PASS Private 13 stranger friend=True Closet
+PASS Private 13 owner Other
+PASS Private 13 chosen friend=False Other
+PASS Private 13 chosen friend=True Other
+PASS Private 13 stranger friend=False Other
+PASS Private 13 stranger friend=True Other
+PASS Policy JSON roundtrip Private 13
+PASS Private 14 owner Enter
+PASS Private 14 chosen friend=False Enter
+PASS Private 14 chosen friend=True Enter
+PASS Private 14 stranger friend=False Enter
+PASS Private 14 stranger friend=True Enter
+PASS Private 14 owner Decorate
+PASS Private 14 chosen friend=False Decorate
+PASS Private 14 chosen friend=True Decorate
+PASS Private 14 stranger friend=False Decorate
+PASS Private 14 stranger friend=True Decorate
+PASS Private 14 owner Chores
+PASS Private 14 chosen friend=False Chores
+PASS Private 14 chosen friend=True Chores
+PASS Private 14 stranger friend=False Chores
+PASS Private 14 stranger friend=True Chores
+PASS Private 14 owner Closet
+PASS Private 14 chosen friend=False Closet
+PASS Private 14 chosen friend=True Closet
+PASS Private 14 stranger friend=False Closet
+PASS Private 14 stranger friend=True Closet
+PASS Private 14 owner Other
+PASS Private 14 chosen friend=False Other
+PASS Private 14 chosen friend=True Other
+PASS Private 14 stranger friend=False Other
+PASS Private 14 stranger friend=True Other
+PASS Policy JSON roundtrip Private 14
+PASS Private 15 owner Enter
+PASS Private 15 chosen friend=False Enter
+PASS Private 15 chosen friend=True Enter
+PASS Private 15 stranger friend=False Enter
+PASS Private 15 stranger friend=True Enter
+PASS Private 15 owner Decorate
+PASS Private 15 chosen friend=False Decorate
+PASS Private 15 chosen friend=True Decorate
+PASS Private 15 stranger friend=False Decorate
+PASS Private 15 stranger friend=True Decorate
+PASS Private 15 owner Chores
+PASS Private 15 chosen friend=False Chores
+PASS Private 15 chosen friend=True Chores
+PASS Private 15 stranger friend=False Chores
+PASS Private 15 stranger friend=True Chores
+PASS Private 15 owner Closet
+PASS Private 15 chosen friend=False Closet
+PASS Private 15 chosen friend=True Closet
+PASS Private 15 stranger friend=False Closet
+PASS Private 15 stranger friend=True Closet
+PASS Private 15 owner Other
+PASS Private 15 chosen friend=False Other
+PASS Private 15 chosen friend=True Other
+PASS Private 15 stranger friend=False Other
+PASS Private 15 stranger friend=True Other
+PASS Policy JSON roundtrip Private 15
+PASS Legacy house migrates without granting visitor actions
+PASS Unknown policy fails closed
+PASS Missing identity denied
