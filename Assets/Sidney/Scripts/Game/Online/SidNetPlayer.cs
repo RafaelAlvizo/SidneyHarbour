@@ -8,8 +8,8 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>One per connected player (the Netcode player prefab, Resources/Online/SidNetPlayer).  The owner's
-    /// copy never shows a body: it follows the local SidPlayer, whose controller, camera and save stay exactly as in
-    /// single player, and publishes where it is (owner-authoritative NetworkTransform) and what it is doing (Pose).
+    /// copy never shows a body: it predicts the local SidPlayer, while the host publishes collision-validated
+    /// positions through NetworkTransform. The owner publishes what it is doing (Pose).
     /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.
     /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; chat, voice and account ids in SidNetPlayerSocial.cs;
     /// sleeping through the night together in SidNetPlayerSleep.cs.</summary>
@@ -30,8 +30,6 @@ namespace SidneyHarbor.Game
             public bool Has(uint f) => (flags & f) != 0;
         }
         public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256;
-        /// <summary>A jump this far in one frame is a teleport (doors, taxis, sleeping, "unstuck me"): no sliding across town.</summary>
-        const float TeleportDistance = 6f;
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<FixedString64Bytes> model = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -48,7 +46,7 @@ namespace SidneyHarbor.Game
         NetworkTransform netTransform;
         SidPlayerIdentity.Player identity;
         // owner
-        bool published, wasGesture; float clockTimer, socialTimer;
+        bool wasGesture; float clockTimer, socialTimer;
         // everyone else
         SidCharacter body; string bodyModel; uint lastFlags; float lastSeatTop; bool shown, announced;
         Transform carSeat;                     // the car seat the avatar sits in (null: walking about)
@@ -73,11 +71,13 @@ namespace SidneyHarbor.Game
             inBedFor.OnValueChanged += BedChanged;
             SocialSpawned();
             HouseSpawned();
+            MotionSpawned();
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
 
         public override void OnNetworkDespawn()
         {
+            MotionDespawned();
             HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
             inBedFor.OnValueChanged -= BedChanged;
@@ -106,6 +106,7 @@ namespace SidneyHarbor.Game
         {
             if (!IsSpawned) return;
             if (IsOwner) Publish(); else Present();
+            MotionTick();
             HouseTick();
             var pl = IsOwner ? SidPlayer.I : null;
             // riding along, the avatar sits in this town's copy of the car, which runs ahead of our interpolated
@@ -123,10 +124,6 @@ namespace SidneyHarbor.Game
             bool active = pl && game && game.Started;
             if (active)
             {
-                var p = pl.transform.position; var r = Quaternion.Euler(0, pl.transform.eulerAngles.y, 0);
-                if (!published || (p - transform.position).sqrMagnitude > TeleportDistance * TeleportDistance) netTransform.Teleport(p, r, Vector3.one);
-                else transform.SetPositionAndRotation(p, r);
-                published = true;
                 var look = SidSave.State != null ? SidLooks.ModelId(SidSave.State.look) : SidLooks.DefaultModel;   // the chosen outfit, not wardrobe try-ons
                 var fm = Fixed(look); if (!model.Value.Equals(fm)) model.Value = fm;
                 var fn = Fixed(SidSave.Settings.playerName); if (!playerName.Value.Equals(fn)) playerName.Value = fn;
@@ -135,6 +132,7 @@ namespace SidneyHarbor.Game
             var cur = pose.Value;
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
             PublishCar(active);
+            PublishMotion(active);
             PublishBed(active);
             PublishHouse();
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }

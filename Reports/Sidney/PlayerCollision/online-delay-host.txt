@@ -1,0 +1,68 @@
+PASS Local player ready
+PASS Three physical players ready
+PASS Phase walk
+PASS Previous positions cleared
+PASS Peers placed for walk
+PASS Shared start walk
+PASS walk authoritative capsule separation min=0.0180
+PASS walk no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS walk rendered capsules remain separate min=0.018
+PASS walk owner settled on acknowledged position local=(-95.618, 0.070, -58.000) accepted=(-95.618, 0.070, -58.000)
+PASS Walking cannot cross stationary visitor
+PASS Peers completed walk
+PASS Phase reverse
+PASS Previous positions cleared
+PASS Peers placed for reverse
+PASS Shared start reverse
+PASS reverse authoritative capsule separation min=0.0180
+PASS reverse no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS reverse rendered capsules remain separate min=0.018
+PASS reverse owner settled on acknowledged position local=(-95.000, 0.070, -58.000) accepted=(-95.000, 0.070, -58.000)
+PASS Peers completed reverse
+PASS Phase head-on
+PASS Previous positions cleared
+PASS Peers placed for head-on
+PASS Shared start head-on
+PASS head-on authoritative capsule separation min=0.0180
+PASS head-on no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS head-on rendered capsules remain separate min=0.018
+PASS head-on owner settled on acknowledged position local=(-95.011, 0.070, -58.000) accepted=(-95.011, 0.070, -58.000)
+PASS Peers completed head-on
+PASS Phase crowd
+PASS Previous positions cleared
+PASS Peers placed for crowd
+PASS Shared start crowd
+PASS crowd authoritative capsule separation min=0.0181
+PASS crowd no large movement correction step=0.206
+PASS Reconciliation remains bounded: 0.054
+PASS crowd rendered capsules remain separate min=0.018
+PASS crowd owner settled on acknowledged position local=(-88.218, 0.190, -57.288) accepted=(-88.218, 0.190, -57.288)
+PASS Peers completed crowd
+PASS Phase jump
+PASS Previous positions cleared
+PASS Peers placed for jump
+PASS Shared start jump
+PASS jump authoritative capsule separation min=0.0180
+PASS jump no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.054
+PASS jump rendered capsules remain separate min=0.018
+PASS jump owner settled on acknowledged position local=(-95.618, 0.070, -58.000) accepted=(-95.618, 0.070, -58.000)
+PASS Jump cannot pass through avatar
+PASS Peers completed jump
+PASS Phase overlap
+PASS Previous positions cleared
+PASS Peers placed for overlap
+PASS Shared start overlap
+PASS overlap authoritative capsule separation min=0.1500
+PASS overlap no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.054
+PASS overlap rendered capsules remain separate min=0.150
+PASS overlap owner settled on acknowledged position local=(-95.000, 0.070, -58.000) accepted=(-95.000, 0.070, -58.000)
+PASS Peers completed overlap
+PASS Leaving player removes collider and roster entry
+PASS Rejoining player registered with fresh collision body
+PASS Contact solver exercised
+PASS Visitor completed

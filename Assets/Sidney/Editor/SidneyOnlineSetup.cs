@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 namespace SidneyHarbor.EditorTools
 {
     /// <summary>Builds the Netcode player prefab SidOnline spawns for every player (Resources/Online/SidNetPlayer):
-    /// a NetworkObject, an owner-authoritative NetworkTransform (position + yaw, interpolated) and SidNetPlayer.
+    /// a NetworkObject, a server-authoritative NetworkTransform (position + yaw, interpolated) and SidNetPlayer.
     /// No scene changes: the NetworkManager is made at runtime.  Idempotent; log in Reports/Sidney/Online/setup.txt.
     /// Batch: -executeMethod SidneyHarbor.EditorTools.SidneyOnlineSetup.CreatePlayerPrefab</summary>
     public static class SidneyOnlineSetup
@@ -32,7 +32,7 @@ namespace SidneyHarbor.EditorTools
                 no.SynchronizeTransform = true;
                 no.SpawnWithObservers = true;
                 var nt = go.AddComponent<NetworkTransform>();
-                nt.AuthorityMode = NetworkTransform.AuthorityModes.Owner;     // each player moves their own body
+                nt.AuthorityMode = NetworkTransform.AuthorityModes.Server;    // host publishes collision-validated positions
                 nt.SyncPositionX = nt.SyncPositionY = nt.SyncPositionZ = true;
                 nt.SyncRotAngleX = nt.SyncRotAngleZ = false; nt.SyncRotAngleY = true;
                 nt.SyncScaleX = nt.SyncScaleY = nt.SyncScaleZ = false;

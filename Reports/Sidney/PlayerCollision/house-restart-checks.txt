@@ -1,0 +1,14 @@
+PASS Session and server identity ready
+PASS Own house registered
+PASS Privacy, allowed visitor and independent toggles survive process restart
+PASS Owner F prompt appears only near the inside door
+PASS House panel blocks gameplay (1024, 768)
+PASS All house buttons fit inside card (1024, 768)
+PASS House panel blocks gameplay (1280, 720)
+PASS All house buttons fit inside card (1280, 720)
+PASS House panel blocks gameplay (1920, 1080)
+PASS All house buttons fit inside card (1920, 1080)
+PASS Closing security restores gameplay
+PASS E exit remains available beside F settings
+PASS Owner uses the real E exit interaction
+PASS Owner door transition returns to street

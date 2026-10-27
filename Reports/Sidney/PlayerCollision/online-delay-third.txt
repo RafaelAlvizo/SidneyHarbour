@@ -1,0 +1,50 @@
+PASS Local player ready
+PASS Three physical players ready
+PASS Phase walk
+PASS Previous positions cleared
+PASS Shared start walk
+PASS walk authoritative capsule separation min=10.0000
+PASS walk no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS walk rendered capsules remain separate min=0.022
+PASS walk owner settled on acknowledged position local=(-95.000, 0.070, -54.000) accepted=(-95.000, 0.070, -54.000)
+PASS Phase reverse
+PASS Previous positions cleared
+PASS Shared start reverse
+PASS reverse authoritative capsule separation min=10.0000
+PASS reverse no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS reverse rendered capsules remain separate min=0.022
+PASS reverse owner settled on acknowledged position local=(-95.000, 0.070, -54.000) accepted=(-95.000, 0.070, -54.000)
+PASS Phase head-on
+PASS Previous positions cleared
+PASS Shared start head-on
+PASS head-on authoritative capsule separation min=10.0000
+PASS head-on no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.000
+PASS head-on rendered capsules remain separate min=0.026
+PASS head-on owner settled on acknowledged position local=(-95.000, 0.070, -54.000) accepted=(-95.000, 0.070, -54.000)
+PASS Phase crowd
+PASS Previous positions cleared
+PASS Shared start crowd
+PASS crowd authoritative capsule separation min=10.0000
+PASS crowd no large movement correction step=0.218
+PASS Reconciliation remains bounded: 0.080
+PASS crowd rendered capsules remain separate min=0.018
+PASS crowd owner settled on acknowledged position local=(-95.112, 0.070, -51.054) accepted=(-95.112, 0.070, -51.054)
+PASS Phase jump
+PASS Previous positions cleared
+PASS Shared start jump
+PASS jump authoritative capsule separation min=10.0000
+PASS jump no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.080
+PASS jump rendered capsules remain separate min=0.018
+PASS jump owner settled on acknowledged position local=(-95.000, 0.070, -54.000) accepted=(-95.000, 0.070, -54.000)
+PASS Phase overlap
+PASS Previous positions cleared
+PASS Shared start overlap
+PASS overlap authoritative capsule separation min=10.0000
+PASS overlap no large movement correction step=0.000
+PASS Reconciliation remains bounded: 0.080
+PASS overlap rendered capsules remain separate min=0.150
+PASS overlap owner settled on acknowledged position local=(-94.350, 0.070, -57.625) accepted=(-94.350, 0.070, -57.625)
