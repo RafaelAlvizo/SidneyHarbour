@@ -1,0 +1,17 @@
+Player collision verification - 2026-10-27
+Build: Unity 6000.6.4f1, succeeded with zero build errors.
+Geometry: 71 passing checks, including continuous sweeps and blocked jump ascent/descent.
+Network suites: 4 x 177 passing checks (708 total), zero failures.
+Modes: NGO and Classic UDP; normal latency and 100 ms added delay in each direction with +/-15 ms packet jitter.
+Each suite: 3 players, walking, running, opposite directions, head-on contact, crowds, jumping, occupied spawns, leave/rejoin and host departure.
+Verified both host-accepted body separation and displayed avatar separation.
+Ordinary reconciliation remained bounded; maximum observed adjustment 0.08 m.
+House regression: 237 passing checks, zero failures; permissions, doors, UI, rejoin and restart.
+Vehicle regression: 58 passing checks; all 3 roles RESULT PASS, zero runtime errors.
+Installed 193 verified game files into Builds/Windows.
+Original hashes retained for all 4 save/account files. UserData was excluded from installation.
+Previous installed player preserved under LocalToolData/PlayerCollision/PreviousPlayer.
+No scenes, Unity GUIDs, prefab references, shared updater/launcher files, commits, pushes or branch changes.
+Player prefab NetworkTransform authority and its generator now use server authority.
+Protocol: SidneyOnline/5 and SidneyContacts/1; all participating game copies must update.
+Source changes remain uncommitted.

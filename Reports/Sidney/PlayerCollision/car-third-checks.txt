@@ -1,0 +1,11 @@
+PASS joined a session (Direct, client 2)
+PASS the host's car stands in our town
+PASS the passenger door seats us as a passenger (seat 2)
+PASS the other passenger sits in the car here too
+PASS the host is driving
+PASS the driver is shown in the driver's seat
+PASS we got out
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 2 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

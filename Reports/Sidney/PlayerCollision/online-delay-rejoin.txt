@@ -1,0 +1,4 @@
+PASS Local player ready
+PASS Three physical players ready
+PASS Rejoining at occupied spawn receives a free position
+PASS Rejoining player observes host departure

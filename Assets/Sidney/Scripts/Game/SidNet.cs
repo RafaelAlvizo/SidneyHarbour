@@ -20,8 +20,29 @@ namespace SidneyHarbor.Game
         public static SidNet I;
         public const int GamePort = 47115, BeaconPort = 47116;
         enum Msg : byte { Hello = 1, Welcome = 2, State = 3, Chat = 4, Voice = 5, Bye = 6, Beacon = 7, Clock = 8,
-            Look = 20 }     // Update 2.0: a friend changed outfits (older builds ignore unknown messages)
+            Look = 20, VersionMismatch = 22 }
+        const string ContactProtocol = "SidneyContacts/1";
+        uint contactSequence, contactAck, contactEpoch = 1, appliedEpoch;
+        bool contactWarp = true;
+        Vector3 contactAccepted;
+        Vector3 contactTravel, contactObserved;
+        bool contactObservedValid;
+        readonly Dictionary<uint, Vector3> contactSent = new Dictionary<uint, Vector3>();
+        readonly List<SidPlayerContacts.Body> contactPeers = new List<SidPlayerContacts.Body>(4);
         public bool IsHost, Connected;
+        public ulong ContactId => myId;
+        internal Vector3 ContactAcceptedPosition => IsHost || contactAck == 0 ? SidPlayer.I.transform.position : contactAccepted;
+        internal void MarkContactWarp() { contactEpoch++; contactWarp = true; contactSent.Clear(); contactObservedValid = false; contactTravel = Vector3.zero; }
+        internal void ContactBodies(List<SidPlayerContacts.Body> bodies, bool displayed = false)
+        {
+            foreach (var p in peers.Values)
+                if (p.hasPosition)
+                {
+                    var shape = SidPlayerContacts.Shape(p.id, p.pos, (p.flags & 32) == 0, (p.flags & 1) != 0);
+                    bodies.Add(shape);
+                    if (displayed && p.avatar) { shape.feet = p.avatar.transform.position; bodies.Add(shape); }
+                }
+        }
         UdpClient sock, beaconSock; Thread rx, beaconRx; volatile bool alive;
         readonly ConcurrentQueue<(IPEndPoint from, byte[] data)> inbox = new ConcurrentQueue<(IPEndPoint, byte[])>();
         readonly Dictionary<byte, Peer> peers = new Dictionary<byte, Peer>();
@@ -47,6 +68,9 @@ namespace SidneyHarbor.Game
         class Peer
         {
             public SidPlayerIdentity.Player identity;
+            public uint sequence, epoch;
+            public Vector3 travel;
+            public CapsuleCollider contact;
             public bool hasPosition;
             public byte id; public string name; public IPEndPoint ep; public float lastSeen;
             public GameObject avatar; public SidCharacter body; public Vector3 pos; public float yaw, speed; public byte flags;
@@ -152,7 +176,7 @@ namespace SidneyHarbor.Game
                 OpenSocket(0); IsHost = false; hostEP = host;
                 // load the save first (Continue/NewGame replace SidSave.State at once), so Hello carries the saved outfit
                 if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook());
-                Send(host, Msg.Hello, w => { w.Write(SidSave.Settings.playerName); WriteLook(w, SidSave.State.look); });
+                Send(host, Msg.Hello, w => { w.Write(SidSave.Settings.playerName); WriteLook(w, SidSave.State.look); w.Write(ContactProtocol); });
                 SidHUD.I?.Toast("Knocking on your friend's door…", SidUI.Sea);
             }
             catch (Exception e) { Debug.LogWarning(e); }
@@ -160,6 +184,9 @@ namespace SidneyHarbor.Game
 
         void Close()
         {
+            contactSent.Clear(); contactSequence = contactAck = 0; contactWarp = true;
+            contactEpoch = 1; appliedEpoch = 0;
+            contactTravel = Vector3.zero; contactObservedValid = false;
             alive = false;
             try { sock?.Close(); } catch { }
             sock = null;
@@ -231,9 +258,13 @@ namespace SidneyHarbor.Game
                 var p = pl.transform.position; float y = pl.transform.eulerAngles.y;
                 float spd = pl.body && pl.body.animator ? pl.body.animator.GetFloat("Speed") : 0;
                 byte flags = (byte)((pl.IsSeated ? 1 : 0) | (SidDialogue.IsOpen ? 2 : 0) | (pl.body && pl.body.animator && pl.body.animator.GetBool("Dance") ? 4 : 0) | (pl.GroundSitting ? 8 : 0));
-                bool includeName = nameTimer <= 0; if (includeName) nameTimer = 1;
-                // Optional trailing metadata: older builds read the original fields and ignore the suffix.
-                Broadcast(Msg.State, w => { w.Write(myId); w.Write(p.x); w.Write(p.y); w.Write(p.z); w.Write(y); w.Write(spd); w.Write(flags); if (includeName) w.Write(SidSave.Settings.playerName); });
+                if (pl.InVehicle || pl.RidingIn) flags |= 32;
+                uint seq = ++contactSequence;
+                bool warp = contactWarp; contactWarp = false;
+                if (contactObservedValid && !warp) contactTravel += p - contactObserved;
+                contactObserved = p; contactObservedValid = true;
+                if (!IsHost) contactSent[seq] = contactTravel;
+                Broadcast(Msg.State, w => { w.Write(myId); w.Write(p.x); w.Write(p.y); w.Write(p.z); w.Write(y); w.Write(spd); w.Write(flags); w.Write(SidSave.Settings.playerName); w.Write(seq); w.Write(warp); w.Write(contactEpoch); w.Write(contactTravel.x); w.Write(contactTravel.y); w.Write(contactTravel.z); });
             }
             if (IsHost)
             {
@@ -270,6 +301,7 @@ namespace SidneyHarbor.Game
                 p.identity = p.identity ?? SidPlayerIdentity.Join(p, false, p.name);
                 if (p.identity.Name != p.name) SidPlayerIdentity.Rename(p.identity, p.name);
                 p.identity.Move(t.position, t, p.body, p.hasPosition);
+                SidPlayerContacts.UpdateProxy(p.contact, SidPlayerContacts.Shape(p.id, p.pos, p.hasPosition && (p.flags & 32) == 0, (p.flags & 1) != 0));
             }
             Voice();
         }
@@ -307,11 +339,14 @@ namespace SidneyHarbor.Game
                     case Msg.Hello when IsHost:
                     {
                         var p = peers.Values.FirstOrDefault(x => x.ep.Equals(from)) ?? new Peer { id = nextId++, ep = from };
-                        p.name = r.ReadString(); var hello = ReadLook(r); p.lastSeen = Time.unscaledTime; peers[p.id] = p;
+                        p.name = r.ReadString(); var hello = ReadLook(r);
+                        if (r.BaseStream.Position >= r.BaseStream.Length || r.ReadString() != ContactProtocol)
+                        { Send(from, Msg.VersionMismatch, w => w.Write("Update every copy of Sidney Harbour before joining this town.")); break; }
+                        p.lastSeen = Time.unscaledTime; peers[p.id] = p;
                         if (p.avatar && SidLooks.ModelId(hello) != SidLooks.ModelId(p.look)) DropAvatar(p);   // came back in another outfit
                         p.look = hello;
                         var s = SidSave.State;
-                        Send(from, Msg.Welcome, w => { w.Write(p.id); w.Write(s.day); w.Write(s.minutes); w.Write((byte)s.weather); w.Write(SidSave.Settings.playerName); WriteLook(w, s.look); });
+                        Send(from, Msg.Welcome, w => { w.Write(p.id); w.Write(s.day); w.Write(s.minutes); w.Write((byte)s.weather); w.Write(SidSave.Settings.playerName); WriteLook(w, s.look); w.Write(ContactProtocol); });
                         clockTimer = 0;                      // the clock and the weather go out to the visitor right away
                         // outfits (Update 2.0): everyone already here learns the visitor's look, and the visitor learns theirs
                         var newcomer = p;
@@ -325,6 +360,8 @@ namespace SidneyHarbor.Game
                     {
                         myId = r.ReadByte(); var s = SidSave.State; s.day = r.ReadInt32(); s.minutes = r.ReadSingle(); s.weather = r.ReadByte();
                         var host = new Peer { id = 1, ep = hostEP, name = r.ReadString(), lastSeen = Time.unscaledTime }; host.look = ReadLook(r);
+                        if (r.BaseStream.Position >= r.BaseStream.Length || r.ReadString() != ContactProtocol)
+                        { Close(); SidHUD.I?.Toast("Update every copy of Sidney Harbour before joining this town.", SidUI.Coral, 8); break; }
                         peers[1] = host; Connected = true;
                         LookChanged();                              // now that we have an id, make sure our look is current
                         SidHUD.I?.Toast("Welcome to " + host.name + "'s Sidney!", SidUI.Coral, 5);
@@ -332,20 +369,62 @@ namespace SidneyHarbor.Game
                     }
                     case Msg.State:
                     {
-                        byte id = r.ReadByte(); if (id == myId) break;
+                        byte id = r.ReadByte();
+                        if (!IsHost && !from.Equals(hostEP)) break;
+                        if (id == myId && !IsHost)
+                        {
+                            var accepted = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                            r.ReadSingle(); r.ReadSingle(); r.ReadByte(); r.ReadString(); uint ack = r.ReadUInt32();
+                            bool wasWarp = r.ReadBoolean(); uint ackEpoch = r.ReadUInt32();
+                            if (ackEpoch == contactEpoch && ack > contactAck && contactSent.TryGetValue(ack, out var sent) && SidPlayer.I)
+                            {
+                                contactAck = ack; contactAccepted = accepted; var before = SidPlayer.I.transform.position;
+                                var unsent = before - contactObserved;
+                                SidPlayer.I.Navigation.Correct(accepted + contactTravel - sent + unsent, wasWarp || appliedEpoch != ackEpoch);
+                                appliedEpoch = ackEpoch;
+                                var shift = SidPlayer.I.transform.position - before;
+                                contactObserved += shift;
+                                foreach (var key in contactSent.Keys.ToArray())
+                                    if (key <= ack) contactSent.Remove(key);
+                            }
+                            break;
+                        }
+                        if (id == myId) break;
                         if (!peers.TryGetValue(id, out var p))
                         {
                             if (IsHost) break;
                             p = new Peer { id = id, name = "Friend" }; peers[id] = p;
                             if (pendingLooks.TryGetValue(id, out var early)) { p.look = early; pendingLooks.Remove(id); }
                         }
-                        p.pos = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.yaw = r.ReadSingle(); p.speed = r.ReadSingle(); p.flags = r.ReadByte();
-                        if (r.BaseStream.Position < r.BaseStream.Length) p.name = r.ReadString();
+                        if (IsHost && !from.Equals(p.ep)) break;
+                        var requested = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); p.yaw = r.ReadSingle(); p.speed = r.ReadSingle(); p.flags = r.ReadByte();
+                        p.name = r.ReadString(); uint sequence = r.ReadUInt32(); bool warp = r.ReadBoolean(); uint epoch = r.ReadUInt32();
+                        var travel = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                        if (sequence <= p.sequence || float.IsNaN(requested.x + requested.y + requested.z) || float.IsInfinity(requested.sqrMagnitude)
+                            || float.IsNaN(travel.x + travel.y + travel.z) || float.IsInfinity(travel.sqrMagnitude)) break;
+                        p.sequence = sequence;
+                        // Every datagram carries the warp generation, so a lost door/spawn packet
+                        // cannot turn the following absolute pose into ordinary walking input.
+                        warp |= p.epoch != epoch; p.epoch = epoch;
+                        if (IsHost)
+                        {
+                            contactPeers.Clear(); ContactBodies(contactPeers);
+                            if (SidPlayer.I) contactPeers.Add(SidPlayerContacts.Shape(myId, SidPlayer.I.transform.position, SidPlayerContacts.LocalSolid, SidPlayer.I.IsSeated));
+                            var shape = SidPlayerContacts.Shape(id, p.hasPosition ? p.pos : requested, (p.flags & 32) == 0, (p.flags & 1) != 0);
+                            if (warp || !p.hasPosition)
+                            { shape.feet = requested; p.pos = SidPlayerContacts.Free(shape, contactPeers); }
+                            else p.pos = SidPlayerContacts.Accept(shape, Vector3.ClampMagnitude(travel - p.travel, 3), requested.y, contactPeers);
+                            p.travel = travel;
+                            Broadcast(Msg.State, w => { w.Write(id); w.Write(p.pos.x); w.Write(p.pos.y); w.Write(p.pos.z); w.Write(p.yaw); w.Write(p.speed); w.Write(p.flags); w.Write(p.name); w.Write(sequence); w.Write(warp); w.Write(epoch); w.Write(travel.x); w.Write(travel.y); w.Write(travel.z); });
+                        }
+                        else p.pos = requested;
                         p.hasPosition = true;
                         p.lastSeen = Time.unscaledTime;
-                        Relay(data, id);
                         break;
                     }
+                    case Msg.VersionMismatch when !IsHost:
+                        if (from.Equals(hostEP)) { string why = r.ReadString(); Close(); SidHUD.I?.Toast(why, SidUI.Coral, 8); }
+                        break;
                     case Msg.Chat:
                     {
                         byte id = r.ReadByte(); string text = r.ReadString();
@@ -422,10 +501,15 @@ namespace SidneyHarbor.Game
                 if (!prefab && heroPrefabs != null && heroPrefabs.Length > 0) prefab = heroPrefabs[0];
                 if (!prefab) prefab = avatarPrefab ? avatarPrefab : (SidGame.I ? SidGame.I.player.body.gameObject : null);
                 if (!prefab) return;
-                p.avatar = Instantiate(prefab, p.pos, Quaternion.Euler(0, p.yaw, 0));
-                foreach (var c in p.avatar.GetComponentsInChildren<MonoBehaviour>()) if (!(c is SidCharacter)) Destroy(c);
+                var holder = new GameObject("Classic avatar staging"); holder.SetActive(false);
+                p.avatar = Instantiate(prefab, holder.transform, false);
+                SidCharacterCatalog.Strip(p.avatar);
+                p.avatar.SetActive(false); p.avatar.transform.SetParent(null, false);
+                p.avatar.transform.SetPositionAndRotation(p.pos, Quaternion.Euler(0, p.yaw, 0));
+                p.avatar.SetActive(true); Destroy(holder);
             }
             p.avatar.name = "Friend " + p.name;
+            p.contact = SidPlayerContacts.Proxy(p.avatar.transform);
             p.body = p.avatar.GetComponent<SidCharacter>() ?? p.avatar.GetComponentInChildren<SidCharacter>();
             SidLooks.Apply(p.body, p.look);
             p.voice = p.avatar.AddComponent<AudioSource>(); p.voice.spatialBlend = 1; p.voice.minDistance = 2; p.voice.maxDistance = 30; p.voice.loop = true;
