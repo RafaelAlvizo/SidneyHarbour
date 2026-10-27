@@ -29,6 +29,7 @@ namespace SidneyHarbor.Game
         public int interior;                // SidHouseInterior.Version the items were placed in (0 = the first 9.6 × 8.4 m template)
         public List<SidPlaced> items = new List<SidPlaced>();
         public Color wallTint = Color.white, floorTint = Color.white;
+        public SidHousePolicy security = new SidHousePolicy();
     }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
@@ -349,7 +350,12 @@ namespace SidneyHarbor.Game
             // furniture: drop duplicate uids (a crash between two writes could have doubled a piece)
             var seen = new HashSet<string>();
             s.home.RemoveAll(p => p == null || string.IsNullOrEmpty(p.item) || (p.uid != null && !seen.Add(p.uid)));
-            foreach (var h in s.houses) if (h.items == null) h.items = new List<SidPlaced>();
+            foreach (var h in s.houses) if (h != null)
+            {
+                if (h.items == null) h.items = new List<SidPlaced>();
+                if (h.security == null) h.security = new SidHousePolicy();
+                h.security.Normalize();
+            }
             OnMigrate?.Invoke(s);
             if (s.schema < 3) s.schema = 3;
         }
@@ -358,7 +364,7 @@ namespace SidneyHarbor.Game
             try
             {
                 string tmp = SavePath + ".tmp";
-                File.WriteAllText(tmp, JsonUtility.ToJson(State, true));
+                File.WriteAllText(tmp, SidHouseSecurity.SaveJson(State));
                 // atomic swap; the previous save becomes the backup
                 if (File.Exists(SavePath)) File.Replace(tmp, SavePath, BackupPath, true);
                 else File.Move(tmp, SavePath);

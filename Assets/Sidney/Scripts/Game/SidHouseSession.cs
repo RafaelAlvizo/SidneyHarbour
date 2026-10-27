@@ -1,0 +1,196 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Presentation only. Server snapshots select the house/owner; each connected owner's interior
+    /// has a separate, deterministic room slot, including when two saved adventures chose the same plot.
+    /// Temporary guest rooms/exteriors never replace saved houses or modify scene assets.</summary>
+    public static class SidHouseSession
+    {
+        sealed class View
+        {
+            public SidSharedHouse data;
+            public SidHomeContext ctx;
+            public SidRoom copy;
+            public SidInteractable exit;
+            public SidHouse backing;
+        }
+        sealed class Front
+        {
+            public GameObject root;
+            public readonly List<GameObject> hidden = new List<GameObject>();
+        }
+        static readonly Dictionary<string, View> views = new Dictionary<string, View>();
+        static readonly Dictionary<string, Front> fronts = new Dictionary<string, Front>();
+        static readonly Dictionary<string, Vector3> originalRooms = new Dictionary<string, Vector3>();
+        const float RoomSpacing = 500;
+
+        internal static void PendingOwn()
+        {
+            var local = SidNetPlayer.Local; var housing = SidHousing.I;
+            if (!local || !housing || housing.Owned == null || housing.HouseContext == null || SidHouseSecurity.Own != null) return;
+            // Account verification can be offline/slow. The owner's local house remains usable, isolated
+            // from published guest rooms, until the authority can make it available to visitors.
+            int place = SidNetPlayer.All.Where(p => p && p.IsSpawned).OrderBy(p => p.OwnerClientId).ToList().IndexOf(local);
+            MoveOwnRoom(housing.Plot(housing.Owned.plotId), 20 + Mathf.Max(0, place));
+        }
+
+        public static SidHomeContext Context(string id) => id != null && views.TryGetValue(id, out var v) ? v.ctx : null;
+        public static SidInteractable Exit(string id) => id != null && views.TryGetValue(id, out var v) ? v.exit : null;
+        public static Vector3 ExitPosition(string id) => Exit(id) ? Exit(id).transform.position : new Vector3(0, 10000, 0);
+        public static Vector3 DoorPosition(string id)
+        {
+            if (!views.TryGetValue(id ?? "", out var v)) return new Vector3(0, 10000, 0);
+            var p = SidHousing.I.Plot(v.data.house.plotId); var t = SidHousing.I.Type(v.data.house.type);
+            return p.HousePosition(t, p.groundY) + p.Rotation * new Vector3(t.doorLocal.x, t.deckTop + 1, t.doorLocal.y + .5f);
+        }
+
+        static Vector3 Original(SidHousePlot p)
+        {
+            if (!originalRooms.TryGetValue(p.id, out var pos)) originalRooms[p.id] = pos = p.room.transform.position;
+            return pos;
+        }
+
+        public static void Apply(SidSharedHouse data)
+        {
+            var housing = SidHousing.I; if (!housing || !SidHome.I) return;
+            var p = housing.Plot(data.house.plotId); if (p == null || !p.room || !p.frame) return;
+            bool own = SidNetPlayer.Local && data.client == SidNetPlayer.Local.OwnerClientId;
+            if (!views.TryGetValue(data.Id, out var v))
+            {
+                v = new View { data = data, backing = data.Copy().house };
+                if (own)
+                {
+                    v.ctx = housing.HouseContext;
+                    if (v.ctx == null || v.ctx.id != p.id) return;
+                    v.backing = housing.Owned; v.exit = p.exitDoor;
+                    MoveOwnRoom(p, data.slot);
+                }
+                else
+                {
+                    Original(p);
+                    var room = Object.Instantiate(p.room.gameObject);
+                    room.name = data.name + "'s house interior (online)";
+                    room.SetActive(false);
+                    room.transform.position = Original(p) - Vector3.up * (data.slot * RoomSpacing);
+                    v.copy = room.GetComponent<SidRoom>();
+                    // The room template can be the local owner's live room. Its furniture is not part of the template.
+                    foreach (var f in room.GetComponentsInChildren<SidFurniture>(true))
+                    { f.gameObject.SetActive(false); Object.Destroy(f.gameObject); }
+                    var frame = room.transform.Find(Path(p.room.transform, p.frame));
+                    var arrive = room.transform.Find(Path(p.room.transform, p.arrive));
+                    v.exit = room.transform.Find(Path(p.room.transform, p.exitDoor.transform)).GetComponent<SidInteractable>();
+                    var furniture = new GameObject("Guest furniture").transform; furniture.SetParent(frame, false);
+                    var outside = new GameObject("Outside " + data.name).transform;
+                    outside.SetPositionAndRotation(p.World(0, p.size.y / 2 + .3f), p.Rotation);
+                    v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
+                    v.ctx = new SidHomeContext { id = "online:" + data.Id, sharedId = data.Id, guest = true,
+                        label = data.name + "'s house", room = v.copy, frame = frame,
+                        layout = frame.GetComponent<SidInteriorLayout>(), furnitureRoot = furniture, items = v.backing.items,
+                        getWallTint = () => v.backing.wallTint, setWallTint = c => v.backing.wallTint = c,
+                        getFloorTint = () => v.backing.floorTint, setFloorTint = c => v.backing.floorTint = c,
+                        entrance = new SidSpawn { pos = arrive.position, yaw = arrive.eulerAngles.y, room = v.copy, interior = true },
+                        outside = new SidSpawn { pos = outside.position, yaw = p.yaw } };
+                    // Register without invoking the local-save furniture migration/refund handler.
+                    SidHomes.All.Add(v.ctx);
+                }
+                v.ctx.sharedId = data.Id;
+                views[data.Id] = v;
+            }
+            v.data = data;
+            v.backing.security = data.house.security;
+            SidHome.SyncShared(v.ctx, data.house);
+            v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint;
+            SidHome.ApplyPaint(v.ctx);
+            RebuildFront(p.id);
+        }
+
+        static string Path(Transform root, Transform child)
+        {
+            var parts = new List<string>();
+            while (child && child != root) { parts.Add(child.name); child = child.parent; }
+            parts.Reverse(); return string.Join("/", parts);
+        }
+
+        static void MoveOwnRoom(SidHousePlot p, int slot)
+        {
+            var ctx = SidHomes.Get(p.id);
+            bool inside = ctx != null && ctx.Contains(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
+            var at = Original(p) - Vector3.up * (slot * RoomSpacing);
+            var delta = at - p.room.transform.position;
+            p.room.transform.position = at;
+            if (ctx != null) ctx.entrance = new SidSpawn { pos = p.arrive.position, yaw = p.arrive.eulerAngles.y, room = p.room, interior = true };
+            if (inside && delta.sqrMagnitude > .001f && SidPlayer.I && SidGame.I && SidGame.I.Started)
+            {
+                SidGame.I.PlaceAt(new SidSpawn { pos = SidPlayer.I.transform.position + delta,
+                    yaw = SidPlayer.I.transform.eulerAngles.y, room = p.room, interior = true });
+            }
+        }
+
+        static void RebuildFront(string plotId)
+        {
+            // One exterior per plot, one chooser when several adventures own a home at this address.
+            if (fronts.ContainsKey(plotId)) return;
+            var housing = SidHousing.I;
+            if (housing.Owned != null && housing.Owned.plotId == plotId) return;
+            var v = views.Values.FirstOrDefault(x => x.data.house.plotId == plotId); if (v == null) return;
+            var p = housing.Plot(plotId); var t = housing.Type(v.data.house.type);
+            var front = new Front();
+            foreach (var hide in new[] { p.existingHouse, housing.StandingRoot(plotId) })
+                if (hide && hide.activeSelf) { front.hidden.Add(hide); hide.SetActive(false); }
+            front.root = new GameObject("Visiting homes on " + p.label);
+            front.root.transform.SetPositionAndRotation(p.HousePosition(t, p.groundY), p.Rotation);
+            Object.Instantiate(t.prefab, front.root.transform, false);
+            foreach (var c in front.root.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            foreach (var b in t.colliders) { var c = front.root.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; }
+            var obstacle = front.root.AddComponent<NavMeshObstacle>();
+            obstacle.shape = NavMeshObstacleShape.Box; obstacle.center = t.obstacle.center; obstacle.size = t.obstacle.size;
+            obstacle.carving = true; obstacle.carveOnlyStationary = true;
+            var dg = new GameObject("Visit house"); dg.transform.SetParent(front.root.transform, false);
+            dg.transform.localPosition = new Vector3(t.doorLocal.x, t.deckTop + 1, t.doorLocal.y + .5f);
+            var door = dg.AddComponent<SidInteractable>(); door.kind = SidKind.Door; door.id = "online_house:" + plotId;
+            door.label = ""; door.verb = "Visit house"; door.radius = 2.8f;
+            fronts[plotId] = front;
+        }
+
+        public static void Remove(string id)
+        {
+            if (!views.TryGetValue(id, out var v)) return;
+            var p = SidHousing.I ? SidHousing.I.Plot(v.data.house.plotId) : null;
+            if (SidHomes.Current == v.ctx) SidHouseSecurity.Evict("This home is no longer available.");
+            if (v.copy)
+            {
+                if (v.exit && v.exit.target) Object.Destroy(v.exit.target.gameObject);
+                SidHome.ClearShared(v.ctx); SidHomes.All.Remove(v.ctx);
+                v.copy.gameObject.SetActive(false); Object.Destroy(v.copy.gameObject);
+            }
+            else
+            {
+                if (p != null) MoveOwnRoom(p, 0);
+                if (v.ctx != null) v.ctx.sharedId = null;
+            }
+            views.Remove(id);
+            if (fronts.TryGetValue(v.data.house.plotId, out var front))
+            {
+                front.root.SetActive(false); Object.Destroy(front.root);
+                foreach (var hidden in front.hidden) if (hidden) hidden.SetActive(true);
+                fronts.Remove(v.data.house.plotId);
+            }
+            if (p != null && views.Values.Any(x => x.data.house.plotId == p.id)) RebuildFront(p.id);
+        }
+
+        public static void Clear()
+        {
+            foreach (var id in views.Keys.ToArray()) Remove(id);
+            foreach (var id in originalRooms.Keys.ToArray())
+            {
+                var plot = SidHousing.I ? SidHousing.I.Plot(id) : null;
+                if (plot != null && plot.room) MoveOwnRoom(plot, 0);
+            }
+            originalRooms.Clear();
+        }
+    }
+}

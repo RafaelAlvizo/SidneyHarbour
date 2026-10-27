@@ -37,6 +37,8 @@ namespace SidneyHarbor.Game
     public class SidHomeContext
     {
         public string id;                    // "cottage" or the plot id
+        public string sharedId;              // server house ID while online; null in single player
+        public bool guest;                   // this context belongs to another connected player
         public string label;                 // "Your cottage", "Your house on Harbour Lane"
         public Transform frame;              // world transform of the interior frame (floor level)
         public SidInteriorLayout layout;     // walls, rooms, keep-clear areas (never null once registered)

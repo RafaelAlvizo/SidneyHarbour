@@ -3,7 +3,9 @@ param(
     # three: host + visitor + a late joiner whose game is killed (dropped connection), then the host leaves.
     # cars: shared cars - the visitor rides in the host's car (owner only), then drives it once selected, then loses it.
     # cars3: cars, plus a third player without a car riding in the back.
-    [ValidateSet('basic','three','cars','cars3')] [string]$Scenario = 'basic',
+    # sleep: the visitor goes to bed and gets up, the host goes to bed, the visitor too: one morning for both.
+    # sleep3: host and visitor go to bed while a third player stays up, then leaves: the two wake up together.
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -36,8 +38,8 @@ function Start-Copy([string]$role, [string[]]$extra) {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } else { 'host' }
-$guests = if ($Scenario -eq 'cars3') { '2' } else { '1' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
@@ -55,6 +57,12 @@ if ($Relay) {
 if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'carguest'))
     if ($Scenario -eq 'cars3') { Start-Sleep -Seconds 6; $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'carthird')) }
+} elseif ($Scenario -eq 'sleep') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepguest'))
+} elseif ($Scenario -eq 'sleep3') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepstay'))
+    Start-Sleep -Seconds 6
+    $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'sleepthird'))
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {

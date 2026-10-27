@@ -1,0 +1,12 @@
+House security acceptance - Unity 6000.6.4f1
+PASS checks: 2166
+FAIL/ERROR checks: 0
+Three concurrent LAN players; isolated saves; same-plot owners with distinct interior slots.
+Real door chooser, E exits, F owner settings, four privacy modes, independent visitor permissions.
+Revision-checked furniture/paint; permission revocation during actual decorating; purchase/bag preservation.
+Visitor leave/rejoin, owner process restart and host departure.
+Visual panel checks: 1024x768, 1280x720, 1920x1080.
+Existing map/settings layout and interface flow regression suites: PASS.
+Live Firebase account/friendship calls were not exercised with real accounts. Positive friendship authorization is covered by the policy matrix; anonymous LAN players were denied Friends only.
+Existing scenes, prefabs, material assets, GUIDs, general Settings and update/launch scripts were not modified.
+Real player account/settings/save files: four hashes unchanged before installation.
