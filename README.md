@@ -4,11 +4,11 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 ## Play
 
-To play the latest `SidneyHarbourMain` after a teammate pushes, close Unity and double-click **Update.cmd**, then **Play.cmd**. The shared steps are in [UPDATE.md](UPDATE.md).
+To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
 ### Town and neighborhood overhaul (October 19, 2026)
 
-Use **Play.cmd** for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.
+Use **Global.cmd** and choose Play for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.
 
 Beacon Avenue's buildings and layout are preserved. The residential streets now use low white boundaries; marina walking surfaces and berths are corrected; the waterfront has grey shingle and calmer coastal colors; the shell park keeps its landmark with clearer paths and seating. Traffic uses safe spawn checks, physical obstacle clearance, and junction admission that prevents a following car from blocking its leader.
 
@@ -36,7 +36,7 @@ Choose **Alex** in character creation or the wardrobe to use the supplied textur
 
 Original assets are in `ArtSource/ImportedHero/MeshyOriginal`; `Tools/prepare_imported_hero.py` prepares the rig and Unity texture maps. `Reports/Sidney/TexturedHero/import-manifest.json` records source hashes and geometry counts. To rebuild with temporary files, package caches, logs, and crash reports on D:, use `Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory`. The optional `-LowMemory` flag keeps shared town meshes instead of allocating static combined copies during the build; it does not change the saved scene or character quality.
 
-Double-click **Play.cmd**, or extract the complete `Builds/SidneyHarbor-Meshy-Town-Windows.zip` onto D: and use its **Play.cmd**. Keep the executable and its data folder together. Unity and Blender are not required to play. The launcher puts temporary files and logs on the game's drive; saves live in `UserData` beside the executable. Existing Sidney saves are copied from the former location on the first launch.
+Double-click **Global.cmd** and choose Play. An older zip, `Builds/SidneyHarbor-Meshy-Town-Windows.zip`, carried its own launcher beside that package. Keep the executable and its data folder together. Unity and Blender are not required to play. The launcher puts temporary files and logs on the game's drive; saves live in `UserData` beside the executable. Existing Sidney saves are copied from the former location on the first launch.
 
 On a new solo adventure, choose your home first, then read its mailbox. Existing adventures without a house start by choosing one too. Accept a commission at the quay, buy **2 linen and 1 thread** inside Needle & Thread, make the quilt at home, and deliver it to the noticeboard. Buy furnishings inside Woods & Co. and place them in your home. The commission and three neighbourhood chores remain repeatable.
 
