@@ -15,7 +15,8 @@ namespace SidneyHarbor.Game
     /// It plays a fixed routine (walking, jogging, emotes, sitting, a teleport, a chat line), logs where this player and
     /// every remote avatar are against Netcode server time (ROLE-samples.csv, compared by Tools/online_test_report.py),
     /// checks ownership / camera / duplicates (ROLE-checks.txt), takes screenshots of the others, then quits.
-    /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs.</summary>
+    /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs, the sleeping-together routines
+    /// (sleephost / sleepguest / sleepstay / sleepthird) in SidOnlineTestSleep.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
     public partial class SidOnlineTest : MonoBehaviour
     {
@@ -70,7 +71,8 @@ namespace SidneyHarbor.Game
             Check(true, "joined a session (" + SidOnline.Kind + ", client " + SidOnline.Net.LocalClientId + ")");
             try { File.WriteAllText(Path.Combine(dir, role + "-code.txt"), SidOnline.Code ?? ""); } catch { }    // the test script hands a Relay code to the visitors
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
-            yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : WalkerRoutine();
+            yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine()
+                : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine() : WalkerRoutine();
             Finish();
         }
 
