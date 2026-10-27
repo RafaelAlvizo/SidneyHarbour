@@ -175,11 +175,16 @@ namespace SidneyHarbor.Game
             OnNewDay?.Invoke(s.day);
         }
 
-        public void Sleep()
+        public void Sleep() { var s = SidSave.State; Sleep(s.day + 1, MorningMinutes(s.minutes)); }
+
+        /// <summary>When you wake up after going to bed at this clock time: 7 am, or 8 am after a night past midnight.</summary>
+        public static float MorningMinutes(float bedtime) => 7 * 60 + (bedtime > 24 * 60 ? 60 : 0);
+
+        /// <summary>Wake up on this day at this time (online: the morning the host started once everyone was asleep).</summary>
+        public void Sleep(int day, float minutes)
         {
             var s = SidSave.State;
-            bool late = s.minutes > 24 * 60;
-            s.day++; s.minutes = 7 * 60 + (late ? 60 : 0);
+            s.day = day; s.minutes = minutes;
             SidGarden.GrowAll();
             StartDay();
             SidSave.Save();
@@ -191,7 +196,8 @@ namespace SidneyHarbor.Game
             if (clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
             {
                 s.minutes += Time.deltaTime * minutesPerSecond;
-                if (s.minutes >= 26 * 60) SidGame.I.PassOut();
+                // 2 am: off to bed.  Online the night holds there until the last player has dozed off too
+                if (s.minutes >= 26 * 60) { s.minutes = 26 * 60; SidGame.I.PassOut(); }
             }
             if (plannedDay != s.day) PlanShowers();
             // clouds gather before a shower, the rain follows, the streets dry after it (SidWeather)

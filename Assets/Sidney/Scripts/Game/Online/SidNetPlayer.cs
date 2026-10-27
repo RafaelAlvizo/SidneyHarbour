@@ -11,7 +11,8 @@ namespace SidneyHarbor.Game
     /// copy never shows a body: it predicts the local SidPlayer, while the host publishes collision-validated
     /// positions through NetworkTransform. The owner publishes what it is doing (Pose).
     /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.
-    /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; chat, voice and account ids in SidNetPlayerSocial.cs.</summary>
+    /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; chat, voice and account ids in SidNetPlayerSocial.cs;
+    /// sleeping through the night together in SidNetPlayerSleep.cs.</summary>
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public partial class SidNetPlayer : NetworkBehaviour
     {
@@ -67,6 +68,7 @@ namespace SidneyHarbor.Game
             }
             identity = SidPlayerIdentity.Join(this, IsOwner, PlayerName);
             playerName.OnValueChanged += NameChanged;
+            inBedFor.OnValueChanged += BedChanged;
             SocialSpawned();
             HouseSpawned();
             MotionSpawned();
@@ -78,6 +80,7 @@ namespace SidneyHarbor.Game
             MotionDespawned();
             HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
+            inBedFor.OnValueChanged -= BedChanged;
             SidPlayerIdentity.Leave(this); identity = null;
             All.Remove(this);
             if (Local == this) Local = null;
@@ -127,6 +130,7 @@ namespace SidneyHarbor.Game
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
             PublishCar(active);
             PublishMotion(active);
+            PublishBed(active);
             PublishHouse();
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
@@ -134,11 +138,12 @@ namespace SidneyHarbor.Game
             bool gesture = an && an.isActiveAndEnabled && (an.GetCurrentAnimatorStateInfo(0).IsTag("Gesture") || (an.IsInTransition(0) && an.GetNextAnimatorStateInfo(0).IsTag("Gesture")));
             if (gesture && !wasGesture) GestureRpc((byte)an.GetInteger(ActNumId));
             wasGesture = gesture;
-            // the host's clock and weather are everyone's
+            // the host's clock and weather are everyone's, and so is the morning once everyone is asleep
             if (IsServer)
             {
                 clockTimer -= Time.unscaledDeltaTime;
                 if (clockTimer <= 0) SendClock();
+                CheckBeds();
             }
         }
 
