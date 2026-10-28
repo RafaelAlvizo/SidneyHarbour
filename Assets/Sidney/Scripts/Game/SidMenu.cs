@@ -275,7 +275,7 @@ namespace SidneyHarbor.Game
         {
             Ensure();
             if (I.settings) return;
-            var body = SidUI.Modal("Settings", out var root, 1100, 860, null, CloseSettings);
+            var body = SidSettingsUI.Window("Settings", "gear", out var root, new Vector2(1760, 680), CloseSettings);
             I.settings = root;
             SettingsPanel(body);
             SyncMode(SidGame.I.Mode);
@@ -291,45 +291,85 @@ namespace SidneyHarbor.Game
         public static void SettingsPanel(RectTransform parent)
         {
             var s = SidSave.Settings;
-            var cols = SidUI.HStack(parent, 50, 0, TextAnchor.UpperLeft, true); cols.Fill();
-            var a = SidUI.VStack(cols, 14); a.Flex(1, 1); a.GetComponent<LayoutElement>().preferredWidth = 0;
-            var b = SidUI.VStack(cols, 14); b.Flex(1, 1); b.GetComponent<LayoutElement>().preferredWidth = 0;
-            SidUI.Label(a, "Sound", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
-            Slider(a, "Music", s.music, v => s.music = v);
-            Slider(a, "Effects", s.sfx, v => s.sfx = v);
-            Slider(a, "Ambience", s.ambience, v => s.ambience = v);
-            Slider(a, "Voice chat", s.voice, v => s.voice = v);
-            SidUI.Button(a, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, SidUI.Style.Secondary, 20, 0, 54);
-            SidUI.Label(a, "Controls", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
-            Slider(a, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(0.2f, v * 2f));
-            Toggle(a, "Invert camera Y", s.invertY, v => s.invertY = v);
-            Toggle(a, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v);
-            Toggle(a, "First-person view (C to switch)", s.firstPerson, v => { s.firstPerson = v; if (SidCamera.I) SidCamera.I.firstPerson = v; });
-            SidUI.Label(b, "Comfort & accessibility", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
-            Slider(b, "Text size", (s.textScale - 0.8f) / 0.6f, v => s.textScale = 0.8f + v * 0.6f);
-            // minimap: off, turning with the camera, or north kept at the top
-            var mm = SidUI.HStack(b, 10); mm.Size(0, 64);
-            SidUI.Label(mm, "Minimap", 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(104, 58);
-            var mapModes = new[] { "Off", "Turns", "North up" }; var mapButtons = new Button[3];
-            void PaintMapModes() { int on = !s.showMinimap ? 0 : s.minimapNorthUp ? 2 : 1; for (int j = 0; j < 3; j++) { mapButtons[j].targetGraphic.color = j == on ? SidUI.Sage : SidUI.Cream; mapButtons[j].GetComponentInChildren<Text>().color = j == on ? Color.white : SidUI.Ink; } }
-            for (int i = 0; i < 3; i++) { int k = i; mapButtons[i] = SidUI.Button(mm, mapModes[i], () => { s.showMinimap = k > 0; s.minimapNorthUp = k == 2; PaintMapModes(); }, SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)mapButtons[i].transform).Flex(1); }
-            PaintMapModes();
-            Toggle(b, "Reduce motion", s.reduceMotion, v => s.reduceMotion = v);
-            Toggle(b, "Subtitles for voices", s.subtitles, v => s.subtitles = v);
-            SidUI.Label(b, "Graphics", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
-            var row = SidUI.HStack(b, 10); row.Size(0, 64);
-            var names = new[] { "Gentle", "Balanced", "Beautiful" };
-            var qualityButtons = new Button[3];
-            void PaintQuality() { for (int j = 0; j < 3; j++) SidUI.SetChoice(qualityButtons[j], s.quality == j); }
-            for (int i = 0; i < 3; i++) { int k = i; qualityButtons[i] = SidUI.Button(row, names[i], () => { s.quality = k; PaintQuality(); SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); }, SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)qualityButtons[i].transform).Flex(1); }
-            PaintQuality();
-            var fr = SidUI.HStack(b, 10); fr.Size(0, 64);
-            SidUI.Label(fr, "Frame rate", 24, SidUI.Bold, SidUI.Ink).rectTransform.Size(160, 58);
-            foreach (var cap in new[] { 30, 60 }) { int c = cap; SidUI.Button(fr, c + " FPS", () => { s.fps = c; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + c + " FPS", SidUI.Sea, 2); }, s.fps == cap ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 0, 58); ((RectTransform)fr.GetChild(fr.childCount - 1)).Flex(1); }
-            Toggle(b, "Fullscreen", Screen.fullScreen, v => Screen.fullScreen = v);
-            SidUI.Label(b, "Text size changes apply to newly opened windows.", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 30);
+            var design = SidUI.New("Settings categories", parent);
+            design.At(new Vector2(.5f, .5f), Vector2.zero, new Vector2(1640, 500));
+            var fit = design.gameObject.AddComponent<SidScreenFit>(); fit.designSize = design.sizeDelta; fit.Refresh();
+            var sidebar = SidUI.Panel(design, SidUI.Hex("#EEE8DD"), SidUI.RoundLg, "Categories");
+            ((RectTransform)sidebar.transform).Place(Vector2.zero, new Vector2(0, 1), Vector2.zero, new Vector2(350, 0));
+            var nav = SidUI.VStack(sidebar.transform, 12); nav.Fill(12);
+            var panel = SidUI.Panel(design, SidSettingsUI.Paper, SidUI.RoundLg, "Selected category");
+            ((RectTransform)panel.transform).Place(Vector2.zero, Vector2.one, new Vector2(376, 0), Vector2.zero);
+            var content = SidUI.VStack(panel.transform, 10); content.Fill(16);
+            var labels = new[] { "Audio", "Graphics", "Controls", "Comfort & accessibility" };
+            var icons = new[] { "audio", "graphics", "controls", "comfort" };
+            var tabs = new Button[4];
+            void Select(int category)
+            {
+                SidUI.Clear(content);
+                for (int i = 0; i < tabs.Length; i++)
+                {
+                    SidSettingsUI.Paint(tabs[i], i == category);
+                    foreach (var icon in tabs[i].GetComponentsInChildren<SidSettingsIcon>()) icon.color = i == category ? Color.white : SidSettingsUI.Ink;
+                }
+                SidSettingsUI.Heading(content, labels[category], icons[category]);
+                if (category == 0)
+                {
+                    SidSettingsUI.Slider(content, "Music", s.music, v => s.music = v, 400, "music");
+                    SidSettingsUI.Slider(content, "Effects", s.sfx, v => s.sfx = v, 400, "effects");
+                    SidSettingsUI.Slider(content, "Ambience", s.ambience, v => s.ambience = v, 400, "ambience");
+                    SidSettingsUI.Slider(content, "Voice chat", s.voice, v => s.voice = v, 400, "mic");
+                    var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
+                    voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
+                    voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
+                    voice.GetComponentInChildren<Text>().rectTransform.offsetMax = new Vector2(-60, -4);
+                    SidSettingsUI.Icon(voice.targetGraphic.transform, "mic", SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(24, 0), new Vector2(36, 40));
+                    SidSettingsUI.Icon(voice.targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-24, 0), new Vector2(24, 32));
+                }
+                else if (category == 1)
+                {
+                    var names = new[] { "Gentle", "Balanced", "Beautiful" };
+                    SidSettingsUI.Choices(content, "Quality", names, () => s.quality, k => { s.quality = k; SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); });
+                    SidSettingsUI.Choices(content, "Frame rate", new[] { "30 FPS", "60 FPS" }, () => s.fps == 30 ? 0 : 1,
+                        k => { s.fps = k == 0 ? 30 : 60; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + s.fps + " FPS", SidUI.Sea, 2); });
+                    SidSettingsUI.Toggle(content, "Fullscreen", Screen.fullScreen, v => Screen.fullScreen = v, true);
+                    SidSettingsUI.Slider(content, "Text size", (s.textScale - .8f) / .6f, v => s.textScale = .8f + v * .6f);
+                    SidSettingsUI.Text(content, "Text size changes apply to newly opened windows.", 23, SidUI.Sea).rectTransform.Size(0, 44);
+                }
+                else if (category == 2)
+                {
+                    SidSettingsUI.Slider(content, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(.2f, v * 2f));
+                    SidSettingsUI.Toggle(content, "Invert camera Y", s.invertY, v => s.invertY = v);
+                    SidSettingsUI.Toggle(content, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v);
+                    SidSettingsUI.Toggle(content, "First-person view (C to switch)", s.firstPerson, v => { s.firstPerson = v; if (SidCamera.I) SidCamera.I.firstPerson = v; });
+                }
+                else
+                {
+                    SidSettingsUI.Choices(content, "Minimap", new[] { "Off", "Turns", "North up" }, () => !s.showMinimap ? 0 : s.minimapNorthUp ? 2 : 1,
+                        k => { s.showMinimap = k > 0; s.minimapNorthUp = k == 2; }, 400);
+                    Divider(content);
+                    SidSettingsUI.Toggle(content, "Reduce motion", s.reduceMotion, v => s.reduceMotion = v, true, 90);
+                    Divider(content);
+                    SidSettingsUI.Toggle(content, "Subtitles for voices", s.subtitles, v => s.subtitles = v, true, 90);
+                    Divider(content);
+                }
+            }
+            for (int i = 0; i < tabs.Length; i++)
+            {
+                int category = i;
+                tabs[i] = SidSettingsUI.Button(nav, labels[i], () => Select(category), i == 3 ? 120 : 86);
+                var caption = tabs[i].GetComponentInChildren<Text>(); caption.alignment = TextAnchor.MiddleLeft;
+                caption.rectTransform.offsetMin = new Vector2(94, 6); caption.rectTransform.offsetMax = new Vector2(-44, -6);
+                SidSettingsUI.Icon(tabs[i].targetGraphic.transform, icons[i], SidSettingsUI.Ink).At(new Vector2(0, .5f), new Vector2(22, 0), new Vector2(48, 48));
+                SidSettingsUI.Icon(tabs[i].targetGraphic.transform, "arrow", SidSettingsUI.Ink).At(new Vector2(1, .5f), new Vector2(-16, 0), new Vector2(20, 30));
+            }
+            Select(0);
         }
 
+        static void Divider(Transform parent)
+        {
+            var line = SidUI.Panel(parent, SidUI.Hex("#EEE8DF"), null, "Divider"); line.sprite = null;
+            ((RectTransform)line.transform).Size(0, 2);
+        }
         internal static void Slider(Transform parent, string label, float value, Action<float> set)
         {
             var row = SidUI.HStack(parent, 14); row.Size(0, 52);
