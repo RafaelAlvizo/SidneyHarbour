@@ -173,21 +173,26 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 16); col.Fill();
             // visiting a friend in co-op: the sky is theirs (SidWeather follows the host), so show it and don't offer a choice
             int host = SidWeather.I ? SidWeather.I.HostChoice : -1, current = host >= 0 ? host : SidWorld.I.WeatherChoice;
-            SidUI.Label(col, "Current: " + SidWorld.WeatherNames[current], 24, SidUI.Heavy, SidUI.Sea).rectTransform.Size(0, 60);
+            // the Harbour Office's override (SidHarbourOffice) wins for now; the player's own choice is kept for later
+            bool office = host < 0 && SidWorld.I.AdminWeather > 0;
+            int mine = office ? SidWorld.I.SavedWeatherChoice : current;
+            SidUI.Label(col, "Current: " + SidWorld.WeatherNames[current] + (office ? " (Harbour Office)" : ""), 24, SidUI.Heavy, SidUI.Sea).rectTransform.Size(0, 60);
             for (int i = 0; i < SidWorld.WeatherNames.Length; i++)
             {
                 int choice = i;
                 var b = SidUI.Button(col, SidWorld.WeatherNames[i], () =>
                 {
                     // the sky changes gradually (clouds first, then the rain); the toast says what is on its way
-                    string news = SidWeather.ChoiceNews(choice);
+                    string news = office ? "Saved: " + SidWorld.WeatherNames[choice] + ". It takes over when the Harbour Office's weather ends." : SidWeather.ChoiceNews(choice);
                     SidWorld.I.SetWeatherChoice(choice, true, false);
                     CloseTop();
                     SidHUD.I?.Toast(news, SidUI.Sea);
-                }, i == current ? SidUI.Style.Primary : SidUI.Style.Secondary, 26, 0, 64);
+                }, i == mine ? SidUI.Style.Primary : SidUI.Style.Secondary, 26, 0, 64);
                 if (host >= 0) b.interactable = false;
             }
-            SidUI.Label(col, host >= 0 ? "You're visiting a friend: the weather follows their choice." : "Your choice is saved. Automatic restores the daily forecast.", 20, SidUI.Body, SidUI.Ink).rectTransform.Size(0, 90);
+            SidUI.Label(col, host >= 0 ? "You're visiting a friend: the weather follows their choice."
+                : office ? "The Harbour Office has set the weather for everyone. Your own choice is saved and comes back when it ends."
+                : "Your choice is saved. Automatic restores the daily forecast.", 20, SidUI.Body, SidUI.Ink).rectTransform.Size(0, 90);
         }
 
         // ------------------------------------------------------------ letters

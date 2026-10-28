@@ -126,6 +126,7 @@ namespace SidneyHarbor.Game
         {
             if (beginning || started) return;                 // double-clicked Begin
             if (!SidAccount.CanPlay) { Debug.LogWarning("account: sign in to play"); return; }
+            if (!SidModeration.AllowPlay()) return;           // a ban, a timeout or maintenance (the card says which)
             SidSave.NewGame(name, look);
             SidSave.SaveSettings();
             StartCoroutine(Begin(true));
@@ -134,6 +135,7 @@ namespace SidneyHarbor.Game
         {
             if (beginning || started) return;
             if (!SidAccount.CanPlay) { Debug.LogWarning("account: sign in to play"); return; }
+            if (!SidModeration.AllowPlay()) return;
             if (!SidSave.Load())
             {
                 // never silently overwrite progress we could not read: keep a copy beside the new save

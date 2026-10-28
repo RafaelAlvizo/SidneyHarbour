@@ -296,6 +296,7 @@ namespace SidneyHarbor.Game
             var b = SidUI.VStack(cols, 14); b.Flex(1, 1); b.GetComponent<LayoutElement>().preferredWidth = 0;
             SidUI.Label(a, "Sound", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 30);
             Slider(a, "Music", s.music, v => s.music = v);
+            Toggle(a, "Harbour radio (town-wide music)", s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); });
             Slider(a, "Effects", s.sfx, v => s.sfx = v);
             Slider(a, "Ambience", s.ambience, v => s.ambience = v);
             Slider(a, "Voice chat", s.voice, v => s.voice = v);

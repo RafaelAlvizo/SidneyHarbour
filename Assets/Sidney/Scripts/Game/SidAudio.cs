@@ -13,6 +13,8 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
         public string forcedTrack;   // menu / minigame override
+        /// <summary>0..1: how far the harbour radio (SidRadio) has faded the game's own music out while it plays.</summary>
+        [System.NonSerialized] public float RadioDuck;
         // Update 2.0: the rain heard through a roof is duller as well as quieter
         AudioLowPassFilter rainMuffle;
         float lastTick = -1, tickDt = 0.1f;
@@ -101,7 +103,8 @@ namespace SidneyHarbor.Game
             if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var a = useA ? musicA : musicB; var b = useA ? musicB : musicA;
-            a.volume = musicFade * st.music * 0.6f; b.volume = (1 - musicFade) * st.music * 0.6f;
+            float duck = 1 - Mathf.Clamp01(RadioDuck);
+            a.volume = musicFade * st.music * 0.6f * duck; b.volume = (1 - musicFade) * st.music * 0.6f * duck;
             if (musicFade >= 1 && b.isPlaying) b.Stop();
         }
         void Set(string n, float v) { if (amb.TryGetValue(n, out var s) && s.clip) s.volume = Mathf.MoveTowards(s.volume, v, tickDt * 0.5f); }
