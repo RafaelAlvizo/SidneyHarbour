@@ -198,9 +198,12 @@ namespace SidneyHarbor.Game
             if (active && !announced)
             {
                 announced = true;
-                SidHUD.I?.Toast(PlayerName + " has come to visit!", SidUI.Coral, 5);
-                SidChat.Arrived(this);
-                SidAudio.Play("bell", 0.6f);
+                if (!SidOnline.QuietArrivals)          // after the town passed to a new host everyone respawns: no fanfare
+                {
+                    SidHUD.I?.Toast(PlayerName + " has come to visit!", SidUI.Coral, 5);
+                    SidChat.Arrived(this);
+                    SidAudio.Play("bell", 0.6f);
+                }
             }
             if (active && (!body || bodyModel != ModelId)) SpawnAvatar(ModelId);
             if (!body) return;

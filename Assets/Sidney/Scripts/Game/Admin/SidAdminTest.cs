@@ -23,9 +23,12 @@ namespace SidneyHarbor.Game
         float cardSince = -1;
         string note = "";
 
+        /// <summary>Also called from SidGame.Start: a build can miss a new [RuntimeInitializeOnLoadMethod] in its generated
+        /// list (it happened to the first Harbour Office build), so startup doesn't rely on that alone.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot()
+        internal static void Boot()
         {
+            if (FindAnyObjectByType<SidAdminTest>()) return;              // already running (Boot is called twice)
             var args = Environment.GetCommandLineArgs();
             int i = Array.FindIndex(args, a => string.Equals(a, "-sidneyAdminTest", StringComparison.OrdinalIgnoreCase));
             if (i < 0 || i + 1 >= args.Length || !File.Exists(args[i + 1])) return;
@@ -90,6 +93,8 @@ namespace SidneyHarbor.Game
                 case "hostLan": SidOnline.TestHostLan((ushort)c.I("port", 7797), "127.0.0.1"); break;
                 case "joinLan": SidOnline.TestJoinLan(c.S("address", "127.0.0.1:7797"), c.Has("ticket") ? c.S("ticket") : null); break;
                 case "leaveOnline": SidOnline.Leave(); break;
+                case "playPublic": SidOnline.FindPublicTown(); break;
+                case "openTab": SidTownPanel.Open(); break;
                 case "quit": Application.Quit(); break;
             }
         }
@@ -121,7 +126,7 @@ namespace SidneyHarbor.Game
                 { "lastCard", SidModeration.LastCard }, { "cardsShown", SidModeration.CardsShown }, { "cardOpen", SidModeration.OpenCard != null },
                 { "lastAnnouncement", SidHarbourOffice.LastAnnouncement },
                 { "online", SidOnline.InSession }, { "isHost", SidOnline.IsHost }, { "townPlayers", SidNetPlayer.All.Count(p => p && p.IsSpawned) },
-                { "verifiedVisitors", SidOnline.VerifiedVisitors }, { "onlineStatus", SidOnline.Status ?? "" }, { "onlineProblem", SidOnline.LastProblem.ToString() },
+                { "verifiedVisitors", SidOnline.VerifiedVisitors }, { "townCode", SidOnline.Code ?? "" }, { "migrating", SidOnline.Migrating }, { "tabOpen", SidTownPanel.IsOpen }, { "onlineStatus", SidOnline.Status ?? "" }, { "onlineProblem", SidOnline.LastProblem.ToString() },
                 { "radio", r == null ? null : new D { { "status", r.Current.ToString().ToLowerInvariant() }, { "detail", r.Detail }, { "rev", r.Rev }, { "pos", Math.Round(r.Position, 2) },
                     { "audible", r.Audible }, { "clip", r.ClipName }, { "gameMusicDuck", SidAudio.I ? Math.Round(SidAudio.I.RadioDuck, 2) : 0 } } },
                 { "weather", w == null ? null : new D { { "admin", w.AdminWeather }, { "choice", w.WeatherChoice }, { "saved", w.SavedWeatherChoice },

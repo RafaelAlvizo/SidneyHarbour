@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Net;
 using System.Net.NetworkInformation;
@@ -44,7 +45,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/7";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host
+        public const string Protocol = "SidneyOnline/8";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session)
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -77,7 +78,7 @@ namespace SidneyHarbor.Game
         readonly Dictionary<ulong, (string uid, string sid)> verified = new Dictionary<ulong, (string, string)>();
         float nextRevokeCheck;
         Problem problem;
-        GameObject lobby, badge; Text statusLabel, badgeText; string status = "";
+        GameObject lobby, badge; Text statusLabel; string status = "";
         static Mutex profileLock;
 
         static int Room(bool isPublic) => Mathf.Clamp(isPublic ? PublicCapacity : PrivateCapacity, 2, CapacityCeiling);
@@ -88,8 +89,8 @@ namespace SidneyHarbor.Game
             return I;
         }
 
-        void Awake() { SidGame.OnModeChanged += ModeChanged; }
-        void OnDestroy() { SidGame.OnModeChanged -= ModeChanged; if (I == this) I = null; }
+        void Awake() { SidGame.OnModeChanged += ModeChanged; Application.wantsToQuit += WantsToQuit; }
+        void OnDestroy() { SidGame.OnModeChanged -= ModeChanged; Application.wantsToQuit -= WantsToQuit; if (I == this) I = null; }
 
         /// <summary>Back to the title screen ends the session (it is how the pause menu leaves).</summary>
         void ModeChanged(SidGame.GameMode was, SidGame.GameMode now) { if (now == SidGame.GameMode.Menu && kind != Link.None) Leave(); }
@@ -251,7 +252,7 @@ namespace SidneyHarbor.Game
                 net.OnClientStopped += _ => Ended(net.DisconnectReason);
                 net.OnTransportFailure += () => Log("transport failure");
             }
-            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route + "|" + (ticket ?? ""));
+            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route + "|" + (ticket ?? "") + "|" + (SidLiveLink.SessionId ?? ""));
         }
 
         /// <summary>A Harbour Office join ticket for the next knock ("" without the admin link: automated runs, offline).
@@ -286,7 +287,7 @@ namespace SidneyHarbor.Game
             bool self = req.ClientNetworkId == NetworkManager.ServerClientId;
             string payload = req.Payload != null ? Encoding.UTF8.GetString(req.Payload) : "";
             var parts = payload.Split('|');
-            string version = parts[0], route = parts.Length > 1 ? parts[1] : "", ticket = parts.Length > 2 ? parts[2] : "";
+            string version = parts[0], route = parts.Length > 1 ? parts[1] : "", ticket = parts.Length > 2 ? parts[2] : "", sid = parts.Length > 3 ? parts[3] : "";
             res.CreatePlayerObject = true;
             if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
             else if (!self && route == RoutePublic && access != Access.Public) { res.Approved = false; res.Reason = "That town is private: only people with its code can join."; }
@@ -297,17 +298,26 @@ namespace SidneyHarbor.Game
             {
                 // a signed-in host checks who is knocking with the Harbour Office: the ticket names the account and its
                 // session, the database only issues it to accounts that may play, and it works once
-                if (string.IsNullOrEmpty(ticket)) { res.Approved = false; res.Reason = "Sign in to your Sidney Harbour account to join this town."; }
-                else { res.Pending = true; StartCoroutine(VerifyVisitor(req.ClientNetworkId, ticket, res)); return; }
+                if (string.IsNullOrEmpty(ticket) && string.IsNullOrEmpty(sid)) { res.Approved = false; res.Reason = "Sign in to your Sidney Harbour account to join this town."; }
+                else { res.Pending = true; StartCoroutine(VerifyVisitor(req.ClientNetworkId, ticket, sid, res)); return; }
             }
             else res.Approved = true;
             Log("approval for client " + req.ClientNetworkId + " (" + (route.Length > 0 ? route : "?") + "): " + (res.Approved ? "ok" : res.Reason));
         }
 
-        IEnumerator VerifyVisitor(ulong client, string ticket, NetworkManager.ConnectionApprovalResponse res)
+        IEnumerator VerifyVisitor(ulong client, string ticket, string claimedSid, NetworkManager.ConnectionApprovalResponse res)
         {
-            string who = null, sid = null, why = null;
-            yield return SidLiveLink.VerifyTicket(ticket, (u, s, w) => { who = u; sid = s; why = w; });
+            string who = null, sid = null, why = "That join ticket isn't valid any more. Try joining again.";
+            if (!string.IsNullOrEmpty(ticket)) yield return SidLiveLink.VerifyTicket(ticket, (u, s, w) => { who = u; sid = s; why = w; });
+            // after a host change everyone reconnects with the ticket they first came with (used up by then): a player
+            // whose live session says it is in this very town is let back in
+            if (why != null && why != "offline" && !string.IsNullOrEmpty(claimedSid) && !string.IsNullOrEmpty(code))
+            {
+                string member = null, problem = null;
+                yield return SidLiveLink.VerifyMember(claimedSid, code, (u, w) => { member = u; problem = w; });
+                if (member != null) { who = member; sid = claimedSid; why = null; }
+                else if (problem == "offline") why = "offline";
+            }
             if (why == "offline") { res.Approved = true; Log("approval for client " + client + ": ok (the Harbour Office couldn't be reached, so unverified)"); }
             else if (why != null) { res.Approved = false; res.Reason = why; Log("approval for client " + client + ": " + why); }
             else { res.Approved = true; verified[client] = (who, sid); Log("approval for client " + client + ": ok (account " + who + ")"); }
@@ -340,20 +350,27 @@ namespace SidneyHarbor.Game
             if (net.IsServer && id != net.LocalClientId && SidNetPlayer.Local) SidNetPlayer.Local.SendClock();
         }
 
-        /// <summary>Netcode stopped on this machine (we left, the host left, or the connection dropped).</summary>
-        void Ended(string reason)
+        /// <summary>Netcode stopped on this machine (we left, the host left, or the connection dropped).  In a Relay town
+        /// that only means the host went away: the town carries on with another host (host migration) unless
+        /// <paramref name="final"/> or the reason is one of the host's own (a moderator, a full town, another version).</summary>
+        void Ended(string reason) => Ended(reason, false);
+        void Ended(string reason, bool final)
         {
             if (kind == Link.None) return;                 // we left on purpose: Leave already tidied up
-            bool wasHost = hosting, wasPublic = access == Access.Public;
-            var s = session; session = null; kind = Link.None; access = Access.None; code = null; arrivalPending = false;
+            // our own reasons (a full town, another version) read well; Netcode's generic ones ("[Disconnect Event]...") don't
+            bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[");
+            // the host going away ("Disconnected due to host shutting down", a dropped transport) isn't the end of a Relay
+            // town: another player takes it over.  Only the host's own refusals (a moderator, full, version...) are final.
+            bool hostGone = !plain || reason.IndexOf("host shutting down", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (!final && hostGone && session != null && kind == Link.Relay) { BeginMigration(reason ?? "connection lost"); return; }
+            bool wasPublic = access == Access.Public;
+            var s = session; session = null; kind = Link.None; access = Access.None; code = null; arrivalPending = false; migrating = false;
             if (s != null) _ = LeaveQuietly(s);
             HideBadge();
             Log("session ended: " + reason);
-            SidChat.Note(wasHost ? "Your online session closed." : wasPublic ? "The public town closed." : "The online session ended.");
-            // our own reasons (a full town, another version) read well; Netcode's generic ones ("[Disconnect Event]...") don't
-            bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[");
-            string why = plain ? reason.TrimEnd('.') : wasHost ? "the session closed" : "the host left or the connection dropped";
-            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasHost ? "Your online session closed" : (wasPublic ? "The public town closed: " : "The online session ended: ") + why) + ". You're playing on your own now.", SidUI.Coral, 6);
+            SidChat.Note(wasPublic ? "The public town closed." : "The online session ended.");
+            string why = plain ? reason.TrimEnd('.') : "the connection dropped";
+            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasPublic ? "Disconnected from the public town: " : "The online session ended: ") + why + ". You're playing on your own now.", SidUI.Coral, 6);
             else if (plain) Say("Couldn't join. " + char.ToUpperInvariant(reason[0]) + reason.Substring(1), Classify(reason));
             else Say("Couldn't join: no town answered. Check the code or address, and that the host is still playing.", Problem.Offline);
         }
@@ -375,6 +392,27 @@ namespace SidneyHarbor.Game
             if (s != null) _ = LeaveQuietly(s);              // Multiplayer Services shuts Netcode down itself
             else if (me.net && me.net.IsListening) me.net.Shutdown();
             SidHUD.I?.Toast("You left the online session.", SidUI.Sea, 3);
+        }
+
+        /// <summary>Closing the game while in a Relay town: leave the session properly first (at most 3 s), so the town
+        /// passes to another player at once instead of waiting for Lobby to notice this game is gone.</summary>
+        bool WantsToQuit()
+        {
+            if (quitReady || session == null || kind != Link.Relay) return true;
+            StartCoroutine(LeaveThenQuit());
+            return false;
+        }
+        bool quitReady;
+        IEnumerator LeaveThenQuit()
+        {
+            var s = session;
+            session = null; kind = Link.None; access = Access.None; code = null;
+            var leaving = LeaveQuietly(s);
+            float until = Time.unscaledTime + 3;
+            while (!leaving.IsCompleted && Time.unscaledTime < until) yield return null;
+            quitReady = true;
+            if (net && net.IsListening) net.Shutdown();
+            Application.Quit();
         }
 
         void OnApplicationQuit()
@@ -436,7 +474,66 @@ namespace SidneyHarbor.Game
             {
                 MaxPlayers = capacity, IsPrivate = !isPublic, SessionProperties = Tags(isPublic),
                 Name = (name.Length > 0 ? name : "Sidney") + (isPublic ? "'s public Sidney" : "'s Sidney"),
-            }.WithRelayNetwork();
+            }.WithRelayNetwork().WithHostMigration(new MigrationData());
+        }
+
+        // ------------------------------------------------------------ host migration
+        // A Relay town lives as long as anyone is in it: when its host leaves (or their game drops), Multiplayer Services
+        // makes another player the host, that game restarts the network as host with a new Relay allocation, and
+        // everyone else's game reconnects to it.  Players aren't told who hosts.  The town's clock and weather already
+        // follow the host on every machine, so the new host simply carries on with its own; car seats start empty again.
+        // Returning players are let back in with their live Harbour Office session (their join ticket is used up).
+        bool migrating; float migrateUntil, migratedAt = -100;
+        /// <summary>The town is passing to a new host right now.</summary>
+        public static bool Migrating => I && I.migrating;
+        /// <summary>Just after a host change everyone respawns: no "has come to visit" for players who never left.</summary>
+        public static bool QuietArrivals => I && (I.migrating || Time.unscaledTime - I.migratedAt < 20);
+
+        /// <summary>What the last host leaves for the next one (uploaded to the session every few seconds): the town's day
+        /// and time, which every machine follows anyway; it keeps the clock steady if the new host's had drifted.</summary>
+        sealed class MigrationData : IMigrationDataHandler
+        {
+            public byte[] Generate()
+            {
+                var s = SidSave.State;
+                return Encoding.UTF8.GetBytes(s == null ? "" : s.day.ToString(CultureInfo.InvariantCulture) + "|" + s.minutes.ToString(CultureInfo.InvariantCulture));
+            }
+            public void Apply(byte[] data)
+            {
+                var parts = Encoding.UTF8.GetString(data ?? new byte[0]).Split('|');
+                if (parts.Length == 2 && int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out var day) && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out var minutes))
+                    pendingClock = (day, minutes);
+            }
+        }
+        static (int day, float minutes)? pendingClock;
+        /// <summary>Joining with host migration too: only a game that joined with it can take the town over.</summary>
+        static JoinSessionOptions JoinOptions() => new JoinSessionOptions().WithHostMigration(new MigrationData());
+
+        void BeginMigration(string why)
+        {
+            if (migrating) return;
+            // a host that left properly hands over within seconds; one whose game crashed is noticed by Lobby later
+            // (measured: 135 s), so wait well past that before giving the town up
+            migrating = true; migrateUntil = Time.unscaledTime + 240;
+            Log("the town is passing to another host (" + why + ")");
+            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast("Reconnecting to the town…", SidUI.Sea, 4);
+        }
+
+        void MigrationTick()
+        {
+            if (pendingClock.HasValue && SidSave.State != null && SidGame.I && SidGame.I.Started)
+            {
+                var (day, minutes) = pendingClock.Value; pendingClock = null;
+                if (day >= SidSave.State.day) { SidSave.State.day = day; SidSave.State.minutes = minutes; }
+            }
+            if (!migrating) return;
+            if (net && net.IsListening && (net.IsServer || net.IsConnectedClient))
+            {
+                migrating = false; migratedAt = Time.unscaledTime; hosting = net.IsServer; verified.Clear();
+                Log("the town carried on" + (hosting ? " with this game as its host" : "") + " (code " + code + ")");
+                if (hosting && SidNetPlayer.Local) SidNetPlayer.Local.SendClock();
+            }
+            else if (Time.unscaledTime > migrateUntil) { migrating = false; Ended("the town closed", true); }
         }
 
         /// <summary>Play private: open a town of our own that only people with its code can join.</summary>
@@ -472,7 +569,7 @@ namespace SidneyHarbor.Game
                 Say("Looking for a public town with room…");
                 var s = await FindPublic();
                 if (s != null) { Attach(s); Began(false); return; }
-                Say("Every public town is full or closed, so you're opening a new one…");
+                Say("Starting a new public town for you…");
                 await Settle();
                 s = await MultiplayerService.Instance.CreateSessionAsync(Options(true));
                 Attach(s);
@@ -503,7 +600,7 @@ namespace SidneyHarbor.Game
                 {
                     await Settle();
                     Prepare(RoutePublic, await Ticket());            // a fresh ticket for each town we knock at
-                    var s = await MultiplayerService.Instance.JoinSessionByIdAsync(info.Id);
+                    var s = await MultiplayerService.Instance.JoinSessionByIdAsync(info.Id, JoinOptions());
                     if (net.IsConnectedClient && !s.IsPrivate) return s;
                     Log("public town " + info.Id + " turned us away: " + (s.IsPrivate ? "it is private" : net.DisconnectReason));
                     await LeaveQuietly(s);
@@ -530,7 +627,7 @@ namespace SidneyHarbor.Game
                 ISession s = null;
                 for (int attempt = 0; s == null; attempt++)
                 {
-                    try { s = await MultiplayerService.Instance.JoinSessionByCodeAsync(c); }
+                    try { s = await MultiplayerService.Instance.JoinSessionByCodeAsync(c, JoinOptions()); }
                     catch (SessionException e) when (e.Error == SessionError.SessionConflict && attempt < 6)
                     {
                         // our last visit (a crash or a dropped connection) is still on the member list until the host
@@ -571,8 +668,10 @@ namespace SidneyHarbor.Game
         {
             session = s; kind = Link.Relay; code = s.Code;
             access = s.IsPrivate ? Access.Private : Access.Public; capacity = s.MaxPlayers > 0 ? s.MaxPlayers : Room(!s.IsPrivate);
-            s.RemovedFromSession += () => { if (session == s) Ended("you were removed from the session"); };
-            s.Deleted += () => { if (session == s) Ended("the host closed the session"); };
+            s.RemovedFromSession += () => { if (session == s) Ended("you were removed from the session", true); };
+            s.Deleted += () => { if (session == s) Ended("the town closed", true); };
+            s.SessionHostChanged += id => { if (session == s) BeginMigration(id == ServicesId ? "this game takes over" : "another player takes over"); };
+            s.SessionMigrated += () => { if (session == s) Log("session migrated to its new host"); };
             Log("session " + s.Id + " code " + s.Code + (s.IsHost ? " (host)" : ""));
         }
 
@@ -720,24 +819,24 @@ namespace SidneyHarbor.Game
             {
                 if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook());
             }
-            ShowBadge();
             string town = access == Access.Public ? "a public town" : access == Access.Private ? "a private town" : "an online town";
-            SidChat.Note((asHost ? "You opened " + town + "." : "You joined " + town + ".") + " Press T to chat; hold V to talk to players nearby.");
-            if (asHost) StartCoroutine(HostWelcome());
+            // the same words for whoever opened the town: players aren't told who hosts it
+            SidChat.Note("You joined " + town + ". Press T to chat, hold V to talk to players nearby, Tab to see who's here.");
+            if (asHost) StartCoroutine(Welcome());
         }
 
-        IEnumerator HostWelcome()
+        /// <summary>The first player in a town gets the same welcome a visitor gets on arrival.</summary>
+        IEnumerator Welcome()
         {
             while (InSession && SidGame.I && !SidGame.I.Started) yield return null;
             yield return new WaitForSecondsRealtime(2.5f);
             if (!InSession) yield break;
-            SidHUD.I?.Toast(access == Access.Public ? "Your public town is open! Players who choose Play public will join you here (up to " + capacity + ")."
-                : kind == Link.Relay ? "Your private town is open! Friends join with code " + code + " (Esc, then click the badge to copy it)."
-                : "Your town is open on this network: friends join " + code + ".", SidUI.Sea, 8);
+            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends join " + code + "." : "Welcome to " + (access == Access.Public ? "a public town" : "your private town") + "! Press Tab to see who's here" + (access == Access.Private ? " and the code for friends." : "."), SidUI.Sea, 7);
         }
 
         void Update()
         {
+            MigrationTick();
             if (kind == Link.None) { if (badge) HideBadge(); verified.Clear(); return; }
             CheckVisitors();
             var g = SidGame.I;
@@ -748,18 +847,10 @@ namespace SidneyHarbor.Game
                 if (host && host.Visible)
                 {
                     arrivalPending = false;
-                    if (host.Current.Has(SidNetPlayer.Interior)) SidHUD.I?.Toast(host.PlayerName + " is indoors right now. You'll see them when they step outside.", SidUI.Sea, 6);
+                    if (host.Current.Has(SidNetPlayer.Interior)) SidHUD.I?.Toast("You've arrived in town! Press Tab to see who's here.", SidUI.Coral, 6);
                     else ArriveBeside(host);
                 }
                 else if (Time.unscaledTime > arrivalDeadline) arrivalPending = false;
-            }
-            if (badge)
-            {
-                bool show = g && g.Started && (g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Paused);
-                if (badge.activeSelf != show) badge.SetActive(show);
-                // above the pause menu's shade, so it can be clicked there (the cursor is locked while playing)
-                if (show && g.Mode == SidGame.GameMode.Paused && badge.transform.GetSiblingIndex() != badge.transform.parent.childCount - 1) badge.transform.SetAsLastSibling();
-                if (show && badgeText) badgeText.text = (access == Access.Public ? "Public town" : kind == Link.Relay ? "Private · code " + code : "Same network · " + code) + " · " + SidNetPlayer.All.Count + "/" + capacity + " here";
             }
         }
 
@@ -783,24 +874,11 @@ namespace SidneyHarbor.Game
             float yaw = face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face).eulerAngles.y : t.eulerAngles.y;
             SidGame.I.PlaceAt(new SidSpawn { pos = pos, yaw = yaw });
             Log("arrived beside " + host.PlayerName + " at " + pos.ToString("0.0"));
-            SidHUD.I?.Toast("You've arrived in " + host.PlayerName + "'s town!", SidUI.Coral, 5);
+            SidHUD.I?.Toast("You've arrived in town! Press Tab to see who's here.", SidUI.Coral, 5);
         }
 
-        void ShowBadge()
-        {
-            if (badge) return;
-            var b = SidUI.Button(SidUI.RootRT, "", () =>
-            {
-                GUIUtility.systemCopyBuffer = code ?? "";
-                SidHUD.I?.Toast("Copied " + code + " — paste it to your friends" + (access == Access.Public ? " to bring them straight to this town." : "."), SidUI.Sea, 3);
-            }, SidUI.Style.Secondary, 20, 560, 50);
-            badge = b.gameObject; badge.name = "Online badge";
-            var le = badge.GetComponent<LayoutElement>(); if (le) le.ignoreLayout = true;
-            ((RectTransform)badge.transform).At(new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(560, 50));
-            badgeText = badge.GetComponentInChildren<Text>();
-            badge.SetActive(false);
-        }
-        void HideBadge() { if (badge) Destroy(badge); badge = null; badgeText = null; }
+        /// <summary>Removes a leftover town badge (the badge was replaced by the Tab panel, SidTownPanel).</summary>
+        void HideBadge() { if (badge) Destroy(badge); badge = null; }
 
         // ------------------------------------------------------------ chat (T)
         /// <summary>The chat box (SidChat); the T key reaches it through SidNet.OpenChat.</summary>

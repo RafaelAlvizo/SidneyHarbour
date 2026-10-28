@@ -47,8 +47,10 @@ namespace SidneyHarbor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { I = null; SessionId = null; SessionStartedAt = 0; StaffLevel = 0; LiveChanged = ControlChanged = null; HeartbeatOk = false; RadioReport = WeatherReport = null; }
 
+        /// <summary>Also called from SidGame.Start: a build can miss a new [RuntimeInitializeOnLoadMethod] in its generated
+        /// list (it happened to the first Harbour Office build), so startup doesn't rely on that alone.</summary>
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Boot()
+        internal static void Boot()
         {
             if (I) return;
             I = new GameObject("Sidney Live Link").AddComponent<SidLiveLink>();
@@ -133,13 +135,13 @@ namespace SidneyHarbor.Game
         static string Where(out string code, out bool host)
         {
             code = ""; host = false;
-            if (SidOnline.InSession)
+            // while the town passes to a new host the network is briefly down, but the player is still in that town
+            if (SidOnline.InSession || SidOnline.Migrating)
             {
                 host = SidOnline.IsHost;
                 if (SidOnline.Kind == SidOnline.Link.Relay) code = SidOnline.Code ?? "";
-                if (host) return SidOnline.IsPublic ? "Hosting a public town" : SidOnline.Kind == SidOnline.Link.Relay ? "Hosting a private town" : "Hosting a same-network town";
-                var h = SidNetPlayer.Host;
-                return "Visiting " + (h ? h.PlayerName : "a friend") + "'s town";
+                // the Harbour Office counts towns by code and kind; who hosts stays a separate field players never see
+                return SidOnline.Town == SidOnline.Access.Public ? "In a public town" : SidOnline.Kind == SidOnline.Link.Relay ? "In a private town" : "In a same-network town";
             }
             var g = SidGame.I;
             if (!(g && g.Started)) return "On the title screen";
@@ -280,6 +282,22 @@ namespace SidneyHarbor.Game
             if (sj == null || sj.S("uid") != who) { done(null, null, "Couldn't confirm who you are. Try joining again."); yield break; }
             if (sj.ContainsKey("revoked")) { done(null, null, "A moderator ended your game session."); yield break; }
             done(who, sid, null);
+        }
+
+        /// <summary>Host side, after a host change: is <paramref name="sid"/> a live, unrevoked session that says it is in the
+        /// town with <paramref name="townCode"/>?  done(uid, null), or done(null, why) ("offline" when unreachable).</summary>
+        internal static IEnumerator VerifyMember(string sid, string townCode, Action<string, string> done)
+        {
+            string token = null;
+            yield return SidAccount.Token((t, e) => token = t);
+            if (token == null) { done(null, "offline"); yield break; }
+            SidFirebase.Reply r = null;
+            yield return SidFirebase.Db("GET", "sessions/" + SidFirebase.Seg(sid), token, null, x => r = x);
+            if (r == null || r.Network) { done(null, "offline"); yield break; }
+            var j = r.Ok ? r.Json : null;
+            bool fresh = j != null && j.TryGetValue("at", out var at) && at is double ms && SidFirebase.ServerNow - ms < 120000;
+            if (j == null || j.ContainsKey("revoked") || !fresh || j.S("code") != townCode || j.S("uid") == "") { done(null, "Couldn't confirm you were in this town. Try joining again."); yield break; }
+            done(j.S("uid"), null);
         }
 
         /// <summary>Host side: has a moderator revoked this visitor's session since they arrived?</summary>

@@ -248,7 +248,7 @@ namespace SidneyHarbor.Game
             SidGame.I.SetMode(SidGame.GameMode.Paused);
             Time.timeScale = 0;
             bool profile = SidAccount.SignedIn && !SidAccount.Automated;
-            var body = SidUI.Modal("Paused", out var root, 640, profile ? 890 : 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
+            var body = SidUI.Modal("Paused", out var root, 640, profile ? 812 : 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
@@ -258,7 +258,8 @@ namespace SidneyHarbor.Game
             if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);
             if (profile || SidOnline.InSession) SidUI.Button(col, "People & friends · P", () => SidPeople.Open(), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
+            // the weather is the Harbour Office's to choose; only automated tours and audits still pick it here
+            if (SidAccount.Automated) SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Back to title", () => { HidePause(); SidGame.I.QuitToMenu(); }, SidUI.Style.Ghost, 24, 0, 58);
         }

@@ -24,7 +24,7 @@ Your driveable car, traffic, and 108 parked cars use the supplied road-trip mode
 
 **Hazel's seaside cottage** replaces a residential cottage southwest of your home, at approximately (-180, -115). It is an exterior model with collision. Its source export had no UVs or materials, so its simple temporary colours can be replaced when a textured export arrives. The original starter cottage has since been retired; its lot is now plot P8.
 
-Press **Esc → Weather → Light rain or Heavy rain**, then **Resume**. Sunny clears the rain; Automatic forecast restores the daily weather. The choice persists with your save and across days.
+The weather follows the automatic daily forecast. Only the Harbour Office (the admin website, `Docs/HARBOUR_OFFICE.md`) can set Sunny, Light rain or Heavy rain for everyone; players no longer choose it.
 
 The preserved source packages are in `ArtSource/MeshyExpansion`. `Tools/prepare_meshy_expansion.py` prepares game meshes, rigs, and maps; `SidneyHarbor.EditorTools.SidneyMeshyExpansion.Install` imports and places them without rebuilding the town. Inventory, preparation manifests and installation reports are in `Reports/Sidney/MeshyExpansion`; the rendered gameplay acceptance tour is `Tools/test_expansion_on_d.ps1`.
 
@@ -86,7 +86,8 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 
 | Phone & menus | |
 | --- | --- |
-| Tab / M | Phone: town map and taxis |
+| M | Phone: town map and taxis |
+| Tab | Who's in your online town, and its code |
 | J / I | Journal / bag |
 | B | Actions: emotes, outfits, decorating |
 | Esc | Back, or the pause menu (on every screen, including the title, minigames and the wardrobe) |
@@ -125,7 +126,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 
-The pause menu also has Settings (three graphics presets: Gentle, Balanced, Beautiful; a 30 / 60 FPS cap), Weather, and an "Unstuck me" return to your house (or Bevan Avenue before you have one).
+The pause menu also has Settings (three graphics presets: Gentle, Balanced, Beautiful; a 30 / 60 FPS cap) and an "Unstuck me" return to your house (or Bevan Avenue before you have one).
 
 ## Saves and compatibility
 
