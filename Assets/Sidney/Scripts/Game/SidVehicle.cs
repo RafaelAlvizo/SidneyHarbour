@@ -8,7 +8,8 @@ namespace SidneyHarbor.Game
     /// the ground, steers like a real car (bicycle model), stops gently at walls, people
     /// and the water's edge, and spins its wheels.
     /// Online (SidNetCars), friends' cars are copies of this one, everyone's car has passenger seats, and a car
-    /// driven on another machine follows that driver's pose instead of simulating.</summary>
+    /// driven on another machine follows that driver's pose instead of simulating.  The car we drive stops for
+    /// friends on foot as for the townsfolk, and bumps them through the host (SidNetCars.Bump).</summary>
     public class SidVehicle : MonoBehaviour
     {
         public static SidVehicle Player;          // the player's car
@@ -350,7 +351,17 @@ namespace SidneyHarbor.Game
                 if (box) box.enabled = true;
                 var other = driving ? CarAhead(dir, dist) : null;
                 var person = driving ? PersonAhead(dir, dist) : null;
-                if (person)
+                var friend = person ? person.GetComponent<SidNetPlayer>() : null;
+                if (friend)
+                {
+                    // a friend on foot online: knocked over (or, slowly, shoved along) on their own machine, via the host
+                    var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
+                    bool fast = Mathf.Abs(speed) > SidNetCars.TumbleSpeed;
+                    if (SidNetCars.Bump(friend, this, fast ? dir * 0.75f + side * 0.65f : dir, Mathf.Abs(speed)))
+                    { Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f); }
+                    speed = 0;
+                }
+                else if (person)
                 {
                     // a bump knocks the pedestrian over (they're fine!) and the car stops
                     if (Mathf.Abs(speed) > 1.2f)
@@ -436,14 +447,19 @@ namespace SidneyHarbor.Game
         Transform PersonAhead(Vector3 dir, float step)
         {
             float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
-            bool Touching(Transform t)
+            bool Touching(Vector3 at)
             {
-                var l = transform.InverseTransformPoint(t.position);
+                var l = transform.InverseTransformPoint(at);
                 float z = l.z * sgn;
                 return Mathf.Abs(l.x) < halfExtents.x + 0.35f && z > halfExtents.z - 0.4f && z < halfExtents.z + 0.45f + step && Mathf.Abs(l.y) < 2f;
             }
-            foreach (var w in SidWalker.All) if (w && !w.Knocked && Touching(w.transform)) return w.transform;
-            foreach (var n in SidNPC.All) if (n && !n.atHome && !n.Knocked && Touching(n.transform)) return n.transform;
+            foreach (var w in SidWalker.All) if (w && !w.Knocked && Touching(w.transform.position)) return w.transform;
+            foreach (var n in SidNPC.All) if (n && !n.atHome && !n.Knocked && Touching(n.transform.position)) return n.transform;
+            // friends on foot online, where this town shows them or where the host last put them; still a wall while
+            // they lie on the ground, so a car can't roll over anyone
+            if (SidOnline.InSession)
+                foreach (var p in SidNetPlayer.All)
+                    if (p && p.IsSpawned && !p.IsOwner && p.OutAndAbout && (Touching(p.transform.position) || Touching(p.AcceptedPosition))) return p.transform;
             return null;
         }
 
