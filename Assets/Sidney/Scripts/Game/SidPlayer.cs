@@ -167,6 +167,7 @@ namespace SidneyHarbor.Game
         public Transform RidingIn { get; private set; }
         public void Ride(Transform taxi)
         {
+            StopKnock();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             RidingIn = taxi; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -185,6 +186,7 @@ namespace SidneyHarbor.Game
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
+            StopKnock();
             if (IsSeated) Stand(true);
             Navigation.Reset();
             hasDry = hasWater = false;
@@ -203,6 +205,7 @@ namespace SidneyHarbor.Game
         public SidVehicle InVehicle { get; private set; }
         public void EnterVehicle(SidVehicle v)
         {
+            StopKnock();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -229,7 +232,7 @@ namespace SidneyHarbor.Game
             // Boats update first. Sync their hulls before swimming or querying a deck.
             if (SidBoat.All.Count > 0) Physics.SyncTransforms();
             CarryByBoat();
-            bool control = game && game.CanUseGameplayInput && !frozen;
+            bool control = game && game.CanUseGameplayInput && !frozen && !Knocked;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
             if (IsSeated)
@@ -269,6 +272,12 @@ namespace SidneyHarbor.Game
             }
             // first person: the (hidden) body always faces where we look
             if (SidCamera.I && SidCamera.I.FirstPersonActive) transform.rotation = Quaternion.Euler(0, SidCamera.I.yaw, 0);
+            // bumped by a friend's car: carried along the push like a walk (walls, cars and people still stop it)
+            if (Knocked)
+            {
+                wish = knockLeft > 0 ? knockDir : Vector3.zero; speedNow = knockLeft > 0 ? knockSpeed : 0;
+                if (knockDown && Time.time > knockUp) { knockDown = false; body?.Down(false); }
+            }
             // the sea: once the floor drops away below chest height we float and swim
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
             var area = SidWorld.I?.NavigationArea;
@@ -281,7 +290,7 @@ namespace SidneyHarbor.Game
             bool waterHere = outdoors && WaterAccessible(transform.position, sea);
             if (Swimming && !waterHere) { RecoverOutdoors(); return; }
             bool deep = waterHere && FloorBelow() < sea - 1.15f && transform.position.y < sea + 0.6f;
-            if (!Swimming && deep) SetSwimming(true);
+            if (!Swimming && deep) { StopKnock(); SetSwimming(true); }
             if (Swimming) { Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return; }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
@@ -304,9 +313,10 @@ namespace SidneyHarbor.Game
             RememberBoatSupport();
             body?.SetGrounded(!airborne || (cc.isGrounded && vy <= 0));
             var hv = Navigation.Velocity; hv.y = 0;
+            if (knockLeft > 0) knockLeft = (flags & CollisionFlags.Sides) != 0 ? 0 : knockLeft - hv.magnitude * Time.deltaTime;
             // faster than the townsfolk: play the walk / jog cycles quicker so the feet keep up
             float v = Mathf.Min(hv.magnitude, speedNow + 0.2f);
-            body?.Move(v / AnimRate);
+            body?.Move(Knocked ? 0 : v / AnimRate);
             if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate * gaitScale, Mathf.Clamp01(v / 1.2f));
             // footsteps
             stepDist += hv.magnitude * Time.deltaTime;
@@ -421,6 +431,33 @@ namespace SidneyHarbor.Game
             if (Physics.Raycast(transform.position + Vector3.up * 1.0f, Vector3.down, out var hit, 80f, GroundMask, QueryTriggerInteraction.Ignore)) return hit.point.y;
             return -999f;
         }
+
+        // ------------------------------------------------------------ bumped by a friend's car (online)
+        float knockedUntil, knockUp, knockLeft, knockSpeed; Vector3 knockDir; bool knockDown;
+        /// <summary>A friend's car just bumped or shoved us: no controls until we're back on our feet.</summary>
+        public bool Knocked => Time.time < knockedUntil;
+        /// <summary>Lying on the ground after a bump (everyone else's copy of us shows it too).</summary>
+        public bool Tumbling => knockDown;
+
+        /// <summary>A friend's car ran into us (the host passed it on: SidNetPlayer.KnockedRpc).  A proper bump is the
+        /// townsfolk's cartoon tumble (SidKnock): a hop back along <paramref name="push"/>, a moment on the ground, then
+        /// up again.  A car creeping into us only shoves us along.  The move is an ordinary step, so walls, cars and
+        /// other players still stop it and the host checks it like any other.</summary>
+        public void Knock(Vector3 push, bool tumble)
+        {
+            if (InVehicle || RidingIn || Swimming || IsSeated || InInterior || knockDown || !cc.enabled) return;
+            push.y = 0; if (push.sqrMagnitude < .01f) push = -transform.forward;
+            knockDir = push.normalized;
+            body?.CancelAction();
+            if (!tumble) { knockLeft = Mathf.Max(knockLeft, .55f); knockSpeed = 2.6f; knockedUntil = Mathf.Max(knockedUntil, Time.time + .3f); return; }
+            knockLeft = 2.4f; knockSpeed = 5.7f; knockUp = Time.time + 2.42f; knockedUntil = Time.time + 3.12f; knockDown = true;
+            transform.rotation = Quaternion.LookRotation(-knockDir);       // facing the car, so we fall backwards
+            vy = 3.4f; airborne = true; lastGrounded = -1; standingBoat = null;
+            body?.Down(true);
+            SidAudio.Play("whee", 0.6f, true);
+            SidHUD.I?.Bark(transform, "Oof!", 2f);
+        }
+        void StopKnock() { if (knockDown) body?.Down(false); knockDown = false; knockedUntil = knockLeft = 0; }
 
         void SetSwimming(bool on)
         {

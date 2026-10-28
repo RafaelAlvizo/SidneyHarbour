@@ -24,8 +24,8 @@ namespace SidneyHarbor.Game
         static ulong Me => SidOnline.Net ? SidOnline.Net.LocalClientId : 0;
 
         /// <summary>A home of our own (straight away, as the housing tests do), so we have a car: the free lot nearest
-        /// to us, or, with <paramref name="awayFrom"/>, one at least 40 m from there (two cars, two parking bays).</summary>
-        IEnumerator ClaimHome(Vector3? awayFrom)
+        /// to us, or, with <paramref name="awayFrom"/>, one at least 40 m from each of those places (separate parking bays).</summary>
+        IEnumerator ClaimHome(params Vector3[] awayFrom)
         {
             var h = SidHousing.I;
             if (!h) { Check(false, "housing is ready"); yield break; }
@@ -34,7 +34,7 @@ namespace SidneyHarbor.Game
             {
                 var me = SidPlayer.I.transform.position;
                 var free = h.PlotIds.Where(h.IsFree).Select(h.Plot).Where(p => p != null).ToList();
-                var pick = free.Where(p => !awayFrom.HasValue || Vector2.Distance(p.center, new Vector2(awayFrom.Value.x, awayFrom.Value.z)) > 40)
+                var pick = free.Where(p => awayFrom == null || awayFrom.All(a => Vector2.Distance(p.center, new Vector2(a.x, a.z)) > 40))
                     .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
                 Event("claim " + (pick != null ? pick.id : "nothing") + ": " + (pick != null && h.TestClaim(pick.id, "")));
             }

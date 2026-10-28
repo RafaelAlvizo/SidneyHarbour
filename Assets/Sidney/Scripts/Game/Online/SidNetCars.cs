@@ -7,7 +7,7 @@ namespace SidneyHarbor.Game
     /// <summary>Shared cars online (the state is SidNetPlayer's, SidNetPlayerCar.cs).  On every machine: a copy of each
     /// friend's car stands in this town; every car goes where its driver puts it (the driver's machine drives it, the
     /// others follow); our own seat is taken and given up as the host decides; the door prompts say whether we may
-    /// drive.  On the host it also tidies the seats.  Nothing here runs outside an online session.</summary>
+    /// drive; the car we drive bumps friends on foot through the host.  On the host it also tidies the seats.  Nothing here runs outside an online session.</summary>
     [DefaultExecutionOrder(-40)]          // before the cars (order 0) read where to go
     public class SidNetCars : MonoBehaviour
     {
@@ -102,6 +102,30 @@ namespace SidneyHarbor.Game
         }
         static void Toast(string text, Color c, float seconds = 4) => SidHUD.I?.Toast(text, c, seconds);
 
+        // ------------------------------------------------------------ bumping friends on foot
+        static readonly Dictionary<ulong, float> tumbledAt = new Dictionary<ulong, float>(), shovedAt = new Dictionary<ulong, float>(), touchedAt = new Dictionary<ulong, float>();
+        /// <summary>Faster than this a car knocks a friend over; slower it shoves them along (as SidVehicle does with the townsfolk).</summary>
+        public const float TumbleSpeed = 1.2f;
+
+        /// <summary>The car we drive ran into <paramref name="who"/> on foot: ask the host to knock them over (or, slowly,
+        /// shove them along); their own game moves them.  True for a proper bump (the caller squashes the car and bonks).</summary>
+        public static bool Bump(SidNetPlayer who, SidVehicle car, Vector3 push, float speed)
+        {
+            var me = SidNetPlayer.Local;
+            if (!me || !who || !car || SidVehicle.Driving != car || !who.OnFoot) return false;
+            ulong id = who.OwnerClientId; float now = Time.unscaledTime;
+            // still pushing them (touching a moment ago): the car picks up speed in the gap each shove opens, which is
+            // no new hit
+            bool pushing = touchedAt.TryGetValue(id, out var touched) && now - touched < 2f;
+            touchedAt[id] = now;
+            bool tumble = speed > TumbleSpeed && !pushing && !who.Current.Has(SidNetPlayer.Tumbled) && (!tumbledAt.TryGetValue(id, out var t) || now - t > 3.2f);
+            if (tumble) tumbledAt[id] = now;
+            else if (shovedAt.TryGetValue(id, out var s) && now - s < 0.35f) return false;
+            shovedAt[id] = now;
+            me.BumpPlayer(id, push, tumble);
+            return tumble;
+        }
+
         // ------------------------------------------------------------ every frame
         void Update()
         {
@@ -171,6 +195,7 @@ namespace SidneyHarbor.Game
         static void GoOffline()
         {
             wasOnline = false; asking = leaving = false;
+            tumbledAt.Clear(); shovedAt.Clear(); touchedAt.Clear();
             var inside = SidVehicle.Inside;
             if (inside && (inside.Remote || SidVehicle.Riding == inside)) inside.Eject();     // still driving our own car: carry on
             foreach (var id in copies.Keys.ToList()) Drop(id);
