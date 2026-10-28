@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/7";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: a lot per player, chosen on each visit and handed out by the host
+        public const string Protocol = "SidneyOnline/7";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -72,6 +72,10 @@ namespace SidneyHarbor.Game
 
         NetworkManager net; UnityTransport transport; ISession session;
         Link kind; Access access; int capacity; string code; bool busy, hosting, arrivalPending; float arrivalDeadline;
+        // host: visitors whose Harbour Office join ticket checked out (client id -> account, session), and when to look
+        // again whether a moderator has ended one of those sessions
+        readonly Dictionary<ulong, (string uid, string sid)> verified = new Dictionary<ulong, (string, string)>();
+        float nextRevokeCheck;
         Problem problem;
         GameObject lobby, badge; Text statusLabel, badgeText; string status = "";
         static Mutex profileLock;
@@ -219,7 +223,7 @@ namespace SidneyHarbor.Game
         /// <summary>The Netcode manager is made on first use (no scene changes): host-authoritative, scene management
         /// off (everyone already has the town loaded), the player prefab from Resources.  <paramref name="route"/> is
         /// how this machine is about to arrive (sent to the host with the protocol).</summary>
-        void Prepare(string route)
+        void Prepare(string route, string ticket = "")
         {
             if (!net)
             {
@@ -243,10 +247,30 @@ namespace SidneyHarbor.Game
                 if (!net.NetworkConfig.Prefabs.Contains(prefab)) net.AddNetworkPrefab(prefab);
                 net.ConnectionApprovalCallback = Approve;
                 net.OnClientConnectedCallback += ClientConnected;
+                net.OnClientDisconnectCallback += id => verified.Remove(id);
                 net.OnClientStopped += _ => Ended(net.DisconnectReason);
                 net.OnTransportFailure += () => Log("transport failure");
             }
-            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route);
+            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route + "|" + (ticket ?? ""));
+        }
+
+        /// <summary>A Harbour Office join ticket for the next knock ("" without the admin link: automated runs, offline).
+        /// Throws with the reason when the account may not join (a ban, a timeout, maintenance).</summary>
+        Task<string> Ticket()
+        {
+            var tcs = new TaskCompletionSource<string>();
+            StartCoroutine(SidLiveLink.JoinTicket((t, why) => { if (why != null) tcs.TrySetException(new Exception(why)); else tcs.TrySetResult(t ?? ""); }));
+            return tcs.Task;
+        }
+
+        /// <summary>Banned, timed out or closed for maintenance: say so instead of opening the door.</summary>
+        bool Refused()
+        {
+            var why = SidModeration.PlayRefusal();
+            if (why == null) return false;
+            Say(why.Replace("\n", " "), Problem.Other);
+            if (!lobby) SidHUD.I?.Toast(why.Replace("\n", " "), SidUI.Coral, 6);
+            return true;
         }
 
         /// <summary>Netcode needs a moment to finish shutting down after a failed attempt before it can start again.</summary>
@@ -261,16 +285,53 @@ namespace SidneyHarbor.Game
         {
             bool self = req.ClientNetworkId == NetworkManager.ServerClientId;
             string payload = req.Payload != null ? Encoding.UTF8.GetString(req.Payload) : "";
-            int bar = payload.IndexOf('|');
-            string version = bar < 0 ? payload : payload.Substring(0, bar), route = bar < 0 ? "" : payload.Substring(bar + 1);
+            var parts = payload.Split('|');
+            string version = parts[0], route = parts.Length > 1 ? parts[1] : "", ticket = parts.Length > 2 ? parts[2] : "";
             res.CreatePlayerObject = true;
             if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
             else if (!self && route == RoutePublic && access != Access.Public) { res.Approved = false; res.Reason = "That town is private: only people with its code can join."; }
             else if (!self && net.ConnectedClientsIds.Count >= capacity) { res.Approved = false; res.Reason = "That town is full (" + capacity + " of " + capacity + " players)."; }
             // every player needs a lot of their own (the town has far more than CapacityCeiling, but never let it run out)
             else if (!self && SidHousing.I && net.ConnectedClientsIds.Count >= SidHousing.I.OnlinePlotCount) { res.Approved = false; res.Reason = "That town is full: every lot has a player's house."; }
+            else if (!self && SidLiveLink.Running)
+            {
+                // a signed-in host checks who is knocking with the Harbour Office: the ticket names the account and its
+                // session, the database only issues it to accounts that may play, and it works once
+                if (string.IsNullOrEmpty(ticket)) { res.Approved = false; res.Reason = "Sign in to your Sidney Harbour account to join this town."; }
+                else { res.Pending = true; StartCoroutine(VerifyVisitor(req.ClientNetworkId, ticket, res)); return; }
+            }
             else res.Approved = true;
             Log("approval for client " + req.ClientNetworkId + " (" + (route.Length > 0 ? route : "?") + "): " + (res.Approved ? "ok" : res.Reason));
+        }
+
+        IEnumerator VerifyVisitor(ulong client, string ticket, NetworkManager.ConnectionApprovalResponse res)
+        {
+            string who = null, sid = null, why = null;
+            yield return SidLiveLink.VerifyTicket(ticket, (u, s, w) => { who = u; sid = s; why = w; });
+            if (why == "offline") { res.Approved = true; Log("approval for client " + client + ": ok (the Harbour Office couldn't be reached, so unverified)"); }
+            else if (why != null) { res.Approved = false; res.Reason = why; Log("approval for client " + client + ": " + why); }
+            else { res.Approved = true; verified[client] = (who, sid); Log("approval for client " + client + ": ok (account " + who + ")"); }
+            res.Pending = false;
+        }
+
+        /// <summary>Host: every 15 s, drop visitors whose session a moderator has ended, or whose game claims another
+        /// account than the one their ticket proved.</summary>
+        void CheckVisitors()
+        {
+            if (!net || !net.IsServer || verified.Count == 0 || Time.unscaledTime < nextRevokeCheck) return;
+            nextRevokeCheck = Time.unscaledTime + 15;
+            foreach (var kv in verified.ToList())
+            {
+                ulong client = kv.Key; var (who, sid) = kv.Value;
+                var p = SidNetPlayer.All.FirstOrDefault(x => x && x.IsSpawned && x.OwnerClientId == client);
+                if (p && !string.IsNullOrEmpty(p.AccountId) && p.AccountId != who) { Remove(client, "Your game reported a different account than it signed in with."); continue; }
+                StartCoroutine(SidLiveLink.SessionRevokedCheck(sid, revoked => { if (revoked && verified.ContainsKey(client)) Remove(client, "A moderator removed you from this town."); }));
+            }
+        }
+        void Remove(ulong client, string reason)
+        {
+            verified.Remove(client);
+            if (net && net.IsServer && net.ConnectedClientsIds.Contains(client)) { Log("removing client " + client + ": " + reason); net.DisconnectClient(client, reason); }
         }
 
         void ClientConnected(ulong id)
@@ -381,7 +442,7 @@ namespace SidneyHarbor.Game
         /// <summary>Play private: open a town of our own that only people with its code can join.</summary>
         async void HostRelay()
         {
-            if (busy || InSession) return;
+            if (busy || InSession || Refused()) return;
             busy = true;
             try
             {
@@ -401,7 +462,7 @@ namespace SidneyHarbor.Game
         /// new public town when none has.  No code involved; private towns are never candidates.</summary>
         async void PlayPublic()
         {
-            if (busy || InSession) return;
+            if (busy || InSession || Refused()) return;
             busy = true;
             try
             {
@@ -441,6 +502,7 @@ namespace SidneyHarbor.Game
                 try
                 {
                     await Settle();
+                    Prepare(RoutePublic, await Ticket());            // a fresh ticket for each town we knock at
                     var s = await MultiplayerService.Instance.JoinSessionByIdAsync(info.Id);
                     if (net.IsConnectedClient && !s.IsPrivate) return s;
                     Log("public town " + info.Id + " turned us away: " + (s.IsPrivate ? "it is private" : net.DisconnectReason));
@@ -454,7 +516,7 @@ namespace SidneyHarbor.Game
         /// <summary>Join a town by its code: a private town (Play private), or the town a friend is in.</summary>
         async void JoinRelay(string typed)
         {
-            if (busy || InSession) return;
+            if (busy || InSession || Refused()) return;
             var c = new string((typed ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
             if (c.Length < 4) { Say("Type the code your friend shared: 6 letters and numbers, like BJ8MHQ.", Problem.BadCode); return; }
             busy = true;
@@ -463,7 +525,7 @@ namespace SidneyHarbor.Game
                 Say("Signing in to Unity Gaming Services…");
                 await SignIn();
                 await Settle();
-                Prepare(RouteCode);
+                Prepare(RouteCode, await Ticket());
                 Say("Knocking on the door of town " + c + "…");
                 ISession s = null;
                 for (int attempt = 0; s == null; attempt++)
@@ -515,14 +577,22 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ LAN / direct IP
+        /// <summary>Harbour Office tests (SidAdminTest, signed-in copies): host a same-network town listening on
+        /// <paramref name="listen"/> only, or join one; <paramref name="ticket"/> replaces the join ticket (a forged one).</summary>
+        internal static void TestHostLan(ushort port, string listen) { Ensure(); I.testListen = listen; I.HostDirect(port); }
+        internal static void TestJoinLan(string address, string ticket = null) { Ensure(); I.testTicket = ticket; I.JoinDirect(address); }
+        /// <summary>Visitors whose join ticket this host verified (tests).</summary>
+        internal static int VerifiedVisitors => I ? I.verified.Count : 0;
+        string testListen, testTicket;
+
         void HostDirect(ushort port)
         {
-            if (busy || InSession) return;
+            if (busy || InSession || Refused()) return;
             try
             {
                 Prepare(RouteLan);
                 // listen on every network card (-sidneyOnlineListen 127.0.0.1 keeps a local test off the network)
-                var listen = Arg("-sidneyOnlineListen");
+                var listen = testListen ?? Arg("-sidneyOnlineListen");
                 transport.SetConnectionData("127.0.0.1", port, string.IsNullOrEmpty(listen) ? "0.0.0.0" : listen);
                 access = Access.Lan; capacity = Room(false);
                 if (!net.StartHost()) throw new Exception("port " + port + " is busy (is another copy hosting?)");
@@ -544,9 +614,21 @@ namespace SidneyHarbor.Game
                 try { ip = Dns.GetHostAddresses(host).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); } catch { ip = null; }
                 if (ip == null) { Say("That doesn't look like an address. Ask the host for the IP shown at the top of their screen.", Problem.BadCode); return; }
             }
+            if (Refused()) return;
+            StartCoroutine(JoinDirectWith(ip, port));
+        }
+
+        IEnumerator JoinDirectWith(IPAddress ip, ushort port)
+        {
+            busy = true;
+            string ticket = "", no = null;
+            if (testTicket != null) { ticket = testTicket; testTicket = null; }
+            else yield return SidLiveLink.JoinTicket((t, why) => { ticket = t ?? ""; no = why; });
+            busy = false;
+            if (no != null) { Say(no.Replace("\n", " "), Problem.Other); yield break; }
             try
             {
-                Prepare(RouteLan);
+                Prepare(RouteLan, ticket);
                 transport.SetConnectionData(ip.ToString(), port);
                 if (!net.StartClient()) throw new Exception("Netcode refused to start");
                 kind = Link.Direct; access = Access.Lan; capacity = Room(false); code = ip + (port != DefaultPort ? ":" + port : "");
@@ -656,7 +738,8 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
-            if (kind == Link.None) { if (badge) HideBadge(); return; }
+            if (kind == Link.None) { if (badge) HideBadge(); verified.Clear(); return; }
+            CheckVisitors();
             var g = SidGame.I;
             if (arrivalPending && g && g.Started && g.Mode == SidGame.GameMode.Play)
             {

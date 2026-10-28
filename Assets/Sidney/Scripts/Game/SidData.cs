@@ -72,6 +72,8 @@ namespace SidneyHarbor.Game
         public string micDevice = "";     // "" = the system's default microphone
         public float voiceRange = 24f;    // when you host: how far voices carry (m)
         public List<SidSocialMute> socialMutes = new List<SidSocialMute>();
+        // ---- the Harbour Office (additive) ----
+        public bool radioOn = true;       // hear the town-wide harbour radio (SidRadio); scaled by `music` above
 
         /// <summary>This copy's player id, made and saved the first time it is needed.</summary>
         public string PlayerId

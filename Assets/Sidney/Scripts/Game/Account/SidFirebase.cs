@@ -16,7 +16,9 @@ namespace SidneyHarbor.Game
     /// beside whatever else the Firebase project holds.  See Docs/ACCOUNTS.md.</summary>
     public static class SidFirebase
     {
-        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = ""; }
+        /// <summary>The web config.  authEmulator / databaseNamespace are only set by a development config (the Firebase
+        /// emulators, see -sidneyFirebaseConfig); released builds talk to the real project.</summary>
+        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = "", authEmulator = "", databaseNamespace = ""; }
 
         /// <summary>The database branch the game owns (its rules are in Docs/firebase/database.rules.json).</summary>
         public const string Root = "sidneyHarbor";
@@ -28,15 +30,22 @@ namespace SidneyHarbor.Game
         /// <summary>Why there is no config (null when there is one).</summary>
         public static string ConfigProblem { get; private set; }
 
+        /// <summary>Talking to the local Firebase emulators (development and the admin integration tests).</summary>
+        public static bool Emulated => Cfg != null && !string.IsNullOrEmpty(Cfg.authEmulator);
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { cfg = null; loaded = false; ConfigProblem = null; SimulateOffline = false; }
+        static void ResetStatics() { cfg = null; loaded = false; ConfigProblem = null; SimulateOffline = false; serverOffset = 0; serverOffsetQuality = 0; }
 
         static void Load()
         {
             if (loaded) return;
             loaded = true;
             string text = null, from = null;
-            var asset = Resources.Load<TextAsset>("Account/firebase");
+            // development: -sidneyFirebaseConfig path\to\emulator.json points the game at the local emulators instead
+            var args = Environment.GetCommandLineArgs();
+            int at = Array.FindIndex(args, a => string.Equals(a, "-sidneyFirebaseConfig", StringComparison.OrdinalIgnoreCase));
+            if (at >= 0 && at + 1 < args.Length && System.IO.File.Exists(args[at + 1])) { text = System.IO.File.ReadAllText(args[at + 1]); from = args[at + 1]; }
+            var asset = text == null ? Resources.Load<TextAsset>("Account/firebase") : null;
             if (asset) { text = asset.text; from = "Resources/Account/firebase.json"; }
 #if UNITY_EDITOR
             if (text == null)
@@ -58,7 +67,7 @@ namespace SidneyHarbor.Game
         public static Config Parse(string text)
         {
             string F(string name) { var m = Regex.Match(text ?? "", "\"?" + name + "\"?\\s*[:=]\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value.Trim() : ""; }
-            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId") };
+            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace") };
         }
 
         // ------------------------------------------------------------ replies
@@ -89,6 +98,7 @@ namespace SidneyHarbor.Game
                 req.timeout = TimeoutSeconds;
                 yield return req.SendWebRequest();
                 var r = new Reply { status = req.responseCode, text = req.downloadHandler != null ? req.downloadHandler.text ?? "" : "" };
+                NoteDateHeader(req.GetResponseHeader("Date"));
                 if (req.result == UnityWebRequest.Result.ConnectionError || req.result == UnityWebRequest.Result.DataProcessingError || r.status == 0)
                 { r.error = "NETWORK"; r.message = req.error ?? ""; }
                 else if (r.status < 200 || r.status >= 300) ReadError(r);
@@ -115,14 +125,16 @@ namespace SidneyHarbor.Game
         public static IEnumerator Auth(string op, Dictionary<string, object> body, Action<Reply> done)
         {
             if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
-            yield return Send("POST", "https://identitytoolkit.googleapis.com/v1/accounts:" + op + "?key=" + Uri.EscapeDataString(Cfg.apiKey), Json(body), "application/json", done);
+            yield return Send("POST", AuthBase("identitytoolkit.googleapis.com") + "/v1/accounts:" + op + "?key=" + Uri.EscapeDataString(Cfg.apiKey), Json(body), "application/json", done);
         }
+        /// <summary>A Google auth endpoint, or the Auth emulator's copy of it (http://host:port/&lt;service&gt;).</summary>
+        static string AuthBase(string service) => Emulated ? Cfg.authEmulator + "/" + service : "https://" + service;
 
         /// <summary>A fresh ID token for a refresh token (the reply has id_token, refresh_token, user_id, expires_in).</summary>
         public static IEnumerator Refresh(string refreshToken, Action<Reply> done)
         {
             if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
-            yield return Send("POST", "https://securetoken.googleapis.com/v1/token?key=" + Uri.EscapeDataString(Cfg.apiKey),
+            yield return Send("POST", AuthBase("securetoken.googleapis.com") + "/v1/token?key=" + Uri.EscapeDataString(Cfg.apiKey),
                 "grant_type=refresh_token&refresh_token=" + Uri.EscapeDataString(refreshToken ?? ""), "application/x-www-form-urlencoded", done);
         }
 
@@ -135,12 +147,39 @@ namespace SidneyHarbor.Game
         public static IEnumerator Db(string method, string path, string idToken, object body, IDictionary<string, string> query, Action<Reply> done)
         {
             if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
+            yield return Send(method, DbUrl(path, idToken, query), body == null ? null : Json(body), "application/json", done);
+        }
+        /// <summary>The REST address of <see cref="Root"/>/<paramref name="path"/> (also for streaming, SidDbWatch).</summary>
+        public static string DbUrl(string path, string idToken, IDictionary<string, string> query = null)
+        {
             var q = new List<string>();
             if (!string.IsNullOrEmpty(idToken)) q.Add("auth=" + Uri.EscapeDataString(idToken));
+            if (!string.IsNullOrEmpty(Cfg.databaseNamespace)) q.Add("ns=" + Uri.EscapeDataString(Cfg.databaseNamespace));
             if (query != null) foreach (var kv in query) q.Add(Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(kv.Value));
-            string url = Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
-            yield return Send(method, url, body == null ? null : Json(body), "application/json", done);
+            return Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
         }
+
+        // ------------------------------------------------------------ the server's clock
+        // Bans, timeouts, the radio's start time and announcements all use the server's clock (ms since 1970).  The
+        // best estimate comes from a write whose server timestamp we read back (NoteServerTime, half the round trip
+        // either side); every reply's Date header gives a rougher one (to the second) until then.
+        static long serverOffset; static int serverOffsetQuality;
+        /// <summary>The server's clock now, in ms since 1970 (this PC's clock corrected by the last measurement).</summary>
+        public static long ServerNow => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + serverOffset;
+        public static bool ServerClockKnown => serverOffsetQuality > 0;
+        /// <summary>A server timestamp written between <paramref name="sentAt"/> and <paramref name="receivedAt"/> (local ms).</summary>
+        public static void NoteServerTime(long serverMs, long sentAt, long receivedAt)
+        {
+            if (serverMs <= 0 || receivedAt < sentAt || receivedAt - sentAt > 10000) return;
+            serverOffset = serverMs - (sentAt + receivedAt) / 2; serverOffsetQuality = 2;
+        }
+        static void NoteDateHeader(string date)
+        {
+            if (serverOffsetQuality >= 2 || string.IsNullOrEmpty(date)) return;
+            if (DateTimeOffset.TryParse(date, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var d))
+            { serverOffset = d.ToUnixTimeMilliseconds() + 500 - DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); serverOffsetQuality = 1; }
+        }
+        public static long LocalNow => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         /// <summary>One escaped path segment (nametag keys contain spaces and commas).</summary>
         public static string Seg(string s) => Uri.EscapeDataString(s ?? "");
         /// <summary>{".sv": "timestamp"}: the server writes its own clock (ms since 1970).</summary>
@@ -163,12 +202,12 @@ namespace SidneyHarbor.Game
                 case "PASSWORD_DOES_NOT_MEET_REQUIREMENTS": return "That password doesn't meet the requirements: " + r.message.Replace("PASSWORD_DOES_NOT_MEET_REQUIREMENTS", "").Trim(' ', ':');
                 case "MISSING_PASSWORD": return "Type your password.";
                 case "INVALID_LOGIN_CREDENTIALS": case "INVALID_PASSWORD": case "EMAIL_NOT_FOUND": return "That email and password don't match. Check them and try again.";
-                case "USER_DISABLED": return "This account has been switched off.";
+                case "USER_DISABLED": return "This account has been suspended by the Sidney Harbour team, so it can't sign in right now.";
                 case "TOO_MANY_ATTEMPTS_TRY_LATER": return "Too many tries. Wait a few minutes, then try again.";
                 case "OPERATION_NOT_ALLOWED": case "PASSWORD_LOGIN_DISABLED": return "Email sign-in is switched off in the game's Firebase project (Authentication → Sign-in method).";
                 case "CREDENTIAL_TOO_OLD_LOGIN_AGAIN": return "For your safety, type your password again.";
                 case "TOKEN_EXPIRED": case "INVALID_REFRESH_TOKEN": case "INVALID_ID_TOKEN": case "USER_NOT_FOUND": return "Your session has ended. Please sign in again.";
-                case "PERMISSION_DENIED": return RulesMissing;
+                case "PERMISSION_DENIED": return SidModeration.BlockedMessage ?? RulesMissing;      // a ban or timeout also refuses writes
                 case "API_KEY_INVALID": return "This build's Firebase key isn't valid. See Docs/ACCOUNTS.md.";
                 default: return "Something went wrong (" + r.error + "). Please try again.";
             }

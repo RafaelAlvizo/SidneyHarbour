@@ -224,7 +224,7 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/7` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts; a lot per player, handed out by the host): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
+* The protocol is now `SidneyOnline/7` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts; Harbour Office join tickets, see [HARBOUR_OFFICE.md](HARBOUR_OFFICE.md); a lot per player, handed out by the host): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
 * No host migration: when a public town's host leaves, that town closes for everyone in it ("The public town closed")
   and each player carries on alone; Play public again finds or opens another.
 * NPCs, traffic, shops and quests are each player's own (their own save). Houses are shared (see Homes in an online

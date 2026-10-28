@@ -31,7 +31,28 @@ namespace SidneyHarbor.Game
         int plannedDay = -1; float baseCloud = 0.3f;
         public bool HeavyRain => rain > 0.6f;
         public static readonly string[] WeatherNames = { "Automatic forecast", "Sunny", "Light rain", "Heavy rain" };
-        public int WeatherChoice => Mathf.Clamp(SidSave.State.weatherChoice, 0, 3);
+        /// <summary>The weather in force: the Harbour Office's override when there is one, otherwise this save's choice.</summary>
+        public int WeatherChoice => AdminWeather > 0 ? AdminWeather : SavedWeatherChoice;
+        /// <summary>The player's own choice (pause menu → Weather), kept while an override is on.</summary>
+        public int SavedWeatherChoice => Mathf.Clamp(SidSave.State.weatherChoice, 0, 3);
+        /// <summary>The Harbour Office's weather for every player (1 sunny, 2 light rain, 3 heavy rain; 0 = none), set by
+        /// SidHarbourOffice from sidneyHarbor/live/weather.  Never saved: clearing it hands the sky back to the save.</summary>
+        public int AdminWeather { get; private set; }
+        float adminRain = -1;
+
+        /// <summary>Apply or clear (choice 0) the office's override; snap = at once, otherwise the usual gradual change.
+        /// rain = the shower's strength for a rain preset (inside the preset's band), or below 0 for the preset's own.</summary>
+        public void SetAdminWeather(int choice, float rain, bool snap)
+        {
+            choice = Mathf.Clamp(choice, 0, 3);
+            float r = choice >= 2 && rain >= 0 ? (choice == 2 ? Mathf.Clamp(rain, .15f, .55f) : Mathf.Clamp(rain, .6f, 1f)) : -1;
+            if (choice == AdminWeather && Mathf.Approximately(r, adminRain)) return;
+            AdminWeather = choice; adminRain = r;
+            if (plannedDay != SidSave.State.day) PlanShowers();
+            if (!weather) return;
+            if (snap || !(SidGame.I && SidGame.I.Started)) { weather.Snap(); weather.ApplyLight(SidSave.State.Hours % 24f); cycleTimer = 0; }
+            else weather.BeginTransition();
+        }
         /// <summary>The state machine behind rain / cloud (Update 2.0): sky deck, wet streets, puddles, shelter.</summary>
         [NonSerialized] public SidWeather weather;
 
@@ -62,6 +83,7 @@ namespace SidneyHarbor.Game
             {
                 clouds = choice == 1 ? .15f : choice == 2 ? .7f : .95f;
                 overcast = choice == 1 ? 0 : choice == 2 ? .88f : 1f;
+                if (AdminWeather > 1 && adminRain >= 0) return adminRain;          // the office tuned the shower's strength
                 return choice == 1 ? 0 : choice == 2 ? .4f : .95f;
             }
             var s = SidSave.State;

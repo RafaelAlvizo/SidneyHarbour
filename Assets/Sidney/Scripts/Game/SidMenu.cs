@@ -314,10 +314,12 @@ namespace SidneyHarbor.Game
                 SidSettingsUI.Heading(content, labels[category], icons[category]);
                 if (category == 0)
                 {
-                    SidSettingsUI.Slider(content, "Music", s.music, v => s.music = v, 400, "music");
-                    SidSettingsUI.Slider(content, "Effects", s.sfx, v => s.sfx = v, 400, "effects");
-                    SidSettingsUI.Slider(content, "Ambience", s.ambience, v => s.ambience = v, 400, "ambience");
-                    SidSettingsUI.Slider(content, "Voice chat", s.voice, v => s.voice = v, 400, "mic");
+                    // 56 keeps Music, the harbour-radio switch and the other audio rows inside the category panel
+                    SidSettingsUI.Slider(content, "Music", s.music, v => s.music = v, 400, "music", 56);
+                    SidSettingsUI.Toggle(content, "Harbour radio (town-wide music)", s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); }, false, 48);
+                    SidSettingsUI.Slider(content, "Effects", s.sfx, v => s.sfx = v, 400, "effects", 56);
+                    SidSettingsUI.Slider(content, "Ambience", s.ambience, v => s.ambience = v, 400, "ambience", 56);
+                    SidSettingsUI.Slider(content, "Voice chat", s.voice, v => s.voice = v, 400, "mic", 56);
                     var voice = SidSettingsUI.Button(content, "Voice chat settings: microphone, push-to-talk, range", SidVoiceSettings.Open, 66);
                     voice.GetComponentInChildren<Text>().alignment = TextAnchor.MiddleLeft;
                     voice.GetComponentInChildren<Text>().rectTransform.offsetMin = new Vector2(78, 4);
