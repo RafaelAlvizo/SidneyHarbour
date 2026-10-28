@@ -1,0 +1,98 @@
+using System.Collections;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>The homes routines of the online test (Tools/test_online_on_d.ps1 -Scenario homes): every player chooses a
+    /// lot each time they join a town, the host hands each lot to one player, and the free lots stand open only on the
+    /// screen of the player who is choosing.  homehost starts with a new life: every lot is open, it builds its first home,
+    /// then every other lot has a neighbour's house (host-built.txt tells the script to copy this save for the visitor).
+    /// homeguest starts with that copy, so its saved lot is the host's: the host refuses that lot (and one where not every
+    /// cottage fits), the guest's own house moves onto a free lot for the visit, the save keeps the old lot, and after
+    /// leaving the house is back at home.  The host sees a neighbour's house return to the guest's lot.</summary>
+    public partial class SidOnlineTest
+    {
+        static SidHousePlot NearestFreeLot(SidHousing hs)
+        {
+            var me = SidPlayer.I.transform.position;
+            return hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+        }
+
+        IEnumerator HomeHostRoutine()
+        {
+            var hs = SidHousing.I;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            Check(hs.Choosing && hs.Owned == null, "a new life chooses its first lot in town");
+            int open = hs.PlotIds.Count(hs.IsFree);
+            Check(open > 0 && open == hs.OnlinePlotCount, "every player lot stands open while we choose (" + open + " of " + hs.OnlinePlotCount + ")");
+            var lot = NearestFreeLot(hs);
+            Check(lot != null && hs.TestClaim(lot.id, ""), "asked the host for " + lot?.id);
+            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
+            Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
+            Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
+            Event("built on " + lot?.id);
+            File.WriteAllText(Path.Combine(dir, "host-built.txt"), lot?.id ?? "");
+            // the visitor arrives and chooses: their choosing never opens lots on our screen
+            float give = Time.unscaledTime + 180; bool opened = false;
+            while (SidHouseSecurity.Houses.Count() < 2 && Time.unscaledTime < give) { opened |= hs.PlotIds.Any(hs.IsFree); yield return null; }
+            Check(SidHouseSecurity.Houses.Count() == 2, "the visitor's house arrived");
+            Check(!opened, "a visitor choosing never opened lots on our screen");
+            var theirs = SidHouseSecurity.Houses.FirstOrDefault(h => h.client != SidNetPlayer.Local.OwnerClientId);
+            string theirLot = theirs?.house.plotId;
+            Check(theirLot != null && theirLot != lot?.id, "the visitor got a lot of their own (" + theirLot + ")");
+            yield return Until(() => SidHouseSecurity.Houses.Count() == 1, 120); Check(waited, "the visitor's house left with them");
+            yield return new WaitForSecondsRealtime(1);
+            Check(theirLot != null && hs.HouseStands(theirLot) && !SidHouseSecurity.HasOtherHouse(theirLot) && !hs.IsFree(theirLot), "a neighbour's house is back on the visitor's lot");
+            Check(!hs.PlotIds.Any(hs.IsFree), "still no empty lot");
+            float until = Time.unscaledTime + 15;
+            while (SidNetPlayer.All.Count > 1 && Time.unscaledTime < until) yield return null;
+        }
+
+        IEnumerator HomeGuestRoutine()
+        {
+            var hs = SidHousing.I;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+            string home = saved.houses.Count > 0 ? saved.houses[0].plotId : null;
+            Check(hs.Owned != null && !string.IsNullOrEmpty(home), "our saved house came along (home on " + home + ")");
+            Check(hs.Choosing && hs.Mine == null, "our house waits for the lot we choose");
+            if (hs.Owned == null) yield break;
+            yield return Until(() => SidHouseSecurity.Houses.Any(h => h.client == 0), 30); Check(waited, "the host's house is in town");
+            string hostLot = SidHouseSecurity.Houses.FirstOrDefault(h => h.client == 0)?.house.plotId;
+            Check(hostLot == home, "our saved lot is the host's lot in this town (" + hostLot + ")");
+            Check(!hs.IsFree(hostLot) && hs.HouseStands(hostLot), "the host's lot shows their house, not a free lot");
+            // ask the host for it anyway, and for a lot where not every cottage fits: both refused
+            bool? answer = null;
+            SidNetPlayer.Local.ClaimPlot(SidHouseSecurity.Ask(ok => answer = ok), hostLot);
+            yield return Until(() => answer.HasValue, 15);
+            Check(answer == false, "the host refuses a lot another player holds");
+            var narrow = hs.plots.FirstOrDefault(p => p.frame && p.arrive && !hs.OnlinePlot(p));
+            if (narrow != null)
+            {
+                answer = null;
+                SidNetPlayer.Local.ClaimPlot(SidHouseSecurity.Ask(ok => answer = ok), narrow.id);
+                yield return Until(() => answer.HasValue, 15);
+                Check(answer == false, "the host refuses a lot where not every house fits (" + narrow.id + ")");
+            }
+            int items = hs.Owned.items.Count; string type = hs.Owned.type;
+            var lot = NearestFreeLot(hs);
+            Check(lot != null && hs.TestClaim(lot.id, ""), "asked the host for " + lot?.id);
+            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
+            Check(SidHouseSecurity.Own?.house.plotId == lot?.id && hs.Mine != null && hs.Mine.plot == lot, "our own house moved onto " + lot?.id + " for this visit");
+            Check(hs.Owned.type == type && hs.HouseContext != null && hs.HouseContext.items.Count == items, "the same house with the same furniture (" + items + " pieces)");
+            saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+            Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
+            Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
+            yield return new WaitForSecondsRealtime(5);
+            Event("leaving the town");
+            SidOnline.Leave();
+            yield return Until(() => !SidOnline.InSession && !hs.Online, 20); Check(waited, "back in our own town");
+            yield return new WaitForSecondsRealtime(1);
+            Check(hs.Owned.plotId == home && hs.Mine != null && hs.Mine.plot.id == home && SidSave.State.activeHome == home, "our house is back on our own lot (" + home + ")");
+            Check(hs.HouseContext != null && hs.HouseContext.items.Count == items, "with all its furniture");
+            Check(hs.ResidentCount > 0, "our own neighbourhood is back");
+        }
+    }
+}

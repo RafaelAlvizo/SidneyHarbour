@@ -34,9 +34,10 @@ Automated/offline LAN players use a separate `local:` identity namespace and can
 impersonate an `account:` identity or assert account friendships.
 
 Accepted snapshots are delivered to everyone and replayed to late joiners. Each owner
-has a separate interior slot in every copy of the town. Saved adventures that chose
-the same plot use a shared door chooser and distinct interiors; nobody's saved house
-is removed or moved to another plot. Temporary room/exterior copies never change scene
+has a separate interior slot in every copy of the town. The host gives each lot to
+one player (see "Homes in an online town" in ONLINE.md), so an address has one home;
+a saved house whose lot is taken stands on the lot its owner chooses for the visit,
+and the save keeps its own lot. Temporary room/exterior copies never change scene
 assets. Leaving online play restores the local room and removes guest copies.
 
 The host records permitted entries and corrects entry into unauthorized interiors.
@@ -65,7 +66,7 @@ The opt-in player audit requires `-sidneyHouseAudit ROLE`, `-sidneyHouseAuditOut
 and **`-sidneySaveDir DIR`**. Roles are `host`, `visitor`, `outsider`, `rejoin`, `restart`.
 From the repository root, `powershell -File Tools/test_house_security.ps1` runs all
 five roles against that isolated player build and keeps reports under `LocalToolData`.
-The audit covers three owners on the same saved plot, privacy decisions and all four
+The audit covers three owners choosing lots (the visitors start from a copy of the owner's save, so all three saved the same lot), privacy decisions and all four
 permissions, privacy revocation, approved/rejected decorating requests, a remembered
 visitor reconnecting, an owner restarting, owner departure, and the door panel at
 1024x768, 1280x720 and 1920x1080. Test saves are independent of normal player data.

@@ -5,7 +5,9 @@ param(
     # cars3: cars, plus a third player without a car riding in the back.
     # sleep: the visitor goes to bed and gets up, the host goes to bed, the visitor too: one morning for both.
     # sleep3: host and visitor go to bed while a third player stays up, then leaves: the two wake up together.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3')] [string]$Scenario = 'basic',
+    # homes: the host chooses its first lot; the visitor (a copy of that save, so its saved lot is taken) gets another
+    #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','homes')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -38,7 +40,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -63,6 +65,15 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepstay'))
     Start-Sleep -Seconds 6
     $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'sleepthird'))
+} elseif ($Scenario -eq 'homes') {
+    # the visitor starts from the host's save once the host has built its first home (host-built.txt)
+    $built = Join-Path $out 'host-built.txt'; $wait = (Get-Date).AddSeconds(120)
+    while (-not (Test-Path $built) -and (Get-Date) -lt $wait -and -not $procs.host.HasExited) { Start-Sleep -Seconds 1 }
+    if (-not (Test-Path $built)) { Write-Output 'the host never built its home (see host-player.log)' }
+    $visitorSave = Join-Path $out 'save-visitor'
+    New-Item -ItemType Directory -Force -Path $visitorSave | Out-Null
+    Copy-Item -LiteralPath (Join-Path $out 'save-host/sidney_save.json') -Destination (Join-Path $visitorSave 'sidney_save.json')
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'homeguest'))
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {

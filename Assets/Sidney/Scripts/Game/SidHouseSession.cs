@@ -5,8 +5,8 @@ using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Presentation only. Server snapshots select the house/owner; each connected owner's interior
-    /// has a separate, deterministic room slot, including when two saved adventures chose the same plot.
+    /// <summary>Presentation only. Server snapshots select the house/owner (one per lot: the host hands the town's
+    /// lots out); each connected owner's interior has a separate, deterministic room slot.
     /// Temporary guest rooms/exteriors never replace saved houses or modify scene assets.</summary>
     public static class SidHouseSession
     {
@@ -132,7 +132,7 @@ namespace SidneyHarbor.Game
 
         static void RebuildFront(string plotId)
         {
-            // One exterior per plot, one chooser when several adventures own a home at this address.
+            // One exterior per plot (the host never gives a lot to two players).
             if (fronts.ContainsKey(plotId)) return;
             var housing = SidHousing.I;
             if (housing.Owned != null && housing.Owned.plotId == plotId) return;
