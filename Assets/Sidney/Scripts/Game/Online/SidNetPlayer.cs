@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
             public uint flags;
             public bool Has(uint f) => (flags & f) != 0;
         }
-        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256;
+        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512;
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<FixedString64Bytes> model = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -159,10 +159,11 @@ namespace SidneyHarbor.Game
             if (SidDialogue.IsOpen) f |= Talking;
             if (b && b.Dancing) f |= Dancing;
             if (pl.Swimming) f |= Swimming;
-            if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId)) f |= Airborne;
+            if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
             if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
             if (pl.InInterior) f |= Interior;
+            if (pl.Tumbling) f |= Tumbled;
             return new Pose { anim = Q(an ? an.GetFloat(SpeedId) : 0), rate = Q(an ? an.speed : 1), seatTop = pl.SeatedOn ? pl.SeatedOn.seatTop : 0, flags = f };
         }
         static float Q(float v) => Mathf.Round(v * 50f) / 50f;     // 2 cm/s steps: no resend for float noise
@@ -226,6 +227,7 @@ namespace SidneyHarbor.Game
             if ((changed & Dancing) != 0) body.Dance(ps.Has(Dancing));
             if ((changed & Swimming) != 0) body.Swim(ps.Has(Swimming));
             if ((changed & Airborne) != 0) { if (ps.Has(Airborne)) body.Jump(); else body.SetGrounded(true); }
+            if ((changed & Tumbled) != 0) body.Down(ps.Has(Tumbled));
             lastFlags = ps.flags; lastSeatTop = ps.seatTop;
         }
 
@@ -241,7 +243,7 @@ namespace SidneyHarbor.Game
             {
                 t.SetParent(seatAt, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity;
                 body.Move(0); if (body.animator) body.animator.speed = 1;
-                body.Talk(false); body.Dance(false); body.Swim(false); body.SetGrounded(true);
+                body.Talk(false); body.Dance(false); body.Swim(false); body.Down(false); body.SetGrounded(true);
                 var car = seatAt.GetComponentInParent<SidVehicle>();
                 body.SitAt(seatAt, car ? car.seatTop : 0.3f);
                 return true;

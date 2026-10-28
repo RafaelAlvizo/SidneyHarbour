@@ -7,7 +7,9 @@ param(
     # sleep3: host and visitor go to bed while a third player stays up, then leaves: the two wake up together.
     # homes: the host chooses its first lot; the visitor (a copy of that save, so its saved lot is taken) gets another
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','homes')] [string]$Scenario = 'basic',
+    # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
+    #        into them (shoved along); the third watches, then leaves and its car goes with it.
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','homes','carbump')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -40,8 +42,8 @@ function Start-Copy([string]$role, [string[]]$extra) {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
-$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3') { '2' } else { '1' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
@@ -59,6 +61,10 @@ if ($Relay) {
 if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'carguest'))
     if ($Scenario -eq 'cars3') { Start-Sleep -Seconds 6; $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'carthird')) }
+} elseif ($Scenario -eq 'carbump') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'bumpguest'))
+    Start-Sleep -Seconds 6
+    $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'bumpthird'))
 } elseif ($Scenario -eq 'sleep') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepguest'))
 } elseif ($Scenario -eq 'sleep3') {

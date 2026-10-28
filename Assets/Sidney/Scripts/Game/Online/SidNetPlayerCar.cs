@@ -156,6 +156,49 @@ namespace SidneyHarbor.Game
         static List<int> Taken(ulong carOwner) =>
             All.Where(p => p && p.IsSpawned && p.InSeat && p.seat.Value.car == carOwner).Select(p => p.seat.Value.seat).ToList();
 
+        // ------------------------------------------------------------ cars bumping friends on foot (the host decides)
+        /// <summary>Out and about where a car can run into them (not in a car or a building): cars stop for them.</summary>
+        public bool OutAndAbout => MotionReady && Current.Has(Active) && !Current.Has(Hidden | Interior) && !InSeat;
+        /// <summary>...and on their feet, so a car can knock them over (not sitting down).</summary>
+        public bool OnFoot => OutAndAbout && !Current.Has(Seated | GroundSit);
+        float tumbledAt = -10, shovedAt = -10;          // host: when a car last knocked this player over / shoved them
+
+        /// <summary>Driver: our car ran into client <paramref name="victim"/> (SidNetCars.Bump).</summary>
+        internal void BumpPlayer(ulong victim, Vector3 push, bool tumble) { if (IsOwner) BumpRpc(victim, push, tumble); }
+
+        /// <summary>Only the driver of a car may bump someone, near where the host last put them (a loose check, like
+        /// the seat's), and a knock-over at most every few seconds.  Everyone hears it; the friend's own game moves them.</summary>
+        [Rpc(SendTo.Server)]
+        void BumpRpc(ulong victim, Vector3 push, bool tumble, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != OwnerClientId || !FiniteMotion(push)) return;
+            var who = ById(victim); var d = drive.Value;
+            if (!who || who == this || !InSeat || seat.Value.seat != 0 || d.on == 0 || d.car != seat.Value.car || !who.OnFoot) return;
+            var gap = who.AcceptedPosition - d.pos; gap.y = 0;
+            if (gap.sqrMagnitude > 7f * 7f) return;
+            float now = Time.unscaledTime;
+            if (tumble && now - who.tumbledAt < 2.5f) tumble = false;
+            if (!tumble && now - who.shovedAt < 0.2f) return;
+            if (tumble) who.tumbledAt = now;
+            who.shovedAt = now;
+            push.y = 0; push = Vector3.ClampMagnitude(push, 1.5f);
+            if (tumble) SidOnline.Log("client " + OwnerClientId + " bumped client " + victim + " with client " + d.car + "'s car");
+            who.KnockedRpc(push, tumble, d.car, OwnerClientId);
+        }
+
+        [Rpc(SendTo.Everyone)]
+        void KnockedRpc(Vector3 push, bool tumble, ulong carOwner, ulong driver)
+        {
+            // the driver's own car already went bonk
+            if (tumble && !(NetworkManager && NetworkManager.LocalClientId == driver))
+            {
+                var v = SidNetCars.VehicleOf(carOwner);
+                if (v) v.Squash(0.6f);
+                SidAudio.PlayAt("bonk", IsOwner && SidPlayer.I ? SidPlayer.I.transform.position : transform.position, 0.8f);
+            }
+            if (IsOwner && SidPlayer.I) SidPlayer.I.Knock(push, tumble);
+        }
+
         /// <summary>Host, a few times a second: keep the seats honest.  Seats in cars that went away are freed, a seat
         /// held twice goes to the earlier player, and a driver the owner no longer allows moves to a free passenger
         /// seat (or out, when the car is full).</summary>
