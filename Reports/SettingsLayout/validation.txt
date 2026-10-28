@@ -1,0 +1,8 @@
+Settings redesign validation
+PASS: Full runtime C# compilation against installed Unity 6000.6.4f1 references (exit 0).
+PASS: Settings layout audit C# compilation (exit 0).
+PASS: git diff --check.
+NOT RUN: Unity visual/layout audit. Editor exited 198: No valid Unity Editor license found.
+The audit targets Audio, Graphics, Controls, Comfort & accessibility, and Voice chat at 1920x1080, 1280x720, 1024x768, and 800x600 with text scales 1.0 and 1.4.
+Run after Unity activation: -batchmode -projectPath <project> -executeMethod SidneyHarbor.EditorTools.SidSettingsLayoutCheck.Run -logFile <log>
+Live microphone capture, multiplayer voice, fullscreen switching, and rendered reference matching remain unverified in this environment.
