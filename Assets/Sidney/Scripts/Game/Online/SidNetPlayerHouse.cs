@@ -13,6 +13,8 @@ namespace SidneyHarbor.Game
     public partial class SidNetPlayer
     {
         static readonly Dictionary<ulong, SidSharedHouse> serverHouses = new Dictionary<ulong, SidSharedHouse>();
+        // The town's lots: the one each player chose this visit (before and after their house goes up). One player per lot.
+        static readonly Dictionary<ulong, string> serverPlots = new Dictionary<ulong, string>();
         readonly NetworkVariable<FixedString128Bytes> houseInside = new NetworkVariable<FixedString128Bytes>();
         readonly NetworkVariable<FixedString128Bytes> houseIdentity = new NetworkVariable<FixedString128Bytes>();
         public string HouseInside => houseInside.Value.ToString();
@@ -28,7 +30,7 @@ namespace SidneyHarbor.Game
 
         void HouseSpawned()
         {
-            if (IsServer && IsOwner) serverHouses.Clear();
+            if (IsServer && IsOwner) { serverHouses.Clear(); serverPlots.Clear(); }
             if (IsOwner) { publishedPlot = null; houseTimer = 0; }
         }
 
@@ -41,7 +43,10 @@ namespace SidneyHarbor.Game
                 if (!sendingIdentity && Time.unscaledTime >= identifyAfter) StartCoroutine(SendHouseIdentity());
                 return;
             }
-            var own = SidHousing.I ? SidHousing.I.Owned : null;
+            var housing = SidHousing.I;
+            if (!housing || !housing.Online) return;             // housing hasn't taken up the town's lots yet
+            // no house in this town until you've chosen your lot here
+            var own = housing.Choosing ? null : housing.Owned;
             string plot = own?.plotId ?? "";
             if (publishedPlot == plot && (own == null || SidHouseSecurity.Own != null)) return;
             if (string.IsNullOrEmpty(Key)) return;
@@ -119,7 +124,8 @@ namespace SidneyHarbor.Game
                 var relay = Host;
                 if (running && relay) relay.HouseGoneRpc(h.Id);
             }
-            if (IsOwner) { SidHouseSecurity.ClearSession(); if (IsServer) serverHouses.Clear(); }
+            if (IsServer) serverPlots.Remove(OwnerClientId);       // their lot shows a neighbour's house again
+            if (IsOwner) { SidHouseSecurity.ClearSession(); if (IsServer) { serverHouses.Clear(); serverPlots.Clear(); } }
         }
 
         void HouseTick()
@@ -171,6 +177,29 @@ namespace SidneyHarbor.Game
         }
 
         static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
+        bool HoldsPlot(string plotId) => serverPlots.TryGetValue(OwnerClientId, out var p) && p == plotId;
+
+        internal void ClaimPlot(int request, string plotId) => HousePlotRpc(request, plotId ?? "");
+        /// <summary>A player asks for a lot in this town (before building or moving their house onto it); "" gives an
+        /// unbuilt lot back. First come, first served: a lot another player holds is refused.</summary>
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void HousePlotRpc(int request, string plotId, RpcParams rpc = default)
+        {
+            if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
+            if (string.IsNullOrEmpty(plotId))
+            {
+                if (!serverHouses.ContainsKey(OwnerClientId)) serverPlots.Remove(OwnerClientId);
+                Reply(request, true, ""); return;
+            }
+            var housing = SidHousing.I;
+            if (!housing || !housing.OnlinePlot(housing.Plot(plotId))) { Reply(request, false, "That lot can't take a house."); return; }
+            if (serverPlots.TryGetValue(OwnerClientId, out var mine) && mine != plotId)
+            { Reply(request, false, "You already have a lot in this town."); return; }
+            if (serverPlots.Any(p => p.Key != OwnerClientId && p.Value == plotId))
+            { Reply(request, false, "Another player just chose that lot. Please pick another green lot."); return; }
+            serverPlots[OwnerClientId] = plotId;
+            Reply(request, true, "");
+        }
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
         void HouseRegisterRpc(string json, RpcParams rpc = default)
@@ -178,13 +207,15 @@ namespace SidneyHarbor.Game
             if (!HouseSender(rpc)) return;
             if (serverHouses.TryGetValue(OwnerClientId, out var old))
             {
-                if (string.IsNullOrEmpty(json)) { serverHouses.Remove(OwnerClientId); HouseGoneRpc(old.Id); return; }
+                if (string.IsNullOrEmpty(json)) { serverHouses.Remove(OwnerClientId); serverPlots.Remove(OwnerClientId); HouseGoneRpc(old.Id); return; }
                 if (!ReadHouse(json, out var moved)) return;
                 if (old.house.plotId == moved.plotId) { HouseSnapshotRpc(Wire(old)); return; }
+                if (!HoldsPlot(moved.plotId)) return;
                 foreach (var p in All.ToArray()) if (p && p.IsSpawned && p.HouseInside == old.Id) p.RevokeHouse("This house has moved.");
                 serverHouses.Remove(OwnerClientId); HouseGoneRpc(old.Id);
             }
-            if (!ReadHouse(json, out var h) || string.IsNullOrEmpty(HouseIdentity)
+            // a house stands only on the lot the host gave this player
+            if (!ReadHouse(json, out var h) || !HoldsPlot(h.plotId) || string.IsNullOrEmpty(HouseIdentity)
                 || serverHouses.Values.Any(x => x.owner == HouseIdentity)) return;
             int slot = 0; while (serverHouses.Values.Any(x => x.slot == slot)) slot++;
             var record = new SidSharedHouse { owner = HouseIdentity, client = OwnerClientId, name = PlayerName,

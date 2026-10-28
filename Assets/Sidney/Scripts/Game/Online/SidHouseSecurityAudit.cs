@@ -101,11 +101,7 @@ namespace SidneyHarbor.Game
         {
             Application.targetFrameRate = 30;
             yield return Wait(() => SidGame.I && SidGame.I.Started && SidNetPlayer.Local && !string.IsNullOrEmpty(SidNetPlayer.Local.HouseIdentity), "Session and server identity ready", 90);
-            if (IsHost && SidHousing.I.Owned == null)
-            {
-                var p = SidHousing.I.NearestFreePlot(SidPlayer.I.transform.position);
-                Check(p != null && SidHousing.I.TestClaim(p.id, ""), "House claimed in isolated save");
-            }
+            yield return ChooseLot();
             yield return Wait(() => SidHouseSecurity.Own != null, "Own house registered");
             if (role == "restart")
             {
@@ -129,10 +125,31 @@ namespace SidneyHarbor.Game
             if (role == "host") { Signal("seed-ready"); yield return Host(); }
             else yield return Visitor();
         }
+        /// <summary>Every player chooses a lot on joining. The copies arrive side by side and race for nearby lots:
+        /// a refused claim (another player got there first) simply tries the next free one.</summary>
+        IEnumerator ChooseLot()
+        {
+            yield return Wait(() => SidHousing.I.Online, "Housing follows the online town", 30);
+            Check(SidHousing.I.Choosing, "A lot is chosen on every visit");
+            for (int tries = 0; tries < 6 && SidHouseSecurity.Own == null; tries++)
+            {
+                yield return Wait(() => !SidHousing.I.Building, "Claim finished", 30);
+                if (!SidHousing.I.Choosing) break;
+                var me = SidPlayer.I.transform.position;
+                var lot = SidHousing.I.PlotIds.Where(SidHousing.I.IsFree).Select(SidHousing.I.Plot)
+                    .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).Skip(tries % 2 == 0 ? 0 : 3).FirstOrDefault();
+                Check(lot != null && SidHousing.I.TestClaim(lot.id, ""), "Lot claim sent (" + lot?.id + ")");
+                float until = Time.unscaledTime + 15;
+                while (Time.unscaledTime < until && SidHousing.I.Building) yield return null;    // refused: Choosing again
+            }
+            // the build saves when it finishes; the script copies this save for the visitors after seed-ready
+            yield return Wait(() => !SidHousing.I.Building, "House built and saved", 30);
+        }
+
         IEnumerator Host()
         {
             yield return Wait(() => SidHouseSecurity.Houses.Count() == 3, "Three owners synchronized", 100);
-            Check(SidHouseSecurity.Houses.Select(h => h.house.plotId).Distinct().Count() == 1, "Same-plot saved adventures tested");
+            Check(SidHouseSecurity.Houses.Select(h => h.house.plotId).Distinct().Count() == 3, "Every owner has a lot of their own");
             Check(SidHouseSecurity.Houses.Select(h => SidHouseSession.Context(h.Id).frame.position).Distinct().Count() == 3, "Owner interiors occupy separate slots");
             yield return Set(SidHouseAccess.Public); yield return Step("public");
             yield return Set(SidHouseAccess.Private); yield return Step("private");
@@ -194,13 +211,13 @@ namespace SidneyHarbor.Game
                     Outside(); AtDoor(); yield return new WaitForSecondsRealtime(.6f);
                     if (step == "public")
                     {
-                        SidGame.I.Interact(SidHousing.I.Mine.door);
-                        yield return Wait(() => SidGame.I.Mode == SidGame.GameMode.Window, "Shared address opens owner chooser");
-                        var button = SidUI.RootRT.GetComponentsInChildren<Button>().First(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Owner's home"));
-                        button.onClick.Invoke();
-                        yield return Wait(() => SidHomes.Current?.sharedId == HostHome.Id && SidGame.I.Mode == SidGame.GameMode.Play, "Chooser button enters intended owner's house");
+                        // Every owner has a lot of their own, so the owner's front door goes straight in (no chooser).
+                        var door = FindObjectsByType<SidInteractable>(FindObjectsSortMode.None).FirstOrDefault(d => d.id == "online_house:" + HostHome.house.plotId);
+                        Check(door, "Owner's front door stands on its lot");
+                        SidGame.I.Interact(door);
+                        yield return Wait(() => SidHomes.Current?.sharedId == HostHome.Id && SidGame.I.Mode == SidGame.GameMode.Play, "Owner's front door enters owner's house");
                         SidGame.I.Interact(SidHouseSession.Exit(HostHome.Id));
-                        yield return Wait(() => !SidPlayer.I.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, "Chosen guest room exits normally");
+                        yield return Wait(() => !SidPlayer.I.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, "Guest room exits normally");
                         AtDoor(); yield return new WaitForSecondsRealtime(.6f);
                     }
                     // Automated LAN players have no account friendship; a claimed friend must not bypass the host.

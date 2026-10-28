@@ -17,7 +17,8 @@ namespace SidneyHarbor.Game
     /// checks ownership / camera / duplicates (ROLE-checks.txt), takes screenshots of the others, then quits.
     /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs, the sleeping-together routines
     /// (sleephost / sleepguest / sleepstay / sleepthird) in SidOnlineTestSleep.cs, the public / private town routines
-    /// (srvhold / srvprobe / srvopen / srvpublic) in SidOnlineTestServers.cs.</summary>
+    /// (srvhold / srvprobe / srvopen / srvpublic) in SidOnlineTestServers.cs, the homes routines (homehost / homeguest) in
+    /// SidOnlineTestHomes.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
     public partial class SidOnlineTest : MonoBehaviour
     {
@@ -75,6 +76,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
             yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
+                : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()
                 : script == "srvhold" ? HoldRoutine() : script == "srvopen" ? OpenRoutine() : script == "srvpublic" ? PublicGuestRoutine() : WalkerRoutine();
             Finish();
         }

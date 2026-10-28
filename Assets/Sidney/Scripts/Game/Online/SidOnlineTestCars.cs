@@ -29,7 +29,8 @@ namespace SidneyHarbor.Game
         {
             var h = SidHousing.I;
             if (!h) { Check(false, "housing is ready"); yield break; }
-            if (h.Owned == null)
+            yield return Until(() => !SidOnline.InSession || h.Online, 10);
+            if (h.Online ? h.Choosing : h.Owned == null)       // (in an online town every visit chooses a lot)
             {
                 var me = SidPlayer.I.transform.position;
                 var free = h.PlotIds.Where(h.IsFree).Select(h.Plot).Where(p => p != null).ToList();
