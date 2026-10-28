@@ -53,6 +53,7 @@ namespace SidneyHarbor.Game
             if (!player) player = SidPlayer.I;
             SidShots.Boot();
             SidAccount.Boot();                                   // signs a remembered account back in (automated runs skip accounts)
+            SidLiveLink.Boot(); SidAdminTest.Boot();             // the Harbour Office link (idempotent: also booted on scene load)
             if (System.Environment.GetCommandLineArgs().Contains("-sidneyAutoplay")) { NewGame("Alex", new SidLook { modelId = SidLooks.DefaultModel }); return; }
             SidMenu.ShowMain();
         }
@@ -172,7 +173,8 @@ namespace SidneyHarbor.Game
                 SidCamera.I.pitch = 14;
             }
             else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
-            if (fresh) w.StartDay(); else w.SetWeatherChoice(s.weatherChoice, false);
+            // only the Harbour Office chooses the weather now: players follow the forecast (automated runs keep their choice)
+            if (fresh) w.StartDay(); else w.SetWeatherChoice(SidAccount.Automated ? s.weatherChoice : 0, false);
             if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
             if (SidMenuStage.I) SidMenuStage.I.Hide();
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
@@ -211,14 +213,15 @@ namespace SidneyHarbor.Game
             if (!started || Time.frameCount == modeChangedFrame) return;
             if (CanUseGameplayInput)
             {
-                if (Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
                 else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
                 else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
                 else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
             }
-            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.Tab)) SidPhone.Close();
+            else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
         }
 
         // ------------------------------------------------------------ interaction

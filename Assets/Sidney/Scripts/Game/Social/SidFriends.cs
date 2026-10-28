@@ -226,9 +226,8 @@ namespace SidneyHarbor.Game
             if (SidOnline.InSession)
             {
                 if (SidOnline.Kind == SidOnline.Link.Relay && SidNetPlayer.All.Count < SidOnline.MaxPlayers) code = SidOnline.Code ?? "";
-                if (SidOnline.IsHost) return "Hosting an online town";
-                var h = SidNetPlayer.Host;
-                return "Visiting " + (h ? h.PlayerName : "a friend") + "'s town";
+                // who hosts is never shown: a town passes from player to player (SidOnline host migration)
+                return SidOnline.IsPublic ? "In a public town" : "In an online town";
             }
             return g && g.Started ? "Playing in their own town" : "On the title screen";
         }
