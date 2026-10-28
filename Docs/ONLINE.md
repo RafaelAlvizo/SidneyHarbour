@@ -45,11 +45,36 @@ Design choices:
   who leaves stops counting, one who joins must sleep too, and the night is skipped only once (each bed counts for
   one day). At 2 am everyone passes out as in single player and the clock holds there until the last player has; if
   the session ends while you lie in bed, you simply sleep through on your own.
+* **A lot for every player:** each time you join (or open) a town you choose a lot for your house there; see
+  [Homes in an online town](#homes-in-an-online-town).
 * **Shared houses:** the host validates entry, owner settings and visitor permissions. House owners use
   **F** near the inside door; **E** exits. Privacy and welcome lists persist with the house. Approved
   furniture edits synchronize through the host. See [House security](HOUSE_SECURITY.md).
 * **Not synchronized yet (on purpose):** taxis (a riding player's avatar is hidden), NPCs, traffic,
   inventories and quests. Each player's NPCs and traffic run locally. Classic UDP houses remain local.
+
+## Homes in an online town
+
+Every player in a town has a lot of their own, and every other lot has a neighbour's (NPC) house, so the town always
+looks lived in.
+
+* **Choose on every visit.** When you join or open a town your house isn't standing yet: walk up to a green lot and press
+  **E**. The lot is yours while you stay. Leave and come back (or join another town) and you choose again.
+* **Free lots show only on your screen while you choose.** Everyone else keeps seeing the neighbours' houses until you
+  confirm; then your house replaces the neighbour's house on that lot for everyone.
+* **One player per lot.** The host hands the lots out (`SidNetPlayer.HousePlotRpc`), first come, first served: a lot
+  another player holds is refused ("Another player just chose that lot…") and you pick another. A house is only
+  published (`HouseRegisterRpc`) on the lot the host gave you.
+* **Your own house comes along.** If your save has a house, the same house (type, furniture, paint, security settings)
+  stands on the lot you choose, for free. Your save keeps the lot in your own town (`SidHousing.SoloSave`); back on
+  your own (you leave, or the town closes) your house is on that lot again, with your own neighbourhood. A new life
+  builds its first home in town as usual (the welcome deed), and that lot becomes its home in its own town too.
+* **When a player leaves**, their lot shows a neighbour's house again until someone else chooses it.
+* **Which lots:** the lots where every cottage fits (`SidHousing.OnlinePlot`, 124 of 142 today), so any player's house
+  can stand on any of them. The narrow lots always show a neighbour's house in an online town. The host also turns a
+  player away when every lot has a player's house (never reached: the town size is at most 16).
+* Neighbours' houses in a town are the same on every screen (the same house type per lot, as in a neighbourhood) and
+  never go into anyone's save. Solo play is unchanged.
 
 ## Public and private towns
 
@@ -151,11 +176,14 @@ Authentication for Relay; the name friends see above your head is your nametag.
 
 ## Testing
 
-`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3|sleep|sleep3 [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode
+`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3|sleep|sleep3|homes [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode
 over 127.0.0.1, or with `-Relay` through Unity Relay with a real session code), each running a scripted routine (walk, jog, emotes, sit, jump, teleport, chat; `cars` / `cars3`: the shared-car routine in
 `SidOnlineTestCars.cs`: passengers under "Owner only", driving with passengers, the driver getting out, a selected visitor
 driving the host's car, and the permission taken back mid-drive; `sleep` / `sleep3`: `SidOnlineTestSleep.cs`: no morning while
-anyone is up, getting up again, a player leaving while the others sleep, and exactly one morning for everyone). It then writes
+anyone is up, getting up again, a player leaving while the others sleep, and exactly one morning for everyone; `homes`:
+`SidOnlineTestHomes.cs`: every lot open while choosing, one player per lot (the host refuses a taken lot and a narrow one),
+a visitor whose saved lot is taken moving its own house onto another lot for the visit while its save keeps the old one,
+nobody else seeing open lots, and a neighbour's house back on a lot its player left). It then writes
 `LocalToolData/Online/test/<run>/report.md`: per observer/owner latency, position error, step size, animation and
 flag agreement, plus each copy's ownership/camera/duplicate checks and join/leave events.
 
@@ -196,11 +224,11 @@ real Relay servers on the internet). Next: the three of you on your own PCs with
 
 * Taxis are not shared: a friend riding in a taxi is hidden until they get out.
 * Everyone's car is shown with the road-trip model in the local player's paint (all players drive the same car).
-* The protocol is now `SidneyOnline/7` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts; Harbour Office join tickets, see [HARBOUR_OFFICE.md](HARBOUR_OFFICE.md)): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
+* The protocol is now `SidneyOnline/7` (host-checked chat, proximity voice, account ids; sleeping together; public and private towns, bigger towns, the join route in the connection data; host-validated player contacts; Harbour Office join tickets, see [HARBOUR_OFFICE.md](HARBOUR_OFFICE.md); a lot per player, handed out by the host): older builds can't join a newer host (and the reverse), and Play public only finds towns on the same protocol.
 * No host migration: when a public town's host leaves, that town closes for everyone in it ("The public town closed")
   and each player carries on alone; Play public again finds or opens another.
-* NPCs, traffic, shops, quests, houses and furniture are each player's own (their own save). A friend's house only
-  exists in their world.
+* NPCs, traffic, shops and quests are each player's own (their own save). Houses are shared (see Homes in an online
+  town); their furniture still belongs to the owner's save.
 * All players start as Alex unless they picked another outfit in the wardrobe. A name appears over a friend when they
   arrive or chat, but there are no permanent name tags yet.
 * A late joiner can see a couple of small catch-up jumps in its first ~6 s while Netcode's clock settles.

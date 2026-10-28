@@ -223,7 +223,7 @@ namespace SidneyHarbor.Game
                 string plot = t.id != null && t.id.StartsWith("online_house:") ? t.id.Substring("online_house:".Length)
                     : SidHousing.I?.Mine?.door == t ? SidHousing.I.Owned.plotId : null;
                 if (plot == null) return false;
-                ChooseDoor(plot); return true;
+                VisitDoor(plot); return true;
             }
             if (ctx == null) return false;
             var action = t.kind == SidKind.Wardrobe ? SidHouseAction.Closet : t.kind == SidKind.Sink ? SidHouseAction.Chores
@@ -231,22 +231,12 @@ namespace SidneyHarbor.Game
             return Gate(action, () => SidGame.I.Interact(t), ctx);
         }
 
-        static void ChooseDoor(string plot)
+        static void VisitDoor(string plot)
         {
-            var choices = homes.Values.Where(h => h.house.plotId == plot).OrderBy(h => h.name).ToArray();
-            if (choices.Length == 0) { SidHUD.I?.Toast("This house is still connecting. Please try again.", SidUI.Coral); return; }
-            if (choices.Length == 1) { Enter(choices[0]); return; }
-            var body = SidUI.Modal("Visit a home", out var chooser, 860, 540,
-                "These players have a home at this address. Choose who to visit.", SidWindows.CloseTop);
-            SidWindows.Track(chooser);
-            var col = SidUI.VStack(body, 14); col.Fill();
-            foreach (var h in choices)
-            {
-                var choice = h;
-                var b = SidUI.Button(col, h.name + (h == Own ? " (your home)" : "'s home"),
-                    () => { SidWindows.CloseTop(); Enter(choice); }, SidUI.Style.Secondary, 25, 0, 64);
-                b.GetComponentInChildren<UnityEngine.UI.Text>().supportRichText = false;
-            }
+            // The host gives each lot to one player at a time, so an address has a single home.
+            var home = homes.Values.FirstOrDefault(h => h.house.plotId == plot);
+            if (home == null) { SidHUD.I?.Toast("This house is still connecting. Please try again.", SidUI.Coral); return; }
+            Enter(home);
         }
 
         public static void Enter(SidSharedHouse h)
@@ -343,15 +333,21 @@ namespace SidneyHarbor.Game
         }
         internal static string SaveJson(SidState state)
         {
-            if (draftId == null) return JsonUtility.ToJson(state, true);
+            bool town = SidHousing.I && SidHousing.I.Online;
+            if (draftId == null && !town) return JsonUtility.ToJson(state, true);
             var copy = JsonUtility.FromJson<SidState>(JsonUtility.ToJson(state));
-            if (Own != null && Own.Id == draftId)
+            if (draftId != null)
             {
-                var original = copy.houses.FindIndex(h => h.plotId == Own.house.plotId);
-                if (original >= 0) copy.houses[original] = Own.Copy().house;
+                if (Own != null && Own.Id == draftId)
+                {
+                    var original = copy.houses.FindIndex(h => h.plotId == Own.house.plotId);
+                    if (original >= 0) copy.houses[original] = Own.Copy().house;
+                }
+                // Bags use the same transaction boundary as the house. Purchases made during decorating are retained.
+                foreach (var change in bagChanges) copy.Add(change.Key, -change.Value);
             }
-            // Bags use the same transaction boundary as the house. Purchases made during decorating are retained.
-            foreach (var change in bagChanges) copy.Add(change.Key, -change.Value);
+            // An online town's lot lasts only while you're there: the save keeps your own town's address.
+            if (town) SidHousing.I.SoloSave(copy);
             return JsonUtility.ToJson(copy, true);
         }
 

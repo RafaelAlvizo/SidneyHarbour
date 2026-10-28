@@ -109,7 +109,10 @@ namespace SidneyHarbor.Game
             MotionTick();
             HouseTick();
             var pl = IsOwner ? SidPlayer.I : null;
-            identity?.Move(pl ? pl.transform.position : transform.position, pl ? pl.transform : transform,
+            // riding along, the avatar sits in this town's copy of the car, which runs ahead of our interpolated
+            // network transform: the name (and map pin) follow the body itself, or they trail behind at speed
+            var at = carSeat && body ? body.transform.position : transform.position;
+            identity?.Move(pl ? pl.transform.position : at, pl ? pl.transform : transform,
                 pl ? pl.body : body, Current.Has(Active), Current.Has(Hidden), Current.Has(Interior));
             if (identity != null) identity.Voice = VoiceBadgeNow();
         }

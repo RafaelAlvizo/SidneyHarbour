@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/7";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends)
+        public const string Protocol = "SidneyOnline/7";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -291,6 +291,8 @@ namespace SidneyHarbor.Game
             if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
             else if (!self && route == RoutePublic && access != Access.Public) { res.Approved = false; res.Reason = "That town is private: only people with its code can join."; }
             else if (!self && net.ConnectedClientsIds.Count >= capacity) { res.Approved = false; res.Reason = "That town is full (" + capacity + " of " + capacity + " players)."; }
+            // every player needs a lot of their own (the town has far more than CapacityCeiling, but never let it run out)
+            else if (!self && SidHousing.I && net.ConnectedClientsIds.Count >= SidHousing.I.OnlinePlotCount) { res.Approved = false; res.Reason = "That town is full: every lot has a player's house."; }
             else if (!self && SidLiveLink.Running)
             {
                 // a signed-in host checks who is knocking with the Harbour Office: the ticket names the account and its

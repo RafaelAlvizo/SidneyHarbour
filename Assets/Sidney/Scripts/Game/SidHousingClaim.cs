@@ -22,6 +22,7 @@ namespace SidneyHarbor.Game
         {
             if (Current || !SidGame.I || !hs.IsFree(plot.id)) return;
             var opts = hs.TypesFor(plot);
+            if (hs.Online && hs.Owned != null) opts.RemoveAll(t => t.id != hs.Owned.type);     // your own house comes to town as it is
             if (opts.Count == 0) return;
             if (hs.Owned == null) opts.Sort((a, b) => a.price.CompareTo(b.price));
             SidGame.I.SetMode(SidGame.GameMode.Window);
@@ -50,12 +51,16 @@ namespace SidneyHarbor.Game
             var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, 900));
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, 900); fit.Refresh();
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
-            Line(col, own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
+            bool visiting = hs.Online && own != null;
+            Line(col, visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
             Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
             Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
-            Line(col, "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
+            Line(col, visiting ? "Your house" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
             list = SidUI.VStack(col, 10);
-            info = Line(col, own != null
+            info = Line(col, visiting
+                ? "Your house and everything in it will stand here while you're in this town. Your home in your own town stays where it is."
+                : hs.Online ? "This becomes your home, here and in your own town. Next time you join a town you'll choose a lot there."
+                : own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
                 : hs.Neighborhood ? "This will be your permanent home for this adventure. When you confirm, your neighbours will move into the remaining lots. Cancel to keep exploring."
                 : "This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
@@ -107,12 +112,14 @@ namespace SidneyHarbor.Game
             ghost = hs.MakeGhost(plot, t);
             Tiles();
             int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
-            bool afford = coins >= cost, moving = hs.Owned != null;
+            bool afford = coins >= cost, moving = hs.Owned != null, visiting = moving && hs.Online;
             SidUI.SetLabel(build, !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
+                : visiting ? "Choose this lot  ·  free"
                 : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
                 : "Confirm home  ·  " + (cost > 0 ? cost.ToString("N0") : "free"));
             build.interactable = afford;
-            wallet.text = "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
+            wallet.text = visiting ? "Free: your house comes along with everything in it"
+                : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
                 : "  ·  the town's welcome deed covers your first cottage");
             wallet.rectTransform.Size(0, SidUI.TextHeight(wallet, 532) + 6);
             var column = (RectTransform)wallet.transform.parent;
