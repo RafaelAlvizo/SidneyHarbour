@@ -6,7 +6,8 @@ namespace SidneyHarbor.Game
     /// locomotion speed, sitting, talking, kneeling, one-shot actions and head look-at.
     /// v0.9: seated characters are fitted onto the actual seat (the borrowed sitting clip was made
     /// for a full-size body, so the short storybook legs sank into benches and sofas), sitting on the
-    /// grass with legs stretched out, snacking, and music notes while dancing.</summary>
+    /// grass with legs stretched out, snacking, and music notes while dancing.
+    /// Oct 2026: the fit uses the seat's real shape (SidSeats): thighs on the cushion, knees over the front edge.</summary>
     [RequireComponent(typeof(Animator))]
     public class SidCharacter : MonoBehaviour
     {
@@ -68,11 +69,19 @@ namespace SidneyHarbor.Game
         }
         public void Sit(bool on) { if (on) CancelAction(); if (animator) animator.SetBool(SitId, on); if (!on) seatPoint = null; }
         /// <summary>Sit on a seat: <paramref name="seat"/> marks the seat centre at floor level (forward = facing),
-        /// <paramref name="top"/> is the height of the seat surface above it (0 and ground = on the grass).</summary>
+        /// <paramref name="top"/> is the height of the seat surface above it (0 and ground = on the grass).
+        /// The seat's front edge and backrest come from its <see cref="SidInteractable"/> (<see cref="SidSeats.Find"/>).</summary>
         public void SitAt(Transform seat, float top, bool ground = false)
         {
+            SitAt(seat, top, -1, -1);
+            groundSeat = ground; seatKnown = ground; seatTries = 0; seatRetry = 0;
+        }
+        /// <summary>Sit on a seat whose shape is known: <paramref name="front"/> / <paramref name="back"/> are how far the
+        /// front edge and the backrest are ahead of / behind the seat point (-1 = none or unknown).</summary>
+        public void SitAt(Transform seat, float top, float front, float back)
+        {
             CancelAction();
-            seatPoint = seat; seatTop = top; groundSeat = ground;
+            seatPoint = seat; seatTop = top; seatFront = front; seatBack = back; groundSeat = false; seatKnown = true;
             if (animator) animator.SetBool(SitId, true);
         }
         public void Talk(bool on) { if (animator) animator.SetBool(TalkId, on); }
@@ -196,8 +205,38 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ seats
-        Transform seatPoint; float seatTop; bool groundSeat;
-        Transform hips; Vector3 rawHips, writtenHips, seatOffset; bool hipsKnown;
+        Transform seatPoint; float seatTop, seatFront = -1, seatBack = -1, seatRetry; bool groundSeat, seatKnown; int seatTries;
+        Transform hips; Vector3 rawHips, writtenHips, seatOffset; bool hipsKnown; float thigh;
+        // The sitting pose measured on the baked storybook bodies, in units of humanScale (Oct 2026): the hip bone rides
+        // this far above the underside of the thighs, the seat of the trousers reaches this far behind it, and the calves
+        // are this thick behind the knee. The old 0.1 lift left the thighs 4-5 cm inside every cushion.
+        const float SitDrop = 0.18f, SitButt = 0.32f, SitCalf = 0.12f;
+
+        /// <summary>Hip joint to knee: the length of the thigh lying along the seat.</summary>
+        float Thigh
+        {
+            get
+            {
+                if (thigh > 0) return thigh;
+                var a = animator.GetBoneTransform(HumanBodyBones.LeftUpperLeg); var b = animator.GetBoneTransform(HumanBodyBones.LeftLowerLeg);
+                return thigh = a && b ? Vector3.Distance(a.position, b.position) : 0.36f * Scale;
+            }
+        }
+
+        /// <summary>The surface, front edge and backrest of the seat we were sat on, from its interactable. An online
+        /// friend's copy sits on its own transform and may still be gliding there, so it keeps looking for a few seconds.</summary>
+        void LookUpSeat()
+        {
+            seatRetry = Time.time + 0.3f;
+            if (++seatTries > 12) { seatKnown = true; return; }
+            var it = SidSeats.Find(seatPoint); if (!it) return;
+            seatKnown = true;
+            var d = it.seat.position - seatPoint.position;
+            float along = Vector3.Dot(d, Vector3.ProjectOnPlane(seatPoint.forward, Vector3.up).normalized);
+            seatTop = it.seatTop + d.y;
+            seatFront = it.seatFront > 0 ? it.seatFront + along : -1;
+            seatBack = it.seatBack > 0 ? it.seatBack - along : -1;
+        }
 
         void LateUpdate()
         {
@@ -209,13 +248,23 @@ namespace SidneyHarbor.Game
             Vector3 want = Vector3.up * (npc ? NpcHeight() : standingHeightOffset);
             if (seatPoint && Sitting)
             {
+                if (!seatKnown && Time.time >= seatRetry) LookUpSeat();
                 var raw = hips.parent ? hips.parent.TransformPoint(rawHips) : rawHips;
                 var fwd = Vector3.ProjectOnPlane(seatPoint.forward, Vector3.up); if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward; fwd.Normalize();
                 float s = Scale;
-                // the hip joint rests a little above the seat surface, a touch behind the seat centre
-                float y = seatPoint.position.y + seatTop + (groundSeat ? 0.07f : 0.1f) * s;
-                var h = seatPoint.position - fwd * (groundSeat ? 0.05f : 0.07f);
-                float along = Mathf.Clamp(Vector3.Dot(h - raw, fwd), -0.4f, 0.4f);
+                // the thighs rest on the seat surface (on the grass, pressed into it a little)
+                float y = seatPoint.position.y + seatTop + (groundSeat ? SitDrop * s - 0.01f : SitDrop * s);
+                float at = groundSeat ? -0.05f : -0.07f;
+                if (!groundSeat && seatFront > 0)
+                {
+                    // knees just past the front edge so the lower legs hang clear of it, the seat of the trousers clear
+                    // of the backrest, and never so far forward that the hips leave the seat
+                    at = seatFront + SitCalf * s + 0.02f - Thigh;
+                    if (seatBack > 0) at = Mathf.Max(at, SitButt * s - seatBack);
+                    at = Mathf.Min(at, seatFront - 0.05f);
+                }
+                var h = seatPoint.position + fwd * at;
+                float along = Mathf.Clamp(Vector3.Dot(h - raw, fwd), -0.45f, 0.45f);
                 want = Vector3.up * (y - raw.y) + fwd * along;
             }
             seatOffset = Vector3.MoveTowards(seatOffset, want, Time.deltaTime * 2.2f);
