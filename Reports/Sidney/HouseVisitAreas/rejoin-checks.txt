@@ -1,0 +1,20 @@
+PASS Session and server identity ready
+PASS Housing follows the online town
+PASS A lot is chosen on every visit
+PASS Claim finished
+PASS Lot claim sent (P8)
+PASS Claim finished
+PASS Lot claim sent (R_-10640_-12600)
+PASS House built and saved
+PASS Own house registered
+PASS Authority permission matrix: 2560 owner/friend/selected/stranger decisions across all access modes and action toggles
+PASS Owner still present after rejoin
+PASS Enter reply
+PASS Enter server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Decorate reply
+PASS Decorate server decision False (The owner hasn't allowed this visit or action.)
+PASS Visitor never gets owner settings prompt
+PASS Host departure returns to offline play
+PASS No stranded guest room after owner departure

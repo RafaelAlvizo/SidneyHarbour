@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             foreach (var h in serverHouses.Values)
             {
                 var ctx = SidHouseSession.Context(h.Id);
-                if (ctx == null || !ctx.Contains(transform.position, .2f)) continue;
+                if (ctx == null || !ctx.ContainsInterior(transform.position)) continue;
                 // A reliable exit request can arrive before the owner's movement sample. Do not mistake
                 // that old position for a new trespass; other houses and every action are still checked.
                 if (leavingHouse == h.Id && Time.unscaledTime < leaveUntil) return;
@@ -287,7 +287,7 @@ namespace SidneyHarbor.Game
             var ctx = SidHouseSession.Context(id);
             bool enter = action == (byte)SidHouseAction.Enter;
             bool near = enter ? Near(transform.position, SidHouseSession.DoorPosition(id), 6)
-                : ctx != null && ctx.Contains(transform.position, .8f) && HouseInside == id;
+                : ctx != null && ctx.ContainsInterior(transform.position) && HouseInside == id;
             if (!near) { Reply(request, false, enter ? "Move closer to the front door." : "You must be inside this house."); return; }
             if (enter) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
             Reply(request, true, "");
@@ -332,7 +332,7 @@ namespace SidneyHarbor.Game
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
             var ctx = SidHouseSession.Context(id);
-            if (h == null || ctx == null || !Allowed(h, this, SidHouseAction.Decorate) || HouseInside != id || !ctx.Contains(transform.position, 1)
+            if (h == null || ctx == null || !Allowed(h, this, SidHouseAction.Decorate) || HouseInside != id || !ctx.ContainsInterior(transform.position)
                 || h.revision != revision || !ReadHouse(json, out var edited) || edited.plotId != h.house.plotId || edited.type != h.house.type)
             { if (h != null) HouseSnapshotRpc(Wire(h)); Reply(request, false, "The house changed or decorating is no longer allowed. Your changes were returned."); return; }
             string invalid = SidHouseSecurity.ValidateDecor(ctx, h.house, edited);
