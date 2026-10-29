@@ -1,0 +1,16 @@
+PASS Session and server identity ready
+PASS Housing follows the online town
+PASS A lot is chosen on every visit
+PASS Claim finished
+PASS Lot claim sent (P8)
+PASS House built and saved
+PASS Own house registered
+PASS Three owners synchronized
+PASS Every owner has a lot of their own
+PASS Owner interiors occupy separate slots
+PASS All three home destinations ready
+PASS Selected home's exterior door exists local:73b3764e353c4f3cb54d8c8b2aced849/P8
+PASS Selected door transition completes local:73b3764e353c4f3cb54d8c8b2aced849/P8
+PASS Actual E door reaches requested interior local:73b3764e353c4f3cb54d8c8b2aced849/P8; current=local:73b3764e353c4f3cb54d8c8b2aced849/P8
+PASS Policy synchronized Public
+PASS Independent permission toggles
