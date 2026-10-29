@@ -13,15 +13,22 @@ namespace SidneyHarbor.Game
         public Transform seat, carSpot;
         public Transform[] standSpots;
         public Transform titleCam, titleLook, selectCam, selectLook;
-        bool title; SidCharacter shown, spawned; float waveAt, wallTop = -1;
+        bool title; SidCharacter shown, spawned; float waveAt, wallTop = -1, wallFront = -1;
 
         void Awake()
         {
             I = this;
             if (heroes != null) foreach (var h in heroes) if (h) h.gameObject.SetActive(false);
-            // how high the wall top is above the seat marker, for bodies other than Alex (whose sit pose was tuned here)
+            // how high the wall top is above the seat marker and how far ahead its front edge is (the log rail on top
+            // overhangs the stones by a few centimetres), so every body sits on the wall instead of in it
             foreach (var c in GetComponentsInChildren<BoxCollider>(true))
-                if (c.name == "Wall collider" && seat) { wallTop = Mathf.Max(0, c.bounds.max.y - seat.position.y); break; }
+                if (c.name == "Wall collider" && seat)
+                {
+                    wallTop = Mathf.Max(0, c.bounds.max.y - seat.position.y);
+                    var fwd = Vector3.ProjectOnPlane(seat.forward, Vector3.up).normalized;
+                    if (c.Raycast(new Ray(seat.position + fwd * 1.5f + Vector3.up * (wallTop - 0.05f), -fwd), out var hit, 1.5f)) wallFront = 1.5f - hit.distance + 0.03f;
+                    break;
+                }
         }
 
         SidCharacter BuiltIn(string id)
@@ -70,8 +77,8 @@ namespace SidneyHarbor.Game
                 if (h.animator)
                 {
                     h.animator.speed = 1;
-                    // Alex keeps the pose this set was made for; other bodies are fitted onto the wall top
-                    if (h == spawned && seat && wallTop >= 0) h.SitAt(seat, wallTop); else h.Sit(true);
+                    // fitted onto the wall top, the lower legs hanging down its face
+                    if (seat && wallTop >= 0) h.SitAt(seat, wallTop, wallFront, -1); else h.Sit(true);
                     h.animator.Play("Sit", 0, Random.value);
                     h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.75f;
                 }
@@ -125,6 +132,9 @@ namespace SidneyHarbor.Game
 
         /// <summary>The display copy on stage right now (tests).</summary>
         public SidCharacter Shown => shown;
+        /// <summary>The wall the title hero sits on, from the seat marker (tests).</summary>
+        public float WallTop => wallTop;
+        public float WallFront => wallFront;
 
         void Update()
         {
