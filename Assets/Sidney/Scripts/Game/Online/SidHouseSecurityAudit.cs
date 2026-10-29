@@ -292,6 +292,7 @@ namespace SidneyHarbor.Game
                         Check(SidHomes.Current == expected && SidRoom.Current == expected.room, actor + " enters selected home " + h.Id);
                         yield return new WaitForSecondsRealtime(1.2f);
                         Check(SidHomes.Current == expected && SidNetPlayer.Local.HouseInside == h.Id, "Selected home remains authorized " + h.Id);
+                        yield return ExploreAndSit(h, expected);
                         foreach (SidHouseAction action in Enum.GetValues(typeof(SidHouseAction)))
                         {
                             if (action == SidHouseAction.Enter) continue;
@@ -312,7 +313,7 @@ namespace SidneyHarbor.Game
                     }
                     Signal("tour-done-" + actor);
                 }
-                yield return Wait(() => Signalled("tour-done-" + actor), "Reciprocal tour completed by " + actor, 100);
+                yield return Wait(() => Signalled("tour-done-" + actor), "Reciprocal tour completed by " + actor, 240);
             }
             foreach (SidHouseAccess access in Enum.GetValues(typeof(SidHouseAccess)))
             {
@@ -324,6 +325,99 @@ namespace SidneyHarbor.Game
             }
             Signal("owner-modes-" + role);
             yield return Wait(() => new[] { "host", "visitor", "outsider" }.All(r => Signalled("owner-modes-" + r)), "All owners retain access under every privacy setting", 100);
+        }
+
+        IEnumerator ExploreAndSit(SidSharedHouse shared, SidHomeContext home)
+        {
+            var living = home.layout.rooms[0]; var kitchen = home.layout.rooms[1]; var bedroom = home.layout.rooms[2];
+            float kitchenDoor = (living.yMax + kitchen.yMin) * .5f;
+            float bedroomDoor = (living.yMax + bedroom.yMin) * .5f;
+            var opening = home.layout.walls.SelectMany(w => w.openings.Where(o => o.door)
+                .Select(o => w.a + (w.b - w.a).normalized * ((o.from + o.to) * .5f)))
+                .First(p => Mathf.Abs(p.y - bedroomDoor) < .2f && p.x > bedroom.xMin && p.x < bedroom.xMax);
+            foreach (var doorway in new[] { new Vector3(0, .025f, kitchenDoor), new Vector3(opening.x, .025f, bedroomDoor) })
+            {
+                var from = doorway - Vector3.forward * .8f;
+                SidGame.I.PlaceAt(new SidSpawn { pos = home.ToWorld(from), room = home.room, interior = true });
+                yield return new WaitForSecondsRealtime(.4f);
+                yield return WalkInside(home, doorway);
+                // Longer than both the entry grace and the host's occupancy sampling interval.
+                yield return new WaitForSecondsRealtime(3.5f);
+                Check(SidHomes.Current == home && SidNetPlayer.Local.HouseInside == shared.Id,
+                    "Door threshold retains visit and current home " + shared.Id + " local=" + doorway);
+                yield return WalkInside(home, doorway + Vector3.forward * .8f);
+                yield return new WaitForSecondsRealtime(.4f);
+                Check(SidHomes.Current == home && SidNetPlayer.Local.HouseInside == shared.Id,
+                    "Walk into kitchen/bedroom without expulsion " + shared.Id);
+                if (SidHomes.Current != home) { Application.Quit(1); yield break; }
+                yield return WalkInside(home, from);
+            }
+            bool allowed = shared.client == SidNetPlayer.Local.OwnerClientId || shared.house.security.other;
+            var existing = home.furnitureRoot.GetComponentsInChildren<SidInteractable>()
+                .Where(s => s.kind == SidKind.Seat && s.seat).ToArray();
+            Check(existing.Length > 0, "Existing house seating is available " + shared.Id);
+            foreach (var seat in existing) yield return TrySeat(shared, home, seat, allowed, "existing");
+            // Use the real furniture models/interactions, including both sofa cushions, in every area.
+            // Loose pieces never enter a save, a decorating transaction, or anyone's inventory.
+            var positions = new[] { new Vector3(.6f, 0, living.yMin + .5f), new Vector3(kitchen.xMax - .5f, 0, 3.3f), new Vector3(3.5f, 0, bedroom.yMin + .8f) };
+            var yaws = new[] { 0f, -90f, 180f };
+            for (int area = 0; area < positions.Length; area++)
+            foreach (var item in new[] { "furn_chair", "furn_sofa" })
+            {
+                var fixture = SidHome.SpawnLoose(home, item, positions[area], yaws[area], "floor");
+                Check(fixture, "Seating fixture " + item + " in " + home.layout.roomNames[area]);
+                if (!fixture) continue;
+                try
+                {
+                    foreach (var seat in fixture.GetComponentsInChildren<SidInteractable>().Where(s => s.kind == SidKind.Seat && s.seat))
+                        yield return TrySeat(shared, home, seat, allowed, home.layout.roomNames[area]);
+                }
+                finally { if (SidPlayer.I.IsSeated) SidPlayer.I.Stand(); SidHome.Despawn(fixture); }
+                yield return null;
+            }
+            Check(!home.ContainsInterior(home.ToWorld(new Vector3(home.layout.size.x + 1, 0, 0)))
+                && !home.ContainsInterior(home.ToWorld(Vector3.up * (home.layout.ceiling + 1))), "Occupancy excludes outside/above this house " + shared.Id);
+            SidGame.I.PlaceAt(home.entrance);
+            yield return new WaitForSecondsRealtime(.4f);
+        }
+
+        IEnumerator WalkInside(SidHomeContext home, Vector3 local)
+        {
+            var target = home.ToWorld(local);
+            float until = Time.unscaledTime + 3;
+            while (Time.unscaledTime < until && SidRoom.Current == home.room)
+            {
+                var delta = Vector3.ProjectOnPlane(target - SidPlayer.I.transform.position, Vector3.up);
+                if (delta.magnitude < .04f) break;
+                SidPlayer.I.Navigation.Move(delta.normalized, Mathf.Min(1.6f, delta.magnitude / Mathf.Max(.001f, Time.deltaTime)), -2, Time.deltaTime, true);
+                yield return null;
+            }
+            Check(Vector3.ProjectOnPlane(target - SidPlayer.I.transform.position, Vector3.up).magnitude < .15f,
+                "Walk through actual room doorway to " + local + " in " + home.sharedId);
+        }
+
+        IEnumerator TrySeat(SidSharedHouse shared, SidHomeContext home, SidInteractable seat, bool allowed, string area)
+        {
+            var furniture = seat.GetComponentInParent<SidFurniture>();
+            var near = seat.seat.position + seat.seat.forward * .65f;
+            bool clear = SidPlayer.I.Navigation.FindStanding(near, home.frame.position.y, seat.seat.position,
+                furniture ? furniture.transform : null, out var at);
+            Check(clear, "Clear approach to " + furniture?.item + " / " + area);
+            if (!clear) yield break;
+            SidGame.I.PlaceAt(new SidSpawn { pos = at, room = home.room, interior = true });
+            yield return new WaitForSecondsRealtime(.4f);
+            SidGame.I.Interact(seat);
+            yield return Wait(() => !SidHouseSecurity.Busy, "Seat authorization answered", 12);
+            yield return new WaitForSecondsRealtime(.2f);
+            Check((SidPlayer.I.SeatedOn == seat) == allowed, "E seating respects Other permission=" + allowed + " " + furniture?.item + " / " + area + " / " + shared.Id);
+            Check(SidHomes.Current == home && SidNetPlayer.Local.HouseInside == shared.Id, "Seating retains selected house membership " + area);
+            if (SidPlayer.I.IsSeated)
+            {
+                Check(SidNetPlayer.Local.Current.Has(SidNetPlayer.Seated), "Seated pose is published to other players");
+                SidPlayer.I.Stand();
+                Check(SidPlayer.I.GetComponent<CharacterController>().enabled, "Standing restores normal movement");
+            }
+            yield return new WaitForSecondsRealtime(.15f);
         }
 
         IEnumerator DoorVisit(SidSharedHouse home)
