@@ -86,7 +86,7 @@ namespace SidneyHarbor.Game
             game.SetMode(SidGame.GameMode.Cutscene);
             yield return SidHUD.I.Fade(1, 0.5f);
             PlaceAtStand(p);
-            SidSave.State.minutes += 5;
+            if (!SidOnline.InSession) SidSave.State.minutes += 5;      // (online the town's clock is everyone's)
             yield return new WaitForSecondsRealtime(0.3f);
             game.SetMode(SidGame.GameMode.Play);
             yield return SidHUD.I.Fade(0, 0.6f);

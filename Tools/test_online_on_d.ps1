@@ -4,12 +4,14 @@ param(
     # cars: shared cars - the visitor rides in the host's car (owner only), then drives it once selected, then loses it.
     # cars3: cars, plus a third player without a car riding in the back.
     # sleep: the visitor goes to bed and gets up, the host goes to bed, the visitor too: one morning for both.
-    # sleep3: host and visitor go to bed while a third player stays up, then leaves: the two wake up together.
+    # sleep3: the host goes to bed, then the visitor (two of three) while a third player stays up: morning for all three.
+    # night: the town clock runs on through the host's pause menu; the host goes to bed while the visitor's pause menu is
+    #        open (morning); at 2 am both are sent to bed (the visitor out of a window); the visitor leaves: its own day again.
     # homes: the host chooses its first lot; the visitor (a copy of that save, so its saved lot is taken) gets another
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','homes','carbump')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','homes','carbump')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -42,7 +44,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -67,6 +69,8 @@ if ($Scenario -like 'cars*') {
     $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'bumpthird'))
 } elseif ($Scenario -eq 'sleep') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepguest'))
+} elseif ($Scenario -eq 'night') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'nightguest'))
 } elseif ($Scenario -eq 'sleep3') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepstay'))
     Start-Sleep -Seconds 6

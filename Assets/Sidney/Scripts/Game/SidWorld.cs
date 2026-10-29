@@ -197,12 +197,15 @@ namespace SidneyHarbor.Game
             OnNewDay?.Invoke(s.day);
         }
 
+        /// <summary>Plan the showers again for the day and weather in the save (back home from a visit to another town).</summary>
+        public void ReplanShowers() => PlanShowers();
+
         public void Sleep() { var s = SidSave.State; Sleep(s.day + 1, MorningMinutes(s.minutes)); }
 
         /// <summary>When you wake up after going to bed at this clock time: 7 am, or 8 am after a night past midnight.</summary>
         public static float MorningMinutes(float bedtime) => 7 * 60 + (bedtime > 24 * 60 ? 60 : 0);
 
-        /// <summary>Wake up on this day at this time (online: the morning the host started once everyone was asleep).</summary>
+        /// <summary>Wake up on this day at this time (online: the morning the host started for the whole town).</summary>
         public void Sleep(int day, float minutes)
         {
             var s = SidSave.State;
@@ -215,10 +218,15 @@ namespace SidneyHarbor.Game
         void Update()
         {
             var s = SidSave.State;
-            if (clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
+            if (SidNetPlayer.FollowTownClock())
+            {
+                // online: the town's clock, the same on every machine; at 2 am everyone goes to bed, whatever they are doing
+                if (s.minutes >= SidNetPlayer.Bedtime) SidGame.I.Bedtime();
+            }
+            else if (clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
             {
                 s.minutes += Time.deltaTime * minutesPerSecond;
-                // 2 am: off to bed.  Online the night holds there until the last player has dozed off too
+                // 2 am: off to bed
                 if (s.minutes >= 26 * 60) { s.minutes = 26 * 60; SidGame.I.PassOut(); }
             }
             if (plannedDay != s.day) PlanShowers();

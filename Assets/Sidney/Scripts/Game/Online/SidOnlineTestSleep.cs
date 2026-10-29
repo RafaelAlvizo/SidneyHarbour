@@ -4,12 +4,16 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The sleeping-together routines of the online test (Tools/test_online_on_d.ps1 -Scenario sleep | sleep3):
-    /// the night may only end once every player in town is in bed, exactly once, and for everyone together.
+    /// <summary>The sleeping-together routines of the online test (Tools/test_online_on_d.ps1 -Scenario sleep | sleep3 | night):
+    /// the night ends once at least one player is in bed and everyone not in the pause menu is too, or more than half of
+    /// the town is; at 2 am at the latest; exactly once, and for everyone together.
     /// sleep: sleepguest goes to bed and gets up again while the host is up (no morning), sleephost goes to bed while
-    /// the visitor is up (no morning), then the visitor goes to bed too: morning for both.
-    /// sleep3: sleephost and sleepstay go to bed while sleepthird stays up (no morning); sleepthird leaves the session
-    /// and the two left in town wake up.  Every step waits for what the others' games do, with a time limit.</summary>
+    /// the visitor is up (1 of 2: no morning), then the visitor goes to bed too: morning for both.
+    /// sleep3: sleephost goes to bed (1 of 3: no morning), then sleepstay (2 of 3): morning for all three, and sleepthird,
+    /// who stayed up, starts the new day where it stands.
+    /// night: the town clock runs on through the host's pause menu; nighthost goes to bed while nightguest's pause menu is
+    /// open (morning); then at 2 am both are sent to bed, the visitor out of an open window; nightguest leaves and finds
+    /// its own day again.  Every step waits for what the others' games do, with a time limit.</summary>
     public partial class SidOnlineTest
     {
         int mornings, startDay;
@@ -19,7 +23,7 @@ namespace SidneyHarbor.Game
         void SleepSetup()
         {
             startDay = SidSave.State.day; mornings = 0;
-            SidWorld.I.OnNewDay += CountMornings;
+            SidWorld.I.OnNewDay -= CountMornings; SidWorld.I.OnNewDay += CountMornings;
             Event("night of day " + startDay + ", " + SidSave.State.Clock);
         }
 
@@ -47,7 +51,7 @@ namespace SidneyHarbor.Game
             t0 = Time.unscaledTime;
             Event("visitors in town: sleep routine starts");
             var s = SidSave.State;
-            s.minutes = 21 * 60; SidNetPlayer.Local.SendClock();
+            s.minutes = 21 * 60;                      // the town clock takes it from here
             SleepSetup();
             var visitor = SidNetPlayer.All.FirstOrDefault(p => p && !p.IsOwner && p.PlayerName == "visitor");
             if (expected == 1)
@@ -65,7 +69,7 @@ namespace SidneyHarbor.Game
             Check(s.minutes > clock, "the clock keeps running while we wait in bed");
             Check(SidGame.I.InBed && NightGoesOn, "still night while someone is up");
             yield return Until(() => mornings > 0, 90);
-            if (expected == 2) Check(SidNetPlayer.All.Count(p => p) == 2, "the morning came once the player who stayed up had left");
+            if (expected == 2) Check(SidNetPlayer.All.Count(p => p) == 3, "the morning came with two of three in bed, the third still in town");
             yield return Woke();
             // stay until the visitors have gone, so their checks see us
             float until = Time.unscaledTime + 25;
@@ -96,7 +100,7 @@ namespace SidneyHarbor.Game
         {
             yield return Until(() => SidNetPlayer.Host && SidNetPlayer.Host.Asleep, 90); Check(waited, "saw the host go to bed");
             SleepSetup();
-            yield return new WaitForSecondsRealtime(1);
+            yield return new WaitForSecondsRealtime(5);              // the host checks the night goes on while it is alone in bed
             SidGame.I.TestSleep();
             yield return Until(() => SidGame.I.InBed, 5); Check(waited, "in bed, waiting for the others");
             yield return Woke();
@@ -105,11 +109,80 @@ namespace SidneyHarbor.Game
 
         IEnumerator SleepThirdRoutine()
         {
-            yield return Until(() => SidNetPlayer.All.Count(p => p && !p.IsOwner && p.Asleep) == 2, 90); Check(waited, "saw both others go to bed");
+            yield return Until(() => SidNetPlayer.Host && SidNetPlayer.Host.Asleep, 90); Check(waited, "saw the host go to bed");
             SleepSetup();
-            yield return new WaitForSecondsRealtime(5);
-            Check(NightGoesOn && !SidGame.I.InBed, "two of three in bed and us up: the night goes on");
-            Event("leaving the session while the others sleep");
+            yield return new WaitForSecondsRealtime(2);
+            Check(NightGoesOn && !SidGame.I.InBed, "one of three in bed and us up: the night goes on");
+            yield return Until(() => mornings > 0, 60); Check(waited, "the morning came while we stayed up (two of three in bed)");
+            yield return new WaitForSecondsRealtime(2);
+            var s = SidSave.State;
+            Check(s.day == startDay + 1 && mornings == 1, "the new day began where we stood, once (day " + s.day + ", " + mornings + " morning(s))");
+            Check(s.Hours >= 7 && s.Hours < 9.5f, "it is morning (" + s.Clock + ")");
+            Check(!SidGame.I.InBed && SidGame.I.Mode == SidGame.GameMode.Play, "never sent to bed, still playing");
+            yield return new WaitForSecondsRealtime(3);
+        }
+
+        IEnumerator NightHostRoutine()
+        {
+            float give = Time.unscaledTime + 120;
+            while (!SidNetPlayer.All.Any(p => p && !p.IsOwner && p.Visible) && Time.unscaledTime < give) yield return null;
+            t0 = Time.unscaledTime;
+            var s = SidSave.State; var visitor = SidNetPlayer.All.FirstOrDefault(p => p && !p.IsOwner);
+            s.day += 4; s.minutes = 20 * 60;                          // the town clock takes it from here
+            Event("town clock moved to day " + s.day + ", " + s.Clock);
+            yield return new WaitForSecondsRealtime(4);
+            // the pause menu doesn't stop the town's clock
+            SidMenu.ShowPause(); float m0 = s.minutes;
+            yield return new WaitForSecondsRealtime(8);
+            Check(SidMenu.PauseOpen && s.minutes - m0 >= 6, "the clock ran on while our pause menu was open (+" + (s.minutes - m0).ToString("0.0", Inv) + " min)");
+            SidMenu.HidePause();
+            // a visitor in the pause menu doesn't hold up the night
+            yield return Until(() => visitor && visitor.InPauseMenu, 30); Check(waited, "saw the visitor open its pause menu");
+            SleepSetup();
+            SidGame.I.TestSleep();
+            yield return Woke();
+            // 2 am: everyone goes to bed
+            yield return new WaitForSecondsRealtime(3);
+            s.minutes = 25 * 60 + 54;
+            Event("town clock moved to " + s.Clock);
+            SleepSetup();
+            bool wentToBed = false; float until = Time.unscaledTime + 40;
+            while (mornings == 0 && Time.unscaledTime < until) { wentToBed |= SidGame.I.InBed; yield return null; }
+            Check(wentToBed, "sent to bed at 2 am");
+            yield return Woke();
+            float leave = Time.unscaledTime + 30;
+            while (SidNetPlayer.All.Count > 1 && Time.unscaledTime < leave) yield return null;
+        }
+
+        IEnumerator NightGuestRoutine()
+        {
+            var s = SidSave.State;
+            yield return Until(() => s.homeDay > 0, 20); Check(waited, "our own day waits in the save while we visit (day " + s.homeDay + ")");
+            int home = s.homeDay;
+            yield return Until(() => SidNetPlayer.Host && SidNetPlayer.Host.InPauseMenu, 60); Check(waited, "saw the host open its pause menu");
+            float m0 = s.minutes;
+            yield return Until(() => SidNetPlayer.Host && !SidNetPlayer.Host.InPauseMenu, 30);
+            Check(s.minutes - m0 >= 5, "the town's clock ran on while the host was paused (+" + (s.minutes - m0).ToString("0.0", Inv) + " min)");
+            // our pause menu open: the host alone in bed ends the night
+            SleepSetup();
+            SidMenu.ShowPause();
+            yield return Until(() => mornings > 0, 60); Check(waited, "the morning came while our pause menu was open");
+            yield return new WaitForSecondsRealtime(2);
+            Check(s.day == startDay + 1 && mornings == 1 && s.Hours >= 7 && s.Hours < 9.5f, "a new morning, once (day " + s.day + ", " + s.Clock + ")");
+            SidMenu.HidePause();
+            // reading a window at 2 am
+            yield return Until(() => s.Hours >= 25.85f, 60); Check(waited, "the host's late night reached us (" + s.Clock + ")");
+            SleepSetup();
+            SidWindows.Controls();
+            Check(SidGame.I.Mode == SidGame.GameMode.Window, "a window is open");
+            bool wentToBed = false; float until = Time.unscaledTime + 40;
+            while (mornings == 0 && Time.unscaledTime < until) { wentToBed |= SidGame.I.InBed; yield return null; }
+            Check(wentToBed && !SidWindows.HasOpen, "taken out of the window and sent to bed at 2 am");
+            yield return Woke();
+            // home again
+            SidOnline.Leave();
+            yield return new WaitForSecondsRealtime(3);
+            Check(s.day == home && s.homeDay == 0, "back home: our own day " + home + " again (day " + s.day + ")");
         }
     }
 }
