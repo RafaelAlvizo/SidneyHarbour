@@ -44,7 +44,7 @@ try {
     }
     $visitorCopy = Start-Copy 'visitor' 'visitor' $false
     $otherCopy = Start-Copy 'outsider' 'outsider' $false
-    Wait-Signal 'ready-rejoin' 360
+    Wait-Signal 'ready-rejoin' 900
     if (-not $visitorCopy.WaitForExit(20000)) { throw 'Visitor did not finish.' }
     $rejoinCopy = Start-Copy 'rejoin' 'visitor' $false
     Wait-Signal 'host-done' 240

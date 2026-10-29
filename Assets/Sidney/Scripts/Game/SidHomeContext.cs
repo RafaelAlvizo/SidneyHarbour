@@ -62,6 +62,10 @@ namespace SidneyHarbor.Game
             if (l.y < -0.5f || l.y > layout.ceiling + 0.5f) return false;
             return layout.InsideRooms(new Vector2(l.x, l.z), margin);
         }
+
+        /// <summary>Player occupancy, including internal door thresholds and positions beside walls.
+        /// Unlike furniture clearance, this tolerates 20 cm of network/partition boundary error.</summary>
+        public bool ContainsInterior(Vector3 world) => Contains(world, -.2f);
     }
 
     /// <summary>Registry of the homes that exist right now and which one the player is in.</summary>
@@ -83,7 +87,7 @@ namespace SidneyHarbor.Game
                 foreach (var h in All)
                 {
                     if (h.room && SidRoom.Current != h.room) continue;
-                    if (h.Contains(p.transform.position)) return h;
+                    if (h.room ? h.ContainsInterior(p.transform.position) : h.Contains(p.transform.position)) return h;
                 }
                 return null;
             }
