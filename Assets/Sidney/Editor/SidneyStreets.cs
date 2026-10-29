@@ -324,6 +324,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 if (collider) { var c = go.AddComponent<CapsuleCollider>(); c.radius = 0.35f / scale; c.height = 3f / scale; c.center = new Vector3(0, 1.5f / scale, 0); }
                 foreach (var t in go.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic);
+                if (id == "furn_garden_bench") SidSeats.Furnish(go.transform);         // solid, with seats where there is room
                 placed.Add(at);
                 return go;
             }

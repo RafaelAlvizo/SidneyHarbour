@@ -1,0 +1,68 @@
+title wall top 0.360 front 0.230: sink 0.000 (0 verts > 3 cm)
+PASS title hero sits on the wall, not in it
+garden-dressing benches 13, solid 13, seats 26
+PASS every garden-dressing bench is solid
+PASS garden-dressing benches can be sat on
+seats without a known front edge: 0 of 322
+street-bench: bench at (-10.0, 0.2, 8.0) top 0.490 front 0.210 back 0.310 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS street-bench: seated
+PASS street-bench: thighs and legs rest on the seat, not in it
+PASS street-bench: back clear of the backrest
+PASS street-bench: stands up free to walk
+street-bench: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS street-bench: stands where they sat down from
+garden-bench: furn_garden_bench at (-51.7, 0.2, -103.0) top 0.450 front 0.215 back 0.246 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS garden-bench: seated
+PASS garden-bench: thighs and legs rest on the seat, not in it
+PASS garden-bench: back clear of the backrest
+PASS garden-bench: stands up free to walk
+garden-bench: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS garden-bench: stands where they sat down from
+taxi-bench: taxi_stand at (-32.7, 0.2, -11.1) top 0.505 front 0.210 back 0.320 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS taxi-bench: seated
+PASS taxi-bench: thighs and legs rest on the seat, not in it
+PASS taxi-bench: back clear of the backrest
+PASS taxi-bench: stands up free to walk
+taxi-bench: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS taxi-bench: stands where they sat down from
+picnic-table: picnic_table at (16.1, 0.3, 45.5) top 0.440 front 0.140 back -1.000 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS picnic-table: seated
+PASS picnic-table: thighs and legs rest on the seat, not in it
+PASS picnic-table: back clear of the backrest
+PASS picnic-table: stands up free to walk
+picnic-table: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS picnic-table: stands where they sat down from
+cafe-chair: furn_chair at (-118.8, 0.2, -10.1) top 0.510 front 0.190 back 0.180 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS cafe-chair: seated
+PASS cafe-chair: thighs and legs rest on the seat, not in it
+PASS cafe-chair: back clear of the backrest
+PASS cafe-chair: stands up free to walk
+cafe-chair: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS cafe-chair: stands where they sat down from
+armchair: furn_armchair_mustard at (-109.3, -53.0, 23.5) top 0.540 front 0.310 back 0.140 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS armchair: seated
+PASS armchair: thighs and legs rest on the seat, not in it
+PASS armchair: back clear of the backrest
+PASS armchair: stands up free to walk
+armchair: stood up 0.82 m from where they sat down, 0.02 m drift after; approach floor False open False home False
+sofa: furn_sofa_navy at (-53.3, -32.0, 14.1) top 0.520 front 0.310 back 0.070 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS sofa: seated
+PASS sofa: thighs and legs rest on the seat, not in it
+PASS sofa: back clear of the backrest
+PASS sofa: stands up free to walk
+sofa: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS sofa: stands where they sat down from
+shop-bench: furn_bench at (-34.8, -46.0, -18.1) top 0.500 front 0.180 back -1.000 | sink 0.000 (0 verts > 3 cm) lean 0.000
+PASS shop-bench: seated
+PASS shop-bench: thighs and legs rest on the seat, not in it
+PASS shop-bench: back clear of the backrest
+PASS shop-bench: stands up free to walk
+shop-bench: stood up 0.02 m from where they sat down, 0.02 m drift after; approach floor True open True home False
+PASS shop-bench: stands where they sat down from
+walked into the garden bench: stopped 0.56 m ahead of the seat point
+PASS walking into a garden bench is blocked
+grass: floor 0.300 sink 0.027 (0 verts > 3 cm)
+PASS sitting on the grass rests on it, not in it
+PASS stands up from the grass
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

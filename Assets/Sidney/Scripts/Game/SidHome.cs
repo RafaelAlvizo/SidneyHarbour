@@ -300,6 +300,7 @@ namespace SidneyHarbor.Game
                 var it = c.AddComponent<SidInteractable>(); it.kind = SidKind.Seat; it.id = "home_seat"; it.label = "Seat"; it.verb = "Sit"; it.radius = 1.3f;
                 var sp = new GameObject("SeatPoint").transform; sp.SetParent(go.transform, false); sp.localPosition = local + new Vector3(0, 0, 0.05f); sp.localRotation = Quaternion.identity;
                 it.seat = sp; it.seatTop = SeatTop(item, h);
+                SidSeats.Fit(it);
             }
             switch (item)
             {

@@ -15,6 +15,9 @@ namespace SidneyHarbor.Game
         public float radius = 2.0f;
         public Transform seat;          // for seats: the seat centre at floor level (forward = facing)
         public float seatTop = 0.47f;   // for seats: height of the seat surface above the seat point
+        public float seatFront = -1;    // for seats: front edge / backrest face, ahead of / behind the seat point (-1 = unknown; SidSeats.Fit)
+        public float seatBack = -1;
+        [NonSerialized] public bool seatFitted;
         public Transform target;        // for doors: where they lead
         public bool interior;           // for doors: the target is inside a closed room (no weather, no swimming)
         public Func<bool> available;
