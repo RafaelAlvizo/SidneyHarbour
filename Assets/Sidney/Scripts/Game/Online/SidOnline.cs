@@ -45,7 +45,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/8";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session)
+        public const string Protocol = "SidneyOnline/9";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -347,7 +347,7 @@ namespace SidneyHarbor.Game
         void ClientConnected(ulong id)
         {
             Log("client " + id + " connected (local " + net.LocalClientId + ", " + net.ConnectedClientsIds.Count + " in session)");
-            if (net.IsServer && id != net.LocalClientId && SidNetPlayer.Local) SidNetPlayer.Local.SendClock();
+            if (net.IsServer && id != net.LocalClientId && SidNetPlayer.Local) SidNetPlayer.Local.SendWeather();
         }
 
         /// <summary>Netcode stopped on this machine (we left, the host left, or the connection dropped).  In a Relay town
@@ -531,7 +531,7 @@ namespace SidneyHarbor.Game
             {
                 migrating = false; migratedAt = Time.unscaledTime; hosting = net.IsServer; verified.Clear();
                 Log("the town carried on" + (hosting ? " with this game as its host" : "") + " (code " + code + ")");
-                if (hosting && SidNetPlayer.Local) SidNetPlayer.Local.SendClock();
+                if (hosting && SidNetPlayer.Local) SidNetPlayer.Local.SendWeather();
             }
             else if (Time.unscaledTime > migrateUntil) { migrating = false; Ended("the town closed", true); }
         }

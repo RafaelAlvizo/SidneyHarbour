@@ -135,6 +135,9 @@ namespace SidneyHarbor.Game
         // Car security (additive): who may drive your car when friends visit online.
         public SidCarAccess carAccess = SidCarAccess.OwnerOnly;
         public List<SidPlayerRef> carDrivers = new List<SidPlayerRef>();   // "Selected players"
+        // Online visits (additive): this save's own day, time and weather while its player follows another town's clock
+        // (SidNetPlayerClock); homeDay 0 = at home.
+        public int homeDay; public float homeMinutes; public int homeWeather;
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)

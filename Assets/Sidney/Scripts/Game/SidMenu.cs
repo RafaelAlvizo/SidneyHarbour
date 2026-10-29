@@ -28,6 +28,9 @@ namespace SidneyHarbor.Game
         /// <summary>Shown on the title screen.</summary>
         public const string Version = "Update 2.0";
 
+        /// <summary>The pause menu is open (its settings too).  Online the others see it: a paused player doesn't hold up the night.</summary>
+        public static bool PauseOpen => I && I.pause;
+
         /// <summary>Esc on the title or pause screens (SidWindows.Escape): back out of the topmost menu surface.</summary>
         public static bool Back()
         {

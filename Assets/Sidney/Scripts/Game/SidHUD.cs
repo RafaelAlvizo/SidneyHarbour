@@ -11,7 +11,8 @@ namespace SidneyHarbor.Game
     public class SidHUD : MonoBehaviour
     {
         public static SidHUD I;
-        RectTransform root, goalCard, clockCard, decorChip;
+        RectTransform root, goalCard, clockCard, decorChip, bedChip;
+        Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
         Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
@@ -77,6 +78,12 @@ namespace SidneyHarbor.Game
             var chipText = SidUI.Label(decorChip, "Decorate", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
             chipText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(62, 0), new Vector2(-12, 0));
             decorChip.gameObject.SetActive(false);
+            // online, while someone is already in bed: "In bed: 2 of 4 · 1 more for morning" (SidNetPlayerSleep)
+            var bed = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.92f), SidUI.Pill, "Bed chip", true);
+            bedChip = ((RectTransform)bed.transform).At(new Vector2(0, 1), new Vector2(32, -240), new Vector2(420, 56));
+            bedText = SidUI.Label(bedChip, "", 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
+            bedText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(22, 0), new Vector2(-16, 0));
+            bedChip.gameObject.SetActive(false);
             // goal tracker (under the minimap, top-right)
             var goal = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.9f), SidUI.RoundLg, "Goal", true);
             var gr = ((RectTransform)goal.transform).At(new Vector2(1, 1), new Vector2(-32, -330), new Vector2(380, 120));
@@ -408,6 +415,13 @@ namespace SidneyHarbor.Game
             if (decorating != SidDecor.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
+            string beds = shown && !decorating ? SidNetPlayer.BedLine() : null;
+            if (bedChip.gameObject.activeSelf != (beds != null)) bedChip.gameObject.SetActive(beds != null);
+            if (beds != null)
+            {
+                bedText.text = beds;
+                bedChip.anchoredPosition = new Vector2(32, chip ? -310 : -240);      // under the Decorate chip when it shows
+            }
             var cam = Camera.main;
             UpdateTaxiTracker(cam);
             for (int i = barks.Count - 1; i >= 0; i--)

@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
         public GameObject easelPrefab;
         public SidPlayer player;
         // time stands still while decorating (Update 2.0): no passing out at 2 am with a sofa in your hands.
-        // Online it keeps running while you lie in bed waiting for the others: their night goes on.
+        // Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only used while it isn't there.
         public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Phone || inBed;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
@@ -252,7 +252,7 @@ namespace SidneyHarbor.Game
                     break;
                 }
                 case SidKind.Bed: SidWindows.Confirm("Go to bed?", (s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.")
-                    + (SidOnline.InSession ? "\nThe night ends once everyone in town is asleep." : ""), "Sleep", () => SidHouseSecurity.Run(SidHouseAction.Other, () => StartCoroutine(SleepRoutine(false)))); break;
+                    + (SidOnline.InSession ? "\nThe night ends once most of the town is in bed, or at 2 am at the latest." : ""), "Sleep", () => SidHouseSecurity.Run(SidHouseAction.Other, () => StartCoroutine(SleepRoutine(false)))); break;
                 case SidKind.Sewing: SidQuilt.Open(); break;
                 case SidKind.Sink: SidDishes.Open(); break;
                 case SidKind.Kitchen: SidWindows.Kitchen(); break;
@@ -309,11 +309,13 @@ namespace SidneyHarbor.Game
             SetMode(GameMode.Cutscene);
             SidTaxi.Cancel(); SidRoute.End();       // you wake up at home: yesterday's route is done
             if (player.IsSeated) player.Stand();
+            int night = SidSave.State.day;
             yield return SidHUD.I.Fade(1, 1.2f);
             if (SidOnline.InSession)
             {
-                // online the night only ends once everyone in town is asleep: the host starts the morning for all
-                yield return WaitInBed(passedOut);
+                // online the night ends once enough of the town is in bed (SidNetPlayerSleep): the host starts the morning
+                // for all.  If it came during the fade, the new day has already begun where we stood: just look up again.
+                if (SidSave.State.day == night) yield return WaitInBed(passedOut);
                 if (!morningCame && SidOnline.InSession)
                 {
                     // got up again before the others were asleep: same night, same spot
@@ -363,7 +365,7 @@ namespace SidneyHarbor.Game
             ShowBedCard(passedOut, out var status);
             while (!morningCame && !wakeUp && SidOnline.InSession)
             {
-                status.text = SidNetPlayer.BedStatus();
+                status.text = SidNetPlayer.BedStatus(passedOut);
                 yield return null;
             }
             EscapeHandlers.Remove(esc);
@@ -426,6 +428,30 @@ namespace SidneyHarbor.Game
             SidHUD.I?.Toast("Back home safe and sound.", SidUI.Sea, 3);
         }
         public void PassOut() { if (Mode != GameMode.Cutscene) StartCoroutine(SleepRoutine(true)); }
+
+        /// <summary>Online, 2 am on the town clock: off to bed from whatever you are doing (a window, a conversation, the
+        /// pause menu, the phone, decorating, a minigame), so the night can end for everyone.  A cutscene (a door, the
+        /// bed itself) finishes first: SidWorld asks again every frame.</summary>
+        public void Bedtime()
+        {
+            if (!started || inBed || Mode == GameMode.Cutscene || Mode == GameMode.Menu) return;
+            for (int i = 0; i < 4 && Mode != GameMode.Play; i++)
+            {
+                SidWindows.CloseAll();
+                if (SidDialogue.IsOpen) SidDialogue.Close();
+                switch (Mode)
+                {
+                    case GameMode.Paused: SidMenu.HidePause(); break;
+                    case GameMode.Phone: SidPhone.Close(); break;
+                    case GameMode.Decorate: SidHome.Exit(); break;
+                    case GameMode.Minigame:
+                        if (SidMini.Active) SidMini.Active.Quit();
+                        else { var fishing = FindAnyObjectByType<SidFishing>(); if (fishing) fishing.Quit(); }
+                        break;
+                }
+            }
+            if (Mode == GameMode.Play) StartCoroutine(SleepRoutine(true));
+        }
         public void QuitToMenu()
         {
             SidTaxi.Cancel(); SidRoute.End();
