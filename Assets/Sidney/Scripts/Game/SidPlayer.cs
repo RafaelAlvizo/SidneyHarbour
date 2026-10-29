@@ -294,7 +294,10 @@ namespace SidneyHarbor.Game
             if (Swimming) { Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return; }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
-            if (transform.position.y < -60f && game) { game.ResetToHome(); return; }      // fell out of the world somehow
+            // House interiors live below town, with additional room slots online. Measure a fall
+            // from the loaded room, otherwise valid entry is immediately rescued to our own home.
+            float fallLimit = (SidRoom.Current ? SidRoom.Current.transform.position.y : 0) - 60f;
+            if (transform.position.y < fallLimit && game) { game.ResetToHome(); return; }
             // gravity, then jumping (Space) with a little coyote time
             bool grounded = (cc.isGrounded || Navigation.PlayerSupport || (standingBoat && Navigation.BoatBelow(transform.position) == standingBoat)) && vy <= 0.5f;
             if (grounded) lastGrounded = Time.time;
