@@ -1,0 +1,37 @@
+{
+  "result": "PASS",
+  "checks": 144,
+  "runtimeErrors": 0,
+  "screenshots": 26,
+  "resolutions": [
+    "1024x768",
+    "1280x720",
+    "1600x900",
+    "1920x1080"
+  ],
+  "zoom": [
+    1,
+    2.2,
+    5
+  ],
+  "textScale": [
+    1,
+    1.4
+  ],
+  "review": "Rendered screenshots inspected; user design approval pending.",
+  "installedUtc": "2026-10-30T20:32:31.105265+00:00",
+  "updatedFiles": [
+    {
+      "path": "Builds\\Windows\\SidneyHarbor_Data\\Managed\\Assembly-CSharp.dll",
+      "previousSha256": "143d34ce24550457f30e4e3e8fbcb70a31b8d46b2a132d9fb8872598c621ab4d",
+      "installedSha256": "9839c328ab902bfc201bbb7b59cd915643e24afdbfc60375ac8d80232882d382",
+      "backup": "LocalToolData\\MapReadability\\WindowsBackup-20261030-203230\\Managed\\Assembly-CSharp.dll"
+    },
+    {
+      "path": "Builds\\Windows\\SidneyHarbor_Data\\RuntimeInitializeOnLoads.json",
+      "previousSha256": "58d79ccd38c11d784461d593bf9f15ff6eeb810aae7b7b9ee3bd1abd25f05179",
+      "installedSha256": "80c4948327bedb0e98c10f1a33dcc29308ae35fd5dab303627b554dfafe9ef2a",
+      "backup": "LocalToolData\\MapReadability\\WindowsBackup-20261030-203230\\RuntimeInitializeOnLoads.json"
+    }
+  ]
+}

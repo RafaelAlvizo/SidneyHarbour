@@ -151,7 +151,7 @@ namespace SidneyHarbor.Game
             {
                 var npc = n;
                 map.AddPin(SidMapMarkers.Badge(fr, Cat.Friend, "person", 20), n.transform.position, n.person.first, 20, 10,
-                    () => npc && !npc.atHome ? (Vector3?)npc.transform.position : null, Cat.Friend);
+                    () => npc && !npc.atHome ? (Vector3?)npc.transform.position : null, Cat.Friend, captionZoom: 1.8f);
             }
             if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
             {
@@ -170,17 +170,17 @@ namespace SidneyHarbor.Game
                 if (SidHousing.I.IsFree(plot.id))
                 {
                     var at = plot.World(0, 0); var label = "Available: " + plot.label;
-                    map.AddPin(SidMapMarkers.Badge(fr, Cat.Lot, "plot", 18), at, label, 18, 40, layer: Cat.Lot, onClick: () => Head(at, label), captionZoom: 2);
+                    map.AddPin(SidMapMarkers.Badge(fr, Cat.Lot, "plot", 18), at, label, 18, 40, layer: Cat.Lot, onClick: () => Head(at, label), captionZoom: 2.6f);
                 }
             foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
             {
-                var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 50, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label));
+                var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 50, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label), captionZoom: 1.35f);
             }
             foreach (var spot in SidMapMarkers.Activities())
             {
                 var a = spot; bool closed = a.open != null && !a.open();
                 map.AddPin(SidMapMarkers.Badge(fr, Cat.Activity, a.glyph, 28), a.pos, a.label + (closed ? " · closed now" : ""), 28, 60,
-                    layer: Cat.Activity, onClick: () => Head(a.pos, a.label), open: a.open);
+                    layer: Cat.Activity, onClick: () => Head(a.pos, a.label), open: a.open, captionZoom: 1.15f);
             }
             map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 26), Vector3.zero, "Your taxi", 26, 84,
                 () => SidTaxi.Car && !SidTaxi.Riding ? (Vector3?)SidTaxi.Car.position : null);
@@ -200,12 +200,14 @@ namespace SidneyHarbor.Game
             // a north arrow in the corner: this map always keeps north at the top
             var rose = SidUI.Icon(fr, SidUI.Circle, SidUI.Paper, 60); rose.name = "North arrow";
             ((RectTransform)rose.transform).At(new Vector2(1, 1), new Vector2(-14, -14), new Vector2(60, 60));
+            map.Avoid((RectTransform)rose.transform);
             var roseShadow = rose.gameObject.AddComponent<Shadow>(); roseShadow.effectColor = new Color(0, 0, 0, 0.25f); roseShadow.effectDistance = new Vector2(0, -2);
             var needle = SidUI.Icon(rose.transform, SidMapMarkers.Pointer, SidUI.Heart, 28); ((RectTransform)needle.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 7), new Vector2(28, 28));
             var north = SidUI.Label(rose.transform, "N", 16, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); north.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(30, 22));
             // the place card along the bottom of the map: name, how far, and Start route / Taxi here
             var cardPanel = SidUI.Panel(fr, SidUI.Paper, SidUI.RoundLg, "Place card", true);
             placeCard = ((RectTransform)cardPanel.transform).At(new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(660, 150));
+            map.Avoid(placeCard);
             placeTitle = SidUI.Label(placeCard, "", 26, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
             placeTitle.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -50), new Vector2(-80, -14));
             placeTitle.horizontalOverflow = HorizontalWrapMode.Wrap; placeTitle.verticalOverflow = VerticalWrapMode.Truncate;
@@ -287,7 +289,9 @@ namespace SidneyHarbor.Game
             SidUI.Label(today, weather, 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             // the legend: the same markers as the map; click a row to show or hide that kind of place
             var legend = InfoCard(side, "On the map", SidUI.Cream);
+            SidUI.Label(legend, "Zoom in for more place names.", 18, SidUI.Body, SidUI.InkSoft);
             LegendRow(legend, row => SidMapMarkers.PlayerMarker(row, 30, false).Size(30, 30), "You · the arrow shows where you face");
+            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Player, "person", 30), "Other players · teal name badges");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Home, null, 30), "Your home");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Car, "car", 30), "Your car");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Goal, "flag", 30), "Current goal");

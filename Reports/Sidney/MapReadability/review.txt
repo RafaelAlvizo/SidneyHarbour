@@ -1,0 +1,38 @@
+Map readability update
+
+Implemented:
+- Shared collision spacing for player badges, place markers, street names and area labels.
+- Blue local-player names and teal visitor badges, with literal usernames and indoor status.
+- Player marker/name units stay together. Position leaders retain their actual location.
+- Measured, wrapped captions; readable street text at small window sizes and enlarged text settings.
+- More mid-block street-label candidates, with duplicate suppression and spacing along the road.
+- Secondary captions appear with zoom. Crowded lots/apartments stay at their true positions and reappear when space is available.
+- Compass and destination-card areas are reserved to avoid covered labels.
+- Existing map art, category colors, route callbacks and player-tracking sources are retained.
+
+Verification:
+144 rendered acceptance checks passed with zero runtime errors.
+Four actual window sizes: 1024x768, 1280x720, 1600x900, 1920x1080.
+Zoom: 100%, 220%, 500%. Text size: 100%, 140%.
+Twenty-four size/text/zoom combinations plus destination-card and offline review screenshots.
+Checks include text geometry, viewport containment, label/marker separation, long literal usernames,
+clustered player fixtures, street visibility, pointer-centered wheel zoom, bounded zoom, dragging,
+Find me, location selection, route start/end, custom destinations, layer toggles and player departure.
+Player fixtures use the existing identity API; this audit does not establish real network sessions.
+Runtime and editor compilation passed. The final runtime was compiled against the existing Windows player
+and processed with Unity Netcode's IL postprocessors before the rendered checks.
+
+Review:
+Screenshots have been visually inspected. Final visual approval remains with the user.
+Start with offline-map-1280x720.png and 1024x768-text1.4-zoom2.2.png.
+
+Playable build:
+The tested runtime and initializer list are installed in Builds/Windows. Launch with Play.cmd.
+Previous files are backed up under LocalToolData/MapReadability/WindowsBackup-*.
+No player saves were updated; audit saves are isolated under LocalToolData/MapReadability/Save.
+See verification.json for installed checksums and backup paths.
+
+Repeat the audit after building the Unity project:
+Pass -sidneySaveDir <isolated-save-folder> -sidneyMapReadabilityAudit <report-folder>
+to the Windows player, with -force-d3d11 -screen-fullscreen 0.
+The opt-in audit only runs when both arguments are present.

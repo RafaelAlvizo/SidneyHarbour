@@ -1,0 +1,145 @@
+PASS game starts using isolated save
+PASS requested screen size is rendered: (1280, 720)
+PASS 1280x720-text1.0-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.0-zoom1.0 4 players retain literal usernames
+PASS 1280x720-text1.0-zoom1.0 labels do not cover clickable location markers
+PASS 1280x720-text1.0-zoom1.0 labels avoid compass and destination card
+PASS 1280x720-text1.0-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.0-zoom2.2 4 players retain literal usernames
+PASS 1280x720-text1.0-zoom2.2 labels do not cover clickable location markers
+PASS 1280x720-text1.0-zoom2.2 labels avoid compass and destination card
+PASS 1280x720-text1.0-zoom2.2 street or area names remain available when zoomed
+PASS 1280x720-text1.0-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.0-zoom5.0 4 players retain literal usernames
+PASS 1280x720-text1.0-zoom5.0 labels do not cover clickable location markers
+PASS 1280x720-text1.0-zoom5.0 labels avoid compass and destination card
+PASS 1280x720-text1.0-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1280, 720)
+PASS 1280x720-text1.4-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.4-zoom1.0 4 players retain literal usernames
+PASS 1280x720-text1.4-zoom1.0 labels do not cover clickable location markers
+PASS 1280x720-text1.4-zoom1.0 labels avoid compass and destination card
+PASS 1280x720-text1.4-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.4-zoom2.2 4 players retain literal usernames
+PASS 1280x720-text1.4-zoom2.2 labels do not cover clickable location markers
+PASS 1280x720-text1.4-zoom2.2 labels avoid compass and destination card
+PASS 1280x720-text1.4-zoom2.2 street or area names remain available when zoomed
+PASS 1280x720-text1.4-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1280x720-text1.4-zoom5.0 4 players retain literal usernames
+PASS 1280x720-text1.4-zoom5.0 labels do not cover clickable location markers
+PASS 1280x720-text1.4-zoom5.0 labels avoid compass and destination card
+PASS 1280x720-text1.4-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1024, 768)
+PASS 1024x768-text1.0-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.0-zoom1.0 4 players retain literal usernames
+PASS 1024x768-text1.0-zoom1.0 labels do not cover clickable location markers
+PASS 1024x768-text1.0-zoom1.0 labels avoid compass and destination card
+PASS 1024x768-text1.0-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.0-zoom2.2 4 players retain literal usernames
+PASS 1024x768-text1.0-zoom2.2 labels do not cover clickable location markers
+PASS 1024x768-text1.0-zoom2.2 labels avoid compass and destination card
+PASS 1024x768-text1.0-zoom2.2 street or area names remain available when zoomed
+PASS 1024x768-text1.0-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.0-zoom5.0 4 players retain literal usernames
+PASS 1024x768-text1.0-zoom5.0 labels do not cover clickable location markers
+PASS 1024x768-text1.0-zoom5.0 labels avoid compass and destination card
+PASS 1024x768-text1.0-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1024, 768)
+PASS 1024x768-text1.4-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.4-zoom1.0 4 players retain literal usernames
+PASS 1024x768-text1.4-zoom1.0 labels do not cover clickable location markers
+PASS 1024x768-text1.4-zoom1.0 labels avoid compass and destination card
+PASS 1024x768-text1.4-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.4-zoom2.2 4 players retain literal usernames
+PASS 1024x768-text1.4-zoom2.2 labels do not cover clickable location markers
+PASS 1024x768-text1.4-zoom2.2 labels avoid compass and destination card
+PASS 1024x768-text1.4-zoom2.2 street or area names remain available when zoomed
+PASS 1024x768-text1.4-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1024x768-text1.4-zoom5.0 4 players retain literal usernames
+PASS 1024x768-text1.4-zoom5.0 labels do not cover clickable location markers
+PASS 1024x768-text1.4-zoom5.0 labels avoid compass and destination card
+PASS 1024x768-text1.4-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1920, 1080)
+PASS 1920x1080-text1.0-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.0-zoom1.0 4 players retain literal usernames
+PASS 1920x1080-text1.0-zoom1.0 labels do not cover clickable location markers
+PASS 1920x1080-text1.0-zoom1.0 labels avoid compass and destination card
+PASS 1920x1080-text1.0-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.0-zoom2.2 4 players retain literal usernames
+PASS 1920x1080-text1.0-zoom2.2 labels do not cover clickable location markers
+PASS 1920x1080-text1.0-zoom2.2 labels avoid compass and destination card
+PASS 1920x1080-text1.0-zoom2.2 street or area names remain available when zoomed
+PASS 1920x1080-text1.0-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.0-zoom5.0 4 players retain literal usernames
+PASS 1920x1080-text1.0-zoom5.0 labels do not cover clickable location markers
+PASS 1920x1080-text1.0-zoom5.0 labels avoid compass and destination card
+PASS 1920x1080-text1.0-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1920, 1080)
+PASS 1920x1080-text1.4-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.4-zoom1.0 4 players retain literal usernames
+PASS 1920x1080-text1.4-zoom1.0 labels do not cover clickable location markers
+PASS 1920x1080-text1.4-zoom1.0 labels avoid compass and destination card
+PASS 1920x1080-text1.4-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.4-zoom2.2 4 players retain literal usernames
+PASS 1920x1080-text1.4-zoom2.2 labels do not cover clickable location markers
+PASS 1920x1080-text1.4-zoom2.2 labels avoid compass and destination card
+PASS 1920x1080-text1.4-zoom2.2 street or area names remain available when zoomed
+PASS 1920x1080-text1.4-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1920x1080-text1.4-zoom5.0 4 players retain literal usernames
+PASS 1920x1080-text1.4-zoom5.0 labels do not cover clickable location markers
+PASS 1920x1080-text1.4-zoom5.0 labels avoid compass and destination card
+PASS 1920x1080-text1.4-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1600, 900)
+PASS 1600x900-text1.0-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.0-zoom1.0 4 players retain literal usernames
+PASS 1600x900-text1.0-zoom1.0 labels do not cover clickable location markers
+PASS 1600x900-text1.0-zoom1.0 labels avoid compass and destination card
+PASS 1600x900-text1.0-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.0-zoom2.2 4 players retain literal usernames
+PASS 1600x900-text1.0-zoom2.2 labels do not cover clickable location markers
+PASS 1600x900-text1.0-zoom2.2 labels avoid compass and destination card
+PASS 1600x900-text1.0-zoom2.2 street or area names remain available when zoomed
+PASS 1600x900-text1.0-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.0-zoom5.0 4 players retain literal usernames
+PASS 1600x900-text1.0-zoom5.0 labels do not cover clickable location markers
+PASS 1600x900-text1.0-zoom5.0 labels avoid compass and destination card
+PASS 1600x900-text1.0-zoom5.0 street or area names remain available when zoomed
+PASS requested screen size is rendered: (1600, 900)
+PASS 1600x900-text1.4-zoom1.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.4-zoom1.0 4 players retain literal usernames
+PASS 1600x900-text1.4-zoom1.0 labels do not cover clickable location markers
+PASS 1600x900-text1.4-zoom1.0 labels avoid compass and destination card
+PASS 1600x900-text1.4-zoom2.2 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.4-zoom2.2 4 players retain literal usernames
+PASS 1600x900-text1.4-zoom2.2 labels do not cover clickable location markers
+PASS 1600x900-text1.4-zoom2.2 labels avoid compass and destination card
+PASS 1600x900-text1.4-zoom2.2 street or area names remain available when zoomed
+PASS 1600x900-text1.4-zoom5.0 labels have rendered text, fit viewport, and do not overlap
+PASS 1600x900-text1.4-zoom5.0 4 players retain literal usernames
+PASS 1600x900-text1.4-zoom5.0 labels do not cover clickable location markers
+PASS 1600x900-text1.4-zoom5.0 labels avoid compass and destination card
+PASS 1600x900-text1.4-zoom5.0 street or area names remain available when zoomed
+PASS zoom upper bound retained
+PASS zoom lower bound retained
+PASS Find me focuses player
+PASS wheel zoom stays anchored to cursor
+PASS drag still pans map
+PASS location click opens destination card
+PASS destination card labels have rendered text, fit viewport, and do not overlap
+PASS destination card 4 players retain literal usernames
+PASS destination card labels do not cover clickable location markers
+PASS destination card labels avoid compass and destination card
+PASS destination card street or area names remain available when zoomed
+PASS Start route preserves minimap navigation
+PASS End route still clears navigation
+PASS right click still picks custom destination
+PASS street name layer toggle retained
+PASS shop layer toggle hides its markers
+PASS departed players removed while local marker remains
+PASS offline map labels have rendered text, fit viewport, and do not overlap
+PASS offline map 1 players retain literal usernames
+PASS offline map labels do not cover clickable location markers
+PASS offline map labels avoid compass and destination card
+PASS offline map street or area names remain available when zoomed
+PASS zero runtime errors
+RESULT PASS failures=0 errors=0
