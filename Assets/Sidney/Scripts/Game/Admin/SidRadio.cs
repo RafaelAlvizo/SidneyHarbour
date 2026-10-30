@@ -225,6 +225,14 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The radio setting changed (Settings): pick the station up again, or let it go quiet.</summary>
-        public static void SettingsChanged() { if (I) { I.nextSync = 0; I.Sync(true); } }
+        public static void SettingsChanged()
+        {
+            if (!I) return;
+            I.nextSync = 0; I.Sync(true);
+            // The ordinary station transitions stay gentle, but a player moving Music expects the
+            // source that is already playing to follow the slider in this callback, even when paused.
+            float level = I.state != null ? Mathf.Clamp01(I.state.F("volume", 0.8f)) : 0;
+            I.src.volume = I.Current == Status.Playing && SidSave.Settings.radioOn ? level * SidSave.Settings.music * Level : 0;
+        }
     }
 }
