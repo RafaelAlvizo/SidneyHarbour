@@ -21,9 +21,11 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Online play with Netcode for GameObjects: up to <see cref="MaxPlayers"/> people in one Sidney.
     /// Two kinds of online town, both through Unity Multiplayer Services (Relay: no port forwarding):
-    /// <b>public</b> towns anyone can be matched into without a code (Play public finds one with room, or opens a new
-    /// one), and <b>private</b> towns only reachable with their session code (they never appear in a search, and their
-    /// host turns away anyone who arrives through matchmaking).  Friends on one Wi-Fi/LAN can also play without the
+    /// <b>public</b> towns listed in the lobby for anyone to join (each row is a town's name, a short id so two towns
+    /// that share a name stay distinct, and how many places are left; a full town stays listed). Starting a new public
+    /// town is its own button. Quick match (<see cref="FindPublicTown"/>, -sidneyOnlinePublic) still joins one with room
+    /// or opens one. <b>Private</b> towns are only reachable with their session code (they never appear in that list, and their
+    /// host turns away anyone who arrives from it).  Friends on one Wi-Fi/LAN can also play without the
     /// internet: a same-network town announces itself and shows up in the lobby (SidLanBeacon), so nobody types an IP.  The
     /// host is the server; every machine keeps its own SidPlayer, camera and save, and a SidNetPlayer per player shows
     /// the others.  The host's clock and weather are everyone's.  Nothing here runs until the lobby is opened (or an
@@ -80,8 +82,19 @@ namespace SidneyHarbor.Game
         readonly Dictionary<ulong, (string uid, string sid)> verified = new Dictionary<ulong, (string, string)>();
         float nextRevokeCheck;
         Problem problem;
-        GameObject lobby, badge; Text statusLabel; string status = "";
+        GameObject lobby, badge; Text statusLabel, publicHeading; string status = "";
+        /// <summary>The lobby asked for a fresh public-town query (a join just checked the list, or failed).</summary>
+        bool publicListStale;
+        /// <summary>A query the join button already ran, so the list can show those counts without asking again.</summary>
+        PublicQuery freshPublic;
         static Mutex profileLock;
+
+        /// <summary>One pass of the public-town browser.</summary>
+        sealed class PublicQuery
+        {
+            public List<ISessionInfo> towns;
+            public bool more;
+        }
 
         static int Room(bool isPublic) => Mathf.Clamp(isPublic ? PublicCapacity : PrivateCapacity, 2, CapacityCeiling);
 
@@ -159,25 +172,34 @@ namespace SidneyHarbor.Game
             Ensure();
             if (I.lobby && I.lobby.activeSelf) return;
             if (InSession) { I.Say("You're already in a session: " + Code); }
+            I.freshPublic = null; I.publicListStale = false; I.publicHeading = null;
             int pub = Room(true), priv = Room(false);
-            var body = SidUI.Modal("Play together", out var root, 1060, 860, (pub == priv ? "Up to " + pub + " players in a town" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
+            var body = SidUI.Modal("Play together", out var root, 1100, 900, (pub == priv ? "Up to " + pub + " players in a town" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
             I.lobby = root;
             SidWindows.Track(root);                        // Esc closes the lobby too
-            var col = SidUI.VStack(body, 14); col.Fill();
-            var cards = SidUI.HStack(col, 20, 0, TextAnchor.UpperLeft, true); cards.Size(0, 326);      // at least; the cards take the window's spare height
-            var publicCard = Card(cards, "Play public", "Hop into an open town with other players. No code or invite needed: if every public town is full, a new one opens for you.");
-            SidUI.Button(publicCard, "Find a public town", () => I.PlayPublic(), SidUI.Style.Primary, 26, 0, 64);
-            SidUI.Label(publicCard, "Anyone can join · up to " + pub + " players", 19, SidUI.Bold, SidUI.Sea).rectTransform.Size(0, 30);
-            var privateCard = Card(cards, "Play private", "A town only for people you give its code to. Private towns never show up in public play. Up to " + priv + " players.");
-            SidUI.Button(privateCard, "Create a private town", () => I.HostRelay(), SidUI.Style.Primary, 24, 0, 60);
-            var codeRow = SidUI.HStack(privateCard, 10); codeRow.Size(0, 60);
-            var codeField = Field(codeRow, "Enter code", 220);
+            var col = SidUI.VStack(body, 12); col.Fill();
+            var publicBlock = SidUI.VStack(col, 8); publicBlock.Flex(1, 1);
+            var head = SidUI.HStack(publicBlock, 12); head.Size(0, 64);
+            I.publicHeading = SidUI.Label(head, "Public towns", 30, SidUI.Heavy, SidUI.Ink);
+            I.publicHeading.rectTransform.Flex();
+            SidUI.Button(head, "Start a new public town", () => I.HostPublic(), SidUI.Style.Primary, 22, 360, 60);
+            SidUI.Label(publicBlock, "Open towns on this version of the game. A full town stays on the list so you can see it has no room.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 48);
+            var view = SidUI.Scroll(publicBlock, out var towns); view.Size(0, 200).Flex(1, 1);
+            var layout = towns.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 8; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+            SidUI.Fit(towns);
+            I.StartCoroutine(I.ListPublic(towns, root));
+            var privateBlock = SidUI.VStack(col, 8); privateBlock.Size(0, 108);
+            SidUI.Label(privateBlock, "Private town — only people with the code. These never appear in the list above.", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 32);
+            var privateRow = SidUI.HStack(privateBlock, 10); privateRow.Size(0, 60);
+            SidUI.Button(privateRow, "Create a private town", () => I.HostRelay(), SidUI.Style.Secondary, 22, 280, 60);
+            var codeField = Field(privateRow, "Enter code", 180);
             codeField.characterLimit = 12;
             codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
-            ((RectTransform)SidUI.Button(codeRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            ((RectTransform)SidUI.Button(privateRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
             if (!RelayAvailable)
             {
-                foreach (var card in new[] { publicCard, privateCard }) { var g = card.parent.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
+                foreach (var block in new[] { publicBlock, privateBlock }) { var g = block.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
                 SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
             }
             SidUI.Label(col, "<b>Same network</b> — no internet needed. Towns on your Wi-Fi or LAN show up here.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
@@ -217,18 +239,198 @@ namespace SidneyHarbor.Game
             SidLanBeacon.StopListening();
         }
 
-        /// <summary>One of the lobby's two choices: a card with a heading and a line of explanation; returns its column.</summary>
-        static RectTransform Card(Transform parent, string title, string blurb)
+        /// <summary>Public towns (Unity session query), one row each, refreshed while the lobby is open. Rows are rebuilt
+        /// only when the set or a town's capacity changes, so a click never lands on a button that was just replaced.
+        /// Full, closed and password towns stay visible: the count is how the player tells them apart.</summary>
+        IEnumerator ListPublic(RectTransform list, GameObject root)
         {
-            var card = SidUI.Panel(parent, SidUI.Cream, SidUI.RoundLg, "Card " + title);
-            ((RectTransform)card.transform).Flex();
-            var col = SidUI.VStack(card.transform, 12, 22); col.Fill();
-            SidUI.Label(col, title, 30, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 40);
-            SidUI.Label(col, blurb, 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 84);
-            return col;
+            if (!RelayAvailable)
+            {
+                SidUI.Label(list, "Public towns show up here once this build can reach Unity's online services.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 80);
+                yield break;
+            }
+            string shown = null, faultShown = null;
+            SidUI.Label(list, "Looking for public towns…", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 48);
+            float next = 0;
+            while (root)
+            {
+                while (root && busy) yield return null;
+                if (!root) yield break;
+                if (!publicListStale && freshPublic == null && Time.unscaledTime < next) { yield return null; continue; }
+                publicListStale = false;
+                Task<PublicQuery> task = null;
+                PublicQuery result = null;
+                if (freshPublic != null) { result = freshPublic; freshPublic = null; }
+                else
+                {
+                    task = QueryPublicTowns();
+                    while (root && !task.IsCompleted) yield return null;
+                    if (!root) { _ = Observe(task); yield break; }
+                    if (task.IsFaulted) result = null; else result = task.Result;
+                }
+                float wait = 5f;
+                if (result == null)
+                {
+                    var fault = task != null && task.IsFaulted ? task.Exception.GetBaseException() : new Exception("The town list didn't come back.");
+                    var why = Explain(fault, null, out var message);
+                    if (why == Problem.Busy) wait = 15f;
+                    var line = "Couldn't refresh the town list. " + message;
+                    if (!busy && line != faultShown) { faultShown = line; Say(line, why); }
+                    if (shown == null)
+                    {
+                        shown = "error";
+                        SidUI.Clear(list);
+                        SidUI.Label(list, message, 22, SidUI.Body, SidUI.Coral, TextAnchor.UpperLeft).rectTransform.Size(0, 90);
+                    }
+                }
+                else
+                {
+                    faultShown = null;
+                    if (result.towns == null) result.towns = new List<ISessionInfo>();
+                    if (!busy && (status.StartsWith("Looking for public") || status.StartsWith("Couldn't refresh the town list"))) Say("");
+                    var sig = (result.more ? "+" : "") + string.Join(",", result.towns.Select(PublicSignature));
+                    if (sig != shown)
+                    {
+                        shown = sig;
+                        PaintPublicList(list, result.towns, result.more);
+                    }
+                }
+                next = Time.unscaledTime + wait;
+            }
         }
 
-        /// <summary>Play public from anywhere (the lobby's button does the same): a public town with room, or a new one.</summary>
+        /// <summary>A query that outlives the lobby must not surface as an unobserved task error.</summary>
+        static async Task Observe(Task task) { try { await task; } catch (Exception e) { Log("public list stopped: " + e.Message); } }
+
+        async Task<PublicQuery> QueryPublicTowns()
+        {
+            await SignIn();
+            var open = await QueryPublicPage(true);
+            var towns = open.towns;
+            // a full page of towns with room hides the full ones; otherwise show those too, so a closed town stays visible
+            bool more = open.raw >= 20 && !string.IsNullOrEmpty(open.token);
+            if (!more)
+            {
+                try
+                {
+                    var full = await QueryPublicPage(false);
+                    var seenIds = new HashSet<string>(towns.Select(t => t.Id));
+                    towns.AddRange(full.towns.Where(t => seenIds.Add(t.Id)));
+                    if (full.raw >= 20 && !string.IsNullOrEmpty(full.token)) more = true;
+                }
+                catch (Exception e) { Log("full towns: " + e.Message); }
+            }
+            towns = towns.OrderBy(s => !Joinable(s)).ThenByDescending(s => OpenSeats(s)).ThenBy(s => s.Name ?? "", StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Id, StringComparer.Ordinal).ToList();
+            Log("public towns listed: " + towns.Count + " (with room: " + towns.Count(Joinable) + ")");
+            return new PublicQuery { towns = towns, more = more };
+        }
+
+        /// <summary>One page of public towns on this protocol and pool. <paramref name="withRoom"/> is towns with a free
+        /// place (most room first); otherwise towns the service already reports as full.</summary>
+        async Task<(List<ISessionInfo> towns, int raw, string token)> QueryPublicPage(bool withRoom)
+        {
+            var query = new QuerySessionsOptions { Count = 20 };
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex1, Protocol, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex2, RoutePublic, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.StringIndex3, Pool, FilterOperation.Equal));
+            query.FilterOptions.Add(new FilterOption(FilterField.AvailableSlots, "0", withRoom ? FilterOperation.Greater : FilterOperation.Equal));
+            query.SortOptions.Add(new SortOption(withRoom ? SortOrder.Descending : SortOrder.Ascending, SortField.AvailableSlots));
+            var found = await MultiplayerService.Instance.QuerySessionsAsync(query);
+            var sessions = found.Sessions ?? new List<ISessionInfo>();
+            return (sessions.Where(ListedPublic).ToList(), sessions.Count, found.ContinuationToken);
+        }
+
+        static bool ListedPublic(ISessionInfo s)
+        {
+            if (s == null || string.IsNullOrEmpty(s.Id)) return false;
+            if (s.Properties == null) return true;          // the query already filtered on the public indexes
+            if (s.Properties.TryGetValue("proto", out var proto) && proto.Value != Protocol) return false;
+            if (s.Properties.TryGetValue("access", out var access) && access.Value != RoutePublic) return false;
+            if (s.Properties.TryGetValue("pool", out var pool) && pool.Value != Pool) return false;
+            return true;
+        }
+
+        static int OpenSeats(ISessionInfo s)
+        {
+            int max = Mathf.Max(0, s.MaxPlayers);
+            return Mathf.Clamp(s.AvailableSlots, 0, max > 0 ? max : Mathf.Max(0, s.AvailableSlots));
+        }
+
+        /// <summary>A listed town can be joined right now: room left, not locked, and no password (those use the code).</summary>
+        static bool Joinable(ISessionInfo s) => s.MaxPlayers > 0 && OpenSeats(s) > 0 && !s.IsLocked && !s.HasPassword;
+
+        static void Occupancy(ISessionInfo s, out int here, out int open, out int max)
+        {
+            max = Mathf.Max(0, s.MaxPlayers);
+            open = OpenSeats(s);
+            here = max > 0 ? max - open : 0;
+        }
+
+        static string PublicSignature(ISessionInfo s)
+        {
+            Occupancy(s, out _, out var open, out var max);
+            return s.Id + "/" + s.Name + "/" + open + "/" + max + "/" + (s.IsLocked ? 1 : 0) + "/" + (s.HasPassword ? 1 : 0);
+        }
+
+        /// <summary>Last four letters or digits of the session id, so two towns with the same host name stay distinct.</summary>
+        static string TownTag(string id)
+        {
+            var chars = new string((id ?? "").Where(char.IsLetterOrDigit).ToArray());
+            if (chars.Length == 0) return "----";
+            return (chars.Length <= 4 ? chars : chars.Substring(chars.Length - 4)).ToUpperInvariant();
+        }
+
+        static string TownTitle(ISessionInfo s)
+        {
+            var name = (s.Name ?? "").Trim().Replace("\r", " ").Replace("\n", " ");
+            if (name.Length == 0) name = "Public Sidney";
+            return name + "  ·  " + TownTag(s.Id);
+        }
+
+        static string RoomWords(ISessionInfo s, int here, int open, int max)
+        {
+            if (max <= 0) return "Size unknown";
+            string state = s.IsLocked ? "Closed" : s.HasPassword ? "Needs a code" : open <= 0 ? "Full" : open == 1 ? "1 place open" : open + " places open";
+            return here + " of " + max + " here  ·  " + state;
+        }
+
+        void PaintPublicList(RectTransform list, List<ISessionInfo> towns, bool more)
+        {
+            SidUI.Clear(list);
+            int room = towns.Count(Joinable), full = towns.Count - room;
+            if (publicHeading) publicHeading.text = towns.Count == 0 ? "Public towns" : room == 0 ? "Public towns  ·  none with room" : full == 0 ? "Public towns  ·  " + room + " with room" : "Public towns  ·  " + room + " with room, " + full + " full";
+            if (towns.Count == 0)
+            {
+                SidUI.Label(list, "No public towns are open right now. Start one, and other players will see it here.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 72);
+                return;
+            }
+            foreach (var info in towns)
+            {
+                var town = info;
+                Occupancy(town, out var here, out var open, out var max);
+                bool can = Joinable(town);
+                var item = SidUI.Panel(list, SidUI.Cream, SidUI.Round, "Town " + TownTag(town.Id));
+                ((RectTransform)item.transform).Size(0, 76);
+                var row = SidUI.HStack(item.transform, 12, 8, TextAnchor.MiddleLeft); row.Fill();
+                var text = SidUI.VStack(row, 0); text.Flex(); text.gameObject.AddComponent<RectMask2D>();
+                var title = SidUI.Label(text, TownTitle(town), 22, SidUI.Bold, SidUI.Ink);
+                title.supportRichText = false; title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
+                title.rectTransform.Size(0, 30);
+                var detail = SidUI.Label(text, RoomWords(town, here, open, max), 18, SidUI.Body, can ? SidUI.Sea : SidUI.Coral);
+                detail.supportRichText = false; detail.horizontalOverflow = HorizontalWrapMode.Wrap; detail.verticalOverflow = VerticalWrapMode.Truncate;
+                detail.rectTransform.Size(0, 24);
+                SidUI.Bar(row, max > 0 ? here / (float)max : 0f, can ? SidUI.Sea : SidUI.Coral, 110, 14);
+                string action = can ? "Join" : town.IsLocked ? "Closed" : town.HasPassword ? "Code" : "Full";
+                var id = town.Id; var label = TownTitle(town);
+                var join = SidUI.Button(row, action, () => JoinListed(id, label), SidUI.Style.Secondary, 22, 130, 52);
+                var colors = join.colors; colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 1f); join.colors = colors;
+                join.interactable = can;
+            }
+            if (more) SidUI.Label(list, "More towns are open than fit here. These have the most room.", 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 36);
+        }
+
+        /// <summary>Quick match, used by -sidneyOnlinePublic and the Harbour Office test: a public town with room (the
+        /// busiest one first), or a new one. The lobby lists towns and joins the one the player clicks.</summary>
         public static void FindPublicTown()
         {
             Ensure();
@@ -260,7 +462,7 @@ namespace SidneyHarbor.Game
         {
             if (!lobby) return;
             if (SidWindows.IsTracked(lobby)) SidWindows.CloseTop(); else Destroy(lobby);
-            lobby = null; statusLabel = null;
+            lobby = null; statusLabel = null; publicHeading = null; freshPublic = null;
         }
 
         /// <summary>The lobby's status line: progress in blue, a problem (<paramref name="why"/>) in coral.</summary>
@@ -605,8 +807,93 @@ namespace SidneyHarbor.Game
             finally { busy = false; }
         }
 
+        /// <summary>Open a new public town without joining one that already has room. It shows up in other players' lists.</summary>
+        async void HostPublic()
+        {
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (busy || Refused()) return;
+            if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
+            busy = true;
+            try
+            {
+                Say("Signing in to Unity Gaming Services…");
+                await SignIn();
+                Prepare(RoutePublic);
+                Say("Starting a new public town for you…");
+                await Settle();
+                var s = await MultiplayerService.Instance.CreateSessionAsync(Options(true));
+                Attach(s);
+                Began(true);
+            }
+            catch (Exception e) { Failed("Couldn't open a public town", e, null); }
+            finally { busy = false; }
+        }
+
+        /// <summary>Join the town this row was showing. The list is checked again first, and a town that filled or closed
+        /// since the row was drawn is refused as that — never swapped for a different town.</summary>
+        async void JoinListed(string id, string title)
+        {
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (busy || Refused()) return;
+            if (string.IsNullOrEmpty(id)) return;
+            if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
+            busy = true;
+            PublicQuery seen = null;
+            bool useSnapshot = false;
+            try
+            {
+                Say("Signing in to Unity Gaming Services…");
+                await SignIn();
+                Say("Checking " + title + "…");
+                // the row can be a few seconds old: if this town is still on the list and now full, closed, or
+                // passworded, stop here. If the page no longer includes it, still knock — a full page only keeps the
+                // towns with the most room, so absence is not proof it closed.
+                try { seen = await QueryPublicTowns(); }
+                catch (Exception e) { Log("list check: " + e.Message); }
+                var match = seen != null && seen.towns != null ? seen.towns.FirstOrDefault(t => t.Id == id) : null;
+                if (match != null && !Joinable(match))
+                {
+                    useSnapshot = true;
+                    Occupancy(match, out var fullHere, out _, out var fullMax);
+                    string why = match.IsLocked ? "That town is closed to new players."
+                        : match.HasPassword ? "That town needs a code. Use Join with code."
+                        : "That town is full (" + fullHere + " of " + fullMax + " players).";
+                    throw new Exception(why);
+                }
+                await Settle();
+                Prepare(RoutePublic, await Ticket());
+                if (match != null)
+                {
+                    Occupancy(match, out var here, out _, out var max);
+                    Say("Joining " + TownTitle(match) + " (" + here + " of " + max + " here)…");
+                }
+                else Say("Joining " + title + "…");
+                var s = await MultiplayerService.Instance.JoinSessionByIdAsync(id, JoinOptions());
+                if (s == null || s.Id != id || s.IsPrivate || net == null || !net.IsConnectedClient)
+                {
+                    string why = s != null && s.IsPrivate ? "That town is private: only people with its code can join."
+                        : s != null && s.Id != id ? "That was a different town than the one you chose."
+                        : net != null ? net.DisconnectReason : "";
+                    if (s != null) await LeaveQuietly(s);
+                    throw new Exception(string.IsNullOrEmpty(why) ? "That town turned us away." : why);
+                }
+                Attach(s);
+                Began(false);
+            }
+            catch (Exception e)
+            {
+                var rootEx = e;
+                while (rootEx is AggregateException a && a.InnerException != null) rootEx = a.InnerException;
+                if (rootEx is SessionException se && se.Error == SessionError.SessionNotFound)
+                    Failed("Couldn't join " + title, new Exception("That town just closed. Choose another one."), null);
+                else Failed("Couldn't join " + title, e, null);
+            }
+            finally { if (useSnapshot && seen != null && !InSession) freshPublic = seen; publicListStale = true; busy = false; }
+        }
+
         /// <summary>Play public: join a public town that has room (the busiest one first, so towns fill up), or open a
-        /// new public town when none has.  No code involved; private towns are never candidates.</summary>
+        /// new public town when none has.  No code involved; private towns are never candidates. The lobby joins a
+        /// chosen row instead (<see cref="JoinListed"/>); this remains the quick match.</summary>
         async void PlayPublic()
         {
             if (busy || InSession || Refused()) return;
@@ -866,7 +1153,7 @@ namespace SidneyHarbor.Game
             return Says("is full") || Says("lobby full") || Says("session full") || Says("at capacity") ? Problem.Full
                 : Says("is private") ? Problem.Private
                 : Says("different version") ? Problem.Version
-                : Says("answer") ? Problem.Offline                // "No town answered at ...", "Its host didn't answer..."
+                : Says("answer") || Says("just closed") ? Problem.Offline    // "No town answered...", "Its host didn't answer...", "That town just closed..."
                 : Problem.Other;
         }
 
