@@ -23,7 +23,8 @@ namespace SidneyHarbor.Game
     /// Two kinds of online town, both through Unity Multiplayer Services (Relay: no port forwarding):
     /// <b>public</b> towns anyone can be matched into without a code (Play public finds one with room, or opens a new
     /// one), and <b>private</b> towns only reachable with their session code (they never appear in a search, and their
-    /// host turns away anyone who arrives through matchmaking).  Friends can also play directly by IP on a LAN.  The
+    /// host turns away anyone who arrives through matchmaking).  Friends on one Wi-Fi/LAN can also play without the
+    /// internet: a same-network town announces itself and shows up in the lobby (SidLanBeacon), so nobody types an IP.  The
     /// host is the server; every machine keeps its own SidPlayer, camera and save, and a SidNetPlayer per player shows
     /// the others.  The host's clock and weather are everyone's.  Nothing here runs until the lobby is opened (or an
     /// -sidneyOnline* flag is passed), so single player is untouched.</summary>
@@ -59,7 +60,8 @@ namespace SidneyHarbor.Game
         public static bool IsHost => InSession && I.net.IsServer;
         /// <summary>How many players fit in this town (host included); outside a town, the size of a new private one.</summary>
         public static int MaxPlayers => InSession ? I.capacity : Room(false);
-        /// <summary>What friends type to join: the Relay session code, or the host's LAN address.</summary>
+        /// <summary>The Relay session code friends type to join; in a same-network town, the host's address (never shown to
+        /// players: those towns are found by SidLanBeacon).</summary>
         public static string Code => I ? I.code : null;
         public static NetworkManager Net => I ? I.net : null;
         public static string Status => I ? I.status : "";
@@ -113,8 +115,9 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>-sidneyOnlinePublic | -sidneyOnlineHost (a private town) | -sidneyOnlineJoin CODE | -sidneyOnlineHostLan [port] |
-        /// -sidneyOnlineJoinLan IP[:port], with -sidneyOnlineName NAME, -sidneyOnlineCapacity N (both town sizes) and
-        /// -sidneyOnlinePool NAME (public matchmaking among these copies only): skip the lobby once the title screen is up.</summary>
+        /// -sidneyOnlineJoinLan IP[:port] (tests) | -sidneyOnlineFindLan (the first same-network town heard), with
+        /// -sidneyOnlineName NAME, -sidneyOnlineCapacity N (both town sizes) and -sidneyOnlinePool NAME (public matchmaking
+        /// among these copies only): skip the lobby once the title screen is up.</summary>
         IEnumerator AutoStart()
         {
             while (!SidGame.I) yield return null;
@@ -128,6 +131,26 @@ namespace SidneyHarbor.Game
             else if (Arg("-sidneyOnlineHost") != null) HostRelay();
             else if ((v = Arg("-sidneyOnlineHostLan")) != null) HostDirect(ushort.TryParse(v, out var port) ? port : DefaultPort);
             else if (!string.IsNullOrEmpty(v = Arg("-sidneyOnlineJoinLan"))) JoinDirect(v);
+            else if (Arg("-sidneyOnlineFindLan") != null) yield return FindLan();
+        }
+
+        /// <summary>-sidneyOnlineFindLan: join the first same-network town that announces itself within 30 s, the way a
+        /// player clicks it in the lobby.</summary>
+        IEnumerator FindLan()
+        {
+            Say("Looking for towns on your network…");
+            float until = Time.unscaledTime + 30;
+            SidLanBeacon.Town? found = null;
+            while (found == null && Time.unscaledTime < until)
+            {
+                SidLanBeacon.Listen();
+                var towns = SidLanBeacon.Towns;
+                if (towns.Count > 0) found = towns[0]; else yield return new WaitForSecondsRealtime(0.25f);
+            }
+            SidLanBeacon.StopListening();
+            if (found == null) { Say("No town answered on your network.", Problem.Offline); yield break; }
+            Log("heard same-network town " + found.Value.name + " at " + found.Value.address);
+            JoinDirect(found.Value.address.ToString(), found.Value.name);
         }
 
         // ------------------------------------------------------------ lobby
@@ -157,14 +180,41 @@ namespace SidneyHarbor.Game
                 foreach (var card in new[] { publicCard, privateCard }) { var g = card.parent.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
                 SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
             }
-            SidUI.Label(col, "<b>Same network</b> — host on your Wi-Fi or LAN, or join the host's IP address (UDP port " + DefaultPort + ").", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
+            SidUI.Label(col, "<b>Same network</b> — no internet needed. Towns on your Wi-Fi or LAN show up here.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
             var lanRow = SidUI.HStack(col, 12); lanRow.Size(0, 60);
             SidUI.Button(lanRow, "Host on this network", () => I.HostDirect(DefaultPort), SidUI.Style.Secondary, 22, 300, 60);
-            var ipField = Field(lanRow, "Host IP, e.g. 192.168.1.20", 360);
-            ((RectTransform)SidUI.Button(lanRow, "Join by IP", () => I.JoinDirect(ipField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            var nearby = SidUI.HStack(lanRow, 12); nearby.Size(0, 60).Flex();
+            I.StartCoroutine(I.ListNearby(nearby, root));
             I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
             I.statusLabel.rectTransform.Size(0, 58);
             SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
+        }
+
+        /// <summary>The lobby's same-network towns (SidLanBeacon), one button each, kept up to date while the lobby is
+        /// open; the buttons are only rebuilt when the towns change, so a click never lands on a button being replaced.</summary>
+        IEnumerator ListNearby(RectTransform row, GameObject root)
+        {
+            string shown = null;
+            while (root)
+            {
+                SidLanBeacon.Listen();                     // again each time: a lobby closed just before this one stops it
+                var towns = SidLanBeacon.Towns.Take(2).ToList();
+                var now = string.Join(",", towns.Select(t => t.id + "/" + t.players + "/" + t.capacity));
+                if (now != shown)
+                {
+                    shown = now;
+                    SidUI.Clear(row);
+                    if (towns.Count == 0) SidUI.Label(row, "Looking for towns on your network…", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+                    foreach (var t in towns)
+                    {
+                        var town = t;
+                        var label = "Join " + town.name + " · " + town.players + "/" + town.capacity;
+                        ((RectTransform)SidUI.Button(row, label, () => JoinDirect(town.address.ToString(), town.name), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+                    }
+                }
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            SidLanBeacon.StopListening();
         }
 
         /// <summary>One of the lobby's two choices: a card with a heading and a line of explanation; returns its column.</summary>
@@ -372,7 +422,7 @@ namespace SidneyHarbor.Game
             string why = plain ? reason.TrimEnd('.') : "the connection dropped";
             if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasPublic ? "Disconnected from the public town: " : "The online session ended: ") + why + ". You're playing on your own now.", SidUI.Coral, 6);
             else if (plain) Say("Couldn't join. " + char.ToUpperInvariant(reason[0]) + reason.Substring(1), Classify(reason));
-            else Say("Couldn't join: no town answered. Check the code or address, and that the host is still playing.", Problem.Offline);
+            else Say("Couldn't join: no town answered. Check the code, and that the host is still playing.", Problem.Offline);
         }
 
         static async Task LeaveQuietly(ISession s)
@@ -701,21 +751,26 @@ namespace SidneyHarbor.Game
             catch (Exception e) { if (net && net.IsListening) net.Shutdown(); kind = Link.None; access = Access.None; Failed("Couldn't host", e, null); }
         }
 
-        void JoinDirect(string typed)
+        /// <summary>Join a same-network town: one the lobby heard announce itself (SidLanBeacon, <paramref name="town"/>
+        /// is its name), or an address from -sidneyOnlineJoinLan / the tests.  Players never type an address.</summary>
+        void JoinDirect(string address, string town = null)
         {
             if (busy || InSession) return;
-            var text = (typed ?? "").Trim();
+            var text = (address ?? "").Trim();
             ushort port = DefaultPort; string host = text;
             int colon = text.LastIndexOf(':');
             if (colon > 0 && ushort.TryParse(text.Substring(colon + 1), out var p)) { port = p; host = text.Substring(0, colon); }
             if (!IPAddress.TryParse(host, out var ip))
             {
                 try { ip = Dns.GetHostAddresses(host).FirstOrDefault(a => a.AddressFamily == AddressFamily.InterNetwork); } catch { ip = null; }
-                if (ip == null) { Say("That doesn't look like an address. Ask the host for the IP shown at the top of their screen.", Problem.BadCode); return; }
+                if (ip == null) { Say("Couldn't find that town on your network any more. Ask the host to check it is still open.", Problem.BadCode); return; }
             }
             if (Refused()) return;
+            lanTown = string.IsNullOrEmpty(town) ? null : town;
             StartCoroutine(JoinDirectWith(ip, port));
         }
+        /// <summary>The name of the same-network town being joined, for messages (the address stays out of sight).</summary>
+        string lanTown;
 
         IEnumerator JoinDirectWith(IPAddress ip, ushort port)
         {
@@ -739,11 +794,21 @@ namespace SidneyHarbor.Game
         IEnumerator WaitForDirect()
         {
             busy = true;
-            Say("Knocking on the door at " + code + "…");
+            Say("Knocking on the door of " + (lanTown ?? "the town on your network") + "…");
             while (kind == Link.Direct && net.IsListening && !net.IsConnectedClient) yield return null;
             busy = false;
             if (kind == Link.Direct && net.IsConnectedClient) Began(false);
-            else if (kind == Link.Direct) Ended("No town answered at " + code + ".");      // Ended has usually said so already
+            else if (kind == Link.Direct) Ended("No town answered on your network.");      // Ended has usually said so already
+        }
+
+        /// <summary>Host of a same-network town: tell the lobbies on the network it is here, so friends see it and join
+        /// with one click instead of typing this PC's address.</summary>
+        void AnnounceLan()
+        {
+            if (kind != Link.Direct || !net || !net.IsServer) return;
+            var name = (SidSave.Settings.playerName ?? "").Trim();
+            var data = transport.ConnectionData;
+            SidLanBeacon.Announce((name.Length > 0 ? name : "Sidney") + "'s Sidney", net.ConnectedClientsIds.Count, capacity, data.Port, data.ServerListenAddress);
         }
 
         static string LanAddress()
@@ -831,14 +896,15 @@ namespace SidneyHarbor.Game
             while (InSession && SidGame.I && !SidGame.I.Started) yield return null;
             yield return new WaitForSecondsRealtime(2.5f);
             if (!InSession) yield break;
-            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends join " + code + "." : "Welcome to " + (access == Access.Public ? "a public town" : "your private town") + "! Press Tab to see who's here" + (access == Access.Private ? " and the code for friends." : "."), SidUI.Sea, 7);
+            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends on your Wi-Fi or LAN find it under Play together." : "Welcome to " + (access == Access.Public ? "a public town" : "your private town") + "! Press Tab to see who's here" + (access == Access.Private ? " and the code for friends." : "."), SidUI.Sea, 7);
         }
 
         void Update()
         {
             MigrationTick();
-            if (kind == Link.None) { if (badge) HideBadge(); verified.Clear(); return; }
+            if (kind == Link.None) { if (badge) HideBadge(); verified.Clear(); SidLanBeacon.StopAnnouncing(); return; }
             CheckVisitors();
+            AnnounceLan();
             var g = SidGame.I;
             if (arrivalPending && g && g.Started && g.Mode == SidGame.GameMode.Play)
             {

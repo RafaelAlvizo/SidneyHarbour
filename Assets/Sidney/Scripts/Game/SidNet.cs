@@ -13,8 +13,8 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Lightweight co-op over UDP: LAN discovery, host-relayed avatar sync (position,
     /// animation, look), text chat and push-to-talk voice (16 kHz mu-law, spatialised at the
-    /// speaker's avatar).  The host's clock and weather are authoritative.
-    /// Internet play works by joining the host's public IP with UDP port 47115 forwarded.</summary>
+    /// speaker's avatar).  The host's clock and weather are authoritative.  Towns are found by LAN discovery (the
+    /// host's beacon), so nobody types an IP; internet play goes through Play together's session codes (SidOnline).</summary>
     public class SidNet : MonoBehaviour
     {
         public static SidNet I;
@@ -86,20 +86,13 @@ namespace SidneyHarbor.Game
             Ensure();
             I.StartBeaconListener();
             GameObject root = null;
-            var body = SidUI.Modal("Visit a friend", out root, 1000, 760, "Play together on the same network — or over the internet with your host's IP address", () => { SidWindows.CloseTop(); });
+            var body = SidUI.Modal("Visit a friend", out root, 1000, 760, "Play together on the same network — towns open nearby show up by themselves", () => { SidWindows.CloseTop(); });
             SidWindows.Track(root);                        // Esc closes the lobby too
             var col = SidUI.VStack(body, 16); col.Fill();
             SidUI.Label(col, "<b>Host</b> — open your town so a friend can walk in. Start or continue your game, then press <b>Open my town</b> in the pause menu… or right here:", 24, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
             SidUI.Button(col, "Open my town and start playing", () => { SidWindows.CloseTop(); I.Host(); if (SidSave.HasSave) SidGame.I.Continue(); else SidGame.I.NewGame(SidSave.Settings.playerName, new SidLook()); }, SidUI.Style.Primary, 26, 0, 68);
             SidUI.Label(col, "<b>Join</b> — towns open on your network:", 24, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 40);
-            var list = SidUI.VStack(col, 10); list.Size(0, 230);
-            var ipRow = SidUI.HStack(col, 12); ipRow.Size(0, 66);
-            var field = SidUI.Panel(ipRow, Color.white, SidUI.Round, "IP"); ((RectTransform)field.transform).Size(420, 60);
-            var input = field.gameObject.AddComponent<InputField>();
-            var it = SidUI.Label(field.transform, "", 26, SidUI.Bold, SidUI.Ink); ((RectTransform)it.transform).Fill(14);
-            var ph = SidUI.Label(field.transform, "Host IP address", 26, SidUI.Body, new Color(0.6f, 0.55f, 0.5f)); ((RectTransform)ph.transform).Fill(14);
-            input.textComponent = it; input.placeholder = ph;
-            SidUI.Button(ipRow, "Join", () => { if (IPAddress.TryParse(input.text.Trim(), out var ip)) { SidWindows.CloseTop(); I.Join(new IPEndPoint(ip, GamePort)); } }, SidUI.Style.Primary, 26, 180, 60);
+            var list = SidUI.VStack(col, 10); list.Size(0, 296);
             I.StartCoroutine(I.RefreshList(list, root));
         }
 
@@ -110,11 +103,11 @@ namespace SidneyHarbor.Game
                 SidUI.Clear(list);
                 var now = Time.unscaledTime;
                 var hosts = found.Values.Where(h => now - h.seen < 4).ToList();
-                if (hosts.Count == 0) SidUI.Label(list, "Looking for towns nearby…", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 40);
+                if (hosts.Count == 0) SidUI.Label(list, "Looking for towns nearby… For friends elsewhere, use Play together with a town code.", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
                 foreach (var h in hosts)
                 {
                     var ep = h.ep;
-                    SidUI.Button(list, h.name + "'s Sidney · " + h.players + " here · " + ep.Address, () => { SidWindows.CloseTop(); Join(ep); }, SidUI.Style.Secondary, 24, 0, 60);
+                    SidUI.Button(list, h.name + "'s Sidney · " + h.players + " here", () => { SidWindows.CloseTop(); Join(ep); }, SidUI.Style.Secondary, 24, 0, 60);
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }

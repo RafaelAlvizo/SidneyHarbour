@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Tab: who is in your town.  It replaces the old badge at the top of the screen: the kind of town (public,
-    /// private, same network), how full it is, its code with a copy button, and the players in it.  Who hosts the town
+    /// private, same network), how full it is, its code with a copy button (a same-network town has none: it shows up in
+    /// friends' lobbies by itself), and the players in it.  Who hosts the town
     /// is never shown (towns pass from player to player, see SidOnline's host migration).  Tab, Esc or the cross close it.</summary>
     public class SidTownPanel : MonoBehaviour
     {
@@ -40,10 +41,15 @@ namespace SidneyHarbor.Game
             }
             else
             {
-                if (!string.IsNullOrEmpty(SidOnline.Code))
+                if (SidOnline.Kind != SidOnline.Link.Relay)
+                {
+                    // a same-network town announces itself (SidLanBeacon): there is no address to pass on
+                    SidUI.Label(col, "Friends on your Wi-Fi or LAN see this town under Play together → Same network.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft).rectTransform.Size(0, 58);
+                }
+                else if (!string.IsNullOrEmpty(SidOnline.Code))
                 {
                     var row = SidUI.HStack(col, 12); row.Size(0, 58);
-                    var codeLabel = SidUI.Label(row, (SidOnline.Kind == SidOnline.Link.Relay ? "Town code  " : "Address  ") + SidOnline.Code, 26, SidUI.Heavy, SidUI.Sea);
+                    var codeLabel = SidUI.Label(row, "Town code  " + SidOnline.Code, 26, SidUI.Heavy, SidUI.Sea);
                     codeLabel.rectTransform.Size(0, 56).Flex(1);
                     SidUI.Button(row, "Copy code", () =>
                     {

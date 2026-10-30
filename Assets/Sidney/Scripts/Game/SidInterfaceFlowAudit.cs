@@ -86,6 +86,9 @@ namespace SidneyHarbor.Game
                 SidMenu.Back(); Check(Surface("Main menu") && !Surface("Modal Settings"), "settings closes synchronously back to title");
                 SidOnline.ShowLobby();
                 Check(Game.Mode == SidGame.GameMode.Window && !Surface("Main menu"), "online lobby hides title and owns input");
+                yield return new WaitForSecondsRealtime(2.5f);     // same-network towns announce themselves once a second
+                Check(!TextVisible("Join by IP"), "online lobby asks for no IP address");
+                yield return Shot("online-lobby");
                 SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Menu && Surface("Main menu"), "online lobby returns to title");
                 SidNet.ShowLobby(); Find("Close").onClick.Invoke();
                 Check(Game.Mode == SidGame.GameMode.Menu && !SidWindows.HasOpen, "classic lobby cross restores title mode");
