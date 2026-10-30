@@ -204,11 +204,38 @@ namespace SidneyHarbor.Game
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }
 
+        /// <summary>-sceneOnly: review captures of the title in both hero poses (with clean plates), at other screen
+        /// shapes, and the creator that follows it.</summary>
+        IEnumerator TitleSceneTour()
+        {
+            Screen.SetResolution(1600, 900, false); yield return new WaitForSecondsRealtime(1);
+            var stage = SidMenuStage.I;
+            foreach (var pose in new[] { SidMenuStage.Pose.Sit, SidMenuStage.Pose.Stand })
+            {
+                SidMenu.ShowMain(); stage.ShowTitle(SidSave.Settings.modelId, pose);
+                yield return Capture("title-intro-" + pose, 0.5f);
+                yield return Capture("title-" + pose, 3.5f);
+                SidUI.Root.enabled = false; yield return Capture("plate-" + pose, 0.1f); SidUI.Root.enabled = true;
+            }
+            foreach (var res in new[] { new Vector2Int(1024, 768), new Vector2Int(1600, 686) })
+            {
+                Screen.SetResolution(res.x, res.y, false); yield return new WaitForSecondsRealtime(0.6f);
+                SidMenu.ShowMain(); stage.ShowTitle(SidSave.Settings.modelId, SidMenuStage.Pose.Sit);
+                yield return Capture("title-" + res.x + "x" + res.y, 3.5f);
+            }
+            Screen.SetResolution(1600, 900, false); yield return new WaitForSecondsRealtime(0.6f);
+            SidMenu.ShowMain(); yield return new WaitForSecondsRealtime(0.5f);
+            SidMenu.ShowCreator(); yield return Capture("creator", 3);
+            results.Add("RESULT PASS captures only");
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(0);
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(3);
             if (SidSave.Arg("-sidneyUiCopyAudit") != null) { yield return UiCopyTour(); yield break; }
-            if (SidSave.Arg("-sidneyTitleAudit") != null) { yield return TitleTour(); yield break; }
+            if (SidSave.Arg("-sidneyTitleAudit") != null) { yield return Environment.GetCommandLineArgs().Contains("-sceneOnly") ? TitleSceneTour() : TitleTour(); yield break; }
             var game = SidGame.I;
             bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
             if (imported)

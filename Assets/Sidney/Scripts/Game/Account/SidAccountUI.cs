@@ -148,9 +148,6 @@ namespace SidneyHarbor.Game
             SidUI.OneLine(sub, 440 - 104 - 24, 50 - 8 - 2 + 3);
         }
 
-        /// <summary>The player's portrait disc on a title menu button.</summary>
-        public static void ButtonAvatar(Button b) => Avatar(b.targetGraphic.transform, 46).At(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(46, 46));
-
         /// <summary>A town from before accounts sits in the shared folder: ask (once per account) whether it is this player's.</summary>
         public static void AskLegacy()
         {
