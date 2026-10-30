@@ -45,7 +45,7 @@ namespace SidneyHarbor.Game
             var second = SidUI.HStack(col, 12); second.Size(0, 58);
             Permission(second, "Use closet", p => p.closet, (p, v) => p.closet = v);
             Permission(second, "Other house interactions", p => p.other, (p, v) => p.other = v);
-            var help = SidUI.Label(col, "These permissions apply to visitors. You always have full access.", 19, SidUI.Body, SidUI.InkSoft);
+            var help = SidUI.Label(col, "Visitors who can enter can sit. You always have full access.", 19, SidUI.Body, SidUI.InkSoft);
             help.rectTransform.Size(0, 26);
             listTitle = SidUI.Label(col, "Allowed players", 20, SidUI.Heavy, SidUI.Sage); listTitle.rectTransform.Size(0, 28);
             var panel = SidUI.Panel(col, SidUI.PaperDark, SidUI.RoundLg, "Allowed players");

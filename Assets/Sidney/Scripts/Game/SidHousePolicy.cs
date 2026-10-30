@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     public enum SidHouseAccess { Public, Friends, Selected, Private }
-    public enum SidHouseAction { Enter, Decorate, Chores, Closet, Other }
+    public enum SidHouseAction { Enter, Decorate, Chores, Closet, Other, Sit }
 
     /// <summary>Saved on the house, never in the computer's general settings. IDs, not names, grant access.</summary>
     [Serializable] public sealed class SidHousePolicy
@@ -31,7 +31,8 @@ namespace SidneyHarbor.Game
             if (!enter) return false;
             switch (action)
             {
-                case SidHouseAction.Enter: return true;
+                case SidHouseAction.Enter:
+                case SidHouseAction.Sit: return true;
                 case SidHouseAction.Decorate: return decorate;
                 case SidHouseAction.Chores: return chores;
                 case SidHouseAction.Closet: return closet;
