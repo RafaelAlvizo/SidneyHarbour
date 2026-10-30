@@ -134,21 +134,17 @@ Everyone in a town must still go to bed for the night to end (at 2 am everyone p
 
 Title screen → **Play together (online)**:
 
-* **Play together → the public-town list** shows each open town's name, a short id (so two towns with the same
-  name stay distinct) and how full it is (`3 of 8 here · 5 places open`, or **Full** / **Closed**). **Join** enters
-  that town. The count is checked again as you join; a town that filled or closed is refused, and you are not sent to
-  a different one. **Start a new public town** opens one of your own, which other players then see in their list.
-  No code needed. `-sidneyOnlinePublic` still quick-matches (busiest town with room, or a new one).
-* **Play private → Create a private town** → you start playing; press **Tab** to see the town's **code**
+* **Play together** opens on three tabs. **Public towns** lists each open town (name, short id, `3 / 8 players`, and **Join** or **Full**). **Create public town** starts one. **Private town** creates a town or joins with a code. **Local network** hosts or joins a town on your Wi-Fi. **Join** checks that town again and enters it only; a town that filled or closed is refused.
+* **Private town → Create a private town** → you start playing; press **Tab** to see the town's **code**
   (**Copy code** on that panel). Send the code to your friends.
-* **Play private → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
-* **Same network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
-  needed. Everyone else on that network sees **Join <name>'s Sidney · 1/8** appear in their Play together window
-  within a second or two and clicks it. No IP address is typed, shown or shared (the Tab panel of a same-network
-  town says friends will find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow
-  Sidney Harbour through Windows Firewall on **private** networks when Windows asks.
+* **Private town → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
+* **Local network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
+  needed. Everyone else on that network opens **Local network** and sees **Join <name>'s Sidney · 1/8** within a
+  second or two. No IP address is typed, shown or shared (the Tab panel of a same-network town says friends will
+  find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow Sidney Harbour through
+  Windows Firewall on **private** networks when Windows asks.
 * **T** = chat. **Tab** = who's here and the town code. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
-* **Classic co-op (older builds)** opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
+* **Classic co-op (older builds)** is on the Local network tab. It opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
   discovery beacon); the IP box is gone.
 
 Command-line shortcuts (also used by the tests):

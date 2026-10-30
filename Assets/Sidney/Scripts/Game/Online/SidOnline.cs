@@ -87,6 +87,8 @@ namespace SidneyHarbor.Game
         bool publicListStale;
         /// <summary>A query the join button already ran, so the list can show those counts without asking again.</summary>
         PublicQuery freshPublic;
+        GameObject[] lobbyPages;
+        Button[] lobbyTabs;
         static Mutex profileLock;
 
         /// <summary>One pass of the public-town browser.</summary>
@@ -172,44 +174,135 @@ namespace SidneyHarbor.Game
             Ensure();
             if (I.lobby && I.lobby.activeSelf) return;
             if (InSession) { I.Say("You're already in a session: " + Code); }
-            I.freshPublic = null; I.publicListStale = false; I.publicHeading = null;
-            int pub = Room(true), priv = Room(false);
-            var body = SidUI.Modal("Play together", out var root, 1100, 900, (pub == priv ? "Up to " + pub + " players in a town" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
+            I.freshPublic = null; I.publicListStale = false; I.publicHeading = null; I.lobbyPages = null; I.lobbyTabs = null;
+            int pub = Room(true);
+            var body = SidUI.Modal("Play together", out var root, 1240, 860, "A little seaside life, better together.    ·    Up to " + pub + " players    ·    Keep your own save.", SidWindows.CloseTop);
             I.lobby = root;
             SidWindows.Track(root);                        // Esc closes the lobby too
             var col = SidUI.VStack(body, 12); col.Fill();
-            var publicBlock = SidUI.VStack(col, 8); publicBlock.Flex(1, 1);
-            var head = SidUI.HStack(publicBlock, 12); head.Size(0, 64);
-            I.publicHeading = SidUI.Label(head, "Public towns", 30, SidUI.Heavy, SidUI.Ink);
-            I.publicHeading.rectTransform.Flex();
-            SidUI.Button(head, "Start a new public town", () => I.HostPublic(), SidUI.Style.Primary, 22, 360, 60);
-            SidUI.Label(publicBlock, "Open towns on this version of the game. A full town stays on the list so you can see it has no room.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 48);
-            var view = SidUI.Scroll(publicBlock, out var towns); view.Size(0, 200).Flex(1, 1);
-            var layout = towns.gameObject.AddComponent<VerticalLayoutGroup>();
-            layout.spacing = 8; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
-            SidUI.Fit(towns);
-            I.StartCoroutine(I.ListPublic(towns, root));
-            var privateBlock = SidUI.VStack(col, 8); privateBlock.Size(0, 108);
-            SidUI.Label(privateBlock, "Private town — only people with the code. These never appear in the list above.", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 32);
-            var privateRow = SidUI.HStack(privateBlock, 10); privateRow.Size(0, 60);
-            SidUI.Button(privateRow, "Create a private town", () => I.HostRelay(), SidUI.Style.Secondary, 22, 280, 60);
-            var codeField = Field(privateRow, "Enter code", 180);
-            codeField.characterLimit = 12;
-            codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
-            ((RectTransform)SidUI.Button(privateRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            var tabRow = SidUI.HStack(col, 10); tabRow.Size(0, 62);
+            I.lobbyTabs = new[]
+            {
+                LobbyTab(tabRow, "Public towns", "people", 0),
+                LobbyTab(tabRow, "Private town", "door", 1),
+                LobbyTab(tabRow, "Local network", "home", 2),
+            };
+            var stage = SidUI.New("Pages", col); stage.Flex(1, 1);
+            I.lobbyPages = new[] { I.BuildPublicPage(stage, root), I.BuildPrivatePage(stage), I.BuildLocalPage(stage, root) };
+            foreach (var page in I.lobbyPages) ((RectTransform)page.transform).Fill();
+            I.SelectLobbyPage(0);
             if (!RelayAvailable)
             {
-                foreach (var block in new[] { publicBlock, privateBlock }) { var g = block.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
-                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
+                foreach (var block in new[] { I.lobbyPages[1] }) { var g = block.AddComponent<CanvasGroup>(); g.alpha = 0.45f; g.interactable = false; }
+                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). The Local network tab works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 48);
             }
-            SidUI.Label(col, "<b>Same network</b> — no internet needed. Towns on your Wi-Fi or LAN show up here.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
-            var lanRow = SidUI.HStack(col, 12); lanRow.Size(0, 60);
-            SidUI.Button(lanRow, "Host on this network", () => I.HostDirect(DefaultPort), SidUI.Style.Secondary, 22, 300, 60);
-            var nearby = SidUI.HStack(lanRow, 12); nearby.Size(0, 60).Flex();
-            I.StartCoroutine(I.ListNearby(nearby, root));
-            I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
-            I.statusLabel.rectTransform.Size(0, 58);
-            SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
+            I.statusLabel = SidUI.Label(col, I.status, 20, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
+            I.statusLabel.rectTransform.Size(0, 36);
+            var foot = SidUI.HStack(col, 16); foot.Size(0, 58);
+            SidUI.Button(foot, "Back", SidWindows.CloseTop, SidUI.Style.Secondary, 22, 160, 54);
+            SidUI.Label(foot, "Your progress stays with you.", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+        }
+
+        static Button LobbyTab(Transform parent, string label, string icon, int page)
+        {
+            var b = SidUI.Button(parent, label, () => I.SelectLobbyPage(page), SidUI.Style.Secondary, 22, 0, 58);
+            ((RectTransform)b.transform).Flex(1);
+            var face = b.targetGraphic.transform;
+            var sp = Resources.Load<Sprite>("UI/icon_" + icon);
+            if (sp)
+            {
+                var ic = SidUI.Icon(face, sp, SidUI.Ink, 26);
+                ((RectTransform)ic.transform).At(new Vector2(0, 0.5f), new Vector2(18, 0), new Vector2(26, 26));
+            }
+            var t = b.GetComponentInChildren<Text>();
+            if (t) { t.alignment = TextAnchor.MiddleCenter; ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(sp ? 36 : 12, 4), new Vector2(-8, -4)); }
+            return b;
+        }
+
+        void SelectLobbyPage(int page)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                if (lobbyPages != null && i < lobbyPages.Length && lobbyPages[i]) lobbyPages[i].SetActive(i == page);
+                if (lobbyTabs == null || i >= lobbyTabs.Length || !lobbyTabs[i]) continue;
+                SidUI.SetChoice(lobbyTabs[i], i == page);
+                foreach (var img in lobbyTabs[i].GetComponentsInChildren<Image>(true))
+                    if (img.gameObject.name == "Icon") img.color = i == page ? Color.white : SidUI.Ink;
+            }
+        }
+
+        GameObject BuildPublicPage(Transform stage, GameObject root)
+        {
+            var page = SidUI.HStack(stage, 16, 0, TextAnchor.UpperLeft, true); page.name = "Public page";
+            var left = SidUI.VStack(page, 8); left.Flex(1.5f, 1);
+            var head = SidUI.HStack(left, 8); head.Size(0, 56);
+            SidUI.Label(head, "Find a town", 30, SidUI.Heavy, SidUI.Ink).rectTransform.Flex();
+            var refresh = SidUI.Button(head, "", () => publicListStale = true, SidUI.Style.Secondary, 18, 52, 52);
+            refresh.name = "Button Refresh";
+            var arrow = Resources.Load<Sprite>("UI/icon_arrow");
+            if (arrow)
+            {
+                var ic = SidUI.Icon(refresh.targetGraphic.transform, arrow, SidUI.Sea, 22);
+                var ir = (RectTransform)ic.transform; ir.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22)); ir.localRotation = Quaternion.Euler(0, 0, 90);
+            }
+            publicHeading = SidUI.Label(left, "Join an open town and make new friends!", 20, SidUI.Body, SidUI.InkSoft);
+            publicHeading.rectTransform.Size(0, 28);
+            var view = SidUI.Scroll(left, out var towns); view.Size(0, 180).Flex(1, 1);
+            var layout = towns.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 10; layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+            SidUI.Fit(towns);
+            StartCoroutine(ListPublic(towns, root));
+
+            var right = SidUI.VStack(page, 12); right.Size(340, 0); right.Flex(0, 1);
+            var card = SidUI.Panel(right, SidUI.Cream, SidUI.RoundLg, "Create card");
+            ((RectTransform)card.transform).Size(0, 320);
+            var inner = SidUI.VStack(card.transform, 8, 16); inner.Fill();
+            var hero = SidUI.Panel(inner, SidUI.Sky, SidUI.Round, "Hero");
+            ((RectTransform)hero.transform).Size(0, 112);
+            var disc = SidUI.Icon(hero.transform, SidUI.Circle, SidUI.Gold, 78);
+            ((RectTransform)disc.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 6), new Vector2(78, 78));
+            var home = Resources.Load<Sprite>("UI/icon_home");
+            if (home) { var h = SidUI.Icon(disc.transform, home, Color.white, 40); ((RectTransform)h.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(40, 40)); }
+            SidUI.Label(inner, "Make room for friends", 26, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter).rectTransform.Size(0, 36);
+            SidUI.Label(inner, "Start a public town for anyone to join.", 18, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 48);
+            SidUI.Button(inner, "Create public town", () => HostPublic(), SidUI.Style.Primary, 22, 0, 56);
+            if (!RelayAvailable) { var g = card.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.45f; g.interactable = false; }
+            var invite = SidUI.Panel(right, SidUI.PaperDark, SidUI.Round, "Invite card");
+            ((RectTransform)invite.transform).Size(0, 148);
+            var inviteCol = SidUI.VStack(invite.transform, 4, 16); inviteCol.Fill();
+            SidUI.Label(inviteCol, "Have an invite code?", 22, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 30);
+            SidUI.Label(inviteCol, "Join a private town instead.", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 26);
+            SidUI.Button(inviteCol, "Join a private town", () => SelectLobbyPage(1), SidUI.Style.Ghost, 20, 0, 40);
+            return page.gameObject;
+        }
+
+        GameObject BuildPrivatePage(Transform stage)
+        {
+            var page = SidUI.VStack(stage, 12); page.name = "Private page";
+            SidUI.Label(page, "A town only your friends can find", 30, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 42);
+            SidUI.Label(page, "Private towns never appear in the public list. Share the code from the town panel (Tab), or type one you were given.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 56);
+            var createRow = SidUI.HStack(page, 0); createRow.Size(0, 64);
+            SidUI.Button(createRow, "Create a private town", () => HostRelay(), SidUI.Style.Primary, 24, 360, 60);
+            SidUI.Label(page, "Have a code?", 22, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 32);
+            var row = SidUI.HStack(page, 10); row.Size(0, 60);
+            var codeField = Field(row, "Enter code", 240);
+            codeField.characterLimit = 12;
+            codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';
+            ((RectTransform)SidUI.Button(row, "Join with code", () => JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            return page.gameObject;
+        }
+
+        GameObject BuildLocalPage(Transform stage, GameObject root)
+        {
+            var page = SidUI.VStack(stage, 12); page.name = "Local page";
+            SidUI.Label(page, "Same Wi-Fi or LAN", 30, SidUI.Heavy, SidUI.Ink).rectTransform.Size(0, 42);
+            SidUI.Label(page, "No internet needed. Towns on your network show up here. Nobody types an address.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 48);
+            var hostRow = SidUI.HStack(page, 0); hostRow.Size(0, 64);
+            SidUI.Button(hostRow, "Host on this network", () => HostDirect(DefaultPort), SidUI.Style.Primary, 22, 360, 60);
+            var nearby = SidUI.VStack(page, 8); nearby.Flex(1, 1);
+            StartCoroutine(ListNearby(nearby, root));
+            SidUI.Button(page, "Classic co-op (older builds)", () => { CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 48);
+            return page.gameObject;
         }
 
         /// <summary>The lobby's same-network towns (SidLanBeacon), one button each, kept up to date while the lobby is
@@ -220,13 +313,13 @@ namespace SidneyHarbor.Game
             while (root)
             {
                 SidLanBeacon.Listen();                     // again each time: a lobby closed just before this one stops it
-                var towns = SidLanBeacon.Towns.Take(2).ToList();
+                var towns = SidLanBeacon.Towns.Take(8).ToList();
                 var now = string.Join(",", towns.Select(t => t.id + "/" + t.players + "/" + t.capacity));
                 if (now != shown)
                 {
                     shown = now;
                     SidUI.Clear(row);
-                    if (towns.Count == 0) SidUI.Label(row, "Looking for towns on your network…", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+                    if (towns.Count == 0) SidUI.Label(row, "Looking for towns on your network…", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 48);
                     foreach (var t in towns)
                     {
                         var town = t;
@@ -387,46 +480,60 @@ namespace SidneyHarbor.Game
             return name + "  ·  " + TownTag(s.Id);
         }
 
-        static string RoomWords(ISessionInfo s, int here, int open, int max)
-        {
-            if (max <= 0) return "Size unknown";
-            string state = s.IsLocked ? "Closed" : s.HasPassword ? "Needs a code" : open <= 0 ? "Full" : open == 1 ? "1 place open" : open + " places open";
-            return here + " of " + max + " here  ·  " + state;
-        }
-
         void PaintPublicList(RectTransform list, List<ISessionInfo> towns, bool more)
         {
             SidUI.Clear(list);
-            int room = towns.Count(Joinable), full = towns.Count - room;
-            if (publicHeading) publicHeading.text = towns.Count == 0 ? "Public towns" : room == 0 ? "Public towns  ·  none with room" : full == 0 ? "Public towns  ·  " + room + " with room" : "Public towns  ·  " + room + " with room, " + full + " full";
+            int room = towns.Count(Joinable);
+            if (publicHeading) publicHeading.text = towns.Count == 0 ? "No public towns yet. Create one, and it will show up here."
+                : room == 0 ? "Every town on the list is full right now."
+                : "Join an open town and make new friends!";
             if (towns.Count == 0)
             {
-                SidUI.Label(list, "No public towns are open right now. Start one, and other players will see it here.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 72);
+                SidUI.Label(list, "No public towns are open right now.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 48);
                 return;
             }
+            var people = Resources.Load<Sprite>("UI/icon_people");
+            var home = Resources.Load<Sprite>("UI/icon_home");
             foreach (var info in towns)
             {
                 var town = info;
-                Occupancy(town, out var here, out var open, out var max);
+                Occupancy(town, out var here, out _, out var max);
                 bool can = Joinable(town);
-                var item = SidUI.Panel(list, SidUI.Cream, SidUI.Round, "Town " + TownTag(town.Id));
-                ((RectTransform)item.transform).Size(0, 76);
-                var row = SidUI.HStack(item.transform, 12, 8, TextAnchor.MiddleLeft); row.Fill();
-                var text = SidUI.VStack(row, 0); text.Flex(); text.gameObject.AddComponent<RectMask2D>();
-                var title = SidUI.Label(text, TownTitle(town), 22, SidUI.Bold, SidUI.Ink);
+                var item = SidUI.Panel(list, Color.white, SidUI.Round, "Town " + TownTag(town.Id));
+                ((RectTransform)item.transform).Size(0, 96);
+                var row = SidUI.HStack(item.transform, 12, 10, TextAnchor.MiddleLeft); row.Fill();
+                var thumb = SidUI.Panel(row, SidUI.SoftTint(town.Id), SidUI.Round, "Thumb");
+                ((RectTransform)thumb.transform).Size(112, 74);
+                if (home) { var mark = SidUI.Icon(thumb.transform, home, Color.white, 36); ((RectTransform)mark.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(36, 36)); }
+                var text = SidUI.VStack(row, 2); text.Flex(); text.gameObject.AddComponent<RectMask2D>();
+                var title = SidUI.Label(text, TownTitle(town), 22, SidUI.Heavy, SidUI.Ink);
                 title.supportRichText = false; title.horizontalOverflow = HorizontalWrapMode.Wrap; title.verticalOverflow = VerticalWrapMode.Truncate;
                 title.rectTransform.Size(0, 30);
-                var detail = SidUI.Label(text, RoomWords(town, here, open, max), 18, SidUI.Body, can ? SidUI.Sea : SidUI.Coral);
-                detail.supportRichText = false; detail.horizontalOverflow = HorizontalWrapMode.Wrap; detail.verticalOverflow = VerticalWrapMode.Truncate;
-                detail.rectTransform.Size(0, 24);
-                SidUI.Bar(row, max > 0 ? here / (float)max : 0f, can ? SidUI.Sea : SidUI.Coral, 110, 14);
+                var meta = SidUI.HStack(text, 6); meta.Size(0, 24);
+                if (people) { var ic = SidUI.Icon(meta, people, SidUI.InkSoft, 16); ((RectTransform)ic.transform).Size(16, 16); }
+                var count = max <= 0 ? "Size unknown" : here + "  /  " + max + " players";
+                var detail = SidUI.Label(meta, count, 18, SidUI.Bold, can ? SidUI.InkSoft : SidUI.Coral);
+                detail.supportRichText = false; detail.rectTransform.Flex();
+                CapacityBars(row, here, max);
                 string action = can ? "Join" : town.IsLocked ? "Closed" : town.HasPassword ? "Code" : "Full";
                 var id = town.Id; var label = TownTitle(town);
-                var join = SidUI.Button(row, action, () => JoinListed(id, label), SidUI.Style.Secondary, 22, 130, 52);
-                var colors = join.colors; colors.disabledColor = new Color(0.75f, 0.75f, 0.75f, 1f); join.colors = colors;
+                var join = SidUI.Button(row, action, () => JoinListed(id, label), can ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 118, 52);
+                var colors = join.colors; colors.disabledColor = new Color(0.86f, 0.82f, 0.76f, 1f); join.colors = colors;
                 join.interactable = can;
             }
             if (more) SidUI.Label(list, "More towns are open than fit here. These have the most room.", 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 36);
+        }
+
+        /// <summary>Four little bars beside a town: fuller towns light more of them, next to the player count.</summary>
+        static void CapacityBars(Transform parent, int here, int max)
+        {
+            var box = SidUI.HStack(parent, 3, 0, TextAnchor.LowerCenter); box.Size(34, 40);
+            int filled = max <= 0 ? 0 : Mathf.Clamp(Mathf.CeilToInt(here / (float)max * 4f), here > 0 ? 1 : 0, 4);
+            for (int i = 0; i < 4; i++)
+            {
+                var bar = SidUI.Panel(box, i < filled ? SidUI.Sage : SidUI.Hex("#E6D9C8"), SidUI.Pill, "Meter");
+                ((RectTransform)bar.transform).Size(6, 10 + i * 6);
+            }
         }
 
         /// <summary>Quick match, used by -sidneyOnlinePublic and the Harbour Office test: a public town with room (the
@@ -462,7 +569,7 @@ namespace SidneyHarbor.Game
         {
             if (!lobby) return;
             if (SidWindows.IsTracked(lobby)) SidWindows.CloseTop(); else Destroy(lobby);
-            lobby = null; statusLabel = null; publicHeading = null; freshPublic = null;
+            lobby = null; statusLabel = null; publicHeading = null; freshPublic = null; lobbyPages = null; lobbyTabs = null;
         }
 
         /// <summary>The lobby's status line: progress in blue, a problem (<paramref name="why"/>) in coral.</summary>

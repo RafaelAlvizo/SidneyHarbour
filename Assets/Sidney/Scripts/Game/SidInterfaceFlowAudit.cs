@@ -92,7 +92,7 @@ namespace SidneyHarbor.Game
                 SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Menu && Surface("Main menu"), "online lobby returns to title");
                 SidNet.ShowLobby(); Find("Close").onClick.Invoke();
                 Check(Game.Mode == SidGame.GameMode.Menu && !SidWindows.HasOpen, "classic lobby cross restores title mode");
-                SidOnline.ShowLobby(); Find("Host on this network").onClick.Invoke();
+                SidOnline.ShowLobby(); Find("Local network").onClick.Invoke(); Find("Host on this network").onClick.Invoke();
                 yield return new WaitForSecondsRealtime(4);
                 Check(Game.Started && Game.Mode == SidGame.GameMode.Play && !Surface("Main menu"), "game begins without menu remnants");
                 Check(SidOnline.InSession && !SidWindows.HasOpen, "hosting from title enters town without leaving session or retaining lobby");
