@@ -1,0 +1,39 @@
+﻿{
+    "updatedUtc":  "2026-10-30T17:02:53.0885556Z",
+    "protocol":  "SidneyOnline/10",
+    "runtime":  "C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\Builds\\Windows\\SidneyHarbor_Data\\Managed\\Assembly-CSharp.dll",
+    "backup":  "C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\LocalToolData\\HouseEntry\\WindowsBackup-DedicatedSeating-20261030-100252\\Assembly-CSharp.dll",
+    "previousSha256":  "BF65AF2FFFFA94977E393A69219B259B462D252CD6EA4D7B939C815C4F3287DB",
+    "testedSha256":  "D8B9AD02CB1B64B989244A7BEBDB745695EDAA2DEC6685534D072A5E010585FD",
+    "installedSha256":  "D8B9AD02CB1B64B989244A7BEBDB745695EDAA2DEC6685534D072A5E010585FD",
+    "verified":  true,
+    "testRun":  {
+                    "value":  "C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\LocalToolData\\HouseSecurity\\run-20261030-095340",
+                    "PSPath":  "C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\LocalToolData\\HouseSecurity\\latest.txt",
+                    "PSParentPath":  "C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\LocalToolData\\HouseSecurity",
+                    "PSChildName":  "latest.txt",
+                    "PSDrive":  {
+                                    "CurrentLocation":  "Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour",
+                                    "Name":  "C",
+                                    "Provider":  "Microsoft.PowerShell.Core\\FileSystem",
+                                    "Root":  "C:\\",
+                                    "Description":  "OS",
+                                    "MaximumSize":  null,
+                                    "Credential":  "System.Management.Automation.PSCredential",
+                                    "DisplayRoot":  null
+                                },
+                    "PSProvider":  {
+                                       "ImplementingType":  "Microsoft.PowerShell.Commands.FileSystemProvider",
+                                       "HelpFile":  "System.Management.Automation.dll-Help.xml",
+                                       "Name":  "FileSystem",
+                                       "PSSnapIn":  "Microsoft.PowerShell.Core",
+                                       "ModuleName":  "Microsoft.PowerShell.Core",
+                                       "Module":  null,
+                                       "Description":  "",
+                                       "Capabilities":  52,
+                                       "Home":  "C:\\Users\\Isabella Torres",
+                                       "Drives":  "C"
+                                   },
+                    "ReadCount":  1
+                }
+}

@@ -27,7 +27,7 @@ namespace SidneyHarbor.EditorTools
                     foreach (bool friend in new[] { false, true })
                     {
                         bool entry = access == SidHouseAccess.Public || access == SidHouseAccess.Friends && friend || access == SidHouseAccess.Selected && visitor == "chosen";
-                        bool permission = action == SidHouseAction.Enter || action == SidHouseAction.Decorate && p.decorate
+                        bool permission = action == SidHouseAction.Enter || action == SidHouseAction.Sit || action == SidHouseAction.Decorate && p.decorate
                             || action == SidHouseAction.Chores && p.chores || action == SidHouseAction.Closet && p.closet || action == SidHouseAction.Other && p.other;
                         Check(p.Allows("owner", visitor, friend, action) == (entry && permission), access + " " + mask + " " + visitor + " friend=" + friend + " " + action);
                     }
@@ -40,7 +40,8 @@ namespace SidneyHarbor.EditorTools
             if (legacy.security == null) legacy.security = new SidHousePolicy();
             legacy.security.Normalize();
             Check(legacy.security.access == SidHouseAccess.Public && !legacy.security.decorate && !legacy.security.chores
-                && !legacy.security.closet && !legacy.security.other, "Legacy house migrates without granting visitor actions");
+                && !legacy.security.closet && !legacy.security.other, "Legacy house keeps restricted visitor actions disabled");
+            Check(legacy.security.Allows("owner", "visitor", false, SidHouseAction.Sit), "Legacy public house includes seating without enabling Other");
             var invalid = new SidHousePolicy { access = (SidHouseAccess)99, allowed = null }; invalid.Normalize();
             Check(invalid.access == SidHouseAccess.Private && invalid.allowed.Count == 0, "Unknown policy fails closed");
             Check(!invalid.Allows("owner", "", true, SidHouseAction.Enter), "Missing identity denied");
