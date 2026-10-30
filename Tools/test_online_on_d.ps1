@@ -41,7 +41,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
         '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
-    $p = Start-Process -FilePath $Exe -ArgumentList $argList -PassThru
+    $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p
 }

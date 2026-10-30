@@ -1,0 +1,30 @@
+PASS joined a session (Direct, client 1)
+PASS our own day waits in the save while we visit (day 1)
+PASS saw the host open its pause menu
+PASS the town's clock ran on while the host was paused (+7.9 min)
+PASS online menu keeps simulation running and blocks local gameplay input
+PASS online settings keeps simulation running and blocks gameplay input
+PASS controls over online menu keeps simulation running
+PASS closing controls returns to running online menu
+PASS scaled time and physics advance during online pause
+PASS town clock advances during online pause
+PASS other player's movement remains visible during online pause
+PASS menu does not drive or teleport local player
+PASS resume returns to ongoing session with gameplay controls
+PASS the morning came while our pause menu was open
+PASS a new morning, once (day 6, 7:00 am)
+PASS the host's late night reached us (1:50 am)
+PASS a window is open
+PASS taken out of the window and sent to bed at 2 am
+PASS the morning came
+PASS woke up on day 7 (day 7)
+PASS the night ended exactly once (1)
+PASS it is morning (8:00 am)
+PASS up and playing again
+PASS back home: our own day 1 again (day 1)
+PASS solo pause still freezes simulation and clock
+PASS solo resume restores gameplay
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

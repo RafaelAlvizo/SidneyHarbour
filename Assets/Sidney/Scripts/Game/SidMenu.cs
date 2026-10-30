@@ -249,7 +249,8 @@ namespace SidneyHarbor.Game
             Ensure();
             if (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play || I.pause) return;
             SidGame.I.SetMode(SidGame.GameMode.Paused);
-            Time.timeScale = 0;
+            // Online this is a local input/menu state: physics, avatars and the host's simulation must keep running.
+            Time.timeScale = SidOnline.InSession ? 1 : 0;
             bool profile = SidAccount.SignedIn && !SidAccount.Automated;
             var body = SidUI.Modal("Paused", out var root, 640, profile ? 812 : 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;

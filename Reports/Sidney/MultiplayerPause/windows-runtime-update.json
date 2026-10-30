@@ -1,0 +1,6 @@
+{
+  "testedRuntime": "LocalToolData\\HouseEntry\\Player\\SidneyHarbor_Data\\Managed\\Assembly-CSharp.dll",
+  "windowsRuntime": "Builds\\Windows\\SidneyHarbor_Data\\Managed\\Assembly-CSharp.dll",
+  "backup": "LocalToolData\\HouseEntry\\WindowsBackup-MultiplayerPause-20261030-121650\\Assembly-CSharp.dll",
+  "sha256": "070de5af0f9eb36562d6b07cfdc8d75b570a705fd7dff589d14c6bf41870d7f9"
+}
