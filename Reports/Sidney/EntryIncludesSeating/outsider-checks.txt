@@ -1,0 +1,492 @@
+PASS Session and server identity ready
+PASS Housing follows the online town
+PASS A lot is chosen on every visit
+PASS Claim finished
+PASS Lot claim sent (P8)
+PASS Claim finished
+PASS Lot claim sent (R_-10640_-12600)
+PASS House built and saved
+PASS Own house registered
+PASS Authority permission matrix: 2560 owner/friend/selected/stranger decisions across all access modes and action toggles
+PASS All three home destinations ready
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Policy synchronized Public
+PASS Independent permission toggles
+PASS All homes public for reciprocal visits
+PASS Reciprocal tour completed by host
+PASS Reciprocal tour completed by visitor
+PASS Selected home's exterior door exists local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Selected door transition completes local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Actual E door reaches requested interior local:4f248914bcfa4e08a322138e9fbddf4c/P8; current=local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS outsider enters selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Selected home remains authorized local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk through actual room doorway to (0.00, 0.03, 0.74) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Door threshold retains visit and current home local:4f248914bcfa4e08a322138e9fbddf4c/P8 local=(0.00, 0.03, 0.74)
+PASS Walk through actual room doorway to (0.00, 0.03, 1.54) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk into kitchen/bedroom without expulsion local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk through actual room doorway to (0.00, 0.03, -0.06) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk through actual room doorway to (3.20, 0.03, 0.80) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Door threshold retains visit and current home local:4f248914bcfa4e08a322138e9fbddf4c/P8 local=(3.20, 0.03, 0.80)
+PASS Walk through actual room doorway to (3.20, 0.03, 1.60) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk into kitchen/bedroom without expulsion local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Walk through actual room doorway to (3.20, 0.03, 0.00) in local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Existing house seating is available local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair_sage / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair_sage / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_armchair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_armchair / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / existing / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Living room
+PASS Clear approach to furn_chair / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Living room / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Living room
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Living room / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Living room / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Kitchen
+PASS Clear approach to furn_chair / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Kitchen / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Kitchen
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Kitchen / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Kitchen / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Bedroom
+PASS Clear approach to furn_chair / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Bedroom / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Bedroom
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Bedroom / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Bedroom / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Occupancy excludes outside/above this house local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Action answered in selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Decorate uses selected homeowner's setting local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Action answered in selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Chores uses selected homeowner's setting local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Action answered in selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Closet uses selected homeowner's setting local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Action answered in selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Other uses selected homeowner's setting local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Exit selected home local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Return to selected home's street local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Selected home's exterior door exists local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Selected door transition completes local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Actual E door reaches requested interior local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528; current=local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS outsider enters selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Selected home remains authorized local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk through actual room doorway to (0.00, 0.03, 0.74) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Door threshold retains visit and current home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528 local=(0.00, 0.03, 0.74)
+PASS Walk through actual room doorway to (0.00, 0.03, 1.54) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk into kitchen/bedroom without expulsion local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk through actual room doorway to (0.00, 0.03, -0.06) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk through actual room doorway to (3.20, 0.03, 0.80) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Door threshold retains visit and current home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528 local=(3.20, 0.03, 0.80)
+PASS Walk through actual room doorway to (3.20, 0.03, 1.60) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk into kitchen/bedroom without expulsion local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Walk through actual room doorway to (3.20, 0.03, 0.00) in local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Existing house seating is available local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair_sage / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair_sage / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_armchair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_armchair / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair / existing / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Living room
+PASS Clear approach to furn_chair / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair / Living room / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Living room
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Living room / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Living room / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Kitchen
+PASS Clear approach to furn_chair / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair / Kitchen / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Kitchen
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Kitchen / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Kitchen / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Bedroom
+PASS Clear approach to furn_chair / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair / Bedroom / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Bedroom
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Bedroom / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_sofa / Bedroom / local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Occupancy excludes outside/above this house local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Action answered in selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Decorate uses selected homeowner's setting local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Action answered in selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Chores uses selected homeowner's setting local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Action answered in selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Closet uses selected homeowner's setting local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Action answered in selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Other uses selected homeowner's setting local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Exit selected home local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Return to selected home's street local:bc1e04ff147747398ad13612506db5a5/R_-13000_-9528
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS outsider enters selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected home remains authorized local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk through actual room doorway to (0.00, 0.03, 0.74) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Door threshold retains visit and current home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600 local=(0.00, 0.03, 0.74)
+PASS Walk through actual room doorway to (0.00, 0.03, 1.54) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk into kitchen/bedroom without expulsion local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk through actual room doorway to (0.00, 0.03, -0.06) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk through actual room doorway to (3.20, 0.03, 0.80) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Door threshold retains visit and current home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600 local=(3.20, 0.03, 0.80)
+PASS Walk through actual room doorway to (3.20, 0.03, 1.60) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk into kitchen/bedroom without expulsion local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Walk through actual room doorway to (3.20, 0.03, 0.00) in local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Existing house seating is available local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair_sage / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair_sage / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_armchair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_armchair / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_chair / existing
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / existing / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership existing
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Living room
+PASS Clear approach to furn_chair / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Living room / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Living room
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Living room / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Living room
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Living room / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Living room
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Kitchen
+PASS Clear approach to furn_chair / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Kitchen / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Kitchen
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Kitchen / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Kitchen
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Kitchen / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Kitchen
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_chair in Bedroom
+PASS Clear approach to furn_chair / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_chair / Bedroom / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Seating fixture furn_sofa in Bedroom
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Bedroom / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Clear approach to furn_sofa / Bedroom
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=False) furn_sofa / Bedroom / local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Seating retains selected house membership Bedroom
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Occupancy excludes outside/above this house local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Action answered in selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Decorate uses selected homeowner's setting local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Action answered in selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Chores uses selected homeowner's setting local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Action answered in selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Closet uses selected homeowner's setting local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Action answered in selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Other uses selected homeowner's setting local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Exit selected home local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Return to selected home's street local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Reciprocal tour completed by outsider
+PASS Policy synchronized Public
+PASS Independent permission toggles
+PASS Owner exits in Public
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Owner enters own home in Public
+PASS Policy synchronized Friends
+PASS Independent permission toggles
+PASS Owner exits in Friends
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Owner enters own home in Friends
+PASS Policy synchronized Selected
+PASS Independent permission toggles
+PASS Owner exits in Selected
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Owner enters own home in Selected
+PASS Policy synchronized Private
+PASS Independent permission toggles
+PASS Owner exits in Private
+PASS Selected home's exterior door exists local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Selected door transition completes local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Actual E door reaches requested interior local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600; current=local:a939c9ade797442fb4e1ae9218a58461/R_-10640_-12600
+PASS Owner enters own home in Private
+PASS All owners retain access under every privacy setting
+PASS Phase public
+PASS Owner's front door stands on its lot
+PASS Owner's front door enters owner's house
+PASS Guest room exits normally
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision False (The owner hasn't allowed this visit or action.)
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Closet reply
+PASS Closet server decision False (The owner hasn't allowed this visit or action.)
+PASS Other reply
+PASS Other server decision False (The owner hasn't allowed this visit or action.)
+PASS Visitor E exits with all visitor permissions disabled
+PASS Exit clears authoritative interior membership
+PASS Phase private
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase friends
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase selected
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase removed
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase all
+PASS Enter reply
+PASS Enter server decision True
+PASS Non-owner settings prompt hidden
+PASS Decorate reply
+PASS Decorate server decision True
+PASS Chores reply
+PASS Chores server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Other reply
+PASS Other server decision True
+PASS Clear approach to furn_chair_sage / before Other is disabled
+PASS Seat authorization answered
+PASS E seating follows entry access (Other=True) furn_chair_sage / before Other is disabled / local:4f248914bcfa4e08a322138e9fbddf4c/P8
+PASS Seating retains selected house membership before Other is disabled
+PASS Seated pose is published to other players
+PASS Standing restores normal movement
+PASS Visitor stays seated for policy change
+PASS Phase seating-other-off
+PASS Disabling Other does not interrupt an admitted visitor's seating
+PASS Other reply
+PASS Other server decision False (The owner hasn't allowed this visit or action.)
+PASS Reseating authorization answered
+PASS Admitted visitor can sit again while Other is disabled
+PASS Phase chores-off
+PASS Chores reply
+PASS Chores server decision False (The owner hasn't allowed this visit or action.)
+PASS Decorate reply
+PASS Decorate server decision True
+PASS Closet reply
+PASS Closet server decision True
+PASS Other reply
+PASS Other server decision True
+PASS Phase evicted
+PASS Private mode evicts visitor
+PASS Evicted onto the street safely
+PASS Revoking entry also ends sitting
+PASS Phase edit
+PASS Enter reply
+PASS Enter server decision False (The owner hasn't allowed this visit or action.)
+PASS Phase invalid-edit
+PASS Phase edit-revoked
+PASS Host left gracefully
+PASS All remote houses removed after session
