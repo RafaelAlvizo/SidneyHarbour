@@ -1,0 +1,46 @@
+PASS Session and server identity ready
+PASS Housing follows the online town
+PASS A lot is chosen on every visit
+PASS Claim finished
+PASS Lot claim sent (P8)
+PASS House built and saved
+PASS Own house registered
+PASS Authority permission matrix: 3072 owner/friend/selected/stranger decisions across all access modes and action toggles
+PASS Privacy, allowed visitor and independent toggles survive process restart
+PASS Owner F prompt appears only near the inside door
+PASS House panel blocks gameplay (1024, 768)
+PASS All house buttons fit inside card (1024, 768)
+PASS House panel blocks gameplay (1280, 720)
+PASS All house buttons fit inside card (1280, 720)
+PASS House panel blocks gameplay (1920, 1080)
+PASS All house buttons fit inside card (1920, 1080)
+PASS Closing security restores gameplay
+PASS E exit remains available beside F settings
+PASS Owner uses the real E exit interaction
+PASS Owner door transition returns to street
+PASS Solo home restored after online play
+PASS Solo exit in Public
+PASS Solo entry transition in Public
+PASS Solo owner retains own interior in Public
+PASS Solo entry preserves privacy Public
+PASS Solo owner has a clear seating approach
+PASS Solo owner sits without permission in Public
+PASS Solo exit in Friends
+PASS Solo entry transition in Friends
+PASS Solo owner retains own interior in Friends
+PASS Solo entry preserves privacy Friends
+PASS Solo owner has a clear seating approach
+PASS Solo owner sits without permission in Friends
+PASS Solo exit in Selected
+PASS Solo entry transition in Selected
+PASS Solo owner retains own interior in Selected
+PASS Solo entry preserves privacy Selected
+PASS Solo owner has a clear seating approach
+PASS Solo owner sits without permission in Selected
+PASS Solo exit in Private
+PASS Solo entry transition in Private
+PASS Solo owner retains own interior in Private
+PASS Solo entry preserves privacy Private
+PASS Solo owner has a clear seating approach
+PASS Solo owner sits without permission in Private
+PASS Falling below the loaded room still rescues the player
