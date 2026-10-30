@@ -29,7 +29,7 @@ if not exist "%~dp0Tools\global.ps1" (
 REM ANSI colour. The rest of the file is plain ASCII so any PC can read it.
 set "ESC="
 for /F "delims=" %%A in ('powershell -NoProfile -Command "[char]27"') do set "ESC=%%A"
-mode con: cols=100 lines=52 >nul 2>&1
+mode con: cols=100 lines=56 >nul 2>&1
 
 :main
 cls
@@ -109,6 +109,10 @@ echo          Packages the files on disk now, including uncommitted work.
 echo          Does not pull or switch branch. Deletes PlayerDataCache first,
 echo          then writes only this folder's Builds\Windows.
 echo.
+echo %ESC%[96m    B%ESC%[0m   Build a branch
+echo          Pick a branch, build it into this folder's Builds\Windows, then open it.
+echo          Switching branch stops if you have uncommitted files. Nothing is uploaded.
+echo.
 echo %ESC%[96m    5%ESC%[0m   Play local build
 echo          Starts Builds\Windows\SidneyHarbor.exe from this folder.
 echo          Does not pull, build, or search for someone else's copy.
@@ -132,9 +136,11 @@ echo %ESC%[96m    0%ESC%[0m   Exit
 echo          Close this window. The local build stays in Builds\Windows.
 echo.
 echo %ESC%[90m  A rebuild watches SidneyHarbor_Data. The exe date can stay old.
-echo   Press a number. You do not need Enter.%ESC%[0m
+echo   Press a number or B. You do not need Enter.%ESC%[0m
 echo.
-choice /c 1234567890 /n /m "  Number: "
+choice /c 1234567890B /n /m "  Number or B: "
+if errorlevel 255 goto leave
+if errorlevel 11 goto manBranch
 if errorlevel 10 goto leave
 if errorlevel 9 goto main
 if errorlevel 8 goto manNote
@@ -177,6 +183,10 @@ goto manual
 
 :manBuild
 call :run BuildLocal
+goto manual
+
+:manBranch
+call :run BuildBranch
 goto manual
 
 :manPlay

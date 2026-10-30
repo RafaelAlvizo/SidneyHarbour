@@ -3,7 +3,7 @@
 # rebase, clean, commit, or push. Windows builds stay in this clone's Builds\Windows.
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Automatic', 'Status', 'CloseUnity', 'Update', 'BuildLocal', 'Play', 'OpenUnity', 'Paths', 'Note')]
+    [ValidateSet('Automatic', 'Status', 'CloseUnity', 'Update', 'BuildLocal', 'BuildBranch', 'Play', 'OpenUnity', 'Paths', 'Note')]
     [string]$Action,
 
     [switch]$Confirm
@@ -600,6 +600,20 @@ function Invoke-BuildLocal {
         Write-Host '  Building the project as it sits on disk. Git will not be modified.'
     }
 
+    return [int](Invoke-TrackedPlayerBuild -Git $git -UnityPath $unity.Path -NextStep 'Manual option 5 plays this exe. It was not copied anywhere.')
+}
+
+function Invoke-TrackedPlayerBuild {
+    param(
+        $Git,
+        [string]$UnityPath,
+        [string]$NextStep
+    )
+    $dest = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor.exe'
+    if (-not (Test-UnderProject $dest)) {
+        Write-Host '  Refusing to build: the output path is outside this project.' -ForegroundColor Red
+        return 1
+    }
     $runner = Join-Path $PSScriptRoot 'run_unity_on_d.ps1'
     if (-not (Test-Path -LiteralPath $runner)) {
         Write-Host '  Tools\run_unity_on_d.ps1 is missing, so Global cannot build.' -ForegroundColor Red
@@ -609,7 +623,7 @@ function Invoke-BuildLocal {
     Write-Host ''
     if (-not (Clear-PlayerDataCache)) { return 1 }
     Write-Host '  Unity runs hidden. A full player build often takes several minutes.'
-    Write-Host '  This window stays here until Unity exits.'
+    Write-Host '  The next line is the build phase. It is not a percent of time remaining.'
     Write-Host '  Unity may rewrite Reports\Sidney\player-build.txt. Global will not revert it.'
     $log = Join-Path $ProjectRoot 'LocalToolData\Global\player.log'
     $started = Get-Date
@@ -617,7 +631,7 @@ function Invoke-BuildLocal {
         -Method 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly' `
         -LowMemory -ForceFullPlayer `
         -LogDir 'LocalToolData/Global' -LogName 'player.log' `
-        -UnityPath $unity.Path | Out-Host
+        -UnityPath $UnityPath -ShowProgress | Out-Host
     if ($null -eq $LASTEXITCODE) { $code = 1 } else { $code = [int]$LASTEXITCODE }
 
     $reportPath = Join-Path $ProjectRoot 'Reports\Sidney\player-build.txt'
@@ -642,7 +656,7 @@ function Invoke-BuildLocal {
         return 1
     }
 
-    Write-BuildStamp $git
+    Write-BuildStamp $Git
     Write-Host ''
     Write-Host '  Local build is ready.' -ForegroundColor Green
     Write-Host "  $dest"
@@ -650,7 +664,7 @@ function Invoke-BuildLocal {
     if ((Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Run script only build' -Quiet)) {
         Write-Host '  Unity still reported a scripts-only player. The packed town may be the previous one.' -ForegroundColor Yellow
     }
-    Write-Host "  $(Get-BuildIgnoreText $git)" -ForegroundColor Green
+    Write-Host "  $(Get-BuildIgnoreText $Git)" -ForegroundColor Green
     $after = Get-GitSnapshot
     if ($after.IsRepo -and $after.Dirty) {
         Write-Host ''
@@ -658,8 +672,139 @@ function Invoke-BuildLocal {
         Show-FileList $after.Files
         Write-Host '  If the next Update stops, commit or set those files aside yourself.'
     }
-    Write-Host '  Manual option 5 plays this exe. It was not copied anywhere.'
+    if ($NextStep) { Write-Host "  $NextStep" }
     return 0
+}
+
+function Get-BranchNames {
+    $names = New-Object System.Collections.Generic.List[string]
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
+    function Add-BranchName([string]$Name) {
+        if ([string]::IsNullOrWhiteSpace($Name)) { return }
+        $Name = $Name.Trim()
+        if ($Name -eq 'HEAD' -or $Name -eq 'origin/HEAD') { return }
+        if ($Name.StartsWith('origin/')) { $Name = $Name.Substring(7) }
+        if ($seen.Add($Name)) { [void]$names.Add($Name) }
+    }
+    $local = Invoke-GitRead -GitArgs @('branch', '--format=%(refname:short)')
+    if ($local.Ok) { foreach ($line in $local.Lines) { Add-BranchName $line } }
+    $remote = Invoke-GitRead -GitArgs @('branch', '-r', '--format=%(refname:short)')
+    if ($remote.Ok) { foreach ($line in $remote.Lines) { Add-BranchName $line } }
+    $names.Sort([StringComparer]::OrdinalIgnoreCase)
+    return @($names)
+}
+
+function Test-LocalBuildMatches($Git) {
+    if (-not $Git.IsRepo -or $Git.Dirty -or -not $Git.Commit) { return $false }
+    $info = Join-Path $ProjectRoot 'Builds\Windows\build-info.txt'
+    $exe = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor.exe'
+    $data = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor_Data'
+    if (-not (Test-Path -LiteralPath $info) -or -not (Test-Path -LiteralPath $exe) -or -not (Test-Path -LiteralPath $data)) { return $false }
+    $stamp = @{}
+    Get-Content -LiteralPath $info | ForEach-Object {
+        $pair = $_.Split('=', 2)
+        if ($pair.Length -eq 2) { $stamp[$pair[0]] = $pair[1] }
+    }
+    return ($stamp['branch'] -eq $Git.Branch -and $stamp['commit'] -eq $Git.Commit -and $stamp['dirty'] -eq '0')
+}
+
+function Invoke-BuildBranch {
+    Write-Head 'BUILD A BRANCH'
+    Write-Host '  Pick a branch. Global builds it into this folder''s Builds\Windows, then opens it.'
+    Write-Host '  That replaces the previous local exe on this PC. Nothing is uploaded.'
+    Write-Host '  Enter builds the files you have now, including uncommitted work.'
+    Write-Host '  Choosing another branch stops if those files are still uncommitted.'
+    $unity = Resolve-UnityEditor
+    Show-UnityChoice $unity
+    if (-not $unity.Found) {
+        Show-UnityMissingHelp $unity
+        return 1
+    }
+    $lock = Get-EditorLockState
+    if ($lock.Blocking) {
+        Show-UnityOpenHelp $lock
+        return 1
+    }
+    $git = Get-GitSnapshot
+    if (-not $git.GitInstalled -or -not $git.IsRepo) {
+        Write-Trouble @('This folder is not a git working tree, so there is no branch list.', 'Manual option 4 can still build the project that is here.')
+        return 1
+    }
+
+    Write-Host ''
+    Write-Host '  Fetching branch names...'
+    $fetch = Invoke-GitRead -GitArgs @('fetch', 'origin', '--prune')
+    if (-not $fetch.Ok) {
+        Write-Host '  Fetch failed. Showing branches already on this PC.' -ForegroundColor Yellow
+    }
+    $names = @(Get-BranchNames)
+    if ($names.Count -eq 0) {
+        Write-Trouble @('Git did not return any branch names.')
+        return 1
+    }
+    Write-Host ''
+    Write-Host "  You are on: $($git.Branch)  $($git.Commit)"
+    if ($git.Dirty) {
+        Write-Host "  Uncommitted files: $($git.Files.Count). Enter keeps them. Another branch will stop."
+    } else {
+        Write-Host '  Working tree is clean.'
+    }
+    Write-Host ''
+    Write-Host '  [Enter]  Build this working tree (no branch switch)'
+    for ($i = 0; $i -lt $names.Count; $i++) {
+        $mark = if ($names[$i] -eq $git.Branch) { '  (current)' } else { '' }
+        Write-Host ("  {0,2}) {1}{2}" -f ($i + 1), $names[$i], $mark)
+    }
+    Write-Host ''
+    $choice = Read-Host '  Branch number, or Enter for this working tree'
+    $wantCurrent = $false
+    if ([string]::IsNullOrWhiteSpace($choice)) {
+        $wantCurrent = $true
+        $target = $git.Branch
+    } else {
+        $n = 0
+        if (-not [int]::TryParse($choice.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt $names.Count) {
+            Write-Trouble @('That was not a number from the list. Nothing was switched or built.')
+            return 1
+        }
+        $target = $names[$n - 1]
+        $wantCurrent = ($target -eq $git.Branch)
+    }
+
+    if (-not $wantCurrent) {
+        if ($git.Dirty) {
+            Show-DirtyHelp $git
+            Write-Host '  Enter at this list builds this working tree without switching.'
+            return 1
+        }
+        Write-Host "  Checking out $target..."
+        $checkout = Invoke-GitRead -GitArgs @('checkout', $target)
+        $checkout.Lines | ForEach-Object { Write-Host "  $_" }
+        if (-not $checkout.Ok) {
+            Write-Trouble @('Checkout stopped. Global did not stash, reset, or merge.')
+            return 1
+        }
+        Write-Host "  Fast-forwarding $target from origin..."
+        $pull = Invoke-GitRead -GitArgs @('pull', '--ff-only', 'origin', $target)
+        $pull.Lines | ForEach-Object { Write-Host "  $_" }
+        if (-not $pull.Ok) {
+            Write-Host '  Could not fast-forward. Global did not merge. Building the commit already on this PC.' -ForegroundColor Yellow
+        }
+        $git = Get-GitSnapshot
+    }
+
+    if (Test-LocalBuildMatches $git) {
+        Write-Host "  This PC already has a local build of $($git.Branch) at $($git.Commit)." -ForegroundColor Green
+        Write-Host '  Opening that exe. Delete Builds\Windows\build-info.txt and run B again to rebuild.'
+        return [int](Start-LocalGame)
+    }
+    if ($wantCurrent) {
+        Write-Host "  Building the files on disk now ($($git.Branch)). No branch switch."
+    }
+
+    $code = [int](Invoke-TrackedPlayerBuild -Git $git -UnityPath $unity.Path -NextStep 'Opening this local build.')
+    if ($code -ne 0) { return $code }
+    return [int](Start-LocalGame)
 }
 
 function Start-LocalGame {
@@ -675,7 +820,7 @@ function Start-LocalGame {
         Write-Trouble @(
             'There is no local Windows build yet.',
             "Expected: $exe",
-            'Run Automatic, or Manual option 3 (update) or 4 (this working tree).',
+            'Run Automatic, or Manual option 3 (update), 4 (this working tree), or B (a branch).',
             'Global does not search other folders or another person''s build.'
         )
         return 1
@@ -844,6 +989,7 @@ try {
         'CloseUnity' { $code = Invoke-CloseUnity }
         'Update'     { $code = Invoke-UpdateAction }
         'BuildLocal' { $code = Invoke-BuildLocal }
+        'BuildBranch'{ $code = Invoke-BuildBranch }
         'Play'       { $code = Start-LocalGame }
         'OpenUnity'  { $code = Invoke-OpenUnity }
         'Paths'      { Show-Paths }

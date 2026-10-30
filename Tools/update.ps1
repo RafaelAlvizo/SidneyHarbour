@@ -105,9 +105,11 @@ $runnerArgs = @(
     '-Method', 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly',
     '-LowMemory',
     '-LogDir', 'LocalToolData/Update', '-LogName', 'player.log',
-    '-UnityPath', $UnityPath
+    '-UnityPath', $UnityPath,
+    '-ShowProgress'
 )
 if ($FullPlayer) { $runnerArgs += '-ForceFullPlayer' }
+Write-Host 'The next line is the build phase. It is not a percent of time remaining.'
 & powershell.exe @runnerArgs
 $code = $LASTEXITCODE
 $report = Join-Path $projectRoot 'Reports\Sidney\player-build.txt'

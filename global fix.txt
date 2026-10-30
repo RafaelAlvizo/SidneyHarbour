@@ -38,7 +38,8 @@ Fix the path like this:
      to change the shared default.
   3. Edit Global.cmd or Tools\global.ps1 only if the menu or the lookup itself
      is broken on this machine (wrong search order, a bug, a missing file).
-     Keep the numbered menu. Keep Automatic and Manual.
+     Keep the numbered menu, including manual key B (build a chosen branch
+     into this clone's Builds\Windows, then open it). Keep Automatic and Manual.
      Do not hardcode this computer's drive letter into those shared files.
 
 Leave the new build local:

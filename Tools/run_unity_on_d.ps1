@@ -7,9 +7,78 @@ param(
     [switch]$ForceFullPlayer,
     [string]$LogDir = 'Reports/Sidney/TexturedHero',
     [string]$UnityPath = '',
-    [string[]]$ExtraArgs = @()
+    [string[]]$ExtraArgs = @(),
+    [switch]$ShowProgress
 )
 $ErrorActionPreference = 'Stop'
+
+function Get-UnityLogTail {
+    param([string]$Path, [int]$MaxLines = 40)
+    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    $stream = $null
+    try {
+        $stream = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
+        $take = [Math]::Min([int64]$stream.Length, 65536)
+        if ($take -le 0) { return @() }
+        [void]$stream.Seek(-$take, 'End')
+        $buf = New-Object byte[] $take
+        [void]$stream.Read($buf, 0, $take)
+        $text = [System.Text.Encoding]::UTF8.GetString($buf)
+        return @($text -split "`r?`n" | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Last $MaxLines)
+    } catch {
+        return @()
+    } finally {
+        if ($null -ne $stream) { $stream.Dispose() }
+    }
+}
+
+function Get-BuildPhase {
+    param([string[]]$Lines, [int]$Current = 1)
+    $phase = [Math]::Max(1, $Current)
+    $text = ($Lines -join "`n")
+    if ($text -match '(?i)Asset Database|Start importing|Importing|Refreshing native') { $phase = [Math]::Max($phase, 2) }
+    if ($text -match '(?i)script compilation|Compilation pipeline|MonoManager|Scripts have compiler') { $phase = [Math]::Max($phase, 3) }
+    if ($text -match '(?i)BuildPlayer|Building Player|build player') { $phase = [Math]::Max($phase, 4) }
+    if ($text -match '(?i)Building scene|Write data|SerializedFile|player build:') { $phase = [Math]::Max($phase, 5) }
+    if ($phase -gt 5) { $phase = 5 }
+    return $phase
+}
+
+function Wait-UnityWithProgress {
+    param($Process, [string]$LogPath)
+    $labels = @(
+        'Starting Unity',
+        'Importing assets',
+        'Compiling scripts',
+        'Building the player',
+        'Writing the game'
+    )
+    $spin = @('|', '/', '-', '\')
+    $tick = 0
+    $phase = 1
+    $width = 96
+    $started = Get-Date
+    while (-not $Process.HasExited) {
+        $lines = @(Get-UnityLogTail -Path $LogPath)
+        $phase = Get-BuildPhase -Lines $lines -Current $phase
+        $last = 'waiting for the Unity log'
+        if ($lines.Count -gt 0) {
+            $last = ([string]$lines[-1] -replace '\s+', ' ').Trim()
+        }
+        $bar = ('#' * $phase) + ('-' * (5 - $phase))
+        $elapsed = (Get-Date) - $started
+        $clock = '{0:00}:{1:00}' -f [int][Math]::Floor($elapsed.TotalMinutes), $elapsed.Seconds
+        $text = '  {0} {1} [{2}] {3} | {4}' -f $spin[$tick % 4], $clock, $bar, $labels[$phase - 1], $last
+        if ($text.Length -gt $width) { $text = $text.Substring(0, $width) }
+        Write-Host ("`r" + $text.PadRight($width)) -NoNewline
+        $tick++
+        Start-Sleep -Milliseconds 500
+    }
+    $Process.WaitForExit()
+    Write-Host ''
+}
+
+if ($MyInvocation.InvocationName -ne '.') {
 $projectRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 $taskCache = Join-Path $projectRoot 'LocalToolData'
 foreach ($folder in @('Temp','LocalAppData','AppData','PackageCache','Logs','Crashes','DotNet','NuGet')) {
@@ -42,6 +111,11 @@ $unity = (Resolve-Path -LiteralPath $UnityPath).Path
 $process = Start-Process -FilePath $unity -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
 # Wait for the editor itself; Unity's long-lived licensing helper can outlive
 # a successful batch build and must not keep this wrapper waiting forever.
-$process.WaitForExit()
+if ($ShowProgress) {
+    Wait-UnityWithProgress -Process $process -LogPath $logPath
+} else {
+    $process.WaitForExit()
+}
 Write-Output "Unity exit: $($process.ExitCode); log: $logPath"
 exit $process.ExitCode
+}

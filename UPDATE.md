@@ -11,9 +11,9 @@ Clone this project. Unity **6000.6.4f1** is expected at `../Toolchain/UnityPorta
 1. Double-click **Global.cmd**.
 2. If Unity has this project open, choose **Manual**, then **Close Unity**. Unsaved editor work is lost.
 3. **Automatic** fast-forwards `SidneyHarbourMain` when your files are committed or set aside, rebuilds `Builds\Windows\SidneyHarbor.exe` in this folder when the game is behind, then opens that local exe. A build often takes several minutes.
-4. **Manual** does one step at a time: status, close Unity, update, build this working tree, or play.
+4. **Manual** does one step at a time: status, close Unity, update, build this working tree, or play. **B** builds a branch you pick into this folder's `Builds\Windows`, then opens that local exe.
 
-**Branch.cmd** is still there when you want to build a chosen branch instead of `SidneyHarbourMain`.
+**Branch.cmd** still does that branch build on its own, if you prefer it to the menu.
 
 ## What stays on each machine
 
