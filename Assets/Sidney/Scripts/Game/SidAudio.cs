@@ -10,6 +10,10 @@ namespace SidneyHarbor.Game
         public static SidAudio I;
         AudioSource musicA, musicB, sfx, ui, steps;
         readonly Dictionary<string, AudioSource> amb = new Dictionary<string, AudioSource>();
+        // Ambience fades describe the world (near the sea, indoors, raining...), independently
+        // of the player's volume.  Keeping that level separate lets a settings change rescale
+        // an already-playing loop immediately, even while the world tick is paused.
+        readonly Dictionary<string, float> ambienceLevels = new Dictionary<string, float>();
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
         public string forcedTrack;   // menu / minigame override
@@ -36,7 +40,7 @@ namespace SidneyHarbor.Game
             I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false); I.steps = I.Src(false);
             foreach (var n in new[] { "amb_sea", "amb_birds", "amb_night", "amb_rain", "amb_town", "amb_wind" })
             {
-                var s = n == "amb_rain" ? I.RainSrc() : I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s;
+                var s = n == "amb_rain" ? I.RainSrc() : I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s; I.ambienceLevels[n] = 0;
             }
         }
         AudioSource Src(bool loop) { var s = gameObject.AddComponent<AudioSource>(); s.loop = loop; s.playOnAwake = false; s.spatialBlend = 0; return s; }
@@ -55,8 +59,7 @@ namespace SidneyHarbor.Game
         {
             if (!I) return;
             var c = Clip(name); if (!c) return;
-            var s = SidSave.Settings;
-            (isUi ? I.ui : I.sfx).PlayOneShot(c, vol * s.sfx);
+            (isUi ? I.ui : I.sfx).PlayOneShot(c, vol);
         }
         /// <summary>A footstep: one of four variations for the surface, with a little pitch wobble.</summary>
         public static void Step(string surface, float vol = 0.3f)
@@ -64,12 +67,37 @@ namespace SidneyHarbor.Game
             if (!I) return;
             var c = Clip(surface + "_" + Random.Range(0, 4)) ?? Clip(surface); if (!c) return;
             I.steps.pitch = Random.Range(0.92f, 1.08f);
-            I.steps.PlayOneShot(c, vol * Random.Range(0.85f, 1f) * SidSave.Settings.sfx);
+            I.steps.PlayOneShot(c, vol * Random.Range(0.85f, 1f));
         }
         public static void PlayAt(string name, Vector3 pos, float vol = 1)
         {
             if (!I) return; var c = Clip(name); if (!c) return;
-            AudioSource.PlayClipAtPoint(c, pos, vol * SidSave.Settings.sfx);
+            var go = new GameObject("One shot " + name); go.transform.position = pos;
+            var source = go.AddComponent<AudioSource>(); source.clip = c; source.spatialBlend = 1; source.volume = SidSave.Settings.sfx * vol;
+            var oneShot = go.AddComponent<SidSpatialOneShot>(); oneShot.Source = source; oneShot.Level = vol;
+            source.Play();
+        }
+
+        void Update() => ApplySettings();
+
+        /// <summary>Apply the saved category levels to every live source now.  Update also calls this so sources
+        /// continue to follow settings and the harbour-radio duck while scaled game time is stopped.</summary>
+        public static void ApplySettings()
+        {
+            if (!I) return;
+            var st = SidSave.Settings;
+            I.sfx.volume = I.ui.volume = I.steps.volume = st.sfx;
+            foreach (var pair in I.amb)
+                pair.Value.volume = I.ambienceLevels.TryGetValue(pair.Key, out var level) ? level * st.ambience : 0;
+            I.ApplyMusicVolume(st.music);
+        }
+
+        void ApplyMusicVolume(float volume)
+        {
+            var a = useA ? musicA : musicB; var b = useA ? musicB : musicA;
+            float duck = 1 - Mathf.Clamp01(RadioDuck);
+            a.volume = musicFade * volume * 0.6f * duck;
+            b.volume = (1 - musicFade) * volume * 0.6f * duck;
         }
 
         /// <summary>Called by the world (about ten times a second) with context for the mix.</summary>
@@ -102,12 +130,18 @@ namespace SidneyHarbor.Game
             string want2 = forcedTrack ?? (SidVehicle.Inside ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
             if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
-            var a = useA ? musicA : musicB; var b = useA ? musicB : musicA;
-            float duck = 1 - Mathf.Clamp01(RadioDuck);
-            a.volume = musicFade * st.music * 0.6f * duck; b.volume = (1 - musicFade) * st.music * 0.6f * duck;
+            var b = useA ? musicB : musicA;
+            ApplyMusicVolume(st.music);
             if (musicFade >= 1 && b.isPlaying) b.Stop();
         }
-        void Set(string n, float v) { if (amb.TryGetValue(n, out var s) && s.clip) s.volume = Mathf.MoveTowards(s.volume, v, tickDt * 0.5f); }
+        void Set(string n, float v)
+        {
+            if (!amb.TryGetValue(n, out var s) || !s.clip) return;
+            float level = ambienceLevels.TryGetValue(n, out var current) ? current : 0;
+            level = Mathf.MoveTowards(level, v, tickDt * 0.5f);
+            ambienceLevels[n] = level;
+            s.volume = level * SidSave.Settings.ambience;
+        }
         void Crossfade(string track)
         {
             currentTrack = track;
@@ -117,6 +151,18 @@ namespace SidneyHarbor.Game
             s.clip = c; s.loop = false; s.Play();
             musicFade = 0;
             nextTrackAt = Time.time + c.length + 20f;   // a little silence between pieces
+        }
+    }
+
+    /// <summary>A spatial effect whose live output follows the Effects slider, including while gameplay is paused.</summary>
+    internal sealed class SidSpatialOneShot : MonoBehaviour
+    {
+        internal AudioSource Source;
+        internal float Level;
+        void Update()
+        {
+            if (!Source || !Source.isPlaying) { Destroy(gameObject); return; }
+            Source.volume = Level * SidSave.Settings.sfx;
         }
     }
 }

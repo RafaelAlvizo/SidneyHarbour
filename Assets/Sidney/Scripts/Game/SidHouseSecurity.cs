@@ -193,6 +193,7 @@ namespace SidneyHarbor.Game
             if (authorized > 0) return false;
             home = home ?? SidHomes.Current;
             if (home == null || !SidOnline.InSession) return false;
+            if (action == SidHouseAction.Sit && IsOwner(home)) return false;
             if (IsOwner(home) && string.IsNullOrEmpty(home.sharedId)) return false;
             if (string.IsNullOrEmpty(home.sharedId) || !SidNetPlayer.Local || Get(home.sharedId) == null)
             { SidHUD.I?.Toast("This house is still connecting. Please try again.", SidUI.Coral); return true; }
@@ -227,7 +228,7 @@ namespace SidneyHarbor.Game
             }
             if (ctx == null) return false;
             // Sitting is included in the right to visit; other furniture actions keep their own permissions.
-            var action = t.kind == SidKind.Seat ? SidHouseAction.Enter
+            var action = t.kind == SidKind.Seat ? SidHouseAction.Sit
                 : t.kind == SidKind.Wardrobe ? SidHouseAction.Closet : t.kind == SidKind.Sink ? SidHouseAction.Chores
                 : t.kind == SidKind.Decorate ? SidHouseAction.Decorate : SidHouseAction.Other;
             return Gate(action, () => SidGame.I.Interact(t), ctx);

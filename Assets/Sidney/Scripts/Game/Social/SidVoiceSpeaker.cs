@@ -96,6 +96,12 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (placed && !owner) { Destroy(gameObject); return; }
+            RefreshVolume();
+        }
+
+        void RefreshVolume()
+        {
+            if (placed && !owner) { target = 0; return; }
             float g;
             if (placed)
             {
@@ -106,6 +112,13 @@ namespace SidneyHarbor.Game
             }
             else g = SidSave.Settings.voice;
             target = g;
+        }
+
+        /// <summary>Refresh every active remote voice and the settings loopback in the slider callback itself.</summary>
+        public static void ApplySettings()
+        {
+            for (int i = All.Count - 1; i >= 0; i--)
+                if (All[i]) All[i].RefreshVolume();
         }
 
         /// <summary>A packet arrived (main thread).  Late or repeated ones are dropped; after a pause the buffer starts

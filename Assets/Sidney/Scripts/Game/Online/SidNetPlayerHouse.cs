@@ -282,15 +282,16 @@ namespace SidneyHarbor.Game
         {
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
-            if (h == null || action > (byte)SidHouseAction.Other || !Allowed(h, this, (SidHouseAction)action))
+            if (h == null || action > (byte)SidHouseAction.Sit || !Allowed(h, this, (SidHouseAction)action))
             { Reply(request, false, "The owner hasn't allowed this visit or action."); return; }
             var ctx = SidHouseSession.Context(id);
             bool enter = action == (byte)SidHouseAction.Enter;
             bool inside = ctx != null && ctx.ContainsInterior(transform.position) && HouseInside == id;
-            // Recheck visit permission for seating without granting entry to an unadmitted player indoors.
-            bool near = enter ? inside || Near(transform.position, SidHouseSession.DoorPosition(id), 6) : inside;
+            // Entry uses the exterior door. Sitting uses the already-admitted interior membership,
+            // and never acquires membership or changes the entry grace period.
+            bool near = enter ? Near(transform.position, SidHouseSession.DoorPosition(id), 6) : inside;
             if (!near) { Reply(request, false, enter ? "Move closer to the front door." : "You must be inside this house."); return; }
-            if (enter && !inside) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
+            if (enter) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
             Reply(request, true, "");
         }
 

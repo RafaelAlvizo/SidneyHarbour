@@ -37,7 +37,7 @@ namespace SidneyHarbor.Game
         /// <summary>Our passenger seat while Riding.</summary>
         public int RideSeat { get; private set; }
         public SidInteractable PassengerDoor => passengerDoor;
-        float speed, steer, wheelSpin, bump, hornAt, idleLook, squash;
+        float speed, steer, wheelSpin, bump, hornAt, idleLook, squash, engineLevel;
         int enteredFrame = -10;
         Transform[] visuals; Vector3[] visualScale;
         Transform[] seatAnchors;
@@ -416,7 +416,8 @@ namespace SidneyHarbor.Game
             if (engine && engine.clip)
             {
                 float target = driven ? 0.25f + Mathf.Abs(speed) / maxSpeed * 0.35f : 0;
-                engine.volume = Mathf.MoveTowards(engine.volume, target * SidSave.Settings.sfx, dt);
+                engineLevel = Mathf.MoveTowards(engineLevel, target, dt);
+                engine.volume = engineLevel * SidSave.Settings.sfx;
                 engine.pitch = 0.8f + Mathf.Abs(speed) / maxSpeed * 0.9f;
             }
         }
