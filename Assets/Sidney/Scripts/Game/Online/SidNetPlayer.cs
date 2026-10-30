@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
     /// positions through NetworkTransform. The owner publishes what it is doing (Pose).
     /// Everyone else's copy wears an avatar from the wardrobe catalog (Alex by default) and replays that pose.
     /// Cars, seats and driving permissions are in SidNetPlayerCar.cs; chat, voice and account ids in SidNetPlayerSocial.cs;
-    /// sleeping through the night together in SidNetPlayerSleep.cs.</summary>
+    /// the town's shared clock in SidNetPlayerClock.cs; sleeping through the night together in SidNetPlayerSleep.cs.</summary>
     [RequireComponent(typeof(NetworkObject), typeof(NetworkTransform))]
     public partial class SidNetPlayer : NetworkBehaviour
     {
@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
             public uint flags;
             public bool Has(uint f) => (flags & f) != 0;
         }
-        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512;
+        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024;
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<FixedString64Bytes> model = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
@@ -134,6 +134,7 @@ namespace SidneyHarbor.Game
             PublishCar(active);
             PublishMotion(active);
             PublishBed(active);
+            if (active) RemindBedtime();
             PublishHouse();
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
@@ -141,11 +142,11 @@ namespace SidneyHarbor.Game
             bool gesture = an && an.isActiveAndEnabled && (an.GetCurrentAnimatorStateInfo(0).IsTag("Gesture") || (an.IsInTransition(0) && an.GetNextAnimatorStateInfo(0).IsTag("Gesture")));
             if (gesture && !wasGesture) GestureRpc((byte)an.GetInteger(ActNumId));
             wasGesture = gesture;
-            // the host's clock and weather are everyone's, and so is the morning once everyone is asleep
+            // the host's weather is everyone's (the clock is the town clock), and so is the morning once enough are in bed
             if (IsServer)
             {
                 clockTimer -= Time.unscaledDeltaTime;
-                if (clockTimer <= 0) SendClock();
+                if (clockTimer <= 0) SendWeather();
                 CheckBeds();
             }
         }
@@ -164,27 +165,28 @@ namespace SidneyHarbor.Game
             if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
             if (pl.InInterior) f |= Interior;
             if (pl.Tumbling) f |= Tumbled;
+            if (SidMenu.PauseOpen) f |= Paused;
             return new Pose { anim = Q(an ? an.GetFloat(SpeedId) : 0), rate = Q(an ? an.speed : 1), seatTop = pl.SeatedOn ? pl.SeatedOn.seatTop : 0, flags = f };
         }
         static float Q(float v) => Mathf.Round(v * 50f) / 50f;     // 2 cm/s steps: no resend for float noise
 
-        /// <summary>Host: send the clock and weather to the visitors now (also every few seconds).</summary>
-        public void SendClock()
+        /// <summary>Host: send the weather to the visitors now (also every few seconds).  The day and time travel on the
+        /// town clock (SidNetPlayerClock.cs).</summary>
+        public void SendWeather()
         {
             if (!IsServer || !IsOwner || SidSave.State == null) return;
             clockTimer = 3f;
             var s = SidSave.State;
             byte choice = 0; float rain = 0, cloud = 0, over = 0;
             if (SidWeather.I) SidWeather.I.NetState(out choice, out rain, out cloud, out over);
-            ClockRpc(s.day, s.minutes, (byte)s.weather, SidWeather.I != null, choice, rain, cloud, over);
+            WeatherRpc((byte)s.weather, SidWeather.I != null, choice, rain, cloud, over);
         }
 
         [Rpc(SendTo.NotServer)]
-        void ClockRpc(int day, float minutes, byte weather, bool hasWeather, byte choice, float rain, float cloud, float over)
+        void WeatherRpc(byte weather, bool hasWeather, byte choice, float rain, float cloud, float over)
         {
             if (!SidGame.I || !SidGame.I.Started || SidSave.State == null) return;      // our own save is still loading
-            var s = SidSave.State;
-            s.day = day; if (Mathf.Abs(minutes - s.minutes) > 2) s.minutes = minutes; s.weather = weather;
+            SidSave.State.weather = weather;
             if (hasWeather && SidWeather.I) SidWeather.I.SetRemote(choice, rain, cloud, over);
         }
 

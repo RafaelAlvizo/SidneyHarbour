@@ -9,6 +9,10 @@ $owned = [System.Collections.Generic.List[System.Diagnostics.Process]]::new()
 function Start-Copy([string]$Role, [string]$SaveRole, [bool]$HostSession) {
     $save = Join-Path $run ('save-' + $SaveRole)
     New-Item -ItemType Directory -Force -Path $save | Out-Null
+    $settings = Join-Path $save 'sidney_settings.json'
+    if (-not (Test-Path -LiteralPath $settings)) {
+        Set-Content -LiteralPath $settings -Encoding ascii -Value '{"quality":0,"fps":30,"voiceOn":false}'
+    }
     $argsList = @('-force-d3d11','-screen-fullscreen','0','-screen-width','1024','-screen-height','768',
         '-sidneySaveDir',('"'+$save+'"'),'-sidneyHouseAudit',$Role,'-sidneyHouseAuditOut',('"'+$run+'"'),
         '-sidneyOnlineName',@{host='Owner';visitor='Visitor';outsider='Other visitor';rejoin='Visitor';restart='Owner'}[$Role],
@@ -40,10 +44,10 @@ try {
     }
     $visitorCopy = Start-Copy 'visitor' 'visitor' $false
     $otherCopy = Start-Copy 'outsider' 'outsider' $false
-    Wait-Signal 'ready-rejoin' 360
+    Wait-Signal 'ready-rejoin' 900
     if (-not $visitorCopy.WaitForExit(20000)) { throw 'Visitor did not finish.' }
     $rejoinCopy = Start-Copy 'rejoin' 'visitor' $false
-    Wait-Signal 'host-done' 180
+    Wait-Signal 'host-done' 240
     foreach ($p in @($hostCopy,$otherCopy,$rejoinCopy)) {
         if (-not $p.WaitForExit(45000)) { throw ('Copy did not finish: ' + $p.Id) }
         if ($p.ExitCode -ne 0) { throw ('Copy failed: ' + $p.Id) }

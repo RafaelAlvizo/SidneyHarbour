@@ -1,0 +1,18 @@
+PASS game starts
+PASS visible harbour is swimming water
+PASS city has no swimming water
+PASS falling into designated water activates swimming
+PASS water entry settles onto the surface instead of hovering
+PASS free swimming remains on the water surface
+PASS releasing movement does not drift into a ledge
+PASS swimming respects town limit (1.00, 0.00, 0.00)
+PASS swimming respects town limit (0.00, 0.00, 1.00)
+PASS swimming respects town limit (0.00, 0.00, -1.00)
+PASS pushing into a ledge never climbs automatically
+PASS Space climbs onto clear dry ledge
+PASS Space cannot climb into a blocked standing capsule
+PASS under-city position recovers onto land without swimming
+PASS submerged invalid position recovers before swimming activates
+PASS outside save position recovers inside city limit
+PASS interiors below the map remain usable
+RESULT PASS failures=0 errors=0

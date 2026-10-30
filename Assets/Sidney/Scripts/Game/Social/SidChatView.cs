@@ -36,6 +36,9 @@ namespace SidneyHarbor.Game
             I.feed.At(Vector2.zero, new Vector2(34, 124), new Vector2(700, 330));
         }
 
+        /// <summary>Online in bed (SidGame.WaitInBed): the feed goes over the dark screen too.</summary>
+        public static void ToFront() { Ensure(); if (I) I.transform.SetAsLastSibling(); }
+
         public static void OpenInput()
         {
             Ensure();
@@ -52,7 +55,7 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             var g = SidGame.I;
-            bool play = g && g.Started && (g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Phone);
+            bool play = g && g.Started && (g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Phone || g.InBed);
             bool showFeed = play && !box;
             if (feed.gameObject.activeSelf != showFeed) feed.gameObject.SetActive(showFeed);
             if (dirty) { dirty = false; BuildFeed(); if (box) BuildList(); }

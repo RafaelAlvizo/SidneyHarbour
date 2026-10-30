@@ -1,0 +1,13 @@
+PASS Session and server identity ready
+PASS Housing follows the online town
+PASS A lot is chosen on every visit
+PASS Claim finished
+PASS Lot claim sent (P8)
+PASS Claim finished
+PASS Lot claim sent (R_-10640_-12600)
+PASS House built and saved
+PASS Own house registered
+PASS All three home destinations ready
+PASS Selected home's exterior door exists local:14978f39ac954a4db5d6f96ca6e77604/R_-10640_-12600
+PASS Selected door transition completes local:14978f39ac954a4db5d6f96ca6e77604/R_-10640_-12600
+FAIL Actual E door reaches requested interior local:14978f39ac954a4db5d6f96ca6e77604/R_-10640_-12600; current=
