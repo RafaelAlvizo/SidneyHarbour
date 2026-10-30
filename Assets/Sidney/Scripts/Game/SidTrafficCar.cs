@@ -72,7 +72,7 @@ namespace SidneyHarbor.Game
             wheels = w.ToArray();
             engine = gameObject.AddComponent<AudioSource>();
             engine.clip = SidAudio.Clip("car_engine"); engine.loop = true; engine.spatialBlend = 1; engine.rolloffMode = AudioRolloffMode.Linear;
-            engine.minDistance = 3; engine.maxDistance = 28; engine.volume = 0.22f; engine.dopplerLevel = 0;
+            engine.minDistance = 3; engine.maxDistance = 28; engine.volume = 0.22f * SidSave.Settings.sfx; engine.dopplerLevel = 0;
             if (engine.clip) { engine.time = (float)rng.NextDouble() * engine.clip.length; engine.Play(); }
             Lamps(bc.center, bc.size);
             BuildEdge(from, to, t);
@@ -341,6 +341,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!net) return;
+            if (engine) engine.volume = 0.22f * SidSave.Settings.sfx;
             float dt = Time.deltaTime;
             if (tootAt > 0 && Time.time > tootAt) { tootAt = -1; SidAudio.PlayAt("car_horn", transform.position, 0.45f); }
             if (Parked)

@@ -119,6 +119,8 @@ namespace SidneyHarbor.Game
             QualitySettings.pixelLightCount = s.quality == 0 ? 2 : 4;
             QualitySettings.skinWeights = s.quality == 0 ? SkinWeights.TwoBones : SkinWeights.FourBones;
             AudioListener.volume = 1;
+            SidAudio.ApplySettings();
+            SidVoiceSpeaker.ApplySettings();
             if (SidCamera.I) SidCamera.I.firstPerson = s.firstPerson;
         }
 

@@ -81,7 +81,7 @@ namespace SidneyHarbor.Game
             var mark = SidUI.Panel(track.transform, SidUI.Ink, null, "Threshold"); mark.sprite = null;
             ((RectTransform)mark.transform).Place(new Vector2(0, -0.3f), new Vector2(0, 1.3f), new Vector2(-2, 0), new Vector2(2, 0));
             var gate = SidUI.Label(b, "", 20, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleLeft, "Gate state"); gate.rectTransform.Size(0, 34);
-            SidSettingsUI.Slider(b, "Other players' voices", s.voice, v => s.voice = v, 300, null, 56);
+            SidSettingsUI.Slider(b, "Other players' voices", s.voice, v => { s.voice = v; SidVoiceSpeaker.ApplySettings(); }, 300, null, 56);
             Text rangeCaption = null;
             SidSettingsUI.Slider(b, RangeText(s.voiceRange), Mathf.InverseLerp(SidVoice.MinRange, SidVoice.MaxRange, s.voiceRange), v =>
             {
