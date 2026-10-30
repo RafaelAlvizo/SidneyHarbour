@@ -164,6 +164,7 @@ namespace SidneyHarbor.Game
             yield return Set(SidHouseAccess.Selected, selected: true); yield return Step("selected");
             yield return Set(SidHouseAccess.Selected); yield return Step("removed");
             yield return Set(SidHouseAccess.Public, true, true, true, true); yield return Step("all");
+            yield return Set(SidHouseAccess.Public, true, true, true, false); yield return Step("seating-other-off");
             yield return Set(SidHouseAccess.Public, true, false, true, true); yield return Step("chores-off");
             yield return Set(SidHouseAccess.Private); yield return Step("evicted");
             yield return Set(SidHouseAccess.Selected, true, false, true, false, true); yield return Step("edit");
@@ -183,7 +184,7 @@ namespace SidneyHarbor.Game
         IEnumerator Visitor()
         {
             yield return Tour();
-            foreach (var step in new[] { "public", "private", "friends", "selected", "removed", "all", "chores-off", "evicted", "edit", "invalid-edit", "edit-revoked" })
+            foreach (var step in new[] { "public", "private", "friends", "selected", "removed", "all", "seating-other-off", "chores-off", "evicted", "edit", "invalid-edit", "edit-revoked" })
             {
                 yield return Wait(() => Signalled("step-" + step), "Phase " + step, 120);
                 yield return new WaitForSecondsRealtime(.4f);
@@ -192,6 +193,19 @@ namespace SidneyHarbor.Game
                 {
                     yield return Wait(() => SidHomes.Current == null || !SidHomes.Current.guest, "Private mode evicts visitor");
                     Check(!SidPlayer.I.InInterior, "Evicted onto the street safely");
+                    Check(!SidPlayer.I.IsSeated, "Revoking entry also ends sitting");
+                }
+                else if (step == "seating-other-off")
+                {
+                    Check(SidPlayer.I.IsSeated && SidHomes.Current?.sharedId == HostHome.Id,
+                        "Disabling Other does not interrupt an admitted visitor's seating");
+                    yield return Ask(SidHouseAction.Other, false);
+                    SidPlayer.I.Stand();
+                    var seat = SidHouseSession.Context(HostHome.Id).furnitureRoot.GetComponentsInChildren<SidInteractable>()
+                        .Where(s => s.kind == SidKind.Seat && s.seat).ElementAt(visitor ? 0 : 1);
+                    SidGame.I.Interact(seat);
+                    yield return Wait(() => !SidHouseSecurity.Busy, "Reseating authorization answered");
+                    Check(SidPlayer.I.SeatedOn == seat, "Admitted visitor can sit again while Other is disabled");
                 }
                 else if (step == "chores-off")
                 {
@@ -243,6 +257,12 @@ namespace SidneyHarbor.Game
                             yield return new WaitForSecondsRealtime(1);
                             Check(string.IsNullOrEmpty(SidNetPlayer.Local.HouseInside), "Exit clears authoritative interior membership");
                         }
+                        if (step == "selected")
+                        {
+                            var home = SidHouseSession.Context(HostHome.Id);
+                            var seat = home.furnitureRoot.GetComponentsInChildren<SidInteractable>().First(s => s.kind == SidKind.Seat && s.seat);
+                            yield return TrySeat(HostHome, home, seat, true, "selected visitor with Other disabled");
+                        }
                         if (step == "edit" && visitor)
                         {
                             yield return Edit(true, false);
@@ -251,6 +271,15 @@ namespace SidneyHarbor.Game
                             SidDecor.I.Paint(SidHome.WallPaints[3], true); SidDecor.I.End(false);
                             yield return Wait(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, "Actual decorating transaction completed");
                             Check(HostHome.house.wallTint == SidHome.WallPaints[3], "Decorating UI paint accepted by host");
+                        }
+                        if (step == "all")
+                        {
+                            var home = SidHouseSession.Context(HostHome.Id);
+                            var seat = home.furnitureRoot.GetComponentsInChildren<SidInteractable>()
+                                .Where(s => s.kind == SidKind.Seat && s.seat).ElementAt(visitor ? 0 : 1);
+                            yield return TrySeat(HostHome, home, seat, true, "before Other is disabled");
+                            SidGame.I.Interact(seat);
+                            yield return Wait(() => !SidHouseSecurity.Busy && SidPlayer.I.SeatedOn == seat, "Visitor stays seated for policy change");
                         }
                     }
                     if (step != "all" && step != "edit") Outside();
@@ -352,7 +381,7 @@ namespace SidneyHarbor.Game
                 if (SidHomes.Current != home) { Application.Quit(1); yield break; }
                 yield return WalkInside(home, from);
             }
-            bool allowed = shared.client == SidNetPlayer.Local.OwnerClientId || shared.house.security.other;
+            bool allowed = true; // Every actor in this tour has already been admitted, independently of Other.
             var existing = home.furnitureRoot.GetComponentsInChildren<SidInteractable>()
                 .Where(s => s.kind == SidKind.Seat && s.seat).ToArray();
             Check(existing.Length > 0, "Existing house seating is available " + shared.Id);
@@ -409,7 +438,7 @@ namespace SidneyHarbor.Game
             SidGame.I.Interact(seat);
             yield return Wait(() => !SidHouseSecurity.Busy, "Seat authorization answered", 12);
             yield return new WaitForSecondsRealtime(.2f);
-            Check((SidPlayer.I.SeatedOn == seat) == allowed, "E seating respects Other permission=" + allowed + " " + furniture?.item + " / " + area + " / " + shared.Id);
+            Check((SidPlayer.I.SeatedOn == seat) == allowed, "E seating follows entry access (Other=" + shared.house.security.other + ") " + furniture?.item + " / " + area + " / " + shared.Id);
             Check(SidHomes.Current == home && SidNetPlayer.Local.HouseInside == shared.Id, "Seating retains selected house membership " + area);
             if (SidPlayer.I.IsSeated)
             {

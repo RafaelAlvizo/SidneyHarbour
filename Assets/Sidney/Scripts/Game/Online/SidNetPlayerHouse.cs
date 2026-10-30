@@ -286,10 +286,11 @@ namespace SidneyHarbor.Game
             { Reply(request, false, "The owner hasn't allowed this visit or action."); return; }
             var ctx = SidHouseSession.Context(id);
             bool enter = action == (byte)SidHouseAction.Enter;
-            bool near = enter ? Near(transform.position, SidHouseSession.DoorPosition(id), 6)
-                : ctx != null && ctx.ContainsInterior(transform.position) && HouseInside == id;
+            bool inside = ctx != null && ctx.ContainsInterior(transform.position) && HouseInside == id;
+            // Recheck visit permission for seating without granting entry to an unadmitted player indoors.
+            bool near = enter ? inside || Near(transform.position, SidHouseSession.DoorPosition(id), 6) : inside;
             if (!near) { Reply(request, false, enter ? "Move closer to the front door." : "You must be inside this house."); return; }
-            if (enter) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
+            if (enter && !inside) { houseInside.Value = new FixedString128Bytes(id); enterUntil = Time.unscaledTime + 3; }
             Reply(request, true, "");
         }
 

@@ -226,7 +226,9 @@ namespace SidneyHarbor.Game
                 VisitDoor(plot); return true;
             }
             if (ctx == null) return false;
-            var action = t.kind == SidKind.Wardrobe ? SidHouseAction.Closet : t.kind == SidKind.Sink ? SidHouseAction.Chores
+            // Sitting is included in the right to visit; other furniture actions keep their own permissions.
+            var action = t.kind == SidKind.Seat ? SidHouseAction.Enter
+                : t.kind == SidKind.Wardrobe ? SidHouseAction.Closet : t.kind == SidKind.Sink ? SidHouseAction.Chores
                 : t.kind == SidKind.Decorate ? SidHouseAction.Decorate : SidHouseAction.Other;
             return Gate(action, () => SidGame.I.Interact(t), ctx);
         }
