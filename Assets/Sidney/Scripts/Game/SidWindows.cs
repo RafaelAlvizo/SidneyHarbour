@@ -60,7 +60,8 @@ namespace SidneyHarbor.Game
 
         static SidGame.GameMode ReturnTo(SidGame.GameMode mode) =>
             mode == SidGame.GameMode.Paused || mode == SidGame.GameMode.Menu || mode == SidGame.GameMode.Decorate
-            || mode == SidGame.GameMode.Phone || mode == SidGame.GameMode.Minigame ? mode : SidGame.GameMode.Play;
+            || mode == SidGame.GameMode.Phone || mode == SidGame.GameMode.Minigame
+            || (mode == SidGame.GameMode.Cutscene && SidGame.I && SidGame.I.InBed) ? mode : SidGame.GameMode.Play;     // (the chat, online in bed)
 
         /// <summary>Is any window open?</summary>
         public static bool HasOpen => stack.Count > 0;
@@ -78,6 +79,7 @@ namespace SidneyHarbor.Game
             if (m == SidGame.GameMode.Phone && !SidPhone.IsOpen) m = SidGame.GameMode.Play;
             if (m == SidGame.GameMode.Minigame && !SidMini.Active) m = SidGame.GameMode.Play;
             if (m == SidGame.GameMode.Decorate && !SidHome.I) m = SidGame.GameMode.Play;
+            if (m == SidGame.GameMode.Cutscene && !(SidGame.I && SidGame.I.InBed)) m = SidGame.GameMode.Play;
             if (SidGame.I) SidGame.I.SetMode(m);
         }
         static void Dismiss((GameObject root, Action close) e)

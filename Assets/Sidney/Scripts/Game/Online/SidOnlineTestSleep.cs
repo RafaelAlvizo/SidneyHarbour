@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     /// the night ends once at least one player is in bed and everyone not in the pause menu is too, or more than half of
     /// the town is; at 2 am at the latest; exactly once, and for everyone together.
     /// sleep: sleepguest goes to bed and gets up again while the host is up (no morning), sleephost goes to bed while
-    /// the visitor is up (1 of 2: no morning), then the visitor goes to bed too: morning for both.
+    /// the visitor is up (1 of 2: no morning) and chats from bed, then the visitor goes to bed too: morning for both.
     /// sleep3: sleephost goes to bed (1 of 3: no morning), then sleepstay (2 of 3): morning for all three, and sleepthird,
     /// who stayed up, starts the new day where it stands.
     /// night: the town clock runs on through the host's pause menu; nighthost goes to bed while nightguest's pause menu is
@@ -17,6 +17,7 @@ namespace SidneyHarbor.Game
     public partial class SidOnlineTest
     {
         int mornings, startDay;
+        const string BedChat = "good night from bed";
 
         void CountMornings(int day) { mornings++; Event("morning of day " + day + " at " + SidSave.State.Clock); }
 
@@ -68,6 +69,14 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(3);
             Check(s.minutes > clock, "the clock keeps running while we wait in bed");
             Check(SidGame.I.InBed && NightGoesOn, "still night while someone is up");
+            // the chat works from bed: its box opens over the dark, Esc closes it (not the bed), and what we say goes out
+            SidChat.Open();
+            yield return null; yield return null;
+            Check(SidChatView.InputOpen && SidGame.I.InBed, "the chat box opens while we wait in bed");
+            SidWindows.Escape();
+            Check(!SidChatView.InputOpen && SidGame.I.InBed && SidGame.I.Mode == SidGame.GameMode.Cutscene, "Esc closes the chat box and we stay in bed");
+            SidChat.Send(BedChat);
+            yield return Until(() => SidChat.Lines.Any(l => l.kind == SidChat.Kind.Me && l.text == BedChat), 10); Check(waited, "a line sent from bed went out");
             yield return Until(() => mornings > 0, 90);
             if (expected == 2) Check(SidNetPlayer.All.Count(p => p) == 3, "the morning came with two of three in bed, the third still in town");
             yield return Woke();
@@ -89,7 +98,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidGame.I.Mode == SidGame.GameMode.Play && !SidGame.I.InBed, 10); Check(waited, "got up again, back in town");
             Check(NightGoesOn, "getting up kept the same night");
             yield return Until(() => SidNetPlayer.Host && SidNetPlayer.Host.Asleep, 60); Check(waited, "saw the host go to bed");
-            yield return new WaitForSecondsRealtime(4);
+            yield return Until(() => SidChat.Lines.Any(l => l.kind == SidChat.Kind.Player && l.text == BedChat), 20); Check(waited, "the host chatted from bed");
             Check(NightGoesOn, "the host in bed and us up: the night goes on");
             SidGame.I.TestSleep(); Event("to bed: everyone is asleep now");
             yield return Woke();
