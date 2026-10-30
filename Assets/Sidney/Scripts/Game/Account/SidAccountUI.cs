@@ -142,9 +142,10 @@ namespace SidneyHarbor.Game
             Avatar(face, 76).At(new Vector2(0, 0.5f), new Vector2(14, 1), new Vector2(76, 76));
             var name = SidUI.Label(face, SidAccount.Nametag, 28, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft, "Chip nametag");
             name.rectTransform.Place(new Vector2(0, 0.5f), Vector2.one, new Vector2(104, -2), new Vector2(-24, -10));
-            name.horizontalOverflow = HorizontalWrapMode.Overflow;
+            SidUI.OneLine(name, 440 - 104 - 24, 50 + 2 - 10 + 3);       // long nametags and large text shrink rather than leave the chip
             var sub = SidUI.Label(face, SidAccount.Offline ? "Offline · view my profile" : "View my profile", 19, SidUI.Bold, SidAccount.Offline ? SidUI.Coral : SidUI.Sea, TextAnchor.UpperLeft, "Chip hint");
             sub.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(104, 8), new Vector2(-24, -2));
+            SidUI.OneLine(sub, 440 - 104 - 24, 50 - 8 - 2 + 3);
         }
 
         /// <summary>The player's portrait disc on a title menu button.</summary>

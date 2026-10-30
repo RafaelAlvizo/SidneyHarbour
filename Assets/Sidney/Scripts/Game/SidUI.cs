@@ -154,6 +154,14 @@ namespace SidneyHarbor.Game
             t.lineSpacing = 1.08f;
             return t;
         }
+        /// <summary>Keep a label on one line inside a <paramref name="width"/> x <paramref name="height"/> box: step the font down
+        /// (to <paramref name="min"/>) until it fits, instead of wrapping out of the box at large text sizes.</summary>
+        public static Text OneLine(Text t, float width, float height, int min = 12)
+        {
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            while (t.fontSize > min && (t.preferredWidth > width || t.preferredHeight > height)) t.fontSize--;
+            return t;
+        }
         public static float TextHeight(Text text, float width)
         {
             var settings = text.GetGenerationSettings(new Vector2(Mathf.Max(1, width), 0));

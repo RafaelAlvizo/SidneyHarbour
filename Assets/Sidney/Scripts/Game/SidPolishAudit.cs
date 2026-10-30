@@ -19,12 +19,14 @@ namespace SidneyHarbor.Game
         static void Boot()
         {
             if (Environment.GetCommandLineArgs().Contains("-sidneyPolishAudit") || Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit")
-                || (SidSave.Arg("-sidneyUiCopyAudit") != null && SidSave.Arg("-sidneySaveDir") != null)) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
+                || (SidSave.Arg("-sidneyUiCopyAudit") != null && SidSave.Arg("-sidneySaveDir") != null)
+                || SidSave.Arg("-sidneyTitleAudit") != null) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
         }
         void Awake()
         {
             folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit") ? "ImportedHeroAudit" : "PolishAudit"));
             if (SidSave.Arg("-sidneyUiCopyAudit") != null) folder = Path.GetFullPath(SidSave.Arg("-sidneyUiCopyAudit"));
+            if (SidSave.Arg("-sidneyTitleAudit") != null) folder = Path.GetFullPath(SidSave.Arg("-sidneyTitleAudit"));
             Directory.CreateDirectory(folder);
             Application.logMessageReceived += OnLog;
             StartCoroutine(Run());
@@ -152,10 +154,61 @@ namespace SidneyHarbor.Game
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }
 
+        /// <summary>The title screen across window shapes and text sizes: the tagline stays on one line in its ribbon,
+        /// every button stays on screen, and the buttons still open what they open.</summary>
+        IEnumerator TitleTour()
+        {
+            Text Tagline() => SidUI.RootRT.GetComponentsInChildren<Text>().FirstOrDefault(t => t.isActiveAndEnabled && t.text.StartsWith("A cozy life"));
+            Button Find(string label) => SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.isActiveAndEnabled && b.GetComponentsInChildren<Text>().Any(t => t.text == label));
+            foreach (var layout in new[] { (w: 1600, h: 900, scale: 1f), (w: 1600, h: 900, scale: 1.4f), (w: 1280, h: 720, scale: 1.2f), (w: 1024, h: 768, scale: 1.4f),
+                (w: 1280, h: 1024, scale: 1f), (w: 1600, h: 686, scale: 1.4f), (w: 960, h: 540, scale: 0.8f) })
+            {
+                Screen.SetResolution(layout.w, layout.h, false);
+                SidSave.Settings.textScale = layout.scale; SidGame.ApplySettings();
+                yield return new WaitForSecondsRealtime(0.6f);
+                SidMenu.ShowMain();
+                string label = "title-" + layout.w + "x" + layout.h + "-text" + layout.scale.ToString("0.0");
+                yield return Capture(label, 1);
+                CheckText(label);
+                var tag = Tagline();
+                Check(tag && tag.cachedTextGenerator.lineCount == 1, label + " tagline stays on one line");
+                var ribbon = tag ? (RectTransform)tag.transform.parent : null;
+                Check(ribbon && tag.preferredWidth <= ribbon.rect.width, label + " tagline is no wider than its ribbon");
+                var buttons = SidUI.RootRT.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToArray();
+                Check(buttons.Length >= 4, label + " shows the title buttons (" + buttons.Length + ")");
+                foreach (var b in buttons)
+                {
+                    var corners = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(corners);
+                    Check(corners.All(p => p.x >= -1 && p.y >= -1 && p.x <= Screen.width + 1 && p.y <= Screen.height + 1), label + " " + b.name + " stays on screen");
+                }
+            }
+            Screen.SetResolution(1600, 900, false); SidSave.Settings.textScale = 1; SidGame.ApplySettings();
+            yield return new WaitForSecondsRealtime(0.6f);
+            SidMenu.ShowMain(); yield return null;
+            int before = Tagline() ? Tagline().fontSize : 0;
+            Find("Settings")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Shows("Comfort & accessibility"), "title Settings opens settings");
+            SidSave.Settings.textScale = 1.4f;
+            SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Tagline() && Tagline().fontSize > before && Tagline().cachedTextGenerator.lineCount == 1, "a larger text size re-lays the title on closing settings, still on one line");
+            yield return Capture("title-after-text-size", 0.6f);
+            SidSave.Settings.textScale = 1; SidGame.ApplySettings(); SidMenu.RefreshMain(); yield return null;
+            Find("New life in Sidney")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Shows("Who's moving to Sidney?"), "title New life opens the creator");
+            yield return Capture("title-new-life");
+            SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Find("Quit") && Find("Play together (online)"), "Back returns to the title with its buttons");
+            Check(errors == 0, "no Unity errors during title tour");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(3);
             if (SidSave.Arg("-sidneyUiCopyAudit") != null) { yield return UiCopyTour(); yield break; }
+            if (SidSave.Arg("-sidneyTitleAudit") != null) { yield return TitleTour(); yield break; }
             var game = SidGame.I;
             bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
             if (imported)
