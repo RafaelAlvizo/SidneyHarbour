@@ -11,7 +11,8 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 
 | Piece | What it does |
 |---|---|
-| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (Play public / Play private / same network), public matchmaking, private towns with a code, LAN hosting and joining, the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, host migration (a Relay town carries on when its host leaves), chat window. The town's kind, size and code are on the **Tab** panel (`SidTownPanel.cs`), which replaced the badge. |
+| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (Play public / Play private / same network), public matchmaking, private towns with a code, same-network hosting and joining (towns found automatically, no IP typed), the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, host migration (a Relay town carries on when its host leaves), chat window. The town's kind, size and code are on the **Tab** panel (`SidTownPanel.cs`), which replaced the badge. |
+| `Assets/Sidney/Scripts/Game/Online/SidLanBeacon.cs` | Same-network discovery: a LAN host announces its town once a second (UDP broadcast on port 7778 to every network the PC is on, plus 127.0.0.1); the lobby listens while it is open and lists the towns it hears (same protocol only) with a **Join** button. Nobody types or shares an IP address. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner predicts the local `SidPlayer`; the host validates player contact and publishes position/yaw (server-authoritative `NetworkTransform`, interpolated). The owner publishes a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerSleep.cs` | The bed half of `SidNetPlayer`. Owner-written: the day the player is in bed for (`inBedFor`, -1 while up). The host checks every connected client each frame and, once all of them are in bed for tonight, sends `MorningRpc` (next day + wake time) to everyone; each game then runs its own morning (garden growth, quests, waking beside its bed). |
@@ -132,15 +133,19 @@ Title screen → **Play together (online)**:
 * **Play private → Create a private town** → you start playing; press **Tab** to see the town's **code**
   (**Copy code** on that panel). Send the code to your friends.
 * **Play private → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
-* **Host on this network / Join by IP** → the same game over your Wi-Fi/LAN, no Unity services needed
-  (the host's address is shown on their Tab panel; UDP port 7777; allow Sidney Harbour through Windows Firewall
-  on **private** networks when Windows asks).
+* **Same network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
+  needed. Everyone else on that network sees **Join <name>'s Sidney · 1/8** appear in their Play together window
+  within a second or two and clicks it. No IP address is typed, shown or shared (the Tab panel of a same-network
+  town says friends will find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow
+  Sidney Harbour through Windows Firewall on **private** networks when Windows asks.
 * **T** = chat. **Tab** = who's here and the town code. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
-* **Classic co-op (older builds)** opens the old UDP co-op (`SidNet`), unchanged.
+* **Classic co-op (older builds)** opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
+  discovery beacon); the IP box is gone.
 
 Command-line shortcuts (also used by the tests):
 `-sidneyOnlinePublic` (Play public), `-sidneyOnlineHost` (a private town), `-sidneyOnlineJoin CODE`,
-`-sidneyOnlineHostLan [port]`, `-sidneyOnlineJoinLan IP[:port]`, `-sidneyOnlineName NAME`,
+`-sidneyOnlineHostLan [port]`, `-sidneyOnlineJoinLan IP[:port]` (tests only), `-sidneyOnlineFindLan` (join the first
+same-network town heard, as a player clicks it), `-sidneyOnlineName NAME`,
 `-sidneyOnlineListen 127.0.0.1` (LAN host reachable from this PC only), `-sidneyOnlineCapacity N` (town size, 2–16),
 `-sidneyOnlinePool NAME` (public matchmaking among copies started with the same pool only).
 To run two copies on one PC, give each its own save folder:
@@ -176,8 +181,9 @@ Authentication for Relay; the name friends see above your head is your nametag.
 
 ## Testing
 
-`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3|sleep|sleep3|homes [-Relay]` starts 2–3 copies of the built game on this PC (LAN mode
-over 127.0.0.1, or with `-Relay` through Unity Relay with a real session code), each running a scripted routine (walk, jog, emotes, sit, jump, teleport, chat; `cars` / `cars3`: the shared-car routine in
+`Tools/test_online_on_d.ps1 -Scenario basic|three|cars|cars3|sleep|sleep3|homes [-Relay | -Discover]` starts 2–3 copies of the built game on this PC (LAN mode
+over 127.0.0.1, with `-Relay` through Unity Relay with a real session code, or with `-Discover` on the LAN with the
+visitors finding the host's town through its announcements, `-sidneyOnlineFindLan`), each running a scripted routine (walk, jog, emotes, sit, jump, teleport, chat; `cars` / `cars3`: the shared-car routine in
 `SidOnlineTestCars.cs`: passengers under "Owner only", driving with passengers, the driver getting out, a selected visitor
 driving the host's car, and the permission taken back mid-drive; `sleep` / `sleep3`: `SidOnlineTestSleep.cs`: no morning while
 anyone is up, getting up again, a player leaving while the others sleep, and exactly one morning for everyone; `homes`:
@@ -200,6 +206,11 @@ private town open in the same pool the public search returned 0 towns, so Play p
 the next Play public joined it (same town, no code typed). LAN `test_online_on_d.ps1 -Scenario basic`: PASS on both
 copies. Not exercised yet: 5–8 players at once (this PC can't run that many copies), the host's own "private" refusal
 (Lobby already hides private towns from the search, so no matchmade player reached one), and separate PCs.
+
+**Oct 30, 2026 (no manual IP):** `test_online_on_d.ps1 -Scenario basic -Discover`: PASS on both copies; the visitor heard
+the host's announcement and joined it at its network address (192.168.x.x:7787) without being given one. The interface
+audit (`-sidneyInterfaceFlowAudit`, 172 checks PASS) opened Play together with a same-network town running on this PC:
+the lobby showed **Join Rafael's Sidney · 1/8** at 1024×768, 1280×720 and 1920×1080, and no IP box.
 
 ### Results (Oct 23, 2026, one PC)
 

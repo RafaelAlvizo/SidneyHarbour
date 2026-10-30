@@ -16,7 +16,10 @@ param(
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
     # through Unity Relay with a session code (needs the Unity Cloud project link) instead of LAN over 127.0.0.1
-    [switch]$Relay
+    [switch]$Relay,
+    # LAN, but the host listens on every network card and the visitors find its town the way the lobby does
+    # (SidLanBeacon announcements, -sidneyOnlineFindLan) instead of being given 127.0.0.1
+    [switch]$Discover
 )
 # Runs several copies of the built game on this machine (LAN mode over 127.0.0.1, or -Relay), each with its own save folder,
 # log and the SidOnlineTest routine, then summarises them with Tools/online_test_report.py.
@@ -25,7 +28,7 @@ $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 if (-not $Exe) { $Exe = Join-Path $root 'Builds/Windows/SidneyHarbor.exe' }
 if (-not (Test-Path -LiteralPath $Exe)) { throw "Build the player first: $Exe" }
-$out = Join-Path $root ('LocalToolData/Online/test/' + $Scenario + $(if ($Relay) { '-relay' } else { '' }) + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+$out = Join-Path $root ('LocalToolData/Online/test/' + $Scenario + $(if ($Relay) { '-relay' } elseif ($Discover) { '-discover' } else { '' }) + '-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $env:TEMP = $env:TMP = Join-Path $root 'LocalToolData/Temp'
 
@@ -55,6 +58,10 @@ if ($Relay) {
     $code = (Get-Content $codeFile -Raw).Trim()
     Write-Output "session code: $code"
     $join = @('-sidneyOnlineJoin', $code)
+} elseif ($Discover) {
+    $procs.host = Start-Copy 'host' @('-sidneyOnlineHostLan', $Port, '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
+    Start-Sleep -Seconds 20
+    $join = @('-sidneyOnlineFindLan')
 } else {
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHostLan', $Port, '-sidneyOnlineListen', '127.0.0.1', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
     Start-Sleep -Seconds 20
