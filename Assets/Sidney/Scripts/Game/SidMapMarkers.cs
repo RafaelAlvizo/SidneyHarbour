@@ -231,18 +231,16 @@ namespace SidneyHarbor.Game
         public struct Street
         {
             public string name; public bool northSouth; public float at, from, to; public float[] junctions;
-            /// <summary>Where to print the name: mid-block between junctions, at least 120 m apart.</summary>
+            /// <summary>Mid-block candidates. The atlas chooses a readable subset at its current zoom.</summary>
             public IEnumerable<Vector3> NameSpots()
             {
                 var at = this.at; var ns = northSouth;
                 Vector3 P(float along) => ns ? new Vector3(at, 0, along) : new Vector3(along, 0, at);
                 if (junctions == null || junctions.Length < 2) { yield return P((from + to) / 2); yield break; }
-                float last = float.MinValue;
                 for (int i = 1; i < junctions.Length; i++)
                 {
                     float mid = (junctions[i - 1] + junctions[i]) / 2;
-                    if (mid - last < 120) continue;
-                    last = mid; yield return P(mid);
+                    yield return P(mid);
                 }
             }
         }
