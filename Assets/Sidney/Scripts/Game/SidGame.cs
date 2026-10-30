@@ -222,6 +222,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
+            else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed
         }
 
         // ------------------------------------------------------------ interaction
@@ -356,11 +357,12 @@ namespace SidneyHarbor.Game
 
         /// <summary>Online: lie in bed (screen dark, the clock running) until the host says everyone is asleep
         /// (<see cref="MorningTogether"/>), you get up again (not after passing out), or the session ends.
-        /// SidNetPlayer publishes <see cref="InBed"/> so the host can count who is asleep.</summary>
+        /// SidNetPlayer publishes <see cref="InBed"/> so the host can count who is asleep.  The chat (T) works meanwhile:
+        /// its box is a window over the bed (SidWindows returns to this cutscene when it closes).</summary>
         IEnumerator WaitInBed(bool passedOut)
         {
             inBed = true; wakeUp = false; morningCame = false;
-            System.Func<bool> esc = () => { wakeUp = true; return true; };
+            System.Func<bool> esc = () => { if (SidWindows.HasOpen) return false; wakeUp = true; return true; };     // Esc closes the chat first
             if (!passedOut) EscapeHandlers.Add(esc);
             ShowBedCard(passedOut, out var status);
             while (!morningCame && !wakeUp && SidOnline.InSession)
@@ -372,26 +374,31 @@ namespace SidneyHarbor.Game
             EndBedWait();
         }
 
-        /// <summary>The note in the dark while you wait: who is still up, and (unless you passed out) a way out of bed.</summary>
+        /// <summary>The note in the dark while you wait: who is still up, the chat, and (unless you passed out) a way out of
+        /// bed.  It sits at the top of the screen, clear of the chat feed and box at the bottom left.</summary>
         void ShowBedCard(bool passedOut, out UnityEngine.UI.Text status)
         {
             var card = SidUI.Panel(SidUI.RootRT, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.RoundLg, "Bed card", true);
-            var r = ((RectTransform)card.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(660, passedOut ? 200 : 280));
+            var r = ((RectTransform)card.transform).At(new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(660, 280));
             r.SetAsLastSibling();                            // above the HUD's fade
+            SidChatView.ToFront();                           // and so is the chat feed
             var title = SidUI.Label(r, passedOut ? "Too tired to stay up any longer…" : "Sleeping…", 30, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -74), new Vector2(-24, -20));
             status = SidUI.Label(r, "", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperCenter);
-            status.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(24, passedOut ? 20 : 96), new Vector2(-24, -84));
+            status.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(24, 96), new Vector2(-24, -84));
+            var chat = SidUI.Button(r, "Chat · T", SidNet.OpenChat, SidUI.Style.Secondary, 24, 220, 58);
+            ((RectTransform)chat.transform).At(new Vector2(0.5f, 0), new Vector2(passedOut ? 0 : -120, 24), new Vector2(220, 58));
             if (!passedOut)
             {
-                var b = SidUI.Button(r, "Wake up", () => wakeUp = true, SidUI.Style.Secondary, 24, 260, 58);
-                ((RectTransform)b.transform).At(new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(260, 58));
+                var b = SidUI.Button(r, "Wake up", () => wakeUp = true, SidUI.Style.Secondary, 24, 220, 58);
+                ((RectTransform)b.transform).At(new Vector2(0.5f, 0), new Vector2(120, 24), new Vector2(220, 58));
             }
             bedCard = card.gameObject;
         }
 
         void EndBedWait()
         {
+            if (inBed && Mode == GameMode.Window) SidWindows.CloseAll();     // the chat box over the bed: back to the cutscene first
             inBed = false;
             if (bedCard) Destroy(bedCard);
             bedCard = null;
