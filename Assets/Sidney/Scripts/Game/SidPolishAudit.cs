@@ -296,6 +296,26 @@ namespace SidneyHarbor.Game
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }
 
+        /// <summary>-fullscreen (launch it fullscreen at less than the monitor's size): the game fills the monitor, and the
+        /// settings toggle goes windowed and back.</summary>
+        IEnumerator FullscreenCheck()
+        {
+            var d = Screen.mainWindowDisplayInfo;
+            string Now() => Screen.width + "x" + Screen.height + " " + Screen.fullScreenMode + " on a " + d.width + "x" + d.height + " display";
+            results.Add("INFO launched at " + Now());
+            yield return new WaitForSecondsRealtime(2);
+            Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "fullscreen fills the display (" + Now() + ")");
+            yield return Capture("fullscreen", 0.2f);
+            SidGame.SetFullscreen(false); yield return new WaitForSecondsRealtime(2);
+            Check(Screen.fullScreenMode == FullScreenMode.Windowed && Screen.width < d.width, "the toggle goes windowed (" + Now() + ")");
+            SidGame.SetFullscreen(true); yield return new WaitForSecondsRealtime(2);
+            Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "and back to fullscreen filling the display (" + Now() + ")");
+            Check(errors == 0, "no Unity errors during fullscreen check");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(3);
@@ -303,7 +323,7 @@ namespace SidneyHarbor.Game
             if (SidSave.Arg("-sidneyTitleAudit") != null)
             {
                 var args = Environment.GetCommandLineArgs();
-                yield return args.Contains("-motion") ? TitleMotionTour() : args.Contains("-sceneOnly") ? TitleSceneTour() : TitleTour(); yield break;
+                yield return args.Contains("-fullscreen") ? FullscreenCheck() : args.Contains("-motion") ? TitleMotionTour() : args.Contains("-sceneOnly") ? TitleSceneTour() : TitleTour(); yield break;
             }
             var game = SidGame.I;
             bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
