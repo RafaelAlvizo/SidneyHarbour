@@ -17,7 +17,8 @@ namespace SidneyHarbor.Game
         public float standingHeightOffset;
         public Transform lookTarget;
         public float lookWeight;
-        float lookBlend, speedSmoothed;
+        float lookBlend, speedSmoothed, lookAway;
+        Vector3 lookAt;
 
         /// <summary>Update 2.0, neighbours and townsfolk only (set by SidneyNpcAnimation on NPC prefabs; the player's
         /// bodies keep it off, so nothing below changes them). Their controller plants the feet with foot IK, and the
@@ -124,6 +125,15 @@ namespace SidneyHarbor.Game
             TickBlink();
             float target = lookTarget ? lookWeight : 0;
             lookBlend = Mathf.MoveTowards(lookBlend, target, Time.deltaTime * 1.5f);
+            // a target that slips behind fades the look out (and back in) from where the head last pointed, instead of
+            // snapping the head and shoulders straight in one frame
+            if (lookTarget && animator && animator.isHuman)
+            {
+                var hd = animator.GetBoneTransform(HumanBodyBones.Head);
+                bool behind = hd && Vector3.Dot((lookTarget.position - hd.position).normalized, transform.forward) < -0.1f;
+                lookAway = lookBlend <= 0.001f ? (behind ? 1 : 0) : Mathf.MoveTowards(lookAway, behind ? 1 : 0, Time.deltaTime * 3);
+                if (!behind) lookAt = lookTarget.position;
+            }
             if (eating) eatClock += Time.deltaTime;
             if (notes && notesOn && !Dancing) Notes(false);
             // the umbrella folds away while dancing or snacking, and opens again afterwards
@@ -206,7 +216,10 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ seats
         Transform seatPoint; float seatTop, seatFront = -1, seatBack = -1, seatRetry; bool groundSeat, seatKnown; int seatTries;
-        Transform hips; Vector3 rawHips, writtenHips, seatOffset; bool hipsKnown; float thigh;
+        Transform hips; Vector3 rawHips, writtenHips, seatOffset; bool hipsKnown, settleNow; float thigh;
+        /// <summary>Put the body straight onto its seat (or back on its feet) next frame instead of easing there: for a
+        /// cut, where the slide would only show as the body sinking into place.</summary>
+        public void Settle() => settleNow = true;
         // The sitting pose measured on the baked storybook bodies, in units of humanScale (Oct 2026): the hip bone rides
         // this far above the underside of the thighs, the seat of the trousers reaches this far behind it, and the calves
         // are this thick behind the knee. The old 0.1 lift left the thighs 4-5 cm inside every cushion.
@@ -267,7 +280,8 @@ namespace SidneyHarbor.Game
                 float along = Mathf.Clamp(Vector3.Dot(h - raw, fwd), -0.45f, 0.45f);
                 want = Vector3.up * (y - raw.y) + fwd * along;
             }
-            seatOffset = Vector3.MoveTowards(seatOffset, want, Time.deltaTime * 2.2f);
+            seatOffset = settleNow ? want : Vector3.MoveTowards(seatOffset, want, Time.deltaTime * 2.2f);
+            settleNow = false;
             if (seatOffset.sqrMagnitude > 1e-7f)
             {
                 var basePos = hips.parent ? hips.parent.TransformPoint(rawHips) : rawHips;
@@ -346,16 +360,11 @@ namespace SidneyHarbor.Game
                     animator.SetIKPositionWeight(AvatarIKGoal.RightHand, w * 0.9f); animator.SetIKPosition(AvatarIKGoal.RightHand, p);
                 }
             }
-            if (lookBlend <= 0.001f || !lookTarget) { animator.SetLookAtWeight(0); return; }
-            var hd = animator.GetBoneTransform(HumanBodyBones.Head);
-            var lp = lookTarget.position;
-            if (hd)
-            {
-                var to = lp - hd.position;
-                if (Vector3.Dot(to.normalized, transform.forward) < -0.1f) { animator.SetLookAtWeight(0); return; }   // don't twist backwards
-            }
-            animator.SetLookAtWeight(lookBlend, 0.25f, 0.9f, 1f, 0.6f);
-            animator.SetLookAtPosition(lp);
+            // don't twist backwards (see Update)
+            float weight = lookBlend * (1 - lookAway);
+            if (weight <= 0.001f || !lookTarget) { animator.SetLookAtWeight(0); return; }
+            animator.SetLookAtWeight(weight, 0.25f, 0.9f, 1f, 0.6f);
+            animator.SetLookAtPosition(lookAway > 0 ? lookAt : lookTarget.position);
         }
 
         // ------------------------------------------------------------ NPC foot locking

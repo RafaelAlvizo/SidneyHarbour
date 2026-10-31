@@ -24,7 +24,13 @@ namespace SidneyHarbor.Game
         // right third, clear of the menu, on any screen shape
         static readonly Vector3 TitleCamLocal = new Vector3(-3.9f, 1.35f, 4.8f), StandLocal = new Vector3(-0.35f, 0, 0.75f);
         const float TitleFov = 40, HeroX = 0.66f, HeroY = 0.47f;
-        Transform gaze; Vector3 gazeGoal, focus; bool gazeAtCamera = true; float gazeAt, walkersAt;
+        Transform gaze; Vector3 gazeGoal, focus, introFrom; bool gazeAtCamera = true, gazeSettled; float gazeAt, walkersAt, introAt = -1;
+        // where the title hero is looking, as (round, up) degrees from his facing, and how fast it is changing
+        Vector2 gazeAngles, gazeMid, gazeVel, gazeMidVel;
+        // the things he glances at besides you, as (round, up) degrees: down the promenade to the wharf, back along the
+        // wall, the sky, the flowers at his feet.  All in front of him, so the head never has to twist round to the sea.
+        static readonly Vector2[] Glances = { new Vector2(58, 6), new Vector2(42, 14), new Vector2(-52, 3), new Vector2(18, 28), new Vector2(-12, -16) };
+        int lastGlance = -1;
         PostProcessVolume dof;
         readonly List<Renderer> hidden = new List<Renderer>();
         // townsfolk keep strolling in the distance, but nobody wanders through the shot or onto the set
@@ -116,8 +122,9 @@ namespace SidneyHarbor.Game
                     waveAt = Time.unscaledTime + 1.2f;
                     focus = at + Vector3.up * 1.05f;
                 }
-                gaze.position = transform.TransformPoint(TitleCamLocal);
                 h.lookTarget = gaze;
+                Aim(transform.TransformPoint(TitleCamLocal), true);
+                h.Settle();
             }
             if (SidVehicle.Player && carSpot) SidVehicle.Player.Stage(carSpot.position, carSpot.eulerAngles.y, false);
             Tidy(true);
@@ -195,10 +202,10 @@ namespace SidneyHarbor.Game
                     h.animator.speed = 1;
                     h.CancelAction(); h.Sit(false); h.animator.Play("Locomotion", 0, 0); h.Move(0);
                     h.lookTarget = Camera.main ? Camera.main.transform : null; h.lookWeight = 0.9f;
-                    h.Do(SidCharacter.Action.Wave);
                 }
+                h.Settle();
             }
-            waveAt = Time.unscaledTime + 7f;
+            waveAt = Time.unscaledTime + 0.4f;
         }
 
         public void Hide()
@@ -215,9 +222,10 @@ namespace SidneyHarbor.Game
             var cam = SidCamera.I; if (!cam) return;
             var pos = transform.TransformPoint(TitleCamLocal);
             var back = (pos - focus).normalized;
-            cam.transform.position = pos + back * 1.6f + Vector3.up * 0.5f;
+            cam.transform.position = introFrom = pos + back * 1.6f + Vector3.up * 0.5f;
             cam.transform.rotation = Quaternion.LookRotation(Frame(cam.transform.position, focus, TitleFov, HeroX, HeroY) - cam.transform.position);
             cam.cam.fieldOfView = TitleFov;
+            introAt = Time.unscaledTime;
         }
 
         public void TitleCamera(float t)
@@ -226,6 +234,8 @@ namespace SidneyHarbor.Game
             // a slow, gentle drift so the scene breathes; the framing follows the hero's head, smoothed so a wave doesn't shake it
             var drift = new Vector3(Mathf.Sin(t * 0.13f) * 0.22f, Mathf.Sin(t * 0.21f) * 0.06f, Mathf.Sin(t * 0.09f) * 0.15f);
             var pos = transform.TransformPoint(TitleCamLocal) + transform.rotation * drift;
+            // the glide in eases away from rest instead of jumping straight to full speed
+            if (introAt >= 0) pos = Vector3.Lerp(introFrom, pos, Mathf.SmoothStep(0, 1, (Time.unscaledTime - introAt) / 2.2f));
             var head = shown && shown.animator && shown.animator.isHuman ? shown.animator.GetBoneTransform(HumanBodyBones.Head) : null;
             if (head) focus = Vector3.Lerp(focus, head.position, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 1.5f));
             cam.Shot(pos, Frame(pos, focus, TitleFov, HeroX, HeroY), TitleFov);
@@ -253,6 +263,8 @@ namespace SidneyHarbor.Game
 
         /// <summary>The display copy on stage right now (tests).</summary>
         public SidCharacter Shown => shown;
+        /// <summary>The title hero is looking at you rather than off at the harbour (tests).</summary>
+        public bool GazeAtCamera => gazeAtCamera;
         /// <summary>The wall the title hero sits on, from the seat marker (tests).</summary>
         public float WallTop => wallTop;
         public float WallFront => wallFront;
@@ -260,21 +272,68 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!shown) return;
-            if (!title) { if (Time.unscaledTime > waveAt) { shown.Do(SidCharacter.Action.Wave); waveAt = Time.unscaledTime + 9f; } return; }
+            if (!title) { if (Time.unscaledTime > waveAt && Gesture("Wave")) waveAt = Time.unscaledTime + 9f; EaseOutOfGesture(); return; }
             KeepWalkersClear();
-            // the title hero comes alive: now and then a look out over the harbour (or up at the gull on the sign), then back to you
+            // the title hero comes alive: now and then a look down the promenade, up at the sky or the gull on the sign,
+            // then back to you
             if (Time.unscaledTime > gazeAt)
             {
                 gazeAtCamera = !gazeAtCamera || Random.value < 0.25f;
                 if (!gazeAtCamera)
-                    gazeGoal = Random.value < 0.25f ? transform.TransformPoint(new Vector3(2.25f, 1.9f, -0.1f))
-                        : transform.TransformPoint(new Vector3(Random.Range(-7f, 7f), Random.Range(1f, 3f), Random.Range(-30f, -12f)));
+                {
+                    int g; do g = Random.Range(0, Glances.Length); while (g == lastGlance);
+                    lastGlance = g;
+                    var look = Glances[g] + new Vector2(Random.Range(-6f, 6f), Random.Range(-3f, 3f));
+                    gazeGoal = TitlePose == Pose.Sit && Random.value < 0.25f ? transform.TransformPoint(new Vector3(2.25f, 1.9f, -0.1f))
+                        : Eye() + Facing() * (Quaternion.Euler(-look.y, look.x, 0) * Vector3.forward) * 10;
+                }
                 gazeAt = Time.unscaledTime + (gazeAtCamera ? Random.Range(5f, 9f) : Random.Range(2.5f, 4.5f));
             }
-            var goal = gazeAtCamera && Camera.main ? Camera.main.transform.position : gazeGoal;
-            if (gaze) gaze.position = Vector3.Lerp(gaze.position, goal, 1 - Mathf.Exp(-Time.unscaledDeltaTime * 2.2f));
-            if (TitlePose == Pose.Stand && Time.unscaledTime > waveAt && gazeAtCamera)
-            { shown.Do(Random.value < 0.8f ? SidCharacter.Action.Wave : SidCharacter.Action.Cheer); waveAt = Time.unscaledTime + Random.Range(9f, 14f); }
+            Aim(gazeAtCamera && Camera.main ? Camera.main.transform.position : gazeGoal);
+            if (TitlePose != Pose.Stand) return;
+            // a wave or a cheer once he has turned back to you
+            if (Time.unscaledTime > waveAt && gazeAtCamera && gazeSettled && Gesture(Random.value < 0.8f ? "Wave" : "Cheer")) waveAt = Time.unscaledTime + Random.Range(9f, 14f);
+            EaseOutOfGesture();
+        }
+
+        /// <summary>Start a gesture from standing, blended in more gently than the in-game emote (whose quick blend
+        /// reads as a jerk when the camera is this close).  False while he is busy.</summary>
+        bool Gesture(string state)
+        {
+            var a = shown ? shown.animator : null;
+            if (!a || a.IsInTransition(0) || !a.GetCurrentAnimatorStateInfo(0).IsName("Locomotion")) return false;
+            a.CrossFadeInFixedTime(state, 0.45f);
+            return true;
+        }
+        /// <summary>...and blend back to standing over the gesture's last moments, before the controller's short exit.</summary>
+        void EaseOutOfGesture()
+        {
+            var a = shown ? shown.animator : null; if (!a || a.IsInTransition(0)) return;
+            var st = a.GetCurrentAnimatorStateInfo(0);
+            if (st.IsTag("Gesture") && (1 - st.normalizedTime) * st.length < 0.45f) a.CrossFadeInFixedTime("Locomotion", 0.45f);
+        }
+
+        Quaternion Facing() => Quaternion.LookRotation(Vector3.ProjectOnPlane(shown.transform.forward, Vector3.up), Vector3.up);
+        Vector3 Eye()
+        {
+            var head = shown.animator && shown.animator.isHuman ? shown.animator.GetBoneTransform(HumanBodyBones.Head) : null;
+            return head ? head.position : shown.transform.position + Vector3.up * 1.2f;
+        }
+
+        /// <summary>Turn the title hero's head toward <paramref name="goal"/> the way a person does: easing out of one look
+        /// and into the next (two springs, so it never starts or stops with a jolt), and only as far round as a neck goes.</summary>
+        void Aim(Vector3 goal, bool snap = false)
+        {
+            if (!shown || !gaze) return;
+            Vector3 eye = Eye(), d = Quaternion.Inverse(Facing()) * (goal - eye);
+            var want = new Vector2(Mathf.Clamp(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, -65, 65),
+                Mathf.Clamp(Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg, -20, 30));
+            if (snap) { gazeAngles = gazeMid = want; gazeVel = gazeMidVel = Vector2.zero; }
+            float dt = Time.unscaledDeltaTime;
+            gazeMid = Vector2.SmoothDamp(gazeMid, want, ref gazeMidVel, 0.18f, Mathf.Infinity, dt);
+            gazeAngles = Vector2.SmoothDamp(gazeAngles, gazeMid, ref gazeVel, 0.22f, Mathf.Infinity, dt);
+            gazeSettled = (gazeAngles - want).sqrMagnitude < 16;
+            gaze.position = eye + Facing() * (Quaternion.Euler(-gazeAngles.y, gazeAngles.x, 0) * Vector3.forward) * 4;
         }
     }
 }
