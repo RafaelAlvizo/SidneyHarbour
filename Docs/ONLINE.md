@@ -11,7 +11,7 @@ plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): s
 
 | Piece | What it does |
 |---|---|
-| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (Play public / Play private / same network), public matchmaking, private towns with a code, same-network hosting and joining (towns found automatically, no IP typed), the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, host migration (a Relay town carries on when its host leaves), chat window. The town's kind, size and code are on the **Tab** panel (`SidTownPanel.cs`), which replaced the badge. |
+| `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (public-town list, private town with a code, same network), public matchmaking, private towns with a code, same-network hosting and joining (towns found automatically, no IP typed), the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, host migration (a Relay town carries on when its host leaves), chat window. The town's kind, size and code are on the **Tab** panel (`SidTownPanel.cs`), which replaced the badge. |
 | `Assets/Sidney/Scripts/Game/Online/SidLanBeacon.cs` | Same-network discovery: a LAN host announces its town once a second (UDP broadcast on port 7778 to every network the PC is on, plus 127.0.0.1); the lobby listens while it is open and lists the towns it hears (same protocol only) with a **Join** button. Nobody types or shares an IP address. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner predicts the local `SidPlayer`; the host validates player contact and publishes position/yaw (server-authoritative `NetworkTransform`, interpolated). The owner publishes a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
@@ -84,15 +84,21 @@ Every online town is a Unity Multiplayer Services **session** hosted by one play
 
 | | Public town | Private town |
 |---|---|---|
-| How you get in | **Play public**: no code, no invite | **Create a private town**, or **Join with code** |
+| How you get in | **Play together**: pick a town in the list, or **Start a new public town** | **Create a private town**, or **Join with code** |
 | Found by matchmaking | Yes | **Never** |
 | Size | `SidOnline.PublicCapacity` (8) | `SidOnline.PrivateCapacity` (8) |
 | Badge | `Public town · 3/8 here` | `Private · code BJ8MHQ · 3/8 here` |
 
-* **Play public** searches for public sessions with a free place that run the same protocol, busiest first so towns
-  fill up, and tries up to three (a town can fill or close between the search and the knock; Lobby joins are rate
-  limited, so it waits 3 s between tries). If none has room it opens a new public town and you are its host. Two
-  players who both find nothing at the same moment each open one; later players join the busier one.
+* **The public-town list** (Play together) queries public sessions on this protocol and pool. Towns with room come
+  first (most room first). Full towns are included after them when the page is not already full of open towns, so a
+  full server stays visible instead of vanishing. Each row shows the town's name, a short id, and `players of max`
+  plus how many places are left. Locked and password towns stay on the list with Join disabled. The list refreshes
+  every few seconds. **Join** checks that town again and joins it by session id; a town that filled or closed is
+  refused and is not replaced with another. **Start a new public town** always opens one. **Quick match**
+  (`-sidneyOnlinePublic`, `FindPublicTown`) still searches for a public session with a free place, busiest first,
+  tries up to three (a town can fill or close between the search and the knock; Lobby joins are rate limited, so it
+  waits 3 s between tries), and opens a new public town when none has room. Two players who both find nothing at the
+  same moment each open one; later players join the busier one.
 * **Private towns are excluded from public matchmaking three ways:** the session is created with `IsPrivate = true`
   (Lobby never returns private sessions in a search), it is tagged `access = private` while the search asks for
   `access = public`, and its host refuses any player whose connection data says they came through matchmaking
@@ -129,18 +135,17 @@ Players can stay outside and continue available activities all night. Everyone i
 
 Title screen → **Play together (online)**:
 
-* **Play public → Find a public town** → you're placed in a public town with room, next to its host, or a new public
-  town opens with you as host. No code needed.
-* **Play private → Create a private town** → you start playing; press **Tab** to see the town's **code**
+* **Play together** opens on three tabs. **Public towns** lists each open town (name, short id, `3 / 8 players`, and **Join** or **Full**). **Create public town** starts one. **Private town** creates a town or joins with a code. **Local network** hosts or joins a town on your Wi-Fi. **Join** checks that town again and enters it only; a town that filled or closed is refused.
+* **Private town → Create a private town** → you start playing; press **Tab** to see the town's **code**
   (**Copy code** on that panel). Send the code to your friends.
-* **Play private → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
-* **Same network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
-  needed. Everyone else on that network sees **Join <name>'s Sidney · 1/8** appear in their Play together window
-  within a second or two and clicks it. No IP address is typed, shown or shared (the Tab panel of a same-network
-  town says friends will find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow
-  Sidney Harbour through Windows Firewall on **private** networks when Windows asks.
+* **Private town → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
+* **Local network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
+  needed. Everyone else on that network opens **Local network** and sees **Join <name>'s Sidney · 1/8** within a
+  second or two. No IP address is typed, shown or shared (the Tab panel of a same-network town says friends will
+  find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow Sidney Harbour through
+  Windows Firewall on **private** networks when Windows asks.
 * **T** = chat. **Tab** = who's here and the town code. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
-* **Classic co-op (older builds)** opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
+* **Classic co-op (older builds)** is on the Local network tab. It opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
   discovery beacon); the IP box is gone.
 
 Command-line shortcuts (also used by the tests):
