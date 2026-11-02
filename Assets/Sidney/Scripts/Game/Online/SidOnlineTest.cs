@@ -65,6 +65,16 @@ namespace SidneyHarbor.Game
         {
             if (script == "lobby") { yield return LobbyShots(); yield break; }
             if (script == "srvprobe") { yield return ProbeRoutine(); yield break; }      // starts on the title screen (SidOnlineTestServers.cs)
+            if (script == "nightsolo")
+            {
+                float deadline = Time.unscaledTime + 90;
+                while (!(SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play) && Time.unscaledTime < deadline) yield return null;
+                if (!SidGame.I || !SidGame.I.Started) { Check(false, "solo game started"); Write(true); Application.Quit(); yield break; }
+                t0 = Time.unscaledTime;
+                yield return NightSoloRoutine();
+                Check(!events.Any(e => e.Contains(" ERR ")), "no errors or exceptions logged");
+                Write(true); Application.Quit(); yield break;
+            }
             // the session and our own game must both be up
             float give = Time.unscaledTime + 90;
             while (!(SidOnline.InSession && SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play && SidNetPlayer.Local) && Time.unscaledTime < give) yield return null;
