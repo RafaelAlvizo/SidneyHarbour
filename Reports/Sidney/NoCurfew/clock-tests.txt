@@ -1,0 +1,26 @@
+PASS night remains continuous at minute 1439.9
+PASS night remains continuous at minute 1440
+PASS night remains continuous at minute 1530
+PASS night remains continuous at minute 1560
+PASS night remains continuous at minute 1800
+PASS night remains continuous at minute 1859.9
+PASS dawn rolls once and retains fractional time
+PASS multiple elapsed days normalize correctly
+PASS host=True: time advances past 2 am
+PASS host=True: 2 am never starts a morning
+PASS host=True: seamless natural dawn
+PASS host=True: dawn runs once without clock rewind
+PASS host=True: second uninterrupted night
+PASS host=False: time advances past 2 am
+PASS host=False: 2 am never starts a morning
+PASS host=False: seamless natural dawn
+PASS host=False: dawn runs once without clock rewind
+PASS host=False: second uninterrupted night
+PASS visitor retains its own clock through natural dawn
+PASS leaving restores the visitor's own day and time
+PASS early voluntary morning RPC survives an old clock mark
+PASS new voluntary sleep mark resumes without a duplicate morning
+PASS late joiner receives normalized day and time
+PASS host migration resumes the normalized clock
+PASS host voluntary sleep re-marks a clock after natural dawn
+RESULT PASS (25 checks)

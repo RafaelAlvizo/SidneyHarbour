@@ -6,12 +6,13 @@ param(
     # sleep: the visitor goes to bed and gets up, the host goes to bed, the visitor too: one morning for both.
     # sleep3: the host goes to bed, then the visitor (two of three) while a third player stays up: morning for all three.
     # night: the town clock runs on through the host's pause menu; the host goes to bed while the visitor's pause menu is
-    #        open (morning); at 2 am both are sent to bed (the visitor out of a window); the visitor leaves: its own day again.
+    #        open (morning); both stay up past 2 am and dawn, the visitor in a window; leaving restores its own day.
     # homes: the host chooses its first lot; the visitor (a copy of that save, so its saved lot is taken) gets another
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','homes','carbump')] [string]$Scenario = 'basic',
+    # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','carbump')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -44,6 +45,19 @@ function Start-Copy([string]$role, [string[]]$extra) {
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p
+}
+
+if ($Scenario -eq 'nightsolo') {
+    $solo = Start-Copy 'solo' @('-sidneyAutoplay', '-sidneyOnlineTestScript', 'nightsolo')
+    $deadline = (Get-Date).AddMinutes(3)
+    while (-not $solo.HasExited -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+    if (-not $solo.HasExited) { Stop-Process -Id $solo.Id -Force; throw "Solo nighttime audit timed out: $out" }
+    $checks = Join-Path $out 'solo-checks.txt'
+    if (-not (Test-Path -LiteralPath $checks)) { throw "Solo nighttime audit produced no checks: $out" }
+    Get-Content -LiteralPath $checks
+    if (-not (Select-String -LiteralPath $checks -Pattern '^RESULT PASS$' -Quiet)) { throw "Solo nighttime audit failed: $out" }
+    Write-Output "results: $out"
+    exit 0
 }
 
 $procs = @{}
