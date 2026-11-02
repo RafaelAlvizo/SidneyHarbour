@@ -68,6 +68,7 @@ namespace SidneyHarbor.Game
             B(Together, "V (hold)", "Talk to players near you (push-to-talk)"),
             B(Together, "N", "Mute or unmute your microphone"),
             B(Together, "P", "People & friends: mute, block, friend requests, join friends"),
+            B(Together, "Y", "Answer a friend's town invitation"),
             B(Together, "E (friend's car)", "Drive it if they let you, or ride along as a passenger"),
         };
 

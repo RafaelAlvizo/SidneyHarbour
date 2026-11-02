@@ -84,7 +84,7 @@ Every online town is a Unity Multiplayer Services **session** hosted by one play
 
 | | Public town | Private town |
 |---|---|---|
-| How you get in | **Play public**: no code, no invite | **Create a private town**, or **Join with code** |
+| How you get in | **Play public**: no code needed | **Create a private town**, then **Invite friends** (no code), or **Join with code** |
 | Found by matchmaking | Yes | **Never** |
 | Size | `SidOnline.PublicCapacity` (8) | `SidOnline.PrivateCapacity` (8) |
 | Badge | `Public town · 3/8 here` | `Private · code BJ8MHQ · 3/8 here` |
@@ -134,6 +134,9 @@ Title screen → **Play together (online)**:
 * **Play private → Create a private town** → you start playing; press **Tab** to see the town's **code**
   (**Copy code** on that panel). Send the code to your friends.
 * **Play private → Join with code** → type the code (letters are capitalised for you). You arrive next to the host.
+* **Invite friends** (Tab, or People & friends) → choose friends who are online. They get an invitation and join with
+  one click, arriving next to you. Works in public and private online towns, for no more friends than the town has
+  room for. Invitations last 10 minutes and end when you leave the town. See `Docs/SOCIAL.md` → Town invitations.
 * **Same network → Host on this network** → the same game over your Wi-Fi/LAN, no internet or Unity services
   needed. Everyone else on that network sees **Join <name>'s Sidney · 1/8** appear in their Play together window
   within a second or two and clicks it. No IP address is typed, shown or shared (the Tab panel of a same-network

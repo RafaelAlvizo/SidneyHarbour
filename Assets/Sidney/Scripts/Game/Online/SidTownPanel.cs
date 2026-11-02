@@ -71,8 +71,11 @@ namespace SidneyHarbor.Game
                 }
             }
             var buttons = SidUI.HStack(col, 12, 0, TextAnchor.MiddleRight); buttons.Size(0, 62);
-            SidUI.Button(buttons, "People & friends · P", () => { SidWindows.CloseTop(); SidPeople.Open(); }, SidUI.Style.Secondary, 22, 300, 60);
-            SidUI.Button(buttons, "Close · Tab", SidWindows.CloseTop, SidUI.Style.Primary, 22, 200, 60);
+            // friends join a Relay town by invitation, no code to pass on (SidInvites)
+            bool invite = SidOnline.InSession && SidOnline.Kind == SidOnline.Link.Relay;
+            if (invite) SidUI.Button(buttons, "Invite friends", () => { SidWindows.CloseTop(); SidInviteView.OpenPicker(); }, SidUI.Style.Primary, 22, 200, 60).name = "Button Invite friends";
+            SidUI.Button(buttons, "People & friends · P", () => { SidWindows.CloseTop(); SidPeople.Open(); }, SidUI.Style.Secondary, 22, invite ? 250 : 300, 60);
+            SidUI.Button(buttons, "Close · Tab", SidWindows.CloseTop, invite ? SidUI.Style.Secondary : SidUI.Style.Primary, 22, invite ? 170 : 200, 60);
         }
 
         /// <summary>What the list shows, to redraw it when someone arrives or leaves while it is open.</summary>

@@ -33,8 +33,8 @@ namespace SidneyHarbor.Game
             Show(start);
         }
 
-        void OnEnable() { SidFriends.Changed += MarkDirty; SidSocial.Changed += MarkDirty; }
-        void OnDisable() { SidFriends.Changed -= MarkDirty; SidSocial.Changed -= MarkDirty; }
+        void OnEnable() { SidFriends.Changed += MarkDirty; SidSocial.Changed += MarkDirty; SidInvites.Changed += MarkDirty; }
+        void OnDisable() { SidFriends.Changed -= MarkDirty; SidSocial.Changed -= MarkDirty; SidInvites.Changed -= MarkDirty; }
         void MarkDirty() => dirty = true;
 
         public void Show(string which)
@@ -66,7 +66,7 @@ namespace SidneyHarbor.Game
             {
                 case "town": { int n = SidNetPlayer.All.Count(p => p && p.IsSpawned && !p.IsOwner); return n > 0 ? " (" + n + ")" : ""; }
                 case "friends": { int n = SidFriends.OnlineCount; return n > 0 ? " (" + n + " online)" : ""; }
-                case "requests": { int n = SidFriends.RequestCount; return n > 0 ? " (" + n + ")" : ""; }
+                case "requests": { int n = SidFriends.RequestCount + SidInvites.IncomingCount; return n > 0 ? " (" + n + ")" : ""; }
                 default: return "";
             }
         }
@@ -134,6 +134,9 @@ namespace SidneyHarbor.Game
 
         static Action<string> Report => err => { if (err != null) SidHUD.I?.Toast(err, SidUI.Coral, 5); };
 
+        /// <summary>Invite friends sits on top of this window (closing it comes back here).</summary>
+        static void InviteFriends() => SidInviteView.OpenPicker();
+
         // ------------------------------------------------------------ In town
         void TownTab()
         {
@@ -141,7 +144,17 @@ namespace SidneyHarbor.Game
             var here = SidNetPlayer.All.Where(p => p && p.IsSpawned && !p.IsOwner).OrderBy(p => p.PlayerName).ToList();
             townCount = here.Count;
             if (!SidOnline.InSession) { Empty(col, "You're playing on your own. Choose Play on the title screen to invite friends into your town."); return; }
-            if (here.Count == 0) { Empty(col, "Nobody else is here yet. Share your town code (press Tab to see it) with friends."); return; }
+            if (here.Count == 0)
+            {
+                bool invite = SidOnline.Kind == SidOnline.Link.Relay && SidFriends.Available;
+                Empty(col, invite ? "Nobody else is here yet. Invite friends and they join with one click, no code needed." : "Nobody else is here yet. Share your town code (press Tab to see it) with friends.");
+                if (invite)
+                {
+                    var bar = SidUI.HStack(col, 0, 0, TextAnchor.MiddleCenter); bar.Size(0, 60);
+                    Small(bar, "Invite friends", InviteFriends, SidUI.Style.Primary, 240).name = "Button Invite friends";
+                }
+                return;
+            }
             foreach (var p in here)
             {
                 var who = p; string id = p.SocialId;
@@ -168,13 +181,28 @@ namespace SidneyHarbor.Game
             if (!SidFriends.Available) { Empty(col, Footer()); return; }
             var friends = SidFriends.Friends.ToList();
             if (friends.Count == 0) { Empty(col, SidFriends.Loaded ? "No friends yet. Find players by their nametag, or add someone you meet in town." : "Loading your friends..."); return; }
+            bool canInvite = SidInvites.CanInvite(out _);
+            if (canInvite)
+            {
+                int room = SidInvites.Room;
+                var bar = SidUI.HStack(col, 12); bar.Size(0, 58);
+                SidUI.Label(bar, room > 0 ? "Invite friends to your town: room for " + room + " more." : "Your town has no room for more invitations right now.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+                Small(bar, "Invite friends...", InviteFriends, SidUI.Style.Primary, 220).interactable = room > 0;
+            }
             foreach (var f in friends)
             {
                 var who = f;
-                string line = f.online ? (string.IsNullOrEmpty(f.where) ? "Online" : f.where) : "Offline" + (f.lastSeen > 0 ? " · seen " + Ago(f.lastSeen) : "");
+                var invited = SidInvites.SentTo(f.uid);
+                string line = invited != null ? "Invited to your town · " + SidInvites.ExpiresIn(invited)
+                    : f.online ? (string.IsNullOrEmpty(f.where) ? "Online" : f.where) : "Offline" + (f.lastSeen > 0 ? " · seen " + Ago(f.lastSeen) : "");
                 var row = Person(col, f.name, f.uid, line, f.online, out _);
                 bool here = SidNetPlayer.All.Any(p => p && !p.IsOwner && p.AccountId == f.uid);
-                if (f.online && !string.IsNullOrEmpty(f.code) && !here)
+                if (canInvite && f.online && !here)
+                {
+                    if (invited != null) Small(row, "Take back", () => SidInvites.Withdraw(who.uid), SidUI.Style.Secondary, 160);
+                    else Small(row, "Invite", () => SidInvites.Send(new[] { who }), SidUI.Style.Primary, 130).interactable = SidInvites.Room > 0;
+                }
+                if (!canInvite && f.online && !string.IsNullOrEmpty(f.code) && !here)
                 {
                     var join = Small(row, "Join", () => { SidWindows.CloseAll(); SidOnline.JoinByCode(who.code); }, SidUI.Style.Primary, 120);
                     join.interactable = !SidOnline.InSession;
@@ -199,6 +227,20 @@ namespace SidneyHarbor.Game
             List(out var col);
             if (!SidFriends.Available) { Empty(col, Footer()); return; }
             var incoming = SidFriends.Incoming.ToList(); var outgoing = SidFriends.Outgoing.ToList();
+            var invites = SidInvites.Incoming.ToList();
+            if (invites.Count > 0)
+            {
+                SidUI.Label(col, "Invitations to a friend's town", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 34);
+                foreach (var i in invites)
+                {
+                    var inv = i; string friend = SidInvites.SenderName(i);
+                    bool checking = SidInvites.AcceptingFrom == i.from;
+                    var row = Person(col, friend, i.from, SidInvites.Describe(i) + " · " + SidInvites.ExpiresIn(i), null, out _);
+                    var join = Small(row, checking ? "Checking..." : "Join", () => { SidWindows.CloseAll(); SidInviteView.Accept(inv); }, SidUI.Style.Primary, 140);
+                    join.interactable = !checking && SidInvites.AcceptingFrom == null;
+                    Small(row, "Decline", () => SidInvites.Decline(inv), SidUI.Style.Secondary, 140).interactable = !checking;
+                }
+            }
             SidUI.Label(col, "Asking to be your friend", 20, SidUI.Heavy, SidUI.Sage).rectTransform.Size(0, 34);
             if (incoming.Count == 0) SidUI.Label(col, "No requests right now.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 40);
             foreach (var p in incoming)
