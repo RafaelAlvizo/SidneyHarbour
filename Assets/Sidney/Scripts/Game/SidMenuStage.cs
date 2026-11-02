@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
         // right third, clear of the menu, on any screen shape
         static readonly Vector3 TitleCamLocal = new Vector3(-3.9f, 1.35f, 4.8f), StandLocal = new Vector3(-0.35f, 0, 0.75f);
         const float TitleFov = 40, HeroX = 0.66f, HeroY = 0.47f;
-        Transform gaze; Vector3 gazeGoal, focus, introFrom; bool gazeAtCamera = true, gazeSettled; float gazeAt, walkersAt, introAt = -1;
+        Transform gaze; Vector3 gazeGoal, focus, introFrom; bool gazeAtCamera = true, gazeSettled; float gazeAt, introAt = -1;
         // where the title hero is looking, as (round, up) degrees from his facing, and how fast it is changing
         Vector2 gazeAngles, gazeMid, gazeVel, gazeMidVel;
         // the things he glances at besides you, as (round, up) degrees: down the promenade to the wharf, back along the
@@ -33,8 +33,9 @@ namespace SidneyHarbor.Game
         int lastGlance = -1;
         PostProcessVolume dof;
         readonly List<Renderer> hidden = new List<Renderer>();
-        // townsfolk keep strolling in the distance, but nobody wanders through the shot or onto the set
-        readonly List<(SidWalker w, Renderer[] parts)> walkers = new List<(SidWalker, Renderer[])>();
+        // townsfolk and neighbours keep strolling in the distance, but nobody wanders through the shot or onto the set
+        // (who, whether they'd be shown anyway, their renderers)
+        readonly List<(Component who, System.Func<bool> shown, Renderer[] parts)> walkers = new List<(Component, System.Func<bool>, Renderer[])>();
 
         void Awake()
         {
@@ -137,30 +138,31 @@ namespace SidneyHarbor.Game
         {
             foreach (var r in hidden) if (r) r.enabled = true;
             hidden.Clear();
-            foreach (var w in walkers) if (w.w) ShowWalker(w.parts, w.w.Visible);
+            foreach (var w in walkers) if (w.who) ShowWalker(w.parts, w.shown());
             walkers.Clear();
             if (!on || !seat) return;
             foreach (var r in FindObjectsByType<Renderer>(FindObjectsSortMode.None))
                 if (r.enabled && !r.transform.IsChildOf(transform) && r.name.ToLowerInvariant().Contains("bench") && r.bounds.SqrDistance(seat.position) < 5.5f * 5.5f)
                 { r.enabled = false; hidden.Add(r); }
-            foreach (var w in FindObjectsByType<SidWalker>(FindObjectsSortMode.None)) walkers.Add((w, w.GetComponentsInChildren<Renderer>()));
-            walkersAt = 0;
+            // the sleeping ones too: SidPerf wakes far townsfolk up as they come near, and they'd walk straight into the shot
+            foreach (var w in FindObjectsByType<SidWalker>(FindObjectsInactive.Include, FindObjectsSortMode.None)) walkers.Add((w, () => w.Visible, w.GetComponentsInChildren<Renderer>(true)));
+            foreach (var n in FindObjectsByType<SidNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None)) walkers.Add((n, () => !n.atHome, n.GetComponentsInChildren<Renderer>(true)));
         }
         static void ShowWalker(Renderer[] parts, bool on) { foreach (var r in parts) if (r && r.enabled != on) r.enabled = on; }
 
-        /// <summary>Hide any stroller near the title camera's line of sight to the hero, or on the set itself.</summary>
+        /// <summary>Hide anyone near the title camera's line of sight to the hero, close in front of the lens, or on the
+        /// set itself.  Every frame: a jogger covers a metre in a few frames, and one frame that close fills the screen.</summary>
         void KeepWalkersClear()
         {
-            if (Time.unscaledTime < walkersAt || walkers.Count == 0) return;
-            walkersAt = Time.unscaledTime + 0.1f;
+            if (walkers.Count == 0) return;
             Vector3 cam = transform.TransformPoint(TitleCamLocal), set = transform.position;
-            foreach (var (w, parts) in walkers)
+            foreach (var (who, shown, parts) in walkers)
             {
-                if (!w) continue;
-                var p = w.transform.position;
+                if (!who) continue;
+                var p = who.transform.position;
                 var along = Vector3.ClampMagnitude(Vector3.Project(p - cam, focus - cam), Vector3.Distance(cam, focus) + 2);
-                bool inShot = (p - (cam + along)).sqrMagnitude < 3.5f * 3.5f || (p - cam).sqrMagnitude < 9 * 9 || (p - set).sqrMagnitude < 5 * 5;
-                ShowWalker(parts, !inShot && w.Visible);
+                bool inShot = (p - (cam + along)).sqrMagnitude < 3.5f * 3.5f || (p - cam).sqrMagnitude < 12 * 12 || (p - set).sqrMagnitude < 5 * 5;
+                ShowWalker(parts, !inShot && shown());
             }
         }
 
