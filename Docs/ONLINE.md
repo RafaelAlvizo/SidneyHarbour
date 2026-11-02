@@ -40,12 +40,13 @@ Design choices:
   promoted. If the owner takes the permission back mid-drive, the host moves the driver to a passenger seat.
 * **Car security** is saved in the owner's save (`carAccess`, `carDrivers`); the friends list and the player's id
   (`playerId`, a GUID made on first use) are in `sidney_settings.json`. Players are recognised by that id, not by name.
-* **Sleeping together:** in a session the night only ends when **every connected player** is in bed. Going to bed
-  darkens the screen and shows who is still up ("Wake up" or **Esc** gets you out of bed again; the clock keeps
-  running meanwhile). When the last player lies down the host starts the next morning for everyone at once. A player
-  who leaves stops counting, one who joins must sleep too, and the night is skipped only once (each bed counts for
-  one day). At 2 am everyone passes out as in single player and the clock holds there until the last player has; if
-  the session ends while you lie in bed, you simply sleep through on your own.
+* **Sleeping together:** sleep is voluntary. Going to bed darkens the screen and shows who is still up;
+  **Wake up** or **Esc** gets you out of bed again while the town clock keeps running. The host skips to
+  morning once at least one player is in bed and either everyone outside the pause menu is asleep or
+  more than half the town is asleep. Awake players start that morning where they stand. With nobody
+  sleeping, the clock continues all night and starts the next town day at 7 am without moving anyone,
+  closing activities, or showing bedtime warnings. If the session ends while you lie in bed, you
+  simply sleep through on your own.
 * **A lot for every player:** each time you join (or open) a town you choose a lot for your house there; see
   [Homes in an online town](#homes-in-an-online-town).
 * **Shared houses:** the host validates entry, owner settings and visitor permissions. House owners use
@@ -128,7 +129,7 @@ connection approval enforces it, Lobby enforces it too (`MaxPlayers` of the sess
   in slot 20 + its place (`SidHouseSession`), so a town must stay below 20 players. Hence the ceiling of 16.
 * The transport's packet queue is raised to `CapacityCeiling × 16` (256) so a full town's packets fit in a frame.
 
-Everyone in a town must still go to bed for the night to end (at 2 am everyone passes out anyway).
+Players can stay outside and continue available activities all night. Everyone in a session must use the same current build (online protocol 11).
 
 ## Play (players)
 

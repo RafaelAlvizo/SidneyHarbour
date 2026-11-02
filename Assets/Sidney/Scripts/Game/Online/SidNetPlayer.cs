@@ -134,7 +134,6 @@ namespace SidneyHarbor.Game
             PublishCar(active);
             PublishMotion(active);
             PublishBed(active);
-            if (active) RemindBedtime();
             PublishHouse();
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar

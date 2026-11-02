@@ -6,13 +6,13 @@ namespace SidneyHarbor.Game
 {
     /// <summary>The sleeping-together routines of the online test (Tools/test_online_on_d.ps1 -Scenario sleep | sleep3 | night):
     /// the night ends once at least one player is in bed and everyone not in the pause menu is too, or more than half of
-    /// the town is; at 2 am at the latest; exactly once, and for everyone together.
+    /// the town is; exactly once, and for everyone together.
     /// sleep: sleepguest goes to bed and gets up again while the host is up (no morning), sleephost goes to bed while
     /// the visitor is up (1 of 2: no morning) and chats from bed, then the visitor goes to bed too: morning for both.
     /// sleep3: sleephost goes to bed (1 of 3: no morning), then sleepstay (2 of 3): morning for all three, and sleepthird,
     /// who stayed up, starts the new day where it stands.
     /// night: the town clock runs on through the host's pause menu; nighthost goes to bed while nightguest's pause menu is
-    /// open (morning); then at 2 am both are sent to bed, the visitor out of an open window; nightguest leaves and finds
+    /// open (morning); then both stay up past 2 am and dawn, with the visitor in an open window; nightguest leaves and finds
     /// its own day again.  Every step waits for what the others' games do, with a time limit.</summary>
     public partial class SidOnlineTest
     {
@@ -152,15 +152,26 @@ namespace SidneyHarbor.Game
             SleepSetup();
             SidGame.I.TestSleep();
             yield return Woke();
-            // 2 am: everyone goes to bed
+            // Stay outside past the former deadline, then through a natural dawn.
             yield return new WaitForSecondsRealtime(3);
             s.minutes = 25 * 60 + 54;
-            Event("town clock moved to " + s.Clock);
             SleepSetup();
-            bool wentToBed = false; float until = Time.unscaledTime + 40;
-            while (mornings == 0 && Time.unscaledTime < until) { wentToBed |= SidGame.I.InBed; yield return null; }
-            Check(wentToBed, "sent to bed at 2 am");
-            yield return Woke();
+            var outside = SidPlayer.I.transform.position;
+            yield return Until(() => SidChat.Lines.Any(l => l.text == "night window ready"), 20);
+            Check(waited, "visitor is reading a window before the former deadline");
+            yield return new WaitForSecondsRealtime(10);
+            Check(s.minutes > 26 * 60 && NightGoesOn, "clock continues beyond 2 am without skipping the night");
+            Check(!SidGame.I.InBed && SidGame.I.Mode == SidGame.GameMode.Play, "still exploring after 2 am");
+            Check(Vector3.Distance(outside, SidPlayer.I.transform.position) < .3f, "no forced return home at 2 am");
+            Check(NoCurfewText(), "no curfew warnings or prompts after 2 am");
+            SidDishes.Open(); yield return null;
+            Check(SidMini.Active && SidGame.I.Mode == SidGame.GameMode.Minigame, "online activity opens after 2 am");
+            s.minutes = 30 * 60 + 54;
+            yield return Until(() => mornings > 0, 20);
+            Check(waited && s.day == startDay + 1 && mornings == 1, "natural dawn advances the shared day once");
+            Check(!SidGame.I.InBed && SidMini.Active && SidGame.I.Mode == SidGame.GameMode.Minigame, "online activity continues through natural dawn");
+            Check(Vector3.Distance(outside, SidPlayer.I.transform.position) < .3f, "natural dawn leaves the player outside");
+            if (SidMini.Active) SidMini.Active.Quit();
             float leave = Time.unscaledTime + 30;
             while (SidNetPlayer.All.Count > 1 && Time.unscaledTime < leave) yield return null;
         }
@@ -177,7 +188,7 @@ namespace SidneyHarbor.Game
             StopWalk();
             Check(s.minutes - m0 >= 5, "the town's clock ran on while the host was paused (+" + (s.minutes - m0).ToString("0.0", Inv) + " min)");
             yield return PauseSimulation(SidNetPlayer.Host);
-            yield return new WaitForSecondsRealtime(2);     // let the host observe our resume before the bedtime pause
+            yield return new WaitForSecondsRealtime(2);     // let the host observe our resume before the sleep check
             // our pause menu open: the host alone in bed ends the night
             SleepSetup();
             SidMenu.ShowPause();
@@ -185,15 +196,21 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(2);
             Check(s.day == startDay + 1 && mornings == 1 && s.Hours >= 7 && s.Hours < 9.5f, "a new morning, once (day " + s.day + ", " + s.Clock + ")");
             SidMenu.HidePause();
-            // reading a window at 2 am
-            yield return Until(() => s.Hours >= 25.85f, 60); Check(waited, "the host's late night reached us (" + s.Clock + ")");
+            // Reading a window at 2 am must not dismiss it or send us home.
+            yield return Until(() => s.Hours >= 25.85f, 60); Check(waited, "the host's late night reached us");
             SleepSetup();
+            var outside = SidPlayer.I.transform.position;
             SidWindows.Controls();
-            Check(SidGame.I.Mode == SidGame.GameMode.Window, "a window is open");
-            bool wentToBed = false; float until = Time.unscaledTime + 40;
-            while (mornings == 0 && Time.unscaledTime < until) { wentToBed |= SidGame.I.InBed; yield return null; }
-            Check(wentToBed && !SidWindows.HasOpen, "taken out of the window and sent to bed at 2 am");
-            yield return Woke();
+            SidChat.Send("night window ready");
+            yield return Until(() => s.minutes > 26 * 60, 30);
+            Check(waited && NightGoesOn, "visitor clock continues beyond 2 am in the same night");
+            Check(!SidGame.I.InBed && SidWindows.HasOpen && SidGame.I.Mode == SidGame.GameMode.Window, "window remains open after 2 am");
+            Check(NoCurfewText(), "visitor sees no curfew warnings or prompts");
+            yield return Until(() => mornings > 0, 35);
+            Check(waited && s.day == startDay + 1 && mornings == 1, "visitor receives natural dawn exactly once");
+            Check(!SidGame.I.InBed && SidWindows.HasOpen && SidGame.I.Mode == SidGame.GameMode.Window, "window remains open through natural dawn");
+            Check(Vector3.Distance(outside, SidPlayer.I.transform.position) < .3f, "visitor stays outside all night");
+            SidWindows.CloseAll();
             // home again
             SidOnline.Leave();
             yield return new WaitForSecondsRealtime(3);
@@ -204,6 +221,44 @@ namespace SidneyHarbor.Game
             Check(SidMenu.PauseOpen && Time.timeScale == 0 && Time.time == soloTime && s.minutes == soloMinutes, "solo pause still freezes simulation and clock");
             SidMenu.HidePause(); yield return null;
             Check(Time.timeScale == 1 && SidGame.I.CanUseGameplayInput, "solo resume restores gameplay");
+        }
+
+        static bool NoCurfewText() => !FindObjectsByType<UnityEngine.UI.Text>(FindObjectsSortMode.None)
+            .Any(t => t.text.Contains("Head home to bed") || t.text.Contains("Everyone will be sent to bed")
+                || t.text.Contains("Morning comes at 2:00") || t.text.Contains("waiting for you in bed")
+                || t.text.Contains("Nora walked you home"));
+
+        IEnumerator NightSoloRoutine()
+        {
+            var s = SidSave.State;
+            SidPlayer.I.frozen = true;
+            s.minutes = 23 * 60 + 54;
+            SleepSetup();
+            var outside = SidPlayer.I.transform.position;
+            // Accelerate only the solo clock so midnight, the old deadline and dawn are all crossed by Update.
+            float speed = SidWorld.I.minutesPerSecond;
+            SidWorld.I.minutesPerSecond = 60;
+            yield return Until(() => s.minutes > 26 * 60 + 6, 15);
+            Check(waited && NightGoesOn, "solo clock passes midnight and 2 am without skipping the night");
+            Check(!SidGame.I.InBed && SidGame.I.Mode == SidGame.GameMode.Play, "solo player keeps exploring after 2 am");
+            Check(Vector3.Distance(outside, SidPlayer.I.transform.position) < .3f, "solo player remains outside");
+            Check(NoCurfewText(), "solo has no curfew messages");
+            float nightLight = SidWorld.I.sun ? SidWorld.I.sun.intensity : -1;
+            yield return Until(() => mornings > 0, 15);
+            yield return new WaitForSecondsRealtime(.3f);
+            Check(waited && s.day == startDay + 1 && mornings == 1, "solo natural dawn advances the day once");
+            Check(!SidGame.I.InBed && SidGame.I.Mode == SidGame.GameMode.Play, "solo natural dawn preserves gameplay");
+            Check(Vector3.Distance(outside, SidPlayer.I.transform.position) < .3f, "solo natural dawn does not return home");
+            Check(SidWorld.I.sun && SidWorld.I.sun.intensity > nightLight, "lighting brightens naturally from night to morning");
+            SidWorld.I.minutesPerSecond = speed;
+            // Normal night activities still open; time in solo windows retains its existing pause behavior.
+            s.minutes = 27 * 60;
+            SidDishes.Open(); yield return null;
+            Check(SidMini.Active && SidGame.I.Mode == SidGame.GameMode.Minigame, "solo activity opens at 3 am");
+            if (SidMini.Active) SidMini.Active.Quit();
+            SidGame.I.TestSleep();
+            yield return Until(() => s.day == startDay + 2 && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            Check(waited, "voluntary solo sleep still advances the day and returns to play");
         }
 
         // Check actual scaled simulation, not just the unscaled network clock. The other player walks during this menu.

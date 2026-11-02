@@ -1,0 +1,43 @@
+No-curfew verification - November 2, 2026
+
+Implemented:
+- Removed solo and online 2 am forced sleep, gameplay dismissal and return-home paths.
+- Removed bedtime reminders, deadline text and the late-night quest instruction to go home.
+- Kept voluntary sleep and the existing multiplayer sleep vote.
+- Clock runs through the full night; the next town day begins at 7 am in place.
+- Natural dawn refreshes daily progression without resetting NPC positions or snapping weather.
+- Existing sun, sky, lamps, audio and environmental cycle code remains in use.
+- Online protocol 11 prevents older curfew-enabled clients from sharing the new clock.
+- Existing NPC routines and shop opening hours remain in effect.
+
+Passed:
+- python Tools/compile_check.py
+  Runtime: 198 files, zero errors or warnings.
+  Runtime with editor defines: zero errors.
+  Editor: 49 files, zero errors or warnings.
+- python Tools/test_no_curfew_clock.py
+  25 checks passed; see clock-tests.txt.
+  Executes the production SidNetPlayerClock.cs and extracted NormalizeClock method with
+  fake engine time and transport. Covers the former deadline, multiple days, host/client
+  rollover, late joins, host migration, voluntary morning races and visitor clock restoration.
+- git diff --check
+
+Not completed:
+Unity player build and rendered solo/multiplayer gameplay audits. The local Unity build
+exited with code 198: "No valid Unity Editor license found. Please activate your license."
+The existing executable has not been rebuilt and does not include these source changes.
+Clock checks use fake transport; they do not verify real LAN replication or rendered lighting.
+
+After Unity licensing is available, rebuild and run from the repository root:
+powershell -ExecutionPolicy Bypass -File Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory
+powershell -ExecutionPolicy Bypass -File Tools/test_online_on_d.ps1 -Scenario nightsolo
+powershell -ExecutionPolicy Bypass -File Tools/test_online_on_d.ps1 -Scenario night
+powershell -ExecutionPolicy Bypass -File Tools/test_online_on_d.ps1 -Scenario sleep
+powershell -ExecutionPolicy Bypass -File Tools/test_online_on_d.ps1 -Scenario sleep3
+
+These gameplay audits use separate saves. Solo checks exploration through midnight, 2 am
+and dawn, lighting brightening, opening a nighttime activity and voluntary sleep. The LAN
+night audit checks online pause behavior and voluntary sleep, then leaves the host outside
+and the visitor in a window past 2 am, keeps an activity open through dawn, and checks each
+player's position, clock, mode and curfew messages. Sleep/sleep3 retain two/three-player
+voluntary sleep and awake-player behavior checks.

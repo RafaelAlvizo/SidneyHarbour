@@ -8,8 +8,8 @@ namespace SidneyHarbor.Game
     /// from that mark and the shared server time.  So the clocks can't drift apart, and they keep running whatever each
     /// player is doing (a conversation, a shop window, fishing, decorating, the pause menu, a hurried taxi: the town
     /// doesn't wait).  The host marks the clock again only when something moves it: the session starts, the morning comes
-    /// (SidNetPlayerSleep), a test sets the time, or the town passes to a new host.  At 2 am (<see cref="Bedtime"/>) it
-    /// stops until the morning.  A visitor's own day and time wait in the save (SidState.homeDay) and come back when they
+    /// (SidNetPlayerSleep), a test sets the time, or the town passes to a new host. It runs through the entire night,
+    /// rolling into a new day at 7 am. A visitor's own day and time wait in the save (SidState.homeDay) and come back when they
     /// leave the town, or when a save written during a visit is loaded.</summary>
     public partial class SidNetPlayer
     {
@@ -19,14 +19,12 @@ namespace SidneyHarbor.Game
         }
         readonly NetworkVariable<TownClock> townClock = new NetworkVariable<TownClock>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-        /// <summary>2 am: everyone in town goes to bed, so the night ends.</summary>
-        public const float Bedtime = 26 * 60;
         static int wroteDay = -1; static float wroteMinutes = -1;      // what the town clock last put in the save
         static bool synced;                                             // the town's clock has reached us (this visit)
         static float aheadSince = -1;                                   // our morning came before the host's new mark
 
         static float MinutesAt(TownClock c, double now) =>
-            Mathf.Min(Bedtime, c.minutes + Mathf.Max(0, (float)(now - c.at)) * (SidWorld.I ? SidWorld.I.minutesPerSecond : 1));
+            c.minutes + Mathf.Max(0, (float)(now - c.at)) * (SidWorld.I ? SidWorld.I.minutesPerSecond : 1);
 
         /// <summary>Host: the town's clock stands at this day and time now.</summary>
         void MarkClock(int day, float minutes)
@@ -58,20 +56,22 @@ namespace SidneyHarbor.Game
             }
             else if (c.day <= 0) return false;                       // the host's mark is still on its way
             float minutes = MinutesAt(c, now);
+            int day = c.day;
+            SidWorld.NormalizeClock(ref day, ref minutes);
             if (!synced)
             {
                 synced = true;
                 // visiting someone else's town: this save's own day and time wait for us
                 if (!me.IsServer && s.homeDay <= 0) { s.homeDay = s.day; s.homeMinutes = s.minutes; s.homeWeather = s.weather; }
-                s.day = c.day;
+                s.day = day;
             }
-            if (c.day > s.day) { aheadSince = -1; game.MorningTogether(c.day, minutes); return true; }    // in bed, or where we stand
-            if (c.day < s.day)
+            if (day > s.day) { aheadSince = -1; game.MorningTogether(day, minutes, c.day > s.day); }    // in bed, or where we stand
+            if (day < s.day)
             {
                 // MorningRpc arrived before the host's new mark: keep the new day for a moment
                 if (aheadSince < 0) aheadSince = Time.unscaledTime;
                 if (Time.unscaledTime - aheadSince < 5) return true;
-                s.day = c.day;
+                s.day = day;
             }
             aheadSince = -1;
             s.minutes = minutes;

@@ -55,7 +55,7 @@ namespace SidneyHarbor.Game
             if (fish != null && !fish.done) return new Goal { title = "Hal's request", text = "Catch " + fish.data + " fish for Hal (" + Mathf.Min(s.fishCaught - fish.stage, int.Parse(fish.data)) + "/" + fish.data + ")" };
             var th = s.Quest("thimbles");
             if (th != null && !th.done) return new Goal { title = "The missing thimbles", text = "Find Maggie's thimbles around town (" + s.Count("thimble") + "/5)" };
-            return new Goal { title = "Life in Sidney", text = s.Hours > 21 ? "It's getting late. Head home to bed" : "Explore, visit friends, or check the noticeboard" };
+            return new Goal { title = "Life in Sidney", text = "Explore, visit friends, or check the noticeboard" };
         }
 
         public static Vector3? Where(string key)

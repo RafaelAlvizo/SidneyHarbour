@@ -186,14 +186,15 @@ namespace SidneyHarbor.Game
             return p.x > 8 ? 0 : best;
         }
 
-        public void StartDay()
+        public void StartDay(bool snapWeather = true)
         {
             var s = SidSave.State;
             var rng = new System.Random(s.day * 7919);
             double r = rng.NextDouble();
             s.weather = s.day <= 2 ? 0 : r < 0.55 ? 0 : r < 0.8 ? 1 : 2;
             PlanShowers();
-            weather.Snap();          // a new morning: the planned (or chosen) sky at once; dry streets unless it is raining
+            // After sleep the sky settles behind the fade. At natural dawn, keep the ongoing weather transition.
+            if (snapWeather) weather.Snap();
             OnNewDay?.Invoke(s.day);
         }
 
@@ -202,32 +203,38 @@ namespace SidneyHarbor.Game
 
         public void Sleep() { var s = SidSave.State; Sleep(s.day + 1, MorningMinutes(s.minutes)); }
 
+        /// <summary>A town day runs from 7 am through the following night. Keep the extended hours used by saves
+        /// and sleep, then roll over at 7 am without moving players or skipping any part of the lighting cycle.</summary>
+        public static void NormalizeClock(ref int day, ref float minutes)
+        {
+            int days = Mathf.Max(0, Mathf.FloorToInt((minutes - 7 * 60) / (24 * 60)));
+            day += days;
+            minutes -= days * (24 * 60);
+        }
+
         /// <summary>When you wake up after going to bed at this clock time: 7 am, or 8 am after a night past midnight.</summary>
         public static float MorningMinutes(float bedtime) => 7 * 60 + (bedtime > 24 * 60 ? 60 : 0);
 
         /// <summary>Wake up on this day at this time (online: the morning the host started for the whole town).</summary>
-        public void Sleep(int day, float minutes)
+        public void Sleep(int day, float minutes, bool snapWeather = true)
         {
             var s = SidSave.State;
             s.day = day; s.minutes = minutes;
             SidGarden.GrowAll();
-            StartDay();
+            StartDay(snapWeather);
             SidSave.Save();
         }
 
         void Update()
         {
             var s = SidSave.State;
-            if (SidNetPlayer.FollowTownClock())
+            if (!SidNetPlayer.FollowTownClock() && clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
             {
-                // online: the town's clock, the same on every machine; at 2 am everyone goes to bed, whatever they are doing
-                if (s.minutes >= SidNetPlayer.Bedtime) SidGame.I.Bedtime();
-            }
-            else if (clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
-            {
-                s.minutes += Time.deltaTime * minutesPerSecond;
-                // 2 am: off to bed
-                if (s.minutes >= 26 * 60) { s.minutes = 26 * 60; SidGame.I.PassOut(); }
+                int day = s.day;
+                float minutes = s.minutes + Time.deltaTime * minutesPerSecond;
+                NormalizeClock(ref day, ref minutes);
+                if (day > s.day) SidGame.I.MorningTogether(day, minutes, false);
+                else s.minutes = minutes;
             }
             if (plannedDay != s.day) PlanShowers();
             // clouds gather before a shower, the rain follows, the streets dry after it (SidWeather)

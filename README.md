@@ -66,7 +66,7 @@ Choose your playable character during creation or at the wardrobe. **C** switche
 | The Notions Cabinet | Social club / bookshop | Find eight matching pairs in sixteen drawers. |
 | Thread Rush | Social club / bookshop | Sort falling notions into four baskets with 1–4 or the mouse before time runs out. |
 
-Each activity displays its instructions before it starts. The first three successful completions of each additional activity pay coins each day; later attempts remain available as practice. Leaving an unfinished game has no fee. Rest in your own bed to advance the day and refresh chores, friendship opportunities, gifts, and activity rewards. The daylight clock moves slowly into a warm evening and waits for you to rest.
+Each activity displays its instructions before it starts. The first three successful completions of each additional activity pay coins each day; later attempts remain available as practice. Leaving an unfinished game has no fee. Rest in your own bed to advance the day and refresh chores, friendship opportunities, gifts, and activity rewards. The clock continues through the entire night: stay outside, explore, and play available activities at any hour. The next town day begins at 7 am without sending you home. Sleeping in a bed remains optional.
 
 Nine furniture items can be bought, placed, rotated, moved, and returned to inventory. The catalogue includes a patchwork rug, potted flowers, side table, floor lamp, reading chair, bookcase, flower box, bistro set, and sofa. It preserves space at the doorway and caps placed furniture at 30 pieces.
 
