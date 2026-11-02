@@ -141,10 +141,12 @@ namespace SidneyHarbor.Game
             Event("town clock moved to day " + s.day + ", " + s.Clock);
             yield return new WaitForSecondsRealtime(4);
             // the pause menu doesn't stop the town's clock
-            SidMenu.ShowPause(); float m0 = s.minutes;
-            yield return new WaitForSecondsRealtime(8);
-            Check(SidMenu.PauseOpen && s.minutes - m0 >= 6, "the clock ran on while our pause menu was open (+" + (s.minutes - m0).ToString("0.0", Inv) + " min)");
-            SidMenu.HidePause();
+            yield return PauseSimulation(visitor);
+            // Exercise the visitor's menu too, while our scaled-time walking keeps replicating.
+            yield return Until(() => visitor && visitor.InPauseMenu, 30); Check(waited, "saw the visitor test its pause menu");
+            StartCircle(1.9f, 4f);
+            yield return Until(() => visitor && !visitor.InPauseMenu, 30); Check(waited, "visitor resumed after testing its menu");
+            StopWalk();
             // a visitor in the pause menu doesn't hold up the night
             yield return Until(() => visitor && visitor.InPauseMenu, 30); Check(waited, "saw the visitor open its pause menu");
             SleepSetup();
@@ -170,8 +172,12 @@ namespace SidneyHarbor.Game
             int home = s.homeDay;
             yield return Until(() => SidNetPlayer.Host && SidNetPlayer.Host.InPauseMenu, 60); Check(waited, "saw the host open its pause menu");
             float m0 = s.minutes;
+            StartCircle(1.9f, 4f);
             yield return Until(() => SidNetPlayer.Host && !SidNetPlayer.Host.InPauseMenu, 30);
+            StopWalk();
             Check(s.minutes - m0 >= 5, "the town's clock ran on while the host was paused (+" + (s.minutes - m0).ToString("0.0", Inv) + " min)");
+            yield return PauseSimulation(SidNetPlayer.Host);
+            yield return new WaitForSecondsRealtime(2);     // let the host observe our resume before the bedtime pause
             // our pause menu open: the host alone in bed ends the night
             SleepSetup();
             SidMenu.ShowPause();
@@ -192,6 +198,51 @@ namespace SidneyHarbor.Game
             SidOnline.Leave();
             yield return new WaitForSecondsRealtime(3);
             Check(s.day == home && s.homeDay == 0, "back home: our own day " + home + " again (day " + s.day + ")");
+            SidMenu.ShowPause();
+            float soloTime = Time.time, soloMinutes = s.minutes;
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidMenu.PauseOpen && Time.timeScale == 0 && Time.time == soloTime && s.minutes == soloMinutes, "solo pause still freezes simulation and clock");
+            SidMenu.HidePause(); yield return null;
+            Check(Time.timeScale == 1 && SidGame.I.CanUseGameplayInput, "solo resume restores gameplay");
+        }
+
+        // Check actual scaled simulation, not just the unscaled network clock. The other player walks during this menu.
+        IEnumerator PauseSimulation(SidNetPlayer other)
+        {
+            SidMenu.ShowPause(); SidMenu.ShowPause();
+            Check(SidMenu.PauseOpen && Time.timeScale == 1 && !SidGame.I.CanUseGameplayInput, "online menu keeps simulation running and blocks local gameplay input");
+            var playerAt = SidPlayer.I.transform.position;
+            var otherAt = other.transform.position;
+            var probe = new GameObject("Pause physics probe");
+            probe.transform.position = playerAt + Vector3.up * 100;
+            probe.AddComponent<Rigidbody>();     // no collider: isolated from gameplay
+            float probeY = probe.transform.position.y, scaled = Time.time, minutes = SidSave.State.minutes;
+            float until = Time.unscaledTime + 8, moved = 0;
+            var settings = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .First(b => b.GetComponentInChildren<UnityEngine.UI.Text>()?.text == "Settings");
+            settings.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidMenu.PauseOpen && Time.timeScale == 1 && !SidGame.I.CanUseGameplayInput, "online settings keeps simulation running and blocks gameplay input");
+            SidMenu.Back();
+            SidWindows.Controls();
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidWindows.HasOpen && Time.timeScale == 1 && !SidGame.I.CanUseGameplayInput, "controls over online menu keeps simulation running");
+            SidWindows.CloseTop();
+            Check(SidMenu.PauseOpen && SidGame.I.Mode == SidGame.GameMode.Paused && Time.timeScale == 1, "closing controls returns to running online menu");
+            while (Time.unscaledTime < until)
+            {
+                moved = Mathf.Max(moved, Vector3.Distance(otherAt, other.transform.position));
+                yield return null;
+            }
+            Check(Time.time - scaled >= 6 && probeY - probe.transform.position.y > 5, "scaled time and physics advance during online pause");
+            Destroy(probe);
+            Check(SidSave.State.minutes - minutes >= 6, "town clock advances during online pause");
+            Check(moved > 1 && other.Visible, "other player's movement remains visible during online pause");
+            var displacement = SidPlayer.I.transform.position - playerAt; displacement.y = 0;
+            Check(displacement.magnitude < .2f, "menu does not drive or teleport local player");
+            SidMenu.HidePause(); yield return null;
+            Check(!SidMenu.PauseOpen && SidOnline.InSession && Time.timeScale == 1 && SidGame.I.CanUseGameplayInput
+                && Cursor.lockState == CursorLockMode.Locked, "resume returns to ongoing session with gameplay controls");
         }
     }
 }
