@@ -153,41 +153,61 @@ namespace SidneyHarbor.Game
             JoinDirect(found.Value.address.ToString(), found.Value.name);
         }
 
-        // ------------------------------------------------------------ lobby
-        public static void ShowLobby()
+        // ------------------------------------------------------------ the Play window
+        /// <summary>The one window for playing (the title's Play, a friend's Join): online first, as a public town or a
+        /// private one by code, then same-network towns (SidLanBeacon), and below a line, solo play (Continue, New life)
+        /// while the game hasn't started.</summary>
+        public static void ShowPlay()
         {
             Ensure();
             if (I.lobby && I.lobby.activeSelf) return;
             if (InSession) { I.Say("You're already in a session: " + Code); }
+            bool solo = !(SidGame.I && SidGame.I.Started);
+            var save = solo && SidSave.HasSave ? SidSave.PeekSave() : null;
             int pub = Room(true), priv = Room(false);
-            var body = SidUI.Modal("Play together", out var root, 1060, 860, (pub == priv ? "Up to " + pub + " players in a town" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
+            // sized to its rows: the cards row takes any spare height (its children expand), so none is left over
+            float height = 704 + (RelayAvailable ? 0 : 56) + (solo ? 110 : 0);
+            var body = SidUI.Modal("Play", out var root, 1120, height, (pub == priv ? "Online towns with up to " + pub + " players" : "Up to " + pub + " players in a public town, " + priv + " in a private one") + " · everyone keeps their own save", SidWindows.CloseTop);
+            root.name = "Play window";
             I.lobby = root;
-            SidWindows.Track(root);                        // Esc closes the lobby too
+            SidWindows.Track(root);                        // Esc closes it too
+            SidAudio.Play("ui_open", 0.5f, true);
             var col = SidUI.VStack(body, 14); col.Fill();
-            var cards = SidUI.HStack(col, 20, 0, TextAnchor.UpperLeft, true); cards.Size(0, 326);      // at least; the cards take the window's spare height
-            var publicCard = Card(cards, "Play public", "Hop into an open town with other players. No code or invite needed: if every public town is full, a new one opens for you.");
-            SidUI.Button(publicCard, "Find a public town", () => I.PlayPublic(), SidUI.Style.Primary, 26, 0, 64);
+            // online: a public town (the main choice) beside a private one
+            var cards = SidUI.HStack(col, 20, 0, TextAnchor.UpperLeft, true); cards.Size(0, 300);
+            var publicCard = Card(cards, "Play public", "Hop into an open town with other players. No code needed: if every public town is full, a new one opens for you.");
+            SidUI.Button(publicCard, "Find a town", () => I.PlayPublic(), SidUI.Style.Primary, 30, 0, 72);
             SidUI.Label(publicCard, "Anyone can join · up to " + pub + " players", 19, SidUI.Bold, SidUI.Sea).rectTransform.Size(0, 30);
-            var privateCard = Card(cards, "Play private", "A town only for people you give its code to. Private towns never show up in public play. Up to " + priv + " players.");
+            var privateCard = Card(cards, "Play private", "A town only for people you give its code to. It never shows up in public play. Up to " + priv + " players.");
             SidUI.Button(privateCard, "Create a private town", () => I.HostRelay(), SidUI.Style.Primary, 24, 0, 60);
-            var codeRow = SidUI.HStack(privateCard, 10); codeRow.Size(0, 60);
-            var codeField = Field(codeRow, "Enter code", 220);
+            var codeRow = SidUI.HStack(privateCard, 10); codeRow.Size(0, 58);
+            var codeField = Field(codeRow, "Town code", 200);
             codeField.characterLimit = 12;
             codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
-            ((RectTransform)SidUI.Button(codeRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 60).transform).Flex();
+            ((RectTransform)SidUI.Button(codeRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 0, 58).transform).Flex();
             if (!RelayAvailable)
             {
                 foreach (var card in new[] { publicCard, privateCard }) { var g = card.parent.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false; }   // look unavailable too
-                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 52);
+                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play below works now.", 19, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 42);
             }
-            SidUI.Label(col, "<b>Same network</b> — no internet needed. Towns on your Wi-Fi or LAN show up here.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 34);
+            // friends on the same Wi-Fi or LAN, no internet needed
+            SidUI.Label(col, "<b>Same network</b> — no internet needed. Towns on your Wi-Fi or LAN show up here.", 21, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 32);
             var lanRow = SidUI.HStack(col, 12); lanRow.Size(0, 60);
             SidUI.Button(lanRow, "Host on this network", () => I.HostDirect(DefaultPort), SidUI.Style.Secondary, 22, 300, 60);
             var nearby = SidUI.HStack(lanRow, 12); nearby.Size(0, 60).Flex();
             I.StartCoroutine(I.ListNearby(nearby, root));
-            I.statusLabel = SidUI.Label(col, I.status, 22, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
-            I.statusLabel.rectTransform.Size(0, 58);
-            SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
+            I.statusLabel = SidUI.Label(col, I.status, 21, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
+            I.statusLabel.rectTransform.Size(0, 46);
+            if (!solo) return;
+            // solo, smaller, under a line
+            var line = SidUI.Panel(col, SidUI.Hex("#E6D9C4"), null, "Divider"); line.sprite = null;
+            ((RectTransform)line.transform).Size(0, 2);
+            var soloHead = SidUI.HStack(col, 12); soloHead.Size(0, 30);
+            SidUI.Label(soloHead, "Solo", 22, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleLeft, "Solo heading").rectTransform.Size(80, 30);
+            SidUI.Label(soloHead, save != null ? "Just you, in your own Sidney · day " + save.day + ", " + save.Season : "Just you, in your own Sidney", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+            var soloRow = SidUI.HStack(col, 12); soloRow.Size(0, 56);
+            if (SidSave.HasSave) ((RectTransform)SidUI.Button(soloRow, "Continue", () => { SidWindows.CloseAll(); SidGame.I.Continue(); }, SidUI.Style.Secondary, 22, 0, 56).transform).Flex();
+            ((RectTransform)SidUI.Button(soloRow, "New life in Sidney", () => { SidWindows.CloseAll(); SidMenu.ShowCreator(); }, SidUI.Style.Secondary, 22, 0, 56).transform).Flex();
         }
 
         /// <summary>The lobby's same-network towns (SidLanBeacon), one button each, kept up to date while the lobby is
@@ -896,7 +916,7 @@ namespace SidneyHarbor.Game
             while (InSession && SidGame.I && !SidGame.I.Started) yield return null;
             yield return new WaitForSecondsRealtime(2.5f);
             if (!InSession) yield break;
-            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends on your Wi-Fi or LAN find it under Play together." : "Welcome to " + (access == Access.Public ? "a public town" : "your private town") + "! Press Tab to see who's here" + (access == Access.Private ? " and the code for friends." : "."), SidUI.Sea, 7);
+            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends on your Wi-Fi or LAN find it under Play on the title screen." : "Welcome to " + (access == Access.Public ? "a public town" : "your private town") + "! Press Tab to see who's here" + (access == Access.Private ? " and the code for friends." : "."), SidUI.Sea, 7);
         }
 
         void Update()

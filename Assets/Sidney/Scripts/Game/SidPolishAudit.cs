@@ -19,12 +19,14 @@ namespace SidneyHarbor.Game
         static void Boot()
         {
             if (Environment.GetCommandLineArgs().Contains("-sidneyPolishAudit") || Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit")
-                || (SidSave.Arg("-sidneyUiCopyAudit") != null && SidSave.Arg("-sidneySaveDir") != null)) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
+                || (SidSave.Arg("-sidneyUiCopyAudit") != null && SidSave.Arg("-sidneySaveDir") != null)
+                || SidSave.Arg("-sidneyTitleAudit") != null) new GameObject("Polish audit").AddComponent<SidPolishAudit>();
         }
         void Awake()
         {
             folder = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "Reports", "Sidney", Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit") ? "ImportedHeroAudit" : "PolishAudit"));
             if (SidSave.Arg("-sidneyUiCopyAudit") != null) folder = Path.GetFullPath(SidSave.Arg("-sidneyUiCopyAudit"));
+            if (SidSave.Arg("-sidneyTitleAudit") != null) folder = Path.GetFullPath(SidSave.Arg("-sidneyTitleAudit"));
             Directory.CreateDirectory(folder);
             Application.logMessageReceived += OnLog;
             StartCoroutine(Run());
@@ -152,10 +154,180 @@ namespace SidneyHarbor.Game
             Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
         }
 
+        /// <summary>The title screen across window shapes and text sizes: the tagline stays on one line in its ribbon,
+        /// every button stays on screen, and the buttons still open what they open.</summary>
+        IEnumerator TitleTour()
+        {
+            Text Tagline() => SidUI.RootRT.GetComponentsInChildren<Text>().FirstOrDefault(t => t.isActiveAndEnabled && t.text.StartsWith("A cozy life"));
+            Button Find(string label) => SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.isActiveAndEnabled && b.GetComponentsInChildren<Text>().Any(t => t.text == label));
+            foreach (var layout in new[] { (w: 1600, h: 900, scale: 1f), (w: 1600, h: 900, scale: 1.4f), (w: 1280, h: 720, scale: 1.2f), (w: 1024, h: 768, scale: 1.4f),
+                (w: 1280, h: 1024, scale: 1f), (w: 1600, h: 686, scale: 1.4f), (w: 960, h: 540, scale: 0.8f) })
+            {
+                Screen.SetResolution(layout.w, layout.h, false);
+                SidSave.Settings.textScale = layout.scale; SidGame.ApplySettings();
+                yield return new WaitForSecondsRealtime(0.6f);
+                SidMenu.ShowMain();
+                string label = "title-" + layout.w + "x" + layout.h + "-text" + layout.scale.ToString("0.0");
+                yield return Capture(label, 1);
+                CheckText(label);
+                var tag = Tagline();
+                Check(tag && tag.cachedTextGenerator.lineCount == 1, label + " tagline stays on one line");
+                var ribbon = tag ? (RectTransform)tag.transform.parent : null;
+                Check(ribbon && tag.preferredWidth <= ribbon.rect.width, label + " tagline is no wider than its ribbon");
+                var buttons = SidUI.RootRT.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToArray();
+                Check(buttons.Length >= 3, label + " shows the title buttons: Play, Settings, Quit (" + buttons.Length + ")");
+                foreach (var b in buttons)
+                {
+                    var corners = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(corners);
+                    Check(corners.All(p => p.x >= -1 && p.y >= -1 && p.x <= Screen.width + 1 && p.y <= Screen.height + 1), label + " " + b.name + " stays on screen");
+                }
+            }
+            Screen.SetResolution(1600, 900, false); SidSave.Settings.textScale = 1; SidGame.ApplySettings();
+            yield return new WaitForSecondsRealtime(0.6f);
+            SidMenu.ShowMain(); yield return null;
+            int before = Tagline() ? Tagline().fontSize : 0;
+            Find("Settings")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Shows("Comfort & accessibility"), "title Settings opens settings");
+            SidSave.Settings.textScale = 1.4f;
+            SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Tagline() && Tagline().fontSize > before && Tagline().cachedTextGenerator.lineCount == 1, "a larger text size re-lays the title on closing settings, still on one line");
+            yield return Capture("title-after-text-size", 0.6f);
+            SidSave.Settings.textScale = 1; SidGame.ApplySettings(); SidMenu.RefreshMain(); yield return null;
+            Find("Play")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Shows("Find a town") && Find("New life in Sidney"), "title Play opens the Play window, online first");
+            yield return Capture("title-play-window", 0.4f);
+            Find("New life in Sidney")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Shows("Who's moving to Sidney?"), "title New life opens the creator");
+            yield return Capture("title-new-life");
+            SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Find("Quit") && Find("Play"), "Back returns to the title with its buttons");
+            Check(errors == 0, "no Unity errors during title tour");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
+        /// <summary>-sceneOnly: review captures of the title in both hero poses (with clean plates), at other screen
+        /// shapes, and the creator that follows it.</summary>
+        IEnumerator TitleSceneTour()
+        {
+            Screen.SetResolution(1600, 900, false); yield return new WaitForSecondsRealtime(1);
+            var stage = SidMenuStage.I;
+            foreach (var pose in new[] { SidMenuStage.Pose.Sit, SidMenuStage.Pose.Stand })
+            {
+                SidMenu.ShowMain(); stage.ShowTitle(SidSave.Settings.modelId, pose);
+                yield return Capture("title-intro-" + pose, 0.5f);
+                yield return Capture("title-" + pose, 3.5f);
+                SidUI.Root.enabled = false; yield return Capture("plate-" + pose, 0.1f); SidUI.Root.enabled = true;
+            }
+            foreach (var res in new[] { new Vector2Int(1024, 768), new Vector2Int(1600, 686) })
+            {
+                Screen.SetResolution(res.x, res.y, false); yield return new WaitForSecondsRealtime(0.6f);
+                SidMenu.ShowMain(); stage.ShowTitle(SidSave.Settings.modelId, SidMenuStage.Pose.Sit);
+                yield return Capture("title-" + res.x + "x" + res.y, 3.5f);
+            }
+            Screen.SetResolution(1600, 900, false); yield return new WaitForSecondsRealtime(0.6f);
+            SidMenu.ShowMain(); yield return new WaitForSecondsRealtime(0.5f);
+            SidMenu.ShowCreator(); yield return Capture("creator", 3);
+            results.Add("RESULT PASS captures only");
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(0);
+        }
+
+        /// <summary>-motion: the title hero's movement in both poses, looking for pops: a frame where the head, a hand, the
+        /// hips or the camera suddenly changes speed (a snap a blend should have smoothed).  Runs in real time, so the
+        /// animation and the menu's own (unscaled) clocks agree, with each frame's step measured by its own length.</summary>
+        IEnumerator TitleMotionTour()
+        {
+            Screen.SetResolution(1280, 720, false); yield return new WaitForSecondsRealtime(1);
+            var stage = SidMenuStage.I;
+            var names = new[] { "Locomotion", "Sit", "SitEnter", "SitExit", "Wave", "Cheer", "Talk", "SitTalk" }.ToDictionary(Animator.StringToHash, n => n);
+            float seconds = SidSave.Arg("-motionSeconds") != null ? float.Parse(SidSave.Arg("-motionSeconds")) : 60;
+            string[] part = { "head", "left hand", "right hand", "hips", "camera", "head turn", "camera turn" };
+            // m/s² for the positions, °/s² for the turns: a waving hand is quick, the camera should glide
+            float[] limit = { 35, 70, 70, 35, 15, 4500, 900 };
+            foreach (var pose in new[] { SidMenuStage.Pose.Sit, SidMenuStage.Pose.Stand })
+            {
+                SidMenu.ShowMain(); stage.ShowTitle(SidSave.Settings.modelId, pose);
+                var h = stage.Shown; var a = h.animator; var cam = SidCamera.I.transform;
+                var bones = new[] { a.GetBoneTransform(HumanBodyBones.Head), a.GetBoneTransform(HumanBodyBones.LeftHand), a.GetBoneTransform(HumanBodyBones.RightHand), a.GetBoneTransform(HumanBodyBones.Hips), cam };
+                var p = new Vector3[bones.Length, 3]; var q = new Quaternion[2, 3]; var dt = new float[3];
+                var csv = new List<string> { "frame,time,dt,state,gazeAtCamera," + string.Join(",", part.Select(n => n.Replace(' ', '_'))) };
+                var worst = new float[part.Length]; var worstAt = new string[part.Length]; var pops = new int[part.Length];
+                int hitches = 0; float start = Time.unscaledTime;
+                for (int f = 0; Time.unscaledTime - start < seconds; f++)
+                {
+                    yield return new WaitForEndOfFrame();
+                    dt[2] = dt[1]; dt[1] = dt[0]; dt[0] = Time.unscaledDeltaTime;
+                    for (int b = 0; b < bones.Length; b++) { p[b, 2] = p[b, 1]; p[b, 1] = p[b, 0]; p[b, 0] = bones[b].position; }
+                    for (int k = 0; k < 2; k++) { var r = (k == 0 ? bones[0] : cam).rotation; q[k, 2] = q[k, 1]; q[k, 1] = q[k, 0]; q[k, 0] = r; }
+                    if (f < 3) continue;
+                    // a slow frame (the game hitching, not the animation) isn't judged
+                    if (Mathf.Abs(dt[0] - dt[1]) > 0.35f * dt[1]) { hitches++; continue; }
+                    var st = a.GetCurrentAnimatorStateInfo(0);
+                    string state = (names.TryGetValue(st.shortNameHash, out var sn) ? sn : st.shortNameHash.ToString()) + (a.IsInTransition(0) ? ">" + (names.TryGetValue(a.GetNextAnimatorStateInfo(0).shortNameHash, out var nn) ? nn : "?") : "");
+                    var row = new List<string>();
+                    float span = (dt[0] + dt[1]) * 0.5f;
+                    for (int b = 0; b < part.Length; b++)
+                    {
+                        float v;
+                        if (b < bones.Length) v = ((p[b, 0] - p[b, 1]) / dt[0] - (p[b, 1] - p[b, 2]) / dt[1]).magnitude / span;
+                        else
+                        {
+                            int k = b - bones.Length;
+                            (q[k, 0] * Quaternion.Inverse(q[k, 1])).ToAngleAxis(out var a0, out var x0); (q[k, 1] * Quaternion.Inverse(q[k, 2])).ToAngleAxis(out var a1, out var x1);
+                            if (a0 > 180) a0 -= 360; if (a1 > 180) a1 -= 360;
+                            v = (x0 * a0 / dt[0] - x1 * a1 / dt[1]).magnitude / span;
+                        }
+                        row.Add(v.ToString("0.0"));
+                        if (v > limit[b]) pops[b]++;
+                        if (v > worst[b]) { worst[b] = v; worstAt[b] = (Time.unscaledTime - start).ToString("0.00") + "s " + state; }
+                    }
+                    csv.Add(f + "," + (Time.unscaledTime - start).ToString("0.000") + "," + dt[0].ToString("0.0000") + "," + state + "," + stage.GazeAtCamera + "," + string.Join(",", row));
+                }
+                File.WriteAllLines(Path.Combine(folder, "motion-" + pose + ".csv"), csv);
+                results.Add("INFO " + pose + " frames skipped as hitches: " + hitches);
+                for (int b = 0; b < part.Length; b++)
+                {
+                    results.Add("INFO " + pose + " " + part[b] + ": worst " + worst[b].ToString("0") + (b < bones.Length ? " m/s2" : " deg/s2") + " at " + worstAt[b] + ", pops " + pops[b]);
+                    Check(pops[b] == 0, pose + " " + part[b] + " moves without pops");
+                }
+            }
+            Check(errors == 0, "no Unity errors during title motion tour");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
+        /// <summary>-fullscreen (launch it fullscreen at less than the monitor's size): the game fills the monitor, and the
+        /// settings toggle goes windowed and back.</summary>
+        IEnumerator FullscreenCheck()
+        {
+            var d = Screen.mainWindowDisplayInfo;
+            string Now() => Screen.width + "x" + Screen.height + " " + Screen.fullScreenMode + " on a " + d.width + "x" + d.height + " display";
+            results.Add("INFO launched at " + Now());
+            yield return new WaitForSecondsRealtime(2);
+            Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "fullscreen fills the display (" + Now() + ")");
+            yield return Capture("fullscreen", 0.2f);
+            SidGame.SetFullscreen(false); yield return new WaitForSecondsRealtime(2);
+            Check(Screen.fullScreenMode == FullScreenMode.Windowed && Screen.width < d.width, "the toggle goes windowed (" + Now() + ")");
+            SidGame.SetFullscreen(true); yield return new WaitForSecondsRealtime(2);
+            Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "and back to fullscreen filling the display (" + Now() + ")");
+            Check(errors == 0, "no Unity errors during fullscreen check");
+            results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
+            File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
+            Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(3);
             if (SidSave.Arg("-sidneyUiCopyAudit") != null) { yield return UiCopyTour(); yield break; }
+            if (SidSave.Arg("-sidneyTitleAudit") != null)
+            {
+                var args = Environment.GetCommandLineArgs();
+                yield return args.Contains("-fullscreen") ? FullscreenCheck() : args.Contains("-motion") ? TitleMotionTour() : args.Contains("-sceneOnly") ? TitleSceneTour() : TitleTour(); yield break;
+            }
             var game = SidGame.I;
             bool imported = Environment.GetCommandLineArgs().Contains("-sidneyImportedHeroAudit");
             if (imported)

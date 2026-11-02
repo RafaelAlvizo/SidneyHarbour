@@ -87,7 +87,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ looking for towns
-        /// <summary>Start hearing announcements (the Play together window while it is open).  Several copies on one PC
+        /// <summary>Start hearing announcements (the Play window while it is open).  Several copies on one PC
         /// can all listen at once.</summary>
         public static void Listen()
         {

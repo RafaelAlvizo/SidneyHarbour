@@ -56,7 +56,7 @@ namespace SidneyHarbor.Game
         {
             if (!SidOnline.InSession || !SidNetPlayer.Local)
             {
-                SidHUD.I?.Toast("Chat works when friends are in your town: Play together on the title screen.", SidUI.Sea, 4);
+                SidHUD.I?.Toast("Chat works when friends are in your town: choose Play on the title screen.", SidUI.Sea, 4);
                 return;
             }
             SidChatView.OpenInput();

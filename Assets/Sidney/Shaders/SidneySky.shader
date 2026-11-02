@@ -40,9 +40,12 @@ Shader "Sidney/Sky"
             float h1(float n) { return frac(sin(n * 127.1) * 43758.5453); }
 
             // One cumulus: a flat base and a heap of round puffs.  p = (azimuth, elevation) in radians
-            // relative to the cloud's base centre, s = size.  Returns density and a sphere-lit shade.
+            // relative to the cloud's base centre, s = size.  Adds its density and sphere-lit shade to the sky's.
+            // The flat base trims this cloud only: trimming the running total let a neighbouring cell's
+            // higher cloud wipe out everything below its base, cutting clouds off along a cell edge.
             void Cumulus(float2 p, float s, float seed, float3 sunL, inout float dens, inout float shade, inout float under)
             {
+                float cd = 0, cs = 0.7;
                 [unroll] for (int k = 0; k < 7; k++)
                 {
                     float fk = k;
@@ -62,14 +65,15 @@ Shader "Sidney/Sky"
                         float edge = smoothstep(1.0, 0.86, d2);
                         // in front of the previous puffs if it's nearer the viewer (higher nz) at this pixel
                         float w = edge * (0.6 + 0.4 * nz);
-                        if (w > dens * 0.98 || nz > 0.55) { shade = lerp(shade, l, edge); }
-                        dens = max(dens, edge);
+                        if (w > cd * 0.98 || nz > 0.55) { cs = lerp(cs, l, edge); }
+                        cd = max(cd, edge);
                     }
                 }
                 // flat base
-                float base = smoothstep(-0.02 * s, 0.06 * s, p.y);
-                dens *= base;
-                under = max(under, (1 - smoothstep(0.0, 0.5 * s, p.y)) * dens);
+                cd *= smoothstep(-0.02 * s, 0.06 * s, p.y);
+                if (cd > dens) shade = lerp(shade, cs, cd);
+                dens = max(dens, cd);
+                under = max(under, (1 - smoothstep(0.0, 0.5 * s, p.y)) * cd);
             }
 
             half4 frag (v2f i) : SV_Target
