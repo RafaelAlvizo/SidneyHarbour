@@ -84,7 +84,7 @@ namespace SidneyHarbor.Game
                 Find("Settings").onClick.Invoke();
                 Check(Surface("Modal Settings") && !Surface("Main menu"), "title settings exclusively visible");
                 SidMenu.Back(); Check(Surface("Main menu") && !Surface("Modal Settings"), "settings closes synchronously back to title");
-                SidOnline.ShowLobby();
+                SidOnline.ShowPlay();
                 Check(Game.Mode == SidGame.GameMode.Window && !Surface("Main menu"), "online lobby hides title and owns input");
                 yield return new WaitForSecondsRealtime(2.5f);     // same-network towns announce themselves once a second
                 Check(!TextVisible("Join by IP"), "online lobby asks for no IP address");
@@ -92,7 +92,7 @@ namespace SidneyHarbor.Game
                 SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Menu && Surface("Main menu"), "online lobby returns to title");
                 SidNet.ShowLobby(); Find("Close").onClick.Invoke();
                 Check(Game.Mode == SidGame.GameMode.Menu && !SidWindows.HasOpen, "classic lobby cross restores title mode");
-                SidOnline.ShowLobby(); Find("Host on this network").onClick.Invoke();
+                SidOnline.ShowPlay(); Find("Host on this network").onClick.Invoke();
                 yield return new WaitForSecondsRealtime(4);
                 Check(Game.Started && Game.Mode == SidGame.GameMode.Play && !Surface("Main menu"), "game begins without menu remnants");
                 Check(SidOnline.InSession && !SidWindows.HasOpen, "hosting from title enters town without leaving session or retaining lobby");

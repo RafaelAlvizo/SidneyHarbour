@@ -37,14 +37,14 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(body, 12); col.Fill();
             if (!SidOnline.InSession)
             {
-                SidUI.Label(col, "Choose Play together on the title screen to meet other players, or press P to see which friends are online and join them.", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 120);
+                SidUI.Label(col, "Choose Play on the title screen to meet other players, or press P to see which friends are online and join them.", 23, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft).rectTransform.Size(0, 120);
             }
             else
             {
                 if (SidOnline.Kind != SidOnline.Link.Relay)
                 {
                     // a same-network town announces itself (SidLanBeacon): there is no address to pass on
-                    SidUI.Label(col, "Friends on your Wi-Fi or LAN see this town under Play together → Same network.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft).rectTransform.Size(0, 58);
+                    SidUI.Label(col, "Friends on your Wi-Fi or LAN see this town under Play → Same network on the title screen.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft).rectTransform.Size(0, 58);
                 }
                 else if (!string.IsNullOrEmpty(SidOnline.Code))
                 {
@@ -54,7 +54,7 @@ namespace SidneyHarbor.Game
                     SidUI.Button(row, "Copy code", () =>
                     {
                         GUIUtility.systemCopyBuffer = SidOnline.Code ?? "";
-                        SidHUD.I?.Toast("Copied " + SidOnline.Code + ". Friends join with it from Play together.", SidUI.Sea, 3);
+                        SidHUD.I?.Toast("Copied " + SidOnline.Code + ". Friends join with it from Play on the title screen.", SidUI.Sea, 3);
                     }, SidUI.Style.Secondary, 22, 200, 56);
                 }
                 var view = SidUI.Scroll(col, out var list); view.Size(0, 300).Flex(0, 1);

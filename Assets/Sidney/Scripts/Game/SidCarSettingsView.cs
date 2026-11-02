@@ -82,7 +82,7 @@ namespace SidneyHarbor.Game
             {
                 Message((SidOnline.InSession ? "No one else is in town right now." : "You're playing on your own right now.")
                     + "\nPlayers who visit appear here, so you can " + (friends ? "add them as friends." : "let them drive.")
-                    + (SidOnline.InSession ? "" : "\nOpen Play together from the pause menu to invite friends."));
+                    + (SidOnline.InSession ? "" : "\nChoose Play on the title screen to invite friends."));
                 return;
             }
             var view = SidUI.Scroll(listArea, out var content); view.Fill(14);

@@ -140,7 +140,7 @@ namespace SidneyHarbor.Game
             List(out var col);
             var here = SidNetPlayer.All.Where(p => p && p.IsSpawned && !p.IsOwner).OrderBy(p => p.PlayerName).ToList();
             townCount = here.Count;
-            if (!SidOnline.InSession) { Empty(col, "You're playing on your own. Choose Play together on the title screen to invite friends into your town."); return; }
+            if (!SidOnline.InSession) { Empty(col, "You're playing on your own. Choose Play on the title screen to invite friends into your town."); return; }
             if (here.Count == 0) { Empty(col, "Nobody else is here yet. Share your town code (press Tab to see it) with friends."); return; }
             foreach (var p in here)
             {
