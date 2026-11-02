@@ -103,9 +103,16 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(6);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_title.png"));
             yield return new WaitForSecondsRealtime(0.5f);
-            SidOnline.ShowLobby();
+            SidOnline.ShowPlay();
             yield return new WaitForSecondsRealtime(1.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_lobby.png"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(SidWindows.HasOpen, "the Play window opened");
+            SidWindows.CloseTop();
+            yield return new WaitForSecondsRealtime(0.5f);
+            SidOnline.ShowLobby();
+            yield return new WaitForSecondsRealtime(1.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_play_together.png"));
             yield return new WaitForSecondsRealtime(0.5f);
             foreach (var tab in new[] { "Private town", "Local network", "Public towns" })
             {

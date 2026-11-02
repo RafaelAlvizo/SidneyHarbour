@@ -208,8 +208,24 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ frame
+        /// <summary>Fullscreen fills the monitor.  Unity switches at the window's current size, so a maximised window went
+        /// fullscreen at 1920x991 and showed black bars above and below; windowed, it comes back at a comfortable size.</summary>
+        public static void SetFullscreen(bool on)
+        {
+            var d = Screen.mainWindowDisplayInfo;
+            if (on) { Screen.SetResolution(d.width, d.height, FullScreenMode.FullScreenWindow); return; }
+            int w = Mathf.Min(1600, Mathf.RoundToInt(d.width * 0.85f)), h = Mathf.Min(w * 9 / 16, Mathf.RoundToInt(d.height * 0.85f));
+            Screen.SetResolution(w, h, FullScreenMode.Windowed);
+        }
+
         void Update()
         {
+            // fullscreen at less than the monitor's size (Alt+Enter from a window, or a size remembered from before): fill it
+            if (!Application.isEditor && Time.frameCount % 30 == 0 && Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
+            {
+                var d = Screen.mainWindowDisplayInfo;
+                if (d.width > 0 && (Screen.width != d.width || Screen.height != d.height)) SetFullscreen(true);
+            }
             // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
             if (Input.GetKeyDown(KeyCode.Escape) && !beginning) { SidWindows.Escape(); return; }
             if (!started || Time.frameCount == modeChangedFrame) return;

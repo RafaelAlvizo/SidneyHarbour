@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
     /// <summary>Lightweight co-op over UDP: LAN discovery, host-relayed avatar sync (position,
     /// animation, look), text chat and push-to-talk voice (16 kHz mu-law, spatialised at the
     /// speaker's avatar).  The host's clock and weather are authoritative.  Towns are found by LAN discovery (the
-    /// host's beacon), so nobody types an IP; internet play goes through Play together's session codes (SidOnline).</summary>
+    /// host's beacon), so nobody types an IP; internet play goes through the Play window's session codes (SidOnline).</summary>
     public class SidNet : MonoBehaviour
     {
         public static SidNet I;
@@ -103,7 +103,7 @@ namespace SidneyHarbor.Game
                 SidUI.Clear(list);
                 var now = Time.unscaledTime;
                 var hosts = found.Values.Where(h => now - h.seen < 4).ToList();
-                if (hosts.Count == 0) SidUI.Label(list, "Looking for towns nearby… For friends elsewhere, use Play together with a town code.", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
+                if (hosts.Count == 0) SidUI.Label(list, "Looking for towns nearby… For friends elsewhere, use Play on the title screen with a town code.", 22, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 70);
                 foreach (var h in hosts)
                 {
                     var ep = h.ep;

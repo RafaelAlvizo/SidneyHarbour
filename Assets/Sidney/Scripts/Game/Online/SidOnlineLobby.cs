@@ -182,7 +182,7 @@ namespace SidneyHarbor.Game
             Box(ticket.transform, 263, 40, 90, 80).localRotation = Quaternion.Euler(0, 0, 25);
             Txt(join, "Have an invite code?", 31, Heading, Brown, 0, 140, 616, 40, TextAnchor.MiddleCenter);
             Txt(join, "Type the 6 letters and numbers your friend shared.", 20, SidUI.Bold, BrownSoft, 30, 182, 556, 30, TextAnchor.MiddleCenter);
-            var codeField = Field(join, "Enter code", 0);
+            var codeField = CodeField(join, "Enter code", 0);
             Box(codeField.transform, 108, 240, 400, 70);
             codeField.characterLimit = 12;
             codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
@@ -204,7 +204,7 @@ namespace SidneyHarbor.Game
             layout.spacing = 14; layout.padding = new RectOffset(4, 4, 2, 6);
             layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
             SidUI.Fit(towns);
-            StartCoroutine(ListNearby(towns, root));
+            StartCoroutine(ListLanTowns(towns, root));
 
             var rim = Card(page, Color.white, 915, -2, 432, 449, false);
             var mint = Card(rim, Mint, 2, 2, 428, 445, false);
@@ -225,7 +225,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>The Local network tab's towns (SidLanBeacon), kept up to date while the lobby is open; rows are only
         /// rebuilt when the towns change, so a click never lands on a row being replaced.</summary>
-        IEnumerator ListNearby(RectTransform list, GameObject root)
+        IEnumerator ListLanTowns(RectTransform list, GameObject root)
         {
             string shown = null;
             while (root)
@@ -450,7 +450,7 @@ namespace SidneyHarbor.Game
             hit.gameObject.AddComponent<SidHover>();
         }
 
-        static InputField Field(Transform parent, string hint, float width)
+        static InputField CodeField(Transform parent, string hint, float width)
         {
             var field = SidUI.Panel(parent, Color.white, SidUI.Round, "Field");
             ((RectTransform)field.transform).Size(width, 70);

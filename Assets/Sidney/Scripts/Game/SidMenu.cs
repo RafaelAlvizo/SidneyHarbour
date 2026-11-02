@@ -49,7 +49,7 @@ namespace SidneyHarbor.Game
             var stage = SidMenuStage.I;
             if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
             else I.tour = I.StartCoroutine(I.CameraTour());
-            BuildMain();
+            BuildMain(true);
         }
 
         /// <summary>Player accounts: rebuild the title's buttons (or its sign-in card) when the account changes, keeping
@@ -63,64 +63,107 @@ namespace SidneyHarbor.Game
             BuildMain();
             if (SidGame.I) SyncMode(SidGame.I.Mode);
         }
-        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave);
+        // the text size setting is in the key too: the title's labels are sized when it is built
+        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
 
-        static void BuildMain()
+        /// <summary>Logo, ribbon, buttons and events, authored for a 1920x1080 canvas; scaled down as one block to fit shorter or ultrawide windows.</summary>
+        static readonly Vector2 TitleBlock = new Vector2(700, 940);
+        const float ColumnWidth = 440;
+        static SidTitleFx fx;
+        static float fxDelay;
+
+        static void BuildMain(bool intro = false)
         {
             I.builtFor = AccountKey();
             var r = SidUI.New("Main menu", SidUI.RootRT); r.Fill(); I.main = r.gameObject;
+            // the finishing touches: things ease in when the title opens, blossom petals drift past
+            fx = r.gameObject.AddComponent<SidTitleFx>(); fx.Begin(intro); fxDelay = 0.35f;
+            var block = SidUI.New("Title block", r); block.At(new Vector2(0, 1), Vector2.zero, TitleBlock);
+            var fit = block.gameObject.AddComponent<SidScreenFit>(); fit.designSize = TitleBlock; fit.Refresh();
             // the clay logo, with a cream ribbon underneath
             var logoSprite = Resources.Load<Sprite>("UI/logo");
             if (logoSprite)
             {
-                var logo = SidUI.Icon(r, logoSprite, Color.white, 600);
-                ((RectTransform)logo.transform).At(new Vector2(0, 1), new Vector2(34, -6), new Vector2(660, 370));
+                var logo = (RectTransform)SidUI.Icon(block, logoSprite, Color.white, 600).transform;
+                logo.At(new Vector2(0, 1), new Vector2(34, -6), new Vector2(660, 370));
+                logo.pivot = new Vector2(0.5f, 0.5f); logo.anchoredPosition = new Vector2(34 + 330, -6 - 185);    // pops and bobs about its middle
+                fx.Logo(logo);
             }
             else
             {
-                var title = SidUI.Label(r, "Sidney Harbour", 100, SidUI.Heavy, SidUI.Hex("#3E7FA6"), TextAnchor.UpperLeft);
-                ((RectTransform)title.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -220), new Vector2(900, -60));
+                var title = SidUI.Label(block, "Sidney Harbour", 100, SidUI.Heavy, SidUI.Hex("#3E7FA6"), TextAnchor.UpperLeft);
+                ((RectTransform)title.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -220), new Vector2(660, -60));
+                SidUI.OneLine(title, 590, 160);
             }
-            var ribbon = SidUI.Panel(r, SidUI.Hex("#FBEFD9"), SidUI.Pill, "Ribbon", true);
+            var ribbon = SidUI.Panel(block, SidUI.Hex("#FBEFD9"), SidUI.Pill, "Ribbon", true);
             var rr = ((RectTransform)ribbon.transform).At(new Vector2(0, 1), new Vector2(78, -360), new Vector2(580, 58));
             var edge = ribbon.gameObject.AddComponent<Outline>(); edge.effectColor = SidUI.Hex("#B98A60"); edge.effectDistance = new Vector2(2, -2);
             var tag = SidUI.Label(rr, "A cozy life by the sea  ·  Sidney, British Columbia", 30, SidUI.Hand, SidUI.Hex("#8A5A3C"), TextAnchor.MiddleCenter);
             ((RectTransform)tag.transform).Fill(6);
-            // buttons with little icons, like painted wooden signs
-            var col = SidUI.VStack(r, 16, 0, TextAnchor.UpperLeft, true);
+            // one line, clear of the pill's rounded ends, whatever the text size setting
+            SidUI.OneLine(tag, 580 - 2 * 28, 58 - 12 + 2);
+            fx.Add(rr, SidTitleFx.Kind.Fade, 0.25f);
+            // one big Play (online first: SidOnline.ShowPlay); settings and quit side by side underneath
+            var col = SidUI.VStack(block, 16, 0, TextAnchor.UpperLeft, true);
             bool profile = SidAccount.CanPlay && !SidAccount.Automated;
-            col.At(new Vector2(0, 1), new Vector2(84, -448), new Vector2(520, profile ? 560 : 470));
-            if (!SidAccount.CanPlay)
-            {
-                // nobody plays without an account: the sign-in card on the right; settings and quit stay here
-                SidAccountUI.Gate(r);
-                MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
-                MenuButton(col, "Quit", "door", Application.Quit, false);
-            }
-            else
-            {
-                if (SidSave.HasSave) MenuButton(col, "Continue", "play", () => SidGame.I.Continue(), true);
-                MenuButton(col, "New life in Sidney", "home", () => ShowCreator(), !SidSave.HasSave);
-                MenuButton(col, "Play together (online)", "people", () => SidOnline.ShowLobby(), false);
-                if (profile) SidAccountUI.ButtonAvatar(MenuButton(col, "My profile", null, SidAccountUI.OpenProfile, false));
-                MenuButton(col, "Settings", "gear", () => ShowSettings(null), false);
-                MenuButton(col, "Quit", "door", Application.Quit, false);
-                if (profile) SidAccountUI.Chip(r);
-            }
+            col.At(new Vector2(0, 1), new Vector2(84, -452), new Vector2(ColumnWidth, 380));
+            if (SidAccount.CanPlay) MenuButton(col, "Play", "play", SidOnline.ShowPlay, true, false, "Join friends online · solo available too");
+            else SidAccountUI.Gate(r);                   // nobody plays without an account: the sign-in card on the right
+            var row = SidUI.HStack(col, 12); row.Size(ColumnWidth, 56);
+            MenuButton(row, "Settings", "gear", () => ShowSettings(null), false, true);
+            MenuButton(row, "Quit", "door", Application.Quit, false, true);
+            // under the buttons, what's on in Sidney (placeholder events for now)
+            if (SidAccount.CanPlay) fx.Add(SidTitleEvents.Card(block, new Vector2(84, -664)), SidTitleFx.Kind.Slide, fxDelay + 0.05f);
+            // top right: who you are, and what your friends are up to
+            if (profile) { SidAccountUI.Chip(r); fx.Add((RectTransform)r.GetChild(r.childCount - 1), SidTitleFx.Kind.Fade, 0.6f); }
+            // the title audit (automated, no account) lays the friends card out too, in its waiting state
+            if (profile || SidAccount.Automated && SidSave.Arg("-sidneyTitleAudit") != null) fx.Add(SidTitleFriends.Card(r), SidTitleFx.Kind.Fade, 0.7f);
             var ver = SidUI.Label(r, Version + " · made in British Columbia with love", 18, SidUI.Bold, new Color(1, 1, 1, 0.9f), TextAnchor.LowerRight); ver.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.45f);
             ((RectTransform)ver.transform).Place(new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(0, 20), new Vector2(-30, 60));
+            fx.Add(ver.rectTransform, SidTitleFx.Kind.Fade, 0.9f);
             if (profile) SidAccountUI.AskLegacy();
         }
 
-        static Button MenuButton(Transform parent, string label, string icon, Action onClick, bool primary)
+        /// <summary>A title button on a soft shadow, sliding in with the others.  <paramref name="compact"/> ones share a row.
+        /// With a <paramref name="sub"/> line it is the hero button (Play): taller, a cream rim and a warm glow.</summary>
+        static Button MenuButton(Transform parent, string label, string icon, Action onClick, bool primary, bool compact = false, string sub = null)
         {
-            var b = SidUI.Button(parent, "", onClick, primary ? SidUI.Style.Primary : SidUI.Style.Secondary, 30, 520, primary ? 80 : 72);
+            bool hero = sub != null;
+            float width = compact ? (ColumnWidth - 12) / 2 : ColumnWidth, height = compact ? 56 : hero ? 104 : primary ? 74 : 62;
+            // the column lays out the slot; the button floats in it, so it can slide in without fighting the layout
+            var slot = SidUI.New("Slot " + label, parent); slot.Size(width, height);
+            var inner = SidUI.New("Float", slot); inner.Fill();
+            var sh = SidUI.New("Shadow", inner); sh.Place(Vector2.zero, Vector2.one, new Vector2(-16, -24), new Vector2(16, 6));
+            var si = sh.gameObject.AddComponent<Image>(); si.sprite = SidUI.Soft; si.type = Image.Type.Sliced; si.color = new Color(0.22f, 0.12f, 0.08f, 0.32f); si.raycastTarget = false;
+            if (hero)
+            {
+                // a warm halo round a cream rim (SidUI.Soft is a shadow sprite: it can't be tinted light)
+                var glow = SidUI.Panel(inner, new Color(1f, 0.84f, 0.45f, 0.32f), SidUI.Pill, "Glow"); glow.raycastTarget = false;
+                ((RectTransform)glow.transform).Place(Vector2.zero, Vector2.one, new Vector2(-12, -12), new Vector2(12, 12));
+                var rim = SidUI.Panel(inner, SidUI.Hex("#FFF8EA"), SidUI.Pill, "Rim"); rim.raycastTarget = false;
+                ((RectTransform)rim.transform).Place(Vector2.zero, Vector2.one, new Vector2(-5, -5), new Vector2(5, 5));
+            }
+            var b = SidUI.Button(inner, "", onClick, primary ? SidUI.Style.Primary : SidUI.Style.Secondary, 30, 0, 0);
+            ((RectTransform)b.transform).Fill();
+            b.name = "Button " + label;
+            fx.Add(inner, SidTitleFx.Kind.Slide, fxDelay); fxDelay += 0.07f;
             var face = b.targetGraphic.transform;
             var sp = Resources.Load<Sprite>("UI/icon_" + icon);
             var ink = primary ? Color.white : SidUI.Hex("#6B4A3A");
-            if (sp) { var ic = SidUI.Icon(face, sp, ink, 38); ((RectTransform)ic.transform).At(new Vector2(0, 0.5f), new Vector2(34, 0), new Vector2(38, 38)); }
-            var t = SidUI.Label(face, label, primary ? 32 : 28, SidUI.Heavy, primary ? Color.white : SidUI.Ink, TextAnchor.MiddleLeft);
-            ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(96, 0), new Vector2(-20, 0));
+            float iconSize = compact ? 28 : 34, iconX = compact ? 22 : hero ? 38 : 30, textX = compact ? 62 : hero ? 112 : 84;
+            if (hero) { var disc = SidUI.Icon(face, SidUI.Circle, new Color(1, 1, 1, 0.25f), 64); ((RectTransform)disc.transform).At(new Vector2(0, 0.5f), new Vector2(23, 0), new Vector2(64, 64)); }
+            if (sp) { var ic = SidUI.Icon(face, sp, ink, iconSize); ((RectTransform)ic.transform).At(new Vector2(0, 0.5f), new Vector2(iconX, 0), new Vector2(iconSize, iconSize)); }
+            var t = SidUI.Label(face, label, hero ? 46 : primary ? 30 : compact ? 25 : 27, SidUI.Heavy, primary ? Color.white : SidUI.Ink, TextAnchor.MiddleLeft);
+            ((RectTransform)t.transform).Place(hero ? new Vector2(0, 0.4f) : Vector2.zero, Vector2.one, new Vector2(textX, 0), new Vector2(-16, 0));
+            SidUI.OneLine(t, width - textX - 16 - (primary ? 64 : 0), (hero ? height * 0.6f : height) - 5 + 3);     // clear of the sprout; never two lines at large text
+            if (hero)
+            {
+                var line = SidUI.Label(face, sub, 17, SidUI.Bold, new Color(1, 1, 1, 0.95f), TextAnchor.UpperLeft, "Play hint");
+                line.rectTransform.Place(Vector2.zero, new Vector2(1, 0.4f), new Vector2(textX + 20, 0), new Vector2(-16, 2));
+                SidUI.OneLine(line, width - textX - 20 - 16, height * 0.4f);
+                var dot = SidUI.Icon(face, SidUI.Circle, SidUI.Hex("#B8F5CF"), 10);
+                ((RectTransform)dot.transform).At(new Vector2(0, 0.4f), new Vector2(textX + 3, -line.preferredHeight * 0.5f - 1), new Vector2(10, 10));
+            }
             if (primary)
             {
                 // a little sprout on the right of the main button
@@ -135,14 +178,16 @@ namespace SidneyHarbor.Game
 
         IEnumerator TitleScene()
         {
-            SidSave.State.minutes = 17.3f * 60;
-            var stage = SidMenuStage.I; var cam = SidCamera.I;
-            if (cam && stage.titleCam) { cam.transform.position = stage.titleCam.position; cam.transform.LookAt(stage.titleLook.position); }
+            // late afternoon on the promenade: warm light, long shadows, the boats out on the water
+            const float hour = 18.3f;
+            SidSave.State.minutes = hour * 60;
+            var stage = SidMenuStage.I;
+            stage.TitleCameraIntro();
             float t = 0;
             while (true)
             {
                 t += Time.unscaledDeltaTime;
-                SidSave.State.minutes = 17.3f * 60 + t * 0.05f;
+                SidSave.State.minutes = hour * 60 + t * 0.05f;
                 stage.TitleCamera(t);
                 yield return null;
             }
@@ -291,6 +336,7 @@ namespace SidneyHarbor.Game
             SidSave.SaveSettings(); SidGame.ApplySettings();
             if (I && I.settings) { I.settings.SetActive(false); Destroy(I.settings); I.settings = null; }
             if (SidGame.I) SyncMode(SidGame.I.Mode);
+            RefreshMain();                  // on the title, a new text size re-lays the title's labels
         }
 
         public static void SettingsPanel(RectTransform parent)
@@ -338,7 +384,7 @@ namespace SidneyHarbor.Game
                     SidSettingsUI.Choices(content, "Quality", names, () => s.quality, k => { s.quality = k; SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); });
                     SidSettingsUI.Choices(content, "Frame rate", new[] { "30 FPS", "60 FPS" }, () => s.fps == 30 ? 0 : 1,
                         k => { s.fps = k == 0 ? 30 : 60; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + s.fps + " FPS", SidUI.Sea, 2); });
-                    SidSettingsUI.Toggle(content, "Fullscreen", Screen.fullScreen, v => Screen.fullScreen = v, true);
+                    SidSettingsUI.Toggle(content, "Fullscreen", Screen.fullScreen, SidGame.SetFullscreen, true);
                     SidSettingsUI.Slider(content, "Text size", (s.textScale - .8f) / .6f, v => s.textScale = .8f + v * .6f);
                     SidSettingsUI.Text(content, "Text size changes apply to newly opened windows.", 23, SidUI.Sea).rectTransform.Size(0, 44);
                 }
