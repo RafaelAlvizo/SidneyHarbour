@@ -41,6 +41,7 @@ namespace SidneyHarbor.Game
         static void Boot()
         {
             if (Arg("-sidneyOnlineTest") == null) return;
+            Application.runInBackground = true;      // several copies share one desktop: only one can have focus
             var go = new GameObject("Online test"); DontDestroyOnLoad(go); go.AddComponent<SidOnlineTest>();
         }
 
@@ -106,6 +107,23 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_lobby.png"));
             yield return new WaitForSecondsRealtime(0.5f);
+            Check(SidWindows.HasOpen, "the Play window opened");
+            SidWindows.CloseTop();
+            yield return new WaitForSecondsRealtime(0.5f);
+            SidOnline.ShowLobby();
+            yield return new WaitForSecondsRealtime(1.5f);
+            ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_play_together.png"));
+            yield return new WaitForSecondsRealtime(0.5f);
+            foreach (var tab in new[] { "Private town", "Local network", "Public towns" })
+            {
+                var b = GameObject.Find("Button " + tab)?.GetComponent<UnityEngine.UI.Button>();
+                Check(b, "the " + tab + " tab is there");
+                if (!b) continue;
+                b.onClick.Invoke();
+                yield return new WaitForSecondsRealtime(0.6f);
+                ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_lobby_" + tab.Replace(' ', '_').ToLowerInvariant() + ".png"));
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
             Check(SidWindows.HasOpen, "the Play together window opened");
             SidWindows.CloseTop();
             yield return new WaitForSecondsRealtime(0.5f);
