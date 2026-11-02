@@ -155,7 +155,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidGame.I && SidAccount.Current != SidAccount.Status.Restoring && Visible(GameObject.Find("Main menu")), 40, "the title screen");
             Check(SidFirebase.Configured, "the build carries the Firebase config (" + (SidFirebase.Cfg != null ? SidFirebase.Cfg.projectId : SidFirebase.ConfigProblem) + ")");
             Check(SidAccount.Current == SidAccount.Status.SignedOut, "a new computer starts signed out (" + SidAccount.Current + ")");
-            Check(!SidAccount.CanPlay && !FindButton("New life in Sidney") && !FindButton("Continue") && !FindButton("Play together (online)"), "there is no way to play before signing in");
+            Check(!SidAccount.CanPlay && !FindButton("Play") && !FindButton("New life in Sidney") && !FindButton("Continue"), "there is no way to play before signing in");
             Check(FindButton("Tab Sign in") && FindField("Email") && FindField("Password") && FindButton("Settings") && FindButton("Quit"), "the sign-in card is shown (settings and quit still work)");
             SidGame.I.NewGame("Sneaky", new SidLook());
             yield return new WaitForSecondsRealtime(0.5f);
@@ -180,7 +180,7 @@ namespace SidneyHarbor.Game
             Check(SidAccount.Nametag == tagA, "account A holds its nametag (\"" + SidAccount.Nametag + "\")");
             Check(SidSave.Settings.playerName == tagA, "the in-game name is the nametag");
             Check(SidSave.AccountId == uidA && !string.IsNullOrEmpty(uidA), "saves go to the account's own folder (accounts/" + uidA + ")");
-            yield return Until(() => FindButton("New life in Sidney"), 5, "the play buttons");
+            yield return Until(() => FindButton("Play"), 5, "the Play button");
             Check(FindButton("Button Profile chip") && FindButton("My profile") && TextVisible(tagA), "the title shows the profile chip with the nametag, and My profile");
             yield return Shot("03-title-signed-in");
             Click("My profile");
@@ -196,7 +196,7 @@ namespace SidneyHarbor.Game
             yield return Shot("04-profile-title");
             SidWindows.CloseAll();
             yield return null;
-            Check(SidGame.I.Mode == SidGame.GameMode.Menu && FindButton("New life in Sidney"), "closing the profile returns to the title");
+            Check(SidGame.I.Mode == SidGame.GameMode.Menu && FindButton("Play"), "closing the profile returns to the title");
 
             // ---- uniqueness
             var a = SidAccount.Availability.Error;
@@ -283,7 +283,10 @@ namespace SidneyHarbor.Game
             Check(result == null && SidAccount.Nametag == tagB2, "the new password does");
 
             // ---- playing as B
-            yield return Until(() => FindButton("New life in Sidney"), 5, "the title buttons");
+            yield return Until(() => FindButton("Play"), 5, "the title's Play button");
+            Click("Play");
+            yield return null;
+            Check(FindButton("Find a town") && FindButton("New life in Sidney"), "Play offers the online towns first, then solo");
             Click("New life in Sidney");
             yield return null;
             var creator = GameObject.Find("Creator");
@@ -317,8 +320,12 @@ namespace SidneyHarbor.Game
             yield return SidFirebase.Db("GET", "users/" + uidB + "/stats", tokenB, null, x => raw = x);
             Check(raw.Json != null && raw.Json.I("day") == SidSave.State.day && raw.Json.S("look") != "", "the profile's numbers reach the server (day " + (raw.Json != null ? raw.Json.I("day") : -1) + ")");
             SidGame.I.QuitToMenu();
-            yield return Until(() => FindButton("Continue"), 15, "Continue on the title");
-            Check(FindButton("Continue"), "B's town waits on the title (Continue)");
+            yield return Until(() => FindButton("Play"), 15, "Play on the title");
+            Click("Play");
+            yield return null;
+            Check(FindButton("Continue"), "B's town waits under Play (Continue)");
+            SidWindows.CloseAll();
+            yield return null;
 
             // ---- a town from before accounts
             SidAccount.SignOut();
@@ -332,7 +339,12 @@ namespace SidneyHarbor.Game
             Click("Yes, it's mine");
             yield return null; yield return null;
             Check(File.Exists(Path.Combine(SidSave.Dir, "accounts", uidA, "sidney_save.json")) && !File.Exists(Path.Combine(SidSave.Dir, "sidney_save.json")), "the old town moves into A's folder");
-            yield return Until(() => FindButton("Continue"), 5, "Continue for A");
+            yield return Until(() => FindButton("Play"), 5, "Play for A");
+            Click("Play");
+            yield return null;
+            Check(FindButton("Continue"), "A's adopted town waits under Play (Continue)");
+            SidWindows.CloseAll();
+            yield return null;
 
             // ---- deleting accounts frees their nametags
             Click("My profile");

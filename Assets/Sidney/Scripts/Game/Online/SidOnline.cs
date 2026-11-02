@@ -190,6 +190,49 @@ namespace SidneyHarbor.Game
             SidUI.Button(col, "Classic co-op (older builds)", () => { I.CloseLobby(); SidNet.ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 50);
         }
 
+        /// <summary>The title's Play window: online first (a public town, or a private one by code), and below a line,
+        /// playing solo (Continue, New life).  Same-network play and the rest live in the full lobby (ShowLobby).</summary>
+        public static void ShowPlay()
+        {
+            Ensure();
+            if (I.lobby && I.lobby.activeSelf) return;
+            var save = SidSave.HasSave ? SidSave.PeekSave() : null;
+            var body = SidUI.Modal("Play", out var root, 980, RelayAvailable ? 730 : 790, "Play together online, or on your own", SidWindows.CloseTop);
+            root.name = "Play window";
+            I.lobby = root;
+            SidWindows.Track(root);                        // Esc closes it too
+            SidAudio.Play("ui_open", 0.5f, true);
+            var col = SidUI.VStack(body, 12); col.Fill();
+            SidUI.Label(col, "Play together", 30, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, "Play together heading").rectTransform.Size(0, 40);
+            int pub = Room(true), priv = Room(false);
+            SidUI.Label(col, "Online towns with up to " + Mathf.Max(pub, priv) + " players · everyone keeps their own save", 20, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 30);
+            var online = SidUI.VStack(col, 12); online.Size(0, 84 + 28 + 62 + 24);
+            SidUI.Button(online, "Find a town", () => I.PlayPublic(), SidUI.Style.Primary, 32, 0, 84);
+            SidUI.Label(online, "Hop into an open public town, or a new one opens for you. No code needed.", 19, SidUI.Body, SidUI.InkSoft).rectTransform.Size(0, 28);
+            var privateRow = SidUI.HStack(online, 12); privateRow.Size(0, 62);
+            ((RectTransform)SidUI.Button(privateRow, "Create a private town", () => I.HostRelay(), SidUI.Style.Secondary, 22, 0, 62).transform).Flex();
+            var codeField = Field(privateRow, "Town code", 200);
+            codeField.characterLimit = 12;
+            codeField.onValidateInput = (text, at, c) => char.IsLetterOrDigit(c) ? char.ToUpperInvariant(c) : '\0';    // codes are letters and digits
+            SidUI.Button(privateRow, "Join with code", () => I.JoinRelay(codeField.text), SidUI.Style.Secondary, 22, 210, 62);
+            if (!RelayAvailable)
+            {
+                var g = online.gameObject.AddComponent<CanvasGroup>(); g.alpha = 0.4f; g.interactable = false;   // look unavailable too
+                SidUI.Label(col, "Online towns need this build linked to a Unity Cloud project with Relay enabled (see Docs/ONLINE.md). Same-network play works now.", 18, SidUI.Body, SidUI.Coral).rectTransform.Size(0, 48);
+            }
+            SidUI.Button(col, "Same network (Wi-Fi / LAN) and more ways to play together", () => { I.CloseLobby(); ShowLobby(); }, SidUI.Style.Ghost, 20, 0, 44);
+            I.statusLabel = SidUI.Label(col, I.status, 20, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea);
+            I.statusLabel.rectTransform.Size(0, 50);
+            var line = SidUI.Panel(col, SidUI.Hex("#E6D9C4"), null, "Divider"); line.sprite = null;
+            ((RectTransform)line.transform).Size(0, 2);
+            var solo = SidUI.HStack(col, 12); solo.Size(0, 34);
+            SidUI.Label(solo, "Solo", 22, SidUI.Heavy, SidUI.InkSoft, TextAnchor.MiddleLeft, "Solo heading").rectTransform.Size(80, 34);
+            SidUI.Label(solo, save != null ? "Just you, in your own Sidney · day " + save.day + ", " + save.Season : "Just you, in your own Sidney", 18, SidUI.Body, SidUI.InkSoft).rectTransform.Flex();
+            var soloRow = SidUI.HStack(col, 12); soloRow.Size(0, 56);
+            if (SidSave.HasSave) ((RectTransform)SidUI.Button(soloRow, "Continue", () => { SidWindows.CloseAll(); SidGame.I.Continue(); }, SidUI.Style.Secondary, 22, 0, 56).transform).Flex();
+            ((RectTransform)SidUI.Button(soloRow, "New life in Sidney", () => { SidWindows.CloseAll(); SidMenu.ShowCreator(); }, SidUI.Style.Secondary, 22, 0, 56).transform).Flex();
+        }
+
         /// <summary>The lobby's same-network towns (SidLanBeacon), one button each, kept up to date while the lobby is
         /// open; the buttons are only rebuilt when the towns change, so a click never lands on a button being replaced.</summary>
         IEnumerator ListNearby(RectTransform row, GameObject root)

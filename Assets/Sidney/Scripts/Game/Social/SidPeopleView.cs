@@ -184,7 +184,7 @@ namespace SidneyHarbor.Game
             }
         }
 
-        static string Ago(long ms)
+        internal static string Ago(long ms)
         {
             var span = TimeSpan.FromMilliseconds(Math.Max(0, SidFriendsClient.NowMs - ms));
             if (span.TotalMinutes < 2) return "just now";

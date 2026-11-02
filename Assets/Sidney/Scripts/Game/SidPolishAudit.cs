@@ -175,7 +175,7 @@ namespace SidneyHarbor.Game
                 var ribbon = tag ? (RectTransform)tag.transform.parent : null;
                 Check(ribbon && tag.preferredWidth <= ribbon.rect.width, label + " tagline is no wider than its ribbon");
                 var buttons = SidUI.RootRT.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToArray();
-                Check(buttons.Length >= 4, label + " shows the title buttons (" + buttons.Length + ")");
+                Check(buttons.Length >= 3, label + " shows the title buttons: Play, Settings, Quit (" + buttons.Length + ")");
                 foreach (var b in buttons)
                 {
                     var corners = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(corners);
@@ -193,11 +193,14 @@ namespace SidneyHarbor.Game
             Check(Tagline() && Tagline().fontSize > before && Tagline().cachedTextGenerator.lineCount == 1, "a larger text size re-lays the title on closing settings, still on one line");
             yield return Capture("title-after-text-size", 0.6f);
             SidSave.Settings.textScale = 1; SidGame.ApplySettings(); SidMenu.RefreshMain(); yield return null;
+            Find("Play")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Shows("Find a town") && Find("New life in Sidney"), "title Play opens the Play window, online first");
+            yield return Capture("title-play-window", 0.4f);
             Find("New life in Sidney")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.6f);
             Check(Shows("Who's moving to Sidney?"), "title New life opens the creator");
             yield return Capture("title-new-life");
             SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
-            Check(Find("Quit") && Find("Play together (online)"), "Back returns to the title with its buttons");
+            Check(Find("Quit") && Find("Play"), "Back returns to the title with its buttons");
             Check(errors == 0, "no Unity errors during title tour");
             results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
             File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);

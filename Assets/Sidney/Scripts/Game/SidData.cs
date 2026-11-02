@@ -249,6 +249,11 @@ namespace SidneyHarbor.Game
         static string SavePath => Path.Combine(SaveDir, "sidney_save.json");
         static string SettingsPath => Path.Combine(Dir, "sidney_settings.json");
         public static bool HasSave => File.Exists(SavePath);
+        /// <summary>The account's save, read only to describe it (the title's Play window; null when it can't be read).</summary>
+        public static SidState PeekSave()
+        {
+            try { return File.Exists(SavePath) ? Read(SavePath) : null; } catch { return null; }
+        }
         static string LegacySavePath => Path.Combine(Dir, "sidney_save.json");
         /// <summary>A town saved before accounts (in Dir itself) that the signed-in account could make its own.</summary>
         public static bool HasLegacySave => !string.IsNullOrEmpty(AccountId) && File.Exists(LegacySavePath);
