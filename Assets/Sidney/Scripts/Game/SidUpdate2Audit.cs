@@ -134,6 +134,7 @@ namespace SidneyHarbor.Game
             yield return Wait(1);
             yield return Section("housing", Housing());
             yield return Section("decorating", Decorating());
+            yield return Section("furniture rendering", FurnitureRendering());
             yield return Section("save and reload", Reload());
             if (world.HasCottage) yield return Section("cottage decorating", Cottage());       // (retired: its lot is plot P8)
             yield return Section("weather", Weather());
@@ -391,6 +392,67 @@ namespace SidneyHarbor.Game
             Check(uids.Distinct().Count() == uids.Count, "no duplicated furniture");
             Check(SidSave.State.home.Count == cottageBefore, "cottage furniture unchanged by reload");
             Check(Player.ModelId == "hero_explorer", "still Alex after reload");
+        }
+
+        /// <summary>Orbit the real play camera around a furnished plot-house interior. This catches furniture
+        /// transforms or renderer state being coupled to the camera, and records four review angles plus frame pacing.</summary>
+        IEnumerator FurnitureRendering()
+        {
+            var hs = SidHousing.I; if (!hs || hs.Mine == null || hs.HouseContext == null) { Check(false, "furniture rendering needs a house"); yield break; }
+            if (!hs.InsideHouse)
+            {
+                Check(hs.TestEnter(), "enter the house for the furniture camera orbit");
+                yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(1);
+            }
+            var ctx = hs.HouseContext;
+            var pieces = SidHome.Pieces.Where(f => f && f.home == ctx).ToArray();
+            if (!Check(pieces.Length >= 20, "camera orbit covers the furnished interior (" + pieces.Length + " pieces)")) yield break;
+
+            var scales = pieces.ToDictionary(f => f, f => f.transform.localScale);
+            var positions = pieces.ToDictionary(f => f, f => f.transform.position);
+            var rotations = pieces.ToDictionary(f => f, f => f.transform.rotation);
+            var renderers = pieces.SelectMany(f => f.GetComponentsInChildren<Renderer>(true)).Distinct().ToArray();
+            var enabled = renderers.ToDictionary(r => r, r => r.enabled);
+            var materials = renderers.ToDictionary(r => r, r => r.sharedMaterials);
+            var bounds = renderers.ToDictionary(r => r, r => r.bounds);
+
+            var cam = SidCamera.I; float yaw = cam.yaw, pitch = cam.pitch, distance = cam.distance; bool first = cam.firstPerson;
+            cam.SetFirstPerson(false); cam.mode = SidCamera.CamMode.Follow; cam.target = Player.transform; cam.pitch = 48; cam.distance = 7;
+            var frameMs = new List<float>();
+            for (int i = 0; i < 12; i++) { cam.yaw = yaw + i * 5; yield return new WaitForEndOfFrame(); }   // camera/cut-away warm-up
+            for (int i = 0; i < 72; i++)
+            {
+                float before = Time.realtimeSinceStartup;
+                cam.yaw = yaw + i * 5;
+                yield return new WaitForEndOfFrame();
+                frameMs.Add((Time.realtimeSinceStartup - before) * 1000);
+            }
+            frameMs.Sort();
+            float p95 = frameMs[Mathf.Clamp(Mathf.CeilToInt(frameMs.Count * .95f) - 1, 0, frameMs.Count - 1)];
+            Info("furniture camera orbit p95 " + p95.ToString("F1") + " ms across " + frameMs.Count + " moving frames");
+            Check(p95 < 33.4f, "furniture camera orbit holds at least 30 FPS at p95 (" + p95.ToString("F1") + " ms)");
+            for (int i = 0; i < 4; i++) { cam.yaw = yaw + i * 90; yield return new WaitForEndOfFrame(); yield return Capture("furniture-orbit-" + (i + 1), .08f); }
+
+            bool stablePose = pieces.All(f => f &&
+                (f.transform.localScale - scales[f]).sqrMagnitude < 1e-8f &&
+                (f.transform.position - positions[f]).sqrMagnitude < 1e-8f &&
+                Quaternion.Angle(f.transform.rotation, rotations[f]) < .01f);
+            Check(stablePose, "camera movement never changes furniture position, rotation or authored scale");
+            Check(renderers.All(r => r && r.enabled == enabled[r]), "camera movement never toggles a furniture renderer");
+            Check(renderers.All(r => r && r.sharedMaterials.SequenceEqual(materials[r])), "camera movement preserves every furniture material slot");
+            Check(renderers.All(r => r && (r.bounds.center - bounds[r].center).sqrMagnitude < 1e-6f && (r.bounds.size - bounds[r].size).sqrMagnitude < 1e-6f),
+                "furniture render bounds remain stable through the orbit");
+
+            var rugs = pieces.Where(f => f.mount == "rug").ToArray();
+            Check(rugs.Length > 0 && rugs.All(f =>
+            {
+                var expected = ctx.ToWorld(f.lpos + Vector3.up * SidHome.RugRenderClearance);
+                return Vector3.Distance(f.transform.position, expected) < .001f &&
+                    f.GetComponentsInChildren<Renderer>(true).All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off);
+            }), "rugs keep floor-depth clearance and cast no unstable paper-thin shadows");
+
+            cam.yaw = yaw; cam.pitch = pitch; cam.distance = distance; cam.SetFirstPerson(first); cam.mode = SidCamera.CamMode.Follow; cam.Snap();
+            Check(hs.TestExit(), "leave after the furniture camera orbit"); yield return Until(() => !hs.InsideHouse && InPlay, 4);
         }
 
         IEnumerator Cottage()

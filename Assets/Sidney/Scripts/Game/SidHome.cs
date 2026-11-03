@@ -27,6 +27,9 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<string, SidFurniture> none = new Dictionary<string, SidFurniture>();
         static readonly Dictionary<string, Bounds> modelBounds = new Dictionary<string, Bounds>();
         static readonly Collider[] probe = new Collider[16];
+        // A rug authored exactly on y=0 can fight the floor's depth (and its shadow) as the camera moves.
+        // Three millimetres is below a visible placement step but comfortably separates the two surfaces.
+        public const float RugRenderClearance = 0.003f;
         /// <summary>Every piece in every registered home (allocation-free to iterate).</summary>
         public static Dictionary<string, SidFurniture>.ValueCollection Pieces => (I ? I.live : none).Values;
         public static int PieceCount => I ? I.live.Count : 0;
@@ -189,13 +192,18 @@ namespace SidneyHarbor.Game
             var prefab = Prefab(pl.item);
             if (!prefab) { Debug.LogWarning("decor: no model for " + pl.item + " (kept in the save)"); return null; }
             var parent = ctx.furnitureRoot ? ctx.furnitureRoot : ctx.frame;
-            var go = Instantiate(prefab, ctx.ToWorld(pl.LocalPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
+            string mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
+            var renderPos = pl.LocalPos + Vector3.up * (mount == "rug" ? RugRenderClearance : 0);
+            var go = Instantiate(prefab, ctx.ToWorld(renderPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
             go.name = pl.item;
             var f = go.AddComponent<SidFurniture>();
             f.uid = ctx.guest ? ctx.sharedId + ":" + pl.uid : pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
-            f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
+            f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = mount;
             f.bounds = ModelBounds(pl.item); f.baseScale = go.transform.localScale;
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            // Preserve every model's authored renderer settings. Rugs alone do not cast: a paper-thin shadow
+            // on the floor is imperceptible when correct and produces unstable shadow acne when it is not.
+            if (f.mount == "rug") foreach (var r in go.GetComponentsInChildren<Renderer>())
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             // the collider is the model's own box, rotated with it (an axis-aligned world box was skewed at 45°)
             f.box = go.AddComponent<BoxCollider>();
             f.box.center = f.bounds.center; f.box.size = Vector3.Max(f.bounds.size, new Vector3(0.02f, 0.02f, 0.02f));
@@ -228,7 +236,9 @@ namespace SidneyHarbor.Game
             f.lpos = p.pos; f.lyaw = Mathf.Repeat(p.yaw + 180, 360) - 180; f.mount = p.mount;
             var pl = f.placed;
             if (pl != null) { pl.local = true; pl.lx = p.pos.x; pl.ly = p.pos.y; pl.lz = p.pos.z; pl.lyaw = f.lyaw; pl.mount = p.mount; SyncWorld(f.home, pl); }
-            f.transform.SetPositionAndRotation(f.home.ToWorld(p.pos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
+            var renderPos = p.pos + Vector3.up * (p.mount == "rug" ? RugRenderClearance : 0);
+            f.transform.SetPositionAndRotation(f.home.ToWorld(renderPos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
+            f.transform.localScale = f.baseScale;       // recover cleanly from any interrupted legacy placement effect
             if (f.box) f.box.isTrigger = p.mount == "rug" || p.mount == "wall";
             SidDecorReach.Invalidate();
         }
