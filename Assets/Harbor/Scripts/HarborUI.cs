@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -15,6 +17,8 @@ namespace SidneyHarbor
         Font sans,serif;float toastUntil;Image[] quiltCells;Image[] palette;Text[] quiltMarks;
         static readonly Color Ink=new Color(.07f,.25f,.27f),Cream=new Color(.98f,.96f,.89f),Muted=new Color(.61f,.65f,.59f),Gold=new Color(.80f,.64f,.37f),Border=new Color(.72f,.72f,.64f);
         static readonly Color[] Fabric={new Color(.18f,.37f,.36f),new Color(.72f,.39f,.29f),new Color(.85f,.76f,.57f),new Color(.44f,.53f,.39f)};
+        readonly Dictionary<string,Texture2D> thumbnails=new Dictionary<string,Texture2D>();
+        readonly Dictionary<string,List<RawImage>> thumbnailWaiters=new Dictionary<string,List<RawImage>>();
         public void Initialize(HarborGame g)
         {
             game=g;sans=Resources.Load<Font>("Fonts/dmsans");serif=Resources.Load<Font>("Fonts/cormorantgaramond");
@@ -39,6 +43,20 @@ namespace SidneyHarbor
             workBar=Panel(prompt,"Work progress",20,78,500,3,new Color(.2f,.3f,.27f));workFill=Panel(workBar,"Fill",0,0,500,3,Gold).GetComponent<Image>();
             toast=Panel(safe,"Notification",440,818,720,64,new Color(Ink.r,Ink.g,Ink.b,.98f));toastText=Text(toast,"",22,8,676,48,16,Cream,false,TextAnchor.MiddleCenter);toast.gameObject.SetActive(false);
             overlay=Panel(safe,"Overlay",0,0,1600,900,Color.clear);overlay.gameObject.SetActive(false);
+            StartCoroutine(PreloadThumbnails());
+        }
+        IEnumerator PreloadThumbnails()
+        {
+            foreach(var item in HarborCatalog.Items)
+            {
+                var request=Resources.LoadAsync<Texture2D>("Thumbnails/"+item.id);
+                yield return request;
+                if(!(request.asset is Texture2D texture))continue;
+                thumbnails[item.id]=texture;
+                if(!thumbnailWaiters.TryGetValue(item.id,out var waiting))continue;
+                foreach(var image in waiting)if(image){image.texture=texture;image.enabled=true;}
+                thumbnailWaiters.Remove(item.id);
+            }
         }
         void Update()
         {
@@ -152,8 +170,15 @@ namespace SidneyHarbor
             {
                 var item=HarborCatalog.Items[i+cataloguePage*6];float x=42+(i%3)*350,y=204+(i/3)*241;
                 var card=Panel(p,item.name,x,y,334,224,new Color(.89f,.875f,.81f));
-                var tex=Resources.Load<Texture2D>("Thumbnails/"+item.id);
-                if(tex){var image=new GameObject("Preview",typeof(RectTransform),typeof(RawImage));image.transform.SetParent(card,false);var rt=(RectTransform)image.transform;Layout(rt,14,6,306,108);image.GetComponent<RawImage>().texture=tex;image.GetComponent<RawImage>().raycastTarget=false;}
+                var image=new GameObject("Preview",typeof(RectTransform),typeof(RawImage));image.transform.SetParent(card,false);var rt=(RectTransform)image.transform;Layout(rt,14,6,306,108);
+                var raw=image.GetComponent<RawImage>();raw.raycastTarget=false;
+                if(thumbnails.TryGetValue(item.id,out var tex))raw.texture=tex;
+                else
+                {
+                    raw.enabled=false;
+                    if(!thumbnailWaiters.TryGetValue(item.id,out var waiting))thumbnailWaiters[item.id]=waiting=new List<RawImage>();
+                    waiting.Add(raw);
+                }
                 Text(card,item.name,18,114,300,33,26,Ink,true);
                 Text(card,shop?item.price+" coins   /   Owned "+game.State.Count(item.id):"Available to place: "+game.State.Count(item.id),18,150,300,22,14,Ink);
                 Button(card,shop?"Buy piece":"Place in cottage",18,181,298,32,()=>{if(shop){game.Purchase(item.id,item.price);Catalogue(true,cataloguePage);}else game.StartPlacement(item.id);},true,shop?game.State.coins>=item.price:game.State.Count(item.id)>0);

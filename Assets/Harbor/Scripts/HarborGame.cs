@@ -37,6 +37,17 @@ namespace SidneyHarbor
             string status="";State=HarborSmoke.Enabled?new HarborState():HarborSave.Read(out status);Application.runInBackground=HarborSmoke.Enabled;body=GetComponent<CharacterController>();
             body.height=1.8f;body.radius=.28f;body.center=new Vector3(0,.9f,0);body.stepOffset=.25f;body.slopeLimit=45;body.skinWidth=.035f;
             if(!view)view=Camera.main;
+            view.nearClipPlane=Mathf.Max(.15f,view.nearClipPlane);
+            // Existing scenes contain single-level LODs that drop small props too soon.
+            // Adjust only those groups, once; full-size buildings keep their authored range.
+            foreach(var group in FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+            {
+                if(group.size>=1.25f)continue;
+                var lods=group.GetLODs();
+                if(lods.Length!=1||Mathf.Abs(lods[0].screenRelativeTransitionHeight-.009f)>.0005f)continue;
+                lods[0].screenRelativeTransitionHeight=.005f;
+                group.SetLODs(lods);
+            }
             fx=gameObject.AddComponent<AudioSource>();fx.spatialBlend=0;
             ambient=gameObject.AddComponent<AudioSource>();ambient.clip=Resources.Load<AudioClip>("Audio/harbor_air");ambient.loop=true;ambient.volume=.42f;ambient.Play();gameObject.AddComponent<HarborSoundscape>().Initialize(this,ambient);
             step=Resources.Load<AudioClip>("Audio/step");click=Resources.Load<AudioClip>("Audio/click");reward=Resources.Load<AudioClip>("Audio/reward");stitch=Resources.Load<AudioClip>("Audio/stitch");
@@ -56,7 +67,7 @@ namespace SidneyHarbor
             Teleport(p,State.yaw);pitch=Mathf.Clamp(State.pitch,-75,75);ui.Close();
             ui.Toast("Welcome to Sidney Harbor. WASD to walk, E to interact. C for style, B for emotes, M for the map.");
         }
-        public void Teleport(Vector3 p,float angle){body.enabled=false;transform.position=p;body.enabled=true;yaw=angle;pitch=0;velocity=Vector3.zero;UpdateCamera();Physics.SyncTransforms();}
+        public void Teleport(Vector3 p,float angle){body.enabled=false;transform.position=p;body.enabled=true;yaw=angle;pitch=0;velocity=Vector3.zero;Physics.SyncTransforms();UpdateCamera();}
         public void RefreshActivityView(){previousCameraVelocity=Vector3.zero;Avatar.Face(yaw);UpdateCamera();}
         public void ReturnHome(){Avatar.StopEmote();CancelPlacement();Teleport(HarborWorld.Spawn,180);ui.Close();Save();}
         void SetMenuCamera(){view.transform.position=new Vector3(27,8.3f,25);view.transform.LookAt(new Vector3(-6,2.6f,-3));}

@@ -14,8 +14,17 @@ namespace SidneyHarbor.Game
 
         void Start() { if (Current != this) gameObject.SetActive(false); }
 
-        public void Load() { gameObject.SetActive(true); Changed?.Invoke(this, true); }
-        public void Unload() { if (Current == this) Current = null; gameObject.SetActive(false); Changed?.Invoke(this, false); }
+        public void Load()
+        {
+            if (gameObject.activeSelf) return;
+            gameObject.SetActive(true); Changed?.Invoke(this, true);
+        }
+        public void Unload()
+        {
+            if (Current == this) Current = null;
+            if (!gameObject.activeSelf) return;
+            gameObject.SetActive(false); Changed?.Invoke(this, false);
+        }
 
         /// <summary>Leave whatever room the player was in (teleports, sleeping, the pause-menu reset).</summary>
         public static void LeaveCurrent() { if (Current) Current.Unload(); Current = null; }

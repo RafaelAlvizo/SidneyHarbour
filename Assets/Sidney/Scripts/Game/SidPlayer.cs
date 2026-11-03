@@ -182,7 +182,7 @@ namespace SidneyHarbor.Game
             if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.Snap(); }
         }
 
-        public void Teleport(Vector3 p, float yaw)
+        public void Teleport(Vector3 p, float yaw, SidRoom preserveRoom = null)
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
@@ -196,7 +196,7 @@ namespace SidneyHarbor.Game
             if (RidingIn) { RidingIn = null; if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true; }
             cc.enabled = false; transform.position = p; transform.rotation = Quaternion.Euler(0, yaw, 0); cc.enabled = true;
             InInterior = false;
-            SidRoom.LeaveCurrent();
+            if (!preserveRoom || SidRoom.Current != preserveRoom) SidRoom.LeaveCurrent();
             velocity = Vector3.zero; vy = 0; speedNow = 0; airborne = false;
             if (Swimming) SetSwimming(false);
             if (SidCamera.I) SidCamera.I.Snap();

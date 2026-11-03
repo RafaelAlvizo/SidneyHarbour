@@ -49,6 +49,16 @@ namespace SidneyHarbor
                 g.Teleport(positions[i],angles[i]);yield return new WaitForSecondsRealtime(1);var local=new List<float>();float end=Time.realtimeSinceStartup+6;
                 while(Time.realtimeSinceStartup<end){local.Add(Time.unscaledDeltaTime);yield return null;}local.Sort();samples.AddRange(local);benchmarks.Add(new Benchmark{district=districts[i],averageFPS=1/(local.Sum()/local.Count),p95Milliseconds=local[(int)(local.Count*.95f)]*1000});
             }
+            if(!g.Avatar.ThirdPerson)g.Avatar.Toggle();
+            g.Teleport(new Vector3(-12,.3f,-8),270);yield return new WaitForSecondsRealtime(1);
+            var orbit=new List<float>();float orbitStart=Time.realtimeSinceStartup;
+            while(Time.realtimeSinceStartup-orbitStart<6)
+            {
+                float a=(Time.realtimeSinceStartup-orbitStart)*60*Mathf.Deg2Rad;
+                g.LookAt(g.transform.position+Vector3.up*1.5f+new Vector3(Mathf.Sin(a),0,Mathf.Cos(a))*5);
+                orbit.Add(Time.unscaledDeltaTime);yield return null;
+            }
+            orbit.Sort();benchmarks.Add(new Benchmark{district="Cottage camera orbit",averageFPS=1/(orbit.Sum()/orbit.Count),p95Milliseconds=orbit[(int)(orbit.Count*.95f)]*1000});
             samples.Sort();
             var result=new Result{benchmarks=benchmarks.ToArray(),checks=passed.ToArray(),errors=errors.ToArray(),residents=residents.Length,vehicles=cars.Length,gpu=SystemInfo.graphicsDeviceName,resolution=Screen.width+"x"+Screen.height,averageFPS=1/(samples.Sum()/samples.Count),p95Milliseconds=samples[(int)(samples.Count*.95f)]*1000};
             File.WriteAllText(Path.Combine(HarborSmoke.ReportDir,"city-results.json"),JsonUtility.ToJson(result,true));Debug.Log("HARBOR_CITY_TEST_COMPLETE "+passed.Count+" checks / "+errors.Count+" errors");Application.Quit(errors.Count==0?0:1);

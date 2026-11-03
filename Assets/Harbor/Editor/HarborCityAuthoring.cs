@@ -135,7 +135,9 @@ public static partial class HarborCityAuthoring
         }
         if(id=="harbor_headland")foreach(var r in o.GetComponentsInChildren<Renderer>())r.sharedMaterials=r.sharedMaterials.Select(m=>materials["CityHeadland"]).ToArray();
         if(collider){var rs=o.GetComponentsInChildren<Renderer>();Bounds b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);var c=o.AddComponent<BoxCollider>();c.center=o.transform.InverseTransformPoint(b.center);c.size=Quaternion.Inverse(o.transform.rotation)*b.size/scale;c.size=new Vector3(Mathf.Abs(c.size.x),Mathf.Abs(c.size.y),Mathf.Abs(c.size.z));}
-        var lod=o.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(.009f,o.GetComponentsInChildren<Renderer>())});lod.RecalculateBounds();return o;
+        var lod=o.AddComponent<LODGroup>();lod.SetLODs(new[]{new LOD(.009f,o.GetComponentsInChildren<Renderer>())});lod.RecalculateBounds();
+        if(lod.size<1.25f){var levels=lod.GetLODs();levels[0].screenRelativeTransitionHeight=.005f;lod.SetLODs(levels);}
+        return o;
     }
     static void Box(string name,Vector3 p,Vector3 s,string mat,bool solid=true){w.Box(name,p,s,materials[mat],solid);}
     static void Tree(float x,float z,float scale=.45f)
