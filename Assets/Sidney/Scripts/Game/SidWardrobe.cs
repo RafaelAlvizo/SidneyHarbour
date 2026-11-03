@@ -400,14 +400,12 @@ namespace SidneyHarbor.Game
             SidGame.OnModeChanged -= ModeChanged;
             StopAllCoroutines(); loading = false;
             foreach (var t in tiles) if (t.portrait) t.portrait.sprite = null;
-            foreach (var s in madeSprites) if (s) DestroyImmediate(s);
+            foreach (var s in madeSprites) if (s) Destroy(s);
             madeSprites.Clear();
             if (Current == this) Current = null;
-            // the portraits and the looks tried on but not kept, once this window and those bodies are really gone
-            if (SidGame.I && SidGame.I.isActiveAndEnabled) SidGame.I.StartCoroutine(UnloadSoon());
+            // Keep loaded wardrobe assets cached for the next visit. Unloading every time
+            // stalls the main thread and makes the same models and portraits load again.
         }
-        static IEnumerator UnloadSoon() { yield return null; Resources.UnloadUnusedAssets(); }
-
         void OnDestroy() { if (!closing) { closing = true; Cleanup(); } }
 
         // ------------------------------------------------------------ automated test hooks

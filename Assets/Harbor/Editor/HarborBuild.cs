@@ -111,7 +111,7 @@ public static class HarborBuild
         // Save the sky material as an asset so it survives scene reloads.
         string skyPath=Root+"Materials/HarborSky.mat";var oldSky=AssetDatabase.LoadAssetAtPath<Material>(skyPath);
         if(oldSky){EditorUtility.CopySerialized(RenderSettings.skybox,oldSky);RenderSettings.skybox=oldSky;}else AssetDatabase.CreateAsset(RenderSettings.skybox,skyPath);
-        var cam=new GameObject("Main Camera").AddComponent<Camera>();cam.tag="MainCamera";cam.nearClipPlane=.06f;cam.farClipPlane=600;cam.fieldOfView=67;cam.allowHDR=true;cam.allowMSAA=true;cam.clearFlags=CameraClearFlags.Skybox;cam.gameObject.AddComponent<AudioListener>();
+        var cam=new GameObject("Main Camera").AddComponent<Camera>();cam.tag="MainCamera";cam.nearClipPlane=.15f;cam.farClipPlane=600;cam.fieldOfView=67;cam.allowHDR=true;cam.allowMSAA=true;cam.clearFlags=CameraClearFlags.Skybox;cam.gameObject.AddComponent<AudioListener>();
         var player=new GameObject("Player").AddComponent<HarborGame>();player.transform.position=HarborWorld.Spawn;player.world=world;player.view=cam;
         cam.transform.position=HarborWorld.Spawn+Vector3.up*1.63f;cam.transform.rotation=Quaternion.Euler(0,180,0);
         HarborCityAuthoring.Build(world,cam,player);
