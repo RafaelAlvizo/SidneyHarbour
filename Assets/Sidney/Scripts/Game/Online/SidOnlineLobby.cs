@@ -40,10 +40,13 @@ namespace SidneyHarbor.Game
             I.lobby = root;
             SidWindows.Track(root);                        // Esc closes the lobby too
 
+            bool solo = !(SidGame.I && SidGame.I.Started);
+            float extra = solo ? 86f : 0f;                 // room for Continue / New life; the town pages stay put
+            float cardH = CardH + extra;
             var frameImg = SidUI.Panel(dim.transform, Line, SidUI.RoundLg, "Card", true);
             frameImg.pixelsPerUnitMultiplier = 1.5f;
-            var frame = ((RectTransform)frameImg.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardW + 4, CardH + 4));
-            var fit = frame.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardW + 4, CardH + 4); fit.Refresh();
+            var frame = ((RectTransform)frameImg.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardW + 4, cardH + 4));
+            var fit = frame.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardW + 4, cardH + 4); fit.Refresh();
             var cardImg = SidUI.Panel(frame, CardPaper, SidUI.RoundLg, "Paper");
             cardImg.pixelsPerUnitMultiplier = 1.55f;
             var card = ((RectTransform)cardImg.transform).Fill(2);
@@ -67,14 +70,31 @@ namespace SidneyHarbor.Game
             I.lobbyPages = new[] { I.PublicPage(pages, root), I.PrivatePage(pages), I.LocalPage(pages, root) };
             I.SelectLobbyPage(0);
 
-            Box(SidUI.Panel(card, Line, null, "Footer line").transform, 41, 866, 1288, 2);
+            if (solo) SoloRow(card);
+            float foot = 866 + extra, row = 880 + extra;
+            Box(SidUI.Panel(card, Line, null, "Footer line").transform, 41, foot, 1288, 2);
             var back = PillButton(card, "Back", SidWindows.CloseTop, Color.white, TabOffLip, Brown, 26, Shape("arrow"));
-            Box(back.transform, 41, 880, 178, 62);
-            Box(SidUI.Panel(card, Line, null, "Footer divider").transform, 262, 890, 2, 42);
-            SaveIcon(card, 300, 896);
-            Txt(card, "Your progress stays with you.", 22, SidUI.Bold, BrownSoft, 342, 880, 420, 62);
-            I.statusLabel = Txt(card, I.status, 21, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea, 770, 880, 560, 62, TextAnchor.MiddleRight);
+            Box(back.transform, 41, row, 178, 62);
+            Box(SidUI.Panel(card, Line, null, "Footer divider").transform, 262, row + 10, 2, 42);
+            SaveIcon(card, 300, row + 16);
+            Txt(card, "Your progress stays with you.", 22, SidUI.Bold, BrownSoft, 342, row, 420, 62);
+            I.statusLabel = Txt(card, I.status, 21, SidUI.Bold, I.problem != Problem.None ? SidUI.Coral : SidUI.Sea, 770, row, 560, 62, TextAnchor.MiddleRight);
             I.statusLabel.resizeTextForBestFit = true; I.statusLabel.resizeTextMinSize = 14;
+        }
+
+        /// <summary>Continue and New life, in the same pill style, while Play was opened from the title.</summary>
+        static void SoloRow(RectTransform card)
+        {
+            var save = SidSave.HasSave ? SidSave.PeekSave() : null;
+            Txt(card, "Solo", 26, Heading, Brown, 75, 866, 100, 70);
+            Txt(card, save != null ? "Just you, in your own Sidney  ·  day " + save.day + ", " + save.Season : "Just you, in your own Sidney", 20, SidUI.Bold, BrownSoft, 180, 866, 540, 70);
+            if (SidSave.HasSave)
+            {
+                var cont = PillButton(card, "Continue", () => { SidWindows.CloseAll(); if (SidGame.I) SidGame.I.Continue(); }, Color.white, TabOffLip, Brown, 24, null);
+                Box(cont.transform, 760, 870, 240, 62);
+            }
+            var life = PillButton(card, "New life in Sidney", () => { SidWindows.CloseAll(); SidMenu.ShowCreator(); }, Color.white, TabOffLip, Brown, 22, null);
+            Box(life.transform, SidSave.HasSave ? 1016 : 900, 870, SidSave.HasSave ? 310 : 426, 62);
         }
 
         void SelectLobbyPage(int page)
@@ -113,7 +133,17 @@ namespace SidneyHarbor.Game
             var arc = SidUI.Icon(refresh.targetGraphic.transform, Shape("refresh"), LinkBlue, 34); arc.name = "Icon";
             ((RectTransform)arc.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(34, 34));
 
-            var view = SidUI.Scroll(left, out var towns); Box(view, 12, 106, 840, 446);
+            float listTop = 106, listH = 446;
+            if (SidInvites.IncomingCount > 0)
+            {
+                var host = Box(SidUI.New("Invites", left), 18, 106, 828, 64);
+                var invites = host.gameObject.AddComponent<VerticalLayoutGroup>();
+                invites.childControlWidth = invites.childControlHeight = true;
+                invites.childForceExpandWidth = true; invites.childForceExpandHeight = false;
+                SidInviteView.PlayRow(host);
+                listTop = 180; listH = 372;
+            }
+            var view = SidUI.Scroll(left, out var towns); Box(view, 12, listTop, 840, listH);
             var layout = towns.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 14; layout.padding = new RectOffset(4, 4, 2, 6);
             layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;

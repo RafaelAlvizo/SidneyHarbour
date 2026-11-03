@@ -286,7 +286,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => FindButton("Play"), 5, "the title's Play button");
             Click("Play");
             yield return null;
-            Check(FindButton("Find a town") && FindButton("New life in Sidney"), "Play offers the online towns first, then solo");
+            Check(FindButton("Create public town") && FindButton("New life in Sidney"), "Play opens the town browser, then solo");
             Click("New life in Sidney");
             yield return null;
             var creator = GameObject.Find("Creator");
