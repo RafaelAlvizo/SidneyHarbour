@@ -19,7 +19,7 @@ namespace SidneyHarbor.Game
         public enum Relation { None, Friend, Sent, Received, Blocked, Me }
         public sealed class Person
         {
-            public string uid = "", name = "", where = "", code = "";
+            public string uid = "", name = "", where = "", code = "", town = "";
             public string presenceName;       // the nametag their presence last showed (newer than a saved one)
             public long since, lastSeen;      // ms since 1970, server clock
             public bool online;
@@ -32,12 +32,14 @@ namespace SidneyHarbor.Game
         static SidFriendsClient client;
         static bool polling, beating, firstLoad, quitting, toldRequests;
         static float nextPoll, nextBeat;
-        static string lastWhere, lastCode;
+        static string lastWhere, lastCode, lastTown;
         static readonly HashSet<string> seenIncoming = new HashSet<string>(), wasOnline = new HashSet<string>();
         static readonly Dictionary<string, float> onlineToast = new Dictionary<string, float>();
 
         /// <summary>Friends can be used now (signed in, online, and the server answered).</summary>
         public static bool Available => client != null && Ready;
+        /// <summary>The signed-in account's server lists (town invitations use them too: SidInvites).</summary>
+        internal static SidFriendsClient Client => Available ? client : null;
         static bool Ready => !SidAccount.Automated && SidAccount.Current == SidAccount.Status.Ready && !SidAccount.Offline;
         /// <summary>Why friends aren't working ("" when they are).</summary>
         public static string Problem { get; private set; } = "";
@@ -63,7 +65,7 @@ namespace SidneyHarbor.Game
         static void ResetStatics()
         {
             I = null; client = null; polling = beating = firstLoad = quitting = toldRequests = Watching = false; Loaded = false; Problem = ""; Changed = null; lastToken = null;
-            nextPoll = nextBeat = 0; lastWhere = lastCode = null; seenIncoming.Clear(); wasOnline.Clear(); onlineToast.Clear();
+            nextPoll = nextBeat = 0; lastWhere = lastCode = lastTown = null; seenIncoming.Clear(); wasOnline.Clear(); onlineToast.Clear();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -125,7 +127,7 @@ namespace SidneyHarbor.Game
             if (ready && (client == null || client.Uid != SidAccount.Uid))
             {
                 client = new SidFriendsClient(SidAccount.Uid, SidAccount.Nametag, SidAccount.Token, this);
-                Loaded = false; firstLoad = true; Problem = ""; nextPoll = nextBeat = 0; lastWhere = lastCode = null;
+                Loaded = false; firstLoad = true; Problem = ""; nextPoll = nextBeat = 0; lastWhere = lastCode = lastTown = null;
                 seenIncoming.Clear(); wasOnline.Clear();
                 Raise();
             }
@@ -143,17 +145,19 @@ namespace SidneyHarbor.Game
                 if (RequestCount > 0) SidHUD.I?.Toast(RequestCount == 1 ? "You have a friend request · P to answer" : "You have " + RequestCount + " friend requests · P to answer", SidUI.Coral, 6);
             }
             var where = Where(out var code);
-            if (where != lastWhere || code != lastCode) nextBeat = Mathf.Min(nextBeat, Time.unscaledTime + 1);
-            if (!beating && Time.unscaledTime >= nextBeat) StartCoroutine(Beat(where, code));
+            var town = Town();
+            string townSig = town.key + "/" + town.players + "/" + town.capacity;
+            if (where != lastWhere || code != lastCode || townSig != lastTown) nextBeat = Mathf.Min(nextBeat, Time.unscaledTime + 1);
+            if (!beating && Time.unscaledTime >= nextBeat) StartCoroutine(Beat(where, code, town, townSig));
             if (!polling && Time.unscaledTime >= nextPoll) StartCoroutine(Poll());
         }
 
-        IEnumerator Beat(string where, string code)
+        IEnumerator Beat(string where, string code, (string key, int players, int capacity) town, string townSig)
         {
             beating = true; var c = client;
             string err = null;
-            yield return c.WritePresence(true, where, code, e => err = e);
-            if (err == null) { lastWhere = where; lastCode = code; }
+            yield return c.WritePresence(true, where, code, town, e => err = e);
+            if (err == null) { lastWhere = where; lastCode = code; lastTown = townSig; }
             nextBeat = Time.unscaledTime + (err == null ? HeartbeatSeconds : 20);
             beating = false;
         }
@@ -230,6 +234,14 @@ namespace SidneyHarbor.Game
                 return SidOnline.IsPublic ? "In a public town" : "In an online town";
             }
             return g && g.Started ? "Playing in their own town" : "On the title screen";
+        }
+
+        /// <summary>The online town we're in, for friends checking an invitation from us: a key made from its code (the
+        /// code itself is only published while there's room), how many are in it and its size.</summary>
+        static (string key, int players, int capacity) Town()
+        {
+            if (!SidOnline.InSession || SidOnline.Kind != SidOnline.Link.Relay) return ("", 0, 0);
+            return (SidInvites.TownKey(SidOnline.Code), SidOnline.PlayerCount, SidOnline.MaxPlayers);
         }
 
         // the game is closing: a last presence write that says we've gone (best effort, at most 1.5 s)

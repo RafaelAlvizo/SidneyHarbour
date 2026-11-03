@@ -9,7 +9,9 @@ namespace SidneyHarbor.Game
 {
     /// <summary>One account's friends on the server (Realtime Database, see Docs/SOCIAL.md for the layout and
     /// Docs/firebase/database.rules.json for who may write what):
-    /// social/&lt;uid&gt;/friends|inbox|sent|blocked/&lt;other uid&gt; = {name, at} and presence/&lt;uid&gt; = {name, online, at, where, code}.
+    /// social/&lt;uid&gt;/friends|inbox|sent|blocked/&lt;other uid&gt; = {name, at}, town invitations both ways
+    /// (social/&lt;uid&gt;/invites/&lt;from&gt; and its sender's copy social/&lt;from&gt;/invited/&lt;uid&gt;, SidInvites) and
+    /// presence/&lt;uid&gt; = {name, online, at, where, code, town, players, capacity}.
     /// Every change that touches both players (a request, accepting, unfriending, blocking) is one multi-path write, so
     /// it happens on both sides or not at all.  SidFriends runs one of these for the signed-in account; the friends test
     /// runs several side by side.  Operations are coroutines that end with done(null) or done(message for the player).</summary>
@@ -22,6 +24,9 @@ namespace SidneyHarbor.Game
         public readonly Dictionary<string, SidFriends.Person> Incoming = new Dictionary<string, SidFriends.Person>();
         public readonly Dictionary<string, SidFriends.Person> Outgoing = new Dictionary<string, SidFriends.Person>();
         public readonly Dictionary<string, SidFriends.Person> Blocked = new Dictionary<string, SidFriends.Person>();
+        /// <summary>Town invitations to us, by sender; and the ones we sent, by recipient.</summary>
+        public readonly Dictionary<string, SidInvites.Invite> Invites = new Dictionary<string, SidInvites.Invite>();
+        public readonly Dictionary<string, SidInvites.Invite> Invited = new Dictionary<string, SidInvites.Invite>();
         /// <summary>Server clock minus this computer's (ms), learnt from our own presence writes.</summary>
         public long ServerOffset { get; private set; }
         /// <summary>The last read failed because the server's rules predate friends.</summary>
@@ -82,7 +87,55 @@ namespace SidneyHarbor.Game
             if (!r.Ok) { done(Friendly(r)); yield break; }
             var d = r.Value as D;
             Fill(Friends, d.D("friends"), true); Fill(Incoming, d.D("inbox"), false); Fill(Outgoing, d.D("sent"), false); Fill(Blocked, d.D("blocked"), false);
+            FillInvites(Invites, d.D("invites"), true); FillInvites(Invited, d.D("invited"), false);
             done(null);
+        }
+
+        static void FillInvites(Dictionary<string, SidInvites.Invite> into, D from, bool incoming)
+        {
+            into.Clear();
+            if (from == null) return;
+            foreach (var kv in from) if (kv.Value is D e) into[kv.Key] = SidInvites.Invite.From(kv.Key, e, incoming);
+        }
+
+        /// <summary>Just the invitations (SidInvites checks these more often than the whole lists): the ones to us, and
+        /// with <paramref name="sent"/> the answers to ours.</summary>
+        public IEnumerator LoadInvites(bool sent, Action<string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return Call("GET", "social/" + SidFirebase.Seg(Uid) + "/invites", null, x => r = x);
+            if (!r.Ok) { done(Friendly(r)); yield break; }
+            FillInvites(Invites, r.Value as D, true);
+            if (sent)
+            {
+                yield return Call("GET", "social/" + SidFirebase.Seg(Uid) + "/invited", null, x => r = x);
+                if (!r.Ok) { done(Friendly(r)); yield break; }
+                FillInvites(Invited, r.Value as D, false);
+            }
+            done(null);
+        }
+
+        /// <summary>The invitation from <paramref name="from"/> as the server has it now (null: there is none).</summary>
+        public IEnumerator ReadInvite(string from, Action<SidInvites.Invite, string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return Call("GET", "social/" + SidFirebase.Seg(Uid) + "/invites/" + SidFirebase.Seg(from), null, x => r = x);
+            if (!r.Ok) { done(null, Friendly(r)); yield break; }
+            done(r.Value is D e ? SidInvites.Invite.From(from, e, true) : null, null);
+        }
+
+        /// <summary>A friend's presence as it is right now (null when they have never been online).</summary>
+        public IEnumerator ReadPresenceOf(string uid, Action<SidInvites.Presence, string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return Call("GET", "presence/" + SidFirebase.Seg(uid), null, x => r = x);
+            if (!r.Ok) { done(null, Friendly(r, "You can only check a friend's town.")); yield break; }
+            if (!(r.Value is D d)) { done(null, null); yield break; }
+            done(new SidInvites.Presence
+            {
+                online = d.B("online"), hasTown = d.ContainsKey("town"), at = d.TryGetValue("at", out var a) && a is double ms ? (long)ms : 0,
+                code = d.S("code"), town = d.S("town"), players = d.I("players"), capacity = d.I("capacity"),
+            }, null);
         }
 
         static void Fill(Dictionary<string, SidFriends.Person> into, D from, bool keepPresence)
@@ -124,23 +177,40 @@ namespace SidneyHarbor.Game
                 f.online = d.B("online") && ServerNowMs - at < SidFriends.OnlineWindowMs;
                 f.where = f.online ? d.S("where") : "";
                 f.code = f.online ? d.S("code") : "";
+                f.town = f.online ? d.S("town") : "";
                 var n = d.S("name"); if (!string.IsNullOrEmpty(n)) { f.name = n; f.presenceName = n; }
             }
-            else if (r.Ok) { f.online = false; f.where = f.code = ""; }       // never been online since friends began
+            else if (r.Ok) { f.online = false; f.where = f.code = f.town = ""; }       // never been online since friends began
             finished();
         }
 
         /// <summary>Tell friends we're here (or, with online false, that we've gone).</summary>
-        public IEnumerator WritePresence(bool online, string where, string code, Action<string> done)
+        public IEnumerator WritePresence(bool online, string where, string code, Action<string> done) => WritePresence(online, where, code, ("", 0, 0), done);
+
+        /// <summary>The same with the town we're in (<see cref="SidInvites.TownKey"/>, how many are in it and its size),
+        /// which friends' games check an invitation against.</summary>
+        public IEnumerator WritePresence(bool online, string where, string code, (string key, int players, int capacity) town, Action<string> done)
         {
             var body = new D { { "name", Short(Name) }, { "online", online }, { "at", SidFirebase.ServerTime }, { "where", Clip(where, 60) }, { "code", Clip(code, 16) } };
+            bool withTown = !TownRefused;
+            if (withTown) { body["town"] = Clip(town.key, 16); body["players"] = town.players; body["capacity"] = town.capacity; }
             long sent = NowMs;
             SidFirebase.Reply r = null;
             yield return Call("PATCH", "presence/" + SidFirebase.Seg(Uid), body, x => r = x);
+            if (withTown && r.error == "PERMISSION_DENIED")
+            {
+                // server rules from before invitations: presence still works without the town
+                TownRefused = true;
+                Debug.LogWarning("friends: the server rules predate town invitations (publish Docs/firebase/database.rules.json)");
+                body.Remove("town"); body.Remove("players"); body.Remove("capacity");
+                yield return Call("PATCH", "presence/" + SidFirebase.Seg(Uid), body, x => r = x);
+            }
             if (r.Ok && r.Value is D d && d.TryGetValue("at", out var a) && a is double ms)
                 ServerOffset = (long)ms - (sent + NowMs) / 2;
             done(Friendly(r));
         }
+        /// <summary>The server refused the town in our presence: its rules predate invitations.</summary>
+        public bool TownRefused { get; private set; }
         static string Clip(string s, int n) { s = s ?? ""; return s.Length > n ? s.Substring(0, n) : s; }
 
         /// <summary>Players whose nametag starts with <paramref name="text"/> (at most ten, not counting you).</summary>
@@ -233,6 +303,44 @@ namespace SidneyHarbor.Game
             done(Friendly(r));
         }
 
+        // ------------------------------------------------------------ town invitations (SidInvites)
+        /// <summary>Invite a friend to the town we're in: their invitation and our copy in one write.  A newer invitation
+        /// to the same friend replaces the old one (its id changes, so the old one can't be used).</summary>
+        public IEnumerator Invite(string to, string toName, string code, string access, int players, int capacity, Action<string> done)
+        {
+            if (RelationTo(to) != SidFriends.Relation.Friend) { done("You can only invite your friends."); yield break; }
+            var id = Guid.NewGuid().ToString("N").Substring(0, 16);
+            var patch = new D
+            {
+                { Them(to, "invites", Uid), new D { { "name", Short(Name) }, { "code", Clip(code, 16) }, { "access", access }, { "players", players }, { "capacity", capacity }, { "id", id }, { "at", SidFirebase.ServerTime } } },
+                { Me("invited", to), new D { { "name", Short(toName) }, { "code", Clip(code, 16) }, { "id", id }, { "at", SidFirebase.ServerTime } } },
+            };
+            SidFirebase.Reply r = null;
+            yield return Call("PATCH", "", patch, x => r = x);
+            if (r.Ok) Invited[to] = new SidInvites.Invite { to = to, name = toName, code = code, id = id, at = ServerNowMs };
+            else if (r.error == "PERMISSION_DENIED") Debug.LogWarning("invites: refused for " + to + " (not friends both ways, blocked, or rules that predate invitations)");
+            done(Friendly(r, Short(toName) + " can't get invitations from you right now."));
+        }
+
+        /// <summary>Take an invitation back (we left that town, or changed our mind).</summary>
+        public IEnumerator Withdraw(string to, Action<string> done) => Write(new D { { Them(to, "invites", Uid), null }, { Me("invited", to), null } }, () => Invited.Remove(to), done);
+
+        /// <summary>Answer an invitation: it is gone from our list, and its sender's copy says what we chose.  When the
+        /// sender has already taken theirs back, the answer has nowhere to go and only ours is removed.</summary>
+        public IEnumerator Answer(string from, bool accepted, Action<string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return Call("PATCH", "", new D { { Me("invites", from), null }, { Them(from, "invited", Uid) + "/answer", accepted ? "accepted" : "declined" } }, x => r = x);
+            if (!r.Ok && r.error == "PERMISSION_DENIED") yield return Call("PATCH", "", new D { { Me("invites", from), null } }, x => r = x);
+            if (r.Ok) Invites.Remove(from);
+            done(Friendly(r));
+        }
+
+        /// <summary>Forget an invitation to us without answering (expired, from someone who is no longer a friend).</summary>
+        public IEnumerator Drop(string from, Action<string> done) => Write(new D { { Me("invites", from), null } }, () => Invites.Remove(from), done);
+        /// <summary>Forget our copy of an invitation once its answer has been seen.</summary>
+        public IEnumerator ClearInvited(string to, Action<string> done) => Write(new D { { Me("invited", to), null } }, () => Invited.Remove(to), done);
+
         /// <summary>Everything to delete when this account goes: our lists, our presence, and us in other people's lists.</summary>
         public D CleanupPatch()
         {
@@ -240,6 +348,8 @@ namespace SidneyHarbor.Game
             foreach (var f in Friends.Keys) patch[Them(f, "friends", Uid)] = null;
             foreach (var t in Outgoing.Keys) patch[Them(t, "inbox", Uid)] = null;
             foreach (var t in Incoming.Keys) patch[Them(t, "sent", Uid)] = null;
+            foreach (var t in Invited.Keys) patch[Them(t, "invites", Uid)] = null;
+            foreach (var f in Invites.Keys) patch[Them(f, "invited", Uid)] = null;
             return patch;
         }
     }

@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
                 object step;
                 try { if (!scenario.MoveNext()) break; step = scenario.Current; }
                 catch (Exception e) { Check(false, "exception: " + e); break; }
-                if (Time.realtimeSinceStartup - started > 300) { Check(false, "the scenario ran past 5 minutes"); break; }
+                if (Time.realtimeSinceStartup - started > 420) { Check(false, "the scenario ran past 7 minutes"); break; }
                 yield return step;
             }
             yield return Cleanup();
@@ -86,6 +86,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ the scenario
         IEnumerator Scenario()
         {
+            InvitationRules();
             if (!SidFirebase.Configured) { Check(false, "Firebase config present: " + SidFirebase.ConfigProblem); yield break; }
             string id = Guid.NewGuid().ToString("N").Substring(0, 6);
             foreach (var letter in new[] { "a", "b", "c" }) yield return Make(id, letter);
@@ -183,6 +184,150 @@ namespace SidneyHarbor.Game
             var fresh = new SidFriendsClient(A.uid, A.nametag, d => TokenOf(A, d), this);
             yield return Run(d => fresh.Load(d));
             Check(err == null && fresh.Friends.ContainsKey(B.uid) && fresh.Friends[B.uid].name == B.nametag, "a fresh start (another computer) loads the same friends");
+
+            yield return Invitations(A, B, C);
+        }
+
+        // ------------------------------------------------------------ town invitations (SidInvites)
+        static SidInvites.Invite Sample(string code, long at) => new SidInvites.Invite { from = "f", code = code, id = "id-" + code + at, at = at, access = "private", players = 2, capacity = 8 };
+        static SidInvites.Presence InTown(string code, int players, int capacity, long at) => new SidInvites.Presence { online = true, hasTown = true, at = at, town = SidInvites.TownKey(code), players = players, capacity = capacity };
+
+        /// <summary>What accepting an invitation decides, without the server: every way it must refuse to connect.</summary>
+        void InvitationRules()
+        {
+            Check(SidInvites.TownKey("BJ8MHQ") == SidInvites.TownKey("bj8mhq ") && SidInvites.TownKey("BJ8MHQ").Length == 12 && SidInvites.TownKey("BJ8MHQ") != SidInvites.TownKey("BJ8MHR") && SidInvites.TownKey("") == "",
+                "a town's key comes from its code (case and spaces aside), differs between towns, and is empty outside one");
+            long now = 1_800_000_000_000;
+            var inv = Sample("TOWNAA", now - 60000);
+            var copy = Sample("TOWNAA", now - 60000);
+            var here = InTown("TOWNAA", 3, 8, now - 5000);
+            SidInvites.Verdict V(SidInvites.Invite onServer, SidInvites.Presence p, long at, string mine = null, bool friend = true) => SidInvites.Check(inv, onServer, p, at, mine, friend);
+            Check(V(copy, here, now) == SidInvites.Verdict.Ok, "a fresh invitation to a town its sender is in, with room, is good");
+            Check(V(copy, here, inv.at + SidInvites.LifetimeMs + 1) == SidInvites.Verdict.Expired, "after " + SidInvites.LifetimeMs / 60000 + " minutes it has expired");
+            Check(V(null, here, now) == SidInvites.Verdict.Withdrawn, "one no longer on the server (taken back, or answered elsewhere) can't connect");
+            Check(V(Sample("TOWNAA", now - 1000), here, now) == SidInvites.Verdict.Withdrawn, "one replaced by a newer invitation can't connect");
+            Check(V(copy, InTown("TOWNBB", 3, 8, now - 5000), now) == SidInvites.Verdict.SenderLeft, "one whose sender has moved to another town can't connect");
+            Check(V(copy, new SidInvites.Presence { online = true, hasTown = true, at = now - 5000 }, now) == SidInvites.Verdict.SenderLeft, "one whose sender has left online play can't connect");
+            Check(V(copy, InTown("TOWNAA", 8, 8, now - 5000), now) == SidInvites.Verdict.Full, "one to a full town can't connect");
+            Check(V(copy, InTown("TOWNAA", 3, 8, now - SidFriends.OnlineWindowMs - 1), now) == SidInvites.Verdict.SenderOffline, "one whose sender went quiet (a crash) can't connect");
+            Check(V(copy, null, now) == SidInvites.Verdict.SenderOffline, "one whose sender was never online can't connect");
+            Check(V(copy, here, now, friend: false) == SidInvites.Verdict.NotFriend, "one from someone no longer a friend can't connect");
+            Check(V(copy, here, now, "TOWNAA") == SidInvites.Verdict.AlreadyHere, "one to the town you're already in says so");
+            Check(V(copy, new SidInvites.Presence { online = true, at = now - 5000, code = "TOWNAA" }, now) == SidInvites.Verdict.Ok
+                && V(copy, new SidInvites.Presence { online = true, at = now - 5000, code = "TOWNBB" }, now) == SidInvites.Verdict.SenderLeft,
+                "a presence without the town (older rules) still catches a sender in another town");
+            foreach (SidInvites.Verdict v in Enum.GetValues(typeof(SidInvites.Verdict)))
+                if (v != SidInvites.Verdict.Ok) Check(!string.IsNullOrEmpty(SidInvites.Explain(v, "Mia", InTown("TOWNAA", 8, 8, now))), "the player is told why for " + v);
+        }
+
+        static D InviteBody(string name, string code, object at) => new D { { "name", name }, { "code", code }, { "access", "private" }, { "players", 2 }, { "capacity", 8 }, { "id", Guid.NewGuid().ToString("N").Substring(0, 16) }, { "at", at } };
+
+        /// <summary>Invitations between real accounts: a and c each in a town of their own, b invited to both.</summary>
+        IEnumerator Invitations(Account A, Account B, Account C)
+        {
+            var a = A.client; var b = B.client; var c = C.client;
+            string keyA = SidInvites.TownKey("TOWNAA"), keyC = SidInvites.TownKey("TOWNCC");
+            yield return Run(d => a.WritePresence(true, "In an online town", "TOWNAA", (keyA, 2, 8), d));
+            if (a.TownRefused) { Check(false, "the server rules include town invitations (publish Docs/firebase/database.rules.json)"); yield break; }
+            Check(err == null, "a's presence names its town, how many are in it and its size");
+            yield return Run(d => a.Load(d));
+
+            // send, receive, check
+            yield return Run(d => a.Invite(B.uid, B.nametag, "TOWNAA", "private", 2, 8, d));
+            Check(err == null && a.Invited.ContainsKey(B.uid), "a invites b to its town" + (err != null ? " (" + err + ")" : ""));
+            yield return Run(d => b.LoadInvites(false, d));
+            b.Invites.TryGetValue(A.uid, out var got);
+            Check(got != null && got.code == "TOWNAA" && got.name == A.nametag && got.access == "private" && got.players == 2 && got.capacity == 8 && got.id == a.Invited[B.uid].id,
+                "b receives it with a's nametag and the town (private, 2 of 8)");
+            Check(got != null && Math.Abs(got.at - b.ServerNowMs) < 120000, "the invitation carries the server's time");
+            SidInvites.Invite onServer = null; SidInvites.Presence pa = null;
+            IEnumerator Look(SidFriendsClient who, string from)
+            {
+                onServer = null; pa = null;
+                yield return who.ReadInvite(from, (x, e) => { onServer = x; err = e; });
+                yield return who.ReadPresenceOf(from, (x, e) => { pa = x; err = err ?? e; });
+            }
+            yield return Look(b, A.uid);
+            var v = SidInvites.Check(got, onServer, pa, b.ServerNowMs, null, true);
+            Check(err == null && v == SidInvites.Verdict.Ok, "b's check: a is online, in that town, with room (" + v + ")");
+
+            // decline
+            yield return Run(d => b.Answer(A.uid, false, d));
+            yield return Run(d => b.LoadInvites(false, d)); yield return Run(d => a.LoadInvites(true, d));
+            Check(err == null && !b.Invites.ContainsKey(A.uid) && a.Invited.TryGetValue(B.uid, out var declined) && declined.answer == "declined", "b declines: it leaves b's list and a sees \"declined\"");
+            yield return Run(d => a.ClearInvited(B.uid, d));
+
+            // replaced, then taken back
+            yield return Run(d => a.Invite(B.uid, B.nametag, "TOWNAA", "private", 2, 8, d));
+            yield return Run(d => b.LoadInvites(false, d)); b.Invites.TryGetValue(A.uid, out var older);
+            yield return Run(d => a.Invite(B.uid, B.nametag, "TOWNAA", "private", 2, 8, d));
+            yield return Look(b, A.uid);
+            Check(older != null && SidInvites.Check(older, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.Withdrawn, "a newer invitation makes the older one unusable");
+            yield return Run(d => a.Withdraw(B.uid, d));
+            yield return Look(b, A.uid);
+            Check(err == null && onServer == null && SidInvites.Check(older, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.Withdrawn, "a takes it back: b's copy is gone and can't connect");
+
+            // the town changes under an invitation
+            yield return Run(d => a.Invite(B.uid, B.nametag, "TOWNAA", "private", 2, 8, d));
+            yield return Run(d => b.LoadInvites(false, d)); b.Invites.TryGetValue(A.uid, out got);
+            yield return Run(d => a.WritePresence(true, "In an online town", "", (keyA, 8, 8), d));
+            yield return Look(b, A.uid);
+            Check(got != null && SidInvites.Check(got, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.Full, "a's town fills up: the invitation reports a full town");
+            yield return Run(d => a.WritePresence(true, "Playing in their own town", "", ("", 0, 0), d));
+            yield return Look(b, A.uid);
+            Check(got != null && SidInvites.Check(got, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.SenderLeft, "a leaves the town: the invitation has ended");
+            yield return Run(d => a.WritePresence(false, "", "", ("", 0, 0), d));
+            yield return Look(b, A.uid);
+            Check(got != null && SidInvites.Check(got, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.SenderOffline, "a goes offline: the invitation can't be used");
+
+            // accept
+            yield return Run(d => a.WritePresence(true, "In an online town", "TOWNAA", (keyA, 3, 8), d));
+            yield return Look(b, A.uid);
+            Check(got != null && SidInvites.Check(got, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.Ok, "back in town with room: the invitation is good again");
+            yield return Run(d => b.Answer(A.uid, true, d));
+            yield return Run(d => b.LoadInvites(false, d)); yield return Run(d => a.LoadInvites(true, d));
+            Check(err == null && !b.Invites.ContainsKey(A.uid) && a.Invited.TryGetValue(B.uid, out var accepted) && accepted.answer == "accepted", "b accepts: it leaves b's list and a sees \"accepted\"");
+            yield return Run(d => a.ClearInvited(B.uid, d));
+
+            // two towns at once: c (b's friend too) is somewhere else
+            yield return Run(d => c.Request(B.uid, B.nametag, d));
+            yield return Run(d => b.Load(d));
+            yield return Run(d => b.Accept(C.uid, d));
+            yield return Run(d => c.Load(d));
+            yield return Run(d => c.WritePresence(true, "In an online town", "TOWNCC", (keyC, 1, 8), d));
+            yield return Run(d => a.Invite(B.uid, B.nametag, "TOWNAA", "private", 3, 8, d));
+            yield return Run(d => c.Invite(B.uid, B.nametag, "TOWNCC", "public", 1, 8, d));
+            Check(err == null, "c invites b to another town" + (err != null ? " (" + err + ")" : ""));
+            yield return Run(d => b.LoadInvites(false, d));
+            b.Invites.TryGetValue(A.uid, out var fromA); b.Invites.TryGetValue(C.uid, out var fromC);
+            Check(fromA != null && fromC != null && fromA.code == "TOWNAA" && fromC.code == "TOWNCC" && fromC.access == "public", "b holds both invitations, each to its own sender's town");
+            yield return Look(b, C.uid);
+            var presenceC = pa;
+            Check(fromC != null && SidInvites.Check(fromC, onServer, presenceC, b.ServerNowMs, null, true) == SidInvites.Verdict.Ok, "c's invitation checks out against c's town");
+            yield return Look(b, A.uid);
+            Check(fromA != null && SidInvites.Check(fromA, onServer, pa, b.ServerNowMs, null, true) == SidInvites.Verdict.Ok
+                && SidInvites.Check(fromA, onServer, presenceC, b.ServerNowMs, null, true) == SidInvites.Verdict.SenderLeft,
+                "a's checks out against a's town, and never against c's");
+
+            // the rules
+            SidFirebase.Reply r = null;
+            yield return Raw(C, "PATCH", "", new D { { "social/" + A.uid + "/invites/" + C.uid, InviteBody(C.nametag, "TOWNCC", SidFirebase.ServerTime) } }, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "c can't invite a (not friends)");
+            yield return Raw(C, "PATCH", "", new D { { "social/" + B.uid + "/invites/" + A.uid, InviteBody(A.nametag, "TOWNCC", SidFirebase.ServerTime) } }, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "c can't send an invitation in a's name");
+            yield return Raw(A, "PATCH", "", new D { { "social/" + B.uid + "/invites/" + A.uid, InviteBody(A.nametag, "TOWNAA", 1000.0) } }, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "an invitation can't be backdated or made to last longer");
+            yield return Raw(C, "PATCH", "", new D { { "social/" + A.uid + "/invited/" + B.uid + "/answer", "accepted" } }, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "c can't answer a's invitation for b");
+            yield return Raw(C, "GET", "social/" + B.uid + "/invites", null, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "c can't read b's invitations");
+            yield return Raw(A, "GET", "presence/" + C.uid, null, x => r = x);
+            Check(r.error == "PERMISSION_DENIED", "a can't see which town c is in (not friends)");
+
+            yield return Run(d => a.Withdraw(B.uid, d));
+            yield return Run(d => c.Withdraw(B.uid, d));
+            yield return Run(d => b.LoadInvites(false, d));
+            Check(err == null && b.Invites.Count == 0, "taking both back leaves b with none");
         }
 
         IEnumerator Cleanup()

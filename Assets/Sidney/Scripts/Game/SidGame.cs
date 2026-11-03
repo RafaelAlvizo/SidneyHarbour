@@ -238,6 +238,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.H) && SidHome.CanDecorateHere) SidHome.Enter();
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
                 else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
+                else if (Input.GetKeyDown(KeyCode.Y)) SidInviteView.Open();
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
             else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed
