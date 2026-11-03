@@ -1,0 +1,28 @@
+# Rendering and loading review
+
+## Findings and changes
+
+- The authored harbor scene has no baked occlusion data. Its camera used a 0.06 m near plane with a 600 m far plane; both camera controllers now use a more precise near plane while keeping close views usable.
+- The harbor camera's forward collision cast could miss a one-sided surface or start inside a collider. It now checks from the proposed camera position, retreats from overlaps before rendering, and eases back out when the path clears.
+- The harbor scene contains 672 single-level LOD groups at a 0.009 screen-height cutoff. The 65 groups smaller than 1.25 m are extended to 0.005 at runtime, and future scene builds author that same selective cutoff. Larger objects keep their original range.
+- The indoor cutaway used a moving closest point to decide which side of a wall the camera was on. A fixed wall plane and a small dead zone prevent rapid visibility changes at the boundary.
+- The Sidney town's sky reflection probe rendered all cube faces together every four seconds. It now time-slices them. Ambient walkers are checked in batches of eight and at most two change active state per frame.
+- Wardrobe assets remain cached after closing the window, avoiding repeated synchronous unload and reload work. Harbor catalogue thumbnails load asynchronously and are filled into open cards when ready. Same-room teleports no longer deactivate and reactivate the room.
+- Existing materials, textures, lighting, and shaders were not changed. The avatar's original shadow modes are preserved when switching views.
+
+## Benchmark status
+
+The existing uncapped `SidQualityAudit` ran against the pre-change Windows player at 1280 × 720. It reported zero Unity errors. Its static-view frame times were:
+
+| View | Mean | 95th percentile |
+| --- | ---: | ---: |
+| Beacon Avenue | 56.8 ms | 67.0 ms |
+| Town from above | 59.1 ms | 70.6 ms |
+| Park and bandshell | 67.0 ms | 82.3 ms |
+| Harbour | 36.6 ms | 47.1 ms |
+
+These are baseline measurements, not a before/after comparison. Unity Editor could not build an updated player in this environment: the restricted run could not start Package Manager IPC, and the full-access run connected to Package Manager but exited because no valid Editor license was available. The changed runtime and editor C# assemblies passed the project's Roslyn compile check with zero errors and warnings. In-player visual checks and Unity Profiler comparison remain pending an activated Editor license.
+
+## Unity verification
+
+Build the Sidney player with `SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly` and run it with `-sidneyQualityAudit -sidneyUncapped -screen-fullscreen 0 -screen-width 1280 -screen-height 720`. Compare the same four frame-time entries in `Reports/Sidney/QualityPass/runtime/quality-audit.txt` against the table above, and inspect the Unity Profiler CPU, Rendering, and Memory modules during camera rotation, walking, wardrobe use, and room transitions. Build the authored harbor scene with `HarborBuild.BuildPlayer`, then run `-harborCityTest -harborReportDir <output-folder>` to check camera collision and district screenshots. Confirm props stay visible while orbiting, walls do not flicker at indoor boundaries, and the full-size buildings and textures remain unchanged.

@@ -24,6 +24,7 @@ namespace SidneyHarbor.Game
         public bool firstPerson;
         public bool FirstPersonActive => firstPerson && mode == CamMode.Follow && target && SidPlayer.I && (target == SidPlayer.I.transform || SidVehicle.Inside);
         Vector3 eyeSmooth; SidCharacter fpBody; float defaultNear = -1;
+        readonly Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode> bodyShadows = new Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode>();
 
         public void SetFirstPerson(bool on)
         {
@@ -40,9 +41,15 @@ namespace SidneyHarbor.Game
         void HideBody(SidCharacter b)
         {
             if (fpBody == b) return;
-            if (fpBody) foreach (var r in fpBody.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            foreach (var pair in bodyShadows) if (pair.Key) pair.Key.shadowCastingMode = pair.Value;
+            bodyShadows.Clear();
             fpBody = b;
-            if (fpBody) foreach (var r in fpBody.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            if (fpBody) foreach (var r in fpBody.GetComponentsInChildren<Renderer>(true))
+            {
+                bodyShadows[r] = r.shadowCastingMode;
+                r.shadowCastingMode = r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off
+                    ? UnityEngine.Rendering.ShadowCastingMode.Off : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
         }
 
         Vector3 EyePosition()
@@ -73,7 +80,16 @@ namespace SidneyHarbor.Game
             return clear;
         }
 
-        void Awake() { I = this; cam = GetComponent<Camera>(); if (!GetComponent<SidFoliageFade>()) gameObject.AddComponent<SidFoliageFade>(); }
+        void Awake()
+        {
+            I = this; cam = GetComponent<Camera>();
+            // The scene's 6 cm near plane loses depth precision across the 600 m town view.
+            defaultNear = Mathf.Max(0.15f, cam.nearClipPlane);
+            cam.nearClipPlane = defaultNear;
+            if (!GetComponent<SidFoliageFade>()) gameObject.AddComponent<SidFoliageFade>();
+        }
+
+        void OnDisable() { HideBody(null); SidDecorCutaway.Restore(); }
 
         public void Snap() { snapped = false; }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }

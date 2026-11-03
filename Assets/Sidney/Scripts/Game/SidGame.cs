@@ -79,8 +79,8 @@ namespace SidneyHarbor.Game
         public void PlaceAt(SidSpawn at)
         {
             var room = at.room;
-            player.Teleport(at.pos, at.yaw);                 // leaves (unloads) the room you were in - possibly this same one
-            if (room) room.Load();                           // so (re)load the destination afterwards
+            player.Teleport(at.pos, at.yaw, room);
+            if (room) room.Load();
             SidRoom.Current = room;
             player.InInterior = at.interior || room;
             if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
@@ -311,7 +311,7 @@ namespace SidneyHarbor.Game
             SidAudio.Play("pop", 0.35f, true);
             yield return SidHUD.I.Fade(1, 0.3f);
             var room = at.room;
-            player.Teleport(at.pos, at.yaw);     // leaves (unloads) the room you were in, even if it is this one
+            player.Teleport(at.pos, at.yaw, room);
             if (room) room.Load();                          // rooms are only loaded while you're in them
             SidRoom.Current = room;
             player.InInterior = at.interior;

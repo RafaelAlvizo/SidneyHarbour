@@ -97,6 +97,7 @@ namespace SidneyHarbor.Game
                 foreach (var r in boatRenderers) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 yield return Frames("harbour, boat shadows off (as before)", harbour.pos, harbour.at);
                 foreach (var r in boatRenderers) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                yield return OrbitFrames();
             }
             Log("errors " + errors);
             Log("DONE");
@@ -160,6 +161,25 @@ namespace SidneyHarbor.Game
             while (Time.realtimeSinceStartup - t0 < 4f) { Camera(pos, at, 55); yield return null; ms.Add(Time.unscaledDeltaTime * 1000f); }
             ms.Sort();
             Log("frame time " + label + ": mean " + ms.Average().ToString("0.0") + " ms (" + (1000f / ms.Average()).ToString("0") + " fps), 95th percentile " + ms[(int)(ms.Count * 0.95f)].ToString("0.0") + " ms, " + ms.Count + " frames");
+        }
+
+        /// <summary>Measure the actual follow camera while it turns through a full circle.</summary>
+        IEnumerator OrbitFrames()
+        {
+            var player = SidPlayer.I;
+            player.Teleport(new Vector3(-150, 0.2f, 9.5f), 90);
+            var camera = SidCamera.I;
+            camera.target = player.transform; camera.mode = SidCamera.CamMode.Follow; camera.Snap();
+            yield return new WaitForSecondsRealtime(1.5f);
+            var ms = new List<float>(); float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 4f)
+            {
+                camera.yaw += 90f * Time.unscaledDeltaTime;
+                yield return null;
+                ms.Add(Time.unscaledDeltaTime * 1000f);
+            }
+            ms.Sort();
+            Log("frame time Beacon Avenue, camera orbit: mean " + ms.Average().ToString("0.0") + " ms, 95th percentile " + ms[(int)(ms.Count * 0.95f)].ToString("0.0") + " ms, " + ms.Count + " frames");
         }
 
         void Camera(Vector3 pos, Vector3 target, float fov) { SidCamera.I.Shot(pos, target, fov); SidCamera.I.transform.position = pos; SidCamera.I.transform.LookAt(target); SidCamera.I.cam.fieldOfView = fov; }

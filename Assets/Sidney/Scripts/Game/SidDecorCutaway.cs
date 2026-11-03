@@ -28,10 +28,12 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < walls.Count; i++)
             {
                 var s = walls[i]; if (!s.r) continue;
-                var c = s.bounds.ClosestPoint(focus);
+                // Use a fixed wall plane. ClosestPoint moves with the focus and can make its
+                // measured side jump to zero while the camera crosses the wall bounds.
+                var c = s.bounds.center;
                 float a = Vector3.Dot(focus - c, s.n), b = Vector3.Dot(camPos - c, s.n);
                 bool hide = s.hidden;
-                if (Mathf.Abs(a) > 0.1f) hide = a * b < 0;        // right in a doorway: keep what we had (no flicker)
+                if (Mathf.Abs(a) > 0.18f && Mathf.Abs(b) > 0.18f) hide = a * b < 0;
                 if (hide == s.hidden) continue;
                 s.hidden = hide; walls[i] = s;
                 if (s.mode == ShadowCastingMode.Off) s.r.enabled = !hide && s.enabled;
