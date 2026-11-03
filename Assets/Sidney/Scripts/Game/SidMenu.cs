@@ -103,7 +103,7 @@ namespace SidneyHarbor.Game
             // one line, clear of the pill's rounded ends, whatever the text size setting
             SidUI.OneLine(tag, 580 - 2 * 28, 58 - 12 + 2);
             fx.Add(rr, SidTitleFx.Kind.Fade, 0.25f);
-            // one big Play (online first: SidOnline.ShowPlay); settings and quit side by side underneath
+            // one big Play (the Play together window: SidOnline.ShowPlay); settings and quit side by side underneath
             var col = SidUI.VStack(block, 16, 0, TextAnchor.UpperLeft, true);
             bool profile = SidAccount.CanPlay && !SidAccount.Automated;
             col.At(new Vector2(0, 1), new Vector2(84, -452), new Vector2(ColumnWidth, 380));
