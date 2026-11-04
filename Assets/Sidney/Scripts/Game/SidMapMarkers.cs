@@ -133,6 +133,8 @@ namespace SidneyHarbor.Game
                     -Circle(p, new Vector2(0, -0.05f), 0.13f)), Circle(p, new Vector2(0, -0.05f), 0.07f));     // a camera: postcard views
                 case "person": return p => Mathf.Min(Circle(p, new Vector2(0, 0.17f), 0.13f), Mathf.Max(Circle(p, new Vector2(0, -0.32f), 0.3f), -0.36f - p.y));
                 case "plot": return p => Mathf.Abs(Box(p, Vector2.zero, new Vector2(0.27f, 0.27f))) - 0.045f;
+                case "joystick": return p => Mathf.Min(Mathf.Min(Box(p, new Vector2(0, -0.26f), new Vector2(0.3f, 0.07f)) - 0.03f,
+                    Box(p, new Vector2(0, -0.05f), new Vector2(0.04f, 0.19f))), Circle(p, new Vector2(0, 0.19f), 0.14f));     // the arcade
             }
             return null;
         }
@@ -209,6 +211,8 @@ namespace SidneyHarbor.Game
             foreach (var p in w.Pois("fishing")) list.Add(new Spot { label = p.S("id").StartsWith("pier") ? "Fishing pier" : "Fishing", glyph = "fish", pos = p.V3("pos") });
             AddCounter(list, "cafe", "rosa", "Café shift", "cup");
             AddCounter(list, "flowers", "evelyn", "Bouquet workshop", "flower");
+            var arcade = SidStore.Get("arcade");
+            if (arcade) list.Add(new Spot { label = "Harbor Arcade · games coming soon", glyph = "joystick", pos = arcade.DoorPosition });
             var garden = w.Poi("home_spot", "garden");
             if (garden != null && w.Pois("garden_bed").Any()) list.Add(new Spot { label = "Garden beds", glyph = "sprout", pos = garden.V3("pos") });
             return list;

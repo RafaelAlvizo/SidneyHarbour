@@ -26,6 +26,17 @@ namespace SidneyHarbor.EditorTools
             { t.alphaIsTransparency = true; t.alphaSource = TextureImporterAlphaSource.FromInput; t.mipMapsPreserveCoverage = true; t.alphaTestReferenceValue = .45f; }
             if (n == "T_Signs" || n.StartsWith("T_Map")) { t.maxTextureSize = 4096; t.textureCompression = TextureImporterCompression.CompressedHQ; }
             if (assetPath.Contains("/UI/")) { t.textureType = TextureImporterType.Sprite; t.mipmapEnabled = false; t.maxTextureSize = 2048; }
+            // Harbor Arcade attract screens: crisp pixel art (no blur between pixels, no mips smearing the frames together)
+            if (assetPath.Contains("/Arcade/Screens/")) { t.filterMode = FilterMode.Point; t.mipmapEnabled = false; t.anisoLevel = 0; t.textureCompression = TextureImporterCompression.Uncompressed; t.wrapMode = TextureWrapMode.Clamp; }
+            if (n == "T_ArcadeGlow") { t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 128; }
+            // Harbor Arcade minigames (Part 2): scenes, notion cut-outs and emoji, loaded as UI sprites (Resources.Load<Sprite>)
+            if (assetPath.Contains("/Resources/ArcadeGames/"))
+            {
+                t.textureType = TextureImporterType.Sprite; t.spriteImportMode = SpriteImportMode.Single; t.mipmapEnabled = false;
+                t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 1;
+                t.maxTextureSize = assetPath.Contains("/Scenes/") ? 2048 : 512;
+                t.textureCompression = assetPath.Contains("/Scenes/") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
+            }
         }
 
         void OnPreprocessModel()

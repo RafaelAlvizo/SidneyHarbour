@@ -1,0 +1,72 @@
+{
+ "arcade_cabinet": {
+  "material": "M_ArcadeCabinet",
+  "texture": "T_ArcadeCabinet",
+  "size": [
+   0.8689,
+   1.1254,
+   1.82
+  ],
+  "tris": 8284,
+  "mode": "floor",
+  "screen": {
+   "center": [
+    0.0048,
+    0.11,
+    1.1927
+   ],
+   "normal": [
+    -0.0007,
+    0.8989,
+    0.4382
+   ],
+   "width": 0.6179,
+   "height": 0.4958,
+   "samples": 1181
+  }
+ },
+ "arcade_stool": {
+  "material": "M_ArcadeStool",
+  "texture": "T_ArcadeStool",
+  "size": [
+   0.4381,
+   0.4381,
+   0.66
+  ],
+  "tris": 9953,
+  "mode": "floor"
+ },
+ "arcade_neon_invader": {
+  "material": "M_ArcadeNeonInvader",
+  "texture": "T_ArcadeNeonInvader",
+  "size": [
+   1.3,
+   0.0789,
+   0.8905
+  ],
+  "tris": 9361,
+  "mode": "wall"
+ },
+ "arcade_sign_stacked": {
+  "material": "M_ArcadeSignStacked",
+  "texture": "T_ArcadeSignStacked",
+  "size": [
+   2.3,
+   0.1738,
+   1.4051
+  ],
+  "tris": 9313,
+  "mode": "wall"
+ },
+ "arcade_sign_banner": {
+  "material": "M_ArcadeSignBanner",
+  "texture": "T_ArcadeSignBanner",
+  "size": [
+   4.7,
+   0.2598,
+   1.1108
+  ],
+  "tris": 8646,
+  "mode": "wall"
+ }
+}
