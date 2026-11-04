@@ -27,6 +27,8 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<string, SidFurniture> none = new Dictionary<string, SidFurniture>();
         static readonly Dictionary<string, Bounds> modelBounds = new Dictionary<string, Bounds>();
         static readonly Collider[] probe = new Collider[16];
+        static readonly int StaticFoliageId = Shader.PropertyToID("_SidneyStaticFoliage");
+        static MaterialPropertyBlock furnitureBlock;
         // A rug authored exactly on y=0 can fight the floor's depth (and its shadow) as the camera moves.
         // Three millimetres is below a visible placement step but comfortably separates the two surfaces.
         public const float RugRenderClearance = 0.003f;
@@ -200,10 +202,7 @@ namespace SidneyHarbor.Game
             f.uid = ctx.guest ? ctx.sharedId + ":" + pl.uid : pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
             f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = mount;
             f.bounds = ModelBounds(pl.item); f.baseScale = go.transform.localScale;
-            // Preserve every model's authored renderer settings. Rugs alone do not cast: a paper-thin shadow
-            // on the floor is imperceptible when correct and produces unstable shadow acne when it is not.
-            if (f.mount == "rug") foreach (var r in go.GetComponentsInChildren<Renderer>())
-                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            ConfigureRenderers(f);
             // the collider is the model's own box, rotated with it (an axis-aligned world box was skewed at 45°)
             f.box = go.AddComponent<BoxCollider>();
             f.box.center = f.bounds.center; f.box.size = Vector3.Max(f.bounds.size, new Vector3(0.02f, 0.02f, 0.02f));
@@ -239,8 +238,31 @@ namespace SidneyHarbor.Game
             var renderPos = p.pos + Vector3.up * (p.mount == "rug" ? RugRenderClearance : 0);
             f.transform.SetPositionAndRotation(f.home.ToWorld(renderPos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
             f.transform.localScale = f.baseScale;       // recover cleanly from any interrupted legacy placement effect
+            ConfigureRenderers(f);                      // lifting temporarily replaces and clears per-slot properties
             if (f.box) f.box.isTrigger = p.mount == "rug" || p.mount == "wall";
             SidDecorReach.Invalidate();
+        }
+
+        /// <summary>Furniture-only rendering policy. It preserves authored materials: rugs merely stop casting an
+        /// unstable coplanar shadow, and indoor plant cards keep the foliage shader but opt out of outdoor wind.</summary>
+        static void ConfigureRenderers(SidFurniture f)
+        {
+            bool plant = f.item == "furn_plant_tall" || f.item == "furn_plant_small";
+            foreach (var r in f.GetComponentsInChildren<Renderer>(true))
+            {
+                if (f.mount == "rug") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (!plant) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (!m || !m.shader || m.shader.name != "Sidney/Foliage") continue;
+                    if (furnitureBlock == null) furnitureBlock = new MaterialPropertyBlock();
+                    furnitureBlock.Clear(); r.GetPropertyBlock(furnitureBlock, i);
+                    furnitureBlock.SetFloat(StaticFoliageId, 1);
+                    r.SetPropertyBlock(furnitureBlock, i);
+                }
+            }
         }
         public static void Despawn(SidFurniture f)
         {

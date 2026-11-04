@@ -8,7 +8,8 @@
 - The indoor cutaway used a moving closest point to decide which side of a wall the camera was on. A fixed wall plane and a small dead zone prevent rapid visibility changes at the boundary.
 - The Sidney town's sky reflection probe rendered all cube faces together every four seconds. It now time-slices them. Ambient walkers are checked in batches of eight and at most two change active state per frame.
 - Wardrobe assets remain cached after closing the window, avoiding repeated synchronous unload and reload work. Harbor catalogue thumbnails load asynchronously and are filled into open cards when ready. Same-room teleports no longer deactivate and reactivate the room.
-- Existing materials, textures, lighting, and shaders were not changed. The avatar's original shadow modes are preserved when switching views.
+- The furniture follow-up identified two asset-specific causes from interior screenshots. `M_Lampshade` was back-face culled even though both the inside and outside of its thin shell are visible during an orbit; it is now two-sided. Indoor potted plants used the outdoor foliage wind path on densely overlapping alpha-cutout cards; only furniture plants now opt out of wind and use a small stabilizing mip bias. The original textures, colours, lighting response, meshes, placement, and interactions are unchanged, and outdoor foliage keeps its existing wind.
+- Other materials and shaders were not changed. The avatar's original shadow modes are preserved when switching views.
 
 ## Benchmark status
 
@@ -26,3 +27,5 @@ These are baseline measurements, not a before/after comparison. Unity Editor cou
 ## Unity verification
 
 Build the Sidney player with `SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly` and run it with `-sidneyQualityAudit -sidneyUncapped -screen-fullscreen 0 -screen-width 1280 -screen-height 720`. Compare the same four frame-time entries in `Reports/Sidney/QualityPass/runtime/quality-audit.txt` against the table above, and inspect the Unity Profiler CPU, Rendering, and Memory modules during camera rotation, walking, wardrobe use, and room transitions. Build the authored harbor scene with `HarborBuild.BuildPlayer`, then run `-harborCityTest -harborReportDir <output-folder>` to check camera collision and district screenshots. Confirm props stay visible while orbiting, walls do not flicker at indoor boundaries, and the full-size buildings and textures remain unchanged.
+
+For furniture specifically, run the player with `-sidneyUpdate2Test`. Its `furniture rendering` section performs a 360-degree, 72-frame interior camera orbit, captures four review angles, and checks transforms, render bounds, material slots, rug clearance, two-sided lamp shades, static indoor foliage, and p95 frame time. Review `Reports/Sidney/Update2Audit/checks.txt` and the `furniture-orbit-*.png` images. Reposition both lamps and both potted plants once in decorate mode to confirm the same renderer settings survive the lift/ghost/commit cycle.

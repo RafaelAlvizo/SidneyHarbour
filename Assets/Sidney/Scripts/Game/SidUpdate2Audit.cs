@@ -451,6 +451,25 @@ namespace SidneyHarbor.Game
                     f.GetComponentsInChildren<Renderer>(true).All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off);
             }), "rugs keep floor-depth clearance and cast no unstable paper-thin shadows");
 
+            var shades = pieces.Where(f => f.item == "furn_floor_lamp" || f.item == "furn_table_lamp")
+                .SelectMany(f => f.GetComponentsInChildren<Renderer>(true)).SelectMany(r => r.sharedMaterials)
+                .Where(m => m && m.name.StartsWith("M_Lampshade")).Distinct().ToArray();
+            Check(shades.Length > 0 && shades.All(m => !m.HasProperty("_Cull") || m.GetFloat("_Cull") == 0),
+                "lamp shades remain complete from both sides at every camera angle");
+
+            var foliageBlock = new MaterialPropertyBlock(); bool staticLeaves = true; int leafSlots = 0;
+            foreach (var f in pieces.Where(f => f.item == "furn_plant_tall" || f.item == "furn_plant_small"))
+                foreach (var r in f.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].shader && mats[i].shader.name == "Sidney/Foliage")
+                    {
+                        foliageBlock.Clear(); r.GetPropertyBlock(foliageBlock, i); leafSlots++;
+                        staticLeaves &= foliageBlock.GetFloat("_SidneyStaticFoliage") > .5f;
+                    }
+                }
+            Check(leafSlots > 0 && staticLeaves, "indoor plant foliage is stable and opted out of outdoor wind");
+
             cam.yaw = yaw; cam.pitch = pitch; cam.distance = distance; cam.SetFirstPerson(first); cam.mode = SidCamera.CamMode.Follow; cam.Snap();
             Check(hs.TestExit(), "leave after the furniture camera orbit"); yield return Until(() => !hs.InsideHouse && InPlay, 4);
         }
