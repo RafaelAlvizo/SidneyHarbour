@@ -59,6 +59,8 @@ namespace SidneyHarbor.EditorTools
             foreach (var kv in d)
             {
                 var m = (Dictionary<string, object>)kv.Value;
+                // named venues (Harbor Arcade, Restaurant & Bar) are placed by their own producers, never picked for a lot
+                if (m.TryGetValue("venue", out var venue) && venue is bool isVenue && isVenue) continue;
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kv.Key + ".fbx");
                 if (!prefab) continue;
                 list.Add(new Meta { id = kv.Key, kind = m.S("kind"), w = m.F("w"), d = m.F("d"), h = m.F("h"), porch = m.F("porch"), floors = m.Has("floors") ? m.I("floors") : 2, ext = LocalExtent(prefab.transform) });

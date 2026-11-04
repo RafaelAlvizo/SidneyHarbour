@@ -11,8 +11,10 @@ param(
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
+    # restaurant: host and visitor in the Restaurant & Bar together: the host at the bar sees the visitor come in, dance
+    #        and sit at a table (that chair is busy for the host); the host's stool is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','carbump')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','carbump','restaurant')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -61,7 +63,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -eq 'homes') { 'homehost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -eq 'homes') { 'homehost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -105,6 +107,8 @@ if ($Scenario -like 'cars*') {
     New-Item -ItemType Directory -Force -Path $visitorSave | Out-Null
     Copy-Item -LiteralPath (Join-Path $out 'save-host/sidney_save.json') -Destination (Join-Path $visitorSave 'sidney_save.json')
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'homeguest'))
+} elseif ($Scenario -eq 'restaurant') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'restoguest'))
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {

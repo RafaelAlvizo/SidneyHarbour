@@ -1,0 +1,6 @@
+removed Golden Lantern Kitchen (street front and room) at (-79.4, 0.2, 10.7)
+venue building cozy_restaurant_0 replaces cozy_shop_10 at (-82.30, 0.18, 12.50) (scale was (0.93, 1.06, 1.18))
+room: tables 7, chairs 28, stools 6, chandeliers 4, stage cans 6, candles/sconces 20, lights 13
+street front: sign, display bays 2, barrels 2, A-frames 2 (dancing couple, menu), lanterns 2
+venue in cozy_restaurant_0 at (-82.30, 0.18, 12.50); seats 34 (chairs 28, stools 6); dance points 4; music points 2; zones 7; extras 12; room (-82.3, -80.0, 17.5)
+OK

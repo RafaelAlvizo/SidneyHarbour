@@ -15,7 +15,8 @@ namespace SidneyHarbor.EditorTools
     /// · front paths kept clear (the cottage flower bed no longer blocks the porch steps), a furnished porch and cosier cottage;
     /// · taxi-stand benches moved off the road and turned to face it; beach driftwood / rocks / boats settled onto the sand;
     /// · proper shop interiors (walls, ceilings, lights, trade-specific displays) instead of neighbouring facades;
-    /// · three new shops behind doors (Golden Lantern Kitchen, Harbour Homes Realty, Saanich Motors);
+    /// · three new places behind doors (the Restaurant & Bar, SidneyRestaurant.cs, in place of Golden Lantern Kitchen;
+    ///   Harbour Homes Realty, Saanich Motors);
     /// · tall apartment blocks you can enter: a lobby, then the lift up to the roof garden, with residents up there;
     /// · seats know how high they are, so people sit on them instead of in them.</summary>
     public static partial class SidneyPolish
@@ -370,7 +371,7 @@ namespace SidneyHarbor.EditorTools
                 var parent = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!parent) continue;
                 foreach (Transform b in parent)
                 {
-                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_arcade") || b.name.StartsWith("cozy_apartment"))) continue;
+                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_arcade") || b.name.StartsWith("cozy_restaurant") || b.name.StartsWith("cozy_apartment"))) continue;
                     var f = b.forward; f.y = 0; f.Normalize();
                     bool home = b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage");
                     lanes.Add(new Lane { a = b.position + f * 0.2f, b = b.position + f * (home ? 7f : 3.5f), half = home ? 1.1f : 1.6f });
@@ -712,7 +713,6 @@ namespace SidneyHarbor.EditorTools
             { "flowers", ("#E5F0E8", "#7FAF96", "#FBFAF5", "#FFFFFF") },
             { "wardrobe", ("#E4E8F2", "#4F6A8F", "#FAFAFC", "#FFFFFF") },
             { "furniture", ("#F1E6D6", "#9A6A44", "#FBF5EC", "#FFFFFF") },
-            { "chinese", ("#F4E0C2", "#9E2B25", "#F8EBD6", "#D9A441") },
             { "realestate", ("#E8EEF0", "#5E7D86", "#FBFCFC", "#FFFFFF") },
             { "dealership", ("#EDF1F4", "#3F5C7A", "#FAFBFC", "#FFFFFF") },
             { "lobby", ("#F2E9DA", "#8B6A4E", "#FBF6EE", "#FFFFFF") },
@@ -872,14 +872,12 @@ namespace SidneyHarbor.EditorTools
             Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
             Emit(ShellMesh(r, key, open), "Shell", parent, r.frame);
             // pendant lights down the room
-            // (the restaurant hangs paper lanterns instead: pendant shades ran through them)
             var lamps = new MB(); var bulbs = new MB();
-            if (key != "chinese")
             for (float z = -hd + 1.8f; z < frontZ - 1.2f; z += 3.2f)
                 foreach (var x in hw > 3.4f ? new[] { -hw * 0.45f, hw * 0.45f } : new[] { 0f })
                 {
                     lamps.Cyl(new Vector3(x, h - 0.7f, z), 0.006f, 0.7f, H("#3B3B44"), 5);
-                    lamps.Cyl(new Vector3(x, h - 0.92f, z), 0.24f, 0.22f, key == "chinese" ? H("#C8342B") : H("#2F4F4F") * 1.4f, 14, null, 0.07f);
+                    lamps.Cyl(new Vector3(x, h - 0.92f, z), 0.24f, 0.22f, H("#2F4F4F") * 1.4f, 14, null, 0.07f);
                     bulbs.Sphere(new Vector3(x, h - 0.93f, z), 0.07f, Color.white, 8);
                 }
             Emit(lamps, "Pendants", parent, r.frame, null, false);
@@ -1554,15 +1552,17 @@ namespace SidneyHarbor.EditorTools
                 if (picked.Any(p => Vector3.Distance(p.position, b.position) < 24)) continue;
                 picked.Add(b); if (picked.Count == 3) break;
             }
+            // the first storefront (nearest the middle of the Beacon Avenue shops) is the town's restaurant: the Restaurant &
+            // Bar venue (SidneyRestaurant.cs) swaps in its own kit there; the next two are the realty and the dealership
+            if (picked.Count > 0) Restaurant(root, picked[0]);
             var specs = new[]
             {
-                (id: "chinese", label: "Golden Lantern Kitchen", sign: "Golden Lantern", ink: H("#F7D36B"), board: H("#A8302A"), w: 11f, d: 10f),
                 (id: "realestate", label: "Harbour Homes Realty", sign: "Harbour Homes Realty", ink: H("#FFFFFF"), board: H("#3F6E7A"), w: 10f, d: 8f),
                 (id: "dealership", label: "Saanich Motors", sign: "Saanich Motors", ink: H("#FFFFFF"), board: H("#2F4A6B"), w: 16f, d: 12f),
             };
-            for (int i = 0; i < picked.Count && i < specs.Length; i++)
+            for (int i = 1; i < picked.Count && i - 1 < specs.Length; i++)
             {
-                var s = specs[i]; var b = picked[i];
+                var s = specs[i - 1]; var b = picked[i];
                 var parent = new GameObject(s.label).transform; parent.SetParent(root);
                 var f = b.forward; f.y = 0; f.Normalize();
                 float yaw = Quaternion.LookRotation(f).eulerAngles.y;
@@ -1584,83 +1584,11 @@ namespace SidneyHarbor.EditorTools
             SidInteractable Counter(string label, Vector3 at)
             {
                 var g = new GameObject("Counter " + label); g.transform.SetParent(parent, false); g.transform.position = r.L(at.x, 1.0f, at.z + 0.6f);
-                var it = g.AddComponent<SidInteractable>(); it.kind = SidKind.Shop; it.id = id; it.label = label; it.verb = id == "chinese" ? "Order" : "Talk"; it.radius = 2.6f;
+                var it = g.AddComponent<SidInteractable>(); it.kind = SidKind.Shop; it.id = id; it.label = label; it.verb = "Talk"; it.radius = 2.6f;
                 return it;
             }
             switch (id)
             {
-                case "chinese":
-                {
-                    // red and gold: a counter with bamboo steamers, round tables, paper lanterns, a lucky cat
-                    SidneyPolishCounter(mb, new Vector3(0, 0, -hd + 1.6f), 3.6f, H("#8E2B25"), H("#E9C46A"));
-                    Wall(parent, r.frame, new Vector3(0, 0.5f, -hd + 1.6f), new Vector3(3.7f, 1.0f, 0.7f), "Counter");
-                    for (int k = 0; k < 3; k++)
-                        for (int s = 0; s < 2; s++)
-                        {
-                            var st = new Vector3(-1.2f + k * 0.4f, 1.0f + s * 0.12f, -hd + 1.55f);
-                            mb.Cyl(st, 0.17f, 0.11f, H("#D9B477"), 12);
-                            mb.Cyl(st + Vector3.up * 0.11f, 0.175f, 0.012f, H("#C49A5C"), 12);
-                        }
-                    mb.Cyl(new Vector3(1.0f, 1.0f, -hd + 1.55f), 0.13f, 0.05f, H("#FBF7EF"), 12);
-                    mb.Sphere(new Vector3(1.0f, 1.07f, -hd + 1.55f), 0.1f, H("#E9C46A"), 8, new Vector3(1, 0.5f, 1));
-                    // lucky cat on the counter
-                    var cat = new Vector3(1.55f, 1.0f, -hd + 1.5f);
-                    mb.Sphere(cat + Vector3.up * 0.12f, 0.11f, Color.white, 8, new Vector3(1, 1.15f, 0.9f)); mb.Sphere(cat + Vector3.up * 0.3f, 0.09f, Color.white, 8);
-                    mb.Sphere(cat + new Vector3(0.09f, 0.33f, 0), 0.035f, Color.white, 6); mb.Box(cat + new Vector3(0, 0.2f, 0.1f), new Vector3(0.06f, 0.05f, 0.01f), H("#E9C46A"));
-                    // menu boards and a big round window motif on the back wall
-                    var mbd = new MB();
-                    for (int k = 0; k < 3; k++)
-                    {
-                        mbd.Box(new Vector3(-1.6f + k * 1.6f, 2.45f, -hd + 0.04f), new Vector3(1.3f, 0.8f, 0.04f), H("#2B2B2B"));
-                        for (int l = 0; l < 4; l++) mbd.Box(new Vector3(-1.7f + k * 1.6f, 2.7f - l * 0.15f, -hd + 0.07f), new Vector3(0.8f, 0.03f, 0.005f), H("#F7D36B"));
-                    }
-                    Emit(mbd, "Menus", parent, r.frame, null, false);
-                    // round tables with stools, bowls and chopsticks
-                    var spots = new[] { new Vector3(-hw + 1.6f, 0, -0.4f), new Vector3(hw - 1.6f, 0, -0.4f), new Vector3(-hw + 1.6f, 0, hd - 2.1f), new Vector3(hw - 1.6f, 0, hd - 2.1f) };
-                    int diners = 0;
-                    foreach (var tc in spots)
-                    {
-                        mb.Cyl(tc, 0.3f, 0.04f, dark, 12); mb.Cyl(tc + Vector3.up * 0.04f, 0.05f, 0.68f, dark, 8);
-                        mb.Cyl(tc + Vector3.up * 0.72f, 0.55f, 0.04f, H("#8E2B25"), 18);
-                        mb.Cyl(tc + Vector3.up * 0.761f, 0.25f, 0.005f, H("#E9C46A"), 18);
-                        for (int k = 0; k < 3; k++)
-                        {
-                            var bp = tc + Quaternion.Euler(0, k * 120, 0) * Vector3.forward * 0.32f + Vector3.up * 0.762f;
-                            mb.Cyl(bp, 0.06f, 0.06f, Color.white, 10, null, 0.09f);
-                            mb.Sphere(bp + Vector3.up * 0.06f, 0.07f, H(k == 0 ? "#E9C79A" : k == 1 ? "#D97C4A" : "#FBF7EF"), 8, new Vector3(1, 0.35f, 1));
-                            mb.Box(bp + new Vector3(0.1f, 0.01f, 0), new Vector3(0.012f, 0.012f, 0.22f), H("#8A5A36"));
-                        }
-                        Wall(parent, r.frame, tc + Vector3.up * 0.4f, new Vector3(1.1f, 0.8f, 1.1f), "Table");
-                        for (int k = 0; k < 3; k++)
-                        {
-                            var a = k * 120 + 60; var sp = tc + Quaternion.Euler(0, a, 0) * Vector3.forward * 0.85f;
-                            mb.Cyl(sp, 0.2f, 0.45f, H("#6E2420"), 12, null, 0.18f);
-                            var seat = Seat(parent, Vector3.zero, 0, "Stool", 0.45f);
-                            seat.seat.position = r.L(sp.x, 0, sp.z); seat.seat.rotation = Quaternion.LookRotation(r.L(tc.x, 0, tc.z) - r.L(sp.x, 0, sp.z));
-                            seat.transform.position = seat.seat.position - seat.seat.forward * 0.5f + Vector3.up * 0.5f;
-                            if (diners < 5 && (k + diners) % 2 == 0) { Extra(parent, r, "folk_" + ((diners * 3 + 4) % 20), Vector3.zero, 0, seat, eat: true); diners++; }
-                        }
-                    }
-                    // paper lanterns
-                    var lan = new MB(); var lglow = new MB();
-                    for (float z = -hd + 2.5f; z < hd - 1; z += 2.4f)
-                        foreach (var x in new[] { -hw * 0.45f, 0f, hw * 0.45f })
-                        {
-                            lan.Cyl(new Vector3(x, r.height - 0.45f, z), 0.006f, 0.45f, H("#3B3B44"), 5);
-                            lan.Cyl(new Vector3(x, r.height - 0.5f, z), 0.12f, 0.05f, H("#E9C46A"), 10);
-                            lan.Cyl(new Vector3(x, r.height - 1.02f, z), 0.12f, 0.05f, H("#E9C46A"), 10);
-                            lglow.Sphere(new Vector3(x, r.height - 0.76f, z), 0.26f, H("#E8463C"), 12, new Vector3(1, 1.05f, 1));
-                        }
-                    Emit(lan, "Lantern frames", parent, r.frame, null, false);
-                    var lm = SidneyCozyTown.StdMat("M_LanternRed", H("#E8463C"), new Color(1.6f, 0.35f, 0.25f));
-                    Emit(lglow, "Lanterns", parent, r.frame, lm, false);
-                    PointLight(parent, r.L(0, r.height - 1.2f, 0), 9, 0.6f, new Color(1, 0.55f, 0.45f));
-                    Put("furn_plant_tall", parent, r.L(-hw + 0.6f, 0, hd - 0.6f), 0);
-                    Put("furn_plant_tall", parent, r.L(hw - 0.6f, 0, hd - 0.6f), 90);
-                    Extra(parent, r, "folk_11", new Vector3(0.3f, 0, -hd + 0.9f), 0, work: true);
-                    Counter("Golden Lantern Kitchen", new Vector3(0, 0, -hd + 1.6f));
-                    break;
-                }
                 case "realestate":
                 {
                     // desks, listing boards with little houses, a waiting sofa, a model house on a plinth
