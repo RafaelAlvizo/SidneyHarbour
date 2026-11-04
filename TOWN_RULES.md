@@ -183,6 +183,7 @@ When you fix something, edit **its producer**. If the table lists more than one,
 | Storefront glass, window displays, signs | Shop POIs | `SidneyPolish.Shops` (`PrepareStorefronts`, `WindowDisplay`, `StorefrontSign`) | `ClearShopSignBunting` |
 | Shop and house interiors | POIs, plots | `SidneyPolish.ClosedRoom`, `SidneyHousing.BuildInterior` | `SidneyInteriorPolish` |
 | Named venues (Harbor Arcade on First Street): kit building, street front, room, machines | `sidney_cozy.json` building `cozy_arcade_*` (from `plan_town.py` `VENUES`), `sidney_buildings_meta.json` (`bays`, `sign_z`), `Assets/Sidney/Arcade/` | `SidneyPolish.Arcade` (`SidneyArcade.cs`), run inside `SidneyPolish.Run` | none. `SidneyPolish.InstallArcade` re-runs the same producer on the saved scene (idempotent) and scopes `SidneyScenePolish.RepairKit` to the venue building |
+| Named venues (Restaurant & Bar on Beacon Avenue, in place of Golden Lantern Kitchen): kit building, street front, room, seats, zones | The storefront `SidneyPolish.NewShops` picks first (nearest the middle of the Beacon Avenue shops), `sidney_buildings_meta.json` `cozy_restaurant_0` (`bays`, `sign`), `Assets/Sidney/Restaurant/` | `SidneyPolish.Restaurant` (`SidneyRestaurant.cs`), called from `NewShops` inside `SidneyPolish.Run` | none. `SidneyPolish.InstallRestaurant` re-runs the same producer on the saved scene (idempotent; it removes Golden Lantern Kitchen and swaps in the venue kit) |
 | Marina, shore, promenade | Chunks + layout `shore` | `SidneyTownEnvironment` (Marina, CoastalSurfaces) | `GeometryFix` (shore seams, under the same object name "Ground coastal transition") |
 
 **Rule OWN-1.** When you touch an asset class with more than one producer, first tell the user which passes conflict. Then propose merging them into the primary producer. Don't patch the last pass in line.
@@ -346,7 +347,7 @@ Fix these at the producer level. Each item lists the rule, the evidence, and the
 | B11 | FUR-2 | Lamp layout #656 at (-31.7, -8.5) on roundabout asphalt | `sidney_layout.json` |
 | B12 | WTR-2 | Promenade rail seals the fishing-pier mouth at (-4, -78…-84) | `sidney_layout.json` colliders |
 | B13 | WIN-1 | A newly claimed house shows a bookshelf through its front window | Kit FBX or a generated display. Investigate first |
-| B14 | WIN-3 | Shop rooms and house interiors are generic shells unrelated to the facade. The Harbor Arcade room (17.2 × 13 m, no street windows) is bigger than its 10.5 × 10 m building, to fit the approved 20-cabinet plan | `SidneyPolish.ClosedRoom`, `SidneyHousing.BuildInterior`, `SidneyPolish.Arcade` |
+| B14 | WIN-3 | Shop rooms and house interiors are generic shells unrelated to the facade. The Harbor Arcade room (17.2 × 13 m, no street windows) is bigger than its 10.5 × 10 m building, to fit the approved 20-cabinet plan. The Restaurant & Bar room (18 × 13.5 m) is bigger than its 8 × 14 m building, to fit the approved floor plan (seven tables, the bar, the dance floor and the stage); its only windows are the two on the front wall, either side of the door, where the facade has its display windows | `SidneyPolish.ClosedRoom`, `SidneyHousing.BuildInterior`, `SidneyPolish.Arcade`, `SidneyPolish.Restaurant` |
 | B15 | ARC-3 | Coastal Threads blank grey side wall (Landscaping README, "pending") | Kit / old building |
 | B16 | ST-3 | Street-name bands in `ResidentialPlot` mislabel Oakville and Mount Baker rows | `SidneyHousing.ResidentialPlot` |
 | B17 | LOT-2 | P5 has no graph frontage; P8 sits 3.3 m back; layout lot #80 is orphaned | `sidney_plots.json`, layout lots |
@@ -388,6 +389,8 @@ Until the build is unified, a **full** town rebuild means:
 5. `SidneyMailboxCleanup.RemoveAndBuild`. **Note:** it builds to a second output path, so check `Builds/Windows` afterwards.
 6. `SidneyGeometryFix.Apply`, `ApplyPass2`, `SidneyLandscaping.ApplyAndReview`. Their exact position in the order was never recorded. **Confirm the order with the user and write it here.**
 7. `PlayerOnly`
+
+Venue-only change (Restaurant & Bar): `SidneyHarbor.EditorTools.SidneyPolish.InstallRestaurant`, then `PlayerOnly`. Check it with `LocalToolData/restaurant-run.ps1` (`-sidneyRestaurantAudit`) and `Tools/test_online_on_d.ps1 -Scenario restaurant`.
 
 Venue-only change (Harbor Arcade): `SidneyHarbor.EditorTools.SidneyPolish.InstallArcade` updates the saved scene without a full rebuild (it swaps in the venue kit from the data, then rebuilds the venue), followed by `PlayerOnly`. A full `BuildScene` produces the same venue through `SidneyPolish.Run`. Check it with `LocalToolData/arcade-run.ps1` (`-sidneyArcadeAudit`).
 
