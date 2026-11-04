@@ -8,10 +8,13 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in Harbor Arcade check (-sidneyArcadeAudit [dir]): the Part 1 acceptance criteria in the real game.
-    /// The street front by day and night; the door in and out; walking the aisles; and at every machine the E prompt,
-    /// sitting, the full-screen "Coming soon" with its Exit button, Exit standing you up with the controls back, Esc
-    /// doing the same, a busy machine refusing a second player.  Screenshots and checks.txt go to the folder given
+    /// <summary>Opt-in Harbor Arcade check (-sidneyArcadeAudit [dir]): the acceptance criteria in the real game.
+    /// Part 1: the street front by day and night; the door in and out; walking the aisles; at every machine the E prompt,
+    /// sitting, a full-screen machine screen with a visible Exit, Exit standing you up with the controls back, Esc doing
+    /// the same, a busy machine refusing a second player.  Part 2: every machine opens the same selection menu with the
+    /// whole collection; every game launches, plays itself a little (<see cref="ArcGame.AutoPlay"/>), comes back to the
+    /// menu with "All games" or Esc while you stay seated; an unavailable game can't be launched; Exit inside a game
+    /// stands you up.  -arcadeQuick skips the street and room tour.  Screenshots and checks.txt go to the folder given
     /// (default LocalToolData/ArcadeAudit next to the build).</summary>
     public sealed class SidArcadeAudit : MonoBehaviour
     {
@@ -94,16 +97,20 @@ namespace SidneyHarbor.Game
             Check(SidMapMarkers.Activities().Any(a => a.label.StartsWith("Harbor Arcade")), "map lists Harbor Arcade under activities");
             Check(SidGame.Handlers.ContainsKey(SidKind.Arcade), "arcade interaction handler registered");
 
+            bool quick = Environment.GetCommandLineArgs().Contains("-arcadeQuick");
             // ---- the street front
             var outside = store.outside; var f = outside.forward; var right = Vector3.Cross(Vector3.up, f);
             var face = outside.position - f * 1.7f;
             player.Teleport(outside.position + f * 3f, outside.eulerAngles.y + 180);
+            if (!quick)
+            {
             CameraAt(face + f * 13f + Vector3.up * 2.4f, face + Vector3.up * 3.6f, 52); yield return Capture("01-front-day", 1.5f);
             CameraAt(face + f * 8f - right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.6f, 55); yield return Capture("02-front-angle-day");
             CameraAt(face + f * 3.2f + Vector3.up * 1.6f, face + Vector3.up * 1.6f - right * 1.2f, 60); yield return Capture("03-display-closeup");
             SidSave.State.minutes = 21.5f * 60;
             CameraAt(face + f * 13f + Vector3.up * 2.4f, face + Vector3.up * 3.6f, 52); yield return Capture("04-front-night", 2f);
             CameraAt(face + f * 8f + right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.6f, 55); yield return Capture("05-front-angle-night");
+            }
             SidSave.State.minutes = 14 * 60;
 
             // ---- going in: E prompt at the door, then through it
@@ -119,6 +126,8 @@ namespace SidneyHarbor.Game
 
             var room = store.room.transform;
             Vector3 L(float x, float y, float z) => room.TransformPoint(new Vector3(x, y, z));
+            if (!quick)
+            {
             CameraAt(L(0, 3.6f, 6.1f), L(0, 0.6f, -2.5f), 70); yield return Capture("11-room-from-door");
             CameraAt(L(-7.6f, 3.5f, 5.6f), L(1.5f, 0.6f, -2.5f), 66); yield return Capture("12-room-from-left-corner");
             CameraAt(L(7.6f, 3.5f, 5.6f), L(-1.5f, 0.6f, -2.5f), 66); yield return Capture("13-room-from-right-corner");
@@ -128,6 +137,7 @@ namespace SidneyHarbor.Game
             CameraAt(L(-4.8f, 1.7f, 2.4f), L(-8.2f, 1.2f, -1.4f), 58); yield return Capture("17-wall-row");
             CameraAt(L(-6.2f, 2.0f, -3.9f), L(-5.9f, 1.0f, 2.0f), 62); yield return Capture("19-side-aisle");
             CameraAt(L(0, 3.1f, -5.6f), L(0, 0.8f, 5.0f), 72); yield return Capture("18-room-from-back");
+            }
 
             // ---- walking the aisles (the player's own controller and collision)
             SidCamera.I.mode = SidCamera.CamMode.Follow;
@@ -136,6 +146,7 @@ namespace SidneyHarbor.Game
             Inside(arrive, room.eulerAngles.y + 180);
             yield return null;
             bool ok = false;
+            if (!quick)
             foreach (var wp in new[] { new Vector3(0, 0, -4.4f), new Vector3(5.85f, 0, -4.2f), new Vector3(5.85f, 0, 1.6f), new Vector3(-5.85f, 0, 1.6f), new Vector3(-5.85f, 0, -4.2f), new Vector3(0, 0, -4.4f), new Vector3(0, 0, 3f) })
             {
                 var to = room.TransformPoint(wp);
@@ -143,9 +154,11 @@ namespace SidneyHarbor.Game
                 Check(ok, "walk to " + wp.ToString("F1") + " (aisle is clear)");
             }
 
-            // ---- every machine: prompt, sit, Coming soon, Exit
+            // ---- every machine: prompt, sit, the shared selection menu, Exit
             var machines = SidInteractable.All.Where(i => i && i.kind == SidKind.Arcade && SidRoom.Of(i.transform) == store.room).ToList();
             Check(machines.Count == 20, "20 arcade machines with stools (" + machines.Count + ")");
+            var catalog = SidArcadeMachine.Entries;
+            Check(catalog.Count == 11 && catalog.All(e => e.available), "the collection holds the 11 StitchingGame minigames, all playable (" + catalog.Count + ")");
             int n = 0;
             foreach (var m in machines)
             {
@@ -161,27 +174,35 @@ namespace SidneyHarbor.Game
                 var screen = SidArcadeMachine.Current;
                 bool seated = player.IsSeated && player.SeatedOn == m;
                 Check(seated, "machine " + n + ": sits the player on the stool, facing the cabinet");
-                Check(screen && game.Mode == SidGame.GameMode.Minigame && PromptShows("Coming soon"), "machine " + n + ": full-screen black 'Coming soon' is open");
-                var exitBtn = screen ? screen.ExitButton : null;
-                bool exitVisible = false;
-                if (exitBtn)
-                {
-                    var rt = (RectTransform)exitBtn.transform; var corners = new Vector3[4]; rt.GetWorldCorners(corners);
-                    var canvas = exitBtn.GetComponentInParent<Canvas>(); var cam = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-                    var a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]); var b = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
-                    exitVisible = exitBtn.isActiveAndEnabled && a.x >= 0 && a.y >= 0 && b.x <= Screen.width && b.y <= Screen.height && (b - a).x > 150;
-                }
-                Check(exitVisible, "machine " + n + ": the Exit button is on screen");
+                Check(screen && game.Mode == SidGame.GameMode.Minigame && !screen.InGame && screen.CardCount == catalog.Count && PromptShows("HARBOR ARCADE"),
+                    "machine " + n + ": the full-screen selection menu is open with all " + catalog.Count + " games (" + (screen ? screen.CardCount : 0) + ")");
+                Check(!PromptShows("Coming soon"), "machine " + n + ": the Part 1 'Coming soon' placeholder is gone");
+                Check(Visible(screen ? screen.ExitButton : null), "machine " + n + ": the Exit button is on screen");
                 if (n == 1)
                 {
-                    yield return Capture("20-coming-soon");
-                    var cover = screen ? screen.transform : null;
+                    yield return Capture("20-menu");
                     var ui = FindObjectsByType<Image>(FindObjectsInactive.Exclude).FirstOrDefault(im => im.name == "Arcade machine screen");
                     if (ui) ui.gameObject.SetActive(false);
                     CameraAt(seat.position + back * 2.2f + Vector3.up * 1.7f - Vector3.Cross(Vector3.up, seat.forward) * 1.3f, seat.position + Vector3.up * 0.9f + seat.forward * 0.4f, 50);
                     yield return Capture("21-seated-at-machine");
                     if (ui) ui.gameObject.SetActive(true);
                     SidCamera.I.mode = SidCamera.CamMode.Follow;
+                    yield return PlayEveryGame(screen, player, m);
+                }
+                else if (n == 2)
+                {
+                    // the same collection on another cabinet: launch one game here, then leave from inside it
+                    Check(screen && screen.TestLaunch("thread-rush") && screen.InGame, "machine 2: launching a game works on a second cabinet too");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Visible(screen ? screen.ExitButton : null) && Visible(screen ? screen.BackButton : null), "machine 2: inside a game, All games and Exit are both on screen");
+                    if (screen) screen.TestExit();
+                    yield return null; yield return null; yield return new WaitForSecondsRealtime(0.2f);
+                    Check(!player.IsSeated && !SidArcadeMachine.IsOpen && game.Mode == SidGame.GameMode.Play && game.CanUseGameplayInput && !player.frozen,
+                        "machine 2: Exit inside a game closes the screen, stands up and gives the controls back");
+                    var stood = player.transform.position;
+                    yield return Walk(player, stood + Vector3.ProjectOnPlane(-seat.forward, Vector3.up).normalized * 0.8f, 3f, r => ok = r);
+                    Check(ok, "machine 2: can walk away after leaving from inside a game");
+                    continue;
                 }
                 // Exit (Esc on one machine, the button on the others)
                 if (n == 3) SidWindows.Escape(); else if (screen) screen.TestExit();
@@ -210,6 +231,58 @@ namespace SidneyHarbor.Game
             if (exit) { game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
             Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on First Street");
             Finish();
+        }
+
+        static bool Visible(Button b)
+        {
+            if (!b || !b.isActiveAndEnabled) return false;
+            var rt = (RectTransform)b.transform; var corners = new Vector3[4]; rt.GetWorldCorners(corners);
+            var canvas = b.GetComponentInParent<Canvas>(); var cam = canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            var a = RectTransformUtility.WorldToScreenPoint(cam, corners[0]); var c = RectTransformUtility.WorldToScreenPoint(cam, corners[2]);
+            return a.x >= 0 && a.y >= 0 && c.x <= Screen.width && c.y <= Screen.height && (c - a).x > 60;
+        }
+
+        /// <summary>Part 2 on one cabinet: launch every game from the menu, let it play itself a little, use Esc and
+        /// "All games" to come back, and check the player is still on the stool with the menu up each time.</summary>
+        IEnumerator PlayEveryGame(SidArcadeMachine screen, SidPlayer player, SidInteractable m)
+        {
+            int k = 0;
+            foreach (var e in SidArcadeMachine.Entries.ToList())
+            {
+                k++;
+                int before = errors;
+                bool launched = screen && screen.TestLaunch(e.id);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(launched && screen.InGame && screen.Game != null && screen.Game.Entry == e, e.title + ": launches from the menu");
+                Check(Visible(screen.BackButton) && Visible(screen.ExitButton), e.title + ": All games and Exit are on screen");
+                yield return Capture(string.Format("3{0:00}-{1}-start", k, e.id), 0.4f);
+                string note = "";
+                try { note = screen.Game != null ? screen.Game.AutoPlay() : "no game"; } catch (Exception ex) { note = "threw " + ex.GetType().Name + ": " + ex.Message; Debug.LogException(ex); }
+                yield return new WaitForSecondsRealtime(1.8f);
+                Check(screen && screen.InGame && errors == before, e.title + ": plays without errors (" + note + ")");
+                if (screen && screen.Game != null) results.Add("INFO " + e.title + " completed=" + screen.Game.IsCompleted + " cleared=" + SidArcadeRecords.Completions(e.id));
+                yield return Capture(string.Format("3{0:00}-{1}-played", k, e.id), 0.3f);
+                // Esc first (a game may use it to pause or close a card), then the All games button
+                SidWindows.Escape(); yield return null; yield return null;
+                if (screen && screen.InGame) { screen.TestBack(); yield return null; }
+                yield return new WaitForSecondsRealtime(0.3f);
+                Check(screen && !screen.InGame && screen.CardCount == SidArcadeMachine.Entries.Count && player.IsSeated && player.SeatedOn == m && SidGame.I.Mode == SidGame.GameMode.Minigame,
+                    e.title + ": back on the selection menu, still seated");
+            }
+            // a game that isn't ready can't be started, and says so
+            var first = SidArcadeMachine.Entries[0];
+            first.available = false;
+            screen.ShowMenu(); yield return null;
+            bool refused = !screen.TestLaunch(first.id);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(refused && !screen.InGame && PromptShows("COMING SOON"), "an unavailable game is marked and can't be launched");
+            yield return Capture("40-locked-game", 0.2f);
+            first.available = true;
+            screen.ShowMenu(); yield return null;
+            // Esc inside a game with nothing open goes back to the list (not out of the machine)
+            screen.TestLaunch("find-differences"); yield return new WaitForSecondsRealtime(0.4f);
+            SidWindows.Escape(); yield return null; yield return null;
+            Check(screen && SidArcadeMachine.IsOpen && !screen.InGame && player.IsSeated, "Esc in a game returns to the selection menu");
         }
 
         void Finish()
