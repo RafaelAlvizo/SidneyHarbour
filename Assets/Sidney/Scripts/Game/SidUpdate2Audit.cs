@@ -208,7 +208,7 @@ namespace SidneyHarbor.Game
                 Check(Vector3.Dot(house.root.transform.forward, fwd) > 0.95f, "house faces the street");
                 CameraAt(plot.World(6, plot.size.y / 2 + 9, plot.groundY + 4.5f), plot.World(0, 0, plot.groundY + 2), 50); yield return Capture("house-built", 1.2f);
             }
-            // walk to the door: "Enter House" prompt, then in and out three times
+            // walk to the door: "Enter house" prompt, then in and out three times
             var outside = hs.HouseOutside;
             // walk up the path to the foot of the porch steps, facing the door, as a player would
             var doorT = hs.HouseDoor;
@@ -218,7 +218,7 @@ namespace SidneyHarbor.Game
                 Player.Teleport(outside.position + toDoor.normalized * 1.1f, Quaternion.LookRotation(toDoor).eulerAngles.y); yield return Wait(.8f);
             }
             var dt = Player.Target;
-            Check(dt && dt.kind == SidKind.Door && dt.Prompt == "Enter House", "door prompt reads 'Enter House' (" + (dt ? dt.Prompt : "none") + ")");
+            Check(dt && dt.kind == SidKind.Door && dt.Prompt == "Enter house", "door prompt reads 'Enter house' (" + (dt ? dt.Prompt : "none") + ")");
             for (int k = 0; k < 3; k++)
             {
                 Check(hs.TestEnter(), "enter house #" + (k + 1)); yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(.3f);

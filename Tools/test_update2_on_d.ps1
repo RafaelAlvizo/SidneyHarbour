@@ -20,7 +20,9 @@ $env:APPDATA = Join-Path $taskCache 'AppData'
 $reportPath = Join-Path $projectRoot $ReportDir
 New-Item -ItemType Directory -Force -Path $reportPath | Out-Null
 $logPath = Join-Path $reportPath 'player.log'
-$playerArgs = @($Flag,'-force-d3d11','-screen-width','1600','-screen-height','900','-screen-fullscreen','0',
+$benchmarkArgs = @()
+if ($Flag -eq '-sidneyUpdate2Test' -and '-sidneyUncapped' -notin $ExtraArgs) { $benchmarkArgs = @('-sidneyUncapped') }
+$playerArgs = @($Flag) + $benchmarkArgs + @('-force-d3d11','-screen-width','1600','-screen-height','900','-screen-fullscreen','0',
     '-logFile',('"' + $logPath + '"'),'-crash-report-folder',('"' + (Join-Path $taskCache 'Crashes') + '"')) + $ExtraArgs
 $started = Get-Date
 $style = if ($Visible) { 'Normal' } else { 'Minimized' }
