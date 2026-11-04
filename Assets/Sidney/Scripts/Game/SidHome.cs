@@ -248,6 +248,9 @@ namespace SidneyHarbor.Game
         static void ConfigureRenderers(SidFurniture f)
         {
             bool plant = f.item == "furn_plant_tall" || f.item == "furn_plant_small";
+            bool repairedFurniture = plant || f.item == "furn_floor_lamp" || f.item == "furn_table_lamp" ||
+                f.item == "furn_birdbath" || f.item == "furn_side_table";
+            if (repairedFurniture) SidStableFurnitureMesh.Apply(f.gameObject);
             foreach (var r in f.GetComponentsInChildren<Renderer>(true))
             {
                 if (f.mount == "rug") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;

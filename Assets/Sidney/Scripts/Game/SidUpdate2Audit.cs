@@ -430,8 +430,18 @@ namespace SidneyHarbor.Game
             frameMs.Sort();
             float p95 = frameMs[Mathf.Clamp(Mathf.CeilToInt(frameMs.Count * .95f) - 1, 0, frameMs.Count - 1)];
             Info("furniture camera orbit p95 " + p95.ToString("F1") + " ms across " + frameMs.Count + " moving frames");
+            float p99 = frameMs[Mathf.Clamp(Mathf.CeilToInt(frameMs.Count * .99f) - 1, 0, frameMs.Count - 1)];
+            Info("furniture camera orbit p99 " + p99.ToString("F1") + " ms across " + frameMs.Count + " moving frames");
             Check(p95 < 33.4f, "furniture camera orbit holds at least 30 FPS at p95 (" + p95.ToString("F1") + " ms)");
             for (int i = 0; i < 4; i++) { cam.yaw = yaw + i * 90; yield return new WaitForEndOfFrame(); yield return Capture("furniture-orbit-" + (i + 1), .08f); }
+            if (SidFurnitureMotionProfile.Enabled)
+                yield return SidFurnitureMotionProfile.Run(pieces, folder, Info);
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPlantOrbitFrames"))
+            {
+                var plant = pieces.FirstOrDefault(f => f.item == "furn_plant_tall");
+                if (plant) yield return CapturePlantOrbit(cam.cam, plant.transform.position);
+                else Check(false, "plant motion audit needs a tall plant in the house");
+            }
 
             bool stablePose = pieces.All(f => f &&
                 (f.transform.localScale - scales[f]).sqrMagnitude < 1e-8f &&
@@ -472,6 +482,40 @@ namespace SidneyHarbor.Game
 
             cam.yaw = yaw; cam.pitch = pitch; cam.distance = distance; cam.SetFirstPerson(first); cam.mode = SidCamera.CamMode.Follow; cam.Snap();
             Check(hs.TestExit(), "leave after the furniture camera orbit"); yield return Until(() => !hs.InsideHouse && InPlay, 4);
+        }
+
+        IEnumerator CapturePlantOrbit(Camera camera, Vector3 origin)
+        {
+            var previousTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            var previousPosition = camera.transform.position;
+            var previousRotation = camera.transform.rotation;
+            float previousFov = camera.fieldOfView;
+            var rt = RenderTexture.GetTemporary(512, 512, 24, RenderTextureFormat.ARGB32);
+            var image = new Texture2D(512, 512, TextureFormat.RGB24, false);
+            string dir = Path.Combine(folder, "plant-orbit-frames");
+            Directory.CreateDirectory(dir);
+            camera.targetTexture = rt;
+            camera.fieldOfView = 45;
+            for (int i = 0; i < 36; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                float angle = i * 10 * Mathf.Deg2Rad;
+                camera.transform.position = origin + new Vector3(Mathf.Sin(angle) * 1.5f, 1.15f, Mathf.Cos(angle) * 1.5f);
+                camera.transform.LookAt(origin + Vector3.up * .75f);
+                camera.Render();
+                RenderTexture.active = rt;
+                image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+                image.Apply();
+                File.WriteAllBytes(Path.Combine(dir, "plant-" + i.ToString("000") + ".png"), image.EncodeToPNG());
+            }
+            camera.targetTexture = previousTarget;
+            camera.transform.SetPositionAndRotation(previousPosition, previousRotation);
+            camera.fieldOfView = previousFov;
+            RenderTexture.active = previousActive;
+            RenderTexture.ReleaseTemporary(rt);
+            Destroy(image);
+            Info("captured 36 consecutive in-game plant orbit frames at 512x512");
         }
 
         IEnumerator Cottage()
