@@ -103,7 +103,7 @@ Documented town bounds in `sidney_layout.json`: x from −402 to 170, z from −
 | Wharf and fish market | Fish sales and Hal | Walk | Shop when Hal is working; sell fish | Implemented and connected |
 | Fishing pier | Three fishing spots in layout data (`wharf_fishing`, `pier_fishing`, `pier_fishing2`) | Walk | Fish | Implemented and connected |
 | Port Sidney Marina and waterfront | Scenery, boats, promenade | Walk or swim | Admire landmarks, sit, swim | Playable space. Boats are not player-driven |
-| Restaurant & Bar (Beacon Avenue, in place of Golden Lantern Kitchen) | The dancing place: dining room, curved bar, dance floor, stage | Door on Beacon Avenue (map: activities) | Sit at 28 dining chairs and 6 bar stools, order from the bar menu, dance on the dance floor (the synced dance emote), see the stage | Implemented and connected (`SidneyRestaurant.cs`, `SidRestaurant.cs`). Live music and table service are prepared as zones and interaction points but not playable yet ("coming soon") |
+| The Harbour Lights, Restaurant & Bar (Beacon Avenue, in place of Golden Lantern Kitchen) | The dancing place: dining room, curved bar, dance floor, stage | Door on Beacon Avenue (map: activities) | Sit at 28 dining chairs and 6 bar stools, order from the bar menu, dance on the dance floor (the synced dance emote), see the stage | Implemented and connected (`SidneyRestaurant.cs`, `SidRestaurant.cs`). Live music and table service are prepared as zones and interaction points but not playable yet ("coming soon") |
 | Harbour Homes Realty, Saanich Motors | Extra interiors built by the town polish pass, below the street | Door, then counter | Brochure / keyring conversations, not purchases | Implemented and connected. “Bigger homes” and “test drives” are spoken as not available yet (`SidShops.cs`) |
 | Apartment blocks (`cozy_apartment_*`) | Lobby, lift, roof garden with seated residents | Front door, then the lift | Visit and sit. These are not player-owned homes | Built by `SidneyPolish.Apartments`. How many blocks the saved scene contains: Needs verification |
 | Hazel's seaside cottage | Exterior neighbour model with collision | Walk up to it | Scenery / collision. Not a player interior in the housing list | Placed by the Meshy expansion installer. Present in the saved scene: Needs verification |
@@ -125,7 +125,7 @@ Layout POIs (`sidney_layout.json`) define these counters. A normal shop is open 
 | wardrobe | Coastal Threads | Grace | Opens the wardrobe |
 | fishmarket | Fish Market | Hal | Sells every fish in the bag at the catalog sell price |
 
-Three further counters are created by `SidneyPolish` rather than the layout POI list: the Restaurant & Bar (food and alcohol-free drinks, the bar's Order counter), Harbour Homes Realty (brochure only), Saanich Motors (keyring only). They do not use the keeper-hours check.
+Three further counters are created by `SidneyPolish` rather than the layout POI list: The Harbour Lights (food and alcohol-free drinks, the bar's Order counter), Harbour Homes Realty (brochure only), Saanich Motors (keyring only). They do not use the keeper-hours check.
 
 Evidence: `SidneyGameBuilder.cs` lines 190–208; `SidGame.Interact` shop case lines 248–255; `SidCatalog.Shop` `SidData.cs` lines 507–519; `SidneyPolish.cs` lines 705–717 and 1557–1585.
 

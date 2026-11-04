@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The Restaurant &amp; Bar on Beacon Avenue (the dancing place).  Lives on the venue's store root, which stays
+    /// <summary>The Harbour Lights, the Restaurant &amp; Bar on Beacon Avenue (the dancing place).  Lives on the venue's store root, which stays
     /// active while the room below the town is switched off, and owns the <see cref="SidKind.Restaurant"/> interactions:
     /// <list type="bullet">
     /// <item>"seat": a dining chair or a bar stool. A seat with someone on it (a townsperson, or a friend online) is busy;</item>
@@ -19,6 +19,8 @@ namespace SidneyHarbor.Game
     {
         public static SidRestaurant I;
         public const string StoreId = "restaurant", VenueTrack = "music_evening";
+        /// <summary>The venue's name (the sign, the door, the map, the menu window).</summary>
+        public const string VenueName = "The Harbour Lights";
         public SidStore store;
         bool ourMusic;
 
@@ -80,7 +82,7 @@ namespace SidneyHarbor.Game
                     break;
                 case "music":
                     SidAudio.Play("chime_soft", 0.5f);
-                    SidHUD.I?.Toast("Live music nights are coming soon to the Restaurant & Bar. The dance floor is open, though!", SidUI.Gold, 4);
+                    SidHUD.I?.Toast("Live music nights are coming soon to " + VenueName + ". The dance floor is open, though!", SidUI.Gold, 4);
                     break;
             }
         }

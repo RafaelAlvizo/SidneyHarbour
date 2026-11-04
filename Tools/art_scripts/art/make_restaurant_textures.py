@@ -6,7 +6,7 @@
   _MetallicGlossMap layout, packed from the delivered metallic and roughness maps;
 · small props (chair, stool, sign, guitar, coat stand) are resized to 1024 (colour, normal and MS): they never fill
   the screen, and there are 28 chairs;
-· T_RestSign: the facade sign face, "Restaurant & Bar" in DM Serif Display with a music note (the approved concept);
+· T_RestSign: the facade sign face, "The Harbour Lights" over the approved "Restaurant & Bar" with its music note (DM Serif Display);
 · T_RestMenuBoard / T_RestStageBoard: chalkboards (Caveat) for the menu by the door and the stage;
 · T_RestBeam: the soft cone texture for the stage spotlight beams;
 · T_RestPainting_0..2: little painted landscapes for the dining room walls.
@@ -92,14 +92,18 @@ d = ImageDraw.Draw(im)
 for k in range(40):
     d.rectangle([k, k, W - 1 - k, H - 1 - k], outline=tuple(int(c * (0.82 + 0.18 * k / 40)) for c in hexc('#3A3436')))
 d.rounded_rectangle([46, 46, W - 47, H - 47], radius=36, outline=hexc('#D9B067'), width=7)
-cream = hexc('#F7EBD3')
-f1 = serif(270)
-centered(d, W / 2, 38, 'Restaurant', f1, cream)
-f2 = serif(250)
-w2 = d.textlength('& Bar', font=f2)
-x0 = W / 2 - (w2 + 190) / 2
-d.text((x0, 330), '& Bar', font=f2, fill=cream)
-note(d, x0 + w2 + 92, 580, 62, cream)
+cream = hexc('#F7EBD3'); gold = hexc('#E3B868')
+# the venue's name large, the approved "Restaurant & Bar" with its note beneath, a little rule between
+size = 260
+while d.textlength('The Harbour Lights', font=serif(size)) > W - 200: size -= 4
+centered(d, W / 2, 70, 'The Harbour Lights', serif(size), cream)
+f2 = serif(150)
+w2 = d.textlength('Restaurant & Bar', font=f2)
+x0 = W / 2 - (w2 + 120) / 2
+d.line([(W / 2 - 330, 418), (W / 2 - 60, 418)], fill=gold, width=5); d.line([(W / 2 + 60, 418), (W / 2 + 330, 418)], fill=gold, width=5)
+d.ellipse([W / 2 - 12, 406, W / 2 + 12, 430], fill=gold)
+d.text((x0, 455), 'Restaurant & Bar', font=f2, fill=gold)
+note(d, x0 + w2 + 62, 615, 40, gold)
 im.save(os.path.join(TEX, 'T_RestSign.png'))
 
 # ------------------------------------------------------------------ chalkboards

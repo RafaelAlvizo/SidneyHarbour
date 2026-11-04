@@ -1,12 +1,13 @@
-# Restaurant & Bar (the dancing place)
+# The Harbour Lights · Restaurant & Bar (the dancing place)
 
-The Restaurant & Bar replaces **Golden Lantern Kitchen**, the town's Chinese restaurant, on **Beacon Avenue** (north side, about x −82, z 12.5). It uses the same storefront lot, faces the same street and takes over the same role: the town's food place behind a door. Beacon Bakery, the town's only coffee shop, is unchanged.
+The Harbour Lights, the town's Restaurant & Bar, replaces **Golden Lantern Kitchen**, the town's Chinese restaurant, on **Beacon Avenue** (north side, about x −82, z 12.5). It uses the same storefront lot, faces the same street and takes over the same role: the town's food place behind a door. Beacon Bakery, the town's only coffee shop, is unchanged.
 
 ## Where things live
 
 | What | Where |
 |---|---|
 | Producer: building swap, street front, room, seats, zones | `Assets/Sidney/Editor/SidneyRestaurant.cs` (`SidneyPolish.Restaurant`, called from `NewShops` in every town build) |
+| Name | `SidRestaurant.VenueName` ("The Harbour Lights"): the sign texture, the door, the map, the menu window |
 | Install on the saved scene (idempotent) | Menu **Sidney Harbor → Install Restaurant & Bar (saved scene)**, or `-executeMethod SidneyHarbor.EditorTools.SidneyPolish.InstallRestaurant`, then `PlayerOnly` |
 | Venue building kit | `Tools/art_scripts/art/make_buildings.py` `restaurant_house` → `Assets/Sidney/Town/Cozy/cozy_restaurant_0.fbx` (meta: `venue: true`, so the storybook pass never places it on a random lot) |
 | Meshy models (converted) | `Tools/art_scripts/art/make_restaurant_props.py` → `Assets/Sidney/Restaurant/Models/` |
@@ -24,9 +25,9 @@ The Restaurant & Bar replaces **Golden Lantern Kitchen**, the town's Chinese res
 - Ground floor: an arched wooden double door with glass in a cream surround with a keystone, and two display windows under navy-and-cream striped awnings.
 - Upper floor: three arched windows. The outer two have iron balconies with potted plants and trailing vines; the middle one has a flower box.
 - Wall lanterns throughout.
-- The **"Restaurant & Bar ♪" sign** sits over the door: gold frame, bulbs, two gooseneck lamps, and a light at night.
+- The sign over the door reads **"The Harbour Lights"**, with the approved **"Restaurant & Bar ♪"** beneath it. It sits: gold frame, bulbs, two gooseneck lamps, and a light at night.
 - The display windows are shallow lit displays (rule WIN-2): curtains, fairy lights and a candlelit table for two.
-- On the pavement:
+- On the pavement (the generic green shop board and the bin that stood in front were taken out of the town data; the bin now stands at the kerb past the cherry tree):
   - the **Meshy dancing-couple A-frame** (the approved exterior sign asset)
   - a chalk menu A-frame
   - two wine barrels (bottles and a candle lantern on one, a plant on the other)
@@ -55,7 +56,7 @@ The Restaurant & Bar replaces **Golden Lantern Kitchen**, the town's Chinese res
 - Drum kit and guitar: **E · Play** says live music nights are coming soon. No unapproved gameplay is added.
 - Zones for future gameplay (`SidRestaurantZone`): three dining zones holding the 28 chairs, the bar (stools and order point), the dance floor (its four dance points), the stage (the two instruments) and the entrance.
 
-**Map:** a shop pin on the phone map and minimap ("Restaurant & Bar"), the door badge, an activities entry "Restaurant & Bar · dinner and dancing" with a music-note icon, and "Inside Restaurant & Bar" while you're in it.
+**Map:** a shop pin on the phone map and minimap ("The Harbour Lights"), the door badge, an activities entry "The Harbour Lights · dinner and dancing" with a music-note icon, and "Inside The Harbour Lights" while you're in it.
 
 **Multiplayer:** the room is part of the shared scene like every shop, so any number of players can be inside together. Avatars, sitting and dancing sync through the existing player sync, and seats check for online players before seating you.
 
@@ -76,7 +77,7 @@ The deliveries were reduced to game budgets: 28 chairs at full detail would have
 
 ## Differences from the approved design
 
-1. **Venue name.** The sign reads "Restaurant & Bar ♪", as in the concept, and the game uses "Restaurant & Bar" as the place's name. *Open question: does the design team want a proper name (like "Harbor Arcade")?*
+1. **Venue name.** The concept's sign only reads "Restaurant & Bar ♪". The venue is now named **The Harbour Lights**, with "Restaurant & Bar ♪" kept as the sign's second line.
 2. **Interior bigger than the building.** The room is 18 × 13.5 m behind an 8 × 14 m facade, to fit the full approved plan. This is the same known debt as the Harbor Arcade (TOWN_RULES B14).
 3. **Interior windows.** The concept shows arched windows with a night view on the side walls. Rule WIN-3 only allows interior windows that match the facade, so the room has two curtained windows on the front wall, either side of the door, matching the two display windows outside. Through them you see a painted dusk street; it does not follow the time of day.
 4. **Awnings** are the town kit's striped scalloped awnings, not the concept's rounded domes.

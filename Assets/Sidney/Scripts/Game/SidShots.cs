@@ -378,7 +378,7 @@ namespace SidneyHarbor.Game
             Teleport(new Vector3(-80, 0.2f, 9.5f), 90, 22.6f);
             yield return Shot("24-beacon-night-people", 6);
             log.Add("walkers out at night " + SidWalker.All.Count(w => w.Visible) + "/" + SidWalker.All.Count);
-            foreach (var (label, shot) in new[] { ("Restaurant & Bar", "25-restaurant"), ("Harbour Homes Realty", "26-realty"), ("Saanich Motors", "27-motors") })
+            foreach (var (label, shot) in new[] { (SidRestaurant.VenueName, "25-restaurant"), ("Harbour Homes Realty", "26-realty"), ("Saanich Motors", "27-motors") })
             {
                 var door = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.label == label);
                 if (!door) { log.Add("missing door " + label); continue; }

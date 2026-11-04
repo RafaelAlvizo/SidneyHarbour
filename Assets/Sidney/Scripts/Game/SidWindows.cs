@@ -276,7 +276,7 @@ namespace SidneyHarbor.Game
         public static void Shop(string fn, SidNPC keeper)
         {
             var s = SidSave.State;
-            string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? "Beacon Bakery" : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? "Restaurant & Bar" : "Shop";
+            string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? "Beacon Bakery" : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? SidRestaurant.VenueName : "Shop";
             if (fn == "wardrobe") { Wardrobe(title + (keeper ? " · " + keeper.person.first + " helps you find something lovely" : "")); return; }
             var items = SidCatalog.Shop(fn).Where(i => i != null).ToList();
             if (fn == "fishmarket") { SellFish(); return; }

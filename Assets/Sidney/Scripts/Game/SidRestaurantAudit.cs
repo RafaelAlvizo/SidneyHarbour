@@ -93,14 +93,14 @@ namespace SidneyHarbor.Game
             quick = Environment.GetCommandLineArgs().Contains("-restaurantQuick");
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 14 * 60;
             var store = SidStore.Get(SidRestaurant.StoreId);
-            Check(store && store.outside && store.room && store.label == "Restaurant & Bar", "Restaurant & Bar store exists with a street door and a room");
+            Check(store && store.outside && store.room && store.label == SidRestaurant.VenueName, SidRestaurant.VenueName + " store exists with a street door and a room");
             if (!store) { Finish(); yield break; }
-            Check(!SidStore.All.Any(s => s && (s.label == "Golden Lantern Kitchen" || s.id == "chinese")), "Golden Lantern Kitchen is gone (the venue replaced it)");
+            Check(!SidStore.All.Any(s => s && (s.label == "Golden Lantern Kitchen" || s.id == "chinese")) && !FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(t => t.name == "a_board" && Vector3.Distance(t.position, store.outside.position) < 6f), "Golden Lantern Kitchen is gone (the venue replaced it), and no generic shop board stands in front");
             Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "Beacon Bakery is still there");
             Check(Mathf.Abs(store.outside.position.z) < 20 && store.outside.position.x < -60 && store.outside.position.x > -100, "it stands on Beacon Avenue (" + store.outside.position.ToString("F1") + ")");
             var kit = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "cozy_restaurant_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the venue building (cozy_restaurant_0) is behind the door");
-            Check(SidMapMarkers.Activities().Any(a => a.label.StartsWith("Restaurant & Bar")), "map lists the Restaurant & Bar under activities");
+            Check(SidMapMarkers.Activities().Any(a => a.label.StartsWith(SidRestaurant.VenueName)), "map lists " + SidRestaurant.VenueName + " under activities");
             Check(SidGame.Handlers.ContainsKey(SidKind.Restaurant) && SidRestaurant.I, "restaurant interaction handler registered");
 
             // ---- the street front
@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);
             var door = player.Target;
-            Check(door && door.kind == SidKind.Door && door.target && SidRoom.Of(door.target) == store.room && PromptShows("Go inside · Restaurant & Bar"), "E prompt at the street door leads into the venue (" + (door ? door.Prompt : "none") + ")");
+            Check(door && door.kind == SidKind.Door && door.target && SidRoom.Of(door.target) == store.room && PromptShows("Go inside · " + SidRestaurant.VenueName), "E prompt at the street door leads into the venue (" + (door ? door.Prompt : "none") + ")");
             if (door) game.Interact(door);
             yield return new WaitForSecondsRealtime(1.6f);
             Check(player.InInterior && SidRoom.Current == store.room, "entering puts you inside the Restaurant & Bar");
@@ -244,10 +244,10 @@ namespace SidneyHarbor.Game
                 var at = order.transform.position + room.TransformDirection(new Vector3(-0.6f, 0, 0.7f)); at.y = room.position.y + 0.05f;
                 Inside(at, Quaternion.LookRotation(Vector3.ProjectOnPlane(order.transform.position - at, Vector3.up)).eulerAngles.y);
                 yield return null; yield return null; yield return new WaitForSecondsRealtime(0.05f);
-                Check(player.Target == order && PromptShows("Order · Restaurant & Bar"), "E prompt at the bar: Order (" + (player.Target ? player.Target.Prompt : "none") + ")");
+                Check(player.Target == order && PromptShows("Order · " + SidRestaurant.VenueName), "E prompt at the bar: Order (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 if (player.Target == order) game.Interact(order);
                 yield return new WaitForSecondsRealtime(0.5f);
-                Check(SidWindows.HasOpen && PromptShows("Restaurant & Bar") && SidCatalog.Shop(SidRestaurant.StoreId).Count() == 6, "ordering opens the Restaurant & Bar menu (6 dishes and drinks)");
+                Check(SidWindows.HasOpen && PromptShows(SidRestaurant.VenueName) && SidCatalog.Shop(SidRestaurant.StoreId).Count() == 6, "ordering opens the menu (6 dishes and drinks)");
                 yield return Capture("24-menu", 0.3f);
                 SidWindows.Escape(); yield return null; yield return null;
                 Check(!SidWindows.HasOpen, "Esc closes the menu");

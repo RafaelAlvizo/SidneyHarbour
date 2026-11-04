@@ -29,7 +29,8 @@ namespace SidneyHarbor.EditorTools
     /// (idempotent: the old venue, or Golden Lantern Kitchen, is removed and rebuilt; meshes in Generated/Restaurant).</summary>
     public static partial class SidneyPolish
     {
-        const string RestRootName = "Restaurant & Bar";
+        const string RestRootName = SidRestaurant.VenueName;
+        static readonly string[] RestOldRootNames = { "Restaurant & Bar" };        // earlier installs, before the venue had its name
         const string RestModels = "Assets/Sidney/Restaurant/Models/";
         const string RestTex = "Assets/Sidney/Restaurant/Textures/";
         const string RestMats = "Assets/Sidney/Restaurant/Materials/";
@@ -67,6 +68,7 @@ namespace SidneyHarbor.EditorTools
                 var building = SavedRestaurantBuilding(portals, town.transform);
                 if (!building) throw new Exception("no building for the Restaurant & Bar (neither " + RestKit + " nor Golden Lantern Kitchen's)");
                 Restaurant(portals, building);
+                FrontageFromData(town.transform, KitBuildings(town.transform).First(t => t.name == RestKit));
                 EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
                 RestLog.Add("OK");
             }
@@ -74,6 +76,32 @@ namespace SidneyHarbor.EditorTools
             File.WriteAllLines("Reports/Sidney/Restaurant/install.txt", RestLog);
             foreach (var l in RestLog) Debug.Log("SIDNEY_RESTAURANT " + l);
             if (Application.isBatchMode) EditorApplication.Exit(RestLog.LastOrDefault() == "OK" ? 0 : 1);
+        }
+
+        /// <summary>The saved scene's bins and a-boards in front of the venue follow the layout data (sidney_layout.json, the
+        /// props' owner: the generic shop a-board that stood in front of the venue's own menu board was taken out of the
+        /// data, the bin moved off the facade to the kerb past the cherry tree).  A rebuild places them from the same data
+        /// (SidneyTownBuilder.Props); this brings the saved scene in line without one.</summary>
+        static void FrontageFromData(Transform town, Transform b)
+        {
+            var props = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Props" && t.parent == town);
+            if (!props || !b) { RestLog.Add("frontage: no Props root"); return; }
+            var meta = BuildingMeta(RestKit); float hw = meta.F("w") / 2 + 1.5f;
+            bool InFront(Vector3 p) { var l = b.InverseTransformPoint(p); return Mathf.Abs(l.x) < hw && l.z > -0.2f && l.z < 5.5f; }
+            var ids = new[] { "a_board", "bin" };
+            foreach (var t in props.GetComponentsInChildren<Transform>(true).Where(t => ids.Contains(t.name) && InFront(t.position)).ToList())
+            { RestLog.Add("frontage: removed " + t.name + " at " + t.position.ToString("F1")); Object.DestroyImmediate(t.gameObject); }
+            foreach (var o in SidneyTownBuilder.Layout.L("props"))
+            {
+                var p = o as Dictionary<string, object>; if (p == null || !ids.Contains(p.S("id")) || !InFront(p.V3("pos"))) continue;
+                var prefab = SidneyTownBuilder.Prefab(SidneyTownBuilder.PrefabPath(p)); if (!prefab) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.name = p.S("id");
+                go.transform.SetParent(props, false);
+                var at = p.V3("pos"); at.y = SidneyCozyTownGround(at.x, at.z);
+                go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, p.F("yaw"), 0)); go.transform.localScale = Vector3.one * p.F("scale", 1);
+                SidneyTownBuilder.Configure(go, p.S("id"), p);
+                RestLog.Add("frontage: placed " + go.name + " from the data at " + at.ToString("F1"));
+            }
         }
 
         static IEnumerable<Transform> KitBuildings(Transform town) =>
@@ -129,7 +157,7 @@ namespace SidneyHarbor.EditorTools
         /// restaurant, or the venue kit already there).</summary>
         internal static void Restaurant(Transform portals, Transform building)
         {
-            foreach (var old in portals.Cast<Transform>().Where(t => t.name == RestRootName).ToList()) Object.DestroyImmediate(old.gameObject);
+            foreach (var old in portals.Cast<Transform>().Where(t => t.name == RestRootName || RestOldRootNames.Contains(t.name)).ToList()) Object.DestroyImmediate(old.gameObject);
             var keepDir = emitDir; int keepCount = meshCount;
             if (AssetDatabase.IsValidFolder(RestGen)) AssetDatabase.DeleteAsset(RestGen);
             Directory.CreateDirectory(RestGen); Directory.CreateDirectory(RestMats);
@@ -151,7 +179,7 @@ namespace SidneyHarbor.EditorTools
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();
                 var venue = root.gameObject.AddComponent<SidRestaurant>(); venue.store = st;
                 var its = roomRoot.GetComponentsInChildren<SidInteractable>(true);
-                Log.Add("restaurant: Restaurant & Bar in " + building.name + " at " + building.position.ToString("F1") + ", " + its.Count(i => i.id == "seat") + " seats, room at y " + RestRoomY);
+                Log.Add("restaurant: " + RestRootName + " in " + building.name + " at " + building.position.ToString("F1") + ", " + its.Count(i => i.id == "seat") + " seats, room at y " + RestRoomY);
                 RestLog.Add("venue in " + building.name + " at " + building.position.ToString("F2") + "; seats " + its.Count(i => i.id == "seat")
                     + " (chairs " + its.Count(i => i.id == "seat" && i.label == "Dining chair") + ", stools " + its.Count(i => i.id == "seat" && i.label == "Bar stool") + ")"
                     + "; dance points " + its.Count(i => i.id == "dance") + "; music points " + its.Count(i => i.id == "music") + "; zones " + roomRoot.GetComponentsInChildren<SidRestaurantZone>(true).Length
@@ -582,7 +610,7 @@ namespace SidneyHarbor.EditorTools
 
             // ---- the door, the badge
             var door = b.TransformPoint(new Vector3(0, 0, 0.07f)); door.y = SidneyCozyTownGround(door.x, door.z);
-            outside = Spot(front, "Outside Restaurant & Bar", door + fwd * 1.7f + Vector3.up * 0.05f, Quaternion.LookRotation(fwd).eulerAngles.y);
+            outside = Spot(front, "Outside " + RestRootName, door + fwd * 1.7f + Vector3.up * 0.05f, Quaternion.LookRotation(fwd).eulerAngles.y);
             Door(front, door + fwd * 0.55f + Vector3.up * 1.0f, RestRootName, "Go inside", arrive, true, 2.2f);
             Marker(front, door + Vector3.up * 3.0f + fwd * 2.5f, SidStore.Kind.Shop);
             var fx = front.gameObject.AddComponent<SidRestaurantLights>(); fx.candles = candles.Where(r => r).ToArray();
@@ -834,7 +862,7 @@ namespace SidneyHarbor.EditorTools
             warm.Add(RLight(parent, "Back bar light", Wd(bbx, 2.2f, bbz + 1.0f), new Color(1f, 0.72f, 0.42f), 4.5f, 1.1f, true));
             warm.Add(RLight(parent, "Bar counter glow", Wd(barC.x, 0.35f, barC.z + 1.1f), new Color(1f, 0.66f, 0.3f), 2.4f, 0.8f, false));
             // the order point at the end of the bar nearest the room
-            var orderGo = new GameObject("Counter Restaurant & Bar"); orderGo.transform.SetParent(parent, false); orderGo.transform.position = Wd(barC.x - 2.35f, 1.0f, barC.z + 0.35f);
+            var orderGo = new GameObject("Counter " + RestRootName); orderGo.transform.SetParent(parent, false); orderGo.transform.position = Wd(barC.x - 2.35f, 1.0f, barC.z + 0.35f);
             var order = orderGo.AddComponent<SidInteractable>(); order.kind = SidKind.Shop; order.id = SidRestaurant.StoreId; order.label = RestRootName; order.verb = "Order"; order.radius = 1.6f;
             RExtra(parent, "folk_11", Wd(bbx - 0.4f, 0, barC.z - 1.15f), rot, work: true);
 
