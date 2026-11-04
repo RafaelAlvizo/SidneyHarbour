@@ -80,3 +80,11 @@ Alex uses the user's `Meshy_AI_Little_Trailblazer_1015201023_texture.fbx` export
 User-supplied exports preserved in `ArtSource/MeshyExpansion`: Coffee Shop Cutie (Poppy), Grandma Gardener (Hazel), Little Angler (Finn), The Kindly Craftsman (Cedar), Bandana Buddy, Cozy Road Trip, Harbor Haven, and `Meshy_AI__1015210644_part-segmentation.fbx` (cottage). The CC0 statements for other assets do not apply to these exports.
 
 The four people's topology and texture UVs are retained, with fitted humanoid skeletons using the existing game animations. Buddy has a fitted procedural walking and tail rig. Dense prop meshes are simplified for the game; the untouched exports remain in source. Original colour/normal maps are used with packed metallic/smoothness maps. A vertex mask allows car panel and boat paint variants without tinting all of their details. The cottage export contains no UVs or texture maps; its temporary colours were explicitly approved by the user. NPC names, dialogue, and schedules were written for this integration.
+
+## Microsoft Fluent Emoji: MIT License
+
+The Harbor Arcade minigames show item art (spools, scissors, teacups, buttons and so on) that the original web games drew with system emoji. These pictures are the 3D set of Microsoft's Fluent Emoji, MIT licensed: https://github.com/microsoft/fluentui-emoji (licence: https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE). `Tools/art_scripts/art/make_arcade_minigames.py` downloads them into `ArtSource/FluentEmoji` and resizes them into `Assets/Sidney/Resources/ArcadeGames/Emoji`.
+
+## StitchingGame minigame kit
+
+The Harbor Arcade games, their puzzle data and the painted scenes and notion cut-outs in `Assets/Sidney/Resources/ArcadeGames/Scenes` and `Notions` come from the team's StitchingGame "Parlor Arcade" minigame kit (`stitching-minigames-kit`), rebuilt natively in Unity.

@@ -106,7 +106,8 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>Kit buildings: coincident duplicate faces (cozy_house_1's timber) are removed from a shared repaired
         /// copy, and the balcony glass (back-to-back quad pairs) draws each pane once from each side.</summary>
-        static void RepairKit()
+        /// <param name="root">Only the kit buildings under this (a venue swapped into the saved scene); null = the whole town.</param>
+        internal static void RepairKit(Transform root = null)
         {
             var fixedMeshes = new Dictionary<Mesh, Mesh>(); int instances = 0, glassSlots = 0;
             var shared = AssetDatabase.LoadAssetAtPath<Material>(SidneyMaterials.Folder + "/M_GlassClear.mat");
@@ -114,7 +115,7 @@ namespace SidneyHarbor.EditorTools
             // saved while the shader was being changed could carry Cull Back
             if (shared && shared.HasProperty("_Cull") && shared.GetFloat("_Cull") != (float)CullMode.Off) { shared.SetFloat("_Cull", (float)CullMode.Off); EditorUtility.SetDirty(shared); }
             var kitGlass = shared && shared.HasProperty("_Cull") ? KitGlass(shared) : null;
-            foreach (var mf in SidneyTownBuilder.Root.GetComponentsInChildren<MeshFilter>(true))
+            foreach (var mf in (root ? root : SidneyTownBuilder.Root).GetComponentsInChildren<MeshFilter>(true))
             {
                 if (!SidneyRebuild.InKit(mf.transform)) continue;
                 var mr = mf.GetComponent<MeshRenderer>();

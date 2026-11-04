@@ -62,6 +62,7 @@ namespace SidneyHarbor.EditorTools
             Shops(shopRoot);
             var portals = new GameObject("Rooms behind doors").transform; portals.SetParent(root);
             NewShops(portals);
+            Arcade(portals);                // Harbor Arcade (SidneyArcade.cs): its kit building comes from sidney_cozy.json
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
             Physics.SyncTransforms();
@@ -369,7 +370,7 @@ namespace SidneyHarbor.EditorTools
                 var parent = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!parent) continue;
                 foreach (Transform b in parent)
                 {
-                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_apartment"))) continue;
+                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_arcade") || b.name.StartsWith("cozy_apartment"))) continue;
                     var f = b.forward; f.y = 0; f.Normalize();
                     bool home = b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage");
                     lanes.Add(new Lane { a = b.position + f * 0.2f, b = b.position + f * (home ? 7f : 3.5f), half = home ? 1.1f : 1.6f });
@@ -715,6 +716,7 @@ namespace SidneyHarbor.EditorTools
             { "realestate", ("#E8EEF0", "#5E7D86", "#FBFCFC", "#FFFFFF") },
             { "dealership", ("#EDF1F4", "#3F5C7A", "#FAFBFC", "#FFFFFF") },
             { "lobby", ("#F2E9DA", "#8B6A4E", "#FBF6EE", "#FFFFFF") },
+            { "arcade", ("#4A3A7C", "#2E2456", "#3B2F66", "#A88BE8") },      // Harbor Arcade: deep purple, lilac trim
         };
 
         static void Shops(Transform shopRoot)

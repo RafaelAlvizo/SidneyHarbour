@@ -602,6 +602,97 @@ def shophouse(name, seed, w=None, d=None, floors=None, kind='shop', style=None, 
     return o, meta
 
 
+def arcade_house(name, seed, w=10.5, d=10.0, lite=0):
+    """Harbor Arcade (the approved storefront design): slate-blue clapboard under a front gable, white trim,
+    a tall ground floor with a navy double door in the middle, a teal-and-cream awning, and two big display
+    windows set into a 1.2 m deep bay so the game can light real cabinets behind clear glass (the shop-window
+    rule WIN-2: a shallow lit display, never a fake room).  The sign band above the awning is left as a dark
+    navy board: the game mounts the 'Harbor Arcade - Game Room' banner on it.  Upper floor: three windows,
+    the middle one with purple shutters, two wall lanterns, and a louvred vent in the gable."""
+    rng = random.Random(seed)
+    gh, fh, floors = 4.6, 3.1, 2
+    H = gh + fh * (floors - 1)
+    bay = 1.2                                   # display recess depth
+    wall_mat = 'M_Siding'
+    wallc = through(wall_mat, '#7483AE')        # slate blue
+    trim = through('M_Trim', '#FFF8EC')
+    navy = hexc('#2C3263')
+    purple = hexc('#5B3E8E')
+    roofc = hexc('#3F4660')
+    awn = ('#2F7F86', '#F7EEDC')
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    # window bays: either side of the double door; z from the riser to under the sign band
+    door_w, door_h = 1.9, 2.45
+    wz0, wz1 = 0.62, 3.05
+    bays = [(-w / 2 + 0.5, -door_w / 2 - 0.55), (door_w / 2 + 0.55, w / 2 - 0.5)]
+    # the body: full-height box behind the bay, then the front skin around the openings (y 0 .. -bay)
+    kb.rbox((0, -(bay + d) / 2, H / 2), (w, d - bay, H), wall_mat, wallc, r=0.1, segs=2)
+    kb.rbox((0, -bay / 2, (wz1 + H) / 2), (w, bay, H - wz1), wall_mat, wallc, r=0.06, segs=1)                 # above the bays
+    for (x0, x1) in bays:
+        kb.rbox(((x0 + x1) / 2, -bay / 2, wz0 / 2), (x1 - x0, bay, wz0), wall_mat, wallc, r=0.04, segs=1)   # riser
+    for (x0, x1) in [(-w / 2, bays[0][0]), (bays[0][1], bays[1][0]), (bays[1][1], w / 2)]:
+        kb.rbox(((x0 + x1) / 2, -bay / 2, wz1 / 2), (x1 - x0, bay, wz1), wall_mat, wallc, r=0.04, segs=1)   # piers + door section
+    kb.rbox((0, -d / 2, 0.15), (w + 0.12, d + 0.12, 0.3), 'M_Stone', through('M_Stone', '#D5C8B4'), r=0.04, segs=1)
+    # corner boards and pilasters
+    for sx in (-1, 1):
+        kb.rbox((sx * (w / 2 - 0.07), 0.02, H / 2), (0.26, 0.14, H), 'M_Trim', trim, r=0.035, segs=1)
+    for x in (bays[0][1] + 0.12, bays[1][0] - 0.12):
+        kb.rbox((x, 0.06, wz1 / 2), (0.3, 0.14, wz1), 'M_Trim', trim, r=0.035, segs=1)
+    # display bays: frame, riser panels, clear glass with mullions (the game dresses the inside)
+    for (x0, x1) in bays:
+        ww = x1 - x0; cx = (x0 + x1) / 2
+        kb.rbox((cx, 0.04, wz0 - 0.04), (ww + 0.16, 0.2, 0.1), 'M_Trim', trim, r=0.03, segs=1)                 # sill
+        kb.rbox((cx, 0.04, wz1 + 0.05), (ww + 0.16, 0.16, 0.12), 'M_Trim', trim, r=0.03, segs=1)               # head
+        for sx in (x0, x1):
+            kb.rbox((sx, 0.04, (wz0 + wz1) / 2), (0.12, 0.14, wz1 - wz0), 'M_Trim', trim, r=0.03, segs=1)
+        np_ = max(2, int(round(ww / 1.3)))
+        for k in range(1, np_):
+            kb.fbox((x0 + k * ww / np_, 0.04, (wz0 + wz1) / 2), (0.07, 0.07, wz1 - wz0), 'M_Paint', navy)
+        kb.fbox((cx, 0.04, wz1 - 0.55), (ww, 0.07, 0.07), 'M_Paint', navy)                                     # transom bar
+        kb.glass(x0 + 0.06, x1 - 0.06, wz0, wz1, 0.01, 'M_GlassClear')
+        for k in range(np_):
+            px = x0 + (k + 0.5) * ww / np_
+            kb.rbox((px, 0.05, wz0 / 2), (ww / np_ - 0.22, 0.04, wz0 - 0.2), 'M_Paint', shade(navy, 0.15), r=0.02, segs=1)
+    # the double door (two leaves) with a shared transom and a stone step
+    for s in (-1, 1):
+        shop_door(kb, s * door_w / 4, 0.12, 0.0, navy, trim, w=door_w / 2 - 0.04, h=door_h)
+    kb.rbox((0, 0.06, door_h + 0.86), (door_w + 0.5, 0.16, 0.16), 'M_Trim', trim, r=0.03, segs=1)
+    # sign band: a dark navy board the banner hangs on, framed in trim
+    kb.rbox((0, 0.05, (wz1 + gh) / 2 + 0.12), (w - 0.5, 0.1, gh - wz1 - 0.12), 'M_Paint', navy, r=0.04, segs=1)
+    kb.rbox((0, 0.08, gh - 0.02), (w - 0.3, 0.14, 0.1), 'M_Trim', trim, r=0.03, segs=1)
+    # awning over the windows and door (its scallops clear 2.4 m)
+    awning(kb, 0, w - 0.6, 3.35, 0.24, 1.1, awn)
+    # floor band
+    kb.rbox((0, 0.06, gh + 0.05), (w + 0.1, 0.16, 0.2), 'M_Trim', trim, r=0.04, segs=1)
+    # upper floor: three windows, purple shutters on the middle one, lanterns above the outer ones
+    z = gh + 0.7
+    for k, x in enumerate((-w * 0.31, 0.0, w * 0.31)):
+        window(kb, x, z, 1.15 if k != 1 else 1.25, 1.5, trim, mull=(2, 2), rng=rng, shutters=purple if k == 1 else None,
+               box=wood('#9A6440') if k != 1 else None)
+    for x in (-w * 0.155, w * 0.155):
+        lantern(kb, x, z + 1.75, 0.0)
+    side_windows(kb, w, d, [gh + 0.85, 1.4], trim, 'M_Trim', rng, back=True, sides=True)
+    # front gable with a louvred vent
+    pitch = 0.8
+    zr = gable_roof(kb, 0, -d / 2, d, w, H, pitch, roofc, rng, rot=math.pi / 2, oe=0.4, og=0.45, fill=wallc, fill_mat=wall_mat,
+                    barge=trim, barge_mat='M_Trim')
+    kb.rbox((0, 0.06, H + 0.08), (w + 0.1, 0.16, 0.2), 'M_Trim', trim, r=0.04, segs=1)
+    vz = H + (w / 2) * pitch * 0.5
+    kb.rbox((0, 0.04, vz), (0.9, 0.12, 0.8), 'M_Trim', trim, r=0.03, segs=1)
+    for k in range(5):
+        kb.fbox((0, 0.12, vz - 0.28 + k * 0.14), (0.7, 0.05, 0.05), 'M_Paint', shade(wallc, -0.2))
+    # potted shrubs either side of the door
+    for s in (-1, 1):
+        potted_plant(kb, s * (door_w / 2 + 0.32), 0.42, 0.0, rng, h=0.85, kind='bush')
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.2, 2), eave=round(H, 2), porch=0.0, awning=1.1, kind='shop',
+                floors=floors, tris=kb_tris(o), doors=[[0.0, 0.07]],
+                bays=[[round(x0, 3), round(x1, 3)] for x0, x1 in bays], bay_depth=bay, bay_z=[wz0, wz1], sign_z=[wz1, gh])
+    return o, meta
+
+
 SHOPROWS = [  # (w, d, floors, style)
     (6.0, 12.0, 3, 'front'), (7.5, 12.0, 2, 'hip'), (9.0, 13.0, 3, 'mansard'), (10.5, 12.0, 2, 'cross'),
     (12.0, 14.0, 3, 'side'), (14.0, 14.0, 2, 'cross'),
@@ -970,6 +1061,7 @@ def jobs():
         J.append(('cozy_shoprow_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, st=st: shophouse(n, 7000 + i * 11, w, d, fl, kind='shoprow', style=st, lite=lite)))
     for i, (w, d, fl, c) in enumerate(APARTMENTS):
         J.append(('cozy_apartment_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, c=c: apartment(n, 9000 + i * 7, w, d, fl, corner=c)))
+    J.append(('cozy_arcade_0', lambda n, lite=0: arcade_house(n, 1104, lite=lite)))     # Harbor Arcade (First Street)
     return J
 
 
