@@ -109,7 +109,7 @@ namespace SidneyHarbor.Game
             pz = diff.generated ? diff.Generate(index) : diff.puzzles[index];
             rotations.Clear(); flips.Clear(); placements.Clear(); paid.Clear();
             foreach (var p in pz.pieces) { rotations[p.id] = p.initialRotation; flips[p.id] = p.initialFlip; }
-            selectedId = null; hover = null; hintKeys = null; ripping = false;
+            selectedId = null; hover = null; hintKeys = null; ripping = false; dragId = null; ghost = null; trayDirty = false;
             mistakes = rips = hints = peeks = 0; time = 0; paused = finished = false;
             countdown = pz.hiddenReference ? pz.memorizeSeconds : 0; peeking = false;
             Sfx("coin", 0.5f);
@@ -248,8 +248,9 @@ namespace SidneyHarbor.Game
                     }
                     else if (pz.guides == "color")
                     {
-                        var img = ArcUI.Img(cellsLayer, Fabric(pz.fabricAt[k]), new Color(1, 1, 1, 0.32f), x * cell, y * cell, cell, cell, false);
+                        var img = ArcUI.Img(cellsLayer, Fabric(pz.fabricAt[k]), new Color(1, 1, 1, 0.42f), x * cell, y * cell, cell, cell, false);
                         img.type = Image.Type.Tiled; img.pixelsPerUnitMultiplier = 1.6f;
+                        ArcUI.Icon(cellsLayer, "plus", ArcUI.A(ArcUI.Ink, 0.22f), x * cell + cell / 2, y * cell + cell / 2, cell * 0.24f);
                     }
                     else ArcUI.Icon(cellsLayer, "plus", ArcUI.A(ArcUI.InkSoft, 0.28f), x * cell + cell / 2, y * cell + cell / 2, cell * 0.28f);
                     // seams
@@ -289,6 +290,10 @@ namespace SidneyHarbor.Game
 
         void DrawTray()
         {
+            // never rebuild the basket mid-drag: that would destroy the card being dragged, and Unity would then never
+            // send it the end of the drag (the old bug that left ghost pieces stuck on the screen)
+            if (dragId != null) { trayDirty = true; return; }
+            trayDirty = false;
             SidUI.Clear(trayContent);
             var rem = Remaining;
             float cw = 280, ch = 238;
@@ -334,7 +339,22 @@ namespace SidneyHarbor.Game
             if (finished || paused) return;
             if (id != selectedId) Sfx("pop", 0.45f);
             selectedId = id; ripping = false;
-            DrawTray(); DrawOverlay(); RefreshHud();
+            HighlightTray(); DrawOverlay(); RefreshHud();
+        }
+
+        /// <summary>Selection colours on the basket cards, without rebuilding them.</summary>
+        void HighlightTray()
+        {
+            if (!trayContent) return;
+            foreach (Transform t in trayContent)
+            {
+                if (!t.name.StartsWith("Piece ")) continue;
+                bool sel = t.name == "Piece " + selectedId;
+                var img = t.GetComponent<Image>(); if (img) img.color = sel ? SidUI.Hex("#E4F5EC") : Color.white;
+                var o = t.GetComponent<Outline>(); if (o) { o.effectColor = sel ? ArcUI.SageDark : ArcUI.Line; o.effectDistance = new Vector2(sel ? 3 : 1.5f, sel ? -3 : -1.5f); }
+                var cg = t.GetComponent<CanvasGroup>() ?? t.gameObject.AddComponent<CanvasGroup>();
+                cg.alpha = t.name == "Piece " + dragId ? 0.35f : 1;
+            }
         }
 
         void RotatePiece(string id)
@@ -342,7 +362,8 @@ namespace SidneyHarbor.Game
             if (finished || paused) return;
             rotations[id] = rotations[id] + 1; selectedId = id; ripping = false;
             Sfx("fabric", 0.5f);
-            DrawTray(); DrawOverlay(); RefreshHud();
+            if (dragId == id) MakeGhost();
+            DrawTray(); HighlightTray(); DrawOverlay(); RefreshHud();
         }
 
         void FlipPiece(string id)
@@ -350,43 +371,82 @@ namespace SidneyHarbor.Game
             if (finished || paused || !pz.flips) return;
             rotations[id] = -rotations[id]; flips[id] = !flips[id]; selectedId = id; ripping = false;
             Sfx("fabric", 0.5f);
-            DrawTray(); DrawOverlay(); RefreshHud();
+            if (dragId == id) MakeGhost();
+            DrawTray(); HighlightTray(); DrawOverlay(); RefreshHud();
         }
+
+        // ---- dragging a piece from the basket onto the quilt
+        string dragId; bool trayDirty; Vector2 ghostMouse; int dragLost;
 
         void BeginDrag(string id, UnityEngine.EventSystems.PointerEventData e)
         {
             if (finished || paused) return;
+            KillGhost();
+            dragId = id;                       // set first: from here on the basket isn't rebuilt
             SelectPiece(id);
-            var p = Selected; if (p == null) return;
-            var cells = Orient(p.shape, rotations[id], flips[id]); var bb = Bounds(cells);
+            MakeGhost();
+            Dragging(e);
+        }
+
+        /// <summary>The piece under the mouse while dragging, at quilt size, with the square that will land on the
+        /// hovered quilt square right under the pointer.</summary>
+        void MakeGhost()
+        {
+            if (ghost) UnityEngine.Object.Destroy(ghost.gameObject);
+            ghost = null;
+            var p = Remaining.FirstOrDefault(r => r.id == dragId); if (p == null) return;
+            var cells = Orient(p.shape, rotations[p.id], flips[p.id]); var bb = Bounds(cells);
             var g = ArcUI.Box(Stage, "Ghost", 0, 0, bb.x * cell, bb.y * cell);
-            g.pivot = new Vector2(0.5f, 0.5f);
             foreach (var c in cells)
             {
-                var img = ArcUI.Img(g, Fabric(p.fabric), new Color(1, 1, 1, 0.85f), c.x * cell, c.y * cell, cell, cell, false);
+                var img = ArcUI.Img(g, Fabric(p.fabric), Color.white, c.x * cell, c.y * cell, cell, cell, false);
                 img.type = Image.Type.Tiled; img.pixelsPerUnitMultiplier = 1.6f;
+                ArcUI.Img(g, SidArcadeArt.Outline(8, 3), new Color(0.35f, 0.25f, 0.18f, 0.6f), c.x * cell, c.y * cell, cell, cell, false).type = Image.Type.Sliced;
             }
+            var sh = g.gameObject.AddComponent<Shadow>(); sh.effectColor = new Color(0, 0, 0, 0.3f);
             ghost = g.gameObject.AddComponent<Image>(); ghost.color = new Color(0, 0, 0, 0); ghost.raycastTarget = false;
-            var cg = g.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.alpha = 0.9f;
-            Dragging(e);
+            var cg = g.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false; cg.alpha = 0.9f;
+            // the grab point: the square ExactCells puts on the drop square (its middle square)
+            var rel = ExactCells(p, rotations[p.id], flips[p.id], 0, 0);
+            int mx = rel.Min(c => c.x), my = rel.Min(c => c.y);
+            g.pivot = new Vector2((-mx + 0.5f) / bb.x, 1 - (-my + 0.5f) / bb.y);
+            PlaceGhost();
+        }
+
+        void PlaceGhost()
+        {
+            if (!ghost) return;
+            var g = (RectTransform)ghost.transform;
+            g.anchorMin = g.anchorMax = new Vector2(0, 1);      // the stage's pivot is its top-left corner
+            g.anchoredPosition = ghostMouse;
+            // over the quilt, fade the ghost so the green / red landing outline underneath reads clearly
+            ghost.GetComponent<CanvasGroup>().alpha = hover.HasValue ? 0.45f : 0.92f;
         }
 
         void Dragging(UnityEngine.EventSystems.PointerEventData e)
         {
-            if (!ghost) return;
-            var g = (RectTransform)ghost.transform;
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(Stage, e.position, e.pressEventCamera, out var local);
-            g.anchorMin = g.anchorMax = new Vector2(0, 1);      // the stage's pivot is its top-left corner
-            g.anchoredPosition = local;
+            if (dragId == null) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Stage, e.position, e.pressEventCamera, out ghostMouse);
             SetHover(CellAt(boardPointer.UV(e.position, e.pressEventCamera)));
+            PlaceGhost();
         }
 
         void EndDrag(string id, UnityEngine.EventSystems.PointerEventData e)
         {
+            if (dragId == null) return;
+            var c = CellAt(boardPointer.UV(e.position, e.pressEventCamera));
+            KillGhost();
+            if (c.HasValue && !finished && !paused) TryPlace(id, c.Value);
+            if (trayDirty || !finished) { DrawTray(); DrawOverlay(); }
+        }
+
+        /// <summary>Ends a drag and removes its ghost; safe to call any time.</summary>
+        void KillGhost()
+        {
             if (ghost) UnityEngine.Object.Destroy(ghost.gameObject);
             ghost = null;
-            var c = CellAt(boardPointer.UV(e.position, e.pressEventCamera));
-            if (c.HasValue) TryPlace(id, c.Value);
+            dragId = null;
+            foreach (var g in Stage.GetComponentsInChildren<RectTransform>(true).Where(r => r && r.name == "Ghost").ToList()) UnityEngine.Object.Destroy(g.gameObject);
         }
 
         void CellClick(Vector2Int c)
@@ -533,6 +593,7 @@ namespace SidneyHarbor.Game
         {
             if (pz == null || finished) return;
             paused = p; peeking = false;
+            if (p && dragId != null) { KillGhost(); SetHover(null); DrawTray(); }
             if (pauseCard) UnityEngine.Object.Destroy(pauseCard);
             if (p)
             {
@@ -546,6 +607,9 @@ namespace SidneyHarbor.Game
         public override void Tick(float dt)
         {
             if (pz == null) return;
+            // a drag whose end never arrived (the window lost focus, the card went away...): put the piece back
+            // (a few frames' grace: the event system may deliver the real end of the drag after this runs)
+            if (dragId != null && !Input.GetMouseButton(0)) { if (++dragLost > 3) { KillGhost(); SetHover(null); DrawTray(); } } else dragLost = 0;
             bool frozen = paused || (helpCard && helpCard.activeInHierarchy) || finished;
             if (!frozen)
             {
@@ -568,14 +632,48 @@ namespace SidneyHarbor.Game
             if (pz == null) return false;                                       // the title screen: back to the list
             if (paused) { SetPaused(false); return true; }
             if (finished) return false;
+            if (dragId != null) { KillGhost(); SetHover(null); DrawTray(); return true; }
             if (selectedId != null || ripping) { selectedId = null; ripping = false; RefreshAll(); return true; }
             SetPaused(true);
             return true;
         }
 
+        /// <summary>Turns a piece to a solution step's orientation and returns the square to drop it on.</summary>
+        Vector2Int Prepare(Piece piece, List<Vector2Int> stepCells)
+        {
+            for (int t = 0; t < 8 && Signature(Orient(piece.shape, rotations[piece.id], flips[piece.id])) != Signature(stepCells); t++)
+            { if (t == 4 && pz.flips) { flips[piece.id] = !flips[piece.id]; } rotations[piece.id]++; }
+            if (pz.assist) return stepCells[0];
+            var rel = ExactCells(piece, rotations[piece.id], flips[piece.id], 0, 0);
+            return new Vector2Int(stepCells.Min(c => c.x) - rel.Min(c => c.x), stepCells.Min(c => c.y) - rel.Min(c => c.y));
+        }
+
         public override string AutoPlay()
         {
             if (pz == null) PlayNew(0);
+            // first, one real drag through the event system, as a player would do it with the mouse
+            string drag = "no drag";
+            var first = FindSolution(pz, Occupied, Remaining);
+            if (first != null && !finished)
+            {
+                var piece = Remaining.First(p => p.typeKey == first[0].typeKey);
+                var target = Prepare(piece, first[0].cells);
+                DrawTray();
+                var card = trayContent.Cast<Transform>().FirstOrDefault(t => t.gameObject.activeSelf && t.name == "Piece " + piece.id);
+                if (card)
+                {
+                    var es = UnityEngine.EventSystems.EventSystem.current;
+                    var ev = new UnityEngine.EventSystems.PointerEventData(es) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left, pointerDrag = card.gameObject };
+                    ev.position = RectTransformUtility.WorldToScreenPoint(null, card.position);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(card.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+                    bool ghostShown = ghost;
+                    ev.position = RectTransformUtility.WorldToScreenPoint(null, board.TransformPoint(new Vector3((target.x + 0.5f) * cell, -(target.y + 0.5f) * cell, 0)));
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(card.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(card.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+                    bool placed = placements.Any(q => q.pieceId == piece.id);
+                    drag = "drag " + (ghostShown ? "showed the piece" : "showed nothing") + ", " + (placed ? "sewed it" : "missed") + ", ghosts left " + (ghost ? 1 : 0);
+                }
+            }
             int guard = 0;
             while (!finished && guard++ < 40)
             {
@@ -583,23 +681,11 @@ namespace SidneyHarbor.Game
                 if (sol == null) break;
                 var step = sol[0];
                 var piece = Remaining.First(p => p.typeKey == step.typeKey);
-                // turn the piece to the solution's orientation, then drop it on its first square
-                for (int t = 0; t < 8 && Signature(Orient(piece.shape, rotations[piece.id], flips[piece.id])) != Signature(step.cells); t++)
-                { if (t == 4 && pz.flips) { flips[piece.id] = !flips[piece.id]; } rotations[piece.id]++; }
-                var cells = Orient(piece.shape, rotations[piece.id], flips[piece.id]);
-                Vector2Int target;
-                if (pz.assist) target = step.cells[0];
-                else
-                {
-                    var b = Bounds(cells); float cx = (b.x - 1) / 2f, cy = (b.y - 1) / 2f;
-                    var centre = cells.OrderBy(c => c.y).ThenBy(c => c.x).Aggregate((best, c) => (c.x - cx) * (c.x - cx) + (c.y - cy) * (c.y - cy) < (best.x - cx) * (best.x - cx) + (best.y - cy) * (best.y - cy) ? c : best);
-                    var minX = step.cells.Min(c => c.x); var minY = step.cells.Min(c => c.y);
-                    target = new Vector2Int(minX + centre.x, minY + centre.y);
-                }
+                var target = Prepare(piece, step.cells);
                 selectedId = piece.id;
                 TryPlace(piece.id, target);
             }
-            return finished ? "sewed the whole quilt (" + pz.id + ")" : "placed " + placements.Count + " pieces";
+            return drag + "; " + (finished ? "sewed the whole quilt (" + pz.id + ")" : "placed " + placements.Count + " pieces");
         }
 
         public static void Cover(RectTransform r, float w, float h)

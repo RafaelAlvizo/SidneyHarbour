@@ -260,6 +260,9 @@ namespace SidneyHarbor.Game
                 try { note = screen.Game != null ? screen.Game.AutoPlay() : "no game"; } catch (Exception ex) { note = "threw " + ex.GetType().Name + ": " + ex.Message; Debug.LogException(ex); }
                 yield return new WaitForSecondsRealtime(1.8f);
                 Check(screen && screen.InGame && errors == before, e.title + ": plays without errors (" + note + ")");
+                Check(!FindObjectsByType<RectTransform>(FindObjectsInactive.Exclude).Any(r => r.name == "Ghost"), e.title + ": no stray dragged pieces left on screen");
+                if (e.id == "notions-cabinet") Check(note.Contains("showed the item, moved it, ghosts left 0"), "The Notions Cabinet: dragging an item onto a drawer moves it and leaves no ghost behind");
+                if (e.id == "patchwork-assembly") Check(note.Contains("showed the piece, sewed it, ghosts left 0"), "Patchwork Assembly: dragging a piece from the basket onto the quilt sews it and leaves no ghost behind");
                 if (screen && screen.Game != null) results.Add("INFO " + e.title + " completed=" + screen.Game.IsCompleted + " cleared=" + SidArcadeRecords.Completions(e.id));
                 yield return Capture(string.Format("3{0:00}-{1}-played", k, e.id), 0.3f);
                 // Esc first (a game may use it to pause or close a card), then the All games button

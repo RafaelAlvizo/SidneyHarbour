@@ -120,6 +120,7 @@ namespace SidneyHarbor.Game
             par = Par(level); budget = moveLimit ? BudgetFor(level, par) : -1;
             board = CreateBoard(level); history.Clear();
             seen = new HashSet<string>(Uncovered(board)); justRevealed.Clear(); paidDrawers.Clear();
+            dragItem = null; dragGhost = null; dragSource = null;
             selectedId = null; hint = null; moves = 0; hintsThis = 0; time = 0; paused = false; locked = false; warnedPast = false; outcome = null;
             revision++; hintTask = null; deadTask = null;
             Sfx("coin", 0.5f);
@@ -165,6 +166,10 @@ namespace SidneyHarbor.Game
 
         void DrawCabinet(bool[] complete, bool[] open)
         {
+            // never rebuild the cabinet mid-drag: the dragged item would be destroyed and never hear the end of the drag
+            if (dragItem != null) { cabinetDirty = true; return; }
+            cabinetDirty = false;
+            drawerRects.Clear(); wellRects.Clear();
             SidUI.Clear(cabinet);
             int n = board.Length, cap = board.Max(c => c.slots.Length);
             float colW = Mathf.Min(220, (ArcGame.W - 120 - (n - 1) * 22) / n), slotH = Mathf.Min(122, (600 - 90) / (float)cap);
@@ -179,6 +184,8 @@ namespace SidneyHarbor.Game
                 var frame = ArcUI.Panel(cabinet, spare ? SidUI.Hex("#7F936F") : SidUI.Hex("#9A6E40"), x, y, colW, h, SidUI.RoundLg, "Drawer " + c.id);
                 frame.raycastTarget = true;
                 var fb = frame.gameObject.AddComponent<Button>(); fb.transition = Selectable.Transition.None; fb.onClick.AddListener(() => PressCompartment(idx));
+                var dropRing = ArcUI.Img(frame.transform, SidArcadeArt.Outline(30, 7), ArcUI.Teal, -8, -8, colW + 16, h + 16, false); dropRing.type = Image.Type.Sliced; dropRing.enabled = false; dropRing.name = "Drop ring";
+                drawerRects.Add((i, (RectTransform)frame.transform, dropRing));
                 // label plate
                 var plate = ArcUI.Panel(frame.transform, complete[i] ? ArcUI.Gold : SidUI.Hex("#F3E1C2"), 10, 10, colW - 20, 66, SidUI.Round, "Label");
                 if (complete[i]) { ArcUI.Emoji(plate.transform, "ribbon", 34, 33, 46); ArcUI.Txt(plate.transform, "Sorted", 22, ArcUI.Heavy, SidUI.Hex("#5A3A0A"), TextAnchor.MiddleLeft, 62, 0, colW - 80, 66); }
@@ -194,6 +201,7 @@ namespace SidneyHarbor.Game
                     well.raycastTarget = true;
                     int ss = s;
                     var wb = well.gameObject.AddComponent<Button>(); wb.transition = Selectable.Transition.None; wb.onClick.AddListener(() => PressSlot(idx, ss));
+                    wellRects.Add((i, s, (RectTransform)well.transform));
                     var it = c.slots[s];
                     if (it == null) continue;
                     bool sel = it.id == selectedId, glow = hint.HasValue && hint.Value.itemId == it.id;
@@ -206,6 +214,12 @@ namespace SidneyHarbor.Game
                     if (c.stacked && !uncovered.Contains(it.id)) { var dim = ArcUI.Img(holder, SidUI.Circle, ArcUI.A(Color.black, 0.18f), 0, 0, isz, isz); }
                     if (justRevealed.Contains(it.id)) ArcFx.Pop(holder, 0.45f);
                     var ib = ArcUI.Hit(holder, () => PressItem(it.id), 0, 0, isz, isz, "Pick " + it.id);
+                    // drag and drop: pick the item up and drop it on a drawer (clicking works as before)
+                    var ptr = ArcPointer.On(ib.targetGraphic);
+                    string itemId = it.id; var itemHolder = holder; bool shownWrapped = wrapped; string itemType = it.type;
+                    ptr.rawBeginDrag = e => BeginItemDrag(itemId, itemType, shownWrapped, itemHolder, e);
+                    ptr.rawDrag = e => ItemDragging(e);
+                    ptr.rawEndDrag = e => EndItemDrag(e);
                 }
                 if (!open[i])
                 {
@@ -214,6 +228,80 @@ namespace SidneyHarbor.Game
                     ArcUI.Fit(ArcUI.Txt(tie.transform, "Tied until " + ItemNames[c.tiedUntil] + " is sorted", 18, ArcUI.Heavy, Color.white, TextAnchor.MiddleCenter, 8, (c.slots.Length * slotH) / 2 + 40, colW - 36, 60), 12);
                 }
             }
+        }
+
+        // ================================================================== drag and drop
+        string dragItem; RectTransform dragSource, dragGhost; int dragLost; bool cabinetDirty;
+        readonly List<(int index, RectTransform rt, Image ring)> drawerRects = new List<(int, RectTransform, Image)>();
+        readonly List<(int index, int slot, RectTransform rt)> wellRects = new List<(int, int, RectTransform)>();
+
+        void BeginItemDrag(string id, string type, bool wrapped, RectTransform source, UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (locked || paused || dragItem != null) return;
+            var problem = PickProblem(board, id);
+            if (problem != null)
+            {
+                var f = Find(board, id);
+                if (problem != "missing" && f.HasValue) { Sfx("ui_error", 0.5f); toast.Bad(ProblemText(problem, f.Value.index)); ArcFx.Shake(cabinet, 0.3f); }
+                return;
+            }
+            dragItem = id; dragSource = source; selectedId = id; dragLost = 0;
+            var cg = source.GetComponent<CanvasGroup>() ?? source.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.3f;
+            float size = Mathf.Max(96, source.rect.width * 1.1f);
+            dragGhost = ArcUI.Box(Stage, "Ghost", 0, 0, size, size);
+            dragGhost.pivot = new Vector2(0.5f, 0.5f);
+            var glow = ArcUI.Img(dragGhost, SidArcadeArt.Glow(), ArcUI.A(ArcUI.Teal, 0.8f), -26, -26, size + 52, size + 52, false);
+            if (wrapped) ArcUI.Img(dragGhost, SidArcadeArt.Parcel(), Color.white, 0, 0, size, size);
+            else ItemPicture(dragGhost, type, size / 2, size / 2, size);
+            var gcg = dragGhost.gameObject.AddComponent<CanvasGroup>(); gcg.blocksRaycasts = false; gcg.interactable = false;
+            Sfx("pop", 0.45f);
+            ItemDragging(e);
+        }
+
+        int DrawerAt(Vector2 screen, Camera cam, out int slot)
+        {
+            slot = -1;
+            foreach (var w in wellRects) if (w.rt && RectTransformUtility.RectangleContainsScreenPoint(w.rt, screen, cam)) { slot = w.slot; return w.index; }
+            foreach (var d in drawerRects) if (d.rt && RectTransformUtility.RectangleContainsScreenPoint(d.rt, screen, cam)) return d.index;
+            return -1;
+        }
+
+        void ItemDragging(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (dragItem == null || !dragGhost) return;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(Stage, e.position, e.pressEventCamera, out var local);
+            dragGhost.anchorMin = dragGhost.anchorMax = new Vector2(0, 1);      // the stage's pivot is its top-left corner
+            dragGhost.anchoredPosition = local;
+            // light up the drawer under the pointer: teal if the item can go there, coral if not
+            int over = DrawerAt(e.position, e.pressEventCamera, out _);
+            foreach (var d in drawerRects)
+            {
+                if (!d.ring) continue;
+                bool on = d.index == over && Find(board, dragItem)?.index != over;
+                d.ring.enabled = on;
+                if (on) d.ring.color = MoveProblem(board, dragItem, over) == null ? ArcUI.Teal : ArcUI.Coral;
+            }
+        }
+
+        void EndItemDrag(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (dragItem == null) return;
+            string id = dragItem;
+            int to = DrawerAt(e.position, e.pressEventCamera, out int slot);
+            CancelItemDrag(false);
+            var from = Find(board, id);
+            if (to >= 0 && from.HasValue && from.Value.index != to) { TryMove(id, to, slot); if (selectedId == id) selectedId = null; }
+            Refresh();
+        }
+
+        /// <summary>Ends a drag and removes its ghost; the item stays where it was.  Safe to call any time.</summary>
+        void CancelItemDrag(bool refresh)
+        {
+            if (dragGhost) UnityEngine.Object.Destroy(dragGhost.gameObject);
+            if (dragSource) { var cg = dragSource.GetComponent<CanvasGroup>(); if (cg) cg.alpha = 1; }
+            dragGhost = null; dragSource = null; dragItem = null;
+            foreach (var d in drawerRects) if (d.ring) d.ring.enabled = false;
+            if (refresh) Refresh();
         }
 
         string ProblemText(string p, int index)
@@ -372,6 +460,7 @@ namespace SidneyHarbor.Game
         {
             if (level == null || locked && p) return;
             paused = p;
+            if (p && dragItem != null) CancelItemDrag(true);
             if (pauseCard) UnityEngine.Object.Destroy(pauseCard);
             if (p) { pauseCard = ArcUI.Pause(Stage, () => SetPaused(false), () => { SetPaused(false); Restart(); }, ShowHelp, Menu); Sfx("ui_open", 0.5f); }
         }
@@ -380,6 +469,8 @@ namespace SidneyHarbor.Game
         public override void Tick(float dt)
         {
             if (level == null) return;
+            // a drag whose end never arrived: put the item back (a few frames' grace for the real end of the drag)
+            if (dragItem != null && !Input.GetMouseButton(0)) { if (++dragLost > 3) CancelItemDrag(true); } else dragLost = 0;
             if (!paused && !locked && !(helpCard && helpCard.activeInHierarchy)) { time += dt; if (timeT) timeT.text = Clock(time); }
             if (hintTask != null && hintTask.IsCompleted)
             {
@@ -405,6 +496,7 @@ namespace SidneyHarbor.Game
             if (level == null) return false;
             if (paused) { SetPaused(false); return true; }
             if (HasOverlay || locked) return false;
+            if (dragItem != null) { CancelItemDrag(true); return true; }
             if (selectedId != null) { selectedId = null; Refresh(); return true; }
             SetPaused(true); return true;
         }
@@ -414,6 +506,27 @@ namespace SidneyHarbor.Game
         public override string AutoPlay()
         {
             if (level == null) Start(0, 0);
+            // first, one real drag through the event system, as a player would do it with the mouse
+            string drag = "no drag";
+            var first = NextHint(board);
+            if (first != null)
+            {
+                var pick = cabinet.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == "Pick " + first.Value.itemId);
+                var target = drawerRects.FirstOrDefault(d => d.index == first.Value.toIndex).rt;
+                if (pick && target)
+                {
+                    int before = moves;
+                    var es = UnityEngine.EventSystems.EventSystem.current;
+                    var ev = new UnityEngine.EventSystems.PointerEventData(es) { button = UnityEngine.EventSystems.PointerEventData.InputButton.Left, pointerDrag = pick.gameObject };
+                    ev.position = RectTransformUtility.WorldToScreenPoint(null, pick.transform.position);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(pick.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.beginDragHandler);
+                    bool ghostShown = dragGhost;
+                    ev.position = RectTransformUtility.WorldToScreenPoint(null, target.TransformPoint(target.rect.center));
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(pick.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.dragHandler);
+                    UnityEngine.EventSystems.ExecuteEvents.Execute(pick.gameObject, ev, UnityEngine.EventSystems.ExecuteEvents.endDragHandler);
+                    drag = "drag " + (ghostShown ? "showed the item" : "showed nothing") + ", " + (moves == before + 1 ? "moved it" : "missed") + ", ghosts left " + (dragGhost ? 1 : 0);
+                }
+            }
             for (int guard = 0; guard < 60 && !locked; guard++)
             {
                 var h = NextHint(board);
@@ -421,7 +534,7 @@ namespace SidneyHarbor.Game
                 selectedId = h.Value.itemId;
                 TryMove(h.Value.itemId, h.Value.toIndex, h.Value.toSlot);
             }
-            return locked ? "sorted " + level.id + " in " + moves + " moves (target " + par + ")" : "made " + moves + " moves";
+            return drag + "; " + (locked ? "sorted " + level.id + " in " + moves + " moves (target " + par + ")" : "made " + moves + " moves");
         }
 
         public static void Cover(RectTransform r, float w, float h)
