@@ -29,6 +29,11 @@ namespace SidneyHarbor.EditorTools
             // Harbor Arcade attract screens: crisp pixel art (no blur between pixels, no mips smearing the frames together)
             if (assetPath.Contains("/Arcade/Screens/")) { t.filterMode = FilterMode.Point; t.mipmapEnabled = false; t.anisoLevel = 0; t.textureCompression = TextureImporterCompression.Uncompressed; t.wrapMode = TextureWrapMode.Clamp; }
             if (n == "T_ArcadeGlow") { t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 128; }
+            // Restaurant & Bar: packed metallic (R) / smoothness (A) maps are data, the beam cone is an alpha shape, the
+            // sign and chalkboards stay crisp
+            if (n.EndsWith("_MS")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; }
+            if (n == "T_RestBeam") { t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 256; }
+            if (n == "T_RestSign" || n.StartsWith("T_RestMenu") || n.StartsWith("T_RestStage")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
             // Harbor Arcade minigames (Part 2): scenes, notion cut-outs and emoji, loaded as UI sprites (Resources.Load<Sprite>)
             if (assetPath.Contains("/Resources/ArcadeGames/"))
             {

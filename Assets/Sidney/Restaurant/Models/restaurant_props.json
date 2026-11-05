@@ -1,0 +1,140 @@
+{
+ "rest_bar_counter": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Oak_Bar_Counter_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Oak_Bar_Counter_20261104_texture_roughness.png"
+  },
+  "material": "M_RestBarCounter",
+  "mode": "floor",
+  "size": [
+   4.1851,
+   1.276,
+   1.1
+  ],
+  "source_tris": 380204,
+  "src": "BarCounter\\Meshy_AI_Golden_Oak_Bar_Counter_20261104_texture_fbx",
+  "texture": "T_RestBarCounter",
+  "tris": 14000
+ },
+ "rest_bar_stool": {
+  "maps": {
+   "metallic": "Meshy_AI_Orange_Bar_Stool_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Orange_Bar_Stool_20261104_texture_roughness.png"
+  },
+  "material": "M_RestBarStool",
+  "mode": "floor",
+  "seat_top": 0.76,
+  "size": [
+   0.4626,
+   0.4396,
+   0.76
+  ],
+  "source_tris": 154472,
+  "src": "OrangeStool\\Meshy_AI_Orange_Bar_Stool_20261104_texture_fbx",
+  "texture": "T_RestBarStool",
+  "tris": 3200
+ },
+ "rest_chandelier": {
+  "maps": {
+   "metallic": "Meshy_AI_Bronze_Chandelier_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Bronze_Chandelier_20261104_texture_roughness.png"
+  },
+  "material": "M_RestChandelier",
+  "mode": "ceiling",
+  "size": [
+   1.05,
+   1.0497,
+   0.955
+  ],
+  "source_tris": 693412,
+  "src": "Chandelier\\Meshy_AI_Bronze_Chandelier_20261104_texture_fbx",
+  "texture": "T_RestChandelier",
+  "tris": 16000
+ },
+ "rest_coat_stand": {
+  "maps": {
+   "metallic": "Meshy_AI_Hat_and_Coat_Stand_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Hat_and_Coat_Stand_20261104_texture_roughness.png"
+  },
+  "material": "M_RestCoatStand",
+  "mode": "floor",
+  "size": [
+   0.7145,
+   0.6015,
+   1.85
+  ],
+  "source_tris": 492970,
+  "src": "CoatHanger\\Meshy_AI_Hat_and_Coat_Stand_20261104_texture_fbx",
+  "texture": "T_RestCoatStand",
+  "tris": 9000
+ },
+ "rest_dance_sign": {
+  "maps": {
+   "metallic": "Meshy_AI_Dancing_Duo_Sign_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Dancing_Duo_Sign_20261104_texture_roughness.png"
+  },
+  "material": "M_RestDanceSign",
+  "mode": "floor",
+  "size": [
+   0.8709,
+   0.8029,
+   1.15
+  ],
+  "source_tris": 381808,
+  "src": "DancingSign\\Meshy_AI_Dancing_Duo_Sign_20261104_texture_fbx",
+  "texture": "T_RestDanceSign",
+  "tris": 6000
+ },
+ "rest_dining_chair": {
+  "maps": {
+   "metallic": "Meshy_AI_Emerald_Hearth_Chair_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Emerald_Hearth_Chair_20261104_texture_roughness.png"
+  },
+  "material": "M_RestDiningChair",
+  "mode": "floor",
+  "seat_top": 0.495,
+  "size": [
+   0.4936,
+   0.6982,
+   0.96
+  ],
+  "source_tris": 190866,
+  "src": "DiningChair\\Meshy_AI_Emerald_Hearth_Chair_20261104_texture_fbx",
+  "texture": "T_RestDiningChair",
+  "tris": 4200
+ },
+ "rest_drum_kit": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Drum_Kit_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Drum_Kit_20261104_texture_roughness.png"
+  },
+  "material": "M_RestDrumKit",
+  "mode": "floor",
+  "size": [
+   2.3813,
+   1.2197,
+   1.45
+  ],
+  "source_tris": 962252,
+  "src": "GoldenDrums\\Meshy_AI_Golden_Drum_Kit_20261104_texture_fbx",
+  "texture": "T_RestDrumKit",
+  "tris": 36000
+ },
+ "rest_guitar": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Strings_20261104_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Strings_20261104_texture_roughness.png"
+  },
+  "material": "M_RestGuitar",
+  "mode": "floor",
+  "size": [
+   0.4014,
+   0.4095,
+   1.08
+  ],
+  "source_tris": 747190,
+  "src": "AcousticGuitar\\Meshy_AI_Golden_Strings_20261104_texture_fbx",
+  "texture": "T_RestGuitar",
+  "tris": 9000
+ }
+}

@@ -1,0 +1,7 @@
+room: tables 7, chairs 28, stools 6, chandeliers 4, stage cans 6, candles/sconces 20, lights 13
+street front: sign, display bays 2, barrels 2, A-frames 2 (dancing couple, menu), lanterns 2
+venue in cozy_restaurant_0 at (-82.30, 0.18, 12.50); seats 34 (chairs 28, stools 6); dance points 4; music points 2; zones 7; extras 12; room (-82.3, -80.0, 17.5)
+frontage: removed bin at (-81.4, 0.2, 8.6)
+frontage: removed a_board at (-84.2, 0.2, 11.1)
+frontage: placed bin from the data at (-77.3, 0.2, 8.6)
+OK

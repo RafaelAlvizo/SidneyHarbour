@@ -2,11 +2,11 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The shops behind a door (v0.9): Golden Lantern Kitchen, Harbour Homes Realty and
-    /// Saanich Motors.  They have their own staff inside, so they're always open.</summary>
+    /// <summary>The shops behind a door (v0.9): the Restaurant &amp; Bar (which replaced Golden Lantern Kitchen), Harbour
+    /// Homes Realty and Saanich Motors.  They have their own staff inside, so they're always open.</summary>
     public static class SidShops
     {
-        public static bool Special(string id) => id == "chinese" || id == "realestate" || id == "dealership";
+        public static bool Special(string id) => id == "restaurant" || id == "realestate" || id == "dealership";
 
         static readonly string[] Fortunes = {
             "A quiet harbour brings a calm heart.", "Someone in town is about to give you a gift.", "Your next quilt will be your best yet.",
@@ -17,9 +17,9 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             switch (id)
             {
-                case "chinese":
-                    SidWindows.Shop("chinese", null);
-                    if (s.Count("fortune") > 0 && Random.value < 0.5f) SidHUD.I?.Toast("Your fortune: \"" + Fortunes[Random.Range(0, Fortunes.Length)] + "\"", SidUI.Gold, 5);
+                case "restaurant":
+                    SidWindows.Shop("restaurant", null);
+                    if (s.Count("fortune") > 0 && Random.value < 0.3f) SidHUD.I?.Toast("A fortune cookie from the old Golden Lantern: \"" + Fortunes[Random.Range(0, Fortunes.Length)] + "\"", SidUI.Gold, 5);
                     break;
                 case "realestate":
                     SidWindows.Confirm("Harbour Homes Realty",
