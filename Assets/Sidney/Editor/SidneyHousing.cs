@@ -62,6 +62,14 @@ namespace SidneyHarbor.EditorTools
             var world = new Surroundings();
             var plots = new List<SidHousePlot>();
             var builtRooms = new List<Bounds>();
+            var adjustments = BoundaryAdjustments(data);
+            var residential = ResidentialHouses().ToList();
+            var originalPlots = data.L("plots").Cast<Dictionary<string, object>>().Select(pd => new SidHousePlot
+            {
+                id = pd.S("id"), center = SidneyJson.ToV2(pd.L("center")),
+                size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw")
+            }).Concat(residential.Select(ResidentialPlot)).ToDictionary(p => p.id);
+            CutApprovedDividers(data, originalPlots);
             foreach (var pd in data.L("plots").Cast<Dictionary<string, object>>())
             {
                 var plot = new SidHousePlot
@@ -69,8 +77,12 @@ namespace SidneyHarbor.EditorTools
                     id = pd.S("id"), label = pd.S("label"), street = pd.S("street"), blurb = pd.S("blurb"),
                     center = SidneyJson.ToV2(pd.L("center")), size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw"),
                 };
+                var original = new SidHousePlot { id = plot.id, center = plot.center, size = plot.size, yaw = plot.yaw };
+                ApplyBoundaryAdjustment(plot, adjustments);
+                AssignBuildOnlyYard(plot, types, data);
                 if (!CheckPlot(plot, types, world)) continue;
-                CutGate(plot, types);
+                original.groundY = plot.groundY; original.types = plot.types;
+                CutGate(original, types);
                 float y = RoomY(plot, world.rooms, builtRooms);
                 if (float.IsNaN(y)) { Report.Add("  " + plot.id + " DROPPED: no free height for its interior between -38 and -58"); continue; }
                 BuildInterior(root, plot, y, template);
@@ -79,10 +91,12 @@ namespace SidneyHarbor.EditorTools
             }
             // Every eligible authored residential house is a candidate, including the Storybook
             // replacements of the original merged houses. Beacon commercial buildings are excluded.
-            var residential = ResidentialHouses().ToList();
             foreach (var source in residential)
             {
                 var plot = ResidentialPlot(source);
+                var original = ResidentialPlot(source);
+                ApplyBoundaryAdjustment(plot, adjustments);
+                AssignBuildOnlyYard(plot, types, data);
                 if (plots.Any(p => PlotBounds(p).Overlaps(PlotBounds(plot))))
                 { Report.Add("  " + plot.id + " reserved: overlaps another residential boundary"); continue; }
                 source.SetActive(false);
@@ -94,7 +108,8 @@ namespace SidneyHarbor.EditorTools
                 if (!valid) continue;
                 float y = RoomY(plot, world.rooms, builtRooms);
                 if (float.IsNaN(y)) { Report.Add("  " + plot.id + " reserved: no separate interior space"); continue; }
-                CutGate(plot, types);
+                original.groundY = plot.groundY; original.types = plot.types;
+                CutGate(original, types);
                 BuildInterior(root, plot, y, template);
                 builtRooms.Add(RoomVolume(plot, y));
                 plots.Add(plot);
@@ -103,7 +118,12 @@ namespace SidneyHarbor.EditorTools
             // lawns need a new boundary; an inset second fence would cut through retained gardens.
             // ("fence": false marks a vacant lot that already has the town's own boundary, like P8)
             var unfenced = new HashSet<string>(data.L("plots").Cast<Dictionary<string, object>>().Where(pd => !pd.B("fence", true)).Select(pd => pd.S("id")));
-            foreach (var plot in plots.Where(p => !p.existingHouse && !unfenced.Contains(p.id))) WhiteFence(root, plot);
+            foreach (var plot in plots.Where(p => !p.existingHouse && !unfenced.Contains(p.id)))
+            {
+                var fenceFrame = originalPlots[plot.id];
+                fenceFrame.groundY = plot.groundY;
+                WhiteFence(root, fenceFrame);
+            }
             var backdrops = residential.Where(go => !plots.Any(p => p.existingHouse == go) && !NamedResidence(go)).ToList();
             foreach (var go in plots.Where(p => p.existingHouse).Select(p => p.existingHouse).Concat(backdrops))
             {
@@ -158,12 +178,17 @@ namespace SidneyHarbor.EditorTools
                 id = pd.S("id"), label = pd.S("label"), street = pd.S("street"), blurb = pd.S("blurb"),
                 center = SidneyJson.ToV2(pd.L("center")), size = SidneyJson.ToV2(pd.L("size")), yaw = pd.F("yaw"),
             };
+            var original = new SidHousePlot { id = plot.id, center = plot.center, size = plot.size,
+                yaw = plot.yaw, groundY = plot.groundY };
+            ApplyBoundaryAdjustment(plot, BoundaryAdjustments(data));
+            AssignBuildOnlyYard(plot, housing.types, data);
             var world = new Surroundings();
             bool ok = CheckPlot(plot, housing.types, world);
             float y = float.NaN;
             if (ok)
             {
-                CutGate(plot, housing.types);
+                original.groundY = plot.groundY; original.types = plot.types;
+                CutGate(original, housing.types);
                 y = RoomY(plot, world.rooms, housing.plots.Where(p => p.room).Select(p => RoomVolume(p, p.room.transform.position.y)).ToList());
                 if (float.IsNaN(y)) Report.Add("  " + plot.id + " DROPPED: no free height for its interior between -38 and -58");
             }
@@ -174,7 +199,7 @@ namespace SidneyHarbor.EditorTools
                 throw new Exception("SidneyHousing: plot " + id + " did not pass validation (see " + ReportDir + "/housing-add-" + id + ".txt)");
             }
             BuildInterior(root.transform, plot, y, template);
-            if (pd.B("fence", true)) WhiteFence(root.transform, plot);
+            if (pd.B("fence", true)) WhiteFence(root.transform, original);
             else
             {
                 string fenceAsset = GenDir + "/Fence_" + id + ".asset";
@@ -371,6 +396,101 @@ namespace SidneyHarbor.EditorTools
                 for (int k = 0; k < 8; k++) bounds.Encapsulate(mf.transform.TransformPoint(new Vector3((k & 1) == 0 ? b.min.x : b.max.x, (k & 2) == 0 ? b.min.y : b.max.y, (k & 4) == 0 ? b.min.z : b.max.z)));
             }
             return bounds;
+        }
+
+        internal static Dictionary<string, Dictionary<string, object>> BoundaryAdjustments(Dictionary<string, object> data)
+            => (data.L("boundaryAdjustments") ?? new List<object>()).Cast<Dictionary<string, object>>()
+                .ToDictionary(entry => entry.S("id"));
+
+        internal static void ApplyBoundaryAdjustment(SidHousePlot plot, Dictionary<string, Dictionary<string, object>> adjustments)
+        {
+            if (!adjustments.TryGetValue(plot.id, out var entry)) return;
+            plot.center = SidneyJson.ToV2(entry.L("center"));
+            plot.size = SidneyJson.ToV2(entry.L("size"));
+            if (plot.size.x <= 0 || plot.size.y <= 0)
+                throw new InvalidOperationException("Invalid physical placement rectangle for " + plot.id);
+        }
+
+        internal static void AssignBuildOnlyYard(SidHousePlot plot, List<SidHouseType> types,
+            Dictionary<string, object> data)
+        {
+            var entries = (data.L("buildOnlyYard") ?? new List<object>()).Cast<Dictionary<string, object>>()
+                .Where(entry => entry.S("plot") == plot.id).ToList();
+            if (entries.Count == 0) return;
+            plot.buildOnlyYard.Clear();
+            foreach (var entry in entries)
+            {
+                string name = entry.S("name");
+                var found = new HashSet<GameObject>();
+                foreach (var type in types.Where(t => plot.Fits(t) &&
+                    (plot.types.Count == 0 || plot.types.Contains(t.id))))
+                {
+                    var box = HouseBox(plot, type, plot.groundY, 0f);
+                    foreach (var col in Physics.OverlapBox(box.c, box.half, box.q, ~0,
+                                 QueryTriggerInteraction.Ignore))
+                    {
+                        var root = PrefabUtility.GetOutermostPrefabInstanceRoot(col.gameObject) ?? col.gameObject;
+                        if (root.name == name) found.Add(root);
+                    }
+                }
+                if (found.Count != 1)
+                    throw new InvalidOperationException("Expected exactly one " + name + " to hide on " + plot.id +
+                        ", found " + found.Count);
+                plot.buildOnlyYard.Add(found.Single());
+            }
+        }
+
+        /// <summary>Cut only the approved, data-declared obsolete dividers. The source mesh,
+        /// scene mesh and collider remain identical outside each narrow cut volume.</summary>
+        internal static int CutApprovedDividers(Dictionary<string, object> data, Dictionary<string, SidHousePlot> originalPlots)
+        {
+            var cuts = data.L("approvedBoundaryCuts") ?? new List<object>();
+            if (cuts.Count == 0) return 0;
+            var town = GameObject.Find("Sidney (town)");
+            if (!town) throw new InvalidOperationException("The town root is missing during boundary correction.");
+            Directory.CreateDirectory(GateDir);
+            int total = 0;
+            foreach (var group in cuts.Cast<Dictionary<string, object>>().GroupBy(entry => entry.S("mesh")))
+            {
+                string sourceName = group.Key;
+                var matches = town.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name == sourceName).ToArray();
+                if (matches.Length != 1) throw new InvalidOperationException("Approved divider mesh is not unique: " + sourceName);
+                var mf = matches[0]; var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (!src || !src.isReadable || !mr) throw new InvalidOperationException("Approved divider mesh is unreadable: " + sourceName);
+                if (src.name.Contains("_boundary_corrected")) continue;
+                var current = src;
+                foreach (var entry in group)
+                {
+                    string id = entry.S("plot"), material = entry.S("material");
+                    if (!originalPlots.TryGetValue(id, out var plot)) throw new InvalidOperationException("Missing approved cut plot " + id);
+                    var lower = SidneyJson.ToV2(entry.L("min")); var upper = SidneyJson.ToV2(entry.L("max"));
+                    var cut = new GateBox
+                    {
+                        origin = new Vector3(plot.center.x, 0, plot.center.y), rot = plot.Rotation,
+                        min = new Vector3(lower.x, entry.F("minY"), lower.y),
+                        max = new Vector3(upper.x, entry.F("maxY"), upper.y)
+                    };
+                    var materials = mr.sharedMaterials;
+                    var next = cut.Cut(current, mf.transform.localToWorldMatrix, out int removed, out _,
+                        sub => sub < materials.Length && materials[sub] && materials[sub].name.StartsWith(material, StringComparison.Ordinal));
+                    if (current != src) Object.DestroyImmediate(current);
+                    if (removed == 0) { Object.DestroyImmediate(next); throw new InvalidOperationException("Approved divider cut found no triangles for " + id); }
+                    current = next;
+                    total += removed;
+                    Report.Add("  approved divider " + id + ": " + removed + " triangles removed from " + sourceName);
+                }
+                var dst = current;
+                dst.name = src.name + "_boundary_corrected";
+                string path = GateDir + "/" + dst.name + ".asset";
+                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (saved) { EditorUtility.CopySerialized(dst, saved); Object.DestroyImmediate(dst); dst = saved; }
+                else AssetDatabase.CreateAsset(dst, path);
+                mf.sharedMesh = dst;
+                foreach (var mc in mf.GetComponents<MeshCollider>()) mc.sharedMesh = dst;
+                EditorUtility.SetDirty(mf);
+            }
+            Physics.SyncTransforms();
+            return total;
         }
 
         static SidHousePlot ResidentialPlot(GameObject source)
@@ -767,7 +887,7 @@ namespace SidneyHarbor.EditorTools
                 return v;
             }
             public struct Stats { public float zSum, top; public int n, sub; }
-            public Mesh Cut(Mesh src, Matrix4x4 l2w, out int removed, out Stats stats)
+            public Mesh Cut(Mesh src, Matrix4x4 l2w, out int removed, out Stats stats, Func<int, bool> includeSubmesh = null)
             {
                 removed = 0; stats = new Stats { sub = -1 }; var perSub = new Dictionary<int, int>();
                 var pos = src.vertices; var nrm = src.normals; var tan = src.tangents; var col = src.colors;
@@ -792,6 +912,7 @@ namespace SidneyHarbor.EditorTools
                 for (int s = 0; s < src.subMeshCount; s++)
                 {
                     var tri = src.GetTriangles(s); var keep = new List<int>(tri.Length);
+                    if (includeSubmesh != null && !includeSubmesh(s)) { subs.Add(tri.ToList()); continue; }
                     for (int t = 0; t < tri.Length; t += 3)
                     {
                         var poly = new List<V> { Get(tri[t]), Get(tri[t + 1]), Get(tri[t + 2]) };
@@ -958,6 +1079,7 @@ namespace SidneyHarbor.EditorTools
             foreach (var go in softFound)
             {
                 if (!go) continue;
+                if (plot.buildOnlyYard.Contains(go)) continue;
                 var b = new Bounds(go.transform.position, Vector3.zero); foreach (var r in go.GetComponentsInChildren<Renderer>()) b.Encapsulate(r.bounds);
                 if (!InZone(b.center) && !InZone(go.transform.position)) continue;
                 Report.Add(tag + "cleared " + go.name + " at " + go.transform.position.ToString("F1"));

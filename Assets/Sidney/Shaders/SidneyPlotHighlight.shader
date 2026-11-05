@@ -1,8 +1,9 @@
 // Housing plots (SidHousing, Update 2.0).  _Mode 0: the soft green surface draped over a plot's lawn,
 // with a glowing border that breathes and a slow shimmer running round the edge.  The mesh carries
-// uv.x = metres inside the plot edge (negative in the soft outer skirt), uv2 = position / half-size
-// (the angle round the border is taken per pixel, so the shimmer has no seam) and vertex alpha = 0 at
-// the mesh rim, so nothing ever ends in a hard line.  _Mode 1: the see-through
+// uv.x = metres inside the plot edge, uv2 = position / half-size
+// (the angle round the border is taken per pixel, so the shimmer has no seam).  The visible surface
+// is clipped to the actual plot rectangle even though its draped mesh has an outer sampling skirt.
+// _Mode 1: the see-through
 // preview of a house before you build it (fresnel glow, gentle rising lines); drawn after a depth-only
 // copy of the same model (_ColorMask 0, _ZWrite 1) so only the front-most surface shows.
 // Built-in RP, alpha blended, no shadows, fog aware.
@@ -65,17 +66,17 @@ Shader "Sidney/PlotHighlight"
                 fixed4 c;
                 if (_Mode < 0.5)
                 {
+                    clip(1.0 - max(abs(i.uv.z), abs(i.uv.w)));
                     float d = i.uv.x;
                     float breathe = 0.8 + 0.2 * sin(t * 2.1);
-                    // a crisp bright line right on the edge, a soft glow fading inwards, a faint halo outside
+                    // a bright border and a soft glow only within the actual plot
                     float rim = smoothstep(0.12, 0.03, abs(d - 0.05));
                     float inner = d > 0 ? exp(-d / max(_EdgeWidth, 0.01)) : 0;
-                    float halo = d < 0 ? exp(d / 0.16) : 0;
                     // a few soft highlights travelling slowly round the border (five whole cycles per turn: the
                     // angle's jump from +pi to -pi lands on the same phase, so there is no seam)
                     float around = atan2(i.uv.w, i.uv.z + 1e-5) * 0.15915494;      // (never atan2(0, 0))
                     float run = pow(saturate(sin((around * 5.0 - t * 0.12) * 6.2831853) * 0.5 + 0.5), 8);
-                    float edge = saturate(rim * (0.75 + 0.25 * run) + inner * 0.55 * breathe + halo * 0.45 * breathe);
+                    float edge = saturate(rim * (0.75 + 0.25 * run) + inner * 0.55 * breathe);
                     float fill = d > 0 ? _Color.a * (0.85 + 0.15 * breathe) : 0;
                     c.rgb = lerp(_Color.rgb, _EdgeColor.rgb, saturate(edge * 1.2 + run * rim * 0.3));
                     c.a = saturate(fill + edge * _EdgeColor.a) * i.color.a * _Fade;

@@ -23,10 +23,16 @@ namespace SidneyHarbor.Game
         // Retained architecture is hidden only while a new adventure chooses its home.
         public GameObject existingHouse;
         public List<GameObject> existingYard = new List<GameObject>();
+        // A retained prop that occupies the footprint of a newly built house.
+        // It remains visible on an empty plot and returns when the house despawns.
+        public List<GameObject> buildOnlyYard = new List<GameObject>();
         public bool neighborhoodOnly;
 
         /// <summary>Lawn between the bottom porch step and the street edge of the lot.</summary>
         public const float Setback = 1.1f;
+        public const float RearClearance = 0.10f;
+        public const float FrontClearance = 0.35f;
+        public const float SideClearance = 0.08f;
 
         public Quaternion Rotation => Quaternion.Euler(0, yaw, 0);
         public Vector3 Forward => Rotation * Vector3.forward;
@@ -45,19 +51,19 @@ namespace SidneyHarbor.Game
             return Mathf.Abs(l.x) <= size.x / 2 + margin && Mathf.Abs(l.y) <= size.y / 2 + margin;
         }
 
-        /// <summary>Plot-space z of a house's front wall: a lawn of <see cref="Setback"/> in front of the steps,
-        /// nudged towards the street when a deep house would hang off the back of the lot.</summary>
+        /// <summary>Plot-space z of a house's front wall, with the complete model inside the lot.</summary>
         public float FrontZ(SidHouseType t)
         {
             float front = size.y / 2 - Setback - t.PorchDepth;
-            float limit = -size.y / 2 - 0.4f;             // the back eave may overhang the lot edge a little
-            float back = front - t.BackDepth;
-            if (back < limit) front += limit - back;
-            return front;
+            float rearLimit = -size.y / 2 + RearClearance + t.BackDepth;
+            float frontLimit = size.y / 2 - FrontClearance - t.PorchDepth;
+            return Mathf.Clamp(front, rearLimit, frontLimit);
         }
         /// <summary>The house fits across the lot and keeps at least a short lawn in front of its steps.</summary>
         public bool Fits(SidHouseType t)
-            => t != null && t.Width <= size.x + 0.2f && size.y / 2 - (FrontZ(t) + t.PorchDepth) >= 0.35f;
+            => t != null && t.Width + 2 * SideClearance <= size.x + 0.01f
+                && t.BackDepth + t.PorchDepth + RearClearance + FrontClearance <= size.y
+                && size.y / 2 - (FrontZ(t) + t.PorchDepth) >= FrontClearance;
         /// <summary>World position of a house model's origin (centre of its front wall at ground level); the
         /// walls are centred across the lot.  Rotation is <see cref="Rotation"/>.</summary>
         public Vector3 HousePosition(SidHouseType t, float y) => World(-t.BodyCentreX, FrontZ(t), y);
