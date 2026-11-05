@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in Restaurant &amp; Bar check (-sidneyRestaurantAudit [dir]): the acceptance criteria in the real game.
-    /// The venue replaced Golden Lantern Kitchen on Beacon Avenue (the bakery stays); the sign faces the street and is in
+    /// The venue replaced Golden Lantern Kitchen on Beacon Avenue (the coffee shop stays); the sign faces the street and is in
     /// view; street front by day and night; the door in; a camera tour of the room; walking every aisle, up the stage steps
     /// and back (the player's own controller and collision); every chair and stool: the E prompt, sitting, standing up
     /// and walking away, the taken ones refusing; the dance floor (dance and stop); the instruments; ordering at the bar;
@@ -96,7 +96,7 @@ namespace SidneyHarbor.Game
             Check(store && store.outside && store.room && store.label == SidRestaurant.VenueName, SidRestaurant.VenueName + " store exists with a street door and a room");
             if (!store) { Finish(); yield break; }
             Check(!SidStore.All.Any(s => s && (s.label == "Golden Lantern Kitchen" || s.id == "chinese")) && !FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(t => t.name == "a_board" && Vector3.Distance(t.position, store.outside.position) < 6f), "Golden Lantern Kitchen is gone (the venue replaced it), and no generic shop board stands in front");
-            Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "Beacon Bakery is still there");
+            Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "the coffee shop (" + SidCoffeeShop.VenueName + ") is still there");
             Check(Mathf.Abs(store.outside.position.z) < 20 && store.outside.position.x < -60 && store.outside.position.x > -100, "it stands on Beacon Avenue (" + store.outside.position.ToString("F1") + ")");
             var kit = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name == "cozy_restaurant_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the venue building (cozy_restaurant_0) is behind the door");

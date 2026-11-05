@@ -40,9 +40,9 @@ namespace SidneyHarbor.Game
                 hearts8 = new[] { "I've been thinking. When I retire... well, someone ought to keep this shop open. Someone who loves it. Just a thought, dear." } },
 
             new SidPerson {
-                id = "rosa", name = "Rosa Delgado", first = "Rosa", role = "Baker at Beacon Bakery", shop = "cafe",
+                id = "rosa", name = "Rosa Delgado", first = "Rosa", role = "Baker at Morning Tide Coffee House", shop = "cafe",
                 loves = new[] { "tomato", "dahlia" }, likes = new[] { "lettuce", "bouquet", "fish_salmon" }, dislikes = new[] { "crab" },
-                intro = "¡Hola! Welcome to Beacon Bakery. I'm Rosa. First coffee is on the house — that's the rule for new neighbours.",
+                intro = "¡Hola! Welcome to Morning Tide. I'm Rosa. First coffee is on the house — that's the rule for new neighbours.",
                 day = new[] { new SidSlot(5.5f, Act.Work, "shop:cafe"), new SidSlot(15, Act.Wander, "park"), new SidSlot(16.5f, Act.Sit, "bench:wharf"), new SidSlot(18, Act.Home, "home") },
                 weekend = new[] { new SidSlot(6.5f, Act.Work, "shop:cafe"), new SidSlot(13, Act.Wander, "market"), new SidSlot(15, Act.Sit, "bandshell"), new SidSlot(19, Act.Home, "home") },
                 chat = new[] { "The secret to my scones is cold butter and warm hands. Okay, and a little orange zest. Don't tell anyone.",

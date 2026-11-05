@@ -64,6 +64,7 @@ namespace SidneyHarbor.EditorTools
             var portals = new GameObject("Rooms behind doors").transform; portals.SetParent(root);
             NewShops(portals);
             Arcade(portals);                // Harbor Arcade (SidneyArcade.cs): its kit building comes from sidney_cozy.json
+            Cafe(portals);                  // Morning Tide Coffee House (SidneyCafe.cs): in place of Beacon Bakery, from its shop POI's "venue"
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
             Physics.SyncTransforms();
@@ -723,7 +724,8 @@ namespace SidneyHarbor.EditorTools
         {
             // v0.10: every shop is a room behind its door (E to go in), loaded only while you're inside.
             // At street level the doorway gets a proper closed door and the shop window a little display.
-            var pois = SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.S("id") != "fishmarket" && p.Has("inside")).ToList();
+            // a shop the data hands to a named venue (Beacon Bakery's lot: Morning Tide Coffee House, SidneyCafe.cs) is built by that venue's producer
+            var pois = SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.S("id") != "fishmarket" && p.Has("inside") && !p.Has("venue")).ToList();
             ClearShopSignBunting(SidneyTownBuilder.Root, pois);
             PrepareStorefronts(pois);
             var counters = UnityEngine.Object.FindObjectsByType<SidInteractable>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(i => i.kind == SidKind.Shop).ToList();

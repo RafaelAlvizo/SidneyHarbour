@@ -29,7 +29,7 @@ namespace SidneyHarbor.EditorTools
             var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
             var town = GameObject.Find("Sidney (town)").transform;
             var pois = SidneyTownBuilder.LoadLayout().L("pois").Cast<Dictionary<string, object>>()
-                .Where(p => p.S("kind") == "shop" && p.S("id") != "fishmarket" && p.Has("inside")).ToList();
+                .Where(p => p.S("kind") == "shop" && p.S("id") != "fishmarket" && p.Has("inside") && !p.Has("venue")).ToList();
             ClearShopSignBunting(town, pois);
             int markers = 0;
             foreach (var store in UnityEngine.Object.FindObjectsByType<SidStore>(FindObjectsInactive.Include, FindObjectsSortMode.None))

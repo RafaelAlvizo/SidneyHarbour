@@ -1,0 +1,98 @@
+{
+ "cafe_cake": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Strawberry_Cream_Cake_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Strawberry_Cream_Cake_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeCake",
+  "size": [
+   0.28,
+   0.281,
+   0.2571
+  ],
+  "source_tris": 522438,
+  "src": "StrawberryCake",
+  "texture": "T_CafeCake",
+  "tris": 6000
+ },
+ "cafe_cookies": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Cookie_Pedestal_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Cookie_Pedestal_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeCookies",
+  "size": [
+   0.27,
+   0.2714,
+   0.2016
+  ],
+  "source_tris": 985154,
+  "src": "CookiePedestal",
+  "texture": "T_CafeCookies",
+  "tris": 6000
+ },
+ "cafe_espresso": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Espresso_Station_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Espresso_Station_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeEspresso",
+  "size": [
+   0.98,
+   0.4569,
+   0.545
+  ],
+  "source_tris": 1070666,
+  "src": "EspressoStation",
+  "texture": "T_CafeEspresso",
+  "tris": 16000
+ },
+ "cafe_hydrangea": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Hydrangea_Bouquet_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Hydrangea_Bouquet_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeHydrangea",
+  "size": [
+   0.2817,
+   0.2818,
+   0.3
+  ],
+  "source_tris": 3527930,
+  "src": "HydrangeaBouquet",
+  "texture": "T_CafeHydrangea",
+  "tris": 8000
+ },
+ "cafe_latte": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Latte_Glow_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Latte_Glow_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeLatte",
+  "size": [
+   0.155,
+   0.1421,
+   0.0798
+  ],
+  "source_tris": 513896,
+  "src": "LatteCup",
+  "texture": "T_CafeLatte",
+  "tris": 2400
+ },
+ "cafe_muffin": {
+  "maps": {
+   "metallic": "Meshy_AI_Blueberry_Muffin_20261103_texture_metallic.png",
+   "roughness": "Meshy_AI_Blueberry_Muffin_20261103_texture_roughness.png"
+  },
+  "material": "M_CafeMuffin",
+  "size": [
+   0.085,
+   0.0849,
+   0.0813
+  ],
+  "source_tris": 710538,
+  "src": "BlueberryMuffin",
+  "texture": "T_CafeMuffin",
+  "tris": 1800
+ }
+}

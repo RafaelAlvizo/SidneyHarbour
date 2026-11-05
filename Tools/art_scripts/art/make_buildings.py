@@ -881,6 +881,215 @@ def restaurant_house(name, seed, w=8.0, d=14.0, lite=0):
     return o, meta
 
 
+def cafe_house(name, seed, w=12.5, d=17.6, lite=0):
+    """Morning Tide Coffee House (the approved concept, CoffeeShop2.png): a terraced storefront between taller
+    neighbours.  Ground floor: a dark walnut shopfront with two big display windows (set into a 0.6 m bay behind clear
+    glass so the game can light a shallow display of cakes and bread in them: WIN-2) under caramel-and-cream striped
+    awnings, walnut window boxes of greenery and yellow flowers below; a cream stucco portico in the middle with an
+    arched walnut double door (glass panes, brass handles, a gold threshold), wall lanterns and a little canopy on dark
+    brackets.  Above: a dark chocolate shingle mansard with two cream dormers (arched windows, flower boxes, trailing
+    vines) and, between them, the arched cream frontispiece carrying the sign board with a gold coffee cup and sprigs
+    of leaves in its arch.  The lettering itself is mounted by the game (meta 'sign': centre x, z, width, height,
+    'sign_y': its plane) so it can be a crisp texture."""
+    rng = random.Random(seed)
+    H = 4.7                                        # the storefront storey, to the cornice (the mansard starts here)
+    bay = 0.6
+    wall_mat = 'M_Plaster'
+    cream = through(wall_mat, '#F3E4C8')
+    ctrim = through('M_Trim', '#F5E8D0')
+    stone = through('M_Stone', '#D9CCB6')
+    walnut = wood('#5E3A22'); walnut_d = wood('#46291A'); walnut_l = wood('#7A4D2E')
+    roofc = hexc('#4B3529')
+    board = hexc('#3B2418')
+    gold = hexc('#E0AE4C')
+    awn = ('#D4843A', '#FBF1E0')
+    yellow = ['#FFD45E', '#FFE58A', '#FFF3C4', '#FFFFFF']
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    door_w, door_h = 1.9, 2.8                       # arched double door (to the top of the arch)
+    wz0, wz1 = 0.62, 3.0
+    px = 1.75                                       # half width of the portico
+    bays = [(-w / 2 + 0.55, -px), (px, w / 2 - 0.55)]
+    # ---- body behind the bays, the skin round the openings, the plinth
+    kb.rbox((0, -(bay + d) / 2, H / 2), (w, d - bay, H), wall_mat, cream, r=0.08, segs=1)
+    kb.rbox((0, -bay / 2, (wz1 + H) / 2), (w, bay, H - wz1), 'M_Wood', walnut, r=0.04, segs=1)                 # fascia over the windows
+    for (x0, x1) in bays:
+        kb.rbox(((x0 + x1) / 2, -bay / 2, wz0 / 2), (x1 - x0, bay, wz0), 'M_Wood', walnut, r=0.04, segs=1)      # riser
+    for (x0, x1) in [(-w / 2, bays[0][0]), (bays[1][1], w / 2)]:
+        kb.rbox(((x0 + x1) / 2, -bay / 2, wz1 / 2), (x1 - x0, bay, wz1), wall_mat, cream, r=0.04, segs=1)
+    kb.rbox((0, -bay / 2, wz1 / 2), (2 * px, bay, wz1), wall_mat, cream, r=0.04, segs=1)                         # portico wall
+    kb.rbox((0, -d / 2, 0.15), (w + 0.1, d + 0.1, 0.3), 'M_Stone', stone, r=0.04, segs=1)
+    # ---- cream corner pilasters with capitals, the cornice, the walnut fascia band and its moulding
+    for sx in (-1, 1):
+        x = sx * (w / 2 - 0.22)
+        kb.rbox((x, 0.06, H / 2), (0.44, 0.16, H), 'M_Trim', ctrim, r=0.04, segs=1)
+        kb.rbox((x, 0.1, H - 0.38), (0.56, 0.24, 0.16), 'M_Trim', ctrim, r=0.03, segs=1)
+        kb.rbox((x, 0.1, 0.2), (0.56, 0.24, 0.4), 'M_Stone', stone, r=0.03, segs=1)
+    kb.rbox((0, 0.03, wz1 + 0.75), (w - 0.9, 0.1, 0.62), 'M_Wood', walnut_d, r=0.03, segs=1)                    # sign band behind the awnings
+    kb.rbox((0, 0.07, wz1 + 1.1), (w - 0.8, 0.12, 0.08), 'M_Wood', walnut_l, r=0.02, segs=1)
+    kb.rbox((0, 0.14, H - 0.06), (w + 0.2, 0.32, 0.2), 'M_Trim', ctrim, r=0.05, segs=1)                         # cornice
+    kb.rbox((0, 0.06, H - 0.2), (w, 0.14, 0.1), 'M_Trim', shade(ctrim, -0.05), r=0.03, segs=1)
+    if not kb.cheap:
+        for k in range(int((w - 0.6) / 0.42)):                                                                 # dentils
+            kb.fbox((-w / 2 + 0.5 + k * 0.42, 0.1, H - 0.3), (0.16, 0.08, 0.1), 'M_Trim', ctrim)
+    # ---- the display windows: walnut frames, a 3 x 3 grid with a transom, clear glass (the game dresses the bay),
+    # panelled risers, window boxes of greenery and yellow flowers, the striped awnings
+    for (x0, x1) in bays:
+        ww = x1 - x0; cx = (x0 + x1) / 2
+        kb.rbox((cx, 0.08, wz0 - 0.05), (ww + 0.24, 0.26, 0.1), 'M_Wood', walnut_l, r=0.03, segs=1)            # sill
+        kb.rbox((cx, 0.06, wz1 + 0.07), (ww + 0.24, 0.16, 0.16), 'M_Wood', walnut, r=0.03, segs=1)              # head
+        for sx in (x0 - 0.05, x1 + 0.05):
+            kb.rbox((sx, 0.05, (wz0 + wz1) / 2), (0.16, 0.16, wz1 - wz0), 'M_Wood', walnut, r=0.03, segs=1)
+        for k in (1, 2):
+            kb.fbox((x0 + k * ww / 3, 0.035, (wz0 + wz1) / 2), (0.07, 0.07, wz1 - wz0), 'M_Wood', walnut_d)
+        for zz in (wz0 + (wz1 - wz0) * 0.36, wz1 - 0.62):
+            kb.fbox((cx, 0.035, zz), (ww, 0.07, 0.07), 'M_Wood', walnut_d)
+        kb.glass(x0 + 0.04, x1 - 0.04, wz0, wz1, 0.0, 'M_GlassClear')
+        # risers: two raised panels
+        for k in range(2):
+            pxc = x0 + (k + 0.5) * ww / 2
+            kb.rbox((pxc, 0.03, wz0 / 2 + 0.03), (ww / 2 - 0.3, 0.05, wz0 - 0.3), 'M_Wood', walnut_l, r=0.02, segs=1)
+        # the window box on the riser: a walnut trough, puffy greenery, yellow and cream flowers
+        kb.rbox((cx, 0.3, wz0 - 0.24), (ww - 0.2, 0.34, 0.3), 'M_Wood', walnut, r=0.05, segs=1)
+        n = max(3, int(round(ww / 0.55)))
+        g = hexc(rng.choice(LEAF))
+        for k in range(n):
+            bx = x0 + 0.1 + (k + 0.5) * (ww - 0.2) / n
+            kb.blob((bx, 0.32, wz0 - 0.02), 0.25, shade(g, rng.uniform(-0.08, 0.05)), scale=((ww - 0.2) / n / 0.4, 0.72, 0.62))
+        flowers_on(kb, [(x0 + 0.2 + k * (ww - 0.4) / 11 + rng.uniform(-0.03, 0.03), 0.42 + rng.uniform(0, 0.08), wz0 + 0.07 + rng.uniform(0, 0.12)) for k in range(12)],
+                   rng, r=0.06, cols=yellow)
+        # the awning (its scallops clear 2.4 m)
+        awning(kb, cx, ww + 0.5, wz1 + 0.92, 0.12, 1.05, awn)
+    # ---- the portico: cream pilasters, the arched walnut double door with glass, keystone, canopy on brackets
+    r = door_w / 2; zc = door_h - r
+    doorc = wood('#5A3420')
+    for s in (-1, 1):
+        x = s * door_w / 4
+        kb.rbox((x, 0.0, zc / 2 + 0.02), (door_w / 2 - 0.03, 0.08, zc), 'M_Wood', doorc, r=0.02, segs=1)
+        kb.glass(x - door_w * 0.17, x + door_w * 0.17, 1.0, zc - 0.1, 0.05, 'M_LampGlow')       # warm-lit panes (the concept's), aglow at night
+        for zz in (1.0, 1.0 + (zc - 1.1) / 3, 1.0 + 2 * (zc - 1.1) / 3, zc - 0.1):
+            kb.fbox((x, 0.06, zz), (door_w * 0.36, 0.03, 0.05), 'M_Wood', shade(doorc, -0.15))
+        kb.fbox((x, 0.06, (1.0 + zc - 0.1) / 2), (0.04, 0.03, zc - 1.1), 'M_Wood', shade(doorc, -0.15))
+        kb.rbox((x, 0.05, 0.52), (door_w * 0.36, 0.03, 0.62), 'M_Wood', shade(doorc, 0.08), r=0.02, segs=1)
+        kb.rod((s * 0.11, 0.11, 0.95), (s * 0.11, 0.11, 1.55), 0.024, 'M_Metal', gold, n=6)                       # brass pulls
+        for zz in (0.97, 1.53):
+            kb.fbox((s * 0.11, 0.08, zz), (0.04, 0.06, 0.04), 'M_Metal', gold)
+    kb.rcyl((0, -0.02, zc), r, 0.08, 'M_Wood', doorc, n=18, axis='y')
+    kb.glass_poly([(x * r * 0.84, zc + y * r * 0.84) for x, y in [(math.cos(a), math.sin(a)) for a in [math.pi * k / 10 for k in range(11)]]], 0.04, 'M_LampGlow')
+    for k in range(1, 4):
+        a = math.pi * k / 4
+        kb.rod((0, 0.06, zc), (math.cos(a) * r * 0.84, 0.06, zc + math.sin(a) * r * 0.84), 0.016, 'M_Wood', shade(doorc, -0.15), n=4)
+    kb.fbox((0, 0.06, zc), (door_w, 0.04, 0.05), 'M_Wood', shade(doorc, -0.15))
+    t = 0.22
+    for s in (-1, 1):
+        kb.rbox((s * (r + t / 2), 0.04, zc / 2), (t, 0.18, zc), 'M_Trim', ctrim, r=0.03, segs=1)
+    segs = 9
+    for k in range(segs):
+        a0 = math.pi * k / segs; a1 = math.pi * (k + 1) / segs
+        q = [(math.cos(a0) * r, -0.05, zc + math.sin(a0) * r), (math.cos(a1) * r, -0.05, zc + math.sin(a1) * r),
+             (math.cos(a1) * (r + t), -0.05, zc + math.sin(a1) * (r + t)), (math.cos(a0) * (r + t), -0.05, zc + math.sin(a0) * (r + t))]
+        kb.prism(q, (0, 0.18, 0), 'M_Trim', ctrim)
+    kb.rbox((0, 0.1, zc + r + t / 2), (0.28, 0.2, 0.34), 'M_Trim', shade(ctrim, -0.04), r=0.03, segs=1)        # keystone
+    kb.rbox((0, 0.3, 0.05), (door_w + 0.8, 0.6, 0.1), 'M_Stone', stone, r=0.03, segs=1)                         # step
+    kb.rbox((0, 0.08, 0.105), (door_w + 0.1, 0.12, 0.012), 'M_Metal', gold, r=0.004, segs=1)                    # gold threshold
+    for s in (-1, 1):                                                                                           # portico pilasters
+        kb.rbox((s * (px - 0.2), 0.08, wz1 / 2 + 0.3), (0.4, 0.18, wz1 + 0.6), 'M_Trim', ctrim, r=0.04, segs=1)
+        kb.rbox((s * (px - 0.2), 0.12, wz1 + 0.62), (0.52, 0.26, 0.14), 'M_Trim', ctrim, r=0.03, segs=1)
+    # the canopy over the door: a cream ledge on two dark brackets, a little lamp under it
+    cz = door_h + 0.42
+    kb.rbox((0, 0.32, cz), (2.9, 0.64, 0.16), 'M_Trim', ctrim, r=0.05, segs=1)
+    kb.rbox((0, 0.3, cz + 0.12), (3.0, 0.7, 0.08), 'M_Trim', shade(ctrim, -0.04), r=0.03, segs=1)
+    for s in (-1, 1):
+        kb.prism([(s * 1.1, 0.02, cz - 0.08), (s * 1.1, 0.55, cz - 0.08), (s * 1.1, 0.02, cz - 0.62)], (s * 0.14, 0, 0), 'M_Wood', walnut_d)
+    kb.rcyl((0, 0.36, cz - 0.12), 0.09, 0.05, 'M_Metal', gold, n=10)
+    kb.sphere((0, 0.36, cz - 0.15), 0.06, 'M_LampGlow', hexc(GLOW), subdiv=1)
+    # wall lanterns on the portico, either side of the door
+    for s in (-1, 1):
+        lantern(kb, s * (px - 0.2), 2.3, 0.17)
+    # ---- the mansard: dark chocolate shingles, a flat top; two cream dormers with arched windows and flower boxes
+    pitch = 1.25
+    zr = hip_roof(kb, 0, -d / 2, w, d, H, pitch, roofc, rng, rot=0.0, oe=0.3, trunc=2.6, top_col=hexc('#D9D0C2'))
+    for s in (-1, 1):
+        x = s * 3.95
+        dormer(kb, x, 0.0, H, pitch, 1.75, 1.7, cream, roofc, walnut, rng, fmat='M_Wood', box=walnut, arch=True, set_back=0.5)
+        # yellow flowers and trailing vines over the dormer's window box (the concept's)
+        zs = H + 0.5 * pitch
+        flowers_on(kb, [(x - 0.65 + k * 0.13 + rng.uniform(-0.02, 0.02), -0.5 + 0.45 + rng.uniform(0, 0.06), zs + 0.3 + rng.uniform(0, 0.1)) for k in range(11)],
+                   rng, r=0.06, cols=yellow)
+        g = hexc(rng.choice(LEAF))
+        for j in range(6 if not kb.cheap else 3):
+            vx = x - 0.7 + j * 0.28
+            for q in range(rng.randint(1, 3)):
+                kb.blob((vx + rng.uniform(-0.05, 0.05), -0.5 + 0.42, zs + 0.05 - q * 0.2), 0.11 * rng.uniform(0.8, 1.15), shade(g, rng.uniform(-0.1, 0.06)), scale=(1, 0.6, 1.15))
+            if rng.random() < 0.6:
+                kb.sphere((vx, -0.5 + 0.5, zs - 0.1 - rng.uniform(0, 0.3)), 0.045, 'M_LeafBlob', hexc(rng.choice(yellow)), subdiv=0)
+    # ---- the frontispiece: an arched cream frame standing in the roof, the dark sign board with a gold rim,
+    # and a gold coffee cup with steam and two sprigs of leaves in the arch
+    fw, fz0, fz1, frz = 2.4, 3.95, 6.55, 1.0                     # half width, bottom, top of the straight sides, arch rise
+    fb = -3.0                                                    # how far back it runs into the roof
+    fy = 0.5                                                     # its face: proud of the cornice and the eave
+    arch = lambda hw_, z_, rz_, n=16: [(math.cos(math.pi * k / n) * hw_, z_ + math.sin(math.pi * k / n) * rz_) for k in range(n + 1)]
+    outline = [(-fw, fz0), (fw, fz0)] + arch(fw, fz1, frz)[0:] + [(-fw, fz0)]
+    pts = [(fw, fz0)] + arch(fw, fz1, frz) + [(-fw, fz0)]
+    kb.prism([(x, fy, z) for x, z in pts], (0, fb - fy, 0), wall_mat, cream)
+    # a moulded rim round the arch and down the sides
+    for k in range(16):
+        a0 = math.pi * k / 16; a1 = math.pi * (k + 1) / 16
+        ri, ro = 1.0, 1.0
+        q = [(math.cos(a0) * (fw - 0.02), fy, fz1 + math.sin(a0) * (frz - 0.02)), (math.cos(a1) * (fw - 0.02), fy, fz1 + math.sin(a1) * (frz - 0.02)),
+             (math.cos(a1) * (fw + 0.16), fy, fz1 + math.sin(a1) * (frz + 0.16)), (math.cos(a0) * (fw + 0.16), fy, fz1 + math.sin(a0) * (frz + 0.16))]
+        kb.prism(q, (0, 0.14, 0), 'M_Trim', ctrim)
+    for s in (-1, 1):
+        kb.rbox((s * (fw + 0.07), fy + 0.04, (fz0 + fz1) / 2), (0.2, 0.16, fz1 - fz0), 'M_Trim', ctrim, r=0.03, segs=1)
+        kb.rbox((s * (fw + 0.07), fy + 0.07, fz1), (0.3, 0.2, 0.14), 'M_Trim', ctrim, r=0.03, segs=1)
+    kb.rbox((0, fy + 0.05, fz0 - 0.02), (2 * fw + 0.5, 0.2, 0.14), 'M_Trim', ctrim, r=0.03, segs=1)
+    bw, bz0, bz1, brz = 2.02, 4.12, 6.35, 0.78
+    sy = fy + 0.08
+    bpts = [(bw, bz0)] + arch(bw, bz1, brz) + [(-bw, bz0)]
+    kb.prism([(x, sy - 0.07, z) for x, z in bpts], (0, 0.07, 0), 'M_Paint', board)
+    rim = [(-bw, bz0), (bw, bz0)] + arch(bw, bz1, brz) + [(-bw, bz0)]
+    rim = [(bw, bz0)] + arch(bw, bz1, brz) + [(-bw, bz0), (bw, bz0)]
+    for (a, b) in zip(rim[:-1], rim[1:]):
+        kb.rod((a[0] * 0.965, sy + 0.012, (a[1] - (bz0 + bz1) / 2) * 0.97 + (bz0 + bz1) / 2), (b[0] * 0.965, sy + 0.012, (b[1] - (bz0 + bz1) / 2) * 0.97 + (bz0 + bz1) / 2), 0.022, 'M_Metal', gold, n=5)
+    # the cup: saucer, a tapered cup, a ring handle, three curls of steam
+    ez = bz1 + 0.06; ey = sy + 0.02
+    kb.rcyl((0, ey + 0.1, ez), 0.36, 0.035, 'M_Metal', gold, n=20)
+    kb.rcyl((0, ey + 0.1, ez + 0.035), 0.17, 0.27, 'M_Metal', gold, n=18, r2=0.23)
+    kb.rcyl((0, ey + 0.1, ez + 0.3), 0.215, 0.02, 'M_Paint', hexc('#5A3420'), n=18)
+    hcx, hcz = 0.27, ez + 0.19
+    for k in range(10):
+        a0 = -math.pi / 2 + math.pi * k / 9; a1 = -math.pi / 2 + math.pi * (k + 1) / 9
+        if k == 9: break
+        kb.rod((hcx + math.cos(a0) * 0.08, ey + 0.1, hcz + math.sin(a0) * 0.08), (hcx + math.cos(a1) * 0.08, ey + 0.1, hcz + math.sin(a1) * 0.08), 0.022, 'M_Metal', gold, n=5)
+    for j, sx in enumerate((-0.09, 0.0, 0.09)):
+        prev = None
+        for k in range(7):
+            p = (sx + math.sin(k * 1.1 + j) * 0.045, ey + 0.1, ez + 0.4 + k * 0.05)
+            if prev: kb.rod(prev, p, 0.016, 'M_Metal', gold, n=4)
+            prev = p
+    # sprigs of leaves either side of the cup
+    for s in (-1, 1):
+        stem = [(s * (0.44 + 0.11 * k), ey + 0.04, ez + 0.06 + 0.06 * k - 0.008 * k * k) for k in range(6)]
+        for (a, b) in zip(stem[:-1], stem[1:]):
+            kb.rod(a, b, 0.012, 'M_Metal', gold, n=4)
+        for k, p in enumerate(stem[1:]):
+            for side in (-1, 1):
+                with kb.at(T(p[0], p[1], p[2] + side * 0.05) @ Matrix.Rotation(s * side * 0.5, 4, 'Y')):
+                    kb.sphere((0, 0, 0), 0.075, 'M_Metal', gold, subdiv=1, scale=(1.0, 0.3, 0.55))
+    # ---- side walls (party walls) are plain; the back: a few windows and a back door
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        for x in (-3.6, 0.0, 3.6):
+            window(kb, x, 1.2, 1.1, 1.6, ctrim, mull=(2, 2), rng=rng, simple=True)
+        shop_door(kb, 4.9, 0.0, 0.0, wood('#6B4630'), ctrim, w=1.0, h=2.2)
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(zr + 0.4, 2), eave=round(H, 2), porch=0.0, awning=1.05, kind='venue',
+                floors=2, tris=kb_tris(o), doors=[[0.0, 0.07]],
+                bays=[[round(x0, 3), round(x1, 3)] for x0, x1 in bays], bay_depth=bay, bay_z=[wz0, wz1],
+                sign=[0.0, round((bz0 + bz1) / 2, 3), 3.84, 2.1], sign_y=round(sy + 0.004, 3), venue=True)
+    return o, meta
+
+
 SHOPROWS = [  # (w, d, floors, style)
     (6.0, 12.0, 3, 'front'), (7.5, 12.0, 2, 'hip'), (9.0, 13.0, 3, 'mansard'), (10.5, 12.0, 2, 'cross'),
     (12.0, 14.0, 3, 'side'), (14.0, 14.0, 2, 'cross'),
@@ -1251,6 +1460,7 @@ def jobs():
         J.append(('cozy_apartment_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, c=c: apartment(n, 9000 + i * 7, w, d, fl, corner=c)))
     J.append(('cozy_arcade_0', lambda n, lite=0: arcade_house(n, 1104, lite=lite)))     # Harbor Arcade (First Street)
     J.append(('cozy_restaurant_0', lambda n, lite=0: restaurant_house(n, 1206, lite=lite)))   # Restaurant & Bar (Beacon Avenue)
+    J.append(('cozy_cafe_0', lambda n, lite=0: cafe_house(n, 1311, lite=lite)))               # Morning Tide Coffee House (Beacon Avenue)
     return J
 
 

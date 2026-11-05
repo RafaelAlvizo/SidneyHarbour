@@ -29,6 +29,7 @@ namespace SidneyHarbor.EditorTools
         class Lot
         {
             public Vector3 c, s; public float yaw; public string want; public float frontPad; public bool skip;
+            public bool venue;           // a named venue's lot: its old building is cut out, the venue's own producer builds there
             public Rect box;             // world x/z bounds of the cut area (quick reject)
             public void Bound()
             {
@@ -113,8 +114,9 @@ namespace SidneyHarbor.EditorTools
             var metas = LoadMeta();
             if (metas.Count == 0) return;
             var layout = SidneyTownBuilder.Layout;
-            // shop interiors (kept): their rooms must never be cut
-            var shops = layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("inside") && p.Has("size"))
+            // shop interiors (kept): their rooms must never be cut.  A shop the data hands to a named venue ("venue": its kit,
+            // Morning Tide Coffee House in place of Beacon Bakery) is not kept: its old building is cut out like a lot's
+            var shops = layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("inside") && p.Has("size") && !p.Has("venue"))
                 .Select(p => { var sz = p.L("size"); return (c: p.V3("inside"), w: (float)(double)sz[0] + 0.7f, d: (float)(double)sz[1] + 0.7f, yaw: p.F("yaw")); }).ToList();
             bool InShop(Vector3 p) => shops.Any(s => { var l = Quaternion.Euler(0, -s.yaw, 0) * (p - s.c); return Mathf.Abs(l.x) < s.w / 2 && Mathf.Abs(l.z) < s.d / 2; });
             // which old buildings to replace, and which stay
@@ -134,6 +136,7 @@ namespace SidneyHarbor.EditorTools
                 if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front });
                 else if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
             }
+            lots.AddRange(VenueLots(layout));
             // the cut area of a lot: its footprint plus 0.6 m at the sides and back and the front pad (porch, steps)
             bool InLot(Lot l, Vector3 p, float side = 0.6f)
             {
@@ -151,7 +154,7 @@ namespace SidneyHarbor.EditorTools
                 changed = false;
                 foreach (var l in lots)
                 {
-                    if (l.skip) continue;
+                    if (l.skip || l.venue) continue;
                     var lotBox = Obb.Of(new Box { c = l.c, s = l.s, yaw = l.yaw });
                     float worst = 0; Vector3 into = default;
                     foreach (var k in kept)
@@ -249,7 +252,7 @@ namespace SidneyHarbor.EditorTools
             // ---- place the new kit: best fit per footprint, never the same design twice in a row
             var recent = new Queue<string>(); int placed = 0, squeezed = 0;
             var rng = new System.Random(717);
-            foreach (var l in lots.OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
+            foreach (var l in lots.Where(l => !l.venue).OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
             {
                 var pool = metas.Where(m => l.want == "house" ? m.kind == "house" || m.kind == "cottage" : l.want == "apartment" ? m.kind == "apartment" : m.kind == "shoprow" || m.kind == "shop").ToList();
                 if (pool.Count == 0) pool = metas.Where(m => m.kind != "far").ToList();
@@ -308,6 +311,63 @@ namespace SidneyHarbor.EditorTools
                 + ", colliders removed " + colRemoved + "); " + squeezed + " sized down so their eaves stay clear of their neighbours");
             Physics.SyncTransforms();
             Separate(townRoot.parent ? townRoot.parent : townRoot, kept);
+        }
+
+        /// <summary>The lots of the shops the layout hands to a named venue (a shop POI with "venue": its kit id): the old
+        /// building's shell (the POI's footprint plus its walls, 0.55 m each side) and its awning and fascia in front.</summary>
+        static List<Lot> VenueLots(Dictionary<string, object> layout) =>
+            layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("venue") && p.Has("inside") && p.Has("size")).Select(p =>
+            {
+                var sz = p.L("size");
+                return new Lot { c = p.V3("inside"), s = new Vector3((float)(double)sz[0] + 1.1f, 20f, (float)(double)sz[1] + 1.1f), yaw = p.F("yaw") + 180f, want = "venue", frontPad = 1.6f, venue = true };
+            }).ToList();
+
+        /// <summary>The same cut on the saved scene (no rebuild): every triangle of the merged old buildings (and the clear
+        /// storefront glass split from them) that lies in a venue lot goes.  Idempotent: once the lot is empty nothing
+        /// changes.  Meshes go to Generated/Venues.</summary>
+        public static int CutVenueLots(Transform townRoot)
+        {
+            var lots = VenueLots(SidneyTownBuilder.Layout); if (lots.Count == 0) return 0;
+            foreach (var l in lots) l.Bound();
+            bool In(Lot l, Vector3 p)
+            {
+                var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
+                return Mathf.Abs(q.x) < l.s.x / 2 + 0.05f && q.z > -l.s.z / 2 - 0.05f && q.z < l.s.z / 2 + l.frontPad;
+            }
+            const string dir = "Assets/Sidney/Town/Generated/Venues";
+            Directory.CreateDirectory(dir);
+            int cut = 0;
+            foreach (var mf in townRoot.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name.StartsWith("Buildings_") || m.name == "Clear storefront glazing"))
+            {
+                var src = mf.sharedMesh; if (!src || !src.isReadable) continue;
+                var w = mf.transform.localToWorldMatrix; var v = src.vertices;
+                Mesh dst = null; int before = cut;
+                for (int sm = 0; sm < src.subMeshCount; sm++)
+                {
+                    var tri = src.GetTriangles(sm); var keep = new List<int>(tri.Length);
+                    for (int t = 0; t < tri.Length; t += 3)
+                    {
+                        var a = w.MultiplyPoint3x4(v[tri[t]]); var b = w.MultiplyPoint3x4(v[tri[t + 1]]); var c = w.MultiplyPoint3x4(v[tri[t + 2]]);
+                        if (lots.Any(l => In(l, a) && In(l, b) && In(l, c))) { cut++; continue; }
+                        keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                    }
+                    if (keep.Count == tri.Length) continue;
+                    if (!dst) dst = UnityEngine.Object.Instantiate(src);
+                    dst.SetTriangles(keep, sm);
+                }
+                if (!dst) continue;
+                string owner = mf.name == "Clear storefront glazing" && mf.transform.parent ? mf.transform.parent.name + "_glazing" : mf.name;
+                string path = dir + "/" + owner + "_venues.asset";
+                dst.name = owner + "_venues"; dst.RecalculateBounds();
+                var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (existing) { EditorUtility.CopySerialized(dst, existing); existing.name = owner + "_venues"; UnityEngine.Object.DestroyImmediate(dst); dst = existing; }
+                else AssetDatabase.CreateAsset(dst, path);
+                EditorUtility.SetDirty(dst);
+                mf.sharedMesh = dst;
+                var mc = mf.GetComponent<MeshCollider>(); if (mc) mc.sharedMesh = dst;
+                Log.Add("venue lots: cut " + (cut - before) + " triangles from " + mf.name + " (" + path + ")");
+            }
+            return cut;
         }
 
         // ------------------------------------------------------------ neighbours never interpenetrate

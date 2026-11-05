@@ -467,7 +467,7 @@ namespace SidneyHarbor.Game
             G("thread", "Spool of thread", "Notions", 6, "Strong cotton thread. One quilt needs one spool.", new Color(0.9f, 0.85f, 0.75f));
             G("batting", "Wool batting", "Notions", 14, "The warm middle layer of a quilt.", new Color(0.96f, 0.95f, 0.9f));
             // food & drink
-            G("coffee", "Cup of coffee", "Food", 5, "From Beacon Bakery. Smells wonderful.", new Color(0.45f, 0.3f, 0.2f));
+            G("coffee", "Cup of coffee", "Food", 5, "From Morning Tide. Smells wonderful.", new Color(0.45f, 0.3f, 0.2f));
             G("scone", "Blueberry scone", "Food", 4, "Rosa's famous scones.", new Color(0.85f, 0.68f, 0.45f));
             G("bread", "Sourdough loaf", "Food", 7, "Crusty, still warm.", new Color(0.8f, 0.6f, 0.35f));
             G("picnic", "Picnic basket", "Food", 0, "Sandwiches, scones and lemonade for a sunny afternoon.", new Color(0.75f, 0.6f, 0.4f), 30);

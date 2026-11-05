@@ -1,0 +1,521 @@
+{
+ "cafe_aframe": {
+  "materials": [
+   "M_Wood",
+   "M_CafeChalk",
+   "M_CafeAFrame"
+  ],
+  "min": [
+   -0.335,
+   -0.269,
+   0.027
+  ],
+  "size": [
+   0.67,
+   0.538,
+   1.101
+  ],
+  "tilt": 0.2,
+  "tris": 378
+ },
+ "cafe_armchair": {
+  "materials": [
+   "M_Wood",
+   "M_Upholstery"
+  ],
+  "min": [
+   -0.355,
+   -0.345,
+   0.0
+  ],
+  "seat_top": 0.47,
+  "sit": [
+   [
+    0,
+    0.05
+   ]
+  ],
+  "size": [
+   0.71,
+   0.645,
+   0.96
+  ],
+  "tris": 2000
+ },
+ "cafe_bistro_chair": {
+  "materials": [
+   "M_Wood",
+   "M_Wicker",
+   "M_Upholstery"
+  ],
+  "min": [
+   -0.22,
+   -0.21,
+   -0.001
+  ],
+  "seat_top": 0.49,
+  "sit": [
+   [
+    0,
+    0.02
+   ]
+  ],
+  "size": [
+   0.44,
+   0.421,
+   0.915
+  ],
+  "tris": 964
+ },
+ "cafe_bistro_table": {
+  "materials": [
+   "M_PaintedMetal",
+   "M_Stone",
+   "M_Metal"
+  ],
+  "min": [
+   -0.34,
+   -0.34,
+   -0.015
+  ],
+  "size": [
+   0.68,
+   0.68,
+   0.75
+  ],
+  "top": 0.735,
+  "tris": 312
+ },
+ "cafe_chair": {
+  "materials": [
+   "M_Wood",
+   "M_Upholstery"
+  ],
+  "min": [
+   -0.215,
+   -0.215,
+   -0.002
+  ],
+  "seat_top": 0.5,
+  "sit": [
+   [
+    0,
+    0.02
+   ]
+  ],
+  "size": [
+   0.43,
+   0.43,
+   0.878
+  ],
+  "tris": 1316
+ },
+ "cafe_cloche": {
+  "materials": [
+   "M_GlassClear"
+  ],
+  "min": [
+   -0.14,
+   -0.14,
+   -0.0
+  ],
+  "size": [
+   0.28,
+   0.28,
+   0.185
+  ],
+  "tris": 276
+ },
+ "cafe_coffee_table": {
+  "materials": [
+   "M_Wood"
+  ],
+  "min": [
+   -0.43,
+   -0.43,
+   -0.002
+  ],
+  "size": [
+   0.86,
+   0.86,
+   0.452
+  ],
+  "top": 0.45,
+  "tris": 316
+ },
+ "cafe_counter": {
+  "D": 0.7,
+  "L": 4.0,
+  "materials": [
+   "M_Wood",
+   "M_Ceramic",
+   "M_GlassClear",
+   "M_Paint",
+   "M_Metal",
+   "M_CafeGlow"
+  ],
+  "min": [
+   -2.04,
+   -0.39,
+   0.0
+  ],
+  "register": [
+   -1.62,
+   -0.05
+  ],
+  "size": [
+   4.08,
+   0.82,
+   1.37
+  ],
+  "top": 1.05,
+  "tris": 3620
+ },
+ "cafe_frame": {
+  "h": 0.75,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_Paint",
+   "M_CafePainting"
+  ],
+  "min": [
+   -0.36,
+   0.0,
+   -0.46
+  ],
+  "size": [
+   0.72,
+   0.05,
+   0.92
+  ],
+  "tris": 366,
+  "w": 0.5499999999999999,
+  "y": 0.036
+ },
+ "cafe_menu_board": {
+  "h": 1.2,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_CafeChalk",
+   "M_CafeMenu"
+  ],
+  "min": [
+   -1.42,
+   -0.06,
+   -0.72
+  ],
+  "size": [
+   2.84,
+   0.32,
+   1.919
+  ],
+  "tris": 590,
+  "w": 2.6,
+  "y": 0.07
+ },
+ "cafe_pastry_case": {
+  "D": 0.76,
+  "L": 2.8,
+  "floor": 0.9650000000000001,
+  "materials": [
+   "M_Wood",
+   "M_Paint",
+   "M_GlassClear",
+   "M_Metal",
+   "M_CafeGlow",
+   "M_Ceramic"
+  ],
+  "min": [
+   -1.43,
+   -0.4,
+   0.0
+  ],
+  "shelf": [
+   1.178,
+   -0.12
+  ],
+  "size": [
+   2.86,
+   0.84,
+   1.46
+  ],
+  "top": 1.42,
+  "tris": 7854
+ },
+ "cafe_pendant": {
+  "drop": 1.06,
+  "materials": [
+   "M_Metal",
+   "M_PaintedMetal",
+   "M_CafeGlow"
+  ],
+  "min": [
+   -0.275,
+   -0.275,
+   -1.07
+  ],
+  "size": [
+   0.55,
+   0.55,
+   1.07
+  ],
+  "tris": 516
+ },
+ "cafe_plant_small": {
+  "materials": [
+   "M_Ceramic",
+   "M_Paint",
+   "M_Wood",
+   "M_LeafBlob"
+  ],
+  "min": [
+   -0.141,
+   -0.182,
+   0.0
+  ],
+  "size": [
+   0.309,
+   0.336,
+   0.385
+  ],
+  "tris": 1108
+ },
+ "cafe_plant_tall": {
+  "materials": [
+   "M_Ceramic",
+   "M_Paint",
+   "M_Wood",
+   "M_LeafBlob"
+  ],
+  "min": [
+   -0.356,
+   -0.405,
+   0.0
+  ],
+  "size": [
+   0.758,
+   0.804,
+   1.409
+  ],
+  "tris": 2240
+ },
+ "cafe_planter": {
+  "materials": [
+   "M_Paint"
+  ],
+  "min": [
+   -0.43,
+   -0.43,
+   0.0
+  ],
+  "rim": 0.56,
+  "size": [
+   0.86,
+   0.86,
+   0.56
+  ],
+  "tris": 352
+ },
+ "cafe_room": {
+  "bays": [
+   [
+    -5.6,
+    -1.85
+   ],
+   [
+    1.85,
+    5.6
+   ]
+  ],
+  "door": 1.0,
+  "door_h": 2.8,
+  "downlights": [
+   [
+    -4.425,
+    -3.267
+   ],
+   [
+    -4.425,
+    0.0
+   ],
+   [
+    -4.425,
+    3.267
+   ],
+   [
+    -1.475,
+    -3.267
+   ],
+   [
+    -1.475,
+    0.0
+   ],
+   [
+    -1.475,
+    3.267
+   ],
+   [
+    1.475,
+    -3.267
+   ],
+   [
+    1.475,
+    0.0
+   ],
+   [
+    1.475,
+    3.267
+   ],
+   [
+    4.425,
+    -3.267
+   ],
+   [
+    4.425,
+    0.0
+   ],
+   [
+    4.425,
+    3.267
+   ]
+  ],
+  "h": 3.9,
+  "hd": 4.9,
+  "hw": 5.9,
+  "materials": [
+   "M_Wood",
+   "M_Plaster",
+   "M_Trim",
+   "M_Metal",
+   "M_CafeGlow"
+  ],
+  "min": [
+   -6.04,
+   -5.04,
+   -0.09
+  ],
+  "panel": [
+   -3.9,
+   3.45
+  ],
+  "size": [
+   12.08,
+   10.08,
+   4.11
+  ],
+  "tris": 9108,
+  "wz": [
+   0.62,
+   3.0
+  ]
+ },
+ "cafe_sconce": {
+  "light": [
+   0,
+   0.17,
+   0.17
+  ],
+  "materials": [
+   "M_Metal",
+   "M_CafeGlow"
+  ],
+  "min": [
+   -0.07,
+   -0.0,
+   -0.07
+  ],
+  "size": [
+   0.14,
+   0.29,
+   0.41
+  ],
+  "tris": 240
+ },
+ "cafe_sofa": {
+  "materials": [
+   "M_Wood",
+   "M_Upholstery",
+   "M_Rug"
+  ],
+  "min": [
+   -1.077,
+   -0.42,
+   0.0
+  ],
+  "seat_top": 0.48,
+  "sit": [
+   [
+    -0.45,
+    0.08
+   ],
+   [
+    0.4,
+    0.08
+   ]
+  ],
+  "size": [
+   2.177,
+   0.83,
+   0.92
+  ],
+  "tris": 2336
+ },
+ "cafe_table_round": {
+  "materials": [
+   "M_PaintedMetal",
+   "M_Wood"
+  ],
+  "min": [
+   -0.41,
+   -0.41,
+   -0.01
+  ],
+  "size": [
+   0.82,
+   0.82,
+   0.755
+  ],
+  "top": 0.745,
+  "tris": 484
+ },
+ "cafe_table_square": {
+  "materials": [
+   "M_PaintedMetal",
+   "M_Wood"
+  ],
+  "min": [
+   -0.37,
+   -0.37,
+   0.0
+  ],
+  "size": [
+   0.74,
+   0.74,
+   0.745
+  ],
+  "top": 0.745,
+  "tris": 232
+ },
+ "cafe_wall_shelf": {
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_GlassClear",
+   "M_Paint",
+   "M_Ceramic"
+  ],
+  "min": [
+   -0.75,
+   0.0,
+   -0.2
+  ],
+  "size": [
+   1.5,
+   0.26,
+   0.445
+  ],
+  "tris": 1160
+ }
+}
