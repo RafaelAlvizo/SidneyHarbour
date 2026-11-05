@@ -62,7 +62,9 @@ namespace SidneyHarbor.Game
             cruise = 7.2f + (float)rng.NextDouble() * 2.2f;
             foreach (var r in GetComponentsInChildren<Transform>(true)) r.gameObject.layer = 2;
             var bounds = SidVehiclePlacement.Measure(transform);
-            var bc = body = GetComponent<BoxCollider>() ?? gameObject.AddComponent<BoxCollider>();
+            // TryGetComponent: in the editor GetComponent returns a fake-null object, so '??' never added the collider there
+            if (!TryGetComponent<BoxCollider>(out var bc)) bc = gameObject.AddComponent<BoxCollider>();
+            body = bc;
             bc.center = bounds.center; bc.size = bounds.size;
             footprint = bounds;
             SidVehiclePlacement.Register(transform, footprint);

@@ -1,0 +1,1043 @@
+{
+    "schema": "sidney-town-proposal",
+    "schemaVersion": 1,
+    "name": "selftest-outdated",
+    "notes": "Self test: move one plot, turn a shop, remove a tree and a hedge, reserve an arcade.",
+    "tool": "Sidney Harbour Town Planner (dev.cmd)",
+    "createdUtc": "2026-11-04T21:23:41.2518000Z",
+    "savedUtc": "2026-11-04T21:23:45.4508122Z",
+    "baseline": {
+        "mapId": "sidney-harbour",
+        "scene": "Assets/Sidney/Scenes/Sidney.unity",
+        "townState": "settled:P1",
+        "townPhase": "none: the project has no town phase or development-stage system",
+        "dataHash": "dd9c6ece02929240",
+        "sceneHash": "503c2d71956031f0",
+        "objectCount": 3162,
+        "dataFiles": [
+            {
+                "file": "Assets/Sidney/Resources/sidney_layout.json",
+                "hash": "8b1356ac40d9bc42",
+                "bytes": 261101
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_cozy.json",
+                "hash": "00e7b860ecb5494c",
+                "bytes": 69484
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_plots.json",
+                "hash": "dbaaf69a12b894ca",
+                "bytes": 6021
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_buildings_meta.json",
+                "hash": "01c7ded3d9823b11",
+                "bytes": 11048
+            }
+        ],
+        "unityVersion": "6000.6.4f1",
+        "gameVersion": "0.3.0",
+        "capturedUtc": "2026-11-04T21:23:45.4508122Z"
+    },
+    "conventions": {
+        "units": "metres",
+        "axes": "Unity world space: +x east (right on the town map), +y up, +z north (up on the map); left-handed",
+        "position": "world position of the object's pivot (kit buildings: centre of the front wall at ground level; props: their base)",
+        "yaw": "degrees about +y, clockwise seen from above; 0 faces +z, 90 faces +x, normalised to [0, 360)",
+        "height": "y is reported for context; the planner only moves objects horizontally",
+        "caveat": "shop POIs in sidney_layout.json use the opposite yaw convention (TOWN_RULES §7); kit buildings face +z out of the front door"
+    },
+    "summary": {
+        "moved": 9,
+        "rotated": 8,
+        "removed": 1,
+        "groupsChanged": 2,
+        "reservedAreas": 1,
+        "unresolved": 1,
+        "protectedTouched": 0,
+        "text": "Proposal: remove 1 object (1 trees), move 9, rotate 8, change 2 assets (Rose reading chair, cozy_house_1), reserve 1 area ('Future arcade' 14 x 10 m). 1 change(s) are unresolved against the current town."
+    },
+    "changes": [
+        {
+            "id": "cozy.building/cozy_shop_4@-365.65,71.40",
+            "name": "cozy_shop_4 (cozy building)",
+            "category": "Buildings",
+            "prefab": "cozy_shop_4",
+            "groupId": "",
+            "sourceKind": "cozy.building",
+            "sourceFile": "Assets/Sidney/Resources/sidney_cozy.json",
+            "sourceRef": "buildings[0]",
+            "sourceIndex": 0,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -365.6499938964844,
+                "y": 0.18000000715255737,
+                "z": 71.4000015258789,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -363.1499938964844,
+                "y": 0.18000000715255737,
+                "z": 70.1500015258789,
+                "yaw": 180.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -365.6499938964844,
+                "y": 0.0,
+                "z": 71.4000015258789,
+                "yaw": 0.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 2.5,
+            "dz": -1.25,
+            "dyaw": 180.0,
+            "protectedNote": "",
+            "sceneNote": "",
+            "note": "Turn the shop to face the park (self test note)."
+        },
+        {
+            "id": "housing.fence/P1",
+            "name": "White garden fence P1",
+            "category": "Fences & hedges",
+            "prefab": "white_garden_fence",
+            "groupId": "plot/P1",
+            "sourceKind": "housing.fence",
+            "sourceFile": "Assets/Sidney/Resources/sidney_plots.json (+ SidneyHousing.WhiteFence)",
+            "sourceRef": "plots[id=P1]",
+            "sourceIndex": -1,
+            "matchDistance": -1.0,
+            "original": {
+                "x": -150.89999389648438,
+                "y": 0.15000000596046448,
+                "z": -116.0,
+                "yaw": 270.0
+            },
+            "proposed": {
+                "x": -150.89999389648438,
+                "y": 0.15000000596046448,
+                "z": -115.0,
+                "yaw": 270.0
+            },
+            "hasSourcePose": false,
+            "sourcePose": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "yaw": 0.0
+            },
+            "removed": false,
+            "ops": [
+                "move"
+            ],
+            "dx": 0.0,
+            "dz": 1.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "Generated from the plot frame by SidneyHousing.WhiteFence (no back run today: TOWN_RULES B1). Move or remove the plot, not the fence.",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/flowerbed_long@-75.45,93.12",
+            "name": "flowerbed_long",
+            "category": "Plants",
+            "prefab": "flowerbed_long",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[689]",
+            "sourceIndex": 689,
+            "matchDistance": 1.4789999723434448,
+            "original": {
+                "x": -74.16000366210938,
+                "y": 0.15000000596046448,
+                "z": 93.83499908447266,
+                "yaw": 180.0
+            },
+            "proposed": {
+                "x": -72.5989990234375,
+                "y": 0.15000000596046448,
+                "z": 86.76000213623047,
+                "yaw": 270.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -75.4540023803711,
+                "y": 0.15000000596046448,
+                "z": 93.11799621582031,
+                "yaw": 180.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 1.562000036239624,
+            "dz": -7.074999809265137,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "The scene object stands 1.48 m from its data position: a post-build pass moved it (TOWN_RULES §4).",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/flowerbed_long@-81.38,93.12",
+            "name": "flowerbed_long",
+            "category": "Plants",
+            "prefab": "flowerbed_long",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[691]",
+            "sourceIndex": 691,
+            "matchDistance": 1.3300000429153442,
+            "original": {
+                "x": -82.48400115966797,
+                "y": 0.15000000596046448,
+                "z": 93.85900115966797,
+                "yaw": 180.0
+            },
+            "proposed": {
+                "x": -72.57499694824219,
+                "y": 0.15000000596046448,
+                "z": 95.08399963378906,
+                "yaw": 270.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -81.37999725341797,
+                "y": 0.15000000596046448,
+                "z": 93.11799621582031,
+                "yaw": 180.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 9.909000396728516,
+            "dz": 1.225000023841858,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "The scene object stands 1.33 m from its data position: a post-build pass moved it (TOWN_RULES §4).",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/garden_tree@-314.95,-170.84",
+            "name": "garden_tree (maple)",
+            "category": "Trees",
+            "prefab": "garden_tree",
+            "groupId": "",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[57]",
+            "sourceIndex": 57,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -314.9460144042969,
+                "y": 0.15000000596046448,
+                "z": -170.83700561523438,
+                "yaw": 238.39999389648438
+            },
+            "proposed": {
+                "x": -314.9460144042969,
+                "y": 0.15000000596046448,
+                "z": -170.83700561523438,
+                "yaw": 238.39999389648438
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -314.9460144042969,
+                "y": 0.15000000596046448,
+                "z": -170.83700561523438,
+                "yaw": 238.39999389648438
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/garden_tree@-83.88,90.86",
+            "name": "garden_tree (cherry)",
+            "category": "Trees",
+            "prefab": "garden_tree",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[693]",
+            "sourceIndex": 693,
+            "matchDistance": 0.296999990940094,
+            "original": {
+                "x": -83.78600311279297,
+                "y": 0.15000000596046448,
+                "z": 91.13899993896484,
+                "yaw": 97.4000015258789
+            },
+            "proposed": {
+                "x": -75.29499816894531,
+                "y": 0.15000000596046448,
+                "z": 96.38600158691406,
+                "yaw": 187.39999389648438
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -83.88300323486328,
+                "y": 0.15000000596046448,
+                "z": 90.85900115966797,
+                "yaw": 97.4000015258789
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 8.491000175476074,
+            "dz": 5.247000217437744,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/mailbox_post@-77.12,88.10",
+            "name": "mailbox_post",
+            "category": "Mailboxes",
+            "prefab": "mailbox_post",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[694]",
+            "sourceIndex": 694,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -77.11699676513672,
+                "y": 0.15000000596046448,
+                "z": 88.0999984741211,
+                "yaw": 180.0
+            },
+            "proposed": {
+                "x": -78.33399963378906,
+                "y": 0.15000000596046448,
+                "z": 89.71700286865234,
+                "yaw": 270.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -77.11699676513672,
+                "y": 0.15000000596046448,
+                "z": 88.0999984741211,
+                "yaw": 180.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": -1.2170000076293945,
+            "dz": 1.6169999837875366,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/shrub@-73.25,93.62",
+            "name": "shrub",
+            "category": "Plants",
+            "prefab": "shrub",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[690]",
+            "sourceIndex": 690,
+            "matchDistance": 2.2990000247955322,
+            "original": {
+                "x": -74.09500122070313,
+                "y": 0.014999999664723873,
+                "z": 91.47899627685547,
+                "yaw": 310.6000061035156
+            },
+            "proposed": {
+                "x": -74.95500183105469,
+                "y": 0.014999999664723873,
+                "z": 86.69499969482422,
+                "yaw": 40.599998474121094
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -73.25399780273438,
+                "y": 0.15000000596046448,
+                "z": 93.61799621582031,
+                "yaw": 310.6000061035156
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": -0.8600000143051147,
+            "dz": -4.783999919891357,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "The scene object stands 2.30 m from its data position: a post-build pass moved it (TOWN_RULES §4).",
+            "note": ""
+        },
+        {
+            "id": "scene/props/shrub@-81.58,91.15",
+            "name": "shrub (no data entry)",
+            "category": "Plants",
+            "prefab": "shrub",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "scene",
+            "sourceFile": "scene only (no prop data entry within 3 m)",
+            "sourceRef": "Props/shrub",
+            "sourceIndex": -1,
+            "matchDistance": -1.0,
+            "original": {
+                "x": -81.58000183105469,
+                "y": 0.023000000044703484,
+                "z": 91.15399932861328,
+                "yaw": 119.9000015258789
+            },
+            "proposed": {
+                "x": -75.27999877929688,
+                "y": 0.023000000044703484,
+                "z": 94.18000030517578,
+                "yaw": 209.89999389648438
+            },
+            "hasSourcePose": false,
+            "sourcePose": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0,
+                "yaw": 0.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 6.300000190734863,
+            "dz": 3.0260000228881836,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "Placed or moved by a post-build pass; find its producer in TOWN_RULES §4 before implementing.",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-78.42,99.22",
+            "name": "cozy_house_8 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_house_8",
+            "groupId": "plot/R_-7842_9402",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[266] (old building box centred at -78.42,99.22)",
+            "sourceIndex": 266,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -78.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 94.01699829101563,
+                "yaw": 180.0
+            },
+            "proposed": {
+                "x": -72.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 91.01699829101563,
+                "yaw": 270.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -78.41699981689453,
+                "y": 3.950000047683716,
+                "z": 94.01699829101563,
+                "yaw": 180.0
+            },
+            "removed": false,
+            "ops": [
+                "move",
+                "rotate"
+            ],
+            "dx": 6.0,
+            "dz": -3.0,
+            "dyaw": 90.0,
+            "protectedNote": "",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        }
+    ],
+    "groups": [
+        {
+            "id": "plot/P1",
+            "kind": "housing plot",
+            "label": "14 Second Street (P1)",
+            "rule": "plot frame from sidney_plots.json; 'White garden fence P1' (SidneyHousing.WhiteFence); the house standing on the plot (SidHousing)",
+            "sourceKind": "housing.plot",
+            "sourceFile": "Assets/Sidney/Resources/sidney_plots.json",
+            "sourceRef": "plots[id=P1]",
+            "anchorId": "housing.house/P1",
+            "members": [
+                "housing.house/P1",
+                "housing.fence/P1"
+            ],
+            "changedMembers": [
+                "housing.fence/P1"
+            ],
+            "movedTogether": false,
+            "removedEntirely": false,
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "hasFrame": true,
+            "frameX": -150.89999389648438,
+            "frameZ": -116.0,
+            "frameWidth": 11.0,
+            "frameDepth": 12.300000190734863,
+            "frameYaw": 270.0,
+            "proposedFrameX": -150.89999389648438,
+            "proposedFrameZ": -116.0,
+            "proposedFrameYaw": 270.0,
+            "note": "Move the plot's center/yaw in sidney_plots.json and re-run SidneyHousing (Install or AddVacantPlot); the fence, gate and interior follow."
+        },
+        {
+            "id": "plot/R_-7842_9402",
+            "kind": "housing plot",
+            "label": "Sidney Avenue · 78 (R_-7842_9402)",
+            "rule": "SidHousePlot.existingHouse + existingYard (SidneyHousing.Install) + SidHousing.AuthoredMailbox",
+            "sourceKind": "housing.plot.derived",
+            "sourceFile": "derived from the house transform by SidneyHousing.ResidentialPlot",
+            "sourceRef": "plot R_-7842_9402",
+            "anchorId": "storybook/collider@-78.42,99.22",
+            "members": [
+                "storybook/collider@-78.42,99.22",
+                "layout.prop/flowerbed_long@-75.45,93.12",
+                "layout.prop/flowerbed_long@-81.38,93.12",
+                "layout.prop/garden_tree@-83.88,90.86",
+                "scene/props/shrub@-81.58,91.15",
+                "layout.prop/shrub@-73.25,93.62",
+                "layout.prop/mailbox_post@-77.12,88.10"
+            ],
+            "changedMembers": [
+                "storybook/collider@-78.42,99.22",
+                "layout.prop/flowerbed_long@-75.45,93.12",
+                "layout.prop/flowerbed_long@-81.38,93.12",
+                "layout.prop/garden_tree@-83.88,90.86",
+                "scene/props/shrub@-81.58,91.15",
+                "layout.prop/shrub@-73.25,93.62",
+                "layout.prop/mailbox_post@-77.12,88.10"
+            ],
+            "movedTogether": true,
+            "removedEntirely": false,
+            "dx": 6.0,
+            "dz": -3.0,
+            "dyaw": 90.0,
+            "hasFrame": true,
+            "frameX": -78.41699981689453,
+            "frameZ": 96.59700012207031,
+            "frameWidth": 11.399999618530273,
+            "frameDepth": 13.199999809265137,
+            "frameYaw": 180.0,
+            "proposedFrameX": -69.83699798583984,
+            "proposedFrameZ": 91.01699829101563,
+            "proposedFrameYaw": 270.0,
+            "note": "R_ plot ids are made from the house position (x*100, z*100): moving the house renames the plot on the next install. Saved neighbours keyed by the old id must be migrated."
+        }
+    ],
+    "operations": [
+        {
+            "op": "remove",
+            "id": "layout.prop/garden_tree@-314.95,-170.84",
+            "groupId": "",
+            "category": "Trees",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[57]",
+            "from": {
+                "x": -314.9460144042969,
+                "y": 0.15000000596046448,
+                "z": -170.83700561523438,
+                "yaw": 238.39999389648438
+            },
+            "to": {
+                "x": -314.9460144042969,
+                "y": 0.15000000596046448,
+                "z": -170.83700561523438,
+                "yaw": 238.39999389648438
+            }
+        },
+        {
+            "op": "move",
+            "id": "cozy.building/cozy_shop_4@-365.65,71.40",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "cozy.building",
+            "sourceRef": "buildings[0]",
+            "from": {
+                "x": -365.6499938964844,
+                "y": 0.18000000715255737,
+                "z": 71.4000015258789,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -363.1499938964844,
+                "y": 0.18000000715255737,
+                "z": 70.1500015258789,
+                "yaw": 180.0
+            }
+        },
+        {
+            "op": "move",
+            "id": "housing.fence/P1",
+            "groupId": "plot/P1",
+            "category": "Fences & hedges",
+            "sourceKind": "housing.fence",
+            "sourceRef": "plots[id=P1]",
+            "from": {
+                "x": -150.89999389648438,
+                "y": 0.15000000596046448,
+                "z": -116.0,
+                "yaw": 270.0
+            },
+            "to": {
+                "x": -150.89999389648438,
+                "y": 0.15000000596046448,
+                "z": -115.0,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "move",
+            "id": "layout.prop/flowerbed_long@-75.45,93.12",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[689]",
+            "from": {
+                "x": -74.16000366210938,
+                "y": 0.15000000596046448,
+                "z": 93.83499908447266,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.5989990234375,
+                "y": 0.15000000596046448,
+                "z": 86.76000213623047,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "move",
+            "id": "layout.prop/flowerbed_long@-81.38,93.12",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[691]",
+            "from": {
+                "x": -82.48400115966797,
+                "y": 0.15000000596046448,
+                "z": 93.85900115966797,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.57499694824219,
+                "y": 0.15000000596046448,
+                "z": 95.08399963378906,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "move",
+            "id": "layout.prop/garden_tree@-83.88,90.86",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Trees",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[693]",
+            "from": {
+                "x": -83.78600311279297,
+                "y": 0.15000000596046448,
+                "z": 91.13899993896484,
+                "yaw": 97.4000015258789
+            },
+            "to": {
+                "x": -75.29499816894531,
+                "y": 0.15000000596046448,
+                "z": 96.38600158691406,
+                "yaw": 187.39999389648438
+            }
+        },
+        {
+            "op": "move",
+            "id": "layout.prop/mailbox_post@-77.12,88.10",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Mailboxes",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[694]",
+            "from": {
+                "x": -77.11699676513672,
+                "y": 0.15000000596046448,
+                "z": 88.0999984741211,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -78.33399963378906,
+                "y": 0.15000000596046448,
+                "z": 89.71700286865234,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "move",
+            "id": "layout.prop/shrub@-73.25,93.62",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[690]",
+            "from": {
+                "x": -74.09500122070313,
+                "y": 0.014999999664723873,
+                "z": 91.47899627685547,
+                "yaw": 310.6000061035156
+            },
+            "to": {
+                "x": -74.95500183105469,
+                "y": 0.014999999664723873,
+                "z": 86.69499969482422,
+                "yaw": 40.599998474121094
+            }
+        },
+        {
+            "op": "move",
+            "id": "scene/props/shrub@-81.58,91.15",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "scene",
+            "sourceRef": "Props/shrub",
+            "from": {
+                "x": -81.58000183105469,
+                "y": 0.023000000044703484,
+                "z": 91.15399932861328,
+                "yaw": 119.9000015258789
+            },
+            "to": {
+                "x": -75.27999877929688,
+                "y": 0.023000000044703484,
+                "z": 94.18000030517578,
+                "yaw": 209.89999389648438
+            }
+        },
+        {
+            "op": "move",
+            "id": "storybook/collider@-78.42,99.22",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[266] (old building box centred at -78.42,99.22)",
+            "from": {
+                "x": -78.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 94.01699829101563,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 91.01699829101563,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "cozy.building/cozy_shop_4@-365.65,71.40",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "cozy.building",
+            "sourceRef": "buildings[0]",
+            "from": {
+                "x": -365.6499938964844,
+                "y": 0.18000000715255737,
+                "z": 71.4000015258789,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -363.1499938964844,
+                "y": 0.18000000715255737,
+                "z": 70.1500015258789,
+                "yaw": 180.0
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "layout.prop/flowerbed_long@-75.45,93.12",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[689]",
+            "from": {
+                "x": -74.16000366210938,
+                "y": 0.15000000596046448,
+                "z": 93.83499908447266,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.5989990234375,
+                "y": 0.15000000596046448,
+                "z": 86.76000213623047,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "layout.prop/flowerbed_long@-81.38,93.12",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[691]",
+            "from": {
+                "x": -82.48400115966797,
+                "y": 0.15000000596046448,
+                "z": 93.85900115966797,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.57499694824219,
+                "y": 0.15000000596046448,
+                "z": 95.08399963378906,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "layout.prop/garden_tree@-83.88,90.86",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Trees",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[693]",
+            "from": {
+                "x": -83.78600311279297,
+                "y": 0.15000000596046448,
+                "z": 91.13899993896484,
+                "yaw": 97.4000015258789
+            },
+            "to": {
+                "x": -75.29499816894531,
+                "y": 0.15000000596046448,
+                "z": 96.38600158691406,
+                "yaw": 187.39999389648438
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "layout.prop/mailbox_post@-77.12,88.10",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Mailboxes",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[694]",
+            "from": {
+                "x": -77.11699676513672,
+                "y": 0.15000000596046448,
+                "z": 88.0999984741211,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -78.33399963378906,
+                "y": 0.15000000596046448,
+                "z": 89.71700286865234,
+                "yaw": 270.0
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "layout.prop/shrub@-73.25,93.62",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[690]",
+            "from": {
+                "x": -74.09500122070313,
+                "y": 0.014999999664723873,
+                "z": 91.47899627685547,
+                "yaw": 310.6000061035156
+            },
+            "to": {
+                "x": -74.95500183105469,
+                "y": 0.014999999664723873,
+                "z": 86.69499969482422,
+                "yaw": 40.599998474121094
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "scene/props/shrub@-81.58,91.15",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Plants",
+            "sourceKind": "scene",
+            "sourceRef": "Props/shrub",
+            "from": {
+                "x": -81.58000183105469,
+                "y": 0.023000000044703484,
+                "z": 91.15399932861328,
+                "yaw": 119.9000015258789
+            },
+            "to": {
+                "x": -75.27999877929688,
+                "y": 0.023000000044703484,
+                "z": 94.18000030517578,
+                "yaw": 209.89999389648438
+            }
+        },
+        {
+            "op": "rotate",
+            "id": "storybook/collider@-78.42,99.22",
+            "groupId": "plot/R_-7842_9402",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[266] (old building box centred at -78.42,99.22)",
+            "from": {
+                "x": -78.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 94.01699829101563,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -72.41699981689453,
+                "y": 0.15000000596046448,
+                "z": 91.01699829101563,
+                "yaw": 270.0
+            }
+        }
+    ],
+    "reservedAreas": [
+        {
+            "id": "area-1",
+            "label": "Future arcade",
+            "note": "Reserve this space for the arcade building (self test).",
+            "cx": -314.9460144042969,
+            "cz": -170.83700561523438,
+            "width": 14.0,
+            "depth": 10.0,
+            "yaw": 0.0,
+            "containedIds": [
+                "layout.prop/garden_tree@-314.95,-170.84",
+                "layout.prop/mailbox_post@-321.28,-168.10"
+            ],
+            "removedInside": [
+                "layout.prop/garden_tree@-314.95,-170.84"
+            ],
+            "remainingInside": [
+                "layout.prop/mailbox_post@-321.28,-168.10"
+            ]
+        }
+    ],
+    "unresolved": [
+        {
+            "id": "layout.prop/hedge@9999.00,9999.00",
+            "reason": "missing",
+            "detail": "No object with this id in the current town (hedge (no data entry), Props/hedge).",
+            "change": {
+                "id": "layout.prop/hedge@9999.00,9999.00",
+                "name": "hedge (no data entry)",
+                "category": "Fences & hedges",
+                "prefab": "hedge",
+                "groupId": "",
+                "sourceKind": "scene",
+                "sourceFile": "scene only (no prop data entry within 3 m)",
+                "sourceRef": "Props/hedge",
+                "sourceIndex": -1,
+                "matchDistance": -1.0,
+                "original": {
+                    "x": -21.5,
+                    "y": 0.15000000596046448,
+                    "z": -85.75,
+                    "yaw": 0.0
+                },
+                "proposed": {
+                    "x": -21.5,
+                    "y": 0.15000000596046448,
+                    "z": -85.75,
+                    "yaw": 0.0
+                },
+                "hasSourcePose": false,
+                "sourcePose": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0,
+                    "yaw": 0.0
+                },
+                "removed": true,
+                "ops": [
+                    "remove"
+                ],
+                "dx": 0.0,
+                "dz": 0.0,
+                "dyaw": 0.0,
+                "protectedNote": "",
+                "sceneNote": "Placed or moved by a post-build pass; find its producer in TOWN_RULES §4 before implementing.",
+                "note": ""
+            }
+        }
+    ],
+    "objectNotes": [
+        {
+            "id": "cozy.building/cozy_shop_4@-365.65,71.40",
+            "note": "Turn the shop to face the park (self test note)."
+        }
+    ],
+    "assetTweaks": [
+        {
+            "assetId": "furniture/furn_armchair",
+            "kind": "Furniture",
+            "name": "Rose reading chair",
+            "prefab": "furn_armchair",
+            "sourceFile": "Assets/Sidney/Resources/sidney_catalog.json",
+            "sourceRef": "items[id=furn_armchair]",
+            "instancesInTown": 0,
+            "tinted": false,
+            "tint": "FFFFFF",
+            "scale": 1.0,
+            "fields": [
+                {
+                    "key": "price",
+                    "original": "240",
+                    "proposed": "999"
+                }
+            ],
+            "note": ""
+        },
+        {
+            "assetId": "kit/cozy_house_1",
+            "kind": "Town buildings",
+            "name": "cozy_house_1",
+            "prefab": "cozy_house_1",
+            "sourceFile": "Assets/Sidney/Resources/sidney_buildings_meta.json (kit model)",
+            "sourceRef": "Town/Cozy/cozy_house_1.fbx",
+            "instancesInTown": 4,
+            "tinted": true,
+            "tint": "FFD9CC",
+            "scale": 1.2000000476837158,
+            "fields": [],
+            "note": "Warmer walls (self test)."
+        }
+    ],
+    "limitations": [
+        "Old fences, low walls and trims baked into the merged ground meshes (Ground_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects. Old buildings baked into Buildings_* are selectable (old.building/...), cut out of the chunk mesh in memory by their collision box.",
+        "The planner moves objects horizontally only; terrain height, collisions, navmesh and NPC routes were not re-evaluated for the proposed layout.",
+        "Positions are the scene pivots. Where a post-build pass moved an object away from its data entry, matchDistance and sourcePose say by how much.",
+        "Storybook buildings are a rule applied to old merged buildings: moving or removing one also involves the old building's collider box and cut triangles. Ask the user before a structural change.",
+        "Some changed objects matched no data entry (prefix 'scene/'): find their producer before editing (TOWN_RULES §4).",
+        "Asset tweaks (tint, scale, catalogue fields) were previewed in the showroom only. A tint is a multiply on each material's _Color, which some shaders ignore; implement it in the asset's own materials or data, never per scene object.",
+        "Some reserved areas still contain standing objects (see remainingInside)."
+    ],
+    "implementationGuide": "Docs/TOWN_PLANNER.md, section 'Implementing a proposal'",
+    "safety": "Planning data only. Contains no scripts or code. The planner never edits Assets/, the scene or saved games."
+}

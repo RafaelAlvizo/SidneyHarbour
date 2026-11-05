@@ -139,6 +139,8 @@ Automated verification uses isolated saves under `Reports`; it does not read or 
 
 The current playable scene is `Assets/Sidney/Scenes/Sidney.unity`; gameplay scripts are under `Assets/Sidney/Scripts/Game`. Build it with `Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory`. This uses the existing portable Unity installation on D: and redirects task caches and logs to D:. The older `Assets/Harbor` scene and authoring tools are retained as historical source.
 
+**Town Planner (developer mode).** Run `dev.cmd` to start the local game build in dev mode (it rebuilds the build once, with hidden Unity, when it predates dev mode): fly around, test townsfolk and traffic, and move, rotate or remove existing buildings (including the old ones baked into the town meshes), fences, trees and props as a proposal. It also has an asset showroom (F4), a photo mode (F5), resident schedules, minigame shortcuts, dev-save cheats, a performance overlay (F9) and an accessibility preview. Proposals are saved and exported, as JSON plus Markdown for an AI assistant, to `Reports/Sidney/TownPlanner`; nothing in the game or its data is changed. See [Docs/TOWN_PLANNER.md](Docs/TOWN_PLANNER.md).
+
 Editable Blender sources under `ArtSource/City` include:
 
 - `Sidney_ByTheSea_Collection.blend` and `Sidney_Coastal_Architecture.blend`: coastal architecture, civic details, and shop props.
