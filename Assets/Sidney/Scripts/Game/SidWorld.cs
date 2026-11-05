@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate }
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the

@@ -27,6 +27,11 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<string, SidFurniture> none = new Dictionary<string, SidFurniture>();
         static readonly Dictionary<string, Bounds> modelBounds = new Dictionary<string, Bounds>();
         static readonly Collider[] probe = new Collider[16];
+        static readonly int StaticFoliageId = Shader.PropertyToID("_SidneyStaticFoliage");
+        static MaterialPropertyBlock furnitureBlock;
+        // A rug authored exactly on y=0 can fight the floor's depth (and its shadow) as the camera moves.
+        // Three millimetres is below a visible placement step but comfortably separates the two surfaces.
+        public const float RugRenderClearance = 0.003f;
         /// <summary>Every piece in every registered home (allocation-free to iterate).</summary>
         public static Dictionary<string, SidFurniture>.ValueCollection Pieces => (I ? I.live : none).Values;
         public static int PieceCount => I ? I.live.Count : 0;
@@ -189,13 +194,15 @@ namespace SidneyHarbor.Game
             var prefab = Prefab(pl.item);
             if (!prefab) { Debug.LogWarning("decor: no model for " + pl.item + " (kept in the save)"); return null; }
             var parent = ctx.furnitureRoot ? ctx.furnitureRoot : ctx.frame;
-            var go = Instantiate(prefab, ctx.ToWorld(pl.LocalPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
+            string mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
+            var renderPos = pl.LocalPos + Vector3.up * (mount == "rug" ? RugRenderClearance : 0);
+            var go = Instantiate(prefab, ctx.ToWorld(renderPos), Quaternion.Euler(0, ctx.YawToWorld(pl.lyaw), 0), parent);
             go.name = pl.item;
             var f = go.AddComponent<SidFurniture>();
             f.uid = ctx.guest ? ctx.sharedId + ":" + pl.uid : pl.uid; f.item = pl.item; f.home = ctx; f.placed = pl;
-            f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = string.IsNullOrEmpty(pl.mount) ? "floor" : pl.mount;
+            f.lpos = pl.LocalPos; f.lyaw = pl.lyaw; f.mount = mount;
             f.bounds = ModelBounds(pl.item); f.baseScale = go.transform.localScale;
-            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+            ConfigureRenderers(f);
             // the collider is the model's own box, rotated with it (an axis-aligned world box was skewed at 45°)
             f.box = go.AddComponent<BoxCollider>();
             f.box.center = f.bounds.center; f.box.size = Vector3.Max(f.bounds.size, new Vector3(0.02f, 0.02f, 0.02f));
@@ -228,9 +235,37 @@ namespace SidneyHarbor.Game
             f.lpos = p.pos; f.lyaw = Mathf.Repeat(p.yaw + 180, 360) - 180; f.mount = p.mount;
             var pl = f.placed;
             if (pl != null) { pl.local = true; pl.lx = p.pos.x; pl.ly = p.pos.y; pl.lz = p.pos.z; pl.lyaw = f.lyaw; pl.mount = p.mount; SyncWorld(f.home, pl); }
-            f.transform.SetPositionAndRotation(f.home.ToWorld(p.pos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
+            var renderPos = p.pos + Vector3.up * (p.mount == "rug" ? RugRenderClearance : 0);
+            f.transform.SetPositionAndRotation(f.home.ToWorld(renderPos), Quaternion.Euler(0, f.home.YawToWorld(f.lyaw), 0));
+            f.transform.localScale = f.baseScale;       // recover cleanly from any interrupted legacy placement effect
+            ConfigureRenderers(f);                      // lifting temporarily replaces and clears per-slot properties
             if (f.box) f.box.isTrigger = p.mount == "rug" || p.mount == "wall";
             SidDecorReach.Invalidate();
+        }
+
+        /// <summary>Furniture-only rendering policy. It preserves authored materials: rugs merely stop casting an
+        /// unstable coplanar shadow, and indoor plant cards keep the foliage shader but opt out of outdoor wind.</summary>
+        static void ConfigureRenderers(SidFurniture f)
+        {
+            bool plant = f.item == "furn_plant_tall" || f.item == "furn_plant_small";
+            bool repairedFurniture = plant || f.item == "furn_floor_lamp" || f.item == "furn_table_lamp" ||
+                f.item == "furn_birdbath" || f.item == "furn_side_table";
+            if (repairedFurniture) SidStableFurnitureMesh.Apply(f.gameObject);
+            foreach (var r in f.GetComponentsInChildren<Renderer>(true))
+            {
+                if (f.mount == "rug") r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                if (!plant) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (!m || !m.shader || m.shader.name != "Sidney/Foliage") continue;
+                    if (furnitureBlock == null) furnitureBlock = new MaterialPropertyBlock();
+                    furnitureBlock.Clear(); r.GetPropertyBlock(furnitureBlock, i);
+                    furnitureBlock.SetFloat(StaticFoliageId, 1);
+                    r.SetPropertyBlock(furnitureBlock, i);
+                }
+            }
         }
         public static void Despawn(SidFurniture f)
         {

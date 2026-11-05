@@ -141,6 +141,10 @@ def place_building(bid, fx, fz, yaw, m, margin=0.4):
 
 
 # ---------------------------------------------------------------- downtown lots
+# Named venues: the first building at a block end becomes a dedicated kit with the same footprint (the id
+# changes, the placement and the random sequence do not).  (lot index, end) -> kit id; end 1 is the east end.
+VENUES = {(8, 1): 'cozy_arcade_0'}      # Harbor Arcade: block between Beacon Ave and Bevan Ave, First St end
+FIRST_AT = {}
 for li, (x0, x1, za, zb, s) in enumerate(LOTS):
     zout = zb if s > 0 else za          # edge along the outer avenue
     zin = za if s > 0 else zb
@@ -167,6 +171,7 @@ for li, (x0, x1, za, zb, s) in enumerate(LOTS):
             if abs(fz - zin) < m['w'] / 2 + 1:
                 break
             if place_building(bid, ex, fz, eyaw, m, margin=0.3):
+                FIRST_AT.setdefault((li, end), len(buildings) - 1)
                 zz = fz - s * (m['w'] / 2 + 0.8)
             else:
                 zz -= s * 3
@@ -323,6 +328,9 @@ for g in grass:
         x = cx - sx / 2 + (k + 0.5) * sx / 3
         lights.append([[round(x, 1), 4.2, cz - sz / 2 + 0.5], [round(x, 1), 4.2, cz + sz / 2 - 0.5]])
 
+for key, venue in VENUES.items():
+    if key in FIRST_AT and venue in meta:
+        buildings[FIRST_AT[key]]['id'] = venue
 out = {'buildings': buildings, 'props': props, 'grass': grass, 'remove': removed_props, 'far': far,
        'traffic': traffic, 'places': places, 'playerCar': player_car, 'bunting': bunting, 'lights': lights}
 json.dump(out, open(OUT, 'w'))

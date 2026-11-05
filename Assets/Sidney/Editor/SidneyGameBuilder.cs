@@ -463,6 +463,7 @@ namespace SidneyHarbor.EditorTools
         // ------------------------------------------------------------ player build
         static void BuildPlayer()
         {
+            SidneyStableFurnitureMeshes.Build();
             PlayerSettings.productName = "Sidney Harbour";
             PlayerSettings.companyName = "Sidney Harbour";
             PlayerSettings.runInBackground = true;
@@ -470,16 +471,32 @@ namespace SidneyHarbor.EditorTools
             PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.bakeCollisionMeshes = true;
-            Directory.CreateDirectory("Builds/Windows");
+            var args = Environment.GetCommandLineArgs();
+            int outputArg = Array.IndexOf(args, "-sidneyPlayerOutput");
+            string output = outputArg >= 0 && outputArg + 1 < args.Length
+                ? args[outputArg + 1] : "Builds/Windows/SidneyHarbor.exe";
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
             var flags = BuildOptions.None;
+            bool profilePlayer = args.Contains("-sidneyProfilePlayer");
+            bool previousFrameTiming = PlayerSettings.enableFrameTimingStats;
+            if (profilePlayer)
+            {
+                flags |= BuildOptions.Development;
+                PlayerSettings.enableFrameTimingStats = true;
+                log.Add("diagnostic development player: CPU/GPU frame timings enabled");
+            }
             if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "-sidneyForceFullPlayer", StringComparison.OrdinalIgnoreCase)))
             {
                 flags |= BuildOptions.CleanBuildCache;
                 log.Add("player build: forcing full content rebuild (-sidneyForceFullPlayer)");
             }
-            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = "Builds/Windows/SidneyHarbor.exe", target = BuildTarget.StandaloneWindows64, options = flags };
-            var report = BuildPipeline.BuildPlayer(opts);
+            var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = output, target = BuildTarget.StandaloneWindows64, options = flags };
+            UnityEditor.Build.Reporting.BuildReport report;
+            try { report = BuildPipeline.BuildPlayer(opts); }
+            finally { PlayerSettings.enableFrameTimingStats = previousFrameTiming; }
             log.Add("player build: " + report.summary.result + " size " + (report.summary.totalSize / 1048576) + " MB errors " + report.summary.totalErrors + " time " + report.summary.totalTime);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded || report.summary.totalErrors != 0)
+                throw new Exception("Windows player build failed: " + report.summary.result + " errors=" + report.summary.totalErrors);
         }
     }
 }
