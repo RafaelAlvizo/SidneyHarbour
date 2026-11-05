@@ -62,6 +62,8 @@ namespace SidneyHarbor.Game
                 float dx = Mathf.Max(0, Mathf.Abs(l.x) - plot.size.x / 2), dz = Mathf.Max(0, Mathf.Abs(l.y) - plot.size.y / 2);
                 float near = Mathf.Sqrt(dx * dx + dz * dz);
                 if (selected) want = 1;
+                // while browsing lots, every free lawn stays softly lit so empty slots are easy to spot
+                else if (SidHousingClaim.IsOpen && Free) want = 0.55f;
                 else if (!pl.InInterior && !pl.InVehicle && !pl.RidingIn && g.Mode != SidGame.GameMode.Decorate)
                     want = Mathf.Clamp01((ShowWithin - near) / 10f);
                 if (near < PromptReach + 1.5f)

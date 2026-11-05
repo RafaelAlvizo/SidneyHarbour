@@ -32,7 +32,7 @@ namespace SidneyHarbor.Game
             if (housing && (housing.Neighborhood || !(SidWorld.I && SidWorld.I.HasCottage)) && housing.Ready && housing.Owned == null)
             {
                 var p = housing.NearestFreePlot(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
-                if (p != null) return new Goal { title = "A place to call home", text = "Explore the green lots. Press E to preview a home, then confirm your favourite plot. M opens the map.", where = p.World(0, p.size.y / 2) };
+                if (p != null) return new Goal { title = "A place to call home", text = "Press E on a green lot to preview. Use the arrows to browse every free plot, then Select house. M opens the map.", where = p.World(0, p.size.y / 2) };
             }
             foreach (var st in Story)
             {

@@ -5,47 +5,65 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>The window you get at a free plot: the camera frames the lot, a see-through preview of the
-    /// house stands exactly where it would be built, and a card at the side offers the cottages that fit,
-    /// with Build here (or Move here, when you already have a house) and Cancel.  It goes on the SidWindows
-    /// stack, so Esc, Cancel and anything else that closes windows all put everything back; only Build keeps
-    /// the house (SidHousing.Build plays the rest).</summary>
+    /// house stands exactly where it would be built, and a card at the side offers the cottages that fit.
+    /// Left and right arrows (and the matching keys) step through every free lot so you can compare them
+    /// without walking; Select house sits in the middle bottom (or Move here / Choose this lot when that
+    /// fits).  It goes on the SidWindows stack, so Esc, Cancel and anything else that closes windows all
+    /// put everything back; only Select house keeps the house (SidHousing.Build plays the rest).</summary>
     public class SidHousingClaim : MonoBehaviour
     {
         public static SidHousingClaim Current;
         public static bool IsOpen => Current;
         SidHousing hs; SidHousePlot plot; SidHousePlotView view;
+        readonly List<SidHousePlot> free = new List<SidHousePlot>();
         readonly List<SidHouseType> options = new List<SidHouseType>();
-        int sel; GameObject ghost; bool confirmed;
-        RectTransform list; Text info, wallet; Button build;
+        int plotIndex, sel; string preferType; GameObject ghost; bool confirmed;
+        RectTransform list; Text title, blurb, info, wallet, counter;
+        Button build, prev, next;
+        readonly List<Renderer> hiddenTrees = new List<Renderer>();
+        SidFoliage[] foliageMarkers;
+        const float TreeClear = 22f;
 
         public static void Open(SidHousing hs, SidHousePlot plot)
         {
             if (Current || !SidGame.I || !hs.IsFree(plot.id)) return;
-            var opts = hs.TypesFor(plot);
-            if (hs.Online && hs.Owned != null) opts.RemoveAll(t => t.id != hs.Owned.type);     // your own house comes to town as it is
-            if (opts.Count == 0) return;
-            if (hs.Owned == null) opts.Sort((a, b) => a.price.CompareTo(b.price));
+            if (hs.TypesFor(plot).Count == 0) return;
+            var free = FreePlots(hs);
+            if (free.Count == 0) return;
+            int start = free.FindIndex(p => p.id == plot.id);
+            if (start < 0) { free.Insert(0, plot); start = 0; }
             SidGame.I.SetMode(SidGame.GameMode.Window);
             var root = SidUI.New("Choose a house", SidUI.RootRT); root.Fill();
             var c = root.gameObject.AddComponent<SidHousingClaim>();
             Current = c;
-            c.hs = hs; c.plot = plot; c.options.AddRange(opts);
-            // start on the house you already have (moving), else the first that fits
-            var own = hs.Owned; int i = own != null ? c.options.FindIndex(t => t.id == own.type) : -1;
-            c.sel = Mathf.Max(0, i);
-            c.view = hs.View(plot); if (c.view) c.view.selected = true;
+            c.hs = hs;
+            c.free.AddRange(free);
+            c.plotIndex = start;
+            c.plot = free[start];
+            c.view = hs.View(c.plot); if (c.view) c.view.selected = true;
             c.Build();
-            c.Select(c.sel);
-            hs.FramePlot(plot);
+            c.LoadPlot(c.plotIndex);
             SidWindows.Track(root.gameObject);
             SidAudio.Play("ui_open", 0.5f, true);
         }
         /// <summary>Close without building (a new game starting, a test taking over).</summary>
         public void Abort() { if (this && gameObject) SidWindows.CloseTop(); }
 
+        static List<SidHousePlot> FreePlots(SidHousing hs)
+        {
+            var list = new List<SidHousePlot>();
+            foreach (var p in hs.plots) if (hs.IsFree(p.id) && hs.TypesFor(p).Count > 0) list.Add(p);
+            list.Sort((a, b) =>
+            {
+                int street = string.CompareOrdinal(a.street ?? "", b.street ?? "");
+                return street != 0 ? street : string.CompareOrdinal(a.label ?? a.id, b.label ?? b.id);
+            });
+            return list;
+        }
+
         void Build()
         {
-            var s = SidSave.State; var own = hs.Owned;
+            var own = hs.Owned;
             var from = own != null ? hs.Plot(own.plotId) : null;
             var card = SidUI.Panel(transform, SidUI.Paper, SidUI.RoundLg, "Card", true);
             var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, 900));
@@ -53,8 +71,8 @@ namespace SidneyHarbor.Game
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
             bool visiting = hs.Online && own != null;
             Line(col, visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
-            Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
-            Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
+            title = Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
+            blurb = Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
             Line(col, visiting ? "Your house" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
             list = SidUI.VStack(col, 10);
             info = Line(col, visiting
@@ -62,13 +80,27 @@ namespace SidneyHarbor.Game
                 : hs.Online ? "This becomes your home, here and in your own town. Next time you join a town you'll choose a lot there."
                 : own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
-                : hs.Neighborhood ? "This will be your permanent home for this adventure. When you confirm, your neighbours will move into the remaining lots. Cancel to keep exploring."
-                : "This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
+                : hs.Neighborhood ? "Browse every free lot with the arrows. Confirming makes this your permanent home for this adventure and your neighbours move into the remaining lots. Cancel to keep exploring."
+                : "Browse every free lot with the arrows. This becomes your home: it's on your map, and it's where you'll head back to.", 20, SidUI.Body, SidUI.InkSoft, -1);
             var spacer = SidUI.New("Spacer", col); spacer.Flex(1, 1);
             wallet = Line(col, "", 20, SidUI.Bold, SidUI.InkSoft, 28);
-            var row = SidUI.HStack(col, 14, 0, TextAnchor.MiddleRight); row.Size(0, 66);
-            SidUI.Button(row, "Cancel", SidWindows.CloseTop, SidUI.Style.Secondary, 24, 170, 62);
-            build = SidUI.Button(row, "Build here", Confirm, SidUI.Style.Primary, 24, 330, 62);
+            var cancelRow = SidUI.HStack(col, 14, 0, TextAnchor.MiddleRight); cancelRow.Size(0, 66);
+            SidUI.Button(cancelRow, "Cancel", SidWindows.CloseTop, SidUI.Style.Secondary, 24, 170, 62);
+
+            // middle-bottom plot browser: left / Select house / right, with a lot counter above
+            var bar = SidUI.New("Plot bar", transform);
+            bar.At(new Vector2(0.5f, 0), new Vector2(0, 28), new Vector2(760, 150));
+            var chrome = SidUI.Panel(bar, new Color(1, 0.985f, 0.955f, 0.94f), SidUI.RoundLg, "Chrome", true);
+            ((RectTransform)chrome.transform).Fill();
+            counter = SidUI.Label(chrome.transform, "", 22, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleCenter);
+            counter.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -48), new Vector2(-24, -10));
+            var row = SidUI.HStack(chrome.transform, 18, 0, TextAnchor.MiddleCenter);
+            row.Place(Vector2.zero, new Vector2(1, 0), new Vector2(28, 18), new Vector2(-28, 90));
+            prev = SidUI.Button(row, "<", () => LoadPlot((plotIndex + free.Count - 1) % free.Count), SidUI.Style.Secondary, 32, 90, 70);
+            build = SidUI.Button(row, "Select house", Confirm, SidUI.Style.Primary, 26, 360, 70);
+            next = SidUI.Button(row, ">", () => LoadPlot((plotIndex + 1) % free.Count), SidUI.Style.Secondary, 32, 90, 70);
+            bool many = free.Count > 1;
+            prev.gameObject.SetActive(many); next.gameObject.SetActive(many);
         }
 
         static Text Line(Transform parent, string text, int size, Font font, Color color, float height)
@@ -76,6 +108,81 @@ namespace SidneyHarbor.Game
             var t = SidUI.Label(parent, text, size, font, color, TextAnchor.UpperLeft);
             t.rectTransform.Size(0, height > 0 ? height : SidUI.TextHeight(t, 532) + 6);
             return t;
+        }
+
+        void StepPlot(int delta)
+        {
+            if (free.Count <= 1) return;
+            LoadPlot((plotIndex + delta + free.Count) % free.Count);
+            SidAudio.Click();
+        }
+
+        void LoadPlot(int index)
+        {
+            if (view) view.selected = false;
+            plotIndex = Mathf.Clamp(index, 0, free.Count - 1);
+            plot = free[plotIndex];
+            view = hs.View(plot); if (view) view.selected = true;
+
+            options.Clear();
+            var opts = hs.TypesFor(plot);
+            if (hs.Online && hs.Owned != null) opts.RemoveAll(t => t.id != hs.Owned.type);
+            if (hs.Owned == null) opts.Sort((a, b) => a.price.CompareTo(b.price));
+            options.AddRange(opts);
+            if (options.Count == 0) { SidWindows.CloseTop(); return; }
+
+            // keep the cottage you were previewing (or the one you already own) when it still fits
+            var own = hs.Owned;
+            string want = own != null ? own.type : preferType;
+            int i = !string.IsNullOrEmpty(want) ? options.FindIndex(t => t.id == want) : -1;
+            sel = Mathf.Max(0, i);
+
+            if (title) { title.text = plot.label; title.rectTransform.Size(0, 54); }
+            if (blurb)
+            {
+                blurb.text = plot.blurb ?? "";
+                blurb.rectTransform.Size(0, SidUI.TextHeight(blurb, 532) + 6);
+            }
+            if (counter) counter.text = free.Count > 1
+                ? "Free lot " + (plotIndex + 1) + " of " + free.Count + "  ·  " + plot.label
+                : plot.label;
+
+            Select(sel);
+            hs.FramePlot(plot);
+            ClearTreesAround(plot);
+        }
+
+        /// <summary>Hide nearby trees/shrubs on this machine only while the claim camera looks at a lot,
+        /// so crowns don't sit in the middle of the house preview. Other players keep seeing them.</summary>
+        void ClearTreesAround(SidHousePlot p)
+        {
+            RestoreTrees();
+            if (p == null) return;
+            var center = p.World(0, 0);
+            float reach = Mathf.Max(TreeClear, Mathf.Max(p.size.x, p.size.y) * 0.5f + 14f);
+            float reachSq = reach * reach;
+            void Hide(Renderer r)
+            {
+                if (!r || !r.enabled || r.forceRenderingOff || !SidFoliage.Qualifies(r)) return;
+                var b = r.bounds;
+                var d = b.center - center; d.y = 0;
+                if (d.sqrMagnitude > reachSq && !p.Contains(b.center, TreeClear * 0.35f)) return;
+                r.forceRenderingOff = true;
+                hiddenTrees.Add(r);
+            }
+            if (foliageMarkers == null) foliageMarkers = FindObjectsByType<SidFoliage>(FindObjectsSortMode.None);
+            if (foliageMarkers.Length > 0) foreach (var m in foliageMarkers) if (m) foreach (var r in m.Renderers) Hide(r);
+            else foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) Hide(r);
+        }
+
+        void RestoreTrees()
+        {
+            for (int i = 0; i < hiddenTrees.Count; i++)
+            {
+                var r = hiddenTrees[i];
+                if (r) r.forceRenderingOff = false;
+            }
+            hiddenTrees.Clear();
         }
 
         void Tiles()
@@ -108,6 +215,7 @@ namespace SidneyHarbor.Game
         {
             sel = Mathf.Clamp(i, 0, options.Count - 1);
             var t = options[sel];
+            preferType = t.id;
             if (ghost) Destroy(ghost);
             ghost = hs.MakeGhost(plot, t);
             Tiles();
@@ -116,7 +224,7 @@ namespace SidneyHarbor.Game
             SidUI.SetLabel(build, !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
                 : visiting ? "Choose this lot  ·  free"
                 : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
-                : "Confirm home  ·  " + (cost > 0 ? cost.ToString("N0") : "free"));
+                : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
             build.interactable = afford;
             wallet.text = visiting ? "Free: your house comes along with everything in it"
                 : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
@@ -149,13 +257,16 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
-            if (Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.LeftArrow)) { Select((sel + options.Count - 1) % options.Count); SidAudio.Click(); }
-            if (Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.RightArrow)) { Select((sel + 1) % options.Count); SidAudio.Click(); }
+            if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) StepPlot(-1);
+            if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) StepPlot(1);
+            if (Input.GetKeyDown(KeyCode.UpArrow)) { Select((sel + options.Count - 1) % options.Count); SidAudio.Click(); }
+            if (Input.GetKeyDown(KeyCode.DownArrow)) { Select((sel + 1) % options.Count); SidAudio.Click(); }
             if ((Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) && build && build.interactable) Confirm();
         }
 
         void OnDestroy()
         {
+            RestoreTrees();
             if (ghost) Destroy(ghost);
             if (view) view.selected = false;
             if (Current == this) Current = null;

@@ -260,7 +260,7 @@ namespace SidneyHarbor.Game
             while (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) yield return null;
             yield return new WaitForSecondsRealtime(7);
             if (!SidGame.I.Started) yield break;        // back on the title within those seconds: no hint over it
-            if (Owned == null && !session) SidHUD.I?.Toast("Find your favourite green lot in the neighborhood. Press E to preview your home; confirm when you're ready for your neighbours to move in.", SidUI.Sage, 9);
+            if (Owned == null && !session) SidHUD.I?.Toast("Find a green lot and press E to preview. Use the arrows to browse every free lot, then Select house when you're ready for your neighbours to move in.", SidUI.Sage, 9);
         }
 
         static uint StableHash(string text)
@@ -334,6 +334,12 @@ namespace SidneyHarbor.Game
             }
             if (own != null) own.plotId = "";
             RestoreTown();
+            // every visit to a town starts at the same gate — never the solo save's last position
+            if (SidGame.I && SidGame.I.Started)
+            {
+                SidOnline.ConsumeArrival();
+                SidGame.I.PlaceAt(SidGame.I.TownStart());
+            }
             StartCoroutine(TownWelcome());
         }
 
@@ -409,8 +415,8 @@ namespace SidneyHarbor.Game
             while (session && (!SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play)) yield return null;
             yield return new WaitForSecondsRealtime(4);
             if (Choosing && SidGame.I.Started)
-                SidHUD.I?.Toast(Owned != null ? "Choose a green lot for your house while you're in this town: walk up to one and press E. Your home in your own town stays where it is."
-                    : "Choose a green lot for your first home: walk up to one and press E.", SidUI.Sage, 9);
+                SidHUD.I?.Toast(Owned != null ? "Choose a green lot for your house while you're in this town: press E on any free lot, then use the arrows to browse. Your home in your own town stays where it is."
+                    : "Choose a green lot for your first home: press E on any free lot, then use the arrows to browse them all.", SidUI.Sage, 9);
         }
 
         /// <summary>SidHouseSecurity.SaveJson: the save keeps your own town's home, never an online town's lot.</summary>
@@ -530,18 +536,18 @@ namespace SidneyHarbor.Game
             if (car && SidVehicle.Driving != car && (plot.Contains(car.transform.position, 1f)
                 || lotsFill && plots.Any(p => p.Contains(car.transform.position, 1f)))) car.ParkAtHome();
             var pl = SidPlayer.I;
-            bool onLot = pl && (plot.Contains(pl.transform.position, 0.8f) || (session || Neighborhood) && plots.Any(p => p.Contains(pl.transform.position, .5f)));
-            if (onLot && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
+            // always bring you to the front path of the house you just chose (browsing lots leaves you far away)
+            if (pl && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
             ClearBuildingFootprints(plot, type);
             var h = Claim(plot, type, true);
             if (h == null)
             {
                 s.coins += cost; Abort(true);
-                if (onLot && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
+                if (pl && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
                 SidHUD.I?.Toast("This lot isn't ready to build on yet. Your coins are back in your purse.", SidUI.Coral, 5);
                 yield break;
             }
-            if (onLot) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
+            if (pl) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
             SidAudio.Play("chime_soft", 0.6f, true);
             Sparkle(h);
             const float rise = 1.1f;
