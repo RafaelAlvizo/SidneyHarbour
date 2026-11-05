@@ -184,7 +184,7 @@ namespace SidneyHarbor.Game
             started = true; beginning = false;
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 1.2f);
-            if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Explore the green lots and choose a home!" : ". Check your mailbox!"), SidUI.Coral, 6);
+            if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Press E on a green lot and browse homes with the arrows!" : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());
         }
 
