@@ -44,6 +44,14 @@ namespace SidneyHarbor.EditorTools
                 t.maxTextureSize = assetPath.Contains("/Scenes/") ? 2048 : 512;
                 t.textureCompression = assetPath.Contains("/Scenes/") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
             }
+            // House chores: painted scenes, cut-outs, rendered web pieces and emoji, loaded as UI sprites
+            if (assetPath.Contains("/Resources/HouseChores/"))
+            {
+                t.textureType = TextureImporterType.Sprite; t.spriteImportMode = SpriteImportMode.Single; t.mipmapEnabled = false;
+                t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 1;
+                t.maxTextureSize = 2048; t.npotScale = TextureImporterNPOTScale.None;
+                t.textureCompression = assetPath.EndsWith(".jpg") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
+            }
         }
 
         void OnPreprocessModel()

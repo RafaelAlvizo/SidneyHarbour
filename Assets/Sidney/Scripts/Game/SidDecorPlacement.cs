@@ -271,6 +271,8 @@ namespace SidneyHarbor.Game
                     if (fixedDecor != null)
                         foreach (var fd in fixedDecor)
                             if (fd.wall == pose.wall && hi > fd.from && lo < fd.to && y1 > fd.bottom && y0 < fd.top) return "A picture already hangs there";
+                    foreach (var fd in ctx.extraFixed)
+                        if (fd.wall == pose.wall && hi > fd.from && lo < fd.to && y1 > fd.bottom && y0 < fd.top) return "The chore board hangs there";
                     break;
                 }
                 case "surface":

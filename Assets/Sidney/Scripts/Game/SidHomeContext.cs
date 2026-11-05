@@ -49,6 +49,8 @@ namespace SidneyHarbor.Game
         public Action<Color> setWallTint, setFloorTint;
         public SidSpawn entrance;            // just inside the front door, facing in
         public SidSpawn outside;             // on the path outside the front door, facing the street
+        /// <summary>Wall spots that other things already hold (the chore board): pictures can't be hung over them.</summary>
+        public readonly List<SidFixedDecor> extraFixed = new List<SidFixedDecor>();
 
         public Vector3 ToLocal(Vector3 world) => frame.InverseTransformPoint(world);
         public Vector3 ToWorld(Vector3 local) => frame.TransformPoint(local);
