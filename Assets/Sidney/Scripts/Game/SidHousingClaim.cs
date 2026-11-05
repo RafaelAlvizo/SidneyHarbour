@@ -20,6 +20,9 @@ namespace SidneyHarbor.Game
         int plotIndex, sel; string preferType; GameObject ghost; bool confirmed;
         RectTransform list; Text title, blurb, info, wallet, counter;
         Button build, prev, next;
+        readonly List<Renderer> hiddenTrees = new List<Renderer>();
+        SidFoliage[] foliageMarkers;
+        const float TreeClear = 22f;
 
         public static void Open(SidHousing hs, SidHousePlot plot)
         {
@@ -146,6 +149,40 @@ namespace SidneyHarbor.Game
 
             Select(sel);
             hs.FramePlot(plot);
+            ClearTreesAround(plot);
+        }
+
+        /// <summary>Hide nearby trees/shrubs on this machine only while the claim camera looks at a lot,
+        /// so crowns don't sit in the middle of the house preview. Other players keep seeing them.</summary>
+        void ClearTreesAround(SidHousePlot p)
+        {
+            RestoreTrees();
+            if (p == null) return;
+            var center = p.World(0, 0);
+            float reach = Mathf.Max(TreeClear, Mathf.Max(p.size.x, p.size.y) * 0.5f + 14f);
+            float reachSq = reach * reach;
+            void Hide(Renderer r)
+            {
+                if (!r || !r.enabled || r.forceRenderingOff || !SidFoliage.Qualifies(r)) return;
+                var b = r.bounds;
+                var d = b.center - center; d.y = 0;
+                if (d.sqrMagnitude > reachSq && !p.Contains(b.center, TreeClear * 0.35f)) return;
+                r.forceRenderingOff = true;
+                hiddenTrees.Add(r);
+            }
+            if (foliageMarkers == null) foliageMarkers = FindObjectsByType<SidFoliage>(FindObjectsSortMode.None);
+            if (foliageMarkers.Length > 0) foreach (var m in foliageMarkers) if (m) foreach (var r in m.Renderers) Hide(r);
+            else foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) Hide(r);
+        }
+
+        void RestoreTrees()
+        {
+            for (int i = 0; i < hiddenTrees.Count; i++)
+            {
+                var r = hiddenTrees[i];
+                if (r) r.forceRenderingOff = false;
+            }
+            hiddenTrees.Clear();
         }
 
         void Tiles()
@@ -229,6 +266,7 @@ namespace SidneyHarbor.Game
 
         void OnDestroy()
         {
+            RestoreTrees();
             if (ghost) Destroy(ghost);
             if (view) view.selected = false;
             if (Current == this) Current = null;

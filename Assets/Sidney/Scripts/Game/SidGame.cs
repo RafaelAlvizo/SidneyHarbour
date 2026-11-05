@@ -86,7 +86,9 @@ namespace SidneyHarbor.Game
             if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
         }
         /// <summary>The pavement on Bevan Avenue in front of the old cottage mailbox, facing the corner lot: where a new
-        /// life starts and where you go back to before you have a house.</summary>
+        /// life starts, where you go back to before you have a house, and where every online town visit begins
+        /// (a new server never resumes your solo save's last footsteps).</summary>
+        public SidSpawn TownStart(float lift = 0.05f) => BevanPath(lift);
         SidSpawn BevanPath(float lift)
         {
             var w = SidWorld.I;

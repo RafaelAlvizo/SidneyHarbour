@@ -334,6 +334,12 @@ namespace SidneyHarbor.Game
             }
             if (own != null) own.plotId = "";
             RestoreTown();
+            // every visit to a town starts at the same gate — never the solo save's last position
+            if (SidGame.I && SidGame.I.Started)
+            {
+                SidOnline.ConsumeArrival();
+                SidGame.I.PlaceAt(SidGame.I.TownStart());
+            }
             StartCoroutine(TownWelcome());
         }
 
@@ -530,18 +536,18 @@ namespace SidneyHarbor.Game
             if (car && SidVehicle.Driving != car && (plot.Contains(car.transform.position, 1f)
                 || lotsFill && plots.Any(p => p.Contains(car.transform.position, 1f)))) car.ParkAtHome();
             var pl = SidPlayer.I;
-            bool onLot = pl && (plot.Contains(pl.transform.position, 0.8f) || (session || Neighborhood) && plots.Any(p => p.Contains(pl.transform.position, .5f)));
-            if (onLot && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
+            // always bring you to the front path of the house you just chose (browsing lots leaves you far away)
+            if (pl && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
             ClearBuildingFootprints(plot, type);
             var h = Claim(plot, type, true);
             if (h == null)
             {
                 s.coins += cost; Abort(true);
-                if (onLot && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
+                if (pl && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
                 SidHUD.I?.Toast("This lot isn't ready to build on yet. Your coins are back in your purse.", SidUI.Coral, 5);
                 yield break;
             }
-            if (onLot) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
+            if (pl) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
             SidAudio.Play("chime_soft", 0.6f, true);
             Sparkle(h);
             const float rise = 1.1f;
