@@ -138,6 +138,10 @@ namespace SidneyHarbor.Game
         // Online visits (additive): this save's own day, time and weather while its player follows another town's clock
         // (SidNetPlayerClock); homeDay 0 = at home.
         public int homeDay; public float homeMinutes; public int homeWeather;
+        // House chores (additive): today's chore board (picked per player and town day) and a washer left running.
+        public int choreDay;
+        public List<string> choreList = new List<string>(), choreDone = new List<string>();
+        public SidChoreLaundry choreLaundry = new SidChoreLaundry();
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)

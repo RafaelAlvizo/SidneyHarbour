@@ -46,6 +46,7 @@ namespace SidneyHarbor.Game
             SidGame.BedSpawn = WakeSpot;
             SidGame.Handlers[SidKind.Decorate] = t => Enter();        // any "Decorate" interactable a home puts up
             if (!GetComponent<SidDecor>()) gameObject.AddComponent<SidDecor>();
+            if (!GetComponent<SidChoreBoardSpot>()) gameObject.AddComponent<SidChoreBoardSpot>();   // after the furniture listeners
         }
         void OnDestroy()
         {

@@ -261,6 +261,19 @@ The root README’s table lists **Complete the Stitch**, **The Notions Cabinet**
 | Status | Implemented and connected |
 | Evidence | `SidDishes.cs` lines 16–23, 75–84; `SidWindows.Kitchen` lines 370–384 |
 
+### House chores (chore board)
+
+| | |
+| --- | --- |
+| How it starts | Walk up to the cork chore board on a wall of your own home (cottage or plot house) and press **E** (“Check · Chore board (2/5)”). It opens full screen. Not placed in a friend's house you are visiting |
+| The list | Five of the 14 chores per town day, picked at random but fixed for the player and the day (`SidChores.Pick`, the web chores' seeded picker). A new day brings a new list. Unfinished chores drop off. No rewards or penalties yet |
+| Player actions | Click a note to see how the chore works (**Start** / **Not now**), then play it in 2D: Laundry, Fix Leaks, Window Cleaning, Reset Wi-Fi Router, Trim Bushes, Change Batteries, Water Plants / Seeds, Cutting Grass, Dusting, Washing Dishes, Take Out Trash, Fuse Box, Mop Floor, Leaf Cleaning / Blowing. These are the web household minigames rebuilt natively with the same rules and art |
+| Completion | “Chore done!” card, then the note is ticked on the board and on the wall. **All chores** lets you play any chore for practice. Practice runs do not tick |
+| Leaving | **Chore board** / **Exit** / Esc part-way asks first and loses that try. The laundry wash runs in real time (12–18 min), as on the web. It can be left running and unloaded later (`SidState.choreLaundry`) |
+| Online | The board interaction uses the house's **Chores** permission. Progress belongs to the player whose home it is |
+| Status | Implemented and connected. Check with `LocalToolData/chore-run.ps1` (`-sidneyChoreAudit`) |
+| Evidence | `Scripts/Game/Chores/` (`SidChores`, `SidChoreBoard`, `SidChoreBoardSpot`, `Chore*.cs`); art from `Tools/art_scripts/art/house_chores/make_house_chores.py` |
+
 ### Kitchen
 
 | | |
