@@ -1126,26 +1126,21 @@ namespace SidneyHarbor.Game
             }
         }
 
-        static readonly int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
-        /// <summary>A visitor arrives on the pavement next to the host, facing them.</summary>
+        /// <summary>Housing (or a finished arrival) has already put you at the town gate: don't move again.</summary>
+        internal static void ConsumeArrival()
+        {
+            if (!I) return;
+            I.arrivalPending = false;
+            I.arriveNear = null;
+        }
+
+        /// <summary>A visitor arrives at the shared town gate on Bevan Avenue — same spot every join, never the
+        /// solo save's last footsteps or wherever the host happens to be standing.</summary>
         void ArriveBeside(SidNetPlayer host)
         {
-            var t = host.transform; var hp = t.position;
-            var right = t.right; var back = -t.forward;
-            var tries = new[] { right * 1.5f, -right * 1.5f, back * 1.6f, t.forward * 1.6f, right * 2.6f, -right * 2.6f };
-            int first = (int)(net.LocalClientId % (ulong)tries.Length);
-            var pos = hp + Vector3.up * 0.05f;
-            for (int k = 0; k < tries.Length; k++)
-            {
-                var c = hp + tries[(first + k) % tries.Length];
-                if (!Physics.Raycast(c + Vector3.up * 1.6f, Vector3.down, out var hit, 3.5f, GroundMask, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.8f) continue;
-                if (Physics.CheckCapsule(hit.point + Vector3.up * 0.4f, hit.point + Vector3.up * 1.45f, 0.28f, GroundMask, QueryTriggerInteraction.Ignore)) continue;
-                pos = hit.point + Vector3.up * 0.05f; break;
-            }
-            var face = hp - pos; face.y = 0;
-            float yaw = face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face).eulerAngles.y : t.eulerAngles.y;
-            SidGame.I.PlaceAt(new SidSpawn { pos = pos, yaw = yaw });
-            Log("arrived beside " + host.PlayerName + " at " + pos.ToString("0.0"));
+            var at = SidGame.I.TownStart();
+            SidGame.I.PlaceAt(at);
+            Log("arrived at town gate" + (host ? " (host " + host.PlayerName + " is here)" : "") + " at " + at.pos.ToString("0.0"));
             SidHUD.I?.Toast("You've arrived in town! Press Tab to see who's here.", SidUI.Coral, 5);
         }
 
