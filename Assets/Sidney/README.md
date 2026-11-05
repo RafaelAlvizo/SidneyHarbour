@@ -94,7 +94,7 @@ Twelve townsfolk, most of them over 40. Each one has:
 ### Minigames
 * **Quilt Studio:** colour a patchwork pattern with fabrics you bought, then stitch it in a timing round.
 * **Fishing:** in-world cast, bite and reel, with six Salish Sea species.
-* **Café counter shift** at Beacon Bakery.
+* **Café counter shift** at Morning Tide Coffee House (which replaced Beacon Bakery).
 * **Bouquet arranging** at Seaside Florist.
 * **Washing up.**
 * **Gardening:** plant, water, grow overnight, harvest.

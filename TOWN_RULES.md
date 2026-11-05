@@ -185,6 +185,7 @@ When you fix something, edit **its producer**. If the table lists more than one,
 | Shop and house interiors | POIs, plots | `SidneyPolish.ClosedRoom`, `SidneyHousing.BuildInterior` | `SidneyInteriorPolish` |
 | Named venues (Harbor Arcade on First Street): kit building, street front, room, machines | `sidney_cozy.json` building `cozy_arcade_*` (from `plan_town.py` `VENUES`), `sidney_buildings_meta.json` (`bays`, `sign_z`), `Assets/Sidney/Arcade/` | `SidneyPolish.Arcade` (`SidneyArcade.cs`), run inside `SidneyPolish.Run` | none. `SidneyPolish.InstallArcade` re-runs the same producer on the saved scene (idempotent) and scopes `SidneyScenePolish.RepairKit` to the venue building |
 | Named venues (The Harbour Lights, the Restaurant & Bar on Beacon Avenue, in place of Golden Lantern Kitchen): kit building, street front, room, seats, zones | The storefront `SidneyPolish.NewShops` picks first (nearest the middle of the Beacon Avenue shops), `sidney_buildings_meta.json` `cozy_restaurant_0` (`bays`, `sign`), `Assets/Sidney/Restaurant/` | `SidneyPolish.Restaurant` (`SidneyRestaurant.cs`), called from `NewShops` inside `SidneyPolish.Run` | none. `SidneyPolish.InstallRestaurant` re-runs the same producer on the saved scene (idempotent; it removes Golden Lantern Kitchen, swaps in the venue kit, and re-places the bins and a-boards in front of it from `sidney_layout.json`) |
+| Named venues (Morning Tide Coffee House, the coffee shop on Beacon Avenue, in place of Beacon Bakery): kit building, street front, room, seats, zones | `sidney_layout.json` shop POI `cafe` (`"venue": "cozy_cafe_0"`, `"front"`: the facade line), `sidney_buildings_meta.json` `cozy_cafe_0` (`bays`, `sign`, `sign_y`), `Assets/Sidney/CoffeeShop/` | Old building cut: `SidneyRebuild.Buildings` (venue lots from the POI; the shop is no longer protected). Venue: `SidneyPolish.Cafe` (`SidneyCafe.cs`), run inside `SidneyPolish.Run` | none. `SidneyPolish.InstallCafe` does the same on the saved scene (idempotent): `SidneyRebuild.CutVenueLots` cuts the old building out of the current chunk meshes, Beacon Bakery's store, shell colliders and pavement chairs go, the venue is rebuilt. `SidneyPolish.Shops`, `PrepareStorefronts` and the GameBuilder pavement seating skip a venue POI |
 | Marina, shore, promenade | Chunks + layout `shore` | `SidneyTownEnvironment` (Marina, CoastalSurfaces) | `GeometryFix` (shore seams, under the same object name "Ground coastal transition") |
 
 **Rule OWN-1.** When you touch an asset class with more than one producer, first tell the user which passes conflict. Then propose merging them into the primary producer. Don't patch the last pass in line.
@@ -254,7 +255,7 @@ Each rule has an ID, a statement, a **measurable check**, and the producer that 
 
 ### 5.8 Parked cars (CAR)
 - **CAR-1** Parked cars sit fully on Road cells, parallel to the kerb (±3°), at 0.2–0.4 m from it.
-- **CAR-2** Cars are at least 16 m from junction centres, and never across a crosswalk, a driveway, a gate or a taxi stop.
+- **CAR-2** Cars are at least 16 m from junction centres, and never across a crosswalk, a driveway, a gate or a taxi stop. No car parks within 9 m of a named venue's door (`SidneyTownEnvironment.FrontsVenue`).
 - **CAR-3** At least 1.0 m between bumpers. No overlap with other cars or props.
 - **CAR-4** Remove surplus cars from the **data**. Don't just deactivate them in the scene.
 
@@ -392,6 +393,8 @@ Until the build is unified, a **full** town rebuild means:
 7. `PlayerOnly`
 
 Venue-only change (Restaurant & Bar): `SidneyHarbor.EditorTools.SidneyPolish.InstallRestaurant`, then `PlayerOnly`. Check it with `LocalToolData/restaurant-run.ps1` (`-sidneyRestaurantAudit`) and `Tools/test_online_on_d.ps1 -Scenario restaurant`.
+
+Venue-only change (Morning Tide Coffee House): `SidneyHarbor.EditorTools.SidneyPolish.InstallCafe`, then `PlayerOnly` (`LocalToolData/cafe-run.ps1 -Install -Build` does both and runs `-sidneyCafeAudit`). Two players: `Tools/test_online_on_d.ps1 -Scenario cafe`.
 
 Venue-only change (Harbor Arcade): `SidneyHarbor.EditorTools.SidneyPolish.InstallArcade` updates the saved scene without a full rebuild (it swaps in the venue kit from the data, then rebuilds the venue), followed by `PlayerOnly`. A full `BuildScene` produces the same venue through `SidneyPolish.Run`. Check it with `LocalToolData/arcade-run.ps1` (`-sidneyArcadeAudit`).
 

@@ -208,7 +208,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ instructions
         /// <summary>The next thing to do, maps-app style: "Turn left in 40 m onto First St", "Continue for 120 m",
-        /// "Beacon Bakery in 30 m, on your right".</summary>
+        /// "Morning Tide Coffee House in 30 m, on your right".</summary>
         public static string NextStep(float facing)
         {
             var plan = Current; if (plan == null || plan.points.Count < 2) return null;

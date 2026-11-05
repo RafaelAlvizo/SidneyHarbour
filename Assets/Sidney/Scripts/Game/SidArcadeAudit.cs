@@ -93,7 +93,7 @@ namespace SidneyHarbor.Game
             var store = SidStore.Get("arcade");
             Check(store && store.outside && store.room, "Harbor Arcade store exists with a street door and a room");
             if (!store) { Finish(); yield break; }
-            Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "Beacon Bakery (the town's coffee shop) is still there");
+            Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "the town's coffee shop (" + SidCoffeeShop.VenueName + ") is still there");
             Check(SidMapMarkers.Activities().Any(a => a.label.StartsWith("Harbor Arcade")), "map lists Harbor Arcade under activities");
             Check(SidGame.Handlers.ContainsKey(SidKind.Arcade), "arcade interaction handler registered");
 

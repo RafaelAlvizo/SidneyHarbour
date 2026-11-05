@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Beacon Bakery counter shift: build each customer's order before they get impatient.</summary>
+    /// <summary>Morning Tide Coffee House counter shift: build each customer's order before they get impatient.</summary>
     public class SidCafe : SidMini
     {
         class Order { public string who, name; public string[] recipe; public float patience, max; public RectTransform card; public Image bar; }
@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
 
         void Begin()
         {
-            Frame("Behind the counter", "Beacon Bakery · Rosa is counting on you", SidUI.Hex("#B98A5E"));
+            Frame("Behind the counter", SidCoffeeShop.ShortName + " · Rosa is counting on you", SidUI.Hex("#B98A5E"));
             queueRow = SidUI.HStack(stage, 20, 0, TextAnchor.UpperLeft, true); queueRow.Place(new Vector2(0, 0.55f), Vector2.one, Vector2.zero, Vector2.zero);
             var bottom = SidUI.New("Bottom", stage); bottom.Place(Vector2.zero, new Vector2(1, 0.53f), Vector2.zero, Vector2.zero);
             var grid = SidUI.Grid(bottom, new Vector2(230, 84), new Vector2(14, 14), 3); grid.Place(Vector2.zero, new Vector2(0.62f, 1), Vector2.zero, Vector2.zero);

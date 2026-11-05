@@ -34,6 +34,8 @@ namespace SidneyHarbor.EditorTools
             if (n.EndsWith("_MS")) { t.sRGBTexture = false; t.alphaSource = TextureImporterAlphaSource.FromInput; }
             if (n == "T_RestBeam") { t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.maxTextureSize = 256; }
             if (n == "T_RestSign" || n.StartsWith("T_RestMenu") || n.StartsWith("T_RestStage")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
+            // Morning Tide Coffee House: the sign, the menu and the chalkboard stay crisp, nothing tiles
+            if (n == "T_CafeSign" || n == "T_CafeMenu" || n == "T_CafeAFrame" || n.StartsWith("T_CafeWindow") || n.StartsWith("T_CafePainting")) { t.wrapMode = TextureWrapMode.Clamp; t.textureCompression = TextureImporterCompression.CompressedHQ; }
             // Harbor Arcade minigames (Part 2): scenes, notion cut-outs and emoji, loaded as UI sprites (Resources.Load<Sprite>)
             if (assetPath.Contains("/Resources/ArcadeGames/"))
             {

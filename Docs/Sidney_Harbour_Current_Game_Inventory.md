@@ -104,6 +104,7 @@ Documented town bounds in `sidney_layout.json`: x from −402 to 170, z from −
 | Fishing pier | Three fishing spots in layout data (`wharf_fishing`, `pier_fishing`, `pier_fishing2`) | Walk | Fish | Implemented and connected |
 | Port Sidney Marina and waterfront | Scenery, boats, promenade | Walk or swim | Admire landmarks, sit, swim | Playable space. Boats are not player-driven |
 | The Harbour Lights, Restaurant & Bar (Beacon Avenue, in place of Golden Lantern Kitchen) | The dancing place: dining room, curved bar, dance floor, stage | Door on Beacon Avenue (map: activities) | Sit at 28 dining chairs and 6 bar stools, order from the bar menu, dance on the dance floor (the synced dance emote), see the stage | Implemented and connected (`SidneyRestaurant.cs`, `SidRestaurant.cs`). Live music and table service are prepared as zones and interaction points but not playable yet ("coming soon") |
+| Morning Tide Coffee House (Beacon Avenue, in place of Beacon Bakery) | The coffee shop: counter, pastry case, lounge, tables, pavement bistro sets | Door on Beacon Avenue | Sit on 16 seats inside (chairs, tub armchairs, the sofa) and 4 bistro chairs outside, order at the counter (Rosa's menu), look at the pastry case and the menu board | Implemented and connected (`SidneyCafe.cs`, `SidCoffeeShop.cs`). Ordering pastries and social activities are prepared as zones but not playable yet |
 | Harbour Homes Realty, Saanich Motors | Extra interiors built by the town polish pass, below the street | Door, then counter | Brochure / keyring conversations, not purchases | Implemented and connected. “Bigger homes” and “test drives” are spoken as not available yet (`SidShops.cs`) |
 | Apartment blocks (`cozy_apartment_*`) | Lobby, lift, roof garden with seated residents | Front door, then the lift | Visit and sit. These are not player-owned homes | Built by `SidneyPolish.Apartments`. How many blocks the saved scene contains: Needs verification |
 | Hazel's seaside cottage | Exterior neighbour model with collision | Walk up to it | Scenery / collision. Not a player interior in the housing list | Placed by the Meshy expansion installer. Present in the saved scene: Needs verification |
@@ -117,7 +118,7 @@ Layout POIs (`sidney_layout.json`) define these counters. A normal shop is open 
 | Id | Name | Keeper | Sells or does |
 | --- | --- | --- | --- |
 | supplies | Needle & Thread | Maggie | Eight fabrics, thread, batting |
-| cafe | Beacon Bakery | Rosa | Coffee, tea, scone, bread. While she is working, dialogue can start a counter shift |
+| cafe | Morning Tide Coffee House (replaced Beacon Bakery, same lot and store id) | Rosa | Coffee, tea, scone, bread. While she is working, dialogue can start a counter shift |
 | flowers | Seaside Florist | Evelyn | Seeds and three plant furnishings. While she is working, dialogue can start bouquet arranging |
 | market | Fresh Market | Tom | Groceries and some seeds. Can sell the whole harvest |
 | furniture | Woods & Co. | Priya | Furniture with a price, except the Plants category |

@@ -209,9 +209,9 @@ namespace SidneyHarbor.EditorTools
                     }
                 }
             }
-            // outdoor cafe seating at Beacon Bakery
+            // outdoor cafe seating at the coffee shop (a named venue, Morning Tide Coffee House, brings its own bistro sets)
             var cafe = pois.FirstOrDefault(x => x.S("kind") == "shop" && x.S("id") == "cafe");
-            if (cafe != null)
+            if (cafe != null && !cafe.Has("venue"))
             {
                 var door = cafe.V3("door"); var inside = cafe.V3("inside");
                 var outward = (door - inside); outward.y = 0; outward.Normalize();
