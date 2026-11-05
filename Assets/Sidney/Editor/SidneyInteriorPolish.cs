@@ -400,9 +400,6 @@ namespace SidneyHarbor.EditorTools
                         if (fittings) log.Add("hanging plants moved over the stands: " + Shift(fittings.GetComponent<MeshFilter>(), p => p.y > 2.0f && Mathf.Abs(Mathf.Abs(p.x) - r.hw * 0.5f) < 0.5f,
                             p => new Vector3(Mathf.Sign(p.x) * (HangingPlantX(r) - r.hw * 0.5f), 0, 0)) + " vertices");
                     }
-                    if (key == "chinese")
-                        foreach (var lamp in room.transform.Cast<Transform>().Where(t => t.name == "Pendants" || t.name == "Pendant bulbs").ToList())
-                        { log.Add("removed " + lamp.name + " (the lanterns hang there)"); Object.DestroyImmediate(lamp.gameObject); }
                     if (key == "cafe" || key == "books")
                         foreach (var plant in pieces.Where(t => t.name == "furn_plant_tall" && Lp(t).z > 0))
                             Local(plant, new Vector3(CornerPlant(r).x, 0, CornerPlant(r).y), 0);

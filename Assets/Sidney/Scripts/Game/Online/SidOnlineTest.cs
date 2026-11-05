@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
     /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs, the sleeping-together routines
     /// (sleephost / sleepguest / sleepstay / sleepthird / nighthost / nightguest) in SidOnlineTestSleep.cs, the public / private town routines
     /// (srvhold / srvprobe / srvopen / srvpublic) in SidOnlineTestServers.cs, the homes routines (homehost / homeguest) in
-    /// SidOnlineTestHomes.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs.</summary>
+    /// SidOnlineTestHomes.cs, the Restaurant & Bar routines (restohost / restoguest) in SidOnlineTestRestaurant.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
     public partial class SidOnlineTest : MonoBehaviour
     {
@@ -89,6 +89,7 @@ namespace SidneyHarbor.Game
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()
+                : script == "restohost" ? RestaurantHostRoutine() : script == "restoguest" ? RestaurantGuestRoutine()
                 : script == "bumphost" ? BumpHostRoutine() : script == "bumpguest" ? BumpGuestRoutine() : script == "bumpthird" ? BumpThirdRoutine()
                 : script == "srvhold" ? HoldRoutine() : script == "srvopen" ? OpenRoutine() : script == "srvpublic" ? PublicGuestRoutine() : WalkerRoutine();
             Finish();

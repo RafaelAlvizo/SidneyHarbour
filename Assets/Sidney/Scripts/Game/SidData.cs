@@ -479,13 +479,20 @@ namespace SidneyHarbor.Game
             G("cheese", "Island cheddar", "Food", 12, "Aged, crumbly and sharp.", new Color(0.98f, 0.82f, 0.4f));
             G("milk", "Bottle of milk", "Food", 5, "In a proper glass bottle.", new Color(0.97f, 0.97f, 0.95f));
             G("strawberries", "Strawberries", "Food", 9, "A punnet, still warm from the sun.", new Color(0.9f, 0.25f, 0.3f));
-            // Golden Lantern (Chinese kitchen)
+            // Golden Lantern (the Chinese kitchen the Restaurant & Bar replaced): kept so saved bags still know them
             G("dumplings", "Pork & chive dumplings", "Food", 9, "Six pan-fried dumplings with black vinegar.", new Color(0.95f, 0.88f, 0.7f));
             G("noodles", "Dan dan noodles", "Food", 11, "Springy noodles in a nutty, gently spicy sauce.", new Color(0.9f, 0.6f, 0.35f));
             G("bao", "Char siu bao", "Food", 6, "Fluffy steamed buns with sweet barbecue pork.", new Color(0.98f, 0.96f, 0.9f));
             G("springrolls", "Spring rolls", "Food", 7, "Crisp and golden, with sweet chili dip.", new Color(0.88f, 0.65f, 0.3f));
             G("fortune", "Fortune cookie", "Food", 2, "What will it say?", new Color(0.95f, 0.78f, 0.45f));
             G("jasmine", "Jasmine tea", "Food", 4, "A little pot of fragrant jasmine tea.", new Color(0.78f, 0.82f, 0.55f));
+            // Restaurant & Bar (Beacon Avenue): the dinner menu and the bar's alcohol-free drinks
+            G("chowder", "Clam chowder", "Food", 9, "Creamy, with clams from the strait and a sourdough roll.", new Color(0.95f, 0.9f, 0.78f));
+            G("fishchips", "Fish & chips", "Food", 12, "Crispy battered lingcod with thick-cut chips and lemon.", new Color(0.93f, 0.75f, 0.4f));
+            G("linguine", "Seafood linguine", "Food", 14, "Prawns and mussels tossed in garlic butter and herbs.", new Color(0.96f, 0.86f, 0.62f));
+            G("lavacake", "Chocolate lava cake", "Food", 7, "Warm in the middle, with a scoop of vanilla.", new Color(0.4f, 0.24f, 0.16f));
+            G("lemonade", "Sparkling lemonade", "Food", 4, "Fizzy and tart, with a sprig of mint.", new Color(0.98f, 0.92f, 0.55f));
+            G("spritzer", "Berry spritzer", "Food", 5, "Muddled berries, soda and a twist of lime.", new Color(0.86f, 0.33f, 0.5f));
             // garden
             G("seeds_sweetpea", "Sweet pea seeds", "Seeds", 8, "Fragrant climbing flowers. Ready in 3 days.", new Color(0.8f, 0.5f, 0.75f));
             G("seeds_lettuce", "Lettuce seeds", "Seeds", 6, "Crisp butter lettuce. Ready in 3 days.", new Color(0.5f, 0.75f, 0.4f));
@@ -517,7 +524,7 @@ namespace SidneyHarbor.Game
                 case "cafe": return new[] { "coffee", "tea", "scone", "bread" }.Select(Get);
                 case "flowers": return new[] { "seeds_sweetpea", "seeds_lettuce", "seeds_tomato", "seeds_dahlia", "furn_vase_flowers", "furn_plant_small", "furn_plant_tall" }.Select(Get).Where(x => x != null);
                 case "market": return new[] { "apples", "carrots", "strawberries", "eggs", "milk", "cheese", "bread", "seeds_lettuce", "seeds_tomato" }.Select(Get);
-                case "chinese": return new[] { "dumplings", "noodles", "bao", "springrolls", "fortune", "jasmine" }.Select(Get);
+                case "restaurant": return new[] { "chowder", "fishchips", "linguine", "lavacake", "lemonade", "spritzer" }.Select(Get);
                 case "furniture": return Items.Values.Where(i => i.furniture && i.price > 0 && i.category != "Plants");
                 case "books": return Items.Values.Where(i => i.furniture && (i.category == "Decor" || i.id == "furn_bookshelf" || i.id == "furn_lantern"));
                 default: return Enumerable.Empty<SidItem>();

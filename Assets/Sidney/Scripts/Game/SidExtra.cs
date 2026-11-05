@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     {
         public SidCharacter body;
         public SidInteractable seat;
-        public bool eat, work;
+        public bool eat, work, dance;      // dance: on a dance floor (the Restaurant & Bar), dancing the whole time
         float next;
 
         void Start()
@@ -23,11 +23,14 @@ namespace SidneyHarbor.Game
         void Update()
         {
             body.Move(0);
+            // the animator forgets sitting and dancing when the room is switched off and on again (its parameters reset)
+            if (seat && seat.seat && body.animator && !body.Sitting) { body.SitAt(seat.seat, seat.seatTop); if (eat) body.Eat(true); }
+            if (dance && !body.Sitting && !body.Dancing) body.Dance(true);
             var p = SidPlayer.I;
             bool near = p && (p.transform.position - transform.position).sqrMagnitude < 25;
             body.lookTarget = near && p.body && p.body.animator ? p.body.animator.GetBoneTransform(HumanBodyBones.Head) : null;
             body.lookWeight = 0.75f;
-            if (Time.time > next)
+            if (Time.time > next && !dance)
             {
                 next = Time.time + Random.Range(7f, 16f);
                 if (work && !body.Sitting) body.Do(Random.value < 0.7f ? SidCharacter.Action.Interact : SidCharacter.Action.Point);
