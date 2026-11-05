@@ -28,6 +28,7 @@ Each rule ID (for example `MBX-2`) is self-contained, so you can search for it d
 | Writing or running validation checks | §5 (the needed subsection), §9.3 | — |
 | Big refactor or pipeline cleanup | Full document, especially §2, §4, §10 | — |
 | Unknown data field, coordinate or naming oddity | §1, §7 | — |
+| Implementing a Town Planner proposal (`dev.cmd` export, `*.townplan.json`) | `Docs/TOWN_PLANNER.md` (*Implementing a proposal*), then the rows above for each asset class it touches | — |
 
 **Section map**
 

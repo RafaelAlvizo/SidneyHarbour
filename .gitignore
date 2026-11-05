@@ -22,3 +22,9 @@
 # player accounts: the Firebase web config copied from env.local.txt at build time (see Docs/ACCOUNTS.md)
 /Assets/Sidney/Resources/Account/
 /Assets/Sidney/Resources/Account.meta
+# Town Planner (dev.cmd): its isolated save, logs, inventory and self-test output stay local; Proposals/ and Exports/ can be shared
+/Reports/Sidney/TownPlanner/TestSave/
+/Reports/Sidney/TownPlanner/SelfTest/
+/Reports/Sidney/TownPlanner/*.log
+/Reports/Sidney/TownPlanner/baseline-objects.tsv
+/Reports/Sidney/TownPlanner/Proposals/_autosave.townplan.json
