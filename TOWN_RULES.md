@@ -255,7 +255,7 @@ Each rule has an ID, a statement, a **measurable check**, and the producer that 
 
 ### 5.8 Parked cars (CAR)
 - **CAR-1** Parked cars sit fully on Road cells, parallel to the kerb (±3°), at 0.2–0.4 m from it.
-- **CAR-2** Cars are at least 16 m from junction centres, and never across a crosswalk, a driveway, a gate or a taxi stop.
+- **CAR-2** Cars are at least 16 m from junction centres, and never across a crosswalk, a driveway, a gate or a taxi stop. No car parks within 9 m of a named venue's door (`SidneyTownEnvironment.FrontsVenue`).
 - **CAR-3** At least 1.0 m between bumpers. No overlap with other cars or props.
 - **CAR-4** Remove surplus cars from the **data**. Don't just deactivate them in the scene.
 

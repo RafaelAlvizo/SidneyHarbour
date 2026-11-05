@@ -99,11 +99,12 @@ The colour, normal and metallic/roughness maps are all kept, with roughness repa
 2. **Mansard instead of a full pitched roof.** The building sits in a row between taller neighbours, as in concept image 2. The roof is a steep mansard with a flat top, so it meets them cleanly. From the street it reads as the concept's roof with two dormers.
 3. **No side windows inside.** The concept's interior view shows arched windows on the side wall. Both side walls are party walls, so under WIN-3 the room has windows only on the front wall, where the facade has them. The street seen through them is a painted view (day or evening), not the live street.
 4. **Extra seating.** Two window tables with bentwood chairs were added at the front of the room, so it doesn't feel empty between the door and the tables. The concept leaves that area bare apart from plants.
-5. **A second bistro set** stands on the pavement, so the townsfolk who used Beacon Bakery's four outdoor chairs still have four.
-6. **Pastry case contents.** The concept's doughnuts, croissants, cupcakes and cake slices are modelled in the kit style. The Meshy muffins, cake and cookies stand alongside them.
-7. **Pendant shades** are brass cones with a lit diffuser, a little flatter than the concept's domes.
-8. **Beacon Avenue facade change.** TOWN_RULES §6.8 protects Beacon Avenue facades unless asked. This lot was changed because the request asked to replace Beacon Bakery.
-9. **The phone map image** is rendered by a full town build, so it shows the old roof until the next full rebuild. The map pin and label already say Morning Tide.
+5. **No parked car at the door.** A named venue's front is now a no-parking zone (`SidneyTownEnvironment.Parking`, `FrontsVenue`), so the yellow road-trip car that stood at the kerb in front of the door now parks about 10 m west, in front of the apartment block. On the saved scene this was applied with `SidneyTownEnvironment.RefreshParking`, and only that car moved.
+6. **A second bistro set** stands on the pavement, so the townsfolk who used Beacon Bakery's four outdoor chairs still have four.
+7. **Pastry case contents.** The concept's doughnuts, croissants, cupcakes and cake slices are modelled in the kit style. The Meshy muffins, cake and cookies stand alongside them.
+8. **Pendant shades** are brass cones with a lit diffuser, a little flatter than the concept's domes.
+9. **Beacon Avenue facade change.** TOWN_RULES §6.8 protects Beacon Avenue facades unless asked. This lot was changed because the request asked to replace Beacon Bakery.
+10. **The phone map image** is rendered by a full town build, so it shows the old roof until the next full rebuild. The map pin and label already say Morning Tide.
 
 ## Missing assets (built procedurally instead, or still needed)
 

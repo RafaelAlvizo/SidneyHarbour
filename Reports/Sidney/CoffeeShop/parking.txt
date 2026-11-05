@@ -1,0 +1,3 @@
+moved parked_car: (-120.2, 0.1, -6.5) -> (-130.0, 0.1, -6.5)
+parking: 64 validated curb bays; 41 excess parked cars deactivated; 0 occupied bay candidates skipped
+OK

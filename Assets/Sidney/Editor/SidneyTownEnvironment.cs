@@ -288,7 +288,7 @@ namespace SidneyHarbor.EditorTools
                             foreach (float z in new[] { -1.85f, 1.85f })
                                 onRoad &= SidneySurface.ClassAt(p + rotation * new Vector3(x, 0, z)) == SidneySurface.Road;
                         var check = new Bounds(bounds.center, bounds.size + new Vector3(.5f, 0, 1.1f));
-                        if (!onRoad || parkedBounds.Any(q => q.Intersects(check)) ||
+                        if (!onRoad || FrontsVenue(p) || parkedBounds.Any(q => q.Intersects(check)) ||
                             Occupied(p + Vector3.up * 1.05f, new Vector3(1.02f, .87f, 2.15f), rotation, car)) continue;
                         parkedBounds.Add(check); placed = true; used++; break;
                     }
@@ -297,6 +297,53 @@ namespace SidneyHarbor.EditorTools
             }
             foreach (var car in cars.Skip(used)) car.gameObject.SetActive(false);
             Log.Add("parking: " + used + " validated curb bays; " + (cars.Count - used) + " excess parked cars deactivated; " + rejected + " occupied bay candidates skipped");
+        }
+
+        /// <summary>A named venue's front stays clear of parked cars (Morning Tide Coffee House: its door, the bistro sets
+        /// and the sign are the view from across Beacon Avenue).  The venues are the shop POIs with a "venue" kit.</summary>
+        static bool FrontsVenue(Vector3 bay)
+        {
+            foreach (var o in layout.L("pois"))
+            {
+                if (!(o is Dictionary<string, object> poi) || poi.S("kind") != "shop" || !poi.Has("venue") || !poi.Has("door")) continue;
+                var d = poi.V3("door") - bay; d.y = 0;
+                if (d.magnitude < 9f) return true;
+            }
+            return false;
+        }
+
+        /// <summary>The saved scene only: re-run the parking pass (the one producer of parked cars) without the rest of
+        /// Apply, e.g. after a venue's front became a no-parking zone.  Reports which cars moved.</summary>
+        [MenuItem("Sidney Harbor/Refresh parked cars (saved scene)")]
+        public static void RefreshParking()
+        {
+            var lines = new List<string>();
+            try
+            {
+                var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
+                Log.Clear();
+                layout = SidneyTownBuilder.LoadLayout();
+                SidCozyData.Load();
+                town = GameObject.Find("Sidney (town)")?.transform;
+                if (!town) throw new InvalidOperationException("Sidney (town) not found");
+                var cars = town.GetComponentsInChildren<Transform>(true).Where(Parked).ToList();
+                var before = cars.ToDictionary(c => c, c => (c.gameObject.activeSelf, c.position));
+                Physics.SyncTransforms();
+                Parking();
+                foreach (var c in cars)
+                {
+                    var (on, at) = before[c];
+                    if (on != c.gameObject.activeSelf || (on && (at - c.position).sqrMagnitude > 0.01f))
+                        lines.Add("moved " + c.name + ": " + (on ? at.ToString("F1") : "off") + " -> " + (c.gameObject.activeSelf ? c.position.ToString("F1") : "off"));
+                }
+                lines.AddRange(Log);
+                UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene); UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
+                lines.Add("OK");
+            }
+            catch (Exception e) { lines.Add("EXCEPTION " + e); Debug.LogException(e); }
+            Directory.CreateDirectory("Reports/Sidney/CoffeeShop");
+            File.WriteAllLines("Reports/Sidney/CoffeeShop/parking.txt", lines);
+            if (Application.isBatchMode) EditorApplication.Exit(lines.LastOrDefault() == "OK" ? 0 : 1);
         }
 
         static void Marina()
