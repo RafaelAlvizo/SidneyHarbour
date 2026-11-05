@@ -15,7 +15,7 @@ namespace SidneyHarbor.Game
         public Bounds bounds;                // model bounds in its own space (pivot on the floor, front +z)
         public Vector3[] useSpots;           // where you stand to use it (bed, sewing table, sink...), in its own space
         public string[] useNames;            // "the bed", "the sewing table"... for "that would block the way to..."
-        public Vector3 baseScale = Vector3.one;   // the model's own scale (the set-down squash returns to it)
+        public Vector3 baseScale = Vector3.one;   // the model's authored scale; placement never deforms it
         public SidItem Item => SidCatalog.Get(item);
     }
 }

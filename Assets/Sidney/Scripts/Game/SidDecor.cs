@@ -419,7 +419,6 @@ namespace SidneyHarbor.Game
             Release();
             Physics.SyncTransforms();
             SidAudio.Play("place", 0.55f); SidAudio.Play("pop", 0.3f, true);
-            StartCoroutine(Boing(f));
             SidSave.State.SetFlag("decorated");
             SidHome.RewardCozy(ctx);
             ui.Refresh();
@@ -503,20 +502,6 @@ namespace SidneyHarbor.Game
             held = null; hold = Hold.None; heldItem = null; hasTarget = false; hasChecked = false; why = null; refusal = null;
             carried.Clear(); carriedRel.Clear();
             HideOutline(); if (marks) marks.SetActive(false);
-        }
-
-        IEnumerator Boing(SidFurniture f)
-        {
-            var t = f ? f.transform : null; if (!t) yield break;
-            var s0 = f.baseScale;
-            for (float k = 0; k < 0.42f; k += Time.unscaledDeltaTime)
-            {
-                if (!t || held == f) break;
-                float a = Mathf.Exp(-k * 9) * Mathf.Cos(k * 30) * 0.1f;
-                t.localScale = Vector3.Scale(s0, new Vector3(1 + a * 0.6f, 1 - a, 1 + a * 0.6f));
-                yield return null;
-            }
-            if (t) t.localScale = s0;
         }
 
         // ------------------------------------------------------------ the tray

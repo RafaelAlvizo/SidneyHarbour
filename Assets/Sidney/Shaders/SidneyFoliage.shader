@@ -11,6 +11,7 @@ Shader "Sidney/Foliage"
         _Translucency ("Translucency", Range(0,1)) = 0.35
         _Glossiness ("Smoothness", Range(0,1)) = 0.25
         [HideInInspector] _SidneyFoliageClip ("Near-lens foliage clipping", Float) = 0
+        [HideInInspector] _SidneyStaticFoliage ("Static indoor foliage", Float) = 0
     }
     SubShader
     {
@@ -23,12 +24,12 @@ Shader "Sidney/Foliage"
         #pragma multi_compile_instancing
         sampler2D _MainTex; fixed4 _Color; half _Wind, _Translucency, _Glossiness;
         half _SidneyWind, _SidneyNight;
-        float _SidneyFoliageClip;
+        float _SidneyFoliageClip, _SidneyStaticFoliage;
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float facing : VFACE; };
         void vert (inout appdata_full v)
         {
             float3 wp = mul(unity_ObjectToWorld, v.vertex).xyz;
-            float w = v.color.a * (_Wind + _SidneyWind) * 0.12;
+            float w = v.color.a * (_Wind + _SidneyWind) * 0.12 * (1 - saturate(_SidneyStaticFoliage));
             float t = _Time.y;
             float sway = sin(t * 1.3 + wp.x * 0.35 + wp.z * 0.21) + 0.5 * sin(t * 3.1 + wp.x * 1.3 + wp.y);
             float flutter = sin(t * 7.0 + dot(wp, float3(4.1, 3.3, 2.7))) * 0.25;
@@ -40,7 +41,9 @@ Shader "Sidney/Foliage"
             #if !defined(UNITY_PASS_SHADOWCASTER)
             if (_SidneyFoliageClip > 0.5) clip(distance(IN.worldPos, _WorldSpaceCameraPos) - 0.35);
             #endif
-            fixed4 c = tex2D(_MainTex, IN.uv_MainTex);
+            // Indoor plants use the same atlas and colour treatment, but a small positive mip bias keeps
+            // densely overlapping cutout cards from crawling as the interior camera moves.
+            fixed4 c = tex2Dbias(_MainTex, float4(IN.uv_MainTex, 0, saturate(_SidneyStaticFoliage) * 0.35));
             half3 tint = IN.color.rgb;
             #ifndef UNITY_COLORSPACE_GAMMA
             tint = GammaToLinearSpace(tint);

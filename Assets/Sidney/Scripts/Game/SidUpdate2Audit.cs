@@ -134,6 +134,7 @@ namespace SidneyHarbor.Game
             yield return Wait(1);
             yield return Section("housing", Housing());
             yield return Section("decorating", Decorating());
+            yield return Section("furniture rendering", FurnitureRendering());
             yield return Section("save and reload", Reload());
             if (world.HasCottage) yield return Section("cottage decorating", Cottage());       // (retired: its lot is plot P8)
             yield return Section("weather", Weather());
@@ -207,7 +208,7 @@ namespace SidneyHarbor.Game
                 Check(Vector3.Dot(house.root.transform.forward, fwd) > 0.95f, "house faces the street");
                 CameraAt(plot.World(6, plot.size.y / 2 + 9, plot.groundY + 4.5f), plot.World(0, 0, plot.groundY + 2), 50); yield return Capture("house-built", 1.2f);
             }
-            // walk to the door: "Enter House" prompt, then in and out three times
+            // walk to the door: "Enter house" prompt, then in and out three times
             var outside = hs.HouseOutside;
             // walk up the path to the foot of the porch steps, facing the door, as a player would
             var doorT = hs.HouseDoor;
@@ -217,7 +218,7 @@ namespace SidneyHarbor.Game
                 Player.Teleport(outside.position + toDoor.normalized * 1.1f, Quaternion.LookRotation(toDoor).eulerAngles.y); yield return Wait(.8f);
             }
             var dt = Player.Target;
-            Check(dt && dt.kind == SidKind.Door && dt.Prompt == "Enter House", "door prompt reads 'Enter House' (" + (dt ? dt.Prompt : "none") + ")");
+            Check(dt && dt.kind == SidKind.Door && dt.Prompt == "Enter house", "door prompt reads 'Enter house' (" + (dt ? dt.Prompt : "none") + ")");
             for (int k = 0; k < 3; k++)
             {
                 Check(hs.TestEnter(), "enter house #" + (k + 1)); yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(.3f);
@@ -391,6 +392,130 @@ namespace SidneyHarbor.Game
             Check(uids.Distinct().Count() == uids.Count, "no duplicated furniture");
             Check(SidSave.State.home.Count == cottageBefore, "cottage furniture unchanged by reload");
             Check(Player.ModelId == "hero_explorer", "still Alex after reload");
+        }
+
+        /// <summary>Orbit the real play camera around a furnished plot-house interior. This catches furniture
+        /// transforms or renderer state being coupled to the camera, and records four review angles plus frame pacing.</summary>
+        IEnumerator FurnitureRendering()
+        {
+            var hs = SidHousing.I; if (!hs || hs.Mine == null || hs.HouseContext == null) { Check(false, "furniture rendering needs a house"); yield break; }
+            if (!hs.InsideHouse)
+            {
+                Check(hs.TestEnter(), "enter the house for the furniture camera orbit");
+                yield return Until(() => hs.InsideHouse && InPlay, 4); yield return Wait(1);
+            }
+            var ctx = hs.HouseContext;
+            var pieces = SidHome.Pieces.Where(f => f && f.home == ctx).ToArray();
+            if (!Check(pieces.Length >= 20, "camera orbit covers the furnished interior (" + pieces.Length + " pieces)")) yield break;
+
+            var scales = pieces.ToDictionary(f => f, f => f.transform.localScale);
+            var positions = pieces.ToDictionary(f => f, f => f.transform.position);
+            var rotations = pieces.ToDictionary(f => f, f => f.transform.rotation);
+            var renderers = pieces.SelectMany(f => f.GetComponentsInChildren<Renderer>(true)).Distinct().ToArray();
+            var enabled = renderers.ToDictionary(r => r, r => r.enabled);
+            var materials = renderers.ToDictionary(r => r, r => r.sharedMaterials);
+            var bounds = renderers.ToDictionary(r => r, r => r.bounds);
+
+            var cam = SidCamera.I; float yaw = cam.yaw, pitch = cam.pitch, distance = cam.distance; bool first = cam.firstPerson;
+            cam.SetFirstPerson(false); cam.mode = SidCamera.CamMode.Follow; cam.target = Player.transform; cam.pitch = 48; cam.distance = 7;
+            var frameMs = new List<float>();
+            for (int i = 0; i < 12; i++) { cam.yaw = yaw + i * 5; yield return new WaitForEndOfFrame(); }   // camera/cut-away warm-up
+            for (int i = 0; i < 72; i++)
+            {
+                float before = Time.realtimeSinceStartup;
+                cam.yaw = yaw + i * 5;
+                yield return new WaitForEndOfFrame();
+                frameMs.Add((Time.realtimeSinceStartup - before) * 1000);
+            }
+            frameMs.Sort();
+            float p95 = frameMs[Mathf.Clamp(Mathf.CeilToInt(frameMs.Count * .95f) - 1, 0, frameMs.Count - 1)];
+            Info("furniture camera orbit p95 " + p95.ToString("F1") + " ms across " + frameMs.Count + " moving frames");
+            float p99 = frameMs[Mathf.Clamp(Mathf.CeilToInt(frameMs.Count * .99f) - 1, 0, frameMs.Count - 1)];
+            Info("furniture camera orbit p99 " + p99.ToString("F1") + " ms across " + frameMs.Count + " moving frames");
+            Check(p95 < 33.4f, "furniture camera orbit holds at least 30 FPS at p95 (" + p95.ToString("F1") + " ms)");
+            for (int i = 0; i < 4; i++) { cam.yaw = yaw + i * 90; yield return new WaitForEndOfFrame(); yield return Capture("furniture-orbit-" + (i + 1), .08f); }
+            if (SidFurnitureMotionProfile.Enabled)
+                yield return SidFurnitureMotionProfile.Run(pieces, folder, Info);
+            if (Environment.GetCommandLineArgs().Contains("-sidneyPlantOrbitFrames"))
+            {
+                var plant = pieces.FirstOrDefault(f => f.item == "furn_plant_tall");
+                if (plant) yield return CapturePlantOrbit(cam.cam, plant.transform.position);
+                else Check(false, "plant motion audit needs a tall plant in the house");
+            }
+
+            bool stablePose = pieces.All(f => f &&
+                (f.transform.localScale - scales[f]).sqrMagnitude < 1e-8f &&
+                (f.transform.position - positions[f]).sqrMagnitude < 1e-8f &&
+                Quaternion.Angle(f.transform.rotation, rotations[f]) < .01f);
+            Check(stablePose, "camera movement never changes furniture position, rotation or authored scale");
+            Check(renderers.All(r => r && r.enabled == enabled[r]), "camera movement never toggles a furniture renderer");
+            Check(renderers.All(r => r && r.sharedMaterials.SequenceEqual(materials[r])), "camera movement preserves every furniture material slot");
+            Check(renderers.All(r => r && (r.bounds.center - bounds[r].center).sqrMagnitude < 1e-6f && (r.bounds.size - bounds[r].size).sqrMagnitude < 1e-6f),
+                "furniture render bounds remain stable through the orbit");
+
+            var rugs = pieces.Where(f => f.mount == "rug").ToArray();
+            Check(rugs.Length > 0 && rugs.All(f =>
+            {
+                var expected = ctx.ToWorld(f.lpos + Vector3.up * SidHome.RugRenderClearance);
+                return Vector3.Distance(f.transform.position, expected) < .001f &&
+                    f.GetComponentsInChildren<Renderer>(true).All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off);
+            }), "rugs keep floor-depth clearance and cast no unstable paper-thin shadows");
+
+            var shades = pieces.Where(f => f.item == "furn_floor_lamp" || f.item == "furn_table_lamp")
+                .SelectMany(f => f.GetComponentsInChildren<Renderer>(true)).SelectMany(r => r.sharedMaterials)
+                .Where(m => m && m.name.StartsWith("M_Lampshade")).Distinct().ToArray();
+            Check(shades.Length > 0 && shades.All(m => !m.HasProperty("_Cull") || m.GetFloat("_Cull") == 0),
+                "lamp shades remain complete from both sides at every camera angle");
+
+            var foliageBlock = new MaterialPropertyBlock(); bool staticLeaves = true; int leafSlots = 0;
+            foreach (var f in pieces.Where(f => f.item == "furn_plant_tall" || f.item == "furn_plant_small"))
+                foreach (var r in f.GetComponentsInChildren<Renderer>(true))
+                {
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) if (mats[i] && mats[i].shader && mats[i].shader.name == "Sidney/Foliage")
+                    {
+                        foliageBlock.Clear(); r.GetPropertyBlock(foliageBlock, i); leafSlots++;
+                        staticLeaves &= foliageBlock.GetFloat("_SidneyStaticFoliage") > .5f;
+                    }
+                }
+            Check(leafSlots > 0 && staticLeaves, "indoor plant foliage is stable and opted out of outdoor wind");
+
+            cam.yaw = yaw; cam.pitch = pitch; cam.distance = distance; cam.SetFirstPerson(first); cam.mode = SidCamera.CamMode.Follow; cam.Snap();
+            Check(hs.TestExit(), "leave after the furniture camera orbit"); yield return Until(() => !hs.InsideHouse && InPlay, 4);
+        }
+
+        IEnumerator CapturePlantOrbit(Camera camera, Vector3 origin)
+        {
+            var previousTarget = camera.targetTexture;
+            var previousActive = RenderTexture.active;
+            var previousPosition = camera.transform.position;
+            var previousRotation = camera.transform.rotation;
+            float previousFov = camera.fieldOfView;
+            var rt = RenderTexture.GetTemporary(512, 512, 24, RenderTextureFormat.ARGB32);
+            var image = new Texture2D(512, 512, TextureFormat.RGB24, false);
+            string dir = Path.Combine(folder, "plant-orbit-frames");
+            Directory.CreateDirectory(dir);
+            camera.targetTexture = rt;
+            camera.fieldOfView = 45;
+            for (int i = 0; i < 36; i++)
+            {
+                yield return new WaitForEndOfFrame();
+                float angle = i * 10 * Mathf.Deg2Rad;
+                camera.transform.position = origin + new Vector3(Mathf.Sin(angle) * 1.5f, 1.15f, Mathf.Cos(angle) * 1.5f);
+                camera.transform.LookAt(origin + Vector3.up * .75f);
+                camera.Render();
+                RenderTexture.active = rt;
+                image.ReadPixels(new Rect(0, 0, 512, 512), 0, 0);
+                image.Apply();
+                File.WriteAllBytes(Path.Combine(dir, "plant-" + i.ToString("000") + ".png"), image.EncodeToPNG());
+            }
+            camera.targetTexture = previousTarget;
+            camera.transform.SetPositionAndRotation(previousPosition, previousRotation);
+            camera.fieldOfView = previousFov;
+            RenderTexture.active = previousActive;
+            RenderTexture.ReleaseTemporary(rt);
+            Destroy(image);
+            Info("captured 36 consecutive in-game plant orbit frames at 512x512");
         }
 
         IEnumerator Cottage()
