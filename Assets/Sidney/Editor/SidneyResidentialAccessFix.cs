@@ -813,6 +813,7 @@ namespace SidneyHarbor.EditorTools
 
         static int ClearCriticalMailboxPosts(SidHousing housing)
         {
+            int authoredMoves = SyncAuthoredMailboxPositions(housing);
             var lanes = EntranceLanes(housing)
                 .Where(l => l.authored && l.halfWidth < 1f && housing.plots.Contains(l.plot)).ToList();
             var props = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
@@ -822,10 +823,12 @@ namespace SidneyHarbor.EditorTools
                 .Where(t => MovableEntranceProp(t.name))
                 .Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
                 .Distinct().ToList();
-            bool Crowded(GameObject post, EntranceLane lane) => visible.Any(other => other &&
-                other.name.Contains("bench", StringComparison.OrdinalIgnoreCase) &&
-                Mathf.Abs(lane.plot.Local(other.transform.position).x - lane.plot.Local(post.transform.position).x) < 1.5f &&
-                Mathf.Abs(lane.plot.Local(other.transform.position).y - lane.plot.Local(post.transform.position).y) < 3.5f);
+            bool Crowded(GameObject post, EntranceLane lane)
+            {
+                var bounds = RenderBounds(post.transform); bounds.Expand(new Vector3(.3f, 0, .3f));
+                return visible.Any(other => other && other.name.Contains("bench", StringComparison.OrdinalIgnoreCase) &&
+                    bounds.Intersects(RenderBounds(other.transform)));
+            }
             int moved = 0;
             foreach (var post in props)
             {
@@ -860,7 +863,247 @@ namespace SidneyHarbor.EditorTools
                 Physics.SyncTransforms();
                 throw new InvalidOperationException("No clear lawn location for entrance mailbox " + lane.plot.id);
             }
-            return moved;
+            return moved + authoredMoves;
+        }
+
+        // These authored props keep their existing identity and interaction. Their canonical positions
+        // are also used by TownBuilder.Props, so a scene rebuild retains the requested frontage layout.
+        static int SyncAuthoredMailboxPositions(SidHousing housing)
+        {
+            var layout = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_layout.json"));
+            var sources = layout.L("props").OfType<Dictionary<string, object>>()
+                .Where(p => p.S("id") == "mailbox_post" && p.S("housing_plot") != "").ToArray();
+            var owners = housing.plots.Select(p => (plot: p, post: housing.AuthoredMailbox(p))).ToArray();
+            var edits = new List<(Transform post, Vector3 original)>();
+            try
+            {
+                foreach (var source in sources)
+                {
+                    var plot = housing.Plot(source.S("housing_plot"));
+                    var post = owners.FirstOrDefault(o => o.plot == plot).post;
+                    if (plot == null || !post) throw new InvalidOperationException("Missing authored mailbox for " + source.S("housing_plot"));
+                    var target = source.V3("pos");
+                    if ((post.position - target).sqrMagnitude < .000001f) continue;
+                    edits.Add((post, post.position)); post.position = target;
+                }
+                Physics.SyncTransforms(); mailboxGeometry = null;
+                var lanes = EntranceLanes(housing);
+                var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                    .Where(t => MovableEntranceProp(t.name)).Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                    .Distinct().ToList();
+                SidneySurface.Load();
+                foreach (var source in sources)
+                {
+                    var plot = housing.Plot(source.S("housing_plot"));
+                    var post = owners.First(o => o.plot == plot).post;
+                    if (MailboxGeometryBlocked(post.gameObject) || !RelocationClear(post.gameObject, lanes, visible))
+                        throw new InvalidOperationException("Authored mailbox position is obstructed: " + plot.id);
+                }
+                if (owners.Any(o => housing.AuthoredMailbox(o.plot) != o.post))
+                    throw new InvalidOperationException("An authored mailbox changed plot ownership.");
+                foreach (var edit in edits) PrefabUtility.RecordPrefabInstancePropertyModifications(edit.post);
+                return edits.Count;
+            }
+            catch
+            {
+                foreach (var edit in edits) edit.post.position = edit.original;
+                Physics.SyncTransforms(); mailboxGeometry = null;
+                throw;
+            }
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Apply authored mailbox frontage")]
+        public static void ApplyMailboxFrontage()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            int before = GameObject.Find("Sidney (town)").transform.Find("Props").Cast<Transform>().Count(t => t.name == "mailbox_post");
+            int changed = SyncAuthoredMailboxPositions(housing);
+            int repeated = ClearCriticalMailboxPosts(housing);
+            if (repeated != 0) throw new InvalidOperationException("Mailbox frontage is not idempotent.");
+            int after = GameObject.Find("Sidney (town)").transform.Find("Props").Cast<Transform>().Count(t => t.name == "mailbox_post");
+            if (before != after) throw new InvalidOperationException("Mailbox count changed.");
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+            Debug.Log("SIDNEY_MAILBOX_APPLY moved=" + changed + " repeated=" + repeated + " posts=" + before + "->" + after);
+        }
+
+        public static void ProbeMailboxFrontage()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Physics.SyncTransforms(); SidneySurface.Load(); mailboxGeometry = null;
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var layout = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_layout.json"));
+            var sources = layout.L("props").OfType<Dictionary<string, object>>()
+                .Where(p => p.S("id") == "mailbox_post" && p.S("housing_plot") != "").ToArray();
+            var lanes = EntranceLanes(housing);
+            var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name)).Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                .Distinct().ToList();
+            MailboxGeometry();
+            var rows = new List<string> { "plot,x,y,z,meshBlocked,relocationClear,ownerRetained" };
+            foreach (var source in sources)
+            {
+                var plot = housing.Plot(source.S("housing_plot")); var post = housing.AuthoredMailbox(plot);
+                var original = post.position;
+                bool found = false;
+                foreach (float depth in new[] { 0f, .3f, -.3f, -.6f })
+                {
+                    foreach (float side in new[] { 0f, -.35f, .35f, -.7f, .7f, -1.05f, 1.05f, -1.4f, 1.4f, -1.8f, 1.8f })
+                    {
+                        post.position = source.V3("pos") + plot.Right * side + plot.Forward * depth;
+                        Physics.SyncTransforms();
+                        bool mesh = MailboxGeometryBlocked(post.gameObject);
+                        bool clear = RelocationClear(post.gameObject, lanes, visible);
+                        bool owner = housing.AuthoredMailbox(plot) == post;
+                        if (depth == 0 && side == 0) Debug.Log("SIDNEY_MAILBOX_TARGET " + plot.id + " " + MailboxObstructionDetails(post.gameObject, lanes, visible));
+                        rows.Add(string.Join(",", plot.id, N(post.position.x), N(post.position.y), N(post.position.z), mesh, clear, owner));
+                        if (mesh || !clear || !owner) continue;
+                        Debug.Log("SIDNEY_MAILBOX_CANDIDATE " + rows.Last()); found = true; break;
+                    }
+                    if (found) break;
+                }
+                post.position = original; Physics.SyncTransforms();
+                if (!found) Debug.LogError("No candidate for " + plot.id);
+            }
+            File.WriteAllLines("LocalToolData/MailboxFrontage/candidates.csv", rows);
+        }
+
+        static string MailboxObstructionDetails(GameObject post, List<EntranceLane> lanes, List<GameObject> visible)
+        {
+            var b = RenderBounds(post.transform); var expanded = b; expanded.Expand(new Vector3(.2f, 0, .2f));
+            expanded.SetMinMax(new Vector3(expanded.min.x, post.transform.position.y + .12f, expanded.min.z), expanded.max);
+            var mesh = MailboxGeometry().FirstOrDefault(t => !t.owner.IsChildOf(post.transform) && t.bounds.Intersects(expanded) && TriangleInBox(t.a, t.b, t.c, expanded));
+            var hits = Physics.OverlapBox(b.center, b.extents + new Vector3(.04f, 0, .04f), Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
+                .Where(c => !c.transform.IsChildOf(post.transform) && !c.name.StartsWith("Ground_", StringComparison.Ordinal) && c.bounds.max.y >= b.min.y + .12f).Select(c => c.name);
+            var overlaps = lanes.Where(l => { var o = VisualLaneOverlap(post, l); return o.x >= l.minimum && o.y >= l.minimum; }).Select(l => l.plot.id + ":" + l.halfWidth);
+            var props = visible.Where(other => other && other != post && b.Intersects(RenderBounds(other.transform))).Select(o => o.name);
+            return "mesh=" + (mesh != null ? PathOf(mesh.owner) : "none") + " colliders=" + string.Join("|", hits) + " lanes=" + string.Join("|", overlaps) + " props=" + string.Join("|", props);
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey mailbox frontage")]
+        public static void SurveyMailboxFrontage()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            mailboxGeometry = null;
+            Physics.SyncTransforms(); SidneySurface.Load();
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var rows = new List<string> { "plot,label,x,y,z,localX,localZ,gateX,gateZ,boundsX,boundsZ,blocked,hits" };
+            var posts = GameObject.Find("Sidney (town)").transform.Find("Props").Cast<Transform>()
+                .Where(t => t.name == "mailbox_post").ToArray();
+            var owners = housing.plots.Select(p => (plot: p, post: housing.AuthoredMailbox(p))).ToArray();
+            foreach (var post in posts)
+            {
+                var plot = owners.FirstOrDefault(p => p.post == post).plot;
+                var b = RenderBounds(post);
+                var local = plot != null ? plot.Local(post.position) : Vector2.zero;
+                var gate = plot != null ? plot.World(0, plot.size.y / 2) : Vector3.zero;
+                var hits = Physics.OverlapBox(b.center, b.extents + Vector3.one * .05f,
+                    Quaternion.identity, ~0, QueryTriggerInteraction.Ignore)
+                    .Where(c => !c.transform.IsChildOf(post) && c.bounds.max.y > post.position.y + .2f)
+                    .Select(c => c.name).Distinct();
+                rows.Add(string.Join(",", plot?.id ?? "unmapped", plot?.label ?? "", N(post.position.x), N(post.position.y), N(post.position.z),
+                    N(local.x), N(local.y), N(gate.x), N(gate.z), N(b.size.x), N(b.size.z), MailboxGeometryBlocked(post.gameObject), string.Join("|", hits)));
+            }
+            Directory.CreateDirectory("LocalToolData/MailboxFrontage");
+            File.WriteAllLines("LocalToolData/MailboxFrontage/survey.csv", rows);
+            Debug.Log("SIDNEY_MAILBOX_FRONTAGE posts=" + posts.Length);
+        }
+
+        static bool MailboxGeometryBlocked(GameObject post)
+        {
+            var b = RenderBounds(post.transform); b.Expand(new Vector3(.2f, 0, .2f));
+            b.SetMinMax(new Vector3(b.min.x, post.transform.position.y + .12f, b.min.z), b.max);
+            return MailboxGeometry().Any(t => !t.owner.IsChildOf(post.transform) && t.bounds.Intersects(b) &&
+                TriangleInBox(t.a, t.b, t.c, b));
+        }
+
+        sealed class MailboxTriangle
+        {
+            public Transform owner;
+            public Vector3 a, b, c;
+            public Bounds bounds;
+        }
+        static List<MailboxTriangle> mailboxGeometry;
+        static List<MailboxTriangle> MailboxGeometry()
+        {
+            if (mailboxGeometry != null) return mailboxGeometry;
+            var areas = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(t => t.name == "mailbox_post" && t.parent && t.parent.name == "Props")
+                .Select(t => { var b = RenderBounds(t); b.Expand(new Vector3(8, 1, 8)); return b; }).ToArray();
+            mailboxGeometry = new List<MailboxTriangle>();
+            foreach (var mf in Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+            {
+                var r = mf.GetComponent<Renderer>(); var mesh = mf.sharedMesh;
+                if (!r || !r.enabled || !mesh || !areas.Any(a => a.Intersects(r.bounds))) continue;
+                var verts = mesh.vertices; var indices = mesh.triangles;
+                var matrix = mf.transform.localToWorldMatrix;
+                for (int i = 0; i < verts.Length; i++) verts[i] = matrix.MultiplyPoint3x4(verts[i]);
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    var a = verts[indices[i]]; var b = verts[indices[i + 1]]; var c = verts[indices[i + 2]];
+                    var bounds = new Bounds(a, Vector3.zero); bounds.Encapsulate(b); bounds.Encapsulate(c);
+                    if (bounds.max.y < .27f || bounds.min.y > 1.8f || !areas.Any(area => area.Intersects(bounds))) continue;
+                    mailboxGeometry.Add(new MailboxTriangle { owner = mf.transform, a = a, b = b, c = c, bounds = bounds });
+                }
+            }
+            return mailboxGeometry;
+        }
+
+        static bool TriangleInBox(Vector3 a, Vector3 b, Vector3 c, Bounds box)
+        {
+            a -= box.center; b -= box.center; c -= box.center;
+            bool Separated(Vector3 axis)
+            {
+                float p = Vector3.Dot(a, axis), q = Vector3.Dot(b, axis), r = Vector3.Dot(c, axis);
+                var e = box.extents;
+                float radius = e.x * Mathf.Abs(axis.x) + e.y * Mathf.Abs(axis.y) + e.z * Mathf.Abs(axis.z);
+                return Mathf.Min(p, Mathf.Min(q, r)) > radius || Mathf.Max(p, Mathf.Max(q, r)) < -radius;
+            }
+            var edges = new[] { b - a, c - b, a - c };
+            if (Separated(Vector3.right) || Separated(Vector3.up) || Separated(Vector3.forward) ||
+                Separated(Vector3.Cross(edges[0], edges[1]))) return false;
+            foreach (var edge in edges)
+                if (Separated(Vector3.Cross(edge, Vector3.right)) || Separated(Vector3.Cross(edge, Vector3.up)) ||
+                    Separated(Vector3.Cross(edge, Vector3.forward))) return false;
+            return true;
+        }
+
+        public static void PreviewMailboxFrontage()
+        {
+            SurveyMailboxFrontage();
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var cam = Camera.main ? Camera.main : Object.FindAnyObjectByType<Camera>();
+            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            SidneyDayCycle.Apply(11f, sun, .35f);
+            var layout = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_layout.json"));
+            var selected = layout.L("props").OfType<Dictionary<string, object>>()
+                .Where(p => p.S("id") == "mailbox_post" && p.S("housing_plot") != "")
+                .Select(p => p.S("housing_plot")).ToHashSet();
+            var before = (File.Exists("LocalToolData/MailboxFrontage/before.csv")
+                    ? File.ReadAllLines("LocalToolData/MailboxFrontage/before.csv") : Array.Empty<string>()).Skip(1)
+                .Select(line => line.Split(',')).Where(p => selected.Contains(p[0])).ToDictionary(p => p[0], p =>
+                    new Vector3(float.Parse(p[2], C), float.Parse(p[3], C), float.Parse(p[4], C)));
+            Directory.CreateDirectory("Reports/Sidney/ResidentialAccess");
+            foreach (var plot in housing.plots.Where(p => selected.Contains(p.id)))
+            {
+                var post = housing.AuthoredMailbox(plot); if (!post) continue;
+                var anchor = before.TryGetValue(plot.id, out var oldPosition) ? oldPosition : post.position;
+                var target = anchor + Vector3.up * .8f;
+                SidneyPipelineTest.Shot(cam, anchor + plot.Forward * 5.2f + Vector3.up * 3.2f,
+                    target, "ResidentialAccess/mailbox-" + plot.id + ".png", 57, 640, 440);
+            }
+        }
+
+        public static void ApplyAndPreviewMailboxFrontage()
+        {
+            ApplyMailboxFrontage();
+            PreviewMailboxFrontage();
+        }
+
+        public static void BuildMailboxFrontagePlayer()
+        {
+            ApplyMailboxFrontage();
+            SidneyGameBuilder.PlayerOnly();
         }
 
         [MenuItem("Sidney Harbor/Update 2.0/Survey physical entrance obstructions")]

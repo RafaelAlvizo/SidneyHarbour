@@ -1,0 +1,23 @@
+PASS joined a session (Direct, client 1)
+PASS housing follows the online town
+PASS our saved house came along (home on P8)
+PASS our house waits for the lot we choose
+PASS the host's house is in town
+PASS our saved lot is the host's lot in this town (P8)
+PASS the host's lot shows their house, not a free lot
+PASS the host refuses a lot another player holds
+PASS the host refuses a lot where not every house fits (P7)
+PASS asked the host for R_-13000_-9528
+PASS our house stands on R_-13000_-9528
+PASS our own house moved onto R_-13000_-9528 for this visit
+PASS the same house with the same furniture (27 pieces)
+PASS the save keeps our own town's lot
+PASS once chosen, every other lot has a neighbour's house
+PASS back in our own town
+PASS our house is back on our own lot (P8)
+PASS with all its furniture
+PASS our own neighbourhood is back
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS
