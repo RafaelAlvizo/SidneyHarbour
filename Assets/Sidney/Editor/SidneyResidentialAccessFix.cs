@@ -872,17 +872,26 @@ namespace SidneyHarbor.EditorTools
         {
             var layout = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_layout.json"));
             var sources = layout.L("props").OfType<Dictionary<string, object>>()
-                .Where(p => p.S("id") == "mailbox_post" && p.S("housing_plot") != "").ToArray();
+                .Where(p => p.S("id") == "mailbox_post" && (p.S("housing_plot") != "" || p.ContainsKey("mailbox_frontage"))).ToArray();
             var owners = housing.plots.Select(p => (plot: p, post: housing.AuthoredMailbox(p))).ToArray();
+            var posts = GameObject.Find("Sidney (town)").transform.Find("Props").Cast<Transform>().Where(t => t.name == "mailbox_post").ToArray();
+            var resolved = sources.Select(source =>
+            {
+                var plot = housing.Plot(source.S("housing_plot"));
+                if (source.S("housing_plot") != "" && plot == null) throw new InvalidOperationException("Unknown mailbox plot.");
+                var post = plot != null ? owners.First(o => o.plot == plot).post : posts.OrderBy(p => (p.position - source.V3("pos")).sqrMagnitude).FirstOrDefault();
+                if (!post || plot == null && ((post.position - source.V3("pos")).sqrMagnitude > 16 || owners.Any(o => o.post == post)))
+                    throw new InvalidOperationException("Missing or ambiguous source mailbox: " + source.S("housing_plot"));
+                return (source, post);
+            }).ToArray();
+            if (resolved.Select(r => r.post).Distinct().Count() != resolved.Length) throw new InvalidOperationException("Duplicate source mailbox assignment.");
             var edits = new List<(Transform post, Vector3 original)>();
             try
             {
-                foreach (var source in sources)
+                foreach (var item in resolved)
                 {
-                    var plot = housing.Plot(source.S("housing_plot"));
-                    var post = owners.FirstOrDefault(o => o.plot == plot).post;
-                    if (plot == null || !post) throw new InvalidOperationException("Missing authored mailbox for " + source.S("housing_plot"));
-                    var target = source.V3("pos");
+                    var post = item.post;
+                    var target = item.source.V3("pos");
                     if ((post.position - target).sqrMagnitude < .000001f) continue;
                     edits.Add((post, post.position)); post.position = target;
                 }
@@ -892,12 +901,13 @@ namespace SidneyHarbor.EditorTools
                     .Where(t => MovableEntranceProp(t.name)).Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
                     .Distinct().ToList();
                 SidneySurface.Load();
-                foreach (var source in sources)
+                foreach (var item in resolved)
                 {
-                    var plot = housing.Plot(source.S("housing_plot"));
-                    var post = owners.First(o => o.plot == plot).post;
+                    var source = item.source; var post = item.post;
                     if (MailboxGeometryBlocked(post.gameObject) || !RelocationClear(post.gameObject, lanes, visible))
-                        throw new InvalidOperationException("Authored mailbox position is obstructed: " + plot.id);
+                        throw new InvalidOperationException("Authored mailbox position is obstructed: " + source.S("housing_plot", "scenery"));
+                    if (MailboxFenceGap(post.gameObject) + .001f < source.F("fence_clearance"))
+                        throw new InvalidOperationException("Authored mailbox is too close to its fence: " + source.S("housing_plot", "scenery"));
                 }
                 if (owners.Any(o => housing.AuthoredMailbox(o.plot) != o.post))
                     throw new InvalidOperationException("An authored mailbox changed plot ownership.");
@@ -1017,9 +1027,111 @@ namespace SidneyHarbor.EditorTools
                 TriangleInBox(t.a, t.b, t.c, b));
         }
 
+        static bool IsMailboxFence(MailboxTriangle t)
+        {
+            bool boundary = IsBoundary(t.owner.name) || t.material.StartsWith("M_WhiteBoundary", StringComparison.Ordinal) ||
+                t.owner.name.StartsWith("Ground_", StringComparison.Ordinal) && t.material == "M_Trim";
+            var normal = Vector3.Cross(t.b - t.a, t.c - t.a);
+            return boundary && t.bounds.max.y > .5f && Mathf.Abs(normal.y) < normal.magnitude * .3f;
+        }
+
+        static float MailboxFenceGap(GameObject post)
+        {
+            var b = RenderBounds(post.transform);
+            b.SetMinMax(new Vector3(b.min.x, post.transform.position.y + .12f, b.min.z), b.max);
+            var fences = MailboxGeometry().Where(IsMailboxFence).ToArray();
+            float min = 0, max = 2;
+            for (int i = 0; i < 12; i++)
+            {
+                float gap = (min + max) / 2; var area = b; area.Expand(new Vector3(gap * 2, 0, gap * 2));
+                if (fences.Any(t => t.bounds.Intersects(area) && TriangleInBox(t.a, t.b, t.c, area))) max = gap;
+                else min = gap;
+            }
+            return min;
+        }
+
+        public static void PlanSidneyMailboxClearance()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Physics.SyncTransforms(); SidneySurface.Load(); mailboxGeometry = null;
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var layout = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_layout.json"));
+            var sources = layout.L("props").OfType<Dictionary<string, object>>().ToArray();
+            var lanes = EntranceLanes(housing);
+            var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name)).Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject).Distinct().ToList();
+            var fences = MailboxGeometry().Where(IsMailboxFence).ToArray();
+            var rows = new List<string> { "source,plot,oldX,oldY,oldZ,x,y,z,gapBefore,gapAfter" };
+            var checks = new List<string>();
+            var owners = housing.plots.Select(p => (plot: p, post: housing.AuthoredMailbox(p))).ToArray();
+            var sites = owners.Where(p => p.post && p.plot.label.StartsWith("Sidney Avenue", StringComparison.Ordinal)).ToList();
+            var posts = GameObject.Find("Sidney (town)").transform.Find("Props").Cast<Transform>().Where(t => t.name == "mailbox_post");
+            foreach (var post in posts.Where(p => !owners.Any(o => o.post == p)))
+            {
+                var street = owners.Where(o => o.post).OrderBy(o => (o.post.position - post.position).sqrMagnitude).First();
+                if (!street.plot.label.StartsWith("Sidney Avenue", StringComparison.Ordinal)) continue;
+                var lane = lanes.Where(l => l.authored && l.house).OrderBy(l => (l.door - post.position).sqrMagnitude).First();
+                var frame = (lane.door - post.position).sqrMagnitude <= 144 ? lane.plot :
+                    new SidHousePlot { center = new Vector2(post.position.x, post.position.z), size = new Vector2(13, 15),
+                        yaw = post.eulerAngles.y, groundY = post.position.y };
+                int source = Enumerable.Range(0, sources.Length).Where(i => sources[i].S("id") == "mailbox_post")
+                    .OrderBy(i => (sources[i].V3("pos") - post.position).sqrMagnitude).First();
+                sites.Add((new SidHousePlot { id = "layout:" + source, center = frame.center, size = frame.size,
+                    yaw = frame.yaw, groundY = frame.groundY }, post));
+            }
+            foreach (var site in sites)
+            {
+                var plot = site.plot; var post = site.post;
+                var original = post.position; var local = plot.Local(original);
+                var segments = fences.Select(t => (t, a: plot.Local(t.a), b: plot.Local(t.b), c: plot.Local(t.c)))
+                    .Where(t => Mathf.Abs(Vector3.Dot(Vector3.Cross(t.t.b - t.t.a, t.t.c - t.t.a).normalized, plot.Forward)) > .85f &&
+                        Mathf.Min(t.a.x, Mathf.Min(t.b.x, t.c.x)) < local.x + 3 && Mathf.Max(t.a.x, Mathf.Max(t.b.x, t.c.x)) > local.x - 3)
+                    .Select(t => (min: Mathf.Min(t.a.y, Mathf.Min(t.b.y, t.c.y)), max: Mathf.Max(t.a.y, Mathf.Max(t.b.y, t.c.y))))
+                    .Where(t => Mathf.Abs((t.min + t.max) / 2 - local.y) < 2.5f).ToArray();
+                if (segments.Length == 0) continue;
+                var nearest = segments.OrderBy(t => Mathf.Abs((t.min + t.max) / 2 - local.y)).First();
+                float line = segments.Where(t => Mathf.Abs(t.min - nearest.min) < .2f).Min(t => t.min);
+                var bounds = RenderBounds(post); float frontOffset = float.NegativeInfinity;
+                foreach (float x in new[] { bounds.min.x, bounds.max.x })
+                    foreach (float z in new[] { bounds.min.z, bounds.max.z })
+                        frontOffset = Mathf.Max(frontOffset, plot.Local(new Vector3(x, original.y, z)).y - local.y);
+                float before = MailboxFenceGap(post.gameObject);
+                if (before >= .55f && local.y + frontOffset <= line - .55f)
+                { checks.Add(plot.id + " retained gap=" + N(before)); continue; }
+                int source = Array.FindIndex(sources, s => s.S("housing_plot") == plot.id);
+                if (source < 0) source = Enumerable.Range(0, sources.Length).Where(i => sources[i].S("id") == "mailbox_post")
+                    .OrderBy(i => Vector2.Distance(new Vector2(sources[i].V3("pos").x, sources[i].V3("pos").z), new Vector2(original.x, original.z))).First();
+                if (Vector2.Distance(new Vector2(sources[source].V3("pos").x, sources[source].V3("pos").z), new Vector2(original.x, original.z)) > .76f && sources[source].S("housing_plot") != plot.id)
+                    throw new InvalidOperationException("Ambiguous source mailbox: " + plot.id);
+                bool found = false;
+                foreach (float inset in new[] { .6f, .8f, 1f })
+                {
+                    foreach (float side in new[] { 0f, -.35f, .35f, -.7f, .7f, -1.05f, 1.05f, -1.4f, 1.4f, -1.8f, 1.8f, -2.4f, 2.4f, -2.8f, 2.8f, -3.2f, 3.2f })
+                    {
+                        post.position = plot.World(local.x + side, line - frontOffset - inset, original.y);
+                        Physics.SyncTransforms();
+                        float after = MailboxFenceGap(post.gameObject);
+                        if (after < .55f || MailboxGeometryBlocked(post.gameObject) || !RelocationClear(post.gameObject, lanes, visible) ||
+                            housing.plots.Contains(plot) && housing.AuthoredMailbox(plot) != post) continue;
+                        if (!housing.plots.Contains(plot) && owners.Any(o => housing.AuthoredMailbox(o.plot) != o.post)) continue;
+                        rows.Add(string.Join(",", source, plot.id, N(original.x), N(original.y), N(original.z), N(post.position.x), N(post.position.y), N(post.position.z), N(before), N(after)));
+                        found = true; break;
+                    }
+                    if (found) break;
+                }
+                post.position = original; Physics.SyncTransforms();
+                if (!found) checks.Add("UNRESOLVED " + plot.id + " gap=" + N(before));
+            }
+            Directory.CreateDirectory("LocalToolData/MailboxFrontage");
+            File.WriteAllLines("LocalToolData/MailboxFrontage/clearance-plan.csv", rows);
+            File.WriteAllLines("LocalToolData/MailboxFrontage/clearance-checks.txt", checks);
+            Debug.Log("SIDNEY_MAILBOX_CLEARANCE proposed=" + (rows.Count - 1) + " unresolved=" + checks.Count(c => c.StartsWith("UNRESOLVED")));
+        }
+
         sealed class MailboxTriangle
         {
             public Transform owner;
+            public string material;
             public Vector3 a, b, c;
             public Bounds bounds;
         }
@@ -1035,15 +1147,20 @@ namespace SidneyHarbor.EditorTools
             {
                 var r = mf.GetComponent<Renderer>(); var mesh = mf.sharedMesh;
                 if (!r || !r.enabled || !mesh || !areas.Any(a => a.Intersects(r.bounds))) continue;
-                var verts = mesh.vertices; var indices = mesh.triangles;
+                var verts = mesh.vertices;
                 var matrix = mf.transform.localToWorldMatrix;
                 for (int i = 0; i < verts.Length; i++) verts[i] = matrix.MultiplyPoint3x4(verts[i]);
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                var indices = mesh.GetTriangles(sub);
+                var material = sub < r.sharedMaterials.Length && r.sharedMaterials[sub] ? r.sharedMaterials[sub].name : "";
                 for (int i = 0; i < indices.Length; i += 3)
                 {
                     var a = verts[indices[i]]; var b = verts[indices[i + 1]]; var c = verts[indices[i + 2]];
                     var bounds = new Bounds(a, Vector3.zero); bounds.Encapsulate(b); bounds.Encapsulate(c);
                     if (bounds.max.y < .27f || bounds.min.y > 1.8f || !areas.Any(area => area.Intersects(bounds))) continue;
-                    mailboxGeometry.Add(new MailboxTriangle { owner = mf.transform, a = a, b = b, c = c, bounds = bounds });
+                    mailboxGeometry.Add(new MailboxTriangle { owner = mf.transform, material = material, a = a, b = b, c = c, bounds = bounds });
+                }
                 }
             }
             return mailboxGeometry;
@@ -1094,6 +1211,35 @@ namespace SidneyHarbor.EditorTools
             }
         }
 
+        public static void SurveyMailboxFenceSeparation()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Physics.SyncTransforms(); mailboxGeometry = null;
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var geometry = MailboxGeometry();
+            var cam = Camera.main ? Camera.main : Object.FindAnyObjectByType<Camera>();
+            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).FirstOrDefault(l => l.type == LightType.Directional);
+            SidneyDayCycle.Apply(11f, sun, .35f);
+            var rows = new List<string> { "plot,postX,postZ,object,material,minX,maxX,minY,maxY,minZ,maxZ" };
+            foreach (var plot in housing.plots.Where(p => p.label.StartsWith("Sidney Avenue", StringComparison.Ordinal)))
+            {
+                var post = housing.AuthoredMailbox(plot); if (!post) continue;
+                var area = RenderBounds(post); area.Expand(new Vector3(2.8f, 0, 2.8f));
+                foreach (var group in geometry.Where(t => !t.owner.IsChildOf(post) && t.bounds.Intersects(area) && TriangleInBox(t.a, t.b, t.c, area))
+                    .GroupBy(t => (t.owner, t.material)))
+                {
+                    var b = group.First().bounds; foreach (var tri in group.Skip(1)) b.Encapsulate(tri.bounds);
+                    rows.Add(string.Join(",", plot.id, N(post.position.x), N(post.position.z), group.Key.owner.name, group.Key.material,
+                        N(b.min.x), N(b.max.x), N(b.min.y), N(b.max.y), N(b.min.z), N(b.max.z)));
+                }
+                if (new[] { "R_-20000_9363", "R_-14820_9334", "R_-18180_9491" }.Contains(plot.id))
+                    SidneyPipelineTest.Shot(cam, post.position + plot.Right * 3.5f + plot.Forward * 1.4f + Vector3.up * 2.5f,
+                        post.position + Vector3.up * .6f, Path.GetFullPath("LocalToolData/MailboxFrontage/side-before-" + plot.id + ".png"), 55, 960, 640);
+            }
+            File.WriteAllLines("LocalToolData/MailboxFrontage/fence-neighbours.csv", rows);
+            Debug.Log("SIDNEY_MAILBOX_NEIGHBOURS rows=" + (rows.Count - 1));
+        }
+
         public static void ApplyAndPreviewMailboxFrontage()
         {
             ApplyMailboxFrontage();
@@ -1103,6 +1249,10 @@ namespace SidneyHarbor.EditorTools
         public static void BuildMailboxFrontagePlayer()
         {
             ApplyMailboxFrontage();
+            PlanSidneyMailboxClearance();
+            if (File.ReadAllLines("LocalToolData/MailboxFrontage/clearance-plan.csv").Length > 1 ||
+                File.ReadAllLines("LocalToolData/MailboxFrontage/clearance-checks.txt").Any(line => line.StartsWith("UNRESOLVED", StringComparison.Ordinal)))
+                throw new InvalidOperationException("Sidney Avenue still has mailbox fence clearance violations.");
             SidneyGameBuilder.PlayerOnly();
         }
 

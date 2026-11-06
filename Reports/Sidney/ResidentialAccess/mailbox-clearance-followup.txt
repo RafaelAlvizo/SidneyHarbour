@@ -1,0 +1,27 @@
+Mailbox fence clearance follow-up - 2026-11-06
+
+The previous three-object correction did not cover the other repeated house instances with the same mailbox/fence issue. The new review measures the actual fence surfaces for all authored mailbox frontages assigned to Sidney Avenue, including decorative mailboxes without a selectable plot.
+
+Rules: MBX-1, MBX-2, MBX-5, GATE-2. Producer: canonical mailbox_post positions in sidney_layout.json, replayed and checked by the existing SidneyResidentialAccessFix installer.
+Fence geometry includes pickets in Ground/M_Trim and the separate white boundary geometry. Clearance is measured from the full mailbox renderer bounds, including the box and post, to the fence triangles. The mailbox must be on the garden side of the front fence.
+
+Twelve additional retained mailbox instances repositioned. The three previously moved instances, including B1, retain their positions.
+New placements have 0.599-0.625 m clear space to fences; the minimum across all 15 checked frontages is 0.577 m.
+All proposed positions also pass entrance lane, lawn surface, decorative geometry and physical overlap checks.
+Final recheck: 0 proposed corrections, 0 unresolved cases.
+Second installer application: 0 changes.
+Authored mailbox count: 82 before and after.
+All 142 plot-to-authored-mailbox query results are unchanged, including mailboxes without an owner.
+Only mailbox positions and their canonical data are changed. Fence meshes, decorative objects, mailbox models, rotations and scales are retained.
+
+Detailed movements: mailbox-clearance-moves.csv.
+Final measured clearances: mailbox-clearance-measurements.txt.
+The runtime audits now accept an explicit list of these mailbox sources, check that their positions match the installed data, and capture them from two views in Solo and in the Multiplayer host and visitor.
+
+Full Windows content build: PASS, 0 errors, Builds/Windows/SidneyHarbor.exe.
+Solo: all 14 plot-owned mailboxes tested across four isolated batches, with new adventures, cancellation, construction, letter interaction, quest targets and save/reload; every batch RESULT PASS failures=0 errors=0. The remaining decorative mailbox was also checked and captured without acquiring an owner.
+Multiplayer: host and visitor each verified and captured all 15 canonical mailbox positions, with housing checks RESULT PASS and no errors or exceptions. The existing runner stopped the processes at its four-minute limit after their checks completed.
+The initial single Solo run timed out after five minutes and logged a save replacement error in its OneDrive test folder. The successful batches used new temporary saves outside OneDrive and retained the original per-run time limit. Game save code was not changed.
+
+Evidence from the compiled game: mailbox-clearance-game-front.png and mailbox-clearance-game-side.png.
+Detailed runtime results: mailbox-clearance-solo-checks.txt, mailbox-clearance-multiplayer-host-checks.txt and mailbox-clearance-multiplayer-visitor-checks.txt.

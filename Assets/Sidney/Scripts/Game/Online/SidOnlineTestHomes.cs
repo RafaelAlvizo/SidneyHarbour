@@ -20,6 +20,14 @@ namespace SidneyHarbor.Game
             return hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
         }
 
+        IEnumerator MailboxFrontageChecks()
+        {
+            var requested = SidSave.Arg("-sidneyMailboxPlots");
+            if (string.IsNullOrEmpty(requested)) yield break;
+            foreach (var id in requested.Split(','))
+                yield return SidMailboxCreationAudit.CaptureAuthoredFrontage(SidHousing.I, id, Path.Combine(dir, role + "-mailboxes"), Check);
+        }
+
         IEnumerator HomeHostRoutine()
         {
             var hs = SidHousing.I;
@@ -32,6 +40,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
+            yield return MailboxFrontageChecks();
             Event("built on " + lot?.id);
             File.WriteAllText(Path.Combine(dir, "host-built.txt"), lot?.id ?? "");
             // the visitor arrives and chooses: their choosing never opens lots on our screen
@@ -86,6 +95,7 @@ namespace SidneyHarbor.Game
             Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             yield return new WaitForSecondsRealtime(5);
+            yield return MailboxFrontageChecks();
             Event("leaving the town");
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession && !hs.Online, 20); Check(waited, "back in our own town");

@@ -1,0 +1,49 @@
+PASS joined a session (Direct, client 0)
+PASS housing follows the online town
+PASS a new life chooses its first lot in town
+PASS every player lot stands open while we choose (124 of 124)
+PASS asked the host for P8
+PASS our house stands on P8
+PASS once chosen, every other lot has a neighbour's house
+PASS no lot looks empty
+PASS requested authored mailbox exists: R_-36212_14435
+PASS runtime mailbox uses the saved frontage position: R_-36212_14435 (-360.467, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-34235_14668
+PASS runtime mailbox uses the saved frontage position: R_-34235_14668 (-344.250, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-27000_9371
+PASS runtime mailbox uses the saved frontage position: R_-27000_9371 (-268.700, 0.150, 88.972)
+PASS requested authored mailbox exists: R_-27000_14516
+PASS runtime mailbox uses the saved frontage position: R_-27000_14516 (-268.000, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-25180_14441
+PASS runtime mailbox uses the saved frontage position: R_-25180_14441 (-249.800, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-20000_9363
+PASS runtime mailbox uses the saved frontage position: R_-20000_9363 (-197.800, 0.150, 89.000)
+PASS requested authored mailbox exists: R_-18180_9491
+PASS runtime mailbox uses the saved frontage position: R_-18180_9491 (-180.850, 0.150, 89.250)
+PASS requested authored mailbox exists: R_-21820_14528
+PASS runtime mailbox uses the saved frontage position: R_-21820_14528 (-216.200, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-18180_14502
+PASS runtime mailbox uses the saved frontage position: R_-18180_14502 (-180.150, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-14820_9334
+PASS runtime mailbox uses the saved frontage position: R_-14820_9334 (-149.950, 0.150, 88.950)
+PASS requested authored mailbox exists: R_-13000_9441
+PASS runtime mailbox uses the saved frontage position: R_-13000_9441 (-128.700, 0.150, 88.972)
+PASS requested authored mailbox exists: R_-11180_9380
+PASS runtime mailbox uses the saved frontage position: R_-11180_9380 (-110.500, 0.150, 88.972)
+PASS requested authored mailbox exists: R_-11180_14569
+PASS runtime mailbox uses the saved frontage position: R_-11180_14569 (-110.150, 0.180, 151.018)
+PASS requested authored mailbox exists: R_-6065_9474
+PASS runtime mailbox uses the saved frontage position: R_-6065_9474 (-59.350, 0.150, 88.972)
+PASS scenery mailbox keeps its existing ownership: layout:705
+PASS requested authored mailbox exists: layout:705
+PASS runtime mailbox uses the saved frontage position: layout:705 (-43.983, 0.150, 88.972)
+PASS the visitor's house arrived
+PASS a visitor choosing never opened lots on our screen
+PASS the visitor got a lot of their own (R_-13000_-9528)
+PASS the visitor's house left with them
+PASS a neighbour's house is back on the visitor's lot
+PASS still no empty lot
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS
