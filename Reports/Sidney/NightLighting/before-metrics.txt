@@ -1,0 +1,43 @@
+lamps 103 (street lights 56, porch / door / sign lights 47)
+coverage Mount Baker Ave: 0% within a street light's reach, longest dark stretch 296 m
+coverage Sidney Ave: 0% within a street light's reach, longest dark stretch 296 m
+coverage Beacon Ave: 55% within a street light's reach, longest dark stretch 46 m
+coverage Bevan Ave: 0% within a street light's reach, longest dark stretch 296 m
+coverage Oakville Ave: 0% within a street light's reach, longest dark stretch 296 m
+coverage First St: 6% within a street light's reach, longest dark stretch 198 m
+coverage Second St: 3% within a street light's reach, longest dark stretch 214 m
+coverage Third St: 0% within a street light's reach, longest dark stretch 406 m
+coverage Fourth St: 3% within a street light's reach, longest dark stretch 198 m
+coverage waterfront walkway: 100% within a street light's reach, longest dark stretch 0 m
+coverage park inner path: 12% within a street light's reach, longest dark stretch 68 m
+coverage park promenade: 76% within a street light's reach, longest dark stretch 8 m
+coverage fishing pier: 97% within a street light's reach, longest dark stretch 4 m
+coverage all streets and walks: 17%
+view bevan-ave: mean brightness 0.124, near-black 40%, real lights on 24
+view sidney-ave: mean brightness 0.141, near-black 37%, real lights on 24
+view oakville-ave: mean brightness 0.117, near-black 40%, real lights on 24
+view mount-baker-ave: mean brightness 0.143, near-black 37%, real lights on 24
+view second-st: mean brightness 0.141, near-black 39%, real lights on 24
+view fourth-st: mean brightness 0.129, near-black 41%, real lights on 24
+view first-st-crossing: mean brightness 0.137, near-black 34%, real lights on 24
+view home-street: mean brightness 0.110, near-black 35%, real lights on 24
+view beacon-ave: mean brightness 0.168, near-black 21%, real lights on 24
+view park-paths: mean brightness 0.285, near-black 33%, real lights on 24
+view park-promenade: mean brightness 0.232, near-black 31%, real lights on 24
+view waterfront-walkway: mean brightness 0.290, near-black 28%, real lights on 24
+view marina: mean brightness 0.247, near-black 42%, real lights on 24
+view fishing-pier: mean brightness 0.162, near-black 39%, real lights on 24
+view dusk-bevan-ave: mean brightness 0.210, near-black 8%, real lights on 24
+view dusk-beacon-ave: mean brightness 0.241, near-black 1%, real lights on 24
+view dusk-park-paths: mean brightness 0.334, near-black 2%, real lights on 24
+view dusk-marina: mean brightness 0.321, near-black 2%, real lights on 24
+view late-sidney-ave: mean brightness 0.156, near-black 33%, real lights on 24
+view late-second-st: mean brightness 0.147, near-black 38%, real lights on 24
+view late-waterfront-walkway: mean brightness 0.283, near-black 28%, real lights on 24
+view day-bevan-ave: mean brightness 0.639, near-black 0%, real lights on 0
+view day-park-paths: mean brightness 0.675, near-black 0%, real lights on 0
+view overview-night: mean brightness 0.126, near-black 22%, real lights on 24
+view overview-harbour-night: mean brightness 0.215, near-black 20%, real lights on 24
+frame time bevan-ave: day 48.6 ms (p95 54.6), night 45.3 ms (p95 52.6), real lights on 24
+frame time beacon-ave: day 51.3 ms (p95 57.4), night 55.3 ms (p95 74.2), real lights on 24
+frame time park-paths: day 38.3 ms (p95 46.4), night 37.1 ms (p95 45.7), real lights on 24

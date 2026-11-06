@@ -1,0 +1,11 @@
+no free kerb-side spot on avenue z=-160 at (-42.0, -160.0) (collider Sidney (town)/Storybook buildings/cozy_apartment_2)
+no free spot beside promenade_park at 9 m
+street lighting: 147 lamps placed (53 slid off a taken spot), 24 spots already lit by an existing lamp, 2 spots with no free place
+street lamps in town: 203 (this pass: 147)
+  dark 4 m on avenue z=-160 to its end (-40.0, -160.0)
+FAIL LGT-1 every street and walk point within 16 m of a street lamp: 2 of 2047 samples dark, longest dark stretch 4 m
+PASS FUR-2 no new lamp on road or kerb (0)
+PASS XW-4 no new lamp within 2 m of a crosswalk landing (0)
+PASS FUR-5 no two street lamps within 4 m (0)
+PASS FUR-4 every new lamp stands on the ground (0)
+scene saved

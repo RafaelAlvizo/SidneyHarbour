@@ -35,8 +35,8 @@ Material:
     - _Dusk: {r: 1, g: 0.62, b: 0.4, a: 1}
     - _DuskHigh: {r: 0.55, g: 0.42, b: 0.75, a: 1}
     - _HorizonDay: {r: 0.74, g: 0.88, b: 0.96, a: 1}
-    - _HorizonNight: {r: 0.1, g: 0.12, b: 0.28, a: 1}
+    - _HorizonNight: {r: 0.06, g: 0.1, b: 0.22, a: 1}
     - _ZenithDay: {r: 0.18, g: 0.5, b: 0.92, a: 1}
-    - _ZenithNight: {r: 0.03, g: 0.05, b: 0.16, a: 1}
+    - _ZenithNight: {r: 0.015, g: 0.03, b: 0.1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

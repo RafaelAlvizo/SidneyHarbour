@@ -119,6 +119,8 @@ namespace SidneyHarbor.Game
             QualitySettings.shadowResolution = s.quality == 0 ? ShadowResolution.Medium : s.quality == 1 ? ShadowResolution.High : ShadowResolution.VeryHigh;
             QualitySettings.lodBias = s.quality == 0 ? 0.6f : s.quality == 1 ? 0.9f : 1.25f;
             QualitySettings.pixelLightCount = s.quality == 0 ? 2 : 4;
+            // night lighting: real street-lamp lights at once (every lamp's glass glows whatever the setting)
+            SidneyDayCycle.LightBudget = s.quality == 0 ? 16 : s.quality == 1 ? 26 : 34;
             QualitySettings.skinWeights = s.quality == 0 ? SkinWeights.TwoBones : SkinWeights.FourBones;
             AudioListener.volume = 1;
             SidAudio.ApplySettings();
