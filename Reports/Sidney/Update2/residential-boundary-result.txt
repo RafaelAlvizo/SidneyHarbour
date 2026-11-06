@@ -1,0 +1,10 @@
+﻿Residential property boundary correction — 2026-11-05
+
+Scene and source data: 142 residential plots retained; 33 placement rectangles adjusted.
+Multiplayer: 124 eligible plots before and after; all originally offered models remain on their plots.
+Approved interior dividers: 4 data-declared cuts across 3 WhiteBoundary meshes. First apply clipped 482 intersecting source triangles; second apply changed 0 plots and clipped 0 triangles.
+Build-only props: exactly one picnic table on each of R_-20900_-20860, R_-19250_-20860, and R_-18950_21060. Unity verified the three table references and runtime hide/restore collision toggle.
+Physical scene check: 142 plots, 124 multiplayer eligible, 33 adjusted, 3 build-only tables, 0 issues. Checks house model containment, wall intersections, roads, ground, plot overlap, data/scene agreement, cut meshes and colliders.
+Windows player build: succeeded, 0 errors.
+Two-client homes scenario: host PASS, visitor PASS, including return from multiplayer to the saved Solo home.
+General scene validator: 2 existing cafe/apartment/shop overlap findings outside the residential changes; see general-integrity.txt. The residential diff does not change those buildings.

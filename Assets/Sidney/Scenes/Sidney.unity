@@ -103662,12 +103662,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1244970647}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   - id: P3
     label: 8 Oakville Avenue
     street: Oakville Avenue
     blurb: The roomiest lot in town, on Oakville Avenue, a short stroll from the water.
-    center: {x: -57, y: -145.7}
+    center: {x: -57, y: -145.45}
     size: {x: 13, y: 12.6}
     yaw: 180
     groundY: 0.15
@@ -103681,6 +103682,7 @@ MonoBehaviour:
     exitDoor: {fileID: 407106241}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   - id: P4
     label: 11 Oakville Avenue
@@ -103700,6 +103702,7 @@ MonoBehaviour:
     exitDoor: {fileID: 6364577}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   - id: P5
     label: 30 Second Street
@@ -103719,6 +103722,7 @@ MonoBehaviour:
     exitDoor: {fileID: 809291504}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   - id: P7
     label: 5 Bevan Avenue
@@ -103736,6 +103740,7 @@ MonoBehaviour:
     exitDoor: {fileID: 648955840}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   - id: R_-35250_-20860
     label: "Oakville Avenue \xB7 352"
@@ -103755,6 +103760,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1897255200}
     existingHouse: {fileID: 503049246}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-33950_-20860
     label: "Oakville Avenue \xB7 340"
@@ -103774,13 +103780,14 @@ MonoBehaviour:
     exitDoor: {fileID: 703117753}
     existingHouse: {fileID: 1469207583}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20900_-20860
     label: "Oakville Avenue \xB7 209"
     street: Oakville Avenue
     blurb: A sheltered residential garden with a path to Oakville Avenue.
-    center: {x: -209, y: -206.02}
-    size: {x: 11.4, y: 13.2}
+    center: {x: -214.5, y: -206.02}
+    size: {x: 10.46, y: 13.2}
     yaw: 180
     groundY: 0.15
     types:
@@ -103793,13 +103800,15 @@ MonoBehaviour:
     exitDoor: {fileID: 395389075}
     existingHouse: {fileID: 1103278992}
     existingYard: []
+    buildOnlyYard:
+    - {fileID: 932746328}
     neighborhoodOnly: 1
   - id: R_-19250_-20860
     label: "Oakville Avenue \xB7 192"
     street: Oakville Avenue
     blurb: A sheltered residential garden with a path to Oakville Avenue.
-    center: {x: -192.5, y: -206.02}
-    size: {x: 11.985669, y: 13.2}
+    center: {x: -196.75, y: -206.02}
+    size: {x: 11.485669, y: 13.2}
     yaw: 180
     groundY: 0.15
     types:
@@ -103812,12 +103821,14 @@ MonoBehaviour:
     exitDoor: {fileID: 1069232558}
     existingHouse: {fileID: 697882151}
     existingYard: []
+    buildOnlyYard:
+    - {fileID: 2047402881}
     neighborhoodOnly: 1
   - id: R_-13800_-20860
     label: "Oakville Avenue \xB7 138"
     street: Oakville Avenue
     blurb: A sheltered residential garden with a path to Oakville Avenue.
-    center: {x: -138, y: -206.02}
+    center: {x: -138.5, y: -206.02}
     size: {x: 12.10298, y: 13.2}
     yaw: 180
     groundY: 0.15
@@ -103831,12 +103842,13 @@ MonoBehaviour:
     exitDoor: {fileID: 977523012}
     existingHouse: {fileID: 1822458444}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-12600_-20860
     label: "Oakville Avenue \xB7 126"
     street: Oakville Avenue
     blurb: A sheltered residential garden with a path to Oakville Avenue.
-    center: {x: -126, y: -206.02}
+    center: {x: -126.75, y: -206.02}
     size: {x: 11.4, y: 13.2}
     yaw: 180
     groundY: 0.15
@@ -103850,6 +103862,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1301069241}
     existingHouse: {fileID: 451515208}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-6850_-20860
     label: "Oakville Avenue \xB7 68"
@@ -103869,6 +103882,7 @@ MonoBehaviour:
     exitDoor: {fileID: 762886933}
     existingHouse: {fileID: 1423203694}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-5600_-20860
     label: "Oakville Avenue \xB7 56"
@@ -103888,6 +103902,7 @@ MonoBehaviour:
     exitDoor: {fileID: 959509641}
     existingHouse: {fileID: 1448891415}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29310_-20500
     label: "Fourth Street \xB7 205"
@@ -103907,12 +103922,13 @@ MonoBehaviour:
     exitDoor: {fileID: 264124530}
     existingHouse: {fileID: 1153374326}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-17640_-20450
     label: "Second Street \xB7 204"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -178.98, y: -204.5}
+    center: {x: -179.48, y: -204.5}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -103926,12 +103942,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1888118926}
     existingHouse: {fileID: 1701763590}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-10640_-20400
     label: "First Street \xB7 204"
     street: First Street
     blurb: A sheltered residential garden with a path to First Street.
-    center: {x: -108.98, y: -204}
+    center: {x: -109.48, y: -203.5}
     size: {x: 11.98567, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -103945,12 +103962,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1622289404}
     existingHouse: {fileID: 1569578533}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-24640_-19700
     label: "Third Street \xB7 197"
     street: Third Street
     blurb: A sheltered residential garden with a path to Third Street.
-    center: {x: -248.98, y: -197}
+    center: {x: -249.48, y: -197}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -103964,12 +103982,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1732339518}
     existingHouse: {fileID: 1579322732}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-31640_-19450
     label: "Fourth Street \xB7 194"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -318.97998, y: -194.5}
+    center: {x: -319.47998, y: -194.5}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -103983,6 +104002,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1301593657}
     existingHouse: {fileID: 1467509526}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-8310_-19185
     label: "First Street \xB7 192"
@@ -104002,12 +104022,13 @@ MonoBehaviour:
     exitDoor: {fileID: 489071629}
     existingHouse: {fileID: 527818018}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-17640_-19049
     label: "Second Street \xB7 190"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -178.97998, y: -190.49}
+    center: {x: -179.47998, y: -190.49}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -104021,6 +104042,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1142753326}
     existingHouse: {fileID: 1921847637}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7792_-17565
     label: "Oakville Avenue \xB7 78"
@@ -104043,6 +104065,7 @@ MonoBehaviour:
     - {fileID: 1974920481}
     - {fileID: 180318081}
     - {fileID: 1361841226}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_-17547
     label: "Oakville Avenue \xB7 288"
@@ -104063,6 +104086,7 @@ MonoBehaviour:
     existingHouse: {fileID: 495278490}
     existingYard:
     - {fileID: 1921106898}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_-17518
     label: "Oakville Avenue \xB7 252"
@@ -104083,6 +104107,7 @@ MonoBehaviour:
     existingHouse: {fileID: 700398323}
     existingYard:
     - {fileID: 415555735}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-11180_-17500
     label: "Oakville Avenue \xB7 112"
@@ -104104,6 +104129,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 828693831}
     - {fileID: 499137746}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_-17454
     label: "Oakville Avenue \xB7 182"
@@ -104123,6 +104149,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1040672941}
     - {fileID: 678888964}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_-17448
     label: "Oakville Avenue \xB7 342"
@@ -104145,6 +104172,7 @@ MonoBehaviour:
     - {fileID: 214924085}
     - {fileID: 1780399408}
     - {fileID: 1711855410}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_-17441
     label: "Oakville Avenue \xB7 148"
@@ -104166,6 +104194,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1701212855}
     - {fileID: 1920931243}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_-17440
     label: "Oakville Avenue \xB7 200"
@@ -104187,6 +104216,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1949458642}
     - {fileID: 171347318}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_-17426
     label: "Oakville Avenue \xB7 130"
@@ -104207,6 +104237,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1788044366}
     existingYard:
     - {fileID: 760315784}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_-17397
     label: "Oakville Avenue \xB7 323"
@@ -104227,6 +104258,7 @@ MonoBehaviour:
     existingHouse: {fileID: 338424292}
     existingYard:
     - {fileID: 701168156}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_-17387
     label: "Oakville Avenue \xB7 362"
@@ -104247,6 +104279,7 @@ MonoBehaviour:
     existingHouse: {fileID: 551646527}
     existingYard:
     - {fileID: 1981931318}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_-17360
     label: "Oakville Avenue \xB7 218"
@@ -104267,6 +104300,7 @@ MonoBehaviour:
     - {fileID: 1833953390}
     - {fileID: 1745393504}
     - {fileID: 701086615}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_-17342
     label: "Oakville Avenue \xB7 270"
@@ -104289,6 +104323,7 @@ MonoBehaviour:
     - {fileID: 1189989972}
     - {fileID: 20340281}
     - {fileID: 6986061}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_-14678
     label: "Bevan Avenue \xB7 182"
@@ -104309,6 +104344,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1006599229}
     existingYard:
     - {fileID: 739723106}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_-14673
     label: "Bevan Avenue \xB7 148"
@@ -104330,6 +104366,7 @@ MonoBehaviour:
     - {fileID: 1287690240}
     - {fileID: 953963042}
     - {fileID: 1555306724}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_-14639
     label: "Bevan Avenue \xB7 270"
@@ -104352,6 +104389,7 @@ MonoBehaviour:
     - {fileID: 1482172030}
     - {fileID: 1346824740}
     - {fileID: 879138325}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_-14636
     label: "Bevan Avenue \xB7 362"
@@ -104373,6 +104411,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1988126898}
     - {fileID: 1901259940}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_-14632
     label: "Bevan Avenue \xB7 342"
@@ -104393,6 +104432,7 @@ MonoBehaviour:
     existingHouse: {fileID: 16314005}
     existingYard:
     - {fileID: 188290522}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_-14602
     label: "Bevan Avenue \xB7 218"
@@ -104414,6 +104454,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 508058168}
     - {fileID: 141697754}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_-14576
     label: "Bevan Avenue \xB7 252"
@@ -104433,6 +104474,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 961967510}
     - {fileID: 424572735}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-11180_-14523
     label: "Bevan Avenue \xB7 112"
@@ -104453,6 +104495,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1259226177}
     existingYard:
     - {fileID: 519458760}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_-14499
     label: "Bevan Avenue \xB7 288"
@@ -104476,6 +104519,7 @@ MonoBehaviour:
     - {fileID: 876508241}
     - {fileID: 25779836}
     - {fileID: 1916188106}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7792_-14475
     label: "Bevan Avenue \xB7 78"
@@ -104495,6 +104539,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1567956801}
     - {fileID: 1780581569}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_-14465
     label: "Bevan Avenue \xB7 200"
@@ -104516,6 +104561,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1528414184}
     - {fileID: 323268839}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_-14434
     label: "Bevan Avenue \xB7 130"
@@ -104536,6 +104582,7 @@ MonoBehaviour:
     existingHouse: {fileID: 387605126}
     existingYard:
     - {fileID: 2028538145}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_-14433
     label: "Bevan Avenue \xB7 323"
@@ -104555,6 +104602,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 261755381}
     - {fileID: 1961781097}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36760_-13000
     label: "Fifth Street \xB7 130"
@@ -104574,12 +104622,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1414045403}
     existingHouse: {fileID: 1432134549}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-17640_-12900
     label: "Second Street \xB7 129"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -178.98, y: -129}
+    center: {x: -179.48, y: -129}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -104593,6 +104642,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1656441311}
     existingHouse: {fileID: 1482481343}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-15310_-12800
     label: "Second Street \xB7 128"
@@ -104612,13 +104662,14 @@ MonoBehaviour:
     exitDoor: {fileID: 230760670}
     existingHouse: {fileID: 1444790605}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-31640_-12700
     label: "Fourth Street \xB7 127"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
     center: {x: -318.97995, y: -127}
-    size: {x: 11.4, y: 13.2}
+    size: {x: 11.4, y: 12.3}
     yaw: 90
     groundY: 0.15
     types:
@@ -104631,12 +104682,13 @@ MonoBehaviour:
     exitDoor: {fileID: 875184972}
     existingHouse: {fileID: 797626924}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-10640_-12600
     label: "First Street \xB7 126"
     street: First Street
     blurb: A sheltered residential garden with a path to First Street.
-    center: {x: -108.98, y: -126}
+    center: {x: -109.48, y: -126}
     size: {x: 11.985678, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -104650,13 +104702,14 @@ MonoBehaviour:
     exitDoor: {fileID: 531950309}
     existingHouse: {fileID: 2023899767}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-24640_-11800
     label: "Third Street \xB7 118"
     street: Third Street
     blurb: A sheltered residential garden with a path to Third Street.
-    center: {x: -248.98, y: -118}
-    size: {x: 12.10298, y: 13.2}
+    center: {x: -249.48, y: -114.75}
+    size: {x: 10.46, y: 13.2}
     yaw: 90
     groundY: 0.15
     types:
@@ -104669,13 +104722,14 @@ MonoBehaviour:
     exitDoor: {fileID: 387598867}
     existingHouse: {fileID: 170395309}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-22310_-11800
     label: "Third Street \xB7 118"
     street: Third Street
     blurb: A sheltered residential garden with a path to Third Street.
-    center: {x: -220.52, y: -118}
-    size: {x: 12.095074, y: 13.2}
+    center: {x: -220.52, y: -114.75}
+    size: {x: 10.46, y: 13.2}
     yaw: 270
     groundY: 0.15
     types:
@@ -104688,13 +104742,14 @@ MonoBehaviour:
     exitDoor: {fileID: 379561622}
     existingHouse: {fileID: 847748651}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-8310_-11800
     label: "First Street \xB7 118"
     street: First Street
     blurb: A sheltered residential garden with a path to First Street.
-    center: {x: -80.52, y: -118}
-    size: {x: 12.10298, y: 13.2}
+    center: {x: -80.52, y: -114.75}
+    size: {x: 10.46, y: 13.2}
     yaw: 270
     groundY: 0.15
     types:
@@ -104707,12 +104762,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1597458590}
     existingHouse: {fileID: 1813427242}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36760_-11652
     label: "Fifth Street \xB7 117"
     street: Fifth Street
     blurb: A sheltered residential garden with a path to Fifth Street.
-    center: {x: -365.02002, y: -116.52}
+    center: {x: -365.02002, y: -114.27}
     size: {x: 11.4, y: 13.2}
     yaw: 270
     groundY: 0.15
@@ -104726,12 +104782,13 @@ MonoBehaviour:
     exitDoor: {fileID: 717330540}
     existingHouse: {fileID: 1709016112}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29310_-11600
     label: "Fourth Street \xB7 116"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -290.52002, y: -116}
+    center: {x: -290.52002, y: -113.75}
     size: {x: 12.095074, y: 13.2}
     yaw: 270
     groundY: 0.15
@@ -104745,12 +104802,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1068581188}
     existingHouse: {fileID: 535161486}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-31640_-11190
     label: "Fourth Street \xB7 112"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -318.97995, y: -111.9}
+    center: {x: -319.47995, y: -111.9}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -104764,6 +104822,7 @@ MonoBehaviour:
     exitDoor: {fileID: 739219720}
     existingHouse: {fileID: 561149693}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_-9561
     label: "Bevan Avenue \xB7 182"
@@ -104785,6 +104844,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 794098075}
     - {fileID: 448551469}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_-9548
     label: "Bevan Avenue \xB7 148"
@@ -104805,6 +104865,7 @@ MonoBehaviour:
     existingHouse: {fileID: 772793503}
     existingYard:
     - {fileID: 1003016763}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-6550_-9540
     label: "Bevan Avenue \xB7 66"
@@ -104824,6 +104885,7 @@ MonoBehaviour:
     exitDoor: {fileID: 155103209}
     existingHouse: {fileID: 785331939}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_-9539
     label: "Bevan Avenue \xB7 342"
@@ -104844,6 +104906,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1033562913}
     existingYard:
     - {fileID: 2075133952}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_-9537
     label: "Bevan Avenue \xB7 270"
@@ -104865,6 +104928,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 335783368}
     - {fileID: 1727067131}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_-9528
     label: "Bevan Avenue \xB7 130"
@@ -104886,6 +104950,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 22869165}
     - {fileID: 1149111410}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_-9506
     label: "Bevan Avenue \xB7 362"
@@ -104907,6 +104972,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 599057004}
     - {fileID: 677009766}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_-9495
     label: "Bevan Avenue \xB7 252"
@@ -104926,6 +104992,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1937424173}
     - {fileID: 636135337}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7792_-9491
     label: "Bevan Avenue \xB7 78"
@@ -104947,6 +105014,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1164395062}
     - {fileID: 1316470590}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_-9486
     label: "Bevan Avenue \xB7 200"
@@ -104966,6 +105034,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 2035861131}
     - {fileID: 1544720613}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_-9415
     label: "Bevan Avenue \xB7 323"
@@ -104986,6 +105055,7 @@ MonoBehaviour:
     existingHouse: {fileID: 642216763}
     existingYard:
     - {fileID: 1823869917}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_-9384
     label: "Bevan Avenue \xB7 218"
@@ -105006,6 +105076,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1911378842}
     existingYard:
     - {fileID: 1409430219}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_-9378
     label: "Bevan Avenue \xB7 288"
@@ -105028,6 +105099,7 @@ MonoBehaviour:
     - {fileID: 1087736813}
     - {fileID: 812829643}
     - {fileID: 1363008511}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_9330
     label: "Sidney Avenue \xB7 218"
@@ -105049,6 +105121,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1686167807}
     - {fileID: 1629003497}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_9334
     label: "Sidney Avenue \xB7 148"
@@ -105069,6 +105142,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 114845681}
     - {fileID: 1039140944}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_9341
     label: "Sidney Avenue \xB7 288"
@@ -105089,6 +105163,7 @@ MonoBehaviour:
     - {fileID: 36570604}
     - {fileID: 2007551492}
     - {fileID: 1560460768}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_9363
     label: "Sidney Avenue \xB7 200"
@@ -105111,6 +105186,7 @@ MonoBehaviour:
     - {fileID: 843113381}
     - {fileID: 273402166}
     - {fileID: 574161274}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_9371
     label: "Sidney Avenue \xB7 270"
@@ -105129,6 +105205,7 @@ MonoBehaviour:
     existingHouse: {fileID: 2030513825}
     existingYard:
     - {fileID: 293140365}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-11180_9380
     label: "Sidney Avenue \xB7 112"
@@ -105150,6 +105227,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 2043173734}
     - {fileID: 1335005012}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7842_9402
     label: "Sidney Avenue \xB7 78"
@@ -105174,6 +105252,7 @@ MonoBehaviour:
     - {fileID: 943062542}
     - {fileID: 1828691999}
     - {fileID: 1312382654}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_9429
     label: "Sidney Avenue \xB7 342"
@@ -105193,6 +105272,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1768534080}
     - {fileID: 391125045}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_9441
     label: "Sidney Avenue \xB7 130"
@@ -105215,6 +105295,7 @@ MonoBehaviour:
     - {fileID: 1715729357}
     - {fileID: 701318195}
     - {fileID: 1553600273}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-6065_9474
     label: "Sidney Avenue \xB7 61"
@@ -105236,6 +105317,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 39167874}
     - {fileID: 1543108283}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_9491
     label: "Sidney Avenue \xB7 182"
@@ -105256,6 +105338,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1756694197}
     existingYard:
     - {fileID: 866568039}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_9510
     label: "Sidney Avenue \xB7 252"
@@ -105278,6 +105361,7 @@ MonoBehaviour:
     - {fileID: 1820805173}
     - {fileID: 991516557}
     - {fileID: 1896097393}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_9523
     label: "Sidney Avenue \xB7 323"
@@ -105298,6 +105382,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1457705828}
     existingYard:
     - {fileID: 58512366}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_9542
     label: "Sidney Avenue \xB7 362"
@@ -105319,6 +105404,7 @@ MonoBehaviour:
     - {fileID: 208312022}
     - {fileID: 1250398107}
     - {fileID: 860878045}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29310_11100
     label: "Fourth Street \xB7 111"
@@ -105338,6 +105424,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1983635423}
     existingHouse: {fileID: 969214299}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-15310_11100
     label: "Second Street \xB7 111"
@@ -105357,12 +105444,13 @@ MonoBehaviour:
     exitDoor: {fileID: 138487832}
     existingHouse: {fileID: 1613005951}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-31640_11400
     label: "Fourth Street \xB7 114"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -318.97998, y: 114}
+    center: {x: -319.47998, y: 114}
     size: {x: 11.98567, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -105376,13 +105464,14 @@ MonoBehaviour:
     exitDoor: {fileID: 647820891}
     existingHouse: {fileID: 1023161834}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-22310_12100
     label: "Third Street \xB7 121"
     street: Third Street
     blurb: A sheltered residential garden with a path to Third Street.
-    center: {x: -220.52, y: 121}
-    size: {x: 11.4, y: 13.2}
+    center: {x: -220.52, y: 125.25}
+    size: {x: 10.46, y: 13.2}
     yaw: 270
     groundY: 0.15
     types:
@@ -105395,13 +105484,14 @@ MonoBehaviour:
     exitDoor: {fileID: 1649125312}
     existingHouse: {fileID: 109082512}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-8310_12100
     label: "First Street \xB7 121"
     street: First Street
     blurb: A sheltered residential garden with a path to First Street.
-    center: {x: -80.52, y: 121}
-    size: {x: 11.4, y: 13.2}
+    center: {x: -80.52, y: 125.25}
+    size: {x: 10.46, y: 13.2}
     yaw: 270
     groundY: 0.15
     types:
@@ -105414,12 +105504,13 @@ MonoBehaviour:
     exitDoor: {fileID: 511426051}
     existingHouse: {fileID: 1422014779}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36760_12300
     label: "Fifth Street \xB7 123"
     street: Fifth Street
     blurb: A sheltered residential garden with a path to Fifth Street.
-    center: {x: -365.02002, y: 123}
+    center: {x: -365.02002, y: 125.75}
     size: {x: 11.4, y: 13.2}
     yaw: 270
     groundY: 0.15
@@ -105433,13 +105524,14 @@ MonoBehaviour:
     exitDoor: {fileID: 1433059608}
     existingHouse: {fileID: 1216050765}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-17640_12300
     label: "Second Street \xB7 123"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -178.98, y: 123}
-    size: {x: 11.4, y: 13.2}
+    center: {x: -178.98, y: 125.5}
+    size: {x: 10.46, y: 12.3}
     yaw: 90
     groundY: 0.15
     types:
@@ -105452,12 +105544,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1656016786}
     existingHouse: {fileID: 627729075}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29310_12380
     label: "Fourth Street \xB7 124"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -290.52002, y: 123.8}
+    center: {x: -290.52002, y: 125.8}
     size: {x: 11.4, y: 13.2}
     yaw: 270
     groundY: 0.15
@@ -105471,12 +105564,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1079059185}
     existingHouse: {fileID: 1330415085}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-15310_12430
     label: "Second Street \xB7 124"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -150.52, y: 124.3}
+    center: {x: -150.52, y: 126.05}
     size: {x: 11.985678, y: 13.2}
     yaw: 270
     groundY: 0.15
@@ -105490,6 +105584,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1777770982}
     existingHouse: {fileID: 168878673}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_14435
     label: "Sidney Avenue \xB7 362"
@@ -105510,6 +105605,7 @@ MonoBehaviour:
     existingHouse: {fileID: 896347706}
     existingYard:
     - {fileID: 1661782635}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_14439
     label: "Sidney Avenue \xB7 288"
@@ -105531,6 +105627,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1107750573}
     - {fileID: 2035044128}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_14441
     label: "Sidney Avenue \xB7 252"
@@ -105553,6 +105650,7 @@ MonoBehaviour:
     - {fileID: 1484741128}
     - {fileID: 1104103365}
     - {fileID: 372656542}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_14465
     label: "Sidney Avenue \xB7 323"
@@ -105573,6 +105671,7 @@ MonoBehaviour:
     - {fileID: 56814405}
     - {fileID: 3107099}
     - {fileID: 1053956824}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_14502
     label: "Sidney Avenue \xB7 182"
@@ -105594,6 +105693,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1832509157}
     - {fileID: 1152738036}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_14516
     label: "Sidney Avenue \xB7 270"
@@ -105615,6 +105715,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 35618601}
     - {fileID: 1539408140}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_14528
     label: "Sidney Avenue \xB7 218"
@@ -105636,6 +105737,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 592358167}
     - {fileID: 1322778248}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_14543
     label: "Sidney Avenue \xB7 200"
@@ -105656,6 +105758,7 @@ MonoBehaviour:
     existingHouse: {fileID: 947360353}
     existingYard:
     - {fileID: 694253857}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-11180_14569
     label: "Sidney Avenue \xB7 112"
@@ -105677,6 +105780,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 709732379}
     - {fileID: 1543037072}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_14592
     label: "Sidney Avenue \xB7 130"
@@ -105699,6 +105803,7 @@ MonoBehaviour:
     - {fileID: 347639211}
     - {fileID: 782436839}
     - {fileID: 457962849}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7842_14623
     label: "Sidney Avenue \xB7 78"
@@ -105720,6 +105825,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1142601565}
     - {fileID: 1115689770}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-6065_14632
     label: "Sidney Avenue \xB7 61"
@@ -105740,6 +105846,7 @@ MonoBehaviour:
     - {fileID: 709781355}
     - {fileID: 807591586}
     - {fileID: 1759574055}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_14648
     label: "Sidney Avenue \xB7 148"
@@ -105761,6 +105868,7 @@ MonoBehaviour:
     - {fileID: 140043042}
     - {fileID: 950515796}
     - {fileID: 357696530}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_14668
     label: "Sidney Avenue \xB7 342"
@@ -105782,6 +105890,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1523068194}
     - {fileID: 1905028352}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-14820_17397
     label: "Mount Baker Avenue \xB7 148"
@@ -105802,6 +105911,7 @@ MonoBehaviour:
     existingHouse: {fileID: 300200296}
     existingYard:
     - {fileID: 421818538}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-21820_17401
     label: "Mount Baker Avenue \xB7 218"
@@ -105825,6 +105935,7 @@ MonoBehaviour:
     - {fileID: 1446561819}
     - {fileID: 975457443}
     - {fileID: 983984323}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-34235_17425
     label: "Mount Baker Avenue \xB7 342"
@@ -105847,6 +105958,7 @@ MonoBehaviour:
     - {fileID: 710829500}
     - {fileID: 1446880240}
     - {fileID: 2144908290}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20000_17452
     label: "Mount Baker Avenue \xB7 200"
@@ -105868,6 +105980,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 1213103773}
     - {fileID: 510349055}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-6082_17454
     label: "Mount Baker Avenue \xB7 61"
@@ -105890,6 +106003,7 @@ MonoBehaviour:
     - {fileID: 165429073}
     - {fileID: 1695289919}
     - {fileID: 932382408}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-28820_17461
     label: "Mount Baker Avenue \xB7 288"
@@ -105910,6 +106024,7 @@ MonoBehaviour:
     existingHouse: {fileID: 758147850}
     existingYard:
     - {fileID: 663732505}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-7848_17466
     label: "Mount Baker Avenue \xB7 78"
@@ -105931,6 +106046,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 794166598}
     - {fileID: 1196959893}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-13000_17474
     label: "Mount Baker Avenue \xB7 130"
@@ -105950,6 +106066,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1673273258}
     existingHouse: {fileID: 870855993}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18180_17496
     label: "Mount Baker Avenue \xB7 182"
@@ -105970,6 +106087,7 @@ MonoBehaviour:
     existingHouse: {fileID: 712832032}
     existingYard:
     - {fileID: 1858437516}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25180_17511
     label: "Mount Baker Avenue \xB7 252"
@@ -105992,6 +106110,7 @@ MonoBehaviour:
     - {fileID: 529272946}
     - {fileID: 2019543885}
     - {fileID: 453802460}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27000_17547
     label: "Mount Baker Avenue \xB7 270"
@@ -106014,6 +106133,7 @@ MonoBehaviour:
     - {fileID: 554451952}
     - {fileID: 227706727}
     - {fileID: 839827159}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36212_17548
     label: "Mount Baker Avenue \xB7 362"
@@ -106035,6 +106155,7 @@ MonoBehaviour:
     existingYard:
     - {fileID: 364218643}
     - {fileID: 947592563}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-11180_17549
     label: "Mount Baker Avenue \xB7 112"
@@ -106055,6 +106176,7 @@ MonoBehaviour:
     existingHouse: {fileID: 1044131181}
     existingYard:
     - {fileID: 1826424557}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-32258_17568
     label: "Mount Baker Avenue \xB7 323"
@@ -106077,6 +106199,7 @@ MonoBehaviour:
     - {fileID: 2123005237}
     - {fileID: 1308513631}
     - {fileID: 1955760530}
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-22310_18950
     label: "Third Street \xB7 190"
@@ -106096,6 +106219,7 @@ MonoBehaviour:
     exitDoor: {fileID: 319547138}
     existingHouse: {fileID: 1263682087}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-8310_19100
     label: "First Street \xB7 191"
@@ -106113,12 +106237,13 @@ MonoBehaviour:
     exitDoor: {fileID: 848737864}
     existingHouse: {fileID: 516760404}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-17640_19200
     label: "Second Street \xB7 192"
     street: Second Street
     blurb: A sheltered residential garden with a path to Second Street.
-    center: {x: -178.98, y: 192}
+    center: {x: -179.48, y: 192}
     size: {x: 11.98567, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -106132,12 +106257,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1252517962}
     existingHouse: {fileID: 1137990942}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-31640_19300
     label: "Fourth Street \xB7 193"
     street: Fourth Street
     blurb: A sheltered residential garden with a path to Fourth Street.
-    center: {x: -318.97998, y: 193}
+    center: {x: -319.47998, y: 193}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -106151,6 +106277,7 @@ MonoBehaviour:
     exitDoor: {fileID: 756946434}
     existingHouse: {fileID: 1934939089}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36760_19350
     label: "Fifth Street \xB7 194"
@@ -106170,6 +106297,7 @@ MonoBehaviour:
     exitDoor: {fileID: 134711987}
     existingHouse: {fileID: 1297408347}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29310_19400
     label: "Fourth Street \xB7 194"
@@ -106189,12 +106317,13 @@ MonoBehaviour:
     exitDoor: {fileID: 966574962}
     existingHouse: {fileID: 1797041435}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-24640_19400
     label: "Third Street \xB7 194"
     street: Third Street
     blurb: A sheltered residential garden with a path to Third Street.
-    center: {x: -248.98, y: 194}
+    center: {x: -249.48, y: 194}
     size: {x: 11.98567, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -106208,12 +106337,13 @@ MonoBehaviour:
     exitDoor: {fileID: 1667999092}
     existingHouse: {fileID: 107197738}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-10640_19400
     label: "First Street \xB7 194"
     street: First Street
     blurb: A sheltered residential garden with a path to First Street.
-    center: {x: -108.98, y: 194}
+    center: {x: -109.48, y: 194}
     size: {x: 12.10298, y: 13.2}
     yaw: 90
     groundY: 0.15
@@ -106227,12 +106357,13 @@ MonoBehaviour:
     exitDoor: {fileID: 90587748}
     existingHouse: {fileID: 1061230552}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-4390_19700
     label: "Seaport Place \xB7 197"
     street: Seaport Place
     blurb: A sheltered residential garden with a path to Seaport Place.
-    center: {x: -46.48, y: 197}
+    center: {x: -45.23, y: 197}
     size: {x: 11.4, y: 13.2}
     yaw: 90
     groundY: 0.18
@@ -106246,6 +106377,7 @@ MonoBehaviour:
     exitDoor: {fileID: 320864733}
     existingHouse: {fileID: 389831717}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-15310_20307
     label: "Second Street \xB7 203"
@@ -106265,6 +106397,7 @@ MonoBehaviour:
     exitDoor: {fileID: 524428592}
     existingHouse: {fileID: 2036376073}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-8310_20447
     label: "First Street \xB7 204"
@@ -106284,6 +106417,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1986186035}
     existingHouse: {fileID: 659305838}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-36500_21060
     label: "Mount Baker Avenue \xB7 365"
@@ -106303,6 +106437,7 @@ MonoBehaviour:
     exitDoor: {fileID: 205745293}
     existingHouse: {fileID: 2100223256}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-35250_21060
     label: "Mount Baker Avenue \xB7 352"
@@ -106322,6 +106457,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1579192961}
     existingHouse: {fileID: 1719660038}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-33950_21060
     label: "Mount Baker Avenue \xB7 340"
@@ -106341,6 +106477,7 @@ MonoBehaviour:
     exitDoor: {fileID: 936278638}
     existingHouse: {fileID: 1965646576}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-29000_21060
     label: "Mount Baker Avenue \xB7 290"
@@ -106360,13 +106497,14 @@ MonoBehaviour:
     exitDoor: {fileID: 1228284221}
     existingHouse: {fileID: 1601800074}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-27700_21060
     label: "Mount Baker Avenue \xB7 277"
     street: Mount Baker Avenue
     blurb: A sheltered residential garden with a path to Mount Baker Avenue.
-    center: {x: -277, y: 208.02}
-    size: {x: 11.985669, y: 13.2}
+    center: {x: -273, y: 208.02}
+    size: {x: 11.485669, y: 13.2}
     yaw: 0
     groundY: 0.15
     types:
@@ -106379,6 +106517,7 @@ MonoBehaviour:
     exitDoor: {fileID: 217662053}
     existingHouse: {fileID: 1042551279}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-25450_21060
     label: "Mount Baker Avenue \xB7 254"
@@ -106398,6 +106537,7 @@ MonoBehaviour:
     exitDoor: {fileID: 877608324}
     existingHouse: {fileID: 1141187305}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-20200_21060
     label: "Mount Baker Avenue \xB7 202"
@@ -106417,13 +106557,14 @@ MonoBehaviour:
     exitDoor: {fileID: 1105290369}
     existingHouse: {fileID: 1062776940}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: R_-18950_21060
     label: "Mount Baker Avenue \xB7 190"
     street: Mount Baker Avenue
     blurb: A sheltered residential garden with a path to Mount Baker Avenue.
-    center: {x: -189.5, y: 208.02}
-    size: {x: 11.4, y: 13.2}
+    center: {x: -185.5, y: 208.02}
+    size: {x: 10.46, y: 13.2}
     yaw: 0
     groundY: 0.15
     types:
@@ -106436,6 +106577,8 @@ MonoBehaviour:
     exitDoor: {fileID: 1915459030}
     existingHouse: {fileID: 143714571}
     existingYard: []
+    buildOnlyYard:
+    - {fileID: 435863930}
     neighborhoodOnly: 1
   - id: R_-13300_21060
     label: "Mount Baker Avenue \xB7 133"
@@ -106455,6 +106598,7 @@ MonoBehaviour:
     exitDoor: {fileID: 2021873305}
     existingHouse: {fileID: 1256818670}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 1
   - id: P8
     label: 12 Bevan Avenue
@@ -106474,6 +106618,7 @@ MonoBehaviour:
     exitDoor: {fileID: 1730283398}
     existingHouse: {fileID: 0}
     existingYard: []
+    buildOnlyYard: []
     neighborhoodOnly: 0
   types:
   - id: primrose
@@ -258664,7 +258809,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 577cec3fd5001e548bf3a4d5f6951f10, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 370c6557dec9cf34280581c0b39f7ecc, type: 2}
 --- !u!23 &391349133
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -258721,7 +258866,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 391349130}
-  m_Mesh: {fileID: 4300000, guid: 577cec3fd5001e548bf3a4d5f6951f10, type: 2}
+  m_Mesh: {fileID: 4300000, guid: 370c6557dec9cf34280581c0b39f7ecc, type: 2}
 --- !u!1001 &391479790
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -346404,7 +346549,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 12fb29db060924847986de3c983f3aa2, type: 2}
+  m_Mesh: {fileID: 4300000, guid: a1112eb0d51ab7c46bc3ffaca2208d96, type: 2}
 --- !u!23 &512597033
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -346461,7 +346606,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 512597030}
-  m_Mesh: {fileID: 4300000, guid: 12fb29db060924847986de3c983f3aa2, type: 2}
+  m_Mesh: {fileID: 4300000, guid: a1112eb0d51ab7c46bc3ffaca2208d96, type: 2}
 --- !u!1001 &512927608
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -571795,7 +571940,7 @@ MeshCollider:
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
-  m_Mesh: {fileID: 4300000, guid: 522b55d749e221144ba487f666ad058f, type: 2}
+  m_Mesh: {fileID: 4300000, guid: e8bfdf5077cb0ea46bd83d78f5a391c9, type: 2}
 --- !u!23 &856137810
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -571852,7 +571997,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 856137807}
-  m_Mesh: {fileID: 4300000, guid: 522b55d749e221144ba487f666ad058f, type: 2}
+  m_Mesh: {fileID: 4300000, guid: e8bfdf5077cb0ea46bd83d78f5a391c9, type: 2}
 --- !u!1 &856416379
 GameObject:
   m_ObjectHideFlags: 0

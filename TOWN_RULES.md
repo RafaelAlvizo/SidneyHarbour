@@ -356,6 +356,7 @@ Fix these at the producer level. Each item lists the rule, the evidence, and the
 | B18 | RC4 | Mailboxes, fences, benches and taxi stands have 2–4 owners each | See §4 |
 | B19 | RC5 | Spot patches by coordinate: `GeometryFix` wall tables, `ResidentialTreeClearance`, `EntryTreeClearance`, `SidneyMailboxCleanup`, `CloseCoveSouthEdge`, `ReseatCoveStairs`, etc. | Replace with rules, then delete them |
 | B20 | RC6 | Post-build passes are not in the build, and their order is unrecorded | `SidneyGameBuilder` (see §9.2) |
+| B21 | RC1/RC5 | The residential placement correction clips only four user-approved interior white dividers listed in `sidney_plots.json` (`P1`, `R_-35250_21060`, `R_-35250_-20860`, `R_-13800_-20860`). Their generated mesh copies preserve the rest of each wall. Three picnic tables listed as `buildOnlyYard` are hidden only while their plots have houses. Validation: `Reports/Sidney/Update2/physical-installed-check.txt`. | Remove those obsolete divider segments from the original Blender boundary source, export plot-owned fence objects, and retain the plot rectangles and build-only prop behavior in `SidneyHousing` |
 
 ---
 

@@ -295,6 +295,7 @@ namespace SidneyHarbor.Game
                 bool resident = Neighborhood && s.neighbors.Exists(n => n.plotId == p.id);
                 if (p.existingHouse) p.existingHouse.SetActive(!Neighborhood || resident);
                 foreach (var yard in p.existingYard) if (yard) yard.SetActive(!Neighborhood || resident);
+                SetBuildOnlyYard(p, houses.ContainsKey(p.id));
             }
             if (!Neighborhood) return;
             foreach (var n in s.neighbors)
@@ -372,6 +373,7 @@ namespace SidneyHarbor.Game
             foreach (var p in plots)
             {
                 // a player's house: ours is in houses, another player's is drawn by SidHouseSession
+                SetBuildOnlyYard(p, houses.ContainsKey(p.id) || SidHouseSecurity.HasOtherHouse(p.id));
                 if (p.id == sessionPlot || SidHouseSecurity.HasOtherHouse(p.id)) continue;
                 bool resident = !Choosing || !OnlinePlot(p);
                 if (p.existingHouse)
@@ -643,6 +645,7 @@ namespace SidneyHarbor.Game
             var plot = Plot(save.plotId); var type = Type(save.type);
             if (plot == null || type == null || !type.prefab || !plot.frame || !plot.arrive) return null;
             if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
+            SetBuildOnlyYard(plot, true);
             var h = new House { save = save, plot = plot, type = type, rising = rise, resident = resident };
             var pos = plot.HousePosition(type, BaseHeight(plot, type));
             // the plot decides the pose; the save's copy is kept honest for anything that reads it
@@ -742,6 +745,11 @@ namespace SidneyHarbor.Game
             if (h.root) { h.root.SetActive(false); Destroy(h.root); }
             if (h.plot.exitDoor) h.plot.exitDoor.target = null;
             houses.Remove(h.plot.id);
+            SetBuildOnlyYard(h.plot, SidHouseSecurity.HasOtherHouse(h.plot.id));
+        }
+        static void SetBuildOnlyYard(SidHousePlot plot, bool built)
+        {
+            foreach (var prop in plot.buildOnlyYard) if (prop) prop.SetActive(!built);
         }
         void DespawnAll() { foreach (var h in new List<House>(houses.Values)) Despawn(h); }
 

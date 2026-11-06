@@ -1,0 +1,2 @@
+plots=142 adjusted=0 approved_divider_triangles_removed=0
+adjusted_ids=
