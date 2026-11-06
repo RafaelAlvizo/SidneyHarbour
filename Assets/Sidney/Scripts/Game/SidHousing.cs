@@ -785,7 +785,7 @@ namespace SidneyHarbor.Game
             string kind = plot.InteriorKind;
             foreach (var p in starter)
             {
-                if (p == null || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
+                if (p == null || p.spotOnly || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
@@ -799,7 +799,8 @@ namespace SidneyHarbor.Game
         /// <summary>Furniture arranged in another kind of house's rooms (moving between a kit cottage and House 1, whose
         /// walls and doors are elsewhere): a piece that would now stand in a wall, a doorway or outside the rooms goes
         /// back to the bag, except the home's essentials (bed, stove, sink, fridge, sewing table), which move to where
-        /// this house's starter set keeps them.  Whatever stood on a piece that went goes with it.</summary>
+        /// this house's starter set (or its spot-only list, for a house that starts without them) keeps them.  Whatever
+        /// stood on a piece that went goes with it.</summary>
         void Refit(SidHouse save, SidHousePlot plot, string kind)
         {
             var layout = plot.frame ? plot.frame.GetComponent<SidInteriorLayout>() : null;

@@ -9,8 +9,10 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in acceptance checks for House 1 on Bevan Avenue 270 (-sidneyHouse1Audit folder, with an isolated
     /// -sidneySaveDir): the Town Planner lot keeps its plot id, pivot and yaw with House 1 standing on it; House 1 is a
-    /// buildable type with its own rooms; building it there gives the House 1 interior (starter furniture, essentials,
-    /// front door in and out, a mailbox), survives a reload, and furniture laid out in a cottage is refitted.
+    /// buildable type with its own rooms and no back door; building it there gives the House 1 interior (empty but for
+    /// the bed, the dresser and the TV; front door in and out, a mailbox), shown room by room: E at a shut inner door
+    /// takes you into the kitchen or the bedroom and only that room is drawn.  It survives a reload, and furniture laid
+    /// out in a cottage is refitted.
     /// Writes checks.txt and screenshots to the folder, then quits (exit code 0 = pass).</summary>
     public sealed class SidHouse1Audit : MonoBehaviour
     {
@@ -124,11 +126,18 @@ namespace SidneyHarbor.Game
             Check(lot.InteriorKind == TypeId && lot.frame == lot.InteriorFor(TypeId).frame && lot.frame.gameObject.activeSelf && !lot.InteriorFor("cottage").frame.gameObject.activeSelf,
                 "the lot uses House 1's rooms (the cottage plan is switched off)");
             var s = SidSave.State; var h = s.houses[0];
-            var starter = Housing.starter.Count(p => p.interior == TypeId);
+            var starter = Housing.starter.Count(p => p.interior == TypeId && !p.spotOnly);
             Check(h.items.Count == starter && starter > 0 && h.layout == TypeId, "House 1's starter furniture is in (" + h.items.Count + " of " + starter + ", layout '" + h.layout + "')");
-            foreach (var need in new[] { "bed", "stove", "sink", "fridge", "sewing" })
-                Check(h.items.Any(p => SidCatalog.Get(p.item)?.essential == need), "the home has its " + need);
+            Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser" }),
+                "House 1 starts empty but for the bed and the dresser (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
+            Check(lot.frame.Find("Fixtures") || lot.frame.Find("Fixtures · Living room"), "the TV stands in the living room (a fixture)");
+            // ---- no back door: none in the rooms' back wall, no deck or step behind the house
+            float backZ = layout.size.y / 2;
+            var backDoors = layout.walls.Where(w => Mathf.Abs(w.a.y - backZ) < 0.05f && Mathf.Abs(w.b.y - backZ) < 0.05f && w.openings.Any(o => o.door)).ToList();
+            Check(backDoors.Count == 0 && layout.walls.Sum(w => w.openings.Count(o => o.door)) == 5, "no back door: the only doors are the front door and the two inner doors (each seen from both sides)");
+            Check(type.colliders.All(b => b.min.z >= type.bodyMin.z - 0.1f) && type.boundsMin.z > -8.5f,
+                "no back deck or step: nothing solid behind the walls (model back " + type.boundsMin.z.ToString("F2") + " m)");
             Check(layout && layout.houseType == TypeId && layout.roomNames.SequenceEqual(new[] { "Living room", "Kitchen", "Bedroom" }), "House 1's plan: living room, kitchen, bedroom");
             var fits = typeof(SidHousing).GetMethod("FitsLayout", BindingFlags.NonPublic | BindingFlags.Static);
             var bad = h.items.Where(p => p.mount != "surface" && !(bool)fits.Invoke(null, new object[] { layout, p, SidCatalog.Get(p.item) })).Select(p => p.item).ToList();
@@ -144,10 +153,29 @@ namespace SidneyHarbor.Game
             Check(Housing.InsideHouse && SidHome.HomeHere() == home.ctx && home.ctx.frame == lot.InteriorFor(TypeId).frame, "inside House 1's rooms; decorating applies to them");
             Check(SidHome.PieceCount == h.items.Count, "every piece of furniture stands in the rooms (" + SidHome.PieceCount + ")");
             var f = lot.frame;
-            yield return Shot("03-living-room", f.TransformPoint(new Vector3(-4.6f, 1.6f, -4.2f)), f.TransformPoint(new Vector3(3.0f, 0.9f, -1.6f)));
+            var view = f.GetComponent<SidRoomView>();
+            Check(view && view.isActiveAndEnabled && view.Current == 0, "House 1 is shown room by room, starting in the living room (" + (view ? view.CurrentName : "no view") + ")");
+            if (!view) { Finish(); yield break; }
+            Check(!f.Find("Garden"), "no garden round the walls: the room stands on a dark backdrop");
+            ShowsOnly(view, 0);
+            yield return Shot("03-living-room");
             yield return Shot("04-front-wall", f.TransformPoint(new Vector3(0.3f, 1.6f, 0.2f)), f.TransformPoint(new Vector3(0, 1.2f, -4.6f)));
-            yield return Shot("05-kitchen", f.TransformPoint(new Vector3(-1.9f, 1.6f, 1.2f)), f.TransformPoint(new Vector3(-4.0f, 1.2f, 4.6f)));
-            yield return Shot("06-bedroom", f.TransformPoint(new Vector3(-1.2f, 1.6f, 1.3f)), f.TransformPoint(new Vector3(2.4f, 1.0f, 4.6f)));
+            // the inner doors are shut: walking into one stops at it
+            var doorAt = f.TransformPoint(new Vector3(-2.65f, 1.0f, 0.5f));
+            bool shut = Physics.Raycast(doorAt, f.forward, out var hit, 1.0f, ~0, QueryTriggerInteraction.Ignore);
+            Check(shut && hit.collider.name == "Door", "the kitchen door is shut (" + (shut ? hit.collider.name : "nothing") + " in the doorway)");
+            // decorating stays in the room you are in
+            Check(SidDecor.IsValidAt("furn_plant_small", new Vector3(-4.6f, 0, 4.0f), 0) == "Go into that room to decorate it", "from the living room the kitchen can't be decorated");
+            Check(SidDecor.IsValidAt("furn_plant_small", new Vector3(-4.6f, 0, -4.0f), 0) == null, "the living room can");
+            yield return Through(view, "Kitchen", 1);
+            yield return Shot("05-kitchen");
+            yield return Through(view, "Living room", 0);
+            yield return Through(view, "Bedroom", 2);
+            var bedUid = h.items.First(p => p.item == "furn_bed_double").uid;
+            Check(Visible(bedUid), "the bed shows in the bedroom");
+            yield return Shot("06-bedroom");
+            yield return Through(view, "Living room", 0);
+            Check(!Visible(bedUid), "and not from the living room");
             Check(Housing.TestExit(), "and back out");
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
             Check(!Housing.InsideHouse && SidPlayer.I && lot.Contains(SidPlayer.I.transform.position, 3f), "out on the front path");
@@ -166,11 +194,50 @@ namespace SidneyHarbor.Game
             int bagged = SidSave.State.inventory.Sum(i => i.count) - bagBefore;
             var stillBad = cottage.items.Where(p => p.mount != "surface" && string.IsNullOrEmpty(SidCatalog.Get(p.item)?.essential) && !(bool)fits.Invoke(null, new object[] { layout, p, SidCatalog.Get(p.item) })).Select(p => p.item).ToList();
             Check(stillBad.Count == 0 && cottage.items.Count + bagged == before, "a cottage's furniture refits into House 1 (" + cottage.items.Count + " kept, " + bagged + " to the bag)" + (stillBad.Count > 0 ? ": " + string.Join(", ", stillBad) : ""));
+            var badEssential = cottage.items.Where(p => !string.IsNullOrEmpty(SidCatalog.Get(p.item)?.essential) && !(bool)fits.Invoke(null, new object[] { layout, p, SidCatalog.Get(p.item) })).Select(p => p.item).ToList();
+            Check(badEssential.Count == 0, "its essentials stand in House 1's rooms (the spot-only places, for those House 1 doesn't start with)" + (badEssential.Count > 0 ? ": " + string.Join(", ", badEssential) : ""));
             foreach (var need in new[] { "bed", "stove", "sink", "fridge", "sewing" })
                 Check(cottage.items.Any(p => SidCatalog.Get(p.item)?.essential == need), "the refitted home keeps its " + need);
 
             Check(errors == 0, "no Unity errors or exceptions");
             Finish();
+        }
+
+        /// <summary>Only the room shown is drawn and lit: every renderer and light of the plan, by its rooms, and the
+        /// furniture by where it stands.</summary>
+        void ShowsOnly(SidRoomView view, int room)
+        {
+            int bit = 1 << room, wrong = 0;
+            for (int i = 0; i < view.renderers.Count; i++) if (view.renderers[i] && view.renderers[i].forceRenderingOff == ((view.masks[i] & bit) != 0)) wrong++;
+            for (int i = 0; i < view.lights.Count; i++) if (view.lights[i] && view.lights[i].enabled != ((view.lightMasks[i] & bit) != 0)) wrong++;
+            int drawn = view.renderers.Count(r => r && !r.forceRenderingOff);
+            Check(wrong == 0 && drawn < view.renderers.Count, "only the " + view.CurrentName.ToLowerInvariant() + " is drawn and lit (" + drawn + " of " + view.renderers.Count + " meshes)");
+            var others = SidHome.Pieces.Where(p => p && p.home == Housing.Mine.ctx && view.RoomAt(view.transform.InverseTransformPoint(p.transform.position)) != room).ToList();
+            Check(others.All(p => p.GetComponentsInChildren<Renderer>().All(r => r.forceRenderingOff)), "furniture of the other rooms is not drawn (" + others.Count + " pieces)");
+        }
+        static bool Visible(string uid)
+        {
+            var piece = SidHome.Pieces.FirstOrDefault(p => p && p.uid == uid);
+            return piece && piece.GetComponentsInChildren<Renderer>().Any(r => r.enabled && !r.forceRenderingOff);
+        }
+        /// <summary>Walk up to the door into a room, check its E prompt, press it and land in that room.</summary>
+        IEnumerator Through(SidRoomView view, string label, int room)
+        {
+            int from = view.Current;
+            var door = view.doors.FirstOrDefault(d => d && d.label == label && d.Available);
+            Check(door && view.doors.Count(d => d && d.label == label && d.Available) == 1, "from the " + view.CurrentName.ToLowerInvariant() + ", one door into the " + label.ToLowerInvariant());
+            if (!door) yield break;
+            var pl = SidPlayer.I;
+            var stand = door.transform.position; stand.y = view.transform.position.y + 0.05f;
+            var toward = door.target.position - stand; toward.y = 0;
+            pl.Teleport(stand - toward.normalized * 0.45f, Quaternion.LookRotation(toward).eulerAngles.y, SidRoom.Current);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(pl.Target == door && door.Prompt == "Enter · " + label, "E prompt at the door reads '" + (pl.Target ? pl.Target.Prompt : "none") + "'");
+            Game.Interact(door);
+            yield return Until(() => Playing && view.Current == room, 6);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(view.Current == room && view.Current != from && Housing.InsideHouse, "E takes you into the " + label.ToLowerInvariant() + " (" + view.CurrentName + ")");
+            ShowsOnly(view, room);
         }
     }
 }

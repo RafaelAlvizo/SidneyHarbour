@@ -163,6 +163,9 @@ namespace SidneyHarbor.Game
             foreach (var r in L.rooms) { x0 = Mathf.Min(x0, r.xMin); z0 = Mathf.Min(z0, r.yMin); x1 = Mathf.Max(x1, r.xMax); z1 = Mathf.Max(z1, r.yMax); }
             if (x1 <= x0) { x0 = -L.size.x / 2; x1 = L.size.x / 2; z0 = -L.size.y / 2; z1 = L.size.y / 2; }
             area = Rect.MinMaxRect(x0, z0, x1, z1);
+            // a house shown room by room: the view stays over the room you are in
+            var shown = SidRoomView.Of(ctx);
+            if (shown) area = shown.CurrentRect;
             var lp = ctx.ToLocal(playerWorld); var p2 = new Vector2(lp.x, lp.z);
             var room = area;
             foreach (var r in L.rooms) if (r.Contains(p2)) { room = r; break; }

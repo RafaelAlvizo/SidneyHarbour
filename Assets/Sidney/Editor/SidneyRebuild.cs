@@ -378,7 +378,18 @@ namespace SidneyHarbor.EditorTools
                 var onLot = story.Cast<Transform>().Where(t => new Vector2(t.position.x - front.x, t.position.z - front.z).magnitude < 0.05f).ToList();
                 if (onLot.Count != 1) { Log.Add("REVIEW lot at " + ctr.ToString("F2") + " (kit " + kit + "): " + onLot.Count + " storybook buildings stand on its front centre " + front.ToString("F2") + "; nothing changed"); continue; }
                 var was = onLot[0];
-                if (was.name == kit && (was.localScale - Vector3.one).sqrMagnitude < 1e-6f) { already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2")); continue; }
+                if (was.name == kit && (was.localScale - Vector3.one).sqrMagnitude < 1e-6f)
+                {
+                    // the model may have been regenerated since: its collision mesh and navmesh footprint follow it
+                    foreach (var mc in was.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        var mf = mc.GetComponent<MeshFilter>();
+                        if (mf && mf.sharedMesh) mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+                    }
+                    var obstacle = was.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                    if (obstacle) { var e = LocalExtent(was); obstacle.center = new Vector3(e.center.x, 1, e.center.z); obstacle.size = new Vector3(e.size.x, 2, e.size.z); }
+                    already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2") + " (collision and navmesh footprint refreshed from the model)"); continue;
+                }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kit + ".fbx");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.name = kit;
                 go.transform.SetParent(story, false); go.transform.SetSiblingIndex(was.GetSiblingIndex());

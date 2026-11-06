@@ -1444,13 +1444,13 @@ def background_block(name, seed, n=5):
 
 
 # ======================================================================= House 1 (Design Team)
-H1_W, H1_D = 9.4, 7.6              # walls (the back deck adds 1.25 m behind them)
+H1_W, H1_D = 9.4, 7.6              # walls
 H1_BASE, H1_WALL = 0.5, 2.9        # floor level (porch deck top) and storey height
 # openings as fractions of the interior (SidneyHousing.HouseOne mirrors them so the rooms match the facade, WIN-3);
 # x is the house's own +x (east when it faces north), front wall first
 H1_FRONT_WIN = 2.95                # the two front windows, either side of the door
 H1_BACK_ARCH = 3.13                # the kitchen's arched window (east)
-H1_BACK_DOORS = -1.68              # the bedroom's French doors (west)
+H1_BACK_WIN = -1.68                # the bedroom's double window (west); there is no back door
 
 
 def house_one(name, seed, lite=0):
@@ -1459,9 +1459,9 @@ def house_one(name, seed, lite=0):
     entrance (white barge boards and a white king-post truss in the gable, a little ceiling light), white square
     columns on a cream stone stoop with three steps; a glazed wooden front door with brass handle between two wall
     lanterns; two double 12-pane windows with blue shutters and window boxes of white daisies; round shrubs and daisy
-    bushes along the foundation; a white-painted chimney with a copper pot on the west side.  Back: glazed wooden
-    French doors (the bedroom) between two lanterns, an arched 12-pane window (the kitchen) and a low wooden deck with
-    one step.  No side windows (the floor plan has none).  The porch (deck 1.95 m, three 0.32 m steps) is the same
+    bushes along the foundation; a white-painted chimney with a copper pot on the west side.  Back: a double 12-pane
+    window (the bedroom, as on the floor plan and B.png) and an arched 12-pane window (the kitchen); no back door, deck
+    or steps.  No side windows (the floor plan has none).  The porch (deck 1.95 m, three 0.32 m steps) is the same
     size as the other buildable cottages', so House 1 stands on every lot where they do."""
     rng = random.Random(seed)
     w, d, base = H1_W, H1_D, H1_BASE
@@ -1566,32 +1566,11 @@ def house_one(name, seed, lite=0):
 
     # ---- back (seen from behind: its own +x is the house's -x)
     with kb.at(T(0, -d, 0) @ Rz(math.pi)):
-        bx = -H1_BACK_DOORS                         # the French doors, in the back wall's own frame
-        fw, fh = 1.5, 2.25
-        for s in (-1, 1):
-            lx = bx + s * fw / 4
-            kb.rbox((lx, 0.02, base + fh / 2), (fw / 2 - 0.03, 0.08, fh), 'M_Wood', doorc, r=0.02, segs=1)
-            kb.glass(lx - fw / 4 + 0.1, lx + fw / 4 - 0.1, base + 0.2, base + fh - 0.12, 0.07)
-            kb.fbox((lx, 0.08, base + (fh + 0.08) / 2), (0.05, 0.03, fh - 0.32), 'M_Wood', shade(doorc, -0.12))
-            for j in range(1, 4):
-                kb.fbox((lx, 0.08, base + 0.2 + j * (fh - 0.32) / 4), (fw / 2 - 0.2, 0.03, 0.05), 'M_Wood', shade(doorc, -0.12))
-            kb.rod((bx + s * 0.08, 0.13, base + 0.95), (bx + s * 0.08, 0.13, base + 1.25), 0.02, 'M_Metal', hexc('#E2B95A'), n=6)
-        for s in (-1, 1):
-            kb.rbox((bx + s * (fw / 2 + t / 2), 0.05, base + (fh + t) / 2), (t, 0.12, fh + t), 'M_Trim', white, r=0.03, segs=1)
-        kb.rbox((bx, 0.05, base + fh + t / 2), (fw + 2 * t + 0.1, 0.14, t), 'M_Trim', white, r=0.03, segs=1)
-        for s in (-1, 1):
-            lantern(kb, bx + s * 1.25, base + 1.6, 0.05)
+        # the bedroom's double 12-pane window (no shutters or window box: the back is plain, as the arched one)
+        window(kb, -H1_BACK_WIN, wz, ww, wh, white, mull=(4, 3), rng=rng)
+        kb.rbox((-H1_BACK_WIN, 0.07, wz + wh + 0.22), (ww + 0.5, 0.14, 0.12), 'M_Trim', white, r=0.03, segs=1)
         # the kitchen's arched 12-pane window
         window(kb, -H1_BACK_ARCH, base + 0.62, 1.55, 1.75, white, mull=(4, 2), arch=True, rng=rng)
-        # the deck: low boards on joists the whole width of the doors' side, and one step in the middle
-        dd = 0.95
-        x0, x1 = -4.3, 3.2
-        kb.rbox(((x0 + x1) / 2, dd / 2, 0.36), (x1 - x0, dd, 0.08), 'M_Wood', deckc, r=0.02, segs=1)
-        kb.rbox(((x0 + x1) / 2, dd / 2 - 0.02, 0.16), (x1 - x0 - 0.12, dd - 0.08, 0.32), 'M_Wood', shade(deckc, -0.25), r=0.02, segs=1)
-        if not kb.cheap:
-            for k in range(1, int((x1 - x0) / 0.3)):
-                kb.fbox((x0 + k * 0.3, dd / 2, 0.401), (0.015, dd - 0.04, 0.004), 'M_Wood', shade(deckc, -0.2))
-        kb.rbox((bx, dd + 0.15, 0.1), (1.6, 0.3, 0.2), 'M_Stone', stone, r=0.03, segs=1)
         for s in (-1, 1):
             kb.blob((s * 4.55, 0.35, 0.4), 0.45, shade(g, s * 0.03), scale=(0.8, 0.8, 0.9))
             flowers_on(kb, [(s * 4.55 + math.cos(a) * 0.3, 0.35 + math.sin(a) * 0.25 + 0.12, 0.66) for a in (0.4, 1.6, 2.8, 4.0, 5.2)], rng, r=0.07, cols=['#FFFFFF'])
@@ -1607,7 +1586,7 @@ def house_one(name, seed, lite=0):
     o = kb.obj(name)
     meta = dict(w=round(w, 2), d=round(d, 2), h=round(max(zr, zg) + 0.25, 2), eave=round(zt, 2), porch=round(deck_d + 3 * 0.32 + 0.01, 2),
                 kind='house', floors=1, tris=kb_tris(o), doors=[[0.0, 0.08]], named=True, design='House 1',
-                back=round(d + 0.95 + 0.3, 2))
+                back=round(d + 0.3, 2))
     return o, meta
 
 
