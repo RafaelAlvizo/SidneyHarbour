@@ -11,8 +11,8 @@ Shader "Sidney/Sky"
     {
         _ZenithDay ("Zenith (day)", Color) = (0.16, 0.45, 0.88, 1)
         _HorizonDay ("Horizon (day)", Color) = (0.62, 0.86, 0.96, 1)
-        _ZenithNight ("Zenith (night)", Color) = (0.03, 0.05, 0.16, 1)
-        _HorizonNight ("Horizon (night)", Color) = (0.10, 0.12, 0.28, 1)
+        _ZenithNight ("Zenith (night)", Color) = (0.015, 0.03, 0.10, 1)
+        _HorizonNight ("Horizon (night)", Color) = (0.06, 0.10, 0.22, 1)
         _Dusk ("Dusk glow", Color) = (1.0, 0.52, 0.42, 1)
         _DuskHigh ("Dusk sky", Color) = (0.55, 0.42, 0.75, 1)
         _CloudTex ("Cloud noise", 2D) = "gray" {}
@@ -176,9 +176,10 @@ Shader "Sidney/Sky"
                 // the storybook puffs sink into the deck as it closes
                 dens *= 1 - 0.75 * smoothstep(0.45, 1.0, oc);
 
-                half3 cTop = lerp(half3(0.28, 0.31, 0.5), half3(1.0, 0.995, 0.98), day);
-                half3 cMid = lerp(half3(0.2, 0.22, 0.38), half3(0.86, 0.89, 0.98), day);
-                half3 cUnder = lerp(half3(0.13, 0.14, 0.27), half3(0.72, 0.76, 0.93), day);
+                // night: moonlit clouds just above the sky's own blue (they used to glow a pale lavender against it)
+                half3 cTop = lerp(half3(0.12, 0.15, 0.27), half3(1.0, 0.995, 0.98), day);
+                half3 cMid = lerp(half3(0.075, 0.095, 0.19), half3(0.86, 0.89, 0.98), day);
+                half3 cUnder = lerp(half3(0.04, 0.05, 0.12), half3(0.72, 0.76, 0.93), day);
                 // golden hour: peach tops, rose-pink bellies (like the references)
                 cTop = lerp(cTop, half3(1.0, 0.86, 0.68), duskAmt * 0.85);
                 cMid = lerp(cMid, half3(1.0, 0.7, 0.66), duskAmt * 0.8);
@@ -187,8 +188,9 @@ Shader "Sidney/Sky"
                 cloudCol = lerp(cloudCol, cUnder, under * 0.35);
                 cloudCol = lerp(cloudCol, cloudCol * 0.7 + 0.08, _SidneyRain);
                 cloudCol = lerp(cloudCol, deckCol * 1.06, oc * 0.6);
-                // silver lining toward the sun (none once the deck hides it)
+                // silver lining toward the sun (none once the deck hides it), and a cool one round the moon at night
                 cloudCol += half3(1, 0.93, 0.8) * pow(sd, 12) * 0.35 * day * (1 - oc);
+                cloudCol += half3(0.55, 0.62, 0.8) * pow(md, 10) * 0.3 * night * (1 - oc) * saturate(shade);
                 // far clouds fade into the horizon haze
                 float haze = saturate(1 - el * 6);
                 cloudCol = lerp(cloudCol, hor + _Dusk.rgb * duskAmt * 0.3, haze * 0.25);

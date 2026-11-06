@@ -87,7 +87,7 @@ namespace SidneyHarbor.EditorTools
             if (!sky) { sky = new Material(Shader.Find("Sidney/Sky")); Directory.CreateDirectory("Assets/Sidney/Materials"); AssetDatabase.CreateAsset(sky, "Assets/Sidney/Materials/SidneySky.mat"); }
             sky.SetTexture("_CloudTex", SidneyMaterials.FindTexture("T_CloudNoise"));
             sky.SetColor("_ZenithDay", new Color(.18f, .5f, .92f)); sky.SetColor("_HorizonDay", new Color(.74f, .88f, .96f));
-            sky.SetColor("_ZenithNight", new Color(.03f, .05f, .16f)); sky.SetColor("_HorizonNight", new Color(.10f, .12f, .28f));
+            sky.SetColor("_ZenithNight", new Color(.015f, .03f, .10f)); sky.SetColor("_HorizonNight", new Color(.06f, .10f, .22f));   // night lighting pass: deep moonlit blue, not violet
             sky.SetColor("_Dusk", new Color(1f, .62f, .4f)); sky.SetColor("_DuskHigh", new Color(.55f, .42f, .75f));
             sky.SetFloat("_Cover", .42f); sky.SetFloat("_Exposure", 1f);
             RenderSettings.skybox = sky;

@@ -71,3 +71,15 @@ No Frame Debugger trace or startup/loading-spike trace was captured. Full-world 
 The normal release candidate was built with zero errors and passed `-sidneyUpdate2Test` with zero failed checks and zero runtime errors. At 1600 x 900, uncapped D3D11 with the normal rendering configuration, its 72-frame furniture orbit measured p95 8.1 ms and p99 9.0 ms. The separate 1280 x 720 quality audit reported zero errors, fixed-view p95 values of 8.7, 10.6, 15.0 and 11.0 ms, and p95 9.8 ms across 552 moving Beacon Avenue orbit frames. Reports are under `LocalToolData/RenderFollowup/Release/Reports/Sidney/`. The two-player LAN house test passed for host and visitor, preserving the visitor's 27 furniture pieces (`LocalToolData/Online/test/homes-20261104-144221/`). This is a functional multiplayer test, not a frame-by-frame visual review of both clients.
 
 After these checks, the normal candidate was installed in `Builds/Windows/`. The complete previous player is preserved at `LocalToolData/RenderFollowup/PreviousWindowsPlayer-20261104-144436/`. All four user-save files were copied and their hashes matched. The installed resource package hash is `FC59CC6A07160CB76470C0EDD440E49DA1D4ACB02DF0C567BB7E163EF5DD3607`; installation details are in `LocalToolData/RenderFollowup/deployment.txt`. Profiling and comparison code is opt-in and does not run during normal gameplay.
+
+## Night lighting pass (November 6, 2026)
+
+The night lighting pass added 147 street lamps (203 in town), a far glow on each one, and a night colour grade. Real point lights stay a budget around the camera: 16, 26 or 34 by graphics quality (`SidneyDayCycle.LightBudget`). They are deferred and unshadowed, and they fade out towards the edge of the budget. Every other lamp shows only its emissive glass and its halo (`Sidney/LampHalo`, one GPU-instanced material, additive and fogged). The night audit (`-sidneyNightAudit -sidneyUncapped`, `LocalToolData/night-run.ps1`) measures the same three views by day and at 10 pm with 34 lights on:
+
+| View | Day | Night |
+|---|---|---|
+| Bevan Avenue | 49.7 ms | 43.9 ms |
+| Beacon Avenue | 51.5 ms | 50.6 ms |
+| Park | 36.9 ms | 37.0 ms |
+
+These measurements come from the same machine as the earlier benchmarks. Night costs no more than day here, within run-to-run noise. Details are in `Reports/Sidney/NightLighting/README.md`.

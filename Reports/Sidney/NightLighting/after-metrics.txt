@@ -1,0 +1,45 @@
+lamps 250 (street lights 203, porch / door / sign lights 47)
+coverage Mount Baker Ave: 75% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 14 m
+coverage Sidney Ave: 77% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 8 m
+coverage Beacon Ave: 80% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 10 m
+coverage Bevan Ave: 77% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 16 m
+coverage Oakville Ave: 76% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 14 m
+coverage First St: 70% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 26 m
+coverage Second St: 80% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 24 m
+coverage Third St: 66% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 42 m
+coverage Fourth St: 80% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 24 m
+coverage waterfront walkway: 100% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 0 m
+coverage park inner path: 96% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 4 m
+coverage park promenade: 92% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 8 m
+coverage fishing pier: 97% in a lamp's bright core (11 m), 100% within its reach (16 m), longest stretch outside the core 4 m
+coverage all streets and walks: 79% in a bright core, 100% within reach
+view bevan-ave: mean brightness 0.188, near-black 27%, real lights on 34
+view sidney-ave: mean brightness 0.177, near-black 37%, real lights on 34
+view oakville-ave: mean brightness 0.152, near-black 41%, real lights on 34
+view mount-baker-ave: mean brightness 0.216, near-black 35%, real lights on 34
+view second-st: mean brightness 0.239, near-black 32%, real lights on 34
+view fourth-st: mean brightness 0.205, near-black 34%, real lights on 34
+view first-st-crossing: mean brightness 0.213, near-black 28%, real lights on 34
+view home-street: mean brightness 0.195, near-black 29%, real lights on 34
+view beacon-ave: mean brightness 0.235, near-black 23%, real lights on 34
+view park-paths: mean brightness 0.249, near-black 34%, real lights on 34
+view park-promenade: mean brightness 0.207, near-black 36%, real lights on 34
+view waterfront-walkway: mean brightness 0.259, near-black 31%, real lights on 34
+view marina: mean brightness 0.202, near-black 45%, real lights on 34
+view fishing-pier: mean brightness 0.113, near-black 46%, real lights on 34
+view dusk-bevan-ave: mean brightness 0.256, near-black 6%, real lights on 34
+view dusk-beacon-ave: mean brightness 0.298, near-black 1%, real lights on 34
+view dusk-park-paths: mean brightness 0.325, near-black 5%, real lights on 34
+view dusk-marina: mean brightness 0.298, near-black 11%, real lights on 34
+view late-sidney-ave: mean brightness 0.199, near-black 28%, real lights on 34
+view late-second-st: mean brightness 0.246, near-black 31%, real lights on 34
+view late-waterfront-walkway: mean brightness 0.248, near-black 31%, real lights on 34
+view day-bevan-ave: mean brightness 0.629, near-black 0%, real lights on 0
+view day-park-paths: mean brightness 0.675, near-black 0%, real lights on 0
+view overview-night: mean brightness 0.095, near-black 54%, real lights on 34
+view overview-harbour-night: mean brightness 0.178, near-black 35%, real lights on 34
+view cafe-front: mean brightness 0.380, near-black 14%, real lights on 34
+view indoors-cafe-night: mean brightness 0.467, near-black 0%, real lights on 34
+frame time bevan-ave: day 49.7 ms (p95 54.0), night 43.9 ms (p95 47.2), real lights on 34
+frame time beacon-ave: day 51.5 ms (p95 54.2), night 50.6 ms (p95 54.2), real lights on 34
+frame time park-paths: day 36.9 ms (p95 39.3), night 37.0 ms (p95 38.8), real lights on 34
