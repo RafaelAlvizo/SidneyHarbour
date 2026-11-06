@@ -38,15 +38,58 @@ namespace SidneyHarbor
         }
         float lampTimer;
 
-        /// <summary>Switches on the nearest street lamps after dusk (deferred lights are capped for performance).</summary>
-        public static void UpdateLamps(IList<SidneyLamp> lamps, float night, Vector3 viewer, int maxLights = 24)
+        /// <summary>How far the lamps are on for a night factor: they come on gradually from sunset (night ~0.15) and
+        /// are fully lit by the end of dusk (night ~0.6), instead of all switching on at once.</summary>
+        public static float LampGlow(float night) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.12f, .6f, night));
+
+        /// <summary>Real point lights at once (the nearest lamps to the viewer; every lamp's glass glows regardless).
+        /// Set from the graphics quality (SidGame.ApplySettings); the deferred path keeps each light cheap, but a whole
+        /// town of them is not.</summary>
+        public static int LightBudget = 32;
+        static readonly List<SidneyLamp> sorted = new List<SidneyLamp>(), easing = new List<SidneyLamp>();
+
+        /// <summary>Night lighting: aims the nearest <paramref name="maxLights"/> lamps' real lights at full strength,
+        /// fading the farthest of them out towards the edge of the budget so nothing pops as you walk, and lights every
+        /// lamp's glass from dusk.  <paramref name="snap"/> applies at once (editor renders, loading); otherwise
+        /// <see cref="TickLamps"/> eases the lights over about half a second.</summary>
+        public static void UpdateLamps(IList<SidneyLamp> lamps, float night, Vector3 viewer, int maxLights = -1, bool snap = true)
         {
-            bool on = night > .35f;
-            if (!on) { foreach (var l in lamps) if (l) l.Set(false, night); return; }
-            var sorted = new List<SidneyLamp>(lamps);
-            sorted.RemoveAll(l => !l);
+            if (maxLights < 0) maxLights = LightBudget;
+            float glow = LampGlow(night);
+            SidneyLamp.SetGlobalGlow(glow);
+            sorted.Clear();
+            foreach (var l in lamps) if (l) sorted.Add(l);
+            if (glow <= 0)
+            {
+                foreach (var l in sorted) { l.Aim(0, 0); if (snap) l.Ease(99); }
+                return;
+            }
             sorted.Sort((a, b) => (a.transform.position - viewer).sqrMagnitude.CompareTo((b.transform.position - viewer).sqrMagnitude));
-            for (int i = 0; i < sorted.Count; i++) sorted[i].Set(i < maxLights, night);
+            // the budget's edge: lamps within the last fifth of the budget distance fade out towards it
+            float edge = sorted.Count > maxLights ? Vector3.Distance(sorted[maxLights].transform.position, viewer) : float.MaxValue;
+            for (int i = 0; i < sorted.Count; i++)
+            {
+                var l = sorted[i];
+                float fade = 0;
+                if (i < maxLights)
+                {
+                    float d = Vector3.Distance(l.transform.position, viewer);
+                    fade = edge == float.MaxValue ? 1 : Mathf.Clamp01((edge - d) / Mathf.Max(edge * .2f, 4f));
+                }
+                l.Aim(l.Peak * glow * fade, glow);
+                if (snap) l.Ease(99);
+                else if (!easing.Contains(l) && (l.current > 0 || l.target > 0)) easing.Add(l);
+            }
+        }
+
+        /// <summary>Eases the real lights towards their targets (call every frame).</summary>
+        public static void TickLamps(float dt)
+        {
+            for (int i = easing.Count - 1; i >= 0; i--)
+            {
+                var l = easing[i];
+                if (!l || !l.Ease(Mathf.Max(l.Peak, .5f) * dt * 2.2f)) easing.RemoveAt(i);
+            }
         }
 
         static Color Lerp3(Color a, Color b, Color c, float t) => t < .5f ? Color.Lerp(a, b, t * 2) : Color.Lerp(b, c, t * 2 - 1);
@@ -77,15 +120,15 @@ namespace SidneyHarbor
                 bool moon = elev < -2;
                 var lightDir = moon ? Quaternion.Euler(38, azimuth + 160, 0) * Vector3.forward : dir;
                 sun.transform.rotation = Quaternion.LookRotation(-lightDir);
-                Color day = new Color(1f, .92f, .78f), gold = new Color(1f, .7f, .45f), moonC = new Color(.62f, .7f, 1f);
+                Color day = new Color(1f, .92f, .78f), gold = new Color(1f, .7f, .45f), moonC = new Color(.58f, .73f, 1f);   // night lighting pass: a cooler, silvery moon
                 sun.color = Color.Lerp(moon ? moonC : Color.Lerp(day, gold, golden), new Color(.86f, .88f, .93f), oc * .7f);
                 float clear = 1 - w.cloud * .4f - w.rain * .25f;
                 // quality pass: a little less peak sun and firmer (still soft) shadows, so sunlit walls
                 // stop clipping to white and buildings, trees and people read with real depth.
                 // Update 2.0: under the deck the sun becomes a soft top light (the old 0.62 -> 0.50 shadow
                 // strength left crisp sunny shadows in heavy rain); the brighter grey ambient carries the scene.
-                sun.intensity = moon ? .55f * (1 - .6f * oc) : Mathf.Lerp(.6f, 1.5f, Mathf.Clamp01(elev / 20f)) * Mathf.Lerp(clear, .36f, oc);
-                sun.shadowStrength = moon ? .35f * (1 - .6f * oc) : Mathf.Lerp(Mathf.Lerp(.42f, .64f, clear), .14f, oc);
+                sun.intensity = moon ? .62f * (1 - .6f * oc) : Mathf.Lerp(.6f, 1.5f, Mathf.Clamp01(elev / 20f)) * Mathf.Lerp(clear, .36f, oc);
+                sun.shadowStrength = moon ? .5f * (1 - .6f * oc) : Mathf.Lerp(Mathf.Lerp(.42f, .64f, clear), .14f, oc);
                 // a closed room (all of them sit below the town) never sees the sky: with partial shadow strength the
                 // sun used to leak 35-65 % through the shells, so rooms changed with the hour and the weather
                 sun.intensity *= 1 - inside;
@@ -93,22 +136,24 @@ namespace SidneyHarbor
                 sun.shadowBias = .025f;
                 sun.shadowNormalBias = .12f;
             }
-            // bright, pastel ambient: sky blue from above, warm bounce from below, friendly blue nights
-            Color skyDay = new Color(.66f, .76f, .96f), skyGold = new Color(.9f, .7f, .74f), skyNight = new Color(.26f, .30f, .55f);
-            Color eqDay = new Color(.76f, .72f, .67f), eqGold = new Color(.95f, .68f, .52f), eqNight = new Color(.2f, .22f, .38f);
-            Color grDay = new Color(.54f, .5f, .4f), grNight = new Color(.12f, .12f, .2f);
+            // bright, pastel ambient: sky blue from above, warm bounce from below, friendly blue nights.
+            // Night lighting pass (Nov 2026): the nights were a flat violet wash; now a clear moonlit blue (a touch of teal,
+            // a little darker in the shadows) so the warm lamps, windows and shopfronts carry the scene
+            Color skyDay = new Color(.66f, .76f, .96f), skyGold = new Color(.9f, .7f, .74f), skyNight = new Color(.21f, .29f, .50f);
+            Color eqDay = new Color(.76f, .72f, .67f), eqGold = new Color(.95f, .68f, .52f), eqNight = new Color(.17f, .22f, .35f);
+            Color grDay = new Color(.54f, .5f, .4f), grNight = new Color(.09f, .11f, .16f);
             RenderSettings.ambientMode = AmbientMode.Trilight;
             float dayAmt = 1 - night;
             Color sky = Color.Lerp(skyNight, Color.Lerp(skyDay, skyGold, golden), dayAmt) * (1 - w.rain * .15f);
             Color eq = Color.Lerp(eqNight, Color.Lerp(eqDay, eqGold, golden), dayAmt);
             Color gr = Color.Lerp(grNight, grDay, dayAmt);
-            Color fog = Color.Lerp(new Color(.16f, .19f, .36f), Color.Lerp(new Color(.62f, .8f, .95f), new Color(.98f, .72f, .62f), golden), dayAmt);
+            Color fog = Color.Lerp(new Color(.08f, .12f, .22f), Color.Lerp(new Color(.62f, .8f, .95f), new Color(.98f, .72f, .62f), golden), dayAmt);
             // overcast: a soft, even grey-blue light from the whole sky (slightly brighter overall, since the sun is
             // mostly gone) and a grey haze; nights stay a friendly (greyer) blue
-            sky = Color.Lerp(sky, Color.Lerp(new Color(.22f, .25f, .42f), new Color(.72f, .75f, .82f), dayAmt), oc);
-            eq = Color.Lerp(eq, Color.Lerp(new Color(.19f, .21f, .33f), new Color(.70f, .70f, .71f), dayAmt), oc);
+            sky = Color.Lerp(sky, Color.Lerp(new Color(.18f, .22f, .35f), new Color(.72f, .75f, .82f), dayAmt), oc);
+            eq = Color.Lerp(eq, Color.Lerp(new Color(.15f, .18f, .28f), new Color(.70f, .70f, .71f), dayAmt), oc);
             gr = Color.Lerp(gr, Color.Lerp(new Color(.12f, .12f, .18f), new Color(.47f, .46f, .43f), dayAmt), oc);
-            fog = Color.Lerp(fog, Color.Lerp(new Color(.16f, .18f, .28f), new Color(.71f, .74f, .79f), dayAmt), oc);
+            fog = Color.Lerp(fog, Color.Lerp(new Color(.10f, .12f, .19f), new Color(.71f, .74f, .79f), dayAmt), oc);
             float fogDensity = Mathf.Lerp(.00045f, .0016f, Mathf.Max(w.rain, w.cloud * .4f)) + night * .0003f + oc * w.rain * .001f;
             // inside a closed room: the same warm, even light at any hour and in any weather (its lamps do the rest);
             // a little brighter than a day's ambient, since no sun reaches in

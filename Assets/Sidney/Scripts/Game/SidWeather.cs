@@ -64,6 +64,8 @@ namespace SidneyHarbor.Game
         float netUntil = -1; int netChoice = -1; float netRain, netCloud, netOver;
         // colour grade
         PostProcessVolume post; ColorGrading grade;
+        // night grade (night lighting pass): cool moonlit shadows, warm lamplight highlights, soft halos round the lamps
+        PostProcessVolume nightPost;
         // shelters (dry boxes) shared by Sidney/Lit (wetness) and Sidney/Rain (drops)
         readonly Vector4[] dryA = new Vector4[4], dryB = new Vector4[4], dryC = new Vector4[4];
         float rainTop; bool hasHome;
@@ -82,6 +84,7 @@ namespace SidneyHarbor.Game
         {
             SidRoom.Changed -= OnRoomChanged;
             if (post) RuntimeUtilities.DestroyVolume(post, true, true);
+            if (nightPost) RuntimeUtilities.DestroyVolume(nightPost, true, true);
             if (grade) Destroy(grade);
             if (I == this) I = null;
         }
@@ -91,6 +94,7 @@ namespace SidneyHarbor.Game
             SetupShelters();
             SetupRain();
             SetupGrade();
+            SetupNightGrade();
             lightDirty = true;
         }
 
@@ -227,6 +231,11 @@ namespace SidneyHarbor.Game
                 float wgt = InRoom ? 0 : Overcast;
                 if (Mathf.Abs(post.weight - wgt) > 0.003f) post.weight = wgt;
             }
+            if (nightPost)
+            {
+                float wgt = InRoom ? 0 : NightGrade(Night);
+                if (Mathf.Abs(nightPost.weight - wgt) > 0.003f) nightPost.weight = wgt;
+            }
             return Night;
         }
 
@@ -245,6 +254,44 @@ namespace SidneyHarbor.Game
                 post.gameObject.name = "Weather grade";
             }
             catch (System.Exception e) { Debug.LogWarning("weather: colour grade unavailable: " + e.Message); }
+        }
+
+        /// <summary>How much of the night grade shows for a night factor: it follows the lamps in through dusk.</summary>
+        public static float NightGrade(float night) => SidneyDayCycle.LampGlow(night);
+
+        /// <summary>Night lighting pass (Nov 2026): a global volume that fades in after sunset.  The town grade's magenta
+        /// lift turned every night violet; here the shadows lean moonlit blue and the highlights (lamp pools, windows,
+        /// shopfronts) lean warm, a little more exposure keeps the streets readable, and a softer, stronger bloom gives
+        /// every lamp and lit window a halo.  Off indoors (rooms keep their own warm light).</summary>
+        void SetupNightGrade()
+        {
+            try
+            {
+                var g = ScriptableObject.CreateInstance<ColorGrading>();
+                g.enabled.Override(true);
+                g.temperature.Override(-4f);                              // town grade +8
+                g.tint.Override(-2f);                                     // town grade +3 (magenta)
+                g.postExposure.Override(0.18f);
+                g.contrast.Override(22f);                                 // town grade 18
+                g.saturation.Override(4f);                                // town grade 8
+                g.lift.Override(new Vector4(0.97f, 1.0f, 1.06f, 0f));     // town (1, .97, 1.04): moonlit blue, not violet
+                g.gain.Override(new Vector4(1.06f, 1.0f, 0.92f, 0f));     // town (1.03, 1, .95): lamplight gold
+                var bloom = ScriptableObject.CreateInstance<Bloom>();
+                bloom.enabled.Override(true);
+                bloom.intensity.Override(1.1f);                           // town .35
+                bloom.threshold.Override(1.0f);                           // town 1.25
+                bloom.softKnee.Override(0.6f);
+                bloom.diffusion.Override(7f);
+                bloom.color.Override(new Color(1f, 0.84f, 0.64f));
+                var vig = ScriptableObject.CreateInstance<Vignette>();
+                vig.enabled.Override(true);
+                vig.intensity.Override(0.26f);                            // town .18
+                vig.color.Override(new Color(0.04f, 0.06f, 0.14f));
+                nightPost = PostProcessManager.instance.QuickVolume(0, 49, g, bloom, vig);
+                nightPost.weight = 0;
+                nightPost.gameObject.name = "Night grade";
+            }
+            catch (System.Exception e) { Debug.LogWarning("weather: night grade unavailable: " + e.Message); }
         }
 
         // ------------------------------------------------------------ shelters

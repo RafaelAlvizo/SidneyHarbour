@@ -18,6 +18,7 @@ Each rule ID (for example `MBX-2`) is self-contained, so you can search for it d
 | Floating roofs, leftover walls, wall stubs, holes | §2.2, §3 (RC1), §5.11, §10 item 5 | ARC-1…3, BLD-5 |
 | Windows, storefronts, fake interior previews, interiors | §3 (RC8), §4 (storefront and interiors rows), §5.10, §8 (B13–B14) | WIN-1…5 |
 | Benches, lamps, bins, signs, planters, taxi stands | §3 (RC2, RC4), §4 (furniture rows), §5.6 | FUR-1…6 |
+| Street lights, night lighting, how the town looks after dark | §4 (street lighting row), §5.6, §5.14 | LGT-1…4, FUR-1, FUR-2, FUR-5 |
 | Crosswalks, road markings, signals | §4 (crosswalks row), §5.7 | XW-1…4 |
 | Parked cars | §5.8 | CAR-1…4 |
 | Trees, plants, flowerbeds | §4 (trees row), §5.9 | VEG-1…4 |
@@ -177,6 +178,7 @@ When you fix something, edit **its producer**. If the table lists more than one,
 | Gates and front paths | Plot | `SidneyHousing.CutGate` | `Polish.Entrances` (deletes planting on paths) |
 | Mailboxes | layout `mailbox_post` (82) | `SidneyTownBuilder.Props` | GameBuilder POI mailbox, runtime `SidHousing` spawn, `SidneyMailboxCleanup`, `SidneyCottageLot` |
 | Benches, lamps, bins, a-boards, planters | layout + cozy `props` | `SidneyTownBuilder.Props` | `ClearRoads`, `StreetFurniture`, `Polish.BenchViews`, `SettleProps`, `TownEnvironment.ParkAndPromenade` |
+| Street lighting: the lamps along the residential avenues, cross streets, dead-end stubs and park paths (Nov 2026 night lighting pass) | Street graph (`sidney_cozy.json traffic`) + `surface_plan.bytes` (kerb edge) + layout `paths` (`park_inner`, `promenade_park`) | `SidneyStreetLights.Place` (same lamp and `SidneyTownBuilder.Configure` as the layout's), under `Props/Lamps/Street lighting`; called in `BuildScene` before the navmesh bake | none. It never moves the layout's lamps; it leaves out any spot within 10 m of one. `SidneyStreetLights.Install` re-runs it on the saved scene (idempotent: the root is rebuilt). Runtime look: `SidneyLamp`, `SidneyDayCycle.UpdateLamps` / `Apply`, `SidWeather.SetupNightGrade` |
 | Crosswalks and signals | Street graph + surface plan | `SidneyStreets.Crosswalks` | `TownEnvironment` → `SidneyStreets.RebuildCrosswalks` |
 | Parked cars | layout `parked_car` (177) + cozy `remove` | `TownEnvironment.Parking` (re-seats 64, deactivates the rest) | `SidneyTownBuilder.Props` |
 | Trees, plants, flowerbeds | layout + cozy props | `SidneyLandscaping.FixPlants` (the strictest) | `Streets.Dress` (reads the last map), `Polish.Entrances`, `TownEnvironment.ResidentialTreeClearance` / `EntryTreeClearance` (hard-coded) |
@@ -296,6 +298,12 @@ Each rule has an ID, a statement, a **measurable check**, and the producer that 
 - **LOT-3** One lot system. Layout `lots` and plots must be reconciled into one list (or one generated from the other).
 - **LOT-4** Data that installs delete (props inside plots, retired cottage POIs) is removed from the JSON, not deleted on every build.
 
+### 5.14 Night lighting (LGT)
+- **LGT-1 Every street and walk is lit.** Every point of every street-graph edge (and its dead-end stub) is within 16 m of a street lamp (a `SidneyLamp` whose light reaches 9 m or more). Every point of the waterfront walkway, the park paths and the fishing pier is too. Check: `SidneyStreetLights.Check` (the LGT-1 line of `Reports/Sidney/NightLighting/install.txt`) and the coverage lines of the night audit (`-sidneyNightAudit`, `LocalToolData/night-run.ps1`).
+- **LGT-2 Lamps stand on the kerb edge, alternating sides.** A street lamp stands on the pavement 0.45 m behind the kerb (never in the frontage, where the gates, front paths, mailboxes and fences are), faces the road, and alternates sides about every 22 m (so each side is evenly spaced at about 44 m, FUR-2). It stays 12 m from a junction centre, clear of the crosswalk landings (XW-4). A taken spot slides along the street by up to 20 % of a side's spacing. A park lamp stands on the lawn 0.8 m beyond the path edge. Check: FUR-2, XW-4, FUR-4 and FUR-5 lines of `SidneyStreetLights.Check`.
+- **LGT-3 Night stays night, and lighting stays cheap.** Lamps come on through dusk (`SidneyDayCycle.LampGlow`). Only the nearest lamps have a real light: 16, 26 or 34 by graphics quality (`SidneyDayCycle.LightBudget`), unshadowed, fading out towards the edge of the budget. Every lamp's glass glows, and every street lamp shows a far glow (`Sidney/LampHalo`), whatever the budget. No real light by day. Check: the night audit's "by day", "within the budget" and "far glow" lines, and its day vs night frame times.
+- **LGT-4 Warm light, cool night.** Lamps, windows and shopfronts are warm. The moonlit ambient, fog and sky are blue, not violet. The night grade (`SidWeather.SetupNightGrade`) fades in with the lamps and is off indoors. Check: the night audit's screenshots from the same cameras before and after (`LocalToolData/NightAudit*`).
+
 ---
 
 ## 6. Forbidden actions
@@ -357,6 +365,7 @@ Fix these at the producer level. Each item lists the rule, the evidence, and the
 | B19 | RC5 | Spot patches by coordinate: `GeometryFix` wall tables, `ResidentialTreeClearance`, `EntryTreeClearance`, `SidneyMailboxCleanup`, `CloseCoveSouthEdge`, `ReseatCoveStairs`, etc. | Replace with rules, then delete them |
 | B20 | RC6 | Post-build passes are not in the build, and their order is unrecorded | `SidneyGameBuilder` (see §9.2) |
 | B21 | RC1/RC5 | The residential placement correction first clips four approved dividers listed in `sidney_plots.json`. `SidneyResidentialAccessFix.ApplyOpenScene` then removes full white-boundary runs intersecting houses, clears remaining entrance caps, updates the matching mesh colliders, and repositions obstructing entrance props. The installer runs this pass by default; the saved scene and validation are in `Reports/Sidney/ResidentialAccess/validation.txt`. Three picnic tables still use `buildOnlyYard`. | Remove obsolete divider runs from the original Blender boundary source, export plot-owned fence objects, and retain the plot rectangles and build-only prop behavior in `SidneyHousing`. |
+| B22 | LGT-1 / BLD | The last 4 m of Oakville Avenue (east end, at the waterfront) are 16–20 m from a street lamp: `cozy_apartment_2`'s collider covers the pavement at the road end on both sides, so `SidneyStreetLights` finds no free kerb-side spot there (2 of 2,047 LGT-1 samples) | Pull the apartment's collider back behind the pavement (BLD), then re-run `SidneyStreetLights.Install` |
 
 ---
 
@@ -392,6 +401,8 @@ Until the build is unified, a **full** town rebuild means:
 5. `SidneyMailboxCleanup.RemoveAndBuild`. **Note:** it builds to a second output path, so check `Builds/Windows` afterwards.
 6. `SidneyGeometryFix.Apply`, `ApplyPass2`, `SidneyLandscaping.ApplyAndReview`. Their exact position in the order was never recorded. **Confirm the order with the user and write it here.**
 7. `PlayerOnly`
+
+Night lighting only: `SidneyHarbor.EditorTools.SidneyStreetLights.Install` (re-places the street lighting on the saved scene, writes `Reports/Sidney/NightLighting/install.txt` with the LGT checks), then `PlayerOnly`. `LocalToolData/night-run.ps1 -Install -Build` does both and runs `-sidneyNightAudit`. In a full rebuild, `BuildScene` places the same lamps before the navmesh bake. Run `Install` again after `SidneyHousing.Install` (step 3), so the free-spot test sees the plots' gates and fences.
 
 Venue-only change (Restaurant & Bar): `SidneyHarbor.EditorTools.SidneyPolish.InstallRestaurant`, then `PlayerOnly`. Check it with `LocalToolData/restaurant-run.ps1` (`-sidneyRestaurantAudit`) and `Tools/test_online_on_d.ps1 -Scenario restaurant`.
 

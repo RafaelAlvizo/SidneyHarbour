@@ -302,6 +302,11 @@ namespace SidneyHarbor.EditorTools
             var trees = SidneyTownBuilder.PropsRoot.Cast<Transform>().Where(t => t.name.StartsWith("park_tree") || t.name.StartsWith("garden_tree")).Select(t => t.position).ToList();
             var shuffle = new System.Random(9);
             SidneyStreets.Critters(gameRoot.transform, flowers.OrderBy(_ => shuffle.Next()), trees.OrderBy(_ => shuffle.Next()));
+            // night lighting: street lamps along every residential street and park path (SidneyStreetLights; also
+            // installed on the saved scene by SidneyStreetLights.Install), before the navmesh so it walks round the poles
+            Physics.SyncTransforms();
+            SidneyStreetLights.Log.Clear(); SidneyStreetLights.Place(SidneyTownBuilder.PropsRoot);
+            log.AddRange(SidneyStreetLights.Log.Select(l => "night lighting " + l));
             // navmesh
             EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect();
             var navData = BakeNavMesh();

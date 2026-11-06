@@ -1,0 +1,8 @@
+PASS claimed a home for the tour (P8)
+PASS by day no lamp's real light is on (0)
+PASS at night the real lights stay within the budget (34 of 34)
+PASS every street lamp has its far glow (203 of 203)
+PASS indoors the night grade is off (0.00)
+PASS outdoors at 10 pm the night grade is on (1.00)
+PASS no errors or exceptions in the player log during the tour (0)
+DONE failures 0

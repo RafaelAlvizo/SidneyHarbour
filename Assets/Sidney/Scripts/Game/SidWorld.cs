@@ -97,6 +97,8 @@ namespace SidneyHarbor.Game
         public float seaY = -1.7f;               // height of the sea surface (from the layout)
         public SidNavigationArea NavigationArea { get; private set; }
         float lampTimer, cycleTimer;
+        /// <summary>The next lamp update applies at once (the first after loading): later ones ease in.</summary>
+        bool lampsSettled = true;
         public event Action<int> OnNewDay;
         public ParticleSystem rainFx;
         List<Vector2> shore;
@@ -237,6 +239,7 @@ namespace SidneyHarbor.Game
                 else s.minutes = minutes;
             }
             if (plannedDay != s.day) PlanShowers();
+            SidneyDayCycle.TickLamps(Time.deltaTime);
             // clouds gather before a shower, the rain follows, the streets dry after it (SidWeather)
             weather.Tick(Time.deltaTime);
             cycleTimer -= Time.deltaTime;
@@ -248,9 +251,10 @@ namespace SidneyHarbor.Game
                 lampTimer -= 0.1f;
                 if (lampTimer <= 0)
                 {
-                    lampTimer = 1f;
+                    lampTimer = 0.5f;
                     var cam = Camera.main;
-                    SidneyDayCycle.UpdateLamps(SidneyDayCycle.Lamps, night, cam ? cam.transform.position : Vector3.zero);
+                    SidneyDayCycle.UpdateLamps(SidneyDayCycle.Lamps, night, cam ? cam.transform.position : Vector3.zero, -1, lampsSettled);
+                    lampsSettled = false;
                 }
                 var p = SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero;
                 float sea = Mathf.Clamp01(1 - ShoreDistance(p) / 60f);
