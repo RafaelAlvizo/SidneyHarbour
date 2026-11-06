@@ -689,7 +689,9 @@ namespace SidneyHarbor.Game
                 if (authoredMailbox) prompt.transform.position = post.position + Vector3.up;
                 else prompt.transform.localPosition = Vector3.up;
                 h.mailbox = prompt.AddComponent<SidInteractable>(); h.mailbox.kind = SidKind.Mailbox;
-                h.mailbox.id = "house_mailbox"; h.mailbox.label = "Your mailbox"; h.mailbox.verb = "Check"; h.mailbox.radius = 1.8f;
+                // Keep the mailbox selectable beside its post without stealing the front-door prompt
+                // when the player is walking up the now-clear porch path.
+                h.mailbox.id = "house_mailbox"; h.mailbox.label = "Your mailbox"; h.mailbox.verb = "Check"; h.mailbox.radius = 1.25f;
                 h.mailbox.available = () => !h.rising;
             }
             var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);

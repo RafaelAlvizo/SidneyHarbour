@@ -1,0 +1,700 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Globalization;
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine.Rendering;
+using SidneyHarbor.Game;
+using Object = UnityEngine.Object;
+
+namespace SidneyHarbor.EditorTools
+{
+    /// <summary>Audits authored residential entrances and the physical fence geometry around them.</summary>
+    public static class SidneyResidentialAccessFix
+    {
+        const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
+        const string ReportDir = "Reports/Sidney/Update2";
+        static readonly CultureInfo C = CultureInfo.InvariantCulture;
+        static string N(float f) => f.ToString("R", C);
+        sealed class FenceSeed
+        {
+            public string mesh, reason;
+            public bool alongX;
+            public float line, min, max, width;
+            public Quaternion rotation;
+            public float groundY;
+        }
+
+        static bool IsBoundary(string name) =>
+            name.Contains("WhiteBoundaries") ||
+            name.StartsWith("White garden fence ", StringComparison.Ordinal);
+
+        static Bounds RenderBounds(Transform t)
+        {
+            var rs = t.GetComponentsInChildren<Renderer>(true);
+            if (rs.Length == 0) return new Bounds();
+            var b = rs[0].bounds;
+            foreach (var r in rs.Skip(1)) b.Encapsulate(r.bounds);
+            return b;
+        }
+
+        static string PathOf(Transform t)
+        {
+            var names = new List<string>();
+            while (t) { names.Add(t.name.Replace(',', ' ')); t = t.parent; }
+            names.Reverse();
+            return string.Join("/", names);
+        }
+
+        static bool IsDecorName(string n)
+        {
+            n = n.ToLowerInvariant();
+            return n.Contains("bench") || n.Contains("plant") || n.Contains("flower") ||
+                n.Contains("shrub") || n.Contains("bush") || n.Contains("pot") ||
+                n.Contains("mailbox") || n.Contains("birdbath") || n.Contains("tree") ||
+                n.Contains("hedge") || n.Contains("boulder") || n.Contains("rock") ||
+                n.Contains("bin") || n.Contains("crate") || n.Contains("barrel") ||
+                n.Contains("picnic");
+        }
+
+        static bool InLane(Transform house, Bounds b, float halfWidth, float front)
+        {
+            if (b.size == Vector3.zero) return false;
+            float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+            float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
+            foreach (float x in new[] { b.min.x, b.max.x })
+                foreach (float z in new[] { b.min.z, b.max.z })
+                {
+                    var p = house.InverseTransformPoint(new Vector3(x, b.center.y, z));
+                    minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                    minZ = Mathf.Min(minZ, p.z); maxZ = Mathf.Max(maxZ, p.z);
+                }
+            return maxX > -halfWidth && minX < halfWidth && maxZ > -.45f && minZ < front;
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey residential entrances and fence remnants")]
+        public static void Survey()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Physics.SyncTransforms();
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            if (!housing || housing.plots.Count != 142)
+                throw new InvalidOperationException("Expected 142 installed residential plots.");
+            Directory.CreateDirectory(ReportDir);
+            var fenceRows = new List<string> { "plot,zone,source,worldX,worldZ,localX,localZ,height" };
+            var decorRows = new List<string> { "plot,name,rootPath,worldX,worldZ,localX,localZ,width,depth,colliders" };
+            var houseRows = new List<string> { "plot,house,worldX,worldZ,yaw,minX,maxX,minZ,maxZ" };
+            var candidates = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,
+                    FindObjectsSortMode.None)
+                .Where(t => IsDecorName(t.name) && t.GetComponentsInChildren<Renderer>(true).Length > 0)
+                .Select(t => (prop: t, bounds: RenderBounds(t)))
+                .ToArray();
+            var sites = housing.plots.Where(p => p.existingHouse).ToList();
+            var covered = new HashSet<GameObject>(sites.Select(p => p.existingHouse));
+            var extraHouses = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,
+                    FindObjectsSortMode.None)
+                .Where(t => t.parent && (t.parent.name == "Storybook buildings" ||
+                    t.parent.name == "Cozy buildings") &&
+                    (t.name.StartsWith("cozy_house_", StringComparison.Ordinal) ||
+                     t.name.StartsWith("cozy_cottage_", StringComparison.Ordinal)))
+                .Concat(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include,
+                    FindObjectsSortMode.None).Where(t => t.name == "Hazel's seaside cottage"))
+                .Where(t => !covered.Contains(t.gameObject));
+            foreach (var extra in extraHouses)
+            {
+                covered.Add(extra.gameObject);
+                sites.Add(new SidHousePlot { id = "EXTRA_" + extra.name + "_" +
+                    Mathf.RoundToInt(extra.position.x * 100) + "_" +
+                    Mathf.RoundToInt(extra.position.z * 100), groundY = .15f,
+                    existingHouse = extra.gameObject });
+            }
+            int houses = 0;
+            foreach (var plot in sites)
+            {
+                var house = plot.existingHouse.transform;
+                var ext = SidneyRebuild.LocalExtent(house);
+                houseRows.Add(string.Join(",", plot.id, house.name, N(house.position.x), N(house.position.z),
+                    N(house.eulerAngles.y), N(ext.min.x), N(ext.max.x), N(ext.min.z), N(ext.max.z)));
+                houses++;
+                void CheckFence(float x, float z, string zone)
+                {
+                    var origin = house.TransformPoint(new Vector3(x, 0, z));
+                    origin.y = plot.groundY + 2.5f;
+                    foreach (var hit in Physics.RaycastAll(origin, Vector3.down, 2.6f, ~0,
+                                 QueryTriggerInteraction.Ignore))
+                    {
+                        if (!IsBoundary(hit.collider.name)) continue;
+                        if (hit.point.y <= plot.groundY + .18f ||
+                            hit.point.y >= plot.groundY + 1.5f) continue;
+                        fenceRows.Add(string.Join(",", plot.id, zone, hit.collider.name,
+                            N(hit.point.x), N(hit.point.z), N(x), N(z), N(hit.point.y)));
+                        break;
+                    }
+                }
+                for (float x = ext.min.x + .12f; x < ext.max.x - .12f; x += .25f)
+                    for (float z = ext.min.z + .12f; z < ext.max.z - .12f; z += .25f)
+                        CheckFence(x, z, "house");
+                for (float x = -1f; x <= 1.01f; x += .25f)
+                    for (float z = 0; z <= 7.51f; z += .25f)
+                        CheckFence(x, z, "entrance");
+
+                foreach (var candidate in candidates)
+                {
+                    var prop = candidate.prop; var b = candidate.bounds;
+                    if ((b.center - house.position).sqrMagnitude > 16f * 16f) continue;
+                    if (prop == house || prop.IsChildOf(house) && prop.name == house.name) continue;
+                    if (!InLane(house, b, .9f, 7.5f)) continue;
+                    if (b.max.y < plot.groundY + .12f || b.min.y > plot.groundY + 2.4f) continue;
+                    var local = house.InverseTransformPoint(b.center);
+                    decorRows.Add(string.Join(",", plot.id, prop.name.Replace(',', ' '),
+                        PathOf(prop), N(b.center.x), N(b.center.z), N(local.x), N(local.z),
+                        N(b.size.x), N(b.size.z), prop.GetComponentsInChildren<Collider>(true).Length));
+                }
+            }
+            File.WriteAllLines(ReportDir + "/residential-access-houses.csv", houseRows);
+            File.WriteAllLines(ReportDir + "/residential-access-fence-hits.csv", fenceRows);
+            File.WriteAllLines(ReportDir + "/residential-access-decor-hits.csv", decorRows);
+            Debug.Log("SIDNEY_ACCESS_SURVEY houses=" + houses + " fence_hits=" + (fenceRows.Count - 1) +
+                " decor_hits=" + (decorRows.Count - 1));
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey buildable house entrances")]
+        public static void SurveyBuildEntrances()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            if (!housing || housing.plots.Count != 142) throw new InvalidOperationException("Housing plots missing");
+            Directory.CreateDirectory(ReportDir);
+            var rows = new List<string> { "plot,type,prop,path,worldX,worldZ,doorX,doorZ,laneX,laneZ,width,depth" };
+            var candidates = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => IsDecorName(t.name) && t.GetComponentsInChildren<Renderer>(true).Length > 0)
+                .Select(t => (prop: t, bounds: RenderBounds(t))).ToArray();
+            foreach (var plot in housing.plots)
+                foreach (var type in housing.types.Where(t => plot.types.Contains(t.id)))
+                {
+                    var origin = plot.HousePosition(type, plot.groundY);
+                    var door = origin + plot.Rotation * new Vector3(type.doorLocal.x, 0, type.doorLocal.y);
+                    float start = type.stepsFront + .25f;
+                    foreach (var item in candidates)
+                    {
+                        var b = item.bounds;
+                        if ((new Vector2(b.center.x - door.x, b.center.z - door.z)).sqrMagnitude > 15 * 15) continue;
+                        if (b.max.y < plot.groundY + .1f || b.min.y > plot.groundY + 2.2f) continue;
+                        float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+                        float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
+                        foreach (float x in new[] { b.min.x, b.max.x })
+                            foreach (float z in new[] { b.min.z, b.max.z })
+                            {
+                                var l = Quaternion.Inverse(plot.Rotation) * (new Vector3(x, 0, z) - door);
+                                minX = Mathf.Min(minX, l.x); maxX = Mathf.Max(maxX, l.x);
+                                minZ = Mathf.Min(minZ, l.z); maxZ = Mathf.Max(maxZ, l.z);
+                            }
+                        if (maxX < -.85f || minX > .85f || maxZ < -.25f || minZ > 7.5f) continue;
+                        var local = Quaternion.Inverse(plot.Rotation) * (b.center - door);
+                        rows.Add(string.Join(",", plot.id, type.id, item.prop.name, PathOf(item.prop),
+                            N(b.center.x), N(b.center.z), N(door.x), N(door.z), N(local.x), N(local.z),
+                            N(b.size.x), N(b.size.z)));
+                    }
+                }
+            File.WriteAllLines(ReportDir + "/residential-build-entrance-props.csv", rows);
+            Debug.Log("SIDNEY_BUILD_ENTRANCES prop_hits=" + (rows.Count - 1));
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Inspect residential fence segments")]
+        public static void InspectFenceSegments()
+        {
+            Survey();
+            var lines = File.ReadAllLines(ReportDir + "/residential-access-fence-hits.csv").Skip(1)
+                .Select(s => s.Split(','))
+                .GroupBy(a => a[0] + "|" + a[2]);
+            var rows = new List<string> { "house,mesh,axis,line,triMin,triMax,triPerpMin,triPerpMax,yMin,yMax" };
+            var joins = new List<string> { "house,axis,line,junction,spanMin,spanMax" };
+            foreach (var group in lines)
+            {
+                var samples = group.ToArray();
+                var xs = samples.Select(a => float.Parse(a[3], C)).ToArray();
+                var zs = samples.Select(a => float.Parse(a[4], C)).ToArray();
+                bool alongX = xs.Max() - xs.Min() > zs.Max() - zs.Min();
+                float line = alongX ? zs.Average() : xs.Average();
+                float seedMin = alongX ? xs.Min() : zs.Min();
+                float seedMax = alongX ? xs.Max() : zs.Max();
+                var mf = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .FirstOrDefault(m => m.name == samples[0][2]);
+                if (!mf) throw new InvalidOperationException("Missing " + samples[0][2]);
+                var mesh = mf.sharedMesh; var vs = mesh.vertices;
+                for (int sub = 0; sub < mesh.subMeshCount; sub++)
+                {
+                    var tris = mesh.GetTriangles(sub);
+                    for (int i = 0; i < tris.Length; i += 3)
+                    {
+                        var p = new[] { mf.transform.TransformPoint(vs[tris[i]]), mf.transform.TransformPoint(vs[tris[i + 1]]), mf.transform.TransformPoint(vs[tris[i + 2]]) };
+                        float a0 = p.Min(v => alongX ? v.x : v.z), a1 = p.Max(v => alongX ? v.x : v.z);
+                        float b0 = p.Min(v => alongX ? v.z : v.x), b1 = p.Max(v => alongX ? v.z : v.x);
+                        if (Mathf.Max(Mathf.Abs(b0 - line), Mathf.Abs(b1 - line)) > .45f ||
+                            a1 < seedMin - 3 || a0 > seedMax + 3 || a1 - a0 < .4f) continue;
+                        rows.Add(string.Join(",", samples[0][0], mf.name, alongX ? "x" : "z", N(line),
+                            N(a0), N(a1), N(b0), N(b1), N(p.Min(v => v.y)), N(p.Max(v => v.y))));
+                    }
+                    for (int i = 0; i < tris.Length; i += 3)
+                    {
+                        var p = new[] { mf.transform.TransformPoint(vs[tris[i]]), mf.transform.TransformPoint(vs[tris[i + 1]]), mf.transform.TransformPoint(vs[tris[i + 2]]) };
+                        float a0 = p.Min(v => alongX ? v.x : v.z), a1 = p.Max(v => alongX ? v.x : v.z);
+                        float b0 = p.Min(v => alongX ? v.z : v.x), b1 = p.Max(v => alongX ? v.z : v.x);
+                        if (a1-a0 > .45f || b1-b0 < 1f || b0 > line+.4f || b1 < line-.4f ||
+                            a1 < seedMin-5 || a0 > seedMax+5) continue;
+                        joins.Add(string.Join(",", samples[0][0], alongX ? "x" : "z", N(line), N((a0+a1)/2), N(b0), N(b1)));
+                    }
+                }
+            }
+            File.WriteAllLines(ReportDir + "/residential-fence-segments.csv", rows);
+            File.WriteAllLines(ReportDir + "/residential-fence-junctions.csv", joins);
+            Debug.Log("SIDNEY_FENCE_SEGMENTS " + (rows.Count - 1));
+        }
+
+        static IEnumerable<FenceSeed> HouseFenceSeeds(SidHousing housing)
+        {
+            var sites = housing.plots.Where(p => p.existingHouse).Select(p => (p.id, house: p.existingHouse.transform, p.groundY)).ToList();
+            var covered = new HashSet<GameObject>(sites.Select(p => p.house.gameObject));
+            var extras = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings") &&
+                    (t.name.StartsWith("cozy_house_") || t.name.StartsWith("cozy_cottage_")))
+                .Concat(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Where(t => t.name == "Hazel's seaside cottage"));
+            foreach (var t in extras)
+                if (covered.Add(t.gameObject)) sites.Add(("EXTRA_" + t.name, t, .15f));
+            foreach (var site in sites)
+            {
+                var ext = SidneyRebuild.LocalExtent(site.house);
+                var groups = new Dictionary<string, List<Vector3>>();
+                void Probe(float x, float z)
+                {
+                    var p = site.house.TransformPoint(new Vector3(x, 0, z));
+                    p.y = site.groundY + 2.5f;
+                    foreach (var hit in Physics.RaycastAll(p, Vector3.down, 2.6f, ~0, QueryTriggerInteraction.Ignore))
+                        if (hit.collider.name.Contains("WhiteBoundaries") && hit.point.y > site.groundY + .18f &&
+                            hit.point.y < site.groundY + 1.5f)
+                        {
+                            if (!groups.TryGetValue(hit.collider.name, out var list)) groups[hit.collider.name] = list = new List<Vector3>();
+                            list.Add(hit.point); break;
+                        }
+                }
+                for (float x = ext.min.x + .12f; x < ext.max.x - .12f; x += .25f)
+                    for (float z = ext.min.z + .12f; z < ext.max.z - .12f; z += .25f) Probe(x, z);
+                for (float x = -1f; x <= 1f; x += .25f)
+                    for (float z = 0; z <= 7.5f; z += .25f) Probe(x, z);
+                foreach (var group in groups)
+                {
+                    var hits = group.Value;
+                    bool alongX = hits.Max(v => v.x) - hits.Min(v => v.x) > hits.Max(v => v.z) - hits.Min(v => v.z);
+                    yield return new FenceSeed { mesh = group.Key, reason = site.id, alongX = alongX,
+                        line = alongX ? hits.Average(v => v.z) : hits.Average(v => v.x),
+                        min = hits.Min(v => alongX ? v.x : v.z), max = hits.Max(v => alongX ? v.x : v.z),
+                        width = .21f, rotation = site.house.rotation, groundY = site.groundY };
+                }
+            }
+        }
+
+        static IEnumerable<FenceSeed> FormerDividerSeeds(SidHousing housing)
+        {
+            var data = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText("Assets/Sidney/Resources/sidney_plots.json"));
+            foreach (var entry in (data.L("approvedBoundaryCuts") ?? new List<object>()).Cast<Dictionary<string, object>>())
+            {
+                string id = entry.S("plot");
+                var plot = housing.plots.FirstOrDefault(p => p.id == id);
+                if (plot == null) throw new InvalidOperationException("Missing plot " + id);
+                Vector2 center;
+                if (id.StartsWith("R_", StringComparison.Ordinal))
+                {
+                    var parts = id.Split('_');
+                    center = new Vector2(int.Parse(parts[1], C) / 100f, int.Parse(parts[2], C) / 100f);
+                }
+                else
+                {
+                    var pd = data.L("plots").Cast<Dictionary<string, object>>().Single(p => p.S("id") == id);
+                    center = SidneyJson.ToV2(pd.L("center"));
+                }
+                var lo = SidneyJson.ToV2(entry.L("min")); var hi = SidneyJson.ToV2(entry.L("max"));
+                var points = new List<Vector3>();
+                foreach (float x in new[] { lo.x, hi.x }) foreach (float z in new[] { lo.y, hi.y })
+                    points.Add(new Vector3(center.x, 0, center.y) + plot.Rotation * new Vector3(x, 0, z));
+                bool alongX = points.Max(p => p.x) - points.Min(p => p.x) > points.Max(p => p.z) - points.Min(p => p.z);
+                yield return new FenceSeed { mesh = entry.S("mesh"), reason = "former divider " + id,
+                    alongX = alongX, line = alongX ? points.Average(p => p.z) : points.Average(p => p.x),
+                    min = points.Min(p => alongX ? p.x : p.z), max = points.Max(p => alongX ? p.x : p.z),
+                    width = .55f };
+            }
+        }
+
+        static int RemoveFenceSegments(MeshFilter mf, List<FenceSeed> seeds)
+        {
+            var source = mf.sharedMesh;
+            if (!source || !source.isReadable) throw new InvalidOperationException("Unreadable fence mesh " + mf.name);
+            var vs = source.vertices;
+            var world = vs.Select(mf.transform.TransformPoint).ToArray();
+            var runs = new List<FenceSeed>();
+            foreach (var seed in seeds)
+            {
+                float lo = float.PositiveInfinity, hi = float.NegativeInfinity;
+                for (int sub = 0; sub < source.subMeshCount; sub++)
+                {
+                    var tri = source.GetTriangles(sub);
+                    for (int i = 0; i < tri.Length; i += 3)
+                    {
+                        var p = new[] { world[tri[i]], world[tri[i + 1]], world[tri[i + 2]] };
+                        float a0 = p.Min(v => seed.alongX ? v.x : v.z), a1 = p.Max(v => seed.alongX ? v.x : v.z);
+                        if (a1 < seed.min - 3 || a0 > seed.max + 3 || a1 - a0 < .35f) continue;
+                        if (p.Any(v => Mathf.Abs((seed.alongX ? v.z : v.x) - seed.line) > seed.width)) continue;
+                        lo = Mathf.Min(lo, a0); hi = Mathf.Max(hi, a1);
+                    }
+                }
+                if (hi <= lo) continue;
+                runs.Add(new FenceSeed { mesh = seed.mesh, reason = seed.reason, alongX = seed.alongX,
+                    line = seed.line, min = lo, max = hi, width = seed.width });
+            }
+            if (runs.Count == 0) return 0;
+            var output = new List<int>[source.subMeshCount]; int removed = 0;
+            for (int sub = 0; sub < source.subMeshCount; sub++)
+            {
+                var tri = source.GetTriangles(sub); var keep = new List<int>(tri.Length);
+                for (int i = 0; i < tri.Length; i += 3)
+                {
+                    var a = world[tri[i]]; var b = world[tri[i + 1]]; var c = world[tri[i + 2]];
+                    bool cut = false;
+                    foreach (var run in runs)
+                    {
+                        float p0 = Mathf.Min(run.alongX ? a.z : a.x, run.alongX ? b.z : b.x, run.alongX ? c.z : c.x);
+                        float p1 = Mathf.Max(run.alongX ? a.z : a.x, run.alongX ? b.z : b.x, run.alongX ? c.z : c.x);
+                        if (p0 < run.line - run.width || p1 > run.line + run.width) continue;
+                        float x0 = Mathf.Min(run.alongX ? a.x : a.z, run.alongX ? b.x : b.z, run.alongX ? c.x : c.z);
+                        float x1 = Mathf.Max(run.alongX ? a.x : a.z, run.alongX ? b.x : b.z, run.alongX ? c.x : c.z);
+                        if (x0 < run.min - .025f || x1 > run.max + .025f) continue;
+                        if (x1 - x0 < .25f && (x0 < run.min + .2f || x1 > run.max - .2f))
+                        {
+                            var normal = Vector3.Cross(b - a, c - a).normalized;
+                            float axial = run.alongX ? normal.x : normal.z;
+                            if (x0 < run.min + .2f && axial > -.5f || x1 > run.max - .2f && axial < .5f) continue;
+                        }
+                        cut = true; break;
+                    }
+                    if (cut) removed++;
+                    else { keep.Add(tri[i]); keep.Add(tri[i + 1]); keep.Add(tri[i + 2]); }
+                }
+                output[sub] = keep;
+            }
+            if (removed == 0) return 0;
+            var dst = Object.Instantiate(source);
+            dst.name = mf.name + "_access_corrected";
+            for (int sub = 0; sub < output.Length; sub++) dst.SetTriangles(output[sub], sub);
+            dst.RecalculateBounds();
+            const string folder = "Assets/Sidney/Town/Generated/HousingGates";
+            string path = folder + "/" + dst.name + ".asset";
+            var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (saved) { EditorUtility.CopySerialized(dst, saved); Object.DestroyImmediate(dst); dst = saved; }
+            else AssetDatabase.CreateAsset(dst, path);
+            mf.sharedMesh = dst;
+            foreach (var mc in mf.GetComponents<MeshCollider>()) mc.sharedMesh = dst;
+            EditorUtility.SetDirty(mf);
+            Debug.Log("SIDNEY_ACCESS_FENCE " + mf.name + " removed=" + removed + " runs=" +
+                string.Join(";", runs.Select(r => r.reason + " " + (r.alongX ? "x" : "z") + " " + N(r.min) + ".." + N(r.max))));
+            return removed;
+        }
+
+        static int ClearRemainingGateCaps(SidHousing housing)
+        {
+            int total = 0;
+            foreach (var seed in HouseFenceSeeds(housing).Where(s => s.max - s.min < .35f))
+            {
+                // A lone hit after a full side run is removed is a front wall or cap in the doorway.
+                // Open a pedestrian-width gap through that wall while leaving the adjoining run outside it.
+                var point = seed.alongX ? new Vector3(seed.min, 0, seed.line) : new Vector3(seed.line, 0, seed.min);
+                var gate = new SidneyHousing.GateBox { origin = point, rot = seed.rotation,
+                    min = new Vector3(-.8f, 0, -.28f), max = new Vector3(.8f, 3f, .28f) };
+                var mf = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Single(m => m.name == seed.mesh);
+                var dst = gate.Cut(mf.sharedMesh, mf.transform.localToWorldMatrix, out int gone, out _);
+                if (gone == 0) { Object.DestroyImmediate(dst); continue; }
+                dst.name = mf.name + "_access_corrected";
+                string path = "Assets/Sidney/Town/Generated/HousingGates/" + dst.name + ".asset";
+                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (saved) { EditorUtility.CopySerialized(dst, saved); Object.DestroyImmediate(dst); dst = saved; }
+                else AssetDatabase.CreateAsset(dst, path);
+                mf.sharedMesh = dst;
+                foreach (var mc in mf.GetComponents<MeshCollider>()) mc.sharedMesh = dst;
+                EditorUtility.SetDirty(mf);
+                total += gone;
+                Debug.Log("SIDNEY_ACCESS_GATE " + seed.reason + " " + seed.mesh + " triangles=" + gone);
+            }
+            Physics.SyncTransforms();
+            return total;
+        }
+
+        /// <summary>Corrects scene-owned fence meshes and their colliders. Safe to call again after a housing rebuild.</summary>
+        internal static int ApplyOpenScene()
+        {
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            // Housing.Install creates 141 plots; SidneyCottageLot.Apply adds P8 afterward.
+            if (!housing || housing.plots.Count < 141 || housing.plots.Count > 142)
+                throw new InvalidOperationException("Expected 141 or 142 residential plots");
+            Physics.SyncTransforms();
+            var seeds = HouseFenceSeeds(housing).Concat(FormerDividerSeeds(housing)).ToList();
+            int total = 0;
+            foreach (var group in seeds.GroupBy(s => s.mesh))
+            {
+                var mf = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Single(m => m.name == group.Key);
+                total += RemoveFenceSegments(mf, group.ToList());
+            }
+            Physics.SyncTransforms();
+            total += ClearRemainingGateCaps(housing);
+            total += ClearEntranceProps(housing);
+            return total;
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Correct residential access")]
+        public static void Apply()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            int removed = ApplyOpenScene();
+            if (removed > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+                AssetDatabase.SaveAssets();
+            }
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllText(ReportDir + "/residential-access-result.txt", "access edits=" + removed + Environment.NewLine);
+            Debug.Log("SIDNEY_ACCESS_APPLY edits=" + removed);
+        }
+
+        static bool MovableEntranceProp(string name)
+        {
+            name = name.ToLowerInvariant();
+            return name.Contains("bench") || name.Contains("flowerbed") || name.Contains("flower_clump") ||
+                name.Contains("planter") || name.Contains("plant_tall") || name.Contains("plant_small") ||
+                name.Contains("shrub") || name.Contains("bush") || name.Contains("picnic") ||
+                name.Contains("mailbox") || name.Contains("birdbath") || name.Contains("pot");
+        }
+
+        static bool DeepLaneOverlap(Collider col, Vector3 door, Quaternion rotation,
+            float halfWidth, float start, float end, float minimum)
+        {
+            var b = col.bounds;
+            float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+            float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
+            foreach (float x in new[] { b.min.x, b.max.x })
+                foreach (float z in new[] { b.min.z, b.max.z })
+                {
+                    var p = Quaternion.Inverse(rotation) * (new Vector3(x, 0, z) - door);
+                    minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                    minZ = Mathf.Min(minZ, p.z); maxZ = Mathf.Max(maxZ, p.z);
+                }
+            return Mathf.Min(maxX, halfWidth) - Mathf.Max(minX, -halfWidth) >= minimum &&
+                Mathf.Min(maxZ, end) - Mathf.Max(minZ, start) >= minimum;
+        }
+
+        sealed class EntranceLane
+        {
+            public SidHousePlot plot;
+            public Transform house;
+            public Vector3 door, center;
+            public Quaternion rotation;
+            public float halfWidth, start, end, minimum;
+        }
+
+        static List<EntranceLane> EntranceLanes(SidHousing housing)
+        {
+            var lanes = new List<EntranceLane>();
+            void Add(SidHousePlot plot, Transform house, Vector3 door, Quaternion rotation,
+                     float halfWidth, float start, float end)
+            {
+                var center = door + rotation * new Vector3(0, 0, (start + end) / 2);
+                center.y = plot.groundY + .95f;
+                lanes.Add(new EntranceLane { plot = plot, house = house, door = door, center = center,
+                    rotation = rotation, halfWidth = halfWidth, start = start, end = end,
+                    minimum = halfWidth > 1f ? .2f : .05f });
+            }
+            foreach (var plot in housing.plots)
+                foreach (var type in housing.types.Where(t => plot.types.Contains(t.id)))
+                {
+                    var origin = plot.HousePosition(type, plot.groundY);
+                    var door = origin + plot.Rotation * new Vector3(type.doorLocal.x, 0, type.doorLocal.y);
+                    Add(plot, plot.existingHouse ? plot.existingHouse.transform : null, door, plot.Rotation,
+                        .65f, .1f, Mathf.Min(plot.size.y / 2 - plot.FrontZ(type) + .1f, 7.5f));
+                    Add(plot, plot.existingHouse ? plot.existingHouse.transform : null, door, plot.Rotation,
+                        1.15f, -.2f, Mathf.Min(type.stepsFront + 1.1f, 4.2f));
+                }
+            var covered = new HashSet<GameObject>(housing.plots.Where(p => p.existingHouse).Select(p => p.existingHouse));
+            var authored = housing.plots.Where(p => p.existingHouse).Select(p => p.existingHouse.transform)
+                .Concat(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings") &&
+                        (t.name.StartsWith("cozy_house_") || t.name.StartsWith("cozy_cottage_")) && !covered.Contains(t.gameObject)))
+                .Concat(Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                    .Where(t => t.name == "Hazel's seaside cottage"));
+            foreach (var house in authored.Distinct())
+            {
+                var pseudo = new SidHousePlot { id = "authored " + house.name,
+                    center = new Vector2(house.position.x, house.position.z), yaw = house.eulerAngles.y,
+                    size = new Vector2(13, 15), groundY = house.position.y, existingHouse = house.gameObject };
+                Add(pseudo, house, house.position, house.rotation, .65f, 0, 7.5f);
+                Add(pseudo, house, house.position, house.rotation, 1.15f, 0, 4.2f);
+            }
+            return lanes;
+        }
+
+        static Dictionary<GameObject, (SidHousePlot plot, Vector3 door)> EntranceProps(
+            SidHousing housing, List<EntranceLane> lanes = null)
+        {
+            if (lanes == null) lanes = EntranceLanes(housing);
+            var result = new Dictionary<GameObject, (SidHousePlot, Vector3)>();
+            var hiddenWhileBuilt = new HashSet<GameObject>(housing.plots.SelectMany(p => p.buildOnlyYard).Where(go => go));
+            foreach (var lane in lanes)
+                foreach (var col in Physics.OverlapBox(lane.center,
+                             new Vector3(lane.halfWidth, .83f, (lane.end - lane.start) / 2),
+                             lane.rotation, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    if (!DeepLaneOverlap(col, lane.door, lane.rotation, lane.halfWidth,
+                            lane.start, lane.end, lane.minimum)) continue;
+                    var root = PrefabUtility.GetOutermostPrefabInstanceRoot(col.gameObject) ?? col.gameObject;
+                    if (!MovableEntranceProp(root.name) || hiddenWhileBuilt.Contains(root) || result.ContainsKey(root) ||
+                        lane.house && root.transform.IsChildOf(lane.house)) continue;
+                    result[root] = (lane.plot, lane.door);
+                }
+            return result;
+        }
+
+        static bool RelocationClear(GameObject prop, List<EntranceLane> lanes)
+        {
+            var b = RenderBounds(prop.transform);
+            if (b.size == Vector3.zero) return false;
+            foreach (float x in new[] { b.min.x + .1f, b.max.x - .1f })
+                foreach (float z in new[] { b.min.z + .1f, b.max.z - .1f })
+                    if (SidneySurface.ClassAt(new Vector3(x, 0, z)) != SidneySurface.None) return false;
+            foreach (var hit in Physics.OverlapBox(b.center, b.extents + new Vector3(.04f, 0, .04f),
+                         Quaternion.identity, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (hit.transform.IsChildOf(prop.transform) || hit.name.StartsWith("Ground_", StringComparison.Ordinal) ||
+                    hit.name.StartsWith("Terrain", StringComparison.Ordinal)) continue;
+                if (hit.bounds.max.y < b.min.y + .12f) continue;
+                return false;
+            }
+            foreach (var lane in lanes)
+            {
+                if ((new Vector2(lane.door.x - b.center.x, lane.door.z - b.center.z)).sqrMagnitude > 20 * 20) continue;
+                foreach (var col in prop.GetComponentsInChildren<Collider>(true))
+                    if (col.enabled && DeepLaneOverlap(col, lane.door, lane.rotation, lane.halfWidth,
+                            lane.start, lane.end, lane.minimum)) return false;
+            }
+            return true;
+        }
+
+        static int ClearEntranceProps(SidHousing housing)
+        {
+            if (!SidneySurface.Load()) throw new InvalidOperationException("Surface plan missing for entrance prop relocation");
+            int moved = 0, removed = 0;
+            var lanes = EntranceLanes(housing);
+            foreach (var item in EntranceProps(housing, lanes).ToList())
+            {
+                var prop = item.Key;
+                if (!prop) continue;
+                var plot = item.Value.plot;
+                var original = prop.transform.position;
+                float side = Vector3.Dot(original - item.Value.door, plot.Right) < 0 ? -1 : 1;
+                bool found = false;
+                foreach (var offset in new[] { plot.Right * side * .45f, plot.Right * side * .8f,
+                             plot.Right * side * 1.2f, plot.Right * side * 1.6f,
+                             -plot.Forward * .9f, -plot.Forward * 1.5f,
+                             plot.Right * side * .8f - plot.Forward * .9f,
+                             plot.Right * side * 1.2f - plot.Forward * 1.5f })
+                {
+                    prop.transform.position = original + offset;
+                    Physics.SyncTransforms();
+                    if (!RelocationClear(prop, lanes)) continue;
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(prop.transform);
+                    moved++; found = true;
+                    Debug.Log("SIDNEY_ACCESS_PROP moved " + prop.name + " " + N(original.x) + "," + N(original.z) +
+                        " -> " + N(prop.transform.position.x) + "," + N(prop.transform.position.z));
+                    break;
+                }
+                if (found) continue;
+                prop.transform.position = original;
+                Physics.SyncTransforms();
+                Debug.Log("SIDNEY_ACCESS_PROP removed " + prop.name + " " + N(original.x) + "," + N(original.z));
+                foreach (var p in housing.plots) p.existingYard.Remove(prop);
+                Object.DestroyImmediate(prop);
+                removed++;
+            }
+            int stale = housing.plots.Sum(p => p.existingYard.RemoveAll(go => !go));
+            if (stale > 0) EditorUtility.SetDirty(housing);
+            Debug.Log("SIDNEY_ACCESS_PROPS moved=" + moved + " removed=" + removed + " stale_refs=" + stale);
+            return moved + removed + stale;
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey physical entrance obstructions")]
+        public static void SurveyEntranceObstructions()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Physics.SyncTransforms();
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            if (!housing || housing.plots.Count != 142) throw new InvalidOperationException("Housing plots missing");
+            var rows = new List<string> { "plot,prop,path,x,z,doorX,doorZ,localX,localZ" };
+            foreach (var item in EntranceProps(housing))
+            {
+                var b = RenderBounds(item.Key.transform);
+                var plot = item.Value.plot; var door = item.Value.door;
+                var l = Quaternion.Inverse(plot.Rotation) * (b.center - door);
+                rows.Add(string.Join(",", plot.id, item.Key.name, PathOf(item.Key.transform),
+                    N(b.center.x), N(b.center.z), N(door.x), N(door.z), N(l.x), N(l.z)));
+            }
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllLines(ReportDir + "/residential-entrance-obstructions.csv", rows);
+            Debug.Log("SIDNEY_ENTRANCE_OBSTRUCTIONS " + (rows.Count - 1));
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Verify residential access")]
+        public static void Verify()
+        {
+            Survey();
+            int fenceHits = File.ReadAllLines(ReportDir + "/residential-access-fence-hits.csv").Length - 1;
+            SurveyEntranceObstructions();
+            int propHits = File.ReadAllLines(ReportDir + "/residential-entrance-obstructions.csv").Length - 1;
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            int missingPlots = housing.plots.Count(p => p.types.Count == 0 || !p.frame || !p.arrive);
+            int mismatchedColliders = 0, dividerFaces = 0;
+            var meshFilters = Object.FindObjectsByType<MeshFilter>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            foreach (var mf in meshFilters.Where(m => m.name.Contains("WhiteBoundaries")))
+                foreach (var mc in mf.GetComponents<MeshCollider>())
+                    if (mc.sharedMesh != mf.sharedMesh) mismatchedColliders++;
+            foreach (var seed in FormerDividerSeeds(housing))
+            {
+                var mf = meshFilters.Single(m => m.name == seed.mesh);
+                var vs = mf.sharedMesh.vertices;
+                for (int sub = 0; sub < mf.sharedMesh.subMeshCount; sub++)
+                {
+                    var tri = mf.sharedMesh.GetTriangles(sub);
+                    for (int i = 0; i < tri.Length; i += 3)
+                    {
+                        var p = new[] { mf.transform.TransformPoint(vs[tri[i]]),
+                            mf.transform.TransformPoint(vs[tri[i + 1]]), mf.transform.TransformPoint(vs[tri[i + 2]]) };
+                        if (p.Any(v => Mathf.Abs((seed.alongX ? v.z : v.x) - seed.line) > seed.width)) continue;
+                        float a0 = p.Min(v => seed.alongX ? v.x : v.z), a1 = p.Max(v => seed.alongX ? v.x : v.z);
+                        if (a1 - a0 > .25f && a1 > seed.min + .25f && a0 < seed.max - .25f) dividerFaces++;
+                    }
+                }
+            }
+            string result = "plots=" + housing.plots.Count + " missing=" + missingPlots + Environment.NewLine +
+                "authored houses=" + (File.ReadAllLines(ReportDir + "/residential-access-houses.csv").Length - 1) + Environment.NewLine +
+                "fence footprint/entry hits=" + fenceHits + Environment.NewLine +
+                "entrance prop collider hits=" + propHits + Environment.NewLine +
+                "former divider faces=" + dividerFaces + Environment.NewLine +
+                "fence collider mismatches=" + mismatchedColliders + Environment.NewLine;
+            File.WriteAllText(ReportDir + "/residential-access-validation.txt", result);
+            Debug.Log("SIDNEY_ACCESS_VERIFY " + result.Replace(Environment.NewLine, " "));
+            if (housing.plots.Count != 142 || missingPlots > 0 || fenceHits > 0 || propHits > 0 ||
+                dividerFaces > 0 || mismatchedColliders > 0)
+                throw new InvalidOperationException("Residential access validation failed; see " + ReportDir + "/residential-access-validation.txt");
+        }
+    }
+}

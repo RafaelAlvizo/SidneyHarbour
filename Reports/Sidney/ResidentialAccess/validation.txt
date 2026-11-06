@@ -1,0 +1,13 @@
+Residential access correction — 2026-11-06
+
+Final scene: 142 selectable plots, 148 authored residential houses inspected.
+Fence hits under house footprints or in entrance lanes: 0.
+Faces remaining in the four formerly clipped divider corridors: 0.
+White fence renderer/collider mesh mismatches: 0.
+Decorative collider incursions into house entrances and stair approaches: 0.
+Flowerbeds relocated to nearby clear lawn: 19; removed after no clear nearby position was found: 4.
+Physical plot validator: 142 plots, 124 online eligible, 3 build-only tables, 0 issues.
+Windows player build: PASS.
+Solo Update 2.0 acceptance tour: PASS, 0 failures, 0 errors.
+Multiplayer homes scenario: PASS for host and visitor.
+General SidneyValidate: 2 existing 0.51 m commercial building overlaps at the cafe; no new mesh, script, material, or collider errors.

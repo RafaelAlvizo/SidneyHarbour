@@ -144,6 +144,8 @@ namespace SidneyHarbor.EditorTools
             housing.highlight = highlight; housing.toy = toy;
             housing.mailboxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "mailbox_post.fbx");
             EditorUtility.SetDirty(housing);
+            int accessEdits = SidneyResidentialAccessFix.ApplyOpenScene();
+            Report.Add("residential access: " + accessEdits + " fence and entrance prop edits");
             Report.Add("installed " + plots.Count + " plots (" + string.Join(", ", plots.Select(p => p.id)) + "), " + types.Count + " house types, " + starter.Count + " starter pieces");
             Report.Add("ordinary homes with constrained footprints: " + backdrops.Count + "; hidden until confirmation, then restored in their authored positions; named residences remain available");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
@@ -457,7 +459,7 @@ namespace SidneyHarbor.EditorTools
                 if (matches.Length != 1) throw new InvalidOperationException("Approved divider mesh is not unique: " + sourceName);
                 var mf = matches[0]; var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
                 if (!src || !src.isReadable || !mr) throw new InvalidOperationException("Approved divider mesh is unreadable: " + sourceName);
-                if (src.name.Contains("_boundary_corrected")) continue;
+                if (src.name.Contains("_boundary_corrected") || src.name.Contains("_access_corrected")) continue;
                 var current = src;
                 foreach (var entry in group)
                 {
@@ -857,7 +859,7 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>An upright box in a plot's frame (x right, z towards the street, y absolute) and the exact clipping
         /// of meshes against it (keep what lies outside).</summary>
-        sealed class GateBox
+        internal sealed class GateBox
         {
             public Vector3 origin, min, max; public Quaternion rot;
             Vector3 Local(Vector3 w) { var l = Quaternion.Inverse(rot) * (w - origin); l.y = w.y; return l; }
