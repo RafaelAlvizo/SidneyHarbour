@@ -80,9 +80,21 @@ namespace SidneyHarbor.Game
                     // The room template can be the local owner's live room. Its furniture is not part of the template.
                     foreach (var f in room.GetComponentsInChildren<SidFurniture>(true))
                     { f.gameObject.SetActive(false); Object.Destroy(f.gameObject); }
-                    var frame = room.transform.Find(Path(p.room.transform, p.frame));
-                    var arrive = room.transform.Find(Path(p.room.transform, p.arrive));
-                    v.exit = room.transform.Find(Path(p.room.transform, p.exitDoor.transform)).GetComponent<SidInteractable>();
+                    // the interior plan of their kind of house (House 1 or a kit cottage), whichever this lot shows here
+                    var type = housing.Type(data.house.type);
+                    var plan = p.InteriorFor(type != null ? type.interior : null);
+                    Transform pFrame = plan != null ? plan.frame : p.frame, pArrive = plan != null ? plan.arrive : p.arrive;
+                    var pExit = plan != null && plan.exitDoor ? plan.exitDoor : p.exitDoor;
+                    if (p.interiors != null)
+                        foreach (var i in p.interiors)
+                        {
+                            if (i == null || !i.frame) continue;
+                            var copyFrame = room.transform.Find(Path(p.room.transform, i.frame));
+                            if (copyFrame) copyFrame.gameObject.SetActive(i.frame == pFrame);
+                        }
+                    var frame = room.transform.Find(Path(p.room.transform, pFrame));
+                    var arrive = room.transform.Find(Path(p.room.transform, pArrive));
+                    v.exit = room.transform.Find(Path(p.room.transform, pExit.transform)).GetComponent<SidInteractable>();
                     var furniture = new GameObject("Guest furniture").transform; furniture.SetParent(frame, false);
                     var outside = new GameObject("Outside " + data.name).transform;
                     outside.SetPositionAndRotation(p.World(0, p.size.y / 2 + .3f), p.Rotation);

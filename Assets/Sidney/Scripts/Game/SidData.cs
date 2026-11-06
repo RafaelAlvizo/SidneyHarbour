@@ -27,6 +27,7 @@ namespace SidneyHarbor.Game
         public int claimedDay;
         public bool seeded;                 // starter furniture already copied into items
         public int interior;                // SidHouseInterior.Version the items were placed in (0 = the first 9.6 × 8.4 m template)
+        public string layout = "";          // the interior plan the items are arranged for (SidPlotInterior.kind; "" = the cottage plan)
         public List<SidPlaced> items = new List<SidPlaced>();
         public Color wallTint = Color.white, floorTint = Color.white;
         public SidHousePolicy security = new SidHousePolicy();

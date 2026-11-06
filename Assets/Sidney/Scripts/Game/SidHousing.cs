@@ -100,7 +100,11 @@ namespace SidneyHarbor.Game
             I = this;
             foreach (var p in plots) if (p != null && !string.IsNullOrEmpty(p.id)) plotLookup[p.id] = p;
             runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
-            foreach (var p in plots) if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
+            foreach (var p in plots)
+            {
+                if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
+                if (p.interiors != null) foreach (var i in p.interiors) if (i != null && i.exitDoor) i.exitDoor.target = null;
+            }
         }
         void OnEnable()
         {
@@ -645,6 +649,9 @@ namespace SidneyHarbor.Game
             var plot = Plot(save.plotId); var type = Type(save.type);
             if (plot == null || type == null || !type.prefab || !plot.frame || !plot.arrive) return null;
             if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
+            // the lot's interior plan for this kind of house (House 1 has its own rooms; the kit cottages share one)
+            plot.UseInterior(type.interior);
+            if (!plot.frame || !plot.arrive) return null;
             SetBuildOnlyYard(plot, true);
             var h = new House { save = save, plot = plot, type = type, rising = rise, resident = resident };
             var pos = plot.HousePosition(type, BaseHeight(plot, type));
@@ -707,8 +714,12 @@ namespace SidneyHarbor.Game
             var st = h.root.AddComponent<SidStore>();
             st.id = "house"; st.label = "Your house"; st.kind = SidStore.Kind.Home; st.outside = h.outside; st.room = plot.room;
             h.store = st;
-            // the home inside: starter furniture once, then whatever you've made of it
+            // the home inside: starter furniture once, then whatever you've made of it (rearranged once if it was laid
+            // out in another kind of house's rooms: moving between a cottage and House 1)
+            string kind = plot.InteriorKind;
             if (!save.seeded) Seed(save, plot);
+            else if (SidPlotInterior.Kind(save.layout) != kind) Refit(save, plot, kind);
+            save.layout = kind == SidPlotInterior.Cottage ? "" : kind;
             foreach (var it in save.items) if (it != null && it.local) SyncWorld(it, plot.frame);
             h.furniture = new GameObject("Furniture").transform;
             h.furniture.SetParent(plot.frame, false);
@@ -771,9 +782,10 @@ namespace SidneyHarbor.Game
         void Seed(SidHouse save, SidHousePlot plot)
         {
             save.items.Clear();
+            string kind = plot.InteriorKind;
             foreach (var p in starter)
             {
-                if (p == null || SidCatalog.Get(p.item) == null) continue;
+                if (p == null || SidCatalog.Get(p.item) == null || SidPlotInterior.Kind(p.interior) != kind) continue;
                 var pl = new SidPlaced
                 {
                     uid = Guid.NewGuid().ToString("N"), item = p.item, local = true, lx = p.x, ly = p.y, lz = p.z, lyaw = p.yaw,
@@ -783,6 +795,86 @@ namespace SidneyHarbor.Game
                 save.items.Add(pl);
             }
             save.seeded = true; save.interior = SidHouseInterior.Version;
+        }
+        /// <summary>Furniture arranged in another kind of house's rooms (moving between a kit cottage and House 1, whose
+        /// walls and doors are elsewhere): a piece that would now stand in a wall, a doorway or outside the rooms goes
+        /// back to the bag, except the home's essentials (bed, stove, sink, fridge, sewing table), which move to where
+        /// this house's starter set keeps them.  Whatever stood on a piece that went goes with it.</summary>
+        void Refit(SidHouse save, SidHousePlot plot, string kind)
+        {
+            var layout = plot.frame ? plot.frame.GetComponent<SidInteriorLayout>() : null;
+            if (!layout || save.items == null) return;
+            var spots = starter.Where(p => p != null && SidPlotInterior.Kind(p.interior) == kind).ToList();
+            var placedFloor = new List<SidPlaced>();
+            int bagged = 0, moved = 0;
+            // floor pieces, rugs and wall pieces first (they hold the rest)
+            for (int i = 0; i < save.items.Count; i++)
+            {
+                var p = save.items[i]; var it = p != null ? SidCatalog.Get(p.item) : null;
+                if (it == null || !p.local || p.mount == "surface") continue;
+                if (FitsLayout(layout, p, it)) { if (p.mount != "wall") placedFloor.Add(p); continue; }
+                var spot = string.IsNullOrEmpty(it.essential) ? null
+                    : spots.FirstOrDefault(s => s.item == p.item) ?? spots.FirstOrDefault(s => SidCatalog.Get(s.item)?.essential == it.essential);
+                if (spot != null && !save.items.Any(o => o != p && o != null && o.local && Mathf.Abs(o.lx - spot.x) < 0.05f && Mathf.Abs(o.lz - spot.z) < 0.05f))
+                {
+                    p.lx = spot.x; p.ly = spot.y; p.lz = spot.z; p.lyaw = spot.yaw; p.mount = string.IsNullOrEmpty(spot.mount) ? "floor" : spot.mount;
+                    placedFloor.Add(p); moved++; continue;
+                }
+                if (!string.IsNullOrEmpty(it.essential)) continue;          // never lose a home function
+                SidSave.State?.Add(p.item, 1); save.items.RemoveAt(i--); bagged++;
+            }
+            // pieces on table tops stay only while what they stand on stays
+            for (int i = 0; i < save.items.Count; i++)
+            {
+                var p = save.items[i];
+                if (p == null || !p.local || (p.mount != "surface" && !(p.mount == "any" && p.ly > 0.05f))) continue;
+                if (placedFloor.Any(host => StandsOn(host, p))) continue;
+                SidSave.State?.Add(p.item, 1); save.items.RemoveAt(i--); bagged++;
+            }
+            if (bagged + moved == 0) return;
+            string text = "Your new house has its rooms in other places: " + (bagged > 0 ? bagged + (bagged == 1 ? " piece of furniture went" : " pieces of furniture went") + " back to your bag" : "")
+                + (bagged > 0 && moved > 0 ? " and " : "") + (moved > 0 ? (moved == 1 ? "one essential moved" : moved + " essentials moved") + " to its new room" : "") + ".";
+            if (SidHUD.I && SidGame.I && SidGame.I.Started) SidHUD.I.Toast(text, SidUI.Sea, 8); else Note(text, SidUI.Sea);
+        }
+        /// <summary>A floor, rug or wall piece's place in an interior plan: inside the rooms, through no wall, clear of the
+        /// doorways (rugs may lie in a doorway); a wall piece hangs on a wall face, beside its openings.</summary>
+        static bool FitsLayout(SidInteriorLayout layout, SidPlaced p, SidItem it)
+        {
+            var c = new Vector2(p.lx, p.lz);
+            if (p.mount == "wall")
+            {
+                foreach (var w in layout.walls)
+                {
+                    float len = w.Length; if (len < 0.01f) continue;
+                    var u = (w.b - w.a) / len; float along = Vector2.Dot(c - w.a, u), off = Vector2.Dot(c - w.a, w.inward);
+                    if (along < 0.2f || along > len - 0.2f || off < -0.05f || off > 0.25f) continue;
+                    bool inOpening = w.openings != null && w.openings.Any(o => along > o.from - 0.3f && along < o.to + 0.3f && p.ly + 0.3f > o.bottom && p.ly - 0.3f < o.top);
+                    if (!inOpening) return true;
+                }
+                return false;
+            }
+            if (!layout.InsideRooms(c, -0.02f)) return false;
+            // the footprint (the model's box turned by its yaw), as corners in the frame
+            var b = it.box; var q = Quaternion.Euler(0, p.lyaw, 0);
+            var corners = new List<Vector2>();
+            foreach (var x in new[] { b.min.x, b.max.x }) foreach (var z in new[] { b.min.z, b.max.z }) { var w3 = q * new Vector3(x, 0, z); corners.Add(c + new Vector2(w3.x, w3.z)); }
+            var rect = Rect.MinMaxRect(corners.Min(v => v.x), corners.Min(v => v.y), corners.Max(v => v.x), corners.Max(v => v.y));
+            foreach (var w in layout.walls)
+            {
+                float len = w.Length; if (len < 0.01f) continue;
+                var u = (w.b - w.a) / len;
+                float d0 = float.MaxValue, d1 = float.MinValue, s0 = float.MaxValue, s1 = float.MinValue;
+                foreach (var v in corners) { float d = Vector2.Dot(v - w.a, w.inward), s = Vector2.Dot(v - w.a, u); d0 = Mathf.Min(d0, d); d1 = Mathf.Max(d1, d); s0 = Mathf.Min(s0, s); s1 = Mathf.Max(s1, s); }
+                if (d0 < -0.03f && d1 > 0.03f && s1 > 0.03f && s0 < len - 0.03f) return false;      // straddles this wall face
+            }
+            return p.mount == "rug" || !layout.InKeepClear(rect);
+        }
+        static bool StandsOn(SidPlaced host, SidPlaced p)
+        {
+            var it = SidCatalog.Get(host.item);
+            if (it == null || !it.IsHost) return false;
+            var l = Quaternion.Euler(0, -host.lyaw, 0) * new Vector3(p.lx - host.lx, 0, p.lz - host.lz);
+            return l.x >= it.box.min.x && l.x <= it.box.max.x && l.z >= it.box.min.z && l.z <= it.box.max.z;
         }
         /// <summary>Keep the world copy of a piece's pose (version-2 readers) in step with the interior frame.</summary>
         static void SyncWorld(SidPlaced pl, Transform frame)

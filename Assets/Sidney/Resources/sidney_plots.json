@@ -80,7 +80,13 @@
       "desc": "Blush-pink walls with a cosy side wing", "dims": "9 × 8 m",
       "doorLocal": [-0.585, 0.08], "footprint": [10.19, 11.82],
       "porch": { "deck": [-2.0, 0.64, 0.03, 1.92, 0.5], "steps": [[-1.54, 0.18, 1.97, 2.24, 0.375], [-1.54, 0.18, 2.30, 2.57, 0.25], [-1.54, 0.18, 2.62, 2.88, 0.125]] },
-      "body": [-4.5, 4.5, -8.0, 0.0, 4.1], "bounds": [-5.07, 5.12, -8.9, 2.92, 9.34] }
+      "body": [-4.5, 4.5, -8.0, 0.0, 4.1], "bounds": [-5.07, 5.12, -8.9, 2.92, 9.34] },
+    { "id": "house1", "label": "Bluebell Cottage", "prefab": "cozy_house_12", "interior": "house1", "price": 480, "swatch": "#EEF1F6",
+      "desc": "The Design Team's House 1: white clapboard, blue shutters and a blue hipped roof", "dims": "9 × 8 m",
+      "doorLocal": [0.0, 0.07], "footprint": [10.23, 11.77],
+      "porch": { "deck": [-1.4, 1.4, 0.0, 1.95, 0.5], "steps": [[-0.9, 0.9, 1.94, 2.28, 0.375], [-0.9, 0.9, 2.26, 2.6, 0.25], [-0.9, 0.9, 2.58, 2.92, 0.125]] },
+      "body": [-4.7, 4.7, -7.6, 0.0, 3.4], "bounds": [-5.12, 5.12, -8.85, 2.92, 6.77],
+      "extra": [[-3.2, 4.3, -8.55, -7.6, 0.4], [-2.48, -0.88, -8.85, -8.55, 0.2]] }
   ],
   "starter": [
     { "item": "furn_fridge", "x": -5.01, "z": 4.43, "yaw": 180 },
@@ -110,5 +116,35 @@
     { "item": "furn_dresser", "x": 1.72, "z": 1.55, "yaw": 90 },
     { "item": "furn_rug_rect", "x": 3.85, "z": 2.9, "yaw": 0, "mount": "rug" },
     { "item": "furn_wall_art_2", "x": 5.4, "z": 1.4, "yaw": -90, "mount": "wall" }
+  ],
+  "interiors": [
+    { "id": "house1", "_comment": "House 1's own rooms (SidneyHousing.HouseOne): its starter furniture, in the interior frame (x right walking in, z to the back)",
+      "starter": [
+        { "item": "furn_fridge", "x": -2.1, "z": 4.42, "yaw": 180 },
+        { "item": "furn_stove", "x": -4.95, "z": 4.45, "yaw": 180 },
+        { "item": "furn_kitchen_counter", "x": -5.08, "z": 2.6, "yaw": 90 },
+        { "item": "furn_dining_table", "x": -3.3, "z": 2.75, "yaw": 0 },
+        { "item": "furn_chair", "x": -4.3, "z": 2.75, "yaw": 90 },
+        { "item": "furn_chair_sage", "x": -2.3, "z": 2.75, "yaw": -90 },
+        { "item": "furn_plant_small", "x": -1.95, "z": 3.5, "yaw": 0 },
+        { "item": "furn_bed_double", "x": 4.3, "z": 2.9, "yaw": -90 },
+        { "item": "furn_nightstand", "x": 5.1, "z": 1.7, "yaw": -90 },
+        { "item": "furn_nightstand", "x": 5.1, "z": 4.1, "yaw": -90 },
+        { "item": "furn_dresser", "x": 2, "z": 1.27, "yaw": 0 },
+        { "item": "furn_rug_rect", "x": 3, "z": 2.9, "yaw": 0, "mount": "rug" },
+        { "item": "furn_plant_small", "x": 0.6, "z": 4.45, "yaw": 0 },
+        { "item": "furn_wall_art_2", "x": -1.54, "z": 2.9, "yaw": 90, "mount": "wall" },
+        { "item": "furn_rug_round", "x": 3.6, "z": -2, "yaw": 0, "mount": "rug" },
+        { "item": "furn_sofa", "x": 2.4, "z": -2, "yaw": 90 },
+        { "item": "furn_coffee_table", "x": 3.65, "z": -2, "yaw": 90 },
+        { "item": "furn_armchair", "x": 3.9, "z": -0.15, "yaw": 220 },
+        { "item": "furn_floor_lamp", "x": 5.05, "z": -0.35, "yaw": 0 },
+        { "item": "furn_bookshelf", "x": -1.75, "z": -4.6, "yaw": 0 },
+        { "item": "furn_sewing_table", "x": -5.08, "z": -2, "yaw": 90 },
+        { "item": "furn_chair", "x": -4.45, "z": -2, "yaw": -90 },
+        { "item": "furn_plant_tall", "x": -4.75, "z": 0.15, "yaw": 0 },
+        { "item": "furn_wall_art", "x": -5.4, "z": -3.7, "yaw": 90, "mount": "wall" },
+        { "item": "furn_wall_quilt", "x": 2.6, "z": 0.84, "yaw": 180, "mount": "wall" }
+      ] }
   ]
 }

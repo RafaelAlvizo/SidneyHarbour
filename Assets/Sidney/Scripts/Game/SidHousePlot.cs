@@ -20,6 +20,10 @@ namespace SidneyHarbor.Game
         public SidRoom room;
         public Transform frame, arrive;
         public SidInteractable exitDoor;             // its target (the path outside) is set when the house exists
+        // Every interior plan built under this lot's room, one per kind of house (SidHouseType.interior): "cottage" is
+        // the shared plan of the kit cottages, "house1" the Design Team's House 1.  frame/arrive/exitDoor above point at
+        // the one in use (UseInterior); the others stay switched off.  Empty on data from before per-type interiors.
+        public List<SidPlotInterior> interiors = new List<SidPlotInterior>();
         // Retained architecture is hidden only while a new adventure chooses its home.
         public GameObject existingHouse;
         public List<GameObject> existingYard = new List<GameObject>();
@@ -67,6 +71,42 @@ namespace SidneyHarbor.Game
         /// <summary>World position of a house model's origin (centre of its front wall at ground level); the
         /// walls are centred across the lot.  Rotation is <see cref="Rotation"/>.</summary>
         public Vector3 HousePosition(SidHouseType t, float y) => World(-t.BodyCentreX, FrontZ(t), y);
+
+        /// <summary>The interior plan of this kind under the lot ("" or null = the shared cottage plan), or null.</summary>
+        public SidPlotInterior InteriorFor(string kind)
+        {
+            kind = SidPlotInterior.Kind(kind);
+            if (interiors != null) foreach (var i in interiors) if (i != null && i.frame && SidPlotInterior.Kind(i.kind) == kind) return i;
+            return null;
+        }
+        /// <summary>Make the interior of this kind the lot's interior (frame, arrival spot and way out), and switch the
+        /// other plans off.  A kind the lot doesn't have falls back to the first plan.  Lots installed before per-type
+        /// interiors have one plan and nothing changes.</summary>
+        public void UseInterior(string kind)
+        {
+            if (interiors == null || interiors.Count == 0) return;
+            var want = InteriorFor(kind) ?? interiors.Find(i => i != null && i.frame);
+            if (want == null) return;
+            foreach (var i in interiors) if (i != null && i.frame && i.frame.gameObject.activeSelf != (i == want)) i.frame.gameObject.SetActive(i == want);
+            frame = want.frame; arrive = want.arrive; exitDoor = want.exitDoor;
+        }
+        /// <summary>The kind of interior in use (frame is one of the plans).</summary>
+        public string InteriorKind
+        {
+            get { if (interiors != null) foreach (var i in interiors) if (i != null && i.frame && i.frame == frame) return SidPlotInterior.Kind(i.kind); return SidPlotInterior.Cottage; }
+        }
+    }
+
+    /// <summary>One interior plan under a lot's room (SidneyHousing builds one per kind of house).</summary>
+    [Serializable]
+    public class SidPlotInterior
+    {
+        public const string Cottage = "cottage";
+        public string kind = Cottage;
+        public Transform frame, arrive;
+        public SidInteractable exitDoor;
+        /// <summary>The canonical name of an interior kind (empty = the shared cottage plan).</summary>
+        public static string Kind(string kind) => string.IsNullOrEmpty(kind) ? Cottage : kind;
     }
 
     /// <summary>A house you can build: one of the kit cottages, measured from its mesh by the installer.
@@ -88,6 +128,7 @@ namespace SidneyHarbor.Game
         public List<Bounds> colliders = new List<Bounds>();   // walls, porch deck, steps and posts (simple boxes)
         public Bounds obstacle;                      // carved out of the town navmesh
         public bool measured;                        // read from the mesh (false: the json's offline numbers)
+        public string interior = SidPlotInterior.Cottage;   // which interior plan of the lot this house has (SidHousePlot.interiors)
 
         public float PorchDepth => boundsMax.z;
         public float BackDepth => -boundsMin.z;
@@ -102,6 +143,7 @@ namespace SidneyHarbor.Game
     {
         public string item, mount = "floor";
         public float x, y, z, yaw;
+        public string interior = "";                 // the interior plan it belongs to ("" = the shared cottage plan)
     }
 
     /// <summary>Generations of the house interior template.  Version 1 widened it by <see cref="Grow"/> on every

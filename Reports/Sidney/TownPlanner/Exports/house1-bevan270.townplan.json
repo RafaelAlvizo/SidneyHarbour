@@ -1,0 +1,360 @@
+{
+    "schema": "sidney-town-proposal",
+    "schemaVersion": 1,
+    "name": "town-plan",
+    "notes": "",
+    "tool": "Sidney Harbour Town Planner (dev.cmd)",
+    "createdUtc": "2026-11-06T16:13:59.0271733Z",
+    "savedUtc": "2026-11-06T16:18:35.0659039Z",
+    "baseline": {
+        "mapId": "sidney-harbour",
+        "scene": "Assets/Sidney/Scenes/Sidney.unity",
+        "townState": "settled:P1",
+        "townPhase": "none: the project has no town phase or development-stage system",
+        "dataHash": "ed1b35f60d527f5c",
+        "sceneHash": "b1580c8455c8a12a",
+        "objectCount": 3155,
+        "dataFiles": [
+            {
+                "file": "Assets/Sidney/Resources/sidney_layout.json",
+                "hash": "31fc41d156d6f7c9",
+                "bytes": 260689
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_cozy.json",
+                "hash": "4b94c1c806676f0c",
+                "bytes": 69486
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_plots.json",
+                "hash": "dbaaf69a12b894ca",
+                "bytes": 6021
+            },
+            {
+                "file": "Assets/Sidney/Resources/sidney_buildings_meta.json",
+                "hash": "7274666ce6b6bc24",
+                "bytes": 12517
+            }
+        ],
+        "unityVersion": "6000.6.4f1",
+        "gameVersion": "0.3.0",
+        "capturedUtc": "2026-11-06T16:18:35.0659039Z"
+    },
+    "conventions": {
+        "units": "metres",
+        "axes": "Unity world space: +x east (right on the town map), +y up, +z north (up on the map); left-handed",
+        "position": "world position of the object's pivot (kit buildings: centre of the front wall at ground level; props: their base)",
+        "yaw": "degrees about +y, clockwise seen from above; 0 faces +z, 90 faces +x, normalised to [0, 360)",
+        "height": "y is reported for context; the planner only moves objects horizontally",
+        "caveat": "shop POIs in sidney_layout.json use the opposite yaw convention (TOWN_RULES §7); kit buildings face +z out of the front door"
+    },
+    "summary": {
+        "moved": 0,
+        "rotated": 0,
+        "removed": 4,
+        "groupsChanged": 1,
+        "reservedAreas": 0,
+        "unresolved": 0,
+        "protectedTouched": 0,
+        "text": "Proposal: remove 4 objects (2 plants, 1 mailboxes, 1 buildings)."
+    },
+    "changes": [
+        {
+            "id": "layout.prop/flowerbed_long@-266.89,-94.47",
+            "name": "flowerbed_long",
+            "category": "Plants",
+            "prefab": "flowerbed_long",
+            "groupId": "plot/R_-27000_-9537",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[239]",
+            "sourceIndex": 239,
+            "matchDistance": 1.9359999895095825,
+            "original": {
+                "x": -265.0880126953125,
+                "y": 0.15000000596046448,
+                "z": -93.76100158691406,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -265.0880126953125,
+                "y": 0.15000000596046448,
+                "z": -93.76100158691406,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -266.8900146484375,
+                "y": 0.15000000596046448,
+                "z": -94.46800231933594,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "The scene object stands 1.94 m from its data position: a post-build pass moved it (TOWN_RULES §4).",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/flowerbed_long@-273.11,-92.07",
+            "name": "flowerbed_long",
+            "category": "Plants",
+            "prefab": "flowerbed_long",
+            "groupId": "plot/R_-27000_-9537",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[238]",
+            "sourceIndex": 238,
+            "matchDistance": 1.0950000286102295,
+            "original": {
+                "x": -274.2049865722656,
+                "y": 0.15000000596046448,
+                "z": -92.06800079345703,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -274.2049865722656,
+                "y": 0.15000000596046448,
+                "z": -92.06800079345703,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -273.1099853515625,
+                "y": 0.15000000596046448,
+                "z": -92.06800079345703,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "The scene object stands 1.10 m from its data position: a post-build pass moved it (TOWN_RULES §4).",
+            "note": ""
+        },
+        {
+            "id": "layout.prop/mailbox_post@-268.70,-88.10",
+            "name": "mailbox_post",
+            "category": "Mailboxes",
+            "prefab": "mailbox_post",
+            "groupId": "plot/R_-27000_-9537",
+            "sourceKind": "layout.prop",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json",
+            "sourceRef": "props[242]",
+            "sourceIndex": 242,
+            "matchDistance": 0.5,
+            "original": {
+                "x": -268.70001220703125,
+                "y": 0.18000000715255737,
+                "z": -87.5999984741211,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -268.70001220703125,
+                "y": 0.18000000715255737,
+                "z": -87.5999984741211,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -268.70001220703125,
+                "y": 0.15000000596046448,
+                "z": -88.0999984741211,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-270.00,-101.23",
+            "name": "cozy_house_2 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_house_2",
+            "groupId": "plot/R_-27000_-9537",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[65] (old building box centred at -270.00,-101.23)",
+            "sourceIndex": 65,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -270.0,
+                "y": 0.15000000596046448,
+                "z": -95.36799621582031,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -270.0,
+                "y": 0.15000000596046448,
+                "z": -95.36799621582031,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -270.0,
+                "y": 2.450000047683716,
+                "z": -95.36799621582031,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        }
+    ],
+    "groups": [
+        {
+            "id": "plot/R_-27000_-9537",
+            "kind": "housing plot",
+            "label": "Bevan Avenue · 270 (R_-27000_-9537)",
+            "rule": "SidHousePlot.existingHouse + existingYard (SidneyHousing.Install) + SidHousing.AuthoredMailbox",
+            "sourceKind": "housing.plot.derived",
+            "sourceFile": "derived from the house transform by SidneyHousing.ResidentialPlot",
+            "sourceRef": "plot R_-27000_-9537",
+            "anchorId": "storybook/collider@-270.00,-101.23",
+            "members": [
+                "storybook/collider@-270.00,-101.23",
+                "layout.prop/flowerbed_long@-266.89,-94.47",
+                "layout.prop/flowerbed_long@-273.11,-92.07",
+                "layout.prop/mailbox_post@-268.70,-88.10"
+            ],
+            "changedMembers": [
+                "storybook/collider@-270.00,-101.23",
+                "layout.prop/flowerbed_long@-266.89,-94.47",
+                "layout.prop/flowerbed_long@-273.11,-92.07",
+                "layout.prop/mailbox_post@-268.70,-88.10"
+            ],
+            "movedTogether": false,
+            "removedEntirely": true,
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "hasFrame": true,
+            "frameX": -270.0,
+            "frameZ": -97.947998046875,
+            "frameWidth": 11.399999618530273,
+            "frameDepth": 13.199999809265137,
+            "frameYaw": 0.0,
+            "proposedFrameX": -270.0,
+            "proposedFrameZ": -97.947998046875,
+            "proposedFrameYaw": 0.0,
+            "note": "R_ plot ids are made from the house position (x*100, z*100): moving the house renames the plot on the next install. Saved neighbours keyed by the old id must be migrated."
+        }
+    ],
+    "operations": [
+        {
+            "op": "remove",
+            "id": "layout.prop/flowerbed_long@-266.89,-94.47",
+            "groupId": "plot/R_-27000_-9537",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[239]",
+            "from": {
+                "x": -265.0880126953125,
+                "y": 0.15000000596046448,
+                "z": -93.76100158691406,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -265.0880126953125,
+                "y": 0.15000000596046448,
+                "z": -93.76100158691406,
+                "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "layout.prop/flowerbed_long@-273.11,-92.07",
+            "groupId": "plot/R_-27000_-9537",
+            "category": "Plants",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[238]",
+            "from": {
+                "x": -274.2049865722656,
+                "y": 0.15000000596046448,
+                "z": -92.06800079345703,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -274.2049865722656,
+                "y": 0.15000000596046448,
+                "z": -92.06800079345703,
+                "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "layout.prop/mailbox_post@-268.70,-88.10",
+            "groupId": "plot/R_-27000_-9537",
+            "category": "Mailboxes",
+            "sourceKind": "layout.prop",
+            "sourceRef": "props[242]",
+            "from": {
+                "x": -268.70001220703125,
+                "y": 0.18000000715255737,
+                "z": -87.5999984741211,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -268.70001220703125,
+                "y": 0.18000000715255737,
+                "z": -87.5999984741211,
+                "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-270.00,-101.23",
+            "groupId": "plot/R_-27000_-9537",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[65] (old building box centred at -270.00,-101.23)",
+            "from": {
+                "x": -270.0,
+                "y": 0.15000000596046448,
+                "z": -95.36799621582031,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -270.0,
+                "y": 0.15000000596046448,
+                "z": -95.36799621582031,
+                "yaw": 0.0
+            }
+        }
+    ],
+    "reservedAreas": [],
+    "unresolved": [],
+    "objectNotes": [],
+    "assetTweaks": [],
+    "limitations": [
+        "Old fences, low walls and trims baked into the merged ground meshes (Ground_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects. Old buildings baked into Buildings_* are selectable (old.building/...), cut out of the chunk mesh in memory by their collision box.",
+        "The planner moves objects horizontally only; terrain height, collisions, navmesh and NPC routes were not re-evaluated for the proposed layout.",
+        "Positions are the scene pivots. Where a post-build pass moved an object away from its data entry, matchDistance and sourcePose say by how much.",
+        "Storybook buildings are a rule applied to old merged buildings: moving or removing one also involves the old building's collider box and cut triangles. Ask the user before a structural change."
+    ],
+    "implementationGuide": "Docs/TOWN_PLANNER.md, section 'Implementing a proposal'",
+    "safety": "Planning data only. Contains no scripts or code. The planner never edits Assets/, the scene or saved games."
+}
