@@ -1,0 +1,38 @@
+Houses view self test 2026-11-06 13:10 (player)
+PASS housing is installed  (3 types, 142 plots)
+PASS the project's sidney_plots.json is found  (D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\sidney_plots.json)
+PASS F6 view opens
+PASS every house type is listed  (primrose 350 coins, sagebrook 450 coins, rosehip 520 coins)
+INFO screenshot 01-primrose-exterior.png
+PASS primrose: exterior on the stage
+INFO screenshot 02-primrose-interior.png
+PASS primrose: interior room is loaded and lit as an interior  (P1 room y -46.0)
+INFO screenshot 03-sagebrook-exterior.png
+PASS sagebrook: exterior on the stage
+INFO screenshot 04-sagebrook-interior.png
+PASS sagebrook: interior room is loaded and lit as an interior  (P1 room y -46.0)
+INFO screenshot 05-rosehip-exterior.png
+PASS rosehip: exterior on the stage
+INFO screenshot 06-rosehip-interior.png
+PASS rosehip: interior room is loaded and lit as an interior  (P1 room y -46.0)
+PASS going back outside unloads the room
+PASS a price can be set and the game uses it
+PASS a house can be made free
+PASS a free house is free as a first home
+PASS a price never goes below zero
+PASS export writes the houses-only file  (D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\TownPlanner\Houses\SelfTest\house-prices.test.json)
+PASS the export reads back with the same prices  (2172 chars)
+PASS the export holds only houses (no town or proposal data)
+PASS notes survive the export
+PASS reset all returns to the game data
+PASS an edited file loads by id  (Loaded 3 house(s) from Reports/Sidney/TownPlanner/Houses/SelfTest/house-prices.test.json: Primrose Cottage 350 coins -> 655 coins. Unknown ids ignored: no_such_house.)
+PASS unknown ids are reported, not applied
+PASS a chat answer pasted from the clipboard loads  (Loaded 3 house(s) from the clipboard: Primrose Cottage 350 coins -> 640 coins; Sagebrook Cottage 450 coins -> free (worth 450).)
+PASS rubbish is refused without changes
+PASS price / free are written into a copy of sidney_plots.json  (Wrote 3 house prices to Reports/Sidney/TownPlanner/Houses/SelfTest/sidney_plots.copy.json. Rebuild the game (dev build) so the build uses them.)
+PASS the copy holds the new values
+PASS nothing else in the copy changed
+PASS writing again back to the original values restores the copy
+PASS leaving puts the room and camera back
+PASS the real sidney_plots.json was not touched
+RESULT PASS (0 failed checks)

@@ -2,7 +2,7 @@
 
 Dev mode is the game itself (`Builds/Windows/SidneyHarbor.exe`) started with developer options. It loads the saved town with its own save folder, and lets you fly around, test population, and plan a restructuring of existing objects. Plans are saved and exported as data that an AI coding assistant can implement in the authoritative town definitions. No Unity editor window is involved.
 
-Dev mode is a proposal workspace. It never edits `Assets/`, `Sidney.unity`, the town data or a normal save. Moving or removing something only changes the proposal, which is drawn on top of the untouched town.
+Dev mode is a proposal workspace. It never edits `Assets/`, `Sidney.unity`, the town data or a normal save. The one exception is the Houses view's *Write to game data* button, which you press (twice) to put house prices into `sidney_plots.json`. Moving or removing something only changes the proposal, which is drawn on top of the untouched town.
 
 ## Launch
 
@@ -19,6 +19,8 @@ dev.cmd
 | `dev load <name>` | Same, then load `Reports/Sidney/TownPlanner/Proposals/<name>.townplan.json`. |
 | `dev build` | Rebuild the local game first, then start it. |
 | `dev test` | Run the automated planner check in the game, print the report and quit. |
+| `dev houses` | Start dev mode on the **Houses** view (F6): every house outside and inside, with its price. |
+| `dev houses test` | Run the automated Houses check in the game, print the report and quit. |
 | `dev help` | Show the options. |
 
 The first time (or whenever the local build is older than dev mode), `dev` rebuilds `Builds/Windows` once with the same hidden player build that `Global.cmd` (Manual, 4) uses. That takes several minutes and needs Unity to be closed. After that `dev` starts in seconds. If game scripts changed after the build, `dev` offers to rebuild (B) or plays the current build after a few seconds.
@@ -61,6 +63,7 @@ Press **F1** in the planner for the full controls.
 | **Performance** | F9 shows frame rate, the slowest frame, memory, how many townsfolk are awake, cars, resolution and quality. It works while playing as the character too. |
 | **Photo mode** | F5 (or *Photo* in the top bar). Fly as usual. The planner's overlays are hidden; the bottom bar sets the lens (also `-` / `=`), time, weather, people and traffic, a thirds grid and freeze. Space takes a photo at twice the screen resolution. Tab hides the bar, Esc or F5 leaves. |
 | **Asset showroom** | F4 (or *Showroom*). See below. |
+| **Houses & prices** | F6 (or *Houses*, or `dev houses`). See below. |
 
 ### Asset showroom (F4)
 
@@ -79,6 +82,23 @@ Click an asset to show it alone. Shift+click adds up to three side by side to co
 
 Town assets are drawn from the town's own meshes, so nothing is copied or moved. House presets, furniture and characters are instantiated from their prefabs with every script, collider and sound removed, so they cannot register as interactables or furniture.
 
+### Houses and prices (F6)
+
+Every house type players can build on a lot (Primrose, Sagebrook and Rosehip cottages today), each with two views:
+
+- **Exterior** (1, or *Outside* in the list): the house on the showroom's grey stage, front three-quarters on, with the 1.7 m figure for scale. Right-drag orbits, middle-drag pans, the wheel zooms, Space starts the turntable.
+- **Interior** (2, or *Inside*): the house's room below the town, seen from above with the decorate mode's dollhouse cut-away (ceiling and the walls in front taken away). It is dev mode's own home when the town is settled, so it has the starter furniture; in `dev new` it is the first lot's empty room. Every house type uses the same `cottage` interior today, so the inside looks the same for all of them.
+
+Tab switches between the two views; the arrow keys (or Page Up / Down) step through the houses. F frames.
+
+**Price.** Type the coins, use the −100 / −10 / +10 / +100 buttons, or tick **Free** (the house then costs nothing; its price is kept as what it is worth). A change applies to this dev session at once, so the lot chooser shows it, and the list marks the house with a dot. The inspector shows what players pay: as a first home (the welcome deed makes the cheapest house on the lot free and the others cost the difference), and when moving from each other house (the difference). *Reset this house* and *Reset all to the game data* undo the changes. A *note for the AI* per house goes into the export.
+
+**Export for an AI chat.** *Export file* (Ctrl+E) writes only the house prices to `Reports/Sidney/TownPlanner/Houses/house-prices.json` (schema `sidney-house-prices`): what to edit, the pricing rules (coins at the start of a new game, first home, moving, refund) and each house with its price, free, note, description, size, model, the number of lots it fits and its first-home cost. *Copy to clipboard* puts the same JSON on the clipboard. Paste it into an AI chat and ask for new prices.
+
+**Bring the prices back.** Save the AI's answer over `house-prices.json` and press *Load file*, or copy the answer and press *Paste from clipboard* (text around the JSON, such as a ```json fence, is ignored). Only `id`, `price`, `free` and `note` are read, matched by id; unknown ids are reported and ignored, houses missing from the file keep their price.
+
+**Use them in the game.** *Write to game data* (click twice) sets `price` and `free` of each house in `Assets/Sidney/Resources/sidney_plots.json` `types[]` and leaves the rest of the file as it was. This is the only button in dev mode that writes to `Assets/`. At start the game reads the prices from that file (`SidHousePrices`), so `dev build` (a player build) is enough for the game to use them; the housing install does not need to run again. `"free": true` in a type makes it cost nothing.
+
 **Hiding is not removing.** The visibility layers (buildings, homes, fences, trees, plants, street furniture, mailboxes, parked cars, boats, rocks, facade fittings, townsfolk, residents, traffic, backdrop, merged white boundaries, meadow tufts) only change what you see. They are never written to a proposal. Only *Remove* (Del) creates a removal.
 
 While you plan, collisions, the navmesh and NPC routes still follow the original town. The character walks through the original layout.
@@ -93,6 +113,8 @@ While you plan, collisions, the navmesh and NPC routes still follow the original
 | Every catalogued object (id, category, pose, group, source) | `Reports/Sidney/TownPlanner/baseline-objects.tsv` (rewritten at each start; diff two of them to see what changed in the town) |
 | Game log of the dev-mode session | `LocalToolData/PlayerLogs/dev-mode.log` |
 | Photos (photo mode) | `Reports/Sidney/TownPlanner/Photos/photo-<date>-<time>.png` |
+| House prices for an AI chat (Houses view) | `Reports/Sidney/TownPlanner/Houses/house-prices.json` |
+| Houses self test report and screenshots | `Reports/Sidney/TownPlanner/Houses/SelfTest/` |
 | Self test report and screenshots | `Reports/Sidney/TownPlanner/SelfTest/` |
 
 A saved proposal and an export have the same JSON schema. Either one can be loaded again.

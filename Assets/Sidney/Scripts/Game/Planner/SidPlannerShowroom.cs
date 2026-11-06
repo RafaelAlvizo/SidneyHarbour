@@ -103,7 +103,7 @@ namespace SidneyHarbor.Game
         public void EnterShowroom()
         {
             if (!Ready) return;
-            if (CurrentView == View.Character) EnterPlanning(View.Fly);
+            if (CurrentView == View.Character || CurrentView == View.Houses) EnterPlanning(View.Fly);
             if (photoMode) SetPhotoMode(false);
             if (ShowAssets.Count == 0) BuildShowAssets();
             CurrentView = View.Showroom;

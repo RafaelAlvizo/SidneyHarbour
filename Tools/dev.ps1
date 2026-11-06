@@ -5,8 +5,11 @@
 #   dev load <name>     same, then load Reports\Sidney\TownPlanner\Proposals\<name>.townplan.json
 #   dev build           rebuild the local game first (Unity runs hidden, the same build as Global.cmd), then play
 #   dev test            run the automated planner check in the game, print the report, quit
+#   dev houses          play in dev mode, opened on the Houses view (each house outside / inside, prices, export)
+#   dev houses test     run the automated Houses check in the game, print the report, quit
 # If the local build is older than the planner, dev rebuilds it once, hidden, before playing.
 # The planner never edits Assets\, the scene or a normal save: it plays with its own save folder.
+# (Only the Houses view's "Write to game data" button, pressed twice, sets house prices in sidney_plots.json.)
 param(
     [Parameter(Position = 0)][string]$Mode = '',
     [Parameter(Position = 1)][string]$Name = ''
@@ -30,16 +33,20 @@ function Show-Help {
     Write-Host '    dev load <name>  same, then load a saved proposal'
     Write-Host '    dev build        rebuild the local game first (hidden Unity, several minutes), then play'
     Write-Host '    dev test         automated check of the planner in the game (writes a report, then quits)'
+    Write-Host '    dev houses       open dev mode on the Houses view: every house outside and inside, set prices or free,'
+    Write-Host '                     export the prices alone for an AI chat (F6 in dev mode does the same)'
+    Write-Host '    dev houses test  automated check of the Houses view (writes a report, then quits)'
     Write-Host ''
     Write-Host "  Proposals: $Planner\Proposals"
     Write-Host "  Exports:   $Planner\Exports  (JSON + Markdown for an AI assistant)"
+    Write-Host "  Houses:    $Planner\Houses\house-prices.json  (house prices only, for an AI chat)"
     Write-Host '  In the game press F1 for the dev-mode controls. Guide: Docs\TOWN_PLANNER.md'
     Write-Host ''
 }
 
 function Test-BuildHasPlanner {
     if (-not (Test-Path -LiteralPath $Exe) -or -not (Test-Path -LiteralPath $Dll)) { return $false }
-    return [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($Dll)).Contains('SidPlannerCatalog')
+    return [System.Text.Encoding]::ASCII.GetString([System.IO.File]::ReadAllBytes($Dll)).Contains('SidPlannerHousesTest')
 }
 
 function Get-NewerScripts {
@@ -72,6 +79,7 @@ function Start-Game([string[]]$Flags, [switch]$Wait) {
 }
 
 $mode = $Mode.ToLowerInvariant()
+$selfTest = $mode -eq 'test' -or ($mode -eq 'houses' -and $Name -eq 'test')
 if ($mode -in @('help', '-h', '--help', '/?', '-help')) { Show-Help; exit 0 }
 $saveDir = Join-Path $Planner 'TestSave'
 $flags = @('-sidneyTownPlanner', '-sidneySaveDir', ('"' + $saveDir + '"'))
@@ -81,6 +89,11 @@ switch ($mode) {
     'new'   { $flags += @('-sidneyPlannerState', 'new') }
     'load'  { if (-not $Name) { Write-Host '  dev load <name>: which proposal?' -ForegroundColor Yellow; exit 1 }; $flags += @('-sidneyPlannerLoad', ('"' + $Name + '"')) }
     'test'  { $flags = @('-sidneyTownPlannerTest', '-sidneySaveDir', ('"' + (Join-Path $Planner 'SelfTest\TestSave') + '"')) }
+    'houses' {
+        if ($Name -eq 'test') { $flags = @('-sidneyTownPlanner', '-sidneyPlannerHousesTest', '-sidneySaveDir', ('"' + (Join-Path $Planner 'Houses\SelfTest\TestSave') + '"')) }
+        elseif ($Name) { Write-Host "  dev houses: unknown option '$Name' (use 'dev houses' or 'dev houses test')." -ForegroundColor Yellow; exit 1 }
+        else { $flags += @('-sidneyPlannerView', 'houses') }
+    }
     default { Write-Host "  Unknown option '$Mode'." -ForegroundColor Yellow; Show-Help; exit 1 }
 }
 
@@ -93,7 +106,7 @@ if ($mode -eq 'build') {
     if (-not (Invoke-Build)) { exit 1 }
 } else {
     $newer = Get-NewerScripts
-    if ($newer.Count -gt 0 -and $mode -eq 'test') {
+    if ($newer.Count -gt 0 -and $selfTest) {
         # the check must run the current code: rebuild without asking
         Write-Host ("  {0} game script(s) changed after this build (e.g. {1}): rebuilding before the test." -f $newer.Count, $newer[0].Name) -ForegroundColor Yellow
         if (-not (Invoke-Build)) { exit 1 }
@@ -106,14 +119,15 @@ if ($mode -eq 'build') {
 }
 
 Write-Host ''
-if ($mode -eq 'test') {
+if ($selfTest) {
     Write-Host '  Running the dev-mode self test in the game (it closes itself when done)...' -ForegroundColor Green
     $code = Start-Game -Flags $flags -Wait
-    $report = Join-Path $Planner 'SelfTest\report.txt'
+    $report = if ($mode -eq 'houses') { Join-Path $Planner 'Houses\SelfTest\report.txt' } else { Join-Path $Planner 'SelfTest\report.txt' }
     if (Test-Path -LiteralPath $report) { Get-Content -LiteralPath $report | ForEach-Object { Write-Host "  $_" } } else { Write-Host '  No report was written; see the game log.' -ForegroundColor Yellow }
     Write-Host "  Exit code: $code"
     exit $code
 }
-Write-Host '  Starting Sidney Harbour in dev mode. Press F1 in the game for the controls.' -ForegroundColor Green
+if ($mode -eq 'houses') { Write-Host '  Starting Sidney Harbour in dev mode on the Houses view (F6). Press F1 in the game for the controls.' -ForegroundColor Green }
+else { Write-Host '  Starting Sidney Harbour in dev mode. Press F1 in the game for the controls.' -ForegroundColor Green }
 [void](Start-Game -Flags $flags)
 exit 0
