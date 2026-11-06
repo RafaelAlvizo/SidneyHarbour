@@ -11,3 +11,12 @@ Windows player build: PASS.
 Solo Update 2.0 acceptance tour: PASS, 0 failures, 0 errors.
 Multiplayer homes scenario: PASS for host and visitor.
 General SidneyValidate: 2 existing 0.51 m commercial building overlaps at the cafe; no new mesh, script, material, or collider errors.
+
+Entrance follow-up, 2026-11-06:
+Authored house approaches now use the actual door-window position, and the audit includes visible props without colliders.
+Sidney Avenue 200: garden bench moved off the stairs, one obstructing flowerbed removed, and the retained mailbox moved clear of the bench and approach.
+Across the scene: 10 other flowerbeds and one shrub moved to clear lawn; four additional flowerbeds removed where no nearby clear spot was available.
+Final check: 142 selectable plots, 148 authored houses, 0 visual or physical entrance prop hits, 0 fence hits, 0 fence collider mismatches.
+Physical plot validator: 142 plots, 124 online eligible, 3 build-only tables, 0 issues.
+Updated Windows player full build: Succeeded, 0 errors (2026-11-06).
+The former Sidney_Home starter cottage and its front flowerbed border are absent from the current saved scene: SidneyCottageLot replaced that lot with selectable plot P8. The red-door planter reference appears to show that former cottage.

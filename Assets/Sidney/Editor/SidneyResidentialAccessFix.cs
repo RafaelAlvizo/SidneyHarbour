@@ -450,6 +450,7 @@ namespace SidneyHarbor.EditorTools
             Physics.SyncTransforms();
             total += ClearRemainingGateCaps(housing);
             total += ClearEntranceProps(housing);
+            total += ClearCriticalMailboxPosts(housing);
             return total;
         }
 
@@ -475,13 +476,18 @@ namespace SidneyHarbor.EditorTools
             return name.Contains("bench") || name.Contains("flowerbed") || name.Contains("flower_clump") ||
                 name.Contains("planter") || name.Contains("plant_tall") || name.Contains("plant_small") ||
                 name.Contains("shrub") || name.Contains("bush") || name.Contains("picnic") ||
-                name.Contains("mailbox") || name.Contains("birdbath") || name.Contains("pot");
+                name.Contains("birdbath") || name.Contains("pot");
         }
 
         static bool DeepLaneOverlap(Collider col, Vector3 door, Quaternion rotation,
             float halfWidth, float start, float end, float minimum)
         {
-            var b = col.bounds;
+            return DeepLaneOverlap(col.bounds, door, rotation, halfWidth, start, end, minimum);
+        }
+
+        static bool DeepLaneOverlap(Bounds b, Vector3 door, Quaternion rotation,
+            float halfWidth, float start, float end, float minimum)
+        {
             float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
             float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
             foreach (float x in new[] { b.min.x, b.max.x })
@@ -495,6 +501,119 @@ namespace SidneyHarbor.EditorTools
                 Mathf.Min(maxZ, end) - Mathf.Max(minZ, start) >= minimum;
         }
 
+        static Vector2 VisualLaneOverlap(GameObject prop, EntranceLane lane)
+        {
+            var inverse = Quaternion.Inverse(lane.rotation);
+            var overlap = Vector2.zero;
+            foreach (var r in prop.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                var b = r.localBounds;
+                float minX = float.PositiveInfinity, maxX = float.NegativeInfinity;
+                float minZ = float.PositiveInfinity, maxZ = float.NegativeInfinity;
+                float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
+                for (int i = 0; i < 8; i++)
+                {
+                    var local = new Vector3((i & 1) == 0 ? b.min.x : b.max.x,
+                        (i & 2) == 0 ? b.min.y : b.max.y,
+                        (i & 4) == 0 ? b.min.z : b.max.z);
+                    var world = r.transform.TransformPoint(local);
+                    var p = inverse * (world - lane.door);
+                    minX = Mathf.Min(minX, p.x); maxX = Mathf.Max(maxX, p.x);
+                    minZ = Mathf.Min(minZ, p.z); maxZ = Mathf.Max(maxZ, p.z);
+                    minY = Mathf.Min(minY, world.y); maxY = Mathf.Max(maxY, world.y);
+                }
+                if (maxY < lane.plot.groundY + .08f || minY > lane.plot.groundY + 2.2f) continue;
+                var width = Mathf.Max(0, Mathf.Min(maxX, lane.halfWidth) - Mathf.Max(minX, -lane.halfWidth));
+                var depth = Mathf.Max(0, Mathf.Min(maxZ, lane.end) - Mathf.Max(minZ, lane.start));
+                if (Mathf.Min(width, depth) > Mathf.Min(overlap.x, overlap.y)) overlap = new Vector2(width, depth);
+            }
+            return overlap;
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey visual entrance props")]
+        public static void SurveyVisualEntranceProps()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var lanes = EntranceLanes(housing);
+            var roots = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name))
+                .Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                .Where(go => MovableEntranceProp(go.name))
+                .Distinct()
+                .Select(go => (go, bounds: RenderBounds(go.transform)))
+                .Where(v => v.bounds.size != Vector3.zero)
+                .ToArray();
+            var rows = new List<string> { "plot,house,prop,x,z,doorX,doorZ,laneHalfWidth,overlapX,overlapZ" };
+            foreach (var lane in lanes)
+                foreach (var item in roots)
+                {
+                    if ((new Vector2(item.bounds.center.x - lane.door.x,
+                            item.bounds.center.z - lane.door.z)).sqrMagnitude > 20 * 20) continue;
+                    if (item.bounds.max.y < lane.plot.groundY + .08f ||
+                        item.bounds.min.y > lane.plot.groundY + 2.2f) continue;
+                    if (lane.house && item.go.transform.IsChildOf(lane.house)) continue;
+                    var overlap = VisualLaneOverlap(item.go, lane);
+                    if (overlap.x < lane.minimum || overlap.y < lane.minimum) continue;
+                    rows.Add(string.Join(",", lane.plot.id, lane.house ? lane.house.name : "",
+                        item.go.name, N(item.bounds.center.x), N(item.bounds.center.z),
+                        N(lane.door.x), N(lane.door.z), N(lane.halfWidth), N(overlap.x), N(overlap.y)));
+                }
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllLines(ReportDir + "/residential-visual-entrance-props.csv", rows.Distinct());
+            Debug.Log("SIDNEY_VISUAL_ENTRANCES hits=" + (rows.Count - 1));
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Survey authored door glass")]
+        public static void SurveyAuthoredDoorGlass()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var rows = new List<string> { "plot,house,material,localX,localZ,sizeX,sizeZ" };
+            foreach (var plot in housing.plots.Where(p => p.existingHouse))
+            {
+                var house = plot.existingHouse.transform;
+                foreach (var mf in house.GetComponentsInChildren<MeshFilter>(true))
+                {
+                    var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                    if (!mr || !mesh) continue;
+                    for (int sub = 0; sub < mesh.subMeshCount && sub < mr.sharedMaterials.Length; sub++)
+                    {
+                        var mat = mr.sharedMaterials[sub];
+                        if (!mat || !mat.name.Contains("Window")) continue;
+                        var b = mesh.GetSubMesh(sub).bounds;
+                        var map = house.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                        var p = map.MultiplyPoint3x4(b.center);
+                        rows.Add(string.Join(",", plot.id, house.name, mat.name,
+                            N(p.x), N(p.z), N(b.size.x), N(b.size.z)));
+                    }
+                }
+            }
+            Directory.CreateDirectory(ReportDir);
+            File.WriteAllLines(ReportDir + "/residential-authored-door-glass.csv", rows);
+            Debug.Log("SIDNEY_AUTHORED_GLASS rows=" + (rows.Count - 1));
+        }
+
+        [MenuItem("Sidney Harbor/Update 2.0/Preview corrected entrances")]
+        public static void PreviewCorrectedEntrances()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Directory.CreateDirectory("Reports/Sidney/ResidentialAccess");
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var cam = SidneyLook.Setup(Camera.main ? Camera.main : Object.FindAnyObjectByType<Camera>());
+            foreach (var id in new[] { "R_-20000_9363", "R_-18180_-9561", "R_-13000_-9528" })
+            {
+                var plot = housing.Plot(id);
+                if (plot == null || !plot.existingHouse) continue;
+                var door = plot.existingHouse.transform.TransformPoint(AuthoredDoorLocal(plot.existingHouse.transform));
+                var pos = door + plot.Forward * 9f + Vector3.up * 2.1f;
+                SidneyLook.SetTime(11f, pos);
+                SidneyPipelineTest.Shot(cam, pos, door + Vector3.up * 1.4f,
+                    "ResidentialAccess/entrance-" + id + ".png", 54, 1280, 720);
+            }
+        }
+
         sealed class EntranceLane
         {
             public SidHousePlot plot;
@@ -502,19 +621,39 @@ namespace SidneyHarbor.EditorTools
             public Vector3 door, center;
             public Quaternion rotation;
             public float halfWidth, start, end, minimum;
+            public bool authored;
+        }
+
+        static Vector3 AuthoredDoorLocal(Transform house)
+        {
+            foreach (var mf in house.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); var mesh = mf.sharedMesh;
+                if (!mr || !mesh) continue;
+                for (int sub = 0; sub < mesh.subMeshCount && sub < mr.sharedMaterials.Length; sub++)
+                {
+                    var mat = mr.sharedMaterials[sub];
+                    if (!mat || !mat.name.StartsWith("M_ShopWindow", StringComparison.Ordinal)) continue;
+                    var b = mesh.GetSubMesh(sub).bounds;
+                    var p = (house.worldToLocalMatrix * mf.transform.localToWorldMatrix)
+                        .MultiplyPoint3x4(b.center);
+                    return new Vector3(p.x, 0, p.z);
+                }
+            }
+            return Vector3.zero;
         }
 
         static List<EntranceLane> EntranceLanes(SidHousing housing)
         {
             var lanes = new List<EntranceLane>();
             void Add(SidHousePlot plot, Transform house, Vector3 door, Quaternion rotation,
-                     float halfWidth, float start, float end)
+                     float halfWidth, float start, float end, bool authored = false)
             {
                 var center = door + rotation * new Vector3(0, 0, (start + end) / 2);
                 center.y = plot.groundY + .95f;
                 lanes.Add(new EntranceLane { plot = plot, house = house, door = door, center = center,
                     rotation = rotation, halfWidth = halfWidth, start = start, end = end,
-                    minimum = halfWidth > 1f ? .2f : .05f });
+                    minimum = halfWidth > 1f ? .2f : .05f, authored = authored });
             }
             foreach (var plot in housing.plots)
                 foreach (var type in housing.types.Where(t => plot.types.Contains(t.id)))
@@ -538,8 +677,10 @@ namespace SidneyHarbor.EditorTools
                 var pseudo = new SidHousePlot { id = "authored " + house.name,
                     center = new Vector2(house.position.x, house.position.z), yaw = house.eulerAngles.y,
                     size = new Vector2(13, 15), groundY = house.position.y, existingHouse = house.gameObject };
-                Add(pseudo, house, house.position, house.rotation, .65f, 0, 7.5f);
-                Add(pseudo, house, house.position, house.rotation, 1.15f, 0, 4.2f);
+                var door = house.TransformPoint(AuthoredDoorLocal(house));
+                var plot = housing.plots.FirstOrDefault(p => p.existingHouse == house.gameObject) ?? pseudo;
+                Add(plot, house, door, house.rotation, .65f, 0, 7.5f, true);
+                Add(plot, house, door, house.rotation, 1.15f, 0, 4.2f, true);
             }
             return lanes;
         }
@@ -562,10 +703,31 @@ namespace SidneyHarbor.EditorTools
                         lane.house && root.transform.IsChildOf(lane.house)) continue;
                     result[root] = (lane.plot, lane.door);
                 }
+            var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name))
+                .Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                .Where(go => go.activeInHierarchy && MovableEntranceProp(go.name) &&
+                    !go.name.StartsWith("mailbox", StringComparison.OrdinalIgnoreCase) &&
+                    !hiddenWhileBuilt.Contains(go))
+                .Distinct()
+                .Select(go => (go, bounds: RenderBounds(go.transform)))
+                .Where(v => v.bounds.size != Vector3.zero)
+                .ToArray();
+            foreach (var lane in lanes)
+                foreach (var item in visible)
+                {
+                    if (result.ContainsKey(item.go) && !lane.authored) continue;
+                    if (lane.house && item.go.transform.IsChildOf(lane.house)) continue;
+                    if ((new Vector2(item.bounds.center.x - lane.door.x,
+                            item.bounds.center.z - lane.door.z)).sqrMagnitude > 20 * 20) continue;
+                    var overlap = VisualLaneOverlap(item.go, lane);
+                    if (overlap.x < lane.minimum || overlap.y < lane.minimum) continue;
+                    result[item.go] = (lane.plot, lane.door);
+                }
             return result;
         }
 
-        static bool RelocationClear(GameObject prop, List<EntranceLane> lanes)
+        static bool RelocationClear(GameObject prop, List<EntranceLane> lanes, List<GameObject> visible)
         {
             var b = RenderBounds(prop.transform);
             if (b.size == Vector3.zero) return false;
@@ -586,6 +748,16 @@ namespace SidneyHarbor.EditorTools
                 foreach (var col in prop.GetComponentsInChildren<Collider>(true))
                     if (col.enabled && DeepLaneOverlap(col, lane.door, lane.rotation, lane.halfWidth,
                             lane.start, lane.end, lane.minimum)) return false;
+                var overlap = VisualLaneOverlap(prop, lane);
+                if (overlap.x >= lane.minimum && overlap.y >= lane.minimum) return false;
+            }
+            foreach (var other in visible)
+            {
+                if (!other || other == prop) continue;
+                var o = RenderBounds(other.transform);
+                if (Mathf.Min(b.max.x, o.max.x) - Mathf.Max(b.min.x, o.min.x) > .15f &&
+                    Mathf.Min(b.max.z, o.max.z) - Mathf.Max(b.min.z, o.min.z) > .15f &&
+                    Mathf.Min(b.max.y, o.max.y) - Mathf.Max(b.min.y, o.min.y) > .15f) return false;
             }
             return true;
         }
@@ -595,6 +767,11 @@ namespace SidneyHarbor.EditorTools
             if (!SidneySurface.Load()) throw new InvalidOperationException("Surface plan missing for entrance prop relocation");
             int moved = 0, removed = 0;
             var lanes = EntranceLanes(housing);
+            var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name))
+                .Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                .Where(go => go.activeInHierarchy && MovableEntranceProp(go.name))
+                .Distinct().ToList();
             foreach (var item in EntranceProps(housing, lanes).ToList())
             {
                 var prop = item.Key;
@@ -605,13 +782,15 @@ namespace SidneyHarbor.EditorTools
                 bool found = false;
                 foreach (var offset in new[] { plot.Right * side * .45f, plot.Right * side * .8f,
                              plot.Right * side * 1.2f, plot.Right * side * 1.6f,
+                             plot.Right * side * 2.2f, plot.Right * side * 2.8f,
                              -plot.Forward * .9f, -plot.Forward * 1.5f,
                              plot.Right * side * .8f - plot.Forward * .9f,
-                             plot.Right * side * 1.2f - plot.Forward * 1.5f })
+                             plot.Right * side * 1.2f - plot.Forward * 1.5f,
+                             -plot.Right * side * 1.6f, -plot.Right * side * 2.4f })
                 {
                     prop.transform.position = original + offset;
                     Physics.SyncTransforms();
-                    if (!RelocationClear(prop, lanes)) continue;
+                    if (!RelocationClear(prop, lanes, visible)) continue;
                     PrefabUtility.RecordPrefabInstancePropertyModifications(prop.transform);
                     moved++; found = true;
                     Debug.Log("SIDNEY_ACCESS_PROP moved " + prop.name + " " + N(original.x) + "," + N(original.z) +
@@ -630,6 +809,58 @@ namespace SidneyHarbor.EditorTools
             if (stale > 0) EditorUtility.SetDirty(housing);
             Debug.Log("SIDNEY_ACCESS_PROPS moved=" + moved + " removed=" + removed + " stale_refs=" + stale);
             return moved + removed + stale;
+        }
+
+        static int ClearCriticalMailboxPosts(SidHousing housing)
+        {
+            var lanes = EntranceLanes(housing)
+                .Where(l => l.authored && l.halfWidth < 1f && housing.plots.Contains(l.plot)).ToList();
+            var props = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(t => t.name == "mailbox_post" && t.parent && t.parent.name == "Props")
+                .Select(t => t.gameObject).ToList();
+            var visible = Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
+                .Where(t => MovableEntranceProp(t.name))
+                .Select(t => PrefabUtility.GetOutermostPrefabInstanceRoot(t.gameObject) ?? t.gameObject)
+                .Distinct().ToList();
+            bool Crowded(GameObject post, EntranceLane lane) => visible.Any(other => other &&
+                other.name.Contains("bench", StringComparison.OrdinalIgnoreCase) &&
+                Mathf.Abs(lane.plot.Local(other.transform.position).x - lane.plot.Local(post.transform.position).x) < 1.5f &&
+                Mathf.Abs(lane.plot.Local(other.transform.position).y - lane.plot.Local(post.transform.position).y) < 3.5f);
+            int moved = 0;
+            foreach (var post in props)
+            {
+                var lane = lanes.FirstOrDefault(l =>
+                {
+                    var o = VisualLaneOverlap(post, l);
+                    return (o.x > .25f && o.y > .2f || Crowded(post, l)) &&
+                        housing.AuthoredMailbox(l.plot) == post.transform;
+                });
+                if (lane == null) continue;
+                var original = post.transform.position;
+                float side = lane.plot.Local(original).x < 0 ? -1f : 1f;
+                bool found = false;
+                foreach (float direction in new[] { -side, side })
+                {
+                    foreach (float distance in new[] { 1.2f, 1.5f, 1.8f, 2.2f, 2.6f, 3f })
+                    {
+                        post.transform.position = original + lane.plot.Right * direction * distance;
+                        Physics.SyncTransforms();
+                        if (Crowded(post, lane) || !RelocationClear(post, lanes, visible) ||
+                            housing.AuthoredMailbox(lane.plot) != post.transform) continue;
+                        PrefabUtility.RecordPrefabInstancePropertyModifications(post.transform);
+                        moved++; found = true;
+                        Debug.Log("SIDNEY_ACCESS_MAILBOX moved " + lane.plot.id + " " + N(original.x) + "," + N(original.z) +
+                            " -> " + N(post.transform.position.x) + "," + N(post.transform.position.z));
+                        break;
+                    }
+                    if (found) break;
+                }
+                if (found) continue;
+                post.transform.position = original;
+                Physics.SyncTransforms();
+                throw new InvalidOperationException("No clear lawn location for entrance mailbox " + lane.plot.id);
+            }
+            return moved;
         }
 
         [MenuItem("Sidney Harbor/Update 2.0/Survey physical entrance obstructions")]
@@ -687,7 +918,7 @@ namespace SidneyHarbor.EditorTools
             string result = "plots=" + housing.plots.Count + " missing=" + missingPlots + Environment.NewLine +
                 "authored houses=" + (File.ReadAllLines(ReportDir + "/residential-access-houses.csv").Length - 1) + Environment.NewLine +
                 "fence footprint/entry hits=" + fenceHits + Environment.NewLine +
-                "entrance prop collider hits=" + propHits + Environment.NewLine +
+                "entrance prop visual/physical hits=" + propHits + Environment.NewLine +
                 "former divider faces=" + dividerFaces + Environment.NewLine +
                 "fence collider mismatches=" + mismatchedColliders + Environment.NewLine;
             File.WriteAllText(ReportDir + "/residential-access-validation.txt", result);

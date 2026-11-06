@@ -2,7 +2,7 @@
 
 > Made with the Sidney Harbour Town Planner (`dev.cmd`). The JSON file with the same name is the exact, machine-readable version of this summary. This file describes intended changes as data; it contains no code.
 
-**Summary.** Proposal: remove 5 objects (1 mailboxes, 4 buildings). 4 protected Beacon Avenue object(s) are affected.
+**Summary.** Proposal: remove 4 objects (2 plants, 1 mailboxes, 1 buildings).
 
 ## Baseline
 
@@ -11,37 +11,37 @@
 | Map / scene | sidney-harbour / `Assets/Sidney/Scenes/Sidney.unity` |
 | Town state | `settled:P1` |
 | Town phase | none: the project has no town phase or development-stage system |
-| Data hash | `dd9c6ece02929240` (sidney_layout.json 8b1356ac40d9bc42, sidney_cozy.json 00e7b860ecb5494c, sidney_plots.json dbaaf69a12b894ca, sidney_buildings_meta.json 01c7ded3d9823b11) |
-| Scene hash | `7bbf5e873147c7ce` over 3156 catalogued objects |
-| Captured | 2026-11-04T19:35:03.4254984Z (Unity 6000.6.4f1) |
+| Data hash | `ed1b35f60d527f5c` (sidney_layout.json 31fc41d156d6f7c9, sidney_cozy.json 4b94c1c806676f0c, sidney_plots.json dbaaf69a12b894ca, sidney_buildings_meta.json 7274666ce6b6bc24) |
+| Scene hash | `b1580c8455c8a12a` over 3155 catalogued objects |
+| Captured | 2026-11-06T16:18:35.0659039Z (Unity 6000.6.4f1) |
 
 Coordinates: metres; Unity world space: +x east (right on the town map), +y up, +z north (up on the map); left-handed. Positions: world position of the object's pivot (kit buildings: centre of the front wall at ground level; props: their base). Yaw: degrees about +y, clockwise seen from above; 0 faces +z, 90 faces +x, normalised to [0, 360). y is reported for context; the planner only moves objects horizontally. Note: shop POIs in sidney_layout.json use the opposite yaw convention (TOWN_RULES §7); kit buildings face +z out of the front door.
 
-## Removals (5)
+## Logical structures
+
+- **Bevan Avenue · 270 (R_-27000_-9537)** (`plot/R_-27000_-9537`, housing plot): removed entirely. Members: 4 (anchor `storybook/collider@-270.00,-101.23`). Rule: SidHousePlot.existingHouse + existingYard (SidneyHousing.Install) + SidHousing.AuthoredMailbox.
+  - Note: R_ plot ids are made from the house position (x*100, z*100): moving the house renames the plot on the next install. Saved neighbours keyed by the old id must be migrated.
+
+## Removals (4)
 
 | id | object | category | source | at |
 |---|---|---|---|---|
-| `scene/props/mailbox_post@-41.58,156.40` | mailbox_post (no data entry) | Mailboxes | `scene` scene Props/mailbox_post | (-41.58, 156.40) yaw 0° |
-| `storybook/collider@-319.85,21.50` | cozy_shoprow_5 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[29] (old building box centred at -319.85,21.50) | (-319.85, 12.50) yaw 180° |
-| `storybook/collider@-331.50,21.50` | cozy_shop_3 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[28] (old building box centred at -331.50,21.50) | (-331.50, 12.50) yaw 180° |
-| `storybook/collider@-349.50,24.50` | cozy_apartment_0 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[27] (old building box centred at -349.50,24.50) | (-349.50, 12.50) yaw 180° |
-| `storybook/collider@-367.00,21.50` | cozy_shoprow_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[26] (old building box centred at -367.00,21.50) | (-367.00, 12.50) yaw 180° |
+| `layout.prop/flowerbed_long@-266.89,-94.47` | flowerbed_long | Plants | `layout.prop` sidney_layout.json props[239] | (-265.09, -93.76) yaw 0° |
+| `layout.prop/flowerbed_long@-273.11,-92.07` | flowerbed_long | Plants | `layout.prop` sidney_layout.json props[238] | (-274.21, -92.07) yaw 0° |
+| `layout.prop/mailbox_post@-268.70,-88.10` | mailbox_post | Mailboxes | `layout.prop` sidney_layout.json props[242] | (-268.70, -87.60) yaw 0° |
+| `storybook/collider@-270.00,-101.23` | cozy_house_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[65] (old building box centred at -270.00,-101.23) | (-270.00, -95.37) yaw 0° |
 
 ## Notes on specific objects
 
-- `storybook/collider@-319.85,21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
-- `storybook/collider@-331.50,21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
-- `storybook/collider@-349.50,24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
-- `storybook/collider@-367.00,21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `layout.prop/flowerbed_long@-266.89,-94.47`: the scene object is 1.94 m from its data entry (-266.89, -94.47) yaw 0°; a post-build pass moved it.
+- `layout.prop/flowerbed_long@-273.11,-92.07`: the scene object is 1.10 m from its data entry (-273.11, -92.07) yaw 0°; a post-build pass moved it.
 
 ## Limitations
 
-- Old fences, low walls, trims and roofs baked into the merged chunk meshes (Ground_*, Buildings_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects.
+- Old fences, low walls and trims baked into the merged ground meshes (Ground_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects. Old buildings baked into Buildings_* are selectable (old.building/...), cut out of the chunk mesh in memory by their collision box.
 - The planner moves objects horizontally only; terrain height, collisions, navmesh and NPC routes were not re-evaluated for the proposed layout.
 - Positions are the scene pivots. Where a post-build pass moved an object away from its data entry, matchDistance and sourcePose say by how much.
 - Storybook buildings are a rule applied to old merged buildings: moving or removing one also involves the old building's collider box and cut triangles. Ask the user before a structural change.
-- Some changed objects matched no data entry (prefix 'scene/'): find their producer before editing (TOWN_RULES §4).
-- Protected Beacon Avenue transforms are affected: implement only with the user's explicit approval (TOWN_RULES §6.8).
 
 ## How to implement (for the AI assistant)
 
