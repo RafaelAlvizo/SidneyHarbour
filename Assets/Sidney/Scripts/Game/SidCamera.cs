@@ -152,6 +152,16 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
             Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Inside ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
+            // a house shown room by room (SidRoomView): frame the room you are in so it fills the screen
+            if (inside && cutawayBlend > 0.01f && mode == CamMode.Follow)
+            {
+                var room = SidRoomView.At(target.position);
+                if (room && room.Frame(target.position, yaw, pitch, cam.fieldOfView, cam.aspect, out var roomPivot, out var roomDist))
+                {
+                    dist = Mathf.Lerp(dist, roomDist, cutawayBlend);
+                    targetPivot = Vector3.Lerp(targetPivot, roomPivot, cutawayBlend);
+                }
+            }
             if (mode == CamMode.Dialogue && talkPartner)
             {
                 // three-quarter two-shot: camera off to one side of the pair, nearer the player, so the

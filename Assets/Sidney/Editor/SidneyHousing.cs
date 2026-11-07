@@ -1571,8 +1571,7 @@ namespace SidneyHarbor.EditorTools
             static readonly Vector3[] Lights = { new Vector3(-2.7f, 0, -1.95f), new Vector3(2.7f, 0, -1.95f), new Vector3(-3.5f, 0, 2.9f), new Vector3(1.9f, 0, 2.9f) };
 
             static readonly Color Peach = H("#F2C6A0"), Ceiling = H("#F7DDC6"), Trim = H("#FFF8EF"), Floor = H("#B9662F"), FloorLine = H("#9A5226"),
-                Door = H("#9A5A2E"), DoorDark = H("#7E4824"), Brass = H("#D9B45A"), Tv = H("#3A2F2B"), Screen = H("#121214"), Console = H("#7A5034"),
-                Backdrop = H("#1D1917");
+                Door = H("#9A5A2E"), DoorDark = H("#7E4824"), Brass = H("#D9B45A"), Tv = H("#3A2F2B"), Screen = H("#121214"), Console = H("#7A5034");
 
             // gap kinds: 0 front door, 1 window, 2 inner door (shut; E takes you through), 4 arched window
             public static List<Template.Wall> Walls()
@@ -1671,10 +1670,14 @@ namespace SidneyHarbor.EditorTools
                 string dir = GenDir + "/House1";
                 Directory.CreateDirectory(dir); AssetDatabase.Refresh();
                 var pieces = new List<Piece>();
+                void AddMesh(string name, Mesh whole, Material mat, int rooms) => Save(name, whole, mat, false, false, default, false, rooms);
                 void Add(string name, SidneyPolish.MB mb, Material mat, bool shadows = true, bool wall = false, Vector3 inward = default, bool ceiling = false, int rooms = 0)
                 {
                     if (mb.Count == 0) return;
-                    var whole = mb.Build("Housing House1 " + name);
+                    Save(name, mb.Build("Housing House1 " + name), mat, shadows, wall, inward, ceiling, rooms);
+                }
+                void Save(string name, Mesh whole, Material mat, bool shadows, bool wall, Vector3 inward, bool ceiling, int rooms)
+                {
                     var parts = rooms != 0 ? new List<(int, Mesh)> { (rooms, whole) } : SplitByRoom(whole);
                     foreach (var (mask, mesh) in parts)
                     {
@@ -1793,12 +1796,66 @@ namespace SidneyHarbor.EditorTools
                 // light switches either side of the front door
                 foreach (var s in new[] { -1f, 1f }) fx.Box(new Vector3(s * 0.85f, 1.2f, -HD + 0.012f), new Vector3(0.08f, 0.12f, 0.024f), Trim);
                 Add("Fixtures", fx, toy);
-                // what lies round the room you are in: a dark floor far out under the walls (the rest of the house and the
-                // garden aren't drawn); the dollhouse camera looks down on it, never up to its edge
-                var back = new SidneyPolish.MB();
-                back.Box(new Vector3(0, -0.16f, 0), new Vector3(60, 0.04f, 60), Backdrop);
-                Add("Backdrop", back, toy, false, rooms: ~0);
+                // what lies round the room you are in (the rest of the house and the garden aren't drawn): the room stands
+                // on a cream plinth, like a diorama, over a soft pastel ground of its own colour that is lightest under it
+                // and deepens away from it, with a soft shadow at the plinth's foot.  The dollhouse camera looks down on
+                // it, never up to its edge.
+                var plinth = new SidneyPolish.MB();
+                foreach (var r in Rooms)
+                {
+                    var c = Cell(r);
+                    plinth.Box(new Vector3(c.center.x, -0.12f - PlinthH / 2, c.center.y), new Vector3(c.width, PlinthH, c.height), Plinth);
+                    plinth.Box(new Vector3(c.center.x, -0.12f - PlinthH + 0.03f, c.center.y), new Vector3(c.width + 0.04f, 0.06f, c.height + 0.04f), Plinth * 0.86f);
+                }
+                Add("Plinth", plinth, toy, false);
+                for (int i = 0; i < Rooms.Length; i++)
+                {
+                    var (inner, outer) = Grounds[i];
+                    AddMesh("Backdrop " + RoomNames[i], Ground(Cell(Rooms[i]), inner, outer), toy, 1 << i);
+                }
                 return pieces;
+            }
+
+            const float PlinthH = 0.34f;
+            static readonly Color Plinth = H("#F1E4D2");
+            // each room's ground: lightest under the room, deeper further out (sage living room, sky-blue kitchen,
+            // lavender bedroom: soft pastels that set off the orange boards and the peach walls)
+            static readonly (Color inner, Color outer)[] Grounds = { (H("#C9DDBE"), H("#8FAE92")), (H("#C4DDEC"), H("#86A8C2")), (H("#D6CDEA"), H("#9890C0")) };
+
+            /// <summary>A room's ground below its plinth: a big disc round the room's middle shading from inner to outer,
+            /// and a soft shadow (three steps) just round the plinth's foot.</summary>
+            static Mesh Ground(Rect cell, Color inner, Color outer)
+            {
+                var v = new List<Vector3>(); var col = new List<Color>(); var tri = new List<int>();
+                float y = -0.12f - PlinthH - 0.005f; var c = cell.center;
+                float[] radii = { 0, 2.5f, 5, 8, 12, 17, 24, 45 };
+                const int seg = 48;
+                Color At(float r) => Color.Lerp(inner, outer, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Max(cell.width, cell.height) * 0.4f, 17, r)));
+                for (int k = 0; k < radii.Length; k++)
+                    for (int s = 0; s < seg; s++)
+                    {
+                        float a = s * Mathf.PI * 2 / seg;
+                        v.Add(new Vector3(c.x + Mathf.Cos(a) * radii[k], y, c.y + Mathf.Sin(a) * radii[k])); col.Add(At(radii[k]));
+                    }
+                for (int k = 0; k + 1 < radii.Length; k++)
+                    for (int s = 0; s < seg; s++)
+                    {
+                        int a = k * seg + s, b = k * seg + (s + 1) % seg, a2 = a + seg, b2 = b + seg;
+                        tri.AddRange(new[] { a, b, a2, b, b2, a2 });      // clockwise seen from above
+                    }
+                // the shadow: rectangles a little larger than the plinth, darker towards it
+                var shade = At(0);
+                foreach (var (grow, dark, lift) in new[] { (0.55f, 0.95f, 0.002f), (0.32f, 0.9f, 0.004f), (0.12f, 0.84f, 0.006f) })
+                {
+                    int o = v.Count; var cc = shade * dark; cc.a = 1;
+                    foreach (var (x, z) in new[] { (cell.xMin - grow, cell.yMin - grow), (cell.xMax + grow, cell.yMin - grow), (cell.xMax + grow, cell.yMax + grow), (cell.xMin - grow, cell.yMax + grow) })
+                    { v.Add(new Vector3(x, y + lift, z)); col.Add(cc); }
+                    tri.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                }
+                var m = new Mesh { indexFormat = IndexFormat.UInt32 };
+                m.SetVertices(v); m.SetColors(col); m.SetNormals(v.Select(_ => Vector3.up).ToList()); m.SetUVs(0, v.Select(p => new Vector2(p.x, p.z)).ToList());
+                m.SetTriangles(tri, 0); m.RecalculateBounds();
+                return m;
             }
 
             /// <summary>One mesh per set of rooms its triangles belong to (TriRooms); a mesh wholly in one room stays whole.</summary>

@@ -156,8 +156,10 @@ namespace SidneyHarbor.Game
             var view = f.GetComponent<SidRoomView>();
             Check(view && view.isActiveAndEnabled && view.Current == 0, "House 1 is shown room by room, starting in the living room (" + (view ? view.CurrentName : "no view") + ")");
             if (!view) { Finish(); yield break; }
-            Check(!f.Find("Garden"), "no garden round the walls: the room stands on a dark backdrop");
+            Check(!f.Find("Garden"), "no garden round the walls: the room stands on its plinth over its own ground");
             ShowsOnly(view, 0);
+            yield return new WaitForSecondsRealtime(1.0f);
+            Fills(view);
             yield return Shot("03-living-room");
             yield return Shot("04-front-wall", f.TransformPoint(new Vector3(0.3f, 1.6f, 0.2f)), f.TransformPoint(new Vector3(0, 1.2f, -4.6f)));
             // the inner doors are shut: walking into one stops at it
@@ -238,6 +240,27 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.8f);
             Check(view.Current == room && view.Current != from && Housing.InsideHouse, "E takes you into the " + label.ToLowerInvariant() + " (" + view.CurrentName + ")");
             ShowsOnly(view, room);
+            Fills(view);
+        }
+        /// <summary>The room is framed close up: its own pastel ground is drawn, its whole floor is on screen, and the
+        /// room (floor and wall tops) spans most of the screen (a small room is not a little box in the middle).</summary>
+        void Fills(SidRoomView view)
+        {
+            string name = view.CurrentName;
+            var ground = view.renderers.FirstOrDefault(g => g && g.name == "Backdrop " + name);
+            Check(ground && !ground.forceRenderingOff, "the " + name.ToLowerInvariant() + " stands over its own coloured ground");
+            var cam = SidCamera.I.cam; var r = view.CurrentRect;
+            float x0 = 1, x1 = 0, y0 = 1, y1 = 0; bool floorIn = true;
+            foreach (var y in new[] { 0f, view.layout.ceiling })
+                foreach (var x in new[] { r.xMin, r.xMax }) foreach (var z in new[] { r.yMin, r.yMax })
+                {
+                    var v = cam.WorldToViewportPoint(view.transform.TransformPoint(new Vector3(x, y, z)));
+                    if (y == 0) floorIn &= v.z > 0 && v.x > -0.03f && v.x < 1.03f && v.y > -0.03f && v.y < 1.03f;
+                    if (v.z <= 0) continue;
+                    x0 = Mathf.Min(x0, Mathf.Clamp01(v.x)); x1 = Mathf.Max(x1, Mathf.Clamp01(v.x)); y0 = Mathf.Min(y0, Mathf.Clamp01(v.y)); y1 = Mathf.Max(y1, Mathf.Clamp01(v.y));
+                }
+            bool big = r.width > 6.6f || r.height > 6.6f;     // the living room: the view follows you through it
+            Check((floorIn || big) && x1 - x0 >= 0.75f && y1 - y0 >= 0.75f, "the " + name.ToLowerInvariant() + " fills the view (room spans " + ((x1 - x0) * 100).ToString("F0") + "% x " + ((y1 - y0) * 100).ToString("F0") + "% of the screen" + (floorIn ? ", its whole floor in view" : "") + ")");
         }
     }
 }

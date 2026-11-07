@@ -174,6 +174,12 @@ namespace SidneyHarbor.Game
             pitch = 56;
             maxDist = Mathf.Clamp(Mathf.Max(area.width, area.height) * 1.15f, 7, 13.5f);
             dist = Mathf.Clamp(Mathf.Max(room.width, room.height) * 1.2f + 2.5f, MinDist + 1, maxDist);
+            if (shown)
+            {   // one room on its own: start close, so even a small room fills the screen
+                float span = Mathf.Max(room.width, room.height);
+                maxDist = Mathf.Clamp(span * 1.3f + 2.5f, 7, 13.5f);
+                dist = Mathf.Clamp(span * 0.95f + 1.4f, MinDist, maxDist);
+            }
         }
 
         /// <summary>Hide (or show again) the player's own body: renderers only, nothing about the model changes.</summary>

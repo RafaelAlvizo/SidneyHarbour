@@ -158,6 +158,67 @@ namespace SidneyHarbor.Game
         /// <summary>The rectangle of the room shown (frame-local x, z).</summary>
         public Rect CurrentRect => layout && Current >= 0 && Current < layout.rooms.Count ? layout.rooms[Current] : default;
 
+        // ------------------------------------------------------------ the dollhouse view of the room
+        /// <summary>The most of a big room (the living room) the view takes in at once, metres each way.</summary>
+        const float Window = 6.6f;
+        static readonly Vector3[] corners = new Vector3[8];
+
+        /// <summary>Where the dollhouse camera should look and how far back it should sit (at this yaw and pitch, field of
+        /// view and aspect) so the room you are in fills the screen: its whole floor and the tops of its far walls in
+        /// view, a small room close up rather than a little box in the middle.  In a room bigger than the window the
+        /// view follows the player inside it.</summary>
+        public bool Frame(Vector3 player, float yaw, float pitch, float vfov, float aspect, out Vector3 pivot, out float dist)
+        {
+            pivot = player; dist = 6.5f;
+            if (!layout || Current < 0 || Current >= layout.rooms.Count) return false;
+            var r = layout.rooms[Current];
+            var l = transform.InverseTransformPoint(player);
+            float hx = Mathf.Max(0, r.width / 2 - Window / 2), hz = Mathf.Max(0, r.height / 2 - Window / 2);
+            var c = new Vector2(Mathf.Clamp(l.x, r.center.x - hx, r.center.x + hx), Mathf.Clamp(l.z, r.center.y - hz, r.center.y + hz));
+            var shown = Rect.MinMaxRect(Mathf.Max(r.xMin, c.x - Window / 2) - 0.15f, Mathf.Max(r.yMin, c.y - Window / 2) - 0.15f,
+                                        Mathf.Min(r.xMax, c.x + Window / 2) + 0.15f, Mathf.Min(r.yMax, c.y + Window / 2) + 0.15f);
+            pivot = transform.TransformPoint(new Vector3(c.x, 0.9f, c.y));
+            float h = layout.ceiling;
+            for (int i = 0; i < 4; i++)
+            {
+                float x = (i & 1) == 0 ? shown.xMin : shown.xMax, z = (i & 2) == 0 ? shown.yMin : shown.yMax;
+                corners[i] = transform.TransformPoint(new Vector3(x, 0, z));
+                corners[i + 4] = transform.TransformPoint(new Vector3(x, h, z));
+            }
+            var rot = Quaternion.Euler(pitch, yaw, 0);
+            Vector3 fwd = rot * Vector3.forward, right = rot * Vector3.right, up = rot * Vector3.up;
+            var flat = new Vector3(fwd.x, 0, fwd.z).normalized;
+            float tv = Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad), th = tv * aspect;
+            var p0 = pivot;
+            bool Fits(float d)
+            {
+                var eye = p0 - fwd * d;
+                for (int i = 0; i < 8; i++)
+                {
+                    var v = corners[i] - eye;
+                    bool top = i >= 4;
+                    // the near walls are cut away: only the far walls' tops have to be in view
+                    if (top && Vector3.Dot(corners[i] - p0, flat) < 0) continue;
+                    float z = Vector3.Dot(v, fwd); if (z < 0.2f) return false;
+                    float x = Mathf.Abs(Vector3.Dot(v, right) / z), y = Mathf.Abs(Vector3.Dot(v, up) / z);
+                    if (top ? (x > th * 1.02f || y > tv * 1.0f) : (x > th * 0.95f || y > tv * 0.93f)) return false;
+                }
+                return true;
+            }
+            float lo = 3.0f, hi = 9.5f;
+            if (Fits(lo)) hi = lo;
+            else for (int k = 0; k < 14; k++) { float mid = (lo + hi) / 2; if (Fits(mid)) hi = mid; else lo = mid; }
+            dist = hi;
+            return true;
+        }
+
+        /// <summary>The room-by-room house a world point is in (its room shown), or null.</summary>
+        public static SidRoomView At(Vector3 world)
+        {
+            for (int i = 0; i < Live.Count; i++) if (Live[i] && Live[i].Current >= 0 && Live[i].Inside(world, out _)) return Live[i];
+            return null;
+        }
+
         // ------------------------------------------------------------ for the rest of the game
         /// <summary>The room-by-room view of a home's interior, if it has one and it is on.</summary>
         public static SidRoomView Of(SidHomeContext ctx)

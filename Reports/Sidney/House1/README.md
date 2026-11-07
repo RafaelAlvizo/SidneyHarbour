@@ -129,7 +129,8 @@ Requested after review: House 1 is empty but for the bed, the dresser and the TV
 | **No back door, inside:** the bedroom's back wall has the matching double window. | `SidneyHousing.HouseOne.Walls` |
 | **Lot collision:** the standing House 1 on Bevan 270 gets its collision mesh and navmesh footprint refreshed from the regenerated model. | `SidneyRebuild.InstallNamedKits` (already-in-place branch) |
 | **Doors stay shut:** the kitchen and bedroom doors are now closed doors with a collider in each doorway. Each door has an E prompt on both sides (`Enter · Kitchen`, `Enter · Bedroom`, `Enter · Living room`), and each prompt works only from the room it stands in. E fades through the door, as the front door does, to a step inside the other room, facing away from the door. | `SidneyHousing.HouseOne` (`InnerDoors`, `Door` solids), `SidneyHousing.RoomView` |
-| **Room by room:** every House 1 mesh is split by room (triangle by triangle, by the room it faces). `SidRoomView` on the frame draws and lights only the room the local player is in (`forceRenderingOff`, so it never fights the dollhouse cut-away). Furniture and visiting players in other rooms are not drawn, and their name tags stay down. The garden round the walls is replaced by a dark backdrop. The shut doors are part of partition A for the cut-away. | `SidRoomView.cs`, `SidneyHousing.HouseOne.Build` / `SplitByRoom`, `SidPlayerNames` |
+| **Room by room:** every House 1 mesh is split by room (triangle by triangle, by the room it faces). `SidRoomView` on the frame draws and lights only the room the local player is in (`forceRenderingOff`, so it never fights the dollhouse cut-away). Furniture and visiting players in other rooms are not drawn, and their name tags stay down. The garden round the walls is gone: each room stands on a cream plinth, like a diorama, over a soft pastel ground of its own (sage living room, sky-blue kitchen, lavender bedroom). The ground is lightest under the room, with a soft shadow at the plinth's foot. The shut doors are part of partition A for the cut-away. | `SidRoomView.cs`, `SidneyHousing.HouseOne.Build` / `SplitByRoom`, `SidPlayerNames` |
+| **Camera fits the room:** the dollhouse camera frames the room you are in. It moves in until the floor and the tops of the far walls fill the screen, so a small room is seen close up. In the living room (bigger than the 6.6 m window) the view follows you. | `SidRoomView.Frame`, `SidCamera` |
 | **Decorating** stays in the room you are in. The view frames that room, and a piece put into another room is refused ("Go into that room to decorate it"). The host checking a visitor's decorating skips this rule. | `SidDecor.Frame`, `SidDecorPlacement.Check`, `SidHouseSecurity.ValidateDecor` |
 
 **Verification:**
@@ -140,6 +141,7 @@ Requested after review: House 1 is empty but for the bed, the dresser and the TV
   - there is no back door and no deck;
   - the inner doors are shut;
   - every room is reached with E and only that room is drawn and lit (renderers, lights, furniture);
+  - each room fills the view and stands over its own coloured ground;
   - decorating is limited to the room you are in;
   - a refitted cottage keeps every essential.
 
