@@ -203,36 +203,22 @@ namespace SidneyHarbor.Game
             return Mathf.Max(0, t.price - (old != null ? old.price : 0));
         }
 
-        static readonly RaycastHit[] hits = new RaycastHit[16];
         static readonly Collider[] overlaps = new Collider[16];
         const int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
         static bool IsGround(Collider c)
         {
-            if (!(c is MeshCollider)) return false;
-            var n = c.name;
-            return n.StartsWith("Ground", StringComparison.Ordinal) || n.StartsWith("Surface", StringComparison.Ordinal) || n.StartsWith("Land", StringComparison.Ordinal);
+            return SidHouseGrounding.IsGround(c);
         }
         /// <summary>Height of the town's ground (lawn, pavement) under a point; the fallback where there is none.</summary>
         public static float GroundAt(Vector3 p, float fallback)
         {
-            int n = Physics.RaycastNonAlloc(new Vector3(p.x, p.y + 8f, p.z), Vector3.down, hits, 24f, GroundMask, QueryTriggerInteraction.Ignore);
-            float best = float.NegativeInfinity;
-            // Old ground chunks also contain fence caps. They must not become a building's ground.
-            for (int i = 0; i < n; i++) if (IsGround(hits[i].collider) && hits[i].normal.y > .65f && hits[i].point.y <= fallback + .5f && hits[i].point.y >= fallback - .75f)
-                best = Mathf.Max(best, hits[i].point.y);
-            return float.IsNegativeInfinity(best) ? fallback : best;
+            return SidHouseGrounding.Height(p, fallback);
         }
 
-        /// <summary>Where the house model sits: on the lowest ground under its walls and porch (a high
-        /// corner just buries a little more of the stone base; nothing ever floats).</summary>
+        /// <summary>One terrain pose shared with previews and visiting homes.</summary>
         float BaseHeight(SidHousePlot plot, SidHouseType t)
         {
-            var o = plot.HousePosition(t, plot.groundY); var q = plot.Rotation;
-            float lo = float.PositiveInfinity;
-            void Sample(float x, float z) => lo = Mathf.Min(lo, GroundAt(o + q * new Vector3(x, 0, z), plot.groundY));
-            Sample(t.bodyMin.x, t.bodyMin.z); Sample(t.bodyMax.x, t.bodyMin.z); Sample(t.bodyMin.x, 0); Sample(t.bodyMax.x, 0);
-            Sample(t.BodyCentreX, t.bodyMin.z * 0.5f); Sample(t.stepsX.x, t.stepsFront); Sample(t.stepsX.y, t.stepsFront);
-            return Mathf.Clamp(lo - 0.02f, plot.groundY - 0.5f, plot.groundY + 0.5f);
+            return SidHouseGrounding.Measure(plot, t).baseY;
         }
 
         // ------------------------------------------------------------ game flow
@@ -647,7 +633,8 @@ namespace SidneyHarbor.Game
             if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
             SetBuildOnlyYard(plot, true);
             var h = new House { save = save, plot = plot, type = type, rising = rise, resident = resident };
-            var pos = plot.HousePosition(type, BaseHeight(plot, type));
+            var support = SidHouseGrounding.Measure(plot, type);
+            var pos = plot.HousePosition(type, support.baseY);
             // the plot decides the pose; the save's copy is kept honest for anything that reads it
             save.x = pos.x; save.y = pos.y; save.z = pos.z; save.yaw = plot.yaw;
             h.root = new GameObject((resident ? "Neighbour's house (" : "Your house (") + plot.label + ")");
@@ -659,15 +646,16 @@ namespace SidneyHarbor.Game
             foreach (var c in model.GetComponentsInChildren<Collider>(true)) Destroy(c);
             foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
             h.model = model.transform;
-            Skirt(h);
+            SidHouseGrounding.BuildSupports(h.model, h.root.transform, support, toy);
             if (rise) h.model.localScale = new Vector3(0.94f, 0.02f, 0.94f);
             // solid straight away (even while it rises), so nobody walks into it
             var cols = new GameObject("Colliders"); cols.transform.SetParent(h.root.transform, false);
             foreach (var b in type.colliders) { var bc = cols.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = b.size; }
             var ob = h.root.AddComponent<NavMeshObstacle>();
-            ob.shape = NavMeshObstacleShape.Box; ob.center = type.obstacle.center; ob.size = type.obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
+            var obstacle = SidHouseGrounding.Obstacle(type, support);
+            ob.shape = NavMeshObstacleShape.Box; ob.center = obstacle.center; ob.size = obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
             Physics.SyncTransforms();
-            Path(h);
+            Path(h, support.extraDepth);
             if (resident) { houses[plot.id] = h; return h; }
             h.outside = OutsideSpot(h);
             var authoredMailbox = AuthoredMailbox(plot);
@@ -834,28 +822,13 @@ namespace SidneyHarbor.Game
             return want;
         }
 
-        /// <summary>A hidden stone skirt just under the base (the house stands on the lowest ground under it, so
-        /// this only shows where the lawn dips between the samples: stone, never a gap).  Its top stays a
-        /// centimetre below the kit's own stone footing, so the two never fight.  A child of the model, so it
-        /// rises with the house.</summary>
-        void Skirt(House h)
-        {
-            if (!toy) return;
-            var t = h.type; var kit = new SidHousingMesh(); var stone = new Color(0.79f, 0.73f, 0.65f);
-            float w = t.bodyMax.x - t.bodyMin.x + 0.04f, d = t.bodyMax.z - t.bodyMin.z + 0.04f;
-            kit.Box(new Vector3(t.BodyCentreX, -0.31f, (t.bodyMin.z + t.bodyMax.z) / 2), new Vector3(w, 0.6f, d), stone);
-            float px0 = Mathf.Min(t.deckX.x, t.stepsX.x), px1 = Mathf.Max(t.deckX.y, t.stepsX.y);
-            kit.Box(new Vector3((px0 + px1) / 2, -0.31f, t.stepsFront / 2), new Vector3(px1 - px0 + 0.04f, 0.6f, t.stepsFront + 0.02f), stone);
-            Emit(kit, "Stone skirt", h.model, Vector3.zero, Quaternion.identity, false);
-        }
-
         /// <summary>Stepping stones from the bottom step to the pavement, each settled on the lawn.</summary>
-        void Path(House h)
+        void Path(House h, float extraDepth)
         {
             if (!toy) return;
             var t = h.type; var plot = h.plot; var root = h.root.transform;
             float lotEdge = plot.size.y / 2 + 0.2f - plot.FrontZ(t);      // model-space z of the pavement edge
-            float from = t.stepsFront + 0.15f, len = lotEdge - from;
+            float from = t.stepsFront + extraDepth + 0.15f, len = lotEdge - from;
             if (len < 0.3f) return;
             int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.62f));
             int seed = 17; foreach (var ch in plot.id) seed = seed * 31 + ch;      // the same stones every visit
@@ -923,13 +896,15 @@ namespace SidneyHarbor.Game
             EnsureGhostMaterials();
             var root = new GameObject(PreviewName);
             root.transform.SetParent(runtime, false);
-            root.transform.SetPositionAndRotation(plot.HousePosition(t, BaseHeight(plot, t)), plot.Rotation);
+            var support = SidHouseGrounding.Measure(plot, t);
+            root.transform.SetPositionAndRotation(plot.HousePosition(t, support.baseY), plot.Rotation);
             foreach (var m in new[] { depthMat, ghostMat })
             {
                 if (!m || (m == depthMat && depthMat == ghostMat && root.transform.childCount > 0)) continue;
                 var copy = Instantiate(t.prefab, root.transform, false);
                 copy.name = m == depthMat ? "Depth" : "Glow";
                 copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity;
+                SidHouseGrounding.BuildSupports(copy.transform, root.transform, support, toy, false);
                 foreach (var c in copy.GetComponentsInChildren<Collider>(true)) Destroy(c);
                 foreach (var r in copy.GetComponentsInChildren<Renderer>(true))
                 {

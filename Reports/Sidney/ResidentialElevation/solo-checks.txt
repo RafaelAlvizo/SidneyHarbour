@@ -1,0 +1,50 @@
+PASS claim the requested plot and model: R_-36760_-13000/primrose
+PASS house uses the approved plot and complete-footprint elevation
+PASS foundation and approach fit the existing plot and have terrain support
+PASS player capsule walks from the lawn onto the porch: R_-36760_-13000/primrose
+PASS porch collision supports the player at the visible deck height
+PASS use the real house entrance
+PASS player reaches the house interior
+PASS interior floor supports the arriving player
+PASS use the real house exit
+PASS player exits onto accessible outdoor ground
+PASS saved house keeps its correct elevation
+PASS interior floor and saved furniture remain unchanged
+PASS claim the requested plot and model: R_-13000_-17426/sagebrook
+PASS house uses the approved plot and complete-footprint elevation
+PASS foundation and approach fit the existing plot and have terrain support
+PASS player capsule walks from the lawn onto the porch: R_-13000_-17426/sagebrook
+PASS porch collision supports the player at the visible deck height
+PASS use the real house entrance
+PASS player reaches the house interior
+PASS interior floor supports the arriving player
+PASS use the real house exit
+PASS player exits onto accessible outdoor ground
+PASS saved house keeps its correct elevation
+PASS interior floor and saved furniture remain unchanged
+PASS claim the requested plot and model: P1/rosehip
+PASS house uses the approved plot and complete-footprint elevation
+PASS foundation and approach fit the existing plot and have terrain support
+PASS player capsule walks from the lawn onto the porch: P1/rosehip
+PASS porch collision supports the player at the visible deck height
+PASS the formerly floating authored cottage stands on the lawn
+PASS use the real house entrance
+PASS player reaches the house interior
+PASS interior floor supports the arriving player
+PASS use the real house exit
+PASS player exits onto accessible outdoor ground
+PASS saved house keeps its correct elevation
+PASS interior floor and saved furniture remain unchanged
+PASS claim the requested plot and model: R_-20900_-20860/primrose
+PASS house uses the approved plot and complete-footprint elevation
+PASS foundation and approach fit the existing plot and have terrain support
+PASS player capsule walks from the lawn onto the porch: R_-20900_-20860/primrose
+PASS porch collision supports the player at the visible deck height
+PASS use the real house entrance
+PASS player reaches the house interior
+PASS interior floor supports the arriving player
+PASS use the real house exit
+PASS player exits onto accessible outdoor ground
+PASS saved house keeps its correct elevation
+PASS interior floor and saved furniture remain unchanged
+RESULT PASS failures=0 errors=0
