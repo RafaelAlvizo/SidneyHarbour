@@ -1,0 +1,42 @@
+Residential terrain elevation correction — 2026-11-06
+
+Scope: existing residential houses and player-built houses, by default in Solo and Multiplayer.
+Reference: TOWN_RULES.md; retain the installed residential layout and plot boundaries.
+
+Cause and correction
+- Built houses previously used the lowest of seven ground samples, minus 0.02 m. Raised paving or soil elsewhere under the footprint could penetrate the base by up to 0.35 m.
+- Authored houses used their original pivot height; one cottage was 1.81 m above its lawn.
+- Visiting multiplayer houses used plot.groundY rather than the owner's grounding calculation.
+- SidHouseGrounding now measures terrain across the complete body, porch and stair footprint, excludes fence/table caps in merged ground colliders, and uses the highest supporting terrain.
+- Physical stone foundations fill the lower sides. Additional approach steps provide a traversable rise where necessary; render geometry and collisions agree.
+- The owner, preview, visiting exterior and residential editor producers use the same calculation. Door interactions follow the exterior's actual height. Interior room frames and furniture coordinates are retained.
+- The town producer creates its lawn surfaces before grounding houses. Regenerated support children are excluded from canonical house measurements, preserving plot dimensions.
+
+Whole-world elevation verification
+PASS: 142 unchanged selectable plots, 393 unchanged allowed plot/model combinations, 148 authored residences inspected.
+PASS: no terrain above the model base, no unsupported foundations, no missing support samples, no approach steps outside the existing plots, no terrain collider intrusions into interiors.
+Authored elevations: 90 raised, 1 lowered, 57 unchanged. The special Hazel residence was inspected and retained.
+Added approach steps: 11 across authored houses; 19 of the 393 possible built-house placements require one extra step. Maximum built-house approach riser: 0.295 m.
+PASS: 147 fresh kit-prefab reconstructions reproduce the saved house elevation; second application changes 0 houses.
+PASS: original scene records and mesh assets retained. Only residential prefab data and navigation obstacles change, apart from whitespace normalization of an empty serialized name.
+PASS: plot centers, dimensions, yaw, allowed models, interior frames, arrival points, fences and mailboxes retain their baseline fingerprint.
+
+Executable tests
+PASS: Windows player build, 0 errors, Builds/Windows/SidneyHarbor.exe.
+PASS: Solo, 0 failures / 0 errors. Four isolated new games test raised soil, paving, flat lawn and the formerly floating cottage location. Real CharacterController movement climbs onto the porch; real doors enter and exit; save/reload preserves elevation, floor frames and furniture coordinates.
+PASS: Multiplayer homes test, host and visitor, 0 errors. Local and visiting exteriors agree on terrain height, door heights match, both players enter/exit, and furniture and the original home are retained when leaving the session.
+
+Existing regression checks
+PASS: physical plots — 142 plots, 124 online-eligible plots, 3 build-only tables, 0 issues; all counts unchanged.
+PASS: residential access — 148 houses, 0 fence footprint/entry hits, 0 entrance prop visual/physical hits, 0 former divider faces, 0 fence collider mismatches.
+General SidneyValidate: FAIL 2, existing commercial overlaps of 0.51 m between cozy_cafe_0 and cozy_apartment_0 / cozy_shop_0. Those commercial transforms and meshes are unchanged. No new script, mesh, material or degenerate-collider errors.
+
+Evidence
+- verified-built.csv and verified-authored.csv: complete elevation results.
+- solo-checks.txt and multiplayer-*-checks.txt: executable acceptance checks.
+- regression/: unchanged existing parcel, access and general validators.
+- before-*.png and after-*.png: three authored examples rendered with matching cameras.
+- built-*.png and authored-grounded.png: captures from the compiled Solo game.
+- scene-comparison.txt: comparison with the task-start scene; no original scene records deleted.
+
+Verification limits: movement tests cover four representative Solo placements and two multiplayer plots; all 393 allowed placements are measured in the editor. Fresh-prefab reconstruction tests the shared residential producer; the full legacy town pipeline was not rerun, preserving unrelated authored world corrections.

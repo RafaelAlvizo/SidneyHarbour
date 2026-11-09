@@ -1,0 +1,5 @@
+Existing scene records changed by class: {'208': 145, '1001': 147}
+New scene records by class: {'33': 305, '1': 1334, '65': 1187, '4': 1334, '23': 305}
+Deleted scene records: 0
+Authored houses: raised=90 lowered=1 unchanged elevation=57
+Authored additional approach steps: 11

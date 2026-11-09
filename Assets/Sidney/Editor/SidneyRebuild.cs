@@ -88,6 +88,10 @@ namespace SidneyHarbor.EditorTools
             var toRoot = Matrix4x4.TRS(root.position, root.rotation, Vector3.one).inverse;
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
+                bool support = false;
+                for (var p = mf.transform; p && p != root; p = p.parent)
+                    if (p.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal)) { support = true; break; }
+                if (support) continue;
                 if (!mf.sharedMesh) continue;
                 var mb = mf.sharedMesh.bounds;
                 for (int i = 0; i < 8; i++)
@@ -303,6 +307,8 @@ namespace SidneyHarbor.EditorTools
                 go.transform.localScale = new Vector3(bestSx, (bestSx + bestSz) / 2, bestSz);
                 if (named != null) Log.Add("named kit " + best.id + " on the lot at " + l.c.ToString("F1") + " (front " + front.ToString("F2") + ", yaw " + l.yaw + ")");
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, best.h / 2, -best.d / 2); col.size = new Vector3(best.w, best.h, best.d);
+                if (best.id.StartsWith("cozy_house_", StringComparison.Ordinal) || best.id.StartsWith("cozy_cottage_", StringComparison.Ordinal))
+                    SidneyHousing.AlignResidentialBuilding(go.transform);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);

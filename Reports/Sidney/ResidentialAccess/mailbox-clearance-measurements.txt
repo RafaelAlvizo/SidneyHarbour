@@ -1,0 +1,15 @@
+R_-14820_9334 retained gap=0.5776367
+R_-20000_9363 retained gap=0.6279297
+R_-27000_9371 retained gap=0.6245117
+R_-11180_9380 retained gap=0.6245117
+R_-13000_9441 retained gap=0.6245117
+R_-6065_9474 retained gap=0.6245117
+R_-18180_9491 retained gap=0.902832031
+R_-36212_14435 retained gap=0.5996094
+R_-25180_14441 retained gap=0.5996094
+R_-18180_14502 retained gap=0.5996094
+R_-27000_14516 retained gap=0.5996094
+R_-21820_14528 retained gap=0.5996094
+R_-11180_14569 retained gap=0.5996094
+R_-34235_14668 retained gap=0.5996094
+layout:705 retained gap=0.6245117
