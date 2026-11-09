@@ -145,8 +145,7 @@ namespace SidneyHarbor.Game
                 Check(Shows("Continue") && Shows("New life in Sidney"), "returning players see the same default button casing");
                 SidGame.I.Continue(); deadline = Time.realtimeSinceStartup + 40;
                 while (!SidGame.I.Started && Time.realtimeSinceStartup < deadline) yield return null;
-                Check(SidGame.I.Started && SidQuests.Current().title == "Settling in"
-                    && SidQuests.Current().text == "Find Nora by the Beacon Park Bandshell", "goal wording stays consistent after save/reload");
+                Check(SidGame.I.Started && SidQuests.Current().title != "Settling in", "no story goal appears after save/reload");
             }
             Check(errors == 0, "no Unity errors during UI copy tour");
             results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);

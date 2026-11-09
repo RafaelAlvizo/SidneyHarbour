@@ -78,6 +78,8 @@ namespace SidneyHarbor.Game
         void Start()
         {
             if (person == null) { enabled = false; return; }
+            // no names on screen, and only people running a shop or counter can be spoken to
+            if (talkPoint) { talkPoint.label = ""; talkPoint.available = () => SidDialogue.HasServices(this); }
             renderers = GetComponentsInChildren<Renderer>();
             if (agent)
             {
@@ -295,8 +297,7 @@ namespace SidneyHarbor.Game
                 if (d < 4.5f && greetCooldown <= 0 && !body.Sitting && slot.act != Act.Work)
                 {
                     greetCooldown = 90f;
-                    var f = SidSave.State.Friend(person.id);
-                    if (f.met) { WaveBack(pl.transform); if (SidGame.I) SidGame.I.Bark(this, Greeting(true)); }
+                    WaveBack(pl.transform); if (SidGame.I) SidGame.I.Bark(this, Greeting(true));
                 }
             }
         }

@@ -24,7 +24,8 @@ namespace SidneyHarbor.Game
         public bool occupied;
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }
-        public bool Available => available == null || available();
+        // the noticeboard (quilt commissions) and the lost thimbles belonged to the removed story, so they can't be used
+        public bool Available => kind != SidKind.Board && kind != SidKind.Thimble && (available == null || available());
         public string Prompt => string.IsNullOrEmpty(label) ? verb : verb + " · " + label;
     }
 }

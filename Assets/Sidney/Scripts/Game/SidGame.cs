@@ -265,7 +265,6 @@ namespace SidneyHarbor.Game
                     break;
                 }
                 case SidKind.Mailbox: SidWindows.Mailbox(); break;
-                case SidKind.Board: SidWindows.Noticeboard(); break;
                 case SidKind.Shop:
                 {
                     if (SidShops.Special(t.id)) { SidShops.Open(t.id); break; }
@@ -282,19 +281,13 @@ namespace SidneyHarbor.Game
                 case SidKind.Kitchen: SidWindows.Kitchen(); break;
                 case SidKind.Fishing: SidFishing.Open(t); break;
                 case SidKind.Garden: SidGarden.Use(t); break;
-                case SidKind.Thimble:
-                    s.Add("thimble", 1); s.thimblesFound++;
-                    SidAudio.Play("pickup", 0.7f);
-                    SidHUD.I.Toast("You found one of Maggie's thimbles! (" + s.Count("thimble") + "/5)", SidUI.Gold);
-                    t.gameObject.SetActive(false);
-                    break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
                 case SidKind.Vehicle: { var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
                 case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
-                case SidKind.Easel: SidHUD.I.Toast("A half-finished watercolour of the harbour. June has a gift.", SidUI.Sea); break;
+                case SidKind.Easel: SidHUD.I.Toast("A half-finished watercolour of the harbour.", SidUI.Sea); break;
             }
         }
 
@@ -352,7 +345,6 @@ namespace SidneyHarbor.Game
             // (the session ending while you lie there leaves you on your own: you simply sleep through)
             if (morningCame) SidWorld.I.Sleep(morningDay, morningMinutes); else SidWorld.I.Sleep();
             morningCame = false;
-            SidQuests.OnNewDay();
             var w = SidWorld.I;
             // the active house's room (and its furniture colliders) must exist before a free spot beside the bed is chosen
             var homeCtx = SidHomes.Active;
@@ -432,7 +424,6 @@ namespace SidneyHarbor.Game
             if (day <= s.day) return;                                     // this morning has already begun here
             // got up a moment too late to be counted awake: the new day starts where you stand
             SidWorld.I.Sleep(day, minutes, slept);
-            SidQuests.OnNewDay();
             if (slept)
             {
                 foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);

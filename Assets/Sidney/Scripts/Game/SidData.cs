@@ -352,6 +352,9 @@ namespace SidneyHarbor.Game
             if (s.home == null) s.home = new List<SidPlaced>();
             if (s.friends == null) s.friends = new List<SidFriend>();
             if (s.quests == null) s.quests = new List<SidQuest>();
+            // the story and its missions were removed: drop any progress and the items that only served them
+            s.quests.Clear();
+            s.inventory.RemoveAll(i => i != null && (i.id == "thimble" || i.id == "letter"));
             if (s.garden == null) s.garden = new List<SidPlot>();
             if (s.flags == null) s.flags = new List<string>();
             if (s.journal == null) s.journal = new List<string>();
@@ -472,7 +475,7 @@ namespace SidneyHarbor.Game
             G("batting", "Wool batting", "Notions", 14, "The warm middle layer of a quilt.", new Color(0.96f, 0.95f, 0.9f));
             // food & drink
             G("coffee", "Cup of coffee", "Food", 5, "From Morning Tide. Smells wonderful.", new Color(0.45f, 0.3f, 0.2f));
-            G("scone", "Blueberry scone", "Food", 4, "Rosa's famous scones.", new Color(0.85f, 0.68f, 0.45f));
+            G("scone", "Blueberry scone", "Food", 4, "A famous local scone.", new Color(0.85f, 0.68f, 0.45f));
             G("bread", "Sourdough loaf", "Food", 7, "Crusty, still warm.", new Color(0.8f, 0.6f, 0.35f));
             G("picnic", "Picnic basket", "Food", 0, "Sandwiches, scones and lemonade for a sunny afternoon.", new Color(0.75f, 0.6f, 0.4f), 30);
             G("tea", "London fog", "Food", 5, "Earl Grey latte with vanilla.", new Color(0.7f, 0.6f, 0.5f));
@@ -512,12 +515,12 @@ namespace SidneyHarbor.Game
             G("fish_rockfish", "Copper rockfish", "Fish", 0, "Spiny, coppery, delicious.", new Color(0.8f, 0.5f, 0.35f), 26);
             G("fish_sole", "Rock sole", "Fish", 0, "Flat and well camouflaged.", new Color(0.6f, 0.55f, 0.45f), 22);
             G("fish_salmon", "Pink salmon", "Fish", 0, "A lucky catch off the pier!", new Color(0.85f, 0.55f, 0.5f), 48);
-            G("fish_lingcod", "Lingcod", "Fish", 0, "A big one. Hal would be proud.", new Color(0.5f, 0.55f, 0.45f), 60);
+            G("fish_lingcod", "Lingcod", "Fish", 0, "A big one.", new Color(0.5f, 0.55f, 0.45f), 60);
             G("crab", "Dungeness crab", "Fish", 0, "Check its size before you keep it!", new Color(0.75f, 0.45f, 0.3f), 40);
             // quests
             G("quilt", "Finished quilt", "Quilts", 0, "Made with love at your sewing table.", new Color(0.85f, 0.6f, 0.55f), 120);
-            G("letter", "Letter", "Post", 0, "Bea asked you to deliver this.", new Color(0.95f, 0.93f, 0.85f));
-            G("thimble", "Silver thimble", "Treasure", 0, "Maggie's lost thimbles, scattered around town.", new Color(0.8f, 0.8f, 0.82f));
+            G("letter", "Letter", "Post", 0, "A sealed letter.", new Color(0.95f, 0.93f, 0.85f));
+            G("thimble", "Silver thimble", "Treasure", 0, "A silver thimble.", new Color(0.8f, 0.8f, 0.82f));
         }
 
         public static IEnumerable<SidItem> Shop(string fn)

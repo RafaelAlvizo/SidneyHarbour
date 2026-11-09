@@ -48,8 +48,8 @@ namespace SidneyHarbor.Game
                     Check(!duplicate, "sidewalk mailbox removed with its colliders, pass " + pass);
                     Check(home != null && home.root.transform.Find("Your mailbox")
                         && home.mailbox && home.mailbox.Available, "garden mailbox visual and interaction retained, pass " + pass);
-                    Check(home != null && home.mailbox && SidQuests.Where("mailbox") == (Vector3?)home.mailbox.transform.position,
-                        "welcome-letter quest still targets garden mailbox, pass " + pass);
+                    Check(home != null && home.mailbox,
+                        "garden mailbox still present, pass " + pass);
                     if (home != null && home.mailbox)
                     {
                         bool wasRead = SidSave.State.Flag("read_letter");

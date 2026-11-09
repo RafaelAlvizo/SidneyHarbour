@@ -522,7 +522,7 @@ namespace SidneyHarbor.Game
                 return;
             }
             string who = SidDecorUI.KeeperName;
-            string note = price + " coins" + (price < it.price && who != null ? " (" + who + "'s friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
+            string note = price + " coins" + (price < it.price && who != null ? " (friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
             SidWindows.Confirm("Buy the " + name + "?", note, "Buy & place", () =>
             {
                 if (!Active || !SidSave.State.Spend(price)) return;

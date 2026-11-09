@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
 
         void Begin()
         {
-            Frame("Behind the counter", SidCoffeeShop.ShortName + " · Rosa is counting on you", SidUI.Hex("#B98A5E"));
+            Frame("Behind the counter", SidCoffeeShop.ShortName + " · Orders are piling up", SidUI.Hex("#B98A5E"));
             queueRow = SidUI.HStack(stage, 20, 0, TextAnchor.UpperLeft, true); queueRow.Place(new Vector2(0, 0.55f), Vector2.one, Vector2.zero, Vector2.zero);
             var bottom = SidUI.New("Bottom", stage); bottom.Place(Vector2.zero, new Vector2(1, 0.53f), Vector2.zero, Vector2.zero);
             var grid = SidUI.Grid(bottom, new Vector2(230, 84), new Vector2(14, 14), 3); grid.Place(Vector2.zero, new Vector2(0.62f, 1), Vector2.zero, Vector2.zero);
@@ -69,12 +69,11 @@ namespace SidneyHarbor.Game
             var people = SidCast.People;
             var p = people[UnityEngine.Random.Range(0, people.Count)];
             var m = Menu[UnityEngine.Random.Range(0, Menu.Length)];
-            var o = new Order { who = p.first, name = m.name, recipe = m.recipe, max = 32, patience = 32 };
+            var o = new Order { who = null, name = m.name, recipe = m.recipe, max = 32, patience = 32 };
             var card = SidUI.Panel(queueRow, SidUI.Cream, SidUI.RoundLg, "Order", true); o.card = (RectTransform)card.transform; o.card.Size(330, 0);
             var face = SidUI.Portrait(p.id);
             var ic = SidUI.Icon(o.card, face ? face : SidUI.Circle, Color.white, 110);
             ((RectTransform)ic.transform).At(new Vector2(0, 1), new Vector2(20, -20), new Vector2(110, 110));
-            var n = SidUI.Label(o.card, p.first, 28, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft); ((RectTransform)n.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(146, -64), new Vector2(-14, -20));
             var w = SidUI.Label(o.card, "\"" + m.name + ", please!\"\n<size=19>" + string.Join(" + ", m.recipe) + "</size>", 23, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft);
             ((RectTransform)w.transform).Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(24, 50), new Vector2(-14, -140));
             o.bar = SidUI.Bar(o.card, 1, SidUI.Sage, 0, 14); var br = (RectTransform)o.bar.transform.parent; br.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(24, 18), new Vector2(-24, 32));
@@ -102,7 +101,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             s.coins += earned; s.coffeesServed += served; s.Friend("rosa").points += 10 + served * 4; s.Add("scone", 1);
             int stars = served >= 10 ? 3 : served >= 6 ? 2 : 1;
-            Results(stars == 3 ? "Rosa is impressed!" : "Shift done!", stars, "You served " + served + " customers and earned " + earned + " coins.\nRosa slips you a warm scone for the road.");
+            Results(stars == 3 ? "Great shift!" : "Shift done!", stars, "You served " + served + " customers and earned " + earned + " coins.\nYou take a warm scone for the road.");
         }
     }
 }
