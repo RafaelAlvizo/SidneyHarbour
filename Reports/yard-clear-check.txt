@@ -1,0 +1,11 @@
+plots: 142, decorations that would be removed: 216
+  flowerbed_long x112
+  shrub x86
+  garden_tree x12
+  picnic_table x2
+  furn_garden_bench x2
+  planter x1
+  tree_maple x1
+lots with something to remove: 86
+fences/mailboxes/lamps in the scene (untouched): 289
+yard-list entries referencing removed objects stay valid: True
