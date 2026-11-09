@@ -22,7 +22,9 @@ namespace SidneyHarbor.Game
 
         readonly SidDecor decor;
         RectTransform root, content, controls, actionBar, reason, hoverTag;
-        Text homeLabel, cozyStars, cozyNote, reasonText, hoverText, emptyNote, controlsTitle;
+        Text homeLabel, cozyStars, cozyNote, reasonText, hoverText, emptyNote, controlsTitle, facingText;
+        /// <summary>Room at the tray's top right for the view buttons and the wall you're facing (reference pixels).</summary>
+        const float ViewWidth = 420;
         Image cozyFill;
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
@@ -104,7 +106,7 @@ namespace SidneyHarbor.Game
             var tray = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.97f), SidUI.RoundLg, "Tray", true);
             var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, TrayTop));
             var tabRow = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleLeft);
-            tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22, -12));
+            tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22 - ViewWidth, -12));
             for (int i = 0; i < Groups.Length; i++)
             {
                 string g = Groups[i];
@@ -114,6 +116,15 @@ namespace SidneyHarbor.Game
                 ((RectTransform)t.dot.transform).At(new Vector2(1, 1), new Vector2(-9, -7), new Vector2(12, 12));
                 tabs.Add(t);
             }
+
+            // which wall you're facing, and buttons to face the next one (the same as Q / E), at the tray's top right
+            var turn = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleRight);
+            turn.At(new Vector2(1, 1), new Vector2(-22, -15), new Vector2(ViewWidth - 8, 50));
+            SidUI.Button(turn, "Q  ·  Turn", () => decor.TurnView(-1), SidUI.Style.Secondary, 18, 128, 50);
+            facingText = SidUI.Label(turn, "", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.MiddleCenter);
+            facingText.rectTransform.Size(132, 50);
+            facingText.resizeTextForBestFit = true; facingText.resizeTextMinSize = 13; facingText.resizeTextMaxSize = 18;
+            SidUI.Button(turn, "Turn  ·  E", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
             var view = SidUI.Scroll(tr, out content, false);
             view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
@@ -199,6 +210,9 @@ namespace SidneyHarbor.Game
             actionBar.gameObject.SetActive(false); reason.gameObject.SetActive(false); hoverTag.gameObject.SetActive(false);
         }
         public void Hide() { if (root) root.gameObject.SetActive(false); home = null; }
+        /// <summary>The wall the view faces ("Back wall"...), shown between the turn buttons.</summary>
+        public void SetFacing(string text) { if (facingText && facingText.text != text) facingText.text = text; }
+        public string Facing => facingText ? facingText.text : "";
 
         public void SetGroup(string g)
         {
@@ -304,19 +318,19 @@ namespace SidneyHarbor.Game
                     if (st == "surface") R("R · Wheel", "Turn it");
                     R("Delete", "Put it away in your bag");
                     R("Esc", "Cancel (it goes back)");
-                    R("Right-drag", "Turn the view");
+                    R("Q · E", "Face another wall");
                     break;
                 case "hover":
                     controlsTitle.text = "Moving things";
                     R("Click", "Pick it up to move or turn it");
                     R("Delete", "Put it away in your bag");
-                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("Q · E", "Face another wall");
                     R("H · Esc", "Done decorating");
                     break;
                 default:
                     controlsTitle.text = "Decorating";
                     R("Click", "Pick a piece up, or choose one below");
-                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("Q · E", "Face another wall");
                     R("W A S D", "Look around the house");
                     R("Wheel", "Zoom  ·  Tab: from above");
                     R("H · Esc", "Done decorating");

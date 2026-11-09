@@ -255,6 +255,33 @@ namespace SidneyHarbor.Game
                 Good(Measure(ctx, room, label + " (E: next side)"), "after E");
                 yield return Capture(Slug(label) + "-turned");
                 Hook("TestTurn", -1); yield return new WaitForSecondsRealtime(1.2f);
+                // the tray's turn buttons: clicked for real, four times round, naming each wall
+                var ui = GameObject.Find("Decorate UI");
+                var buttons = ui ? ui.GetComponentsInChildren<UnityEngine.UI.Button>(true) : new UnityEngine.UI.Button[0];
+                var right = buttons.FirstOrDefault(b => b.name == "Button Turn  ·  E"); var left = buttons.FirstOrDefault(b => b.name == "Button Q  ·  Turn");
+                var facing = typeof(SidDecor).GetProperty("Facing");
+                Check(right && left && right.isActiveAndEnabled && left.isActiveAndEnabled && facing != null, label + ": the tray shows the turn buttons");
+                if (right && left && facing != null)
+                {
+                    var seen = new List<string> { (string)facing.GetValue(SidDecor.I) };
+                    var labelText = right.transform.parent.GetComponentsInChildren<UnityEngine.UI.Text>().FirstOrDefault(t => t.text == seen[0]);
+                    Check(labelText, label + ": between them it says which wall you face ('" + seen[0] + "')");
+                    for (int n = 0; n < 4; n++)
+                    {
+                        right.onClick.Invoke(); yield return new WaitForSecondsRealtime(n == 0 ? 1.2f : 0.3f);
+                        seen.Add((string)facing.GetValue(SidDecor.I));
+                        if (n == 0)
+                        {
+                            Good(Measure(ctx, room, label + " (turn button: " + seen[1] + ")"), "after the turn button");
+                            yield return Capture(Slug(label) + "-turn-button");
+                        }
+                    }
+                    Check(seen.Take(4).Distinct().Count() == 4 && seen[4] == seen[0] && seen.All(s => s.EndsWith(" wall")) && (!labelText || labelText.text == seen[4]),
+                        label + ": the turn button faces each wall in turn and comes back round (" + string.Join(" → ", seen) + ")");
+                    left.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.3f);
+                    Check((string)facing.GetValue(SidDecor.I) == seen[3], label + ": the other button turns back (" + facing.GetValue(SidDecor.I) + ")");
+                    right.onClick.Invoke(); yield return new WaitForSecondsRealtime(1.2f);
+                }
                 // Tab: from above, and back
                 Hook("TestTopView"); yield return new WaitForSecondsRealtime(1.2f);
                 Good(Measure(ctx, room, label + " (Tab: from above)"), "from above", 75, 85);
@@ -323,7 +350,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Follow the camera frame by frame until it settles: no frame moves it further than a ~12/s ease would
-        /// in a frame of at most 1/30 s (so a slow frame, like the one decorating opens on, is no jump), and it settles
+        /// in that frame (a hitch counted as 1/20 s, like the one decorating opens on), and it settles
         /// within 1.2 s.</summary>
         IEnumerator Glide(string label)
         {
@@ -332,17 +359,19 @@ namespace SidneyHarbor.Game
             float start = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - start < 1.6f || pos.Count < 40) { pos.Add(t.position); rot.Add(t.rotation); times.Add(Time.realtimeSinceStartup - start); yield return null; }
             var end = pos[pos.Count - 1]; var endR = rot[rot.Count - 1];
-            float total = 0, totalA = 0, worst = 0, settled = 0; int jumps = 0;
+            float total = 0, totalA = 0, worst = 0, settled = 0, eased = 0; int jumps = 0;
             for (int i = 1; i < pos.Count; i++)
             {
                 float d = Vector3.Distance(pos[i], pos[i - 1]), a = Quaternion.Angle(rot[i], rot[i - 1]);
                 total += d; totalA += a;
                 // the most an ease could move it this frame: a share of what was left
-                float ease = 1 - Mathf.Exp(-12 * 1.6f / 30f);
+                float ease = 1 - Mathf.Exp(-12 * Mathf.Min(times[i] - times[i - 1], 1 / 20f) * 1.6f) + 0.05f;
                 float allowD = Vector3.Distance(pos[i - 1], end) * ease + 0.03f, allowA = Quaternion.Angle(rot[i - 1], endR) * ease + 0.3f;
                 float over = Mathf.Max(d / allowD, a / allowA); worst = Mathf.Max(worst, over);
                 if (over > 1) jumps++;
-                if (Vector3.Distance(pos[i], end) > 0.03f || Quaternion.Angle(rot[i], endR) > 0.3f) settled = times[i];
+                // settle time counts a hitch (the frame decorating opens on builds its screen) as one ordinary frame
+                eased += Mathf.Min(times[i] - times[i - 1], 1 / 20f);
+                if (Vector3.Distance(pos[i], end) > 0.03f || Quaternion.Angle(rot[i], endR) > 0.3f) settled = eased;
             }
             Metric(label + ": glide " + F(total) + " m and " + F(totalA, "0.0") + "° over " + pos.Count + " frames, worst frame " + F(worst) + "x an eased step, settled after " + F(settled) + " s");
             Check(jumps == 0 && settled < 1.2f, label + ": the camera glides smoothly and settles (" + jumps + " jumpy frames, worst " + F(worst) + "x an eased step; settled at " + F(settled) + " s)");

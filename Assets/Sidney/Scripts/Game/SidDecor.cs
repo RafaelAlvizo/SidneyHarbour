@@ -222,6 +222,31 @@ namespace SidneyHarbor.Game
             Refit(true);
         }
 
+        /// <summary>The tray's turn buttons: face the next wall, as Q (-1) and E (+1) do.</summary>
+        public void TurnView(int dir)
+        {
+            if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
+            Turn90(dir); Push();
+        }
+
+        /// <summary>The wall the view faces, named from the front door (the frame's x runs right, z to the back),
+        /// or "Free view" while a right-drag has it between two walls.</summary>
+        public string Facing
+        {
+            get
+            {
+                float side = Mathf.Round(viewYaw / 90) * 90;
+                if (Mathf.Abs(Mathf.DeltaAngle(viewYaw, side)) >= SettleAngle) return "Free view";
+                switch (((int)(side / 90) % 4 + 4) % 4)
+                {
+                    case 0: return "Back wall";
+                    case 1: return "Right wall";
+                    case 2: return "Front wall";
+                    default: return "Left wall";
+                }
+            }
+        }
+
         /// <summary>Letting go of a right-drag close to a side settles the view square-on to it.</summary>
         void Settle()
         {
@@ -236,7 +261,7 @@ namespace SidneyHarbor.Game
         /// <summary>How far back (along the ray through the middle of the free part of the screen) the camera must stand
         /// at this side and pitch to see the whole room: every corner of its floor inside the free part of the screen
         /// (above the tray, below the header, out from under the controls card), its far walls on screen up to picture
-        /// height (WallView) and what stands in its far corners clear of the card.
+        /// height (WallView).
         /// The pivot slides up to PivotSlack towards or away from the camera so the room sits in the middle; centre =
         /// that pivot (frame-local, floor level).  Also sets the screen anchor for the free part of the screen.</summary>
         float Fit(Rect room, float yaw, float pitchDeg, out Vector3 centre)
@@ -267,8 +292,6 @@ namespace SidneyHarbor.Game
         /// <summary>How much of the far walls the fitted view must show: up to where pictures hang.  A tall room's wall
         /// above that may run off the top of the screen (fitting all 3.5 m of it left a small room far away).</summary>
         const float WallView = 2.3f;
-        /// <summary>Height of furniture in a far corner that must not end up under the controls card.</summary>
-        const float CornerPiece = 1.1f;
 
         static bool FitsAt(float d, Vector3 piv, Quaternion rot, Vector3 ray, float tv, float aspect, Rect r, float wallTop, Rect view, Rect card, Vector3 flat)
         {
@@ -276,19 +299,18 @@ namespace SidneyHarbor.Game
             Vector3 fwd = rot * Vector3.forward, right = rot * Vector3.right, up = rot * Vector3.up;
             float th = tv * aspect;
             card = Rect.MinMaxRect(card.xMin - 0.012f, card.yMin - 0.012f, card.xMax, card.yMax);
-            // per corner: the floor (in the free view, clear of the card), a far corner's furniture (clear of the
-            // card) and a far wall's top (on screen); the walls nearest the camera are cut away
-            for (int j = 0; j < 12; j++)
+            // per corner: the floor (in the free view, clear of the card) and a far wall's top (on screen); the walls
+            // nearest the camera are cut away.  (Keeping tall pieces in a far corner clear of the card too pushed a big
+            // room down and away from the middle of the screen: worse than a card over the top of a corner.)
+            for (int j = 0; j < 8; j++)
             {
-                int kind = j / 4, c = j % 4;
-                var p = new Vector3((c & 1) == 0 ? r.xMin : r.xMax, kind == 0 ? 0 : kind == 1 ? CornerPiece : wallTop, (c & 2) == 0 ? r.yMin : r.yMax);
-                if (kind > 0 && Vector3.Dot(p - piv, flat) < 0.05f) continue;
+                bool top = j >= 4;
+                var p = new Vector3((j & 1) == 0 ? r.xMin : r.xMax, top ? wallTop : 0, (j & 2) == 0 ? r.yMin : r.yMax);
+                if (top && Vector3.Dot(p - piv, flat) < 0.05f) continue;
                 var v = p - eye;
                 float z = Vector3.Dot(v, fwd); if (z < 0.3f) return false;
                 var s = new Vector2(0.5f + 0.5f * Vector3.Dot(v, right) / (z * th), 0.5f + 0.5f * Vector3.Dot(v, up) / (z * tv));
-                if (kind == 0 && (!view.Contains(s) || card.Contains(s))) return false;
-                if (kind == 1 && card.Contains(s)) return false;
-                if (kind == 2 && (s.x < 0.01f || s.x > 0.99f || s.y < view.yMin || s.y > 0.985f)) return false;
+                if (top ? s.x < 0.01f || s.x > 0.99f || s.y < view.yMin || s.y > 0.985f : !view.Contains(s) || card.Contains(s)) return false;
             }
             return true;
         }
@@ -372,6 +394,7 @@ namespace SidneyHarbor.Game
             var cam = SidCamera.I; if (!cam || ctx == null) return;
             cam.decorPivot = ctx.ToWorld(pivot + Vector3.up * PivotHeight);
             cam.decorYaw = ctx.YawToWorld(viewYaw); cam.decorPitch = pitch; cam.decorDist = dist; cam.decorAnchor = anchor;
+            ui?.SetFacing(Facing);
         }
 
         // ------------------------------------------------------------ browsing

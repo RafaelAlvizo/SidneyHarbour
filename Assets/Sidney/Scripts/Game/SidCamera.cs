@@ -281,9 +281,9 @@ namespace SidneyHarbor.Game
         }
         void Decorate()
         {
-            // ~12/s: responsive, never floaty; a slow frame (the one decorating opens on builds its screen) eases like a
-            // 1/30 s one, so the view never leaps half the way at once
-            float k = 1 - Mathf.Exp(-12f * Mathf.Min(Time.unscaledDeltaTime, 1 / 30f));
+            // ~12/s: responsive, never floaty; a hitch (the frame decorating opens on builds its screen) eases like a
+            // 1/20 s frame, so the view never leaps most of the way at once
+            float k = 1 - Mathf.Exp(-12f * Mathf.Min(Time.unscaledDeltaTime, 1 / 20f));
             if (!decorSnapped)
             {
                 // continue from the current view so entering decorate glides instead of cutting
