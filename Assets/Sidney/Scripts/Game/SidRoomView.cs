@@ -100,15 +100,20 @@ namespace SidneyHarbor.Game
             if (changed) Changed?.Invoke(this);
         }
 
-        /// <summary>Furniture shows in the room it stands in (room -1: all of it, when the view switches off).</summary>
+        /// <summary>Furniture shows in the room it stands in, and so does what hangs on the walls at run time (the chore
+        /// board); room -1: all of it, when the view switches off.  A picture on a wall the dollhouse view has cut away
+        /// (SidDecorCutaway) stays hidden either way.</summary>
         void Furniture(int room)
         {
             foreach (var f in GetComponentsInChildren<SidFurniture>(true))
-            {
-                bool hide = room >= 0 && RoomAt(transform.InverseTransformPoint(f.transform.position)) != room;
-                f.GetComponentsInChildren(true, scratch);
-                foreach (var r in scratch) if (r && r.forceRenderingOff != hide) r.forceRenderingOff = hide;
-            }
+                Draw(f.gameObject, room >= 0 && RoomAt(transform.InverseTransformPoint(f.transform.position)) != room || SidDecorCutaway.Hides(f));
+            foreach (var x in GetComponentsInChildren<SidRoomFixture>(true))
+                Draw(x.gameObject, room >= 0 && RoomAt(transform.InverseTransformPoint(x.ProbeWorld)) != room);
+        }
+        static void Draw(GameObject go, bool hide)
+        {
+            go.GetComponentsInChildren(true, scratch);
+            foreach (var r in scratch) if (r && r.forceRenderingOff != hide) r.forceRenderingOff = hide;
             scratch.Clear();
         }
 
@@ -236,7 +241,8 @@ namespace SidneyHarbor.Game
             var v = Of(ctx);
             return !v || v.RoomAt(local) == v.Current;
         }
-        /// <summary>A world point in a room of a shown house that is not drawn right now (name tags over it stay down).</summary>
+        /// <summary>A world point in a room of a shown house that is not drawn right now: name tags over it stay down, and
+        /// nothing there can be used (SidPlayer.FindTarget: no dresser through the bedroom wall).</summary>
         public static bool Hidden(Vector3 world)
         {
             for (int i = 0; i < Live.Count; i++)

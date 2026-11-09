@@ -1877,9 +1877,12 @@ namespace SidneyHarbor.EditorTools
                 fx.Box(new Vector3(cxw - 0.02f, tvY + tvH / 2, TvZ), new Vector3(0.06f, tvH, tvW), Tv);
                 fx.Box(new Vector3(cxw - 0.055f, tvY + tvH / 2 + 0.02f, TvZ), new Vector3(0.012f, tvH - 0.09f, tvW - 0.07f), Screen);
                 fx.Box(new Vector3(cxw - 0.055f, tvY + 0.025f, TvZ), new Vector3(0.012f, 0.018f, 0.08f), H("#F1E2C2"));
-                // light switches either side of the front door
-                foreach (var s in new[] { -1f, 1f }) fx.Box(new Vector3(s * 0.85f, 1.2f, -HD + 0.012f), new Vector3(0.08f, 0.12f, 0.024f), Trim);
                 Add("Fixtures", fx, toy);
+                // light switches either side of the front door: part of the front wall, so the dollhouse cut-away hides
+                // them with it (left in the fixtures they stayed behind, floating over the floor by the door mat)
+                var switches = new SidneyPolish.MB();
+                foreach (var s in new[] { -1f, 1f }) switches.Box(new Vector3(s * 0.85f, 1.2f, -HD + 0.012f), new Vector3(0.08f, 0.12f, 0.024f), Trim);
+                Add("Light switches", switches, toy, wall: true, inward: new Vector3(0, 0, 1));
                 // what lies round the room you are in (the rest of the house and the garden aren't drawn): the room stands
                 // on a cream plinth, like a diorama, over a soft pastel ground of its own colour that is lightest under it
                 // and deepens away from it, with a soft shadow at the plinth's foot.  The dollhouse camera looks down on

@@ -178,6 +178,8 @@ namespace SidneyHarbor.Game
             yield return Shot("06-bedroom");
             yield return Through(view, "Living room", 0);
             Check(!Visible(bedUid), "and not from the living room");
+            yield return OtherRoomsOutOfReach(view, h);
+            yield return WallThingsCutAway(view);
             Check(Housing.TestExit(), "and back out");
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
             Check(!Housing.InsideHouse && SidPlayer.I && lot.Contains(SidPlayer.I.transform.position, 3f), "out on the front path");
@@ -216,6 +218,64 @@ namespace SidneyHarbor.Game
             Check(wrong == 0 && drawn < view.renderers.Count, "only the " + view.CurrentName.ToLowerInvariant() + " is drawn and lit (" + drawn + " of " + view.renderers.Count + " meshes)");
             var others = SidHome.Pieces.Where(p => p && p.home == Housing.Mine.ctx && view.RoomAt(view.transform.InverseTransformPoint(p.transform.position)) != room).ToList();
             Check(others.All(p => p.GetComponentsInChildren<Renderer>().All(r => r.forceRenderingOff)), "furniture of the other rooms is not drawn (" + others.Count + " pieces)");
+            // what hangs on the walls at run time (the chore board) goes with its room too
+            var hung = view.GetComponentsInChildren<SidRoomFixture>(true).ToList();
+            var wrongHung = hung.Where(x => x.GetComponentsInChildren<Renderer>().Any(r => r.forceRenderingOff != (view.RoomAt(view.transform.InverseTransformPoint(x.ProbeWorld)) != room))).Select(x => x.name).ToList();
+            Check(hung.Count > 0 && wrongHung.Count == 0, "the chore board is drawn only with its own room (" + hung.Count + " hung" + (wrongHung.Count > 0 ? "; wrong: " + string.Join(", ", wrongHung) : "") + ")");
+            // and nothing in another room offers its E prompt
+            var usable = view.GetComponentsInChildren<SidInteractable>(true).Where(i => i.isActiveAndEnabled && view.Inside(i.transform.position, out var l) && view.RoomAt(l) != room).ToList();
+            var leaks = usable.Where(i => !SidRoomView.Hidden(i.transform.position)).Select(i => i.Prompt).ToList();
+            Check(leaks.Count == 0, "nothing in the other rooms can be used from here (" + usable.Count + " prompts there" + (leaks.Count > 0 ? "; usable: " + string.Join(", ", leaks) : "") + ")");
+        }
+
+        /// <summary>Standing in the living room right against the partition, the bedroom's dresser is within reach of
+        /// its E prompt, but it is in another room: no prompt.</summary>
+        IEnumerator OtherRoomsOutOfReach(SidRoomView view, SidHouse h)
+        {
+            var uid = h.items.FirstOrDefault(p => p.item == "furn_dresser")?.uid;
+            var dresser = SidHome.Pieces.FirstOrDefault(p => p && p.uid == uid);
+            var use = dresser ? dresser.GetComponentsInChildren<SidInteractable>().FirstOrDefault(i => i.kind == SidKind.Wardrobe) : null;
+            Check(use, "the bedroom has its dresser (" + (use ? use.Prompt : "none") + ")");
+            if (!use) yield break;
+            var l = view.transform.InverseTransformPoint(use.transform.position);
+            var stand = view.transform.TransformPoint(new Vector3(l.x, 0.05f, view.layout.rooms[0].yMax - 0.3f));
+            var pl = SidPlayer.I;
+            pl.Teleport(stand, view.transform.eulerAngles.y, SidRoom.Current);
+            yield return new WaitForSecondsRealtime(0.6f);
+            var d = use.transform.position - pl.transform.position; d.y *= 0.5f;
+            Check(view.Current == 0 && d.magnitude < use.radius && pl.Target != use && SidRoomView.Hidden(use.transform.position),
+                "from the living room, " + d.magnitude.ToString("F2") + " m from it through the wall, the dresser can't be used (prompt: " + (pl.Target ? pl.Target.Prompt : "none") + ")");
+            yield return Shot("07-living-by-the-bedroom-wall");
+        }
+
+        /// <summary>Things on a wall vanish with it when the dollhouse view cuts that wall away: the light switches by the
+        /// front door, and a picture hung on the front wall.</summary>
+        IEnumerator WallThingsCutAway(SidRoomView view)
+        {
+            var hd = view.layout.size.y / 2;
+            string pic = null;
+            foreach (var x in new[] { -1.8f, 1.8f, -4.8f, 4.8f, -2.2f, 2.2f })
+                if ((pic = SidDecor.TestPlace("furn_wall_art_2", new Vector3(x, 0, -hd + 0.05f), 0, "wall")) != null) break;
+            Check(pic != null, "a picture hangs on the living room's front wall" + (pic == null ? " (" + SidDecor.LastTestError + ")" : ""));
+            var piece = SidHome.Pieces.FirstOrDefault(p => p && p.uid == pic);
+            var front = view.renderers.FirstOrDefault(r => r && r.name == "Wall Front · Living room");
+            var switches = view.renderers.FirstOrDefault(r => r && r.name.StartsWith("Light switches"));
+            Check(front && switches && view.layout.wallRenderers.Contains(switches), "the light switches are part of the front wall (" + (switches ? switches.name : "none") + ")");
+            var pl = SidPlayer.I; var cam = SidCamera.I;
+            pl.Teleport(view.transform.TransformPoint(new Vector3(0, 0.05f, -1.6f)), view.transform.eulerAngles.y, SidRoom.Current);
+            foreach (var behind in new[] { true, false })
+            {
+                cam.yaw = view.transform.eulerAngles.y + (behind ? 0 : 180);       // facing the back wall: the camera is out past the front wall
+                yield return new WaitForSecondsRealtime(1.2f);
+                bool wallGone = front && front.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                bool switchesGone = switches && switches.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                bool picGone = piece && piece.GetComponentsInChildren<Renderer>().All(r => r.forceRenderingOff);
+                Check(wallGone == behind && switchesGone == behind && picGone == behind,
+                    (behind ? "looking in past the front wall, it is cut away and so are its switches and picture" : "looking at the front wall, it is drawn with its switches and picture")
+                    + " (wall " + (wallGone ? "cut" : "drawn") + ", switches " + (switchesGone ? "cut" : "drawn") + ", picture " + (picGone ? "hidden" : "drawn") + ")");
+                yield return Shot(behind ? "08-front-wall-cut-away" : "09-front-wall-drawn");
+            }
+            if (pic != null) Check(SidDecor.TestStore(pic), "the picture is put away again");
         }
         static bool Visible(string uid)
         {
