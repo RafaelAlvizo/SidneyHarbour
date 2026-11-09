@@ -606,6 +606,7 @@ namespace SidneyHarbor.Game
                 var d = it.transform.position - p; d.y *= 0.5f;
                 float dist = d.magnitude;
                 if (dist > it.radius) continue;
+                if (SidRoomView.Hidden(it.transform.position)) continue;     // in another room of a house shown room by room
                 float facing = Vector3.Dot(transform.forward, new Vector3(d.x, 0, d.z).normalized);
                 if (dist > 0.8f && facing < -0.2f) continue;
                 float score = dist - facing * 0.6f;
