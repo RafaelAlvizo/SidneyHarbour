@@ -249,6 +249,8 @@ namespace SidneyHarbor.Game
         {
             var L = ctx != null ? ctx.layout : null;
             if (!L || it == null) return "You can only decorate inside your home";
+            // a house shown room by room: you arrange the room you are in (the others aren't drawn)
+            if (!SidRoomView.Allows(ctx, pose.pos)) return "Go into that room to decorate it";
             float ceil = L.ceiling;
             if (pose.pos.y + b.max.y > ceil - 0.02f) return "Too tall to fit under the ceiling";
             switch (pose.mount)

@@ -146,6 +146,7 @@ namespace SidneyHarbor.Game
         /// and the car either of us sits in don't count, nor do walls the dollhouse cut-away has made see-through.</summary>
         static bool Clear(Vector3 eye, Vector3 point, Transform target, SidVehicle car)
         {
+            if (SidRoomView.Hidden(point)) return false;            // in another room of a house shown room by room
             var d = point - eye; float length = d.magnitude;
             if (length < .05f) return true;
             int n = Physics.RaycastNonAlloc(eye, d / length, hits, length, SolidMask, QueryTriggerInteraction.Ignore);
