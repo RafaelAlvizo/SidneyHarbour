@@ -37,13 +37,31 @@ namespace SidneyHarbor.Game
         public bool Visible => root && root.gameObject.activeSelf;
         public string Group => group;
 
+        // ------------------------------------------------------------ the part of the screen left for the room
+        /// <summary>Top of the tray and bottom of the header, in 1920x1080 reference pixels from their screen edge.</summary>
+        const float TrayTop = 300, HeaderBottom = 156;
+        /// <summary>The controls card in the top right corner (reference pixels from the top right; its height in the
+        /// browsing state, the one decorating starts in).</summary>
+        static readonly Vector2 CardSize = new Vector2(460, 420);
+        /// <summary>The part of the screen the decorate camera frames the room in (viewport fractions): above the tray,
+        /// below the header.  card = the controls card's corner, where the floor shouldn't go either.</summary>
+        public static Rect FreeView(out Rect card)
+        {
+            float sf = SidUI.Root ? SidUI.Root.scaleFactor : Screen.height / 1080f;
+            float h = Mathf.Max(1, Screen.height), w = Mathf.Max(1, Screen.width);
+            float lo = (TrayTop + 18) * sf / h, hi = 1 - (HeaderBottom + 6) * sf / h;
+            if (!(hi - lo > 0.3f) || lo < 0.05f) { lo = 0.3f; hi = 0.85f; }     // an odd window: the 16:9 layout's numbers
+            card = Rect.MinMaxRect(1 - CardSize.x * sf / w, 1 - CardSize.y * sf / h, 1, 1);
+            return Rect.MinMaxRect(0.03f, lo, 0.97f, hi);
+        }
+
         // ------------------------------------------------------------ building (once)
         void Build()
         {
             root = SidUI.New("Decorate UI", SidUI.RootRT); root.Fill();
             // header: where the clock sits in play (the HUD hides the clock, the minimap and the goal while decorating)
             var head = SidUI.Panel(root, Card, SidUI.RoundLg, "Header", true);
-            var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, 128));
+            var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, HeaderBottom - 28));
             var kicker = SidUI.Label(hr, "Decorating", 17, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
             kicker.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -42), new Vector2(-20, -14));
             homeLabel = SidUI.Label(hr, "", 32, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
@@ -84,7 +102,7 @@ namespace SidneyHarbor.Game
 
             // the tray
             var tray = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.97f), SidUI.RoundLg, "Tray", true);
-            var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, 300));
+            var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, TrayTop));
             var tabRow = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleLeft);
             tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22, -12));
             for (int i = 0; i < Groups.Length; i++)

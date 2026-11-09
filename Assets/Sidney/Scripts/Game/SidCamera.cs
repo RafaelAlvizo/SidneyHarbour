@@ -172,7 +172,7 @@ namespace SidneyHarbor.Game
                 transform.position = eyeSmooth;
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0);
                 cam.nearClipPlane = 0.1f;       // the eye never comes closer to a wall than the body radius
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 70, Time.deltaTime * 4);
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, FirstPersonFov, Time.deltaTime * 4);
                 snapped = true; cutawayBlend = 0;
                 ApplyCutaway(false);
                 return;
@@ -232,7 +232,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.Swimming && SidWorld.I && transform.position.y < SidWorld.I.seaY + 0.35f)
                 transform.position = new Vector3(transform.position.x, SidWorld.I.seaY + 0.35f, transform.position.z);
             transform.rotation = rot;
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : 52, Time.deltaTime * 3);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : FollowFov, Time.deltaTime * 3);
             snapped = true;
             ApplyCutaway(cutawayBlend > 0.5f);
         }
@@ -250,28 +250,55 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- decorate (Update 2.0; SidDecor sets the targets)
         public SidHomeContext decorHome;
-        public Vector3 decorPivot; public float decorYaw, decorPitch = 55, decorDist = 9;
-        Vector3 decorPivotNow; float dYaw, dPitch, dDist; bool decorSnapped;
+        public Vector3 decorPivot; public float decorYaw, decorPitch = 50, decorDist = 9;
+        /// <summary>Where on screen the pivot sits (-1..1 each way): the middle of the part of the screen the
+        /// decorating tray and header leave free, not the middle of the screen (the tray covers its bottom third).</summary>
+        public Vector2 decorAnchor;
+        Vector3 decorPivotNow; float dYaw, dPitch, dDist; Vector2 dAnchor; bool decorSnapped;
+        /// <summary>The decorate camera's lens: a moderate field of view keeps walls upright-looking at the screen
+        /// edges (a wide lens looking down splays them) without the telephoto squeeze of a narrow one.</summary>
+        public const float DecorFov = 45;
+        /// <summary>Resting fields of view of the play camera (third and first person).</summary>
+        public const float FollowFov = 52, FirstPersonFov = 70;
         /// <summary>Where the decorate camera is looking right now (after damping).</summary>
         public Vector3 DecorFocus => decorPivotNow;
         /// <summary>Switch to the decorate camera; it glides there from the current view.</summary>
         public void BeginDecorate(SidHomeContext home) { decorHome = home; mode = CamMode.Decorate; decorSnapped = false; }
+        /// <summary>Back to the play camera exactly as it was before decorating: the same orbit, the same view (first
+        /// or third person) and its resting lens straight away, so leaving never zooms or drifts.</summary>
+        public void EndDecorate(float yaw0, float pitch0, float distance0, bool firstPerson0)
+        {
+            decorHome = null; mode = CamMode.Follow;
+            yaw = yaw0; pitch = pitch0; distance = distance0; firstPerson = firstPerson0;
+            if (cam) cam.fieldOfView = firstPerson0 ? FirstPersonFov : FollowFov;
+            Snap();
+        }
+        /// <summary>The direction (camera space, unit length) from the eye through a point of the screen (-1..1 each way).</summary>
+        public static Vector3 AnchorRay(Vector2 anchor, float vfov, float aspect)
+        {
+            float tv = Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad);
+            return new Vector3(anchor.x * tv * aspect, anchor.y * tv, 1).normalized;
+        }
         void Decorate()
         {
-            float k = 1 - Mathf.Exp(-12f * Time.unscaledDeltaTime);       // ~12/s: responsive, never floaty
+            // ~12/s: responsive, never floaty; a slow frame (the one decorating opens on builds its screen) eases like a
+            // 1/30 s one, so the view never leaps half the way at once
+            float k = 1 - Mathf.Exp(-12f * Mathf.Min(Time.unscaledDeltaTime, 1 / 30f));
             if (!decorSnapped)
             {
                 // continue from the current view so entering decorate glides instead of cutting
                 var f = transform.forward;
                 dPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-f.y, -1, 1)) * Mathf.Rad2Deg, 5, 85); dYaw = transform.eulerAngles.y;
                 dDist = Mathf.Clamp(Vector3.Distance(transform.position, decorPivot), 2, 20); decorPivotNow = transform.position + f * dDist;
+                dAnchor = Vector2.zero;
                 decorSnapped = true;
             }
             decorPivotNow = Vector3.Lerp(decorPivotNow, decorPivot, k);
             dYaw = Mathf.LerpAngle(dYaw, decorYaw, k); dPitch = Mathf.Lerp(dPitch, decorPitch, k); dDist = Mathf.Lerp(dDist, decorDist, k);
-            var rot = Quaternion.Euler(dPitch, dYaw, 0);
-            transform.SetPositionAndRotation(decorPivotNow - rot * Vector3.forward * dDist, rot);
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 42, k);
+            dAnchor = Vector2.Lerp(dAnchor, decorAnchor, k);
+            var rot = Quaternion.Euler(dPitch, dYaw, 0);        // never any roll: the horizon stays level
+            transform.SetPositionAndRotation(decorPivotNow - rot * AnchorRay(dAnchor, DecorFov, cam.aspect) * dDist, rot);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, DecorFov, k);
             if (defaultNear > 0) cam.nearClipPlane = defaultNear;
             HideBody(null);
             ApplyCutaway(true);
