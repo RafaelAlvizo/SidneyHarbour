@@ -1,0 +1,27 @@
+Sidney Avenue mailbox placement - 2026-11-06
+
+Rules: MBX-1, MBX-2, MBX-5, GATE-2.
+Cause: authored mailbox positions did not allow enough visible separation from frontage objects; the prior entrance fix placed B1 near the gateway.
+Source: sidney_layout.json mailbox_post entries, tagged with their housing_plot for replay by the existing residential access installer.
+
+B1 / Sidney Avenue 200 / R_-20000_9363:
+  moved from (-199.9, 0.15, 88.6) to (-197.8, 0.15, 89.0), on the lawn to the right of the gate near the requested mark.
+B2 / Sidney Avenue 148 / R_-14820_9334:
+  moved from (-146.9, 0.15, 88.6) to (-149.95, 0.15, 88.95), on the opposite side of the gateway to avoid the raised flowerbed.
+B3 / Sidney Avenue 182 / R_-18180_9491:
+  moved from (-180.5, 0.15, 88.6) to (-180.85, 0.15, 89.25), clear of the fence and nearby decoration.
+
+Scene edits: only the positions of these three retained mailbox instances.
+Mailbox prefab, scale, rotation, components and design unchanged; no mailbox removed or replaced.
+Authored mailbox count: 82 before, 82 after.
+All 142 plot-to-authored-mailbox query results remain unchanged.
+Selected positions pass visible mesh geometry, physical overlap, lawn surface and entrance lane checks.
+Applying the source positions a second time makes zero edits.
+Replaying the existing installer mailbox correction also makes zero edits (82 -> 82 posts).
+Solo and Multiplayer load the same saved scene and retain the existing SidHousing mailbox interaction logic.
+Full Windows player build: PASS, 0 errors, output Builds/Windows/SidneyHarbor.exe.
+Solo mailbox regression: PASS, 0 failures and 0 errors across four new adventures and save/reload cycles; retained posts, interaction prompts, welcome letter and quest targets all passed.
+Multiplayer homes regression: PASS for host and visitor, including joining, claiming a plot, leaving and restoring the saved home; no errors or exceptions.
+Runtime checks are regression coverage of the common mailbox/housing behavior; the three requested positions were verified individually by the editor geometry/ownership checks and screenshots.
+
+Screenshots use the same camera before and after; mailbox-before-<plot>.png and mailbox-<plot>.png.

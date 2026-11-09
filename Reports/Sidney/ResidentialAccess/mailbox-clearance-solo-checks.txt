@@ -1,0 +1,285 @@
+﻿Batch 1
+PASS fresh adventure starts: 0
+PASS cancelling preview does not create a mailbox: 0
+PASS real house confirmation succeeds: R_-36212_14435
+PASS home is created: 0
+PASS reuse existing post or create only when absent: adventure 0 load 0
+PASS exactly the expected mailbox count after build/reload: 0/0
+PASS mail interaction and quest target stay enabled: 0/0
+PASS mail prompt is attached to the retained post: 0/0
+PASS mailbox opens welcome letter: 0/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-36212_14435
+PASS runtime mailbox uses the saved frontage position: R_-36212_14435 (-360.467, 0.180, 151.018)
+PASS saved home reloads: 0
+PASS reuse existing post or create only when absent: adventure 0 load 1
+PASS exactly the expected mailbox count after build/reload: 0/1
+PASS mail interaction and quest target stay enabled: 0/1
+PASS mail prompt is attached to the retained post: 0/1
+PASS mailbox opens welcome letter: 0/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 1
+PASS cancelling preview does not create a mailbox: 1
+PASS real house confirmation succeeds: R_-34235_14668
+PASS home is created: 1
+PASS reuse existing post or create only when absent: adventure 1 load 0
+PASS exactly the expected mailbox count after build/reload: 1/0
+PASS mail interaction and quest target stay enabled: 1/0
+PASS mail prompt is attached to the retained post: 1/0
+PASS mailbox opens welcome letter: 1/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-34235_14668
+PASS runtime mailbox uses the saved frontage position: R_-34235_14668 (-344.250, 0.180, 151.018)
+PASS saved home reloads: 1
+PASS reuse existing post or create only when absent: adventure 1 load 1
+PASS exactly the expected mailbox count after build/reload: 1/1
+PASS mail interaction and quest target stay enabled: 1/1
+PASS mail prompt is attached to the retained post: 1/1
+PASS mailbox opens welcome letter: 1/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 2
+PASS cancelling preview does not create a mailbox: 2
+PASS real house confirmation succeeds: R_-27000_9371
+PASS home is created: 2
+PASS reuse existing post or create only when absent: adventure 2 load 0
+PASS exactly the expected mailbox count after build/reload: 2/0
+PASS mail interaction and quest target stay enabled: 2/0
+PASS mail prompt is attached to the retained post: 2/0
+PASS mailbox opens welcome letter: 2/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-27000_9371
+PASS runtime mailbox uses the saved frontage position: R_-27000_9371 (-268.700, 0.150, 88.972)
+PASS saved home reloads: 2
+PASS reuse existing post or create only when absent: adventure 2 load 1
+PASS exactly the expected mailbox count after build/reload: 2/1
+PASS mail interaction and quest target stay enabled: 2/1
+PASS mail prompt is attached to the retained post: 2/1
+PASS mailbox opens welcome letter: 2/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 3
+PASS cancelling preview does not create a mailbox: 3
+PASS real house confirmation succeeds: R_-27000_14516
+PASS home is created: 3
+PASS reuse existing post or create only when absent: adventure 3 load 0
+PASS exactly the expected mailbox count after build/reload: 3/0
+PASS mail interaction and quest target stay enabled: 3/0
+PASS mail prompt is attached to the retained post: 3/0
+PASS mailbox opens welcome letter: 3/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-27000_14516
+PASS runtime mailbox uses the saved frontage position: R_-27000_14516 (-268.000, 0.180, 151.018)
+PASS saved home reloads: 3
+PASS reuse existing post or create only when absent: adventure 3 load 1
+PASS exactly the expected mailbox count after build/reload: 3/1
+PASS mail interaction and quest target stay enabled: 3/1
+PASS mail prompt is attached to the retained post: 3/1
+PASS mailbox opens welcome letter: 3/1
+PASS home interior and furnishings retained
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
+
+Batch 2
+PASS fresh adventure starts: 0
+PASS cancelling preview does not create a mailbox: 0
+PASS real house confirmation succeeds: R_-25180_14441
+PASS home is created: 0
+PASS reuse existing post or create only when absent: adventure 0 load 0
+PASS exactly the expected mailbox count after build/reload: 0/0
+PASS mail interaction and quest target stay enabled: 0/0
+PASS mail prompt is attached to the retained post: 0/0
+PASS mailbox opens welcome letter: 0/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-25180_14441
+PASS runtime mailbox uses the saved frontage position: R_-25180_14441 (-249.800, 0.180, 151.018)
+PASS saved home reloads: 0
+PASS reuse existing post or create only when absent: adventure 0 load 1
+PASS exactly the expected mailbox count after build/reload: 0/1
+PASS mail interaction and quest target stay enabled: 0/1
+PASS mail prompt is attached to the retained post: 0/1
+PASS mailbox opens welcome letter: 0/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 1
+PASS cancelling preview does not create a mailbox: 1
+PASS real house confirmation succeeds: R_-20000_9363
+PASS home is created: 1
+PASS reuse existing post or create only when absent: adventure 1 load 0
+PASS exactly the expected mailbox count after build/reload: 1/0
+PASS mail interaction and quest target stay enabled: 1/0
+PASS mail prompt is attached to the retained post: 1/0
+PASS mailbox opens welcome letter: 1/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-20000_9363
+PASS runtime mailbox uses the saved frontage position: R_-20000_9363 (-197.800, 0.150, 89.000)
+PASS saved home reloads: 1
+PASS reuse existing post or create only when absent: adventure 1 load 1
+PASS exactly the expected mailbox count after build/reload: 1/1
+PASS mail interaction and quest target stay enabled: 1/1
+PASS mail prompt is attached to the retained post: 1/1
+PASS mailbox opens welcome letter: 1/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 2
+PASS cancelling preview does not create a mailbox: 2
+PASS real house confirmation succeeds: R_-18180_9491
+PASS home is created: 2
+PASS reuse existing post or create only when absent: adventure 2 load 0
+PASS exactly the expected mailbox count after build/reload: 2/0
+PASS mail interaction and quest target stay enabled: 2/0
+PASS mail prompt is attached to the retained post: 2/0
+PASS mailbox opens welcome letter: 2/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-18180_9491
+PASS runtime mailbox uses the saved frontage position: R_-18180_9491 (-180.850, 0.150, 89.250)
+PASS saved home reloads: 2
+PASS reuse existing post or create only when absent: adventure 2 load 1
+PASS exactly the expected mailbox count after build/reload: 2/1
+PASS mail interaction and quest target stay enabled: 2/1
+PASS mail prompt is attached to the retained post: 2/1
+PASS mailbox opens welcome letter: 2/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 3
+PASS cancelling preview does not create a mailbox: 3
+PASS real house confirmation succeeds: R_-21820_14528
+PASS home is created: 3
+PASS reuse existing post or create only when absent: adventure 3 load 0
+PASS exactly the expected mailbox count after build/reload: 3/0
+PASS mail interaction and quest target stay enabled: 3/0
+PASS mail prompt is attached to the retained post: 3/0
+PASS mailbox opens welcome letter: 3/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-21820_14528
+PASS runtime mailbox uses the saved frontage position: R_-21820_14528 (-216.200, 0.180, 151.018)
+PASS saved home reloads: 3
+PASS reuse existing post or create only when absent: adventure 3 load 1
+PASS exactly the expected mailbox count after build/reload: 3/1
+PASS mail interaction and quest target stay enabled: 3/1
+PASS mail prompt is attached to the retained post: 3/1
+PASS mailbox opens welcome letter: 3/1
+PASS home interior and furnishings retained
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
+
+Batch 3
+PASS fresh adventure starts: 0
+PASS cancelling preview does not create a mailbox: 0
+PASS real house confirmation succeeds: R_-18180_14502
+PASS home is created: 0
+PASS reuse existing post or create only when absent: adventure 0 load 0
+PASS exactly the expected mailbox count after build/reload: 0/0
+PASS mail interaction and quest target stay enabled: 0/0
+PASS mail prompt is attached to the retained post: 0/0
+PASS mailbox opens welcome letter: 0/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-18180_14502
+PASS runtime mailbox uses the saved frontage position: R_-18180_14502 (-180.150, 0.180, 151.018)
+PASS saved home reloads: 0
+PASS reuse existing post or create only when absent: adventure 0 load 1
+PASS exactly the expected mailbox count after build/reload: 0/1
+PASS mail interaction and quest target stay enabled: 0/1
+PASS mail prompt is attached to the retained post: 0/1
+PASS mailbox opens welcome letter: 0/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 1
+PASS cancelling preview does not create a mailbox: 1
+PASS real house confirmation succeeds: R_-14820_9334
+PASS home is created: 1
+PASS reuse existing post or create only when absent: adventure 1 load 0
+PASS exactly the expected mailbox count after build/reload: 1/0
+PASS mail interaction and quest target stay enabled: 1/0
+PASS mail prompt is attached to the retained post: 1/0
+PASS mailbox opens welcome letter: 1/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-14820_9334
+PASS runtime mailbox uses the saved frontage position: R_-14820_9334 (-149.950, 0.150, 88.950)
+PASS saved home reloads: 1
+PASS reuse existing post or create only when absent: adventure 1 load 1
+PASS exactly the expected mailbox count after build/reload: 1/1
+PASS mail interaction and quest target stay enabled: 1/1
+PASS mail prompt is attached to the retained post: 1/1
+PASS mailbox opens welcome letter: 1/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 2
+PASS cancelling preview does not create a mailbox: 2
+PASS real house confirmation succeeds: R_-13000_9441
+PASS home is created: 2
+PASS reuse existing post or create only when absent: adventure 2 load 0
+PASS exactly the expected mailbox count after build/reload: 2/0
+PASS mail interaction and quest target stay enabled: 2/0
+PASS mail prompt is attached to the retained post: 2/0
+PASS mailbox opens welcome letter: 2/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-13000_9441
+PASS runtime mailbox uses the saved frontage position: R_-13000_9441 (-128.700, 0.150, 88.972)
+PASS saved home reloads: 2
+PASS reuse existing post or create only when absent: adventure 2 load 1
+PASS exactly the expected mailbox count after build/reload: 2/1
+PASS mail interaction and quest target stay enabled: 2/1
+PASS mail prompt is attached to the retained post: 2/1
+PASS mailbox opens welcome letter: 2/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 3
+PASS cancelling preview does not create a mailbox: 3
+PASS real house confirmation succeeds: R_-11180_9380
+PASS home is created: 3
+PASS reuse existing post or create only when absent: adventure 3 load 0
+PASS exactly the expected mailbox count after build/reload: 3/0
+PASS mail interaction and quest target stay enabled: 3/0
+PASS mail prompt is attached to the retained post: 3/0
+PASS mailbox opens welcome letter: 3/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-11180_9380
+PASS runtime mailbox uses the saved frontage position: R_-11180_9380 (-110.500, 0.150, 88.972)
+PASS saved home reloads: 3
+PASS reuse existing post or create only when absent: adventure 3 load 1
+PASS exactly the expected mailbox count after build/reload: 3/1
+PASS mail interaction and quest target stay enabled: 3/1
+PASS mail prompt is attached to the retained post: 3/1
+PASS mailbox opens welcome letter: 3/1
+PASS home interior and furnishings retained
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
+
+Batch 4
+PASS fresh adventure starts: 0
+PASS cancelling preview does not create a mailbox: 0
+PASS real house confirmation succeeds: R_-11180_14569
+PASS home is created: 0
+PASS reuse existing post or create only when absent: adventure 0 load 0
+PASS exactly the expected mailbox count after build/reload: 0/0
+PASS mail interaction and quest target stay enabled: 0/0
+PASS mail prompt is attached to the retained post: 0/0
+PASS mailbox opens welcome letter: 0/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-11180_14569
+PASS runtime mailbox uses the saved frontage position: R_-11180_14569 (-110.150, 0.180, 151.018)
+PASS saved home reloads: 0
+PASS reuse existing post or create only when absent: adventure 0 load 1
+PASS exactly the expected mailbox count after build/reload: 0/1
+PASS mail interaction and quest target stay enabled: 0/1
+PASS mail prompt is attached to the retained post: 0/1
+PASS mailbox opens welcome letter: 0/1
+PASS home interior and furnishings retained
+PASS fresh adventure starts: 1
+PASS cancelling preview does not create a mailbox: 1
+PASS real house confirmation succeeds: R_-6065_9474
+PASS home is created: 1
+PASS reuse existing post or create only when absent: adventure 1 load 0
+PASS exactly the expected mailbox count after build/reload: 1/0
+PASS mail interaction and quest target stay enabled: 1/0
+PASS mail prompt is attached to the retained post: 1/0
+PASS mailbox opens welcome letter: 1/0
+PASS home interior and furnishings retained
+PASS requested authored mailbox exists: R_-6065_9474
+PASS runtime mailbox uses the saved frontage position: R_-6065_9474 (-59.350, 0.150, 88.972)
+PASS saved home reloads: 1
+PASS reuse existing post or create only when absent: adventure 1 load 1
+PASS exactly the expected mailbox count after build/reload: 1/1
+PASS mail interaction and quest target stay enabled: 1/1
+PASS mail prompt is attached to the retained post: 1/1
+PASS mailbox opens welcome letter: 1/1
+PASS home interior and furnishings retained
+PASS scenery mailbox keeps its existing ownership: layout:705
+PASS requested authored mailbox exists: layout:705
+PASS runtime mailbox uses the saved frontage position: layout:705 (-43.983, 0.150, 88.972)
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
+

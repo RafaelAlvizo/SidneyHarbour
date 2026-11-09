@@ -74,8 +74,9 @@ namespace SidneyHarbor.EditorTools
             rng = new System.Random(2026);
             Physics.SyncTransforms();
             var cozy = new GameObject("Cozy town").transform; cozy.SetParent(root);
-            Buildings(cozy);
             Gardens(cozy);
+            Physics.SyncTransforms(); // Include the generated lawn surfaces when grounding residential buildings.
+            Buildings(cozy);
             Props();
             Far(cozy);
             Bunting(cozy);
@@ -103,6 +104,8 @@ namespace SidneyHarbor.EditorTools
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent);
                 go.transform.position = new Vector3(p.x, GroundOnly(p.x, p.z), p.z);
                 go.transform.rotation = Quaternion.Euler(0, b.F("yaw"), 0);
+                if (b.S("id").StartsWith("cozy_house_", StringComparison.Ordinal) || b.S("id").StartsWith("cozy_cottage_", StringComparison.Ordinal))
+                    SidneyHousing.AlignResidentialBuilding(go.transform);
                 var sz = b.L("size"); float w = (float)(double)sz[0], d = (float)(double)sz[1], h = (float)(double)sz[2];
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, h / 2, -d / 2); col.size = new Vector3(w, h, d);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }

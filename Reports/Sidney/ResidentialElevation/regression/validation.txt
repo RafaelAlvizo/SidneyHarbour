@@ -1,0 +1,19 @@
+RESULT FAIL 2
+scene objects 21239
+NOTE extreme scale (1399.00, 3600.00, 1.00) on Sidney (town)/Cozy town/Beyond the edge/Meadow
+NOTE transparent-queue material outside glass/fx: M_StorefrontClear [Sidney/Glass]
+NOTE transparent-queue material outside glass/fx: Font Material [GUI/Text Shader]
+NOTE transparent-queue material outside glass/fx: M_RestHaloWarm [Sidney/Glow]
+NOTE transparent-queue material outside glass/fx: M_RestHaloStage [Sidney/Glow]
+NOTE transparent-queue material outside glass/fx: M_RestBeam [Sidney/Glow]
+NOTE transparent-queue material outside glass/fx: M_RestDanceFloor [Sidney/DanceFloor]
+NOTE transparent-queue material outside glass/fx: M_RestDiscoSpots [Sidney/DiscoSpots]
+NOTE transparent-queue material outside glass/fx: M_CafeHalo [Sidney/Glow]
+renderers 10296, disabled 0 (hidden until needed: interiors, LOD and night lights), missing scripts 0, meshless 0, empty material slots 0, unsupported shaders 0, extreme scales 1, odd transparent 120, bad colliders 0
+prefabs checked 90
+foliage: 1916 markers, 1916 renderers; 1378 renderers with a leaf material that are not foliage (buildings' flower boxes, planters, baskets: never faded)
+FAIL buildings overlap by 0.51 m: cozy_apartment_0 (-136.8, 0.2, -12.5) x cozy_cafe_0 (-119.8, 0.2, -12.6)
+FAIL buildings overlap by 0.51 m: cozy_shop_0 (-108.5, 0.2, -12.5) x cozy_cafe_0 (-119.8, 0.2, -12.6)
+building overlaps over 5 cm: 2 (over 30 cm: 2)
+geometry: 133 town / kit / cottage meshes, coincident duplicates 0, open edges 237393 (open sheets of the old blocks carry their own back faces)
+rooms checked for ceilings 167

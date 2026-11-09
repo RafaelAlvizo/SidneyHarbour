@@ -64,6 +64,7 @@ namespace SidneyHarbor.EditorTools
             var builtRooms = new List<Bounds>();
             var adjustments = BoundaryAdjustments(data);
             var residential = ResidentialHouses().ToList();
+            foreach (var house in residential) AlignResidentialBuilding(house.transform);
             var originalPlots = data.L("plots").Cast<Dictionary<string, object>>().Select(pd => new SidHousePlot
             {
                 id = pd.S("id"), center = SidneyJson.ToV2(pd.L("center")),
@@ -128,6 +129,13 @@ namespace SidneyHarbor.EditorTools
             foreach (var go in plots.Where(p => p.existingHouse).Select(p => p.existingHouse).Concat(backdrops))
             {
                 var extent = SidneyRebuild.LocalExtent(go.transform);
+                var groundedType = AuthoredType(go.transform);
+                if (groundedType != null)
+                {
+                    var grounded = AuthoredSupport(go.transform, groundedType);
+                    var max = extent.max; max.z = Mathf.Max(max.z, groundedType.stepsFront + grounded.extraDepth);
+                    extent.SetMinMax(extent.min, max);
+                }
                 var ob = go.GetComponent<UnityEngine.AI.NavMeshObstacle>();
                 if (!ob) ob = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
                 ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
@@ -144,6 +152,8 @@ namespace SidneyHarbor.EditorTools
             housing.highlight = highlight; housing.toy = toy;
             housing.mailboxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "mailbox_post.fbx");
             EditorUtility.SetDirty(housing);
+            int accessEdits = SidneyResidentialAccessFix.ApplyOpenScene();
+            Report.Add("residential access: " + accessEdits + " fence and entrance prop edits");
             Report.Add("installed " + plots.Count + " plots (" + string.Join(", ", plots.Select(p => p.id)) + "), " + types.Count + " house types, " + starter.Count + " starter pieces");
             Report.Add("ordinary homes with constrained footprints: " + backdrops.Count + "; hidden until confirmation, then restored in their authored positions; named residences remain available");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
@@ -285,6 +295,82 @@ namespace SidneyHarbor.EditorTools
                     && (t.name.StartsWith("cozy_house_", StringComparison.Ordinal) || t.name.StartsWith("cozy_cottage_", StringComparison.Ordinal))
                     && Mathf.Abs(t.position.z) > 85 && t.position.x < -35)
                 .OrderBy(t => t.position.z).ThenBy(t => t.position.x).Select(t => t.gameObject).ToList();
+        }
+
+        static readonly Dictionary<GameObject, SidHouseType> AuthoredTypes = new Dictionary<GameObject, SidHouseType>();
+        public static SidHouseType AuthoredType(Transform house)
+        {
+            var source = PrefabUtility.GetCorrespondingObjectFromSource(house.gameObject);
+            string path = source ? AssetDatabase.GetAssetPath(source) : "";
+            var prefab = string.IsNullOrEmpty(path) ? null : AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab || !(prefab.name.StartsWith("cozy_house_", StringComparison.Ordinal) || prefab.name.StartsWith("cozy_cottage_", StringComparison.Ordinal))) return null;
+            if (AuthoredTypes.TryGetValue(prefab, out var type)) return type;
+            var data = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText(PlotsPath));
+            var prototype = new Dictionary<string, object>((Dictionary<string, object>)data.L("types")[0]);
+            prototype["id"] = prefab.name; prototype["prefab"] = prefab.name; prototype["label"] = prefab.name;
+            type = MeasureType(prototype, prefab); AuthoredTypes[prefab] = type;
+            return type;
+        }
+
+        public static SidHouseGrounding.Support AuthoredSupport(Transform house, SidHouseType type, SidHousePlot plot = null)
+        {
+            float approach = plot == null ? 1f : Mathf.Max(0,
+                Vector3.Dot(plot.World(0, plot.size.y / 2) - house.position, house.forward) - type.stepsFront * house.lossyScale.z - .05f);
+            return SidHouseGrounding.Measure(type, house.position, house.rotation, house.lossyScale, house.position.y, approach);
+        }
+
+        public static bool AlignResidentialBuilding(Transform house, SidHousePlot plot = null)
+        {
+            var type = AuthoredType(house); if (type == null) return false;
+            var support = AuthoredSupport(house, type, plot);
+            if (!support.fits) throw new InvalidOperationException("Residential entrance support exceeds its approved plot: " + house.name);
+            string shape = type.id + "/" + support.baseY.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) + "/" +
+                support.minY.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) + "/" + support.approachY.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) +
+                "/" + support.extraDepth.ToString("F4", System.Globalization.CultureInfo.InvariantCulture) + "/" + house.lossyScale.ToString("F4");
+            int hash = 17; unchecked { foreach (char c in shape) hash = hash * 31 + c; }
+            string name = SidHouseGrounding.SupportName + " " + hash.ToString("X8");
+            var old = house.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal));
+            if (old && old.name == name && Mathf.Abs(house.position.y - support.baseY) < .0001f) return false;
+            if (old) Object.DestroyImmediate(old.gameObject);
+            var position = house.position; position.y = support.baseY; house.position = position;
+            var root = new GameObject(name).transform; root.SetParent(house, false);
+            var stone = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/M_Stone.mat");
+            void Box(Bounds box, string label, bool visible)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube); go.name = label; go.transform.SetParent(root, false);
+                go.transform.localPosition = box.center; go.transform.localScale = box.size;
+                if (visible) go.GetComponent<MeshRenderer>().sharedMaterial = stone;
+                else { Object.DestroyImmediate(go.GetComponent<MeshRenderer>()); Object.DestroyImmediate(go.GetComponent<MeshFilter>()); }
+                GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            }
+            foreach (var box in support.foundations) Box(box, "Foundation", true);
+            foreach (var box in support.steps) Box(box, "Entrance step", true);
+            foreach (var box in type.colliders.Skip(1)) Box(box, "Porch collision", false);
+            var obstacle = house.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+            if (obstacle)
+            {
+                var bounds = obstacle.center; var size = obstacle.size;
+                float back = bounds.z - size.z / 2, front = Mathf.Max(bounds.z + size.z / 2, type.stepsFront + support.extraDepth + .05f);
+                bounds.z = (back + front) / 2; size.z = front - back; obstacle.center = bounds; obstacle.size = size;
+            }
+            PrefabUtility.RecordPrefabInstancePropertyModifications(house);
+            return true;
+        }
+
+        public static void RefreshResidentialElevation()
+        {
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var housing = Object.FindAnyObjectByType<SidHousing>();
+            var houses = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Where(t => t.parent && (t.parent.name == "Storybook buildings" || t.parent.name == "Cozy buildings") &&
+                    (t.name.StartsWith("cozy_house_", StringComparison.Ordinal) || t.name.StartsWith("cozy_cottage_", StringComparison.Ordinal))).ToArray();
+            int changed = 0;
+            foreach (var house in houses) if (AlignResidentialBuilding(house, housing.plots.FirstOrDefault(p => p.existingHouse == house.gameObject))) changed++;
+            Physics.SyncTransforms(); int repeated = 0;
+            foreach (var house in houses) if (AlignResidentialBuilding(house, housing.plots.FirstOrDefault(p => p.existingHouse == house.gameObject))) repeated++;
+            if (repeated != 0) throw new InvalidOperationException("Residential terrain alignment is not idempotent.");
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
+            Debug.Log("SIDNEY_ELEVATION_APPLY houses=" + houses.Length + " changed=" + changed + " repeated=" + repeated + " plots=" + housing.plots.Count);
         }
 
         static bool NamedResidence(GameObject source)
@@ -457,7 +543,7 @@ namespace SidneyHarbor.EditorTools
                 if (matches.Length != 1) throw new InvalidOperationException("Approved divider mesh is not unique: " + sourceName);
                 var mf = matches[0]; var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
                 if (!src || !src.isReadable || !mr) throw new InvalidOperationException("Approved divider mesh is unreadable: " + sourceName);
-                if (src.name.Contains("_boundary_corrected")) continue;
+                if (src.name.Contains("_boundary_corrected") || src.name.Contains("_access_corrected")) continue;
                 var current = src;
                 foreach (var entry in group)
                 {
@@ -573,11 +659,12 @@ namespace SidneyHarbor.EditorTools
         // =====================================================================================================
         static float[] F(List<object> l) => l == null ? null : l.Select(o => (float)(double)o).ToArray();
 
-        static SidHouseType MeasureType(Dictionary<string, object> d)
+        static SidHouseType MeasureType(Dictionary<string, object> d) => MeasureType(d, null);
+        static SidHouseType MeasureType(Dictionary<string, object> d, GameObject model)
         {
             var t = new SidHouseType { id = d.S("id"), label = d.S("label"), desc = d.S("desc"), dims = d.S("dims"), price = d.I("price"), swatch = SidUI.Hex(d.S("swatch", "#EFE3CF")) };
             string path = "Assets/Sidney/Town/Cozy/" + d.S("prefab") + ".fbx";
-            t.prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            t.prefab = model ? model : AssetDatabase.LoadAssetAtPath<GameObject>(path);
             if (!t.prefab) throw new Exception("SidneyHousing: kit model missing: " + path);
             // the json's offline measurement (Tools: FBX read), used wherever the mesh can't be read
             var porch = d.D("porch");
@@ -765,14 +852,11 @@ namespace SidneyHarbor.EditorTools
             }
         }
 
-        static bool IsGround(Collider c) => c is MeshCollider && (c.name.StartsWith("Ground") || c.name.StartsWith("Surface") || c.name.StartsWith("Land"));
+        static bool IsGround(Collider c) => SidHouseGrounding.IsGround(c);
         static float Ground(Vector3 p, out bool found)
         {
-            float best = float.NegativeInfinity;
-            foreach (var h in Physics.RaycastAll(new Vector3(p.x, 40, p.z), Vector3.down, 80, GroundMask, QueryTriggerInteraction.Ignore))
-                if (IsGround(h.collider) && h.normal.y > .65f && h.point.y <= p.y + .5f && h.point.y >= p.y - .75f) best = Mathf.Max(best, h.point.y);
-            found = !float.IsNegativeInfinity(best);
-            return found ? best : 0.15f;
+            found = SidHouseGrounding.TryHeight(p, out float y);
+            return found ? y : .15f;
         }
 
         // ------------------------------------------------------------------------------- garden gate
@@ -857,7 +941,7 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>An upright box in a plot's frame (x right, z towards the street, y absolute) and the exact clipping
         /// of meshes against it (keep what lies outside).</summary>
-        sealed class GateBox
+        internal sealed class GateBox
         {
             public Vector3 origin, min, max; public Quaternion rot;
             Vector3 Local(Vector3 w) { var l = Quaternion.Inverse(rot) * (w - origin); l.y = w.y; return l; }
