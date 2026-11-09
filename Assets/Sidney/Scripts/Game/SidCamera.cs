@@ -52,16 +52,52 @@ namespace SidneyHarbor.Game
             }
         }
 
-        Vector3 EyePosition()
+        // ---------------------------------------------------------------- first-person eye height
+        // The bodies are chibi: a 1.3-1.55 m figure whose head is about 40% of its height.  The Head bone sits at the
+        // base of that big skull (about 60% of the height), so an eye placed on the bone looked out from the chin, about
+        // 0.9 m up.  The eye now stands where a person of the body's height sees from; the head bone only adds a damped
+        // share of its swing around its standing height (the walk / run bob, emotes).  Seated, the eye settles to a fixed
+        // share of the standing eye: a chibi's legs are shorter than a bench is high, so its head barely drops (or even
+        // rises) when it sits, and the seat fitting moves the hips after the animator.
+        /// <summary>Standing eye height as a share of the body's standing height (a person's eyes are at about 93%).</summary>
+        public const float EyeShare = 0.93f;
+        /// <summary>Seated eye height as a share of the standing eye: on a chair or bench, and on the ground.</summary>
+        public const float SeatShare = 0.8f, GroundShare = 0.72f;
+        /// <summary>Share of the head's walk / run bob the eye keeps on its feet.</summary>
+        const float BobShare = 0.5f;
+        SidCharacter eyeBody; float eyeStand = 1.32f, headRest = -1, seatK;
+
+        /// <summary>Standing eye height above the feet for a worn body: from its measured standing height (the wardrobe
+        /// catalog, idle pose), or Alex's when the body is unknown.</summary>
+        public static float StandingEye(SidCharacter b)
+        {
+            var e = b ? SidCharacterCatalog.Find(b.castId) : null;
+            float height = e != null && e.height > 0.8f ? e.height : 1.42f;
+            return Mathf.Clamp(height * EyeShare, 1.1f, 1.55f);
+        }
+
+        internal Vector3 EyePosition()
         {
             var car = SidVehicle.Inside;
             if (car) return car.Eye(SidVehicle.Driving ? 0 : car.RideSeat);     // the driver's (or our passenger) seat
-            var pl = SidPlayer.I; var b = pl.body;
+            var pl = SidPlayer.I; var b = pl.body; var root = pl.transform.position;
             var flat = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var head = b && b.animator && b.animator.isHuman ? b.animator.GetBoneTransform(HumanBodyBones.Head) : null;
-            var eye = head ? head.position + Vector3.up * 0.07f + flat * 0.14f : pl.transform.position + Vector3.up * 1.3f + flat * 0.14f;
+            bool seated = pl.IsSeated;
+            if (b != eyeBody) { eyeBody = b; eyeStand = StandingEye(b); headRest = -1; }
+            seatK = snapped ? Mathf.MoveTowards(seatK, seated ? 1 : 0, Time.deltaTime * 2.5f) : seated ? 1 : 0;
+            float seatEye = eyeStand * (pl.GroundSitting ? GroundShare : SeatShare);
+            if (!head) return root + Vector3.up * Mathf.Lerp(eyeStand, seatEye, seatK) + flat * 0.14f;
+            // swimming the body lies forward in the water: look out from just above the face (SidCamera keeps it over the waves)
+            if (pl.Swimming) return head.position + Vector3.up * 0.25f + flat * 0.14f;
+            // where the head bone rests while standing: learnt on the feet and averaged over the gait
+            float headY = head.position.y - root.y;
+            if (headRest < 0) headRest = headY;
+            else if (!seated && !pl.Airborne) headRest = Mathf.Lerp(headRest, headY, 1 - Mathf.Exp(-Time.deltaTime / 1.2f));
             // Reduce motion: no head bob from the walk cycle
-            return SidSave.Settings.reduceMotion && !pl.IsSeated && !pl.Swimming ? new Vector3(eye.x, pl.transform.position.y + 1.3f, eye.z) : eye;
+            float bob = SidSave.Settings.reduceMotion || seated ? 0 : (headY - headRest) * BobShare;
+            float y = Mathf.Lerp(eyeStand + bob, seatEye, seatK);
+            return new Vector3(head.position.x, root.y + y, head.position.z) + flat * 0.14f;
         }
 
         // camera spot for the conversation shot: back toward the player and out to one side
@@ -103,6 +139,7 @@ namespace SidneyHarbor.Game
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Shot)
             {
+                HideBody(null);         // a scripted shot always shows the player, even straight out of first person
                 ApplyCutaway(false);
                 transform.position = Vector3.Lerp(transform.position, shotPos, 1 - Mathf.Exp(-2.5f * Time.unscaledDeltaTime));
                 var q = Quaternion.LookRotation(shotLook - transform.position);
