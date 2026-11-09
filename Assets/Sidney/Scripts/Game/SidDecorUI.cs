@@ -201,7 +201,7 @@ namespace SidneyHarbor.Game
         }
         /// <summary>What a piece costs here: the same friend price Woods &amp; Co. gives you.</summary>
         public static int Price(SidItem it) => Mathf.RoundToInt(it.price * (100 - Discount()) / 100f);
-        public static string KeeperName => SidCast.ForShop("furniture")?.first;
+        public static string KeeperName => SidCast.ForShop("furniture")?.id;
 
         /// <summary>Counts, prices, what's visible on this tab, the paint marks and the cozy stars.</summary>
         public void Refresh()

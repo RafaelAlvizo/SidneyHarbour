@@ -102,9 +102,9 @@ namespace SidneyHarbor.Game
             void SelectView(int selected) { for (int i = 0; i < viewButtons.Count; i++) SidUI.SetChoice(viewButtons[i], i == selected); }
             viewButtons.Add(SidUI.Button(toolbar, "Whole town", () => { map.ResetView(); SelectView(0); }, SidUI.Style.Secondary, 19, 156, 50));
             viewButtons.Add(SidUI.Button(toolbar, "Find me", () => { if (SidPlayer.I) { map.Focus(SidPlayer.I.transform.position); SelectView(1); } }, SidUI.Style.Secondary, 19, 130, 50));
-            viewButtons.Add(SidUI.Button(toolbar, "Show goal", () => { if (goal.where.HasValue) { map.Focus(goal.where.Value); SelectView(2); } }, SidUI.Style.Secondary, 19, 140, 50));
+            if (goal.Has) viewButtons.Add(SidUI.Button(toolbar, "Show goal", () => { if (goal.where.HasValue) { map.Focus(goal.where.Value); SelectView(2); } }, SidUI.Style.Secondary, 19, 140, 50));
             viewButtons[1].interactable = SidPlayer.I;
-            viewButtons[2].interactable = goal.where.HasValue;
+            if (goal.Has) viewButtons[2].interactable = goal.where.HasValue;
             SelectView(0);
             var endRoute = SidUI.Button(toolbar, "End route", SidRoute.End, SidUI.Style.Secondary, 19, 150, 50);
             endRoute.interactable = SidRoute.Active;
@@ -147,12 +147,6 @@ namespace SidneyHarbor.Game
             }
             void Unpick() { picked = null; preview = null; placeCard.gameObject.SetActive(false); }
             map.onMark = p => Head(p, "Your marker");
-            foreach (var n in SidNPC.All.Where(n => !n.atHome && SidSave.State.Friend(n.person.id).met))
-            {
-                var npc = n;
-                map.AddPin(SidMapMarkers.Badge(fr, Cat.Friend, "person", 20), n.transform.position, n.person.first, 20, 10,
-                    () => npc && !npc.atHome ? (Vector3?)npc.transform.position : null, Cat.Friend, captionZoom: 1.8f);
-            }
             if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
             {
                 var stand = pl; map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 20), pl.stand, null, 20, 6, layer: Cat.Taxi, onClick: () => Head(stand.stand, stand.label + " taxi stand"));
@@ -260,9 +254,12 @@ namespace SidneyHarbor.Game
                 var here = InfoCard(side, "You are here", SidUI.Hex("#E6EEFB"));
                 SidUI.Label(here, SidMapMarkers.WhereIs(SidPlayer.I.transform.position) + " · facing " + SidMapMarkers.Heading(SidPlayer.I.transform.eulerAngles.y), 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             }
-            var goalCard = InfoCard(side, "Current goal", SidUI.Hex("#E7F1E8"));
-            SidUI.Label(goalCard, goal.text, 22, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
-            if (goal.where.HasValue) SidUI.Button(goalCard, "Show on map", () => map.Focus(goal.where.Value), SidUI.Style.Secondary, 19, 0, 50);
+            if (goal.Has)
+            {
+                var goalCard = InfoCard(side, "Current goal", SidUI.Hex("#E7F1E8"));
+                SidUI.Label(goalCard, goal.text, 22, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+                if (goal.where.HasValue) SidUI.Button(goalCard, "Show on map", () => map.Focus(goal.where.Value), SidUI.Style.Secondary, 19, 0, 50);
+            }
             var destCard = InfoCard(side, "Destination", SidUI.Hex("#E9ECF5"));
             var destText = SidUI.Label(destCard, "", 19, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             string destShown = null;
@@ -294,7 +291,7 @@ namespace SidneyHarbor.Game
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Player, "person", 30), "Other players · teal name badges");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Home, null, 30), "Your home");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Car, "car", 30), "Your car");
-            LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Goal, "flag", 30), "Current goal");
+            if (goal.Has) LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Goal, "flag", 30), "Current goal");
             LegendRow(legend, row => SidMapMarkers.Badge(row, Cat.Destination, "pin", 30), "Your destination");
             SidUI.Label(legend, "Click to show or hide:", 16, SidUI.Heavy, SidUI.InkSoft);
             LayerRow(legend, Cat.Activity, "star", "Activities · faded when closed");
@@ -303,7 +300,6 @@ namespace SidneyHarbor.Game
             LayerRow(legend, Cat.Apartment, null, "Apartments & roof gardens");
             LayerRow(legend, Cat.Taxi, "taxi", "Taxi stands");
             LayerRow(legend, Cat.Landmark, "landmark", "Postcard landmarks");
-            LayerRow(legend, Cat.Friend, "person", "Friends you've met");
             ToggleRow(legend, row => { var t = SidUI.Label(row, "Aa", 18, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); t.rectTransform.Size(30, 30); return t.rectTransform; },
                 "Street & area names", () => SidMapMarkers.StreetNames, v => SidMapMarkers.StreetNames = v);
             SidUI.Label(side, "Call a taxi", 25, SidUI.Title, SidUI.Ink);
@@ -417,14 +413,7 @@ namespace SidneyHarbor.Game
             var view = SidUI.Scroll(content, out var col); view.Fill();
             StackLayout(col, 16, 4); SidUI.Fit(col);
             var g = SidQuests.Current();
-            Card(col, g.title, g.text, SidUI.Hex("#FFF4C9"));
-            foreach (var q in s.quests.Where(q => !q.done))
-            {
-                if (q.id == "commission") Card(col, "Commission: " + q.data, "For " + SidCast.Get(q.target)?.name + " · " + q.reward + " coins" + (s.Count("quilt") > 0 ? " · quilt ready!" : ""), SidUI.Hex("#E3F0EC"));
-                if (q.id == "post") Card(col, "Bea's post round", "Letters for: " + string.Join(", ", q.data.Split(',').Select(x => SidCast.Get(x)?.first)), SidUI.Hex("#E7EEF6"));
-                if (q.id == "hal_fish") Card(col, "Fish for Hal", "Catch " + q.data + " fish from the pier.", SidUI.Hex("#E7EEF6"));
-                if (q.id == "thimbles") Card(col, "The missing thimbles", "Found " + s.Count("thimble") + " of 5. They glint in the sun.", SidUI.Hex("#F3E7EF"));
-            }
+            if (g.Has) Card(col, g.title, g.text, SidUI.Hex("#FFF4C9"));
             Card(col, "Your Sidney so far", "Quilts made: " + s.quiltsMade + " · Fish caught: " + s.fishCaught + " · Coffees served: " + s.coffeesServed + " · Bouquets: " + s.flowersArranged + " · Days in Sidney: " + s.day, SidUI.Cream);
         }
         static void Card(Transform parent, string title, string text, Color c)
@@ -467,16 +456,6 @@ namespace SidneyHarbor.Game
                     : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidCarSettings.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
                 ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(190, 54));
                 SidUI.SetChoice(b, friend);
-            }
-            foreach (var p in SidCast.People)
-            {
-                var f = s.Friend(p.id);
-                var card = SidUI.Panel(c, f.met ? SidUI.Cream : SidUI.PaperDark, SidUI.RoundLg, p.id);
-                var face = f.met ? SidUI.Portrait(p.id) : null;      // shared sprites: opening the tab no longer leaks new ones
-                var ic = SidUI.Icon(card.transform, face ? face : SidUI.Circle, f.met ? Color.white : SidUI.InkSoft, 120);
-                ((RectTransform)ic.transform).At(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(120, 120));
-                var t = SidUI.Label(card.transform, f.met ? "<b>" + p.name + "</b>\n<size=19>" + p.role + "</size>\n" + SidUI.Hearts(f.Hearts) + (f.met ? "\n<size=18>Loves: " + string.Join(", ", p.loves.Take(2).Select(SidCatalog.Name)) + "</size>" : "") : "<b>???</b>\nYou haven't met yet.", 24, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft);
-                ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(156, 8), new Vector2(-16, -8));
             }
         }
 

@@ -161,8 +161,8 @@ namespace SidneyHarbor.Game
                     Check(post ? !created && post.gameObject.activeInHierarchy : created != null,
                         "reuse existing post or create only when absent: adventure " + adventure + " load " + load);
                     Check(MailboxCount() == before + (post ? 0 : 1), "exactly the expected mailbox count after build/reload: " + adventure + "/" + load);
-                    Check(home.mailbox && home.mailbox.Available && SidQuests.Where("mailbox") == (Vector3?)home.mailbox.transform.position,
-                        "mail interaction and quest target stay enabled: " + adventure + "/" + load);
+                    Check(home.mailbox && home.mailbox.Available,
+                        "mail interaction stays enabled: " + adventure + "/" + load);
                     if (post) Check(Vector3.Distance(home.mailbox.transform.position, post.position + Vector3.up) < .02f,
                         "mail prompt is attached to the retained post: " + adventure + "/" + load);
                     SidSave.State.flags.Remove("read_letter");

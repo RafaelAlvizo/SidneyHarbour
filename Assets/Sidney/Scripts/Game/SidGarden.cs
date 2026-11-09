@@ -126,29 +126,4 @@ namespace SidneyHarbor.Game
         }
     }
 
-    /// <summary>Maggie's five lost thimbles, hidden at landmarks around town. They glint.</summary>
-    public static class SidThimbles
-    {
-        public static GameObject prefab;
-        static readonly Vector3[] Spots = {
-            new Vector3(-26.5f, 0.75f, 2.6f), new Vector3(30f, 0.95f, -1.2f), new Vector3(-6f, 0.5f, 52f), new Vector3(-150f, 0.2f, 11.5f), new Vector3(-11f, 0.1f, -36f),
-            new Vector3(-95f, 0.2f, 82f), new Vector3(152f, 0.7f, -79f), new Vector3(-60f, 0.2f, -12f) };
-        public static void Scatter()
-        {
-            var rng = new System.Random(SidSave.State.day);
-            foreach (var p in Spots.OrderBy(_ => rng.Next()).Take(5))
-            {
-                var go = new GameObject("Thimble");
-                go.transform.position = p;
-                var mesh = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.Destroy(mesh.GetComponent<Collider>());
-                mesh.transform.SetParent(go.transform, false); mesh.transform.localScale = new Vector3(0.05f, 0.03f, 0.05f);
-                var m = new Material(Shader.Find("Standard")); m.color = new Color(0.85f, 0.86f, 0.9f); m.SetFloat("_Metallic", 1); m.SetFloat("_Glossiness", 0.85f);
-                m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", new Color(0.6f, 0.6f, 0.55f));
-                mesh.GetComponent<Renderer>().sharedMaterial = m;
-                go.AddComponent<SidGlint>();
-                var it = go.AddComponent<SidInteractable>(); it.kind = SidKind.Thimble; it.id = "thimble"; it.label = "Something shiny"; it.verb = "Pick up"; it.radius = 1.6f;
-            }
-        }
-    }
-
 }
