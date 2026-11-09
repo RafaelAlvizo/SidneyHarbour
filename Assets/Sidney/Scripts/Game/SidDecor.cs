@@ -22,6 +22,8 @@ namespace SidneyHarbor.Game
         public static SidHomeContext Ctx => I ? I.ctx : null;
         /// <summary>Id of the piece in hand ("" when nothing is held).</summary>
         public static string HeldItem => I && I.held ? I.held.item : "";
+        /// <summary>The piece in hand (null when none): the cut-away never hides it.</summary>
+        public static SidFurniture Held => I ? I.held : null;
         /// <summary>Why the last test call (TestPlace / TestMove / TestStore) was refused.</summary>
         public static string LastTestError;
 
@@ -163,6 +165,9 @@ namespace SidneyHarbor.Game
             foreach (var r in L.rooms) { x0 = Mathf.Min(x0, r.xMin); z0 = Mathf.Min(z0, r.yMin); x1 = Mathf.Max(x1, r.xMax); z1 = Mathf.Max(z1, r.yMax); }
             if (x1 <= x0) { x0 = -L.size.x / 2; x1 = L.size.x / 2; z0 = -L.size.y / 2; z1 = L.size.y / 2; }
             area = Rect.MinMaxRect(x0, z0, x1, z1);
+            // a house shown room by room: the view stays over the room you are in
+            var shown = SidRoomView.Of(ctx);
+            if (shown) area = shown.CurrentRect;
             var lp = ctx.ToLocal(playerWorld); var p2 = new Vector2(lp.x, lp.z);
             var room = area;
             foreach (var r in L.rooms) if (r.Contains(p2)) { room = r; break; }
@@ -171,6 +176,12 @@ namespace SidneyHarbor.Game
             pitch = 56;
             maxDist = Mathf.Clamp(Mathf.Max(area.width, area.height) * 1.15f, 7, 13.5f);
             dist = Mathf.Clamp(Mathf.Max(room.width, room.height) * 1.2f + 2.5f, MinDist + 1, maxDist);
+            if (shown)
+            {   // one room on its own: start close, so even a small room fills the screen
+                float span = Mathf.Max(room.width, room.height);
+                maxDist = Mathf.Clamp(span * 1.3f + 2.5f, 7, 13.5f);
+                dist = Mathf.Clamp(span * 0.95f + 1.4f, MinDist, maxDist);
+            }
         }
 
         /// <summary>Hide (or show again) the player's own body: renderers only, nothing about the model changes.</summary>

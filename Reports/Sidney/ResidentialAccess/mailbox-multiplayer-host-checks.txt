@@ -1,0 +1,18 @@
+PASS joined a session (Direct, client 0)
+PASS housing follows the online town
+PASS a new life chooses its first lot in town
+PASS every player lot stands open while we choose (124 of 124)
+PASS asked the host for P8
+PASS our house stands on P8
+PASS once chosen, every other lot has a neighbour's house
+PASS no lot looks empty
+PASS the visitor's house arrived
+PASS a visitor choosing never opened lots on our screen
+PASS the visitor got a lot of their own (R_-13000_-9528)
+PASS the visitor's house left with them
+PASS a neighbour's house is back on the visitor's lot
+PASS still no empty lot
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

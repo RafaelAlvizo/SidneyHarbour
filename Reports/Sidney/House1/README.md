@@ -94,13 +94,13 @@ House 1 lies wholly inside the old house's walls and the old collision box. **No
 ## 5. Deviations from the approved design
 
 1. **No Design Team 3D files existed.** The model is built from the concept images in the town's toy style, not from supplied meshes.
-2. **Back wall.** `back.png` shows glazed French doors where the floor plan and `B.png` show a bedroom double window. The French doors were used both outside and in the bedroom, so the two sides match (WIN-3). They stay shut and can't be entered.
+2. **Back wall.** `back.png` shows glazed French doors where the floor plan and `B.png` show a bedroom double window. The French doors were used both outside and in the bedroom, so the two sides match (WIN-3). They stay shut and can't be entered. *Superseded by revision 1 (§7): no back door; the bedroom has the floor plan's double window.*
 3. **Chimney.** It is on the west side as in `front.png`; `back.png` shows it on the east.
 4. **Porch.** The stoop is a 1.95 m deck with three steps under the front gable, on white columns, so House 1 has the same porch and door spot as the other buildable houses and fits every lot they fit. The concept shows a shallower stoop.
 5. **Interior size.** The rooms keep the shared 10.8 × 9.6 m shell (the room slot under every lot), so they are larger than the 9.4 × 7.6 m exterior. This is the existing debt B14. Windows and doors are placed proportionally.
 6. **TV.** The TV (`tv.png`) is a fixed piece on a low console in the living room, not a furniture item you can move. A movable TV would need a new catalogue item, icon and model.
 7. **Name.** "Bluebell Cottage" is a placeholder for the house chooser. Change it in `sidney_plots.json` → `types[house1].label`.
-8. **Not in the design.** Starter furniture was added, because every new house needs a bed, kitchen and sewing table (the chores and quilting depend on them).
+8. **Not in the design.** Starter furniture was added, because every new house needs a bed, kitchen and sewing table (the chores and quilting depend on them). *Superseded by revision 1 (§7): only the bed and the dresser.*
 9. **Mailbox.** As the export asked, the lot's old mailbox post is gone. A player who lives there gets the plot's own mailbox; the neighbour's House 1 shows none.
 10. **Front tree.** A yard tree (`garden_tree`, `props[241]`) still stands in the front yard because the export didn't remove it, so it partly hides the façade from the street.
 
@@ -116,3 +116,35 @@ Regression: in-game audit 39/39 PASS; PlayerOnly build OK
 Screenshots: LocalToolData/House1/Audit/*.png
 Debt added: none new (interior larger than exterior is the existing B14)
 ```
+
+## 7. Revision 1 (2026-11-06): empty house, no back door, room by room
+
+Requested after review: House 1 is empty but for the bed, the dresser and the TV; the back door goes completely; inside, you go from room to room through the doors (E) and only the room you are in is drawn, never the whole floor.
+
+| Change | Where |
+|---|---|
+| **Starter furniture:** a new House 1 gets the double bed and the dresser only; the TV stays a fixture on the living room's console. The old kitchen, sewing and living-room starter set is gone. | `sidney_plots.json` `interiors[house1].starter` |
+| **Essentials when moving in from a cottage:** the stove, fridge, sink counter and sewing table still never get lost. If their old place stands in a wall or doorway, they go to House 1's `spots` (places that are not seeded). | `interiors[house1].spots`, `SidStarterPiece.spotOnly`, `SidHousing.Seed` / `Refit` |
+| **No back door, outside:** the French doors, their two lanterns, the back deck and its step are removed. The bedroom has a plain double 12-pane window there, as on the floor plan and `B.png`. The model's back is now at −8.38 m (was −8.85), and the type's `extra` deck colliders are gone. | `make_buildings.py` `house_one` → `cozy_house_12.fbx`, meta, `sidney_plots.json` type `house1` |
+| **No back door, inside:** the bedroom's back wall has the matching double window. | `SidneyHousing.HouseOne.Walls` |
+| **Lot collision:** the standing House 1 on Bevan 270 gets its collision mesh and navmesh footprint refreshed from the regenerated model. | `SidneyRebuild.InstallNamedKits` (already-in-place branch) |
+| **Doors stay shut:** the kitchen and bedroom doors are now closed doors with a collider in each doorway. Each door has an E prompt on both sides (`Enter · Kitchen`, `Enter · Bedroom`, `Enter · Living room`), and each prompt works only from the room it stands in. E fades through the door, as the front door does, to a step inside the other room, facing away from the door. | `SidneyHousing.HouseOne` (`InnerDoors`, `Door` solids), `SidneyHousing.RoomView` |
+| **Room by room:** every House 1 mesh is split by room (triangle by triangle, by the room it faces). `SidRoomView` on the frame draws and lights only the room the local player is in (`forceRenderingOff`, so it never fights the dollhouse cut-away). Furniture and visiting players in other rooms are not drawn, and their name tags stay down. The garden round the walls is gone: each room stands on a cream plinth, like a diorama, over a soft pastel ground of its own (sage living room, sky-blue kitchen, lavender bedroom). The ground is lightest under the room, with a soft shadow at the plinth's foot. The shut doors are part of partition A for the cut-away. | `SidRoomView.cs`, `SidneyHousing.HouseOne.Build` / `SplitByRoom`, `SidPlayerNames` |
+| **Camera fits the room:** the dollhouse camera frames the room you are in. It moves in until the floor and the tops of the far walls fill the screen, so a small room is seen close up. In the living room (bigger than the 6.6 m window) the view follows you. | `SidRoomView.Frame`, `SidCamera` |
+| **Decorating** stays in the room you are in. The view frames that room, and a piece put into another room is refused ("Go into that room to decorate it"). The host checking a visitor's decorating skips this rule. | `SidDecor.Frame`, `SidDecorPlacement.Check`, `SidHouseSecurity.ValidateDecor` |
+
+**Verification:**
+- `LocalToolData/House1/house1-run.ps1 -Install` runs the install (`InstallHouse1`), the PlayerOnly build and the audit.
+- The online lots are still 124.
+- The in-game audit (`-sidneyHouse1Audit`) covers:
+  - the starter set is exactly the bed and the dresser;
+  - there is no back door and no deck;
+  - the inner doors are shut;
+  - every room is reached with E and only that room is drawn and lit (renderers, lights, furniture);
+  - each room fills the view and stands over its own coloured ground;
+  - decorating is limited to the room you are in;
+  - a refitted cottage keeps every essential.
+
+**Cost:** the room split adds meshes under every lot's House 1 frame, so the saved scene grew from 59.5 MB to about 75 MB of text.
+
+**Gameplay note:** the stove, fridge, sink counter and sewing table are free essentials that can't be bought (`sidney_catalog.json`). A player who *starts* in House 1 can't cook, do sink chores or quilt at home until that changes. Players who move in from a cottage keep theirs.

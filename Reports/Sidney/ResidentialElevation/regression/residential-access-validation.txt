@@ -1,0 +1,6 @@
+plots=142 missing=0
+authored houses=148
+fence footprint/entry hits=0
+entrance prop visual/physical hits=0
+former divider faces=0
+fence collider mismatches=0

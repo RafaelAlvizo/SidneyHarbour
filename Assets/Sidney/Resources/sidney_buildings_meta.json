@@ -534,7 +534,7 @@
   "porch": 2.92,
   "kind": "house",
   "floors": 1,
-  "tris": 6335,
+  "tris": 5529,
   "doors": [
    [
     0.0,
@@ -543,7 +543,7 @@
   ],
   "named": true,
   "design": "House 1",
-  "back": 8.85,
+  "back": 7.9,
   "lite": 0,
   "top": 6.77
  },

@@ -16,8 +16,43 @@ namespace SidneyHarbor.Game
     {
         static SidHousePlot NearestFreeLot(SidHousing hs)
         {
+            var requested = SidSave.Arg("-sidneyHouseElevationPlots");
+            if (!string.IsNullOrEmpty(requested))
+                foreach (var id in requested.Split(','))
+                    if (hs.IsFree(id)) return hs.Plot(id);
             var me = SidPlayer.I.transform.position;
             return hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+        }
+
+        IEnumerator ElevationChecks()
+        {
+            if (string.IsNullOrEmpty(SidSave.Arg("-sidneyHouseElevationPlots"))) yield break;
+            var hs = SidHousing.I;
+            foreach (var shared in SidHouseSecurity.Houses.ToArray())
+            {
+                var plot = hs.Plot(shared.house.plotId); var type = hs.Type(shared.house.type);
+                yield return Until(() => SidHouseSession.ExteriorRoot(plot.id), 15);
+                var root = SidHouseSession.ExteriorRoot(plot.id); var support = SidHouseGrounding.Measure(plot, type);
+                Check(root && Mathf.Abs(root.position.y - support.baseY) < .005f, "local and visiting exteriors use the same terrain elevation on " + plot.id);
+                Check(Mathf.Abs(SidHouseSession.DoorPosition(shared.Id).y - (support.baseY + type.deckTop + 1)) < .005f,
+                    "online door interaction follows the visible house elevation");
+                var ctx = SidHouseSession.Context(shared.Id);
+                Check(ctx != null && ctx.frame.position.y < -20, "the online interior floor remains isolated from the terrain");
+            }
+            Check(hs.TestEnter(), "enter the owned online house through its real door");
+            yield return Until(() => hs.InsideHouse && SidGame.I.Mode == SidGame.GameMode.Play, 15); Check(hs.InsideHouse, "online player reaches the correct interior");
+            Check(hs.TestExit(), "leave the owned online house through its real exit");
+            yield return Until(() => !hs.InsideHouse && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            Check(!hs.InsideHouse && SidPlayer.I.transform.position.y > -2, "online player exits onto outdoor ground");
+            yield return SidHouseElevationAudit.Capture(Path.Combine(dir, role + "-elevation"), "owned-house", hs.Mine.root.transform);
+        }
+
+        IEnumerator MailboxFrontageChecks()
+        {
+            var requested = SidSave.Arg("-sidneyMailboxPlots");
+            if (string.IsNullOrEmpty(requested)) yield break;
+            foreach (var id in requested.Split(','))
+                yield return SidMailboxCreationAudit.CaptureAuthoredFrontage(SidHousing.I, id, Path.Combine(dir, role + "-mailboxes"), Check);
         }
 
         IEnumerator HomeHostRoutine()
@@ -32,6 +67,8 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
+            yield return ElevationChecks();
+            yield return MailboxFrontageChecks();
             Event("built on " + lot?.id);
             File.WriteAllText(Path.Combine(dir, "host-built.txt"), lot?.id ?? "");
             // the visitor arrives and chooses: their choosing never opens lots on our screen
@@ -42,6 +79,7 @@ namespace SidneyHarbor.Game
             var theirs = SidHouseSecurity.Houses.FirstOrDefault(h => h.client != SidNetPlayer.Local.OwnerClientId);
             string theirLot = theirs?.house.plotId;
             Check(theirLot != null && theirLot != lot?.id, "the visitor got a lot of their own (" + theirLot + ")");
+            yield return ElevationChecks();
             yield return Until(() => SidHouseSecurity.Houses.Count() == 1, 120); Check(waited, "the visitor's house left with them");
             yield return new WaitForSecondsRealtime(1);
             Check(theirLot != null && hs.HouseStands(theirLot) && !SidHouseSecurity.HasOtherHouse(theirLot) && !hs.IsFree(theirLot), "a neighbour's house is back on the visitor's lot");
@@ -82,10 +120,12 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
             Check(SidHouseSecurity.Own?.house.plotId == lot?.id && hs.Mine != null && hs.Mine.plot == lot, "our own house moved onto " + lot?.id + " for this visit");
             Check(hs.Owned.type == type && hs.HouseContext != null && hs.HouseContext.items.Count == items, "the same house with the same furniture (" + items + " pieces)");
+            yield return ElevationChecks();
             saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
             Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             yield return new WaitForSecondsRealtime(5);
+            yield return MailboxFrontageChecks();
             Event("leaving the town");
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession && !hs.Online, 20); Check(waited, "back in our own town");

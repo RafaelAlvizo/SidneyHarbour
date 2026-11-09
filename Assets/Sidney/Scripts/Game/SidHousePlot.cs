@@ -144,6 +144,9 @@ namespace SidneyHarbor.Game
         public string item, mount = "floor";
         public float x, y, z, yaw;
         public string interior = "";                 // the interior plan it belongs to ("" = the shared cottage plan)
+        // Not put in a new house: only where an essential brought from another kind of house goes when its old spot
+        // stands in a wall or a doorway here (House 1 starts empty but for its bed and dresser).
+        public bool spotOnly;
     }
 
     /// <summary>Generations of the house interior template.  Version 1 widened it by <see cref="Grow"/> on every

@@ -88,6 +88,10 @@ namespace SidneyHarbor.EditorTools
             var toRoot = Matrix4x4.TRS(root.position, root.rotation, Vector3.one).inverse;
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
+                bool support = false;
+                for (var p = mf.transform; p && p != root; p = p.parent)
+                    if (p.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal)) { support = true; break; }
+                if (support) continue;
                 if (!mf.sharedMesh) continue;
                 var mb = mf.sharedMesh.bounds;
                 for (int i = 0; i < 8; i++)
@@ -303,6 +307,8 @@ namespace SidneyHarbor.EditorTools
                 go.transform.localScale = new Vector3(bestSx, (bestSx + bestSz) / 2, bestSz);
                 if (named != null) Log.Add("named kit " + best.id + " on the lot at " + l.c.ToString("F1") + " (front " + front.ToString("F2") + ", yaw " + l.yaw + ")");
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, best.h / 2, -best.d / 2); col.size = new Vector3(best.w, best.h, best.d);
+                if (best.id.StartsWith("cozy_house_", StringComparison.Ordinal) || best.id.StartsWith("cozy_cottage_", StringComparison.Ordinal))
+                    SidneyHousing.AlignResidentialBuilding(go.transform);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
@@ -378,7 +384,18 @@ namespace SidneyHarbor.EditorTools
                 var onLot = story.Cast<Transform>().Where(t => new Vector2(t.position.x - front.x, t.position.z - front.z).magnitude < 0.05f).ToList();
                 if (onLot.Count != 1) { Log.Add("REVIEW lot at " + ctr.ToString("F2") + " (kit " + kit + "): " + onLot.Count + " storybook buildings stand on its front centre " + front.ToString("F2") + "; nothing changed"); continue; }
                 var was = onLot[0];
-                if (was.name == kit && (was.localScale - Vector3.one).sqrMagnitude < 1e-6f) { already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2")); continue; }
+                if (was.name == kit && (was.localScale - Vector3.one).sqrMagnitude < 1e-6f)
+                {
+                    // the model may have been regenerated since: its collision mesh and navmesh footprint follow it
+                    foreach (var mc in was.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        var mf = mc.GetComponent<MeshFilter>();
+                        if (mf && mf.sharedMesh) mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+                    }
+                    var obstacle = was.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                    if (obstacle) { var e = LocalExtent(was); obstacle.center = new Vector3(e.center.x, 1, e.center.z); obstacle.size = new Vector3(e.size.x, 2, e.size.z); }
+                    already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2") + " (collision and navmesh footprint refreshed from the model)"); continue;
+                }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kit + ".fbx");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.name = kit;
                 go.transform.SetParent(story, false); go.transform.SetSiblingIndex(was.GetSiblingIndex());
