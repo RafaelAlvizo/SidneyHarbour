@@ -108,7 +108,7 @@ namespace SidneyHarbor.Game
             var type = Housing.Type(TypeId);
             Check(type != null && type.prefab && type.prefab.name == Kit && type.interior == TypeId, "House 1 is a buildable type with its own interior (" + (type != null ? type.label + ", " + type.interior : "missing") + ")");
             Check(lot.types.Contains(TypeId) && type != null && lot.Fits(type), "Bevan Avenue · 270 offers House 1 (" + string.Join("/", lot.types) + ")");
-            Check(lot.interiors.Count == 2 && lot.InteriorFor("cottage") != null && lot.InteriorFor(TypeId) != null, "the lot has both interior plans (" + string.Join(", ", lot.interiors.Select(i => i.kind)) + ")");
+            Check(lot.interiors.Count >= 2 && lot.InteriorFor("cottage") != null && lot.InteriorFor(TypeId) != null, "the lot has the cottage plan and House 1's (and House 2's where it pairs with a neighbour) (" + string.Join(", ", lot.interiors.Select(i => i.kind)) + ")");
             int online = Housing.plots.Count(p => Housing.OnlinePlot(p));
             Check(online >= 124 && Housing.OnlinePlot(lot), "online towns keep every lot that takes all the houses (" + online + "), this one included");
             Check(Housing.plots.All(p => p.types.All(id => Housing.Type(id) != null)), "every offered house type exists");

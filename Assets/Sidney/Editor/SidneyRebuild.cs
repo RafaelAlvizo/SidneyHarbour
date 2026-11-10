@@ -505,6 +505,10 @@ namespace SidneyHarbor.EditorTools
                         var mf = mc.GetComponent<MeshFilter>();
                         if (mf && mf.sharedMesh) mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
                     }
+                    // a part the model gained since (House 2's garage door) gets its collision too
+                    bool Support(Transform t) { for (; t && t != was; t = t.parent) if (t.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal)) return true; return false; }
+                    foreach (var mf in was.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && !m.GetComponent<Collider>() && m.name != SidHouseGrounding.ApproachName && !Support(m.transform)).ToList())
+                        mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
                     var obstacle = was.GetComponent<UnityEngine.AI.NavMeshObstacle>();
                     if (obstacle) { var e = LocalExtent(was); obstacle.center = new Vector3(e.center.x, 1, e.center.z); obstacle.size = new Vector3(e.size.x, 2, e.size.z); }
                     Approach(was, meta); if (lot.join != null) areas.Add((was, meta));      // (a two-lot design: its frontage was replanned)

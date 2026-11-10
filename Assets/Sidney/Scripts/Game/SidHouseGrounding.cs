@@ -123,8 +123,14 @@ namespace SidneyHarbor.Game
                     new Vector3(first.size.x, (stepTop - bottom) / scale.y, .28f / scale.z)));
             }
             float depth = Mathf.Max(.6f, (result.baseY - result.minY + .04f) / scale.y);
-            result.foundations.Add(new Bounds(new Vector3(type.BodyCentreX, -depth / 2, (type.bodyMin.z + type.bodyMax.z) / 2),
-                new Vector3(type.bodyMax.x - type.bodyMin.x + .04f, depth, type.bodyMax.z - type.bodyMin.z + .04f)));
+            // under the walls only: a house whose walls are several boxes (House 2's garage) gets one foundation per box, so
+            // none lies bare on the lawn beside it (its top, level with the lawn, would flicker against it)
+            if (type.parts != null && type.parts.Count > 0)
+                foreach (var p in type.parts)
+                    result.foundations.Add(new Bounds(new Vector3((p.x + p.y) / 2, -depth / 2, (p.z + p.w) / 2), new Vector3(p.y - p.x + .04f, depth, p.w - p.z + .04f)));
+            else
+                result.foundations.Add(new Bounds(new Vector3(type.BodyCentreX, -depth / 2, (type.bodyMin.z + type.bodyMax.z) / 2),
+                    new Vector3(type.bodyMax.x - type.bodyMin.x + .04f, depth, type.bodyMax.z - type.bodyMin.z + .04f)));
             float left = Mathf.Min(type.deckX.x, type.stepsX.x), right = Mathf.Max(type.deckX.y, type.stepsX.y);
             result.foundations.Add(new Bounds(new Vector3((left + right) / 2, -depth / 2, type.stepsFront / 2),
                 new Vector3(right - left + .04f, depth, type.stepsFront + .02f)));

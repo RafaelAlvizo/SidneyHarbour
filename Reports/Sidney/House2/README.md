@@ -1,6 +1,6 @@
 # House 2 on the Oakville Avenue corner: implementation report
 
-Ticket: *Implement House 2 Design in Unity*. Town Planner proposal `town-plan` (export saved 2026-11-10 13:48 UTC, 5 removals), kept here as `Reports/Sidney/TownPlanner/Proposals/house2-oakville-corner.townplan.json` (and `Exports/house2-oakville-corner.townplan.md`). Design files: `House2-implementation` (12 concept images, `tv.png`, the two planner files; no 3D files).
+Ticket: *Implement House 2 Design in Unity*. Revision 1 (stairwell, back door, garage door, flicker, old paths, fences between paired lots) is in §7. Town Planner proposal `town-plan` (export saved 2026-11-10 13:48 UTC, 5 removals), kept here as `Reports/Sidney/TownPlanner/Proposals/house2-oakville-corner.townplan.json` (and `Exports/house2-oakville-corner.townplan.md`). Design files: `House2-implementation` (12 concept images, `tv.png`, the two planner files; no 3D files).
 
 ## Decisions (asked before editing, 2026-11-10)
 
@@ -124,3 +124,32 @@ Idempotent: yes (second install: nothing changed)
 Regression: House 2 audit 111/111, House 1 audit PASS, online homes + homes2 PASS
 Debt added: old front paths of the two retired houses remain in Ground_* (see 5.8)
 ```
+
+## 7. Revision 1 (2026-11-10, after the user's play test)
+
+Requests: the stairwell looked like a black hole; a patch of floor beside the garage flickered; the back door didn't work; the garage door should open so the car can be parked inside. Decisions on the open points: (1) remove the old front paths: **approved**; (2) old fences between paired lots: **remove them only while House 2 stands there**; (3) name and price stay for now.
+
+| Change | Where |
+|---|---|
+| **Stairwell.** Upstairs, the whole flight goes down into its well: 14 steps (warm treads, cream risers), peach walls with skirting, the gallery floor at the bottom. The hall's backdrop ground has a hole there, so the flight shows all the way down. | `SidneyHousingHouseTwo.cs` (`HouseTwo.Build`, `Ground` with a hole) |
+| **Flicker beside the garage.** The foundation under the walls was one box over the whole footprint. Its top lay level with the lawn in the corner behind the garage, and the two surfaces flickered. Houses can now list their walls as several boxes (`bodyParts`), and each box gets its own foundation. The town's House 2 uses its own type data for this too (`AuthoredType`). | `SidHouseGrounding.Measure`, `SidHousePlot` (`parts`), `SidneyHousing.MeasureType` / `Colliders` / `AuthoredType`, `sidney_plots.json` |
+| **Back door.** The French doors work both ways. Outside, E ("Enter house") brings you in by the French doors, in the gallery. Inside, E ("Go out the back") leads to the garden behind. Online, the owner and visitors go through the same welcome as at the front door. | `SidHousing.Spawn` (`backDoor`), `SidPlotInterior.backArrive/backExit`, `BuildFrame`, `SidHouseSession`, `SidHouseSecurity.Intercept`, `sidney_plots.json` `backDoor` |
+| **Garage door.** The garage is hollow, with a concrete floor, inner walls and a panel light. Its sectional door is a separate object hinged at its top edge. On your own house, E ("Open garage" / "Close garage") swings it up under the ceiling, and a collider across the opening is on only while it is shut. Neighbours' and visitors' copies stay shut. | `make_buildings.py` (`house_two`, `Garage door` object), `SidGarageDoor.cs` (new), `SidKind.Garage`, `SidHousing.OnGarage`, `sidney_plots.json` (`garageDoor`, garage walls in `extra`, hollow `bodyParts`) |
+| **Old front paths** of the two retired houses are cut out of `Ground_-3_-2` (`M_Pavers`, `M_Concrete`). The lawn below is intact: a raycast at each finds the ground at 0.15. | `sidney_plots.json` `approvedBoundaryCuts` (applied by `ApplyApprovedCuts`) |
+| **Old fences between paired lots.** Instead of ruling a pair out, the fence triangles where House 2 or its driveway would stand are taken out of the merged mesh into an object of their own ("Two-lot divider A+B · mesh"). That object is part of the pair's yard, so it hides only while a two-lot house stands there, for everyone in an online town too. 25 fence pieces were made. | `SidneyHousing.PairDividers`, `CheckPair`, `SidHousing.ApplyCover` (a piece shared by two lots shows only when neither has a two-lot house) |
+
+**Result:** House 2 is now offered on **63 lots** (62 paired, plus the corner), up from 18. Online lots: still 124.
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| House 2 audit (`-sidneyHouse2Audit`) | **124/124 PASS**. New: back door in and out; garage door opens and shuts, and a car-sized box passes 6 m into the open garage; no foundation behind the garage; the fence between a pair hides when House 2 is built there |
+| House 1 audit | PASS. Its interior-plan check now allows the extra House 2 plan |
+| Online `homes` and `homes2` | all PASS |
+| Install run twice | the second run changes nothing |
+| Planner reload | unchanged (4 missing, 1 conflicting) |
+
+**Cost:** the saved scene is now 116 MB (it was 90.7 MB), because each of the 63 lots that offer House 2 carries its rooms.
+
+**Not synced online:** whether a garage door is open or shut is local to the owner; other players always see it shut.

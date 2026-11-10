@@ -202,6 +202,48 @@ namespace SidneyHarbor.Game
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
             Check(!Housing.InsideHouse && SidPlayer.I && lot.Contains(SidPlayer.I.transform.position, 3f), "out on the front path");
 
+            // ---- the back door (French doors): in from the garden behind, out to it
+            var root = home.root.transform;
+            Check(home.backDoor && home.backDoor.Prompt == "Enter house", "the back door has its E prompt outside (" + (home.backDoor ? home.backDoor.Prompt : "none") + ")");
+            Check(Housing.TestEnterBack(), "the back door opens");
+            yield return Until(() => Playing && Housing.InsideHouse, 6);
+            Check(Housing.InsideHouse && view.Current == 2 && f.InverseTransformPoint(SidPlayer.I.transform.position).z > -2.6f,
+                "in through the back door: in the gallery by the French doors (" + view.CurrentName + ")");
+            yield return Shot("13-gallery-from-the-back-door");
+            Check(Housing.TestExitBack(), "and out through the back door");
+            yield return Until(() => Playing && !Housing.InsideHouse, 6);
+            var behind = root.InverseTransformPoint(SidPlayer.I.transform.position);
+            Check(!Housing.InsideHouse && behind.z < type.backDoor.y && Mathf.Abs(behind.x - type.backDoor.x) < 2.5f, "out in the garden behind the house (" + behind.ToString("F1") + " from the house)");
+
+            // ---- the garage: its door opens and shuts, and a car fits in through it
+            var g = home.garage;
+            Check(g && g.use && g.use.Prompt == "Open garage" && g.shut && g.shut.enabled, "the garage door is shut with an E prompt (" + (g && g.use ? g.use.Prompt : "none") + ")");
+            if (g)
+            {
+                var gd = type.garageDoor;
+                var outside = root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.95f, gd.z + 2.5f));
+                bool Blocked() => Physics.BoxCastAll(outside, new Vector3(0.95f, 0.7f, 0.3f), -root.forward, root.rotation, 6f, ~0, QueryTriggerInteraction.Ignore)
+                    .Any(hit => !SidHouseGrounding.IsGround(hit.collider) && !(hit.collider is CharacterController) && !hit.collider.GetComponentInParent<SidPlayer>() && !hit.collider.GetComponentInParent<SidVehicle>());
+                Check(Blocked(), "shut, nothing gets into the garage");
+                SidPlayer.I.Teleport(root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.05f, gd.z + 1.4f)), root.eulerAngles.y + 180, null);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(SidPlayer.I.Target == g.use, "at the garage door its prompt shows (" + (SidPlayer.I.Target ? SidPlayer.I.Target.Prompt : "none") + ")");
+                Game.Interact(g.use);
+                yield return new WaitForSecondsRealtime(1.6f);
+                var leafBottom = root.InverseTransformPoint(g.leaf.TransformPoint(Vector3.down * 2.2f));
+                Check(g.Open && g.Amount > 0.99f && !g.shut.enabled && leafBottom.z < gd.z - 1.5f && g.use.Prompt == "Close garage",
+                    "E swings it up into the garage (bottom edge " + leafBottom.ToString("F1") + ", prompt '" + g.use.Prompt + "')");
+                Check(!Blocked(), "open, a car-sized box goes 6 m into the garage without touching anything");
+                yield return Shot("14-garage-open", root.TransformPoint(new Vector3((gd.x + gd.y) / 2 - 1.5f, 3.2f, gd.z + 8f)), root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 1.0f, gd.z - 2f)));
+                Game.Interact(g.use);
+                yield return new WaitForSecondsRealtime(1.6f);
+                Check(!g.Open && g.Amount < 0.01f && g.shut.enabled && Blocked(), "E again lets it down and it is shut");
+            }
+            // ---- nothing bare beside the walls: the foundations lie under the main body and the garage only
+            var support = SidHouseGrounding.Measure(lot.Site(type), type);
+            var corner = new Vector3((type.garageDoor.x + type.garageDoor.y) / 2, -0.1f, -8.3f);      // behind the garage, beside the main body
+            Check(support.foundations.Count >= 3 && !support.foundations.Any(b => b.Contains(corner)), "no foundation lies on the lawn behind the garage (" + support.foundations.Count + " foundation boxes)");
+
             Game.SaveNow(false); Game.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
             Game.Continue(); yield return Until(() => Playing); yield return new WaitForSecondsRealtime(1);
             Check(Playing && Housing.Mine != null && Housing.Mine.plot.id == LotId && Housing.Mine.type.id == TypeId && lot.InteriorKind == TypeId && SidSave.State.houses[0].items.Count == 2,
@@ -217,7 +259,7 @@ namespace SidneyHarbor.Game
             // ---- House 2 on an ordinary pair of lots: it takes both
             yield return Fresh("House 2 pair test");
             var pair = pairs.Where(p => p.id != LotId && Housing.Availability(p.id) == SidHousing.PlotAvailability.Available && Housing.PartnerFree(p))
-                .OrderByDescending(p => Housing.Plot(p.partner).existingHouse ? 1 : 0).FirstOrDefault();
+                .OrderByDescending(p => p.pairYard.Any(y => y && y.name.StartsWith("Two-lot divider")) ? 2 : 0).ThenByDescending(p => Housing.Plot(p.partner).existingHouse ? 1 : 0).FirstOrDefault();
             Check(pair != null, "a free pair of lots offers House 2 (" + (pair != null ? pair.id + " + " + pair.partner : "none") + ")");
             if (pair != null)
             {
@@ -232,6 +274,7 @@ namespace SidneyHarbor.Game
                 Check(Housing.Availability(partner.id) == SidHousing.PlotAvailability.PlayerHome && Housing.CoveredBy(partner) == pair, "the neighbour lot is part of your house now");
                 Check(!(partner.existingHouse && partner.existingHouse.activeSelf) && !SidSave.State.neighbors.Any(n => n.plotId == partner.id) && Housing.StandingRoot(partner.id) == null,
                     "the neighbour lot shows no house or resident of its own");
+                Check(pair.pairYard.All(y => !y || !y.activeSelf), "what stood between the two lots makes way (" + string.Join(", ", pair.pairYard.Where(y => y).Select(y => y.name)) + ")");
                 var other = Housing.plots.FirstOrDefault(p => (p != pair && p.partner == partner.id) || (p != partner && p.partner == pair.id));
                 if (other != null) Check(!Housing.TypesFor(other).Contains(type), "a lot whose neighbour is taken doesn't offer House 2 (" + other.id + ")");
                 else Check(!Housing.TypesFor(partner).Contains(type), "the taken lot doesn't offer House 2 itself");

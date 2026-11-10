@@ -36,6 +36,9 @@ namespace SidneyHarbor.Game
         {
             public SidHouse save; public SidHousePlot plot; public SidHouseType type;
             public SidHousePlot site;           // the ground it stands on: the plot, or the plot and its partner (a two-lot house)
+            public SidInteractable backDoor;    // a back door you can use (House 2's French doors), and the spot it lets you out at
+            public Transform backOutside;
+            public SidGarageDoor garage;        // a garage door that opens (House 2)
             public GameObject root; public Transform model, outside, furniture;
             public SidInteractable door, mailbox; public SidStore store; public SidHomeContext ctx;
             public bool rising, resident;
@@ -118,12 +121,13 @@ namespace SidneyHarbor.Game
             foreach (var p in plots)
             {
                 if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
-                if (p.interiors != null) foreach (var i in p.interiors) if (i != null && i.exitDoor) i.exitDoor.target = null;
+                if (p.interiors != null) foreach (var i in p.interiors) { if (i != null && i.exitDoor) i.exitDoor.target = null; if (i != null && i.backExit) i.backExit.target = null; }
             }
         }
         void OnEnable()
         {
             SidGame.Handlers[SidKind.Plot] = OnPlot;
+            SidGame.Handlers[SidKind.Garage] = OnGarage;
             SidGame.OnBegin += OnBegin;
             SidSave.OnMigrate += Migrate;
             SidHouseSecurity.Changed += TownChanged;
@@ -131,7 +135,7 @@ namespace SidneyHarbor.Game
         }
         void OnDisable()
         {
-            if (I == this) SidGame.Handlers.Remove(SidKind.Plot);
+            if (I == this) { SidGame.Handlers.Remove(SidKind.Plot); SidGame.Handlers.Remove(SidKind.Garage); }
             SidGame.OnBegin -= OnBegin;
             SidSave.OnMigrate -= Migrate;
             SidHouseSecurity.Changed -= TownChanged;
@@ -243,11 +247,14 @@ namespace SidneyHarbor.Game
         /// and the yard pieces between the two lots make way.  Undone by RestoreNeighborhood / RestoreTown when it goes.</summary>
         void ApplyCover()
         {
+            // (two lots may list the same piece between them, an old fence for example: it shows only while neither has a two-lot house)
+            var hide = new HashSet<GameObject>();
+            foreach (var q in plots) if (q != null && !string.IsNullOrEmpty(q.partner) && q.Pairs(StandingType(q))) foreach (var y in q.pairYard) if (y) hide.Add(y);
+            foreach (var q in plots) if (q != null && q.pairYard != null) foreach (var y in q.pairYard) if (y && y.activeSelf == hide.Contains(y)) y.SetActive(!hide.Contains(y));
             foreach (var q in plots)
             {
                 if (q == null || string.IsNullOrEmpty(q.partner)) continue;
                 bool on = q.Pairs(StandingType(q));
-                foreach (var y in q.pairYard) if (y && y.activeSelf == on) y.SetActive(!on);
                 var p = on ? Plot(q.partner) : null;
                 if (p == null) continue;
                 if (p.existingHouse && p.existingHouse.activeSelf) p.existingHouse.SetActive(false);
@@ -546,6 +553,8 @@ namespace SidneyHarbor.Game
             SidHousingClaim.Open(this, plot);
         }
         public SidHousePlotView View(SidHousePlot plot) { foreach (var v in views) if (v && v.plot == plot) return v; return null; }
+        /// <summary>E at your garage door: up or down.</summary>
+        void OnGarage(SidInteractable it) { var g = it ? it.GetComponentInParent<SidGarageDoor>() : null; if (g) g.Toggle(); }
 
         SidSpawn? ActiveHomeSpawn()
         {
@@ -731,6 +740,8 @@ namespace SidneyHarbor.Game
             var ob = h.root.AddComponent<NavMeshObstacle>();
             var obstacle = SidHouseGrounding.Obstacle(type, support);
             ob.shape = NavMeshObstacleShape.Box; ob.center = obstacle.center; ob.size = obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
+            // a garage that opens (House 2): shut on a neighbour's house, yours opens with E (the car parks inside)
+            if (type.HasGarage) h.garage = SidGarageDoor.Add(h.root.transform, h.model, type.garageDoor, !resident);
             Physics.SyncTransforms();
             Path(h, support.extraDepth);
             if (resident) { houses[plot.id] = h; return h; }
@@ -771,6 +782,23 @@ namespace SidneyHarbor.Game
             {
                 plot.exitDoor.target = h.outside; plot.exitDoor.interior = false;
                 plot.exitDoor.verb = "Exit house"; plot.exitDoor.label = ""; plot.exitDoor.key = "E";
+            }
+            // a back door you can use (House 2's French doors): in from the garden behind, out to it
+            var plan = plot.InteriorFor(type.interior);
+            if (type.hasBackDoor && plan != null && plan.backArrive && plan.backExit)
+            {
+                var root = h.root.transform;
+                h.backOutside = new GameObject("Behind your house").transform; h.backOutside.SetParent(root, false);
+                h.backOutside.position = SafeSpot(root.TransformPoint(new Vector3(type.backDoor.x, 0, type.backDoor.y - 1.3f)), -plot.Forward, plot.groundY);
+                h.backOutside.rotation = Quaternion.Euler(0, plot.yaw + 180, 0);
+                var bg = new GameObject("Back door"); bg.transform.SetParent(root, false);
+                bg.transform.localPosition = new Vector3(type.backDoor.x, type.deckTop + 0.5f, type.backDoor.y - 0.5f);
+                h.backDoor = bg.AddComponent<SidInteractable>();
+                h.backDoor.kind = SidKind.Door; h.backDoor.id = "house_door_back"; h.backDoor.verb = "Enter house"; h.backDoor.label = ""; h.backDoor.key = "E";
+                h.backDoor.radius = 2.0f; h.backDoor.target = plan.backArrive; h.backDoor.interior = true;
+                h.backDoor.available = () => !h.rising;
+                plan.backExit.target = h.backOutside; plan.backExit.interior = false;
+                plan.backExit.verb = "Go out the back"; plan.backExit.label = ""; plan.backExit.key = "E";
             }
             var st = h.root.AddComponent<SidStore>();
             st.id = "house"; st.label = "Your house"; st.kind = SidStore.Kind.Home; st.outside = h.outside; st.room = plot.room;
@@ -816,6 +844,7 @@ namespace SidneyHarbor.Game
             if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }
             if (h.root) { h.root.SetActive(false); Destroy(h.root); }
             if (h.plot.exitDoor) h.plot.exitDoor.target = null;
+            if (h.plot.interiors != null) foreach (var i in h.plot.interiors) if (i != null && i.backExit) i.backExit.target = null;
             houses.Remove(h.plot.id);
             SetBuildOnlyYard(h.plot, SidHouseSecurity.HasOtherHouse(h.plot.id));
         }
@@ -1249,6 +1278,9 @@ namespace SidneyHarbor.Game
         public bool TestEnter() { var h = Mine; if (h == null || !h.door || h.rising || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.door); return true; }
         /// <summary>Leave through the interior's front door.</summary>
         public bool TestExit() { var h = Mine; if (h == null || !h.plot.exitDoor || !h.plot.exitDoor.target || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.plot.exitDoor); return true; }
+        /// <summary>In through the back door (House 2), and out through it.</summary>
+        public bool TestEnterBack() { var h = Mine; if (h == null || !h.backDoor || h.rising || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(h.backDoor); return true; }
+        public bool TestExitBack() { var h = Mine; var plan = h?.plot.InteriorFor(h.type.interior); if (plan == null || !plan.backExit || !plan.backExit.target || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) return false; SidGame.I.Interact(plan.backExit); return true; }
         public IEnumerable<string> PlotIds { get { foreach (var p in plots) if (session ? OnlinePlot(p) : Neighborhood || !p.neighborhoodOnly) yield return p.id; } }
         /// <summary>A house stands on this lot right now: yours, a neighbour's, or (in an online town) another player's.</summary>
         public bool HouseStands(string plotId)

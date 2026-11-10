@@ -1,4 +1,4 @@
-SidneyRebuild.InstallNamedKits 2026-11-10 11:27
+SidneyRebuild.InstallNamedKits 2026-11-10 13:17
 plot R_-27000_-14639 (Bevan Avenue · 270) lost its house: its lot is taken by cozy_house_13
 removed cozy_cottage_6 at (-270.00, 0.32, -146.39): its lot is part of cozy_house_13's two lots
 cozy_house_13: front path to 6.52 m and driveway to 6.45 m in front of its wall

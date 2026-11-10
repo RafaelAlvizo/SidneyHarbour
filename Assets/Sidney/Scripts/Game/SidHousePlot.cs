@@ -134,6 +134,9 @@ namespace SidneyHarbor.Game
         public string kind = Cottage;
         public Transform frame, arrive;
         public SidInteractable exitDoor;
+        // a plan with a back door (House 2's French doors): where it lets you in, and the way out through it
+        public Transform backArrive;
+        public SidInteractable backExit;
         /// <summary>The canonical name of an interior kind (empty = the shared cottage plan).</summary>
         public static string Kind(string kind) => string.IsNullOrEmpty(kind) ? Cottage : kind;
     }
@@ -160,6 +163,15 @@ namespace SidneyHarbor.Game
         public bool measured;                        // read from the mesh (false: the json's offline numbers)
         public string interior = SidPlotInterior.Cottage;   // which interior plan of the lot this house has (SidHousePlot.interiors)
         public int lots = 1;                         // lots it takes (types[].lots: House 2 takes its lot and the partner lot)
+        // types[].bodyParts: the walls as several boxes (x0, x1, z0, z1) when they are not one rectangle (House 2's garage
+        // stands back from the front and short of the back): each gets its own foundation, and a solid one its collider (a
+        // hollow one, the garage, is walled by "extra" boxes so a car can drive in)
+        public List<Vector4> parts = new List<Vector4>();
+        public List<bool> partSolid = new List<bool>();
+        public Vector4 garageDoor;                   // types[].garageDoor: x from, x to, z of its face, height (a door that opens; zero: none)
+        public bool HasGarage => garageDoor.y > garageDoor.x;
+        public Vector2 backDoor;                     // types[].backDoor: x, z of a back door you can use (House 2's French doors)
+        public bool hasBackDoor;
         public Vector3 drive;                        // a garage door (x from, x to, z of its face) a driveway runs from (types[].drive); x0 == x1: none
         public bool HasDrive => drive.y > drive.x;
 

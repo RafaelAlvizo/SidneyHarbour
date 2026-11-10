@@ -46,6 +46,7 @@ namespace SidneyHarbor.EditorTools
                 }
                 if (!a.room || !a.frame || two.Count == 0 || two.All(t => a.Fits(t))) continue;
                 SidHousePlot bestPlot = null, bestSite = null; float bestGap = float.MaxValue; List<GameObject> bestSoft = null;
+                List<(Vector3 c, Vector3 half, Quaternion q)> bestDividers = null;
                 foreach (var b in plots)
                 {
                     // (a lot that already takes a two-lot house on its own ground is no one's partner)
@@ -61,15 +62,18 @@ namespace SidneyHarbor.EditorTools
                     foreach (var t in two)
                     {
                         if (!site.Fits(t)) { Report.Add("  " + a.id + " + " + b.id + ": " + t.id + " does not fit the two lots (" + site.size.x.ToString("F1") + " x " + site.size.y.ToString("F1") + " m)"); continue; }
-                        var why = CheckPair(site, t, a, b, plots, world, out var soft);
+                        var why = CheckPair(site, t, a, b, plots, world, out var soft, out var dividerBoxes);
                         if (why != null) { Report.Add("  " + a.id + " + " + b.id + ": " + t.id + " not offered (" + why + ")"); continue; }
                         if (gap < bestGap - 0.01f || Mathf.Abs(gap - bestGap) <= 0.01f && string.CompareOrdinal(b.id, bestPlot.id) < 0)
-                        { bestPlot = b; bestSite = site; bestGap = gap; bestSoft = soft; }
+                        { bestPlot = b; bestSite = site; bestGap = gap; bestSoft = soft; bestDividers = dividerBoxes; }
                     }
                 }
                 if (bestPlot == null) continue;
                 a.partner = bestPlot.id; a.pairCenter = bestSite.center; a.pairSize = bestSite.size;
                 a.pairYard = bestSoft.Distinct().Where(g => !a.existingYard.Contains(g) && !a.buildOnlyYard.Contains(g) && !bestPlot.existingYard.Contains(g) && !bestPlot.buildOnlyYard.Contains(g)).ToList();
+                // the old garden fence between the two lots (or across the driveway) goes only while House 2 stands there: it is
+                // taken out of the merged mesh into an object of its own, which the pair's yard hides (approved 2026-11-10)
+                a.pairYard.AddRange(PairDividers(a, bestPlot, bestDividers));
                 foreach (var t in two) if (!a.types.Contains(t.id) && bestSite.Fits(t)) a.types.Add(t.id);
                 paired++;
                 Report.Add("  " + a.id + " pairs with " + bestPlot.id + " for " + string.Join("/", two.Select(t => t.id)) + " (" + bestSite.size.x.ToString("F1") + " x " + bestSite.size.y.ToString("F1")
@@ -93,9 +97,10 @@ namespace SidneyHarbor.EditorTools
         /// way: soft), no neighbour's eaves, and no garden divider of the old town between the lots (it is part of the merged
         /// ground meshes and can't stand inside a house).  The two lots' own houses don't count: they go while it stands.
         /// Null when it passes, else why not.</summary>
-        static string CheckPair(SidHousePlot site, SidHouseType t, SidHousePlot a, SidHousePlot b, List<SidHousePlot> plots, Surroundings world, out List<GameObject> soft)
+        static string CheckPair(SidHousePlot site, SidHouseType t, SidHousePlot a, SidHousePlot b, List<SidHousePlot> plots, Surroundings world, out List<GameObject> soft,
+            out List<(Vector3 c, Vector3 half, Quaternion q)> dividerBoxes)
         {
-            soft = new List<GameObject>();
+            soft = new List<GameObject>(); dividerBoxes = new List<(Vector3, Vector3, Quaternion)>();
             var sb = PlotBounds(site);
             foreach (var o in plots) if (o != a && o != b && PlotBounds(o).Overlaps(sb)) return "it would run into " + o.id;
             var hs = new List<float>();
@@ -119,7 +124,8 @@ namespace SidneyHarbor.EditorTools
                 foreach (var col in Physics.OverlapBox(c, half, q, ~(1 << 4), QueryTriggerInteraction.Ignore))
                 {
                     if (IsGround(col) || col is CharacterController || col.GetComponentInParent<SidNPC>() || col.GetComponentInParent<SidWalker>() || col.GetComponentInParent<SidExtra>()
-                        || col.GetComponentInParent<SidVehicle>() && !col.GetComponentInParent<SidVehicle>().playerCar || Theirs(col.transform)) continue;
+                        || col.GetComponentInParent<SidVehicle>() && !col.GetComponentInParent<SidVehicle>().playerCar || Theirs(col.transform)
+                        || col.name.StartsWith(PairDividerName, System.StringComparison.Ordinal)) continue;      // (an old fence already made to give way)
                     var s = SoftProp(col.gameObject, site);
                     if (s) { soft.Add(s); continue; }
                     return "blocked by " + col.name + (col.transform.parent ? " (" + col.transform.parent.name + ")" : "");
@@ -134,8 +140,9 @@ namespace SidneyHarbor.EditorTools
                 float ox = Mathf.Min(mine.max.x, bb.max.x) - Mathf.Max(mine.min.x, bb.min.x), oz = Mathf.Min(mine.max.z, bb.max.z) - Mathf.Max(mine.min.z, bb.min.z);
                 if (ox > 0.05f && oz > 0.05f) return "the roof would touch " + name;
             }
-            int dividers = Dividers(HouseBox(site, t, site.groundY, 0.05f)) + Dividers(DriveBox(site, t, site.groundY));
-            if (dividers > 0) return dividers + " triangles of an old garden divider stand where the house or its driveway would";
+            // an old garden fence where the house or its driveway would stand is not a reason: it makes way while House 2 stands
+            foreach (var box in new[] { HouseBox(site, t, site.groundY, 0.05f), DriveBox(site, t, site.groundY) })
+                if (Dividers(box) > 0) dividerBoxes.Add(box);
             return null;
         }
 
@@ -204,6 +211,88 @@ namespace SidneyHarbor.EditorTools
         }
 
         static readonly HashSet<string> DividerMeshes = new HashSet<string>();
+        const string PairDividerName = "Two-lot divider ";
+
+        /// <summary>The old garden fence where a two-lot house would stand on lots a and b: its triangles (whole triangles whose
+        /// centre lies in one of the boxes) move out of the merged meshes into objects of their own beside them, which the pair's
+        /// yard shows or hides (SidHousing.ApplyCover: hidden only while the two-lot house stands).  The merged mesh keeps the
+        /// rest, saved under GateDir.  Idempotent: the pieces made on an earlier run are found by name and reused.</summary>
+        static List<GameObject> PairDividers(SidHousePlot a, SidHousePlot b, List<(Vector3 c, Vector3 half, Quaternion q)> boxes)
+        {
+            var town = GameObject.Find("Sidney (town)");
+            var made = new List<GameObject>();
+            if (!town) return made;
+            string key = PairDividerName + string.Join("+", new[] { a.id, b.id }.OrderBy(s => s, System.StringComparer.Ordinal));
+            made.AddRange(town.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith(key, System.StringComparison.Ordinal)).Select(t => t.gameObject));
+            if (boxes == null || boxes.Count == 0) return made;
+            bool Inside(Vector3 w) => boxes.Any(box => { var l = Quaternion.Inverse(box.q) * (w - box.c); return Mathf.Abs(l.x) < box.half.x && Mathf.Abs(l.z) < box.half.z && Mathf.Abs(l.y) < box.half.y; });
+            foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true).ToList())
+            {
+                var src = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
+                if (!src || !src.isReadable || !mr || mf.name.StartsWith(PairDividerName, System.StringComparison.Ordinal)) continue;
+                bool boundaryMesh = mf.name.Contains("WhiteBoundar") || mf.transform.parent && mf.transform.parent.name == "White residential boundaries";
+                if (!boundaryMesh && !mf.name.StartsWith("Ground_", System.StringComparison.Ordinal)) continue;
+                var mats = mr.sharedMaterials; var v = src.vertices; var l2w = mf.transform.localToWorldMatrix;
+                var keep = new List<int[]>(); var take = new List<List<int>>(); int taken = 0;
+                for (int s = 0; s < src.subMeshCount; s++)
+                {
+                    var tri = src.GetTriangles(s); var k = new List<int>(tri.Length); var t = new List<int>();
+                    string matName = s < mats.Length && mats[s] ? mats[s].name : "";
+                    bool fence = boundaryMesh || matName.Contains("Boundary") || matName.Contains("Fence") || matName.Contains("Picket");
+                    for (int i = 0; i + 2 < tri.Length; i += 3)
+                    {
+                        bool inBox = fence && Inside(l2w.MultiplyPoint3x4((v[tri[i]] + v[tri[i + 1]] + v[tri[i + 2]]) / 3f));
+                        (inBox ? t : k).AddRange(new[] { tri[i], tri[i + 1], tri[i + 2] });
+                    }
+                    keep.Add(k.ToArray()); take.Add(t); taken += t.Count / 3;
+                }
+                if (taken == 0) continue;
+                // the merged mesh without them
+                var rest = Object.Instantiate(src); rest.name = src.name.Contains("_pairs") ? src.name : src.name + "_pairs";
+                for (int s = 0; s < keep.Count; s++) rest.SetTriangles(keep[s], s);
+                rest.RecalculateBounds();
+                Directory.CreateDirectory(GateDir);
+                string path = GateDir + "/" + rest.name + ".asset";
+                var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                if (saved) { EditorUtility.CopySerialized(rest, saved); Object.DestroyImmediate(rest); rest = saved; } else AssetDatabase.CreateAsset(rest, path);
+                // the fence pieces, as an object of their own in the same place, with the same materials and collision
+                var nrm = src.normals; var col = src.colors; var uv = src.uv;
+                var remap = new Dictionary<int, int>(); var pv = new List<Vector3>(); var pn = new List<Vector3>(); var pc = new List<Color>(); var pu = new List<Vector2>();
+                var subs = new List<List<int>>(); var subMats = new List<Material>();
+                for (int s = 0; s < take.Count; s++)
+                {
+                    if (take[s].Count == 0) continue;
+                    var list = new List<int>();
+                    foreach (int i in take[s])
+                    {
+                        if (!remap.TryGetValue(i, out int o)) { o = pv.Count; remap[i] = o; pv.Add(v[i]); if (nrm.Length == v.Length) pn.Add(nrm[i]); if (col.Length == v.Length) pc.Add(col[i]); if (uv.Length == v.Length) pu.Add(uv[i]); }
+                        list.Add(o);
+                    }
+                    subs.Add(list); subMats.Add(s < mats.Length ? mats[s] : null);
+                }
+                var piece = new Mesh { name = key + " " + mf.name, indexFormat = IndexFormat.UInt32 };
+                piece.SetVertices(pv); if (pn.Count > 0) piece.SetNormals(pn); if (pc.Count > 0) piece.SetColors(pc); if (pu.Count > 0) piece.SetUVs(0, pu);
+                piece.subMeshCount = subs.Count; for (int s = 0; s < subs.Count; s++) piece.SetTriangles(subs[s], s);
+                piece.RecalculateBounds();
+                string piecePath = GateDir + "/" + San(key + " " + mf.name) + ".asset";
+                if (AssetDatabase.LoadAssetAtPath<Mesh>(piecePath)) AssetDatabase.DeleteAsset(piecePath);
+                AssetDatabase.CreateAsset(piece, piecePath);
+                var go = new GameObject(key + " · " + mf.name);
+                go.transform.SetParent(mf.transform.parent, false);
+                go.transform.localPosition = mf.transform.localPosition; go.transform.localRotation = mf.transform.localRotation; go.transform.localScale = mf.transform.localScale;
+                go.layer = mf.gameObject.layer;
+                go.AddComponent<MeshFilter>().sharedMesh = piece;
+                var pr = go.AddComponent<MeshRenderer>(); pr.sharedMaterials = subMats.ToArray(); pr.shadowCastingMode = mr.shadowCastingMode; pr.receiveShadows = mr.receiveShadows;
+                if (mf.GetComponent<MeshCollider>()) go.AddComponent<MeshCollider>().sharedMesh = piece;
+                mf.sharedMesh = rest;
+                foreach (var mc in mf.GetComponents<MeshCollider>()) mc.sharedMesh = rest;
+                EditorUtility.SetDirty(mf);
+                made.Add(go);
+                Report.Add("    " + taken + " fence triangles of " + mf.name + " now make way for a two-lot house on " + a.id + " + " + b.id + " (" + go.name + ")");
+            }
+            Physics.SyncTransforms();
+            return made;
+        }
         /// <summary>Report where the old garden dividers run inside a lot (its frame as ResidentialPlot makes it: the frame
         /// sidney_plots.json "approvedBoundaryCuts" entries are written in), per mesh and material.</summary>
         static void DividerExtent(SidHousePlot plot)
@@ -213,7 +302,7 @@ namespace SidneyHarbor.EditorTools
             {
                 var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
                 bool boundaryMesh = mf.name.Contains("WhiteBoundar") || mf.transform.parent && mf.transform.parent.name == "White residential boundaries";
-                if (!mesh || !mesh.isReadable || !mr || !boundaryMesh && !mf.name.StartsWith("Ground_", System.StringComparison.Ordinal)) continue;
+                if (!mesh || !mesh.isReadable || !mr || !boundaryMesh && !mf.name.StartsWith("Ground_", System.StringComparison.Ordinal) || mf.name.StartsWith(PairDividerName, System.StringComparison.Ordinal)) continue;
                 var v = mesh.vertices; var m = mf.transform.localToWorldMatrix; var mats = mr.sharedMaterials;
                 for (int s = 0; s < mesh.subMeshCount; s++)
                 {
@@ -245,7 +334,7 @@ namespace SidneyHarbor.EditorTools
             foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true))
             {
                 var mesh = mf.sharedMesh; var mr = mf.GetComponent<MeshRenderer>();
-                if (!mesh || !mesh.isReadable || !mr || !mr.bounds.Intersects(aabb)) continue;
+                if (!mesh || !mesh.isReadable || !mr || !mr.bounds.Intersects(aabb) || mf.name.StartsWith(PairDividerName, System.StringComparison.Ordinal)) continue;
                 bool boundaryMesh = mf.name.Contains("WhiteBoundar") || mf.transform.parent && mf.transform.parent.name == "White residential boundaries";
                 if (!boundaryMesh && !mf.name.StartsWith("Ground_", System.StringComparison.Ordinal)) continue;
                 var v = mesh.vertices; var m = mf.transform.localToWorldMatrix; var mats = mr.sharedMaterials;
@@ -479,6 +568,8 @@ namespace SidneyHarbor.EditorTools
                 var p = new Plan { kind = Kind, houseType = Kind, pieces = pieces, hw = 6.55f, hd = 10.15f, h = H, roomView = true,
                     rooms = Rooms, roomNames = RoomNames, keepClear = KeepClear, arrive = Arrive, exitDoor = ExitDoor, walls = Walls() };
                 foreach (var l in Lights) p.lights.Add((new Vector3(l.x, H - 0.6f, l.z), 6f));
+                // the French doors to the garden behind (rear.png): in a step inside them, facing into the gallery; out by them
+                p.backArrive = new Vector3(-0.1f, 0.05f, G1 - 1.3f); p.backArriveYaw = 180f; p.backExit = new Vector3(-0.1f, 1.0f, G1 - 0.45f);
                 foreach (var (at, to, yaw, from, into, verb) in InnerDoors()) { p.innerDoors.Add((at, to, yaw, from, into)); p.innerDoorVerbs.Add(verb); }
                 // walls, partitions (their doors are shut), floors and ceilings of the three blocks
                 foreach (var b in Blocks)
@@ -697,17 +788,24 @@ namespace SidneyHarbor.EditorTools
                 stairs.Box(new Vector3(StX0 + 0.06f, 0.65f, StZ0 + 0.1f), new Vector3(0.22f, 1.3f, 0.22f), Riser);       // newel post
                 stairs.Box(new Vector3(StX0 + 0.06f, 1.32f, StZ0 + 0.1f), new Vector3(0.26f, 0.05f, 0.26f), Riser * 0.96f);
                 stairs.Sphere(new Vector3(StX0 + 0.06f, 1.44f, StZ0 + 0.1f), 0.1f, Riser, 10);
-                // upstairs: the well's dark depth, two steps going down, its lining, the railing round it, a newel at the head
+                // upstairs: the whole flight going down from the stair head into its well (a storey deep, peach walls with a
+                // skirting, warm treads on cream risers, the floor of the gallery at the bottom), the railing round it, a newel
                 var well = new SidneyPolish.MB();
-                well.Box(new Vector3(Well.center.x, -0.46f, Well.center.y), new Vector3(Well.width, 0.04f, Well.height), H("#3A2A20"));
-                for (int k = 0; k < 2; k++)
+                const float deep = H;
+                well.Box(new Vector3(Well.center.x, -deep - 0.05f, Well.center.y), new Vector3(Well.width, 0.1f, Well.height), Floor);
+                for (int k = 0; k < Steps; k++)
                 {
                     float z1 = Well.yMax - k * run, top = -rise * (k + 1);
-                    well.Box(new Vector3(Well.center.x, (top - 0.44f) / 2, z1 - run / 2), new Vector3(Well.width, top + 0.44f, run), Riser * 0.9f);
-                    well.Box(new Vector3(Well.center.x, top + 0.015f, z1 - run / 2), new Vector3(Well.width, 0.03f, run + 0.02f), Tread);
+                    well.Box(new Vector3(Well.center.x, (top - deep) / 2, z1 - run / 2), new Vector3(Well.width, top + deep, run), Riser);
+                    well.Box(new Vector3(Well.center.x - 0.02f, top + 0.015f, z1 - run / 2 + 0.02f), new Vector3(Well.width - 0.04f, 0.03f, run + 0.03f), Tread);
                 }
-                well.Box(new Vector3(Well.xMin - 0.02f, -0.22f, Well.center.y), new Vector3(0.04f, 0.44f, Well.height), Riser * 0.85f);
-                well.Box(new Vector3(Well.center.x, -0.22f, Well.yMin - 0.02f), new Vector3(Well.width, 0.44f, 0.04f), Riser * 0.85f);
+                foreach (var (c, s) in new[] { (new Vector3(Well.xMin - 0.03f, -deep / 2, Well.center.y), new Vector3(0.06f, deep, Well.height)),
+                    (new Vector3(Well.xMax + 0.03f, -deep / 2, Well.center.y), new Vector3(0.06f, deep, Well.height)),
+                    (new Vector3(Well.center.x, -deep / 2, Well.yMin - 0.03f), new Vector3(Well.width + 0.12f, deep, 0.06f)),
+                    (new Vector3(Well.center.x, -deep / 2, Well.yMax + 0.03f), new Vector3(Well.width + 0.12f, deep, 0.06f)) })
+                    well.Box(c, s, Peach);
+                well.Box(new Vector3(Well.xMax - 0.005f, -deep + 0.07f, Well.center.y), new Vector3(0.02f, 0.14f, Well.height), Trim);     // skirting down the well
+                well.Box(new Vector3(Well.xMin + 0.005f, -deep + 0.07f, Well.center.y), new Vector3(0.02f, 0.14f, Well.height), Trim);
                 float railTop = 0.95f;
                 for (float z = Well.yMin + 0.12f; z < Well.yMax - 1.0f; z += 0.16f) well.Box(new Vector3(Well.xMin + 0.04f, railTop / 2, z), new Vector3(0.035f, railTop, 0.035f), Riser);
                 for (float x = Well.xMin + 0.12f; x < Well.xMax - 0.05f; x += 0.16f) well.Box(new Vector3(x, railTop / 2, Well.yMin + 0.04f), new Vector3(0.035f, railTop, 0.035f), Riser);
@@ -734,7 +832,8 @@ namespace SidneyHarbor.EditorTools
                 for (int i = 0; i < Rooms.Length; i++)
                 {
                     var (inner, outer) = Grounds[i];
-                    Save("Backdrop " + RoomNames[i], Ground(Cell(Rooms[i]), inner, outer), toy, false, false, default, false, 1 << i);
+                    // (the upstairs hall's ground leaves the stairwell open, so the flight shows all the way down)
+                    Save("Backdrop " + RoomNames[i], Ground(Cell(Rooms[i]), inner, outer, i == Hall ? Well : (Rect?)null), toy, false, false, default, false, 1 << i);
                 }
                 return pieces;
             }
@@ -748,13 +847,32 @@ namespace SidneyHarbor.EditorTools
             };
 
             /// <summary>A room's ground below its plinth: a big disc shading from inner to outer, and a soft shadow at its foot.</summary>
-            static Mesh Ground(Rect cell, Color inner, Color outer)
+            static Mesh Ground(Rect cell, Color inner, Color outer, Rect? hole = null)
             {
                 var v = new List<Vector3>(); var col = new List<Color>(); var tri = new List<int>();
                 float y = -0.12f - PlinthH - 0.005f; var c = cell.center;
                 float[] radii = { 0, 2.5f, 5, 8, 12, 17, 24, 45 };
                 const int seg = 48;
                 Color At(float r) => Color.Lerp(inner, outer, Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Mathf.Max(cell.width, cell.height) * 0.4f, 17, r)));
+                if (hole.HasValue)
+                {
+                    // round the hole: small squares out to a circle past it, then the usual rings from there
+                    var h = hole.Value; float r0 = 0;
+                    foreach (var p in new[] { new Vector2(h.xMin, h.yMin), new Vector2(h.xMax, h.yMin), new Vector2(h.xMin, h.yMax), new Vector2(h.xMax, h.yMax) }) r0 = Mathf.Max(r0, (p - c).magnitude);
+                    r0 = Mathf.Ceil(r0 + 0.3f);
+                    const float q = 0.2f;
+                    for (float x = c.x - r0; x < c.x + r0; x += q)
+                        for (float z = c.y - r0; z < c.y + r0; z += q)
+                        {
+                            var mid = new Vector2(x + q / 2, z + q / 2);
+                            if ((mid - c).magnitude > r0 + 0.15f || x + q > h.xMin && x < h.xMax && z + q > h.yMin && z < h.yMax) continue;
+                            int o = v.Count; var cc = At((mid - c).magnitude);
+                            foreach (var (px, pz) in new[] { (x, z), (x + q, z), (x + q, z + q), (x, z + q) }) { v.Add(new Vector3(px, y, pz)); col.Add(cc); }
+                            tri.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                        }
+                    radii = new[] { r0 }.Concat(radii.Where(r => r > r0 + 1f)).ToArray();
+                }
+                int ring0 = v.Count;
                 for (int k = 0; k < radii.Length; k++)
                     for (int s = 0; s < seg; s++)
                     {
@@ -764,16 +882,27 @@ namespace SidneyHarbor.EditorTools
                 for (int k = 0; k + 1 < radii.Length; k++)
                     for (int s = 0; s < seg; s++)
                     {
-                        int a = k * seg + s, b = k * seg + (s + 1) % seg, a2 = a + seg, b2 = b + seg;
+                        int a = ring0 + k * seg + s, b = ring0 + k * seg + (s + 1) % seg, a2 = a + seg, b2 = b + seg;
                         tri.AddRange(new[] { a, b, a2, b, b2, a2 });
                     }
                 var shade = At(0);
                 foreach (var (grow, dark, lift) in new[] { (0.55f, 0.95f, 0.002f), (0.32f, 0.9f, 0.004f), (0.12f, 0.84f, 0.006f) })
                 {
-                    int o = v.Count; var cc = shade * dark; cc.a = 1;
-                    foreach (var (x, z) in new[] { (cell.xMin - grow, cell.yMin - grow), (cell.xMax + grow, cell.yMin - grow), (cell.xMax + grow, cell.yMax + grow), (cell.xMin - grow, cell.yMax + grow) })
-                    { v.Add(new Vector3(x, y + lift, z)); col.Add(cc); }
-                    tri.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                    var cc = shade * dark; cc.a = 1;
+                    var full = Rect.MinMaxRect(cell.xMin - grow, cell.yMin - grow, cell.xMax + grow, cell.yMax + grow);
+                    var parts = new List<Rect> { full };
+                    if (hole.HasValue)
+                    {
+                        var h = hole.Value;
+                        parts = new List<Rect> { Rect.MinMaxRect(full.xMin, full.yMin, h.xMin, full.yMax), Rect.MinMaxRect(h.xMax, full.yMin, full.xMax, full.yMax),
+                            Rect.MinMaxRect(h.xMin, full.yMin, h.xMax, h.yMin), Rect.MinMaxRect(h.xMin, h.yMax, h.xMax, full.yMax) }.Where(r => r.width > 0.01f && r.height > 0.01f).ToList();
+                    }
+                    foreach (var r in parts)
+                    {
+                        int o = v.Count;
+                        foreach (var (x, z) in new[] { (r.xMin, r.yMin), (r.xMax, r.yMin), (r.xMax, r.yMax), (r.xMin, r.yMax) }) { v.Add(new Vector3(x, y + lift, z)); col.Add(cc); }
+                        tri.AddRange(new[] { o, o + 2, o + 1, o, o + 3, o + 2 });
+                    }
                 }
                 var m = new Mesh { indexFormat = IndexFormat.UInt32 };
                 m.SetVertices(v); m.SetColors(col); m.SetNormals(v.Select(_ => Vector3.up).ToList()); m.SetUVs(0, v.Select(p => new Vector2(p.x, p.z)).ToList());

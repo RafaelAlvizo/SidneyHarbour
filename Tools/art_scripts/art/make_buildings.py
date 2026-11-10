@@ -1602,6 +1602,8 @@ H2_GY0, H2_GY1 = -0.3, -7.3        # garage front (set back 0.3 m) and back
 H2_BASE, H2_WALL = 0.5, 2.9        # floor level (porch deck top) and storey height
 H2_GARAGE_DOOR = (-4.6, 2.7)       # centre x and width of the garage door
 H2_FRENCH = 0.1                    # the back French doors (centre x)
+H2_GARAGE_DOOR_H = 2.3             # garage door height
+H2_GARAGE_DOOR_NAME = 'Garage door'   # its own object in the FBX (SidGarageDoor swings it open)
 
 
 def house_two(name, seed, lite=0):
@@ -1649,29 +1651,34 @@ def house_two(name, seed, lite=0):
         kb.rbox((sx + (-0.04 if sx < 0 else 0.04), -d / 2, zt - 0.14), (0.12, d + 0.12, 0.28), 'M_Trim', trim, r=0.03, segs=1)
         kb.rbox((sx + (-0.04 if sx < 0 else 0.04), -d / 2, z1 + 0.05), (0.12, d + 0.1, 0.16), 'M_Trim', trim, r=0.03, segs=1)
 
-    # ---- the garage: single storey on the -x side, its floor at the ground (the driveway runs into it)
+    # ---- the garage: single storey on the -x side, hollow (a car parks inside), its floor at the ground (the driveway
+    #      runs into it); its sectional door is a separate object (House2GarageDoor) hinged at its top edge
     gz = 3.0
-    kb.rbox((gcx, gcy, 0.12), (gw + 0.08, gd + 0.08, 0.24), 'M_Stone', found, r=0.03, segs=1)
-    kb.rbox((gcx, gcy, gz / 2 + 0.05), (gw, gd, gz - 0.1), 'M_Siding', siding, r=0.08, segs=2)
+    gx, gdw = H2_GARAGE_DOOR
+    gdh = H2_GARAGE_DOOR_H
+    wt = 0.15
+    concrete = through('M_Stone', '#BDB6AC')
+    inner = through('M_Siding', '#EADCC2')
+    kb.rbox((gcx, gcy, 0.03), (gw - 0.04, gd - 0.04, 0.06), 'M_Stone', concrete, r=0.01, segs=1)                    # floor slab
+    kb.rbox((H2_GX0 + wt / 2, gcy, gz / 2), (wt, gd, gz), 'M_Siding', siding, r=0.03, segs=1)                       # outer side wall
+    kb.rbox((gcx, H2_GY1 + wt / 2, gz / 2), (gw, wt, gz), 'M_Siding', siding, r=0.03, segs=1)                       # back wall
+    for (x0, x1) in ((H2_GX0, gx - gdw / 2), (gx + gdw / 2, H2_GX1)):                                              # front either side of the door
+        kb.rbox(((x0 + x1) / 2, H2_GY0 - wt / 2, gz / 2), (x1 - x0, wt, gz), 'M_Siding', siding, r=0.02, segs=1)
+    kb.rbox((gx, H2_GY0 - wt / 2, (gdh + 0.05 + gz) / 2), (gdw, wt, gz - gdh - 0.05), 'M_Siding', siding, r=0.02, segs=1)   # over the door
+    # inside: lining, ceiling and a panel light, seen through the open door
+    kb.fbox((H2_GX0 + wt + 0.01, gcy, gz / 2), (0.02, gd - 2 * wt, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((gcx, H2_GY1 + wt + 0.01, gz / 2), (gw - 2 * wt, 0.02, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((H2_GX1 - 0.01, gcy, gz / 2), (0.02, gd - 2 * wt, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((gcx, gcy, gz - 0.06), (gw - 0.1, gd - 0.1, 0.06), 'M_Trim', trim)
+    kb.fbox((gcx, gcy - 1.0, gz - 0.1), (0.6, 1.4, 0.03), 'M_LampGlow', hexc(GLOW))
     for sx in (H2_GX0, H2_GX1 - 0.12):
         kb.rbox((sx + 0.06, H2_GY0 + 0.02, gz / 2), (0.3, 0.26, gz), 'M_Trim', trim, r=0.03, segs=1)       # pilasters
     kb.rbox((gcx, H2_GY0 + 0.06, gz - 0.2), (gw + 0.2, 0.2, 0.4), 'M_Trim', trim, r=0.03, segs=1)             # the beam over the door
     kb.rbox((H2_GX0 + 0.02, H2_GY1 - 0.02, gz / 2), (0.22, 0.22, gz), 'M_Trim', trim, r=0.03, segs=1)
-    gx, gdw = H2_GARAGE_DOOR
-    gdh = 2.3
-    kb.rbox((gx, H2_GY0 + 0.03, 0.05 + gdh / 2), (gdw, 0.06, gdh), 'M_Paint', teal, r=0.02, segs=1)
     t = 0.14
     for s in (-1, 1):
         kb.rbox((gx + s * (gdw / 2 + t / 2), H2_GY0 + 0.05, (0.05 + gdh + t) / 2), (t, 0.12, gdh + t), 'M_Trim', trim, r=0.03, segs=1)
     kb.rbox((gx, H2_GY0 + 0.05, 0.05 + gdh + t / 2), (gdw + 2 * t, 0.12, t), 'M_Trim', trim, r=0.03, segs=1)
-    for row in range(3):                     # raised panels, two per row
-        zc = 0.05 + 0.32 + row * 0.55
-        for s in (-1, 1):
-            kb.rbox((gx + s * gdw / 4, H2_GY0 + 0.075, zc), (gdw / 2 - 0.22, 0.03, 0.4), 'M_Paint', shade(teal, 0.06), r=0.015, segs=1)
-    for k in range(4):                       # the row of lites along the top
-        lx = gx - gdw / 2 + (k + 0.5) * gdw / 4
-        kb.glass(lx - 0.26, lx + 0.26, 1.88, 2.2, H2_GY0 + 0.07, 'M_Window')
-        kb.fbox((lx, H2_GY0 + 0.09, 2.04), (0.03, 0.03, 0.32), 'M_Paint', shade(teal, -0.1))
     zr_g = hip_roof(kb, gcx - 0.02, gcy, gw + 0.05, gd, gz, 0.42, roofc, rng, oe=0.3, course=0.36)
 
     # ---- the stoop: wooden deck (1.95 m, top = floor level) and three steps, as every buildable house has
@@ -1783,10 +1790,30 @@ def house_two(name, seed, lite=0):
     chimney(kb, -1.2, -d * 0.66, zt - 0.4, zr + 0.75, col=through('M_Stone', '#E9DCC0'), mat='M_Stone')
 
     o = kb.obj(name)
+    # the garage door: slate-teal panels in three rows and a row of lites, its own object with its origin on the hinge (the
+    # top edge, on the garage's front face) so the game swings it up into the garage
+    kd = KB()
+    kd.cheap = lite >= 1
+    dy = H2_GY0 - 0.08
+    kd.rbox((gx, dy, 0.05 + gdh / 2), (gdw - 0.02, 0.06, gdh), 'M_Paint', teal, r=0.02, segs=1)
+    for row in range(3):                     # raised panels, two per row, on both faces
+        zc = 0.05 + 0.32 + row * 0.55
+        for s in (-1, 1):
+            for f in (1, -1):
+                kd.rbox((gx + s * gdw / 4, dy + f * 0.035, zc), (gdw / 2 - 0.22, 0.02, 0.4), 'M_Paint', shade(teal, 0.06), r=0.01, segs=1)
+    for k in range(4):                       # the row of lites along the top
+        lx = gx - gdw / 2 + (k + 0.5) * gdw / 4
+        kd.glass(lx - 0.26, lx + 0.26, 1.88, 2.2, dy + 0.04, 'M_Window')
+        kd.fbox((lx, dy + 0.05, 2.04), (0.03, 0.03, 0.32), 'M_Paint', shade(teal, -0.1))
+    door = kd.obj(H2_GARAGE_DOOR_NAME, parent=o)
+    hinge = Vector((gx, dy, 0.05 + gdh))
+    for v in door.data.vertices:
+        v.co -= hinge
+    door.location = hinge
     meta = dict(w=round(H2_MX1 - H2_GX0, 2), d=round(d, 2), h=round(max(zr, zx, zg) + 0.25, 2), eave=round(zt, 2),
                 porch=round(deck_d + 3 * 0.32 + 0.01, 2), kind='house', floors=2, tris=kb_tris(o), doors=[[0.0, 0.08]],
                 named=True, design='House 2', back=round(d + 0.4, 2), lots=2,
-                drive=[round(gx - gdw / 2, 2), round(gx + gdw / 2, 2), round(H2_GY0, 2)])
+                drive=[round(gx - gdw / 2, 2), round(gx + gdw / 2, 2), round(H2_GY0, 2)], tris_door=kb_tris(door))
     return o, meta
 
 
@@ -1821,6 +1848,10 @@ def build_budgeted(name, fn):
             m['lite'] = lite
             m['top'] = round(max(v.co.z for v in o.data.vertices), 2)
             return o, m
+        for c in list(o.children):             # (a part of its own, House 2's garage door, goes too: its name stays free)
+            cm = c.data
+            bpy.data.objects.remove(c, do_unlink=True)
+            bpy.data.meshes.remove(cm)
         me = o.data
         bpy.data.objects.remove(o, do_unlink=True)
         bpy.data.meshes.remove(me)

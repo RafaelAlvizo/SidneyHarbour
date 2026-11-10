@@ -414,7 +414,9 @@ namespace SidneyHarbor.EditorTools
             if (!prefab || !(prefab.name.StartsWith("cozy_house_", StringComparison.Ordinal) || prefab.name.StartsWith("cozy_cottage_", StringComparison.Ordinal))) return null;
             if (AuthoredTypes.TryGetValue(prefab, out var type)) return type;
             var data = (Dictionary<string, object>)SidneyJson.Parse(File.ReadAllText(PlotsPath));
-            var prototype = new Dictionary<string, object>((Dictionary<string, object>)data.L("types")[0]);
+            // the house type built from this model, when there is one (House 2: its wall boxes and porch), else the first
+            var all = data.L("types").Cast<Dictionary<string, object>>().ToList();
+            var prototype = new Dictionary<string, object>(all.FirstOrDefault(d => d.S("prefab") == prefab.name && d.Has("bodyParts")) ?? all[0]);
             prototype["id"] = prefab.name; prototype["prefab"] = prefab.name; prototype["label"] = prefab.name;
             type = MeasureType(prototype, prefab); AuthoredTypes[prefab] = type;
             return type;
@@ -774,6 +776,13 @@ namespace SidneyHarbor.EditorTools
                 interior = SidPlotInterior.Kind(d.S("interior", SidPlotInterior.Cottage)), lots = d.Has("lots") ? Mathf.Max(1, d.I("lots")) : 1 };
             var drive = F(d.L("drive"));                                          // a garage door the driveway runs from (House 2)
             if (drive != null && drive.Length >= 3) t.drive = new Vector3(drive[0], drive[1], drive[2]);
+            // walls as several boxes, the garage door that opens, the back door you can use (House 2)
+            foreach (var part in (d.L("bodyParts") ?? new List<object>()).OfType<List<object>>().Select(F))
+                if (part.Length >= 4) { t.parts.Add(new Vector4(part[0], part[1], part[2], part[3])); t.partSolid.Add(part.Length < 5 || part[4] > 0.5f); }
+            var garage = F(d.L("garageDoor"));
+            if (garage != null && garage.Length >= 4) t.garageDoor = new Vector4(garage[0], garage[1], garage[2], garage[3]);
+            var back = F(d.L("backDoor"));
+            if (back != null && back.Length >= 2) { t.backDoor = new Vector2(back[0], back[1]); t.hasBackDoor = true; }
             if (!Plans.ContainsKey(t.interior)) throw new Exception("SidneyHousing: house type " + t.id + " asks for an unknown interior plan '" + t.interior + "' (known: " + string.Join(", ", Plans.Keys) + ")");
             string path = "Assets/Sidney/Town/Cozy/" + d.S("prefab") + ".fbx";
             t.prefab = model ? model : AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -867,7 +876,13 @@ namespace SidneyHarbor.EditorTools
         {
             t.colliders.Clear();
             var bm = t.bodyMin; var bx = t.bodyMax;
-            t.colliders.Add(new Bounds(new Vector3((bm.x + bx.x) / 2, 2.05f, (bm.z + bx.z) / 2), new Vector3(bx.x - bm.x + 0.12f, 4.1f, bx.z - bm.z + 0.12f)));
+            if (t.parts.Count == 0) t.colliders.Add(new Bounds(new Vector3((bm.x + bx.x) / 2, 2.05f, (bm.z + bx.z) / 2), new Vector3(bx.x - bm.x + 0.12f, 4.1f, bx.z - bm.z + 0.12f)));
+            for (int i = 0; i < t.parts.Count; i++)
+            {
+                if (!t.partSolid[i]) continue;              // (a hollow part, the garage: its walls come as "extra" boxes)
+                var p = t.parts[i];
+                t.colliders.Add(new Bounds(new Vector3((p.x + p.y) / 2, 2.05f, (p.z + p.w) / 2), new Vector3(p.y - p.x + 0.12f, 4.1f, p.w - p.z + 0.12f)));
+            }
             float top = deck[4], dz1 = deck[3];
             t.deckTop = top; t.deckX = new Vector2(deck[0], deck[1]);
             t.colliders.Add(new Bounds(new Vector3((deck[0] + deck[1]) / 2, top / 2, dz1 / 2), new Vector3(deck[1] - deck[0], top, dz1)));
@@ -2135,6 +2150,8 @@ namespace SidneyHarbor.EditorTools
             public List<(Vector3 at, Vector3 to, float yaw, int from, int into)> innerDoors = new List<(Vector3, Vector3, float, int, int)>();
             // each inner door's prompt verb ("Go upstairs"); null or missing: "Enter" and the room behind it
             public List<string> innerDoorVerbs = new List<string>();
+            // a back door you can use (House 2's French doors): where it lets you in (facing yaw) and its E prompt out
+            public Vector3? backArrive, backExit; public float backArriveYaw;
         }
 
         /// <summary>The plan of this kind around these meshes (fresh from Build, or the shared meshes an installed frame
@@ -2196,6 +2213,15 @@ namespace SidneyHarbor.EditorTools
             var door = exit.AddComponent<SidInteractable>();
             door.kind = SidKind.Door; door.id = "house_exit"; door.verb = "Exit House"; door.label = ""; door.key = "E"; door.radius = 1.8f; door.interior = false;
             layout.arrive = arrive; layout.exitDoor = exit.transform;
+            Transform backArrive = null; SidInteractable backExit = null;
+            if (plan.backArrive.HasValue && plan.backExit.HasValue)
+            {
+                backArrive = new GameObject("Arrive back").transform; backArrive.SetParent(frame, false);
+                backArrive.localPosition = plan.backArrive.Value; backArrive.localRotation = Quaternion.Euler(0, plan.backArriveYaw, 0);
+                var bx = new GameObject("Exit House back"); bx.transform.SetParent(frame, false); bx.transform.localPosition = plan.backExit.Value;
+                backExit = bx.AddComponent<SidInteractable>();
+                backExit.kind = SidKind.Door; backExit.id = "house_exit_back"; backExit.verb = "Go out the back"; backExit.label = ""; backExit.key = "E"; backExit.radius = 1.5f; backExit.interior = false;
+            }
             layout.walls = plan.walls.Select(w => Seg(w, plan.h)).ToList();
             // partitions are two-faced: their other face is a wall of the room behind them
             foreach (var w in plan.walls.Where(w => w.partition))
@@ -2211,7 +2237,7 @@ namespace SidneyHarbor.EditorTools
             if (Shots.All(s => !s.StartsWith(prefix + "_")))
                 foreach (var (name, cam, look) in plan.shots)
                     Shots.Add(prefix + "_" + name + " 11 " + V(frame.TransformPoint(cam)) + " " + V(frame.TransformPoint(look)) + " 70");
-            return new SidPlotInterior { kind = plan.kind, frame = frame, arrive = arrive, exitDoor = door };
+            return new SidPlotInterior { kind = plan.kind, frame = frame, arrive = arrive, exitDoor = door, backArrive = backArrive, backExit = backExit };
         }
 
         /// <summary>A plan shown room by room: the SidRoomView with every piece's renderer and every light by room, and
