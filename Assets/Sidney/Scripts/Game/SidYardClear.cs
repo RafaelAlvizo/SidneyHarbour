@@ -27,7 +27,7 @@ namespace SidneyHarbor.Game
         /// <summary>The yard of a lot reaches this far past its sides and back: the lawn strips between neighbouring lots and
         /// behind them belong to the residential block, and the town's own decorations stand there.  Never towards the street
         /// (the front edge sits against the pavement), so street furniture is not touched.</summary>
-        public const float YardMargin = 6f;
+        public const float YardMargin = 20f;
         /// <summary>A lot's back garden shed is looked for this far from the lot's rectangle.</summary>
         public const float ShedReach = 20f;
         /// <summary>The shed's solid collision box, as authored (sidney_layout.json colliders[]).</summary>
@@ -41,6 +41,13 @@ namespace SidneyHarbor.Game
         {
             var l = lot.Local(pos);
             return Mathf.Abs(l.x) <= lot.size.x / 2 + YardMargin && l.y >= -lot.size.y / 2 - YardMargin && l.y <= lot.size.y / 2;
+        }
+
+        /// <summary>Inside the lot's own rectangle.</summary>
+        static bool InLot(SidHousePlot lot, Vector3 pos)
+        {
+            var l = lot.Local(pos);
+            return Mathf.Abs(l.x) <= lot.size.x / 2 && Mathf.Abs(l.y) <= lot.size.y / 2;
         }
 
         public static bool IsDecorationName(string name)
@@ -58,14 +65,17 @@ namespace SidneyHarbor.Game
             if (lots.Count == 0) return found;
             foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                if (!t || !IsDecorationName(t.name)) continue;
+                bool streetTree = t && t.name.StartsWith("street_tree", StringComparison.Ordinal);   // pavement trees: only one standing in a lot goes
+                if (!t || !(streetTree || IsDecorationName(t.name))) continue;
                 if (SidRoom.Of(t) != null) continue;                              // furniture inside a house or shop room
                 if (keep && (t == keep || t.IsChildOf(keep))) continue;           // anything the housing system built at run time
                 var pos = t.position;
                 foreach (var lot in lots)
                 {
                     // inside the lot, standing on its lawn (not the interior plans built far below the town)
-                    if (pos.y < lot.groundY - 2f || pos.y > lot.groundY + 8f || !InYard(lot, pos)) continue;
+                    if (pos.y < lot.groundY - 2f || pos.y > lot.groundY + 8f) continue;
+                    // natural boulders are scenery outside the lot; everything else is cleared across the whole yard
+                    if (streetTree || t.name.StartsWith("boulder", StringComparison.Ordinal) ? !InLot(lot, pos) : !InYard(lot, pos)) continue;
                     found.Add((t.gameObject, lot));
                     break;
                 }

@@ -29,7 +29,7 @@ namespace SidneyHarbor.EditorTools
                 sb.AppendLine("sheds beside lots: " + sheds.Count + "; triangles cut at margin 0 / 1.2 / 3 m: "
                     + SidYardClear.ClearSheds(housing.plots, true, 0f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 1.2f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 3f));
                 foreach (var b in sheds) sb.AppendLine("  shed at " + b.transform.TransformPoint(b.center).ToString("F1"));
-                sb.AppendLine("street trees removed (must be 0): " + found.Count(f => f.go.name.StartsWith("street_tree")));
+                sb.AppendLine("street trees removed (only those standing inside a lot): " + found.Count(f => f.go.name.StartsWith("street_tree")));
                 sb.AppendLine("lots with something to remove: " + found.Select(f => f.lot.id).Distinct().Count());
                 // what stays: fences, mailboxes, lamps, houses inside lots
                 int keepers = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)
