@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: f_sienna_smiles
+  m_Shader: {fileID: 4800000, guid: c9ceee19dd9b55945bb09bc735007970, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: c976111b8960a4e49ac6db3e58174aca, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 142b68b993b14c3489e455fce8bc0797, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskTex:
+        m_Texture: {fileID: 2800000, guid: c9c075520a46a7242bb2884e82022417, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Glossiness: 0.22
+    m_Colors:
+    - _EyeColor: {r: 0.2765, g: 0.201, b: 0.0912, a: 0}
+    - _EyeRef: {r: 0.2765, g: 0.201, b: 0.0912, a: 1}
+    - _SkinColor: {r: 0.9843, g: 0.5922, b: 0.299, a: 0}
+    - _SkinRef: {r: 0.9843, g: 0.5922, b: 0.299, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

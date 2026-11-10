@@ -1,0 +1,7 @@
+PASS host: in town online
+PASS host wears av1/f/fair/green/f_auburn_cascade/f_button_boo
+PASS 7. host sees the visitor's character (av1/m/tan/hazel/m_auburn_whirl/m_dapper_gentleman)
+PASS host changes skin, eyes and hair
+PASS host changes outfit
+PASS host still has one player object
+DONE failures=0

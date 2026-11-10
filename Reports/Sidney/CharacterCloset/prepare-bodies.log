@@ -1,0 +1,269 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:245: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new('bake'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:231: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(obj.name + '_Mat'); mat.use_nodes = True; nt = mat.node_tree
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:224: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new('preview'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:209: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:10.094  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_mask_front.png'
+00:10.484  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_mask_back.png'
+00:18.703  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_tpose.png'
+00:19.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_idle.png'
+00:19.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_stride.png'
+00:19.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_autumn_oliver_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 116 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_autumn_oliver\\m_autumn_oliver.fbx'
+export finished in 0.2214 sec.
+BODY {"id": "m_autumn_oliver", "sex": "m", "name": "Autumn layers", "source": "CHIBI 3D MEN/Autumn_Oliver", "height": 1.4, "source_triangles": 103079, "triangles": 17999, "vertices": 9020, "skull": [0.01254, -0.04826, 1.11685], "skullRadius": 0.29, "neck": 0.658, "crotch": 0.35, "crotchSeen": 0.0, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.7137, 0.5765], "eyeRef": [0.2686, 0.1412, 0.125], "notes": {"arms": {"Left": {"top": 0.395, "bottom": 0.215, "radius": 0.0458, "shoulder": [-0.1317, -0.0059, 0.4263]}, "Right": {"top": 0.395, "bottom": 0.22, "radius": 0.0437, "shoulder": [0.1317, -0.0059, 0.4263]}}, "eyes": {"Left": {"centre": [-0.1022, 0.1223, 0.7313], "radius": 0.0608}, "Right": {"centre": [0.114, 0.1159, 0.7115], "radius": 0.0603}, "used": {"centre": [0.1081, 0.1191, 0.7214], "radius": 0.0608, "read": 2}}, "eye_vertices": 1387, "skin_vertices": 12418, "hand_seeds": 2149, "leg_skin": 2112, "iris_texels": 1538, "skin_ref": [0.996, 0.714, 0.576], "eye_ref": [0.269, 0.141, 0.125], "arm_cut": {"Left": {"armpit": 0.409, "cut_edges": 30, "cap_triangles": 58}, "Right": {"armpit": 0.409, "cut_edges": 30, "cap_triangles": 58}}}} 18s
+00:28.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_mask_front.png'
+00:28.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_mask_back.png'
+00:35.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_tpose.png'
+00:36.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_idle.png'
+00:36.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_stride.png'
+00:36.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_gentleman_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 50 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_dapper_gentleman\\m_dapper_gentleman.fbx'
+export finished in 0.0665 sec.
+BODY {"id": "m_dapper_gentleman", "sex": "m", "name": "Burgundy blazer", "source": "CHIBI 3D MEN/Dapper_Little_Gentleman", "height": 1.4, "source_triangles": 102492, "triangles": 17999, "vertices": 9022, "skull": [0.01356, -0.09839, 1.10837], "skullRadius": 0.30392, "neck": 0.616, "crotch": 0.294, "crotchSeen": 0.1456, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6598, 0.4971], "eyeRef": [0.0765, 0.1892, 0.0608], "notes": {"arms": {"Left": {"top": 0.395, "bottom": 0.2, "radius": 0.0443, "shoulder": [-0.1487, -0.0306, 0.4258]}, "Right": {"top": 0.395, "bottom": 0.21, "radius": 0.0436, "shoulder": [0.1487, -0.0306, 0.4258]}}, "eyes": {"Left": {"centre": [-0.1159, 0.101, 0.7363], "radius": 0.0703}, "Right": {"centre": [0.1361, 0.0893, 0.7252], "radius": 0.0641}, "used": {"centre": [0.126, 0.0951, 0.7308], "radius": 0.0703, "read": 2}}, "eye_vertices": 2484, "skin_vertices": 20340, "hand_seeds": 4876, "leg_skin": 3664, "iris_texels": 3732, "skin_ref": [0.996, 0.66, 0.497], "eye_ref": [0.076, 0.189, 0.061], "arm_cut": {"Left": {"armpit": 0.411, "cut_edges": 25, "cap_triangles": 48}, "Right": {"armpit": 0.411, "cut_edges": 22, "cap_triangles": 42}}}} 17s
+00:45.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_mask_front.png'
+00:45.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_mask_back.png'
+00:54.390  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_tpose.png'
+00:54.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_idle.png'
+00:55.015  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_stride.png'
+00:55.312  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_dapper_red_gentleman_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 62 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_dapper_red_gentleman\\m_dapper_red_gentleman.fbx'
+export finished in 0.1457 sec.
+BODY {"id": "m_dapper_red_gentleman", "sex": "m", "name": "Red blazer", "source": "CHIBI 3D MEN/Dapper_RED_Gentleman/Dapper_Little_Gentleman", "height": 1.4, "source_triangles": 102734, "triangles": 17999, "vertices": 9029, "skull": [0.01068, -0.0319, 1.12063], "skullRadius": 0.29353, "neck": 0.6216, "crotch": 0.294, "crotchSeen": 0.224, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6108, 0.3765], "eyeRef": [0.3324, 0.2127, 0.0569], "notes": {"arms": {"Left": {"top": 0.41, "bottom": 0.21, "radius": 0.0452, "shoulder": [-0.1206, -0.01, 0.4408]}, "Right": {"top": 0.41, "bottom": 0.21, "radius": 0.0428, "shoulder": [0.1206, -0.01, 0.4408]}}, "eyes": {"Left": {"centre": [-0.1044, 0.14, 0.7459], "radius": 0.0713}, "Right": {"centre": [0.117, 0.1326, 0.7176], "radius": 0.0582}, "used": {"centre": [0.1107, 0.1363, 0.7317], "radius": 0.0713, "read": 2}}, "eye_vertices": 2843, "skin_vertices": 17303, "hand_seeds": 2312, "leg_skin": 447, "iris_texels": 4763, "skin_ref": [0.996, 0.611, 0.376], "eye_ref": [0.332, 0.213, 0.057], "arm_cut": {"Left": {"armpit": 0.425, "cut_edges": 50, "cap_triangles": 90}, "Right": {"armpit": 0.425, "cut_edges": 58, "cap_triangles": 97}}}} 19s
+01:01.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_mask_front.png'
+01:02.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_mask_back.png'
+01:09.297  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_tpose.png'
+01:09.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_idle.png'
+01:09.922  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_stride.png'
+01:10.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_blue_explorer_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 55 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_blue_explorer\\m_blue_explorer.fbx'
+export finished in 0.0679 sec.
+BODY {"id": "m_blue_explorer", "sex": "m", "name": "Blue summer shirt", "source": "CHIBI 3D MEN/Little_Blue_Explorer", "height": 1.4, "source_triangles": 103252, "triangles": 17999, "vertices": 9012, "skull": [0.01239, -0.03371, 1.11426], "skullRadius": 0.29964, "neck": 0.616, "crotch": 0.294, "crotchSeen": 0.2632, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9951, 0.6873, 0.5078], "eyeRef": [0.1431, 0.2637, 0.3382], "notes": {"arms": {"Left": {"top": 0.415, "bottom": 0.205, "radius": 0.0375, "shoulder": [-0.1376, -0.009, 0.4234]}, "Right": {"top": 0.38, "bottom": 0.21, "radius": 0.0366, "shoulder": [0.1376, -0.009, 0.4234]}}, "eyes": {"Left": {"centre": [-0.1186, 0.1304, 0.7284], "radius": 0.0636}, "Right": {"centre": [0.1271, 0.1265, 0.7121], "radius": 0.0612}, "used": {"centre": [0.1228, 0.1285, 0.7203], "radius": 0.0636, "read": 2}}, "eye_vertices": 1898, "skin_vertices": 24122, "hand_seeds": 5378, "leg_skin": 6027, "iris_texels": 2463, "skin_ref": [0.995, 0.687, 0.508], "eye_ref": [0.143, 0.264, 0.338], "arm_cut": {"Left": {"armpit": 0.435, "cut_edges": 39, "cap_triangles": 76}, "Right": {"armpit": 0.435, "cut_edges": 18, "cap_triangles": 34}}}} 15s
+01:16.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_mask_front.png'
+01:17.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_mask_back.png'
+01:25.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_tpose.png'
+01:25.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_idle.png'
+01:25.890  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_stride.png'
+01:26.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_explorer_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 98 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_little_explorer\\m_little_explorer.fbx'
+export finished in 0.1165 sec.
+BODY {"id": "m_little_explorer", "sex": "m", "name": "Explorer cargo", "source": "CHIBI 3D MEN/Little_Explorer", "height": 1.4, "source_triangles": 102734, "triangles": 18000, "vertices": 9044, "skull": [0.01006, -0.0374, 1.10619], "skullRadius": 0.30287, "neck": 0.616, "crotch": 0.406, "crotchSeen": 0.42, "armsCut": true, "armsFree": true, "hasIris": false, "skinRef": [0.9725, 0.5451, 0.2873], "eyeRef": [0.2843, 0.2245, 0.1716], "notes": {"arms": {"Left": {"top": 0.415, "bottom": 0.21, "radius": 0.034, "shoulder": [-0.1609, -0.0107, 0.4372]}, "Right": {"top": 0.41, "bottom": 0.23, "radius": 0.0367, "shoulder": [0.1609, -0.0107, 0.4372]}}, "eyes": {"Left": {"centre": [-0.1182, 0.133, 0.7325], "radius": 0.0598}, "Right": {"centre": [0.1121, 0.1377, 0.7183], "radius": 0.063}, "used": {"centre": [0.1152, 0.1353, 0.7254], "radius": 0.063, "read": 2}}, "eye_vertices": 1577, "skin_vertices": 18833, "hand_seeds": 3653, "leg_skin": 3565, "iris_texels": 477, "skin_ref": [0.973, 0.545, 0.287], "eye_ref": [0.284, 0.225, 0.172], "arm_cut": {"Left": {"armpit": 0.435, "cut_edges": 71, "cap_triangles": 110}, "Right": {"armpit": 0.435, "cut_edges": 24, "cap_triangles": 44}}}} 16s
+01:34.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_mask_front.png'
+01:34.734  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_mask_back.png'
+01:42.828  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_tpose.png'
+01:43.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_idle.png'
+01:43.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_stride.png'
+01:43.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_gentleman_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 41 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_little_gentleman\\m_little_gentleman.fbx'
+export finished in 0.0684 sec.
+BODY {"id": "m_little_gentleman", "sex": "m", "name": "Maroon sweater", "source": "CHIBI 3D MEN/Little_Gentleman", "height": 1.4, "source_triangles": 102549, "triangles": 18000, "vertices": 9025, "skull": [0.01378, -0.02835, 1.09777], "skullRadius": 0.30946, "neck": 0.658, "crotch": 0.35, "crotchSeen": 0.0, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6775, 0.4706], "eyeRef": [0.2686, 0.1578, 0.0843], "notes": {"arms": {"Left": {"top": 0.345, "bottom": 0.185, "radius": 0.0391, "shoulder": [-0.2, 0.0406, 0.3982]}, "Right": {"top": 0.34, "bottom": 0.2, "radius": 0.0415, "shoulder": [0.2, 0.0406, 0.3982]}}, "eyes": {"Left": {"centre": [-0.1144, 0.1453, 0.7262], "radius": 0.0661}, "Right": {"centre": [0.1326, 0.1387, 0.7108], "radius": 0.0641}, "used": {"centre": [0.1235, 0.142, 0.7185], "radius": 0.0661, "read": 2}}, "eye_vertices": 1580, "skin_vertices": 14530, "hand_seeds": 2952, "leg_skin": 2480, "iris_texels": 1885, "skin_ref": [0.996, 0.677, 0.471], "eye_ref": [0.269, 0.158, 0.084], "arm_cut": {"Left": {"armpit": 0.419, "cut_edges": 37, "cap_triangles": 70}, "Right": {"armpit": 0.419, "cut_edges": 41, "cap_triangles": 78}}}} 18s
+01:51.453  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_mask_front.png'
+01:51.859  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_mask_back.png'
+01:58.984  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_tpose.png'
+01:59.312  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_idle.png'
+01:59.609  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_stride.png'
+01:59.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_hoodie_buddy_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 63 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_hoodie_buddy\\m_hoodie_buddy.fbx'
+export finished in 0.1513 sec.
+BODY {"id": "m_hoodie_buddy", "sex": "m", "name": "Grey hoodie", "source": "CHIBI 3D MEN/Little_Hoodie_Buddy", "height": 1.4, "source_triangles": 102782, "triangles": 18000, "vertices": 9012, "skull": [0.00839, -0.09329, 1.11953], "skullRadius": 0.28737, "neck": 0.6552, "crotch": 0.406, "crotchSeen": 0.4088, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9098, 0.4922, 0.2941], "eyeRef": [0.251, 0.1324, 0.0873], "notes": {"arms": {"Left": {"top": 0.405, "bottom": 0.225, "radius": 0.0412, "shoulder": [-0.1344, -0.0391, 0.437]}, "Right": {"top": 0.41, "bottom": 0.24, "radius": 0.0432, "shoulder": [0.1344, -0.0391, 0.437]}}, "eyes": {"Left": {"centre": [-0.1225, 0.0795, 0.7499], "radius": 0.0552}, "Right": {"centre": [0.1183, 0.0858, 0.7282], "radius": 0.0566}, "used": {"centre": [0.1204, 0.0827, 0.739], "radius": 0.0566, "read": 2}}, "eye_vertices": 1884, "skin_vertices": 18528, "hand_seeds": 4642, "leg_skin": 5057, "iris_texels": 1224, "skin_ref": [0.91, 0.492, 0.294], "eye_ref": [0.251, 0.132, 0.087], "arm_cut": {"Left": {"armpit": 0.423, "cut_edges": 35, "cap_triangles": 68}, "Right": {"armpit": 0.423, "cut_edges": 31, "cap_triangles": 60}}}} 16s
+02:08.172  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_mask_front.png'
+02:08.547  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_mask_back.png'
+02:16.812  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_tpose.png'
+02:17.140  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_idle.png'
+02:17.453  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_stride.png'
+02:17.750  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_little_maverick_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 85 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_little_maverick\\m_little_maverick.fbx'
+export finished in 0.0917 sec.
+BODY {"id": "m_little_maverick", "sex": "m", "name": "Leather jacket", "source": "CHIBI 3D MEN/Little_Maverick", "height": 1.4, "source_triangles": 102521, "triangles": 17999, "vertices": 9009, "skull": [0.01642, -0.04822, 1.11668], "skullRadius": 0.29249, "neck": 0.658, "crotch": 0.406, "crotchSeen": 0.42, "armsCut": true, "armsFree": true, "hasIris": false, "skinRef": [0.9961, 0.7098, 0.5775], "eyeRef": [0.1588, 0.1824, 0.2059], "notes": {"arms": {"Left": {"top": 0.42, "bottom": 0.225, "radius": 0.0467, "shoulder": [-0.1374, -0.0311, 0.4506]}, "Right": {"top": 0.415, "bottom": 0.23, "radius": 0.0477, "shoulder": [0.1374, -0.0311, 0.4506]}}, "eyes": {"Left": {"centre": [-0.1113, 0.1192, 0.7502], "radius": 0.067}, "Right": {"centre": [0.1254, 0.1149, 0.7256], "radius": 0.0612}, "used": {"centre": [0.1184, 0.1171, 0.7379], "radius": 0.067, "read": 2}}, "eye_vertices": 1364, "skin_vertices": 16463, "hand_seeds": 3363, "leg_skin": 3185, "iris_texels": 1065, "skin_ref": [0.996, 0.71, 0.577], "eye_ref": [0.159, 0.182, 0.206], "arm_cut": {"Left": {"armpit": 0.432, "cut_edges": 29, "cap_triangles": 55}, "Right": {"armpit": 0.432, "cut_edges": 22, "cap_triangles": 42}}}} 18s
+02:25.890  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_mask_front.png'
+02:26.265  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_mask_back.png'
+02:33.484  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_tpose.png'
+02:33.812  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_idle.png'
+02:34.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_stride.png'
+02:34.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_plaid_pal_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 84 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_plaid_pal\\m_plaid_pal.fbx'
+export finished in 0.3865 sec.
+BODY {"id": "m_plaid_pal", "sex": "m", "name": "Plaid and denim", "source": "CHIBI 3D MEN/Plaid_Pal", "height": 1.4, "source_triangles": 102403, "triangles": 17999, "vertices": 9019, "skull": [0.01341, -0.02307, 1.12564], "skullRadius": 0.29197, "neck": 0.658, "crotch": 0.3752, "crotchSeen": 0.3752, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6412, 0.4627], "eyeRef": [0.2436, 0.1446, 0.0863], "notes": {"arms": {"Left": {"top": 0.395, "bottom": 0.2, "radius": 0.0441, "shoulder": [-0.1285, -0.0177, 0.4241]}, "Right": {"top": 0.39, "bottom": 0.205, "radius": 0.0463, "shoulder": [0.1285, -0.0177, 0.4241]}}, "eyes": {"Left": {"centre": [-0.1185, 0.1298, 0.7446], "radius": 0.0693}, "Right": {"centre": [0.1204, 0.1369, 0.7291], "radius": 0.0691}, "used": {"centre": [0.1195, 0.1333, 0.7369], "radius": 0.0693, "read": 2}}, "eye_vertices": 2773, "skin_vertices": 18356, "hand_seeds": 5498, "leg_skin": 4893, "iris_texels": 1294, "skin_ref": [0.996, 0.641, 0.463], "eye_ref": [0.244, 0.145, 0.086], "arm_cut": {"Left": {"armpit": 0.411, "cut_edges": 24, "cap_triangles": 46}, "Right": {"armpit": 0.411, "cut_edges": 25, "cap_triangles": 48}}}} 17s
+02:42.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_mask_front.png'
+02:42.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_mask_back.png'
+02:49.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_tpose.png'
+02:49.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_idle.png'
+02:50.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_stride.png'
+02:50.500  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunny_street_kid_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 73 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\m_sunny_street_kid\\m_sunny_street_kid.fbx'
+export finished in 0.0668 sec.
+BODY {"id": "m_sunny_street_kid", "sex": "m", "name": "Green overshirt", "source": "CHIBI 3D MEN/Sunny_Street_Kid", "height": 1.4, "source_triangles": 103031, "triangles": 17999, "vertices": 9007, "skull": [0.01058, -0.06608, 1.12305], "skullRadius": 0.28221, "neck": 0.658, "crotch": 0.35, "crotchSeen": 0.0, "armsCut": true, "armsFree": true, "hasIris": false, "skinRef": [0.9961, 0.6235, 0.4284], "eyeRef": [0.2333, 0.1382, 0.0853], "notes": {"arms": {"Left": {"top": 0.42, "bottom": 0.22, "radius": 0.0479, "shoulder": [-0.1177, -0.0424, 0.454]}, "Right": {"top": 0.42, "bottom": 0.225, "radius": 0.0491, "shoulder": [0.1177, -0.0424, 0.454]}}, "eyes": {"Left": {"centre": [-0.1171, 0.1055, 0.754], "radius": 0.0591}, "Right": {"centre": [0.1206, 0.103, 0.7324], "radius": 0.0591}, "used": {"centre": [0.1188, 0.1043, 0.7432], "radius": 0.0591, "read": 2}}, "eye_vertices": 1655, "skin_vertices": 17543, "hand_seeds": 4520, "leg_skin": 3576, "iris_texels": 1033, "skin_ref": [0.996, 0.624, 0.428], "eye_ref": [0.233, 0.138, 0.085], "arm_cut": {"Left": {"armpit": 0.438, "cut_edges": 21, "cap_triangles": 40}, "Right": {"armpit": 0.438, "cut_edges": 21, "cap_triangles": 40}}}} 16s
+02:58.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_mask_front.png'
+02:58.437  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_mask_back.png'
+03:06.422  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_tpose.png'
+03:06.765  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_idle.png'
+03:07.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_stride.png'
+03:07.375  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_button_boo_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 63 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_button_boo\\f_button_boo.fbx'
+export finished in 0.1098 sec.
+BODY {"id": "f_button_boo", "sex": "f", "name": "Cosy knit", "source": "CHIBI 3D WOMAN/Button_Boo", "height": 1.4, "source_triangles": 103799, "triangles": 17999, "vertices": 8968, "skull": [0.02345, -0.02896, 1.10973], "skullRadius": 0.29872, "neck": 0.658, "crotch": 0.3248, "crotchSeen": 0.3248, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9941, 0.6275, 0.4637], "eyeRef": [0.2167, 0.2431, 0.1196], "notes": {"arms": {"Left": {"top": 0.42, "bottom": 0.225, "radius": 0.0438, "shoulder": [-0.1331, -0.0343, 0.4527]}, "Right": {"top": 0.42, "bottom": 0.225, "radius": 0.0497, "shoulder": [0.1331, -0.0343, 0.4527]}}, "eyes": {"Left": {"centre": [-0.1054, 0.1411, 0.7528], "radius": 0.0669}, "Right": {"centre": [0.1263, 0.1384, 0.7066], "radius": 0.0721}, "used": {"centre": [0.1158, 0.1397, 0.7297], "radius": 0.0721, "read": 2}}, "eye_vertices": 1617, "skin_vertices": 14503, "hand_seeds": 2468, "leg_skin": 2710, "iris_texels": 1719, "skin_ref": [0.994, 0.627, 0.464], "eye_ref": [0.217, 0.243, 0.12], "arm_cut": {"Left": {"armpit": 0.438, "cut_edges": 51, "cap_triangles": 100}, "Right": {"armpit": 0.438, "cut_edges": 40, "cap_triangles": 78}}}} 17s
+03:13.375  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_mask_front.png'
+03:13.765  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_mask_back.png'
+03:21.781  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_tpose.png'
+03:22.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_idle.png'
+03:22.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_stride.png'
+03:22.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chic_executive_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 69 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_chic_executive\\f_chic_executive.fbx'
+export finished in 0.0686 sec.
+BODY {"id": "f_chic_executive", "sex": "f", "name": "Chic blazer", "source": "CHIBI 3D WOMAN/Chic_Little_Executive", "height": 1.4, "source_triangles": 102755, "triangles": 18000, "vertices": 9026, "skull": [0.00721, -0.05954, 1.08925], "skullRadius": 0.32315, "neck": 0.6384, "crotch": 0.3696, "crotchSeen": 0.3696, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6627, 0.5137], "eyeRef": [0.248, 0.1931, 0.1127], "notes": {"arms": {"Left": {"top": 0.38, "bottom": 0.215, "radius": 0.0384, "shoulder": [-0.1479, 0.0041, 0.4108]}, "Right": {"top": 0.385, "bottom": 0.215, "radius": 0.0426, "shoulder": [0.1479, 0.0041, 0.4108]}}, "eyes": {"Left": {"centre": [-0.1127, 0.1416, 0.7355], "radius": 0.0653}, "Right": {"centre": [0.1269, 0.1368, 0.7173], "radius": 0.075}, "used": {"centre": [0.1198, 0.1392, 0.7264], "radius": 0.075, "read": 2}}, "eye_vertices": 5003, "skin_vertices": 24106, "hand_seeds": 3659, "leg_skin": 4302, "iris_texels": 4580, "skin_ref": [0.996, 0.663, 0.514], "eye_ref": [0.248, 0.193, 0.113], "arm_cut": {"Left": {"armpit": 0.399, "cut_edges": 38, "cap_triangles": 70}, "Right": {"armpit": 0.399, "cut_edges": 41, "cap_triangles": 72}}}} 15s
+03:29.547  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_mask_front.png'
+03:29.969  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_mask_back.png'
+03:38.187  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_tpose.png'
+03:38.562  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_idle.png'
+03:38.859  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_stride.png'
+03:39.172  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_daisy_doll_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 96 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_daisy_doll\\f_daisy_doll.fbx'
+export finished in 0.1460 sec.
+BODY {"id": "f_daisy_doll", "sex": "f", "name": "Daisy dress", "source": "CHIBI 3D WOMAN/Daisy_Doll", "height": 1.4, "source_triangles": 103506, "triangles": 17999, "vertices": 9050, "skull": [0.00631, -0.08207, 1.09048], "skullRadius": 0.3202, "neck": 0.616, "crotch": 0.3808, "crotchSeen": 0.3808, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.5735, 0.3647], "eyeRef": [0.2475, 0.1475, 0.0804], "notes": {"arms": {"Left": {"top": 0.385, "bottom": 0.2, "radius": 0.0381, "shoulder": [-0.0993, -0.0476, 0.4066]}, "Right": {"top": 0.375, "bottom": 0.2, "radius": 0.038, "shoulder": [0.0993, -0.0476, 0.4066]}}, "eyes": {"Left": {"centre": [-0.1291, 0.1126, 0.7052], "radius": 0.0726}, "Right": {"centre": [0.1119, 0.118, 0.6881], "radius": 0.0666}, "used": {"centre": [0.1205, 0.1153, 0.6966], "radius": 0.0726, "read": 2}}, "eye_vertices": 3201, "skin_vertices": 26902, "hand_seeds": 4669, "leg_skin": 9216, "iris_texels": 4266, "skin_ref": [0.996, 0.574, 0.365], "eye_ref": [0.248, 0.148, 0.08], "arm_cut": {"Left": {"armpit": 0.403, "cut_edges": 65, "cap_triangles": 96}, "Right": {"armpit": 0.403, "cut_edges": 62, "cap_triangles": 106}}}} 16s
+03:47.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_mask_front.png'
+03:47.422  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_mask_back.png'
+03:55.000  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_tpose.png'
+03:55.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_idle.png'
+03:55.703  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_stride.png'
+03:56.031  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_boho_bloom_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 188 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_luna_boho_bloom\\f_luna_boho_bloom.fbx'
+export finished in 0.3578 sec.
+BODY {"id": "f_luna_boho_bloom", "sex": "f", "name": "Boho lace dress", "source": "CHIBI 3D WOMAN/Luna_Boho_Bloom", "height": 1.4, "source_triangles": 103345, "triangles": 18000, "vertices": 8820, "skull": [0.01205, -0.0603, 1.09332], "skullRadius": 0.31156, "neck": 0.658, "crotch": 0.392, "crotchSeen": 0.392, "armsCut": true, "armsFree": true, "hasIris": false, "skinRef": [0.9951, 0.6265, 0.4784], "eyeRef": [0.2588, 0.2632, 0.1118], "notes": {"arms": {"Left": {"top": 0.38, "bottom": 0.205, "radius": 0.0335, "shoulder": [-0.1193, -0.0222, 0.4044]}, "Right": {"top": 0.38, "bottom": 0.22, "radius": 0.0362, "shoulder": [0.1193, -0.0222, 0.4044]}}, "eyes": {"Left": {"centre": [-0.1275, 0.106, 0.7091], "radius": 0.065}, "Right": {"centre": [0.1269, 0.1143, 0.6896], "radius": 0.0644}, "used": {"centre": [0.1272, 0.1101, 0.6993], "radius": 0.065, "read": 2}}, "eye_vertices": 932, "skin_vertices": 11198, "hand_seeds": 2523, "leg_skin": 3375, "iris_texels": 718, "skin_ref": [0.995, 0.626, 0.478], "eye_ref": [0.259, 0.263, 0.112], "arm_cut": {"Left": {"armpit": 0.4, "cut_edges": 26, "cap_triangles": 42}, "Right": {"armpit": 0.4, "cut_edges": 7, "cap_triangles": 8}}}} 17s
+04:01.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_mask_front.png'
+04:02.094  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_mask_back.png'
+04:10.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_tpose.png'
+04:10.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_idle.png'
+04:10.875  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_stride.png'
+04:11.265  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_luna_punk_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 57 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_luna_punk\\f_luna_punk.fbx'
+export finished in 0.0744 sec.
+BODY {"id": "f_luna_punk", "sex": "f", "name": "Leather and boots", "source": "CHIBI 3D WOMAN/Luna_Punk", "height": 1.4, "source_triangles": 103246, "triangles": 18000, "vertices": 9005, "skull": [0.00652, 0.00398, 1.10288], "skullRadius": 0.31264, "neck": 0.616, "crotch": 0.294, "crotchSeen": 0.2576, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.5686, 0.3755], "eyeRef": [0.2044, 0.2157, 0.2275], "notes": {"arms": {"Left": {"top": 0.375, "bottom": 0.225, "radius": 0.0364, "shoulder": [-0.1663, 0.0089, 0.4063]}, "Right": {"top": 0.385, "bottom": 0.225, "radius": 0.0387, "shoulder": [0.1663, 0.0089, 0.4063]}}, "eyes": {"Left": {"centre": [-0.1306, 0.1534, 0.727], "radius": 0.0721}, "Right": {"centre": [0.1229, 0.1579, 0.7181], "radius": 0.0796}, "used": {"centre": [0.1268, 0.1557, 0.7226], "radius": 0.0796, "read": 2}}, "eye_vertices": 3027, "skin_vertices": 17409, "hand_seeds": 3834, "leg_skin": 1379, "iris_texels": 2424, "skin_ref": [0.996, 0.569, 0.375], "eye_ref": [0.204, 0.216, 0.227], "arm_cut": {"Left": {"armpit": 0.409, "cut_edges": 33, "cap_triangles": 64}, "Right": {"armpit": 0.409, "cut_edges": 31, "cap_triangles": 60}}}} 15s
+04:17.515  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_mask_front.png'
+04:17.922  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_mask_back.png'
+04:24.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_tpose.png'
+04:24.937  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_idle.png'
+04:25.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_stride.png'
+04:25.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_mila_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 99 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_mila\\f_mila.fbx'
+export finished in 0.0793 sec.
+BODY {"id": "f_mila", "sex": "f", "name": "Tee and denim", "source": "CHIBI 3D WOMAN/Mila", "height": 1.4, "source_triangles": 103139, "triangles": 17999, "vertices": 9012, "skull": [0.00723, -0.08506, 1.09965], "skullRadius": 0.31161, "neck": 0.616, "crotch": 0.3696, "crotchSeen": 0.3696, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9961, 0.6431, 0.4824], "eyeRef": [0.202, 0.1353, 0.0961], "notes": {"arms": {"Left": {"top": 0.375, "bottom": 0.22, "radius": 0.0336, "shoulder": [-0.1174, -0.0258, 0.3945]}, "Right": {"top": 0.365, "bottom": 0.22, "radius": 0.0363, "shoulder": [0.1174, -0.0258, 0.3945]}}, "eyes": {"Left": {"centre": [-0.1239, 0.1051, 0.7339], "radius": 0.0671}, "Right": {"centre": [0.1256, 0.111, 0.6981], "radius": 0.0774}, "used": {"centre": [0.1248, 0.108, 0.716], "radius": 0.0774, "read": 2}}, "eye_vertices": 5249, "skin_vertices": 22592, "hand_seeds": 4041, "leg_skin": 3441, "iris_texels": 11500, "skin_ref": [0.996, 0.643, 0.482], "eye_ref": [0.202, 0.135, 0.096], "arm_cut": {"Left": {"armpit": 0.394, "cut_edges": 18, "cap_triangles": 30}, "Right": {"armpit": 0.394, "cut_edges": 15, "cap_triangles": 28}}}} 14s
+04:39.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_mask_front.png'
+04:39.844  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_mask_back.png'
+04:48.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_tpose.png'
+04:49.265  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_idle.png'
+04:49.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_stride.png'
+04:49.890  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_pearl_eyed_poppy_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 119 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_pearl_eyed_poppy\\f_pearl_eyed_poppy.fbx'
+export finished in 0.0852 sec.
+BODY {"id": "f_pearl_eyed_poppy", "sex": "f", "name": "Wide-leg evening", "source": "CHIBI 3D WOMAN/Pearl_Eyed_Poppy", "height": 1.4, "source_triangles": 103219, "triangles": 17999, "vertices": 9021, "skull": [0.02044, -0.07621, 1.10361], "skullRadius": 0.31106, "neck": 0.658, "crotch": 0.406, "crotchSeen": 0.42, "armsCut": true, "armsFree": false, "hasIris": true, "skinRef": [0.9922, 0.5422, 0.2392], "eyeRef": [0.1294, 0.2113, 0.0382], "notes": {"arms": {"Left": {"top": 0.395, "bottom": 0.17, "radius": 0.0352, "shoulder": [-0.1144, -0.0304, 0.42]}, "Right": {"top": 0.395, "bottom": 0.17, "radius": 0.0363, "shoulder": [0.1144, -0.0304, 0.42]}}, "eyes": {"Left": {"centre": [-0.1307, 0.1064, 0.7491], "radius": 0.0713}, "Right": {"centre": [0.1366, 0.1104, 0.7071], "radius": 0.069}, "used": {"centre": [0.1336, 0.1084, 0.7281], "radius": 0.0713, "read": 2}}, "eye_vertices": 3798, "skin_vertices": 23470, "hand_seeds": 5171, "leg_skin": 7448, "iris_texels": 3924, "skin_ref": [0.992, 0.542, 0.239], "eye_ref": [0.129, 0.211, 0.038], "arm_cut": {"Left": {"armpit": 0.417, "cut_edges": 45, "cap_triangles": 86}, "Right": {"armpit": 0.417, "cut_edges": 47, "cap_triangles": 90}}, "Left_arm_touches_body": true}} 24s
+04:56.734  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_mask_front.png'
+04:57.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_mask_back.png'
+05:06.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_tpose.png'
+05:06.969  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_idle.png'
+05:07.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_stride.png'
+05:07.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_rosy_gold_star_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 72 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_rosy_gold_star\\f_rosy_gold_star.fbx'
+export finished in 0.1076 sec.
+BODY {"id": "f_rosy_gold_star", "sex": "f", "name": "Rose tracksuit", "source": "CHIBI 3D WOMAN/Rosy_Gold_Little_Star", "height": 1.4, "source_triangles": 103378, "triangles": 17999, "vertices": 8955, "skull": [0.01824, -0.07372, 1.10336], "skullRadius": 0.30697, "neck": 0.658, "crotch": 0.294, "crotchSeen": 0.1568, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9922, 0.6559, 0.4824], "eyeRef": [0.2554, 0.1902, 0.1451], "notes": {"arms": {"Left": {"top": 0.385, "bottom": 0.215, "radius": 0.046, "shoulder": [-0.1373, -0.0222, 0.4176]}, "Right": {"top": 0.385, "bottom": 0.215, "radius": 0.0471, "shoulder": [0.1373, -0.0222, 0.4176]}}, "eyes": {"Left": {"centre": [-0.1328, 0.1079, 0.7518], "radius": 0.0781}, "Right": {"centre": [0.1208, 0.1195, 0.7008], "radius": 0.0694}, "used": {"centre": [0.1268, 0.1137, 0.7263], "radius": 0.0781, "read": 2}}, "eye_vertices": 2744, "skin_vertices": 15638, "hand_seeds": 2980, "leg_skin": 1323, "iris_texels": 2790, "skin_ref": [0.992, 0.656, 0.482], "eye_ref": [0.255, 0.19, 0.145], "arm_cut": {"Left": {"armpit": 0.4, "cut_edges": 42, "cap_triangles": 82}, "Right": {"armpit": 0.4, "cut_edges": 37, "cap_triangles": 72}}}} 18s
+05:14.531  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_mask_front.png'
+05:14.937  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_mask_back.png'
+05:21.687  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_tpose.png'
+05:22.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_idle.png'
+05:22.375  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_stride.png'
+05:22.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_sienna_smiles_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 102 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_sienna_smiles\\f_sienna_smiles.fbx'
+export finished in 0.0700 sec.
+BODY {"id": "f_sienna_smiles", "sex": "f", "name": "Teal tiered skirt", "source": "CHIBI 3D WOMAN/Sienna_Smiles", "height": 1.4, "source_triangles": 103636, "triangles": 18000, "vertices": 9017, "skull": [0.02, -0.02784, 1.10053], "skullRadius": 0.31137, "neck": 0.658, "crotch": 0.294, "crotchSeen": 0.1568, "armsCut": true, "armsFree": true, "hasIris": true, "skinRef": [0.9843, 0.5922, 0.299], "eyeRef": [0.2765, 0.201, 0.0912], "notes": {"arms": {"Left": {"top": 0.38, "bottom": 0.225, "radius": 0.0333, "shoulder": [-0.1189, -0.0136, 0.4096]}, "Right": {"top": 0.39, "bottom": 0.22, "radius": 0.0369, "shoulder": [0.1189, -0.0136, 0.4096]}}, "eyes": {"Left": {"centre": [-0.1228, 0.1446, 0.741], "radius": 0.0697}, "Right": {"centre": [0.1233, 0.1507, 0.6889], "radius": 0.067}, "used": {"centre": [0.1231, 0.1477, 0.7149], "radius": 0.0697, "read": 2}}, "eye_vertices": 1995, "skin_vertices": 17842, "hand_seeds": 3635, "leg_skin": 2148, "iris_texels": 1956, "skin_ref": [0.984, 0.592, 0.299], "eye_ref": [0.276, 0.201, 0.091], "arm_cut": {"Left": {"armpit": 0.4, "cut_edges": 12, "cap_triangles": 20}, "Right": {"failed": "the cut found no surface", "free_already": true}}}} 15s
+05:29.687  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_mask_front.png'
+05:30.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_mask_back.png'
+05:39.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_tpose.png'
+05:39.422  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_idle.png'
+05:39.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_stride.png'
+05:40.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_stella_starling_sit.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+Info: 126 vertex weights limited
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Bodies\\f_stella_starling\\f_stella_starling.fbx'
+export finished in 0.0678 sec.
+BODY {"id": "f_stella_starling", "sex": "f", "name": "Lilac cardigan", "source": "CHIBI 3D WOMAN/Stella_Starling", "height": 1.4, "source_triangles": 103596, "triangles": 18000, "vertices": 9009, "skull": [0.02086, -0.03915, 1.09618], "skullRadius": 0.31357, "neck": 0.658, "crotch": 0.3024, "crotchSeen": 0.3024, "armsCut": true, "armsFree": false, "hasIris": true, "skinRef": [0.9951, 0.6392, 0.4706], "eyeRef": [0.1559, 0.2078, 0.2588], "notes": {"arms": {"Left": {"top": 0.41, "bottom": 0.17, "radius": 0.0538, "shoulder": [-0.1478, -0.001, 0.4437]}, "Right": {"top": 0.41, "bottom": 0.21, "radius": 0.0425, "shoulder": [0.1478, -0.001, 0.4437]}}, "eyes": {"Left": {"centre": [-0.1145, 0.1383, 0.7414], "radius": 0.0845}, "Right": {"centre": [0.1326, 0.1328, 0.7094], "radius": 0.0839}, "used": {"centre": [0.1235, 0.1356, 0.7254], "radius": 0.0845, "read": 2}}, "eye_vertices": 3086, "skin_vertices": 14380, "hand_seeds": 3126, "leg_skin": 1048, "iris_texels": 3784, "skin_ref": [0.995, 0.639, 0.471], "eye_ref": [0.156, 0.208, 0.259], "arm_cut": {"Left": {"armpit": 0.428, "cut_edges": 57, "cap_triangles": 105}, "Right": {"armpit": 0.428, "cut_edges": 54, "cap_triangles": 94}}, "Left_arm_touches_body": true}} 17s
+DONE

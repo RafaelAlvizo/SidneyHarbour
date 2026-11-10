@@ -324,7 +324,10 @@ namespace SidneyHarbor.Game
         {
             if (string.IsNullOrEmpty(id)) return null;
             if (portraitCache.TryGetValue(id, out var s) && s) return s;
-            var tex = Resources.Load<Texture2D>("Portraits/" + id);
+            // a created character is pictured by the outfit it wears
+            string path = "Portraits/" + id;
+            if (SidAppearance.IsKey(id) || id.StartsWith(SidAppearance.ProfilePrefix)) { var worn = SidAppearance.PicturedOutfit(id); if (worn == null) return null; path = worn.thumb; }
+            var tex = Resources.Load<Texture2D>(path);
             if (!tex) return null;
             s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             s.name = "Portrait " + id;

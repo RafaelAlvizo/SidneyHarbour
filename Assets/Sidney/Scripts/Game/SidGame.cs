@@ -167,9 +167,12 @@ namespace SidneyHarbor.Game
             // the persistent Player root wears the saved look (Alex for new lives and pre-wardrobe saves)
             if (!player.SetModel(SidLooks.ModelId(s.look), false))
             {
-                player.SetModel(SidLooks.DefaultModel, false); s.look.modelId = SidLooks.DefaultModel;
+                // a missing or obsolete look never stops play: the look the save wore before, else Alex
+                string back = !string.IsNullOrEmpty(s.look.legacyModel) && s.look.legacyModel != s.look.modelId && player.SetModel(s.look.legacyModel, false) ? s.look.legacyModel : SidLooks.DefaultModel;
+                player.SetModel(back, false); s.look.modelId = back;
                 if (!fresh) SidHUD.I.Toast("Your saved outfit couldn't be found, so you're back in Alex's hoodie.", SidUI.Sea, 5);
             }
+            if (SidAppearance.IsKey(player.ModelId)) s.look.modelId = player.ModelId;      // (a repaired key is the one that is kept)
             SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
             SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
             if (fresh || !s.hasPosition)
@@ -187,6 +190,8 @@ namespace SidneyHarbor.Game
             SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
             started = true; beginning = false;
             SetMode(GameMode.Play);
+            // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
+            if (SidCustomizer.NeedsCreation(s)) SidCustomizer.OpenCreate();
             yield return SidHUD.I.Fade(0, 1.2f);
             if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Press E on a green lot and browse homes with the arrows!" : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());

@@ -1,0 +1,311 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fbe866c93002d245aa47be335bed78f, type: 3}
+  m_Name: SidAvatarCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SidneyHarbor.Game.SidAvatarCatalog
+  outfits:
+  - id: m_autumn_oliver
+    sex: m
+    name: Autumn layers
+    resource: Avatars/Bodies/m_autumn_oliver
+    thumb: Avatars/Thumbs/m_autumn_oliver
+    skinRef: {r: 0.9961, g: 0.7137, b: 0.5765, a: 1}
+    eyeRef: {r: 0.2686, g: 0.1412, b: 0.125, a: 1}
+    skullRadius: 0.29
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.45 m, reach 0.43 m, ground offset 0.059, human scale 0.43
+  - id: m_dapper_gentleman
+    sex: m
+    name: Burgundy blazer
+    resource: Avatars/Bodies/m_dapper_gentleman
+    thumb: Avatars/Thumbs/m_dapper_gentleman
+    skinRef: {r: 0.9961, g: 0.6598, b: 0.4971, a: 1}
+    eyeRef: {r: 0.0765, g: 0.1892, b: 0.0608, a: 1}
+    skullRadius: 0.30392
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.49 m, reach 0.42 m, ground offset 0.084, human scale 0.40
+  - id: m_dapper_red_gentleman
+    sex: m
+    name: Red blazer
+    resource: Avatars/Bodies/m_dapper_red_gentleman
+    thumb: Avatars/Thumbs/m_dapper_red_gentleman
+    skinRef: {r: 0.9961, g: 0.6108, b: 0.3765, a: 1}
+    eyeRef: {r: 0.3324, g: 0.2127, b: 0.0569, a: 1}
+    skullRadius: 0.29353
+    hairRotation: {x: -2.1316282e-14, y: -0.99999994, z: -0.00000014901161, w: 0.00000007549789}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.47 m, reach 0.41 m, ground offset 0.069, human scale 0.40
+  - id: m_blue_explorer
+    sex: m
+    name: Blue summer shirt
+    resource: Avatars/Bodies/m_blue_explorer
+    thumb: Avatars/Thumbs/m_blue_explorer
+    skinRef: {r: 0.9951, g: 0.6873, b: 0.5078, a: 1}
+    eyeRef: {r: 0.1431, g: 0.2637, b: 0.3382, a: 1}
+    skullRadius: 0.29964
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.45 m, reach 0.39 m, ground offset 0.065, human scale 0.40
+  - id: m_little_explorer
+    sex: m
+    name: Explorer cargo
+    resource: Avatars/Bodies/m_little_explorer
+    thumb: Avatars/Thumbs/m_little_explorer
+    skinRef: {r: 0.9725, g: 0.5451, b: 0.2873, a: 1}
+    eyeRef: {r: 0.2843, g: 0.2245, b: 0.1716, a: 1}
+    skullRadius: 0.30287
+    hairRotation: {x: 0, y: -0.99999994, z: -0.00000014901161, w: 0.00000007549788}
+    hasIris: 0
+    armsFree: 1
+    notes: idle height 1.45 m, reach 0.40 m, ground offset 0.053, human scale 0.45
+  - id: m_little_gentleman
+    sex: m
+    name: Maroon sweater
+    resource: Avatars/Bodies/m_little_gentleman
+    thumb: Avatars/Thumbs/m_little_gentleman
+    skinRef: {r: 0.9961, g: 0.6775, b: 0.4706, a: 1}
+    eyeRef: {r: 0.2686, g: 0.1578, b: 0.0843, a: 1}
+    skullRadius: 0.30946
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.44 m, reach 0.48 m, ground offset 0.070, human scale 0.43
+  - id: m_hoodie_buddy
+    sex: m
+    name: Grey hoodie
+    resource: Avatars/Bodies/m_hoodie_buddy
+    thumb: Avatars/Thumbs/m_hoodie_buddy
+    skinRef: {r: 0.9098, g: 0.4922, b: 0.2941, a: 1}
+    eyeRef: {r: 0.251, g: 0.1324, b: 0.0873, a: 1}
+    skullRadius: 0.28737
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.46 m, reach 0.43 m, ground offset 0.058, human scale 0.46
+  - id: m_little_maverick
+    sex: m
+    name: Leather jacket
+    resource: Avatars/Bodies/m_little_maverick
+    thumb: Avatars/Thumbs/m_little_maverick
+    skinRef: {r: 0.9961, g: 0.7098, b: 0.5775, a: 1}
+    eyeRef: {r: 0.1588, g: 0.1824, b: 0.2059, a: 1}
+    skullRadius: 0.29249
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 0
+    armsFree: 1
+    notes: idle height 1.47 m, reach 0.46 m, ground offset 0.075, human scale 0.46
+  - id: m_plaid_pal
+    sex: m
+    name: Plaid and denim
+    resource: Avatars/Bodies/m_plaid_pal
+    thumb: Avatars/Thumbs/m_plaid_pal
+    skinRef: {r: 0.9961, g: 0.6412, b: 0.4627, a: 1}
+    eyeRef: {r: 0.2436, g: 0.1446, b: 0.0863, a: 1}
+    skullRadius: 0.29197
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.47 m, reach 0.45 m, ground offset 0.075, human scale 0.44
+  - id: m_sunny_street_kid
+    sex: m
+    name: Green overshirt
+    resource: Avatars/Bodies/m_sunny_street_kid
+    thumb: Avatars/Thumbs/m_sunny_street_kid
+    skinRef: {r: 0.9961, g: 0.6235, b: 0.4284, a: 1}
+    eyeRef: {r: 0.2333, g: 0.1382, b: 0.0853, a: 1}
+    skullRadius: 0.28221
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 0
+    armsFree: 1
+    notes: idle height 1.46 m, reach 0.43 m, ground offset 0.069, human scale 0.44
+  - id: f_button_boo
+    sex: f
+    name: Cosy knit
+    resource: Avatars/Bodies/f_button_boo
+    thumb: Avatars/Thumbs/f_button_boo
+    skinRef: {r: 0.9941, g: 0.6275, b: 0.4637, a: 1}
+    eyeRef: {r: 0.2167, g: 0.2431, b: 0.1196, a: 1}
+    skullRadius: 0.29872
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.43 m, reach 0.38 m, ground offset 0.044, human scale 0.43
+  - id: f_chic_executive
+    sex: f
+    name: Chic blazer
+    resource: Avatars/Bodies/f_chic_executive
+    thumb: Avatars/Thumbs/f_chic_executive
+    skinRef: {r: 0.9961, g: 0.6627, b: 0.5137, a: 1}
+    eyeRef: {r: 0.248, g: 0.1931, b: 0.1127, a: 1}
+    skullRadius: 0.32315
+    hairRotation: {x: 0, y: -0.99999994, z: -0.00000014901161, w: 0.00000007549788}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.45 m, reach 0.39 m, ground offset 0.050, human scale 0.43
+  - id: f_daisy_doll
+    sex: f
+    name: Daisy dress
+    resource: Avatars/Bodies/f_daisy_doll
+    thumb: Avatars/Thumbs/f_daisy_doll
+    skinRef: {r: 0.9961, g: 0.5735, b: 0.3647, a: 1}
+    eyeRef: {r: 0.2475, g: 0.1475, b: 0.0804, a: 1}
+    skullRadius: 0.3202
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.41 m, reach 0.38 m, ground offset 0.029, human scale 0.43
+  - id: f_luna_boho_bloom
+    sex: f
+    name: Boho lace dress
+    resource: Avatars/Bodies/f_luna_boho_bloom
+    thumb: Avatars/Thumbs/f_luna_boho_bloom
+    skinRef: {r: 0.9951, g: 0.6265, b: 0.4784, a: 1}
+    eyeRef: {r: 0.2588, g: 0.2632, b: 0.1118, a: 1}
+    skullRadius: 0.31156
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 0
+    armsFree: 1
+    notes: idle height 1.42 m, reach 0.39 m, ground offset 0.032, human scale 0.45
+  - id: f_luna_punk
+    sex: f
+    name: Leather and boots
+    resource: Avatars/Bodies/f_luna_punk
+    thumb: Avatars/Thumbs/f_luna_punk
+    skinRef: {r: 0.9961, g: 0.5686, b: 0.3755, a: 1}
+    eyeRef: {r: 0.2044, g: 0.2157, b: 0.2275, a: 1}
+    skullRadius: 0.31264
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.46 m, reach 0.40 m, ground offset 0.067, human scale 0.39
+  - id: f_mila
+    sex: f
+    name: Tee and denim
+    resource: Avatars/Bodies/f_mila
+    thumb: Avatars/Thumbs/f_mila
+    skinRef: {r: 0.9961, g: 0.6431, b: 0.4824, a: 1}
+    eyeRef: {r: 0.202, g: 0.1353, b: 0.0961, a: 1}
+    skullRadius: 0.31161
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.44 m, reach 0.42 m, ground offset 0.038, human scale 0.42
+  - id: f_pearl_eyed_poppy
+    sex: f
+    name: Wide-leg evening
+    resource: Avatars/Bodies/f_pearl_eyed_poppy
+    thumb: Avatars/Thumbs/f_pearl_eyed_poppy
+    skinRef: {r: 0.9922, g: 0.5422, b: 0.2392, a: 1}
+    eyeRef: {r: 0.1294, g: 0.2113, b: 0.0382, a: 1}
+    skullRadius: 0.31106
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 0
+    notes: idle height 1.44 m, reach 0.38 m, ground offset 0.059, human scale 0.46
+  - id: f_rosy_gold_star
+    sex: f
+    name: Rose tracksuit
+    resource: Avatars/Bodies/f_rosy_gold_star
+    thumb: Avatars/Thumbs/f_rosy_gold_star
+    skinRef: {r: 0.9922, g: 0.6559, b: 0.4824, a: 1}
+    eyeRef: {r: 0.2554, g: 0.1902, b: 0.1451, a: 1}
+    skullRadius: 0.30697
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.47 m, reach 0.40 m, ground offset 0.066, human scale 0.41
+  - id: f_sienna_smiles
+    sex: f
+    name: Teal tiered skirt
+    resource: Avatars/Bodies/f_sienna_smiles
+    thumb: Avatars/Thumbs/f_sienna_smiles
+    skinRef: {r: 0.9843, g: 0.5922, b: 0.299, a: 1}
+    eyeRef: {r: 0.2765, g: 0.201, b: 0.0912, a: 1}
+    skullRadius: 0.31137
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 1
+    notes: idle height 1.39 m, reach 0.49 m, ground offset 0.035, human scale 0.41
+  - id: f_stella_starling
+    sex: f
+    name: Lilac cardigan
+    resource: Avatars/Bodies/f_stella_starling
+    thumb: Avatars/Thumbs/f_stella_starling
+    skinRef: {r: 0.9951, g: 0.6392, b: 0.4706, a: 1}
+    eyeRef: {r: 0.1559, g: 0.2078, b: 0.2588, a: 1}
+    skullRadius: 0.31357
+    hairRotation: {x: -3.5527137e-15, y: -0.99999994, z: -0.00000014901161, w: 0.000000075497894}
+    hasIris: 1
+    armsFree: 0
+    notes: idle height 1.45 m, reach 0.40 m, ground offset 0.053, human scale 0.42
+  hairs:
+  - id: m_auburn_whirl
+    sex: m
+    name: Tousled auburn
+    resource: Avatars/Hair/m_auburn_whirl
+    thumb: Avatars/Thumbs/m_auburn_whirl
+  - id: m_chestnut_waves
+    sex: m
+    name: Chestnut waves
+    resource: Avatars/Hair/m_chestnut_waves
+    thumb: Avatars/Thumbs/m_chestnut_waves
+  - id: m_sunlit_tousle
+    sex: m
+    name: Sandy spikes
+    resource: Avatars/Hair/m_sunlit_tousle
+    thumb: Avatars/Thumbs/m_sunlit_tousle
+  - id: f_auburn_cascade
+    sex: f
+    name: Long brunette
+    resource: Avatars/Hair/f_auburn_cascade
+    thumb: Avatars/Thumbs/f_auburn_cascade
+  - id: f_golden_bob
+    sex: f
+    name: Side-swept bob
+    resource: Avatars/Hair/f_golden_bob
+    thumb: Avatars/Thumbs/f_golden_bob
+  - id: f_midnight_bob
+    sex: f
+    name: Midnight bob
+    resource: Avatars/Hair/f_midnight_bob
+    thumb: Avatars/Thumbs/f_midnight_bob
+  - id: f_chocolate_cascades
+    sex: f
+    name: Dark waves
+    resource: Avatars/Hair/f_chocolate_cascades
+    thumb: Avatars/Thumbs/f_chocolate_cascades
+  - id: f_auburn_waves
+    sex: f
+    name: Red waves
+    resource: Avatars/Hair/f_auburn_waves
+    thumb: Avatars/Thumbs/f_auburn_waves
+  - id: f_golden_waves
+    sex: f
+    name: Golden waves
+    resource: Avatars/Hair/f_golden_waves
+    thumb: Avatars/Thumbs/f_golden_waves
+  - id: f_curtain_bob
+    sex: f
+    name: Sleek curtain bob
+    resource: Avatars/Hair/f_curtain_bob
+    thumb: Avatars/Thumbs/f_curtain_bob
+  - id: f_chestnut_whorls
+    sex: f
+    name: Chestnut curls
+    resource: Avatars/Hair/f_chestnut_whorls
+    thumb: Avatars/Thumbs/f_chestnut_whorls

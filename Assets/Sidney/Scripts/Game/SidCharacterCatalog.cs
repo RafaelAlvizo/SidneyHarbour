@@ -39,7 +39,7 @@ namespace SidneyHarbor.Game
         static readonly List<string> groups = new List<string>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { instance = null; tried = false; wearable.Clear(); groups.Clear(); }
+        static void ResetStatics() { instance = null; tried = false; wearable.Clear(); groups.Clear(); avatars.Clear(); }
 
         /// <summary>The installed catalog (null before SidneyWardrobe.Install has run: then only Alex is wearable).</summary>
         public static SidCharacterCatalog Instance
@@ -78,9 +78,28 @@ namespace SidneyHarbor.Game
             var cat = Instance; if (!cat) yield break;
             foreach (var e in cat.entries) if (e != null && !e.ok) yield return e;
         }
+        static readonly Dictionary<string, Entry> avatars = new Dictionary<string, Entry>();
+        /// <summary>A created character (a SidAppearance key) is wearable too: its entry is made on the spot from the
+        /// outfit it wears, so everything that looks a model up by id (the player, online avatars, the profile) works
+        /// unchanged.  Null when the key cannot be made valid.</summary>
+        static Entry Avatar(string key)
+        {
+            if (avatars.TryGetValue(key, out var known)) return known;
+            Entry e = null;
+            string valid = SidAppearance.Normalize(key);
+            if (valid != null && SidAppearance.TryParse(valid, out var a))
+            {
+                var o = SidAvatarCatalog.Outfit(a.outfit);
+                e = new Entry { id = key, displayName = o.name, fullName = o.name, role = "Your own character", group = "Created", resource = o.resource, portrait = o.thumb, ok = true, reason = "" };
+            }
+            if (avatars.Count > 256) avatars.Clear();
+            avatars[key] = e;
+            return e;
+        }
         public static Entry Find(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;
+            if (SidAppearance.IsKey(id)) return Avatar(id);
             foreach (var e in Wearable) if (e.id == id) return e;
             return null;
         }
@@ -103,6 +122,7 @@ namespace SidneyHarbor.Game
         public static SidCharacter Spawn(string id, Transform parent, RuntimeAnimatorController controller, out string error)
         {
             error = null;
+            if (SidAppearance.IsKey(id)) return SidAvatarBody.Spawn(id, parent, controller, out error);
             var e = Find(id);
             if (e == null) { error = "'" + id + "' is not a wearable model"; return null; }
             if (string.IsNullOrEmpty(e.resource)) { error = "'" + id + "' is built into the Player"; return null; }

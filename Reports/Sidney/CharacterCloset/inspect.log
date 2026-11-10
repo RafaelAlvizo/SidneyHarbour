@@ -1,0 +1,206 @@
+FBX version: 7400
+BODY BALD\Little_Bald_Buddy\Little_Bald_Buddy.fbx | meshes 1 | verts 51650 | tris 103260 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.086, 0.746, 1.903] | 1s
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\inspect_character_closet.py:97: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world = bpy.data.worlds.new('Studio'); scene.world.use_nodes = True
+00:04.344  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Bald_Buddy_front.png'
+00:05.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Bald_Buddy_side.png'
+00:06.438  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Bald_Buddy_back.png'
+00:07.219  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Bald_Buddy_top.png'
+FBX version: 7400
+BODY BALD\Tiny_Doll_Base\Tiny_Doll_Base.fbx | meshes 1 | verts 51770 | tris 103511 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.025, 0.741, 1.902] | 2s
+00:10.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Tiny_Doll_Base_front.png'
+00:11.891  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Tiny_Doll_Base_side.png'
+00:13.219  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Tiny_Doll_Base_back.png'
+00:15.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Tiny_Doll_Base_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Autumn_Oliver\Autumn_Oliver.fbx | meshes 1 | verts 51503 | tris 102963 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.877, 0.785, 1.902] | 4s
+00:21.219  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Autumn_Oliver_front.png'
+00:22.453  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Autumn_Oliver_side.png'
+00:24.344  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Autumn_Oliver_back.png'
+00:25.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Autumn_Oliver_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Dapper_Little_Gentleman\Dapper_Little_Gentleman.fbx | meshes 1 | verts 51224 | tris 102402 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.929, 0.828, 1.902] | 2s
+00:29.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_front.png'
+00:30.438  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_side.png'
+00:31.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_back.png'
+00:32.781  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Dapper_RED_Gentleman\Dapper_Little_Gentleman\Dapper_Little_Gentleman.fbx | meshes 1 | verts 51293 | tris 102555 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.855, 0.795, 1.904] | 4s
+00:38.156  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_front.png'
+00:39.344  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_side.png'
+00:40.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_back.png'
+00:41.859  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Dapper_Little_Gentleman_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Little_Blue_Explorer\Little_Blue_Explorer.fbx | meshes 1 | verts 51585 | tris 103142 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.894, 0.792, 1.902] | 2s
+00:45.813  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Blue_Explorer_front.png'
+00:47.031  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Blue_Explorer_side.png'
+00:48.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Blue_Explorer_back.png'
+00:49.547  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Blue_Explorer_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Little_Explorer\Little_Explorer.fbx | meshes 1 | verts 51319 | tris 102585 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.895, 0.844, 1.902] | 3s
+00:53.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Explorer_front.png'
+00:55.125  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Explorer_side.png'
+00:56.688  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Explorer_back.png'
+00:57.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Explorer_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Little_Gentleman\Little_Gentleman.fbx | meshes 1 | verts 51223 | tris 102401 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.927, 0.829, 1.9] | 3s
+01:02.031  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Gentleman_front.png'
+01:03.266  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Gentleman_side.png'
+01:04.844  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Gentleman_back.png'
+01:05.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Gentleman_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Little_Hoodie_Buddy\Little_Hoodie_Buddy.fbx | meshes 1 | verts 51340 | tris 102654 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.896, 0.783, 1.903] | 3s
+01:09.891  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Hoodie_Buddy_front.png'
+01:11.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Hoodie_Buddy_side.png'
+01:12.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Hoodie_Buddy_back.png'
+01:13.453  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Hoodie_Buddy_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Little_Maverick\Little_Maverick.fbx | meshes 1 | verts 51223 | tris 102424 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.893, 0.816, 1.902] | 3s
+01:17.813  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Maverick_front.png'
+01:19.172  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Maverick_side.png'
+01:20.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Maverick_back.png'
+01:21.797  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Little_Maverick_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Plaid_Pal\Plaid_Pal.fbx | meshes 1 | verts 51176 | tris 102309 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.917, 0.816, 1.902] | 3s
+01:26.313  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Plaid_Pal_front.png'
+01:27.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Plaid_Pal_side.png'
+01:28.969  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Plaid_Pal_back.png'
+01:29.766  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Plaid_Pal_top.png'
+FBX version: 7400
+CHIBI 3D MEN\Sunny_Street_Kid\Sunny_Street_Kid.fbx | meshes 1 | verts 51485 | tris 102951 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.898, 0.781, 1.903] | 4s
+01:35.703  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunny_Street_Kid_front.png'
+01:36.828  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunny_Street_Kid_side.png'
+01:38.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunny_Street_Kid_back.png'
+01:39.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunny_Street_Kid_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Button_Boo\Button_Boo.fbx | meshes 1 | verts 51780 | tris 103621 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.907, 0.809, 1.902] | 1s
+01:41.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Button_Boo_front.png'
+01:43.031  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Button_Boo_side.png'
+01:44.516  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Button_Boo_back.png'
+01:45.313  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Button_Boo_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Chic_Little_Executive\Chic_Little_Executive.fbx | meshes 1 | verts 51330 | tris 102616 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.978, 0.876, 1.903] | 3s
+01:49.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chic_Little_Executive_front.png'
+01:51.156  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chic_Little_Executive_side.png'
+01:52.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chic_Little_Executive_back.png'
+01:53.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chic_Little_Executive_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Daisy_Doll\Daisy_Doll.fbx | meshes 1 | verts 51684 | tris 103314 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.976, 0.856, 1.903] | 2s
+01:57.781  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Daisy_Doll_front.png'
+01:58.875  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Daisy_Doll_side.png'
+02:00.297  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Daisy_Doll_back.png'
+02:01.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Daisy_Doll_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Luna_Boho_Bloom\Luna_Boho_Bloom.fbx | meshes 1 | verts 51463 | tris 103297 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.953, 0.852, 1.903] | 1s
+02:04.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Boho_Bloom_front.png'
+02:07.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Boho_Bloom_side.png'
+02:08.516  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Boho_Bloom_back.png'
+02:09.313  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Boho_Bloom_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Luna_Punk\Luna_Punk.fbx | meshes 1 | verts 51567 | tris 103122 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.986, 0.853, 1.903] | 1s
+02:12.156  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Punk_front.png'
+02:13.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Punk_side.png'
+02:14.484  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Punk_back.png'
+02:15.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Luna_Punk_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Mila\Mila.fbx | meshes 1 | verts 51552 | tris 103082 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.971, 0.851, 1.903] | 1s
+02:17.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Mila_front.png'
+02:18.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Mila_side.png'
+02:20.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Mila_back.png'
+02:21.531  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Mila_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Pearl_Eyed_Poppy\Pearl_Eyed_Poppy.fbx | meshes 1 | verts 51544 | tris 103043 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.943, 0.877, 1.903] | 3s
+02:26.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Pearl_Eyed_Poppy_front.png'
+02:28.219  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Pearl_Eyed_Poppy_side.png'
+02:29.922  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Pearl_Eyed_Poppy_back.png'
+02:31.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Pearl_Eyed_Poppy_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Rosy_Gold_Little_Star\Rosy_Gold_Little_Star.fbx | meshes 1 | verts 51570 | tris 103224 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.915, 0.836, 1.903] | 1s
+02:33.688  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Rosy_Gold_Little_Star_front.png'
+02:34.938  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Rosy_Gold_Little_Star_side.png'
+02:37.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Rosy_Gold_Little_Star_back.png'
+02:38.094  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Rosy_Gold_Little_Star_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Sienna_Smiles\Sienna_Smiles.fbx | meshes 1 | verts 51827 | tris 103616 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.93, 0.857, 1.902] | 1s
+02:40.891  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sienna_Smiles_front.png'
+02:42.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sienna_Smiles_side.png'
+02:43.484  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sienna_Smiles_back.png'
+02:44.266  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sienna_Smiles_top.png'
+FBX version: 7400
+CHIBI 3D WOMAN\Stella_Starling\Stella_Starling.fbx | meshes 1 | verts 51702 | tris 103402 | armatures 0 | bones 0 | groups 0 | shells [1] | size [0.946, 0.859, 1.902] | 1s
+02:47.063  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Stella_Starling_front.png'
+02:48.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Stella_Starling_side.png'
+02:49.500  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Stella_Starling_back.png'
+02:50.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Stella_Starling_top.png'
+FBX version: 7400
+HAIRSTYLE MEN\1menhair\Auburn_Whirl\Auburn_Whirl.fbx | meshes 1 | verts 15195 | tris 30370 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.877, 1.899, 1.731] | 3s
+02:55.438  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Whirl_front.png'
+02:57.313  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Whirl_side.png'
+02:59.375  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Whirl_back.png'
+03:01.500  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Whirl_top.png'
+FBX version: 7400
+HAIRSTYLE MEN\2menhair\Chestnut_Waves\Chestnut_Waves.fbx | meshes 1 | verts 15162 | tris 30322 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.829, 1.902, 1.746] | 2s
+03:06.531  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Waves_front.png'
+03:08.328  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Waves_side.png'
+03:10.375  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Waves_back.png'
+03:12.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Waves_top.png'
+FBX version: 7400
+HAIRSTYLE MEN\3menhair\Sunlit_Tousle\Sunlit_Tousle.fbx | meshes 1 | verts 15045 | tris 30113 | armatures 0 | bones 0 | groups 0 | shells [3] | size [1.901, 1.869, 1.678] | 2s
+03:17.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunlit_Tousle_front.png'
+03:19.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunlit_Tousle_side.png'
+03:21.594  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunlit_Tousle_back.png'
+03:24.141  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Sunlit_Tousle_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\1\Auburn_Cascade\Auburn_Cascade.fbx | meshes 1 | verts 14856 | tris 29709 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.365, 1.301, 1.903] | 2s
+03:29.016  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Cascade_front.png'
+03:30.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Cascade_side.png'
+03:32.688  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Cascade_back.png'
+03:34.172  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Cascade_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\2\Golden_Side_Swept_Bob\Golden_Side_Swept_Bob.fbx | meshes 1 | verts 15003 | tris 30034 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.902, 1.792, 1.813] | 3s
+03:40.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_front.png'
+03:43.094  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_side.png'
+03:45.844  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_back.png'
+03:47.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\3\Golden_Side_Swept_Bob\Golden_Side_Swept_Bob.fbx | meshes 1 | verts 15003 | tris 30034 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.902, 1.792, 1.813] | 2s
+03:53.969  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_front.png'
+03:56.750  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_side.png'
+03:59.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_back.png'
+04:01.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Side_Swept_Bob_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\4\Midnight_Bob\Midnight_Bob.fbx | meshes 1 | verts 14940 | tris 29878 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.862, 1.901, 1.74] | 2s
+04:06.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Midnight_Bob_front.png'
+04:08.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Midnight_Bob_side.png'
+04:11.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Midnight_Bob_back.png'
+04:13.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Midnight_Bob_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\5\Chocolate_Cascades\Chocolate_Cascades.fbx | meshes 1 | verts 15282 | tris 30662 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.588, 1.433, 1.901] | 2s
+04:18.984  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chocolate_Cascades_front.png'
+04:21.031  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chocolate_Cascades_side.png'
+04:23.797  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chocolate_Cascades_back.png'
+04:25.422  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chocolate_Cascades_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\6\Auburn_Waves\Auburn_Waves.fbx | meshes 1 | verts 15259 | tris 30573 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.491, 1.225, 1.901] | 3s
+04:30.422  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Waves_front.png'
+04:32.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Waves_side.png'
+04:35.016  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Waves_back.png'
+04:36.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Auburn_Waves_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\7\Golden_Waves\Golden_Waves.fbx | meshes 1 | verts 15243 | tris 30497 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.589, 1.283, 1.901] | 3s
+04:41.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Waves_front.png'
+04:43.625  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Waves_side.png'
+04:46.609  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Waves_back.png'
+04:48.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Golden_Waves_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\8\Chestnut_Curtain_Bob\Chestnut_Curtain_Bob.fbx | meshes 1 | verts 14420 | tris 28861 | armatures 0 | bones 0 | groups 0 | shells [1] | size [1.197, 1.15, 1.899] | 2s
+04:52.688  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Curtain_Bob_front.png'
+04:54.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Curtain_Bob_side.png'
+04:56.125  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Curtain_Bob_back.png'
+04:57.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Curtain_Bob_top.png'
+FBX version: 7400
+HAIRSTYLE WOMAN\9\Chestnut_Whorls\Chestnut_Whorls.fbx | meshes 1 | verts 15409 | tris 31053 | armatures 0 | bones 0 | groups 0 | shells [2] | size [1.901, 1.668, 1.646] | 3s
+05:02.719  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Whorls_front.png'
+05:04.469  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Whorls_side.png'
+05:06.703  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Whorls_back.png'
+05:09.266  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\renders\Chestnut_Whorls_top.png'

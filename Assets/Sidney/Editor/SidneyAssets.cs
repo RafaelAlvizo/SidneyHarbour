@@ -15,6 +15,25 @@ namespace SidneyHarbor.EditorTools
             if (!assetPath.StartsWith("Assets/Sidney/")) return;
             var t = (TextureImporter)assetImporter;
             string n = Path.GetFileNameWithoutExtension(assetPath);
+            // Character creation (Tools/prepare_character_closet.py, SidneyAvatars.Install): its own rules, nothing below applies
+            if (assetPath.Contains("/Avatars/"))
+            {
+                t.textureCompression = TextureImporterCompression.Compressed; t.isReadable = false; t.wrapMode = TextureWrapMode.Clamp;
+                if (assetPath.Contains("/Resources/Avatars/"))
+                {
+                    // tile pictures and the customisation screen's background: shown 1:1 on the screen
+                    bool tile = assetPath.Contains("/Thumbs/");
+                    t.textureType = TextureImporterType.Default; t.sRGBTexture = true; t.mipmapEnabled = false; t.npotScale = TextureImporterNPOTScale.None;
+                    t.maxTextureSize = tile ? 512 : 2048; t.alphaIsTransparency = tile; t.alphaSource = tile ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None;
+                    t.filterMode = FilterMode.Bilinear; t.anisoLevel = 1;
+                    return;
+                }
+                bool normal = n.EndsWith("_normal"), mask = n.EndsWith("_mask"), hair = assetPath.Contains("/Avatars/Hair/");
+                t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = !normal && !mask;
+                t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4; t.alphaSource = TextureImporterAlphaSource.None;
+                t.maxTextureSize = normal || mask || hair ? 1024 : 2048;      // the body's painted colour carries the face
+                return;
+            }
             t.mipmapEnabled = true; t.anisoLevel = 8; t.filterMode = FilterMode.Trilinear;
             t.maxTextureSize = 2048;
             if (n.EndsWith("_N") || n.Contains("Normal")) { t.textureType = TextureImporterType.NormalMap; t.sRGBTexture = false; }
@@ -59,7 +78,8 @@ namespace SidneyHarbor.EditorTools
             if (!assetPath.StartsWith("Assets/Sidney/")) return;
             var m = (ModelImporter)assetImporter;
             bool character = assetPath.Contains("/Characters/") || assetPath.Contains("/Animations/")
-                || (assetPath.Contains("/Expansion/") && SidneyHarbor.Game.SidExpansionNeighbors.Ids.Contains(Path.GetFileNameWithoutExtension(assetPath)));
+                || (assetPath.Contains("/Expansion/") && SidneyHarbor.Game.SidExpansionNeighbors.Ids.Contains(Path.GetFileNameWithoutExtension(assetPath)))
+                || assetPath.Contains("/Avatars/Bodies/");          // the created-character bodies (SidneyAvatars.Install maps their bones)
             m.importCameras = false; m.importLights = false; m.importVisibility = false;
             m.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             m.importTangents = ModelImporterTangents.CalculateMikk;
