@@ -29,6 +29,8 @@ namespace SidneyHarbor.EditorTools
                 sb.AppendLine("sheds beside lots: " + sheds.Count + "; triangles cut at margin 0 / 1.2 / 3 m: "
                     + SidYardClear.ClearSheds(housing.plots, true, 0f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 1.2f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 3f));
                 foreach (var b in sheds) sb.AppendLine("  shed at " + b.transform.TransformPoint(b.center).ToString("F1"));
+                var soilPlanes = new System.Collections.Generic.List<Bounds>(); int bedTris = SidYardClear.ClearBakedBeds(housing.plots, true, soilPlanes);
+                sb.AppendLine("raised garden beds in the blocks: " + soilPlanes.Count + " soil planes, " + bedTris + " triangles to cut");
                 var regions = SidYardClear.Regions(housing.plots);
                 foreach (var rg in regions) sb.AppendLine("residential block: x " + rg.xMin.ToString("F0") + " .. " + rg.xMax.ToString("F0") + ", z " + rg.yMin.ToString("F0") + " .. " + rg.yMax.ToString("F0"));
                 sb.AppendLine("street trees removed (inside the blocks): " + found.Count(f => f.go.name.StartsWith("street_tree")));

@@ -17,7 +17,11 @@ namespace SidneyHarbor.EditorTools
         public void OnProcessScene(Scene scene, BuildReport report)
         {
             if (report == null || scene.path != "Assets/Sidney/Scenes/Sidney.unity") return;
-            var renderers=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MeshRenderer>(true));
+            var renderers=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MeshRenderer>(true)).ToArray();
+            // The town's merged chunk meshes (buildings, ground, white boundaries) stay unbatched: SidYardClear cuts the sheds and raised beds
+            // out of them when the game starts, which needs each chunk's own mesh (a static batch replaces it with a combined copy).
+            foreach (var chunk in renderers.Where(r=>r.name.StartsWith("Buildings_")||r.name.StartsWith("Ground_")))
+                GameObjectUtility.SetStaticEditorFlags(chunk.gameObject,GameObjectUtility.GetStaticEditorFlags(chunk.gameObject)&~StaticEditorFlags.BatchingStatic);
             if (System.Environment.GetCommandLineArgs().Contains("-sidneyLowMemoryBuild"))
             {
                 // An opt-in build-only fallback for machines with little commit memory.

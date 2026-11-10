@@ -1,4 +1,4 @@
-sidney_lamp_basket: 56 instances, 107128 vertices use shared instancing
+sidney_lamp_basket: 203 instances, 388339 vertices use shared instancing
 tree_maple_0: 80 instances, 138720 vertices use shared instancing
 tree_maple_1: 82 instances, 144484 vertices use shared instancing
 tree_maple_2: 92 instances, 159160 vertices use shared instancing
@@ -6,7 +6,7 @@ tree_oak_0: 115 instances, 202400 vertices use shared instancing
 tree_oak_1: 98 instances, 173852 vertices use shared instancing
 tree_arbutus_0: 114 instances, 186048 vertices use shared instancing
 tree_arbutus_1: 95 instances, 152380 vertices use shared instancing
-flowerbed_long: 137 instances, 488953 vertices use shared instancing
+flowerbed_long: 124 instances, 442556 vertices use shared instancing
 tree_fir_0: 326 instances, 474982 vertices use shared instancing
 tree_fir_2: 292 instances, 422232 vertices use shared instancing
 tree_fir_1: 312 instances, 365352 vertices use shared instancing
@@ -15,5 +15,9 @@ cozy_shop_0: 10 instances, 123380 vertices use shared instancing
 cozy_cottage_8: 13 instances, 121953 vertices use shared instancing
 cozy_cottage_6: 24 instances, 264768 vertices use shared instancing
 cozy_cottage_2: 11 instances, 128931 vertices use shared instancing
-cozy_house_2: 14 instances, 169736 vertices use shared instancing
-Avoided static vertex copies: 3936637
+cozy_house_2: 13 instances, 157612 vertices use shared instancing
+arcade_cabinet: 23 instances, 221329 vertices use shared instancing
+arcade_stool: 20 instances, 186800 vertices use shared instancing
+rest_dining_chair: 28 instances, 179984 vertices use shared instancing
+cafe_hydrangea: 14 instances, 275016 vertices use shared instancing
+Avoided static vertex copies: 5022456
