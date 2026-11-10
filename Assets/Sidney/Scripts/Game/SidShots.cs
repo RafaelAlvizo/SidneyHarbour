@@ -237,9 +237,6 @@ namespace SidneyHarbor.Game
             SidWindows.Shop("supplies", SidNPC.All.FirstOrDefault(n => n.person.id == "maggie"));
             yield return Shot("06-shop", 2);
             SidWindows.CloseAll();
-            SidWindows.Noticeboard();
-            yield return Shot("07-noticeboard", 2);
-            SidWindows.CloseAll();
             SidPhone.Open("map");
             yield return Shot("08-phone-map", 2);
             // directions: pick a place (as a right-click would), start the route from its card, follow it on the minimap

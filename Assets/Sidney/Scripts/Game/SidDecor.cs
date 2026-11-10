@@ -12,8 +12,9 @@ namespace SidneyHarbor.Game
     /// interior grid (Ctrl = fine), flush against walls, hung on walls or stood on table tops, with a green or
     /// coral footprint and the reason when it doesn't fit; click to set it down (the snapped pose is what is
     /// saved), R / wheel turns it, Delete puts it away (always back in the bag), Esc puts it back where it was.
-    /// Things standing on a table travel with it.  The camera orbits a room-centred pivot (right-drag, Q / E,
-    /// WASD, wheel) with the walls in front cut away; leaving puts the camera, the cursor and your body back
+    /// Things standing on a table travel with it.  The camera looks square-on into the room you're in, fitted so the
+    /// whole room shows above the tray, and orbits a room-centred pivot (right-drag, Q / E a quarter turn, Tab from
+    /// above, WASD, wheel) with the walls in front cut away; leaving puts the camera, the cursor and your body back
     /// exactly as they were.  Time stands still meanwhile, and anything else taking over the mode ends it cleanly.</summary>
     public class SidDecor : MonoBehaviour
     {
@@ -22,6 +23,8 @@ namespace SidneyHarbor.Game
         public static SidHomeContext Ctx => I ? I.ctx : null;
         /// <summary>Id of the piece in hand ("" when nothing is held).</summary>
         public static string HeldItem => I && I.held ? I.held.item : "";
+        /// <summary>The piece in hand (null when none): the cut-away never hides it.</summary>
+        public static SidFurniture Held => I ? I.held : null;
         /// <summary>Why the last test call (TestPlace / TestMove / TestStore) was refused.</summary>
         public static string LastTestError;
 
@@ -36,9 +39,18 @@ namespace SidneyHarbor.Game
         readonly List<Vector4> carriedRel = new List<Vector4>();      // offset (host frame) and yaw of what rides on a table
         SidFurniture hover; string hoverLine;
 
-        // camera, in the home's frame (SidCamera does the damping)
-        Vector3 pivot; float viewYaw = 45, pitch = 56, dist = 9, maxDist = 12; Rect area;
-        const float MinDist = 4f;
+        // camera, in the home's frame (SidCamera does the damping).  The view looks square-on into a room (yaw a
+        // multiple of 90° in the home's frame) from a moderate height, and stands back just far enough for the whole
+        // room (its floor and the tops of its far walls) to fit the screen above the tray: fitDist.  The wheel zooms
+        // relative to that (zoom = dist / fitDist), so turning to another side or toggling the top view keeps it.
+        Vector3 pivot; float viewYaw, pitch = DefaultPitch, dist = 9, fitDist = 9, zoom = 1; Rect area, focusRoom;
+        Vector2 anchor; float fitAspect;
+        public const float DefaultPitch = 50, TopPitch = 80, MinPitch = 35, MaxPitch = 82;
+        /// <summary>How far the wheel zooms in and out of the fitted view.</summary>
+        const float ZoomIn = 0.45f, ZoomOut = 1.7f;
+        /// <summary>The fitted pivot may sit this far off the room's middle (so the view can centre it), and panning
+        /// may take it as far past the walls.</summary>
+        const float PivotSlack = 1.6f;
         float camYaw0, camPitch0, camDist0; bool fp0;
         readonly List<Renderer> bodyHidden = new List<Renderer>();
         int enteredFrame = -10, exitedFrame = -10;
@@ -100,12 +112,12 @@ namespace SidneyHarbor.Game
             ctx = home; hold = Hold.None; held = null; hover = null; refusal = null;
             SidHouseSecurity.DecorBegin(home);
             camYaw0 = cam.yaw; camPitch0 = cam.pitch; camDist0 = cam.distance; fp0 = cam.firstPerson;
+            if (ui == null) ui = new SidDecorUI(this);
             Frame(pl.transform.position, cam.transform.eulerAngles.y);
             enteredFrame = Time.frameCount;
             g.SetMode(SidGame.GameMode.Decorate);                // frees the cursor, stops the clock
             Push(); cam.BeginDecorate(ctx);
             Body(false);
-            if (ui == null) ui = new SidDecorUI(this);
             ui.Show(ctx); ui.SetState("browse");
             Marks();
             SidAudio.Play("ui_open", 0.5f, true);
@@ -136,12 +148,7 @@ namespace SidneyHarbor.Game
                 ui?.Hide();
                 Body(true);
                 var cam = SidCamera.I;
-                if (cam)
-                {
-                    cam.decorHome = null; cam.mode = SidCamera.CamMode.Follow;
-                    cam.yaw = camYaw0; cam.pitch = camPitch0; cam.distance = camDist0; cam.firstPerson = fp0;
-                    cam.Snap();
-                }
+                if (cam) cam.EndDecorate(camYaw0, camPitch0, camDist0, fp0);
                 Unstick(home);
                 ctx = null; exitedFrame = Time.frameCount;
                 var g = SidGame.I;
@@ -155,7 +162,11 @@ namespace SidneyHarbor.Game
             finally { ending = false; }
         }
 
-        /// <summary>Start looking into the room you're standing in, from the corner nearest to the current view.</summary>
+        /// <summary>Start looking square-on into the room you're standing in, from the side nearest to the current view
+        /// (unless another side frames the room much closer: a long kitchen is seen across, not down its length), at a
+        /// moderate height, stood back just far enough to see all of it above the tray.  It used to look in across a
+        /// corner (45° off the walls: the room read as a tilted diamond), steeply, with a fixed rule-of-thumb distance
+        /// through a narrow lens that left the near half of the room under the tray.</summary>
         void Frame(Vector3 playerWorld, float camWorldYaw)
         {
             var L = ctx.layout;
@@ -163,14 +174,145 @@ namespace SidneyHarbor.Game
             foreach (var r in L.rooms) { x0 = Mathf.Min(x0, r.xMin); z0 = Mathf.Min(z0, r.yMin); x1 = Mathf.Max(x1, r.xMax); z1 = Mathf.Max(z1, r.yMax); }
             if (x1 <= x0) { x0 = -L.size.x / 2; x1 = L.size.x / 2; z0 = -L.size.y / 2; z1 = L.size.y / 2; }
             area = Rect.MinMaxRect(x0, z0, x1, z1);
-            var lp = ctx.ToLocal(playerWorld); var p2 = new Vector2(lp.x, lp.z);
-            var room = area;
-            foreach (var r in L.rooms) if (r.Contains(p2)) { room = r; break; }
-            pivot = new Vector3(room.center.x, 0, room.center.y);
-            viewYaw = 45 + 90 * Mathf.Round((Mathf.DeltaAngle(ctx.frame.eulerAngles.y, camWorldYaw) - 45) / 90f);
-            pitch = 56;
-            maxDist = Mathf.Clamp(Mathf.Max(area.width, area.height) * 1.15f, 7, 13.5f);
-            dist = Mathf.Clamp(Mathf.Max(room.width, room.height) * 1.2f + 2.5f, MinDist + 1, maxDist);
+            // a house shown room by room: the view stays over the room you are in
+            var shown = SidRoomView.Of(ctx);
+            if (shown) area = shown.CurrentRect;
+            var lp = ctx.ToLocal(playerWorld);
+            focusRoom = area;
+            foreach (var r in L.rooms) if (r.Contains(new Vector2(lp.x, lp.z))) { focusRoom = r; break; }
+            pitch = DefaultPitch; zoom = 1;
+            float rel = ctx.YawToLocal(camWorldYaw), best = float.MaxValue;
+            for (int k = 0; k < 4; k++) { sideFit[k] = Fit(focusRoom, k * 90, pitch, out _); best = Mathf.Min(best, sideFit[k]); }
+            float pickTurn = float.MaxValue; viewYaw = 0;
+            for (int k = 0; k < 4; k++)
+            {
+                if (sideFit[k] > best * 1.15f) continue;
+                float turn = Mathf.Abs(Mathf.DeltaAngle(rel, k * 90));
+                if (turn < pickTurn) { pickTurn = turn; viewYaw = k * 90; }
+            }
+            // keep the turn from the play camera short (LerpAngle takes the short way round anyway)
+            viewYaw = rel + Mathf.DeltaAngle(rel, viewYaw);
+            Refit(true);
+        }
+        readonly float[] sideFit = new float[4];
+
+        /// <summary>Fit the view again at the current side and pitch (the zoom is kept): recentre = look at the middle
+        /// of the room again, else only the distance changes (a resized window).</summary>
+        void Refit(bool recentre)
+        {
+            if (ctx == null) return;
+            fitDist = Fit(focusRoom, viewYaw, pitch, out var centre);
+            if (recentre) pivot = centre;
+            dist = fitDist * zoom;
+        }
+
+        /// <summary>The room the view is over now (WASD may have taken it into the next room of a whole-floor home).</summary>
+        void FocusOnPivotRoom()
+        {
+            if (ctx == null || !ctx.layout) return;
+            var p2 = new Vector2(pivot.x, pivot.z);
+            foreach (var r in ctx.layout.rooms) if (r.Contains(p2) && (SidRoomView.Of(ctx) == null || r == area)) { focusRoom = r; return; }
+        }
+
+        /// <summary>Q / E: a quarter turn to the next side of the room, square-on again (after a free right-drag too).</summary>
+        void Turn90(int dir)
+        {
+            FocusOnPivotRoom();
+            viewYaw = Mathf.Round(viewYaw / 90) * 90 + 90 * dir;
+            Refit(true);
+        }
+
+        /// <summary>The tray's turn buttons: face the next wall, as Q (-1) and E (+1) do.</summary>
+        public void TurnView(int dir)
+        {
+            if (!Active || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Decorate) return;
+            Turn90(dir); Push();
+        }
+
+        /// <summary>The wall the view faces, named from the front door (the frame's x runs right, z to the back),
+        /// or "Free view" while a right-drag has it between two walls.</summary>
+        public string Facing
+        {
+            get
+            {
+                float side = Mathf.Round(viewYaw / 90) * 90;
+                if (Mathf.Abs(Mathf.DeltaAngle(viewYaw, side)) >= SettleAngle) return "Free view";
+                switch (((int)(side / 90) % 4 + 4) % 4)
+                {
+                    case 0: return "Back wall";
+                    case 1: return "Right wall";
+                    case 2: return "Front wall";
+                    default: return "Left wall";
+                }
+            }
+        }
+
+        /// <summary>Letting go of a right-drag close to a side settles the view square-on to it.</summary>
+        void Settle()
+        {
+            float side = Mathf.Round(viewYaw / 90) * 90;
+            if (Mathf.Abs(Mathf.DeltaAngle(viewYaw, side)) < SettleAngle) viewYaw = side;
+        }
+        const float SettleAngle = 12;
+
+        /// <summary>The camera's height over the floor at the pivot (SidCamera looks at pivot + this).</summary>
+        const float PivotHeight = 0.5f;
+
+        /// <summary>How far back (along the ray through the middle of the free part of the screen) the camera must stand
+        /// at this side and pitch to see the whole room: every corner of its floor inside the free part of the screen
+        /// (above the tray, below the header, out from under the controls card), its far walls on screen up to picture
+        /// height (WallView).
+        /// The pivot slides up to PivotSlack towards or away from the camera so the room sits in the middle; centre =
+        /// that pivot (frame-local, floor level).  Also sets the screen anchor for the free part of the screen.</summary>
+        float Fit(Rect room, float yaw, float pitchDeg, out Vector3 centre)
+        {
+            var c = SidCamera.I ? SidCamera.I.cam : null;
+            float aspect = c ? c.aspect : 16f / 9f; fitAspect = aspect;
+            var view = SidDecorUI.FreeView(out var card);
+            anchor = new Vector2(view.center.x * 2 - 1, view.center.y * 2 - 1);
+            var rot = Quaternion.Euler(pitchDeg, yaw, 0);
+            var flat = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+            var ray = rot * SidCamera.AnchorRay(anchor, SidCamera.DecorFov, aspect);
+            float tv = Mathf.Tan(SidCamera.DecorFov * 0.5f * Mathf.Deg2Rad);
+            var L = ctx.layout;
+            float ceiling = Mathf.Min(L && L.ceiling > 0.5f ? L.ceiling : 2.8f, WallView);
+            var r = Rect.MinMaxRect(room.xMin - 0.1f, room.yMin - 0.1f, room.xMax + 0.1f, room.yMax + 0.1f);
+            var mid = new Vector3(room.center.x, 0, room.center.y);
+            float bestD = float.MaxValue; centre = mid;
+            for (int i = -6; i <= 6; i++)
+            {
+                var piv = mid + flat * (i * PivotSlack / 6);
+                float lo = 1.5f, hi = 26f;
+                if (FitsAt(hi, piv, rot, ray, tv, aspect, r, ceiling, view, card, flat))
+                    for (int k = 0; k < 16; k++) { float m = (lo + hi) / 2; if (FitsAt(m, piv, rot, ray, tv, aspect, r, ceiling, view, card, flat)) hi = m; else lo = m; }
+                if (hi < bestD - 0.005f) { bestD = hi; centre = piv; }
+            }
+            return bestD;
+        }
+        /// <summary>How much of the far walls the fitted view must show: up to where pictures hang.  A tall room's wall
+        /// above that may run off the top of the screen (fitting all 3.5 m of it left a small room far away).</summary>
+        const float WallView = 2.3f;
+
+        static bool FitsAt(float d, Vector3 piv, Quaternion rot, Vector3 ray, float tv, float aspect, Rect r, float wallTop, Rect view, Rect card, Vector3 flat)
+        {
+            var eye = piv + Vector3.up * PivotHeight - ray * d;
+            Vector3 fwd = rot * Vector3.forward, right = rot * Vector3.right, up = rot * Vector3.up;
+            float th = tv * aspect;
+            card = Rect.MinMaxRect(card.xMin - 0.012f, card.yMin - 0.012f, card.xMax, card.yMax);
+            // per corner: the floor (in the free view, clear of the card) and a far wall's top (on screen); the walls
+            // nearest the camera are cut away.  (Keeping tall pieces in a far corner clear of the card too pushed a big
+            // room down and away from the middle of the screen: worse than a card over the top of a corner.)
+            for (int j = 0; j < 8; j++)
+            {
+                bool top = j >= 4;
+                var p = new Vector3((j & 1) == 0 ? r.xMin : r.xMax, top ? wallTop : 0, (j & 2) == 0 ? r.yMin : r.yMax);
+                if (top && Vector3.Dot(p - piv, flat) < 0.05f) continue;
+                var v = p - eye;
+                float z = Vector3.Dot(v, fwd); if (z < 0.3f) return false;
+                var s = new Vector2(0.5f + 0.5f * Vector3.Dot(v, right) / (z * th), 0.5f + 0.5f * Vector3.Dot(v, up) / (z * tv));
+                if (top ? s.x < 0.01f || s.x > 0.99f || s.y < view.yMin || s.y > 0.985f : !view.Contains(s) || card.Contains(s)) return false;
+            }
+            return true;
         }
 
         /// <summary>Hide (or show again) the player's own body: renderers only, nothing about the model changes.</summary>
@@ -220,25 +362,39 @@ namespace SidneyHarbor.Game
             float x = (Key(KeyCode.D, KeyCode.RightArrow) ? 1 : 0) - (Key(KeyCode.A, KeyCode.LeftArrow) ? 1 : 0);
             float y = (Key(KeyCode.W, KeyCode.UpArrow) ? 1 : 0) - (Key(KeyCode.S, KeyCode.DownArrow) ? 1 : 0);
             if (x != 0 || y != 0) pivot += (Quaternion.Euler(0, viewYaw, 0) * new Vector3(x, 0, y)).normalized * dt * (2.2f + dist * 0.3f);
-            if (Input.GetKeyDown(KeyCode.Q)) viewYaw -= 90;
-            if (Input.GetKeyDown(KeyCode.E)) viewYaw += 90;
+            if (Input.GetKeyDown(KeyCode.Q)) Turn90(-1);
+            if (Input.GetKeyDown(KeyCode.E)) Turn90(1);
             // right-drag only ever turns the view (it used to drop the piece in hand when released)
             if (Input.GetMouseButton(1))
             {
                 viewYaw += Input.GetAxis("Mouse X") * 3.2f * sens;
-                pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 2.4f * sens * (SidSave.Settings.invertY ? -1 : 1), 40, 80);
+                pitch = Mathf.Clamp(pitch - Input.GetAxis("Mouse Y") * 2.4f * sens * (SidSave.Settings.invertY ? -1 : 1), MinPitch, MaxPitch);
             }
-            if (Input.GetKeyDown(KeyCode.Tab)) pitch = pitch < 70 ? 80 : 56;
+            if (Input.GetMouseButtonUp(1)) Settle();
+            if (Input.GetKeyDown(KeyCode.Tab)) TopView();
             // the wheel zooms only over the room with empty hands (with a piece it turns the piece; over the tray it scrolls the tray)
-            if (!overUI && !held) { float w = Input.mouseScrollDelta.y; if (Mathf.Abs(w) > 0.01f) dist = Mathf.Clamp(dist - w * 0.9f, MinDist, maxDist); }
-            pivot.x = Mathf.Clamp(pivot.x, area.xMin, area.xMax); pivot.z = Mathf.Clamp(pivot.z, area.yMin, area.yMax); pivot.y = 0;
+            if (!overUI && !held) { float w = Input.mouseScrollDelta.y; if (Mathf.Abs(w) > 0.01f) Zoom(w); }
+            // a resized window: fit the room to the new shape of the screen
+            var c = SidCamera.I ? SidCamera.I.cam : null;
+            if (c && Mathf.Abs(c.aspect - fitAspect) > 0.01f) Refit(false);
+            ClampPivot();
             Push();
+        }
+        /// <summary>Tab: straight down from above, and back (each fitted to the room).</summary>
+        void TopView() { pitch = pitch < 70 ? TopPitch : DefaultPitch; Refit(true); }
+        /// <summary>Wheel notches (+ in): about 10% closer per notch, between ZoomIn and ZoomOut of the fitted view.</summary>
+        void Zoom(float notches) { zoom = Mathf.Clamp(zoom * Mathf.Pow(0.9f, notches), ZoomIn, ZoomOut); dist = fitDist * zoom; }
+        void ClampPivot()
+        {
+            pivot.x = Mathf.Clamp(pivot.x, area.xMin - PivotSlack, area.xMax + PivotSlack);
+            pivot.z = Mathf.Clamp(pivot.z, area.yMin - PivotSlack, area.yMax + PivotSlack); pivot.y = 0;
         }
         void Push()
         {
             var cam = SidCamera.I; if (!cam || ctx == null) return;
-            cam.decorPivot = ctx.ToWorld(pivot + Vector3.up * 0.5f);
-            cam.decorYaw = ctx.YawToWorld(viewYaw); cam.decorPitch = pitch; cam.decorDist = dist;
+            cam.decorPivot = ctx.ToWorld(pivot + Vector3.up * PivotHeight);
+            cam.decorYaw = ctx.YawToWorld(viewYaw); cam.decorPitch = pitch; cam.decorDist = dist; cam.decorAnchor = anchor;
+            ui?.SetFacing(Facing);
         }
 
         // ------------------------------------------------------------ browsing
@@ -330,7 +486,7 @@ namespace SidneyHarbor.Game
             Lift(f, true); GhostVisible(f, false);
             hover = null;
             var cam = SidCamera.I ? SidCamera.I.cam : null;
-            if (cam) Aim(cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0)), false);
+            if (cam) Aim(cam.ViewportPointToRay(new Vector3((anchor.x + 1) / 2, (anchor.y + 1) / 2, 0)), false);   // the middle of the room in view
             SidAudio.Play("pickup", 0.4f);
         }
 
@@ -522,7 +678,7 @@ namespace SidneyHarbor.Game
                 return;
             }
             string who = SidDecorUI.KeeperName;
-            string note = price + " coins" + (price < it.price && who != null ? " (" + who + "'s friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
+            string note = price + " coins" + (price < it.price && who != null ? " (friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
             SidWindows.Confirm("Buy the " + name + "?", note, "Buy & place", () =>
             {
                 if (!Active || !SidSave.State.Spend(price)) return;
@@ -683,7 +839,21 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ automated tour / test hooks
         /// <summary>Tour hook: the dollhouse view from corner k (0-3).</summary>
-        public void TestView(int k) { viewYaw = 45 + 90 * k; Push(); }
+        public void TestView(int k) { if (!Active) return; viewYaw = 90 * k; Refit(true); Push(); }
+        // camera test hooks (SidDecorCameraAudit): the same paths as Q / E, Tab, the wheel and a right-drag
+        public void TestTurn(int dir) { if (Active) { Turn90(dir); Push(); } }
+        public void TestTopView() { if (Active) { TopView(); Push(); } }
+        public void TestZoom(float notches) { if (Active) { Zoom(notches); Push(); } }
+        public void TestDrag(float yawDelta, float pitchDelta) { if (!Active) return; viewYaw += yawDelta; pitch = Mathf.Clamp(pitch + pitchDelta, MinPitch, MaxPitch); Settle(); Push(); }
+        public void TestPan(Vector2 metres) { if (!Active) return; pivot += Quaternion.Euler(0, viewYaw, 0) * new Vector3(metres.x, 0, metres.y); ClampPivot(); Push(); }
+        /// <summary>The view's targets (frame-local yaw, pitch, distance, fitted distance, zoom) and the room it frames.</summary>
+        public float ViewYaw => viewYaw;
+        public float ViewPitch => pitch;
+        public float ViewDist => dist;
+        public float FitDist => fitDist;
+        public float ViewZoom => zoom;
+        public Rect FocusRoom => focusRoom;
+        public Vector2 ViewAnchor => anchor;
         public static bool TestBegin() { SidHome.Enter(); return Active; }
         public static void TestEnd() { if (Active) I.End(false); }
 

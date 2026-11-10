@@ -209,8 +209,6 @@ namespace SidneyHarbor.Game
         {
             var list = new List<Spot>(); var w = SidWorld.I;
             if (!w) return list;
-            var board = w.Poi("board", "board");
-            if (board != null) list.Add(new Spot { label = "Noticeboard · quilt commissions", glyph = "board", pos = board.V3("pos") });
             foreach (var p in w.Pois("fishing")) list.Add(new Spot { label = p.S("id").StartsWith("pier") ? "Fishing pier" : "Fishing", glyph = "fish", pos = p.V3("pos") });
             AddCounter(list, "cafe", "rosa", "Café shift", "cup");
             AddCounter(list, "flowers", "evelyn", "Bouquet workshop", "flower");

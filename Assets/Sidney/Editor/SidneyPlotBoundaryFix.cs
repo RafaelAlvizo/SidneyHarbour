@@ -187,7 +187,8 @@ namespace SidneyHarbor.EditorTools
                 var matches = town.GetComponentsInChildren<MeshFilter>(true)
                     .Where(m => m.name == name).ToArray();
                 if (matches.Length != 1 || !matches[0].sharedMesh ||
-                    !matches[0].sharedMesh.name.Contains("_boundary_corrected") ||
+                    !(matches[0].sharedMesh.name.Contains("_boundary_corrected") ||
+                      matches[0].sharedMesh.name.Contains("_access_corrected")) ||
                     matches[0].GetComponent<MeshCollider>()?.sharedMesh != matches[0].sharedMesh)
                     issues.Add(name + " approved boundary cut or collider is missing");
             }

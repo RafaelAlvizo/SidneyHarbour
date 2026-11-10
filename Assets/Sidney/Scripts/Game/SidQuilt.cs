@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
         string[,] fabric2 = new string[N, N];
         Image[,] cellA, cellB;
         string brush; RectTransform swatchRow; Text info;
-        SidQuest commission; string patternName;
+        string patternName;
         int stitchHits, stitchTotal; bool stitching;
 
         public static void Open()
@@ -36,10 +36,9 @@ namespace SidneyHarbor.Game
         void Begin()
         {
             var s = SidSave.State;
-            commission = s.Quest("commission");
-            int pi = commission != null && !commission.done ? commission.stage : s.day % 8;
-            patternName = commission != null && !commission.done ? commission.data : "A quilt of your own";
-            Frame("Quilt studio", patternName + (commission != null && !commission.done ? " · for " + SidCast.Get(commission.target)?.first : ""), SidUI.Hex("#B5747A"));
+            int pi = s.day % 8;
+            patternName = "A quilt of your own";
+            Frame("Quilt studio", patternName, SidUI.Hex("#B5747A"));
             Pattern(pi);
             // left: the quilt top
             var board = SidUI.Panel(stage, SidUI.Hex("#E8DCC8"), SidUI.RoundLg, "Board", true);
@@ -70,7 +69,7 @@ namespace SidneyHarbor.Game
                 }
             // right: instructions, fabrics, finish
             var side = SidUI.VStack(stage, 18); side.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(800, 0), new Vector2(0, 0));
-            var how = SidUI.Label(side, "Pick a fabric, then click the patches. Patches of the same shade belong together — give each shade one fabric." + (commission != null && !commission.done ? "\n\nRequested colours: " + string.Join(", ", SidQuests.PaletteFor(commission).Select2(SidCatalog.Name)) : ""), 25, SidUI.Body, SidUI.InkSoft);
+            var how = SidUI.Label(side, "Pick a fabric, then click the patches. Patches of the same shade belong together — give each shade one fabric.", 25, SidUI.Body, SidUI.InkSoft);
             ((RectTransform)how.transform).Size(0, 190);
             var sl = SidUI.Label(side, "Your fabrics", 20, SidUI.Heavy, SidUI.Sage); ((RectTransform)sl.transform).Size(0, 30);
             swatchRow = SidUI.Grid(side, new Vector2(150, 150), new Vector2(14, 14), 5); swatchRow.Size(0, 330);
@@ -162,12 +161,7 @@ namespace SidneyHarbor.Game
             float consistency = good / (float)total;
             bool distinct = maj[0] != maj[1] && maj[1] != maj[2] && maj[0] != maj[2];
             float palette = 0.5f;
-            if (commission != null && !commission.done)
-            {
-                var want = SidQuests.PaletteFor(commission);
-                palette = maj.Count(m => m != null && System.Array.IndexOf(want, m) >= 0) / 3f;
-            }
-            notes = (empty > 0 ? empty + " patches left empty. " : "") + (distinct ? "Lovely contrast between the shades. " : "Try a different fabric for each shade. ") + (palette > 0.6f ? "The colours are just what was asked for." : palette > 0.3f ? "The colours are close to the request." : "");
+            notes = (empty > 0 ? empty + " patches left empty. " : "") + (distinct ? "Lovely contrast between the shades. " : "Try a different fabric for each shade. ");
             return consistency * 0.55f + (distinct ? 0.15f : 0) + palette * 0.3f;
         }
 
@@ -222,9 +216,8 @@ namespace SidneyHarbor.Game
             foreach (var f in used) s.Add(f, -1);
             s.Add("quilt", 1); s.quiltsMade++;
             s.SetFlag("sewed_quilt");
-            if (commission != null && !commission.done) commission.reward += stars * 20;
             Results(stars == 3 ? "A treasure!" : stars == 2 ? "Beautifully made" : "Made with love", stars,
-                notes + "\nStitches: " + stitchHits + "/" + stitchTotal + (commission != null && !commission.done ? "\n\nTake it to " + SidCast.Get(commission.target)?.first + " (+" + stars * 20 + " bonus coins)." : "\n\nYou can gift it, or keep it for a rainy day."));
+                notes + "\nStitches: " + stitchHits + "/" + stitchTotal + "\n\nKeep it for a rainy day.");
         }
     }
 }

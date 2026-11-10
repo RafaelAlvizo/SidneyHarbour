@@ -201,16 +201,6 @@ namespace SidneyHarbor.Game
         public static void Mailbox()
         {
             var s = SidSave.State;
-            if (!s.Flag("read_letter"))
-            {
-                Letter("A letter for you", "Dear " + SidSave.Settings.playerName + ",\n\nWelcome to Sidney-by-the-Sea, and welcome home! A new house is a fresh start, and I'm so glad you chose our little town for yours.\n\nCome and find me by the bandshell in Beacon Park when you've unpacked — it's at the bottom of Beacon Avenue, past the roundabout. I'll introduce you to everyone.\n\nThe kettle's always on,\nNora Whitfield\n\nP.S. The Noticeboard by the wharf is where we post odd jobs. I hear you're handy with a needle...", "Nora", () => { s.SetFlag("read_letter"); SidHUD.I.Toast("New goal: find Nora in Beacon Park", SidUI.Coral); });
-                return;
-            }
-            if (s.Friend("bea").Hearts >= 8 && !s.Flag("bea_letter"))
-            {
-                Letter("A letter from Bea", "My dear " + SidSave.Settings.playerName + ",\n\nI've delivered ten thousand letters in my life and never thought I'd write one again. But here we are.\n\nThank you for walking my rounds when my hip was bad, and for sitting with me at the plaza. You've a kind heart. Sidney is lucky to have you.\n\nWith love,\nBeatrice", "Bea", () => { s.SetFlag("bea_letter"); s.Friend("bea").points += 50; });
-                return;
-            }
             SidHUD.I.Toast(s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.", SidUI.Sea);
         }
 
@@ -235,53 +225,16 @@ namespace SidneyHarbor.Game
             SidAudio.Play("paper", 0.7f, true);
         }
 
-        // ------------------------------------------------------------ noticeboard
-        public static void Noticeboard()
-        {
-            var s = SidSave.State;
-            var body = Open("Harbour Noticeboard", 1360, 780, "Commissions, errands and news from around Sidney");
-            var row = SidUI.HStack(body, 26, 0, TextAnchor.UpperLeft, true); row.Fill();
-            var active = s.Quest("commission");
-            if (active != null)
-            {
-                Note(row, "Your commission", active.data + "\nfor " + SidCast.Get(active.target)?.name + "\n\nReward: " + active.reward + " coins\n\n" + (s.Count("quilt") > 0 ? "Quilt ready — go deliver it!" : "Sew it at your sewing table."), SidUI.Hex("#FFF4C9"), null, null, -2);
-            }
-            else
-            {
-                foreach (var q in SidQuests.BoardOffers())
-                {
-                    var who = SidCast.Get(q.target);
-                    var pal = SidQuests.PaletteFor(q);
-                    Note(row, "Quilt wanted", "\"" + q.data + "\"\n\nFor " + who.name + "\n" + who.role + "\n\nColours: " + string.Join(", ", pal.Select(p => SidCatalog.Name(p).Split(' ')[0])) + "\n\nReward: " + q.reward + " coins",
-                        new[] { SidUI.Hex("#FFF4C9"), SidUI.Hex("#E3F0EC"), SidUI.Hex("#F9E2DA") }[q.stage % 3], "Take it", () => { SidQuests.Accept(q); CloseTop(); }, (q.stage % 3) - 1);
-                }
-            }
-            Note(row, "Sidney News", "Sidney Days is coming at the end of the season! Pie contest, quilt show and music at the bandshell.\n\nLost: five silver thimbles. Ask Maggie at Needle & Thread.\n\nThe Saturday market runs 9 till 1 on Beacon.", SidUI.Hex("#F3F0E8"), null, null, 2);
-        }
-        static void Note(Transform parent, string title, string text, Color c, string button, Action act, float tilt)
-        {
-            var card = SidUI.Panel(parent, c, SidUI.Round, "Note", true);
-            var r = (RectTransform)card.transform; r.Size(290, 560); r.localRotation = Quaternion.Euler(0, 0, tilt);
-            var pin = SidUI.Icon(r, SidUI.Circle, SidUI.Coral, 26); ((RectTransform)pin.transform).At(new Vector2(0.5f, 1), new Vector2(0, -10), new Vector2(26, 26));
-            var t = SidUI.Label(r, title, 32, SidUI.Title, SidUI.Ink, TextAnchor.UpperCenter); ((RectTransform)t.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(20, -100), new Vector2(-20, -46));
-            var b = SidUI.Label(r, text, 25, SidUI.Hand, SidUI.Hex("#3A3F55"), TextAnchor.UpperLeft); ((RectTransform)b.transform).Place(Vector2.zero, Vector2.one, new Vector2(28, 90), new Vector2(-24, -110));
-            if (button != null)
-            {
-                var btn = SidUI.Button(r, button, act, SidUI.Style.Primary, 24, 200, 58);
-                ((RectTransform)btn.transform).At(new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(200, 58));
-            }
-        }
-
         // ------------------------------------------------------------ shops
         public static void Shop(string fn, SidNPC keeper)
         {
             var s = SidSave.State;
             string title = fn == "supplies" ? "Needle & Thread" : fn == "cafe" ? SidCoffeeShop.VenueName : fn == "flowers" ? "Seaside Florist" : fn == "furniture" ? "Woods & Co." : fn == "market" ? "Fresh Market" : fn == "books" ? "Sidney Booktown" : fn == "wardrobe" ? "Coastal Threads" : fn == "fishmarket" ? "Fish Market" : fn == "restaurant" ? SidRestaurant.VenueName : "Shop";
-            if (fn == "wardrobe") { Wardrobe(title + (keeper ? " · " + keeper.person.first + " helps you find something lovely" : "")); return; }
+            if (fn == "wardrobe") { Wardrobe(title); return; }
             var items = SidCatalog.Shop(fn).Where(i => i != null).ToList();
             if (fn == "fishmarket") { SellFish(); return; }
             int discount = keeper && s.Friend(keeper.person.id).Hearts >= 4 ? 10 : 0;
-            var body = Open(title, 1500, 860, (keeper ? keeper.person.first + " · " : "") + "You have " + s.coins + " coins" + (discount > 0 ? " · friend discount 10%" : ""));
+            var body = Open(title, 1500, 860, "You have " + s.coins + " coins" + (discount > 0 ? " · friend discount 10%" : ""));
             var cols = SidUI.HStack(body, 30, 0, TextAnchor.UpperLeft, true); cols.Fill();
             var view = SidUI.Scroll(cols, out var content); view.Flex(1, 1);
             var grid = content.gameObject.AddComponent<GridLayoutGroup>(); grid.cellSize = new Vector2(232, 300); grid.spacing = new Vector2(18, 18); grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = 4;
@@ -301,7 +254,7 @@ namespace SidneyHarbor.Game
                 if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);
                 else SidHUD.I.Toast("Bought " + sel.name, SidUI.Sage, 2.5f);
                 if (keeper) s.Friend(keeper.person.id).points += 2;
-                var sub = stack.Peek().GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Subtitle"); if (sub) sub.text = (keeper ? keeper.person.first + " · " : "") + "You have " + s.coins + " coins";
+                var sub = stack.Peek().GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Subtitle"); if (sub) sub.text = "You have " + s.coins + " coins";
             }, SidUI.Style.Primary, 26, 240, 64);
             ((RectTransform)buy.transform).At(new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(240, 64));
             buy.interactable = false;

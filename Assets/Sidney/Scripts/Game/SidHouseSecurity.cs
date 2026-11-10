@@ -367,6 +367,7 @@ namespace SidneyHarbor.Game
             if (!color(after.wallTint) || !color(after.floorTint)) return "Choose a valid paint colour.";
             string error = null;
             bool active = ctx.room && ctx.room.gameObject.activeSelf;
+            SidRoomView.Suspended++;         // the decorator's room, not the one the host happens to stand in
             try
             {
                 // A visitor may decorate while the host is outdoors. Physics rules still need the room's colliders.
@@ -397,6 +398,7 @@ namespace SidneyHarbor.Game
             }
             finally
             {
+                SidRoomView.Suspended--;
                 try { SidHome.SyncShared(ctx, before); }
                 finally { if (ctx.room && !active) ctx.room.gameObject.SetActive(false); }
             }

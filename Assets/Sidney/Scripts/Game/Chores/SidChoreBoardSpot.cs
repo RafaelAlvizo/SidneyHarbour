@@ -175,6 +175,8 @@ namespace SidneyHarbor.Game
             var inwardW = ctx.frame.TransformDirection(new Vector3(s.inward.x, 0, s.inward.y)).normalized;
             go.transform.SetPositionAndRotation(ctx.ToWorld(new Vector3(s.point.x, CentreY, s.point.y)) + inwardW * 0.005f, Quaternion.LookRotation(-inwardW, Vector3.up));
             p.go = go;
+            // in a house shown room by room it is drawn only with its room (a point just in front of it decides which)
+            go.AddComponent<SidRoomFixture>().probe = new Vector3(0, 0, -0.3f);
 
             var baseMat = Resources.Load<Material>("HouseChores/M_ChoreBoard");
             var shader = Shader.Find("Standard");

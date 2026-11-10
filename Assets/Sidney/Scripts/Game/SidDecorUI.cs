@@ -22,7 +22,9 @@ namespace SidneyHarbor.Game
 
         readonly SidDecor decor;
         RectTransform root, content, controls, actionBar, reason, hoverTag;
-        Text homeLabel, cozyStars, cozyNote, reasonText, hoverText, emptyNote, controlsTitle;
+        Text homeLabel, cozyStars, cozyNote, reasonText, hoverText, emptyNote, controlsTitle, facingText;
+        /// <summary>Room at the tray's top right for the view buttons and the wall you're facing (reference pixels).</summary>
+        const float ViewWidth = 420;
         Image cozyFill;
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
@@ -37,13 +39,31 @@ namespace SidneyHarbor.Game
         public bool Visible => root && root.gameObject.activeSelf;
         public string Group => group;
 
+        // ------------------------------------------------------------ the part of the screen left for the room
+        /// <summary>Top of the tray and bottom of the header, in 1920x1080 reference pixels from their screen edge.</summary>
+        const float TrayTop = 300, HeaderBottom = 156;
+        /// <summary>The controls card in the top right corner (reference pixels from the top right; its height in the
+        /// browsing state, the one decorating starts in).</summary>
+        static readonly Vector2 CardSize = new Vector2(460, 420);
+        /// <summary>The part of the screen the decorate camera frames the room in (viewport fractions): above the tray,
+        /// below the header.  card = the controls card's corner, where the floor shouldn't go either.</summary>
+        public static Rect FreeView(out Rect card)
+        {
+            float sf = SidUI.Root ? SidUI.Root.scaleFactor : Screen.height / 1080f;
+            float h = Mathf.Max(1, Screen.height), w = Mathf.Max(1, Screen.width);
+            float lo = (TrayTop + 18) * sf / h, hi = 1 - (HeaderBottom + 6) * sf / h;
+            if (!(hi - lo > 0.3f) || lo < 0.05f) { lo = 0.3f; hi = 0.85f; }     // an odd window: the 16:9 layout's numbers
+            card = Rect.MinMaxRect(1 - CardSize.x * sf / w, 1 - CardSize.y * sf / h, 1, 1);
+            return Rect.MinMaxRect(0.03f, lo, 0.97f, hi);
+        }
+
         // ------------------------------------------------------------ building (once)
         void Build()
         {
             root = SidUI.New("Decorate UI", SidUI.RootRT); root.Fill();
             // header: where the clock sits in play (the HUD hides the clock, the minimap and the goal while decorating)
             var head = SidUI.Panel(root, Card, SidUI.RoundLg, "Header", true);
-            var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, 128));
+            var hr = ((RectTransform)head.transform).At(new Vector2(0, 1), new Vector2(32, -28), new Vector2(540, HeaderBottom - 28));
             var kicker = SidUI.Label(hr, "Decorating", 17, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
             kicker.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -42), new Vector2(-20, -14));
             homeLabel = SidUI.Label(hr, "", 32, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
@@ -84,9 +104,9 @@ namespace SidneyHarbor.Game
 
             // the tray
             var tray = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.97f), SidUI.RoundLg, "Tray", true);
-            var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, 300));
+            var tr = ((RectTransform)tray.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(40, 22), new Vector2(-40, TrayTop));
             var tabRow = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleLeft);
-            tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22, -12));
+            tabRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(22, -68), new Vector2(-22 - ViewWidth, -12));
             for (int i = 0; i < Groups.Length; i++)
             {
                 string g = Groups[i];
@@ -96,6 +116,15 @@ namespace SidneyHarbor.Game
                 ((RectTransform)t.dot.transform).At(new Vector2(1, 1), new Vector2(-9, -7), new Vector2(12, 12));
                 tabs.Add(t);
             }
+
+            // which wall you're facing, and buttons to face the next one (the same as Q / E), at the tray's top right
+            var turn = SidUI.HStack(tr, 8, 0, TextAnchor.MiddleRight);
+            turn.At(new Vector2(1, 1), new Vector2(-22, -15), new Vector2(ViewWidth - 8, 50));
+            SidUI.Button(turn, "Q  ·  Turn", () => decor.TurnView(-1), SidUI.Style.Secondary, 18, 128, 50);
+            facingText = SidUI.Label(turn, "", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.MiddleCenter);
+            facingText.rectTransform.Size(132, 50);
+            facingText.resizeTextForBestFit = true; facingText.resizeTextMinSize = 13; facingText.resizeTextMaxSize = 18;
+            SidUI.Button(turn, "Turn  ·  E", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
             var view = SidUI.Scroll(tr, out content, false);
             view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
@@ -181,6 +210,9 @@ namespace SidneyHarbor.Game
             actionBar.gameObject.SetActive(false); reason.gameObject.SetActive(false); hoverTag.gameObject.SetActive(false);
         }
         public void Hide() { if (root) root.gameObject.SetActive(false); home = null; }
+        /// <summary>The wall the view faces ("Back wall"...), shown between the turn buttons.</summary>
+        public void SetFacing(string text) { if (facingText && facingText.text != text) facingText.text = text; }
+        public string Facing => facingText ? facingText.text : "";
 
         public void SetGroup(string g)
         {
@@ -201,7 +233,7 @@ namespace SidneyHarbor.Game
         }
         /// <summary>What a piece costs here: the same friend price Woods &amp; Co. gives you.</summary>
         public static int Price(SidItem it) => Mathf.RoundToInt(it.price * (100 - Discount()) / 100f);
-        public static string KeeperName => SidCast.ForShop("furniture")?.first;
+        public static string KeeperName => SidCast.ForShop("furniture")?.id;
 
         /// <summary>Counts, prices, what's visible on this tab, the paint marks and the cozy stars.</summary>
         public void Refresh()
@@ -286,19 +318,19 @@ namespace SidneyHarbor.Game
                     if (st == "surface") R("R · Wheel", "Turn it");
                     R("Delete", "Put it away in your bag");
                     R("Esc", "Cancel (it goes back)");
-                    R("Right-drag", "Turn the view");
+                    R("Q · E", "Face another wall");
                     break;
                 case "hover":
                     controlsTitle.text = "Moving things";
                     R("Click", "Pick it up to move or turn it");
                     R("Delete", "Put it away in your bag");
-                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("Q · E", "Face another wall");
                     R("H · Esc", "Done decorating");
                     break;
                 default:
                     controlsTitle.text = "Decorating";
                     R("Click", "Pick a piece up, or choose one below");
-                    R("Right-drag", "Turn the view  ·  Q / E 90°");
+                    R("Q · E", "Face another wall");
                     R("W A S D", "Look around the house");
                     R("Wheel", "Zoom  ·  Tab: from above");
                     R("H · Esc", "Done decorating");

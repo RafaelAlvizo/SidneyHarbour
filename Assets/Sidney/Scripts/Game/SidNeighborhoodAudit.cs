@@ -142,7 +142,7 @@ namespace SidneyHarbor.Game
                 Check(Housing.neighborhoodBackdropHomes.All(go => !go || go.activeSelf), "constrained residential properties return only after confirmation");
                 Check(SidSave.State.neighbors.Select(n => n.plotId).Distinct().Count() == Housing.ResidentCount, "resident lot assignments are unique");
                 Check(!Housing.TestClaim(choices[(adventure + 1) % choices.Count], ""), "a confirmed home cannot silently move to another lot");
-                Check(Housing.HouseMailbox && SidQuests.Where("mailbox") == (Vector3?)Housing.HouseMailbox.position, "welcome letter remains accessible at the selected home's mailbox");
+                Check(Housing.HouseMailbox, "the selected home keeps its mailbox");
                 if (authoredMailbox) CheckReusedMailbox(authoredMailbox, mailboxVisualsBefore, "confirmation");
                 Check(Housing.Mine != null && Housing.Mine.root.GetComponent<UnityEngine.AI.NavMeshObstacle>(), "player house carves its footprint for NPC navigation");
                 yield return Until(() => GateBlockers(plot).Count == 0, 4); // let a passing pedestrian or car clear the approach
@@ -186,9 +186,8 @@ namespace SidneyHarbor.Game
             Check(authoredPost && authoredPost.gameObject.activeInHierarchy && MailboxVisualsNear(authoredPost.position) == visualCountBefore
                 && home != null && !home.root.transform.Find("Your mailbox"), stage + " reuses the authored mailbox without adding a second visual");
             Check(authoredPost && home != null && home.mailbox && home.mailbox.transform.parent == home.root.transform
-                && Vector3.Distance(home.mailbox.transform.position, authoredPost.position + Vector3.up) < .02f
-                && SidQuests.Where("mailbox") == (Vector3?)home.mailbox.transform.position,
-                stage + " keeps the welcome-letter prompt at the retained mailbox with runtime-owned cleanup");
+                && Vector3.Distance(home.mailbox.transform.position, authoredPost.position + Vector3.up) < .02f,
+                stage + " keeps the retained mailbox with runtime-owned cleanup");
         }
         static int MailboxVisualsNear(Vector3 position)
         {

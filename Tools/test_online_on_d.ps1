@@ -20,6 +20,8 @@ param(
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
+    [string]$MailboxPlots = '',
+    [string]$ElevationPlots = '',
     # through Unity Relay with a session code (needs the Unity Cloud project link) instead of LAN over 127.0.0.1
     [switch]$Relay,
     # LAN, but the host listens on every network card and the visitors find its town the way the lobby does
@@ -46,6 +48,8 @@ function Start-Copy([string]$role, [string[]]$extra) {
         '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
+    if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
+    if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p

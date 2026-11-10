@@ -52,16 +52,52 @@ namespace SidneyHarbor.Game
             }
         }
 
-        Vector3 EyePosition()
+        // ---------------------------------------------------------------- first-person eye height
+        // The bodies are chibi: a 1.3-1.55 m figure whose head is about 40% of its height.  The Head bone sits at the
+        // base of that big skull (about 60% of the height), so an eye placed on the bone looked out from the chin, about
+        // 0.9 m up.  The eye now stands where a person of the body's height sees from; the head bone only adds a damped
+        // share of its swing around its standing height (the walk / run bob, emotes).  Seated, the eye settles to a fixed
+        // share of the standing eye: a chibi's legs are shorter than a bench is high, so its head barely drops (or even
+        // rises) when it sits, and the seat fitting moves the hips after the animator.
+        /// <summary>Standing eye height as a share of the body's standing height (a person's eyes are at about 93%).</summary>
+        public const float EyeShare = 0.93f;
+        /// <summary>Seated eye height as a share of the standing eye: on a chair or bench, and on the ground.</summary>
+        public const float SeatShare = 0.8f, GroundShare = 0.72f;
+        /// <summary>Share of the head's walk / run bob the eye keeps on its feet.</summary>
+        const float BobShare = 0.5f;
+        SidCharacter eyeBody; float eyeStand = 1.32f, headRest = -1, seatK;
+
+        /// <summary>Standing eye height above the feet for a worn body: from its measured standing height (the wardrobe
+        /// catalog, idle pose), or Alex's when the body is unknown.</summary>
+        public static float StandingEye(SidCharacter b)
+        {
+            var e = b ? SidCharacterCatalog.Find(b.castId) : null;
+            float height = e != null && e.height > 0.8f ? e.height : 1.42f;
+            return Mathf.Clamp(height * EyeShare, 1.1f, 1.55f);
+        }
+
+        internal Vector3 EyePosition()
         {
             var car = SidVehicle.Inside;
             if (car) return car.Eye(SidVehicle.Driving ? 0 : car.RideSeat);     // the driver's (or our passenger) seat
-            var pl = SidPlayer.I; var b = pl.body;
+            var pl = SidPlayer.I; var b = pl.body; var root = pl.transform.position;
             var flat = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
             var head = b && b.animator && b.animator.isHuman ? b.animator.GetBoneTransform(HumanBodyBones.Head) : null;
-            var eye = head ? head.position + Vector3.up * 0.07f + flat * 0.14f : pl.transform.position + Vector3.up * 1.3f + flat * 0.14f;
+            bool seated = pl.IsSeated;
+            if (b != eyeBody) { eyeBody = b; eyeStand = StandingEye(b); headRest = -1; }
+            seatK = snapped ? Mathf.MoveTowards(seatK, seated ? 1 : 0, Time.deltaTime * 2.5f) : seated ? 1 : 0;
+            float seatEye = eyeStand * (pl.GroundSitting ? GroundShare : SeatShare);
+            if (!head) return root + Vector3.up * Mathf.Lerp(eyeStand, seatEye, seatK) + flat * 0.14f;
+            // swimming the body lies forward in the water: look out from just above the face (SidCamera keeps it over the waves)
+            if (pl.Swimming) return head.position + Vector3.up * 0.25f + flat * 0.14f;
+            // where the head bone rests while standing: learnt on the feet and averaged over the gait
+            float headY = head.position.y - root.y;
+            if (headRest < 0) headRest = headY;
+            else if (!seated && !pl.Airborne) headRest = Mathf.Lerp(headRest, headY, 1 - Mathf.Exp(-Time.deltaTime / 1.2f));
             // Reduce motion: no head bob from the walk cycle
-            return SidSave.Settings.reduceMotion && !pl.IsSeated && !pl.Swimming ? new Vector3(eye.x, pl.transform.position.y + 1.3f, eye.z) : eye;
+            float bob = SidSave.Settings.reduceMotion || seated ? 0 : (headY - headRest) * BobShare;
+            float y = Mathf.Lerp(eyeStand + bob, seatEye, seatK);
+            return new Vector3(head.position.x, root.y + y, head.position.z) + flat * 0.14f;
         }
 
         // camera spot for the conversation shot: back toward the player and out to one side
@@ -103,6 +139,7 @@ namespace SidneyHarbor.Game
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Shot)
             {
+                HideBody(null);         // a scripted shot always shows the player, even straight out of first person
                 ApplyCutaway(false);
                 transform.position = Vector3.Lerp(transform.position, shotPos, 1 - Mathf.Exp(-2.5f * Time.unscaledDeltaTime));
                 var q = Quaternion.LookRotation(shotLook - transform.position);
@@ -135,7 +172,7 @@ namespace SidneyHarbor.Game
                 transform.position = eyeSmooth;
                 transform.rotation = Quaternion.Euler(pitch, yaw, 0);
                 cam.nearClipPlane = 0.1f;       // the eye never comes closer to a wall than the body radius
-                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 70, Time.deltaTime * 4);
+                cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, FirstPersonFov, Time.deltaTime * 4);
                 snapped = true; cutawayBlend = 0;
                 ApplyCutaway(false);
                 return;
@@ -152,6 +189,16 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
             Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Inside ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
+            // a house shown room by room (SidRoomView): frame the room you are in so it fills the screen
+            if (inside && cutawayBlend > 0.01f && mode == CamMode.Follow)
+            {
+                var room = SidRoomView.At(target.position);
+                if (room && room.Frame(target.position, yaw, pitch, cam.fieldOfView, cam.aspect, out var roomPivot, out var roomDist))
+                {
+                    dist = Mathf.Lerp(dist, roomDist, cutawayBlend);
+                    targetPivot = Vector3.Lerp(targetPivot, roomPivot, cutawayBlend);
+                }
+            }
             if (mode == CamMode.Dialogue && talkPartner)
             {
                 // three-quarter two-shot: camera off to one side of the pair, nearer the player, so the
@@ -185,7 +232,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.Swimming && SidWorld.I && transform.position.y < SidWorld.I.seaY + 0.35f)
                 transform.position = new Vector3(transform.position.x, SidWorld.I.seaY + 0.35f, transform.position.z);
             transform.rotation = rot;
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : 52, Time.deltaTime * 3);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : FollowFov, Time.deltaTime * 3);
             snapped = true;
             ApplyCutaway(cutawayBlend > 0.5f);
         }
@@ -203,28 +250,55 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- decorate (Update 2.0; SidDecor sets the targets)
         public SidHomeContext decorHome;
-        public Vector3 decorPivot; public float decorYaw, decorPitch = 55, decorDist = 9;
-        Vector3 decorPivotNow; float dYaw, dPitch, dDist; bool decorSnapped;
+        public Vector3 decorPivot; public float decorYaw, decorPitch = 50, decorDist = 9;
+        /// <summary>Where on screen the pivot sits (-1..1 each way): the middle of the part of the screen the
+        /// decorating tray and header leave free, not the middle of the screen (the tray covers its bottom third).</summary>
+        public Vector2 decorAnchor;
+        Vector3 decorPivotNow; float dYaw, dPitch, dDist; Vector2 dAnchor; bool decorSnapped;
+        /// <summary>The decorate camera's lens: a moderate field of view keeps walls upright-looking at the screen
+        /// edges (a wide lens looking down splays them) without the telephoto squeeze of a narrow one.</summary>
+        public const float DecorFov = 45;
+        /// <summary>Resting fields of view of the play camera (third and first person).</summary>
+        public const float FollowFov = 52, FirstPersonFov = 70;
         /// <summary>Where the decorate camera is looking right now (after damping).</summary>
         public Vector3 DecorFocus => decorPivotNow;
         /// <summary>Switch to the decorate camera; it glides there from the current view.</summary>
         public void BeginDecorate(SidHomeContext home) { decorHome = home; mode = CamMode.Decorate; decorSnapped = false; }
+        /// <summary>Back to the play camera exactly as it was before decorating: the same orbit, the same view (first
+        /// or third person) and its resting lens straight away, so leaving never zooms or drifts.</summary>
+        public void EndDecorate(float yaw0, float pitch0, float distance0, bool firstPerson0)
+        {
+            decorHome = null; mode = CamMode.Follow;
+            yaw = yaw0; pitch = pitch0; distance = distance0; firstPerson = firstPerson0;
+            if (cam) cam.fieldOfView = firstPerson0 ? FirstPersonFov : FollowFov;
+            Snap();
+        }
+        /// <summary>The direction (camera space, unit length) from the eye through a point of the screen (-1..1 each way).</summary>
+        public static Vector3 AnchorRay(Vector2 anchor, float vfov, float aspect)
+        {
+            float tv = Mathf.Tan(vfov * 0.5f * Mathf.Deg2Rad);
+            return new Vector3(anchor.x * tv * aspect, anchor.y * tv, 1).normalized;
+        }
         void Decorate()
         {
-            float k = 1 - Mathf.Exp(-12f * Time.unscaledDeltaTime);       // ~12/s: responsive, never floaty
+            // ~12/s: responsive, never floaty; a hitch (the frame decorating opens on builds its screen) eases like a
+            // 1/20 s frame, so the view never leaps most of the way at once
+            float k = 1 - Mathf.Exp(-12f * Mathf.Min(Time.unscaledDeltaTime, 1 / 20f));
             if (!decorSnapped)
             {
                 // continue from the current view so entering decorate glides instead of cutting
                 var f = transform.forward;
                 dPitch = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(-f.y, -1, 1)) * Mathf.Rad2Deg, 5, 85); dYaw = transform.eulerAngles.y;
                 dDist = Mathf.Clamp(Vector3.Distance(transform.position, decorPivot), 2, 20); decorPivotNow = transform.position + f * dDist;
+                dAnchor = Vector2.zero;
                 decorSnapped = true;
             }
             decorPivotNow = Vector3.Lerp(decorPivotNow, decorPivot, k);
             dYaw = Mathf.LerpAngle(dYaw, decorYaw, k); dPitch = Mathf.Lerp(dPitch, decorPitch, k); dDist = Mathf.Lerp(dDist, decorDist, k);
-            var rot = Quaternion.Euler(dPitch, dYaw, 0);
-            transform.SetPositionAndRotation(decorPivotNow - rot * Vector3.forward * dDist, rot);
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, 42, k);
+            dAnchor = Vector2.Lerp(dAnchor, decorAnchor, k);
+            var rot = Quaternion.Euler(dPitch, dYaw, 0);        // never any roll: the horizon stays level
+            transform.SetPositionAndRotation(decorPivotNow - rot * AnchorRay(dAnchor, DecorFov, cam.aspect) * dDist, rot);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, DecorFov, k);
             if (defaultNear > 0) cam.nearClipPlane = defaultNear;
             HideBody(null);
             ApplyCutaway(true);

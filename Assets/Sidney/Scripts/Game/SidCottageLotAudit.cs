@@ -144,7 +144,7 @@ namespace SidneyHarbor.Game
             Check(SidHome.PieceCount > 0 && SidHome.Pieces.All(f => f && f.home == home.ctx), "every piece of furniture is in the new house (" + SidHome.PieceCount + ")");
             var post = Housing.AuthoredMailbox(lot);
             Check(post && home.mailbox && Vector3.Distance(home.mailbox.transform.position, post.position + Vector3.up) < .02f, "the lot's mailbox post is the house's mailbox");
-            Check(SidQuests.Where("mailbox") == (Vector3?)home.mailbox.transform.position && SidQuests.Current().title == "Settling in", "the welcome letter waits in your own mailbox");
+            Check(home.mailbox, "your own mailbox is in place");
             Check(Housing.HouseStore && SidMapMarkers.HomeDoor() == (Vector3?)Housing.HouseStore.DoorPosition, "the map points to the chosen house's front door");
             var spawn = SidGame.HomeSpawn != null ? SidGame.HomeSpawn() : null;
             Check(spawn.HasValue && Vector3.Distance(spawn.Value.pos, home.outside.position) < .05f, "home is the new house's front path");

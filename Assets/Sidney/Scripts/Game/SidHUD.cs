@@ -88,7 +88,7 @@ namespace SidneyHarbor.Game
             var goal = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.9f), SidUI.RoundLg, "Goal", true);
             var gr = ((RectTransform)goal.transform).At(new Vector2(1, 1), new Vector2(-32, -330), new Vector2(380, 120));
             goalCard = gr;
-            goalTitle = SidUI.Label(gr, "Settling in", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
+            goalTitle = SidUI.Label(gr, "", 18, SidUI.Heavy, SidUI.Sage, TextAnchor.UpperLeft);
             ((RectTransform)goalTitle.transform).Place(Vector2.zero, Vector2.one, new Vector2(24, 0), new Vector2(-20, -16));
             goalText = SidUI.Label(gr, "", 23, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             ((RectTransform)goalText.transform).Place(Vector2.zero, Vector2.one, new Vector2(24, 12), new Vector2(-20, -44));
@@ -364,9 +364,9 @@ namespace SidneyHarbor.Game
         {
             decorating = SidDecor.Active;
             clockCard.gameObject.SetActive(shown && !decorating);
-            goalCard.gameObject.SetActive(shown && !decorating);
+            goalCard.gameObject.SetActive(shown && !decorating && hasGoal);
         }
-        bool decorating;
+        bool decorating, hasGoal;
 
         void LateUpdate()
         {
@@ -376,7 +376,8 @@ namespace SidneyHarbor.Game
             coins.text = s.coins.ToString("N0");
             float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : (hh >= 20.5f || hh < 6) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
-            if (lastGoalTitle != q.title || lastGoalText != q.text)
+            if (hasGoal != q.Has) { hasGoal = q.Has; DecorPanels(); }
+            if (q.Has && (lastGoalTitle != q.title || lastGoalText != q.text))
             {
                 lastGoalTitle = q.title; lastGoalText = q.text;
                 goalTitle.text = q.title; goalText.text = q.text;

@@ -90,11 +90,11 @@ namespace SidneyHarbor.Game
                     break;
                 case "pastry":
                     SidAudio.Play("chime_soft", 0.4f);
-                    SidHUD.I?.Toast("Croissants, doughnuts, cupcakes, muffins and a strawberry cream cake, all baked this morning. Rosa sells scones and sourdough at the counter.", SidUI.Gold, 4);
+                    SidHUD.I?.Toast("Croissants, doughnuts, cupcakes, muffins and a strawberry cream cake, all baked this morning. Scones and sourdough are sold at the counter.", SidUI.Gold, 4);
                     break;
                 case "menu":
                     SidAudio.Play("paper", 0.4f);
-                    SidHUD.I?.Toast("Coffee and London fog, blueberry scones and sourdough, at the counter. Ask Rosa about today's bakes.", SidUI.Gold, 4);
+                    SidHUD.I?.Toast("Coffee and London fog, blueberry scones and sourdough, at the counter. Ask at the counter about today's bakes.", SidUI.Gold, 4);
                     break;
             }
         }

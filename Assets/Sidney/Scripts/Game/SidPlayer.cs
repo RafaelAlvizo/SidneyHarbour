@@ -12,6 +12,8 @@ namespace SidneyHarbor.Game
         public SidCharacter body;
         public SidCharacter[] heroes;           // bodies built into the Player root (Update 2.0: Alex); other looks are spawned from the catalog
         public float walkSpeed = 2.3f, jogSpeed = 5.2f, turnSpeed = 900f;
+        /// <summary>Audits only: stands in for the movement keys (x strafe, z forward) and Shift while non-zero.</summary>
+        public static Vector3 TestInput; public static bool TestRun;
         public bool Indoors { get; private set; }
         /// <summary>Inside one of the closed rooms reached through a door (shops, lobbies): no weather, no swimming.</summary>
         public bool InInterior;
@@ -23,6 +25,8 @@ namespace SidneyHarbor.Game
         Transform groundSeatPoint;
         /// <summary>Out of our depth in the sea: floating at the surface and swimming.</summary>
         public bool Swimming { get; private set; }
+        /// <summary>In the air after a jump or off a ledge.</summary>
+        public bool Airborne => airborne;
         public const float SwimDepth = 0.08f;      // how far the root sits below the water surface while swimming
         float strokeDist;
         Vector3 safeDry, safeWater;
@@ -248,6 +252,7 @@ namespace SidneyHarbor.Game
             if (control)
             {
                 input = new Vector3(Input.GetAxisRaw("Horizontal"), 0, Input.GetAxisRaw("Vertical"));
+                if (TestInput.sqrMagnitude > 0.0001f) input = TestInput;
                 if (input.sqrMagnitude > 1) input.Normalize();
                 if (input.sqrMagnitude > 0.01f || Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Space)) body?.CancelAction();
             }
@@ -256,7 +261,7 @@ namespace SidneyHarbor.Game
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 wish = fwd * input.z + right * input.x;
-            bool run = SidSave.Settings.alwaysRun ^ (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift));
+            bool run = SidSave.Settings.alwaysRun ^ (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || TestRun);
             float targetSpeed = wish.magnitude * (run && !Indoors ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
             speedNow = Mathf.MoveTowards(speedNow, targetSpeed, (targetSpeed > speedNow ? 6f : 9f) * Time.deltaTime);
             if (wish.sqrMagnitude > 0.001f)
@@ -606,6 +611,7 @@ namespace SidneyHarbor.Game
                 var d = it.transform.position - p; d.y *= 0.5f;
                 float dist = d.magnitude;
                 if (dist > it.radius) continue;
+                if (SidRoomView.Hidden(it.transform.position)) continue;     // in another room of a house shown room by room
                 float facing = Vector3.Dot(transform.forward, new Vector3(d.x, 0, d.z).normalized);
                 if (dist > 0.8f && facing < -0.2f) continue;
                 float score = dist - facing * 0.6f;

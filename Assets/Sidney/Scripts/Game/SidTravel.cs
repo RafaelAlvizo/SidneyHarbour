@@ -17,7 +17,7 @@ namespace SidneyHarbor.Game
             {
                 case "home": return place.label == "Your Cottage" ? "Your cottage" : place.label;
                 case "beacon": return "Beacon Avenue shops";
-                case "plaza": return "Beacon Plaza & noticeboard";
+                case "plaza": return "Beacon Plaza";
                 case "wharf": return "Fish Market & wharf";
                 case "pier": return "Fishing pier";
                 default: return place.label;
@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
         {
             ("home", SidUI.Hex("#E8907A"), "The corner lot and the community garden"),
             ("beacon", SidUI.Hex("#6FAE8C"), "Bakery, market, sewing and furniture shops"),
-            ("plaza", SidUI.Hex("#E2B04A"), "The roundabout, noticeboard and the wharf"),
+            ("plaza", SidUI.Hex("#E2B04A"), "The roundabout and the wharf"),
             ("park", SidUI.Hex("#7FB8E0"), "Lawns, flowers and the bandshell"),
             ("wharf", SidUI.Hex("#5FA7B5"), "Fish market and boats on Beacon Wharf"),
             ("pier", SidUI.Hex("#4F86B0"), "Quiet fishing off the long pier"),

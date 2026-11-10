@@ -60,11 +60,62 @@ namespace SidneyHarbor.Game
             return FindObjectsByType<Transform>(FindObjectsSortMode.None).Count(t =>
                 (t.name == "mailbox_post" || t.name == "Your mailbox") && t.GetComponentInChildren<Renderer>());
         }
+
+        public static IEnumerator CaptureAuthoredFrontage(SidHousing housing, string id, string output, System.Action<bool, string> check)
+        {
+            var layout = (Dictionary<string, object>)SidneyJson.Parse(Resources.Load<TextAsset>("sidney_layout").text);
+            var sources = layout.L("props").OfType<Dictionary<string, object>>().ToArray();
+            var plot = housing.Plot(id); var post = housing.AuthoredMailbox(plot);
+            var source = sources.FirstOrDefault(p => p.S("housing_plot") == id);
+            if (id.StartsWith("layout:", System.StringComparison.Ordinal) && int.TryParse(id.Substring(7), out var index) && index >= 0 && index < sources.Length)
+            {
+                source = sources[index];
+                var props = GameObject.Find("Sidney (town)").transform.Find("Props");
+                post = props.Cast<Transform>().Where(t => t.name == "mailbox_post").OrderBy(t => (t.position - source.V3("pos")).sqrMagnitude).FirstOrDefault();
+                if (post) plot = new SidHousePlot { id = id, center = new Vector2(post.position.x, post.position.z), yaw = source.F("yaw"), groundY = post.position.y };
+                check(post && !housing.plots.Any(p => housing.AuthoredMailbox(p) == post), "scenery mailbox keeps its existing ownership: " + id);
+            }
+            check(plot != null && post && source != null, "requested authored mailbox exists: " + id);
+            if (plot == null || !post || source == null) yield break;
+            check(Vector3.Distance(post.position, source.V3("pos")) < .01f, "runtime mailbox uses the saved frontage position: " + id + " " + post.position.ToString("F3"));
+            var rig = SidCamera.I; var cam = rig.cam;
+            var position = cam.transform.position; var rotation = cam.transform.rotation; float fov = cam.fieldOfView;
+            bool enabled = rig.enabled; var mode = rig.mode;
+            var previous = cam.targetTexture; var active = RenderTexture.active;
+            var rt = RenderTexture.GetTemporary(960, 640, 24, RenderTextureFormat.ARGB32);
+            Texture2D image = null;
+            Directory.CreateDirectory(output);
+            try
+            {
+                rig.enabled = false; cam.fieldOfView = 55;
+                foreach (var angle in new[] { "front", "side" })
+                {
+                    var at = post.position + plot.Right * 3.5f + plot.Forward * (angle == "front" ? 3.5f : .35f) + Vector3.up * 2.8f;
+                    var look = post.position + Vector3.up * .55f;
+                    cam.transform.SetPositionAndRotation(at, Quaternion.LookRotation(look - at));
+                    yield return null;
+                    cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+                    image = new Texture2D(960, 640, TextureFormat.RGB24, false);
+                    image.ReadPixels(new Rect(0, 0, 960, 640), 0, 0); image.Apply();
+                    File.WriteAllBytes(Path.Combine(output, "mailbox-" + id.Replace(':', '_') + "-" + angle + ".png"), image.EncodeToPNG());
+                    Destroy(image); image = null;
+                }
+            }
+            finally
+            {
+                cam.targetTexture = previous; RenderTexture.active = active;
+                cam.transform.SetPositionAndRotation(position, rotation); cam.fieldOfView = fov;
+                rig.mode = mode; rig.enabled = enabled;
+                RenderTexture.ReleaseTemporary(rt); if (image) Destroy(image);
+            }
+        }
+
         IEnumerator Run()
         {
             yield return new WaitForSecondsRealtime(4);
-            var choices = new List<string>();
-            for (int adventure = 0; adventure < 4; adventure++)
+            var requested = SidSave.Arg("-sidneyMailboxPlots");
+            var choices = string.IsNullOrEmpty(requested) ? new List<string>() : requested.Split(',').Where(id => !id.StartsWith("layout:", System.StringComparison.Ordinal)).ToList();
+            for (int adventure = 0; adventure < (choices.Count == 0 ? 4 : choices.Count); adventure++)
             {
                 if (Game.Started) { Game.QuitToMenu(); yield return new WaitForSecondsRealtime(1); }
                 Game.NewGame("Mailbox test " + adventure, new SidLook { modelId = SidLooks.DefaultModel });
@@ -110,8 +161,8 @@ namespace SidneyHarbor.Game
                     Check(post ? !created && post.gameObject.activeInHierarchy : created != null,
                         "reuse existing post or create only when absent: adventure " + adventure + " load " + load);
                     Check(MailboxCount() == before + (post ? 0 : 1), "exactly the expected mailbox count after build/reload: " + adventure + "/" + load);
-                    Check(home.mailbox && home.mailbox.Available && SidQuests.Where("mailbox") == (Vector3?)home.mailbox.transform.position,
-                        "mail interaction and quest target stay enabled: " + adventure + "/" + load);
+                    Check(home.mailbox && home.mailbox.Available,
+                        "mail interaction stays enabled: " + adventure + "/" + load);
                     if (post) Check(Vector3.Distance(home.mailbox.transform.position, post.position + Vector3.up) < .02f,
                         "mail prompt is attached to the retained post: " + adventure + "/" + load);
                     SidSave.State.flags.Remove("read_letter");
@@ -119,6 +170,8 @@ namespace SidneyHarbor.Game
                     Check(Game.Mode == SidGame.GameMode.Window, "mailbox opens welcome letter: " + adventure + "/" + load);
                     SidWindows.CloseAll(); Game.Resume();
                     Check(home.door && home.door.target && home.ctx != null && home.furniture, "home interior and furnishings retained");
+                    if (load == 0 && !string.IsNullOrEmpty(requested))
+                        yield return CaptureAuthoredFrontage(Housing, plot.id, folder, Check);
                     if (load == 0)
                     {
                         Game.SaveNow(false); Game.QuitToMenu();
@@ -128,6 +181,9 @@ namespace SidneyHarbor.Game
                     }
                 }
             }
+            if (!string.IsNullOrEmpty(requested))
+                foreach (var id in requested.Split(',').Where(id => id.StartsWith("layout:", System.StringComparison.Ordinal)))
+                    yield return CaptureAuthoredFrontage(Housing, id, folder, Check);
             Check(errors == 0, "no Unity errors or exceptions");
             Finish();
         }

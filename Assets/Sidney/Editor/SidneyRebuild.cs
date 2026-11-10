@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using SidneyHarbor.Game;
 
 namespace SidneyHarbor.EditorTools
@@ -25,10 +26,11 @@ namespace SidneyHarbor.EditorTools
         public static List<string> Log = new List<string>();
         static readonly int GroundMask = ~((1 << 2) | (1 << 4) | (1 << 8));
 
-        class Meta { public string id, kind; public float w, d, h, porch; public int floors; public Bounds ext; }
+        class Meta { public string id, kind; public float w, d, h, porch; public int floors; public Bounds ext; public bool named; }
         class Lot
         {
             public Vector3 c, s; public float yaw; public string want; public float frontPad; public bool skip;
+            public string kit;           // the layout names the kit for this lot ("kit": a named design such as House 1), instead of the best fit
             public bool venue;           // a named venue's lot: its old building is cut out, the venue's own producer builds there
             public Rect box;             // world x/z bounds of the cut area (quick reject)
             public void Bound()
@@ -64,7 +66,8 @@ namespace SidneyHarbor.EditorTools
                 if (m.TryGetValue("venue", out var venue) && venue is bool isVenue && isVenue) continue;
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kv.Key + ".fbx");
                 if (!prefab) continue;
-                list.Add(new Meta { id = kv.Key, kind = m.S("kind"), w = m.F("w"), d = m.F("d"), h = m.F("h"), porch = m.F("porch"), floors = m.Has("floors") ? m.I("floors") : 2, ext = LocalExtent(prefab.transform) });
+                list.Add(new Meta { id = kv.Key, kind = m.S("kind"), w = m.F("w"), d = m.F("d"), h = m.F("h"), porch = m.F("porch"), floors = m.Has("floors") ? m.I("floors") : 2, ext = LocalExtent(prefab.transform),
+                    named = m.TryGetValue("named", out var nm) && nm is bool isNamed && isNamed });
             }
             return list;
         }
@@ -85,6 +88,10 @@ namespace SidneyHarbor.EditorTools
             var toRoot = Matrix4x4.TRS(root.position, root.rotation, Vector3.one).inverse;
             foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
             {
+                bool support = false;
+                for (var p = mf.transform; p && p != root; p = p.parent)
+                    if (p.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal)) { support = true; break; }
+                if (support) continue;
                 if (!mf.sharedMesh) continue;
                 var mb = mf.sharedMesh.bounds;
                 for (int i = 0; i < 8; i++)
@@ -133,7 +140,7 @@ namespace SidneyHarbor.EditorTools
                     else if (Mathf.Abs(ctr.x + 37) < 2 && s.x > 25) { want = "apartment"; front = 2.4f; }
                     else if (Mathf.Abs(ctr.x + 1) < 2 && Mathf.Abs(ctr.z - 100) < 2) { want = "apartment"; front = 2.4f; }
                 }
-                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front });
+                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, kit = c.Has("kit") ? c.S("kit") : null });
                 else if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
             }
             lots.AddRange(VenueLots(layout));
@@ -254,8 +261,12 @@ namespace SidneyHarbor.EditorTools
             var rng = new System.Random(717);
             foreach (var l in lots.Where(l => !l.venue).OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
             {
-                var pool = metas.Where(m => l.want == "house" ? m.kind == "house" || m.kind == "cottage" : l.want == "apartment" ? m.kind == "apartment" : m.kind == "shoprow" || m.kind == "shop").ToList();
-                if (pool.Count == 0) pool = metas.Where(m => m.kind != "far").ToList();
+                // a named design (House 1) stands only on the lot whose layout entry names it, at its own size
+                var named = l.kit != null ? metas.FirstOrDefault(m => m.id == l.kit) : null;
+                if (l.kit != null && named == null) Log.Add("REVIEW lot at " + l.c.ToString("F1") + " names kit " + l.kit + ", which has no model or meta: best fit used instead");
+                var pool = metas.Where(m => !m.named && (l.want == "house" ? m.kind == "house" || m.kind == "cottage" : l.want == "apartment" ? m.kind == "apartment" : m.kind == "shoprow" || m.kind == "shop")).ToList();
+                if (pool.Count == 0) pool = metas.Where(m => !m.named && m.kind != "far").ToList();
+                if (named != null) pool = new List<Meta> { named };
                 if (pool.Count == 0) continue;
                 float W = l.s.x, D = l.s.z;
                 bool tall = l.s.y > 6.5f;
@@ -273,9 +284,11 @@ namespace SidneyHarbor.EditorTools
                     float score = fit + squash * 4 + (recent.Contains(m.id) ? 0.6f : 0) + (l.want == "house" && tall != (m.floors >= 2) ? 0.35f : 0) + (float)rng.NextDouble() * 0.15f;
                     if (score < bestScore) { bestScore = score; best = m; bestSx = sx; bestSz = sz; }
                 }
+                if (named != null) { best = named; bestSx = bestSz = 1; }        // the approved design is never stretched
+                if (named != null) RemapToShared(CozyDir + best.id + ".fbx");
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + best.id + ".fbx");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent); go.name = best.id;
-                if (bestSx < Mathf.Clamp(W / best.w, 0.82f, 1.18f) - 0.005f) squeezed++;
+                if (named == null && bestSx < Mathf.Clamp(W / best.w, 0.82f, 1.18f) - 0.005f) squeezed++;
                 var fwd = Fwd(l.yaw); var right = Quaternion.Euler(0, l.yaw, 0) * Vector3.right;
                 var front = l.c + fwd * (D / 2);
                 // on the ground at its corners (lowest, so no corner floats); the old building's base when the ground is not found
@@ -292,7 +305,10 @@ namespace SidneyHarbor.EditorTools
                 go.transform.position = new Vector3(front.x, gy, front.z);
                 go.transform.rotation = Quaternion.Euler(0, l.yaw, 0);
                 go.transform.localScale = new Vector3(bestSx, (bestSx + bestSz) / 2, bestSz);
+                if (named != null) Log.Add("named kit " + best.id + " on the lot at " + l.c.ToString("F1") + " (front " + front.ToString("F2") + ", yaw " + l.yaw + ")");
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, best.h / 2, -best.d / 2); col.size = new Vector3(best.w, best.h, best.d);
+                if (best.id.StartsWith("cozy_house_", StringComparison.Ordinal) || best.id.StartsWith("cozy_cottage_", StringComparison.Ordinal))
+                    SidneyHousing.AlignResidentialBuilding(go.transform);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
@@ -310,7 +326,132 @@ namespace SidneyHarbor.EditorTools
             Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, clipped " + clippedTris + " at lot edges, kept " + keptTris + ", protected " + protectedTris
                 + ", colliders removed " + colRemoved + "); " + squeezed + " sized down so their eaves stay clear of their neighbours");
             Physics.SyncTransforms();
-            Separate(townRoot.parent ? townRoot.parent : townRoot, kept);
+            Separate(townRoot.parent ? townRoot.parent : townRoot, kept, new HashSet<string>(metas.Where(m => m.named).Select(m => m.id)));
+        }
+
+        /// <summary>Point a kit model's embedded materials at the shared Sidney materials of the same name (vertex-coloured
+        /// toy look), as the venue producers do for their kits; a model fresh from make_buildings.py has none yet.
+        /// True when something changed.</summary>
+        static bool RemapToShared(string path)
+        {
+            var imp = AssetImporter.GetAtPath(path) as ModelImporter; if (!imp) return false;
+            var mapped = imp.GetExternalObjectMap();
+            bool changed = false;
+            foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>())
+            {
+                var shared = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/" + m.name + ".mat");
+                var id = new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name);
+                if (shared && (!mapped.TryGetValue(id, out var cur) || cur != shared)) { imp.AddRemap(id, shared); changed = true; }
+            }
+            if (changed) imp.SaveAndReimport();
+            return changed;
+        }
+
+        // ------------------------------------------------------------ named kits on the saved scene
+        const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
+
+        /// <summary>The saved-scene side of a layout collider's "kit" (House 1 on Bevan Avenue 270): the storybook building
+        /// standing on that lot (its pivot is the lot's front centre) is swapped for the named kit at the same pivot and yaw,
+        /// at its own size, with the kit buildings' collision (as SidneyPolish.Collision gives them) and repairs
+        /// (SidneyScenePolish.RepairKit).  A housing plot built on the old house keeps its id (it is derived from that
+        /// pivot) and now holds the new one.  The lot's yard pieces and its mailbox that the layout no longer lists (the
+        /// Town Planner's removals, deleted from sidney_layout.json) leave the scene as well.  A full build does the
+        /// same through Buildings and the props pass.  Then PlayerOnly.  Idempotent.</summary>
+        [MenuItem("Sidney Harbor/Install named kits on their lots (saved scene)")]
+        public static void InstallNamedKits()
+        {
+            Log.Clear();
+            Log.Add("SidneyRebuild.InstallNamedKits " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
+            var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            var town = GameObject.Find("Sidney (town)");
+            if (!town) throw new Exception("SidneyRebuild: 'Sidney (town)' not found in " + ScenePath);
+            SidneyTownBuilder.Root = town.transform;
+            var layout = SidneyTownBuilder.LoadLayout();
+            var story = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Storybook buildings");
+            if (!story) throw new Exception("SidneyRebuild: no 'Storybook buildings' in the saved scene");
+            var metas = LoadMeta();
+            var housing = UnityEngine.Object.FindAnyObjectByType<SidHousing>();
+            var swappedHouses = new List<GameObject>();
+            int swapped = 0, already = 0;
+            foreach (var o in layout.L("colliders"))
+            {
+                var c = o as Dictionary<string, object>; if (c == null || !c.Has("kit")) continue;
+                string kit = c.S("kit"); var meta = metas.FirstOrDefault(m => m.id == kit);
+                if (meta == null) throw new Exception("SidneyRebuild: the layout names kit " + kit + ", which has no model in " + CozyDir + " or no meta");
+                var ctr = c.V3("c"); var size = c.V3("s"); float yaw = c.F("yaw");
+                var front = ctr + Fwd(yaw) * (size.z / 2);
+                if (RemapToShared(CozyDir + kit + ".fbx")) Log.Add(kit + ": its materials now point at the shared Sidney materials");
+                var onLot = story.Cast<Transform>().Where(t => new Vector2(t.position.x - front.x, t.position.z - front.z).magnitude < 0.05f).ToList();
+                if (onLot.Count != 1) { Log.Add("REVIEW lot at " + ctr.ToString("F2") + " (kit " + kit + "): " + onLot.Count + " storybook buildings stand on its front centre " + front.ToString("F2") + "; nothing changed"); continue; }
+                var was = onLot[0];
+                if (was.name == kit && (was.localScale - Vector3.one).sqrMagnitude < 1e-6f)
+                {
+                    // the model may have been regenerated since: its collision mesh and navmesh footprint follow it
+                    foreach (var mc in was.GetComponentsInChildren<MeshCollider>(true))
+                    {
+                        var mf = mc.GetComponent<MeshFilter>();
+                        if (mf && mf.sharedMesh) mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+                    }
+                    var obstacle = was.GetComponent<UnityEngine.AI.NavMeshObstacle>();
+                    if (obstacle) { var e = LocalExtent(was); obstacle.center = new Vector3(e.center.x, 1, e.center.z); obstacle.size = new Vector3(e.size.x, 2, e.size.z); }
+                    already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2") + " (collision and navmesh footprint refreshed from the model)"); continue;
+                }
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kit + ".fbx");
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.name = kit;
+                go.transform.SetParent(story, false); go.transform.SetSiblingIndex(was.GetSiblingIndex());
+                go.transform.SetPositionAndRotation(new Vector3(front.x, was.position.y, front.z), Quaternion.Euler(0, yaw, 0));
+                go.transform.localScale = Vector3.one;
+                foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
+                SidneyScenePolish.RepairKit(go.transform);
+                // collision as the build gives every kit building: the exact mesh (without flower boxes and lantern glass) and a
+                // slim box inside the walls, low enough to stay under any roof
+                var box = go.AddComponent<BoxCollider>();
+                box.size = new Vector3(Mathf.Max(1, meta.w - 1.2f), meta.h * 0.6f, Mathf.Max(1, meta.d - 1.2f)); box.center = new Vector3(0, box.size.y / 2, -meta.d / 2);
+                foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh)) mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+                // the plot's house carves its footprint out of the navmesh while it stands (as SidneyHousing.Install sets it up)
+                var ext = LocalExtent(go.transform);
+                var ob = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box; ob.center = new Vector3(ext.center.x, 1, ext.center.z); ob.size = new Vector3(ext.size.x, 2, ext.size.z);
+                ob.carving = true; ob.carveOnlyStationary = true;
+                if (housing)
+                {
+                    foreach (var p in housing.plots) if (p.existingHouse == was.gameObject) { p.existingHouse = go; Log.Add("plot " + p.id + " (" + p.label + ") now holds " + kit); }
+                    for (int i = 0; i < housing.neighborhoodBackdropHomes.Count; i++) if (housing.neighborhoodBackdropHomes[i] == was.gameObject) housing.neighborhoodBackdropHomes[i] = go;
+                    EditorUtility.SetDirty(housing);
+                }
+                Log.Add("swapped " + was.name + " (scale " + was.localScale.ToString("F3") + ") for " + kit + " at " + go.transform.position.ToString("F3") + " yaw " + yaw);
+                UnityEngine.Object.DestroyImmediate(was.gameObject);
+                swappedHouses.Add(go); swapped++;
+            }
+            // the yard pieces and mailbox of those lots that the layout data no longer lists
+            int removed = 0;
+            if (housing)
+            {
+                var props = layout.L("props").Cast<Dictionary<string, object>>().Select(p => (id: p.S("id"), pos: p.V3("pos"))).ToList();
+                bool Listed(GameObject g) => props.Any(p => p.id == g.name && new Vector2(p.pos.x - g.transform.position.x, p.pos.z - g.transform.position.z).magnitude < 2.5f);
+                foreach (var plot in housing.plots.Where(p => p.existingHouse && swappedHouses.Contains(p.existingHouse)))
+                {
+                    var gone = plot.existingYard.Where(g => g && !Listed(g)).ToList();
+                    var post = housing.AuthoredMailbox(plot);
+                    if (post && !Listed(post.gameObject)) gone.Add(post.gameObject);
+                    foreach (var g in gone)
+                    {
+                        Log.Add("plot " + plot.id + ": removed " + g.name + " at " + g.transform.position.ToString("F2") + " (no longer in sidney_layout.json)");
+                        plot.existingYard.Remove(g); plot.buildOnlyYard.Remove(g);
+                        UnityEngine.Object.DestroyImmediate(g); removed++;
+                    }
+                    plot.existingYard.RemoveAll(g => !g);
+                }
+                EditorUtility.SetDirty(housing);
+            }
+            Physics.SyncTransforms();
+            Log.Add("named kits: " + swapped + " swapped, " + already + " already in place; " + removed + " yard pieces and mailboxes removed");
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            Directory.CreateDirectory("Reports/Sidney/House1");
+            File.WriteAllLines("Reports/Sidney/House1/named-kits.txt", Log);
+            foreach (var l in Log) Debug.Log("SIDNEY_NAMED_KITS " + l);
         }
 
         /// <summary>The lots of the shops the layout hands to a named venue (a shop POI with "venue": its kit id): the old
@@ -433,17 +574,21 @@ namespace SidneyHarbor.EditorTools
         /// <summary>Kit buildings (rebuilt lots and the cozy-town rows alike) whose meshes run into a neighbour or an old
         /// building that stays are narrowed (or made shallower) about their own pivot until they only touch: each pair
         /// shares the overlap, an old building does not move. Never below 85% of the placed size; heights are kept.</summary>
-        static void Separate(Transform root, List<Box> fixedBoxes)
+        static void Separate(Transform root, List<Box> fixedBoxes, HashSet<string> named)
         {
             var items = new List<Item>();
+            var walls = fixedBoxes.Where(b => b.s.y >= 3.5f).Select(Obb.Of).ToList();     // buildings, not garden walls the eaves pass over
             foreach (var parentName in new[] { "Storybook buildings", "Cozy buildings" })
             {
                 var p = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!p) continue;
                 foreach (Transform b in p)
                     if (b.gameObject.activeSelf && b.name.StartsWith("cozy_", StringComparison.Ordinal) && !b.name.StartsWith("cozy_far", StringComparison.Ordinal))
-                        items.Add(new Item { t = b, ext = LocalExtent(b), s0 = b.localScale });
+                    {
+                        // a named design keeps its approved size: it stands firm like an old building and its neighbours give way
+                        if (named.Contains(b.name)) walls.Add(Obb.Of(b, LocalExtent(b)));
+                        else items.Add(new Item { t = b, ext = LocalExtent(b), s0 = b.localScale });
+                    }
             }
-            var walls = fixedBoxes.Where(b => b.s.y >= 3.5f).Select(Obb.Of).ToList();     // buildings, not garden walls the eaves pass over
             int pairs = 0, shrunk = 0;
             void Need(Item it, Vector2 towards, float amount)
             {

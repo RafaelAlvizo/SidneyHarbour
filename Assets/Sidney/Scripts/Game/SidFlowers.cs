@@ -19,7 +19,7 @@ namespace SidneyHarbor.Game
         static readonly (string mood, string who, string line)[] Requests = {
             ("Romantic", "a nervous young man", "It's our first anniversary. Something that says 'I adore you'."),
             ("Seaside", "a visitor from Calgary", "Something that reminds me of the ocean, to take home."),
-            ("Sunny", "Tom from the market", "For my granddaughter's recital. Bright and happy!"),
+            ("Sunny", "a shopper from the market", "For my granddaughter's recital. Bright and happy!"),
             ("Calm", "a nurse from Saanich Peninsula Hospital", "For a patient who needs a peaceful room.") };
         readonly List<int> picked = new List<int>();
         RectTransform vase; (string mood, string who, string line) req; int round; int totalStars;
@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
 
         void Begin()
         {
-            Frame("Seaside Florist", "Arrange a bouquet with Evelyn", SidUI.Hex("#9C7FA8"));
+            Frame("Seaside Florist", "Arrange a bouquet", SidUI.Hex("#9C7FA8"));
             NewRound();
         }
 
@@ -82,7 +82,7 @@ namespace SidneyHarbor.Game
             int pay = 12 + stars * 8; s.coins += pay; s.flowersArranged++; s.Friend("evelyn").points += 8 + stars * 4;
             if (round == 1) s.Add("bouquet", 1);
             Results(stars == 3 ? "Perfect!" : stars == 2 ? "Lovely bouquet" : "A good start", stars,
-                (fit > 0.7f ? "It suits the mood beautifully. " : "Evelyn suggests flowers that match the mood a little more. ") + (greenery ? "The eucalyptus is a nice touch. " : "A sprig of greenery would frame it. ") + "\n+" + pay + " coins" + (round == 1 ? " · Evelyn gives you a spare bouquet" : ""));
+                (fit > 0.7f ? "It suits the mood beautifully. " : "Flowers that match the mood a little more would suit it better. ") + (greenery ? "The eucalyptus is a nice touch. " : "A sprig of greenery would frame it. ") + "\n+" + pay + " coins" + (round == 1 ? " · you keep a spare bouquet" : ""));
         }
 
     }

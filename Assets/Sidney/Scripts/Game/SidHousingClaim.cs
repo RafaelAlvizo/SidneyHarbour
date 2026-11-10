@@ -67,8 +67,10 @@ namespace SidneyHarbor.Game
             var own = hs.Owned;
             var from = own != null ? hs.Plot(own.plotId) : null;
             var card = SidUI.Panel(transform, SidUI.Paper, SidUI.RoundLg, "Card", true);
-            var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, 900));
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, 900); fit.Refresh();
+            // tall enough for every house type a lot offers (four with House 1); SidScreenFit scales it down on short screens
+            float cardH = 900 + Mathf.Max(0, hs.types.Count - 3) * 122;
+            var cr = ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-44, 0), new Vector2(600, cardH));
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, cardH); fit.Refresh();
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
             bool visiting = hs.Online && own != null;
             Line(col, visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
