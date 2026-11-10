@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>The window you get at a free plot: the camera frames the lot, a see-through preview of the
-    /// house stands exactly where it would be built, and a card at the side offers the cottages that fit.
+    /// house stands exactly where it would be built, and a card at the side lists every cottage that fits,
+    /// including ones you cannot pay for yet (you can still look at those; only buying them waits).
     /// Left and right arrows (and the matching keys) step through every free lot so you can compare them
     /// without walking; Select house sits in the middle bottom (or Move here / Choose this lot when that
     /// fits).  It goes on the SidWindows stack, so Esc, Cancel and anything else that closes windows all
@@ -18,7 +19,7 @@ namespace SidneyHarbor.Game
         readonly List<SidHousePlot> free = new List<SidHousePlot>();
         readonly List<SidHouseType> options = new List<SidHouseType>();
         int plotIndex, sel; string preferType; GameObject ghost; bool confirmed;
-        RectTransform list; Text title, blurb, info, wallet, counter;
+        RectTransform list; ScrollRect houseScroll; Text title, blurb, info, wallet, counter;
         Button build, prev, next;
         readonly List<Renderer> hiddenTrees = new List<Renderer>();
         SidFoliage[] foliageMarkers;
@@ -75,10 +76,22 @@ namespace SidneyHarbor.Game
             Line(col, visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
             title = Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
             blurb = Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
-            Line(col, visiting ? "Your house" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
-            list = SidUI.VStack(col, 10);
+            Line(col, visiting ? "Houses on this lot" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
+            // Every cottage that fits stays in this list, paid or not. The list scrolls instead of
+            // growing the card, so a house you cannot afford yet is still there to look at.
+            var houseView = SidUI.Scroll(col, out list);
+            houseView.Size(0, 340);
+            var houseFit = houseView.GetComponent<LayoutElement>();
+            houseFit.minHeight = 220; houseFit.flexibleHeight = 1;
+            var stack = list.gameObject.AddComponent<VerticalLayoutGroup>();
+            stack.spacing = 10; stack.padding = new RectOffset(2, 10, 2, 2);
+            stack.childAlignment = TextAnchor.UpperLeft;
+            stack.childControlWidth = true; stack.childControlHeight = true;
+            stack.childForceExpandWidth = true; stack.childForceExpandHeight = false;
+            SidUI.Fit(list);
+            houseScroll = houseView.GetComponent<ScrollRect>();
             info = Line(col, visiting
-                ? "Your house and everything in it will stand here while you're in this town. Your home in your own town stays where it is."
+                ? "Your house and everything in it will stand here while you're in this town. The other cottages stay in the list so you can look, even when you can't take one. Your home in your own town stays where it is."
                 : hs.Online ? "This becomes your home, here and in your own town. Next time you join a town you'll choose a lot there."
                 : own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
@@ -128,8 +141,7 @@ namespace SidneyHarbor.Game
 
             options.Clear();
             var opts = hs.TypesFor(plot);
-            if (hs.Online && hs.Owned != null) opts.RemoveAll(t => t.id != hs.Owned.type);
-            if (hs.Owned == null) opts.Sort((a, b) => a.price.CompareTo(b.price));
+            opts.Sort((a, b) => a.Cost.CompareTo(b.Cost));
             options.AddRange(opts);
             if (options.Count == 0) { SidWindows.CloseTop(); return; }
 
@@ -203,13 +215,20 @@ namespace SidneyHarbor.Game
                 }
                 var sw = SidUI.Icon(br, SidUI.Circle, t.swatch, 58); ((RectTransform)sw.transform).At(new Vector2(0, 0.5f), new Vector2(22, 2), new Vector2(58, 58));
                 sw.gameObject.AddComponent<Outline>().effectColor = new Color(0, 0, 0, 0.15f);
-                var name = SidUI.Label(br, t.label, 25, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft); ((RectTransform)name.transform).Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(98, 0), new Vector2(-150, -12));
+                var name = SidUI.Label(br, t.label, 25, SidUI.Heavy, SidUI.Ink, TextAnchor.LowerLeft); ((RectTransform)name.transform).Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(98, 0), new Vector2(-210, -12));
                 var desc = SidUI.Label(br, t.desc + "  ·  " + t.dims, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft); ((RectTransform)desc.transform).Place(new Vector2(0, 0), new Vector2(1, 0.5f), new Vector2(98, 8), new Vector2(-24, -2));
                 br.Size(0, Mathf.Max(112, 2 * (SidUI.TextHeight(desc, 410) + 10)));
-                int cost = hs.CostFor(t, plot);
-                var tag = SidUI.Panel(br, cost == 0 ? SidUI.Sage : SidSave.State.coins >= cost ? SidUI.Gold : SidUI.Hex("#C9B8A6"), SidUI.Pill, "Price");
-                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(124, 38));
-                var tt = SidUI.Label(tag.transform, cost == 0 ? "Free" : (hs.Owned != null ? "+" : "") + cost.ToString("N0"), 19, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill();
+                int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
+                bool visiting = hs.Online && hs.Owned != null, yours = visiting && hs.Owned.type == t.id;
+                bool afford = coins >= cost;
+                string price = yours || (!visiting && cost == 0) ? "Free"
+                    : visiting ? t.Cost.ToString("N0")
+                    : !afford ? "Need " + (cost - coins).ToString("N0") + " more"
+                    : (hs.Owned != null ? "+" : "") + cost.ToString("N0");
+                var tag = SidUI.Panel(br, yours || (!visiting && cost == 0) ? SidUI.Sage : !visiting && !afford ? SidUI.Coral : SidUI.Gold, SidUI.Pill, "Price");
+                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(!visiting && cost > 0 && !afford ? 188 : 124, 38));
+                var tt = SidUI.Label(tag.transform, price, 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill(6);
+                tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 12; tt.resizeTextMaxSize = tt.fontSize;
             }
         }
 
@@ -222,21 +241,45 @@ namespace SidneyHarbor.Game
             ghost = hs.MakeGhost(plot, t);
             Tiles();
             int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
-            bool afford = coins >= cost, moving = hs.Owned != null, visiting = moving && hs.Online;
-            SidUI.SetLabel(build, !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
+            bool moving = hs.Owned != null, visiting = moving && hs.Online, yours = visiting && hs.Owned.type == t.id;
+            bool afford = yours || coins >= cost;
+            bool lookOnly = visiting && !yours;
+            SidUI.SetLabel(build, lookOnly ? "Look only  ·  yours comes along"
+                : !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
                 : visiting ? "Choose this lot  ·  free"
                 : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
                 : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
-            build.interactable = afford;
-            wallet.text = visiting ? "Free: your house comes along with everything in it"
+            build.interactable = afford && !lookOnly;
+            var ownedName = visiting ? hs.Type(hs.Owned.type)?.label : null;
+            wallet.text = visiting ? (yours
+                    ? "Free: your house comes along with everything in it. The other cottages stay listed so you can look."
+                    : "Your " + (string.IsNullOrEmpty(ownedName) ? "house" : ownedName) + " is the one that comes along. This one is here to look at.")
                 : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
-                : "  ·  the town's welcome deed covers your first cottage");
+                : "  ·  the town's welcome deed covers your first cottage")
+                + (!afford ? "  ·  every house stays in the list, so you can still look" : "");
             wallet.rectTransform.Size(0, SidUI.TextHeight(wallet, 532) + 6);
             var column = (RectTransform)wallet.transform.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(column);
             var fit = column.parent.GetComponent<SidScreenFit>();
             fit.designSize = new Vector2(600, Mathf.Max(900, LayoutUtility.GetPreferredHeight(column)));
             fit.Refresh();
+            RevealSelected();
+        }
+
+        /// <summary>Keep the cottage you are looking at inside the scrolling list.</summary>
+        void RevealSelected()
+        {
+            if (!houseScroll || sel < 0 || sel >= list.childCount) return;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(list);
+            var item = (RectTransform)list.GetChild(sel);
+            var content = houseScroll.content;
+            float contentH = content.rect.height, viewH = houseScroll.viewport.rect.height;
+            if (contentH <= viewH + 1f) { houseScroll.verticalNormalizedPosition = 1f; return; }
+            float top = -item.anchoredPosition.y, bottom = top + item.rect.height, maxScroll = contentH - viewH;
+            float scrolled = (1f - houseScroll.verticalNormalizedPosition) * maxScroll;
+            if (top < scrolled) scrolled = top;
+            else if (bottom > scrolled + viewH) scrolled = bottom - viewH;
+            houseScroll.verticalNormalizedPosition = 1f - Mathf.Clamp01(scrolled / maxScroll);
         }
 
         void Confirm()

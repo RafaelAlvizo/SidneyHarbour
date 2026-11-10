@@ -111,6 +111,16 @@ namespace SidneyHarbor.Game
                 if (Event.current.type == EventType.Repaint) Autosave();
                 return;
             }
+            if (CurrentView == View.Houses)
+            {
+                TopBar(W);
+                HousesGUI(W, H);
+                BottomBar(W, H);
+                if (help) Help(W, H);
+                StatsOverlay(W);
+                if (Event.current.type == EventType.Repaint) Autosave();
+                return;
+            }
             WorldLabels();
             PeopleLabels();
             TopBar(W);
@@ -156,6 +166,7 @@ namespace SidneyHarbor.Game
             rx -= 26; if (GUI.Button(new Rect(rx, y, 24, 22), new GUIContent("?", "F1 controls"))) help = !help;
             rx -= 92; if (GUI.Button(new Rect(rx, y, 90, 22), new GUIContent("Character", "F2: play as the character"))) EnterCharacter();
             rx -= 62; if (GUI.Button(new Rect(rx, y, 60, 22), new GUIContent("Photo", "F5: photo mode"))) SetPhotoMode(true);
+            rx -= 70; if (GUI.Toggle(new Rect(rx, y, 68, 22), CurrentView == View.Houses, new GUIContent("Houses", "F6: every house outside and inside, with its price (export for an AI chat)"), GUI.skin.button) != (CurrentView == View.Houses)) { if (CurrentView == View.Houses) EnterPlanning(View.Fly); else EnterHouses(); }
             rx -= 86; if (GUI.Toggle(new Rect(rx, y, 84, 22), CurrentView == View.Showroom, new GUIContent("Showroom", "F4: look at assets one by one on a grey stage"), GUI.skin.button) != (CurrentView == View.Showroom)) { if (CurrentView == View.Showroom) EnterPlanning(View.Fly); else EnterShowroom(); }
             rx -= 62; if (GUI.Toggle(new Rect(rx, y, 60, 22), CurrentView == View.Top, new GUIContent("Top", "T / F3: top-down plan"), GUI.skin.button) && CurrentView != View.Top) EnterPlanning(View.Top);
             rx -= 52; if (GUI.Toggle(new Rect(rx, y, 50, 22), CurrentView == View.Fly, new GUIContent("Fly", "free-fly camera"), GUI.skin.button) && CurrentView != View.Fly) EnterPlanning(View.Fly);
@@ -448,6 +459,7 @@ namespace SidneyHarbor.Game
             var r = Panel(new Rect(0, H - 30, W, 30));
             string tip = GUI.tooltip;
             string s = !string.IsNullOrEmpty(tip) ? tip : Time.unscaledTime < statusUntil ? status
+                : CurrentView == View.Houses ? "Houses: arrows next house · Tab / 1 / 2 exterior or interior · right-drag orbit · middle-drag pan · wheel zoom · F frame · Ctrl+E export prices · F6 / Esc back to town"
                 : CurrentView == View.Showroom ? "Showroom: right-drag orbit · middle-drag pan · wheel zoom · Space turntable · 1 front 2 side 3 top 4 three-quarter · F frame · Shift+click compares · F4 / Esc back to town"
                 : CurrentTool == Tool.Area ? "Area tool: drag on the ground to mark a reserved area. Esc cancels."
                 : (CurrentView == View.Top ? "Top view: WASD / right-drag pan · wheel zoom · " : "Fly: right-drag look · WASD QE move · Shift fast · Alt slow · wheel forward (speed while looking) · ")
@@ -495,6 +507,8 @@ namespace SidneyHarbor.Game
 "                  view-only layers (hiding is never a removal) · People tab: every resident, what they are doing and their day\n" +
 "<b>Showroom</b>   F4: assets one by one on a grey stage (town buildings, old buildings, house presets, furniture, props, characters),\n" +
 "                  sizes, triangles, materials, side-by-side comparison, and proposed tint / scale / catalogue changes (saved with the proposal)\n" +
+"<b>Houses</b>       F6: each house players can build, outside (grey stage) and inside (cut-away), its price or free,\n" +
+"                  export the prices alone for an AI chat, load the answer back, write them to sidney_plots.json\n" +
 "<b>Photo</b>          F5: photo mode · fly as usual · Space takes a photo (Reports/Sidney/TownPlanner/Photos) · Tab hides the bar · - / = lens\n\n" +
 "Nothing here changes the game: the town is drawn with your plan on top, and files go to Reports/Sidney/TownPlanner.\n" +
 "Collisions, navigation and NPC paths still follow the original town while you plan.\n\n" +
