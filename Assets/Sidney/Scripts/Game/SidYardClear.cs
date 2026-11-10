@@ -5,45 +5,70 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Residential yards start empty: the trees, shrubs, flower beds, planters, benches, picnic tables, boulders
-    /// and birdbaths that the town was authored with inside a lot are removed, so players have clear lawn to decorate.
-    /// Houses, fences, gates, mailboxes, lamps, paths and everything outside a residential lot are left alone.
+    /// <summary>The residential areas start empty: the trees, shrubs, flower beds and raised beds, planters, benches, picnic
+    /// tables, birdbaths and back-garden sheds that the town was authored with are removed, so players have clear lawn to
+    /// decorate.  Houses, fences, walls, gates, mailboxes, lamps, paths, roads and everything outside the residential areas
+    /// are left alone.
+    ///
+    /// The residential areas are the two blocks of lots, north and south of the town centre (see <see cref="Regions"/>):
+    /// everything decorative inside them goes, whether or not it stands inside a lot's own rectangle, because the lawns between
+    /// and behind the lots belong to the same residential blocks.
     ///
     /// It runs once, when the housing plots are set up (SidHousing.Awake), on the objects the scene was saved with, so it
-    /// needs no saved state: a reloaded scene gives the same empty yards, and every player in an online town runs the
-    /// same deterministic pass over the same plots.  Anything a player places later is created after this pass and is
-    /// never matched.  Street, park and wild trees are public scenery and are not touched.</summary>
+    /// needs no saved state: a reloaded scene gives the same empty areas, and every player in an online town runs the same
+    /// deterministic pass over the same plots (Solo and Multiplayer alike).  Anything a player places later is created after
+    /// this pass and is never matched.</summary>
     public static class SidYardClear
     {
-        /// <summary>Name prefixes of the authored yard decorations (an instance's " (1)" suffix is ignored).</summary>
-        static readonly string[] Decorations = { "garden_tree", "tree_", "shrub", "hedge", "flowerbed", "planter", "bench", "picnic",
-            "boulder", "flower_clump", "furn_birdbath", "furn_garden_bench", "furn_plant" };
+        /// <summary>Name prefixes of the authored decorations (an instance's " (1)" suffix is ignored).</summary>
+        static readonly string[] Decorations = { "garden_tree", "tree_", "street_tree", "park_tree", "wild_tree", "shrub", "hedge", "flowerbed", "planter",
+            "bench", "picnic", "flower_clump", "furn_birdbath", "furn_garden_bench", "furn_plant" };
+
+        /// <summary>Natural boulders are scenery (the shore is lined with them): only those standing in a lot go.</summary>
+        const string Boulder = "boulder";
 
         /// <summary>How many objects the last pass removed (for the checks).</summary>
         public static int LastRemoved { get; private set; }
-        /// <summary>How many back-garden sheds the last pass removed.</summary>
+        /// <summary>How many sheds the last pass removed.</summary>
         public static int LastShedsRemoved { get; private set; }
 
-        /// <summary>The yard of a lot reaches this far past its sides and back: the lawn strips between neighbouring lots and
-        /// behind them belong to the residential block, and the town's own decorations stand there.  Never towards the street
-        /// (the front edge sits against the pavement), so street furniture is not touched.</summary>
-        public const float YardMargin = 20f;
-        /// <summary>A lot's back garden shed is looked for this far from the lot's rectangle.</summary>
-        public const float ShedReach = 20f;
+        /// <summary>The residential blocks reach this far past the outermost lots.</summary>
+        public const float RegionMargin = 12f;
+        /// <summary>The town centre (shops, plaza, park) lies between the two blocks: the blocks never come closer to z = 0 than this.</summary>
+        public const float CentreHalfWidth = 76f;
+
         /// <summary>The shed's solid collision box, as authored (sidney_layout.json colliders[]).</summary>
         static readonly Vector3 ShedBox = new Vector3(2.6f, 2.1f, 2.2f);
-        /// <summary>Triangles of the merged building chunk whose centre is this close to the shed's box are the shed's own
-        /// (eaves and roof reach past the collision box).</summary>
+        /// <summary>A shed's own geometry reaches this far past its collision box (eaves, roof, walls).</summary>
         const float ShedGeometryMargin = 1.2f;
+        /// <summary>A connected piece of a chunk mesh that touches a shed's box and fits inside the box grown by this is the shed.</summary>
+        const float ShedPieceReach = 4f;
 
-        /// <summary>In the lot, or on the lawn at its sides and back (not towards the street).</summary>
-        public static bool InYard(SidHousePlot lot, Vector3 pos)
+        /// <summary>The residential blocks as world rectangles (x, z): the lots north of the centre and the lots south of it.</summary>
+        public static List<Rect> Regions(IList<SidHousePlot> plots)
         {
-            var l = lot.Local(pos);
-            return Mathf.Abs(l.x) <= lot.size.x / 2 + YardMargin && l.y >= -lot.size.y / 2 - YardMargin && l.y <= lot.size.y / 2;
+            var rects = new List<Rect>();
+            if (plots == null) return rects;
+            foreach (bool north in new[] { true, false })
+            {
+                var lots = plots.Where(p => p != null && p.size.x > 0 && p.size.y > 0 && (north ? p.center.y > 0 : p.center.y < 0)).ToList();
+                if (lots.Count == 0) continue;
+                float r(SidHousePlot p) => Mathf.Max(p.size.x, p.size.y) / 2;
+                float x0 = lots.Min(p => p.center.x - r(p)) - RegionMargin, x1 = lots.Max(p => p.center.x + r(p)) + RegionMargin;
+                float z0 = lots.Min(p => p.center.y - r(p)) - RegionMargin, z1 = lots.Max(p => p.center.y + r(p)) + RegionMargin;
+                if (north) z0 = Mathf.Max(z0, CentreHalfWidth); else z1 = Mathf.Min(z1, -CentreHalfWidth);
+                rects.Add(Rect.MinMaxRect(x0, z0, x1, z1));
+            }
+            return rects;
         }
 
-        /// <summary>Inside the lot's own rectangle.</summary>
+        public static bool InRegions(IList<Rect> regions, Vector3 w)
+        {
+            var p = new Vector2(w.x, w.z);
+            foreach (var r in regions) if (r.Contains(p)) return true;
+            return false;
+        }
+
         static bool InLot(SidHousePlot lot, Vector3 pos)
         {
             var l = lot.Local(pos);
@@ -57,28 +82,30 @@ namespace SidneyHarbor.Game
             return false;
         }
 
-        /// <summary>Every authored decoration standing in a residential lot, with the lot it is in.</summary>
+        /// <summary>Every authored decoration standing in the residential blocks, with the nearest lot.</summary>
         public static List<(GameObject go, SidHousePlot lot)> Find(IList<SidHousePlot> plots, Transform keep = null)
         {
             var found = new List<(GameObject, SidHousePlot)>();
             var lots = plots == null ? new List<SidHousePlot>() : plots.Where(p => p != null && p.size.x > 0 && p.size.y > 0).ToList();
-            if (lots.Count == 0) return found;
+            var regions = Regions(lots);
+            if (regions.Count == 0) return found;
             foreach (var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
-                bool streetTree = t && t.name.StartsWith("street_tree", StringComparison.Ordinal);   // pavement trees: only one standing in a lot goes
-                if (!t || !(streetTree || IsDecorationName(t.name))) continue;
+                if (!t) continue;
+                bool boulder = t.name.StartsWith(Boulder, StringComparison.Ordinal);
+                if (!boulder && !IsDecorationName(t.name)) continue;
                 if (SidRoom.Of(t) != null) continue;                              // furniture inside a house or shop room
                 if (keep && (t == keep || t.IsChildOf(keep))) continue;           // anything the housing system built at run time
                 var pos = t.position;
+                if (pos.y < -2f || pos.y > 12f || !InRegions(regions, pos)) continue;   // not on the town's lawns (interior plans lie far below)
+                SidHousePlot nearest = null; float best = float.MaxValue;
                 foreach (var lot in lots)
                 {
-                    // inside the lot, standing on its lawn (not the interior plans built far below the town)
-                    if (pos.y < lot.groundY - 2f || pos.y > lot.groundY + 8f) continue;
-                    // natural boulders are scenery outside the lot; everything else is cleared across the whole yard
-                    if (streetTree || t.name.StartsWith("boulder", StringComparison.Ordinal) ? !InLot(lot, pos) : !InYard(lot, pos)) continue;
-                    found.Add((t.gameObject, lot));
-                    break;
+                    float d = (new Vector2(lot.center.x, lot.center.y) - new Vector2(pos.x, pos.z)).sqrMagnitude;
+                    if (d < best) { best = d; nearest = lot; }
                 }
+                if (boulder && !(nearest != null && InLot(nearest, pos))) continue;
+                found.Add((t.gameObject, nearest));
             }
             return found;
         }
@@ -97,11 +124,11 @@ namespace SidneyHarbor.Game
             }
             LastRemoved = gone.Count;
             ClearSheds(plots);
-            if (gone.Count > 0) Debug.Log("yards: cleared " + gone.Count + " preset decorations from residential lots");
+            if (gone.Count > 0) Debug.Log("yards: cleared " + gone.Count + " preset decorations from the residential areas");
             return gone.Count;
         }
 
-        // ---- back-garden sheds: small grey outbuildings baked into the merged Buildings_X_Y chunk meshes ----
+        // ---- sheds: small outbuildings baked into the merged Buildings_X_Y chunk meshes ----
 
         struct Shed { public BoxCollider box; public Matrix4x4 toLocal; public Vector3 centre, half; }
 
@@ -112,30 +139,24 @@ namespace SidneyHarbor.Game
                 && Mathf.Abs(size.x - ShedBox.x) < .05f && Mathf.Abs(size.y - ShedBox.y) < .05f && Mathf.Abs(size.z - ShedBox.z) < .05f;
         }
 
-        static float DistanceToLot(SidHousePlot lot, Vector3 w)
-        {
-            var q = lot.Local(w);
-            float dx = Mathf.Max(0, Mathf.Abs(q.x) - lot.size.x / 2), dz = Mathf.Max(0, Mathf.Abs(q.y) - lot.size.y / 2);
-            return Mathf.Sqrt(dx * dx + dz * dz);
-        }
-
-        /// <summary>The sheds beside the residential lots: their collision boxes.</summary>
+        /// <summary>The sheds standing in the residential blocks: their collision boxes.</summary>
         public static List<BoxCollider> FindSheds(IList<SidHousePlot> plots)
         {
             var found = new List<BoxCollider>();
-            var lots = plots == null ? new List<SidHousePlot>() : plots.Where(p => p != null && p.size.x > 0 && p.size.y > 0).ToList();
-            if (lots.Count == 0) return found;
+            var regions = Regions(plots);
+            if (regions.Count == 0) return found;
             foreach (var bc in UnityEngine.Object.FindObjectsByType<BoxCollider>(FindObjectsInactive.Include, FindObjectsSortMode.None))
             {
                 if (!bc || !IsShedBox(bc, out _)) continue;
-                var c = bc.transform.TransformPoint(bc.center);
-                if (lots.Any(l => DistanceToLot(l, c) <= ShedReach)) found.Add(bc);
+                if (InRegions(regions, bc.transform.TransformPoint(bc.center))) found.Add(bc);
             }
             return found;
         }
 
-        /// <summary>Removes the sheds: the collision box goes, and their triangles are cut out of the Buildings_ chunk meshes
-        /// (each edited chunk gets its own copy; the fences live in the Ground_ chunks and are not touched).
+        /// <summary>Removes the sheds: the collision box goes, and the shed's geometry is cut out of the Buildings_ chunk meshes
+        /// (each edited chunk gets its own copy; the fences live in the Ground_ chunks and are not touched).  The geometry is the
+        /// connected pieces of the mesh that touch the shed's box and lie within it (whole walls and roofs, not just the
+        /// triangles whose centre falls in the box), plus any triangle centred in the box.
         /// <paramref name="dryRun"/> changes nothing and returns the number of triangles it would cut.</summary>
         public static int ClearSheds(IList<SidHousePlot> plots, bool dryRun = false, float geometryMargin = ShedGeometryMargin)
         {
@@ -155,29 +176,9 @@ namespace SidneyHarbor.Game
                     if (!r || !r.name.StartsWith("Buildings_", StringComparison.Ordinal) || r.isPartOfStaticBatch) continue;
                     var mf = r.GetComponent<MeshFilter>(); var mesh = mf ? mf.sharedMesh : null;
                     if (!mesh || !mesh.isReadable) continue;
-                    var mine = sheds.Where(sh => r.bounds.Intersects(new Bounds(sh.centre, sh.half * 2 + Vector3.one * 2f))).ToList();
+                    var mine = sheds.Where(sh => r.bounds.Intersects(new Bounds(sh.centre, (sh.half + Vector3.one * ShedPieceReach) * 2))).ToList();
                     if (mine.Count == 0) continue;
-                    var m = r.transform.localToWorldMatrix; var verts = mesh.vertices;
-                    var kept = new List<int[]>(); int cut = 0;
-                    for (int s = 0; s < mesh.subMeshCount; s++)
-                    {
-                        var idx = mesh.GetIndices(s);
-                        if (mesh.GetTopology(s) != MeshTopology.Triangles) { kept.Add(idx); continue; }
-                        var keep = new List<int>(idx.Length);
-                        for (int t = 0; t + 2 < idx.Length; t += 3)
-                        {
-                            var c = (m.MultiplyPoint3x4(verts[idx[t]]) + m.MultiplyPoint3x4(verts[idx[t + 1]]) + m.MultiplyPoint3x4(verts[idx[t + 2]])) / 3f;
-                            bool inShed = false;
-                            foreach (var sh in mine)
-                            {
-                                var q = sh.toLocal.MultiplyPoint3x4(c);
-                                if (Mathf.Abs(q.x) <= sh.half.x && Mathf.Abs(q.y) <= sh.half.y && Mathf.Abs(q.z) <= sh.half.z) { inShed = true; break; }
-                            }
-                            if (inShed) { cut++; continue; }
-                            keep.Add(idx[t]); keep.Add(idx[t + 1]); keep.Add(idx[t + 2]);
-                        }
-                        kept.Add(keep.ToArray());
-                    }
+                    int cut = CutShedTriangles(r, mesh, mine, geometryMargin, out var kept);
                     cutTriangles += cut;
                     if (dryRun || cut == 0) continue;
                     var copy = UnityEngine.Object.Instantiate(mesh); copy.name = mesh.name;
@@ -190,8 +191,82 @@ namespace SidneyHarbor.Game
             if (dryRun) return cutTriangles;
             LastShedsRemoved = sheds.Count;
             foreach (var sh in sheds) if (sh.box) UnityEngine.Object.Destroy(sh.box.gameObject);
-            if (sheds.Count > 0) Debug.Log("yards: removed " + sheds.Count + " back-garden sheds (" + cutTriangles + " triangles) beside residential lots");
+            if (sheds.Count > 0) Debug.Log("yards: removed " + sheds.Count + " sheds (" + cutTriangles + " triangles) from the residential areas");
             return sheds.Count;
+        }
+
+        static bool InBox(Shed sh, Vector3 w, float extra)
+        {
+            var q = sh.toLocal.MultiplyPoint3x4(w);
+            return Mathf.Abs(q.x) <= sh.half.x + extra && Mathf.Abs(q.y) <= sh.half.y + extra && Mathf.Abs(q.z) <= sh.half.z + extra;
+        }
+
+        /// <summary>Which triangles of the chunk belong to the given sheds; returns the count and the triangles to keep per submesh.</summary>
+        static int CutShedTriangles(MeshRenderer r, Mesh mesh, List<Shed> sheds, float margin, out List<int[]> kept)
+        {
+            var m = r.transform.localToWorldMatrix; var verts = mesh.vertices;
+            // weld vertices that share a position (normals / UV seams split them) so pieces of one object are one component
+            var weld = new Dictionary<(int, int, int), int>(); var vid = new int[verts.Length]; var world = new List<Vector3>();
+            for (int i = 0; i < verts.Length; i++)
+            {
+                var w = m.MultiplyPoint3x4(verts[i]);
+                var key = (Mathf.RoundToInt(w.x * 500f), Mathf.RoundToInt(w.y * 500f), Mathf.RoundToInt(w.z * 500f));
+                if (!weld.TryGetValue(key, out int id)) { id = world.Count; weld[key] = id; world.Add(w); }
+                vid[i] = id;
+            }
+            var parent = new int[world.Count]; for (int i = 0; i < parent.Length; i++) parent[i] = i;
+            int Find(int a) { while (parent[a] != a) { parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+            var idxs = new int[mesh.subMeshCount][];
+            for (int s = 0; s < idxs.Length; s++)
+            {
+                idxs[s] = mesh.GetIndices(s);
+                if (mesh.GetTopology(s) != MeshTopology.Triangles) continue;
+                for (int t = 0; t + 2 < idxs[s].Length; t += 3)
+                {
+                    int a = Find(vid[idxs[s][t]]), b = Find(vid[idxs[s][t + 1]]), c = Find(vid[idxs[s][t + 2]]);
+                    parent[b] = a; parent[Find(c)] = a;
+                }
+            }
+            // a component is a shed's when it touches a shed's box and all of it lies within the box grown by ShedPieceReach
+            var compMin = new Dictionary<int, Vector3>(); var compMax = new Dictionary<int, Vector3>(); var touches = new HashSet<int>();
+            for (int i = 0; i < world.Count; i++)
+            {
+                int c = Find(i); var w = world[i];
+                compMin[c] = compMin.TryGetValue(c, out var lo) ? Vector3.Min(lo, w) : w;
+                compMax[c] = compMax.TryGetValue(c, out var hi) ? Vector3.Max(hi, w) : w;
+                foreach (var sh in sheds) if (InBox(sh, w, 0f)) { touches.Add(c); break; }
+            }
+            var shedComp = new HashSet<int>();
+            foreach (int c in touches)
+            {
+                var corners = new[] { compMin[c], compMax[c] };
+                bool inside = true;
+                foreach (var sh in sheds)
+                {
+                    inside = true;
+                    for (int k = 0; k < 8 && inside; k++)
+                        inside = InBox(sh, new Vector3(corners[k & 1].x, corners[(k >> 1) & 1].y, corners[(k >> 2) & 1].z), ShedPieceReach);
+                    if (inside) break;
+                }
+                if (inside) shedComp.Add(c);
+            }
+            kept = new List<int[]>(); int cut = 0;
+            for (int s = 0; s < idxs.Length; s++)
+            {
+                var idx = idxs[s];
+                if (mesh.GetTopology(s) != MeshTopology.Triangles) { kept.Add(idx); continue; }
+                var keep = new List<int>(idx.Length);
+                for (int t = 0; t + 2 < idx.Length; t += 3)
+                {
+                    var c = (world[vid[idx[t]]] + world[vid[idx[t + 1]]] + world[vid[idx[t + 2]]]) / 3f;
+                    bool inShed = shedComp.Contains(Find(vid[idx[t]]));
+                    if (!inShed) foreach (var sh in sheds) if (InBox(sh, c, 0f)) { inShed = true; break; }
+                    if (inShed) { cut++; continue; }
+                    keep.Add(idx[t]); keep.Add(idx[t + 1]); keep.Add(idx[t + 2]);
+                }
+                kept.Add(keep.ToArray());
+            }
+            return cut;
         }
     }
 }
