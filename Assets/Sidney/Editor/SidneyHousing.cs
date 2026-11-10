@@ -26,7 +26,7 @@ namespace SidneyHarbor.EditorTools
     /// · fills the SidHousing component on the Sidney Game root, writes Reports/Sidney/Update2/housing-install.txt
     ///   and housing-inspect.txt (SidneyInspect shots of every lot and one interior).
     /// Never touches the heroes, the navmesh bake or the town build.</summary>
-    public static class SidneyHousing
+    public static partial class SidneyHousing
     {
         const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
         const string RootName = "Update 2.0 Housing";
@@ -116,6 +116,8 @@ namespace SidneyHarbor.EditorTools
                 builtRooms.Add(RoomVolume(plot, y));
                 plots.Add(plot);
             }
+            // two-lot houses (House 2): neighbouring lots paired, and House 2's rooms under the lots that offer it
+            TwoLotHouses(plots, types, world, HouseTwo.ToPlan(HouseTwo.Build()));
             // Authored properties already have their own perimeter. Only the original vacant
             // lawns need a new boundary; an inset second fence would cut through retained gardens.
             // ("fence": false marks a vacant lot that already has the town's own boundary, like P8)
@@ -150,6 +152,7 @@ namespace SidneyHarbor.EditorTools
             if (!housing) housing = game.AddComponent<SidHousing>();
             housing.plots = plots; housing.types = types; housing.starter = starter;
             housing.neighborhoodBackdropHomes = backdrops;
+            housing.renamed = (data.L("renamedPlots") ?? new List<object>()).OfType<Dictionary<string, object>>().Select(r => new SidPlotRename { from = r.S("from"), to = r.S("to") }).ToList();
             housing.highlight = highlight; housing.toy = toy;
             housing.mailboxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "mailbox_post.fbx");
             EditorUtility.SetDirty(housing);
@@ -254,6 +257,8 @@ namespace SidneyHarbor.EditorTools
             Materials();
             var cottage = Template.Build();
             var template = new List<Plan> { Template.ToPlan(cottage), HouseOne.ToPlan(HouseOne.Build()) };
+            var withTwo = template.Concat(new[] { HouseTwo.ToPlan(HouseTwo.Build()) }).ToList();
+            var twoLot = new HashSet<string>(housing.types.Where(t => t.lots > 1).Select(t => t.id));
             housing.starter = Starter(data);
             foreach (var plot in housing.plots)
             {
@@ -262,7 +267,7 @@ namespace SidneyHarbor.EditorTools
                 float y = old.transform.position.y; int index = old.transform.GetSiblingIndex(); bool active = old.activeSelf;
                 if (old.transform.parent != root.transform) throw new Exception("SidneyHousing: " + old.name + " is not under " + RootName);
                 Object.DestroyImmediate(old);
-                BuildInterior(root.transform, plot, y, template);
+                BuildInterior(root.transform, plot, y, plot.types.Any(twoLot.Contains) ? withTwo : template);     // House 2's rooms only where it is offered
                 plot.room.transform.SetSiblingIndex(index); plot.room.gameObject.SetActive(active);
             }
             EditorUtility.SetDirty(housing);
@@ -307,6 +312,11 @@ namespace SidneyHarbor.EditorTools
             if (source == null) throw new Exception("SidneyHousing: no installed cottage interior to copy the template from.");
             if (AssetDatabase.IsValidFolder(GenDir + "/House1")) AssetDatabase.DeleteAsset(GenDir + "/House1");
             var others = new List<Plan> { HouseOne.ToPlan(HouseOne.Build()) };
+            var twoPlan = HouseTwo.ToPlan(HouseTwo.Build());
+            var world = new Surroundings();
+            // lots whose house moved or went (House 2 across two old lots) are made again from the house standing there
+            ReplotMovedHouses(housing, root.transform, data, types, world, MakePlan(SidPlotInterior.Cottage, TemplateFrom(CottageFrame(source))));
+            ApplyApprovedCuts(data, housing);          // (the old divider between two lots made one)
             int added = 0, frames = 0;
             foreach (var plot in housing.plots)
             {
@@ -320,7 +330,7 @@ namespace SidneyHarbor.EditorTools
                 plot.interiors = new List<SidPlotInterior> { new SidPlotInterior { kind = SidPlotInterior.Cottage, frame = plot.frame, arrive = plot.arrive, exitDoor = plot.exitDoor } };
                 foreach (var plan in others) { plot.interiors.Add(BuildFrame(roomT, plot, plan, false)); frames++; }
                 // new types: offered where they fit inside a house type the lot already passed the scene checks with
-                foreach (var t in types.Where(t => !plot.types.Contains(t.id)))
+                foreach (var t in types.Where(t => !plot.types.Contains(t.id) && t.lots < 2))     // (two-lot houses: TwoLotHouses)
                 {
                     var host = plot.types.Select(id => types.FirstOrDefault(u => u.id == id)).FirstOrDefault(u => u != null && Inside(plot, t, u));
                     if (plot.Fits(t) && host != null) { plot.types.Add(t.id); added++; Report.Add("  " + plot.id + ": offers " + t.id + " (stands inside " + host.id + ")"); }
@@ -328,9 +338,11 @@ namespace SidneyHarbor.EditorTools
                 }
                 plot.types.RemoveAll(id => types.All(t => t.id != id));
             }
+            Physics.SyncTransforms();
+            TwoLotHouses(housing.plots, types, world, twoPlan);
             housing.types = types; housing.starter = Starter(data);
             EditorUtility.SetDirty(housing);
-            int online = housing.plots.Count(x => x.frame && x.arrive && x.room && x.exitDoor && types.All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t)));
+            int online = housing.plots.Count(x => x.frame && x.arrive && x.room && x.exitDoor && types.Where(t => t.lots < 2).All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t)));
             Report.Add("house types " + string.Join(", ", types.Select(t => t.id + " (" + t.interior + ")")) + "; " + frames + " interior plans added under " + housing.plots.Count + " lots; "
                 + added + " lot offers added; " + online + " lots take every type (online lots)");
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
@@ -759,7 +771,9 @@ namespace SidneyHarbor.EditorTools
         static SidHouseType MeasureType(Dictionary<string, object> d, GameObject model)
         {
             var t = new SidHouseType { id = d.S("id"), label = d.S("label"), desc = d.S("desc"), dims = d.S("dims"), price = d.I("price"), swatch = SidUI.Hex(d.S("swatch", "#EFE3CF")),
-                interior = SidPlotInterior.Kind(d.S("interior", SidPlotInterior.Cottage)) };
+                interior = SidPlotInterior.Kind(d.S("interior", SidPlotInterior.Cottage)), lots = d.Has("lots") ? Mathf.Max(1, d.I("lots")) : 1 };
+            var drive = F(d.L("drive"));                                          // a garage door the driveway runs from (House 2)
+            if (drive != null && drive.Length >= 3) t.drive = new Vector3(drive[0], drive[1], drive[2]);
             if (!Plans.ContainsKey(t.interior)) throw new Exception("SidneyHousing: house type " + t.id + " asks for an unknown interior plan '" + t.interior + "' (known: " + string.Join(", ", Plans.Keys) + ")");
             string path = "Assets/Sidney/Town/Cozy/" + d.S("prefab") + ".fbx";
             t.prefab = model ? model : AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -892,6 +906,11 @@ namespace SidneyHarbor.EditorTools
                     list.AddRange(Starter(plan.L("starter"), kind, HouseOne.Rooms, HouseOne.KeepClear));
                     // where essentials brought from another house go (House 1 itself starts without them)
                     list.AddRange(Starter(plan.L("spots"), kind, HouseOne.Rooms, HouseOne.KeepClear, true));
+                }
+                else if (kind == HouseTwo.Kind)
+                {
+                    list.AddRange(Starter(plan.L("starter"), kind, HouseTwo.Rooms, HouseTwo.KeepClear));
+                    list.AddRange(Starter(plan.L("spots"), kind, HouseTwo.Rooms, HouseTwo.KeepClear, true));
                 }
                 else Report.Add("  starter: no interior plan '" + kind + "' (skipped)");
             }
@@ -2096,7 +2115,7 @@ namespace SidneyHarbor.EditorTools
         // =====================================================================================================
         /// <summary>The interior plans by kind, with the name of the frame each is built under.  The first is the shared
         /// plan of the kit cottages (its frame keeps the original name, so saved paths and older tools still find it).</summary>
-        static readonly Dictionary<string, string> Plans = new Dictionary<string, string> { { SidPlotInterior.Cottage, "Frame" }, { HouseOne.Kind, "Frame " + HouseOne.Kind } };
+        static readonly Dictionary<string, string> Plans = new Dictionary<string, string> { { SidPlotInterior.Cottage, "Frame" }, { HouseOne.Kind, "Frame " + HouseOne.Kind }, { HouseTwo.Kind, "Frame " + HouseTwo.Kind } };
 
         /// <summary>One interior plan as BuildFrame needs it: its meshes, rooms, doorways, walls, collision and lights,
         /// all in the frame (origin on the floor in the middle, +z to the back, +x to the right walking in).</summary>
@@ -2114,11 +2133,13 @@ namespace SidneyHarbor.EditorTools
             // shown room by room (SidRoomView): the pieces carry their rooms, and the inner doors take you through
             public bool roomView;
             public List<(Vector3 at, Vector3 to, float yaw, int from, int into)> innerDoors = new List<(Vector3, Vector3, float, int, int)>();
+            // each inner door's prompt verb ("Go upstairs"); null or missing: "Enter" and the room behind it
+            public List<string> innerDoorVerbs = new List<string>();
         }
 
         /// <summary>The plan of this kind around these meshes (fresh from Build, or the shared meshes an installed frame
         /// already uses).</summary>
-        static Plan MakePlan(string kind, List<Piece> pieces) => kind == HouseOne.Kind ? HouseOne.ToPlan(pieces) : Template.ToPlan(pieces);
+        static Plan MakePlan(string kind, List<Piece> pieces) => kind == HouseOne.Kind ? HouseOne.ToPlan(pieces) : kind == HouseTwo.Kind ? HouseTwo.ToPlan(pieces) : Template.ToPlan(pieces);
 
         /// <summary>One plot's interior: a room below the lot holding every interior plan (BuildFrame), the first one in
         /// use.  The lot's frame / arrive / exitDoor point at it; SidHousing switches plans per house type.</summary>
@@ -2212,14 +2233,16 @@ namespace SidneyHarbor.EditorTools
             }
             foreach (var light in frame.GetComponentsInChildren<Light>(true)) { view.lights.Add(light); view.lightMasks.Add(1 << RoomOf(light.transform.localPosition)); }
             var doors = new GameObject("Inner doors").transform; doors.SetParent(frame, false);
-            foreach (var (at, to, yaw, from, into) in plan.innerDoors)
+            for (int d = 0; d < plan.innerDoors.Count; d++)
             {
+                var (at, to, yaw, from, into) = plan.innerDoors[d];
+                string verb = d < plan.innerDoorVerbs.Count ? plan.innerDoorVerbs[d] : null;     // the stairs: "Go upstairs"
                 string name = plan.roomNames[into];
                 var target = new GameObject("Into " + name + " (from " + plan.roomNames[from] + ")").transform;
                 target.SetParent(doors, false); target.localPosition = to; target.localRotation = Quaternion.Euler(0, yaw, 0);
-                var go = new GameObject("Door to " + name + " (in " + plan.roomNames[from] + ")"); go.transform.SetParent(doors, false); go.transform.localPosition = at;
+                var go = new GameObject((verb ?? "Door to " + name) + " (in " + plan.roomNames[from] + ")"); go.transform.SetParent(doors, false); go.transform.localPosition = at;
                 var it = go.AddComponent<SidInteractable>();
-                it.kind = SidKind.Door; it.id = "house_room"; it.verb = "Enter"; it.label = name; it.key = "E"; it.radius = 1.3f;
+                it.kind = SidKind.Door; it.id = "house_room"; it.verb = verb ?? "Enter"; it.label = verb != null ? "" : name; it.key = "E"; it.radius = verb != null ? 1.6f : 1.3f;
                 it.target = target; it.interior = true;
                 view.doors.Add(it); view.doorRooms.Add(from);
             }

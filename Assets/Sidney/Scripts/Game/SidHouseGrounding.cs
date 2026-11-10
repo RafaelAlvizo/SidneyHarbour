@@ -8,6 +8,8 @@ namespace SidneyHarbor.Game
     public static class SidHouseGrounding
     {
         public const string SupportName = "Residential terrain support";
+        /// <summary>A named town house's own front path and driveway (SidneyRebuild.Approach): not part of its footprint.</summary>
+        public const string ApproachName = "Front path and driveway";
         // Outdoor controller: 0.35 m step offset, with 0.03 m skin clearance.
         public const float MaximumRise = .32f;
         const int Mask = ~((1 << 2) | (1 << 4) | (1 << 8));

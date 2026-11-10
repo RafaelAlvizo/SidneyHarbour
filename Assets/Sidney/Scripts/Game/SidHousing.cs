@@ -25,6 +25,8 @@ namespace SidneyHarbor.Game
         // Ordinary homes with constrained footprints still join the neighborhood after confirmation,
         // but never advertise a plot that the measured player cottages cannot safely occupy.
         public List<GameObject> neighborhoodBackdropHomes = new List<GameObject>();
+        // lots whose id changed (sidney_plots.json "renamedPlots": a house moved, or two lots became one): saves follow them
+        public List<SidPlotRename> renamed = new List<SidPlotRename>();
         public Material highlight;          // Resources/Fx/M_PlotHighlight (Sidney/PlotHighlight)
         public Material toy;                // vertex-coloured Sidney/Toy, for the stepping stones and the stone skirt
         public GameObject mailboxPrefab;
@@ -33,12 +35,14 @@ namespace SidneyHarbor.Game
         public class House
         {
             public SidHouse save; public SidHousePlot plot; public SidHouseType type;
+            public SidHousePlot site;           // the ground it stands on: the plot, or the plot and its partner (a two-lot house)
             public GameObject root; public Transform model, outside, furniture;
             public SidInteractable door, mailbox; public SidStore store; public SidHomeContext ctx;
             public bool rising, resident;
         }
         readonly Dictionary<string, House> houses = new Dictionary<string, House>();
         readonly Dictionary<string, SidHousePlot> plotLookup = new Dictionary<string, SidHousePlot>();
+        readonly Dictionary<string, List<SidHousePlot>> pairedWith = new Dictionary<string, List<SidHousePlot>>();   // lot id → the lots whose two-lot house would take it
         readonly List<SidHousePlotView> views = new List<SidHousePlotView>();
         static readonly List<(string text, Color color)> notes = new List<(string, Color)>();
         Transform runtime;
@@ -58,10 +62,14 @@ namespace SidneyHarbor.Game
                 if (!OnlinePlot(p)) return PlotAvailability.Unavailable;
                 if (p.id == sessionPlot) return PlotAvailability.PlayerHome;
                 if (SidHouseSecurity.HasOtherHouse(p.id)) return PlotAvailability.ResidentHome;
+                var taken = CoveredBy(p);       // part of a two-lot house next door (ours or another player's)
+                if (taken != null) return taken.id == sessionPlot ? PlotAvailability.PlayerHome : PlotAvailability.ResidentHome;
                 return Choosing ? PlotAvailability.Available : PlotAvailability.ResidentHome;
             }
             if (p == null || !p.frame || !p.arrive || p.types.Count == 0 || (!Neighborhood && p.neighborhoodOnly)) return PlotAvailability.Unavailable;
             if (Owned != null && Owned.plotId == plotId) return PlotAvailability.PlayerHome;
+            var cover = CoveredBy(p);
+            if (cover != null) return Owned != null && Owned.plotId == cover.id ? PlotAvailability.PlayerHome : PlotAvailability.ResidentHome;
             if (SidHouseSecurity.HasOtherHouse(plotId)) return PlotAvailability.ResidentHome;
             if (Neighborhood) foreach (var n in SidSave.State.neighbors) if (n.plotId == plotId) return PlotAvailability.ResidentHome;
             if (Neighborhood && SidSave.State.neighborhoodPopulated) return PlotAvailability.Unavailable;
@@ -89,7 +97,7 @@ namespace SidneyHarbor.Game
         {
             if (onlinePlots == null)
                 onlinePlots = new HashSet<string>(plots.Where(x => x != null && x.frame && x.arrive && x.room && x.exitDoor
-                    && types.All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t))).Select(x => x.id));
+                    && types.Where(t => t.lots < 2).All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t))).Select(x => x.id));     // (a two-lot house needs a free neighbour too)
             return p != null && onlinePlots.Contains(p.id);
         }
         /// <summary>How many players an online town has room for (one lot each).</summary>
@@ -100,6 +108,12 @@ namespace SidneyHarbor.Game
             I = this;
             SidHousePrices.ApplyGameData(types);     // prices come from sidney_plots.json, not the installed copy
             foreach (var p in plots) if (p != null && !string.IsNullOrEmpty(p.id)) plotLookup[p.id] = p;
+            foreach (var p in plots)
+                if (p != null && !string.IsNullOrEmpty(p.partner))
+                {
+                    if (!pairedWith.TryGetValue(p.partner, out var list)) pairedWith[p.partner] = list = new List<SidHousePlot>();
+                    list.Add(p);
+                }
             runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
             foreach (var p in plots)
             {
@@ -191,10 +205,56 @@ namespace SidneyHarbor.Game
         public List<SidHouseType> TypesFor(SidHousePlot plot)
         {
             var list = new List<SidHouseType>();
-            foreach (var id in plot.types) { var t = Type(id); if (t != null && t.prefab && plot.Fits(t)) list.Add(t); }
+            foreach (var id in plot.types)
+            {
+                var t = Type(id);
+                // a two-lot house only while the lot it also takes is free as well
+                if (t != null && t.prefab && plot.Takes(t) && (!plot.Pairs(t) || PartnerFree(plot))) list.Add(t);
+            }
             return list;
         }
-        SidHouseType DefaultType(SidHousePlot plot) { var l = TypesFor(plot); return l.Count > 0 ? l[0] : null; }
+        /// <summary>The houses the town's own residents get here: one-lot houses only.</summary>
+        List<SidHouseType> ResidentTypes(SidHousePlot plot) => TypesFor(plot).Where(t => t.lots < 2).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+        SidHouseType DefaultType(SidHousePlot plot) { var l = TypesFor(plot).Where(t => t.lots < 2).ToList(); return l.Count > 0 ? l[0] : null; }
+
+        // ------------------------------------------------------------ two-lot houses (House 2)
+        /// <summary>The lot a two-lot house on this lot would take as well is free to take.</summary>
+        public bool PartnerFree(SidHousePlot plot)
+        {
+            var q = plot != null ? Plot(plot.partner) : null;
+            return q != null && Availability(q.id) == PlotAvailability.Available;
+        }
+        /// <summary>The type of the house standing on this lot right now: yours or a neighbour's, or another player's in an
+        /// online town (null: none, or the town's own house).</summary>
+        SidHouseType StandingType(SidHousePlot q)
+        {
+            if (q == null) return null;
+            if (houses.TryGetValue(q.id, out var h)) return h.type;
+            return session ? Type(SidHouseSecurity.OtherHouseType(q.id)) : null;
+        }
+        /// <summary>The lot whose two-lot house stands on (takes) this lot too, or null.</summary>
+        public SidHousePlot CoveredBy(SidHousePlot p)
+        {
+            if (p == null || !pairedWith.TryGetValue(p.id, out var owners)) return null;
+            foreach (var q in owners) if (q.Pairs(StandingType(q))) return q;
+            return null;
+        }
+        /// <summary>A two-lot house stands on these lots: the lot it also takes shows no house, garden or neighbour of its own,
+        /// and the yard pieces between the two lots make way.  Undone by RestoreNeighborhood / RestoreTown when it goes.</summary>
+        void ApplyCover()
+        {
+            foreach (var q in plots)
+            {
+                if (q == null || string.IsNullOrEmpty(q.partner)) continue;
+                bool on = q.Pairs(StandingType(q));
+                foreach (var y in q.pairYard) if (y && y.activeSelf == on) y.SetActive(!on);
+                var p = on ? Plot(q.partner) : null;
+                if (p == null) continue;
+                if (p.existingHouse && p.existingHouse.activeSelf) p.existingHouse.SetActive(false);
+                foreach (var y in p.existingYard) if (y && y.activeSelf) y.SetActive(false);
+                if (houses.TryGetValue(p.id, out var r) && r.resident) Despawn(r);
+            }
+        }
         /// <summary>What building this type here costs: the full price, or when moving only the difference
         /// to a dearer house (the house you leave is part-exchanged; moving to a smaller one is free).</summary>
         /// <summary>What building this cottage costs now.  Your first home comes with the town's welcome deed: the
@@ -242,6 +302,7 @@ namespace SidneyHarbor.Game
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
             RestoreNeighborhood();
             foreach (var h in s.houses) if (Spawn(h, false) == null) Debug.LogWarning("housing: could not rebuild the house on '" + h.plotId + "'");
+            ApplyCover();
             if (fresh && Neighborhood) StartCoroutine(Welcome());
             if (notes.Count > 0) StartCoroutine(ShowNotes());
         }
@@ -270,7 +331,8 @@ namespace SidneyHarbor.Game
             foreach (var p in plots.OrderBy(p => p.id, StringComparer.Ordinal))
             {
                 if (!p.frame || !p.arrive || p.types.Count == 0 || s.houses.Any(h => h.plotId == p.id) || s.neighbors.Any(n => n.plotId == p.id)) continue;
-                var options = TypesFor(p).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+                if (CoveredBy(p) != null) continue;          // the other half of your two-lot house
+                var options = ResidentTypes(p);
                 if (options.Count == 0) continue;
                 s.neighbors.Add(new SidNeighbor { plotId = p.id, ownerId = "resident:" + p.id,
                     type = p.existingHouse ? "existing" : options[(int)(StableHash(p.id) % (uint)options.Count)].id });
@@ -292,9 +354,10 @@ namespace SidneyHarbor.Game
             foreach (var n in s.neighbors)
             {
                 var p = Plot(n.plotId);
-                if (p == null || p.existingHouse || houses.ContainsKey(n.plotId)) continue;
+                if (p == null || p.existingHouse || houses.ContainsKey(n.plotId) || CoveredBy(p) != null) continue;
                 Spawn(new SidHouse { plotId = n.plotId, type = n.type, seeded = true }, false, true);
             }
+            ApplyCover();
             Physics.SyncTransforms();
         }
 
@@ -365,7 +428,7 @@ namespace SidneyHarbor.Game
             {
                 // a player's house: ours is in houses, another player's is drawn by SidHouseSession
                 SetBuildOnlyYard(p, houses.ContainsKey(p.id) || SidHouseSecurity.HasOtherHouse(p.id));
-                if (p.id == sessionPlot || SidHouseSecurity.HasOtherHouse(p.id)) continue;
+                if (p.id == sessionPlot || SidHouseSecurity.HasOtherHouse(p.id) || CoveredBy(p) != null) continue;
                 bool resident = !Choosing || !OnlinePlot(p);
                 if (p.existingHouse)
                 {
@@ -378,12 +441,13 @@ namespace SidneyHarbor.Game
                 else if (resident && h == null)
                 {
                     // the same house on the same lot for everyone in town, as in a neighbourhood
-                    var options = TypesFor(p).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+                    var options = ResidentTypes(p);
                     if (options.Count == 0) continue;
                     Spawn(new SidHouse { plotId = p.id, type = options[(int)(StableHash(p.id) % (uint)options.Count)].id, seeded = true }, false, true);
                     changed = true;
                 }
             }
+            ApplyCover();
             if (changed) Physics.SyncTransforms();
         }
 
@@ -431,7 +495,7 @@ namespace SidneyHarbor.Game
                 var bounds = new Bounds(go.transform.position, Vector3.zero);
                 foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true))
                 {
-                    if (!mf.sharedMesh) continue; var b = mf.sharedMesh.bounds;
+                    if (!mf.sharedMesh || mf.name == SidHouseGrounding.ApproachName) continue; var b = mf.sharedMesh.bounds;
                     for (int k = 0; k < 8; k++) bounds.Encapsulate(mf.transform.TransformPoint(new Vector3((k & 1) == 0 ? b.min.x : b.max.x, (k & 2) == 0 ? b.min.y : b.max.y, (k & 4) == 0 ? b.min.z : b.max.z)));
                 }
                 return bounds;
@@ -442,10 +506,10 @@ namespace SidneyHarbor.Game
                 if (p != selected && p.existingHouse) b = WorldBounds(p.existingHouse);
                 else
                 {
-                    var options = TypesFor(p).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
+                    var options = ResidentTypes(p);
                     var t = p == selected ? selectedType : options.Count > 0 ? options[(int)(StableHash(p.id) % (uint)options.Count)] : null;
                     if (t == null) continue;
-                    var pos = p.HousePosition(t, p.groundY); b = new Bounds(pos, Vector3.zero);
+                    var pos = p.Site(t).HousePosition(t, p.groundY); b = new Bounds(pos, Vector3.zero);
                     for (int k = 0; k < 8; k++) b.Encapsulate(pos + p.Rotation * new Vector3((k & 1) == 0 ? t.boundsMin.x : t.boundsMax.x, (k & 2) == 0 ? 0 : t.boundsMax.y, (k & 4) == 0 ? t.boundsMin.z : t.boundsMax.z));
                 }
                 b.Expand(.8f); footprints.Add((b, p.World(0, p.size.y / 2 + 1.1f), p.Forward, p.groundY));
@@ -496,7 +560,7 @@ namespace SidneyHarbor.Game
         public void Build(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
         {
             if (session && Owned != null) type = Type(Owned.type);     // in an online town your own house comes along, as it is
-            if (Building || plot == null || type == null || !IsFree(plot.id) || !plot.types.Contains(type.id) || !plot.Fits(type)) { if (ghost) Destroy(ghost); return; }
+            if (Building || plot == null || type == null || !IsFree(plot.id) || !plot.types.Contains(type.id) || !plot.Takes(type) || plot.Pairs(type) && !PartnerFree(plot)) { if (ghost) Destroy(ghost); return; }
             StartCoroutine(BuildRoutine(plot, type, ghost, CostFor(type, plot)));
         }
 
@@ -511,9 +575,10 @@ namespace SidneyHarbor.Game
             {
                 // the host hands out the town's lots, so two players never end up on the same one
                 bool? answer = null;
-                if (SidNetPlayer.Local) SidNetPlayer.Local.ClaimPlot(SidHouseSecurity.Ask(ok => answer = ok), plot.id); else answer = false;
+                // (a two-lot house asks for both lots: "lot+partner")
+                if (SidNetPlayer.Local) SidNetPlayer.Local.ClaimPlot(SidHouseSecurity.Ask(ok => answer = ok), ClaimId(plot, type)); else answer = false;
                 while (answer == null) yield return null;
-                if (answer != true || !session || !IsFree(plot.id)) { Abort(answer == true); yield break; }   // (SidHouseSecurity already said why)
+                if (answer != true || !session || !IsFree(plot.id) || plot.Pairs(type) && !PartnerFree(plot)) { Abort(answer == true); yield break; }   // (SidHouseSecurity already said why)
             }
             if (cost > 0 && !s.Spend(cost))
             {
@@ -586,6 +651,8 @@ namespace SidneyHarbor.Game
             }
         }
         static Vector3 Flat(Vector3 v, Vector3 fallback) { v.y = 0; return v.sqrMagnitude > 0.01f ? v : fallback; }
+        /// <summary>What an online claim asks the host for: the lot, or "lot+partner" for a two-lot house.</summary>
+        public static string ClaimId(SidHousePlot plot, SidHouseType type) => plot.Pairs(type) ? plot.id + "+" + plot.partner : plot.id;
 
         /// <summary>Frame the lot from the street, three-quarters on, leaving the right side of the screen free
         /// for the claim card (used by the claim window and the build cutscene).</summary>
@@ -613,7 +680,8 @@ namespace SidneyHarbor.Game
         /// the house there.  Furniture lives in the interior frame, so moving simply brings it along.</summary>
         House Claim(SidHousePlot plot, SidHouseType type, bool rise)
         {
-            if (!type.prefab || !plot.frame || !plot.arrive || !IsFree(plot.id) || !plot.Fits(type) || !plot.types.Contains(type.id)) return null;
+            if (!type.prefab || !plot.frame || !plot.arrive || !IsFree(plot.id) || !plot.Takes(type) || !plot.types.Contains(type.id)) return null;
+            if (plot.Pairs(type) && !PartnerFree(plot)) return null;          // a two-lot house needs the lot next door free too
             if (Neighborhood && Owned != null && !session) return null; // the welcome deed is permanent for this adventure
             var s = SidSave.State;
             var h = Owned;
@@ -640,9 +708,10 @@ namespace SidneyHarbor.Game
             plot.UseInterior(type.interior);
             if (!plot.frame || !plot.arrive) return null;
             SetBuildOnlyYard(plot, true);
-            var h = new House { save = save, plot = plot, type = type, rising = rise, resident = resident };
-            var support = SidHouseGrounding.Measure(plot, type);
-            var pos = plot.HousePosition(type, support.baseY);
+            var site = plot.Site(type);          // a two-lot house stands on both lots together
+            var h = new House { save = save, plot = plot, site = site, type = type, rising = rise, resident = resident };
+            var support = SidHouseGrounding.Measure(site, type);
+            var pos = site.HousePosition(type, support.baseY);
             // the plot decides the pose; the save's copy is kept honest for anything that reads it
             save.x = pos.x; save.y = pos.y; save.z = pos.z; save.yaw = plot.yaw;
             h.root = new GameObject((resident ? "Neighbour's house (" : "Your house (") + plot.label + ")");
@@ -673,7 +742,8 @@ namespace SidneyHarbor.Game
                 if (!post)
                 {
                     var box = Instantiate(mailboxPrefab, h.root.transform, false); box.name = "Your mailbox";
-                    var at = plot.World(-1.35f, plot.size.y / 2 - .35f);
+                    // beside the front path, just inside the front edge (of both lots, for a two-lot house)
+                    var at = site.World(-1.35f, site.size.y / 2 - .35f);
                     at.y = GroundAt(at, plot.groundY); box.transform.SetPositionAndRotation(at, plot.Rotation);
                     if (!box.GetComponentInChildren<Collider>()) { var col = box.AddComponent<CapsuleCollider>(); col.radius = .18f; col.height = 1.2f; col.center = new Vector3(0, .6f, 0); }
                     post = box.transform;
@@ -917,37 +987,67 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Stepping stones from the bottom step to the pavement, each settled on the lawn.</summary>
-        void Path(House h, float extraDepth)
+        /// <summary>...and a driveway of pavers from the garage door to the pavement, for a house with a garage (House 2).</summary>
+        void Path(House h, float extraDepth) => GardenPath(h.root.transform, h.site ?? h.plot, h.type, extraDepth, toy);
+        /// <summary>The front path (and driveway) of a house of type t standing at root on this site; also drawn for a visiting
+        /// player's house with a garage (SidHouseSession).</summary>
+        public static GameObject GardenPath(Transform root, SidHousePlot site, SidHouseType t, float extraDepth, Material toy)
         {
-            if (!toy) return;
-            var t = h.type; var plot = h.plot; var root = h.root.transform;
-            float lotEdge = plot.size.y / 2 + 0.2f - plot.FrontZ(t);      // model-space z of the pavement edge
-            float from = t.stepsFront + extraDepth + 0.15f, len = lotEdge - from;
+            if (!toy) return null;
+            float lotEdge = site.size.y / 2 + 0.2f - site.FrontZ(t);      // model-space z of the pavement edge
+            int seed = 17; foreach (var ch in site.id) seed = seed * 31 + ch;      // the same stones every visit
+            var kit = new SidHousingMesh();
+            Stones(kit, root, t.StepsCentreX, t.stepsFront + extraDepth + 0.15f, lotEdge, site.groundY, seed);
+            if (t.HasDrive) Pavers(kit, root, t.drive.x - 0.15f, t.drive.y + 0.15f, t.drive.z, lotEdge, site.groundY, seed);
+            var go = new GameObject("Garden path"); go.transform.SetParent(root, false);
+            go.AddComponent<MeshFilter>().sharedMesh = kit.Build("Garden path");
+            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = toy;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
+            go.AddComponent<SidHousingMeshOwner>();
+            return go;
+        }
+        /// <summary>Stepping stones along model-space z from z0 to z1 at x, each settled on the ground (the house's front path;
+        /// SidneyRebuild lays the same in front of a named town house).</summary>
+        public static void Stones(SidHousingMesh kit, Transform root, float x, float z0, float z1, float groundFallback, int seed)
+        {
+            float len = z1 - z0;
             if (len < 0.3f) return;
             int n = Mathf.Max(1, Mathf.RoundToInt(len / 0.62f));
-            int seed = 17; foreach (var ch in plot.id) seed = seed * 31 + ch;      // the same stones every visit
-            var kit = new SidHousingMesh(); var rng = new System.Random(seed);
+            var rng = new System.Random(seed);
             for (int i = 0; i < n; i++)
             {
-                float z = from + (i + 0.5f) * len / n;
-                float x = t.StepsCentreX + (float)(rng.NextDouble() - 0.5) * 0.14f;
-                var world = root.TransformPoint(new Vector3(x, 0, z));
-                float y = GroundAt(world, plot.groundY) - root.position.y + 0.012f;
+                float z = z0 + (i + 0.5f) * len / n;
+                float sx = x + (float)(rng.NextDouble() - 0.5) * 0.14f;
+                var world = root.TransformPoint(new Vector3(sx, 0, z));
+                float y = GroundAt(world, groundFallback) - root.position.y + 0.012f;
                 var c = Color.Lerp(new Color(0.84f, 0.79f, 0.71f), new Color(0.76f, 0.71f, 0.63f), (float)rng.NextDouble());
-                kit.Box(new Vector3(x, y, z), new Vector3(0.64f, 0.05f, 0.44f), c, Quaternion.Euler(0, (float)(rng.NextDouble() - 0.5) * 16f, 0));
+                kit.Box(new Vector3(sx, y, z), new Vector3(0.64f, 0.05f, 0.44f), c, Quaternion.Euler(0, (float)(rng.NextDouble() - 0.5) * 16f, 0));
             }
-            Emit(kit, "Garden path", root, Vector3.zero, Quaternion.identity, false);
+        }
+        /// <summary>A driveway: warm rose-grey pavers in a running bond between model-space x0..x1 from z0 to z1 (the drive in
+        /// House2/front.png), each settled on the ground.</summary>
+        public static void Pavers(SidHousingMesh kit, Transform root, float x0, float x1, float z0, float z1, float groundFallback, int seed)
+        {
+            if (z1 - z0 < 0.3f || x1 - x0 < 0.5f) return;
+            var rng = new System.Random(seed * 7 + 3);
+            const float pw = 0.6f, pd = 0.4f, gap = 0.025f;
+            int rows = Mathf.Max(1, Mathf.RoundToInt((z1 - z0) / pd)); float rd = (z1 - z0) / rows;
+            for (int r = 0; r < rows; r++)
+            {
+                float z = z0 + (r + 0.5f) * rd, off = (r & 1) == 0 ? 0 : pw / 2;
+                for (float a = x0 - off; a < x1 - 0.05f; a += pw)
+                {
+                    float s0 = Mathf.Max(x0, a), s1 = Mathf.Min(x1, a + pw);
+                    if (s1 - s0 < 0.08f) continue;
+                    float cx = (s0 + s1) / 2;
+                    var world = root.TransformPoint(new Vector3(cx, 0, z));
+                    float y = GroundAt(world, groundFallback) - root.position.y + 0.014f;
+                    var c = Color.Lerp(new Color(0.80f, 0.70f, 0.66f), new Color(0.72f, 0.64f, 0.61f), (float)rng.NextDouble());
+                    kit.Box(new Vector3(cx, y, z), new Vector3(s1 - s0 - gap, 0.05f, rd - gap), c);
+                }
+            }
         }
 
-        void Emit(SidHousingMesh kit, string name, Transform parent, Vector3 pos, Quaternion rot, bool shadows)
-        {
-            var go = new GameObject(name); go.transform.SetParent(parent, false); go.transform.localPosition = pos; go.transform.localRotation = rot;
-            go.AddComponent<MeshFilter>().sharedMesh = kit.Build(name);
-            var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = toy;
-            r.shadowCastingMode = shadows ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
-            go.AddComponent<SidHousingMeshOwner>();
-        }
 
         /// <summary>A light, restrained shimmer of warm sparkles drifting up from the lot as the house rises.</summary>
         void Sparkle(House h)
@@ -990,8 +1090,9 @@ namespace SidneyHarbor.Game
             EnsureGhostMaterials();
             var root = new GameObject(PreviewName);
             root.transform.SetParent(runtime, false);
-            var support = SidHouseGrounding.Measure(plot, t);
-            root.transform.SetPositionAndRotation(plot.HousePosition(t, support.baseY), plot.Rotation);
+            var site = plot.Site(t);
+            var support = SidHouseGrounding.Measure(site, t);
+            root.transform.SetPositionAndRotation(site.HousePosition(t, support.baseY), plot.Rotation);
             foreach (var m in new[] { depthMat, ghostMat })
             {
                 if (!m || (m == depthMat && depthMat == ghostMat && root.transform.childCount > 0)) continue;
@@ -1043,6 +1144,14 @@ namespace SidneyHarbor.Game
             if (s.houses == null) s.houses = new List<SidHouse>();
             if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
             if (!Ready) return;             // a scene without the installer's data must not judge (and refund) saved houses
+            // lots that changed id (a house moved, two lots became one: House 2 on the Oakville Avenue corner): the save follows
+            foreach (var r in renamed)
+            {
+                if (r == null || string.IsNullOrEmpty(r.from) || Plot(r.from) != null || Plot(r.to) == null) continue;
+                foreach (var h in s.houses) if (h != null && h.plotId == r.from) { h.plotId = r.to; Debug.Log("housing: your house's lot " + r.from + " is now " + r.to); }
+                if (s.activeHome == r.from) s.activeHome = r.to;
+                foreach (var n in s.neighbors) if (n != null && n.plotId == r.from) n.plotId = r.to;
+            }
             var seen = new HashSet<string>();
             for (int i = 0; i < s.houses.Count; i++)
             {
@@ -1058,7 +1167,7 @@ namespace SidneyHarbor.Game
                 }
                 if (!seen.Add(plot.id)) { Evict(s, h, false); s.houses.RemoveAt(i--); continue; }
                 var t = Type(h.type);
-                if (t == null || !t.prefab || !plot.Fits(t) || !plot.types.Contains(t.id))
+                if (t == null || !t.prefab || !plot.Takes(t) || !plot.types.Contains(t.id))
                 {
                     var d = DefaultType(plot);
                     if (d == null) { Evict(s, h, true); s.houses.RemoveAt(i--); continue; }
@@ -1081,12 +1190,14 @@ namespace SidneyHarbor.Game
             if (s.neighborhoodVersion > 0)
             {
                 var residentPlots = new HashSet<string>();
-                s.neighbors.RemoveAll(n => n == null || Plot(n.plotId) == null || !residentPlots.Add(n.plotId) || s.houses.Any(h => h.plotId == n.plotId));
+                // (and nobody lives on the other half of your two-lot house)
+                var taken = new HashSet<string>(s.houses.Select(h => (plot: Plot(h.plotId), type: Type(h.type))).Where(x => x.plot != null && x.plot.Pairs(x.type)).Select(x => x.plot.partner));
+                s.neighbors.RemoveAll(n => n == null || Plot(n.plotId) == null || !residentPlots.Add(n.plotId) || s.houses.Any(h => h.plotId == n.plotId) || taken.Contains(n.plotId));
                 foreach (var n in s.neighbors)
                 {
                     var p = Plot(n.plotId);
                     if (p.existingHouse) n.type = "existing";
-                    else if (!p.types.Contains(n.type)) n.type = DefaultType(p)?.id ?? "";
+                    else if (!p.types.Contains(n.type) || Type(n.type)?.lots > 1) n.type = DefaultType(p)?.id ?? "";
                     if (string.IsNullOrEmpty(n.ownerId)) n.ownerId = "resident:" + p.id;
                 }
                 if (s.houses.Count > 0) Populate(s);
@@ -1118,7 +1229,7 @@ namespace SidneyHarbor.Game
             var plot = Plot(plotId);
             var t = string.IsNullOrEmpty(type) ? (plot != null ? DefaultType(plot) : null) : Type(type);
             if (session && Owned != null) t = Type(Owned.type);
-            if (plot == null || t == null || Building || !IsFree(plotId) || !plot.Fits(t) || !plot.types.Contains(t.id)) return false;
+            if (plot == null || t == null || Building || !IsFree(plotId) || !plot.Takes(t) || !plot.types.Contains(t.id) || plot.Pairs(t) && !PartnerFree(plot)) return false;
             if (SidHousingClaim.IsOpen) SidHousingClaim.Current.Abort();
             // an online town's lot needs the host's yes first: the usual build (poll Mine / SidHouseSecurity.Own)
             if (session) { Build(plot, t, null, 0); return true; }
@@ -1143,7 +1254,7 @@ namespace SidneyHarbor.Game
         public bool HouseStands(string plotId)
         {
             var p = Plot(plotId);
-            return p != null && (houses.ContainsKey(p.id) || p.existingHouse && p.existingHouse.activeSelf || SidHouseSecurity.HasOtherHouse(p.id));
+            return p != null && (houses.ContainsKey(p.id) || p.existingHouse && p.existingHouse.activeSelf || SidHouseSecurity.HasOtherHouse(p.id) || CoveredBy(p) != null);
         }
         /// <summary>You are standing in your house's interior (its room is loaded and you're inside its walls).</summary>
         public bool InsideHouse { get { var h = Mine; return h != null && SidRoom.Current == h.plot.room && h.ctx != null && SidPlayer.I && h.ctx.Contains(SidPlayer.I.transform.position); } }

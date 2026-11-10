@@ -1,0 +1,112 @@
+PASS plot R_-26102_-14576 (the Oakville Avenue corner, two old lots in one) is installed as 'Bevan Avenue · 261'
+PASS the two old lots R_-25180_-14576 and R_-27000_-14639 are gone
+PASS saves on the old lot ids move to R_-26102_-14576 (2 renames)
+PASS the lot's house is House 2 (cozy_house_13)
+PASS House 2 stands in the middle of both lots on their front line (-261.02, -145.76), yaw 180 facing Oakville Avenue, unscaled ((-261.024, 0.150, -145.757), yaw 180.0)
+PASS it has its own front path and driveway to the pavement
+PASS the old house on the west lot is gone (none)
+PASS the plot frame covers both old lots (centre (-260.94, -143.18), size (29.69, 13.20), yaw 180)
+PASS removed: flowerbed_long at (-247.31, -149.41)
+PASS removed: garden_tree at (-247.31, -147.28)
+PASS removed: mailbox_post at (-250.50, -151.90)
+PASS removed: street_tree at (-255.75, -150.75)
+PASS removed: hedge at (-256.43, -151.65)
+PASS removed: mailbox_post at (-268.70, -151.90)
+PASS no old mailbox post is borrowed (the house brings its own when someone lives there)
+PASS House 2 is a buildable two-lot type with its own interior and a driveway (Hydrangea House, 2 lots)
+PASS the corner lot offers House 2 on its own ground (primrose/sagebrook/rosehip/house1/house2)
+PASS the lot has House 2's rooms beside the cottage plan (cottage, house1, house2)
+PASS online towns: 124 lots take every one-lot house, the corner included
+PASS 17 lots offer House 2 with a neighbour lot, each with House 2's rooms
+PASS every lot offering House 2 has the room for it (alone or with its partner)
+PASS fresh adventure starts
+PASS the corner is free to choose and offers House 2
+PASS House 2 is built on the corner
+PASS your house is House 2 on the lot
+PASS the lot uses House 2's rooms (the cottage plan is switched off)
+PASS House 2 starts empty but for the bed and the dresser (furn_bed_double, furn_dresser)
+PASS House 2's plan: living room, kitchen, gallery and garage downstairs; bedroom, stitching room and hall upstairs
+PASS the TV stands in the living room (a fixture)
+PASS the bed and the dresser stand in the bedroom, through no wall and clear of the doors
+PASS the essentials' places (kitchen, stitching room) are free
+PASS the house has its front door and a mailbox on the lot
+PASS its front path and driveway are laid
+PASS the front door opens
+PASS inside House 2's rooms; decorating applies to them
+PASS House 2 is shown room by room, starting in the gallery by the front door (Gallery)
+PASS only the gallery is drawn and lit (47 of 174 meshes)
+PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS the garage door from the gallery is shut (Wall in the doorway)
+PASS from the gallery the bedroom upstairs can't be decorated
+PASS from the gallery: 'Enter · Living room'
+PASS its E prompt shows (Enter · Living room)
+PASS E takes you into the living room (Living room)
+PASS only the living room is drawn and lit (31 of 174 meshes)
+PASS nothing in the other rooms can be used from here (16 prompts there)
+PASS from the living room: 'Enter · Kitchen'
+PASS its E prompt shows (Enter · Kitchen)
+PASS E takes you into the kitchen (Kitchen)
+PASS only the kitchen is drawn and lit (29 of 174 meshes)
+PASS nothing in the other rooms can be used from here (16 prompts there)
+PASS from the kitchen: 'Enter · Gallery'
+PASS its E prompt shows (Enter · Gallery)
+PASS E takes you into the gallery (Gallery)
+PASS only the gallery is drawn and lit (47 of 174 meshes)
+PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS from the gallery: 'Enter · Garage'
+PASS its E prompt shows (Enter · Garage)
+PASS E takes you into the garage (Garage)
+PASS only the garage is drawn and lit (28 of 174 meshes)
+PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS from the garage: 'Enter · Gallery'
+PASS its E prompt shows (Enter · Gallery)
+PASS E takes you into the gallery (Gallery)
+PASS only the gallery is drawn and lit (47 of 174 meshes)
+PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS from the gallery: 'Go upstairs'
+PASS its E prompt shows (Go upstairs)
+PASS E takes you into the upstairs hall (Upstairs hall)
+PASS only the upstairs hall is drawn and lit (28 of 174 meshes)
+PASS nothing in the other rooms can be used from here (16 prompts there)
+PASS from the upstairs hall: 'Enter · Bedroom'
+PASS its E prompt shows (Enter · Bedroom)
+PASS E takes you into the bedroom (Bedroom)
+PASS only the bedroom is drawn and lit (29 of 174 meshes)
+PASS nothing in the other rooms can be used from here (14 prompts there)
+PASS the bed shows in the bedroom
+PASS from the bedroom: 'Enter · Stitching room'
+PASS its E prompt shows (Enter · Stitching room)
+PASS E takes you into the stitching room (Stitching room)
+PASS only the stitching room is drawn and lit (28 of 174 meshes)
+PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS and not from the stitching room
+PASS from the stitching room: 'Enter · Bedroom'
+PASS its E prompt shows (Enter · Bedroom)
+PASS E takes you into the bedroom (Bedroom)
+PASS only the bedroom is drawn and lit (29 of 174 meshes)
+PASS nothing in the other rooms can be used from here (14 prompts there)
+PASS from the bedroom: 'Enter · Upstairs hall'
+PASS its E prompt shows (Enter · Upstairs hall)
+PASS E takes you into the upstairs hall (Upstairs hall)
+PASS only the upstairs hall is drawn and lit (28 of 174 meshes)
+PASS nothing in the other rooms can be used from here (16 prompts there)
+PASS from the upstairs hall: 'Go downstairs'
+PASS its E prompt shows (Go downstairs)
+PASS E takes you into the gallery (Gallery)
+PASS only the gallery is drawn and lit (47 of 174 meshes)
+PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS and back out through the front door
+PASS out on the front path
+PASS after reloading, House 2 and its furniture are still there
+PASS a save with a house on R_-27000_-14639 now lives on R_-26102_-14576 (R_-26102_-14576)
+PASS a free pair of lots offers House 2 (R_-35250_-20860 + R_-33950_-20860)
+PASS House 2 is in the lot's list while its neighbour is free
+PASS House 2 is built on Oakville Avenue · 352 and Oakville Avenue · 340
+PASS it stands in the middle of both lots ((-346.00, 0.15, -209.33))
+PASS the neighbour lot is part of your house now
+PASS the neighbour lot shows no house or resident of its own
+PASS the taken lot doesn't offer House 2 itself
+PASS the corner's House 2 stands for its residents
+PASS after reloading, House 2 still takes both lots
+PASS no Unity errors or exceptions
+RESULT PASS failures=0 errors=0
