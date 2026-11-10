@@ -25,6 +25,11 @@ namespace SidneyHarbor.EditorTools
                 sb.AppendLine("plots: " + housing.plots.Count + ", decorations that would be removed: " + found.Count);
                 foreach (var g in found.GroupBy(f => System.Text.RegularExpressions.Regex.Replace(f.go.name, @"[ _(]*\d+\)?$", "")).OrderByDescending(g => g.Count()))
                     sb.AppendLine("  " + g.Key + " x" + g.Count());
+                var sheds = SidYardClear.FindSheds(housing.plots);
+                sb.AppendLine("sheds beside lots: " + sheds.Count + "; triangles cut at margin 0 / 1.2 / 3 m: "
+                    + SidYardClear.ClearSheds(housing.plots, true, 0f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 1.2f) + " / " + SidYardClear.ClearSheds(housing.plots, true, 3f));
+                foreach (var b in sheds) sb.AppendLine("  shed at " + b.transform.TransformPoint(b.center).ToString("F1"));
+                sb.AppendLine("street trees removed (must be 0): " + found.Count(f => f.go.name.StartsWith("street_tree")));
                 sb.AppendLine("lots with something to remove: " + found.Select(f => f.lot.id).Distinct().Count());
                 // what stays: fences, mailboxes, lamps, houses inside lots
                 int keepers = Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None)

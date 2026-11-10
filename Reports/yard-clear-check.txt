@@ -1,11 +1,52 @@
-plots: 142, decorations that would be removed: 216
-  flowerbed_long x112
-  shrub x86
-  garden_tree x12
-  picnic_table x2
-  furn_garden_bench x2
-  planter x1
-  tree_maple x1
-lots with something to remove: 86
+plots: 142, decorations that would be removed: 387
+  shrub x138
+  flowerbed_long x117
+  garden_tree x41
+  picnic_table x21
+  tree_cherry x13
+  tree_maple x10
+  planter x9
+  tree_oak x8
+  furn_garden_bench x7
+  bench x6
+  tree_arbutus x6
+  furn_birdbath x3
+  tree_fir x3
+  planter_large x3
+  flowerbed_round x2
+sheds beside lots: 31; triangles cut at margin 0 / 1.2 / 3 m: 628 / 1780 / 1780
+  shed at (-71.7, 1.2, 119.7)
+  shed at (-141.3, 1.2, 119.7)
+  shed at (-281.3, 1.2, 120.3)
+  shed at (-123.1, 1.2, 214.7)
+  shed at (-104.9, 1.2, 120.3)
+  shed at (-70.7, 1.2, -214.7)
+  shed at (-54.0, 1.2, 119.7)
+  shed at (-141.3, 1.2, -214.7)
+  shed at (-211.3, 1.2, 120.3)
+  shed at (-354.4, 1.2, -120.3)
+  shed at (-334.7, 1.2, -214.7)
+  shed at (-281.3, 1.2, -214.7)
+  shed at (-70.7, 1.2, -120.3)
+  shed at (-141.3, 1.2, 120.3)
+  shed at (-123.1, 1.2, 119.7)
+  shed at (-54.0, 1.2, 120.3)
+  shed at (-193.1, 1.2, -119.7)
+  shed at (-354.4, 1.2, -214.7)
+  shed at (-314.9, 1.2, -119.7)
+  shed at (-211.3, 1.2, 214.7)
+  shed at (-141.3, 1.2, 214.7)
+  shed at (-263.1, 1.2, -214.7)
+  shed at (-174.9, 1.2, 214.7)
+  shed at (-263.1, 1.2, 214.7)
+  shed at (-244.9, 1.2, 120.3)
+  shed at (-193.1, 1.2, -214.7)
+  shed at (-281.3, 1.2, 119.7)
+  shed at (-141.3, 1.2, -120.3)
+  shed at (-104.9, 1.2, 119.7)
+  shed at (-174.9, 1.2, -214.7)
+  shed at (-314.9, 1.2, 214.7)
+street trees removed (must be 0): 0
+lots with something to remove: 122
 fences/mailboxes/lamps in the scene (untouched): 289
 yard-list entries referencing removed objects stay valid: True
