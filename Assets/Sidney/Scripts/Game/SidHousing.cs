@@ -98,6 +98,7 @@ namespace SidneyHarbor.Game
         void Awake()
         {
             I = this;
+            SidHousePrices.ApplyGameData(types);     // prices come from sidney_plots.json, not the installed copy
             foreach (var p in plots) if (p != null && !string.IsNullOrEmpty(p.id)) plotLookup[p.id] = p;
             runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
             foreach (var p in plots)
@@ -202,9 +203,9 @@ namespace SidneyHarbor.Game
         public int CostFor(SidHouseType t, SidHousePlot plot = null)
         {
             var own = Owned;
-            if (own == null) { int cheapest = int.MaxValue; foreach (var x in plot != null ? TypesFor(plot) : types) cheapest = Mathf.Min(cheapest, x.price); return Mathf.Max(0, t.price - (cheapest == int.MaxValue ? 0 : cheapest)); }
+            if (own == null) { int cheapest = int.MaxValue; foreach (var x in plot != null ? TypesFor(plot) : types) cheapest = Mathf.Min(cheapest, x.Cost); return Mathf.Max(0, t.Cost - (cheapest == int.MaxValue ? 0 : cheapest)); }
             var old = Type(own.type);
-            return Mathf.Max(0, t.price - (old != null ? old.price : 0));
+            return Mathf.Max(0, t.Cost - (old != null ? old.Cost : 0));
         }
 
         static readonly Collider[] overlaps = new Collider[16];
@@ -1095,7 +1096,7 @@ namespace SidneyHarbor.Game
         void Evict(SidState s, SidHouse h, bool refund)
         {
             if (h.items != null) foreach (var p in h.items) if (p != null && SidCatalog.Get(p.item) != null) s.Add(p.item, 1);
-            if (refund) { var t = Type(h.type); if (t != null) s.coins += t.price; }
+            if (refund) { var t = Type(h.type); if (t != null) s.coins += t.Cost; }
             Debug.LogWarning("housing: removed saved house on '" + h.plotId + "' (" + (h.items?.Count ?? 0) + " pieces to the bag" + (refund ? ", refunded" : "") + ")");
         }
         /// <summary>A toast for the next Begin (save checks run before the HUD exists).</summary>

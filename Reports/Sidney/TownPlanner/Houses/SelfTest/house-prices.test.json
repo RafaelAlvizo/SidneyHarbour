@@ -1,0 +1,56 @@
+{
+  "schema": "sidney-house-prices",
+  "schemaVersion": 1,
+  "game": "Sidney Harbour",
+  "exported": "2026-11-06 13:10",
+  "howToEdit": "Change only \"price\" (whole coins, 0 or more) and \"free\" (true = the house costs nothing, whatever its price) of each house, and optionally its \"note\" to explain the choice. Keep every \"id\" exactly as it is, keep the JSON valid, and send back the whole file. The other fields are context and are ignored when the file is loaded back into the game.",
+  "economy": {
+    "currency": "coins",
+    "newGameCoins": 150,
+    "firstHome": "A player's first home comes with a welcome deed: the cheapest house offered on the chosen lot costs nothing and every other house costs the difference to it (firstHomeCost below assumes a lot that offers every house).",
+    "moving": "Moving to another lot pays the difference to the price of the house you leave; moving to a cheaper house is free.",
+    "refund": "If the lot of a player's house disappears, the player gets the house's price back."
+  },
+  "houses": [
+    { "id": "no_such_house", "price": 5 },
+    {
+      "id": "primrose",
+      "name": "Primrose Cottage",
+      "price": 655,
+      "free": false,
+      "note": "test note \"quoted\"",
+      "description": "Cream walls under a steep front gable",
+      "size": "8 × 8 m",
+      "footprintMetres": "9.3 wide x 11.8 deep with the porch",
+      "model": "cozy_cottage_3",
+      "lotsItFits": 142,
+      "firstHomeCost": 640
+    },
+    {
+      "id": "sagebrook",
+      "name": "Sagebrook Cottage",
+      "price": 450,
+      "free": false,
+      "note": "",
+      "description": "Sage-green walls and a hipped slate roof",
+      "size": "9 × 8 m",
+      "footprintMetres": "10.3 wide x 11.8 deep with the porch",
+      "model": "cozy_cottage_9",
+      "lotsItFits": 126,
+      "firstHomeCost": 0
+    },
+    {
+      "id": "rosehip",
+      "name": "Rosehip Cottage",
+      "price": 520,
+      "free": false,
+      "note": "",
+      "description": "Blush-pink walls with a cosy side wing",
+      "size": "9 × 8 m",
+      "footprintMetres": "10.2 wide x 11.8 deep with the porch",
+      "model": "cozy_cottage_5",
+      "lotsItFits": 125,
+      "firstHomeCost": 520
+    }
+  ]
+}

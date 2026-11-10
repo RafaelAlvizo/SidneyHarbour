@@ -116,7 +116,8 @@ namespace SidneyHarbor.Game
     {
         public string id, label, desc, dims;
         public GameObject prefab;
-        public int price;
+        public int price;                            // what the house is worth, in coins (sidney_plots.json types[].price)
+        public bool free;                            // costs nothing whatever its price (types[].free)
         public Color swatch = Color.white;           // its wall colour, for the chooser's tiles
         public Vector2 doorLocal;                    // door centre x, door face z
         public Vector3 boundsMin, boundsMax;         // the whole model: back eave to the bottom porch step
@@ -130,6 +131,8 @@ namespace SidneyHarbor.Game
         public bool measured;                        // read from the mesh (false: the json's offline numbers)
         public string interior = SidPlotInterior.Cottage;   // which interior plan of the lot this house has (SidHousePlot.interiors)
 
+        /// <summary>What the house costs in coins: nothing when it is free, else its price.</summary>
+        public int Cost => free ? 0 : Mathf.Max(0, price);
         public float PorchDepth => boundsMax.z;
         public float BackDepth => -boundsMin.z;
         public float Width => boundsMax.x - boundsMin.x;

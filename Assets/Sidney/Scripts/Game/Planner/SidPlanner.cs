@@ -24,7 +24,7 @@ namespace SidneyHarbor.Game
         public string TownState { get; private set; } = "starting";
         public bool Ready { get; private set; }
         public string Failure { get; private set; }
-        public enum View { Fly, Top, Character, Showroom }
+        public enum View { Fly, Top, Character, Showroom, Houses }
         public View CurrentView { get; private set; } = View.Fly;
         public enum Tool { Select, Area }
         public Tool CurrentTool = Tool.Select;
@@ -58,6 +58,7 @@ namespace SidneyHarbor.Game
             Time.timeScale = 1;
             SidGame.EscapeHandlers.Remove(OnEscape);
             if (SidUI.Root) SidUI.Root.enabled = true;
+            LeaveInterior();
             RestoreAllRenderers();
         }
 
@@ -99,6 +100,8 @@ namespace SidneyHarbor.Game
             string load = SidSave.Arg("-sidneyPlannerLoad");
             if (!string.IsNullOrEmpty(load)) LoadProposal(load);
             if (TestRun) StartCoroutine(SidPlannerSelfTest.Run(this));
+            else if (Environment.GetCommandLineArgs().Contains(HousesTestFlag)) StartCoroutine(SidPlannerHousesTest.Run(this));
+            else if ((SidSave.Arg("-sidneyPlannerView") ?? "").ToLowerInvariant() == "houses") EnterHouses();
         }
 
         /// <summary>Claim the first free plot (by id) so the neighbourhood is populated: the game's own "settled" town.</summary>
@@ -151,7 +154,7 @@ namespace SidneyHarbor.Game
             if (!Ready || CurrentView == View.Character) return false;
             if (help) { help = false; return true; }
             if (photoMode) { SetPhotoMode(false); return true; }
-            if (CurrentView == View.Showroom) { EnterPlanning(View.Fly); return true; }
+            if (CurrentView == View.Showroom || CurrentView == View.Houses) { EnterPlanning(View.Fly); return true; }
             if (loadMenu) { loadMenu = false; return true; }
             if (dragging != Drag.None) { CancelDrag(); return true; }
             if (CurrentTool == Tool.Area) { CurrentTool = Tool.Select; return true; }
@@ -163,8 +166,10 @@ namespace SidneyHarbor.Game
         {
             if (v == View.Character) { EnterCharacter(); return; }
             if (v == View.Showroom) { EnterShowroom(); return; }
+            if (v == View.Houses) { EnterHouses(); return; }
             var was = CurrentView;
             if (was == View.Showroom) ExitShowroom();
+            if (was == View.Houses) ExitHouses();
             CurrentView = v;
             if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play) SidGame.I.SetMode(SidGame.GameMode.Cutscene);
             if (SidCamera.I) SidCamera.I.enabled = false;
@@ -179,7 +184,7 @@ namespace SidneyHarbor.Game
         void EnterCharacter()
         {
             var pl = SidPlayer.I; if (!pl || !SidGame.I) return;
-            if (CurrentView == View.Showroom) EnterPlanning(View.Fly);
+            if (CurrentView == View.Showroom || CurrentView == View.Houses) EnterPlanning(View.Fly);
             if (photoMode) SetPhotoMode(false);
             // drop the character where the camera looks unless it is already near there
             Vector3 focus = pl.transform.position;
@@ -243,10 +248,12 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!typingNow && Input.GetKeyDown(KeyCode.F4)) { if (CurrentView == View.Showroom) EnterPlanning(View.Fly); else EnterShowroom(); }
+            if (!typingNow && Input.GetKeyDown(KeyCode.F6)) { if (CurrentView == View.Houses) EnterPlanning(View.Fly); else EnterHouses(); }
             if (!typingNow && Input.GetKeyDown(KeyCode.F5)) SetPhotoMode(!photoMode);
             if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play) SidGame.I.SetMode(SidGame.GameMode.Cutscene);
             if (SidCamera.I && SidCamera.I.enabled) SidCamera.I.enabled = false;
             if (CurrentView == View.Showroom) { ShowroomUpdate(typingNow); return; }
+            if (CurrentView == View.Houses) { HousesUpdate(typingNow); return; }
             if (photoMode)
             {
                 if (!typingNow) PhotoHotkeys();
@@ -270,6 +277,7 @@ namespace SidneyHarbor.Game
             if (!Ready || Catalog == null) return;
             if (lastRevision != Proposal.Revision) { RefreshPlanHides(); lastRevision = Proposal.Revision; }
             if (CurrentView == View.Showroom) { ShowroomCamera(); DrawStage(); return; }
+            if (CurrentView == View.Houses) { HousesCamera(); return; }
             if (CurrentView != View.Character && cam) ApplyCamera();
             if (photoMode && cam) cam.fieldOfView = photoFov;
             DrawProxies();
@@ -902,6 +910,7 @@ namespace SidneyHarbor.Game
             GL.PushMatrix(); GL.MultMatrix(Matrix4x4.identity);
             GL.Begin(GL.LINES);
             if (CurrentView == View.Showroom) { ShowroomLines(); GL.End(); GL.PopMatrix(); return; }
+            if (CurrentView == View.Houses) { if (!HouseInterior) ShowroomLines(); GL.End(); GL.PopMatrix(); return; }
             // changes: removed footprints with a cross, the original footprint of moved objects
             foreach (var kv in previewOriginal ? new Dictionary<string, PlanState>() : Proposal.edits)
             {
