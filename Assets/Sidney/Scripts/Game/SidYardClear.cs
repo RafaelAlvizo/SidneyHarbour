@@ -110,11 +110,22 @@ namespace SidneyHarbor.Game
             return found;
         }
 
+        /// <summary>Switches the object off completely, then destroys it.  Most scenery is statically batched into combined meshes
+        /// in the player; a renderer that is switched off is certain to drop out of its batch at once, so nothing can stay
+        /// drawn (or solid) for the rest of the frame, or at all, whatever the batching does with a destroyed renderer.</summary>
+        static void Remove(GameObject go)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
+            foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+            go.SetActive(false);
+            UnityEngine.Object.Destroy(go);
+        }
+
         public static int Clear(IList<SidHousePlot> plots, Transform keep = null)
         {
             LastRemoved = 0;
             var gone = new HashSet<GameObject>();
-            foreach (var (go, _) in Find(plots, keep)) if (gone.Add(go)) UnityEngine.Object.Destroy(go);
+            foreach (var (go, _) in Find(plots, keep)) if (gone.Add(go)) Remove(go);
             // the plots' own lists of retained yard props must not keep (or bring back) what was removed
             foreach (var lot in plots ?? new List<SidHousePlot>())
             {
