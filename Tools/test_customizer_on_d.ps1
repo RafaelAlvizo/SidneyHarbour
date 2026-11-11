@@ -1,5 +1,6 @@
 param(
-    # solo: one player - creation, the tabs, a failed save, both sexes in play, the closet, rejoining, old and damaged saves.
+    # solo: one player - the character selector, hair / skin / eye colours, a failed save, play, the closet, rejoining,
+    #       old and damaged saves.
     # net:  three copies over LAN (127.0.0.1) - a host and a visitor change their characters and see each other's; a
     #       third joins afterwards and must see what they wear now.
     # all:  both.
@@ -8,7 +9,7 @@ param(
     [int]$Width = 1600, [int]$Height = 900,
     [string]$Exe = ''
 )
-# Acceptance run for character creation, the closet and appearance sync (SidCustomizerTest in the built game).
+# Acceptance run for the character selector, its colour edits, the closet and appearance sync (SidCustomizerTest in the built game).
 # Each copy has its own save folder; everything stays on D: (LocalToolData/Customizer/test/<time>).
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path

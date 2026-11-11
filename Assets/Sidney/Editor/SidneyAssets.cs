@@ -30,8 +30,12 @@ namespace SidneyHarbor.EditorTools
                 }
                 bool normal = n.EndsWith("_normal"), mask = n.EndsWith("_mask"), hair = assetPath.Contains("/Avatars/Hair/");
                 t.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = !normal && !mask;
-                t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4; t.alphaSource = TextureImporterAlphaSource.None;
-                t.maxTextureSize = normal || mask || hair ? 1024 : 2048;      // the body's painted colour carries the face
+                // (a character's mask keeps its alpha: RGB = skin, iris, hair, alpha = 1 - beard; it is as large as the
+                // painted colour, so the edge of an iris or a hairline is as sharp as the paint)
+                bool whole = assetPath.Contains("/Avatars/Characters/");
+                t.mipmapEnabled = true; t.filterMode = FilterMode.Trilinear; t.anisoLevel = 4;
+                t.alphaSource = mask && whole ? TextureImporterAlphaSource.FromInput : TextureImporterAlphaSource.None; t.alphaIsTransparency = false;
+                t.maxTextureSize = (normal || mask || hair) && !(mask && whole) ? 1024 : 2048;      // the body's painted colour carries the face
                 return;
             }
             t.mipmapEnabled = true; t.anisoLevel = 8; t.filterMode = FilterMode.Trilinear;
@@ -94,7 +98,10 @@ namespace SidneyHarbor.EditorTools
             if (!character)
             {
                 m.importAnimation = false;
-                m.animationType = ModelImporterAnimationType.None;
+                // hairstyles keep their skin (long hair has a bone that hangs with the chest); nothing else has one
+                bool hair = assetPath.Contains("/Avatars/Hair/");
+                m.animationType = hair ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
+                if (hair) { m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.optimizeGameObjects = false; }
                 m.addCollider = false;
             }
             else

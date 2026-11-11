@@ -337,7 +337,7 @@ namespace SidneyHarbor.Game
             SidUI.Button(col, "Wash the dishes", () => { CloseTop(); SidDishes.Open(); }, SidUI.Style.Secondary, 26, 0, 70);
         }
 
-        /// <summary>The closet: the customisation screen character creation uses, opened on Outfits (SidCustomizer).
+        /// <summary>The closet: the character screen creation uses, opened on the worn character's colours (SidCustomizer).
         /// It replaced the wardrobe's list of whole characters (SidWardrobe is no longer reachable from play).
         /// <paramref name="place"/> names where it was opened ("Coastal Threads"...), shown under the title.</summary>
         public static void Wardrobe(string place = null) => SidCustomizer.OpenCloset(place);

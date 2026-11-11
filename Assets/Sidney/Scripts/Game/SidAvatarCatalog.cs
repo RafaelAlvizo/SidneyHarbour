@@ -4,35 +4,30 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The created-character parts: the outfits (each a whole dressed, rigged body of one sex) and the
-    /// hairstyles that fit them.  Written by the editor installer SidneyAvatars.Install from
-    /// Assets/Sidney/Avatars/closet_manifest.json (Tools/prepare_character_closet.py); the prefabs are under
-    /// Resources/Avatars and load only when someone wears them.  Every entry is known by its id.</summary>
+    /// <summary>The playable characters: each a complete rigged model (body, clothes and hair in one) whose hair, skin
+    /// and eye colour can be changed.  Written by the editor installer SidneyAvatars.Install from
+    /// Assets/Sidney/Avatars/characters_manifest.json (Tools/prepare_character.py, Tools/characters.json); the prefabs
+    /// are under Resources/Avatars/Characters and load only when someone wears them.  Every entry is known by its id.</summary>
     [CreateAssetMenu(menuName = "Sidney Harbor/Avatar catalog", fileName = "SidAvatarCatalog")]
     public class SidAvatarCatalog : ScriptableObject
     {
         [Serializable]
-        public class OutfitEntry
+        public class CharacterEntry
         {
-            public string id, sex, name;
-            public string resource;        // Resources path of the body prefab
+            public string id, name;
+            public string resource;        // Resources path of the character's prefab
             public string thumb;           // Resources path of the tile picture
-            public Color skinRef = Color.white, eyeRef = Color.gray;   // the texture's own skin and iris colour (sRGB)
-            public float skullRadius = 0.28f;                          // metres: hairstyles are stored in skull radii
-            public Quaternion hairRotation = Quaternion.identity;      // the hair's rotation under the body's HairAnchor
-            public bool hasIris = true;    // false: the eye colour of this body could not be mapped (it keeps its own)
-            public bool armsFree = true;   // false: a hand is still joined to the clothes in the source mesh
+            // the texture's own skin, iris and hair colour (sRGB): what "natural" shows, and what a chosen colour is measured against
+            public Color skinRef = Color.white, eyeRef = Color.gray, hairRef = Color.gray, beardRef = Color.gray;
+            public bool hasSkin = true;    // false: this character's skin could not be mapped (it keeps its own)
+            public bool hasIris = true;    // false: no iris could be mapped (hidden or closed eyes)
+            public bool hasHair = true;    // false: no hair to recolour (bald, a hat, a hood)
+            public bool hasBeard;          // a beard or moustache, coloured apart from the hair
+            public float height = 1.5f;    // metres, soles to the top of the hair
             public string notes = "";
         }
-        [Serializable]
-        public class HairEntry
-        {
-            public string id, sex, name;
-            public string resource, thumb;
-        }
 
-        public List<OutfitEntry> outfits = new List<OutfitEntry>();
-        public List<HairEntry> hairs = new List<HairEntry>();
+        public List<CharacterEntry> characters = new List<CharacterEntry>();
 
         static SidAvatarCatalog instance; static bool tried;
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -46,36 +41,18 @@ namespace SidneyHarbor.Game
                 return instance;
             }
         }
-        /// <summary>The catalog is installed and has at least one body to wear.</summary>
-        public static bool Ready => Instance && Instance.outfits.Count > 0;
+        /// <summary>The catalog is installed and has at least one character to play.</summary>
+        public static bool Ready => Instance && Instance.characters.Count > 0;
 
-        public static OutfitEntry Outfit(string id)
+        public static CharacterEntry Character(string id)
         {
             if (string.IsNullOrEmpty(id) || !Instance) return null;
-            foreach (var o in Instance.outfits) if (o.id == id) return o;
+            foreach (var c in Instance.characters) if (c.id == id) return c;
             return null;
         }
-        public static HairEntry Hair(string id)
-        {
-            if (string.IsNullOrEmpty(id) || !Instance) return null;
-            foreach (var h in Instance.hairs) if (h.id == id) return h;
-            return null;
-        }
-        /// <summary>Every outfit of a sex, in catalog order.  All of them are available to every player: the game has
-        /// no clothing ownership (the wardrobe before this offered every look to everyone too).</summary>
-        public static List<OutfitEntry> Outfits(string sex)
-        {
-            var list = new List<OutfitEntry>();
-            if (Instance) foreach (var o in Instance.outfits) if (o.sex == sex) list.Add(o);
-            return list;
-        }
-        public static List<HairEntry> Hairs(string sex)
-        {
-            var list = new List<HairEntry>();
-            if (Instance) foreach (var h in Instance.hairs) if (h.sex == sex) list.Add(h);
-            return list;
-        }
-        public static OutfitEntry DefaultOutfit(string sex) { if (Instance) foreach (var o in Instance.outfits) if (o.sex == sex) return o; return null; }
-        public static HairEntry DefaultHair(string sex) { if (Instance) foreach (var h in Instance.hairs) if (h.sex == sex) return h; return null; }
+        /// <summary>Every character, in catalog order.  All of them are available to every player.</summary>
+        public static List<CharacterEntry> Characters => Instance ? Instance.characters : new List<CharacterEntry>();
+        /// <summary>The character a new player starts on (the first of the catalog).</summary>
+        public static CharacterEntry Default => Instance && Instance.characters.Count > 0 ? Instance.characters[0] : null;
     }
 }

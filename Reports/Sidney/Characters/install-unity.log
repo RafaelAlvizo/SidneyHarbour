@@ -1,0 +1,448 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 2972)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 10552)
+VBCSCompiler prewarm took 36.44 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Rafael Alvizo doesn't exist
+OS: 'Windows 11  (10.0.26200) Professional' Language: 'es' Physical Memory: 16315 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-11T19:39:50Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 12272)
+
+COMMAND LINE ARGUMENTS:
+D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+-logFile
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\install-unity.log
+-crash-report-folder
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.EditorTools.SidneyAvatars.Install
+-nographics
+Successfully changed project path to: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor
+D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [2944]  Target information:
+
+Player connection [2944]  * "[IP] 192.168.5.206 [Port] 55504 [Flags] 2 [Guid] 1715509030 [EditorId] 1715509030 [Version] 1048832 [Id] WindowsEditor(7,RafaelAlvizo-PC) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [2944] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [2944] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo" at "2026-11-11T19:39:50.7681286Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 12272, path: "D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-11208" after 0.5 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              32b4ab9629ff4d47b3df876ac04e932d
+  Correlation Id:          8aae8fab23b1132d9f27d321d7f22d75
+  External correlation Id: 6049156232429054246
+  Machine Id:              1e0dJ8eeCjj4U3GW1T1JGJuGlWA=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Rafael Alvizo" (connect: 0.57s, validation: 0.20s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Rafael Alvizo-notifications" at "2026-11-11T19:39:51.0692846Z"
+[Licensing::Module] Connected to LicensingClient (PId: 12272, launch time: 0.01, total connection time: 0.87s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674153722885-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.01
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 0.96s
+[Licensing::Module] Licensing is initialized (took 0.17s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarborUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/Managed'
+Mono path[1] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56208
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Failed to set standby worker count to 0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: D:/WORK/VIDEOGAMES/SidneyHarbor/Toolchain/UnityPortable/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.002807 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.848 seconds
+Domain Reload Profiling: 1765ms
+	BeginReloadAssembly (254ms)
+		CreateAndSetChildDomain (6ms)
+	RebuildCommonClasses (8ms)
+	RebuildNativeTypeToScriptingClass (27ms)
+	initialDomainReloadingComplete (115ms)
+	LoadAllAssembliesAndSetupDomain (511ms)
+		LoadAssemblies (247ms)
+		TypeCache.Refresh (353ms)
+			TypeCache.ScanAssembly (333ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (850ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (185ms)
+			ProcessInitializeOnLoadAttributes (167ms)
+			ProcessInitializeOnLoadMethodAttributes (345ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 36 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.netcode.gameobjects@2.13.3 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.netcode.gameobjects@277a288a1cea)
+    com.unity.postprocessing@3.5.4 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+    com.unity.services.multiplayer@2.4.1 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.multiplayer@cf2613f41536)
+    com.unity.services.qos@1.5.1 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.qos@49c69eeeb35e)
+    com.unity.services.core@1.18.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.core@3464cb68d709)
+    com.unity.services.wire@1.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.wire@0986c357ead1)
+    com.unity.services.deployment@1.7.2 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.deployment@c07c64f9804b)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.services.authentication@3.8.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.authentication@6613d5ec6ae8)
+    com.unity.nuget.mono-cecil@1.11.6 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.services.deployment.api@1.1.3 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.services.deployment.api@9becf6da0f1a)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.hierarchycore@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.transport@6.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.transport@b08a21757155)
+    com.unity.collections@6.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.collections@10fff0607388)
+    com.unity.modules.physicscore2d@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.androidjni@1.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.burst@2.0.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.test-framework@1.8.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.test-framework@80f691d4262b)
+    com.unity.test-framework.performance@6.6.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.test-framework.performance@b6023decb532)
+    com.unity.mathematics@1.4.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.ext.nunit@2.1.0 (location: D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.04 seconds
+Starting: D:\WORK\VIDEOGAMES\SidneyHarbor\Toolchain\UnityPortable\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 0s403ms
+[674/864    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (0.35 seconds), 1 items updated, 864 evaluated
+AssetDatabase: script compilation time: 1.852707s
+Begin MonoManager ReloadAssembly
+Refreshing native plugins compatible for Editor in 2.98 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  0.969 seconds
+Domain Reload Profiling: 2273ms
+	BeginReloadAssembly (535ms)
+		DisableScriptedObjects (42ms)
+		CreateAndSetChildDomain (163ms)
+	RebuildCommonClasses (13ms)
+	RebuildNativeTypeToScriptingClass (26ms)
+	initialDomainReloadingComplete (124ms)
+	LoadAllAssembliesAndSetupDomain (604ms)
+		LoadAssemblies (454ms)
+		TypeCache.Refresh (136ms)
+			TypeCache.ScanAssembly (123ms)
+		AnalyzeDomain (54ms)
+			BuildScriptInfoCaches (50ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (971ms)
+		SetupLoadedEditorAssemblies (0ms)
+			BeforeProcessingInitializeOnLoad (181ms)
+			ProcessInitializeOnLoadAttributes (115ms)
+			ProcessInitializeOnLoadMethodAttributes (307ms)
+			AfterProcessingInitializeOnLoad (6ms)
+		AwakeInstancesAfterBackupRestoration (41ms)
+Starting new worker id: 0 with log in D:/WORK/VIDEOGAMES/SidneyHarbor/SidneyHarbor/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: b54df2a2b8842eb4c90ee220f5616952 - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer.fbx' with importer (FBXImporter)
+Imported 'GUID: b54df2a2b8842eb4c90ee220f5616952' -> (Import Result ID: '1c70ba6f06ca0c79f6a3669b2ea22b71') in 0.196 seconds [static dependencies only]. Details - ImportResultOutputID=8cc46ba514147efad050dac195ff54b8 DependenciesID=c73660e015826293de4ae0d64879bbb9 StaticDependenciesID=8a63907a518785ac3558f52a618fddb2 
+Importing 'GUID: 1091a5a89c58f0e409039f1eb99b9457 - Path: Assets/Sidney/Resources/Avatars/Characters/woodland_wanderer.prefab' with importer (PrefabImporter)
+Imported 'GUID: 1091a5a89c58f0e409039f1eb99b9457' -> (Import Result ID: 'dde559c0a3566b8f91664b59f11cf667') in 0.019 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=45cf6df3cc0042ab511cb4c04186a73b DependenciesID=8eb556f17ab37148a5193743f663cde0 StaticDependenciesID=1d1c8832004e6f5570fc8751f242595a 
+Refreshing native plugins compatible for Editor in 3.07 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=ff948a22b624ad948a2602fc0c12660a): Total: 5.377 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=2 (actual=2, local cache=0, cache server=0)
+		Asset DB Process Time: managed=11 ms, native=1800 ms
+		Asset DB Callback time: managed=196 ms, native=52 ms
+		Scripting: domain reloads=1, domain reload time=1394 ms, compile time=1858 ms, other=63 ms
+		Project Asset Count: scripts=961, non-scripts=4355
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 49.737ms
+	ApplyChangesToAssetFolders: 0.899ms
+	Scan: 226.718ms
+	Collect global state as custom dependencies: 12.289ms
+	OnSourceAssetsModified: 0.869ms
+	CategorizeScriptCompilationAssets: 31.131ms
+	ProcessAssetsWithTransientArtifactChanges: 62.104ms
+	CategorizeAssets: 50.811ms
+	CompileScripts: 1858.014ms
+	ImportOutOfDateAssets: 1218.753ms (980.144ms without children)
+		ImportManagerImport: 217.792ms (2.487ms without children)
+		UnloadImportedAssets: 1.755ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.689ms
+		ImportSchedulerStart: 18.360ms
+	PostProcessAllAssets: 198.259ms
+		VCAutoAddAssetPostprocess 1.249ms
+		XRBuildSystem.XRAssetImported 0.669ms
+		MonoPostProcessAllAssets: 195.489ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 26.783ms
+			AssetPostprocessor.OnPostprocessAllAssets 26.521ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 21.168ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 18.323ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 11.774ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 8.832ms
+			AssetChangedListener.OnPostprocessAllAssets 3.936ms
+			SyncVS.PostprocessSyncProject 2.537ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 1.986ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 1.651ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.128ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.773ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.655ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.498ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.485ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.445ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.354ms
+			AssetEvents.OnPostprocessAllAssets 0.351ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.276ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.261ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.237ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.208ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.195ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.190ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.123ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.119ms
+	PostAssetChangesProfiler: 4.309ms
+	UnloadStreamsBegin: 1.969ms
+	PersistCurrentRevisions: 0.280ms
+	GenerateScriptTypeHashes: 2.146ms
+	GenerateScriptTypeSerializationHashes: 3.890ms
+	Untracked: 1629.427ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 19.103ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 60 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3762 unused Assets / (9.9 MB). Loaded Objects now: 4352.
+Memory consumption went from 291.7 MB to 281.8 MB.
+Total: 16.134000 ms (FindLiveObjects: 0.483100 ms CreateObjectMapping: 0.132300 ms MarkObjects: 8.477800 ms  DeleteObjects: 6.770400 ms)
+
+Asset Pipeline Refresh (id=2491279548841a640b3cf389669a2fac): Total: 0.053 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+Importing 'GUID: 57795cd4bb41b3d4e996fe5a189b5910 - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer_color.png' with importer (TextureImporter)
+Imported 'GUID: 57795cd4bb41b3d4e996fe5a189b5910' -> (Import Result ID: '3012f65f82d6c27afde329eaa1e4f64c') in 0.219 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=8b46569b91e39528576b45311e304e80 DependenciesID=fb69a45805ab448fdae9c7eb4bfb65d4 StaticDependenciesID=c4ba1363260fe9fba31e565e8b367c29 
+Refreshing native plugins compatible for Editor in 3.09 ms, found 0 plugins.
+Asset Pipeline Refresh (id=c0640785ea43e95479c46d1afd5896b3): Total: 0.256 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: a03757ee43793d74f8ce975709ac492a - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer_normal.png' with importer (TextureImporter)
+Imported 'GUID: a03757ee43793d74f8ce975709ac492a' -> (Import Result ID: '6744ec37b1fb5e4492b72b4754d46539') in 0.044 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=ffe08b0034cae6bfeef92bfd0cd39ca1 DependenciesID=a169096140366c3cfe2d84e05bf655b7 StaticDependenciesID=d453d42d86b77461ba378a7c7c5fe11e 
+Refreshing native plugins compatible for Editor in 3.00 ms, found 0 plugins.
+Asset Pipeline Refresh (id=d3985288403b87140984655073523a22): Total: 0.068 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 43e6b39e195f6854bb5453cbaf75730f - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer_mask.png' with importer (TextureImporter)
+Imported 'GUID: 43e6b39e195f6854bb5453cbaf75730f' -> (Import Result ID: '223cacf2295b6423fa78e96047c0c524') in 0.094 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=517360617511facd28fc73f063a06c16 DependenciesID=3e8a7d7de8667cd83e0ed7747aa44919 StaticDependenciesID=1184ff80f828807c09cf31ac43272a27 
+Refreshing native plugins compatible for Editor in 3.05 ms, found 0 plugins.
+Asset Pipeline Refresh (id=38c33fd6b077b2e45b5304dbb74d4ee3): Total: 0.117 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d2d99211800ed0347acec49b5d5e511e - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer.mat' with importer (NativeFormatImporter)
+Imported 'GUID: d2d99211800ed0347acec49b5d5e511e' -> (Import Result ID: 'a0ddeb926618bf02de87985e46539a5f') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=867ab9abda0574cef162a5aa9dbff1a3 DependenciesID=c739acebeec48c2581368b6ff7e4bb6f StaticDependenciesID=459f8e31e95d4c79296be22b8d516fd2 
+Refreshing native plugins compatible for Editor in 2.85 ms, found 0 plugins.
+Asset Pipeline Refresh (id=be453c50f0d5d704ab6637278df8c829): Total: 0.025 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: b54df2a2b8842eb4c90ee220f5616952 - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer.fbx' with importer (FBXImporter)
+Imported 'GUID: b54df2a2b8842eb4c90ee220f5616952' -> (Import Result ID: '1c70ba6f06ca0c79f6a3669b2ea22b71') in 0.161 seconds [static dependencies only]. Details - ImportResultOutputID=8cc46ba514147efad050dac195ff54b8 DependenciesID=c73660e015826293de4ae0d64879bbb9 StaticDependenciesID=8a63907a518785ac3558f52a618fddb2 
+Refreshing native plugins compatible for Editor in 3.01 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=d55971a48ccadd84ab9660bb9d462d55): Total: 0.729 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=2 (actual=1, local cache=1, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=722 ms
+		Asset DB Callback time: managed=1 ms, native=4 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=961, non-scripts=4355
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 6
+	ApplyChangesToAssetFolders: 0.060ms
+	Scan: 553.959ms
+	Collect global state as custom dependencies: 0.467ms
+	CategorizeAssets: 2.664ms
+	ImportOutOfDateAssets: 163.471ms (0.200ms without children)
+		ImportManagerImport: 162.153ms (0.802ms without children)
+		UnloadImportedAssets: 0.331ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.535ms
+		ImportSchedulerStart: 0.222ms
+	PostProcessAllAssets: 3.014ms
+		XRBuildSystem.XRAssetImported 0.854ms
+		MonoPostProcessAllAssets: 1.713ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 1.051ms
+			AssetChangedListener.OnPostprocessAllAssets 0.215ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.062ms
+	PostAssetChangesProfiler: 3.136ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.173ms
+	PersistCurrentRevisions: 0.157ms
+	Untracked: 2.036ms
+
+Importing 'GUID: b54df2a2b8842eb4c90ee220f5616952 - Path: Assets/Sidney/Avatars/Characters/woodland_wanderer/woodland_wanderer.fbx' with importer (FBXImporter)
+Worker ready: AssetImportWorkerHW0 0
+Imported 'GUID: b54df2a2b8842eb4c90ee220f5616952' -> (Import Result ID: '286a9f81d3c77138668b4b74ff78a3d1') in 0.176 seconds [static dependencies only]. Details - ImportResultOutputID=5f680734e926193641060a8eb43b8230 DependenciesID=34b5be77dbf58f63611f18fc0ffdd5b4 StaticDependenciesID=d826d4114d13fb0244135c6e8e7e6e0a 
+Importing 'GUID: 1091a5a89c58f0e409039f1eb99b9457 - Path: Assets/Sidney/Resources/Avatars/Characters/woodland_wanderer.prefab' with importer (PrefabImporter)
+Imported 'GUID: 1091a5a89c58f0e409039f1eb99b9457' -> (Import Result ID: '7e63e2960919d0904c4593fbbad41842') in 0.003 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=45cf6df3cc0042ab511cb4c04186a73b DependenciesID=2fe50f6ec00f27af498fb5d012807b03 StaticDependenciesID=1d1c8832004e6f5570fc8751f242595a 
+Refreshing native plugins compatible for Editor in 3.20 ms, found 0 plugins.
+Asset Pipeline Refresh (id=2866b3432acf3e246b91296698ce2253): Total: 0.239 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 1091a5a89c58f0e409039f1eb99b9457 - Path: Assets/Sidney/Resources/Avatars/Characters/woodland_wanderer.prefab' with importer (PrefabImporter)
+Imported 'GUID: 1091a5a89c58f0e409039f1eb99b9457' -> (Import Result ID: '937fca31ec8fea3d74513cd57b9069e5') in 0.004 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=2f7345862c091958701738ca9d27035b DependenciesID=e024b87113d71ab29da8916177f2a6db StaticDependenciesID=f0adbb7466927f9ebc14a90240212c74 
+Refreshing native plugins compatible for Editor in 2.90 ms, found 0 plugins.
+Asset Pipeline Refresh (id=0372fc5b1740d684b8d6cb7f01b4a3ad): Total: 0.032 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 632 unused Assets / (12.2 MB). Loaded Objects now: 4358.
+Memory consumption went from 307.1 MB to 294.9 MB.
+Total: 9.664200 ms (FindLiveObjects: 0.431500 ms CreateObjectMapping: 0.173000 ms MarkObjects: 7.965100 ms  DeleteObjects: 0.876400 ms)
+
+Importing 'GUID: 38393cc7399e63047a6a84bb015dc63b - Path: Assets/Sidney/Resources/Avatars/Thumbs/woodland_wanderer.png' with importer (TextureImporter)
+Imported 'GUID: 38393cc7399e63047a6a84bb015dc63b' -> (Import Result ID: 'a6fa36b541d7940bb1f5802a3b26c25b') in 0.027 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=925ac0fc2bc5655480cba43516a5609b DependenciesID=186e0950ed72801f0f07b2efe814f19e StaticDependenciesID=3ce54e9765552f2714ef94a248a729dd 
+Refreshing native plugins compatible for Editor in 2.77 ms, found 0 plugins.
+Asset Pipeline Refresh (id=0c8e6fe58c844c54980be390b6bbdfe3): Total: 0.055 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: fc79461f45a216d418bbcf64fcf0090d - Path: Assets/Sidney/Resources/Avatars/background_costumization.png' with importer (TextureImporter)
+Imported 'GUID: fc79461f45a216d418bbcf64fcf0090d' -> (Import Result ID: '276d7bb7e3c3c02b6730a796a2fb7747') in 0.051 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=d9a729def0eb0090ff2eb92f821e60fa DependenciesID=69ef90010ae31e5b1c78b2a988272c8b StaticDependenciesID=3d3ea81c6112983f771425b82599f89d 
+Refreshing native plugins compatible for Editor in 3.03 ms, found 0 plugins.
+Asset Pipeline Refresh (id=1648160f9b17fef4f82d17ba44fb840a): Total: 0.076 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: d5f3d37e9489c5c44a9ee813d2b7ad50 - Path: Assets/Sidney/Resources/SidAvatarCatalog.asset' with importer (NativeFormatImporter)
+Imported 'GUID: d5f3d37e9489c5c44a9ee813d2b7ad50' -> (Import Result ID: '9d141324c2c718275ddc39f2bddf0c6a') in 0.002 seconds [static dependencies only]. Details - ImportResultOutputID=36b22e9c5d5f764d2312ae828d30ab1d DependenciesID=3dd96aff5d13330ce65f050fe99f762d StaticDependenciesID=d1b395c10e7d143fee37c6de4ca79d54 
+Refreshing native plugins compatible for Editor in 2.98 ms, found 0 plugins.
+Asset Pipeline Refresh (id=1a613a152423d0442bf7a8bf40941184): Total: 0.030 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_AVATARS SidneyAvatars.Install 2026-11-11 12:39
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyAvatars:Install () (at Assets/Sidney/Editor/SidneyAvatars.cs:85)
+
+(Filename: Assets/Sidney/Editor/SidneyAvatars.cs Line: 85)
+
+SIDNEY_AVATARS   woodland_wanderer         Woodland Wanderer  [beard colour]  idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyAvatars:Install () (at Assets/Sidney/Editor/SidneyAvatars.cs:85)
+
+(Filename: Assets/Sidney/Editor/SidneyAvatars.cs Line: 85)
+
+SIDNEY_AVATARS catalog: 1 character -> Assets/Sidney/Resources/SidAvatarCatalog.asset
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyAvatars:Install () (at Assets/Sidney/Editor/SidneyAvatars.cs:85)
+
+(Filename: Assets/Sidney/Editor/SidneyAvatars.cs Line: 85)
+
+Batchmode quit successfully invoked - shutting down!
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Rafael Alvizo channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Exiting batchmode successfully now!
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 0

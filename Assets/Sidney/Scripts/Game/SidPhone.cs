@@ -392,7 +392,7 @@ namespace SidneyHarbor.Game
             // your look and your home
             SidUI.Label(column, "Your look & your home", 28, SidUI.Title);
             var home = SidUI.HStack(column, 18);
-            SidUI.Button(home, "Change outfit", () => { Close(); SidWindows.Wardrobe(); }, SidUI.Style.Secondary, 24, 340, 72);
+            SidUI.Button(home, "Change look", () => { Close(); SidWindows.Wardrobe(); }, SidUI.Style.Secondary, 24, 340, 72);
             // inside a home of your own (any registered home): the same test SidHome.Enter makes
             if (SidPlayer.I && !SidPlayer.I.InVehicle && !SidPlayer.I.RidingIn && SidHome.HomeHere() != null)
                 SidUI.Button(home, "Decorate  ·  H", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);

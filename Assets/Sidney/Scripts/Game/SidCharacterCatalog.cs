@@ -79,8 +79,8 @@ namespace SidneyHarbor.Game
             foreach (var e in cat.entries) if (e != null && !e.ok) yield return e;
         }
         static readonly Dictionary<string, Entry> avatars = new Dictionary<string, Entry>();
-        /// <summary>A created character (a SidAppearance key) is wearable too: its entry is made on the spot from the
-        /// outfit it wears, so everything that looks a model up by id (the player, online avatars, the profile) works
+        /// <summary>A player's own character (a SidAppearance key) is wearable too: its entry is made on the spot from the
+        /// character it is, so everything that looks a model up by id (the player, online avatars, the profile) works
         /// unchanged.  Null when the key cannot be made valid.</summary>
         static Entry Avatar(string key)
         {
@@ -89,8 +89,8 @@ namespace SidneyHarbor.Game
             string valid = SidAppearance.Normalize(key);
             if (valid != null && SidAppearance.TryParse(valid, out var a))
             {
-                var o = SidAvatarCatalog.Outfit(a.outfit);
-                e = new Entry { id = key, displayName = o.name, fullName = o.name, role = "Your own character", group = "Created", resource = o.resource, portrait = o.thumb, ok = true, reason = "" };
+                var o = SidAvatarCatalog.Character(a.character);
+                if (o != null) e = new Entry { id = key, displayName = o.name, fullName = o.name, role = "Your own character", group = "Created", resource = o.resource, portrait = o.thumb, ok = true, reason = "" };
             }
             if (avatars.Count > 256) avatars.Clear();
             avatars[key] = e;

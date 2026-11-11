@@ -39,8 +39,8 @@ Material:
     m_Floats:
     - _Glossiness: 0.22
     m_Colors:
-    - _EyeColor: {r: 0.2588, g: 0.2632, b: 0.1118, a: 0}
-    - _EyeRef: {r: 0.2588, g: 0.2632, b: 0.1118, a: 1}
+    - _EyeColor: {r: 0.2569, g: 0.2618, b: 0.1225, a: 0}
+    - _EyeRef: {r: 0.2569, g: 0.2618, b: 0.1225, a: 1}
     - _SkinColor: {r: 0.9951, g: 0.6265, b: 0.4784, a: 0}
     - _SkinRef: {r: 0.9951, g: 0.6265, b: 0.4784, a: 1}
   m_BuildTextureStacks: []

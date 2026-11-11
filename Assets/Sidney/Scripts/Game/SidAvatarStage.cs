@@ -41,7 +41,7 @@ namespace SidneyHarbor.Game
             cam.targetTexture = Texture; cam.cullingMask = 1 << Layer; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0, 0, 0, 0);
             cam.fieldOfView = 20; cam.nearClipPlane = 0.3f; cam.farClipPlane = 20; cam.allowHDR = false; cam.allowMSAA = true; cam.depth = -50;
             cam.useOcclusionCulling = false;
-            transform.localPosition = new Vector3(0, 0.86f, 5.35f); transform.localRotation = Quaternion.Euler(1.2f, 180, 0);
+            transform.localPosition = new Vector3(0, 0.92f, 5.35f); transform.localRotation = Quaternion.Euler(1.2f, 180, 0);
             spot = new GameObject("Spot").transform; spot.SetParent(root, false); Yaw = 0;
             key = MakeLight(root, "Key", new Vector3(38, 205, 0), 1.0f, new Color(1f, 0.97f, 0.92f));
             fill = MakeLight(root, "Fill", new Vector3(18, 120, 0), 0.42f, new Color(0.9f, 0.93f, 1f));

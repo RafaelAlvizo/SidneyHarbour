@@ -3,92 +3,92 @@ using System.IO;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Playables;
+using UnityEngine.Animations;
 using UnityEditor;
 using SidneyHarbor.Game;
 using Object = UnityEngine.Object;
 
 namespace SidneyHarbor.EditorTools
 {
-    /// <summary>Character creation: installs the bodies and hairstyles prepared by Tools/prepare_character_closet.py
-    /// (Assets/Sidney/Avatars + closet_manifest.json).  Idempotent and safe under -nographics:
-    ///  1. imports every body as a Humanoid (the bones are named after Unity's human bones), gives it the Sidney/Avatar
-    ///     material (painted colour, normals, skin / iris mask) and checks the avatar the way the wardrobe installer
-    ///     checks a wearable model;
-    ///  2. writes one prefab a body to Resources/Avatars/Bodies and one a hairstyle to Resources/Avatars/Hair;
-    ///  3. writes Resources/SidAvatarCatalog.asset (ids, names, sex, reference colours, how the hair sits);
-    ///  4. sets the import settings of the tile pictures and the customisation screen's background.
+    /// <summary>The playable characters: installs what Tools/prepare_character.py prepared
+    /// (Assets/Sidney/Avatars/Characters + characters_manifest.json).  Idempotent and safe under -nographics:
+    ///  1. imports every character as a Humanoid (the bones are named after Unity's human bones), gives it the
+    ///     Sidney/Avatar material (painted colour, normals, skin / iris / hair mask) and checks the avatar bone by bone;
+    ///  2. poses it in the game's own idle, walk, jog and sitting clips and refuses a rig that does not stand on the
+    ///     ground, tears, or holds itself differently from Alex in the same clip (the same checks for every
+    ///     character: the template);
+    ///  3. writes one prefab a character to Resources/Avatars/Characters and Resources/SidAvatarCatalog.asset;
+    ///  4. sets the import settings of the tile pictures and the character screen's background.
     /// Nothing else in the project is touched (the scene, the heroes and the wardrobe catalog stay as they are).
-    /// Report: Reports/Sidney/CharacterCloset/install.txt.</summary>
+    /// Report: Reports/Sidney/Characters/install.txt.</summary>
     public static class SidneyAvatars
     {
         const string Root = "Assets/Sidney/Avatars", Res = "Assets/Sidney/Resources/Avatars", CatalogPath = "Assets/Sidney/Resources/SidAvatarCatalog.asset";
-        const string ReportPath = "Reports/Sidney/CharacterCloset/install.txt";
+        const string ReportPath = "Reports/Sidney/Characters/install.txt";
         static readonly List<string> Report = new List<string>();
 
-        [Serializable] class Manifest { public float height; public List<BodyRow> bodies = new List<BodyRow>(); public List<HairRow> hairs = new List<HairRow>(); }
-        [Serializable] class BodyRow { public string id, sex, name; public float skullRadius; public float[] skinRef, eyeRef; public bool armsCut, armsFree = true, hasIris = true; public int triangles; }
-        [Serializable] class HairRow { public string id, sex, name; public int triangles; }
+        [Serializable] class Manifest { public List<Row> characters = new List<Row>(); }
+        [Serializable] class Row { public string id, name; public float height; public float[] skinRef, eyeRef, hairRef, beardRef; public bool armsFree = true, hasSkin = true, hasIris = true, hasHair = true, hasBeard; public int triangles; }
 
+        /// <summary>The bones the game's animations and systems use: a character without one of them is not installed.</summary>
         static readonly HumanBodyBones[] Required = {
-            HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.Head,
-            HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
-            HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
+            HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.Neck, HumanBodyBones.Head,
+            HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand,
+            HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
             HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot,
             HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
 
-        [MenuItem("Sidney Harbor/Characters/Install created-character bodies and hair")]
+        [MenuItem("Sidney Harbor/Characters/Install playable characters")]
         public static void Install()
         {
             Report.Clear(); Report.Add("SidneyAvatars.Install " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
-            string manifestPath = Root + "/closet_manifest.json";
-            if (!File.Exists(manifestPath)) throw new FileNotFoundException("Run Tools/prepare_character_closet.py first.", manifestPath);
+            string manifestPath = Root + "/characters_manifest.json";
+            if (!File.Exists(manifestPath)) throw new FileNotFoundException("Run Tools/prepare_character.py first.", manifestPath);
             var manifest = JsonUtility.FromJson<Manifest>(File.ReadAllText(manifestPath));
-            foreach (var d in new[] { Res, Res + "/Bodies", Res + "/Hair", Res + "/Thumbs" }) Directory.CreateDirectory(d);
+            foreach (var d in new[] { Res, Res + "/Characters", Res + "/Thumbs" }) Directory.CreateDirectory(d);
             AssetDatabase.Refresh();
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(SidneyCharacters.ControllerPath);
             if (!controller) throw new InvalidOperationException("Missing the player controller " + SidneyCharacters.ControllerPath);
-            SidneyCharacters.Clips().TryGetValue("Idle_Loop", out var idle);
+            var clips = SidneyCharacters.Clips();
             var shader = Shader.Find("Sidney/Avatar");
             if (!shader) throw new InvalidOperationException("The Sidney/Avatar shader is missing.");
 
-            var outfits = new List<SidAvatarCatalog.OutfitEntry>(); var hairs = new List<SidAvatarCatalog.HairEntry>();
-            int n = 0;
-            string only = SidSave.Arg("-sidneyAvatarsOnly");           // diagnosing one body: the catalog is not written
-            if (only != null) { manifest.bodies.RemoveAll(b => b.id != only); manifest.hairs.Clear(); }
-            foreach (var row in manifest.bodies)
+            var characters = new List<SidAvatarCatalog.CharacterEntry>();
+            string only = SidSave.Arg("-sidneyAvatarsOnly");           // diagnosing some characters (ids, comma separated): the catalog is not written
+            if (only != null) { var keep = only.Split(','); manifest.characters.RemoveAll(b => !keep.Contains(b.id)); }
+            int wanted = manifest.characters.Count;
+            foreach (var row in manifest.characters)
             {
                 try
                 {
-                    var e = InstallBody(row, controller, idle, shader);
-                    outfits.Add(e);
-                    Report.Add("  body " + row.id.PadRight(24) + row.sex + "  " + row.name + (e.armsFree ? "" : "  [a hand is still joined to the clothes]") + (e.hasIris ? "" : "  [eye colour not mapped]") + "  " + e.notes);
+                    var e = InstallCharacter(row, controller, clips, shader);
+                    characters.Add(e);
+                    Report.Add("  " + row.id.PadRight(26) + row.name + (row.armsFree ? "" : "  [an arm is joined to the body]") + (e.hasHair ? "" : "  [no hair colour]") + (e.hasBeard ? "  [beard colour]" : "") + (e.hasIris ? "" : "  [no eye colour]") + "  " + e.notes);
                 }
-                catch (Exception ex) { Report.Add("  body " + row.id.PadRight(24) + "FAILED: " + ex.Message); Debug.LogError("SIDNEY_AVATARS " + row.id + ": " + ex); }
-                if (++n % 5 == 0) { EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect(); }
+                catch (Exception ex) { Report.Add("  " + row.id.PadRight(26) + "FAILED: " + ex.Message); Debug.LogError("SIDNEY_AVATARS " + row.id + ": " + ex); }
+                EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect();
             }
-            foreach (var row in manifest.hairs)
-            {
-                try { hairs.Add(InstallHair(row)); Report.Add("  hair " + row.id.PadRight(24) + row.sex + "  " + row.name); }
-                catch (Exception ex) { Report.Add("  hair " + row.id.PadRight(24) + "FAILED: " + ex.Message); Debug.LogError("SIDNEY_AVATARS " + row.id + ": " + ex); }
-            }
-            foreach (var f in Directory.GetFiles(Res + "/Thumbs", "*.png")) Picture(f.Replace('\\', '/'), 512, true);
+            foreach (var c in characters) { string thumb = Res + "/Thumbs/" + c.id + ".png"; if (File.Exists(thumb)) Picture(thumb, 512, true); else Report.Add("  " + c.id + ": no tile picture " + thumb); }
             if (File.Exists(Res + "/background_costumization.png")) Picture(Res + "/background_costumization.png", 2048, false);
             else Report.Add("  background_costumization.png is missing from " + Res);
 
-            if (only != null) { foreach (var l in Report) Debug.Log("SIDNEY_AVATARS " + l); return; }
-            var cat = AssetDatabase.LoadAssetAtPath<SidAvatarCatalog>(CatalogPath);
-            if (!cat) { cat = ScriptableObject.CreateInstance<SidAvatarCatalog>(); AssetDatabase.CreateAsset(cat, CatalogPath); }
-            cat.outfits = outfits; cat.hairs = hairs;
-            EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets();
-            Report.Add("catalog: " + outfits.Count + " outfits (" + outfits.Count(o => o.sex == "m") + " male, " + outfits.Count(o => o.sex == "f") + " female), " + hairs.Count + " hairstyles -> " + CatalogPath);
+            if (only == null)
+            {
+                var cat = AssetDatabase.LoadAssetAtPath<SidAvatarCatalog>(CatalogPath);
+                if (!cat) { cat = ScriptableObject.CreateInstance<SidAvatarCatalog>(); AssetDatabase.CreateAsset(cat, CatalogPath); }
+                cat.characters = characters;
+                EditorUtility.SetDirty(cat); AssetDatabase.SaveAssets();
+                Report.Add("catalog: " + characters.Count + " character" + (characters.Count == 1 ? "" : "s") + " -> " + CatalogPath);
+            }
             Directory.CreateDirectory(Path.GetDirectoryName(ReportPath)); File.WriteAllLines(ReportPath, Report);
             foreach (var l in Report) Debug.Log("SIDNEY_AVATARS " + l);
-            if (outfits.Count != manifest.bodies.Count || hairs.Count != manifest.hairs.Count) throw new InvalidOperationException("Some character parts failed to install: see " + ReportPath);
+            if (characters.Count != wanted) throw new InvalidOperationException("Some characters failed to install: see " + ReportPath);
         }
 
-        static SidAvatarCatalog.OutfitEntry InstallBody(BodyRow row, RuntimeAnimatorController controller, AnimationClip idle, Shader shader)
+        static SidAvatarCatalog.CharacterEntry InstallCharacter(Row row, RuntimeAnimatorController controller, Dictionary<string, AnimationClip> clips, Shader shader)
         {
-            string dir = Root + "/Bodies/" + row.id, model = dir + "/" + row.id + ".fbx";
+            string dir = Root + "/Characters/" + row.id, model = dir + "/" + row.id + ".fbx";
             if (!File.Exists(model)) throw new FileNotFoundException("missing " + model);
             // textures and the material first: importing them refreshes the asset database, and a model importer
             // whose settings are not saved yet would lose them
@@ -98,10 +98,13 @@ namespace SidneyHarbor.EditorTools
             mat.shader = shader;
             mat.SetTexture("_MainTex", Texture(dir + "/" + row.id + "_color.png", true, false, 2048));
             mat.SetTexture("_BumpMap", File.Exists(dir + "/" + row.id + "_normal.png") ? Texture(dir + "/" + row.id + "_normal.png", false, true, 1024) : null);
-            mat.SetTexture("_MaskTex", Texture(dir + "/" + row.id + "_mask.png", false, false, 1024));
-            var skinRef = Rgb(row.skinRef, new Color(1, .65f, .48f)); var eyeRef = Rgb(row.eyeRef, new Color(.3f, .2f, .1f));
-            mat.SetColor("_SkinRef", skinRef); mat.SetColor("_EyeRef", eyeRef);
-            mat.SetColor("_SkinColor", new Color(skinRef.r, skinRef.g, skinRef.b, 0)); mat.SetColor("_EyeColor", new Color(eyeRef.r, eyeRef.g, eyeRef.b, 0));   // strength 0: the texture as painted
+            mat.SetTexture("_MaskTex", Texture(dir + "/" + row.id + "_mask.png", false, false, 2048));
+            var skinRef = Rgb(row.skinRef, new Color(1, .65f, .48f)); var eyeRef = Rgb(row.eyeRef, new Color(.3f, .2f, .1f)); var hairRef = Rgb(row.hairRef, new Color(.34f, .2f, .1f));
+            var beardRef = Rgb(row.beardRef, hairRef);
+            mat.SetColor("_SkinRef", skinRef); mat.SetColor("_EyeRef", eyeRef); mat.SetColor("_HairRef", hairRef); mat.SetColor("_BeardRef", beardRef);
+            mat.SetColor("_BeardColor", new Color(beardRef.r, beardRef.g, beardRef.b, 0));
+            // strength 0: the texture as painted
+            mat.SetColor("_SkinColor", new Color(skinRef.r, skinRef.g, skinRef.b, 0)); mat.SetColor("_EyeColor", new Color(eyeRef.r, eyeRef.g, eyeRef.b, 0)); mat.SetColor("_HairColor", new Color(hairRef.r, hairRef.g, hairRef.b, 0));
             mat.SetFloat("_Glossiness", 0.22f);
             EditorUtility.SetDirty(mat);
             AssetDatabase.SaveAssets();
@@ -152,13 +155,9 @@ namespace SidneyHarbor.EditorTools
                 var anim = go.GetComponent<Animator>() ?? go.AddComponent<Animator>();
                 anim.avatar = avatar; anim.runtimeAnimatorController = controller; anim.applyRootMotion = false; anim.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
                 foreach (var b in Required) if (!anim.GetBoneTransform(b)) throw new InvalidOperationException("missing the " + b + " bone");
-                var anchor = go.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "HairAnchor");
-                if (!anchor) throw new InvalidOperationException("no HairAnchor bone (hairstyles cannot be fitted)");
-                // the hairstyles share the body's model axes: under the anchor they keep the body's own bind rotation
-                var hairRotation = Quaternion.Inverse(anchor.rotation) * go.transform.rotation;
                 var ch = go.GetComponent<SidCharacter>() ?? go.AddComponent<SidCharacter>();
                 ch.castId = row.id; ch.displayName = row.name; ch.animator = anim; ch.npc = false; ch.lookTarget = null; ch.lookWeight = 0;
-                float bottom = 0, top = 0, radius = 0; string note = "";
+                string note = "";
                 var renderers = go.GetComponentsInChildren<SkinnedMeshRenderer>();
                 if (renderers.Length == 0) throw new InvalidOperationException("no skinned mesh");
                 foreach (var skin in renderers)
@@ -166,33 +165,18 @@ namespace SidneyHarbor.EditorTools
                     foreach (var m in skin.sharedMaterials) if (m != mat) note = "material was not remapped; ";
                     skin.sharedMaterial = mat;
                     skin.quality = SkinQuality.Bone4; skin.updateWhenOffscreen = false; skin.skinnedMotionVectors = false;
-                    skin.localBounds = new Bounds(new Vector3(0, .72f, 0), new Vector3(2.2f, 2.2f, 2.2f));
+                    skin.localBounds = new Bounds(new Vector3(0, .78f, 0), new Vector3(2.4f, 2.4f, 2.4f));
+                    if (skin.sharedMesh.boneWeights.Length == 0 && skin.sharedMesh.GetBonesPerVertex().Length == 0) throw new InvalidOperationException("the mesh has no skin weights");
                 }
-                if (idle)
-                {
-                    AnimationMode.StartAnimationMode(); AnimationMode.BeginSampling();
-                    AnimationMode.SampleAnimationClip(go, idle, .4f); AnimationMode.EndSampling();
-                    bottom = float.PositiveInfinity; top = float.NegativeInfinity;
-                    foreach (var skin in renderers)
-                    {
-                        var baked = new Mesh(); skin.BakeMesh(baked, true);
-                        var toWorld = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
-                        foreach (var v in baked.vertices) { var p = toWorld.MultiplyPoint3x4(v); bottom = Mathf.Min(bottom, p.y); top = Mathf.Max(top, p.y); radius = Mathf.Max(radius, new Vector2(p.x, p.z).magnitude); }
-                        Object.DestroyImmediate(baked);
-                    }
-                    AnimationMode.StopAnimationMode();
-                    if (float.IsInfinity(bottom) || Mathf.Abs(bottom) > .25f) throw new InvalidOperationException("feet are " + bottom.ToString("0.00") + " m from the ground in the idle pose");
-                    ch.standingHeightOffset = .005f - bottom;
-                    note += "idle height " + (top - bottom).ToString("0.00") + " m, reach " + radius.ToString("0.00") + " m, ground offset " + ch.standingHeightOffset.ToString("0.000") + ", human scale " + anim.humanScale.ToString("0.00");
-                    if (top - bottom < .7f || top - bottom > 1.8f) throw new InvalidOperationException("height " + (top - bottom).ToString("0.00") + " m does not suit the player's capsule");
-                }
-                string prefabPath = Res + "/Bodies/" + row.id + ".prefab";
+                note += Validate(row, go, anim, ch, renderers, clips);
+                string prefabPath = Res + "/Characters/" + row.id + ".prefab";
                 PrefabUtility.SaveAsPrefabAsset(go, prefabPath, out bool ok);
                 if (!ok) throw new InvalidOperationException("could not save " + prefabPath);
-                return new SidAvatarCatalog.OutfitEntry
+                return new SidAvatarCatalog.CharacterEntry
                 {
-                    id = row.id, sex = row.sex, name = row.name, resource = "Avatars/Bodies/" + row.id, thumb = "Avatars/Thumbs/" + row.id,
-                    skinRef = skinRef, eyeRef = eyeRef, skullRadius = row.skullRadius, hairRotation = hairRotation, hasIris = row.hasIris, armsFree = row.armsFree, notes = note
+                    id = row.id, name = row.name, resource = "Avatars/Characters/" + row.id, thumb = "Avatars/Thumbs/" + row.id,
+                    skinRef = skinRef, eyeRef = eyeRef, hairRef = hairRef, beardRef = beardRef, hasSkin = row.hasSkin, hasIris = row.hasIris, hasHair = row.hasHair, hasBeard = row.hasBeard,
+                    height = row.height > 0 ? row.height : 1.5f, notes = note
                 };
             }
             finally
@@ -202,42 +186,111 @@ namespace SidneyHarbor.EditorTools
             }
         }
 
-        static SidAvatarCatalog.HairEntry InstallHair(HairRow row)
+        /// <summary>The rig acceptance every character must pass, measured on the posed mesh in the game's own clips:
+        ///  - idle: the soles are on the ground (this sets the standing offset) and the height suits the player's capsule;
+        ///  - every clip: no vertex flies off (a vertex without weights, or weighted to the wrong side, stretches
+        ///    triangles across the body), and the left and right feet stay on their own sides at rest;
+        /// Returns the note for the report; throws when the character must not be installed.</summary>
+        static string Validate(Row row, GameObject go, Animator anim, SidCharacter ch, SkinnedMeshRenderer[] renderers, Dictionary<string, AnimationClip> clips)
         {
-            string dir = Root + "/Hair/" + row.id, model = dir + "/" + row.id + ".fbx";
-            if (!File.Exists(model)) throw new FileNotFoundException("missing " + model);
-            AssetDatabase.ImportAsset(model, ImportAssetOptions.ForceUpdate);
-            var importer = (ModelImporter)AssetImporter.GetAtPath(model);
-            importer.animationType = ModelImporterAnimationType.None; importer.importAnimation = false; importer.importBlendShapes = false;
-            importer.importNormals = ModelImporterNormals.Import; importer.importTangents = ModelImporterTangents.CalculateMikk;
-            importer.meshCompression = ModelImporterMeshCompression.Off; importer.isReadable = false;
-            foreach (var entry in importer.GetExternalObjectMap()) importer.RemoveRemap(entry.Key);
-            string matPath = dir + "/" + row.id + ".mat";
-            var shader = Shader.Find("Standard");
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
-            if (!mat) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, matPath); }
-            mat.shader = shader; mat.color = Color.white;
-            mat.SetTexture("_MainTex", Texture(dir + "/" + row.id + "_color.png", true, false, 1024));
-            if (File.Exists(dir + "/" + row.id + "_normal.png")) { mat.SetTexture("_BumpMap", Texture(dir + "/" + row.id + "_normal.png", false, true, 1024)); mat.EnableKeyword("_NORMALMAP"); mat.SetFloat("_BumpScale", 1); }
-            mat.SetFloat("_Glossiness", 0.28f); mat.SetFloat("_Metallic", 0); mat.enableInstancing = true;
-            EditorUtility.SetDirty(mat);
-            foreach (var m in AssetDatabase.LoadAllAssetsAtPath(model).OfType<Material>()) importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), m.name), mat);
-            importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), row.id + "_Mat"), mat);
-            importer.SaveAndReimport();
-            var source = AssetDatabase.LoadAssetAtPath<GameObject>(model);
-            // a plain holder at identity: the body's HairAnchor sets its place, turn and size, the model keeps its own import transform inside
-            var root = new GameObject(row.id);
+            clips.TryGetValue("Idle_Loop", out var idle);
+            if (!idle) return "no idle clip: not posed";
+            string posture = Posture(row, anim, clips);
+            float bottom = 0, top = 0, reach = 0; var notes = new List<string>();
+            float restEdge = LongestEdge(renderers, null);             // the bind pose's longest triangle edge
+            AnimationMode.StartAnimationMode();
             try
             {
-                var inner = (GameObject)PrefabUtility.InstantiatePrefab(source, root.transform);
-                foreach (var r in inner.GetComponentsInChildren<Renderer>(true)) { r.sharedMaterial = mat; r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.BlendProbes; }
-                if (inner.GetComponentsInChildren<Renderer>(true).Length == 0) throw new InvalidOperationException("no mesh");
-                string prefabPath = Res + "/Hair/" + row.id + ".prefab";
-                PrefabUtility.SaveAsPrefabAsset(root, prefabPath, out bool ok);
-                if (!ok) throw new InvalidOperationException("could not save " + prefabPath);
+                foreach (var spec in new[] { ("Idle_Loop", .4f), ("Walk_Loop", .0f), ("Walk_Loop", .5f), ("Jog_Fwd_Loop", .25f), ("Sitting_Idle_Loop", .3f) })
+                {
+                    if (!clips.TryGetValue(spec.Item1, out var clip)) continue;
+                    AnimationMode.BeginSampling(); AnimationMode.SampleAnimationClip(go, clip, spec.Item2 * clip.length); AnimationMode.EndSampling();
+                    float lo = float.PositiveInfinity, hi = float.NegativeInfinity, r = 0;
+                    var posed = new List<Vector3[]>();
+                    foreach (var skin in renderers)
+                    {
+                        var baked = new Mesh(); skin.BakeMesh(baked, true);
+                        var toWorld = Matrix4x4.TRS(skin.transform.position, skin.transform.rotation, Vector3.one);
+                        var vs = baked.vertices;
+                        for (int i = 0; i < vs.Length; i++) { vs[i] = toWorld.MultiplyPoint3x4(vs[i]); lo = Mathf.Min(lo, vs[i].y); hi = Mathf.Max(hi, vs[i].y); r = Mathf.Max(r, new Vector2(vs[i].x, vs[i].z).magnitude); }
+                        posed.Add(vs); Object.DestroyImmediate(baked);
+                    }
+                    float edge = LongestEdge(renderers, posed);
+                    if (edge > Mathf.Max(3.2f * restEdge, .2f)) throw new InvalidOperationException("the skin tears in " + spec.Item1 + " (a triangle edge of " + edge.ToString("0.00") + " m; " + restEdge.ToString("0.00") + " m at rest): a part is weighted to the wrong bone");
+                    if (spec.Item1 == "Idle_Loop")
+                    {
+                        bottom = lo; top = hi; reach = r;
+                        var lf = anim.GetBoneTransform(HumanBodyBones.LeftFoot).position; var rf = anim.GetBoneTransform(HumanBodyBones.RightFoot).position;
+                        if (lf.x >= rf.x) throw new InvalidOperationException("the legs cross in the idle pose (left foot at x " + lf.x.ToString("0.00") + ", right at " + rf.x.ToString("0.00") + "): the leg bones are not one straight line each");
+                        var head = anim.GetBoneTransform(HumanBodyBones.Head); var hips = anim.GetBoneTransform(HumanBodyBones.Hips);
+                        if (head.position.y < hips.position.y + .2f) throw new InvalidOperationException("the head is not above the hips in the idle pose");
+                    }
+                    notes.Add(spec.Item1.Replace("_Loop", "").Replace("_Fwd", "") + "@" + spec.Item2.ToString("0.0#") + " edge " + edge.ToString("0.00"));
+                }
             }
-            finally { Object.DestroyImmediate(root); }
-            return new SidAvatarCatalog.HairEntry { id = row.id, sex = row.sex, name = row.name, resource = "Avatars/Hair/" + row.id, thumb = "Avatars/Thumbs/" + row.id };
+            finally { AnimationMode.StopAnimationMode(); }
+            if (float.IsInfinity(bottom) || Mathf.Abs(bottom) > .25f) throw new InvalidOperationException("feet are " + bottom.ToString("0.00") + " m from the ground in the idle pose");
+            ch.standingHeightOffset = .005f - bottom;
+            if (top - bottom < .7f || top - bottom > 1.8f) throw new InvalidOperationException("height " + (top - bottom).ToString("0.00") + " m does not suit the player's capsule");
+            return "idle height " + (top - bottom).ToString("0.00") + " m, reach " + reach.ToString("0.00") + " m, ground offset " + ch.standingHeightOffset.ToString("0.000") + ", human scale " + anim.humanScale.ToString("0.00")
+                + ", " + row.triangles + " triangles; " + string.Join(", ", notes) + "; " + posture;
+        }
+
+        const string ReferencePrefab = "Assets/Sidney/Prefabs/Characters/hero_explorer.prefab";
+        /// <summary>The posture test: in the game's clips the character's hips must tip as Alex's do.  A humanoid clip is
+        /// worked out again for each skeleton, and a skeleton laid out differently stoops, leans back or sits wrong
+        /// with the very same animation (Tools/prepare_character.py, skeleton, has the layout rules).  Throws when
+        /// the hips are more than 2.5 degrees from Alex's in any of the poses.</summary>
+        static string Posture(Row row, Animator anim, Dictionary<string, AnimationClip> clips)
+        {
+            var alexPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ReferencePrefab);
+            if (!alexPrefab) return "posture not checked (no " + ReferencePrefab + ")";
+            var alex = (GameObject)Object.Instantiate(alexPrefab); alex.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+            try
+            {
+                var reference = alex.GetComponentInChildren<Animator>(); float worst = 0; string where = "";
+                foreach (var spec in new[] { ("A_TPose", 0f), ("Idle_Loop", .4f), ("Walk_Loop", .25f), ("Sitting_Idle_Loop", .3f), ("Jump_Land", .3f) })
+                {
+                    if (!clips.TryGetValue(spec.Item1, out var clip)) continue;
+                    float mine = HipsIn(anim, clip, spec.Item2), his = HipsIn(reference, clip, spec.Item2);
+                    if (Mathf.Abs(mine - his) > worst) { worst = Mathf.Abs(mine - his); where = spec.Item1 + " (" + mine.ToString("0.0") + " against " + his.ToString("0.0") + ")"; }
+                }
+                if (worst > 2.5f) throw new InvalidOperationException("the posture differs from Alex's: the hips tip " + worst.ToString("0.0") + " degrees differently in " + where + ". The skeleton's spine joints or collarbones are not laid out as the pipeline lays them out.");
+                return "posture within " + worst.ToString("0.0") + " deg of Alex";
+            }
+            finally { Object.DestroyImmediate(alex); }
+        }
+        static float HipsIn(Animator an, AnimationClip clip, float at)
+        {
+            an.applyRootMotion = false; an.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            var graph = UnityEngine.Playables.PlayableGraph.Create("posture"); graph.SetTimeUpdateMode(UnityEngine.Playables.DirectorUpdateMode.Manual);
+            var output = UnityEngine.Animations.AnimationPlayableOutput.Create(graph, "out", an); var cp = UnityEngine.Animations.AnimationClipPlayable.Create(graph, clip);
+            cp.SetApplyFootIK(false); output.SetSourcePlayable(cp); cp.SetTime(at * clip.length); graph.Evaluate(0f); graph.Destroy();
+            return SidneyRigLab.HipsPitch(an);
+        }
+
+        /// <summary>The longest triangle edge of the character's meshes: as they stand now (posed = null) or as posed.</summary>
+        static float LongestEdge(SkinnedMeshRenderer[] renderers, List<Vector3[]> posed)
+        {
+            float longest = 0;
+            for (int k = 0; k < renderers.Length; k++)
+            {
+                // (the asset mesh is not readable: a bake gives the triangles, and the vertices when none were handed in)
+                var baked = new Mesh(); renderers[k].BakeMesh(baked, true);
+                longest = Mathf.Max(longest, Longest(posed != null ? posed[k] : baked.vertices, baked.triangles));
+                Object.DestroyImmediate(baked);
+            }
+            return longest;
+        }
+        static float Longest(Vector3[] vs, int[] tris)
+        {
+            float best = 0;
+            for (int i = 0; i + 2 < tris.Length; i += 3)
+            {
+                Vector3 a = vs[tris[i]], b = vs[tris[i + 1]], c = vs[tris[i + 2]];
+                best = Mathf.Max(best, Mathf.Max((a - b).sqrMagnitude, Mathf.Max((b - c).sqrMagnitude, (c - a).sqrMagnitude)));
+            }
+            return Mathf.Sqrt(best);
         }
 
         static Color Rgb(float[] v, Color fallback) => v != null && v.Length >= 3 ? new Color(v[0], v[1], v[2], 1) : fallback;

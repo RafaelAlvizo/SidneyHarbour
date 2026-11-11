@@ -64,6 +64,11 @@ BODIES = [
     ('f_sienna_smiles', 'f', 'Teal tiered skirt', 'CHIBI 3D WOMAN/Sienna_Smiles'),
     ('f_stella_starling', 'f', 'Lilac cardigan', 'CHIBI 3D WOMAN/Stella_Starling'),
 ]
+# Outfits held back from the game: a hand is welded to the trousers or the jacket hem in the export, and the weld
+# drags a wing of cloth out whenever that arm lifts (prepared/<id>_tpose.png).  They are still prepared, so the
+# check renders show the state; the installer leaves them out of the catalog.  Take an id out of this set once its
+# export has the hands clear of the clothes.
+HELD_BACK = {'f_pearl_eyed_poppy', 'f_stella_starling', 'm_dapper_red_gentleman'}
 # the bald bodies are the fitting reference for the wigs of their sex (they are not offered as outfits)
 REFERENCE = {'m': 'BODY BALD/Little_Bald_Buddy', 'f': 'BODY BALD/Tiny_Doll_Base'}
 HAIRS = [
@@ -362,6 +367,12 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label=None):
     isat = float(np.median(np.concatenate(iris_samples), 0)[2]) if iris_samples else .4
     iris_t = smooth((baked[:, :, 1] - .3) / .4) * (1 - smooth((tv - .78) / .08) * smooth((.3 - ts) / .1)) * (1 - skin_like * smooth((tv - .45) / .1)) \
         * smooth((tv - .09) / .05) * smooth((ts - .7 * min(.18, .6 * isat)) / .05)
+    if int(((iris_t > .8) & (tv > .12)).sum()) <= 1200:
+        # a grey or near-black iris has no colour to tell it by: take it by where it is and how light it is instead -
+        # inside the eye's disc, darker than the eye white and its shade, and not the lid's skin.  (Lashes and the
+        # pupil fall inside too: they are black, and a tint leaves black black.)
+        iris_t = smooth((baked[:, :, 1] - .3) / .4) * (1 - smooth((tv - .5) / .1) * smooth((.34 - ts) / .1)) * (1 - skin_like * smooth((tv - .4) / .1))
+        notes['iris_by_shape'] = True
     skin_t *= 1 - iris_t
     out = np.zeros((mask_size, mask_size, 3), np.float32); out[:, :, 0] = skin_t; out[:, :, 1] = iris_t
     w = skin_t > .9
@@ -562,7 +573,7 @@ def arm_chains(co, edges, L, notes, ceiling=None):
             k = cands[-1]
             if k['c'][0] * sign < .11 * H or k['r'] > .065 * H: continue
             core = k['v'][np.abs(co[k['v'], 2] - zc) <= step * .5 + 1e-9]
-            rows[side].append((zc, k['c'][0], k['c'][1], k['r'], core))
+            rows[side].append((zc, k['c'][0], k['c'][1], k['r'], core, k['v']))
     arms = {}
     for side, sign, code in (('Left', -1, 1), ('Right', 1, 2)):
         r = rows[side]
@@ -578,14 +589,32 @@ def arm_chains(co, edges, L, notes, ceiling=None):
             run += nxt
         for a in run: label[a[4]] = code
         z = np.array([a[0] for a in run]); cx = np.array([a[1] for a in run]); cy = np.array([a[2] for a in run]); rad = np.array([a[3] for a in run])
-        arms[side] = dict(z=z, cx=cx, cy=cy, top=float(z.max()), bottom=float(z.min()), radius=float(np.median(rad[len(rad) // 3:])), code=code)
+        arms[side] = dict(z=z, cx=cx, cy=cy, rad=rad, rings=[a[5] for a in run], top=float(z.max()), bottom=float(z.min()), radius=float(np.median(rad[len(rad) // 3:])), code=code)
         # fingertips and slices a bracelet hid: whatever is joined to those rings below the place the arm meets the body
         below = co[:, 2] < z.max() - .003 * H
         lab = components(below, edges); mine = lab[(label == code) & below]
         if len(mine):
             vals, cnt = np.unique(mine, return_counts=True); piece = lab == vals[np.argmax(cnt)]
             if piece.sum() < .12 * n: label[piece] = code
-            else: notes[side + '_arm_touches_body'] = True
+            else: notes[side + '_arm_touches_body'] = True; arms[side]['welded'] = True
+    # A hand welded to the clothes beside it (wide trousers, a long cardigan) cannot be followed along the surface:
+    # it is marked by its shape instead - what lies round the arm's own line, continued down to where the fingertips
+    # are (the other arm's, when that one hangs free), on the side away from the body.  The cut that frees the arm
+    # then has the hand on the arm's side and goes round the weld, instead of through the wrist.
+    for side, sign, code in (('Left', -1, 1), ('Right', 1, 2)):
+        A = arms[side]
+        if not A.get('welded'): continue
+        other = arms['Right' if side == 'Left' else 'Left']; r = A['radius']; z = A['z']
+        free_tip = co[label == other['code'], 2].min() if not other.get('welded') and (label == other['code']).any() else None
+        tip = float(free_tip) if free_tip is not None else A['bottom'] - 2.4 * r
+        tip = float(np.clip(tip, A['bottom'] - 3.2 * r, A['bottom']))
+        lower = z <= np.percentile(z, 60)
+        if lower.sum() >= 3: fx = np.polyfit(z[lower], A['cx'][lower], 1); fy = np.polyfit(z[lower], A['cy'][lower], 1)
+        else: fx = np.array([0, A['cx'][0]]); fy = np.array([0, A['cy'][0]])
+        ax = np.polyval(fx, co[:, 2]); ay = np.polyval(fy, co[:, 2])
+        sel = (label == 0) & (co[:, 2] < A['bottom'] + step) & (co[:, 2] > tip - .15 * r) & (np.hypot(co[:, 0] - ax, co[:, 1] - ay) < 1.3 * r) & ((co[:, 0] - ax) * sign > -.25 * r)
+        label[sel] = code; notes[side + '_hand_by_shape'] = int(sel.sum())
+        A['bottom'] = min(A['bottom'], tip + half)
     # where the arm meets the body, and its joints.  An arm whose sleeve is joined to the body higher up than
     # the slices could see apart is continued along its own line to the usual armpit height.
     for side, sign in (('Left', -1), ('Right', 1)):
@@ -628,7 +657,13 @@ def skeleton(co, L, arms):
     knee_z = .5 * (zc + .055 * H)
     for side, sign in (('Left', -1), ('Right', 1)):
         A = arms[side]; J = A['shoulder']; kx, ky = L[side + '_knee']; ax, ay = L[side + '_ankle']
-        hip = (sign * max(abs(kx) * .9, .05 * H), y0, hips_z - .005 * H)
+        # The leg is ONE straight vertical line, hip - knee - ankle, and the foot points straight forward.  Unity reads
+        # the bind pose as its T pose and works out which way a knee bends from these three points: a knee a little to
+        # the side of (or behind) the line from hip to ankle turns the whole leg about its length, so the walk crosses
+        # the legs and plants the toes in the ground.  (Alex and the town's people have exactly this layout.)
+        lx = sign * float(np.clip(.5 * (abs(kx) + abs(ax)), .05 * H, .13 * H)); ly = float(np.clip(ky, y0 - .03 * H, y0 + .03 * H))
+        kx = ax = lx; ky = ay = ly
+        hip = (lx, ly, hips_z - .005 * H)
         defs += [(side + 'Shoulder', 'UpperChest', (sign * .03 * H, J[1], J[2]), tuple(J)),
                  (side + 'UpperArm', side + 'Shoulder', tuple(J), tuple(A['elbow'])),
                  (side + 'LowerArm', side + 'UpperArm', tuple(A['elbow']), tuple(A['wrist'])),
@@ -798,7 +833,7 @@ def prepare_body(bid, sex, title, folder, dry, thumbs):
     row = {'id': bid, 'sex': sex, 'name': title, 'source': folder, 'height': HEIGHT, 'source_triangles': source_tris, 'triangles': len(me.polygons),
            'vertices': len(me.vertices), 'skull': [round(v, 5) for v in L['skull']], 'skullRadius': round(L['skull_r'], 5),
            'neck': round(L['neck'], 4), 'crotch': round(L['crotch'], 4), 'crotchSeen': round(L['crotch_seen'], 4),
-           'armsCut': bool(cut), 'armsFree': not any(k.endswith('_arm_touches_body') for k in notes), 'hasIris': bool(notes.get('iris_texels', 0) > 1200), 'skinRef': [round(v, 4) for v in skin_ref], 'eyeRef': [round(v, 4) for v in eye_ref], 'notes': notes}
+           'heldBack': bid in HELD_BACK, 'armsCut': bool(cut), 'armsFree': not any(k.endswith('_arm_touches_body') for k in notes), 'hasIris': bool(notes.get('iris_texels', 0) > 1200), 'skinRef': [round(v, 4) for v in skin_ref], 'eyeRef': [round(v, 4) for v in eye_ref], 'notes': notes}
     if not dry:
         obj.data.materials[0].name = bid + '_Mat'
         bpy.ops.object.select_all(action='DESELECT'); obj.select_set(True); arm.select_set(True); bpy.context.view_layer.objects.active = arm
@@ -839,6 +874,38 @@ def cast(bvh, origin, dirs, far=1e3):
         hit = bvh.ray_cast(o, Vector(d), far)
         if hit[0] is not None: out[i] = hit[3]
     return out
+
+# Slimming a wig.  The exports are thick shells (the hollow inside is far smaller than the outside and is not the
+# shape of a head), so a wig sized for its inside to clear the scalp stands a third of a head off it all round: a
+# helmet.  Instead the wig is made a little smaller, and its thickness over the scalp is pressed down: the more it
+# stands off, the more it gives, up to a ceiling.  Locks keep their order and their paint; lengths below the head
+# are not shortened (below the skull's centre the pressing is sideways only).
+HAIR_SIZE = .90          # the wig's size after fitting
+HAIR_GAP = .04           # skull radii the inside keeps off the scalp
+HAIR_GIVE = .55          # how much of the thickness is kept near the scalp
+HAIR_MOST = .50          # skull radii: the most the hair stands off the scalp
+HANG_FROM = -.80         # skull units below the skull's centre where long hair starts to follow the chest
+HANG_SPAN = 1.0
+HANG_PIVOT = (0, -.2, -.95)
+
+def slim_hair(co, C, R, head_bvh):
+    """Hair vertices (game scale, on the reference head) pressed towards the scalp.  Returns them and a note."""
+    p = C + (co - C) * HAIR_SIZE; n = len(p)
+    axis = np.c_[np.full(n, C[0]), np.full(n, C[1]), np.minimum(p[:, 2], C[2])]
+    v = p - axis; r = np.linalg.norm(v, axis=1); nrm = v / np.maximum(r, 1e-9)[:, None]
+    rho = np.full(n, R)
+    for i in range(n):
+        hit = head_bvh.ray_cast(Vector(axis[i]), Vector(nrm[i]), 3 * R)
+        if hit[0] is not None: rho[i] = hit[3]
+    rho = np.clip(rho, .8 * R, 1.08 * R)                      # (ears and the neck do not shape the hair)
+    low = smooth((-.55 - (p[:, 2] - C[2]) / R) / .5)           # below the chin: a plain column a little narrower than the head
+    rho = rho * (1 - low) + .8 * R * low
+    g = HAIR_GAP * R; M = HAIR_MOST * R
+    t = r - rho
+    t2 = np.where(t >= g, g + M * (1 - np.exp(-HAIR_GIVE * np.maximum(t - g, 0) / M)), .5 * g + .5 * g * np.exp(np.minimum(t - g, 0) / (.5 * g)))
+    out = axis + nrm * (rho + t2)[:, None]
+    note = {'before': round(float(np.percentile(t[p[:, 2] > C[2]], 95) / R), 3), 'after': round(float(np.percentile(t2[p[:, 2] > C[2]], 95) / R), 3)}
+    return out, note
 
 def prepare_hair(hid, sex, title, folder, ref, dry, thumbs):
     t0 = time.time(); head_obj, L, head_bvh = ref
@@ -906,6 +973,7 @@ def prepare_hair(hid, sex, title, folder, ref, dry, thumbs):
     prm = min(trials, key=lambda q: q[0])[1]
     f, poke, gap, miss = cost(prm); s = prm[0]; t = prm[1:]
     co = co * s + t                           # at game scale on the reference head
+    co, slim = slim_hair(co, C, R, head_bvh)
     unit = (co - C) / R                       # skull units
     set_coords(me, unit)
     for p in me.polygons: p.use_smooth = True
@@ -913,6 +981,21 @@ def prepare_hair(hid, sex, title, folder, ref, dry, thumbs):
     activate(obj); mod = obj.modifiers.new('Game mesh', 'DECIMATE'); mod.ratio = HAIR_TRIS / source_tris; mod.use_collapse_triangulate = True
     bpy.ops.object.modifier_apply(modifier=mod.name)
     for p in me.polygons: p.use_smooth = True
+    # long hair: what hangs below the chin is skinned to a second bone, which the game keeps with the chest
+    # (SidAvatarBody), so it lies on the back when the head nods or turns instead of swinging out like a board
+    u = coords(me); hang_arm = None
+    if u[:, 2].min() < HANG_FROM - 1.2:          # (hair that reaches the shoulders or lower)
+        wgt = smooth((HANG_FROM - u[:, 2]) / HANG_SPAN)
+        for name, w in (('HairRoot', 1 - wgt), ('HairHang', wgt)):
+            g = obj.vertex_groups.new(name=name); q = np.round(w, 2)
+            for wv in np.unique(q):
+                if wv > 0: g.add(np.where(q == wv)[0].tolist(), float(wv), 'REPLACE')
+        bpy.ops.object.armature_add(); hang_arm = bpy.context.object; hang_arm.name = 'HairRig'
+        bpy.ops.object.mode_set(mode='EDIT'); hang_arm.data.edit_bones.remove(hang_arm.data.edit_bones[0])
+        b0 = hang_arm.data.edit_bones.new('HairRoot'); b0.head = Vector((0, 0, 0)); b0.tail = Vector((0, 0, .5)); b0.align_roll(Vector((0, 1, 0)))
+        b1 = hang_arm.data.edit_bones.new('HairHang'); b1.head = Vector(HANG_PIVOT); b1.tail = Vector(HANG_PIVOT) + Vector((0, 0, .5)); b1.parent = b0; b1.align_roll(Vector((0, 1, 0)))
+        bpy.ops.object.mode_set(mode='OBJECT')
+        obj.parent = hang_arm; mod = obj.modifiers.new('Hang', 'ARMATURE'); mod.object = hang_arm
     src = fbx_of(folder); out = OUT / 'Hair' / hid; out.mkdir(parents=True, exist_ok=True)
     colour_path = out / (hid + '_color.png')
     if not dry or not colour_path.exists():
@@ -924,11 +1007,16 @@ def prepare_hair(hid, sex, title, folder, ref, dry, thumbs):
     u = coords(me)
     row = {'id': hid, 'sex': sex, 'name': title, 'source': folder, 'facing': facing, 'escape': {k: round(v, 2) for k, v in escape.items()},
            'scale': round(float(s), 4), 'poke': round(poke, 3), 'gap': round(gap / R, 4), 'uncovered': round(miss, 3),
-           'source_triangles': source_tris, 'triangles': len(me.polygons), 'vertices': len(me.vertices),
+           'source_triangles': source_tris, 'triangles': len(me.polygons), 'vertices': len(me.vertices), 'hangs': hang_arm is not None, 'slim': slim,
            'boundsLo': [round(float(v), 3) for v in u.min(0)], 'boundsHi': [round(float(v), 3) for v in u.max(0)]}
     if not dry:
-        activate(obj); bpy.ops.export_scene.fbx(filepath=str(out / (hid + '.fbx')), **{**EXPORT, 'object_types': {'MESH'}})
+        bpy.ops.object.select_all(action='DESELECT'); obj.select_set(True)
+        if hang_arm: hang_arm.select_set(True); bpy.context.view_layer.objects.active = hang_arm
+        else: bpy.context.view_layer.objects.active = obj
+        bpy.ops.export_scene.fbx(filepath=str(out / (hid + '.fbx')), **({**EXPORT, 'use_armature_deform_only': False} if hang_arm else {**EXPORT, 'object_types': {'MESH'}}))
     # on the reference head, at game scale, for the check renders and the thumbnail
+    if hang_arm:
+        obj.modifiers.clear(); obj.parent = None; bpy.data.objects.remove(hang_arm, do_unlink=True)
     set_coords(me, coords(me) * R + C)
     head_obj.hide_render = False
     c = (0, 0, C[2] - .15 * R)

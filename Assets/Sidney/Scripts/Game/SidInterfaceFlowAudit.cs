@@ -134,7 +134,7 @@ namespace SidneyHarbor.Game
                 SidWindows.CloseTop(); Check(Game.Mode == SidGame.GameMode.Paused && Surface("Modal Paused") && Time.timeScale == 0, "controls returns to paused state");
                 SidMenu.HidePause();
                 yield return null;
-                SidPhone.Open("actions"); Find("Change outfit").onClick.Invoke();
+                SidPhone.Open("actions"); Find("Change look").onClick.Invoke();
                 Check(SidCustomizer.IsOpen && !SidPhone.IsOpen && Game.Mode == SidGame.GameMode.Window, "actions outfit opens the closet");
                 SidWindows.CloseTop(); yield return null;
                 Check(!SidCustomizer.IsOpen && Game.Mode == SidGame.GameMode.Play, "closing the closet restores gameplay");

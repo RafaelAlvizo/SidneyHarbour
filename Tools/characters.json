@@ -1,0 +1,12 @@
+{
+  "about": "The playable characters. Each row is one complete character (body, clothes and hair in one mesh) that Tools/prepare_character.py rigs for the game. See Docs/CHARACTER_ASSET_SPEC.md before adding one. Ids are permanent: saves and the network carry them.",
+  "sourceRoot": "D:/WORK/VIDEOGAMES/Assets",
+  "characters": [
+    {
+      "id": "woodland_wanderer",
+      "name": "Woodland Wanderer",
+      "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx",
+      "height": 1.5
+    }
+  ]
+}

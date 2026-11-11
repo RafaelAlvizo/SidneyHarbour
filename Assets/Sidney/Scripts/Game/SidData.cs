@@ -93,10 +93,10 @@ namespace SidneyHarbor.Game
     {
         public int hair = 0, skin = 1;
         public int hero = 2;              // stable save indices: 0 Leo, 1 Mia, 2 Alex (legacy; see modelId)
-        public string modelId = "";       // the worn model: a created character's key (SidAppearance, "av1/...") or a catalog id ("" = hero_explorer)
+        public string modelId = "";       // the worn model: a player's own character key (SidAppearance, "av2/...") or a catalog id ("" = hero_explorer)
         // ---- character creation (additive) ----
         public bool created;              // the player finished character creation (or the save predates it: see SidAppearance.Migrate)
-        public int appearanceVersion;     // 0 = saved before character creation existed; 1 = knows about it
+        public int appearanceVersion;     // 0 = saved before character creation existed; 1 = outfits and wigs (av1); 2 = characters (av2)
         public string legacyModel = "";   // the catalog look an older save wore, kept so its player can go back to it
         public Color hairColor = new Color(0.37f, 0.23f, 0.15f), top = new Color(0.9f, 0.87f, 0.81f), bottom = new Color(0.24f, 0.3f, 0.39f), shoes = new Color(0.42f, 0.29f, 0.2f);
     }

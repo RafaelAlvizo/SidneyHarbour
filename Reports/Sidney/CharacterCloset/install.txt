@@ -1,24 +1,24 @@
-SidneyAvatars.Install 2026-11-10 11:26
-  body m_autumn_oliver         m  Autumn layers  idle height 1.45 m, reach 0.43 m, ground offset 0.059, human scale 0.43
-  body m_dapper_gentleman      m  Burgundy blazer  idle height 1.49 m, reach 0.42 m, ground offset 0.084, human scale 0.40
-  body m_dapper_red_gentleman  m  Red blazer  idle height 1.47 m, reach 0.41 m, ground offset 0.069, human scale 0.40
-  body m_blue_explorer         m  Blue summer shirt  idle height 1.45 m, reach 0.39 m, ground offset 0.065, human scale 0.40
-  body m_little_explorer       m  Explorer cargo  [eye colour not mapped]  idle height 1.45 m, reach 0.40 m, ground offset 0.053, human scale 0.45
-  body m_little_gentleman      m  Maroon sweater  idle height 1.44 m, reach 0.48 m, ground offset 0.070, human scale 0.43
-  body m_hoodie_buddy          m  Grey hoodie  idle height 1.46 m, reach 0.43 m, ground offset 0.058, human scale 0.46
-  body m_little_maverick       m  Leather jacket  [eye colour not mapped]  idle height 1.47 m, reach 0.46 m, ground offset 0.075, human scale 0.46
-  body m_plaid_pal             m  Plaid and denim  idle height 1.47 m, reach 0.45 m, ground offset 0.075, human scale 0.44
-  body m_sunny_street_kid      m  Green overshirt  [eye colour not mapped]  idle height 1.46 m, reach 0.43 m, ground offset 0.069, human scale 0.44
-  body f_button_boo            f  Cosy knit  idle height 1.43 m, reach 0.38 m, ground offset 0.044, human scale 0.43
-  body f_chic_executive        f  Chic blazer  idle height 1.45 m, reach 0.39 m, ground offset 0.050, human scale 0.43
-  body f_daisy_doll            f  Daisy dress  idle height 1.41 m, reach 0.38 m, ground offset 0.029, human scale 0.43
-  body f_luna_boho_bloom       f  Boho lace dress  [eye colour not mapped]  idle height 1.42 m, reach 0.39 m, ground offset 0.032, human scale 0.45
-  body f_luna_punk             f  Leather and boots  idle height 1.46 m, reach 0.40 m, ground offset 0.067, human scale 0.39
-  body f_mila                  f  Tee and denim  idle height 1.44 m, reach 0.42 m, ground offset 0.038, human scale 0.42
-  body f_pearl_eyed_poppy      f  Wide-leg evening  [a hand is still joined to the clothes]  idle height 1.44 m, reach 0.38 m, ground offset 0.059, human scale 0.46
-  body f_rosy_gold_star        f  Rose tracksuit  idle height 1.47 m, reach 0.40 m, ground offset 0.066, human scale 0.41
-  body f_sienna_smiles         f  Teal tiered skirt  idle height 1.39 m, reach 0.49 m, ground offset 0.035, human scale 0.41
-  body f_stella_starling       f  Lilac cardigan  [a hand is still joined to the clothes]  idle height 1.45 m, reach 0.40 m, ground offset 0.053, human scale 0.42
+SidneyAvatars.Install 2026-11-10 13:26
+  body m_dapper_red_gentleman  HELD BACK: a hand is welded to the clothes in the export
+  body f_pearl_eyed_poppy      HELD BACK: a hand is welded to the clothes in the export
+  body f_stella_starling       HELD BACK: a hand is welded to the clothes in the export
+  body m_autumn_oliver         m  Autumn layers  idle height 1.41 m, reach 0.36 m, ground offset 0.016, human scale 0.43
+  body m_dapper_gentleman      m  Burgundy blazer  idle height 1.42 m, reach 0.43 m, ground offset 0.015, human scale 0.40
+  body m_blue_explorer         m  Blue summer shirt  idle height 1.40 m, reach 0.41 m, ground offset 0.013, human scale 0.40
+  body m_little_explorer       m  Explorer cargo  idle height 1.41 m, reach 0.40 m, ground offset 0.018, human scale 0.45
+  body m_little_gentleman      m  Maroon sweater  idle height 1.39 m, reach 0.53 m, ground offset 0.035, human scale 0.43
+  body m_hoodie_buddy          m  Grey hoodie  idle height 1.41 m, reach 0.41 m, ground offset 0.016, human scale 0.46
+  body m_little_maverick       m  Leather jacket  idle height 1.40 m, reach 0.42 m, ground offset 0.013, human scale 0.46
+  body m_plaid_pal             m  Plaid and denim  idle height 1.40 m, reach 0.41 m, ground offset 0.013, human scale 0.44
+  body m_sunny_street_kid      m  Green overshirt  idle height 1.42 m, reach 0.41 m, ground offset 0.024, human scale 0.44
+  body f_button_boo            f  Cosy knit  idle height 1.39 m, reach 0.39 m, ground offset 0.011, human scale 0.43
+  body f_chic_executive        f  Chic blazer  idle height 1.42 m, reach 0.40 m, ground offset 0.020, human scale 0.43
+  body f_daisy_doll            f  Daisy dress  idle height 1.39 m, reach 0.38 m, ground offset 0.006, human scale 0.43
+  body f_luna_boho_bloom       f  Boho lace dress  [eye colour not mapped]  idle height 1.41 m, reach 0.42 m, ground offset 0.024, human scale 0.45
+  body f_luna_punk             f  Leather and boots  idle height 1.41 m, reach 0.41 m, ground offset 0.020, human scale 0.39
+  body f_mila                  f  Tee and denim  idle height 1.42 m, reach 0.39 m, ground offset 0.016, human scale 0.42
+  body f_rosy_gold_star        f  Rose tracksuit  idle height 1.41 m, reach 0.39 m, ground offset 0.015, human scale 0.41
+  body f_sienna_smiles         f  Teal tiered skirt  idle height 1.38 m, reach 0.49 m, ground offset 0.023, human scale 0.41
   hair m_auburn_whirl          m  Tousled auburn
   hair m_chestnut_waves        m  Chestnut waves
   hair m_sunlit_tousle         m  Sandy spikes
@@ -30,4 +30,4 @@ SidneyAvatars.Install 2026-11-10 11:26
   hair f_golden_waves          f  Golden waves
   hair f_curtain_bob           f  Sleek curtain bob
   hair f_chestnut_whorls       f  Chestnut curls
-catalog: 20 outfits (10 male, 10 female), 11 hairstyles -> Assets/Sidney/Resources/SidAvatarCatalog.asset
+catalog: 17 outfits (9 male, 8 female), 11 hairstyles -> Assets/Sidney/Resources/SidAvatarCatalog.asset

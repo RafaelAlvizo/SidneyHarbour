@@ -32,7 +32,7 @@ namespace SidneyHarbor.Game
         public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024;
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        // the worn model: a catalog id or a created character's key (SidAppearance: sex, skin, eyes, hair, outfit), which needs the room
+        // the worn model: a catalog id or a player's own character key (SidAppearance: character, skin, eyes, hair), which needs the room
         readonly NetworkVariable<FixedString128Bytes> model = new NetworkVariable<FixedString128Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<Pose> pose = new NetworkVariable<Pose>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
@@ -218,7 +218,7 @@ namespace SidneyHarbor.Game
             }
             if (active && body && bodyModel != ModelId && SidAppearance.IsKey(ModelId))
             {
-                // skin, eyes or hair changed: the same body takes them (another outfit is another body, below)
+                // hair, skin or eye colour changed: the same body takes them (another character is another body, below)
                 var worn = body.GetComponent<SidAvatarBody>();
                 if (worn && worn.Restyle(ModelId)) { bodyModel = ModelId; foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.enabled = shown; SidOnline.Log("avatar for player " + OwnerClientId + " restyled: " + ModelId); }
             }

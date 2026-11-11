@@ -239,6 +239,7 @@
    "neck": 0.6216,
    "crotch": 0.294,
    "crotchSeen": 0.224,
+   "heldBack": true,
    "armsCut": true,
    "armsFree": true,
    "hasIris": true,
@@ -447,9 +448,9 @@
    "name": "Explorer cargo",
    "source": "CHIBI 3D MEN/Little_Explorer",
    "height": 1.4,
-   "source_triangles": 102734,
-   "triangles": 18000,
-   "vertices": 9044,
+   "source_triangles": 102743,
+   "triangles": 17999,
+   "vertices": 9043,
    "skull": [
     0.01006,
     -0.0374,
@@ -461,18 +462,19 @@
    "crotchSeen": 0.42,
    "armsCut": true,
    "armsFree": true,
-   "hasIris": false,
+   "hasIris": true,
    "skinRef": [
     0.9725,
     0.5451,
     0.2873
    ],
    "eyeRef": [
-    0.2843,
-    0.2245,
-    0.1716
+    0.2304,
+    0.2206,
+    0.2078
    ],
    "notes": {
+    "Left_hand_by_shape": 5,
     "arms": {
      "Left": {
       "top": 0.415,
@@ -526,22 +528,23 @@
     "skin_vertices": 18833,
     "hand_seeds": 3653,
     "leg_skin": 3565,
-    "iris_texels": 477,
+    "iris_by_shape": true,
+    "iris_texels": 1947,
     "skin_ref": [
      0.973,
      0.545,
      0.287
     ],
     "eye_ref": [
-     0.284,
-     0.225,
-     0.172
+     0.23,
+     0.221,
+     0.208
     ],
     "arm_cut": {
      "Left": {
       "armpit": 0.435,
-      "cut_edges": 71,
-      "cap_triangles": 110
+      "cut_edges": 75,
+      "cap_triangles": 118
      },
      "Right": {
       "armpit": 0.435,
@@ -791,18 +794,19 @@
    "crotchSeen": 0.42,
    "armsCut": true,
    "armsFree": true,
-   "hasIris": false,
+   "hasIris": true,
    "skinRef": [
     0.9961,
     0.7098,
     0.5775
    ],
    "eyeRef": [
-    0.1588,
+    0.1637,
     0.1824,
-    0.2059
+    0.2039
    ],
    "notes": {
+    "Right_hand_by_shape": 0,
     "arms": {
      "Left": {
       "top": 0.42,
@@ -856,16 +860,17 @@
     "skin_vertices": 16463,
     "hand_seeds": 3363,
     "leg_skin": 3185,
-    "iris_texels": 1065,
+    "iris_by_shape": true,
+    "iris_texels": 1352,
     "skin_ref": [
      0.996,
      0.71,
      0.577
     ],
     "eye_ref": [
-     0.159,
+     0.164,
      0.182,
-     0.206
+     0.204
     ],
     "arm_cut": {
      "Left": {
@@ -1011,16 +1016,16 @@
    "crotchSeen": 0.0,
    "armsCut": true,
    "armsFree": true,
-   "hasIris": false,
+   "hasIris": true,
    "skinRef": [
     0.9961,
     0.6235,
     0.4284
    ],
    "eyeRef": [
-    0.2333,
-    0.1382,
-    0.0853
+    0.2304,
+    0.151,
+    0.1088
    ],
    "notes": {
     "arms": {
@@ -1076,16 +1081,17 @@
     "skin_vertices": 17543,
     "hand_seeds": 4520,
     "leg_skin": 3576,
-    "iris_texels": 1033,
+    "iris_by_shape": true,
+    "iris_texels": 1275,
     "skin_ref": [
      0.996,
      0.624,
      0.428
     ],
     "eye_ref": [
-     0.233,
-     0.138,
-     0.085
+     0.23,
+     0.151,
+     0.109
     ],
     "arm_cut": {
      "Left": {
@@ -1458,9 +1464,9 @@
     0.4784
    ],
    "eyeRef": [
-    0.2588,
-    0.2632,
-    0.1118
+    0.2569,
+    0.2618,
+    0.1225
    ],
    "notes": {
     "arms": {
@@ -1516,16 +1522,17 @@
     "skin_vertices": 11198,
     "hand_seeds": 2523,
     "leg_skin": 3375,
-    "iris_texels": 718,
+    "iris_by_shape": true,
+    "iris_texels": 871,
     "skin_ref": [
      0.995,
      0.626,
      0.478
     ],
     "eye_ref": [
-     0.259,
-     0.263,
-     0.112
+     0.257,
+     0.262,
+     0.123
     ],
     "arm_cut": {
      "Left": {
@@ -1779,6 +1786,7 @@
    "neck": 0.658,
    "crotch": 0.406,
    "crotchSeen": 0.42,
+   "heldBack": true,
    "armsCut": true,
    "armsFree": false,
    "hasIris": true,
@@ -1869,7 +1877,8 @@
       "cap_triangles": 90
      }
     },
-    "Left_arm_touches_body": true
+    "Left_arm_touches_body": true,
+    "Left_hand_by_shape": 9
    }
   },
   {
@@ -2109,6 +2118,7 @@
    "neck": 0.658,
    "crotch": 0.3024,
    "crotchSeen": 0.3024,
+   "heldBack": true,
    "armsCut": true,
    "armsFree": false,
    "hasIris": true,
@@ -2199,7 +2209,8 @@
       "cap_triangles": 94
      }
     },
-    "Left_arm_touches_body": true
+    "Left_arm_touches_body": true,
+    "Left_hand_by_shape": 14
    }
   }
  ],
@@ -2223,15 +2234,20 @@
    "source_triangles": 30370,
    "triangles": 6999,
    "vertices": 3505,
+   "hangs": false,
+   "slim": {
+    "before": 0.689,
+    "after": 0.295
+   },
    "boundsLo": [
-    -1.546,
-    -1.806,
-    -0.943
+    -1.181,
+    -1.236,
+    -0.848
    ],
    "boundsHi": [
-    1.586,
-    1.361,
-    1.946
+    1.178,
+    1.101,
+    1.288
    ]
   },
   {
@@ -2251,17 +2267,22 @@
    "gap": 0.0989,
    "uncovered": 0.0,
    "source_triangles": 30322,
-   "triangles": 7000,
+   "triangles": 6999,
    "vertices": 3499,
+   "hangs": false,
+   "slim": {
+    "before": 0.561,
+    "after": 0.258
+   },
    "boundsLo": [
-    -1.733,
-    -1.77,
-    -1.615
+    -1.275,
+    -1.229,
+    -1.447
    ],
    "boundsHi": [
-    1.66,
-    1.757,
-    1.624
+    1.21,
+    1.282,
+    1.209
    ]
   },
   {
@@ -2282,16 +2303,21 @@
    "uncovered": 0.013,
    "source_triangles": 30113,
    "triangles": 7000,
-   "vertices": 3478,
+   "vertices": 3480,
+   "hangs": false,
+   "slim": {
+    "before": 0.9,
+    "after": 0.346
+   },
    "boundsLo": [
-    -1.755,
-    -2.035,
-    -1.023
+    -1.214,
+    -1.277,
+    -0.919
    ],
    "boundsHi": [
-    1.845,
-    1.509,
-    2.15
+    1.204,
+    1.139,
+    1.329
    ]
   },
   {
@@ -2313,15 +2339,20 @@
    "source_triangles": 29709,
    "triangles": 6999,
    "vertices": 3501,
+   "hangs": true,
+   "slim": {
+    "before": 0.267,
+    "after": 0.15
+   },
    "boundsLo": [
-    -1.437,
-    -1.348,
-    -2.748
+    -1.134,
+    -1.056,
+    -2.471
    ],
    "boundsHi": [
-    1.442,
-    1.389,
-    1.264
+    1.146,
+    1.104,
+    1.072
    ]
   },
   {
@@ -2341,17 +2372,22 @@
    "gap": 0.0349,
    "uncovered": 0.0,
    "source_triangles": 30034,
-   "triangles": 6999,
+   "triangles": 7000,
    "vertices": 3484,
+   "hangs": false,
+   "slim": {
+    "before": 0.675,
+    "after": 0.291
+   },
    "boundsLo": [
-    -1.652,
-    -1.528,
-    -1.421
+    -1.282,
+    -1.141,
+    -1.275
    ],
    "boundsHi": [
-    1.707,
-    1.643,
-    1.784
+    1.302,
+    1.171,
+    1.255
    ]
   },
   {
@@ -2373,15 +2409,20 @@
    "source_triangles": 29878,
    "triangles": 6999,
    "vertices": 3500,
+   "hangs": false,
+   "slim": {
+    "before": 0.592,
+    "after": 0.267
+   },
    "boundsLo": [
-    -1.63,
-    -2.062,
-    -1.526
+    -1.253,
+    -1.249,
+    -1.373
    ],
    "boundsHi": [
-    1.679,
-    1.322,
-    1.577
+    1.263,
+    1.051,
+    1.19
    ]
   },
   {
@@ -2401,17 +2442,22 @@
    "gap": 0.0839,
    "uncovered": 0.0,
    "source_triangles": 30662,
-   "triangles": 6999,
-   "vertices": 3450,
+   "triangles": 7000,
+   "vertices": 3451,
+   "hangs": true,
+   "slim": {
+    "before": 1.039,
+    "after": 0.373
+   },
    "boundsLo": [
-    -2.144,
-    -2.903,
-    -3.212
+    -1.357,
+    -1.335,
+    -2.903
    ],
    "boundsHi": [
-    2.355,
-    1.148,
-    2.158
+    1.402,
+    0.894,
+    1.335
    ]
   },
   {
@@ -2432,16 +2478,21 @@
    "uncovered": 0.0,
    "source_triangles": 30573,
    "triangles": 6999,
-   "vertices": 3470,
+   "vertices": 3469,
+   "hangs": true,
+   "slim": {
+    "before": 0.937,
+    "after": 0.354
+   },
    "boundsLo": [
-    -2.254,
-    -1.94,
-    -3.605
+    -1.409,
+    -1.256,
+    -3.243
    ],
    "boundsHi": [
-    2.233,
-    1.756,
-    2.136
+    1.362,
+    1.176,
+    1.324
    ]
   },
   {
@@ -2463,15 +2514,20 @@
    "source_triangles": 30497,
    "triangles": 7000,
    "vertices": 3494,
+   "hangs": true,
+   "slim": {
+    "before": 0.737,
+    "after": 0.308
+   },
    "boundsLo": [
-    -2.0,
-    -1.973,
-    -3.008
+    -1.354,
+    -1.256,
+    -2.707
    ],
    "boundsHi": [
-    2.116,
-    1.35,
-    1.911
+    1.389,
+    1.033,
+    1.289
    ]
   },
   {
@@ -2493,15 +2549,20 @@
    "source_triangles": 28861,
    "triangles": 6999,
    "vertices": 3488,
+   "hangs": true,
+   "slim": {
+    "before": 0.42,
+    "after": 0.211
+   },
    "boundsLo": [
-    -1.339,
-    -1.401,
-    -2.733
+    -1.101,
+    -1.097,
+    -2.459
    ],
    "boundsHi": [
-    1.363,
-    1.201,
-    1.561
+    1.104,
+    0.977,
+    1.19
    ]
   },
   {
@@ -2521,17 +2582,22 @@
    "gap": 0.1805,
    "uncovered": 0.0,
    "source_triangles": 31053,
-   "triangles": 7000,
-   "vertices": 3382,
+   "triangles": 6999,
+   "vertices": 3381,
+   "hangs": false,
+   "slim": {
+    "before": 1.212,
+    "after": 0.402
+   },
    "boundsLo": [
-    -2.24,
-    -2.465,
-    -1.376
+    -1.318,
+    -1.347,
+    -1.241
    ],
    "boundsHi": [
-    2.153,
-    1.383,
-    2.434
+    1.303,
+    1.109,
+    1.375
    ]
   }
  ]

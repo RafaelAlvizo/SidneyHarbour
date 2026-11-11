@@ -7,10 +7,10 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in acceptance run for character creation, the closet and appearance sync (Tools/test_customizer_on_d.ps1).
-    /// Never touches a player's save: it needs -sidneySaveDir.
-    ///   -sidneyCustomizerTest &lt;folder&gt;            one player: creation, the tabs, save failure, gameplay as both
-    ///                                              sexes, the closet, leaving and coming back, old and damaged saves.
+    /// <summary>Opt-in acceptance run for the character selector, its three colour edits, the closet and appearance
+    /// sync (Tools/test_customizer_on_d.ps1).  Never touches a player's save: it needs -sidneySaveDir.
+    ///   -sidneyCustomizerTest &lt;folder&gt;            one player: the selector, hair / skin / eye colours, save failure,
+    ///                                              gameplay, the closet, leaving and coming back, old and damaged saves.
     ///   -sidneyCustomizerNet host|visitor|late      with the usual -sidneyOnlineHostLan / -sidneyOnlineJoinLan flags:
     ///                                              what each player sees the others wearing, live and when joining late.
     /// Results: checks.txt (PASS / FAIL lines) and screenshots in the folder.</summary>
@@ -80,65 +80,101 @@ namespace SidneyHarbor.Game
         static SidAppearance A(string key) { SidAppearance.TryParse(key, out var a); return a; }
 
         // ------------------------------------------------------------ one player
+        /// <summary>A colour the shader was handed for the worn body (alpha = strength: 0 is the paint as it is).</summary>
+        static Color Painted(SidCharacter body, string property)
+        {
+            var r = body ? body.GetComponentInChildren<SkinnedMeshRenderer>() : null; if (!r) return Color.clear;
+            var b = new MaterialPropertyBlock(); r.GetPropertyBlock(b); return b.GetColor(property);
+        }
+        static bool Same(Color a, Color b) => Mathf.Abs(a.r - b.r) < .01f && Mathf.Abs(a.g - b.g) < .01f && Mathf.Abs(a.b - b.b) < .01f;
+
         IEnumerator Solo()
         {
             yield return Wait(2);
             Note("screen " + Screen.width + "x" + Screen.height + ", " + SystemInfo.graphicsDeviceName + " (" + SystemInfo.graphicsDeviceType + ")");
             yield return Shot("00-title");
-            Check(SidAvatarCatalog.Ready, "the avatar catalog is installed");
-            var women = SidAvatarCatalog.Outfits("f"); var men = SidAvatarCatalog.Outfits("m"); var hairF = SidAvatarCatalog.Hairs("f"); var hairM = SidAvatarCatalog.Hairs("m");
-            Check(women.Count >= 2 && men.Count >= 2 && hairF.Count >= 2 && hairM.Count >= 1, "outfits and hairstyles for both sexes (" + women.Count + " f, " + men.Count + " m outfits; " + hairF.Count + " f, " + hairM.Count + " m hair)");
-            if (!SidAvatarCatalog.Ready || women.Count < 2 || men.Count < 2) { Finish(); yield break; }
-            Note("not free arms: " + string.Join(", ", SidAvatarCatalog.Instance.outfits.Where(o => !o.armsFree).Select(o => o.id)) + "; no iris map: " + string.Join(", ", SidAvatarCatalog.Instance.outfits.Where(o => !o.hasIris).Select(o => o.id)));
+            Check(SidAvatarCatalog.Ready, "the character catalog is installed");
+            var cast = SidAvatarCatalog.Characters;
+            Check(cast.Count >= 1, "at least one playable character (" + string.Join(", ", cast.Select(c => c.id)) + ")");
+            if (!SidAvatarCatalog.Ready) { Finish(); yield break; }
+            var first = cast[0];
+            Note("no hair colour: " + string.Join(", ", cast.Where(c => !c.hasHair).Select(c => c.id)) + "; no eye colour: " + string.Join(", ", cast.Where(c => !c.hasIris).Select(c => c.id)));
+            Check(first.hasHair && first.hasSkin && first.hasIris, first.id + " can change hair, skin and eye colour");
 
-            // 1. a new player joins a town and creates a character
+            // 1. a new player joins a town: the character selector
             Check(!SidSave.HasSave, "starts without a save");
             Game.NewGame("Tester", new SidLook());
             yield return Until(() => Game.Started, 60); yield return Wait(2.5f);
-            Check(SidCustomizer.IsOpen && SidCustomizer.Creating, "1. a new life opens character creation");
-            Check(Game.Mode == SidGame.GameMode.Window && Cursor.visible && Cursor.lockState == CursorLockMode.None, "creation owns input: window mode, cursor free");
+            Check(SidCustomizer.IsOpen && SidCustomizer.Creating, "1. a new life opens the character screen");
+            Check(Game.Mode == SidGame.GameMode.Window && Cursor.visible && Cursor.lockState == CursorLockMode.None, "it owns input: window mode, cursor free");
             Check(!SidAppearance.Created(SidSave.State.look), "nothing is marked created yet");
-            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Body, "creation opens on the first tab");
-            yield return Shot("01-create-body");
+            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Pick, "it opens on the character selector");
+            Check(SidCustomizer.TileCount == cast.Count && cast.All(c => SidCustomizer.HasTile(c.id)), "the selector lists every character (" + SidCustomizer.TileCount + ")");
+            yield return Shot("01-select-character");
             Vector3 stood = Player.transform.position;
             SidPlayer.TestInput = new Vector3(0, 0, 1); yield return Wait(1f); SidPlayer.TestInput = Vector3.zero;
-            Check((Player.transform.position - stood).magnitude < .05f, "the player cannot walk while creating");
+            Check((Player.transform.position - stood).magnitude < .05f, "the player cannot walk while choosing");
             SidWindows.Escape(); yield return null; yield return null;
             Check(SidCustomizer.IsOpen, "Esc does not abandon creation");
+            Check(SidCustomizer.TestChoose(first.id) && A(SidCustomizer.Showing).character == first.id && SidCustomizer.SelectedTile == first.id, "choose " + first.id + ": shown and marked");
+            Check(SidCustomizer.PreviewShowing == SidCustomizer.Showing && Player.ModelId == SidCustomizer.Showing, "the preview and the playable character are that character");
 
-            // 3. options in any order; 4. an outfit keeps everything else
-            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit);
-            Check(SidCustomizer.TileCount == women.Count, "outfit tab lists every female outfit (" + SidCustomizer.TileCount + ")");
-            Check(SidCustomizer.TestChoose(women[1].id) && A(SidCustomizer.Showing).outfit == women[1].id, "choose outfit " + women[1].id);
-            yield return Wait(.6f); yield return Shot("02-create-outfit");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Skin); Check(SidCustomizer.TestChoose("tan") && A(SidCustomizer.Showing).skin == "tan", "choose skin tan");
-            yield return Shot("03-create-skin");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); Check(SidCustomizer.TestChoose("green") && A(SidCustomizer.Showing).eyes == "green", "choose eyes green");
-            yield return Shot("04-create-eyes");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); Check(SidCustomizer.TestChoose(hairF[1].id) && A(SidCustomizer.Showing).hair == hairF[1].id, "choose hair " + hairF[1].id);
-            yield return Wait(.4f); yield return Shot("05-create-hair");
-            Check(SidCustomizer.SelectedTile == hairF[1].id, "the chosen tile shows as selected");
-            var before = A(SidCustomizer.Showing);
-            SidCustomizer.TestTab(SidCustomizer.Tab.Outfit); SidCustomizer.TestChoose(women[Mathf.Min(2, women.Count - 1)].id);
-            var after = A(SidCustomizer.Showing);
-            Check(after.outfit != before.outfit && after.sex == before.sex && after.skin == "tan" && after.eyes == "green" && after.hair == hairF[1].id, "4. a new outfit keeps sex, skin, eyes and hair (" + after + ")");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Skin); SidCustomizer.TestChoose("deep");          // back to an earlier tab
-            Check(A(SidCustomizer.Showing).skin == "deep" && A(SidCustomizer.Showing).outfit == after.outfit, "3. going back to an earlier option changes only that option");
-            yield return Wait(.3f);
+            // 2. selecting a character opens its three edits
+            SidCustomizer.TestProceed(); yield return Wait(.4f);
+            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Edit && SidCustomizer.OpenTab == SidCustomizer.Tab.Hair, "2. the chosen character opens the edit step on hair colour");
+            Check(SidCustomizer.TileCount == SidAppearance.Hairs.Length + 1 && SidCustomizer.SelectedTile == SidAppearance.Natural, "hair colours are listed, the original one marked (" + SidCustomizer.TileCount + ")");
+            Check(Painted(Player.body, "_HairColor").a == 0 && Painted(Player.body, "_SkinColor").a == 0 && Painted(Player.body, "_EyeColor").a == 0, "as chosen, the character is exactly as painted");
+            yield return Shot("02-edit-original");
+            Check(SidCustomizer.TestChoose("blonde") && A(SidCustomizer.Showing).hair == "blonde", "choose hair blonde");
+            var c = Painted(Player.body, "_HairColor");
+            Check(c.a == 1 && Same(c, SidAppearance.Hair("blonde").color), "the body's hair takes that colour");
+            yield return Wait(.3f); yield return Shot("03-edit-hair");
+            if (first.hasBeard)
+            {
+                Check(A(SidCustomizer.Showing).beard == SidAppearance.Natural && Painted(Player.body, "_BeardColor").a == 0, "the hair colour leaves the beard as it is");
+                SidCustomizer.TestTab(SidCustomizer.Tab.Beard);
+                Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Beard && SidCustomizer.TileCount == SidAppearance.Hairs.Length + 1, "beard colours are listed for a character with a beard (" + SidCustomizer.TileCount + ")");
+                Check(SidCustomizer.TestChoose("ginger") && A(SidCustomizer.Showing).beard == "ginger" && A(SidCustomizer.Showing).hair == "blonde", "choose beard ginger: the hair stays blonde");
+                c = Painted(Player.body, "_BeardColor"); Check(c.a == 1 && Same(c, SidAppearance.Beard("ginger").color), "the body's beard takes that colour");
+                yield return Wait(.3f); yield return Shot("03b-edit-beard");
+            }
+            else { SidCustomizer.TestTab(SidCustomizer.Tab.Beard); Check(SidCustomizer.OpenTab != SidCustomizer.Tab.Beard, "no beard tab for a character without a beard"); }
+            SidCustomizer.TestTab(SidCustomizer.Tab.Skin);
+            Check(SidCustomizer.TileCount == SidAppearance.Skins.Length + 1, "skin colours are listed (" + SidCustomizer.TileCount + ")");
+            Check(SidCustomizer.TestChoose("tan") && A(SidCustomizer.Showing).skin == "tan", "choose skin tan");
+            c = Painted(Player.body, "_SkinColor"); Check(c.a == 1 && Same(c, SidAppearance.Skin("tan").color), "the body's skin takes that colour");
+            yield return Wait(.3f); yield return Shot("04-edit-skin");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Eyes);
+            Check(SidCustomizer.TileCount == SidAppearance.Eyes.Length + 1, "eye colours are listed (" + SidCustomizer.TileCount + ")");
+            Check(SidCustomizer.TestChoose("green") && A(SidCustomizer.Showing).eyes == "green", "choose eyes green");
+            c = Painted(Player.body, "_EyeColor"); Check(c.a == 1 && Same(c, SidAppearance.Eye("green").color), "the body's eyes take that colour");
+            Check(SidCustomizer.SelectedTile == "green", "the chosen tile shows as selected");
+            yield return Wait(.3f); yield return Shot("05-edit-eyes");
+            var bodyBefore = Player.body;
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("black");          // back to an earlier tab
+            var mixed = A(SidCustomizer.Showing);
+            Check(mixed.hair == "black" && mixed.skin == "tan" && mixed.eyes == "green" && mixed.character == first.id, "3. going back to an earlier colour changes only that colour (" + mixed + ")");
+            Check(Player.body == bodyBefore, "colours change on the same body (no second body)");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Skin); SidCustomizer.TestChoose(SidAppearance.Natural);
+            Check(A(SidCustomizer.Showing).skin == SidAppearance.Natural && Painted(Player.body, "_SkinColor").a == 0, "\"Original\" puts the painted colour back");
+            SidCustomizer.TestChoose("deep"); SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("pink");
+            yield return Wait(.3f); yield return Shot("06-edit-all-three");
             Check(SidCustomizer.PreviewShowing == SidCustomizer.Showing, "the preview shows the chosen character");
             Check(Player.ModelId == SidCustomizer.Showing, "the playable character wears it too");
-            var female = A(SidCustomizer.Showing);
-            SidCustomizer.TestTab(SidCustomizer.Tab.Body); SidCustomizer.TestChoose("m"); yield return Wait(.5f);
-            var male = A(SidCustomizer.Showing);
-            Check(male.sex == "m" && male.skin == female.skin && male.eyes == female.eyes && SidAvatarCatalog.Outfit(male.outfit)?.sex == "m" && (male.hair == SidAppearance.NoHair || SidAvatarCatalog.Hair(male.hair)?.sex == "m"),
-                "male keeps skin and eyes, takes a male outfit and hairstyle (" + male + ")");
-            yield return Shot("06-create-male");
-            SidCustomizer.TestChoose("f"); yield return Wait(.5f);
-            Check(A(SidCustomizer.Showing).Equals(female), "back to female restores her own hair and outfit");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose(SidAppearance.NoHair);
-            Check(A(SidCustomizer.Showing).hair == SidAppearance.NoHair && Player.body.GetComponent<SidAvatarBody>() && !Player.body.GetComponent<SidAvatarBody>().Hair, "no hair is a choice");
-            SidCustomizer.TestChoose(hairF[0].id);
-            female = A(SidCustomizer.Showing);
+            // back to the selector and on again: nothing is lost
+            SidCustomizer.TestStep(SidCustomizer.Step.Pick); yield return Wait(.3f);
+            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Pick && SidCustomizer.SelectedTile == first.id, "\"Change character\" goes back to the selector, the character still marked");
+            if (cast.Count > 1)
+            {
+                SidCustomizer.TestChoose(cast[1].id); yield return Wait(.6f);
+                var other = A(SidCustomizer.Showing);
+                Check(other.character == cast[1].id && other.hair == "pink" && other.skin == "deep" && other.eyes == "green", "another character keeps the chosen colours (" + other + ")");
+                yield return Shot("06b-second-character");
+                SidCustomizer.TestChoose(first.id); yield return Wait(.6f);
+            }
+            SidCustomizer.TestProceed(); yield return Wait(.3f);
+            var mine = A(SidCustomizer.Showing);
+            Check(mine.character == first.id && mine.hair == "pink" && mine.skin == "deep" && mine.eyes == "green", "the colours are still there after visiting the selector (" + mine + ")");
 
             // saving fails -> clear feedback, not marked complete
             SidSave.TestFailNextSave = true; SidCustomizer.TestConfirm(); yield return Wait(.3f);
@@ -146,53 +182,52 @@ namespace SidneyHarbor.Game
             Check(SidCustomizer.StatusText.Contains("couldn't be saved"), "a failed save says so (" + SidCustomizer.StatusText + ")");
             yield return Shot("07-create-save-failed");
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.5f);
-            Check(!SidCustomizer.IsOpen && Playing, "confirm closes creation and play begins");
+            Check(!SidCustomizer.IsOpen && Playing, "confirm closes the screen and play begins");
             Check(Cursor.lockState == CursorLockMode.Locked, "gameplay input is back: cursor locked");
             var saved = SidSave.PeekSave();
-            Check(saved != null && saved.look.created && saved.look.modelId == female.Key, "the created character is on disk (" + (saved != null ? saved.look.modelId : "no save") + ")");
-            Check(Player.ModelId == female.Key, "the player wears the created character");
+            Check(saved != null && saved.look.created && saved.look.modelId == mine.Key, "the character is on disk (" + (saved != null ? saved.look.modelId : "no save") + ")");
+            Check(Player.ModelId == mine.Key, "the player wears the character");
 
-            // 5. both sexes play
-            yield return Gameplay("female", "08-play-female");
+            // 5. the character plays
+            yield return Gameplay(first.id, "08-play");
 
             // 6. the closet
             SidWindows.Wardrobe(); yield return Wait(1f);
             Check(SidCustomizer.IsOpen && !SidCustomizer.Creating && SidCustomizer.Mode == SidCustomizer.Kind.Closet, "6. the closet opens the same screen");
             Check(!SidWardrobe.IsOpen, "the old character list is not opened");
-            Check(SidCustomizer.OpenTab == SidCustomizer.Tab.Outfit, "the closet opens on outfits");
-            Check(SidCustomizer.TileCount == women.Count && women.All(o => SidCustomizer.HasTile(o.id)), "every outfit available to the player is listed");
-            Check(SidCustomizer.SelectedTile == female.outfit, "the worn outfit is marked");
-            yield return Shot("09-closet-outfits");
-            string other = women.First(o => o.id != female.outfit).id;
-            SidCustomizer.TestChoose(other); yield return Wait(.6f);
+            Check(SidCustomizer.OpenStep == SidCustomizer.Step.Edit && SidCustomizer.SelectedTile == "pink", "the closet opens on the worn character's colours, the worn one marked");
+            yield return Shot("09-closet");
+            SidCustomizer.TestChoose("silver"); yield return Wait(.5f);
             var closet = A(Player.ModelId);
-            Check(closet.outfit == other && closet.skin == female.skin && closet.eyes == female.eyes && closet.hair == female.hair, "an outfit from the closet is worn at once and keeps the rest (" + closet + ")");
+            Check(closet.hair == "silver" && closet.skin == mine.skin && closet.eyes == mine.eyes && closet.character == mine.character, "a colour from the closet is worn at once and keeps the rest (" + closet + ")");
             saved = SidSave.PeekSave(); Check(saved != null && saved.look.modelId == closet.Key, "and is saved at once");
-            Check(SidCustomizer.SelectedTile == other, "the mark moves to the new outfit");
+            Check(SidCustomizer.SelectedTile == "silver", "the mark moves to the new colour");
             SidCustomizer.TestUndo(); yield return Wait(.5f);
-            Check(Player.ModelId == female.Key, "undo changes goes back to the look worn on opening");
-            SidCustomizer.TestTab(SidCustomizer.Tab.Body); SidCustomizer.TestChoose("m"); yield return Wait(.6f);
-            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); if (hairM.Count > 0) SidCustomizer.TestChoose(hairM[0].id);
-            yield return Wait(.4f); yield return Shot("10-closet-male");
-            male = A(Player.ModelId);
-            Check(male.sex == "m", "male chosen in the closet (" + male + ")");
+            Check(Player.ModelId == mine.Key && SidSave.PeekSave().look.modelId == mine.Key, "undo changes goes back to the look worn on opening");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Eyes); SidCustomizer.TestChoose("blue");
+            SidCustomizer.TestTab(SidCustomizer.Tab.Hair); SidCustomizer.TestChoose("ginger");
+            yield return Wait(.4f); yield return Shot("10-closet-changed");
+            var changed = A(Player.ModelId);
+            Check(changed.eyes == "blue" && changed.hair == "ginger", "hair and eyes changed in the closet (" + changed + ")");
             SidWindows.Escape(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.4f);
             Check(!SidCustomizer.IsOpen && Playing && Cursor.lockState == CursorLockMode.Locked, "Esc closes the closet and play resumes");
-            Check(Player.ModelId == male.Key && SidSave.PeekSave().look.modelId == male.Key, "the closet's choice stays worn and saved after closing");
-            yield return Gameplay("male", "11-play-male");
+            Check(Player.ModelId == changed.Key && SidSave.PeekSave().look.modelId == changed.Key, "the closet's choice stays worn and saved after closing");
+            yield return Shot("11-play-recoloured", true);
 
             // 9. leave and come back
             Game.QuitToMenu(); yield return Wait(2f);
             Game.Continue(); yield return Until(() => Playing, 60); yield return Wait(2f);
             Check(Playing && !SidCustomizer.IsOpen, "9. a returning player is not sent through creation again");
-            Check(Player.ModelId == male.Key, "9. the saved appearance is restored (" + Player.ModelId + ")");
-            yield return Shot("12-rejoined");
+            Check(Player.ModelId == changed.Key, "9. the saved appearance is restored (" + Player.ModelId + ")");
+            c = Painted(Player.body, "_HairColor"); Check(c.a == 1 && Same(c, SidAppearance.Hair("ginger").color), "9. with its colours on the body");
+            yield return Shot("12-rejoined", true);
 
-            // 2. a profile with no valid created character
+            // a profile with no finished character
             SidSave.State.look.created = false; Game.SaveNow(false);
             Game.QuitToMenu(); yield return Wait(2f);
             Game.Continue(); yield return Until(() => Game.Started, 60); yield return Wait(2.5f);
-            Check(SidCustomizer.IsOpen && SidCustomizer.Creating, "2. a save without a finished character opens creation");
+            Check(SidCustomizer.IsOpen && SidCustomizer.Creating && SidCustomizer.OpenStep == SidCustomizer.Step.Pick, "a save without a finished character opens the selector");
+            SidCustomizer.TestProceed(); yield return Wait(.3f);
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
             Check(Playing && SidAppearance.Created(SidSave.State.look), "confirming completes it");
 
@@ -204,28 +239,38 @@ namespace SidneyHarbor.Game
             Check(Playing && !SidCustomizer.IsOpen, "10. an older save plays without character creation");
             Check(Player.ModelId == legacy && SidSave.State.look.created && SidSave.State.look.legacyModel == legacy, "10. it keeps the look it had (" + Player.ModelId + ")");
             SidWindows.Wardrobe(); yield return Wait(1f);
-            Check(SidCustomizer.IsOpen && SidCustomizer.HasTile("classic") && SidCustomizer.SelectedTile == "classic", "its closet shows the classic look as worn");
+            Check(SidCustomizer.IsOpen && SidCustomizer.OpenStep == SidCustomizer.Step.Pick && SidCustomizer.HasTile("classic") && SidCustomizer.SelectedTile == "classic", "its closet opens on the selector with the classic look worn");
             yield return Shot("13-closet-classic");
-            SidCustomizer.TestChoose(women[0].id); yield return Wait(.6f);
-            Check(SidAppearance.IsKey(Player.ModelId) && A(Player.ModelId).outfit == women[0].id, "an outfit swaps the classic look for a created character");
+            SidCustomizer.TestChoose(first.id); yield return Wait(.6f);
+            Check(SidAppearance.IsKey(Player.ModelId) && A(Player.ModelId).character == first.id, "a character swaps the classic look for one of the new ones");
             SidCustomizer.TestChoose("classic"); yield return Wait(.6f);
             Check(Player.ModelId == legacy, "and the classic look can be put back on");
-            SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
+            SidCustomizer.TestProceed(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5);
+            Check(!SidCustomizer.IsOpen && Playing && Player.ModelId == legacy, "\"Keep this look\" closes the closet in the classic look");
+
+            // a character made of the first version's outfits and wigs becomes the default character, colours kept
+            SidSave.State.look.modelId = "av1/f/tan/green/f_auburn_cascade/f_mila"; SidSave.State.look.created = true; SidSave.State.look.appearanceVersion = 1;
+            Game.SaveNow(false); Game.QuitToMenu(); yield return Wait(2f);
+            Game.Continue(); yield return Until(() => Playing, 60); yield return Wait(2f);
+            var moved = A(Player.ModelId);
+            Check(Playing && !SidCustomizer.IsOpen, "a save from the outfit-and-wig version still plays, without creation");
+            Check(Player.ModelId.StartsWith("av2/") && moved.character == first.id && moved.skin == "tan" && moved.eyes == "green" && moved.hair == SidAppearance.Natural,
+                "it becomes the default character and keeps its skin and eye colour (" + Player.ModelId + ")");
 
             // obsolete references fall back, part by part
-            SidSave.State.look.modelId = "av1/f/tan/violet/f_hair_that_was_removed/f_outfit_that_was_removed"; SidSave.State.look.created = true;
+            SidSave.State.look.modelId = "av2/a_character_that_was_removed/tan/a_colour_that_was_removed/blonde"; SidSave.State.look.created = true;
             Game.SaveNow(false); Game.QuitToMenu(); yield return Wait(2f);
             Game.Continue(); yield return Until(() => Playing, 60); yield return Wait(2f);
             var repaired = A(Player.ModelId);
-            Check(Playing && !SidCustomizer.IsOpen, "a save naming removed parts still plays, without creation");
-            Check(SidAppearance.IsKey(Player.ModelId) && repaired.skin == "tan" && repaired.eyes == SidAppearance.DefaultEyes && SidAvatarCatalog.Outfit(repaired.outfit) != null && repaired.sex == "f",
+            Check(Playing && !SidCustomizer.IsOpen, "a save naming a removed character still plays, without creation");
+            Check(repaired.character == first.id && repaired.skin == "tan" && repaired.eyes == SidAppearance.Natural && repaired.hair == "blonde" && repaired.beard == "blonde",
                 "the missing parts fall back, the known ones stay (" + Player.ModelId + ")");
             Check(FindObjectsByType<SidPlayer>(FindObjectsSortMode.None).Length == 1, "still exactly one player object");
             Finish();
         }
 
         /// <summary>The worn body as a gameplay character: a valid humanoid on the one Player root, walking, jogging,
-        /// jumping and sitting with the animations, on the ground, hair on its head.</summary>
+        /// jumping and sitting with the animations, on the ground.</summary>
         IEnumerator Gameplay(string who, string shot)
         {
             var body = Player.body; var an = body ? body.animator : null;
@@ -248,9 +293,8 @@ namespace SidneyHarbor.Game
             float feet = low - Player.transform.position.y, height = high - low;
             Note(who + ": mode " + Game.Mode + ", input ok " + Game.CanUseGameplayInput + ", frozen " + Player.frozen + ", swimming " + Player.Swimming + ", seated " + Player.IsSeated + ", vehicle " + (Player.InVehicle != null) + ", at " + Player.transform.position.ToString("0.0") + ", time scale " + Time.timeScale);
             Check(Mathf.Abs(feet) < .15f && height > 1.1f && height < 1.8f, who + ": stands on the ground at a sensible size (feet " + feet.ToString("0.00") + " m, height " + height.ToString("0.00") + " m)");
-            var worn = body.GetComponent<SidAvatarBody>(); var head = an.GetBoneTransform(HumanBodyBones.Head);
-            if (worn && worn.Appearance.hair != SidAppearance.NoHair)
-                Check(worn.Hair && worn.Hair.transform.IsChildOf(head) && worn.Hair.GetComponentInChildren<Renderer>() && worn.Hair.GetComponentInChildren<Renderer>().enabled, who + ": the hairstyle is on the head bone");
+            Check(body.GetComponent<SidAvatarBody>() && body.GetComponentsInChildren<SkinnedMeshRenderer>().Length == 1 && body.GetComponentInChildren<SkinnedMeshRenderer>().bones.Length >= 20,
+                who + ": one skinned mesh on the full skeleton, hair and all (" + body.GetComponentInChildren<SkinnedMeshRenderer>().bones.Length + " bones)");
             // out of the corner by the lot first (the new life starts facing its wall), then along the street
             int frames = Time.frameCount; float clock = Time.realtimeSinceStartup;
             SidPlayer.TestInput = new Vector3(0, 0, -1); yield return Wait(1.6f);
@@ -261,20 +305,20 @@ namespace SidneyHarbor.Game
             float speed = an.GetFloat("Speed"); Vector3 walked = Player.transform.position - from;
             float fwd = walked.magnitude > .2f ? Vector3.Dot(body.transform.forward, walked.normalized) : 0;
             yield return Shot(shot + "-walk");
-            SidPlayer.TestRun = true; yield return Wait(1.5f);
-            float jog = an.GetFloat("Speed");
+            // (the fastest it got: a parked car in the way must not read as "cannot jog")
+            SidPlayer.TestRun = true; float jog = 0;
+            for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) { jog = Mathf.Max(jog, an.GetFloat("Speed")); yield return null; }
             SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false; yield return Wait(.8f);
             float moved = (Player.transform.position - from).magnitude;
             Note(who + ": " + ((Time.frameCount - frames) / (Time.realtimeSinceStartup - clock)).ToString("0") + " frames a second");
             Check(moved > 3f && speed > .5f && jog > speed, who + ": walks and jogs (" + moved.ToString("0.0") + " m, animator speed " + speed.ToString("0.0") + " then " + jog.ToString("0.0") + ")");
             Check(fwd > .8f, who + ": faces the way it walks (" + fwd.ToString("0.00") + ")");
             Check(stride > .12f, who + ": the legs stride with the walk animation (feet " + stride.ToString("0.00") + " m apart)");
-            if (worn && worn.Hair) Check((worn.Hair.transform.position - head.position).magnitude < .6f, who + ": the hair moved with the head");
             yield return Shot(shot + "-front", true);
             yield return Until(() => !Player.Airborne, 2); yield return Wait(.3f);
-            Player.TestJump(); yield return null; yield return null;
-            bool air = Player.Airborne; yield return Until(() => !Player.Airborne, 4); yield return Wait(.3f);
-            Check(air && !Player.Airborne, who + ": jumps and lands");
+            yield return JumpProbe(who, an, shot + "-jump", false);
+            yield return Wait(.6f);
+            yield return JumpProbe(who, an, shot + "-jumpwalk", true);
             float rest = Mathf.Max(an.GetBoneTransform(HumanBodyBones.RightHand).position.y, an.GetBoneTransform(HumanBodyBones.LeftHand).position.y);
             yield return Wait(1f);
             Player.PlayEmote(1); float reach = 0; bool gesture = false;        // slot 1: the wave
@@ -295,16 +339,87 @@ namespace SidneyHarbor.Game
             if (an) an.cullingMode = culling;
         }
 
+        /// <summary>One jump, watched frame by frame: the animator's state, how the arms and legs are held, how long each
+        /// frame took, and pictures along the way.  A body that drops out of its animation shows the pose its skeleton
+        /// was bound in (arms straight out, legs straight down) for a moment: that must never happen, and no frame may
+        /// stall.  The frames are written to &lt;shot&gt;.txt.</summary>
+        IEnumerator JumpProbe(string who, Animator an, string shot, bool walking)
+        {
+            Func<HumanBodyBones, HumanBodyBones, Vector3> dir = (a, b) => (an.GetBoneTransform(b).position - an.GetBoneTransform(a).position).normalized;
+            var rows = new List<string>(); var frameTimes = new List<float>();
+            for (int i = 0; i < 20; i++) { frameTimes.Add(Time.unscaledDeltaTime); yield return null; }
+            float usual = frameTimes.OrderBy(t => t).ElementAt(frameTimes.Count / 2);
+            if (walking) { SidPlayer.TestInput = new Vector3(-1, 0, 0); yield return Wait(.5f); }        // (back along the street it walked)
+            float y0 = Player.transform.position.y, t0j = Time.realtimeSinceStartup, worst = 0, top = 0; int bind = 0, frames = 0, pictures = 0; bool air = false, landed = false;
+            string states = ""; string last = "";
+            Player.TestJump();
+            while (Time.realtimeSinceStartup - t0j < 2.2f)
+            {
+                yield return new WaitForEndOfFrame();
+                float t = Time.realtimeSinceStartup - t0j; frames++;
+                var st = an.GetCurrentAnimatorStateInfo(0);
+                string name = st.IsName("JumpStart") ? "JumpStart" : st.IsName("JumpLoop") ? "JumpLoop" : st.IsName("JumpLand") ? "JumpLand" : st.IsName("Locomotion") ? "Locomotion" : "other";
+                if (name != last) { states += (states.Length > 0 ? " > " : "") + name; last = name; }
+                Vector3 up = Player.transform.up, fwd = Player.transform.forward, right = Player.transform.right;
+                Vector3 la = dir(HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm), ra = dir(HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm);
+                Vector3 lt = dir(HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg), rt = dir(HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg);
+                Vector3 torso = dir(HumanBodyBones.Hips, HumanBodyBones.Head);
+                // the bind pose: both arms straight out to the sides, both thighs straight down, the torso upright
+                bool bound = Vector3.Dot(la, -right) > .96f && Vector3.Dot(ra, right) > .96f && Vector3.Dot(lt, -up) > .985f && Vector3.Dot(rt, -up) > .985f && Vector3.Dot(torso, up) > .99f;
+                if (bound) bind++;
+                if (Player.Airborne) air = true; else if (air) landed = true;
+                top = Mathf.Max(top, Player.transform.position.y - y0);
+                if (t > .05f) worst = Mathf.Max(worst, Time.unscaledDeltaTime);
+                rows.Add(t.ToString("0.000") + " dt " + (Time.unscaledDeltaTime * 1000).ToString("0") + " ms  " + name.PadRight(10) + (an.IsInTransition(0) ? " >" : "  ") + " t " + st.normalizedTime.ToString("0.00")
+                    + "  air " + (Player.Airborne ? 1 : 0) + " y " + (Player.transform.position.y - y0).ToString("0.00") + "  arm out L " + Vector3.Dot(la, -right).ToString("0.00") + " R " + Vector3.Dot(ra, right).ToString("0.00")
+                    + "  thigh down L " + Vector3.Dot(lt, -up).ToString("0.00") + " R " + Vector3.Dot(rt, -up).ToString("0.00") + "  torso up " + Vector3.Dot(torso, up).ToString("0.00") + (bound ? "  BIND POSE" : ""));
+                if (pictures < 7 && t >= pictures * .16f) { Picture(shot + "-" + pictures); pictures++; }
+            }
+            SidPlayer.TestInput = Vector3.zero;
+            File.WriteAllLines(Path.Combine(folder, (role ?? "solo") + "-" + shot + ".txt"), rows);
+            Note(who + (walking ? " walking jump: " : " standing jump: ") + states + "; " + frames + " frames, usual " + (usual * 1000).ToString("0") + " ms, longest " + (worst * 1000).ToString("0") + " ms, rose " + top.ToString("0.00") + " m");
+            Check(air && landed && top > .25f, who + (walking ? ": jumps while walking and lands" : ": jumps and lands") + " (" + top.ToString("0.00") + " m)");
+            Check(states.Contains("JumpStart") && states.EndsWith("Locomotion"), who + ": the jump plays its take-off and comes back to standing (" + states + ")");
+            // the landing must start when the feet touch, not after the take-off clip has run out
+            float touched = -1, landing = -1;
+            foreach (var row in rows)
+            {
+                float at = float.Parse(row.Substring(0, 5), System.Globalization.CultureInfo.InvariantCulture);
+                if (touched < 0 && at > .2f && row.Contains("air 0")) touched = at;
+                if (landing < 0 && touched >= 0 && (row.Contains("JumpLand") || row.Contains("Locomotion"))) landing = at;
+            }
+            Check(touched > 0 && landing >= 0 && landing - touched < .15f, who + ": lands the moment the feet touch (" + (landing - touched).ToString("0.00") + " s after touching down)");
+            Check(bind == 0, who + ": never shows the bind pose during the jump (" + bind + " frames)");
+            Check(worst < Mathf.Max(.12f, usual * 4), who + ": no frame stalls during the jump (longest " + (worst * 1000).ToString("0") + " ms, usual " + (usual * 1000).ToString("0") + " ms)");
+            yield return Until(() => !Player.Airborne, 3);
+        }
+
+        /// <summary>A picture of the player from the front, taken at once (no interface): for series through a movement.</summary>
+        void Picture(string name)
+        {
+            var sc = SidCamera.I; var cam = sc ? sc.cam : Camera.main; if (!cam || !Player) return;
+            Vector3 camPos = cam.transform.position; Quaternion camRot = cam.transform.rotation; float fov = cam.fieldOfView; var target = cam.targetTexture;
+            var p = Player.transform; cam.transform.position = p.position + p.forward * 3.4f + p.right * 1.0f + Vector3.up * 1.0f;
+            cam.transform.LookAt(p.position + Vector3.up * .8f); cam.fieldOfView = 34;
+            var rt = RenderTexture.GetTemporary(640, 640, 24, RenderTextureFormat.ARGB32);
+            cam.targetTexture = rt; cam.Render();
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            var image = new Texture2D(rt.width, rt.height, TextureFormat.RGB24, false); image.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0); image.Apply();
+            RenderTexture.active = active; cam.targetTexture = target; cam.transform.SetPositionAndRotation(camPos, camRot); cam.fieldOfView = fov;
+            RenderTexture.ReleaseTemporary(rt);
+            File.WriteAllBytes(Path.Combine(folder, (role ?? "solo") + "-" + name + ".png"), image.EncodeToPNG()); Destroy(image);
+        }
+
         // ------------------------------------------------------------ several players
         static string NetKey(int step)
         {
-            var f = SidAvatarCatalog.Outfits("f"); var m = SidAvatarCatalog.Outfits("m"); var hf = SidAvatarCatalog.Hairs("f"); var hm = SidAvatarCatalog.Hairs("m");
+            var cast = SidAvatarCatalog.Characters; string a = cast[0].id, b = cast[cast.Count > 1 ? 1 : 0].id;
             switch (step)
             {
-                case 1: return new SidAppearance { sex = "f", skin = "fair", eyes = "green", hair = hf[0].id, outfit = f[0].id }.Key;
-                case 2: return new SidAppearance { sex = "f", skin = "deep", eyes = "blue", hair = hf[Mathf.Min(2, hf.Count - 1)].id, outfit = f[0].id }.Key;     // same outfit: restyled in place
-                case 3: return new SidAppearance { sex = "f", skin = "deep", eyes = "blue", hair = hf[Mathf.Min(2, hf.Count - 1)].id, outfit = f[Mathf.Min(3, f.Count - 1)].id }.Key;
-                default: return new SidAppearance { sex = "m", skin = "tan", eyes = "hazel", hair = hm.Count > 0 ? hm[0].id : SidAppearance.NoHair, outfit = m[Mathf.Min(1, m.Count - 1)].id }.Key;   // the visitor
+                case 1: return new SidAppearance { character = a, skin = "fair", eyes = "green", hair = "blonde", beard = "blonde" }.Key;
+                case 2: return new SidAppearance { character = a, skin = "deep", eyes = "blue", hair = "pink", beard = "black" }.Key;                     // same character: recoloured in place
+                case 3: return new SidAppearance { character = b, skin = "deep", eyes = "blue", hair = "silver", beard = "silver" }.Key;                   // (another character when there is one)
+                default: return new SidAppearance { character = a, skin = "tan", eyes = "hazel", hair = SidAppearance.Natural, beard = SidAppearance.Natural }.Key;     // the visitor
             }
         }
         SidNetPlayer Other(Func<SidNetPlayer, bool> which) => SidNetPlayer.All.FirstOrDefault(p => p && p.IsSpawned && !p.IsOwner && which(p));
@@ -312,7 +427,10 @@ namespace SidneyHarbor.Game
         {
             if (!p || p.ModelId != key || !p.Avatar || p.Avatar.castId != key) return false;
             var worn = p.Avatar.GetComponent<SidAvatarBody>(); var a = A(key);
-            return worn && worn.Appearance.Equals(a) && (a.hair == SidAppearance.NoHair || worn.Hair);
+            if (!worn || !worn.Appearance.Equals(a)) return false;
+            // and the colours are really on that body
+            var hair = SidAppearance.Hair(a.hair); var c = Painted(p.Avatar, "_HairColor");
+            return hair == null ? c.a == 0 : c.a == 1 && Same(c, hair.color);
         }
 
         IEnumerator Net()
@@ -327,8 +445,8 @@ namespace SidneyHarbor.Game
                 Check(Player.TestWear(NetKey(1)), "host wears " + NetKey(1));
                 yield return Until(() => Shows(Other(notHost), NetKey(0)), 60);
                 Check(Shows(Other(notHost), NetKey(0)), "7. host sees the visitor's character (" + (Other(notHost) ? Other(notHost).ModelId : "nobody") + ")");
-                yield return Wait(5); Check(Player.TestWear(NetKey(2)), "host changes skin, eyes and hair"); yield return Shot("a");
-                yield return Wait(8); Check(Player.TestWear(NetKey(3)), "host changes outfit");
+                yield return Wait(5); Check(Player.TestWear(NetKey(2)), "host changes hair, skin and eye colour"); yield return Shot("a");
+                yield return Wait(8); Check(Player.TestWear(NetKey(3)), "host changes again");
                 File.WriteAllText(Path.Combine(folder, "host-final.txt"), NetKey(3));
                 // stay until the late joiner has come and looked
                 yield return Until(() => SidNetPlayer.All.Count(p => p && p.IsSpawned) >= 3, 150); yield return Wait(30);
@@ -338,14 +456,14 @@ namespace SidneyHarbor.Game
             {
                 yield return Wait(3); Check(Player.TestWear(NetKey(0)), "visitor wears " + NetKey(0));
                 yield return Until(() => Shows(Other(isHost), NetKey(1)), 90);
-                Check(Shows(Other(isHost), NetKey(1)), "7. visitor sees the host's character, hair and all (" + (Other(isHost) ? Other(isHost).ModelId : "nobody") + ")");
+                Check(Shows(Other(isHost), NetKey(1)), "7. visitor sees the host's character and its colours (" + (Other(isHost) ? Other(isHost).ModelId : "nobody") + ")");
                 var bodyBefore = Other(isHost) ? Other(isHost).Avatar : null;
                 yield return Until(() => Shows(Other(isHost), NetKey(2)), 60);
-                Check(Shows(Other(isHost), NetKey(2)), "7. visitor sees the host's new skin, eyes and hair");
-                Check(bodyBefore && Other(isHost) && Other(isHost).Avatar == bodyBefore, "the avatar was restyled in place (no second body)");
+                Check(Shows(Other(isHost), NetKey(2)), "7. visitor sees the host's new hair, skin and eye colour");
+                Check(bodyBefore && Other(isHost) && Other(isHost).Avatar == bodyBefore, "the avatar was recoloured in place (no second body)");
                 yield return Shot("a");
                 yield return Until(() => Shows(Other(isHost), NetKey(3)), 60);
-                Check(Shows(Other(isHost), NetKey(3)), "7. visitor sees the host's new outfit");
+                Check(Shows(Other(isHost), NetKey(3)), "7. visitor sees the host's next change");
                 var host = Other(isHost);
                 Check(host && host.GetComponentsInChildren<SidCharacter>(true).Length == 1, "the host has exactly one avatar body here");
                 yield return Shot("b");
@@ -365,7 +483,6 @@ namespace SidneyHarbor.Game
                     hostShown |= Shows(Other(isHost), NetKey(3)); visitorShown |= Shows(Other(notHost), NetKey(0));
                     yield return null;
                 }
-                var h = Other(isHost); var v = Other(notHost);
                 Note("seen: " + string.Join(" | ", seen.Select(k => k.Key + ": " + string.Join(" -> ", k.Value))));
                 Check(hostShown && seen.Count > 0 && seen.Values.All(l => l.Count == 1), "8. a late joiner sees the host's current look straight away, and never an earlier one");
                 Check(visitorShown, "8. a late joiner sees the visitor's current look straight away");

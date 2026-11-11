@@ -87,7 +87,7 @@ namespace SidneyHarbor.Game
         {
             if (string.IsNullOrEmpty(id)) id = SidLooks.DefaultModel;
             LastModelError = null;
-            // a created character changing skin, eyes or hair keeps its body (no pop, the animation carries on)
+            // a character changing its hair, skin or eye colour keeps its body (no pop, the animation carries on)
             if (body && body.castId != id && body.gameObject.activeSelf && SidAppearance.IsKey(id))
             {
                 var worn = body.GetComponent<SidAvatarBody>();

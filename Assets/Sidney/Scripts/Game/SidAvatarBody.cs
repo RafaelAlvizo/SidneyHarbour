@@ -2,20 +2,21 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>A created character's body in the world: the outfit's rigged body, the hairstyle on its head, and the
-    /// skin and eye colours on its material.  The same component builds the player's own body, the avatars other
-    /// players see and the customisation screen's preview, so they cannot look different.
-    /// Skin, eyes and hair change in place (<see cref="Restyle"/>); another outfit or sex is another body.</summary>
+    /// <summary>A player's character in the world: the character's rigged model with the chosen hair, beard, skin and eye
+    /// colours on its material.  The same component builds the player's own body, the avatars other players see and the
+    /// character screen's preview, so they cannot look different.
+    /// The colours change in place (<see cref="Restyle"/>); another character is another body.
+    /// Nothing is attached to the body: the hair is part of the model and moves with its Head bone, so it cannot slip,
+    /// float or sink into the head.</summary>
     public class SidAvatarBody : MonoBehaviour
     {
         public SidAppearance Appearance { get; private set; }
-        public GameObject Hair { get; private set; }
-        /// <summary>Why the hairstyle could not be put on (null when it is on, or the look is bald).</summary>
-        public string HairProblem { get; private set; }
 
         static readonly int SkinColorId = Shader.PropertyToID("_SkinColor"), SkinRefId = Shader.PropertyToID("_SkinRef"),
-            EyeColorId = Shader.PropertyToID("_EyeColor"), EyeRefId = Shader.PropertyToID("_EyeRef");
-        Transform anchor; MaterialPropertyBlock block;
+            EyeColorId = Shader.PropertyToID("_EyeColor"), EyeRefId = Shader.PropertyToID("_EyeRef"),
+            HairColorId = Shader.PropertyToID("_HairColor"), HairRefId = Shader.PropertyToID("_HairRef"),
+            BeardColorId = Shader.PropertyToID("_BeardColor"), BeardRefId = Shader.PropertyToID("_BeardRef");
+        MaterialPropertyBlock block;
 
         /// <summary>Build the body for an appearance key under <paramref name="parent"/>, INACTIVE at local identity (the
         /// caller places and wakes it), with <paramref name="controller"/> on its animator.  The key is made valid first
@@ -25,28 +26,28 @@ namespace SidneyHarbor.Game
             error = null;
             string valid = SidAppearance.Normalize(key);
             if (valid == null || !SidAppearance.TryParse(valid, out var a)) { error = "'" + key + "' is not a character this build can make"; return null; }
-            var entry = SidAvatarCatalog.Outfit(a.outfit);
+            var entry = SidAvatarCatalog.Character(a.character);
             var prefab = entry != null ? Resources.Load<GameObject>(entry.resource) : null;
-            if (!prefab) { error = "missing Resources/" + (entry != null ? entry.resource : a.outfit); return null; }
+            if (!prefab) { error = "missing Resources/" + (entry != null ? entry.resource : a.character); return null; }
             var holder = new GameObject("Avatar staging");
             holder.SetActive(false);
             if (parent) holder.transform.SetParent(parent, false);
             var go = Instantiate(prefab, holder.transform, false);
-            go.name = "Avatar " + a.outfit;
+            go.name = "Avatar " + a.character;
             SidCharacterCatalog.Strip(go);
             var ch = go.GetComponent<SidCharacter>();
             var an = ch ? (ch.animator ? ch.animator : ch.GetComponent<Animator>()) : null;
             if (!ch || !an || !an.avatar || !an.avatar.isValid || !an.avatar.isHuman)
             {
-                error = "'" + a.outfit + "' has no valid humanoid avatar";
+                error = "'" + a.character + "' has no valid humanoid avatar";
                 Destroy(holder);
                 return null;
             }
             ch.animator = an; ch.castId = valid; ch.lookTarget = null; ch.lookWeight = 0; ch.npc = false;
+            ch.quickLanding = true;                // (land the moment the feet touch: see SidCharacter.Land)
             if (controller) an.runtimeAnimatorController = controller;
             an.applyRootMotion = false;
             var body = go.AddComponent<SidAvatarBody>();
-            body.anchor = Find(go.transform, "HairAnchor");
             body.Dress(a, entry);
             go.SetActive(false);
             go.transform.SetParent(parent, false);
@@ -55,68 +56,48 @@ namespace SidneyHarbor.Game
             return ch;
         }
 
-        /// <summary>Change skin, eyes and hair without rebuilding the body.  False when the key needs another body
-        /// (a different outfit or sex) or is not valid: the caller spawns a new one then.</summary>
+        /// <summary>Change the hair, skin and eye colours without rebuilding the body.  False when the key needs another
+        /// body (a different character) or is not valid: the caller spawns a new one then.</summary>
         public bool Restyle(string key)
         {
             string valid = SidAppearance.Normalize(key);
-            if (valid == null || !SidAppearance.TryParse(valid, out var a) || a.outfit != Appearance.outfit) return false;
-            Dress(a, SidAvatarCatalog.Outfit(a.outfit));
+            if (valid == null || !SidAppearance.TryParse(valid, out var a) || a.character != Appearance.character) return false;
+            Dress(a, SidAvatarCatalog.Character(a.character));
             var ch = GetComponent<SidCharacter>(); if (ch) ch.castId = valid;
             return true;
         }
 
-        void Dress(SidAppearance a, SidAvatarCatalog.OutfitEntry entry)
+        void Dress(SidAppearance a, SidAvatarCatalog.CharacterEntry entry)
         {
-            bool hairChanged = !Hair || a.hair != Appearance.hair;
             Appearance = a;
-            // colours: a property block on the body's renderers, so the shared material asset is never copied or changed
             if (block == null) block = new MaterialPropertyBlock();
-            var skin = SidAppearance.Skin(a.skin); var eye = SidAppearance.Eye(a.eyes);
-            foreach (var r in GetComponentsInChildren<Renderer>(true))
+            Paint(gameObject, a, entry, block);
+        }
+
+        /// <summary>Put an appearance's colours on a character's renderers: a property block, so the shared material
+        /// asset is never copied or changed.  A colour's alpha is its strength: 0 leaves the paint as it is ("natural",
+        /// or a part this character has no mask for).</summary>
+        public static void Paint(GameObject body, SidAppearance a, SidAvatarCatalog.CharacterEntry entry, MaterialPropertyBlock block = null)
+        {
+            if (!body || entry == null) return;
+            if (block == null) block = new MaterialPropertyBlock();
+            var skin = SidAppearance.Skin(a.skin); var eye = SidAppearance.Eye(a.eyes); var hair = SidAppearance.Hair(a.hair); var beard = SidAppearance.Beard(a.beard);
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
             {
-                if (Hair && r.transform.IsChildOf(Hair.transform)) continue;
                 r.GetPropertyBlock(block);
-                if (skin != null) { var c = skin.color; c.a = 1; block.SetColor(SkinColorId, c); }
-                if (eye != null) { var c = eye.color; c.a = entry != null && entry.hasIris ? 1 : 0; block.SetColor(EyeColorId, c); }
-                if (entry != null) { block.SetColor(SkinRefId, entry.skinRef); block.SetColor(EyeRefId, entry.eyeRef); }
+                block.SetColor(SkinColorId, Strength(skin, entry.skinRef, entry.hasSkin));
+                block.SetColor(EyeColorId, Strength(eye, entry.eyeRef, entry.hasIris));
+                block.SetColor(HairColorId, Strength(hair, entry.hairRef, entry.hasHair));
+                block.SetColor(BeardColorId, Strength(beard, entry.beardRef, entry.hasBeard));
+                block.SetColor(SkinRefId, entry.skinRef); block.SetColor(EyeRefId, entry.eyeRef); block.SetColor(HairRefId, entry.hairRef); block.SetColor(BeardRefId, entry.beardRef);
                 r.SetPropertyBlock(block);
             }
-            if (hairChanged) PutOnHair(a, entry);
         }
-
-        void PutOnHair(SidAppearance a, SidAvatarCatalog.OutfitEntry entry)
+        static Color Strength(SidAppearance.Tone tone, Color own, bool mapped)
         {
-            if (Hair) { Hair.SetActive(false); Destroy(Hair); Hair = null; }
-            HairProblem = null;
-            if (a.hair == SidAppearance.NoHair) return;
-            var h = SidAvatarCatalog.Hair(a.hair);
-            var prefab = h != null ? Resources.Load<GameObject>(h.resource) : null;
-            if (!prefab) { HairProblem = "missing hairstyle " + a.hair; Debug.LogWarning("avatar: " + HairProblem); return; }
-            if (!anchor) { HairProblem = "the body has no HairAnchor"; Debug.LogWarning("avatar: " + HairProblem); return; }
-            // the hairstyle is stored in skull radii round the skull's centre; the body's HairAnchor bone is that centre
-            Hair = Instantiate(prefab, anchor, false);
-            Hair.name = "Hair " + a.hair;
-            SidCharacterCatalog.Strip(Hair);
-            var t = Hair.transform;
-            t.localPosition = Vector3.zero;
-            t.localRotation = entry != null ? entry.hairRotation : Quaternion.identity;
-            t.localScale = Vector3.one * (entry != null ? entry.skullRadius : 0.28f);
-            SetLayer(t, gameObject.layer);
-            // the hair follows what the body's own renderers do (hidden in a car, first person...)
-            var bodyRenderer = GetComponentInChildren<SkinnedMeshRenderer>(true);
-            foreach (var r in Hair.GetComponentsInChildren<Renderer>(true))
-            {
-                if (bodyRenderer) { r.enabled = bodyRenderer.enabled; r.shadowCastingMode = bodyRenderer.shadowCastingMode; }
-            }
+            var c = tone != null ? tone.color : own;
+            c.a = tone != null && mapped ? 1 : 0;
+            return c;
         }
-
-        static Transform Find(Transform t, string name)
-        {
-            if (t.name == name) return t;
-            for (int i = 0; i < t.childCount; i++) { var f = Find(t.GetChild(i), name); if (f) return f; }
-            return null;
-        }
-        static void SetLayer(Transform t, int layer) { t.gameObject.layer = layer; for (int i = 0; i < t.childCount; i++) SetLayer(t.GetChild(i), layer); }
     }
 }

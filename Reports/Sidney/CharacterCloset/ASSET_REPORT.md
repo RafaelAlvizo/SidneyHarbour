@@ -41,11 +41,25 @@ Measured on every FBX (`inventory.json`):
 | Skin / eye colour | A mask texture per body: skin (R), iris (G); the `Sidney/Avatar` shader rescales skin from the body's measured skin colour and tints the iris keeping its pattern | Skin: 20 / 20. Eyes: 16 / 20 (below) |
 | Wig fit | Facing detected, then scale and position fitted so the inside of the wig sits just off the scalp of the reference head; stored in skull radii and placed through each body's `HairAnchor` bone | 11 / 11 fitted (`prepared/*_front|side|back.png`) |
 
+## Second pass (10 November 2026, afternoon)
+
+The first build looked wrong in play: oversized hair, crossed legs, feet off the ground. What was found and changed:
+
+| Seen | Cause | Change |
+| --- | --- | --- |
+| Legs crossed, toes in the ground, bodies floating 5 to 8 cm | The hip, knee and ankle of each leg were not on one line (the ankle was taken at the middle of the shoe). Unity reads the bind pose as its T pose and turned each leg about its length | Each leg is one vertical line, the foot points forward. Ground offsets are now 0.6 to 3.5 cm (Alex: 2.6 cm) |
+| Hair a third of a head too big all round | The wigs are thick shells and were sized so their inside cleared the scalp | Each wig is 10 % smaller and its thickness over the scalp pressed down (95th percentile stand-off, in skull radii: 0.27 to 1.21 before, 0.15 to 0.40 after) |
+| Long hair stuck out like a board when the head moved | It was rigid on the head bone | The part below the chin is skinned to a `HairHang` bone that stays with the chest (5 hairstyles) |
+| Eye colour could not be changed on 4 outfits | Grey or near-black irises have no colour to find them by | Found by position and lightness instead: 3 of the 4 now change; `Luna_Boho_Bloom` still keeps its painted eyes |
+| A wing of cloth when an arm lifts, on 3 outfits | A hand is welded to the trousers or jacket hem in the export | Not solved. These 3 outfits are **held back** (not offered in the game) until their exports are redone: see below |
+
+Check sheets of every offered outfit in the game's own animations: `preview/` (made by `SidneyAvatarPreview.Run`).
+
 ## What is still wrong with specific files
 
-These are limits of the supplied meshes that the tools here could not fully repair. The game does not hide them:
-the outfits stay selectable, the catalog marks them (`armsFree`, `hasIris`), and the Eyes tab says when an outfit
-keeps its own eye colour.
+These are limits of the supplied meshes that the tools here could not fully repair. The three outfits with a welded
+hand are held back from the game (`HELD_BACK` in the prepare script); the Eyes tab says when an outfit keeps its
+own eye colour.
 
 **A hand still joined to the clothes** (a web of cloth shows when that arm lifts or swings):
 
@@ -61,7 +75,7 @@ the leg in a modelling tool. No code change is needed afterwards: run the prepar
 **Eye colour not mapped** (the iris is grey or near-black in the painting, so it cannot be told from the shaded eye
 white or the lashes; these four keep their painted eyes):
 
-`Little_Explorer`, `Little_Maverick`, `Sunny_Street_Kid` (men), `Luna_Boho_Bloom` (women).
+`Luna_Boho_Bloom` (women). (`Little_Explorer`, `Little_Maverick` and `Sunny_Street_Kid` were mapped in the second pass.)
 
 Needed: a hand-painted iris mask (green channel of `Assets/Sidney/Avatars/Bodies/<id>/<id>_mask.png`), or a re-export
 with coloured irises.
@@ -70,9 +84,8 @@ with coloured irises.
 
 - No fingers, toes, jaw or eyelid bones: hands are mittens (as on Alex), there is no blinking or lip movement.
 - The inner faces of the cut arms have no painting of their own; each new triangle takes one colour from its rim.
-- Hairstyles are rigid on the head bone. Long ones (`Auburn_Cascade`, `Chocolate_Cascades`, `Auburn_Waves`,
-  `Golden_Waves`) pass through the shoulders and upper arms, more so when the head turns. Needed for a clean result:
-  hair skinned to head and chest, or shorter back sections.
+- Long hair follows the chest below the chin but has no physics: it does not swing, and it can pass through a
+  raised arm.
 - The hairstyles were fitted on the bald reference head of their sex. The dressed bodies' heads differ slightly from
   it (each was generated separately), so a wig can sit a few millimetres proud of, or into, a particular scalp.
 - A skirt or dress is skinned to both thighs; a long stride stretches the front panel.
