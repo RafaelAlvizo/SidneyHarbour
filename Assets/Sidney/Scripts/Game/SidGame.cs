@@ -405,6 +405,7 @@ namespace SidneyHarbor.Game
             var b = SidUI.Button(r, "Wake up", () => wakeUp = true, SidUI.Style.Secondary, 24, 220, 58);
             ((RectTransform)b.transform).At(new Vector2(0.5f, 0), new Vector2(120, 24), new Vector2(220, 58));
             bedCard = card.gameObject;
+            SidHUD.I?.SetToastOffset(60 + 280 + 12);          // notifications stack below the card, never over it
         }
 
         void EndBedWait()
@@ -413,6 +414,7 @@ namespace SidneyHarbor.Game
             inBed = false;
             if (bedCard) Destroy(bedCard);
             bedCard = null;
+            SidHUD.I?.SetToastOffset(0);
         }
 
         /// <summary>Begin a new day, either at dawn without interrupting play or after the town chooses to sleep.</summary>
