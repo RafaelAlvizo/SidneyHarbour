@@ -19,6 +19,7 @@ namespace SidneyHarbor.Game
         readonly List<SidHousePlot> free = new List<SidHousePlot>();
         readonly List<SidHouseType> options = new List<SidHouseType>();
         int plotIndex, sel; string preferType; GameObject ghost; bool confirmed;
+        SidHousePlot framed;                    // what the camera frames: the lot, or the two lots of a two-lot house
         RectTransform list; ScrollRect houseScroll; Text title, blurb, info, wallet, counter;
         Button build, prev, next;
         readonly List<Renderer> hiddenTrees = new List<Renderer>();
@@ -136,7 +137,7 @@ namespace SidneyHarbor.Game
         {
             if (view) view.selected = false;
             plotIndex = Mathf.Clamp(index, 0, free.Count - 1);
-            plot = free[plotIndex];
+            plot = free[plotIndex]; framed = null;
             view = hs.View(plot); if (view) view.selected = true;
 
             options.Clear();
@@ -161,9 +162,7 @@ namespace SidneyHarbor.Game
                 ? "Free lot " + (plotIndex + 1) + " of " + free.Count + "  ·  " + plot.label
                 : plot.label;
 
-            Select(sel);
-            hs.FramePlot(plot);
-            ClearTreesAround(plot);
+            Select(sel);            // (frames the lot, or both lots for a two-lot house)
         }
 
         /// <summary>Hide nearby trees/shrubs on this machine only while the claim camera looks at a lot,
@@ -239,6 +238,8 @@ namespace SidneyHarbor.Game
             preferType = t.id;
             if (ghost) Destroy(ghost);
             ghost = hs.MakeGhost(plot, t);
+            var site = plot.Site(t);            // a two-lot house: both lots in view
+            if (site != framed) { framed = site; hs.FramePlot(site); ClearTreesAround(site); }
             Tiles();
             int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
             bool moving = hs.Owned != null, visiting = moving && hs.Online, yours = visiting && hs.Owned.type == t.id;
@@ -251,7 +252,9 @@ namespace SidneyHarbor.Game
                 : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
             build.interactable = afford && !lookOnly;
             var ownedName = visiting ? hs.Type(hs.Owned.type)?.label : null;
-            wallet.text = visiting ? (yours
+            bool ownNeedsTwo = visiting && hs.Type(hs.Owned.type)?.lots > 1 && !options.Exists(o => o.id == hs.Owned.type);
+            wallet.text = ownNeedsTwo ? "Your " + ownedName + " takes two lots side by side: choose a lot whose neighbour is free as well."
+                : visiting ? (yours
                     ? "Free: your house comes along with everything in it. The other cottages stay listed so you can look."
                     : "Your " + (string.IsNullOrEmpty(ownedName) ? "house" : ownedName) + " is the one that comes along. This one is here to look at.")
                 : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")

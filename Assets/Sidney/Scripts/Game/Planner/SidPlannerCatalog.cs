@@ -127,6 +127,21 @@ namespace SidneyHarbor.Game
                         var cc = d.V3("c"); var s = d.V3("s"); float yaw = d.F("yaw");
                         if (s.y < 3.5f || s.x * s.z < 40) continue;
                         var front = cc + Quaternion.Euler(0, yaw, 0) * Vector3.forward * (s.z / 2);
+                        // a two-lot design ("joins": the neighbouring old building's box, House 2) stands in the middle of both
+                        // lots along this lot's front (SidneyRebuild.Front)
+                        var j = d.L("joins");
+                        if (j != null && j.Count >= 2)
+                        {
+                            var jc = new Vector2(System.Convert.ToSingle(j[0], Inv), System.Convert.ToSingle(j[1], Inv));
+                            var other = cols.OfType<Dictionary<string, object>>().FirstOrDefault(o => o != d && o.Has("c") && new Vector2(o.V3("c").x - jc.x, o.V3("c").z - jc.y).magnitude < 0.05f);
+                            if (other != null)
+                            {
+                                var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
+                                float off = Vector3.Dot(other.V3("c") - cc, right), ow = other.V3("s").x;
+                                float u0 = Mathf.Min(-s.x / 2, off - ow / 2), u1 = Mathf.Max(s.x / 2, off + ow / 2);
+                                front += right * ((u0 + u1) / 2);
+                            }
+                        }
                         lots.Add(new Src { index = i, id = "*", array = "colliders", file = LayoutFile, kind = "storybook", pos = new Vector3(front.x, cc.y, front.z), yaw = yaw, extra = At(cc) });
                     }
                 var objs = new List<PlanItem>();

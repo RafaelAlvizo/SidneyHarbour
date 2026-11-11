@@ -15,7 +15,7 @@ namespace SidneyHarbor.Game
             public SidSharedHouse data;
             public SidHomeContext ctx;
             public SidRoom copy;
-            public SidInteractable exit;
+            public SidInteractable exit, backExit;
             public SidHouse backing;
         }
         sealed class Front
@@ -40,6 +40,8 @@ namespace SidneyHarbor.Game
 
         public static SidHomeContext Context(string id) => id != null && views.TryGetValue(id, out var v) ? v.ctx : null;
         public static SidInteractable Exit(string id) => id != null && views.TryGetValue(id, out var v) ? v.exit : null;
+        /// <summary>A guest copy's back door out (House 2), or null.</summary>
+        public static SidInteractable BackExit(string id) => id != null && views.TryGetValue(id, out var v) ? v.backExit : null;
         public static Vector3 ExitPosition(string id) => Exit(id) ? Exit(id).transform.position : new Vector3(0, 10000, 0);
         public static Transform ExteriorRoot(string plotId)
         {
@@ -51,8 +53,8 @@ namespace SidneyHarbor.Game
         {
             if (!views.TryGetValue(id ?? "", out var v)) return new Vector3(0, 10000, 0);
             var p = SidHousing.I.Plot(v.data.house.plotId); var t = SidHousing.I.Type(v.data.house.type);
-            var root = ExteriorRoot(p.id);
-            var at = root ? root.position : p.HousePosition(t, SidHouseGrounding.Measure(p, t).baseY);
+            var root = ExteriorRoot(p.id); var site = p.Site(t);
+            var at = root ? root.position : site.HousePosition(t, SidHouseGrounding.Measure(site, t).baseY);
             return at + p.Rotation * new Vector3(t.doorLocal.x, t.deckTop + 1, t.doorLocal.y + .5f);
         }
 
@@ -105,12 +107,25 @@ namespace SidneyHarbor.Game
                     v.exit = room.transform.Find(Path(p.room.transform, pExit.transform)).GetComponent<SidInteractable>();
                     var furniture = new GameObject("Guest furniture").transform; furniture.SetParent(frame, false);
                     var outside = new GameObject("Outside " + data.name).transform;
-                    var houseType = housing.Type(data.house.type);
-                    var baseY = SidHouseGrounding.Measure(p, houseType).baseY;
-                    var at = p.HousePosition(houseType, baseY) + p.Rotation * new Vector3(houseType.StepsCentreX, 0, houseType.stepsFront + 1f);
+                    var houseType = housing.Type(data.house.type); var site = p.Site(houseType);
+                    var baseY = SidHouseGrounding.Measure(site, houseType).baseY;
+                    var at = site.HousePosition(houseType, baseY) + p.Rotation * new Vector3(houseType.StepsCentreX, 0, houseType.stepsFront + 1f);
                     at = SidHousing.SafeSpot(at, p.Forward, p.groundY);
                     outside.SetPositionAndRotation(at, p.Rotation);
                     v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
+                    // the back door (House 2): out to the garden behind their house
+                    if (houseType.hasBackDoor && plan != null && plan.backExit)
+                    {
+                        var copyBack = room.transform.Find(Path(p.room.transform, plan.backExit.transform));
+                        v.backExit = copyBack ? copyBack.GetComponent<SidInteractable>() : null;
+                        if (v.backExit)
+                        {
+                            var behind = new GameObject("Behind " + data.name + "'s house").transform;
+                            var back = site.HousePosition(houseType, baseY) + p.Rotation * new Vector3(houseType.backDoor.x, 0, houseType.backDoor.y - 1.3f);
+                            behind.SetPositionAndRotation(SidHousing.SafeSpot(back, -p.Forward, p.groundY), Quaternion.Euler(0, p.yaw + 180, 0));
+                            v.backExit.target = behind; v.backExit.interior = false; v.backExit.verb = "Go out the back"; v.backExit.label = ""; v.backExit.key = "E";
+                        }
+                    }
                     v.ctx = new SidHomeContext { id = "online:" + data.Id, sharedId = data.Id, guest = true,
                         label = data.name + "'s house", room = v.copy, frame = frame,
                         layout = frame.GetComponent<SidInteriorLayout>(), furnitureRoot = furniture, items = v.backing.items,
@@ -163,14 +178,19 @@ namespace SidneyHarbor.Game
             var v = views.Values.FirstOrDefault(x => x.data.house.plotId == plotId); if (v == null) return;
             var p = housing.Plot(plotId); var t = housing.Type(v.data.house.type);
             var front = new Front();
-            foreach (var hide in new[] { p.existingHouse, housing.StandingRoot(plotId) })
+            // a two-lot house (House 2) stands on the lot next door too: that lot's house goes as well
+            var partner = p.Pairs(t) ? housing.Plot(p.partner) : null;
+            foreach (var hide in new[] { p.existingHouse, housing.StandingRoot(plotId), partner?.existingHouse, partner != null ? housing.StandingRoot(partner.id) : null })
                 if (hide && hide.activeSelf) { front.hidden.Add(hide); hide.SetActive(false); }
             front.root = new GameObject("Visiting homes on " + p.label);
-            var support = SidHouseGrounding.Measure(p, t);
-            front.root.transform.SetPositionAndRotation(p.HousePosition(t, support.baseY), p.Rotation);
+            var site = p.Site(t);
+            var support = SidHouseGrounding.Measure(site, t);
+            front.root.transform.SetPositionAndRotation(site.HousePosition(t, support.baseY), p.Rotation);
             var model = Object.Instantiate(t.prefab, front.root.transform, false);
             foreach (var c in front.root.GetComponentsInChildren<Collider>()) Object.Destroy(c);
             SidHouseGrounding.BuildSupports(model.transform, front.root.transform, support, housing.toy);
+            if (t.HasDrive) SidHousing.GardenPath(front.root.transform, site, t, support.extraDepth, housing.toy);   // a garage needs its driveway
+            if (t.HasGarage) SidGarageDoor.Add(front.root.transform, model.transform, t, false);         // shut, theirs to open
             foreach (var b in t.colliders) { var c = front.root.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; }
             var obstacle = front.root.AddComponent<NavMeshObstacle>();
             var bounds = SidHouseGrounding.Obstacle(t, support);
@@ -189,6 +209,13 @@ namespace SidneyHarbor.Game
             dg.transform.localPosition = new Vector3(t.doorLocal.x, t.deckTop + 1, t.doorLocal.y + .5f);
             var door = dg.AddComponent<SidInteractable>(); door.kind = SidKind.Door; door.id = "online_house:" + plotId;
             door.label = ""; door.verb = "Visit house"; door.radius = 2.8f;
+            if (t.hasBackDoor)
+            {   // their back door lets visitors in too (through the same welcome as the front door)
+                var bg = new GameObject("Visit house (back)"); bg.transform.SetParent(front.root.transform, false);
+                bg.transform.localPosition = new Vector3(t.backDoor.x, t.deckTop + 0.5f, t.backDoor.y - 0.5f);
+                var back = bg.AddComponent<SidInteractable>(); back.kind = SidKind.Door; back.id = "online_house:" + plotId;
+                back.label = ""; back.verb = "Visit house"; back.radius = 2.0f;
+            }
             fronts[plotId] = front;
         }
 
@@ -200,6 +227,7 @@ namespace SidneyHarbor.Game
             if (v.copy)
             {
                 if (v.exit && v.exit.target) Object.Destroy(v.exit.target.gameObject);
+                if (v.backExit && v.backExit.target) Object.Destroy(v.backExit.target.gameObject);
                 SidHome.ClearShared(v.ctx); SidHomes.All.Remove(v.ctx);
                 v.copy.gameObject.SetActive(false); Object.Destroy(v.copy.gameObject);
             }

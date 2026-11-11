@@ -1,0 +1,16 @@
+SidneyRebuild.InstallNamedKits 2026-11-10 13:17
+plot R_-27000_-14639 (Bevan Avenue · 270) lost its house: its lot is taken by cozy_house_13
+removed cozy_cottage_6 at (-270.00, 0.32, -146.39): its lot is part of cozy_house_13's two lots
+cozy_house_13: front path to 6.52 m and driveway to 6.45 m in front of its wall
+plot R_-25180_-14576 (Bevan Avenue · 252) now holds cozy_house_13
+swapped cozy_cottage_9 (scale (1.015, 1.097, 1.180)) for cozy_house_13 at (-261.024, 0.150, -145.757) yaw 180
+cozy_house_12 already stands on the lot at (-270.00, 2.45, -95.37) (collision and navmesh footprint refreshed from the model)
+plot R_-27000_-14639: removed furn_garden_bench at (-274.28, 0.15, -149.06) (no longer in sidney_layout.json)
+plot R_-27000_-14639: removed shrub at (-266.97, 0.00, -148.17) (no longer in sidney_layout.json)
+plot R_-27000_-14639: removed mailbox_post at (-268.70, 0.15, -151.90) (no longer in sidney_layout.json)
+plot R_-25180_-14576: removed flowerbed_long at (-247.31, 0.15, -149.41) (no longer in sidney_layout.json)
+plot R_-25180_-14576: removed garden_tree at (-247.31, 0.15, -147.28) (no longer in sidney_layout.json)
+plot R_-25180_-14576: removed mailbox_post at (-250.50, 0.15, -151.90) (no longer in sidney_layout.json)
+removed street_tree at (-255.75, 0.15, -150.75) (no longer in sidney_layout.json)
+removed tree_cherry_2 at (-263.08, 0.15, -146.52) (Garden dressing): it stood inside a named house
+named kits: 1 swapped, 1 already in place, 1 joined lots' houses removed; 8 yard pieces, props and mailboxes removed

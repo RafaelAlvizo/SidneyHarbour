@@ -178,8 +178,10 @@ namespace SidneyHarbor.Game
                 return;
             }
             // pulled in right behind the head (a wall at the player's back): hide the body like first person does
-            HideBody(curDist < 0.6f && mode == CamMode.Follow && !SidVehicle.Inside && SidPlayer.I ? SidPlayer.I.body : null);
-            cam.nearClipPlane = curDist < 0.6f ? 0.1f : defaultNear;
+            // (not while looking into your garage from its door: the camera stands well away from you then)
+            bool closeBehind = curDist < 0.6f && garageBlend < 0.5f;
+            HideBody(closeBehind && mode == CamMode.Follow && !SidVehicle.Inside && SidPlayer.I ? SidPlayer.I.body : null);
+            cam.nearClipPlane = closeBehind ? 0.1f : defaultNear;
             if (Input.GetKey(KeyCode.Q)) yaw -= 90 * Time.deltaTime;
             if (Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
             cutawayBlend = Mathf.MoveTowards(cutawayBlend, inside ? 1 : 0, Time.deltaTime * 2.5f);
@@ -217,6 +219,19 @@ namespace SidneyHarbor.Game
                 return;
             }
             dialogueSide = 0;
+            // in your garage (House 2): seen from its door on the driveway, not from behind you against its back wall.
+            // The orbit follows that view, so stepping (or driving) out carries on from it without a jump.
+            Vector3 gEye = default, gLook = default;
+            bool garage = mode == CamMode.Follow && !inside && SidGarageDoor.Frame(target.position, out gEye, out gLook);
+            bool easing = snapped && garageBlend > 0.001f;       // (already looking in: glide with you rather than jump)
+            garageBlend = snapped ? Mathf.MoveTowards(garageBlend, garage ? 1 : 0, Time.deltaTime * 1.8f) : garage ? 1 : 0;
+            if (garage)
+            {
+                garageEye = easing ? Vector3.Lerp(garageEye, gEye, 1 - Mathf.Exp(-6 * Time.deltaTime)) : gEye;
+                garageLook = easing ? Vector3.Lerp(garageLook, gLook, 1 - Mathf.Exp(-8 * Time.deltaTime)) : gLook;
+                var g = Quaternion.LookRotation(garageLook - garageEye).eulerAngles;
+                yaw = Mathf.LerpAngle(yaw, g.y, garageBlend); pitch = Mathf.LerpAngle(pitch, g.x, garageBlend);
+            }
             pivot = snapped ? Vector3.Lerp(pivot, targetPivot, 1 - Mathf.Exp(-12 * Time.deltaTime)) : targetPivot;
             var rot = Quaternion.Euler(pitch, yaw, 0);
             Vector3 shoulder = rot * new Vector3(0.38f * (1 - cutawayBlend), 0, 0);
@@ -232,6 +247,12 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I && SidPlayer.I.Swimming && SidWorld.I && transform.position.y < SidWorld.I.seaY + 0.35f)
                 transform.position = new Vector3(transform.position.x, SidWorld.I.seaY + 0.35f, transform.position.z);
             transform.rotation = rot;
+            if (garageBlend > 0.001f)
+            {
+                float k = Mathf.SmoothStep(0, 1, garageBlend);
+                transform.position = Vector3.Lerp(transform.position, garageEye, k);
+                transform.rotation = Quaternion.Slerp(rot, Quaternion.LookRotation(garageLook - garageEye), k);
+            }
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : FollowFov, Time.deltaTime * 3);
             snapped = true;
             ApplyCutaway(cutawayBlend > 0.5f);
@@ -306,6 +327,10 @@ namespace SidneyHarbor.Game
 
         // ---------------------------------------------------------------- collision (Update 2.0)
         public const float InteriorMaxPitch = 55;
+        // your garage seen from its door (SidGarageDoor.Frame): 0 the usual orbit … 1 that view; where it stands and looks
+        float garageBlend; Vector3 garageEye, garageLook;
+        /// <summary>The camera is looking into your garage from its door (tests).</summary>
+        public bool GarageView => garageBlend > 0.99f;
         const float MinDist = 0.8f;      // closest the camera sits behind the player in open space
         const float CloseDist = 0.25f;   // closest it may be pulled in when a wall stands right behind the player
         static readonly RaycastHit[] castHits = new RaycastHit[16];

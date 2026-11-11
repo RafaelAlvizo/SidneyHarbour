@@ -405,6 +405,8 @@ Until the build is unified, a **full** town rebuild means:
 
 House 1 / house types only: `SidneyHarbor.EditorTools.SidneyHousing.InstallHouse1` (= `SidneyRebuild.InstallNamedKits`, then `SidneyHousing.InstallHouseTypes`: measures every type, adds each lot's other interior plans, offers a new type where it fits inside a type the lot already passed the scene checks with), then `PlayerOnly`. Check: `LocalToolData/House1/house1-run.ps1` (`-sidneyHouse1Audit`). Report: `Reports/Sidney/House1/README.md`.
 
+House 2 (two-lot house): `SidneyHarbor.EditorTools.SidneyHousing.InstallHouse2` (= `InstallNamedKits`, which also handles a collider's `"joins"`, then `InstallHouseTypes`, which re-plots lots whose house moved or went (`renamedPlots`), applies their approved divider cuts and pairs neighbouring lots for two-lot types), then `PlayerOnly`. Check: `LocalToolData/House2/house2-run.ps1 [-Install] [-Build]` (`-sidneyHouse2Audit`) and `Tools/test_online_on_d.ps1 -Scenario homes2`. Report: `Reports/Sidney/House2/README.md`.
+
 Night lighting only: `SidneyHarbor.EditorTools.SidneyStreetLights.Install` (re-places the street lighting on the saved scene, writes `Reports/Sidney/NightLighting/install.txt` with the LGT checks), then `PlayerOnly`. `LocalToolData/night-run.ps1 -Install -Build` does both and runs `-sidneyNightAudit`. In a full rebuild, `BuildScene` places the same lamps before the navmesh bake. Run `Install` again after `SidneyHousing.Install` (step 3), so the free-spot test sees the plots' gates and fences.
 
 Venue-only change (Restaurant & Bar): `SidneyHarbor.EditorTools.SidneyPolish.InstallRestaurant`, then `PlayerOnly`. Check it with `LocalToolData/restaurant-run.ps1` (`-sidneyRestaurantAudit`) and `Tools/test_online_on_d.ps1 -Scenario restaurant`.

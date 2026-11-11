@@ -59,6 +59,9 @@ namespace SidneyHarbor.Game
         }
 
         public static bool HasOtherHouse(string plot) => SidOnline.InSession && homes.Values.Any(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId));
+        /// <summary>The type of another player's house standing on this lot, or null.</summary>
+        public static string OtherHouseType(string plot) => SidOnline.InSession
+            ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.house.type : null;
         public static SidSharedHouse Get(string id) => id != null && homes.TryGetValue(id, out var h) ? h : null;
         public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I && ctx == SidHousing.I.HouseContext;
         public static bool PromptVisible
@@ -218,11 +221,14 @@ namespace SidneyHarbor.Game
             var ctx = SidHomes.Current;
             if (t.kind == SidKind.Door)
             {
-                if (SidHousing.I?.Mine?.door == t && Own == null) return false;
-                if (ctx != null && (t == SidHouseSession.Exit(ctx.sharedId) || IsOwner(ctx) && t == SidHousing.I.Mine.plot.exitDoor))
+                var mine = SidHousing.I?.Mine;
+                bool ownDoor = mine != null && (mine.door == t || mine.backDoor == t);      // (House 2 has a back door)
+                if (ownDoor && Own == null) return false;
+                if (ctx != null && (t == SidHouseSession.Exit(ctx.sharedId) || t == SidHouseSession.BackExit(ctx.sharedId)
+                    || IsOwner(ctx) && (t == mine.plot.exitDoor || t == mine.plot.InteriorFor(mine.type.interior)?.backExit)))
                 { currentAction = null; return false; }
                 string plot = t.id != null && t.id.StartsWith("online_house:") ? t.id.Substring("online_house:".Length)
-                    : SidHousing.I?.Mine?.door == t ? SidHousing.I.Owned.plotId : null;
+                    : ownDoor ? SidHousing.I.Owned.plotId : null;
                 if (plot == null) return false;
                 VisitDoor(plot); return true;
             }

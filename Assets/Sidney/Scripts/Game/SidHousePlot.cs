@@ -31,6 +31,13 @@ namespace SidneyHarbor.Game
         // It remains visible on an empty plot and returns when the house despawns.
         public List<GameObject> buildOnlyYard = new List<GameObject>();
         public bool neighborhoodOnly;
+        // Two-lot houses (House 2, SidHouseType.lots 2): the neighbouring lot a house on this lot takes as well ("" none), the
+        // two lots together in this lot's frame (centre and size: the ground the house is placed on), and the yard pieces
+        // there that make way while such a house stands.  The installer pairs lots that pass the scene checks together.
+        public string partner = "";
+        public Vector2 pairCenter, pairSize;
+        public List<GameObject> pairYard = new List<GameObject>();
+        [NonSerialized] SidHousePlot site;
 
         /// <summary>Lawn between the bottom porch step and the street edge of the lot.</summary>
         public const float Setback = 1.1f;
@@ -72,6 +79,24 @@ namespace SidneyHarbor.Game
         /// walls are centred across the lot.  Rotation is <see cref="Rotation"/>.</summary>
         public Vector3 HousePosition(SidHouseType t, float y) => World(-t.BodyCentreX, FrontZ(t), y);
 
+        /// <summary>This lot's house of type t takes its partner lot as well (a two-lot house on a lot that is not already
+        /// wide enough for it on its own: the Oakville corner, two old lots in one, is).</summary>
+        public bool Pairs(SidHouseType t) => t != null && t.lots > 1 && !string.IsNullOrEmpty(partner) && pairSize.x > size.x && !Fits(t);
+        /// <summary>The ground a house of type t stands on: this lot, or for a two-lot house both lots together (same id, room,
+        /// interior plans and front direction; only the centre and the size differ).  Place and measure houses on this.</summary>
+        public SidHousePlot Site(SidHouseType t)
+        {
+            if (!Pairs(t)) return this;
+            if (site == null) site = new SidHousePlot();
+            site.id = id; site.label = label; site.street = street; site.blurb = blurb; site.yaw = yaw; site.groundY = groundY;
+            site.types = types; site.room = room; site.frame = frame; site.arrive = arrive; site.exitDoor = exitDoor; site.interiors = interiors;
+            site.existingHouse = existingHouse; site.existingYard = existingYard; site.buildOnlyYard = buildOnlyYard; site.neighborhoodOnly = neighborhoodOnly;
+            site.center = pairCenter; site.size = pairSize; site.partner = partner;
+            return site;
+        }
+        /// <summary>A house of type t fits here: on this lot, or (a two-lot house) on this lot and its partner together.</summary>
+        public bool Takes(SidHouseType t) => t != null && Site(t).Fits(t);
+
         /// <summary>The interior plan of this kind under the lot ("" or null = the shared cottage plan), or null.</summary>
         public SidPlotInterior InteriorFor(string kind)
         {
@@ -97,6 +122,10 @@ namespace SidneyHarbor.Game
         }
     }
 
+    /// <summary>A lot whose id changed (sidney_plots.json "renamedPlots"): saved houses and neighbours on it follow.</summary>
+    [Serializable]
+    public class SidPlotRename { public string from, to; }
+
     /// <summary>One interior plan under a lot's room (SidneyHousing builds one per kind of house).</summary>
     [Serializable]
     public class SidPlotInterior
@@ -105,6 +134,9 @@ namespace SidneyHarbor.Game
         public string kind = Cottage;
         public Transform frame, arrive;
         public SidInteractable exitDoor;
+        // a plan with a back door (House 2's French doors): where it lets you in, and the way out through it
+        public Transform backArrive;
+        public SidInteractable backExit;
         /// <summary>The canonical name of an interior kind (empty = the shared cottage plan).</summary>
         public static string Kind(string kind) => string.IsNullOrEmpty(kind) ? Cottage : kind;
     }
@@ -130,6 +162,18 @@ namespace SidneyHarbor.Game
         public Bounds obstacle;                      // carved out of the town navmesh
         public bool measured;                        // read from the mesh (false: the json's offline numbers)
         public string interior = SidPlotInterior.Cottage;   // which interior plan of the lot this house has (SidHousePlot.interiors)
+        public int lots = 1;                         // lots it takes (types[].lots: House 2 takes its lot and the partner lot)
+        // types[].bodyParts: the walls as several boxes (x0, x1, z0, z1) when they are not one rectangle (House 2's garage
+        // stands back from the front and short of the back): each gets its own foundation, and a solid one its collider (a
+        // hollow one, the garage, is walled by "extra" boxes so a car can drive in)
+        public List<Vector4> parts = new List<Vector4>();
+        public List<bool> partSolid = new List<bool>();
+        public Vector4 garageDoor;                   // types[].garageDoor: x from, x to, z of its face, height (a door that opens; zero: none)
+        public bool HasGarage => garageDoor.y > garageDoor.x;
+        public Vector2 backDoor;                     // types[].backDoor: x, z of a back door you can use (House 2's French doors)
+        public bool hasBackDoor;
+        public Vector3 drive;                        // a garage door (x from, x to, z of its face) a driveway runs from (types[].drive); x0 == x1: none
+        public bool HasDrive => drive.y > drive.x;
 
         /// <summary>What the house costs in coins: nothing when it is free, else its price.</summary>
         public int Cost => free ? 0 : Mathf.Max(0, price);
