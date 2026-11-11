@@ -101,6 +101,7 @@ namespace SidneyHarbor.Game
             SidHousePrices.ApplyGameData(types);     // prices come from sidney_plots.json, not the installed copy
             foreach (var p in plots) if (p != null && !string.IsNullOrEmpty(p.id)) plotLookup[p.id] = p;
             runtime = new GameObject("Housing (runtime)").transform; runtime.SetParent(transform, false);
+            SidYardClear.Clear(plots, runtime);     // residential yards start empty, ready for the players' own decorating
             foreach (var p in plots)
             {
                 if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
