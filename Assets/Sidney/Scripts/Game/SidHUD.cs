@@ -311,31 +311,68 @@ namespace SidneyHarbor.Game
             mapPins.Add(((RectTransform)pin.transform, world));
         }
 
+        sealed class ToastItem { public GameObject go; public string msg; public float until; }
+        const int MaxToasts = 3, MaxQueuedToasts = 8;
+        readonly List<ToastItem> toasts = new List<ToastItem>();
+        readonly Queue<(string msg, Color? accent, float seconds)> toastQueue = new Queue<(string, Color?, float)>();
+
+        /// <summary>Shows a notification in the top-centre stack. At most three show at once, each in its own layout
+        /// slot (so none can cover another); further ones wait their turn instead of bumping unread messages. A message
+        /// already on screen just has its time renewed, and every message stays up long enough to read.</summary>
         public void Toast(string msg, Color? accent = null, float seconds = 4f)
         {
-            // Bound the stack during purchases/quest updates; each message gets its actual wrapped height.
-            if (toastBox.childCount >= 3)
+            if (string.IsNullOrEmpty(msg)) return;
+            seconds = Mathf.Max(seconds, Mathf.Min(10f, 2f + msg.Length * 0.045f));
+            foreach (var t in toasts) if (t.go && t.msg == msg) { t.until = Mathf.Max(t.until, Time.unscaledTime + seconds); return; }
+            foreach (var q in toastQueue) if (q.msg == msg) return;
+            if (toasts.Count >= MaxToasts)
             {
-                var oldest = toastBox.GetChild(0).gameObject; oldest.SetActive(false); Destroy(oldest);
+                if (toastQueue.Count >= MaxQueuedToasts) toastQueue.Dequeue();
+                toastQueue.Enqueue((msg, accent, seconds)); return;
             }
+            ShowToast(msg, accent, seconds);
+        }
+
+        /// <summary>Moves the toast stack down by this many pixels (0 = default), clear of a card at the top of the screen.</summary>
+        public void SetToastOffset(float down) { if (toastBox) toastBox.anchoredPosition = new Vector2(0, -30 - down); }
+
+        void ShowToast(string msg, Color? accent, float seconds)
+        {
             var card = SidUI.Panel(toastBox, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Toast", true);
             var r = (RectTransform)card.transform; r.Size(0, 64);
             var dot = SidUI.Icon(card.transform, SidUI.Circle, accent ?? SidUI.Sage, 22); ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(22, 22));
             var t = SidUI.Label(card.transform, msg, 24, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft); ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(58, 0), new Vector2(-24, 0));
-            var le = card.gameObject.GetComponent<LayoutElement>(); le.preferredWidth = Mathf.Clamp(110 + msg.Length * 12.5f, 260, 680);
-            le.preferredHeight = le.minHeight = Mathf.Max(64, SidUI.TextHeight(t, le.preferredWidth - 82) + 24);
-            StartCoroutine(Life(card.gameObject, seconds));
+            // never wider than the screen on small windows
+            float screen = SidUI.RootRT ? SidUI.RootRT.rect.width - 40 : 680;
+            var le = card.gameObject.GetComponent<LayoutElement>();
+            le.preferredWidth = Mathf.Min(Mathf.Clamp(110 + msg.Length * 12.5f, 260, 680), Mathf.Max(200, screen));
+            float full = Mathf.Max(64, SidUI.TextHeight(t, le.preferredWidth - 82) + 24);
+            var item = new ToastItem { go = card.gameObject, msg = msg, until = Time.unscaledTime + seconds };
+            toasts.Add(item);
+            StartCoroutine(Life(item, full));
             SidAudio.Play("ui_chime", 0.35f, true);
         }
-        IEnumerator Life(GameObject g, float s)
+
+        IEnumerator Life(ToastItem it, float full)
         {
-            var cg = g.AddComponent<CanvasGroup>(); cg.alpha = 0;
-            for (float t = 0; t < 0.25f; t += Time.unscaledDeltaTime) { if (!g) yield break; cg.alpha = t / 0.25f; yield return null; }
-            if (!g) yield break;
-            cg.alpha = 1; yield return new WaitForSecondsRealtime(s);
-            if (!g) yield break;
-            for (float t = 0; t < 0.4f; t += Time.unscaledDeltaTime) { if (!g) yield break; cg.alpha = 1 - t / 0.4f; yield return null; }
-            Destroy(g);
+            var g = it.go; var le = g.GetComponent<LayoutElement>(); var cg = g.AddComponent<CanvasGroup>(); cg.alpha = 0;
+            void Height(float k) { le.minHeight = le.preferredHeight = full * k; }
+            // open a slot first (the others slide over), then fade in
+            for (float t = 0; t < 0.2f; t += Time.unscaledDeltaTime) { if (!g) { EndToast(it); yield break; } Height(t / 0.2f); yield return null; }
+            for (float t = 0; t < 0.2f; t += Time.unscaledDeltaTime) { if (!g) { EndToast(it); yield break; } Height(1); cg.alpha = t / 0.2f; yield return null; }
+            if (g) { Height(1); cg.alpha = 1; }
+            while (g && Time.unscaledTime < it.until) yield return null;
+            // fade out, then close the gap so the rest slide back into place
+            for (float t = 0; t < 0.3f; t += Time.unscaledDeltaTime) { if (!g) { EndToast(it); yield break; } cg.alpha = 1 - t / 0.3f; yield return null; }
+            for (float t = 0; t < 0.2f; t += Time.unscaledDeltaTime) { if (!g) { EndToast(it); yield break; } cg.alpha = 0; Height(1 - t / 0.2f); yield return null; }
+            EndToast(it);
+        }
+
+        void EndToast(ToastItem it)
+        {
+            if (!toasts.Remove(it)) return;
+            if (it.go) { it.go.SetActive(false); Destroy(it.go); }
+            while (toastQueue.Count > 0 && toasts.Count < MaxToasts) { var q = toastQueue.Dequeue(); ShowToast(q.msg, q.accent, q.seconds); }
         }
 
         public void Bark(Transform who, string text, float seconds = 3.5f)
