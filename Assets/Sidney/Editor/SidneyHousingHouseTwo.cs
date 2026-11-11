@@ -16,11 +16,14 @@ namespace SidneyHarbor.EditorTools
         // =====================================================================================================
         /// <summary>House 2 on the saved scene (the Town Planner proposal town-plan, Oakville Avenue corner): the named kit on
         /// its two storybook lots with the planner's removals (SidneyRebuild.InstallNamedKits), then the house types with
-        /// the lots re-plotted, paired and given House 2's rooms (InstallHouseTypes).  Then PlayerOnly.</summary>
+        /// the lots re-plotted, paired and given House 2's rooms (InstallHouseTypes).  Then PlayerOnly.  In between, every
+        /// town house's foundations are made again if their shape changed (RefreshResidentialElevation: the porch flicker
+        /// fix of 2026-11-11 reaches the town's own houses too).</summary>
         [MenuItem("Sidney Harbor/Install House 2 (saved scene)")]
         public static void InstallHouse2()
         {
             SidneyRebuild.InstallNamedKits();
+            RefreshResidentialElevation();
             InstallHouseTypes();
         }
 
@@ -420,9 +423,10 @@ namespace SidneyHarbor.EditorTools
         }
 
         /// <summary>House 2's rooms (the Design Team's House2: groundflooroverview.png, secondflooroverview.png, lr.png,
-        /// k.png, g.png, garage.png, b.png, sr.png), shown room by room like House 1 (SidRoomView).  Two storeys and a garage:
-        /// the ground floor (living room, kitchen, the gallery with the staircase), the garage beside it through a door in
-        /// the gallery, and upstairs (bedroom, stitching room, upstairs hall).  The floors are laid out side by side in the
+        /// k.png, g.png, b.png, sr.png), shown room by room like House 1 (SidRoomView).  Two storeys: the ground floor
+        /// (living room, kitchen, the gallery with the staircase) and upstairs (bedroom, stitching room, upstairs hall).  The
+        /// garage is not one of them: it is a room of its own, reached from the driveway only (SidGarageDoor; user's request
+        /// 2026-11-11, no door between it and the house).  The floors are laid out side by side in the
         /// frame, not stacked (only the room you are in is ever drawn): the ground floor in front, the upper floor behind
         /// it.  E at the foot of the stairs takes you up to the upstairs hall, E at the stair head back down.  Openings
         /// match the facade (interior x = -model x of cozy_house_13, WIN-3).  Frame: x to the right as you walk in, z to the
@@ -431,24 +435,22 @@ namespace SidneyHarbor.EditorTools
         {
             public const string Kind = "house2";
             const float H = Template.H, T = Template.T, PT = Template.PT;
-            // ground floor block, partitions, garage block, upper floor block
+            // ground floor block, partitions, upper floor block
             const float X0 = -6.4f, X1 = 2.5f, G0 = -10.0f, G1 = -0.9f, PX = -1.4f, PZ = -4.9f;
-            const float GX0 = 2.8f, GX1 = 6.4f, GZ0 = -9.7f, GZ1 = -3.0f;
             const float U0 = 0.9f, U1 = 10.0f, UZ = 5.45f, UX = -1.05f;
-            const float WinBottom = 0.75f, WinTop = 2.2f, UpBottom = 0.8f, UpTop = 2.1f, DoorTop = 2.2f, InnerTop = 2.1f, GarageTop = 2.3f;
+            const float WinBottom = 0.75f, WinTop = 2.2f, UpBottom = 0.8f, UpTop = 2.1f, DoorTop = 2.2f, InnerTop = 2.1f;
             // the staircase: along the gallery's right wall, rising to the back; its well upstairs in the hall
             const float StX0 = 0.9f, StX1 = 2.5f, StZ0 = -4.9f, StZ1 = -0.9f; const int Steps = 14;
             static readonly Rect Well = Rect.MinMaxRect(StX0, 6.0f, StX1, U1);
             const float TvZ = -8.2f;
-            public const int Living = 0, Kitchen = 1, Gallery = 2, Garage = 3, Bedroom = 4, Stitching = 5, Hall = 6;
+            public const int Living = 0, Kitchen = 1, Gallery = 2, Bedroom = 3, Stitching = 4, Hall = 5;
             public static readonly Rect[] Rooms =
             {
                 Rect.MinMaxRect(X0, G0, PX - PT / 2, PZ - PT / 2), Rect.MinMaxRect(X0, PZ + PT / 2, PX - PT / 2, G1), Rect.MinMaxRect(PX + PT / 2, G0, X1, G1),
-                Rect.MinMaxRect(GX0, GZ0, GX1, GZ1),
                 Rect.MinMaxRect(X0, U0, X1, UZ - PT / 2), Rect.MinMaxRect(X0, UZ + PT / 2, UX - PT / 2, U1), Rect.MinMaxRect(UX + PT / 2, UZ + PT / 2, X1, U1),
             };
-            public static readonly string[] RoomNames = { "Living room", "Kitchen", "Gallery", "Garage", "Bedroom", "Stitching room", "Upstairs hall" };
-            static readonly Rect[] Blocks = { Rect.MinMaxRect(X0, G0, X1, G1), Rect.MinMaxRect(GX0, GZ0, GX1, GZ1), Rect.MinMaxRect(X0, U0, X1, U1) };
+            public static readonly string[] RoomNames = { "Living room", "Kitchen", "Gallery", "Bedroom", "Stitching room", "Upstairs hall" };
+            static readonly Rect[] Blocks = { Rect.MinMaxRect(X0, G0, X1, G1), Rect.MinMaxRect(X0, U0, X1, U1) };
 
             /// <summary>The inner doors: the wall they are in (axis z: the leaf runs along x, in a wall at z = at), the span along
             /// that wall, the wall's thickness, and the rooms on its low and high side.</summary>
@@ -458,15 +460,14 @@ namespace SidneyHarbor.EditorTools
                 new InnerDoor { alongX = true, at = PZ, s0 = -3.4f, s1 = -2.5f, thick = PT, low = Living, high = Kitchen },
                 new InnerDoor { alongX = false, at = PX, s0 = -6.4f, s1 = -5.5f, thick = PT, low = Living, high = Gallery },
                 new InnerDoor { alongX = false, at = PX, s0 = -3.9f, s1 = -3.0f, thick = PT, low = Kitchen, high = Gallery },
-                new InnerDoor { alongX = false, at = (X1 + GX0) / 2, s0 = -8.2f, s1 = -7.3f, thick = GX0 - X1, low = Gallery, high = Garage },
                 new InnerDoor { alongX = true, at = UZ, s0 = -3.9f, s1 = -3.0f, thick = PT, low = Bedroom, high = Stitching },
                 new InnerDoor { alongX = true, at = UZ, s0 = -0.2f, s1 = 0.7f, thick = PT, low = Bedroom, high = Hall },
             };
 
-            static readonly Color Peach = H("#F2C9A2"), GarageWall = H("#F0C9A0"), Ceiling = H("#F7DDC6"), Trim = H("#FFF8EF"), Floor = H("#B9662F"), FloorLine = H("#9A5226"),
+            static readonly Color Peach = H("#F2C9A2"), Ceiling = H("#F7DDC6"), Trim = H("#FFF8EF"), Floor = H("#B9662F"), FloorLine = H("#9A5226"),
                 Door = H("#9A5A2E"), DoorDark = H("#7E4824"), Brass = H("#D9B45A"), Tv = H("#3A2F2B"), Screen = H("#121214"), Console = H("#7A5034"),
-                Concrete = H("#A9A39B"), Teal = H("#4E6468"), Iron = H("#6E6A66"), Riser = H("#F6EEDF"), Tread = H("#A9592A");
-            static readonly Vector3[] Lights = { new Vector3(-3.9f, 0, -7.5f), new Vector3(-3.9f, 0, -2.9f), new Vector3(0.4f, 0, -6.6f), new Vector3(4.6f, 0, -6.3f),
+                Riser = H("#F6EEDF"), Tread = H("#A9592A");
+            static readonly Vector3[] Lights = { new Vector3(-3.9f, 0, -7.5f), new Vector3(-3.9f, 0, -2.9f), new Vector3(0.4f, 0, -6.6f),
                 new Vector3(-2.0f, 0, 3.1f), new Vector3(-3.7f, 0, 7.8f), new Vector3(0.0f, 0, 7.6f) };
 
             public static readonly Rect[] KeepClear = KeepClearAreas().ToArray();
@@ -484,11 +485,10 @@ namespace SidneyHarbor.EditorTools
                 yield return Rect.MinMaxRect(-0.5f, 8.7f, StX0, U1);                          // the stair head
                 yield return Rect.MinMaxRect(-0.85f, G1 - 1.0f, 0.65f, G1);                   // the French doors
                 yield return Rect.MinMaxRect(PX - PT / 2 - 0.5f, TvZ - 0.85f, PX - PT / 2, TvZ + 0.85f);   // the TV console
-                yield return Rect.MinMaxRect(3.25f, GZ0, 5.95f, GZ0 + 0.6f);                 // inside the garage door
             }
             static readonly Vector3 Arrive = new Vector3(0, 0.05f, G0 + 1.45f), ExitDoor = new Vector3(0, 1.0f, G0 + 0.45f);
 
-            // gap kinds: 0 front door, 1 window, 2 inner door (shut; E takes you through), 3 glazed French doors (shut), 5 garage door (shut)
+            // gap kinds: 0 front door, 1 window, 2 inner door (shut; E takes you through), 3 glazed French doors (the back door)
             public static List<Template.Wall> Walls() => WallsWithJunctions().Select(w => w.wall).ToList();
             static List<(Template.Wall wall, float[] junctions, int junctionSide)> WallsWithJunctions()
             {
@@ -505,24 +505,13 @@ namespace SidneyHarbor.EditorTools
                 var left = W("Left", new Vector2(X0, G0), Vector2.up, Vector2.right, G1 - G0);
                 left.gaps.Add((1.9f, 3.1f, WinBottom, WinTop, 1));
                 list.Add((left, new[] { PZ - G0 }, 0));
-                var right = W("Right", new Vector2(X1, G0), Vector2.up, Vector2.left, G1 - G0);
-                right.gaps.Add((-8.2f - G0, -7.3f - G0, 0, InnerTop, 2));
-                list.Add((right, new float[0], 0));
+                list.Add((W("Right", new Vector2(X1, G0), Vector2.up, Vector2.left, G1 - G0), new float[0], 0));     // (the garage lies behind it: no door)
                 var px = W("Partition X", new Vector2(PX + PT / 2, G0), Vector2.up, Vector2.right, G1 - G0, PT, true);
                 px.gaps.Add((-6.4f - G0, -5.5f - G0, 0, InnerTop, 2)); px.gaps.Add((-3.9f - G0, -3.0f - G0, 0, InnerTop, 2));
                 list.Add((px, new[] { PZ - G0 }, 1));
                 var pz = W("Partition Z", new Vector2(X0, PZ - PT / 2), Vector2.right, Vector2.down, PX - PT / 2 - X0, PT, true);
                 pz.gaps.Add((-3.4f - X0, -2.5f - X0, 0, InnerTop, 2));
                 list.Add((pz, new float[0], 0));
-                // the garage
-                var gf = W("Garage front", new Vector2(GX0, GZ0), Vector2.right, Vector2.up, GX1 - GX0);
-                gf.gaps.Add((3.25f - GX0, 5.95f - GX0, 0, GarageTop, 5));
-                list.Add((gf, new float[0], 0));
-                list.Add((W("Garage back", new Vector2(GX0, GZ1), Vector2.right, Vector2.down, GX1 - GX0), new float[0], 0));
-                var gl = W("Garage left", new Vector2(GX0, GZ0), Vector2.up, Vector2.right, GZ1 - GZ0);
-                gl.gaps.Add((-8.2f - GZ0, -7.3f - GZ0, 0, InnerTop, 2));
-                list.Add((gl, new float[0], 0));
-                list.Add((W("Garage right", new Vector2(GX1, GZ0), Vector2.up, Vector2.left, GZ1 - GZ0), new float[0], 0));
                 // upstairs
                 var uf = W("Up front", new Vector2(X0, U0), Vector2.right, Vector2.up, X1 - X0);
                 uf.gaps.Add((-5.2f - X0, -3.2f - X0, UpBottom, UpTop, 1)); uf.gaps.Add((1.1f - X0, 1.9f - X0, UpBottom, UpTop, 1));
@@ -570,8 +559,6 @@ namespace SidneyHarbor.EditorTools
                 foreach (var l in Lights) p.lights.Add((new Vector3(l.x, H - 0.6f, l.z), 6f));
                 // the French doors to the garden behind (rear.png): in a step inside them, facing into the gallery; out by them
                 p.backArrive = new Vector3(-0.1f, 0.05f, G1 - 1.3f); p.backArriveYaw = 180f; p.backExit = new Vector3(-0.1f, 1.0f, G1 - 0.45f);
-                // the garage: "Open garage" by its door (out into the real garage); in from the real garage by the gallery door
-                p.garageInside = new Vector3(4.6f, 1.0f, GZ0 + 0.8f); p.garageArrive = new Vector3(GX0 + 0.75f, 0.05f, -7.75f); p.garageArriveYaw = 90f;
                 foreach (var (at, to, yaw, from, into, verb) in InnerDoors()) { p.innerDoors.Add((at, to, yaw, from, into)); p.innerDoorVerbs.Add(verb); }
                 // walls, partitions (their doors are shut), floors and ceilings of the three blocks
                 foreach (var b in Blocks)
@@ -593,7 +580,6 @@ namespace SidneyHarbor.EditorTools
                 p.shots.Add(("living", new Vector3(-1.9f, 1.6f, -5.4f), new Vector3(-5.0f, 0.9f, -8.6f)));
                 p.shots.Add(("gallery", new Vector3(-0.8f, 1.6f, -9.2f), new Vector3(1.6f, 1.4f, -2.6f)));
                 p.shots.Add(("kitchen", new Vector3(-1.9f, 1.6f, -4.4f), new Vector3(-4.6f, 1.2f, -1.2f)));
-                p.shots.Add(("garage", new Vector3(3.3f, 1.6f, -3.6f), new Vector3(4.6f, 1.2f, -9.6f)));
                 p.shots.Add(("bedroom", new Vector3(1.8f, 1.6f, 5.0f), new Vector3(-4.6f, 1.0f, 1.2f)));
                 p.shots.Add(("stitching", new Vector3(-1.6f, 1.6f, 6.0f), new Vector3(-4.6f, 1.0f, 9.6f)));
                 p.shots.Add(("hall", new Vector3(-0.6f, 1.6f, 6.0f), new Vector3(1.8f, 0.2f, 9.0f)));
@@ -664,7 +650,7 @@ namespace SidneyHarbor.EditorTools
                     foreach (var g in w.gaps) { cuts.Add(g.s0); cuts.Add(g.s1); }
                     foreach (var j in junctions) { cuts.Add(j - PT / 2); cuts.Add(j + PT / 2); }
                     cuts = cuts.Where(c => c >= 0 && c <= w.len).Distinct().OrderBy(c => c).ToList();
-                    var colour = w.name.StartsWith("Garage") ? GarageWall : Peach;
+                    var colour = Peach;
                     bool alongX = Mathf.Abs(w.u.x) > 0.5f;
                     for (int i = 0; i + 1 < cuts.Count; i++)
                     {
@@ -709,19 +695,13 @@ namespace SidneyHarbor.EditorTools
                     for (int k = 0; k < 2; k++) leaves.Box(P(d.s0 + 0.02f, 0.4f + k * 1.2f, 0.03f), S(0.03f, 0.12f, 0.02f), Brass);
                     Add("Door leaf " + (di + 1), leaves, toy, wall: true, inward: d.alongX ? new Vector3(0, 0, -1) : new Vector3(-1, 0, 0));
                 }
-                // floors: warm boards across each room (concrete in the garage), with staggered joints
-                var floor = new SidneyPolish.MB(); var garageFloor = new SidneyPolish.MB(); var mat = new SidneyPolish.MB();
+                // floors: warm boards across each room, with staggered joints
+                var floor = new SidneyPolish.MB(); var mat = new SidneyPolish.MB();
                 for (int i = 0; i < Rooms.Length; i++)
                 {
                     var r = Rooms[i];
                     foreach (var c in Slabs(i))
-                        (i == Garage ? garageFloor : floor).Box(new Vector3(c.center.x, -0.06f, c.center.y), new Vector3(c.width, 0.12f, c.height), i == Garage ? Concrete : Floor);
-                    if (i == Garage)
-                    {
-                        garageFloor.Box(new Vector3(r.center.x, 0.0015f, r.center.y), new Vector3(r.width, 0.003f, 0.02f), Concrete * 0.85f);       // expansion joint
-                        garageFloor.Box(new Vector3(r.center.x, 0.0015f, r.center.y), new Vector3(0.02f, 0.003f, r.height), Concrete * 0.85f);
-                        continue;
-                    }
+                        floor.Box(new Vector3(c.center.x, -0.06f, c.center.y), new Vector3(c.width, 0.12f, c.height), Floor);
                     int plank = 0;
                     for (float z = r.yMin + 0.19f; z < r.yMax - 0.05f; z += 0.19f, plank++)
                     {
@@ -735,15 +715,13 @@ namespace SidneyHarbor.EditorTools
                 mat.Box(new Vector3(0, 0.006f, G0 + 0.72f), new Vector3(1.1f, 0.012f, 0.62f), H("#8E6A4C"));
                 mat.Box(new Vector3(0, 0.01f, G0 + 0.72f), new Vector3(0.9f, 0.012f, 0.44f), H("#C9A27A"));
                 Add("Floor", floor, boards);
-                Add("Garage floor", garageFloor, toy);
                 Add("Floor mat", mat, toy, false);
-                // ceilings and their lights: flush round lights; a long panel light in the garage (garage.png)
+                // ceilings and their lights: flush round lights
                 var ceil = new SidneyPolish.MB(); var rims = new SidneyPolish.MB(); var bulbs = new SidneyPolish.MB();
                 for (int i = 0; i < Rooms.Length; i++) foreach (var c in Slabs(i)) ceil.Box(new Vector3(c.center.x, H + 0.06f, c.center.y), new Vector3(c.width, 0.12f, c.height), Ceiling);
                 for (int i = 0; i < Lights.Length; i++)
                 {
                     var l = Lights[i];
-                    if (i == Garage) { rims.Box(new Vector3(l.x, H - 0.03f, l.z), new Vector3(0.7f, 0.05f, 1.5f), Trim); bulbs.Box(new Vector3(l.x, H - 0.06f, l.z), new Vector3(0.6f, 0.012f, 1.4f), Color.white); continue; }
                     rims.Cyl(new Vector3(l.x, H - 0.03f, l.z), 0.2f, 0.03f, Trim, 18);
                     bulbs.Cyl(new Vector3(l.x, H - 0.04f, l.z), 0.15f, 0.012f, Color.white, 18);
                 }
@@ -763,15 +741,6 @@ namespace SidneyHarbor.EditorTools
                 fx.Box(new Vector3(cxw + 0.02f, tvY + tvH / 2, TvZ), new Vector3(0.06f, tvH, tvW), Tv);
                 fx.Box(new Vector3(cxw - 0.015f, tvY + tvH / 2 + 0.02f, TvZ), new Vector3(0.012f, tvH - 0.09f, tvW - 0.07f), Screen);
                 fx.Box(new Vector3(cxw - 0.015f, tvY + 0.025f, TvZ), new Vector3(0.012f, 0.018f, 0.08f), H("#F1E2C2"));
-                // the garage door's tracks, springs and the opener rail (garage.png)
-                foreach (var x in new[] { 3.15f, 6.05f })
-                {
-                    fx.Box(new Vector3(x, 1.25f, GZ0 + 0.08f), new Vector3(0.05f, 2.5f, 0.05f), Iron);
-                    fx.Box(new Vector3(x, 2.55f, GZ0 + 1.5f), new Vector3(0.05f, 0.05f, 2.9f), Iron);
-                }
-                fx.Box(new Vector3(4.6f, 2.48f, GZ0 + 0.12f), new Vector3(2.9f, 0.07f, 0.07f), Iron * 0.8f);
-                fx.Box(new Vector3(4.6f, 2.66f, GZ0 + 2.0f), new Vector3(0.08f, 0.06f, 3.6f), Iron);
-                fx.Box(new Vector3(4.6f, 2.6f, GZ0 + 3.8f), new Vector3(0.36f, 0.18f, 0.5f), H("#E8E3DA"));
                 // the staircase (g.png): cream risers and stringer, warm treads, a panelled side, a newel post with a ball cap,
                 // white balusters and a wooden handrail; upstairs its well with a railing and the first steps going down
                 float run = (StZ1 - StZ0) / Steps, rise = H / Steps;
@@ -844,7 +813,7 @@ namespace SidneyHarbor.EditorTools
             static readonly Color Plinth = H("#F1E4D2");
             static readonly (Color inner, Color outer)[] Grounds =
             {
-                (H("#C9DDBE"), H("#8FAE92")), (H("#C4DDEC"), H("#86A8C2")), (H("#F1E2B6"), H("#C9B27C")), (H("#D9D6D0"), H("#A6A29A")),
+                (H("#C9DDBE"), H("#8FAE92")), (H("#C4DDEC"), H("#86A8C2")), (H("#F1E2B6"), H("#C9B27C")),
                 (H("#D6CDEA"), H("#9890C0")), (H("#F2CFD8"), H("#C493A4")), (H("#CDE6DC"), H("#8DB5A6")),
             };
 
@@ -952,7 +921,7 @@ namespace SidneyHarbor.EditorTools
             }
 
             /// <summary>Skirting and crown moulding (broken at doorways and where a partition meets the wall), casings, sills,
-            /// sashes and daylight at the windows, the glazed front door, the French doors and the garage door.</summary>
+            /// sashes and daylight at the windows, the glazed front door and the French doors.</summary>
             static void Mouldings(Template.Wall w, int side, float[] junctions, SidneyPolish.MB trim, SidneyPolish.MB day)
             {
                 float face = side == 0 ? 0 : w.thick;
@@ -1033,21 +1002,6 @@ namespace SidneyHarbor.EditorTools
                             for (int k = 1; k < 4; k++) { float y = 0.12f + k * (g.y1 - 0.22f) / 4; w.Box(trim, a + 0.07f, b - 0.07f, y - 0.015f, y + 0.015f, dm - 0.045f, dm - 0.035f, Trim); }
                         }
                         foreach (var s in new[] { sm - 0.07f, sm + 0.05f }) w.Box(trim, s, s + 0.02f, 0.92f, 1.18f, dm - 0.07f, dm - 0.03f, Brass);
-                    }
-                    if (g.kind == 5 && side == 0)
-                    {   // the garage door from inside (garage.png): slate-teal panels in three rows, a row of lites along the top
-                        w.Box(trim, g.s0 + 0.02f, g.s1 - 0.02f, 0.015f, g.y1 - 0.02f, dm - 0.03f, dm + 0.03f, Teal);
-                        for (int row = 0; row < 3; row++)
-                            foreach (var (a, b) in new[] { (g.s0 + 0.12f, sm - 0.06f), (sm + 0.06f, g.s1 - 0.12f) })
-                                w.Box(trim, a, b, 0.12f + row * 0.55f, 0.55f + row * 0.55f, dm - 0.04f, dm - 0.03f, Teal * 1.08f);
-                        for (int k = 0; k < 4; k++)
-                        {
-                            float s = g.s0 + (k + 0.5f) * (g.s1 - g.s0) / 4;
-                            w.Box(day, s - 0.26f, s + 0.26f, 1.8f, 2.12f, dm - 0.036f, dm - 0.031f, Color.white);
-                            w.Box(trim, s - 0.015f, s + 0.015f, 1.8f, 2.12f, dm - 0.045f, dm - 0.035f, Teal * 0.9f);
-                        }
-                        foreach (var s in new[] { g.s0 + 0.1f, g.s1 - 0.1f })
-                            for (int k = 0; k < 4; k++) w.Box(trim, s - 0.03f, s + 0.03f, 0.3f + k * 0.55f, 0.36f + k * 0.55f, dm - 0.05f, dm - 0.03f, Iron);
                     }
                 }
             }

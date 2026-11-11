@@ -10,8 +10,10 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in acceptance checks for House 2 (-sidneyHouse2Audit folder, with an isolated -sidneySaveDir):
     /// the Town Planner's Oakville Avenue corner holds House 2 across its two old lots (one plot, its id made from the new
     /// pivot, the old ids renamed for saves), the planner's removals are gone and the house has its own front path and
-    /// driveway; House 2 is a buildable two-lot type with its own rooms on two floors and a garage; building it gives the
-    /// empty house (bed, dresser, TV) shown room by room, with E through every inner door and up and down the stairs;
+    /// driveway; House 2 is a buildable two-lot type with its own rooms on two floors and a garage of its own (no door to
+    /// the house; its door opens as you come and shuts as you go; inside it the camera looks in from the driveway);
+    /// building it gives the empty house (bed, dresser, TV) shown room by room, with E through every inner door and up
+    /// and down the stairs; foundations never lie level with the lawn (the porch flicker);
     /// it survives a reload; on an ordinary pair of lots it takes both (the neighbour lot shows no house of its own and
     /// a lot whose neighbour is taken doesn't offer it); and a save on an old lot id moves to the new one.
     /// Writes checks.txt and screenshots to the folder, then quits (exit code 0 = pass).</summary>
@@ -153,8 +155,8 @@ namespace SidneyHarbor.Game
             Check(h.items.Select(p => p.item).OrderBy(x => x).SequenceEqual(new[] { "furn_bed_double", "furn_dresser" }) && h.layout == TypeId,
                 "House 2 starts empty but for the bed and the dresser (" + string.Join(", ", h.items.Select(p => p.item)) + ")");
             var layout = lot.frame.GetComponent<SidInteriorLayout>();
-            Check(layout && layout.houseType == TypeId && layout.roomNames.SequenceEqual(new[] { "Living room", "Kitchen", "Gallery", "Garage", "Bedroom", "Stitching room", "Upstairs hall" }),
-                "House 2's plan: living room, kitchen, gallery and garage downstairs; bedroom, stitching room and hall upstairs");
+            Check(layout && layout.houseType == TypeId && layout.roomNames.SequenceEqual(new[] { "Living room", "Kitchen", "Gallery", "Bedroom", "Stitching room", "Upstairs hall" }),
+                "House 2's plan: living room, kitchen and gallery downstairs; bedroom, stitching room and hall upstairs; no garage room (" + (layout ? string.Join(", ", layout.roomNames) : "none") + ")");
             Check(lot.frame.Cast<Transform>().Any(t => t.name.StartsWith("Fixtures")), "the TV stands in the living room (a fixture)");
             var fits = typeof(SidHousing).GetMethod("FitsLayout", BindingFlags.NonPublic | BindingFlags.Static);
             var bad = h.items.Where(p => p.mount != "surface" && !(bool)fits.Invoke(null, new object[] { layout, p, SidCatalog.Get(p.item) })).Select(p => p.item).ToList();
@@ -176,27 +178,25 @@ namespace SidneyHarbor.Game
             yield return Shot("05-gallery");
             var doorAt = f.TransformPoint(new Vector3(2.2f, 1.0f, -7.75f));
             bool shut = Physics.Raycast(doorAt, f.right, out var hit, 1.0f, ~0, QueryTriggerInteraction.Ignore);
-            Check(shut && (hit.collider.name == "Wall" || hit.collider.name == "Door"), "the garage door from the gallery is shut (" + (shut ? hit.collider.name : "nothing") + " in the doorway)");
+            Check(shut && hit.collider.name == "Wall", "no door from the gallery into the garage: the wall is whole (" + (shut ? hit.collider.name : "nothing") + ")");
+            Check(!view.doors.Any(d => d && d.Prompt != null && d.Prompt.Contains("Garage")), "no way into the garage from inside the house");
             Check(SidDecor.IsValidAt("furn_plant_small", new Vector3(-4.0f, 0, 3.0f), 0) == "Go into that room to decorate it", "from the gallery the bedroom upstairs can't be decorated");
             yield return Through(view, "Enter · Living room", 0);
             yield return Shot("06-living-room");
             yield return Through(view, "Enter · Kitchen", 1);
             yield return Shot("07-kitchen");
             yield return Through(view, "Enter · Gallery", 2);
-            yield return Through(view, "Enter · Garage", 3);
-            yield return Shot("08-garage");
-            yield return Through(view, "Enter · Gallery", 2);
-            yield return Through(view, "Go upstairs", 6);
+            yield return Through(view, "Go upstairs", 5);
             yield return Shot("09-upstairs-hall");
-            yield return Through(view, "Enter · Bedroom", 4);
+            yield return Through(view, "Enter · Bedroom", 3);
             var bedUid = h.items.First(p => p.item == "furn_bed_double").uid;
             Check(Visible(bedUid), "the bed shows in the bedroom");
             yield return Shot("10-bedroom");
-            yield return Through(view, "Enter · Stitching room", 5);
+            yield return Through(view, "Enter · Stitching room", 4);
             Check(!Visible(bedUid), "and not from the stitching room");
             yield return Shot("11-stitching-room");
-            yield return Through(view, "Enter · Bedroom", 4);
-            yield return Through(view, "Enter · Upstairs hall", 6);
+            yield return Through(view, "Enter · Bedroom", 3);
+            yield return Through(view, "Enter · Upstairs hall", 5);
             yield return Through(view, "Go downstairs", 2);
             Check(Housing.TestExit(), "and back out through the front door");
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
@@ -215,90 +215,100 @@ namespace SidneyHarbor.Game
             var behind = root.InverseTransformPoint(SidPlayer.I.transform.position);
             Check(!Housing.InsideHouse && behind.z < type.backDoor.y && Mathf.Abs(behind.x - type.backDoor.x) < 2.5f, "out in the garden behind the house (" + behind.ToString("F1") + " from the house)");
 
-            // ---- the garage: its door opens and shuts, and a car fits in through it
+            // ---- the garage, a room of its own off the driveway: no prompts, its door opens as you come up to it and shuts
+            //      once you have gone; inside, the camera looks in from the driveway; a car fits in through it
             var g = home.garage;
-            Check(g && g.use && g.use.Prompt == "Open garage" && g.shut && g.shut.enabled, "the garage door is shut with an E prompt (" + (g && g.use ? g.use.Prompt : "none") + ")");
+            Check(g && g.Operable && g.shut && g.shut.enabled && !g.Open, "the garage door is shut while you are away (" + (g ? (g.Open ? "open" : "shut") : "no garage door") + ")");
+            Check(!home.root.GetComponentsInChildren<SidInteractable>(true).Any(i => i.kind == SidKind.Garage), "it has no E prompt: it works by itself");
             if (g)
             {
-                var gd = type.garageDoor;
-                var outside = root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.95f, gd.z + 2.5f));
+                var gd = type.garageDoor; float cx = (gd.x + gd.y) / 2;
+                var outside = root.TransformPoint(new Vector3(cx, 0.95f, gd.z + 2.5f));
                 bool Blocked() => Physics.BoxCastAll(outside, new Vector3(0.95f, 0.7f, 0.3f), -root.forward, root.rotation, 6f, ~0, QueryTriggerInteraction.Ignore)
                     .Any(hit => !SidHouseGrounding.IsGround(hit.collider) && !(hit.collider is CharacterController) && !hit.collider.GetComponentInParent<SidPlayer>() && !hit.collider.GetComponentInParent<SidVehicle>());
+                Vector3 At(float z) => root.TransformPoint(new Vector3(cx, 0.05f, z));
+                string Where() => "you at " + root.InverseTransformPoint(SidPlayer.I.transform.position).ToString("F1") + (SidVehicle.Player ? ", car at " + root.InverseTransformPoint(SidVehicle.Player.transform.position).ToString("F1") : "")
+                    + ", driving " + (SidVehicle.Driving ? SidVehicle.Driving.name : "none") + ", held by '" + g.HeldBy + "'";
                 Check(Blocked(), "shut, nothing gets into the garage");
-                SidPlayer.I.Teleport(root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.05f, gd.z + 1.4f)), root.eulerAngles.y + 180, null);
-                yield return new WaitForSecondsRealtime(0.6f);
-                Check(SidPlayer.I.Target == g.use, "at the garage door its prompt shows (" + (SidPlayer.I.Target ? SidPlayer.I.Target.Prompt : "none") + ")");
-                Game.Interact(g.use);
+                SidPlayer.I.Teleport(At(gd.z + 7f), root.eulerAngles.y + 180, null);
+                yield return new WaitForSecondsRealtime(1.0f);
+                Check(!g.Open, "out on the driveway, 7 m from the door, it stays shut");
+                // walking up to it
+                SidPlayer.I.Teleport(At(gd.z + 1.8f), root.eulerAngles.y + 180, null);
                 yield return new WaitForSecondsRealtime(1.6f);
                 var leafBottom = root.InverseTransformPoint(g.leaf.TransformPoint(Vector3.down * 2.2f));
-                Check(g.Open && g.Amount > 0.99f && !g.shut.enabled && leafBottom.z < gd.z - 1.5f && g.use.Prompt == "Close garage",
-                    "E swings it up into the garage (bottom edge " + leafBottom.ToString("F1") + ", prompt '" + g.use.Prompt + "')");
+                Check(g.Open && g.Amount > 0.99f && !g.shut.enabled && leafBottom.z < gd.z - 1.5f, "walking up to it, it swings up into the garage by itself (bottom edge " + leafBottom.ToString("F1") + ")");
                 Check(!Blocked(), "open, a car-sized box goes 6 m into the garage without touching anything");
-                yield return Shot("14-garage-open", root.TransformPoint(new Vector3((gd.x + gd.y) / 2 - 1.5f, 3.2f, gd.z + 8f)), root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 1.0f, gd.z - 2f)));
-                Game.Interact(g.use);
+                yield return Shot("14-garage-open");
+                // in the garage: still open, and the camera looks in from the driveway
+                SidPlayer.I.Teleport(At(gd.z - 3.5f), root.eulerAngles.y + 180, null);
+                yield return new WaitForSecondsRealtime(2.2f);
+                var camAt = root.InverseTransformPoint(SidCamera.I.transform.position);
+                var camLook = root.InverseTransformDirection(SidCamera.I.transform.forward);
+                Check(g.Open && g.InGarage(SidPlayer.I.transform.position), "in the garage, the door stays open");
+                Check(SidCamera.I.GarageView && camAt.z > gd.z + 2f && camAt.y > 2f && camLook.z < -0.8f,
+                    "and the camera looks in from the driveway, in front of the door (" + camAt.ToString("F1") + ", looking " + camLook.ToString("F2") + ")");
+                Check(!home.root.GetComponentsInChildren<SidInteractable>(true).Any(i => i.isActiveAndEnabled && g.InGarage(i.transform.position)),
+                    "there is no door from the garage into the house");
+                yield return Shot("08-in-the-garage");
+                // walking away: it lets itself down once you have gone, and the camera is back behind you
+                SidPlayer.I.Teleport(At(gd.z + 8f), root.eulerAngles.y + 180, null);
+                yield return new WaitForSecondsRealtime(2.6f);
+                Check(!g.Open && g.Amount < 0.01f && g.shut.enabled && Blocked(), "walking away, it shuts by itself");
+                Check(!SidCamera.I.GarageView, "and the camera follows you as usual again");
+                // going into the house: it shuts too (you are in your rooms, far from it)
+                SidPlayer.I.Teleport(At(gd.z + 1.8f), root.eulerAngles.y + 180, null);
                 yield return new WaitForSecondsRealtime(1.6f);
-                Check(!g.Open && g.Amount < 0.01f && g.shut.enabled && Blocked(), "E again lets it down and it is shut");
-
-                // inside the garage (the car parked, the door shut): the door has its prompt on this side too, and the door
-                // on the house wall takes you into the house
-                var inGarage = root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.05f, gd.z - 1.6f));
-                SidPlayer.I.Teleport(inGarage, root.eulerAngles.y, null);
-                yield return new WaitForSecondsRealtime(0.6f);
-                Check(g.useInside && SidPlayer.I.Target == g.useInside && g.useInside.Prompt == "Open garage", "inside the garage, the door has its E prompt (" + (SidPlayer.I.Target ? SidPlayer.I.Target.Prompt : "none") + ")");
-                Game.Interact(g.useInside); yield return new WaitForSecondsRealtime(1.6f);
-                Check(g.Open, "and opens from inside");
-                Game.Interact(g.useInside); yield return new WaitForSecondsRealtime(1.6f);
-                Check(!g.Open && g.shut.enabled, "and shuts from inside");
-                var houseDoor = home.garageHouseDoor;
-                Check(houseDoor && houseDoor.Prompt == "Enter house", "in the garage there is a door into the house (" + (houseDoor ? houseDoor.Prompt : "none") + ")");
-                if (houseDoor)
-                {
-                    var hd = houseDoor.transform.position; hd.y = root.position.y + 0.05f;
-                    SidPlayer.I.Teleport(hd - root.right * 0.3f, root.eulerAngles.y + 90, null);
-                    yield return new WaitForSecondsRealtime(0.6f);
-                    Check(SidPlayer.I.Target == houseDoor, "standing at it, its prompt shows (" + (SidPlayer.I.Target ? SidPlayer.I.Target.Prompt : "none") + ")");
-                    Game.Interact(houseDoor);
-                    yield return Until(() => Playing && Housing.InsideHouse, 6);
-                    yield return new WaitForSecondsRealtime(0.6f);
-                    Check(Housing.InsideHouse && view.Current == 3, "E takes you into the house, in the garage room by the gallery door (" + view.CurrentName + ")");
-                    // and "Open garage" in that room: the real garage door goes up and you step out into the garage
-                    var plan2 = lot.InteriorFor(TypeId);
-                    var inside = plan2.garageUse;
-                    Check(inside && inside.Prompt == "Open garage", "in the garage room, the garage door has an E prompt (" + (inside ? inside.Prompt : "none") + ")");
-                    if (inside)
-                    {
-                        var at = inside.transform.position; at.y = f.position.y + 0.05f;
-                        SidPlayer.I.Teleport(at - f.forward * 0.5f, f.eulerAngles.y + 180, SidRoom.Current);
-                        yield return new WaitForSecondsRealtime(0.6f);
-                        Check(SidPlayer.I.Target == inside, "standing at it, its prompt shows (" + (SidPlayer.I.Target ? SidPlayer.I.Target.Prompt : "none") + ")");
-                        Game.Interact(inside);
-                        yield return Until(() => Playing && !Housing.InsideHouse, 6);
-                        yield return new WaitForSecondsRealtime(1.4f);
-                        var l = root.InverseTransformPoint(SidPlayer.I.transform.position);
-                        Check(!Housing.InsideHouse && g.Open && l.x > -6.4f && l.x < -2.7f && l.z < gd.z && l.z > -7.2f,
-                            "E opens the garage and you are out in the garage (" + l.ToString("F1") + " from the house)");
-                    }
-                }
-                // driving up to it: the car's remote opens it (no need to get out)
+                bool reopened = g.Open;
+                Check(Housing.TestEnter(), "the front door opens");
+                yield return Until(() => Playing && Housing.InsideHouse, 6);
+                yield return new WaitForSecondsRealtime(2.6f);
+                Check(reopened && Housing.InsideHouse && !g.Open, "go indoors and the garage shuts behind you");
+                Check(Housing.TestExit(), "and back out through the front door");
+                yield return Until(() => Playing && !Housing.InsideHouse, 6);
+                // driving up to it: the car's remote opens it (no need to get out); parked inside, it shuts after you; a car
+                // left half in the doorway keeps it open
                 var car = SidVehicle.Player;
                 if (car)
                 {
-                    g.Set(false); yield return new WaitForSecondsRealtime(1.4f);
+                    SidPlayer.I.Teleport(At(gd.z + 12f), root.eulerAngles.y + 180, null);
                     var was = (car.transform.position, car.transform.rotation);
-                    car.transform.SetPositionAndRotation(root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0.4f, gd.z + 4.5f)), Quaternion.Euler(0, root.eulerAngles.y + 180, 0));
+                    var body = car.GetComponent<Rigidbody>(); bool kinematic = body && body.isKinematic; if (body) body.isKinematic = true;
+                    car.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(cx, 0.4f, gd.z + 4.5f)), Quaternion.Euler(0, root.eulerAngles.y + 180, 0));
                     var before = SidVehicle.Driving; SidVehicle.Driving = car;
                     yield return new WaitForSecondsRealtime(0.5f);
                     Check(g.Open, "driving up the driveway opens the garage by itself");
+                    car.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(cx, 0.4f, gd.z - 3.9f)), Quaternion.Euler(0, root.eulerAngles.y + 180, 0));
+                    Physics.SyncTransforms();
+                    yield return new WaitForSecondsRealtime(2.2f);
+                    Check(g.Open && SidCamera.I.GarageView, "driven in, the door stays open and the camera looks in from the driveway (" + Where() + ")");
                     SidVehicle.Driving = before;
+                    SidPlayer.I.Teleport(At(gd.z + 12f), root.eulerAngles.y + 180, null);
+                    yield return new WaitForSecondsRealtime(2.6f);
+                    Check(!g.Open && g.shut.enabled, "the car parked inside and you gone, it shuts (" + Where() + ")");
+                    car.transform.SetPositionAndRotation(root.TransformPoint(new Vector3(cx, 0.4f, gd.z - 0.6f)), Quaternion.Euler(0, root.eulerAngles.y + 180, 0));
+                    Physics.SyncTransforms();
+                    g.Set(true); yield return new WaitForSecondsRealtime(2.6f);
+                    Check(g.Open, "a car left half in the doorway keeps it open (it never comes down on the car)");
                     car.transform.SetPositionAndRotation(was.Item1, was.Item2);
-                    yield return new WaitForSecondsRealtime(0.3f);
-                    g.Set(false); yield return new WaitForSecondsRealtime(1.4f);
+                    if (body) body.isKinematic = kinematic;
+                    Physics.SyncTransforms();
+                    yield return new WaitForSecondsRealtime(2.6f);
+                    Check(!g.Open, "and shuts once the car has gone (" + Where() + ")");
                 }
             }
             // ---- nothing bare beside the walls: the foundations lie under the main body and the garage only
             var support = SidHouseGrounding.Measure(lot.Site(type), type);
             var corner = new Vector3((type.garageDoor.x + type.garageDoor.y) / 2, -0.1f, -8.3f);      // behind the garage, beside the main body
             Check(support.foundations.Count >= 3 && !support.foundations.Any(b => b.Contains(corner)), "no foundation lies on the lawn behind the garage (" + support.foundations.Count + " foundation boxes)");
+            // the porch flicker (2026-11-11): no foundation top level with the lawn, and none bare beside the steps
+            float top = support.foundations.Max(b => b.max.y);
+            var besideSteps = new Vector3((type.stepsX.y + type.deckX.y) / 2, -0.1f, (type.stepsFront + 1.95f) / 2);
+            Check(top <= -0.015f && !support.foundations.Any(b => b.Contains(besideSteps)),
+                "foundations stop under the lawn (highest top " + top.ToString("F3") + " m) and none lies beside the porch steps");
+            var town = house ? house.transform.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith(SidHouseGrounding.SupportName, System.StringComparison.Ordinal)) : null;
+            var townTops = town ? town.Cast<Transform>().Where(t => t.name == "Foundation").Select(t => t.localPosition.y + t.localScale.y / 2).ToList() : new List<float>();
+            Check(townTops.Count > 0 && townTops.All(y => y <= -0.015f), "the town's House 2 too (" + townTops.Count + " foundations, highest top " + (townTops.Count > 0 ? townTops.Max().ToString("F3") : "-") + ")");
 
             Game.SaveNow(false); Game.QuitToMenu(); yield return new WaitForSecondsRealtime(1);
             Game.Continue(); yield return Until(() => Playing); yield return new WaitForSecondsRealtime(1);

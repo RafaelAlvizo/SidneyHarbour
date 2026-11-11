@@ -1,4 +1,4 @@
-SidneyRebuild.InstallNamedKits 2026-11-10 14:34
+SidneyRebuild.InstallNamedKits 2026-11-11 09:24
 cozy_house_13: front path to 6.52 m and driveway to 6.45 m in front of its wall
 cozy_house_13 already stands on the lot at (-261.02, 2.45, -145.76) (collision and navmesh footprint refreshed from the model)
 cozy_house_12 already stands on the lot at (-270.00, 2.45, -95.37) (collision and navmesh footprint refreshed from the model)

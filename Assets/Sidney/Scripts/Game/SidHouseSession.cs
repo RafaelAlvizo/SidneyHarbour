@@ -113,8 +113,6 @@ namespace SidneyHarbor.Game
                     at = SidHousing.SafeSpot(at, p.Forward, p.groundY);
                     outside.SetPositionAndRotation(at, p.Rotation);
                     v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
-                    // their garage's door is theirs to open: no "Open garage" in a guest's copy of the garage room
-                    if (plan != null && plan.garageUse) { var copyGarage = room.transform.Find(Path(p.room.transform, plan.garageUse.transform)); if (copyGarage) copyGarage.gameObject.SetActive(false); }
                     // the back door (House 2): out to the garden behind their house
                     if (houseType.hasBackDoor && plan != null && plan.backExit)
                     {
@@ -192,7 +190,7 @@ namespace SidneyHarbor.Game
             foreach (var c in front.root.GetComponentsInChildren<Collider>()) Object.Destroy(c);
             SidHouseGrounding.BuildSupports(model.transform, front.root.transform, support, housing.toy);
             if (t.HasDrive) SidHousing.GardenPath(front.root.transform, site, t, support.extraDepth, housing.toy);   // a garage needs its driveway
-            if (t.HasGarage) SidGarageDoor.Add(front.root.transform, model.transform, t.garageDoor, false);         // shut, theirs to open
+            if (t.HasGarage) SidGarageDoor.Add(front.root.transform, model.transform, t, false);         // shut, theirs to open
             foreach (var b in t.colliders) { var c = front.root.AddComponent<BoxCollider>(); c.center = b.center; c.size = b.size; }
             var obstacle = front.root.AddComponent<NavMeshObstacle>();
             var bounds = SidHouseGrounding.Obstacle(t, support);

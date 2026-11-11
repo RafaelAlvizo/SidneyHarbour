@@ -38,9 +38,7 @@ namespace SidneyHarbor.Game
             public SidHousePlot site;           // the ground it stands on: the plot, or the plot and its partner (a two-lot house)
             public SidInteractable backDoor;    // a back door you can use (House 2's French doors), and the spot it lets you out at
             public Transform backOutside;
-            public SidGarageDoor garage;        // a garage door that opens (House 2)
-            public SidInteractable garageHouseDoor;   // in the garage: the door into the house
-            public Transform garageInside;      // where "Open garage" in the garage room lets you out
+            public SidGarageDoor garage;        // a garage door that opens by itself as you come and go (House 2)
             public GameObject root; public Transform model, outside, furniture;
             public SidInteractable door, mailbox; public SidStore store; public SidHomeContext ctx;
             public bool rising, resident;
@@ -124,13 +122,12 @@ namespace SidneyHarbor.Game
             foreach (var p in plots)
             {
                 if (p.exitDoor) p.exitDoor.target = null;     // no way out to a house that isn't built
-                if (p.interiors != null) foreach (var i in p.interiors) { if (i != null && i.exitDoor) i.exitDoor.target = null; if (i != null && i.backExit) i.backExit.target = null; if (i != null && i.garageExit) i.garageExit.target = null; }
+                if (p.interiors != null) foreach (var i in p.interiors) { if (i != null && i.exitDoor) i.exitDoor.target = null; if (i != null && i.backExit) i.backExit.target = null; }
             }
         }
         void OnEnable()
         {
             SidGame.Handlers[SidKind.Plot] = OnPlot;
-            SidGame.Handlers[SidKind.Garage] = OnGarage;
             SidGame.OnBegin += OnBegin;
             SidSave.OnMigrate += Migrate;
             SidHouseSecurity.Changed += TownChanged;
@@ -138,7 +135,7 @@ namespace SidneyHarbor.Game
         }
         void OnDisable()
         {
-            if (I == this) { SidGame.Handlers.Remove(SidKind.Plot); SidGame.Handlers.Remove(SidKind.Garage); }
+            if (I == this) SidGame.Handlers.Remove(SidKind.Plot);
             SidGame.OnBegin -= OnBegin;
             SidSave.OnMigrate -= Migrate;
             SidHouseSecurity.Changed -= TownChanged;
@@ -556,22 +553,6 @@ namespace SidneyHarbor.Game
             SidHousingClaim.Open(this, plot);
         }
         public SidHousePlotView View(SidHousePlot plot) { foreach (var v in views) if (v && v.plot == plot) return v; return null; }
-        /// <summary>E at your garage door: up or down.</summary>
-        void OnGarage(SidInteractable it)
-        {
-            if (!it) return;
-            if (it.id == "house_garage_inside")
-            {
-                // in the garage room of your own house: the real garage door goes up and you step out into the garage
-                var h = Mine; var plan = h?.plot.InteriorFor(h.type.interior);
-                if (h == null || plan == null || plan.garageUse != it || !plan.garageExit || !plan.garageExit.target)
-                { SidHUD.I?.Toast("Only the owner can open this garage.", SidUI.Coral, 3); return; }
-                if (h.garage) h.garage.Set(true);
-                SidGame.I.Interact(plan.garageExit);
-                return;
-            }
-            var g = it.GetComponentInParent<SidGarageDoor>(); if (g) g.Toggle();
-        }
 
         SidSpawn? ActiveHomeSpawn()
         {
@@ -757,8 +738,9 @@ namespace SidneyHarbor.Game
             var ob = h.root.AddComponent<NavMeshObstacle>();
             var obstacle = SidHouseGrounding.Obstacle(type, support);
             ob.shape = NavMeshObstacleShape.Box; ob.center = obstacle.center; ob.size = obstacle.size; ob.carving = true; ob.carveOnlyStationary = true;
-            // a garage that opens (House 2): shut on a neighbour's house, yours opens with E (the car parks inside)
-            if (type.HasGarage) h.garage = SidGarageDoor.Add(h.root.transform, h.model, type.garageDoor, !resident);
+            // a garage (House 2), a room of its own off the driveway: shut on a neighbour's house; yours opens as you come
+            // up to it on foot or in the car, and shuts again once you have gone
+            if (type.HasGarage) h.garage = SidGarageDoor.Add(h.root.transform, h.model, type, !resident);
             Physics.SyncTransforms();
             Path(h, support.extraDepth);
             if (resident) { houses[plot.id] = h; return h; }
@@ -820,25 +802,6 @@ namespace SidneyHarbor.Game
                 plan.backExit.target = h.backOutside; plan.backExit.interior = false;
                 plan.backExit.verb = "Go out the back"; plan.backExit.label = ""; plan.backExit.key = "E";
             }
-            // the garage (House 2): from its room inside, "Open garage" lets you out into the real garage; there, the door on
-            // the house wall takes you back into that room
-            if (type.HasGarage && h.garage && plan != null && plan.garageExit && plan.garageArrive)
-            {
-                var root = h.root.transform; var gd = type.garageDoor;
-                h.garageInside = new GameObject("Inside your garage").transform; h.garageInside.SetParent(root, false);
-                h.garageInside.position = SafeSpot(root.TransformPoint(new Vector3((gd.x + gd.y) / 2, 0, gd.z - 1.4f)), plot.Forward, plot.groundY);
-                h.garageInside.rotation = Quaternion.Euler(0, plot.yaw, 0);
-                plan.garageExit.target = h.garageInside; plan.garageExit.interior = false;
-                if (type.hasGarageHouseDoor)
-                {
-                    var hd = new GameObject("Door into the house (garage)"); hd.transform.SetParent(root, false);
-                    hd.transform.localPosition = new Vector3(type.garageHouseDoor.x - 0.45f, 1.0f, type.garageHouseDoor.y);
-                    h.garageHouseDoor = hd.AddComponent<SidInteractable>();
-                    h.garageHouseDoor.kind = SidKind.Door; h.garageHouseDoor.id = "house_door_garage"; h.garageHouseDoor.verb = "Enter house"; h.garageHouseDoor.label = ""; h.garageHouseDoor.key = "E";
-                    h.garageHouseDoor.radius = 1.6f; h.garageHouseDoor.target = plan.garageArrive; h.garageHouseDoor.interior = true;
-                    h.garageHouseDoor.available = () => !h.rising;
-                }
-            }
             var st = h.root.AddComponent<SidStore>();
             st.id = "house"; st.label = "Your house"; st.kind = SidStore.Kind.Home; st.outside = h.outside; st.room = plot.room;
             h.store = st;
@@ -883,7 +846,7 @@ namespace SidneyHarbor.Game
             if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }
             if (h.root) { h.root.SetActive(false); Destroy(h.root); }
             if (h.plot.exitDoor) h.plot.exitDoor.target = null;
-            if (h.plot.interiors != null) foreach (var i in h.plot.interiors) { if (i != null && i.backExit) i.backExit.target = null; if (i != null && i.garageExit) i.garageExit.target = null; }
+            if (h.plot.interiors != null) foreach (var i in h.plot.interiors) { if (i != null && i.backExit) i.backExit.target = null; }
             houses.Remove(h.plot.id);
             SetBuildOnlyYard(h.plot, SidHouseSecurity.HasOtherHouse(h.plot.id));
         }

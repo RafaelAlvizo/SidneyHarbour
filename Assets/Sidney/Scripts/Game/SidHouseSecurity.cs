@@ -222,10 +222,10 @@ namespace SidneyHarbor.Game
             if (t.kind == SidKind.Door)
             {
                 var mine = SidHousing.I?.Mine;
-                bool ownDoor = mine != null && (mine.door == t || mine.backDoor == t || mine.garageHouseDoor == t);      // (House 2 has a back door and one from the garage)
+                bool ownDoor = mine != null && (mine.door == t || mine.backDoor == t);      // (House 2 has a back door)
                 if (ownDoor && Own == null) return false;
                 if (ctx != null && (t == SidHouseSession.Exit(ctx.sharedId) || t == SidHouseSession.BackExit(ctx.sharedId)
-                    || IsOwner(ctx) && (t == mine.plot.exitDoor || t == mine.plot.InteriorFor(mine.type.interior)?.backExit || t == mine.plot.InteriorFor(mine.type.interior)?.garageExit)))
+                    || IsOwner(ctx) && (t == mine.plot.exitDoor || t == mine.plot.InteriorFor(mine.type.interior)?.backExit)))
                 { currentAction = null; return false; }
                 string plot = t.id != null && t.id.StartsWith("online_house:") ? t.id.Substring("online_house:".Length)
                     : ownDoor ? SidHousing.I.Owned.plotId : null;

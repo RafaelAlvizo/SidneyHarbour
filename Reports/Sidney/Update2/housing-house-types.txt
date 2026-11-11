@@ -1,4 +1,4 @@
-SidneyHousing.InstallHouseTypes 2026-11-10 14:35
+SidneyHousing.InstallHouseTypes 2026-11-11 09:26
 type primrose (cozy_cottage_3, 350 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.00, 0.00, -8.00)..(4.00, 4.20, 0.00), whole (-4.65, 0.00, -8.90)..(4.65, 8.76, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
 type sagebrook (cozy_cottage_9, 450 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.15, 0.00, -8.90)..(5.15, 8.74, 2.92), deck -1.32/1.32/0.03/1.92/0.50, steps 3, front 2.89
 type rosehip (cozy_cottage_5, 520 coins) from mesh(door)+mesh(porch, 3 steps): door (-0.59, 0.08), body (-4.50, 0.00, -8.00)..(4.50, 4.20, 0.00), whole (-5.07, 0.00, -8.90)..(5.12, 9.34, 2.92), deck -2.00/0.64/0.03/1.92/0.50, steps 3, front 2.89
