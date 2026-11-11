@@ -176,6 +176,15 @@ namespace SidneyHarbor.Game
             var bounds = SidHouseGrounding.Obstacle(t, support);
             obstacle.shape = NavMeshObstacleShape.Box; obstacle.center = bounds.center; obstacle.size = bounds.size;
             obstacle.carving = true; obstacle.carveOnlyStationary = true;
+            // The sign reads the host-synchronized house record, so it follows renames and ownership changes.
+            string houseId = v.data.Id;
+            SidHouseNameplate.Attach(front.root.transform, t, () =>
+            {
+                var shared = SidHouseSecurity.Get(houseId);
+                if (shared != null) return shared.name;
+                foreach (var other in views.Values) if (other.data.house.plotId == plotId) return other.data.name;
+                return "";
+            });
             var dg = new GameObject("Visit house"); dg.transform.SetParent(front.root.transform, false);
             dg.transform.localPosition = new Vector3(t.doorLocal.x, t.deckTop + 1, t.doorLocal.y + .5f);
             var door = dg.AddComponent<SidInteractable>(); door.kind = SidKind.Door; door.id = "online_house:" + plotId;

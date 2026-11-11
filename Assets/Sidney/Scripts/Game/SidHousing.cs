@@ -691,6 +691,9 @@ namespace SidneyHarbor.Game
                 h.mailbox.id = "house_mailbox"; h.mailbox.label = "Your mailbox"; h.mailbox.verb = "Check"; h.mailbox.radius = 1.25f;
                 h.mailbox.available = () => !h.rising;
             }
+            // Owner nameplate: your own sign shows the name other players see in a session, your profile name otherwise.
+            SidHouseNameplate.Attach(h.root.transform, type, () =>
+                SidOnline.InSession && SidNetPlayer.Local ? SidNetPlayer.Local.PlayerName : SidSave.Settings.playerName);
             var dg = new GameObject("Front door"); dg.transform.SetParent(h.root.transform, false);
             dg.transform.localPosition = new Vector3(type.doorLocal.x, type.deckTop + 1.0f, type.doorLocal.y + 0.5f);
             var door = dg.AddComponent<SidInteractable>();
