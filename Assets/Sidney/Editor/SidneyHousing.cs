@@ -781,6 +781,8 @@ namespace SidneyHarbor.EditorTools
                 if (part.Length >= 4) { t.parts.Add(new Vector4(part[0], part[1], part[2], part[3])); t.partSolid.Add(part.Length < 5 || part[4] > 0.5f); }
             var garage = F(d.L("garageDoor"));
             if (garage != null && garage.Length >= 4) t.garageDoor = new Vector4(garage[0], garage[1], garage[2], garage[3]);
+            var houseDoor = F(d.L("garageHouseDoor"));
+            if (houseDoor != null && houseDoor.Length >= 2) { t.garageHouseDoor = new Vector2(houseDoor[0], houseDoor[1]); t.hasGarageHouseDoor = true; }
             var back = F(d.L("backDoor"));
             if (back != null && back.Length >= 2) { t.backDoor = new Vector2(back[0], back[1]); t.hasBackDoor = true; }
             if (!Plans.ContainsKey(t.interior)) throw new Exception("SidneyHousing: house type " + t.id + " asks for an unknown interior plan '" + t.interior + "' (known: " + string.Join(", ", Plans.Keys) + ")");
@@ -2152,6 +2154,8 @@ namespace SidneyHarbor.EditorTools
             public List<string> innerDoorVerbs = new List<string>();
             // a back door you can use (House 2's French doors): where it lets you in (facing yaw) and its E prompt out
             public Vector3? backArrive, backExit; public float backArriveYaw;
+            // a garage (House 2): its "Open garage" prompt by the garage door, and where you come in from the real garage
+            public Vector3? garageInside, garageArrive; public float garageArriveYaw;
         }
 
         /// <summary>The plan of this kind around these meshes (fresh from Build, or the shared meshes an installed frame
@@ -2237,7 +2241,21 @@ namespace SidneyHarbor.EditorTools
             if (Shots.All(s => !s.StartsWith(prefix + "_")))
                 foreach (var (name, cam, look) in plan.shots)
                     Shots.Add(prefix + "_" + name + " 11 " + V(frame.TransformPoint(cam)) + " " + V(frame.TransformPoint(look)) + " 70");
-            return new SidPlotInterior { kind = plan.kind, frame = frame, arrive = arrive, exitDoor = door, backArrive = backArrive, backExit = backExit };
+            SidInteractable garageUse = null, garageExit = null; Transform garageArrive = null;
+            if (plan.garageInside.HasValue && plan.garageArrive.HasValue)
+            {
+                var gu = new GameObject("Garage door inside"); gu.transform.SetParent(frame, false); gu.transform.localPosition = plan.garageInside.Value;
+                garageUse = gu.AddComponent<SidInteractable>();
+                garageUse.kind = SidKind.Garage; garageUse.id = "house_garage_inside"; garageUse.verb = "Open garage"; garageUse.label = ""; garageUse.key = "E"; garageUse.radius = 1.8f;
+                // the way out into the real garage: a door with no prompt of its own (switched off), used by that prompt
+                var gx = new GameObject("Out into the garage"); gx.transform.SetParent(gu.transform, false);
+                garageExit = gx.AddComponent<SidInteractable>(); garageExit.kind = SidKind.Door; garageExit.id = "house_exit_garage"; garageExit.verb = ""; garageExit.label = ""; garageExit.interior = false;
+                gx.SetActive(false);
+                garageArrive = new GameObject("Arrive from the garage").transform; garageArrive.SetParent(frame, false);
+                garageArrive.localPosition = plan.garageArrive.Value; garageArrive.localRotation = Quaternion.Euler(0, plan.garageArriveYaw, 0);
+            }
+            return new SidPlotInterior { kind = plan.kind, frame = frame, arrive = arrive, exitDoor = door, backArrive = backArrive, backExit = backExit,
+                garageUse = garageUse, garageExit = garageExit, garageArrive = garageArrive };
         }
 
         /// <summary>A plan shown room by room: the SidRoomView with every piece's renderer and every light by room, and

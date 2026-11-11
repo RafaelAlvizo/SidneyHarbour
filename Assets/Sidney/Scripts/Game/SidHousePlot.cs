@@ -137,6 +137,10 @@ namespace SidneyHarbor.Game
         // a plan with a back door (House 2's French doors): where it lets you in, and the way out through it
         public Transform backArrive;
         public SidInteractable backExit;
+        // a plan with a garage (House 2): "Open garage" in the garage room (it takes you out into the real garage, through
+        // the hidden garageExit), and where the door from the real garage into the house lets you in
+        public SidInteractable garageUse, garageExit;
+        public Transform garageArrive;
         /// <summary>The canonical name of an interior kind (empty = the shared cottage plan).</summary>
         public static string Kind(string kind) => string.IsNullOrEmpty(kind) ? Cottage : kind;
     }
@@ -172,6 +176,8 @@ namespace SidneyHarbor.Game
         public bool HasGarage => garageDoor.y > garageDoor.x;
         public Vector2 backDoor;                     // types[].backDoor: x, z of a back door you can use (House 2's French doors)
         public bool hasBackDoor;
+        public Vector2 garageHouseDoor;              // types[].garageHouseDoor: x, z of the door from the garage into the house
+        public bool hasGarageHouseDoor;
         public Vector3 drive;                        // a garage door (x from, x to, z of its face) a driveway runs from (types[].drive); x0 == x1: none
         public bool HasDrive => drive.y > drive.x;
 

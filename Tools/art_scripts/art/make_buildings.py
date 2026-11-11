@@ -1603,6 +1603,7 @@ H2_BASE, H2_WALL = 0.5, 2.9        # floor level (porch deck top) and storey hei
 H2_GARAGE_DOOR = (-4.6, 2.7)       # centre x and width of the garage door
 H2_FRENCH = 0.1                    # the back French doors (centre x)
 H2_GARAGE_DOOR_H = 2.3             # garage door height
+H2_GARAGE_HOUSE_DOOR = -2.4        # y of the door from the garage into the house (the gallery's garage door inside)
 H2_GARAGE_DOOR_NAME = 'Garage door'   # its own object in the FBX (SidGarageDoor swings it open)
 
 
@@ -1671,6 +1672,15 @@ def house_two(name, seed, lite=0):
     kb.fbox((H2_GX1 - 0.01, gcy, gz / 2), (0.02, gd - 2 * wt, gz - 0.1), 'M_Siding', inner)
     kb.fbox((gcx, gcy, gz - 0.06), (gw - 0.1, gd - 0.1, 0.06), 'M_Trim', trim)
     kb.fbox((gcx, gcy - 1.0, gz - 0.1), (0.6, 1.4, 0.03), 'M_LampGlow', hexc(GLOW))
+    # the door from the garage into the house (on the main body's wall; the gallery's door to the garage inside)
+    hx, hy = H2_MX0 - 0.03, H2_GARAGE_HOUSE_DOOR
+    kb.rbox((hx, hy, 0.06 + 1.03), (0.05, 0.9, 2.05), 'M_Wood', doorc, r=0.02, segs=1)
+    for f in (0.55, 1.45):
+        kb.rbox((hx - 0.03, hy, 0.06 + f), (0.02, 0.64, 0.62), 'M_Wood', shade(doorc, 0.08), r=0.01, segs=1)
+    kb.rbox((hx - 0.03, hy, 0.06 + 2.12), (0.06, 1.1, 0.12), 'M_Trim', trim, r=0.02, segs=1)
+    for s in (-1, 1):
+        kb.rbox((hx - 0.03, hy + s * 0.51, 0.06 + 1.06), (0.06, 0.12, 2.12), 'M_Trim', trim, r=0.02, segs=1)
+    kb.sphere((hx - 0.07, hy + 0.33, 0.06 + 1.0), 0.04, 'M_Metal', hexc('#E2B95A'), subdiv=1)
     for sx in (H2_GX0, H2_GX1 - 0.12):
         kb.rbox((sx + 0.06, H2_GY0 + 0.02, gz / 2), (0.3, 0.26, gz), 'M_Trim', trim, r=0.03, segs=1)       # pilasters
     kb.rbox((gcx, H2_GY0 + 0.06, gz - 0.2), (gw + 0.2, 0.2, 0.4), 'M_Trim', trim, r=0.03, segs=1)             # the beam over the door

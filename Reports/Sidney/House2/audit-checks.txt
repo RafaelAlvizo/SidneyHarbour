@@ -35,24 +35,24 @@ PASS the front door opens
 PASS inside House 2's rooms; decorating applies to them
 PASS House 2 is shown room by room, starting in the gallery by the front door (Gallery)
 PASS only the gallery is drawn and lit (47 of 174 meshes)
-PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS nothing in the other rooms can be used from here (13 prompts there)
 PASS the garage door from the gallery is shut (Wall in the doorway)
 PASS from the gallery the bedroom upstairs can't be decorated
 PASS from the gallery: 'Enter · Living room'
 PASS its E prompt shows (Enter · Living room)
 PASS E takes you into the living room (Living room)
 PASS only the living room is drawn and lit (31 of 174 meshes)
-PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS nothing in the other rooms can be used from here (18 prompts there)
 PASS from the living room: 'Enter · Kitchen'
 PASS its E prompt shows (Enter · Kitchen)
 PASS E takes you into the kitchen (Kitchen)
 PASS only the kitchen is drawn and lit (29 of 174 meshes)
-PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS nothing in the other rooms can be used from here (18 prompts there)
 PASS from the kitchen: 'Enter · Gallery'
 PASS its E prompt shows (Enter · Gallery)
 PASS E takes you into the gallery (Gallery)
 PASS only the gallery is drawn and lit (47 of 174 meshes)
-PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS nothing in the other rooms can be used from here (13 prompts there)
 PASS from the gallery: 'Enter · Garage'
 PASS its E prompt shows (Enter · Garage)
 PASS E takes you into the garage (Garage)
@@ -62,39 +62,39 @@ PASS from the garage: 'Enter · Gallery'
 PASS its E prompt shows (Enter · Gallery)
 PASS E takes you into the gallery (Gallery)
 PASS only the gallery is drawn and lit (47 of 174 meshes)
-PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS nothing in the other rooms can be used from here (13 prompts there)
 PASS from the gallery: 'Go upstairs'
 PASS its E prompt shows (Go upstairs)
 PASS E takes you into the upstairs hall (Upstairs hall)
 PASS only the upstairs hall is drawn and lit (28 of 174 meshes)
-PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS nothing in the other rooms can be used from here (18 prompts there)
 PASS from the upstairs hall: 'Enter · Bedroom'
 PASS its E prompt shows (Enter · Bedroom)
 PASS E takes you into the bedroom (Bedroom)
 PASS only the bedroom is drawn and lit (29 of 174 meshes)
-PASS nothing in the other rooms can be used from here (15 prompts there)
+PASS nothing in the other rooms can be used from here (16 prompts there)
 PASS the bed shows in the bedroom
 PASS from the bedroom: 'Enter · Stitching room'
 PASS its E prompt shows (Enter · Stitching room)
 PASS E takes you into the stitching room (Stitching room)
 PASS only the stitching room is drawn and lit (28 of 174 meshes)
-PASS nothing in the other rooms can be used from here (18 prompts there)
+PASS nothing in the other rooms can be used from here (19 prompts there)
 PASS and not from the stitching room
 PASS from the stitching room: 'Enter · Bedroom'
 PASS its E prompt shows (Enter · Bedroom)
 PASS E takes you into the bedroom (Bedroom)
 PASS only the bedroom is drawn and lit (29 of 174 meshes)
-PASS nothing in the other rooms can be used from here (15 prompts there)
+PASS nothing in the other rooms can be used from here (16 prompts there)
 PASS from the bedroom: 'Enter · Upstairs hall'
 PASS its E prompt shows (Enter · Upstairs hall)
 PASS E takes you into the upstairs hall (Upstairs hall)
 PASS only the upstairs hall is drawn and lit (28 of 174 meshes)
-PASS nothing in the other rooms can be used from here (17 prompts there)
+PASS nothing in the other rooms can be used from here (18 prompts there)
 PASS from the upstairs hall: 'Go downstairs'
 PASS its E prompt shows (Go downstairs)
 PASS E takes you into the gallery (Gallery)
 PASS only the gallery is drawn and lit (47 of 174 meshes)
-PASS nothing in the other rooms can be used from here (12 prompts there)
+PASS nothing in the other rooms can be used from here (13 prompts there)
 PASS and back out through the front door
 PASS out on the front path
 PASS the back door has its E prompt outside (Enter house)
@@ -108,6 +108,16 @@ PASS at the garage door its prompt shows (Open garage)
 PASS E swings it up into the garage (bottom edge (-4.6, 2.3, -2.6), prompt 'Close garage')
 PASS open, a car-sized box goes 6 m into the garage without touching anything
 PASS E again lets it down and it is shut
+PASS inside the garage, the door has its E prompt (Open garage)
+PASS and opens from inside
+PASS and shuts from inside
+PASS in the garage there is a door into the house (Enter house)
+PASS standing at it, its prompt shows (Enter house)
+PASS E takes you into the house, in the garage room by the gallery door (Garage)
+PASS in the garage room, the garage door has an E prompt (Open garage)
+PASS standing at it, its prompt shows (Open garage)
+PASS E opens the garage and you are out in the garage ((-4.6, 0.0, -1.8) from the house)
+PASS driving up the driveway opens the garage by itself
 PASS no foundation lies on the lawn behind the garage (3 foundation boxes)
 PASS after reloading, House 2 and its furniture are still there
 PASS a save with a house on R_-27000_-14639 now lives on R_-26102_-14576 (R_-26102_-14576)

@@ -113,6 +113,8 @@ namespace SidneyHarbor.Game
                     at = SidHousing.SafeSpot(at, p.Forward, p.groundY);
                     outside.SetPositionAndRotation(at, p.Rotation);
                     v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
+                    // their garage's door is theirs to open: no "Open garage" in a guest's copy of the garage room
+                    if (plan != null && plan.garageUse) { var copyGarage = room.transform.Find(Path(p.room.transform, plan.garageUse.transform)); if (copyGarage) copyGarage.gameObject.SetActive(false); }
                     // the back door (House 2): out to the garden behind their house
                     if (houseType.hasBackDoor && plan != null && plan.backExit)
                     {

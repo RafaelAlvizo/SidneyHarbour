@@ -570,6 +570,8 @@ namespace SidneyHarbor.EditorTools
                 foreach (var l in Lights) p.lights.Add((new Vector3(l.x, H - 0.6f, l.z), 6f));
                 // the French doors to the garden behind (rear.png): in a step inside them, facing into the gallery; out by them
                 p.backArrive = new Vector3(-0.1f, 0.05f, G1 - 1.3f); p.backArriveYaw = 180f; p.backExit = new Vector3(-0.1f, 1.0f, G1 - 0.45f);
+                // the garage: "Open garage" by its door (out into the real garage); in from the real garage by the gallery door
+                p.garageInside = new Vector3(4.6f, 1.0f, GZ0 + 0.8f); p.garageArrive = new Vector3(GX0 + 0.75f, 0.05f, -7.75f); p.garageArriveYaw = 90f;
                 foreach (var (at, to, yaw, from, into, verb) in InnerDoors()) { p.innerDoors.Add((at, to, yaw, from, into)); p.innerDoorVerbs.Add(verb); }
                 // walls, partitions (their doors are shut), floors and ceilings of the three blocks
                 foreach (var b in Blocks)

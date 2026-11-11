@@ -153,3 +153,23 @@ Requests: the stairwell looked like a black hole; a patch of floor beside the ga
 **Cost:** the saved scene is now 116 MB (it was 90.7 MB), because each of the 63 lots that offer House 2 carries its rooms.
 
 **Not synced online:** whether a garage door is open or shut is local to the owner; other players always see it shut.
+
+## 8. Revision 2 (2026-11-10, garage from the inside)
+
+Requests: the garage couldn't be opened from inside; after parking and closing the garage there was no door from the garage into the house; the garage couldn't be opened while driving.
+
+| Change | Where |
+|---|---|
+| **Garage door from inside.** The door has its "Open garage" / "Close garage" prompt on the inside too. | `SidGarageDoor.cs` (`useInside`) |
+| **Door from the garage into the house.** A door on the house wall inside the garage ("Enter house") takes you into the house's garage room. In that room, "Open garage" raises the real garage door and puts you out in the garage by the car. | `make_buildings.py` (door on the main wall), `sidney_plots.json` `garageHouseDoor`, `SidHousing.Spawn` / `OnGarage`, `SidPlotInterior.garageUse/garageExit/garageArrive`, `SidneyHousing.BuildFrame`, `SidHouseSecurity` |
+| **Car remote.** Driving your car up the driveway opens your garage by itself ("Garage open"). | `SidGarageDoor.CarAtDoor` |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| House 2 audit | **134/134 PASS**. New: inside prompt opens and shuts the door; "Enter house" from the garage lands in the garage room; "Open garage" from that room lands you in the garage with the door up; driving up opens it |
+| House 1 audit | PASS |
+| Online `homes` and `homes2` | all PASS |
+
+Still local only: other players always see the garage door shut.
