@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
             foreach (var p in plots) if (p.it) Object.Destroy(p.it.gameObject);
             plots.Clear();
             var w = SidWorld.I; var s = SidSave.State;
-            var beds = w.Pois("garden_bed").OrderBy(p => p.S("id")).ToList();
+            var beds = w.Pois("garden_bed").Where(p => !SidYardClear.IsResidential(p.V3("pos"))).OrderBy(p => p.S("id")).ToList();   // (the residential areas start empty: no beds there)
             if (beds.Count == 0) return;
             for (int i = 0; i < beds.Count * 2; i++)
             {

@@ -217,7 +217,7 @@ namespace SidneyHarbor.Game
             var restaurant = SidStore.Get(SidRestaurant.StoreId);
             if (restaurant) list.Add(new Spot { label = SidRestaurant.VenueName + " · dinner and dancing", glyph = "note", pos = restaurant.DoorPosition });
             var garden = w.Poi("home_spot", "garden");
-            if (garden != null && w.Pois("garden_bed").Any()) list.Add(new Spot { label = "Garden beds", glyph = "sprout", pos = garden.V3("pos") });
+            if (garden != null && w.Pois("garden_bed").Any(p => !SidYardClear.IsResidential(p.V3("pos")))) list.Add(new Spot { label = "Garden beds", glyph = "sprout", pos = garden.V3("pos") });
             return list;
         }
         /// <summary>A shop activity, open while its shopkeeper is at work (the same test the dialogue makes).</summary>
