@@ -302,6 +302,26 @@ function Get-EditorLockState {
     }
 }
 
+function Show-ProjectUnityProcesses {
+    $procs = @(Get-CimInstance Win32_Process -Filter "Name='Unity.exe'" -ErrorAction SilentlyContinue)
+    foreach ($p in $procs) {
+        $cmd = [string]$p.CommandLine
+        $kind = if ($cmd -match '-batchmode') { 'hidden batch run' } else { 'editor window' }
+        $what = ''
+        if ($cmd -match '-executeMethod\s+(\S+)') { $what = " $($Matches[1])" }
+        $logArg = ''
+        if ($cmd -match '-logFile\s+"([^"]+)"') { $logArg = "  log: $($Matches[1])" }
+        Write-Host "    Unity PID $($p.ProcessId) ($kind$what) started $($p.CreationDate)$logArg" -ForegroundColor Yellow
+    }
+}
+
+function Get-RunningLocalGame {
+    $dir = Join-Path $ProjectRoot 'Builds\Windows'
+    @(Get-Process -Name 'SidneyHarbor' -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and $_.Path.StartsWith($dir, [System.StringComparison]::OrdinalIgnoreCase)
+    })
+}
+
 function Show-UnityOpenHelp($Lock) {
     Write-Trouble @(
         'Unity has this project open (Unity.exe is running and Temp\UnityLockfile exists).',
@@ -620,6 +640,23 @@ function Invoke-TrackedPlayerBuild {
         return 1
     }
 
+    # Re-check right before launching: another build (a script, an agent, a teammate's
+    # tool) can open the project between the menu's first check and this point.
+    $lock = Get-EditorLockState
+    if ($lock.Blocking) {
+        Show-UnityOpenHelp $lock
+        Show-ProjectUnityProcesses
+        return 1
+    }
+    $games = @(Get-RunningLocalGame)
+    if ($games.Count -gt 0) {
+        Write-Trouble @(
+            'SidneyHarbor.exe from this folder is still running, so Unity cannot replace it.',
+            "Close the game window(s) and run this step again. PIDs: $(($games | ForEach-Object { $_.Id }) -join ', ')"
+        )
+        return 1
+    }
+
     Write-Host ''
     if (-not (Clear-PlayerDataCache)) { return 1 }
     Write-Host '  Unity runs hidden. A full player build often takes several minutes.'
@@ -646,8 +683,19 @@ function Invoke-TrackedPlayerBuild {
     if (-not $built -or -not $exeReady) {
         Write-Host ''
         Write-Host "  Build failed (Unity exit $code)." -ForegroundColor Red
-        if ($reportText) { Write-Host $reportText }
+        if ($reportText -and $reportFresh) {
+            Write-Host $reportText
+        } elseif ($reportText) {
+            Write-Host '  (Reports\Sidney\player-build.txt is from an earlier build, so it is not shown.)'
+        }
         Show-LogTail $log
+        $lockNow = Get-EditorLockState
+        if ($lockNow.Blocking) {
+            Write-Host ''
+            Write-Host '  Another Unity has this project open, so this build quit right away.' -ForegroundColor Yellow
+            Show-ProjectUnityProcesses
+            Write-Host '  Wait for it to finish (or close it), then run this step again.' -ForegroundColor Yellow
+        }
         Write-Trouble @(
             'The local game was not replaced with a build from anywhere else.',
             'If an older SidneyHarbor.exe is still in Builds\Windows, Play opens that one.',

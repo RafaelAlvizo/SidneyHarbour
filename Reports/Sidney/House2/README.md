@@ -173,3 +173,25 @@ Requests: the garage couldn't be opened from inside; after parking and closing t
 | Online `homes` and `homes2` | all PASS |
 
 Still local only: other players always see the garage door shut.
+
+## 9. Revision 3 (2026-11-11, porch flicker; the garage a room of its own)
+
+Requests: (1) a pale "floor" beside the porch steps appeared and disappeared with the camera angle; (2) the garage should be a room of its own: no door between it and the house, seen from the front, its door opening as you come and shutting as you go.
+
+| Change | Where |
+|---|---|
+| **Porch flicker.** The patch was the stone foundation under the porch: one box over the deck and the narrower steps, its top level with the lawn, so beside the steps the two surfaces drew in the same plane and flickered. Foundations now stop 2 cm under the lawn (`SidHouseGrounding.Sunk`), and the porch gets one per deck and step box. Every house type shares this code, so all 146 town houses' foundations were made again (`RefreshResidentialElevation`, now part of `InstallHouse2`; the shape hash carries `sunk2`). | `SidHouseGrounding.Measure`, `SidneyHousing.AlignResidentialBuilding`, `SidneyHousingHouseTwo.InstallHouse2` |
+| **No garage room inside.** House 2's rooms are living room, kitchen, gallery, bedroom, stitching room, upstairs hall; the gallery's wall to the garage is whole. Gone: the garage room, its "Open garage" prompt, the door from the real garage into the house (also from the model), `garageHouseDoor` in the data. | `SidneyHousingHouseTwo.cs` (`HouseTwo`), `make_buildings.py` (`house_two`), `sidney_plots.json`, `SidHousing`, `SidHousePlot`, `SidHouseSession`, `SidHouseSecurity`, `SidneyHousing.BuildFrame` |
+| **Automatic garage door.** No E prompt. It opens when you walk up to it (2.6 m) or drive up the driveway, stays open while you are in the garage, and shuts 0.6 s after you have gone (walked away, driven off, or gone indoors). It never comes down on a car standing in the doorway. | `SidGarageDoor` |
+| **Seen from the front.** In the garage (on foot or in the car) the camera stands out on the driveway a little above the door's top and looks in, drifting sideways with you; it eases back to the usual orbit when you come out. First person is unchanged. | `SidGarageDoor.Frame`, `SidCamera` (`GarageView`) |
+
+**Verification:**
+
+| Check | Result |
+|---|---|
+| House 2 audit | **130/130 PASS**. New: plan without a garage room; no way into the garage from the house; door shut while away, opens walking up, stays open inside, shuts walking away and when you go indoors; the camera looks in from the driveway; the car opens it, parked inside it shuts, half in the doorway it stays open; foundation tops under the lawn and none beside the steps (your house and the town's) |
+| Install | `SIDNEY_ELEVATION_APPLY houses=146 changed=146 repeated=0` |
+| House 1 audit | PASS |
+| Online `homes` and `homes2` | host PASS, visitor PASS |
+
+Still local only: other players always see the garage door shut.
