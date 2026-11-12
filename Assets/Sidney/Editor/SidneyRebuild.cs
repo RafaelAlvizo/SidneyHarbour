@@ -40,6 +40,7 @@ namespace SidneyHarbor.EditorTools
             public Vector2? joins;       // "joins": [x, z]: a two-lot design (House 2) also takes the lot whose old building box is centred there
             public Lot join;             // ... that lot, resolved
             public bool joined;          // this lot is taken by its neighbour's two-lot design: cut out, nothing of its own is built
+            public float eave;           // "eaveCut": the old building's eaves reach this much further out at the sides and back (InEave)
             public Rect box;             // world x/z bounds of the cut area (quick reject)
             public void Bound()
             {
@@ -84,6 +85,18 @@ namespace SidneyHarbor.EditorTools
         }
 
         static Vector3 Fwd(float yaw) => Quaternion.Euler(0, yaw, 0) * Vector3.forward;
+
+        /// <summary>Old eaves that stick out past a lot's cut area (its box and 0.6 m round it) are cut with the lot when its
+        /// layout entry gives "eaveCut" (metres further out at the sides and back): only what lies wholly in the air there
+        /// (every corner at least AirY up, so no ground, path or fence), never the front.  Approved for Bevan Avenue 288's
+        /// old rear fascia, which House 3 no longer hides (2026-11-12).</summary>
+        const float AirY = 1.35f;
+        static bool InEave(Lot l, Vector3 p)
+        {
+            if (l.eave <= 0 || p.y < AirY) return false;
+            var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
+            return Mathf.Abs(q.x) < l.s.x / 2 + 0.6f + l.eave && q.z > -l.s.z / 2 - 0.6f - l.eave && q.z < l.s.z / 2 + l.frontPad;
+        }
 
         /// <summary>Under one of the kit-building parents?</summary>
         public static bool InKit(Transform t)
@@ -151,7 +164,8 @@ namespace SidneyHarbor.EditorTools
                     else if (Mathf.Abs(ctr.x + 37) < 2 && s.x > 25) { want = "apartment"; front = 2.4f; }
                     else if (Mathf.Abs(ctr.x + 1) < 2 && Mathf.Abs(ctr.z - 100) < 2) { want = "apartment"; front = 2.4f; }
                 }
-                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, kit = c.Has("kit") ? c.S("kit") : null, joins = Joins(c) });
+                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, kit = c.Has("kit") ? c.S("kit") : null, joins = Joins(c),
+                    eave = c.Has("eaveCut") ? c.F("eaveCut") : 0 });
                 else if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
             }
             lots.AddRange(VenueLots(layout));
@@ -215,6 +229,8 @@ namespace SidneyHarbor.EditorTools
                     for (int t = 0; t < tri.Length; t += 3)
                     {
                         var a = l2w.MultiplyPoint3x4(verts[tri[t]]); var b = l2w.MultiplyPoint3x4(verts[tri[t + 1]]); var c = l2w.MultiplyPoint3x4(verts[tri[t + 2]]);
+                        // an old eave in the air just past a lot whose data says its eaves reach further ("eaveCut")
+                        if (lots.Any(l => InEave(l, a) && InEave(l, b) && InEave(l, c)) && !Protected(a) && !Protected(b) && !Protected(c)) { cutTris++; continue; }
                         touching.Clear();
                         foreach (var l in lots) if (Clipper.Touches(l, a, b, c)) touching.Add(l);
                         if (touching.Count == 0) { keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]); keptTris++; continue; }
@@ -376,6 +392,52 @@ namespace SidneyHarbor.EditorTools
             return front + right * ((u0 + u1) / 2);
         }
 
+        /// <summary>The saved-scene side of "eaveCut" (InEave): on a named house's lot, the old eaves in the air past its cut
+        /// area leave the merged Buildings_ meshes (already generated assets: Generated/Cut), and their colliders follow.
+        /// Every other old building box near it is protected, as the full build protects the buildings that stay.
+        /// Idempotent: a second run finds nothing left to cut.</summary>
+        static int CutEaves(Transform town, List<Dictionary<string, object>> colliders)
+        {
+            var lots = colliders.Where(c => c.Has("kit") && c.Has("eaveCut") && c.F("eaveCut") > 0)
+                .Select(c => new Lot { c = c.V3("c"), s = c.V3("s"), yaw = c.F("yaw"), frontPad = 3.4f, eave = c.F("eaveCut") }).ToList();
+            if (lots.Count == 0) return 0;
+            var stays = colliders.Where(c => c.S("kind", "solid") == "solid" && c.Has("c") && c.V3("s").y >= 2.5f && !lots.Any(l => (l.c - c.V3("c")).sqrMagnitude < 0.01f))
+                .Select(c => new Box { c = c.V3("c"), s = c.V3("s"), yaw = c.F("yaw") }).Where(b => lots.Any(l => (b.c - l.c).sqrMagnitude < 60 * 60)).ToList();
+            bool Protected(Vector3 p) => stays.Any(k => p.y < k.Top + 0.3f && k.Contains2D(p, 0.3f));
+            int total = 0;
+            foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true).Where(m => m.name.StartsWith("Buildings_", StringComparison.Ordinal)))
+            {
+                var mesh = mf.sharedMesh; if (!mesh || !mesh.isReadable) continue;
+                var verts = mesh.vertices; var l2w = mf.transform.localToWorldMatrix;
+                var subs = new List<int[]>(); int removed = 0;
+                for (int sm = 0; sm < mesh.subMeshCount; sm++)
+                {
+                    var tri = mesh.GetTriangles(sm); var keep = new List<int>(tri.Length);
+                    for (int t = 0; t + 2 < tri.Length; t += 3)
+                    {
+                        var a = l2w.MultiplyPoint3x4(verts[tri[t]]); var b = l2w.MultiplyPoint3x4(verts[tri[t + 1]]); var c = l2w.MultiplyPoint3x4(verts[tri[t + 2]]);
+                        if (lots.Any(l => InEave(l, a) && InEave(l, b) && InEave(l, c)) && !Protected(a) && !Protected(b) && !Protected(c)) { removed++; continue; }
+                        keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
+                    }
+                    subs.Add(keep.ToArray());
+                }
+                if (removed == 0) continue;
+                string path = AssetDatabase.GetAssetPath(mesh);
+                if (!path.StartsWith("Assets/Sidney/Town/Generated/", StringComparison.Ordinal)) { Log.Add("REVIEW " + mf.name + ": its mesh is not a generated asset (" + path + "); old eaves not cut"); continue; }
+                for (int sm = 0; sm < subs.Count; sm++) mesh.SetTriangles(subs[sm], sm);
+                mesh.RecalculateBounds(); EditorUtility.SetDirty(mesh);
+                foreach (var mc in mf.GetComponents<MeshCollider>()) if (mc.sharedMesh == mesh) { mc.sharedMesh = null; mc.sharedMesh = mesh; }
+                Log.Add("old eaves: " + removed + " triangles in the air past a named house's lot cut from " + mf.name + " (" + path + ")");
+                total += removed;
+            }
+            return total;
+        }
+
+        /// <summary>A named design whose frontage was planned again: a two-lot design ("joins", House 2) or one with its own
+        /// driveway (meta "drive", House 3 on its own lot).  The props the layout no longer lists where it, its front path or
+        /// its driveway stand leave the saved scene with it (InstallNamedKits).</summary>
+        static bool Replanned(Lot lot, Meta meta) => lot.join != null || meta.drive != null && meta.drive.Length >= 3;
+
         const string ApproachDir = "Assets/Sidney/Town/Generated/Approach";
         /// <summary>A named house's own way to the street (House 2): stepping stones from its porch steps and, when it has a
         /// garage (meta "drive"), a paved driveway from the garage door, each running forward to the pavement (SidneySurface),
@@ -511,7 +573,7 @@ namespace SidneyHarbor.EditorTools
                         mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
                     var obstacle = was.GetComponent<UnityEngine.AI.NavMeshObstacle>();
                     if (obstacle) { var e = LocalExtent(was); obstacle.center = new Vector3(e.center.x, 1, e.center.z); obstacle.size = new Vector3(e.size.x, 2, e.size.z); }
-                    Approach(was, meta); if (lot.join != null) areas.Add((was, meta));      // (a two-lot design: its frontage was replanned)
+                    Approach(was, meta); if (Replanned(lot, meta)) areas.Add((was, meta));
                     already++; swappedHouses.Add(was.gameObject); Log.Add(kit + " already stands on the lot at " + front.ToString("F2") + " (collision and navmesh footprint refreshed from the model)"); continue;
                 }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + kit + ".fbx");
@@ -535,7 +597,7 @@ namespace SidneyHarbor.EditorTools
                 var ob = go.AddComponent<UnityEngine.AI.NavMeshObstacle>();
                 ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box; ob.center = new Vector3(ext.center.x, 1, ext.center.z); ob.size = new Vector3(ext.size.x, 2, ext.size.z);
                 ob.carving = true; ob.carveOnlyStationary = true;
-                Approach(go.transform, meta); if (lot.join != null) areas.Add((go.transform, meta));
+                Approach(go.transform, meta); if (Replanned(lot, meta)) areas.Add((go.transform, meta));
                 if (housing)
                 {
                     foreach (var p in housing.plots) if (p.existingHouse == was.gameObject) { p.existingHouse = go; Log.Add("plot " + p.id + " (" + p.label + ") now holds " + kit); }
@@ -546,6 +608,9 @@ namespace SidneyHarbor.EditorTools
                 UnityEngine.Object.DestroyImmediate(was.gameObject);
                 swappedHouses.Add(go); swapped++;
             }
+            // old eaves in the air just past a named house's lot whose data says they reach further ("eaveCut"; the full build cuts
+            // them with the lot): they come out of the chunk meshes as they are now
+            CutEaves(town.transform, colliders);
             // the yard pieces and mailbox of those lots that the layout data no longer lists
             int removed = 0;
             var props = layout.L("props").Cast<Dictionary<string, object>>().Select(p => (id: p.S("id"), pos: p.V3("pos"))).ToList();
@@ -567,9 +632,9 @@ namespace SidneyHarbor.EditorTools
                 }
                 EditorUtility.SetDirty(housing);
             }
-            // the town props the layout no longer lists where a named house now stands, or on its front path or driveway (the
-            // Town Planner's hedge and street tree on the frontage, which belong to no plot); anything on the pavement or the
-            // road (lamps, parked cars) is left alone
+            // the town props the layout no longer lists where a named house now stands, on its front path or driveway, or in its
+            // front garden (the Town Planner's hedge and street tree on the frontage, which belong to no plot); anything on the
+            // pavement or the road (lamps, parked cars) is left alone
             var kinds = new HashSet<string>(props.Select(p => p.id).Concat(new[] { "hedge", "street_tree", "garden_tree", "shrub", "flowerbed_long", "mailbox_post" }));
             var propRoot = town.transform.Find("Props");
             bool OnLots(Vector3 p) => areas.Any(a =>
@@ -579,7 +644,10 @@ namespace SidneyHarbor.EditorTools
                 bool walls = Mathf.Abs(l.x) < a.meta.w / 2 + 0.3f && l.z > -a.meta.d - 0.3f && l.z < a.meta.porch;
                 bool path = Mathf.Abs(l.x - a.meta.door.x) < 0.9f && l.z > 0 && l.z < 10f;
                 bool drive = a.meta.drive != null && l.x > a.meta.drive[0] - 0.4f && l.x < a.meta.drive[1] + 0.4f && l.z > a.meta.drive[2] && l.z < 10f;
-                return walls || path || drive;
+                // the front garden across the house's width up to the pavement (the Town Planner's street tree on
+                // Bevan Avenue 288's frontage); the pavement itself is left alone below
+                bool frontage = Mathf.Abs(l.x) < a.meta.w / 2 + 0.3f && l.z > 0 && l.z < 10f;
+                return walls || path || drive || frontage;
             });
             if (propRoot)
                 foreach (var t in propRoot.Cast<Transform>().ToList())

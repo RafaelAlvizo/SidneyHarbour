@@ -14,10 +14,11 @@ namespace SidneyHarbor.Game
     /// leaving the house is back at home.  The host sees a neighbour's house return to the guest's lot.</summary>
     public partial class SidOnlineTest
     {
-        /// <summary>-sidneyOnlineTwoLot (Scenario homes2): the host builds House 2, a two-lot house, and the visitor (a copy of
-        /// the host's save) brings it along: each takes a lot and the lot next door, which no one else can then have.</summary>
+        /// <summary>-sidneyOnlineTwoLot (Scenarios homes2, homes3): the host builds a two-lot house (House 2, or the type
+        /// -sidneyOnlineTwoLotType names: House 3), and the visitor (a copy of the host's save) brings it along: each takes a
+        /// lot and the lot next door, which no one else can then have.</summary>
         static bool TwoLot => System.Environment.GetCommandLineArgs().Contains("-sidneyOnlineTwoLot");      // (a flag with no value)
-        const string TwoLotType = "house2";
+        static string TwoLotType => SidSave.Arg("-sidneyOnlineTwoLotType") ?? "house2";
         /// <summary>The nearest free lot where a two-lot house fits with its neighbour lot free as well.</summary>
         static SidHousePlot NearestFreePair(SidHousing hs)
         {
@@ -81,8 +82,8 @@ namespace SidneyHarbor.Game
             int open = hs.PlotIds.Count(hs.IsFree);
             Check(open > 0 && open == hs.OnlinePlotCount, "every player lot stands open while we choose (" + open + " of " + hs.OnlinePlotCount + ")");
             var lot = TwoLot ? NearestFreePair(hs) : NearestFreeLot(hs);
-            if (TwoLot) SidSave.State.coins += 1000;          // (House 2 costs more than a new life's welcome deed covers)
-            Check(lot != null && hs.TestClaim(lot.id, TwoLot ? TwoLotType : ""), "asked the host for " + lot?.id + (TwoLot ? " and " + lot?.partner + " (House 2)" : ""));
+            if (TwoLot) SidSave.State.coins += 1500;          // (Houses 2 and 3 cost more than a new life's welcome deed covers)
+            Check(lot != null && hs.TestClaim(lot.id, TwoLot ? TwoLotType : ""), "asked the host for " + lot?.id + (TwoLot ? " and " + lot?.partner + " (" + TwoLotType + ")" : ""));
             yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
@@ -129,13 +130,13 @@ namespace SidneyHarbor.Game
             Check(answer == false, "the host refuses a lot another player holds");
             if (TwoLot)
             {
-                // the host's House 2 takes the lot next door as well: on our screen too, and the host won't give it to us
+                // the host's two-lot house takes the lot next door as well: on our screen too, and the host won't give it to us
                 PartnerTaken(hs, hostLot, "the host's");
                 var partner = hs.Plot(hs.Plot(hostLot)?.partner);
                 answer = null;
                 if (partner != null) SidNetPlayer.Local.ClaimPlot(SidHouseSecurity.Ask(ok => answer = ok), partner.id);
                 yield return Until(() => answer.HasValue, 15);
-                Check(answer == false, "the host refuses the lot next to its House 2 (" + partner?.id + ")");
+                Check(answer == false, "the host refuses the lot next to its two-lot house (" + partner?.id + ")");
             }
             var narrow = hs.plots.FirstOrDefault(p => p.frame && p.arrive && !hs.OnlinePlot(p));
             if (narrow != null)

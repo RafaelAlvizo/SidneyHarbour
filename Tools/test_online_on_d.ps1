@@ -11,6 +11,7 @@ param(
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
     # homes2: homes with House 2, the two-lot house: the host builds it on a pair of free lots, the visitor brings the
     #        same house and gets another pair; each sees the other's second lot taken, and the host refuses it to the visitor.
+    # homes3: the same with House 3 (Bevan Avenue 288's design, also a two-lot house).
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
     # restaurant: host and visitor in the Restaurant & Bar together: the host at the bar sees the visitor come in, dance
@@ -20,7 +21,7 @@ param(
     # library: host and visitor in the Sidney Library together: the host in an armchair sees the visitor come in and sit
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','carbump','restaurant','cafe','library')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','carbump','restaurant','cafe','library')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -55,6 +56,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
     if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
+    if ($Scenario -eq 'homes3') { $argList += @('-sidneyOnlineTwoLot', '-sidneyOnlineTwoLotType', 'house3') }      # House 3: the same
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p

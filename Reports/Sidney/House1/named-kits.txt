@@ -1,5 +1,8 @@
-SidneyRebuild.InstallNamedKits 2026-11-11 09:24
+SidneyRebuild.InstallNamedKits 2026-11-12 10:36
+cozy_house_14: front path to 7.22 m and driveway to 7.25 m in front of its wall
+cozy_house_14 already stands on the lot at (-288.20, 2.45, -144.99) (collision and navmesh footprint refreshed from the model)
 cozy_house_13: front path to 6.52 m and driveway to 6.45 m in front of its wall
 cozy_house_13 already stands on the lot at (-261.02, 2.45, -145.76) (collision and navmesh footprint refreshed from the model)
 cozy_house_12 already stands on the lot at (-270.00, 2.45, -95.37) (collision and navmesh footprint refreshed from the model)
-named kits: 0 swapped, 2 already in place, 0 joined lots' houses removed; 0 yard pieces, props and mailboxes removed
+old eaves: 8 triangles in the air past a named house's lot cut from Buildings_-3_-2 (Assets/Sidney/Town/Generated/Cut/Buildings_-3_-2_cut.asset)
+named kits: 0 swapped, 3 already in place, 0 joined lots' houses removed; 0 yard pieces, props and mailboxes removed

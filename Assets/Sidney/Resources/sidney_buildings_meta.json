@@ -617,6 +617,34 @@
   "lite": 0,
   "top": 7.95
  },
+ "cozy_house_14": {
+  "w": 14.6,
+  "d": 8.5,
+  "h": 8.76,
+  "eave": 6.3,
+  "porch": 2.92,
+  "kind": "house",
+  "floors": 2,
+  "tris": 7993,
+  "doors": [
+   [
+    0.0,
+    0.08
+   ]
+  ],
+  "named": true,
+  "design": "House 3",
+  "back": 9.05,
+  "lots": 2,
+  "drive": [
+   -6.8,
+   -4.0,
+   -0.2
+  ],
+  "tris_door": 252,
+  "lite": 1,
+  "top": 9.31
+ },
  "cozy_restaurant_0": {
   "w": 8.0,
   "d": 14.0,
