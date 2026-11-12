@@ -175,7 +175,8 @@ namespace SidneyHarbor.Game
             CameraAt(L(-6.5f, 2.6f, 4.4f), L(2.5f, 0.8f, -2.5f), 70); yield return Capture("12-room-from-west-corner");
             CameraAt(L(6.5f, 2.6f, 4.4f), L(-2.5f, 0.8f, -2.5f), 70); yield return Capture("13-room-from-east-corner");
             CameraAt(L(0, 1.7f, 1.0f), L(0, 1.8f, -5f), 64); yield return Capture("14-back-wall");
-            CameraAt(L(-0.6f, 1.7f, 4.0f), L(-5.8f, 1.0f, 2.0f), 62); yield return Capture("15-reception-desk");
+            CameraAt(L(-2.6f, 1.9f, 1.4f), L(-6.7f, 0.8f, 3.7f), 62); yield return Capture("15-reception-desk");
+            CameraAt(L(-3.4f, 2.4f, 0.6f), L(-7.0f, 0.9f, 4.0f), 62); yield return Capture("15b-reception-corner");
             CameraAt(L(2.5f, 1.8f, 1.0f), L(6.4f, 0.7f, 0.3f), 62); yield return Capture("16-lounge");
             CameraAt(L(0, 2.2f, 4.5f), L(0, 0.8f, 0.5f), 62); yield return Capture("17-island-shelves");
             CameraAt(L(0.4f, 2.2f, -1.0f), L(0.4f, 1.0f, 4.7f), 70); yield return Capture("18-room-towards-door");
@@ -197,7 +198,7 @@ namespace SidneyHarbor.Game
             // ---- every seat: E prompt, sitting, standing up, walking away; the taken ones refuse
             var seats = SidInteractable.All.Where(i => i && i.kind == SidKind.Library && i.id == "seat" && SidRoom.Of(i.transform) == store.room).ToList();
             var extras = room.GetComponentsInChildren<SidExtra>(true);
-            Check(seats.Count == 6 && seats.All(s => s.label == "Armchair"), "6 armchairs: 4 in the reading group, 2 in the lounge (" + string.Join(", ", seats.GroupBy(s => s.label).Select(g => g.Key + " " + g.Count())) + ")");
+            Check(seats.Count == 7 && seats.Count(s => s.label == "Armchair") == 6 && seats.Count(s => s.label == "Chair") == 1, "6 armchairs (4 in the reading group, 2 in the lounge) and the librarian's chair at the desk (" + string.Join(", ", seats.GroupBy(s => s.label).Select(g => g.Key + " " + g.Count())) + ")");
             Check(seats.Count(s => s.occupied) == extras.Count(e => e.seat) && extras.Length == 2, "the readers' seats are taken (" + seats.Count(s => s.occupied) + ")");
             int n = 0; bool shot = false;
             foreach (var s in seats)

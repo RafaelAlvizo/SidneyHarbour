@@ -54,10 +54,27 @@ namespace SidneyHarbor.EditorTools
             LR(mb, c.x - w / 2, c.x + w / 2, 0.003f, 0.013f, c.z - d / 2, c.z + d / 2, LRugBorder);
             LR(mb, c.x - w / 2 + 0.14f, c.x + w / 2 - 0.14f, 0.013f, 0.02f, c.z - d / 2 + 0.14f, c.z + d / 2 - 0.14f, LRugGreen);
         }
-        static void LRugDisc(MB mb, Vector3 c, float r)
+        static void LRugDisc(MB mb, Vector3 c, float r, float border = 0.14f)
         {
             mb.Cyl(new Vector3(c.x, 0.003f, c.z), r, 0.01f, LRugBorder, 28);
-            mb.Cyl(new Vector3(c.x, 0.013f, c.z), r - 0.14f, 0.007f, LRugGreen, 28);
+            mb.Cyl(new Vector3(c.x, 0.013f, c.z), r - border, 0.007f, LRugGreen, 28);
+        }
+        /// <summary>A round rug pushed into a corner: the disc is cut by the room box (x0..x1, z0..z1), so it ends flat against the walls
+        /// instead of running through them. The green field keeps a cream border along the cut too.</summary>
+        static void LRugDiscCut(MB mb, Vector3 c, float r, float border, float x0, float x1, float z0, float z1)
+        {
+            List<Vector3> Ring(float rad, float y, float inset)
+            {
+                var ring = new List<Vector3>(); int seg = 64;
+                for (int k = 0; k < seg; k++)
+                {
+                    float a = k * Mathf.PI * 2 / seg;
+                    ring.Add(new Vector3(Mathf.Clamp(c.x + Mathf.Cos(a) * rad, x0 + inset, x1 - inset), y, Mathf.Clamp(c.z + Mathf.Sin(a) * rad, z0 + inset, z1 - inset)));
+                }
+                return ring;
+            }
+            mb.Fan(new Vector3(c.x, 0.0125f, c.z), Ring(r, 0.0125f, 0f), LRugBorder);
+            mb.Fan(new Vector3(c.x, 0.0195f, c.z), Ring(r - border, 0.0195f, border), LRugGreen);
         }
         /// <summary>A stadium-shaped rug (an oval): a rectangle between two discs, along z.</summary>
         static void LRugOval(MB mb, Vector3 c, float halfLen, float r)
@@ -118,12 +135,15 @@ namespace SidneyHarbor.EditorTools
 
             // ================= the reading group at the back: a round table, four olive armchairs on a round rug
             {
-                var c = Rl(0, 0, 2.4f);
-                LRugDisc(rugs, c, 1.85f);
+                // 25% less area (x0.866 across): the rug and the armchair ring shrink, the furniture keeps its size; the rug sits almost against the back wall (under the window)
+                const float RS = 0.866f; float rugR = 1.85f * RS;
+                var c = new Vector3(0, 0, -hd + 0.06f + rugR);
+                LRugDisc(rugs, c, rugR, 0.14f * RS);
                 var tb = CModel("cafe_table_round", parent, Wl(c), Fc(Quaternion.identity), 1f, true, 0.8f);
                 CModel("cafe_hydrangea", parent, Wl(c + Vector3.up * tableTop), Fc(Quaternion.identity), 1f, false);
                 for (int k = 0; k < 3; k++) decor.Box(c + new Vector3(0.22f, tableTop + 0.02f + k * 0.04f, 0.12f), new Vector3(0.28f - k * 0.02f, 0.035f, 0.2f), H(LSpines[(k * 3 + 1) % LSpines.Length]), Quaternion.Euler(0, 20 + k * 25, 0));
-                foreach (var (dx, dz) in new[] { (-0.95f, -0.95f), (0.95f, -0.95f), (-0.95f, 0.95f), (0.95f, 0.95f) })
+                float ao = 0.95f * RS;
+                foreach (var (dx, dz) in new[] { (-ao, -ao), (ao, -ao), (-ao, ao), (ao, ao) })
                 {
                     var at = c + new Vector3(dx, 0, dz); var q = Fc(Look(at, c));
                     var ac = CModel("cafe_armchair", parent, Wl(at), q, 1f, true, 0.85f, 0.6f);
@@ -158,11 +178,14 @@ namespace SidneyHarbor.EditorTools
             }
             LR(rugs, -1.85f, 1.85f, 0.003f, 0.013f, hd - 1.15f, hd - 0.25f, LRugBorder); LR(rugs, -1.71f, 1.71f, 0.013f, 0.02f, hd - 1.01f, hd - 0.39f, LRugGreen);
 
-            // ================= the curved reception and circulation desk, front right (the C opens towards the walkway)
-            Vector3 deskC = Rl(5.8f, 0, 7.0f); float open = 150f;
+            // ================= the curved reception and circulation desk, tucked into the front-left corner (the C opens towards the room).
+            // 30% smaller than before (x0.7 in plan), its back almost touching both walls; the rug is cut flat against them.
+            const float DS = 0.7f;
+            float rMid = 1.3f * DS, deskOuter = rMid + 0.82f * DS / 2 + 0.02f;
+            Vector3 deskC = new Vector3(-hw + deskOuter + 0.08f, 0, hd - deskOuter - 0.08f); float open = 225f;
             {
-                LRugDisc(rugs, deskC, 2.15f);
-                float rMid = 1.3f; int n = 18; float a0 = open + 45f, a1 = open - 45f + 360f;
+                LRugDiscCut(rugs, deskC, 2.15f * DS, 0.14f * DS, -hw + 0.05f, hw - 0.05f, -hd + 0.05f, hd - 0.05f);
+                int n = 18; float a0 = open + 45f, a1 = open - 45f + 360f;
                 for (int k = 0; k < n; k++)
                 {
                     float phi = Mathf.Lerp(a0, a1, (k + 0.5f) / n) * Mathf.Deg2Rad;
@@ -171,41 +194,42 @@ namespace SidneyHarbor.EditorTools
                     var tan = new Vector3(Mathf.Sin(phi), 0, Mathf.Cos(phi)) * 1f;               // the tangent in room space: plan (-sin, cos) -> (x = sin, z = cos)
                     float yaw = Mathf.Atan2(tan.x, tan.z) * Mathf.Rad2Deg; float segLen = (a1 - a0) / n * Mathf.Deg2Rad * rMid * 1.12f;
                     var q = Quaternion.Euler(0, yaw, 0);
-                    desk.Box(local + Vector3.up * 0.55f, new Vector3(0.7f, 1.0f, segLen), LWood, q);
-                    desk.Box(local + Vector3.up * 1.05f, new Vector3(0.82f, 0.06f, segLen), LWoodLt, q);
-                    desk.Box(local + Vector3.up * 0.06f, new Vector3(0.78f, 0.12f, segLen), LWoodDk, q);
-                    if (k % 2 == 0) LWallYaw(parent, F, local + Vector3.up * 0.55f, new Vector3(0.75f, 1.1f, segLen * 1.9f), yaw, "Desk");
+                    desk.Box(local + Vector3.up * 0.55f, new Vector3(0.7f * DS, 1.0f, segLen), LWood, q);
+                    desk.Box(local + Vector3.up * 1.05f, new Vector3(0.82f * DS, 0.06f, segLen), LWoodLt, q);
+                    desk.Box(local + Vector3.up * 0.06f, new Vector3(0.78f * DS, 0.12f, segLen), LWoodDk, q);
+                    if (k % 2 == 0) LWallYaw(parent, F, local + Vector3.up * 0.55f, new Vector3(0.75f * DS, 1.1f, segLen * 1.9f), yaw, "Desk");
                 }
-                // the chair behind the desk, a monitor, a lamp, books and flowers on top
+                // the chair inside the C, facing the monitor at the back of the desk (you can sit on it), a monitor, a lamp, books and flowers on top
                 var dir = new Vector3(-Mathf.Cos(open * Mathf.Deg2Rad), 0, Mathf.Sin(open * Mathf.Deg2Rad));
-                var chairAt = deskC + dir * 0.05f; var cq = Fc(Quaternion.LookRotation(dir));
+                var chairAt = deskC + dir * 0.02f; var cq = Fc(Quaternion.LookRotation(-dir));
                 var chair = CModel("cafe_chair", parent, Wl(chairAt), cq, 1f, true, 0.75f, 0.55f); if (chair) chair.name = "Librarian's chair";
-                float phiM = (open + 150f) * Mathf.Deg2Rad;
+                LSeat(parent, Wl(chairAt) + cq * new Vector3(0, 0, FurnSits("cafe_chair")[0].y), cq, "Chair", FurnF("cafe_chair", "seat_top", 0.5f), 0.9f);
+                float phiM = (open + 180f) * Mathf.Deg2Rad;
                 var monAt = deskC + new Vector3(-Mathf.Cos(phiM), 0, Mathf.Sin(phiM)) * 1.3f + Vector3.up * 1.08f; var inward = Quaternion.LookRotation(new Vector3(Mathf.Cos(phiM), 0, -Mathf.Sin(phiM)));
                 decor.Box(monAt + Vector3.up * 0.25f, new Vector3(0.5f, 0.32f, 0.03f), H("#2E3138"), inward);
                 decor.Box(monAt + Vector3.up * 0.25f + inward * Vector3.forward * 0.017f, new Vector3(0.46f, 0.28f, 0.01f), H("#8EC1D8"), inward);
                 decor.Box(monAt + Vector3.up * 0.05f, new Vector3(0.08f, 0.1f, 0.06f), H("#2E3138"), inward);
-                float phiL = (open + 45f + 30f) * Mathf.Deg2Rad;
+                float phiL = (open + 120f) * Mathf.Deg2Rad;
                 var lampAt = deskC + new Vector3(-Mathf.Cos(phiL), 0, Mathf.Sin(phiL)) * 1.3f + Vector3.up * 1.08f;
                 decor.Cyl(lampAt, 0.09f, 0.03f, LBrass, 12); decor.Cyl(lampAt + Vector3.up * 0.03f, 0.012f, 0.3f, LBrass, 8); glows.Cyl(lampAt + Vector3.up * 0.28f, 0.16f, 0.2f, Color.white, 12, null, 0.09f);
                 CLight(parent, "Desk lamp light", Wl(lampAt + Vector3.up * 0.5f), new Color(1f, 0.8f, 0.5f), 4.5f, 0.9f);
-                float phiB = (open + 45f + 120f) * Mathf.Deg2Rad;
+                float phiB = (open + 235f) * Mathf.Deg2Rad;
                 var bkAt = deskC + new Vector3(-Mathf.Cos(phiB), 0, Mathf.Sin(phiB)) * 1.3f + Vector3.up * 1.08f;
                 for (int k = 0; k < 4; k++) decor.Box(bkAt + Vector3.up * (0.02f + k * 0.045f), new Vector3(0.34f - k * 0.02f, 0.04f, 0.24f), H(LSpines[(k * 2 + 2) % LSpines.Length]), Quaternion.Euler(0, k * 15 + yawOf(phiB), 0));
-                float phiF = (open + 45f + 200f) * Mathf.Deg2Rad;
+                float phiF = (open + 285f) * Mathf.Deg2Rad;
                 CModel("cafe_hydrangea", parent, Wl(deskC + new Vector3(-Mathf.Cos(phiF), 0, Mathf.Sin(phiF)) * 1.3f + Vector3.up * 1.08f), Fc(Quaternion.identity), 0.8f, false);
-                var deskPt = LPoint(parent, "desk", "Circulation desk", "Ask", Wl(deskC + dir * 1.55f + Vector3.up * 1.0f), 1.7f);
+                var deskPt = LPoint(parent, "desk", "Circulation desk", "Ask", Wl(deskC + dir * 1.1f + Vector3.up * 1.0f), 1.3f);
                 var keeper = Spot(parent, "Librarian's spot", Wl(chairAt + dir * 0.0f), r.Yaw(0));
                 keeper.name = "Librarian's spot";
-                LZone(parent, "reception", SidLibraryZone.Kind.Reception, F, deskC, new Vector3(4.4f, 3f, 4.4f), new[] { deskPt });
+                LZone(parent, "reception", SidLibraryZone.Kind.Reception, F, deskC, new Vector3(3.2f, 3f, 3.2f), new[] { deskPt });
             }
 
             // ================= the notice board point, the zones for the gameplay to come
-            var boardPt = LPoint(parent, "board", "Community board", "Read", Wl(Rl(7.3f, 1.2f, 8.7f)), 1.4f);
+            var boardPt = LPoint(parent, "board", "Community board", "Read", Wl(new Vector3(6.0f, 1.2f, hd - 0.7f)), 1.4f);
             LZone(parent, "stacks", SidLibraryZone.Kind.Stacks, F, Rl(0, 0, 6.0f), new Vector3(11.5f, 3f, 4.4f), stackPoints);
-            LZone(parent, "reading", SidLibraryZone.Kind.Reading, F, Rl(0, 0, 2.4f), new Vector3(4.2f, 3f, 4.2f), readSeats);
+            LZone(parent, "reading", SidLibraryZone.Kind.Reading, F, new Vector3(0, 0, -hd + 0.06f + 1.85f * 0.866f), new Vector3(3.6f, 3f, 3.6f), readSeats);
             LZone(parent, "lounge", SidLibraryZone.Kind.Lounge, F, Rl(-6.4f, 0, 5.3f), new Vector3(3.0f, 3f, 3.6f), loungeSeats);
-            LZone(parent, "community", SidLibraryZone.Kind.Community, F, Rl(7.3f, 0, 8.8f), new Vector3(1.8f, 3f, 2.2f), new[] { boardPt });
+            LZone(parent, "community", SidLibraryZone.Kind.Community, F, new Vector3(6.0f, 0, hd - 0.8f), new Vector3(2.2f, 3f, 1.8f), new[] { boardPt });
             LZone(parent, "entrance", SidLibraryZone.Kind.Entrance, F, Rl(0, 0, 9.0f), new Vector3(2.6f, 3f, 2.0f), Enumerable.Empty<SidInteractable>());
 
             // ================= readers: a townsperson in the reading group, one in the lounge

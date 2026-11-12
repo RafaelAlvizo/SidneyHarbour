@@ -154,7 +154,7 @@ namespace SidneyHarbor.EditorTools
             BoxM(pm, PW, new Vector3(0.05f, 1.95f, 0.09f), new Vector3(0.14f, 0.6f, 0.02f), H("#F8F4EC"));
             BoxM(pm, PW, new Vector3(0.05f, 2.0f, 0.1f), new Vector3(0.14f, 0.12f, 0.02f), H("#D9534A")); BoxM(pm, PW, new Vector3(0.05f, 2.27f, 0.1f), new Vector3(0.18f, 0.08f, 0.02f), H("#D9534A"));
             BoxM(pm, PW, new Vector3(-0.28f, 1.62f, 0.09f), new Vector3(0.3f, 0.14f, 0.02f), H("#79AE6E"));
-            var NB = Matrix4x4.TRS(new Vector3(-hw, 0, -hd + 8.7f), Quaternion.Euler(0, 90, 0), Vector3.one);
+            var NB = Matrix4x4.TRS(new Vector3(6.0f, 0, hd), Quaternion.Euler(0, 180, 0), Vector3.one);   // on the front wall, east of the windows (the desk now fills the west corner)
             BoxM(pm, NB, new Vector3(0, 1.5f, 0.03f), new Vector3(1.3f, 0.95f, 0.06f), LWood);
             BoxM(pm, NB, new Vector3(0, 1.5f, 0.065f), new Vector3(1.2f, 0.85f, 0.02f), H("#C9985A"));
             for (int k = 0; k < 5; k++) BoxM(pm, NB, new Vector3(-0.42f + k * 0.21f, 1.5f + ((k % 2) * 2 - 1) * 0.12f, 0.08f), new Vector3(0.16f, 0.2f, 0.01f), H(LSpines[(k * 2 + 1) % LSpines.Length]));

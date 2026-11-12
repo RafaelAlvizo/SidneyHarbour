@@ -126,6 +126,14 @@ namespace SidneyHarbor.EditorTools
                     Tri(j0, j0 + 2, j0 + 1); Tri(j0 + 3, j0 + 5, j0 + 4);
                 }
             }
+            /// <summary>A flat polygon facing up: a fan from <paramref name="centre"/> to <paramref name="ring"/> (in increasing angle order, seen from above).</summary>
+            public void Fan(Vector3 centre, IList<Vector3> ring, Color col)
+            {
+                int i = v.Count, m = ring.Count; col.a = 1;
+                v.Add(centre); n.Add(Vector3.up); c.Add(col * 1.05f);
+                for (int k = 0; k < m; k++) { v.Add(ring[k]); n.Add(Vector3.up); c.Add(col * 1.05f); }
+                for (int k = 0; k < m; k++) Tri(i, i + 1 + (k + 1) % m, i + 1 + k);
+            }
             public void Sphere(Vector3 center, float r, Color col, int seg = 8, Vector3? scale = null)
             {
                 var s = scale ?? Vector3.one; int rings = Mathf.Max(3, seg / 2);

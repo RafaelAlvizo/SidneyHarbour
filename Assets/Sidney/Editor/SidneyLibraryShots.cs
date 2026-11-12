@@ -47,7 +47,7 @@ namespace SidneyHarbor.EditorTools
                     Shot(cam, "int-overview-high", W(0, 3.6f, 4.7f), W(0, 0.5f, -1.5f), 75);
                     Shot(cam, "int-back-wall", W(0, 1.7f, 1.5f), W(0, 1.8f, -5f));
                     Shot(cam, "int-lounge", W(5.0f, 1.8f, -0.5f), W(6.4f, 0.6f, 0.2f));
-                    Shot(cam, "int-desk", W(-1.5f, 1.8f, 2.0f), W(-5.8f, 0.8f, 2.0f));
+                    Shot(cam, "int-desk", W(-2.6f, 1.9f, 1.4f), W(-6.7f, 0.8f, 3.7f));
                     Shot(cam, "int-west-wall", W(2.0f, 1.8f, 1.0f), W(-7.8f, 1.6f, -1.5f));
                     Shot(cam, "int-island", W(0, 1.5f, 4.0f), W(0, 0.8f, 1.0f));
                     Shot(cam, "int-plan-top", W(0, 11.5f, 0.01f), W(0, 0, 0), 62, true);
