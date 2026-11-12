@@ -51,11 +51,13 @@ namespace SidneyHarbor.Game
         /// <summary>Should this line be on screen (not from someone you muted or blocked)?</summary>
         public static bool Shown(Line l) => l.kind != Kind.Player || !SidSocial.HidesChat(l.socialId);
 
-        /// <summary>T: open the chat box (or say why there's no one to chat with).</summary>
+        /// <summary>T: open the chat box (or say why there's no one to chat with).  Harbour Office admins can open it
+        /// alone in their town too, for chat commands (SidChatCommands).</summary>
         public static void Open()
         {
             if (!SidOnline.InSession || !SidNetPlayer.Local)
             {
+                if (SidChatCommands.Available) { SidChatView.OpenInput(); return; }
                 SidHUD.I?.Toast("Chat works when friends are in your town: choose Play on the title screen.", SidUI.Sea, 4);
                 return;
             }

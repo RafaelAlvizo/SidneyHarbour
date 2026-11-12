@@ -95,6 +95,7 @@ namespace SidneyHarbor.Game
                 case "leaveOnline": SidOnline.Leave(); break;
                 case "playPublic": SidOnline.FindPublicTown(); break;
                 case "openTab": SidTownPanel.Open(); break;
+                case "chat": SidChatCommands.Run(c.S("text")); break;          // an admin chat command, as if typed in the chat box
                 case "quit": Application.Quit(); break;
             }
         }
@@ -133,6 +134,9 @@ namespace SidneyHarbor.Game
                     { "targetRain", wx ? Math.Round(wx.TargetRain, 3) : -1 }, { "rain", wx ? Math.Round(wx.Rain, 3) : -1 }, { "state", wx ? wx.State.ToString() : "" } } },
                 { "player", new D { { "x", Math.Round(pos.x, 2) }, { "y", Math.Round(pos.y, 2) }, { "z", Math.Round(pos.z, 2) } } },
                 { "home", HomeLabel() },
+                { "coins", g && g.Started ? SidSave.State.coins : -1 }, { "clockMinutes", g && g.Started ? Math.Round(SidSave.State.minutes, 1) : -1 },
+                { "rewardsAdded", SidModeration.RewardsAdded }, { "lastReward", SidModeration.LastReward },
+                { "commandReplies", SidChatCommands.Replies }, { "lastCommandReply", SidChatCommands.LastReply }, { "commandsAvailable", SidChatCommands.Available },
             };
             try
             {

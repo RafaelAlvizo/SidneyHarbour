@@ -145,7 +145,9 @@ namespace SidneyHarbor.Game
             ((RectTransform)field.transform).Place(Vector2.zero, new Vector2(1, 0), new Vector2(18, 18), new Vector2(-150, 74));
             input = field.gameObject.AddComponent<InputField>();
             var it = SidUI.Label(field.transform, "", 22, SidUI.Bold, SidUI.Ink); it.rectTransform.Fill(18);
-            var ph = SidUI.Label(field.transform, "Say something to everyone in town...", 21, SidUI.Body, new Color(0.6f, 0.55f, 0.5f)); ph.rectTransform.Fill(18);
+            var hint = !SidChatCommands.Available ? "Say something to everyone in town..."
+                : SidOnline.InSession ? "Say something to everyone, or /help for admin commands" : "Type an admin command, e.g. /weather sunny (/help lists them)";
+            var ph = SidUI.Label(field.transform, hint, 21, SidUI.Body, new Color(0.6f, 0.55f, 0.5f)); ph.rectTransform.Fill(18);
             it.supportRichText = false; it.horizontalOverflow = ph.horizontalOverflow = HorizontalWrapMode.Overflow;
             input.textComponent = it; input.placeholder = ph; input.characterLimit = SidChat.MaxLength; input.lineType = InputField.LineType.SingleLine;
             input.onEndEdit.AddListener(Submitted);
@@ -167,7 +169,17 @@ namespace SidneyHarbor.Game
         void Submit(string text)
         {
             if (!box) return;
-            if (!SidOnline.InSession) { SidWindows.CloseTop(); return; }
+            if (SidChatCommands.IsCommand(text))
+            {
+                // commands stay on this computer: the answer appears as a note (the box stays open for /help)
+                if (SidChatCommands.Run(text)) { input.text = ""; input.ActivateInputField(); } else SidWindows.CloseTop();
+                return;
+            }
+            if (!SidOnline.InSession)
+            {
+                if (SidChatCommands.Available && !string.IsNullOrWhiteSpace(text)) { SidChat.Note("Nobody else is in your town: only commands work here. Type /help."); input.text = ""; input.ActivateInputField(); return; }
+                SidWindows.CloseTop(); return;
+            }
             if (SidChat.Send(text)) { SidWindows.CloseTop(); return; }
             input.text = ""; input.ActivateInputField();
         }
@@ -183,7 +195,7 @@ namespace SidneyHarbor.Game
                 Row(list, lines[i], true, lines[i].kind == SidChat.Kind.Me ? SidUI.Hex("#FFF1C9") : SidUI.Cream);
                 shown++;
             }
-            if (shown == 0) SidUI.Label(list, SidOnline.InSession ? "No messages yet. Say hello!" : "Chat works during online sessions.", 21, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 80);
+            if (shown == 0) SidUI.Label(list, SidOnline.InSession ? "No messages yet. Say hello!" : SidChatCommands.Available ? "Admin commands: type /help." : "Chat works during online sessions.", 21, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Size(0, 80);
             Canvas.ForceUpdateCanvases();
             if (scroll) scroll.verticalNormalizedPosition = 0;
         }
