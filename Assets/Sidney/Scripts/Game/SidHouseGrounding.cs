@@ -8,8 +8,12 @@ namespace SidneyHarbor.Game
     public static class SidHouseGrounding
     {
         public const string SupportName = "Residential terrain support";
+        /// <summary>A named town house's own front path and driveway (SidneyRebuild.Approach): not part of its footprint.</summary>
+        public const string ApproachName = "Front path and driveway";
         // Outdoor controller: 0.35 m step offset, with 0.03 m skin clearance.
         public const float MaximumRise = .32f;
+        /// <summary>How far a foundation's top lies below the house's ground line (never level with the lawn).</summary>
+        public const float Sunk = .02f;
         const int Mask = ~((1 << 2) | (1 << 4) | (1 << 8));
         static readonly RaycastHit[] Hits = new RaycastHit[64];
         static readonly Dictionary<Mesh, int[]> TriangleEnds = new Dictionary<Mesh, int[]>();
@@ -121,11 +125,29 @@ namespace SidneyHarbor.Game
                     new Vector3(first.size.x, (stepTop - bottom) / scale.y, .28f / scale.z)));
             }
             float depth = Mathf.Max(.6f, (result.baseY - result.minY + .04f) / scale.y);
-            result.foundations.Add(new Bounds(new Vector3(type.BodyCentreX, -depth / 2, (type.bodyMin.z + type.bodyMax.z) / 2),
-                new Vector3(type.bodyMax.x - type.bodyMin.x + .04f, depth, type.bodyMax.z - type.bodyMin.z + .04f)));
-            float left = Mathf.Min(type.deckX.x, type.stepsX.x), right = Mathf.Max(type.deckX.y, type.stepsX.y);
-            result.foundations.Add(new Bounds(new Vector3((left + right) / 2, -depth / 2, type.stepsFront / 2),
-                new Vector3(right - left + .04f, depth, type.stepsFront + .02f)));
+            // Foundations fill the ground under the house where the lawn falls away.  Their tops stop just below the house's
+            // ground line (Sunk): on level lawn a top at the lawn's own height drew in the same plane and flickered
+            // against it with every camera move (House 2's porch, 2026-11-11).
+            Bounds Footing(float x0, float x1, float z0, float z1) =>
+                new Bounds(new Vector3((x0 + x1) / 2, -(depth + Sunk) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, depth - Sunk, z1 - z0));
+            // under the walls only: a house whose walls are several boxes (House 2's garage) gets one foundation per box, so
+            // none lies bare on the lawn beside it
+            if (type.parts != null && type.parts.Count > 0)
+                foreach (var p in type.parts) result.foundations.Add(Footing(p.x - .02f, p.y + .02f, p.z - .02f, p.w + .02f));
+            else
+                result.foundations.Add(Footing(type.bodyMin.x - .02f, type.bodyMax.x + .02f, type.bodyMin.z - .02f, type.bodyMax.z + .02f));
+            // under the porch: one per deck and step box, not one box over both (that lay bare beside the narrower steps)
+            int porch = 0;
+            foreach (var box in type.colliders)
+            {
+                if (box.center.z <= 0 || box.size.x < .8f || box.max.y > type.deckTop + .01f) continue;
+                result.foundations.Add(Footing(box.min.x, box.max.x, Mathf.Max(0, box.min.z), box.max.z)); porch++;
+            }
+            if (porch == 0)
+            {
+                float left = Mathf.Min(type.deckX.x, type.stepsX.x), right = Mathf.Max(type.deckX.y, type.stepsX.y);
+                result.foundations.Add(Footing(left, right, 0, type.stepsFront));
+            }
             return result;
         }
 

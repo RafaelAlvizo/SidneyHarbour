@@ -9,6 +9,8 @@ param(
     #        open (morning); both stay up past 2 am and dawn, the visitor in a window; leaving restores its own day.
     # homes: the host chooses its first lot; the visitor (a copy of that save, so its saved lot is taken) gets another
     #        lot for the visit, leaves and is home again; a neighbour's house fills the lot it left.
+    # homes2: homes with House 2, the two-lot house: the host builds it on a pair of free lots, the visitor brings the
+    #        same house and gets another pair; each sees the other's second lot taken, and the host refuses it to the visitor.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
     # restaurant: host and visitor in the Restaurant & Bar together: the host at the bar sees the visitor come in, dance
@@ -16,7 +18,7 @@ param(
     # cafe: host and visitor in Morning Tide Coffee House together: the host on the sofa sees the visitor come in and sit
     #        at a table (that armchair is busy for the host); the host's place on the sofa is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','carbump','restaurant','cafe')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','carbump','restaurant','cafe')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -50,6 +52,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
     if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
+    if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p
@@ -69,7 +72,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -eq 'homes') { 'homehost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -104,7 +107,7 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepstay'))
     Start-Sleep -Seconds 6
     $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'sleepthird'))
-} elseif ($Scenario -eq 'homes') {
+} elseif ($Scenario -like 'homes*') {
     # the visitor starts from the host's save once the host has built its first home (host-built.txt)
     $built = Join-Path $out 'host-built.txt'; $wait = (Get-Date).AddSeconds(120)
     while (-not (Test-Path $built) -and (Get-Date) -lt $wait -and -not $procs.host.HasExited) { Start-Sleep -Seconds 1 }

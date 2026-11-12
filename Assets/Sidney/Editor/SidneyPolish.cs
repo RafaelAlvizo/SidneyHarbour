@@ -316,7 +316,8 @@ namespace SidneyHarbor.EditorTools
                 foreach (Transform b in parent)
                 {
                     var box = b.GetComponent<BoxCollider>();
-                    var mfs = b.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)).ToList();
+                    var mfs = b.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)
+                        && m.name != SidHouseGrounding.ApproachName).ToList();     // (a named house's front path and driveway: flat ground, never a wall)
                     if (mfs.Count == 0) continue;
                     // Update 2.0: a collision copy without flower boxes and lantern glass (no snagging on window boxes, a third fewer triangles)
                     foreach (var mf in mfs) { var mc = mf.gameObject.AddComponent<MeshCollider>(); mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf); }

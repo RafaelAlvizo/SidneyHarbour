@@ -166,7 +166,7 @@ namespace SidneyHarbor.Game
             if (h.security.allowed.Count > 256) return false;
             var housing = SidHousing.I; var plot = housing ? housing.Plot(h.plotId) : null;
             var type = housing ? housing.Type(h.type) : null;
-            if (plot == null || !plot.frame || !plot.room || !plot.arrive || type == null || !plot.types.Contains(type.id) || !plot.Fits(type)) return false;
+            if (plot == null || !plot.frame || !plot.room || !plot.arrive || type == null || !plot.types.Contains(type.id) || !plot.Takes(type)) return false;
             var ids = new HashSet<string>();
             foreach (var p in h.items)
                 if (p == null || string.IsNullOrEmpty(p.uid) || p.uid.Length > 128 || !ids.Add(p.uid) || SidCatalog.Get(p.item) == null
@@ -177,7 +177,9 @@ namespace SidneyHarbor.Game
         }
 
         static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
-        bool HoldsPlot(string plotId) => serverPlots.TryGetValue(OwnerClientId, out var p) && p == plotId;
+        bool HoldsPlot(string plotId) => serverPlots.TryGetValue(OwnerClientId, out var p) && Lots(p)[0] == plotId;
+        /// <summary>The lots a claim holds: "lot", or "lot+partner" for a two-lot house (House 2).</summary>
+        static string[] Lots(string claim) => (claim ?? "").Split('+');
 
         internal void ClaimPlot(int request, string plotId) => HousePlotRpc(request, plotId ?? "");
         /// <summary>A player asks for a lot in this town (before building or moving their house onto it); "" gives an
@@ -192,11 +194,14 @@ namespace SidneyHarbor.Game
                 Reply(request, true, ""); return;
             }
             var housing = SidHousing.I;
-            if (!housing || !housing.OnlinePlot(housing.Plot(plotId))) { Reply(request, false, "That lot can't take a house."); return; }
-            if (serverPlots.TryGetValue(OwnerClientId, out var mine) && mine != plotId)
+            // a two-lot house (House 2) asks for its lot and the partner lot together: "lot+partner"
+            var want = Lots(plotId); var lot = housing ? housing.Plot(want[0]) : null;
+            if (!housing || !housing.OnlinePlot(lot) || want.Length > 2 || want.Length == 2 && (lot.partner != want[1] || housing.Plot(want[1]) == null))
+            { Reply(request, false, "That lot can't take a house."); return; }
+            if (serverPlots.TryGetValue(OwnerClientId, out var mine) && Lots(mine)[0] != want[0])
             { Reply(request, false, "You already have a lot in this town."); return; }
-            if (serverPlots.Any(p => p.Key != OwnerClientId && p.Value == plotId))
-            { Reply(request, false, "Another player just chose that lot. Please pick another green lot."); return; }
+            if (serverPlots.Any(p => p.Key != OwnerClientId && Lots(p.Value).Intersect(want).Any()))
+            { Reply(request, false, want.Length > 1 ? "Another player just chose one of those two lots. Please pick other green lots." : "Another player just chose that lot. Please pick another green lot."); return; }
             serverPlots[OwnerClientId] = plotId;
             Reply(request, true, "");
         }
@@ -217,6 +222,9 @@ namespace SidneyHarbor.Game
             // a house stands only on the lot the host gave this player
             if (!ReadHouse(json, out var h) || !HoldsPlot(h.plotId) || string.IsNullOrEmpty(HouseIdentity)
                 || serverHouses.Values.Any(x => x.owner == HouseIdentity)) return;
+            // a two-lot house stands only where the host gave this player both lots
+            var housing = SidHousing.I; var lot = housing.Plot(h.plotId);
+            if (lot.Pairs(housing.Type(h.type)) && serverPlots[OwnerClientId] != SidHousing.ClaimId(lot, housing.Type(h.type))) return;
             int slot = 0; while (serverHouses.Values.Any(x => x.slot == slot)) slot++;
             var record = new SidSharedHouse { owner = HouseIdentity, client = OwnerClientId, name = PlayerName,
                 slot = slot, revision = 1, house = h, friends = verifiedFriends.ToList() };
