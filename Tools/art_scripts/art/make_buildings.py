@@ -1818,6 +1818,349 @@ def house_two(name, seed, lite=0):
     return o, meta
 
 
+# ======================================================================= House 3 (Design Team)
+# The "large house" of House3/exteriorcomparison.png: two storeys of white board-and-batten under navy roofs, a timber-
+# trussed front gable over an arched navy double door on a covered stone porch, a one-storey living-room wing with its
+# own hip roof and chimney, and an attached one-car garage with a blue carriage door (fv.png, rearview.png,
+# groundfloorplan.png, secondfloorplan.png).  Origin = centre of the whole front (house + garage) at ground level; the
+# front faces +Y; the garage is on the -x side (the right of fv.png), the wing on the +x side.  14.6 m wide: like House 2
+# it is a two-lot design (on Bevan Avenue 288 the corner lot is wide enough on its own).  SidneyHousing.HouseThree
+# mirrors the openings inside (interior x = -model x), so rooms and facade match (WIN-3).
+H3_MX0, H3_MX1 = -3.5, 7.3        # the main body (two storeys over -3.5..H3_UX1, the one-storey wing beyond)
+H3_UX1 = 4.4                       # where the upper storey ends
+H3_GX0, H3_GX1 = -7.3, -3.5        # the garage
+H3_D = 8.5                         # main body depth (the back stays within 9.08 m: the town lot's frame)
+H3_GY0, H3_GY1 = -0.2, -6.8        # garage front (set back 0.2 m) and back
+H3_BASE, H3_WALL = 0.5, 2.9        # floor level (porch top) and storey height
+H3_WING_TOP = 3.75                 # eave of the one-storey wing
+H3_GARAGE_DOOR = (-5.4, 2.8)       # centre x and width of the garage door
+H3_GARAGE_DOOR_H = 2.3
+H3_FRENCH = 0.15                   # the back French doors (centre x)
+H3_GARAGE_DOOR_NAME = 'Garage door'   # its own object in the FBX (SidGarageDoor swings it open)
+
+
+def house_three(name, seed, lite=0):
+    """House 3, the Design Team's approved large family house.  Front (fv.png): the living-room wing's triple window
+    with black shutters and a flower box; a covered stone porch on timber posts with knee braces under a standing-seam
+    lean-to roof; the arched navy double door between two lanterns, white hydrangeas in cream urns either side of the
+    steps; upstairs the bedroom's wide window with a flower box under the timber-trussed gable, and a small shuttered
+    window beside it; the garage's blue carriage door with a row of lites between two carriage lamps.  Lavender,
+    hydrangea beds and boulders.  Back (rearview.png): French doors under a little lean-to on timber brackets between
+    two lanterns, trellises with climbing roses on the kitchen wall over a raised stone bed, upstairs the stitching
+    room's five-light window under the rear gable and the hall's window.  Sides: the living room's and the kitchen's
+    windows on the wing, the stitching room's and the bedroom's upstairs.  Navy window frames in white casings."""
+    rng = random.Random(seed)
+    base, d = H3_BASE, H3_D
+    z1 = base + H3_WALL                      # first-floor ceiling / second-floor floor
+    zt = base + 2 * H3_WALL                  # eave of the main body
+    siding = through('M_Siding', '#F3EFE6')
+    batten = through('M_Siding', '#FBF8F2')
+    trim = through('M_Trim', '#FFFDF8')
+    navy = hexc('#2F3F5E')
+    metal = hexc('#33435E')
+    frame = hexc('#2C4366')
+    timber = wood('#C98042')
+    stone = through('M_Stone', '#DCCDB2')
+    found = through('M_Stone', '#CDBFA8')
+    doorc = hexc('#2F4A70')
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    t = 0.14
+    course = 0.5 if kb.cheap else 0.36
+
+    def beam(a, b, w, y, dep, col):
+        """A timber in the x-z plane at y (front face), from a to b, w thick, dep deep (towards -y)."""
+        ax, az = a; bx, bz = b
+        L = math.hypot(bx - ax, bz - az)
+        nx, nz = -(bz - az) / L * w / 2, (bx - ax) / L * w / 2
+        kb.prism([(ax + nx, y, az + nz), (bx + nx, y, bz + nz), (bx - nx, y, bz - nz), (ax - nx, y, az - nz)], (0, -dep, 0), 'M_Wood', col)
+
+    def win(x, z, w, h, mull, y=0.0, shutters=None, box=None):
+        """A navy-framed window in a white casing (fv.png)."""
+        window(kb, x, z, w, h, frame, y=y, fmat='M_Paint', mull=mull, rng=rng, shutters=shutters, box=box, sill=False, t=0.07)
+        c = 0.12
+        for (cx, cz, sw, sh) in ((x - w / 2 - 0.07 - c / 2, z + h / 2, c, h + 0.14 + 2 * c), (x + w / 2 + 0.07 + c / 2, z + h / 2, c, h + 0.14 + 2 * c),
+                                 (x, z + h + 0.07 + c / 2, w + 0.14, c)):
+            kb.fbox((cx, y + 0.05, cz), (sw, 0.1, sh), 'M_Trim', trim, skip=('-y',))
+        kb.rbox((x, y + 0.09, z - 0.07 - 0.05), (w + 0.5, 0.18, 0.1), 'M_Trim', trim, r=0.03, segs=1)       # sill
+
+    # ---- walls: foundation, the ground storey across the whole main body (the wing a little taller), the upper storey
+    mw, mcx = H3_MX1 - H3_MX0, (H3_MX0 + H3_MX1) / 2
+    uw, ucx = H3_UX1 - H3_MX0, (H3_MX0 + H3_UX1) / 2
+    ww, wcx = H3_MX1 - H3_UX1, (H3_UX1 + H3_MX1) / 2
+    kb.rbox((mcx, -d / 2, 0.25), (mw + 0.12, d + 0.12, 0.5), 'M_Stone', found, r=0.04, segs=1)
+    kb.rbox((mcx, -d / 2, base + (z1 - base) / 2), (mw, d, z1 - base + 0.1), 'M_Siding', siding, r=0.06, segs=1)
+    kb.rbox((wcx, -d / 2, (z1 + H3_WING_TOP) / 2), (ww, d, H3_WING_TOP - z1 + 0.05), 'M_Siding', siding, r=0.04, segs=1)
+    kb.rbox((ucx, -d / 2, (z1 + zt) / 2 + 0.05), (uw, d, zt - z1 + 0.1), 'M_Siding', siding, r=0.06, segs=1)
+    kb.rbox((mcx, -d / 2, base - 0.02), (mw + 0.08, d + 0.08, 0.14), 'M_Trim', trim, r=0.03, segs=1)                # skirt
+    # corner boards (the -x corners to the eave, the wing's to its eave, the upper storey's +x corners above the wing)
+    for sy in (0.0, -d):
+        oy = 0.02 if sy == 0 else -0.02
+        kb.rbox((H3_MX0 + 0.02, sy + oy, (base + zt) / 2), (0.22, 0.22, zt - base), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((H3_MX1 - 0.02, sy + oy, (base + H3_WING_TOP) / 2), (0.22, 0.22, H3_WING_TOP - base), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((H3_UX1 - 0.02, sy + oy, (H3_WING_TOP + zt) / 2), (0.22, 0.22, zt - H3_WING_TOP), 'M_Trim', trim, r=0.03, segs=1)
+    # friezes under the eaves, front and back and at the ends; the belt course between the storeys
+    for cy in (0.04, -d - 0.04):
+        kb.rbox((ucx, cy, zt - 0.13), (uw + 0.1, 0.12, 0.26), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((wcx, cy, H3_WING_TOP - 0.13), (ww + 0.1, 0.12, 0.26), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((ucx, cy, z1 + 0.05), (uw + 0.1, 0.12, 0.16), 'M_Trim', trim, r=0.03, segs=1)
+    for sx, top, out in ((H3_MX0, zt, -0.04), (H3_UX1, zt, 0.04), (H3_MX1, H3_WING_TOP, 0.04)):
+        kb.rbox((sx + out, -d / 2, top - 0.13), (0.12, d + 0.1, 0.26), 'M_Trim', trim, r=0.03, segs=1)
+
+    # ---- the garage: single storey on the -x side, hollow (a car parks inside), its floor at the ground (the driveway
+    #      runs into it); its carriage door is a separate object hinged at its top edge
+    gw, gcx = H3_GX1 - H3_GX0, (H3_GX0 + H3_GX1) / 2
+    gd, gcy = H3_GY0 - H3_GY1, (H3_GY0 + H3_GY1) / 2
+    gz = 3.0
+    gx, gdw = H3_GARAGE_DOOR
+    gdh = H3_GARAGE_DOOR_H
+    wt = 0.15
+    concrete = through('M_Stone', '#B9B3AA')
+    inner = through('M_Siding', '#ECD9BC')
+    kb.rbox((gcx, gcy, 0.03), (gw - 0.04, gd - 0.04, 0.06), 'M_Stone', concrete, r=0.01, segs=1)
+    kb.rbox((H3_GX0 + wt / 2, gcy, gz / 2), (wt, gd, gz), 'M_Siding', siding, r=0.03, segs=1)
+    kb.rbox((gcx, H3_GY1 + wt / 2, gz / 2), (gw, wt, gz), 'M_Siding', siding, r=0.03, segs=1)
+    for (x0, x1) in ((H3_GX0, gx - gdw / 2), (gx + gdw / 2, H3_GX1)):
+        kb.rbox(((x0 + x1) / 2, H3_GY0 - wt / 2, gz / 2), (x1 - x0, wt, gz), 'M_Siding', siding, r=0.02, segs=1)
+    kb.rbox((gx, H3_GY0 - wt / 2, (gdh + 0.05 + gz) / 2), (gdw, wt, gz - gdh - 0.05), 'M_Siding', siding, r=0.02, segs=1)
+    # inside (garage.png): warm lining, a ceiling with two panel lights and the opener's rail, seen through the open door
+    kb.fbox((H3_GX0 + wt + 0.01, gcy, gz / 2), (0.02, gd - 2 * wt, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((gcx, H3_GY1 + wt + 0.01, gz / 2), (gw - 2 * wt, 0.02, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((H3_GX1 - 0.01, gcy, gz / 2), (0.02, gd - 2 * wt, gz - 0.1), 'M_Siding', inner)
+    kb.fbox((gcx, gcy, gz - 0.06), (gw - 0.1, gd - 0.1, 0.06), 'M_Trim', trim)
+    for ly in (-1.6, -3.4):
+        kb.fbox((gcx, ly, gz - 0.1), (1.3, 0.35, 0.03), 'M_LampGlow', hexc(GLOW))
+    kb.fbox((gx, (H3_GY0 + H3_GY1) / 2 - 0.4, gz - 0.16), (0.08, gd - 1.6, 0.06), 'M_PaintedMetal', hexc(DARKIRON))
+    # stone piers at the front corners, a trim beam over the door, the casing
+    for sx in (H3_GX0 + 0.2, H3_GX1 - 0.2):
+        kb.rbox((sx, H3_GY0 + 0.05, 0.55), (0.46, 0.3, 1.1), 'M_Stone', stone, r=0.04, segs=1)
+        kb.rbox((sx, H3_GY0 + 0.04, (1.1 + gz) / 2), (0.32, 0.24, gz - 1.1), 'M_Trim', trim, r=0.03, segs=1)
+    kb.rbox((gcx, H3_GY0 + 0.06, gz - 0.2), (gw + 0.2, 0.2, 0.4), 'M_Trim', trim, r=0.03, segs=1)
+    for s in (-1, 1):
+        kb.rbox((gx + s * (gdw / 2 + t / 2), H3_GY0 + 0.05, (0.05 + gdh + t) / 2), (t, 0.12, gdh + t), 'M_Trim', trim, r=0.03, segs=1)
+    kb.rbox((gx, H3_GY0 + 0.05, 0.05 + gdh + t / 2), (gdw + 2 * t, 0.12, t), 'M_Trim', trim, r=0.03, segs=1)
+    for s in (-1, 1):                                                                                          # carriage lamps
+        lx = gx + s * (gdw / 2 + 0.42)
+        kb.rbox((lx, H3_GY0 + 0.05, 2.05), (0.12, 0.1, 0.5), 'M_Wood', timber, r=0.02, segs=1)
+        lantern(kb, lx, 1.85, H3_GY0 + 0.04)
+    hip_roof(kb, gcx - 0.02, gcy, gw + 0.05, gd, gz, 0.42, metal, rng, oe=0.3, course=0.9, rows=not kb.cheap)
+
+    # ---- the porch: a stone deck (1.95 m, top = floor level) and three wide steps, as every buildable house has
+    deck_d, pw = 1.95, 3.5
+    kb.rbox((0, deck_d / 2, base / 2), (pw, deck_d, base), 'M_Stone', stone, r=0.03, segs=1)
+    for k in range(3):
+        top = base * (3 - k) / 4
+        kb.rbox((0, deck_d + (k + 0.5) * 0.32, top / 2), (2.8 - 0.1 * k, 0.34, top), 'M_Stone', shade(stone, 0.03 - 0.03 * k), r=0.03, segs=1)
+    # timber posts on stone piers with knee braces, a beam, and the standing-seam lean-to along the upper storey's front
+    py = deck_d - 0.15
+    ze, zw = z1 - 0.2, z1 + 0.45
+    posts = (-3.2, -1.6, 1.6, 4.15)
+    for cxl in posts:
+        b0 = base if abs(cxl) < pw / 2 else 0.0
+        kb.rbox((cxl, py, b0 + 0.35), (0.46, 0.46, 0.7), 'M_Stone', stone, r=0.04, segs=1)
+        kb.rbox((cxl, py, (b0 + 0.7 + ze) / 2), (0.28, 0.28, ze - b0 - 0.7), 'M_Wood', timber, r=0.03, segs=1)
+        for s in (-1, 1):
+            if (cxl == posts[0] and s < 0) or (cxl == posts[-1] and s > 0):
+                continue
+            beam((cxl + s * 0.12, ze - 0.75), (cxl + s * 0.75, ze - 0.1), 0.14, py + 0.07, 0.14, timber)
+    kb.rbox(((posts[0] + posts[-1]) / 2, py, ze + 0.06), (posts[-1] - posts[0] + 0.5, 0.3, 0.26), 'M_Wood', timber, r=0.03, segs=1)
+    for cxl in posts:
+        kb.fbox((cxl, py / 2, ze + 0.1), (0.16, py, 0.18), 'M_Wood', timber)
+    kb.fbox(((posts[0] + posts[-1]) / 2, py / 2, ze - 0.03), (posts[-1] - posts[0] + 0.4, py, 0.04), 'M_Trim', trim)       # soffit
+    import bldkit
+    x0p, x1p = posts[0] - 0.35, H3_UX1 + 0.1
+    bldkit._facet(kb, (x0p, py + 0.4, ze + 0.02), (x1p, py + 0.4, ze + 0.02), (x1p, 0.02, zw), (x0p, 0.02, zw), metal, 0.12, 0.9, rng, rows=False)
+    if not kb.cheap:                                                         # the standing seams
+        nseam = int((x1p - x0p) / 0.55)
+        for k in range(1, nseam):
+            sx = x0p + k * (x1p - x0p) / nseam
+            kb.rod((sx, py + 0.4, ze + 0.16), (sx, 0.02, zw + 0.16), 0.02, 'M_Paint', shade(metal, 0.1), n=4)
+    kb.rcyl((0, deck_d * 0.5, ze - 0.06), 0.13, 0.05, 'M_LampGlow', hexc(GLOW), n=12)
+
+    # ---- the front door: navy double door with a round top, glazed above, between two lanterns (fv.png)
+    dw, dh = 1.5, 2.45
+    r = dw / 2
+    zc = base + dh - r
+    for s in (-1, 1):
+        lx = s * dw / 4
+        kb.rbox((lx, 0.02, base + (dh - r) / 2), (dw / 2 - 0.02, 0.08, dh - r), 'M_Paint', doorc, r=0.02, segs=1)
+        kb.glass(lx - dw / 4 + 0.12, lx + dw / 4 - 0.12, base + 1.0, zc - 0.05, 0.07, 'M_ShopWindow')     # SidneyHousing finds the door by it
+        kb.fbox((lx, 0.08, (base + 1.0 + zc) / 2), (0.04, 0.03, zc - base - 1.05), 'M_Paint', shade(doorc, -0.1))
+        for zz in (base + 1.25, base + 1.55):
+            kb.fbox((lx, 0.08, zz), (dw / 2 - 0.24, 0.03, 0.04), 'M_Paint', shade(doorc, -0.1))
+        kb.rbox((lx, 0.07, base + 0.5), (dw / 2 - 0.26, 0.03, 0.6), 'M_Paint', shade(doorc, 0.07), r=0.015, segs=1)
+        kb.rod((s * 0.07, 0.13, base + 1.0), (s * 0.07, 0.13, base + 1.3), 0.02, 'M_Metal', hexc('#E2B95A'), n=6)
+    kb.rcyl((0, -0.02, zc), r, 0.08, 'M_Paint', doorc, n=16, axis='y')
+    kb.glass_poly([(-r + 0.1, zc), (r - 0.1, zc)] + [(math.cos(math.pi * k / 8) * (r - 0.1), zc + math.sin(math.pi * k / 8) * (r - 0.1)) for k in range(1, 8)], 0.07, 'M_ShopWindow')
+    segs = 7
+    for k in range(segs):
+        a0 = math.pi * k / segs; a1 = math.pi * (k + 1) / segs
+        ri, ro = r, r + t
+        q = [(math.cos(a0) * ri, -0.01, zc + math.sin(a0) * ri), (math.cos(a1) * ri, -0.01, zc + math.sin(a1) * ri),
+             (math.cos(a1) * ro, -0.01, zc + math.sin(a1) * ro), (math.cos(a0) * ro, -0.01, zc + math.sin(a0) * ro)]
+        kb.prism(q, (0, 0.14, 0), 'M_Trim', trim)
+    for s in (-1, 1):
+        kb.rbox((s * (r + t / 2), 0.05, base + (dh - r) / 2), (t, 0.14, dh - r), 'M_Trim', trim, r=0.03, segs=1)
+        lantern(kb, s * 1.15, base + 1.7, 0.05)
+
+    # ---- front windows (interior x = -model x: SidneyHousing.HouseThree has the same openings)
+    wz, wh = base + 0.75, 1.45
+    uz, uh = z1 + 0.8, 1.3
+    win(5.75, wz, 1.8, wh, (6, 3), shutters=hexc('#2A2D33'), box=wood('#8A5A34'))      # living room (the wing)
+    win(-2.1, wz, 1.0, wh, (2, 3))                                                       # gallery, beside the door
+    win(0.3, uz, 2.6, uh, (8, 3), box=wood('#8A5A34'))                                   # bedroom, under the gable
+    win(-2.4, uz, 0.8, uh, (2, 3), shutters=hexc('#2A2D33'), box=wood('#8A5A34'))      # bedroom, beside the gable
+
+    # ---- beds: lavender, white hydrangeas and boulders before the wing and beside the porch (behind the deck's front)
+    g = hexc('#5FAE4E')
+    lav = ['#9C7BD6', '#8A6BC9', '#B39BE6']
+    whites = ['#FFFFFF', '#F7F3E8']
+    for k in range(5):
+        bx = 2.3 + k * 1.0
+        kb.blob((bx, 0.75, 0.3), 0.36, shade(g, rng.uniform(-0.06, 0.05)), scale=(1, 0.9, 0.85))
+        if k % 2 == 0:
+            flowers_on(kb, [(bx + math.cos(a) * 0.22, 0.75 + math.sin(a) * 0.2, 0.55) for a in ((0.5, 2.6, 4.7) if kb.cheap else (0.5, 1.9, 3.3, 4.7))], rng, r=0.095, cols=whites)
+        else:
+            for a in (0.3, 2.0, 3.6, 5.1):
+                kb.blob((bx + math.cos(a) * 0.2, 0.75 + math.sin(a) * 0.16, 0.66), 0.07, hexc(rng.choice(lav)), scale=(0.8, 0.8, 3.0))
+    for (bx, by, br) in ((6.6, 1.35, 0.42), (5.6, 1.45, 0.34), (3.0, 1.4, 0.3)):
+        # (rounded enough that no flat top lies at a porch step's height: SidneyHousing.MeasureType reads the steps from them)
+        kb.sphere((bx, by, 0.04), br, 'M_Stone', through('M_Stone', '#D8CAB2'), subdiv=1, scale=(1.4, 1.0, 0.78))
+    for bx in (-2.6, -3.1):
+        kb.blob((bx, 0.5, 0.28), 0.3, shade(g, 0.03), scale=(1, 0.85, 0.9))
+        flowers_on(kb, [(bx + math.cos(a) * 0.18, 0.5 + math.sin(a) * 0.12, 0.48) for a in (0.6, 2.2, 3.8, 5.4)], rng, r=0.09, cols=whites)
+    kb.blob((2.0, 0.5, 0.55), 0.3, shade(g, -0.05), scale=(0.8, 0.8, 1.8))           # a clipped cone by the steps
+    for s in (-1, 1):                                                               # cream urns of white hydrangeas on the deck
+        ux = s * 1.45
+        kb.rcyl((ux, 1.55, base), 0.2, 0.42, 'M_Paint', hexc('#EFE8D9'), n=10, r2=0.27)
+        kb.rcyl((ux, 1.55, base + 0.4), 0.3, 0.07, 'M_Paint', hexc('#E3DBCB'), n=10)
+        kb.blob((ux, 1.55, base + 0.72), 0.32, shade(g, 0.02), scale=(1, 1, 0.75))
+        flowers_on(kb, [(ux + math.cos(a) * 0.2, 1.55 + math.sin(a) * 0.2, base + 0.86) for a in ((0.3, 1.8, 3.3, 4.8) if kb.cheap else (0.3, 1.5, 2.7, 3.9, 5.1))], rng, r=0.095, cols=whites)
+
+    # ---- back (seen from behind: its own +x is the house's -x)
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        fx, fw, fh = -H3_FRENCH, 1.6, 2.25
+        for s in (-1, 1):
+            cx = fx + s * fw / 4
+            kb.glass(cx - fw / 4 + 0.1, cx + fw / 4 - 0.1, base + 0.12, base + fh - 0.1, 0.03, 'M_Window')
+            kb.fbox((cx, 0.06, base + fh / 2), (0.04, 0.04, fh - 0.2), 'M_Paint', frame)
+            for k in range(1, 4):
+                kb.fbox((cx, 0.06, base + 0.12 + k * (fh - 0.22) / 4), (fw / 2 - 0.2, 0.04, 0.04), 'M_Paint', frame)
+            kb.rbox((cx, 0.03, base + fh / 2), (fw / 2, 0.05, fh), 'M_Paint', frame, r=0.01, segs=1)
+            kb.rod((fx + s * 0.08, 0.1, base + 0.95), (fx + s * 0.08, 0.1, base + 1.2), 0.02, 'M_Metal', hexc('#E2B95A'), n=6)
+            lantern(kb, fx + s * (fw / 2 + 0.5), base + 1.75, -0.15)
+            # potted white hydrangeas in blue pots (rearview.png), close to the wall: the lots are 13.2 m deep
+            kb.rcyl((fx + s * (fw / 2 + 0.5), 0.28, base), 0.17, 0.34, 'M_Paint', hexc('#2F4F86'), n=8, r2=0.21)
+            kb.blob((fx + s * (fw / 2 + 0.5), 0.28, base + 0.5), 0.24, shade(g, 0.04), scale=(1, 1, 0.8))
+            flowers_on(kb, [(fx + s * (fw / 2 + 0.5) + math.cos(a) * 0.15, 0.28 + math.sin(a) * 0.12, base + 0.62) for a in ((0.4, 2.5, 4.6) if kb.cheap else (0.4, 2.0, 3.6, 5.2))], rng, r=0.09, cols=whites)
+        for s in (-1, 1):
+            kb.rbox((fx + s * (fw / 2 + t / 2), 0.05, base + (fh + t) / 2), (t, 0.12, fh + t), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((fx, 0.05, base + fh + t / 2), (fw + 2 * t + 0.1, 0.14, t), 'M_Trim', trim, r=0.03, segs=1)
+        kb.rbox((fx, 0.15, base / 2), (fw + 1.6, 0.3, base), 'M_Stone', stone, r=0.04, segs=1)              # the stone step
+        # a little standing-seam lean-to over the French doors on timber brackets (rearview.png's porch, within the lot depth)
+        rz0, rz1, rd = base + fh + 0.45, base + fh + 0.25, 0.5
+        bldkit._facet(kb, (fx - 1.6, rd, rz1), (fx + 1.6, rd, rz1), (fx + 1.6, 0.02, rz0), (fx - 1.6, 0.02, rz0), metal, 0.1, 0.9, rng, rows=False)
+        for s in (-1, 1):
+            kb.rbox((fx + s * 1.4, 0.07, rz1 - 0.4), (0.14, 0.12, 0.7), 'M_Wood', timber, r=0.02, segs=1)
+            kb.rbox((fx + s * 1.4, rd / 2, rz1 - 0.05), (0.14, rd, 0.14), 'M_Wood', timber, r=0.02, segs=1)
+        # the kitchen wall: two trellises of climbing white roses over a raised stone bed of lavender and hydrangeas
+        for tx in (-3.3, -5.9):
+            for k in range(4):
+                if kb.cheap and k == 2:
+                    continue
+                kb.fbox((tx - 0.45 + k * 0.3, 0.05, 1.9), (0.04, 0.04, 2.3), 'M_Wood', timber)
+            for k in range(5):
+                if kb.cheap and k % 2:
+                    continue
+                kb.fbox((tx, 0.07, 0.95 + k * 0.48), (1.0, 0.04, 0.04), 'M_Wood', timber)
+            for k in range(4 if kb.cheap else 6):
+                kb.blob((tx + rng.uniform(-0.4, 0.4), 0.1, 1.0 + k * (0.57 if kb.cheap else 0.38)), 0.16, shade(g, rng.uniform(-0.05, 0.04)), scale=(1.2, 0.5, 1.0))
+            flowers_on(kb, [(tx + rng.uniform(-0.45, 0.45), 0.18, 1.1 + k * (0.5 if kb.cheap else 0.33)) for k in range(4 if kb.cheap else 6)], rng, r=0.07, cols=whites)
+        kb.rbox((-4.6, 0.22, 0.22), (4.6, 0.44, 0.44), 'M_Stone', stone, r=0.04, segs=1)
+        nb = 5 if kb.cheap else 7
+        for k in range(nb):
+            bx = -6.7 + k * 4.2 / (nb - 1)
+            if k % 2:
+                for a in (0.5, 2.6, 4.4):
+                    kb.blob((bx + math.cos(a) * 0.15, 0.22 + math.sin(a) * 0.08, 0.66), 0.06, hexc(rng.choice(lav)), scale=(0.8, 0.8, 3.0))
+            else:
+                kb.blob((bx, 0.22, 0.6), 0.22, shade(g, rng.uniform(-0.05, 0.05)), scale=(1.1, 0.8, 0.8))
+                flowers_on(kb, [(bx + math.cos(a) * 0.14, 0.22 + math.sin(a) * 0.08, 0.76) for a in (0.4, 2.2, 4.0)], rng, r=0.08, cols=['#F4A7BE', '#FFFFFF'])
+        win(-1.9, uz, 2.8, uh, (10, 3))                                                   # stitching room, under the rear gable
+        win(2.5, uz, 1.2, uh, (4, 3))                                                     # upstairs hall, over the stairs
+
+    # ---- the +x end: the wing's living-room and kitchen windows, and upstairs the stitching room's over the wing roof
+    with kb.at(T(H3_MX1, 0, 0) @ Rz(-math.pi / 2)):
+        win(2.35, wz, 1.4, wh, (2, 3))         # (local +x runs to the back here)
+        win(6.45, wz, 1.6, wh, (3, 3))
+    with kb.at(T(H3_UX1, 0, 0) @ Rz(-math.pi / 2)):
+        win(6.55, uz, 1.0, uh, (2, 3))
+    # ---- the -x end, upstairs over the garage roof: the bedroom's side window
+    with kb.at(T(H3_MX0, 0, 0) @ Rz(math.pi / 2)):
+        win(-2.05, uz, 1.2, uh, (2, 3))        # (local +x runs to the front here)
+
+    # ---- roofs: a navy hip over the upper storey with the timber-trussed front gable and a rear gable, a hip over the
+    #      wing with a white chimney, and the garage's (above)
+    zr = hip_roof(kb, ucx, -d / 2, uw, d, zt, 0.55, navy, rng, oe=0.3, course=0.9 if kb.cheap else course)
+    Lg = d / 2 + 0.3
+    zg = gable_roof(kb, 0.3, -Lg / 2, Lg, 5.2, zt, 0.85, navy, rng, rot=math.pi / 2, oe=0.3, og=0.35,
+                    fill=siding, fill_mat='M_Siding', barge=trim, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), course=0.7 if kb.cheap else course)
+    zg2 = gable_roof(kb, 1.9, -d + Lg / 2, Lg, 4.2, zt, 0.85, navy, rng, rot=-math.pi / 2, oe=0.3, og=0.3,
+                     fill=siding, fill_mat='M_Siding', barge=trim, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), course=course, rows=not kb.cheap)
+    zw_ = hip_roof(kb, wcx + 0.1, -d / 2, ww + 0.2, d, H3_WING_TOP, 0.6, navy, rng, oe=0.3, course=course, rows=not kb.cheap)
+    chimney(kb, 6.35, -4.6, H3_WING_TOP - 0.3, zr + 0.4, col=through('M_Siding', '#F6F3EC'), mat='M_Siding', cap=through('M_Stone', '#C9B79C'))
+    # the gable's timber truss (fv.png): a collar beam with a boss, a king post, two raking struts and the brackets
+    gy = 0.14
+    half = 2.6
+    kb.rbox((0.3, gy - 0.07, zt + 0.55), (2 * half - 0.5, 0.16, 0.22), 'M_Wood', timber, r=0.03, segs=1)
+    kb.rbox((0.3, gy - 0.07, (zt + 0.55 + zg - 0.15) / 2), (0.2, 0.16, zg - 0.15 - zt - 0.55), 'M_Wood', timber, r=0.03, segs=1)
+    for s in (-1, 1):
+        beam((0.3 + s * 0.12, zt + 0.66), (0.3 + s * 1.45, zt + 0.55 + 1.3 * 0.85 * 1.0), 0.16, gy, 0.16, timber)
+        beam((0.3 + s * (half - 0.15), zt - 0.75), (0.3 + s * (half - 0.15), zt + 0.45), 0.18, gy, 0.16, timber)
+        beam((0.3 + s * (half - 0.15), zt - 0.35), (0.3 + s * (half + 0.25), zt + 0.05), 0.12, gy + 0.2, 0.16, timber)
+    kb.rcyl((0.3, gy + 0.03, zt + 0.55), 0.17, 0.06, 'M_Wood', shade(timber, 0.08), n=10, axis='y')
+    if not kb.cheap:                                    # board-and-batten in the gable, up to its slopes
+        for k in range(-4, 5):
+            bx = 0.3 + k * 0.52
+            top = zt + (half - abs(bx - 0.3)) * 0.85 - 0.2
+            if top > zt + 0.25:
+                kb.fbox((bx, 0.015, (zt + 0.05 + top) / 2), (0.06, 0.03, top - zt - 0.05), 'M_Siding', batten, skip=('-y',))
+
+    o = kb.obj(name)
+    # the garage door: blue carriage panels four across (garage.png) with a row of lites and brass hinges, its own object
+    # with its origin on the hinge (the top edge, on the garage's front face) so the game swings it up into the garage
+    kd = KB()
+    kd.cheap = lite >= 1
+    dy = H3_GY0 - 0.08
+    gcol = hexc('#3D5A86')
+    kd.rbox((gx, dy, 0.05 + gdh / 2), (gdw - 0.02, 0.06, gdh), 'M_Paint', gcol, r=0.02, segs=1)
+    for k in range(4):
+        px = gx - gdw / 2 + (k + 0.5) * gdw / 4
+        for f in ((1,) if kd.cheap else (1, -1)):
+            for zc_ in (0.45, 1.15):
+                kd.rbox((px, dy + f * 0.035, 0.05 + zc_), (gdw / 4 - 0.16, 0.02, 0.56), 'M_Paint', shade(gcol, 0.06), r=0.01, segs=1)
+        kd.glass(px - gdw / 8 + 0.08, px + gdw / 8 - 0.08, 1.75, 2.2, dy + 0.04, 'M_Window')
+        kd.fbox((px, dy + 0.05, 1.975), (0.03, 0.03, 0.45), 'M_Paint', shade(gcol, -0.1))
+        kd.fbox((px, dy + 0.05, 1.975), (gdw / 4 - 0.16, 0.03, 0.03), 'M_Paint', shade(gcol, -0.1))
+    for k in range(1, 4 if not kd.cheap else 1):
+        hx = gx - gdw / 2 + k * gdw / 4
+        for hz in (0.5, 1.3, 1.95):
+            kd.fbox((hx, dy + 0.045, 0.05 + hz), (0.08, 0.02, 0.06), 'M_Metal', hexc('#D9B45A'))
+    for s in (-1, 1):
+        kd.rod((gx + s * 0.1, dy + 0.08, 0.95), (gx + s * 0.1, dy + 0.08, 1.25), 0.02, 'M_Metal', hexc('#D9B45A'), n=6)
+    door = kd.obj(H3_GARAGE_DOOR_NAME, parent=o)
+    hinge = Vector((gx, dy, 0.05 + gdh))
+    for v in door.data.vertices:
+        v.co -= hinge
+    door.location = hinge
+    meta = dict(w=round(H3_MX1 - H3_GX0, 2), d=round(d, 2), h=round(max(zr, zg, zg2, zw_) + 0.25, 2), eave=round(zt, 2),
+                porch=round(deck_d + 3 * 0.32 + 0.01, 2), kind='house', floors=2, tris=kb_tris(o), doors=[[0.0, 0.08]],
+                named=True, design='House 3', back=round(d + 0.55, 2), lots=2,
+                drive=[round(gx - gdw / 2, 2), round(gx + gdw / 2, 2), round(H3_GY0, 2)], tris_door=kb_tris(door))
+    return o, meta
+
+
 # ======================================================================= export
 def jobs():
     J = []
@@ -1838,6 +2181,7 @@ def jobs():
     J.append(('cozy_cafe_0', lambda n, lite=0: cafe_house(n, 1311, lite=lite)))               # Morning Tide Coffee House (Beacon Avenue)
     J.append(('cozy_house_12', lambda n, lite=0: house_one(n, 1412, lite=lite)))              # House 1 (Design Team; Bevan Avenue 270, buildable)
     J.append(('cozy_house_13', lambda n, lite=0: house_two(n, 1513, lite=lite)))              # House 2 (Design Team; two lots, Oakville Avenue corner, buildable)
+    J.append(('cozy_house_14', lambda n, lite=0: house_three(n, 1614, lite=lite)))            # House 3 (Design Team; two lots, Bevan Avenue 288 corner, buildable)
     return J
 
 

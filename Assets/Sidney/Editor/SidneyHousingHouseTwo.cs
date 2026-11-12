@@ -31,8 +31,9 @@ namespace SidneyHarbor.EditorTools
         /// lot along the same street side (same facing, fronts within 1 m, side yards up to 8 m apart) where the house, its
         /// front path and its driveway pass the same scene checks as one lot does (CheckPair).  A lot keeps one partner, the
         /// nearest; the pair's yard pieces that make way are listed (pairYard).  A lot that is wide enough on its own (two old
-        /// lots made into one) needs no partner.  Then House 2's rooms go under every lot that offers it.</summary>
-        static void TwoLotHouses(List<SidHousePlot> plots, List<SidHouseType> types, Surroundings world, Plan twoPlan)
+        /// lots made into one) needs no partner.  Then each two-lot design's rooms (House 2's, House 3's) go under every lot
+        /// that offers it.</summary>
+        static void TwoLotHouses(List<SidHousePlot> plots, List<SidHouseType> types, Surroundings world, Dictionary<string, Plan> twoPlans)
         {
             var two = types.Where(t => t.lots > 1).ToList();
             int paired = 0, frames = 0;
@@ -49,7 +50,7 @@ namespace SidneyHarbor.EditorTools
                 }
                 if (!a.room || !a.frame || two.Count == 0 || two.All(t => a.Fits(t))) continue;
                 SidHousePlot bestPlot = null, bestSite = null; float bestGap = float.MaxValue; List<GameObject> bestSoft = null;
-                List<(Vector3 c, Vector3 half, Quaternion q)> bestDividers = null;
+                List<(Vector3 c, Vector3 half, Quaternion q)> bestDividers = null; List<string> bestTypes = null;
                 foreach (var b in plots)
                 {
                     // (a lot that already takes a two-lot house on its own ground is no one's partner)
@@ -62,14 +63,18 @@ namespace SidneyHarbor.EditorTools
                     float z0 = Mathf.Min(-a.size.y / 2, l.y - b.size.y / 2), z1 = Mathf.Max(a.size.y / 2, l.y + b.size.y / 2);
                     var c = a.World((x0 + x1) / 2, (z0 + z1) / 2);
                     var site = new SidHousePlot { id = a.id, label = a.label, center = new Vector2(c.x, c.z), size = new Vector2(x1 - x0, z1 - z0), yaw = a.yaw, groundY = a.groundY };
+                    // every two-lot design that passes on this pair: what makes way and the old fences are those of all of them
+                    var passed = new List<string>(); var soft = new List<GameObject>(); var dividerBoxes = new List<(Vector3 c, Vector3 half, Quaternion q)>();
                     foreach (var t in two)
                     {
                         if (!site.Fits(t)) { Report.Add("  " + a.id + " + " + b.id + ": " + t.id + " does not fit the two lots (" + site.size.x.ToString("F1") + " x " + site.size.y.ToString("F1") + " m)"); continue; }
-                        var why = CheckPair(site, t, a, b, plots, world, out var soft, out var dividerBoxes);
+                        var why = CheckPair(site, t, a, b, plots, world, out var tSoft, out var tDividers);
                         if (why != null) { Report.Add("  " + a.id + " + " + b.id + ": " + t.id + " not offered (" + why + ")"); continue; }
-                        if (gap < bestGap - 0.01f || Mathf.Abs(gap - bestGap) <= 0.01f && string.CompareOrdinal(b.id, bestPlot.id) < 0)
-                        { bestPlot = b; bestSite = site; bestGap = gap; bestSoft = soft; bestDividers = dividerBoxes; }
+                        passed.Add(t.id); soft.AddRange(tSoft); dividerBoxes.AddRange(tDividers);
                     }
+                    if (passed.Count == 0) continue;
+                    if (gap < bestGap - 0.01f || Mathf.Abs(gap - bestGap) <= 0.01f && string.CompareOrdinal(b.id, bestPlot.id) < 0)
+                    { bestPlot = b; bestSite = site; bestGap = gap; bestSoft = soft; bestDividers = dividerBoxes; bestTypes = passed; }
                 }
                 if (bestPlot == null) continue;
                 a.partner = bestPlot.id; a.pairCenter = bestSite.center; a.pairSize = bestSite.size;
@@ -77,22 +82,25 @@ namespace SidneyHarbor.EditorTools
                 // the old garden fence between the two lots (or across the driveway) goes only while House 2 stands there: it is
                 // taken out of the merged mesh into an object of its own, which the pair's yard hides (approved 2026-11-10)
                 a.pairYard.AddRange(PairDividers(a, bestPlot, bestDividers));
-                foreach (var t in two) if (!a.types.Contains(t.id) && bestSite.Fits(t)) a.types.Add(t.id);
+                foreach (var id in bestTypes) if (!a.types.Contains(id)) a.types.Add(id);
                 paired++;
-                Report.Add("  " + a.id + " pairs with " + bestPlot.id + " for " + string.Join("/", two.Select(t => t.id)) + " (" + bestSite.size.x.ToString("F1") + " x " + bestSite.size.y.ToString("F1")
+                Report.Add("  " + a.id + " pairs with " + bestPlot.id + " for " + string.Join("/", bestTypes) + " (" + bestSite.size.x.ToString("F1") + " x " + bestSite.size.y.ToString("F1")
                     + " m" + (a.pairYard.Count > 0 ? "; " + string.Join(", ", a.pairYard.Select(g => g.name)) + " make way" : "") + ")");
             }
-            // House 2's rooms under every lot that offers it (and none under the others: the scene stays smaller)
+            // each two-lot design's rooms under every lot that offers it (and none under the others: the scene stays smaller)
             foreach (var p in plots)
             {
                 var roomT = p.room ? p.room.transform : null; if (!roomT) continue;
-                var old = roomT.Find(Plans[HouseTwo.Kind]);
-                if (old) { p.interiors.RemoveAll(i => i == null || i.frame == old || !i.frame); Object.DestroyImmediate(old.gameObject); }
-                if (!two.Any(t => p.types.Contains(t.id) && t.interior == HouseTwo.Kind)) continue;
-                p.interiors.Add(BuildFrame(roomT, p, twoPlan, false)); frames++;
+                foreach (var plan in twoPlans)
+                {
+                    var old = roomT.Find(Plans[plan.Key]);
+                    if (old) { p.interiors.RemoveAll(i => i == null || i.frame == old || !i.frame); Object.DestroyImmediate(old.gameObject); }
+                    if (!two.Any(t => p.types.Contains(t.id) && t.interior == plan.Key)) continue;
+                    p.interiors.Add(BuildFrame(roomT, p, plan.Value, false)); frames++;
+                }
             }
-            Report.Add("two-lot houses: " + paired + " lots paired with a neighbour, " + plots.Count(p => two.Any(t => p.types.Contains(t.id))) + " lots offer " + string.Join("/", two.Select(t => t.id))
-                + ", " + frames + " House 2 interiors built");
+            Report.Add("two-lot houses: " + paired + " lots paired with a neighbour; " + string.Join(", ", two.Select(t => plots.Count(p => p.types.Contains(t.id)) + " lots offer " + t.id))
+                + "; " + frames + " two-lot interiors built (" + string.Join(", ", twoPlans.Keys) + ")");
         }
 
         /// <summary>The two lots together take house t: no third lot inside them, ground and slope, no road, nothing that must
@@ -359,7 +367,8 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>Residential lots are made from the house standing on them (ResidentialPlot: the id is its position).  A lot
         /// whose house is gone (a two-lot house next door took its ground) is removed with its interior; a lot whose house
-        /// moved (House 2 now stands across two old lots) is made again from it: a new id, its frame from the data's
+        /// moved (House 2 now stands across two old lots), or changed size on the same pivot (House 3: the id stays), is
+        /// made again from it: its id, its frame from the data's
         /// boundary adjustment, the scene checks, a garden gate, its interior below the town, and the yard pieces of the old
         /// lots it covers.  Saves follow the new id through sidney_plots.json "renamedPlots" (SidHousing.Migrate).</summary>
         static void ReplotMovedHouses(SidHousing housing, Transform root, Dictionary<string, object> data, List<SidHouseType> types, Surroundings world, Plan cottagePlan)
@@ -378,9 +387,14 @@ namespace SidneyHarbor.EditorTools
                 var old = housing.plots[i];
                 if (!old.existingHouse || !old.id.StartsWith("R_", System.StringComparison.Ordinal)) continue;
                 var fresh = ResidentialPlot(old.existingHouse);
-                if (fresh.id == old.id) continue;
                 var original = new SidHousePlot { id = fresh.id, center = fresh.center, size = fresh.size, yaw = fresh.yaw };
                 ApplyBoundaryAdjustment(fresh, adjustments);
+                // the same house where it was: nothing to do.  A wider house on the same pivot (House 3 on Bevan Avenue 288)
+                // keeps the id, so saves stay on it, and its lot is measured again around it.
+                bool reframed = fresh.id == old.id && ((fresh.center - old.center).sqrMagnitude > 1e-4f || (fresh.size - old.size).sqrMagnitude > 1e-4f);
+                if (fresh.id == old.id && !reframed) continue;
+                if (reframed) Report.Add("  " + old.id + " (" + old.label + "): its house changed; the lot is measured again (" + old.size.x.ToString("F2") + " x " + old.size.y.ToString("F2") + " -> "
+                    + fresh.size.x.ToString("F2") + " x " + fresh.size.y.ToString("F2") + " m, centre " + old.center.ToString("F2") + " -> " + fresh.center.ToString("F2") + ")");
                 foreach (var from in orphans.Concat(new[] { old }).Where(o => o == old || fresh.Contains(new Vector3(o.center.x, 0, o.center.y), 0.5f)))
                 {
                     fresh.existingYard.AddRange(from.existingYard.Where(g => g && !fresh.existingYard.Contains(g)));
@@ -407,7 +421,7 @@ namespace SidneyHarbor.EditorTools
                 if (old.room) Object.DestroyImmediate(old.room.gameObject);
                 BuildInterior(root, fresh, y, new List<Plan> { cottagePlan });
                 housing.plots[i] = fresh;
-                Report.Add("  " + old.id + " (" + old.label + ") is now " + fresh.id + " (" + fresh.label + "): " + fresh.size.x.ToString("F1") + " x " + fresh.size.y.ToString("F1") + " m, houses " + string.Join("/", fresh.types));
+                Report.Add("  " + old.id + " (" + old.label + ") is now " + fresh.id + " (" + fresh.label + "): " + fresh.size.x.ToString("F2") + " x " + fresh.size.y.ToString("F2") + " m, houses " + string.Join("/", fresh.types));
             }
             housing.renamed = (data.L("renamedPlots") ?? new List<object>()).OfType<Dictionary<string, object>>().Select(r => new SidPlotRename { from = r.S("from"), to = r.S("to") }).ToList();
             foreach (var r in housing.renamed)
@@ -592,10 +606,10 @@ namespace SidneyHarbor.EditorTools
                 return Mathf.Sqrt(dx * dx + dz * dz);
             }
             /// <summary>The rooms a triangle belongs to: the room its centre is in or nearest to, and any other room as near.</summary>
-            static int TriRooms(Vector3 a, Vector3 b, Vector3 c)
+            static int TriRooms(Rect[] rooms, Vector3 a, Vector3 b, Vector3 c)
             {
                 var m = (a + b + c) / 3;
-                var d = Rooms.Select(r => Dist(r, m.x, m.z)).ToArray();
+                var d = rooms.Select(r => Dist(r, m.x, m.z)).ToArray();
                 float min = d.Min(); int mask = 0;
                 for (int i = 0; i < d.Length; i++) if (d[i] <= min + 0.03f) mask |= 1 << i;
                 return mask;
@@ -626,7 +640,7 @@ namespace SidneyHarbor.EditorTools
                 var pieces = new List<Piece>();
                 void Save(string name, Mesh whole, Material mat, bool shadows, bool wall, Vector3 inward, bool ceiling, int rooms)
                 {
-                    var parts = rooms != 0 ? new List<(int, Mesh)> { (rooms, whole) } : SplitByRoom(whole);
+                    var parts = rooms != 0 ? new List<(int, Mesh)> { (rooms, whole) } : SplitByRoom(whole, Rooms);
                     foreach (var (mask, mesh) in parts)
                     {
                         string label = parts.Count == 1 && rooms != 0 ? name : name + " · " + string.Join("+", Enumerable.Range(0, Rooms.Length).Where(i => (mask & (1 << i)) != 0).Select(i => RoomNames[i]));
@@ -809,7 +823,7 @@ namespace SidneyHarbor.EditorTools
                 return pieces;
             }
 
-            const float PlinthH = 0.34f;
+            internal const float PlinthH = 0.34f;
             static readonly Color Plinth = H("#F1E4D2");
             static readonly (Color inner, Color outer)[] Grounds =
             {
@@ -817,8 +831,9 @@ namespace SidneyHarbor.EditorTools
                 (H("#D6CDEA"), H("#9890C0")), (H("#F2CFD8"), H("#C493A4")), (H("#CDE6DC"), H("#8DB5A6")),
             };
 
-            /// <summary>A room's ground below its plinth: a big disc shading from inner to outer, and a soft shadow at its foot.</summary>
-            static Mesh Ground(Rect cell, Color inner, Color outer, Rect? hole = null)
+            /// <summary>A room's ground below its plinth: a big disc shading from inner to outer, and a soft shadow at its foot
+            /// (House 3's rooms stand on the same).</summary>
+            internal static Mesh Ground(Rect cell, Color inner, Color outer, Rect? hole = null)
             {
                 var v = new List<Vector3>(); var col = new List<Color>(); var tri = new List<int>();
                 float y = -0.12f - PlinthH - 0.005f; var c = cell.center;
@@ -881,14 +896,15 @@ namespace SidneyHarbor.EditorTools
                 return m;
             }
 
-            /// <summary>One mesh per set of rooms its triangles belong to (TriRooms); a mesh wholly in one room stays whole.</summary>
-            static List<(int, Mesh)> SplitByRoom(Mesh m)
+            /// <summary>One mesh per set of rooms its triangles belong to (TriRooms); a mesh wholly in one room stays whole
+            /// (House 3's rooms are split the same way).</summary>
+            internal static List<(int, Mesh)> SplitByRoom(Mesh m, Rect[] rooms)
             {
                 var v = m.vertices; var n = m.normals; var c = m.colors; var uv = m.uv; var t = m.triangles;
                 var groups = new Dictionary<int, List<int>>();
                 for (int k = 0; k + 2 < t.Length; k += 3)
                 {
-                    int mask = TriRooms(v[t[k]], v[t[k + 1]], v[t[k + 2]]);
+                    int mask = TriRooms(rooms, v[t[k]], v[t[k + 1]], v[t[k + 2]]);
                     if (!groups.TryGetValue(mask, out var list)) groups[mask] = list = new List<int>();
                     list.Add(k);
                 }

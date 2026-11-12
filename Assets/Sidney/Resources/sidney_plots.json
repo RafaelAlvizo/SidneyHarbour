@@ -107,7 +107,18 @@
       "garageDoor": [-5.95, -3.25, -0.38, 2.3],
       "backDoor": [0.1, -9.4],
       "extra": [[6.1, 6.4, 1.68, 1.98, 3.3], [2.55, 2.85, 1.68, 1.98, 3.3], [-2.55, -2.25, 1.68, 1.98, 3.3], [-0.95, 1.15, -9.7, -9.4, 0.5],
-                [-6.55, -6.4, -7.3, -0.3, 3.0], [-6.55, -2.65, -7.3, -7.15, 3.0], [-6.55, -5.95, -0.45, -0.3, 3.0], [-3.25, -2.65, -0.45, -0.3, 3.0]] }
+                [-6.55, -6.4, -7.3, -0.3, 3.0], [-6.55, -2.65, -7.3, -7.15, 3.0], [-6.55, -5.95, -0.45, -0.3, 3.0], [-3.25, -2.65, -0.45, -0.3, 3.0]] },
+    { "id": "house3", "label": "Lavender House", "prefab": "cozy_house_14", "interior": "house3", "price": 1100, "swatch": "#F3EFE6", "lots": 2,
+      "desc": "The Design Team's House 3: white board-and-batten, a timber-trussed gable, a garage and a curved staircase. Takes two lots side by side", "dims": "15 × 9 m, 2 lots",
+      "doorLocal": [0.0, 0.07], "footprint": [15.6, 11.94],
+      "porch": { "deck": [-1.75, 1.75, 0.0, 1.95, 0.5], "steps": [[-1.4, 1.4, 1.94, 2.28, 0.375], [-1.35, 1.35, 2.26, 2.6, 0.25], [-1.3, 1.3, 2.58, 2.92, 0.125]] },
+      "body": [-7.3, 7.3, -8.5, 0.0, 4.1], "bounds": [-7.72, 7.88, -9.02, 2.92, 9.31],
+      "drive": [-6.8, -4.0, -0.2],
+      "bodyParts": [[-3.5, 7.3, -8.5, 0.0, 1.0], [-7.3, -3.5, -6.8, -0.2, 0.0]],
+      "garageDoor": [-6.8, -4.0, -0.28, 2.3],
+      "backDoor": [0.15, -8.5],
+      "extra": [[-3.35, -3.05, 1.65, 1.95, 3.2], [4.0, 4.3, 1.65, 1.95, 3.2], [-1.45, 1.75, -8.8, -8.5, 0.5], [2.3, 6.9, -8.95, -8.5, 0.45],
+                [-7.3, -7.15, -6.8, -0.2, 3.0], [-7.3, -3.5, -6.8, -6.65, 3.0], [-7.3, -6.8, -0.35, -0.2, 3.0], [-4.0, -3.5, -0.35, -0.2, 3.0]] }
   ],
   "starter": [
     { "item": "furn_fridge", "x": -5.01, "z": 4.43, "yaw": 180 },
@@ -160,6 +171,17 @@
         { "item": "furn_stove", "x": -2.9, "z": -1.25, "yaw": 180 },
         { "item": "furn_kitchen_counter", "x": -6.08, "z": -2.6, "yaw": 90 },
         { "item": "furn_sewing_table", "x": -6.08, "z": 6.5, "yaw": 90 }
+      ] },
+    { "id": "house3", "_comment": "House 3's own rooms (SidneyHousing.HouseThree, two floors side by side in the frame like House 2: the ground floor in front, upstairs behind it; x right walking in, z to the back).  starter: the Design Team's empty house with only the bed and the dresser (the TV is a fixture of the living room; the kitchen is empty, as kitchenempty.png).  spots: where an essential brought from another house goes (kitchen, stitching room)",
+      "starter": [
+        { "item": "furn_bed_double", "x": -3.15, "z": 3.4, "yaw": 90 },
+        { "item": "furn_dresser", "x": -2.7, "z": 1.21, "yaw": 0 }
+      ],
+      "spots": [
+        { "item": "furn_fridge", "x": -6.7, "z": -1.28, "yaw": 180 },
+        { "item": "furn_stove", "x": -5.85, "z": -1.25, "yaw": 180 },
+        { "item": "furn_kitchen_counter", "x": -4.35, "z": -1.25, "yaw": 180 },
+        { "item": "furn_sewing_table", "x": -3.93, "z": 5.95, "yaw": 90 }
       ] }
   ]
 }
