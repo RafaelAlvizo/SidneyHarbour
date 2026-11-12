@@ -1,0 +1,9 @@
+0.00 in session Direct 192.168.1.28:7787 as client 0 (host)
+0.00 players in session: 1 [0]
+17.44 inside the bank
+18.59 seated in the bank
+38.35 players in session: 2 [0 1]
+38.35 client 1 joined
+41.22 avatar for client 1 (visitor) wearing hero_explorer
+44.54 host seated True at (-110.50, -116.00, 17.40); visitor avatar at (-113.00, -116.00, 16.00); nearest seat Armchair (-112.96, -116.00, 16.02)
+45.80 screenshot host_bank_seated.png of visitor

@@ -1,0 +1,91 @@
+PASS Sidney Harbour Bank store exists with a street door and a room
+PASS exactly one bank store
+PASS it is a shop on the map (the phone map lists shops)
+PASS bank interaction handler registered
+PASS Woods & Co. (the old furniture shop) is gone
+PASS it stands on the north side of Beacon Avenue where Woods & Co. was ((-112.0, 0.2, 10.8))
+PASS the bank building (cozy_bank_0) is behind the door
+PASS the old shop and house buildings are gone from the two lots
+PASS the building has its collision (2 boxes)
+PASS neighbouring store "supplies" still has its door and room
+PASS neighbouring store "cafe" still has its door and room
+PASS neighbouring store "library" still has its door and room
+PASS neighbouring store "arcade" still has its door and room
+PASS neighbouring store "restaurant" still has its door and room
+PASS neighbouring store "books" still has its door and room
+PASS neighbouring store "market" still has its door and room
+PASS Needle & Thread is still next to it on the west (11.3 m between the doors)
+PASS the Sidney Harbour Bank sign is in view from across Beacon Avenue
+PASS the sign reads "SIDNEY HARBOUR" / "BANK"
+PASS two hydrangea planters and the bench stand out front
+PASS E prompt at the street door leads into the bank (Go inside · Sidney Harbour Bank)
+PASS entering puts you inside the bank
+PASS walk to (3.0, 0.0, 4.0) (clear path)
+PASS walk to (3.0, 0.0, -0.1) (clear path)
+PASS walk to (3.8, 0.0, -1.9) (clear path)
+PASS walk to (3.0, 0.0, -0.1) (clear path)
+PASS walk to (-0.4, 0.0, -1.0) (clear path)
+PASS walk to (-4.2, 0.0, -1.0) (clear path)
+PASS walk to (-5.5, 0.0, 0.3) (clear path)
+PASS walk to (-5.0, 0.0, 2.5) (clear path)
+PASS walk to (-5.0, 0.0, 4.1) (clear path)
+PASS walk to (0.0, 0.0, 4.0) (clear path)
+PASS 10 seats: 4 waiting armchairs, 2 armchairs by the ATMs, 4 consultation chairs (Chair 4, Armchair 6)
+PASS the waiting townsperson's seat is taken (1)
+PASS Chair 1: E prompt shows (Sit · Chair)
+PASS Chair 1: sits the player down
+PASS Chair 1: stands up and walks away
+PASS Chair 2: E prompt shows (Sit · Chair)
+PASS Chair 2: sits the player down
+PASS Chair 2: stands up and walks away
+PASS Chair 3: E prompt shows (Sit · Chair)
+PASS Chair 3: sits the player down
+PASS Chair 3: stands up and walks away
+PASS Chair 4: E prompt shows (Sit · Chair)
+PASS Chair 4: sits the player down
+PASS Chair 4: stands up and walks away
+PASS Armchair 5: taken by a townsperson, it doesn't seat you
+PASS Armchair 6: E prompt shows (Sit · Armchair)
+PASS Armchair 6: sits the player down
+PASS Armchair 6: stands up and walks away
+PASS Armchair 7: E prompt shows (Sit · Armchair)
+PASS Armchair 7: sits the player down
+PASS Armchair 7: stands up and walks away
+PASS Armchair 8: E prompt shows (Sit · Armchair)
+PASS Armchair 8: sits the player down
+PASS Armchair 8: stands up and walks away
+PASS Armchair 9: E prompt shows (Sit · Armchair)
+PASS Armchair 9: sits the player down
+PASS Armchair 9: stands up and walks away
+PASS Armchair 10: E prompt shows (Sit · Armchair)
+PASS Armchair 10: sits the player down
+PASS Armchair 10: stands up and walks away
+PASS 3 teller stations, 2 ATMs, the customer service desk and the consultation table (teller:Teller 1, teller:Teller 2, teller:Teller 3, consult:Private consultation, service:Customer service, atm:ATM, atm:ATM)
+PASS teller "Teller 1": E prompt (Speak · Teller 1)
+PASS teller "Teller 1": answers with a note, no banking gameplay
+PASS teller "Teller 2": E prompt (Speak · Teller 2)
+PASS teller "Teller 2": answers with a note, no banking gameplay
+PASS teller "Teller 3": E prompt (Speak · Teller 3)
+PASS teller "Teller 3": answers with a note, no banking gameplay
+PASS consult "Private consultation": E prompt (Look · Private consultation)
+PASS consult "Private consultation": answers with a note, no banking gameplay
+PASS service "Customer service": E prompt (Speak · Customer service)
+PASS service "Customer service": answers with a note, no banking gameplay
+PASS atm "ATM": E prompt (Use · ATM)
+PASS atm "ATM": answers with a note, no banking gameplay
+PASS atm "ATM": E prompt (Use · ATM)
+PASS atm "ATM": answers with a note, no banking gameplay
+PASS teller, ATM, service, waiting, consultation and entrance zones are set up (6)
+PASS the zones hold their points (tellers 3, ATMs 2, waiting 4, service 1, consultation 5)
+PASS the entrance zone covers the door
+PASS the two front windows show Beacon Avenue by day
+PASS the room has a door back to the street
+PASS leaving puts you back on Beacon Avenue
+PASS back inside
+PASS after going out and back in, the townsperson is still seated
+PASS in the evening the windows show the lamps lit
+PASS Needle & Thread's street door is there
+PASS Needle & Thread: the door still leads inside
+PASS Needle & Thread: the door back out works
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

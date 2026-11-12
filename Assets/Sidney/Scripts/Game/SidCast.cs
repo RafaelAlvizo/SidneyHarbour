@@ -159,11 +159,11 @@ namespace SidneyHarbor.Game
                 hearts8 = new[] { "I've written you a letter. A real one. Don't open it until you're home with a cup of tea." } },
 
             new SidPerson {
-                id = "priya", name = "Priya Sharma", first = "Priya", role = "Owner of Woods & Co.", shop = "furniture",
+                id = "priya", name = "Priya Sharma", first = "Priya", role = "Furniture restorer (Woods & Co. closed to make way for the bank)", shop = null,
                 loves = new[] { "furn_plant_tall", "quilt" }, likes = new[] { "coffee", "tomato", "bouquet" }, dislikes = new[] { "fish_herring" },
                 intro = "Hi! Priya, Woods & Co. — furniture, home goods, and too many throw pillows. Let me know when you want to make that cottage yours.",
-                day = new[] { new SidSlot(7, Act.Wander, "promenade"), new SidSlot(9, Act.Work, "shop:furniture"), new SidSlot(18, Act.Wander, "beacon"), new SidSlot(19.5f, Act.Home, "home") },
-                weekend = new[] { new SidSlot(8, Act.Wander, "marina"), new SidSlot(10, Act.Work, "shop:furniture"), new SidSlot(16, Act.Sit, "bench:park"), new SidSlot(19, Act.Home, "home") },
+                day = new[] { new SidSlot(7, Act.Wander, "promenade"), new SidSlot(9, Act.Wander, "beacon"), new SidSlot(18, Act.Wander, "beacon"), new SidSlot(19.5f, Act.Home, "home") },
+                weekend = new[] { new SidSlot(8, Act.Wander, "marina"), new SidSlot(10, Act.Wander, "beacon"), new SidSlot(16, Act.Sit, "bench:park"), new SidSlot(19, Act.Home, "home") },
                 chat = new[] { "A home should look like the person who lives in it. Not like a catalogue. Even mine.",
                                "I restore old furniture on weekends. Every scratch has a story — I just add a coat of wax.",
                                "My parents thought I'd be a doctor. Now I'm a doctor for wobbly chairs.",
