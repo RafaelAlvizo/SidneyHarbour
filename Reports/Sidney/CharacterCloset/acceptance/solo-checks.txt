@@ -1,0 +1,85 @@
+NOTE 2.0s screen 1600x900, Radeon RX 580 Series (Direct3D11)
+PASS the avatar catalog is installed
+PASS outfits and hairstyles for both sexes (10 f, 10 m outfits; 8 f, 3 m hair)
+NOTE 3.1s not free arms: f_pearl_eyed_poppy, f_stella_starling; no iris map: m_little_explorer, m_little_maverick, m_sunny_street_kid, f_luna_boho_bloom
+PASS starts without a save
+PASS 1. a new life opens character creation
+PASS creation owns input: window mode, cursor free
+PASS nothing is marked created yet
+PASS creation opens on the first tab
+PASS the player cannot walk while creating
+PASS Esc does not abandon creation
+PASS outfit tab lists every female outfit (10)
+PASS choose outfit f_chic_executive
+PASS choose skin tan
+PASS choose eyes green
+PASS choose hair f_golden_bob
+PASS the chosen tile shows as selected
+PASS 4. a new outfit keeps sex, skin, eyes and hair (av1/f/tan/green/f_golden_bob/f_daisy_doll)
+PASS 3. going back to an earlier option changes only that option
+PASS the preview shows the chosen character
+PASS the playable character wears it too
+PASS male keeps skin and eyes, takes a male outfit and hairstyle (av1/m/deep/green/m_auburn_whirl/m_autumn_oliver)
+PASS back to female restores her own hair and outfit
+PASS no hair is a choice
+PASS a failed save keeps creation open and unfinished
+PASS a failed save says so (Your character couldn't be saved. Check that the disk isn't full, then choose "Confirm and start playing" to try again.)
+PASS confirm closes creation and play begins
+PASS gameplay input is back: cursor locked
+PASS the created character is on disk (av1/f/deep/green/f_auburn_cascade/f_daisy_doll)
+PASS the player wears the created character
+PASS female: valid humanoid with the player's controller
+PASS female: one player, one active body
+PASS female: camera follows and collisions are on
+NOTE 16.7s female: mode Play, input ok True, frozen False, swimming False, seated False, vehicle False, at (-110.8, 0.2, -86.5), time scale 1
+PASS female: stands on the ground at a sensible size (feet 0.01 m, height 1.41 m)
+PASS female: the hairstyle is on the head bone
+NOTE 23.5s female: 29 frames a second
+PASS female: walks and jogs (14.2 m, animator speed 1.4 then 3.2)
+PASS female: faces the way it walks (1.00)
+PASS female: the legs stride with the walk animation (feet 0.27 m apart)
+PASS female: the hair moved with the head
+PASS female: jumps and lands
+PASS female: the wave gesture plays and lifts a hand (0.22 m)
+PASS female: sits down
+PASS female: stands up again
+PASS 6. the closet opens the same screen
+PASS the old character list is not opened
+PASS the closet opens on outfits
+PASS every outfit available to the player is listed
+PASS the worn outfit is marked
+PASS an outfit from the closet is worn at once and keeps the rest (av1/f/deep/green/f_auburn_cascade/f_button_boo)
+PASS and is saved at once
+PASS the mark moves to the new outfit
+PASS undo changes goes back to the look worn on opening
+PASS male chosen in the closet (av1/m/deep/green/m_auburn_whirl/m_autumn_oliver)
+PASS Esc closes the closet and play resumes
+PASS the closet's choice stays worn and saved after closing
+PASS male: valid humanoid with the player's controller
+PASS male: one player, one active body
+PASS male: camera follows and collisions are on
+NOTE 39.6s male: mode Play, input ok True, frozen False, swimming False, seated False, vehicle False, at (-125.0, 0.1, -82.9), time scale 1
+PASS male: stands on the ground at a sensible size (feet 0.00 m, height 1.45 m)
+PASS male: the hairstyle is on the head bone
+NOTE 46.2s male: 29 frames a second
+PASS male: walks and jogs (13.8 m, animator speed 1.4 then 3.3)
+PASS male: faces the way it walks (1.00)
+PASS male: the legs stride with the walk animation (feet 0.25 m apart)
+PASS male: the hair moved with the head
+PASS male: jumps and lands
+PASS male: the wave gesture plays and lifts a hand (0.15 m)
+PASS male: sits down
+PASS male: stands up again
+PASS 9. a returning player is not sent through creation again
+PASS 9. the saved appearance is restored (av1/m/deep/green/m_auburn_whirl/m_autumn_oliver)
+PASS 2. a save without a finished character opens creation
+PASS confirming completes it
+PASS 10. an older save plays without character creation
+PASS 10. it keeps the look it had (maggie)
+PASS its closet shows the classic look as worn
+PASS an outfit swaps the classic look for a created character
+PASS and the classic look can be put back on
+PASS a save naming removed parts still plays, without creation
+PASS the missing parts fall back, the known ones stay (av1/f/tan/brown/f_auburn_cascade/f_button_boo)
+PASS still exactly one player object
+DONE failures=0

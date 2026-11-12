@@ -1,0 +1,6 @@
+PASS late: in town online
+NOTE 12.8s seen: 0: av1/f/deep/blue/f_midnight_bob/f_luna_boho_bloom | 1: av1/m/tan/hazel/m_auburn_whirl/m_dapper_gentleman
+PASS 8. a late joiner sees the host's current look straight away, and never an earlier one
+PASS 8. a late joiner sees the visitor's current look straight away
+PASS the late joiner saw both other players (2)
+DONE failures=0

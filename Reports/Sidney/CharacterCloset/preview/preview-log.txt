@@ -1,0 +1,56 @@
+clips: A_TPose(2.50) Crouch_Fwd_Loop(2.00) Crouch_Idle_Loop(2.93) Dance_Loop(1.00) Death01(2.40) Driving_Loop(1.67) Fixing_Kneeling(5.20) Hit_Chest(0.33) Hit_Head(0.43) Idle_Loop(2.50) Idle_Talking_Loop(2.93) Idle_Torch_Loop(1.27) Interact(2.00) Jog_Fwd_Loop(0.93) Jump_Land(1.27) Jump_Loop(2.50) Jump_Start(1.33) PickUp_Table(0.83) Pistol_Aim_Down(0.17) Pistol_Aim_Neutral(0.17) Pistol_Aim_Up(0.17) Pistol_Idle_Loop(1.67) Pistol_Reload(1.67) Pistol_Shoot(0.63) Punch_Cross(1.00) Punch_Jab(0.87) Push_Loop(2.67) Roll(1.47) SH_Bow(2.80) SH_Cast(1.33) SH_Cheer(2.50) SH_Clap(1.20) SH_Point(1.27) SH_Shrug(2.60) SH_Stretch(3.50) SH_Wave(1.47) Sitting_Enter(1.30) Sitting_Exit(1.03) Sitting_Idle_Loop(1.67) Sitting_Talking_Loop(2.93) Spell_Simple_Enter(0.53) Spell_Simple_Exit(0.43) Spell_Simple_Idle_Loop(2.10) Spell_Simple_Shoot(0.50) Sprint_Loop(0.67) Swim_Fwd_Loop(1.33) Swim_Idle_Loop(3.33) Sword_Attack(1.53) Sword_Idle(1.67) Walk_Formal_Loop(1.33) Walk_Loop(1.33)
+m_dapper_gentleman+m_chestnut_waves Idle_Loop@0.4: lowest 0.002 highest 1.422 hips 0.331
+m_dapper_gentleman+m_chestnut_waves Walk_Loop@0.25: lowest 0.009 highest 1.437 hips 0.343
+m_dapper_gentleman+m_chestnut_waves Jog_Fwd_Loop@0.2: lowest -0.018 highest 1.368 hips 0.294
+m_dapper_gentleman+m_chestnut_waves Sitting_Idle_Loop@0.3: lowest -0.003 highest 1.279 hips 0.199
+m_dapper_gentleman+m_chestnut_waves SH_Wave@0.35: lowest 0.007 highest 1.410 hips 0.351
+sheet m_dapper_gentleman+m_chestnut_waves
+f_button_boo+f_auburn_cascade Idle_Loop@0.4: lowest 0.002 highest 1.390 hips 0.359
+f_button_boo+f_auburn_cascade Walk_Loop@0.25: lowest -0.025 highest 1.403 hips 0.372
+f_button_boo+f_auburn_cascade Jog_Fwd_Loop@0.2: lowest -0.021 highest 1.325 hips 0.323
+f_button_boo+f_auburn_cascade Sitting_Idle_Loop@0.3: lowest 0.000 highest 1.250 hips 0.218
+f_button_boo+f_auburn_cascade SH_Wave@0.35: lowest 0.004 highest 1.410 hips 0.378
+sheet f_button_boo+f_auburn_cascade
+f_chic_executive+f_golden_bob Idle_Loop@0.4: lowest 0.004 highest 1.425 hips 0.407
+f_chic_executive+f_golden_bob Walk_Loop@0.25: lowest 0.007 highest 1.441 hips 0.420
+f_chic_executive+f_golden_bob Jog_Fwd_Loop@0.2: lowest 0.013 highest 1.365 hips 0.365
+f_chic_executive+f_golden_bob Sitting_Idle_Loop@0.3: lowest 0.010 highest 1.273 hips 0.261
+f_chic_executive+f_golden_bob SH_Wave@0.35: lowest 0.013 highest 1.421 hips 0.432
+sheet f_chic_executive+f_golden_bob
+f_daisy_doll+f_midnight_bob Idle_Loop@0.4: lowest 0.001 highest 1.395 hips 0.409
+f_daisy_doll+f_midnight_bob Walk_Loop@0.25: lowest 0.005 highest 1.409 hips 0.424
+f_daisy_doll+f_midnight_bob Jog_Fwd_Loop@0.2: lowest -0.032 highest 1.341 hips 0.371
+f_daisy_doll+f_midnight_bob Sitting_Idle_Loop@0.3: lowest 0.007 highest 1.242 hips 0.262
+f_daisy_doll+f_midnight_bob SH_Wave@0.35: lowest 0.001 highest 1.409 hips 0.429
+sheet f_daisy_doll+f_midnight_bob
+f_luna_boho_bloom+f_chocolate_cascades Idle_Loop@0.4: lowest 0.004 highest 1.411 hips 0.432
+f_luna_boho_bloom+f_chocolate_cascades Walk_Loop@0.25: lowest 0.011 highest 1.426 hips 0.447
+f_luna_boho_bloom+f_chocolate_cascades Jog_Fwd_Loop@0.2: lowest -0.016 highest 1.345 hips 0.391
+f_luna_boho_bloom+f_chocolate_cascades Sitting_Idle_Loop@0.3: lowest 0.009 highest 1.259 hips 0.285
+f_luna_boho_bloom+f_chocolate_cascades SH_Wave@0.35: lowest 0.030 highest 1.425 hips 0.458
+sheet f_luna_boho_bloom+f_chocolate_cascades
+f_luna_punk+f_auburn_waves Idle_Loop@0.4: lowest 0.004 highest 1.410 hips 0.333
+f_luna_punk+f_auburn_waves Walk_Loop@0.25: lowest 0.009 highest 1.420 hips 0.345
+f_luna_punk+f_auburn_waves Jog_Fwd_Loop@0.2: lowest -0.004 highest 1.350 hips 0.299
+f_luna_punk+f_auburn_waves Sitting_Idle_Loop@0.3: lowest -0.005 highest 1.276 hips 0.205
+f_luna_punk+f_auburn_waves SH_Wave@0.35: lowest 0.018 highest 1.420 hips 0.356
+sheet f_luna_punk+f_auburn_waves
+f_mila+f_golden_waves Idle_Loop@0.4: lowest -0.002 highest 1.427 hips 0.406
+f_mila+f_golden_waves Walk_Loop@0.25: lowest 0.009 highest 1.440 hips 0.418
+f_mila+f_golden_waves Jog_Fwd_Loop@0.2: lowest -0.048 highest 1.370 hips 0.362
+f_mila+f_golden_waves Sitting_Idle_Loop@0.3: lowest 0.018 highest 1.262 hips 0.258
+f_mila+f_golden_waves SH_Wave@0.35: lowest 0.011 highest 1.413 hips 0.427
+sheet f_mila+f_golden_waves
+f_rosy_gold_star+f_curtain_bob Idle_Loop@0.4: lowest 0.003 highest 1.417 hips 0.330
+f_rosy_gold_star+f_curtain_bob Walk_Loop@0.25: lowest -0.017 highest 1.431 hips 0.342
+f_rosy_gold_star+f_curtain_bob Jog_Fwd_Loop@0.2: lowest 0.019 highest 1.354 hips 0.295
+f_rosy_gold_star+f_curtain_bob Sitting_Idle_Loop@0.3: lowest -0.016 highest 1.276 hips 0.198
+f_rosy_gold_star+f_curtain_bob SH_Wave@0.35: lowest 0.010 highest 1.416 hips 0.351
+sheet f_rosy_gold_star+f_curtain_bob
+f_sienna_smiles+f_chestnut_whorls Idle_Loop@0.4: lowest 0.002 highest 1.369 hips 0.345
+f_sienna_smiles+f_chestnut_whorls Walk_Loop@0.25: lowest -0.057 highest 1.382 hips 0.362
+f_sienna_smiles+f_chestnut_whorls Jog_Fwd_Loop@0.2: lowest -0.024 highest 1.279 hips 0.329
+f_sienna_smiles+f_chestnut_whorls Sitting_Idle_Loop@0.3: lowest -0.018 highest 1.251 hips 0.221
+f_sienna_smiles+f_chestnut_whorls SH_Wave@0.35: lowest 0.021 highest 1.424 hips 0.359
+sheet f_sienna_smiles+f_chestnut_whorls
+OK

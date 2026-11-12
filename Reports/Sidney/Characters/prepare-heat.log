@@ -1,0 +1,30 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character.py:214: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new('bake'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character.py:202: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new('dbg'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character.py:167: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:44.359  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_landmarks_front.png'
+00:46.937  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_landmarks_side.png'
+00:49.531  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_landmarks_back.png'
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character.py:182: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new('preview'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+00:52.516  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_mask_front.png'
+00:55.187  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_mask_back.png'
+00:58.047  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_mask_face.png'
+01:00.953  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_mask_head_side.png'
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character.py:189: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(obj.name + '_Mat'); mat.use_nodes = True; nt = mat.node_tree
+01:50.562  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_tpose.png'
+01:50.969  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_tpose_back.png'
+01:51.469  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_idle.png'
+01:51.891  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_idle_back.png'
+01:52.344  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_stride.png'
+01:52.781  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_sit.png'
+01:53.266  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_look.png'
+01:53.672  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_look_back.png'
+01:54.156  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\Characters\prepared\woodland_wanderer_reach.png'
+FBX version: 7400
+Info: Baking map saved to internal image, save it externally or pack it
+CHARACTER {"id": "woodland_wanderer", "name": "Woodland Wanderer", "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx", "height": 1.5, "source_triangles": 793284, "triangles": 30000, "vertices": 14976, "neck": 0.636, "neckSeen": 0.636, "crotch": 0.2728, "crotchSeen": 0.2728, "armsFree": true, "hasSkin": true, "hasIris": true, "hasHair": true, "skinRef": [0.9951, 0.8392, 0.7137], "eyeRef": [0.3108, 0.1725, 0.0686], "hairRef": [0.3392, 0.202, 0.1029], "notes": {"arms": {"Left": {"top": 0.4214, "bottom": 0.2864, "radius": 0.0308, "shoulder_top": 0.5894, "shoulder": [-0.0882, -0.0035, 0.5587]}, "Right": {"top": 0.4414, "bottom": 0.2914, "radius": 0.0305, "shoulder_top": 0.5894, "shoulder": [0.0882, -0.0035, 0.5587]}}, "eyes": {"Left": {"centre": [-0.0806, 0.092, 0.7359], "half": [0.0214, 0.0309]}, "Right": {"centre": [0.0772, 0.0938, 0.7357], "half": [0.022, 0.031]}, "used": {"centre": [0.0789, 0.0929, 0.7358], "half": [0.022, 0.031], "read": 2}}, "eye_vertices": 3765, "hair_from_skin": 4.23, "hair_below_chin": 7223, "hair_vertices": 182455, "skin_vertices": 54827, "hand_skin": 18972, "leg_skin": 775, "iris_split": [0.09, 0.157, 0.227], "iris_texels": 825, "hair_texels": 393180, "skin_texels": 147927, "arms_seen_top": {"Left": 0.4214, "Right": 0.4414}, "arm_cut": {"Left": {"free_already": true, "seen_top": 0.4214}, "Right": {"free_already": true, "seen_top": 0.4414}}, "heat": "ok (0 vertices kept their measured weights)"}} 112s
+DONE

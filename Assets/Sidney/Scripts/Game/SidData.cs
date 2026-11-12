@@ -93,7 +93,11 @@ namespace SidneyHarbor.Game
     {
         public int hair = 0, skin = 1;
         public int hero = 2;              // stable save indices: 0 Leo, 1 Mia, 2 Alex (legacy; see modelId)
-        public string modelId = "";       // Update 2.0 wardrobe: catalog id of the worn character model ("" = hero_explorer)
+        public string modelId = "";       // the worn model: a player's own character key (SidAppearance, "av2/...") or a catalog id ("" = hero_explorer)
+        // ---- character creation (additive) ----
+        public bool created;              // the player finished character creation (or the save predates it: see SidAppearance.Migrate)
+        public int appearanceVersion;     // 0 = saved before character creation existed; 1 = outfits and wigs (av1); 2 = characters (av2)
+        public string legacyModel = "";   // the catalog look an older save wore, kept so its player can go back to it
         public Color hairColor = new Color(0.37f, 0.23f, 0.15f), top = new Color(0.9f, 0.87f, 0.81f), bottom = new Color(0.24f, 0.3f, 0.39f), shoes = new Color(0.42f, 0.29f, 0.2f);
     }
 
@@ -377,21 +381,29 @@ namespace SidneyHarbor.Game
             OnMigrate?.Invoke(s);
             if (s.schema < 3) s.schema = 3;
         }
+        /// <summary>Did the last Save() reach the disk?  (The customisation screen says so when it did not.)</summary>
+        public static bool LastSaveOk { get; private set; } = true;
+        /// <summary>Automated tests: make the next Save() fail the way a full or read-only disk would.</summary>
+        public static bool TestFailNextSave;
         public static void Save()
         {
             try
             {
+                if (TestFailNextSave) { TestFailNextSave = false; throw new IOException("simulated disk failure"); }
                 string tmp = SavePath + ".tmp";
                 File.WriteAllText(tmp, SidHouseSecurity.SaveJson(State));
                 // atomic swap; the previous save becomes the backup
                 if (File.Exists(SavePath)) File.Replace(tmp, SavePath, BackupPath, true);
                 else File.Move(tmp, SavePath);
+                LastSaveOk = true;
             }
-            catch (Exception e) { Debug.LogError("save failed: " + e.Message); }
+            catch (Exception e) { LastSaveOk = false; Debug.LogError("save failed: " + e.Message); }
         }
         public static void NewGame(string name, SidLook look)
         {
-            State = new SidState { look = look ?? new SidLook(), schema = 3,
+            if (look == null) look = new SidLook();
+            look.appearanceVersion = 1;                       // a new life: its character is made in the customisation screen
+            State = new SidState { look = look, schema = 3,
                 neighborhoodVersion = SidNet.I && SidNet.I.Connected ? 0 : 1 };
             Settings.playerName = string.IsNullOrWhiteSpace(name) ? "Alex" : name.Trim();
             State.Add("fabric_cream", 1); State.Add("thread", 1); State.Add("seeds_sweetpea", 3); State.Add("seeds_lettuce", 3);

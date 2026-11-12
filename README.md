@@ -14,6 +14,10 @@ Beacon Avenue's buildings and layout are preserved. The residential streets now 
 
 See [the town audit and validation report](Reports/Sidney/TownOverhaul/REPORT.md) and [six fixed before/after views](Reports/Sidney/TownOverhaul/comparison.html). The older downloadable ZIP mentioned below is a previous release; the rebuilt `Builds/Windows` folder contains this milestone.
 
+### Character creation and the closet (November 10, 2026)
+
+A new life now starts by making your own character: male or female, skin colour, eye colour, hairstyle and outfit, in any order, with a live preview. The closet (your dresser, Coastal Threads, phone → Actions → Change outfit) opens the same screen on Outfits; what you pick there is worn and saved at once and other players see it. Adventures saved before this keep the look they had (it appears in their closet as "Classic look"). The 20 outfits and 11 hairstyles come from the supplied Meshy pack; how they were rigged, what could not be repaired and how to add more is in [Docs/CHARACTER_CREATION.md](Docs/CHARACTER_CREATION.md) and [the asset report](Reports/Sidney/CharacterCloset/ASSET_REPORT.md). Acceptance run: `Tools/test_customizer_on_d.ps1`.
+
 ### Meshy town expansion (October 15, 2026)
 
 The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **Hazel** in the park, **Finn** at the wharf and fishing pier, and **Cedar** along Beacon Avenue. They have conversations, friendships, daily schedules, and fitted animation rigs. Their original textures and face artwork are retained.

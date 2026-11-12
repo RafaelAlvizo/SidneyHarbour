@@ -625,7 +625,7 @@ namespace SidneyHarbor.Game
             st.day = s.day; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
-            st.look = SidLooks.ModelId(s.look);
+            st.look = SidAppearance.ProfileLook(SidLooks.ModelId(s.look));
             st.home = s.houses.Count > 0 ? "A house of my own" : SidWorld.I && SidWorld.I.HasCottage ? "The seaside cottage" : "Still looking for a home";
         }
 

@@ -1,0 +1,3 @@
+SidneyAvatars.Install 2026-11-11 12:39
+  woodland_wanderer         Woodland Wanderer  [beard colour]  idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
+catalog: 1 character -> Assets/Sidney/Resources/SidAvatarCatalog.asset

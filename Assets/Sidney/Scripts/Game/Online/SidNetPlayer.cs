@@ -32,7 +32,8 @@ namespace SidneyHarbor.Game
         public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024;
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        readonly NetworkVariable<FixedString64Bytes> model = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
+        // the worn model: a catalog id or a player's own character key (SidAppearance: character, skin, eyes, hair), which needs the room
+        readonly NetworkVariable<FixedString128Bytes> model = new NetworkVariable<FixedString128Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<Pose> pose = new NetworkVariable<Pose>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
 
         public string PlayerName { get { var n = playerName.Value.ToString(); return string.IsNullOrEmpty(n) ? "Friend" : n; } }
@@ -63,7 +64,7 @@ namespace SidneyHarbor.Game
             {
                 Local = this;
                 playerName.Value = Fixed(SidSave.Settings.playerName);
-                model.Value = Fixed(SidLooks.DefaultModel);
+                model.Value = Fixed128(SidLooks.DefaultModel);
                 playerKey.Value = Fixed(SidSave.Settings.PlayerId);
             }
             identity = SidPlayerIdentity.Join(this, IsOwner, PlayerName);
@@ -102,6 +103,13 @@ namespace SidneyHarbor.Game
             return new FixedString64Bytes(s);
         }
 
+        static FixedString128Bytes Fixed128(string s)
+        {
+            s = s ?? "";
+            while (System.Text.Encoding.UTF8.GetByteCount(s) > FixedString128Bytes.UTF8MaxLengthInBytes) s = s.Substring(0, s.Length - 1);
+            return new FixedString128Bytes(s);
+        }
+
         void LateUpdate()
         {
             if (!IsSpawned) return;
@@ -125,7 +133,7 @@ namespace SidneyHarbor.Game
             if (active)
             {
                 var look = SidSave.State != null ? SidLooks.ModelId(SidSave.State.look) : SidLooks.DefaultModel;   // the chosen outfit, not wardrobe try-ons
-                var fm = Fixed(look); if (!model.Value.Equals(fm)) model.Value = fm;
+                var fm = Fixed128(look); if (!model.Value.Equals(fm)) model.Value = fm;
                 var fn = Fixed(SidSave.Settings.playerName); if (!playerName.Value.Equals(fn)) playerName.Value = fn;
             }
             var next = active ? Measure(pl) : default;
@@ -162,6 +170,7 @@ namespace SidneyHarbor.Game
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
             if (pl.RidingIn || (pl.InVehicle && !(Local && Local.InSeat))) f |= Hidden;
+            if (SidCustomizer.Creating) f |= Hidden;              // still making their character: nobody sees a stand-in body
             if (pl.InInterior) f |= Interior;
             if (pl.Tumbling) f |= Tumbled;
             if (SidMenu.PauseOpen) f |= Paused;
@@ -206,6 +215,12 @@ namespace SidneyHarbor.Game
                     SidChat.Arrived(this);
                     SidAudio.Play("bell", 0.6f);
                 }
+            }
+            if (active && body && bodyModel != ModelId && SidAppearance.IsKey(ModelId))
+            {
+                // hair, skin or eye colour changed: the same body takes them (another character is another body, below)
+                var worn = body.GetComponent<SidAvatarBody>();
+                if (worn && worn.Restyle(ModelId)) { bodyModel = ModelId; foreach (var r in body.GetComponentsInChildren<Renderer>(true)) r.enabled = shown; SidOnline.Log("avatar for player " + OwnerClientId + " restyled: " + ModelId); }
             }
             if (active && (!body || bodyModel != ModelId)) SpawnAvatar(ModelId);
             if (!body) return;

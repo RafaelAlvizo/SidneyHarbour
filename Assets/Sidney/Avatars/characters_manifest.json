@@ -1,0 +1,136 @@
+{
+ "characters": [
+  {
+   "id": "woodland_wanderer",
+   "name": "Woodland Wanderer",
+   "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx",
+   "height": 1.5,
+   "source_triangles": 793284,
+   "triangles": 30000,
+   "vertices": 14976,
+   "neck": 0.636,
+   "neckSeen": 0.636,
+   "crotch": 0.2728,
+   "crotchSeen": 0.2728,
+   "armsFree": true,
+   "hasSkin": true,
+   "hasIris": true,
+   "hasHair": true,
+   "hasBeard": true,
+   "skinRef": [
+    0.9961,
+    0.8314,
+    0.7059
+   ],
+   "eyeRef": [
+    0.3059,
+    0.1686,
+    0.0627
+   ],
+   "hairRef": [
+    0.3412,
+    0.2039,
+    0.102
+   ],
+   "beardRef": [
+    0.4392,
+    0.3137,
+    0.2157
+   ],
+   "notes": {
+    "arms": {
+     "Left": {
+      "top": 0.4214,
+      "bottom": 0.2864,
+      "radius": 0.0308,
+      "shoulder_top": 0.5894,
+      "shoulder": [
+       -0.0944,
+       -0.0035,
+       0.5587
+      ]
+     },
+     "Right": {
+      "top": 0.4414,
+      "bottom": 0.2914,
+      "radius": 0.0305,
+      "shoulder_top": 0.5894,
+      "shoulder": [
+       0.0944,
+       -0.0035,
+       0.5587
+      ]
+     }
+    },
+    "eyes": {
+     "Left": {
+      "centre": [
+       -0.0806,
+       0.092,
+       0.7359
+      ],
+      "half": [
+       0.0214,
+       0.0309
+      ]
+     },
+     "Right": {
+      "centre": [
+       0.0772,
+       0.0938,
+       0.7357
+      ],
+      "half": [
+       0.022,
+       0.031
+      ]
+     },
+     "used": {
+      "centre": [
+       0.0789,
+       0.0929,
+       0.7358
+      ],
+      "half": [
+       0.022,
+       0.031
+      ],
+      "read": 2
+     }
+    },
+    "eye_vertices": 3765,
+    "hair_from_skin": 4.23,
+    "hair_below_chin": 7223,
+    "hair_vertices": 182455,
+    "skin_vertices": 54827,
+    "hand_skin": 18972,
+    "leg_skin": 775,
+    "beard_vertices": 2393,
+    "beard_texels": 17724,
+    "iris_split": [
+     0.07,
+     0.134,
+     0.2
+    ],
+    "iris_texels": 9254,
+    "hair_texels": 1449800,
+    "skin_texels": 491026,
+    "arms_seen_top": {
+     "Left": 0.4214,
+     "Right": 0.4414
+    },
+    "arm_cut": {
+     "Left": {
+      "free_already": true,
+      "seen_top": 0.4214
+     },
+     "Right": {
+      "free_already": true,
+      "seen_top": 0.4414
+     }
+    },
+    "softened_vertices": 471
+   }
+  }
+ ]
+}
