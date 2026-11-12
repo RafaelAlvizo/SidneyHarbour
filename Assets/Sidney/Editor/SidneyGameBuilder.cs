@@ -200,6 +200,8 @@ namespace SidneyHarbor.EditorTools
                         var f = Inter("Fishing " + id, pos, SidKind.Fishing, id, "Fishing spot", "Fish", 2.6f); f.transform.rotation = Quaternion.LookRotation(Vector3.right); break;
                     case "postcard": case "landmark": case "beachcomb": Inter("Postcard " + id, pos, SidKind.Landmark, id, p.S("label", id), "Admire", 3f); break;
                     case "cafe_window": Inter("Wharf cafe", pos, SidKind.Landmark, "wharfcafe", "The Wharf Cafe", "Admire", 2.5f); break;
+                    case "shop" when p.Has("counter") && p["counter"] is bool hasCounter && !hasCounter:
+                        break;      // a venue with no sales counter (the Library): its own producer builds the interaction points
                     case "shop":
                     {
                         string label = p.S("label");
