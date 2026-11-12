@@ -178,13 +178,13 @@ namespace SidneyHarbor.EditorTools
             }
             LR(rugs, -1.85f, 1.85f, 0.003f, 0.013f, hd - 1.15f, hd - 0.25f, LRugBorder); LR(rugs, -1.71f, 1.71f, 0.013f, 0.02f, hd - 1.01f, hd - 0.39f, LRugGreen);
 
-            // ================= the curved reception and circulation desk, tucked into the front-left corner (the C opens towards the room).
-            // 30% smaller than before (x0.7 in plan), its back almost touching both walls; the rug is cut flat against them.
+            // ================= the curved reception and circulation desk, near the front-left corner (the C opens towards the room).
+            // 30% smaller than before (x0.7 in plan); the whole round rug is visible and clear of both walls.
             const float DS = 0.7f;
-            float rMid = 1.3f * DS, deskOuter = rMid + 0.82f * DS / 2 + 0.02f;
-            Vector3 deskC = new Vector3(-hw + deskOuter + 0.08f, 0, hd - deskOuter - 0.08f); float open = 225f;
+            float rMid = 1.3f * DS, deskRug = 2.15f * DS;
+            Vector3 deskC = new Vector3(-hw + deskRug + 0.15f, 0, hd - deskRug - 0.15f); float open = 225f;   // the whole round rug fits: 15 cm clear of both walls
             {
-                LRugDiscCut(rugs, deskC, 2.15f * DS, 0.14f * DS, -hw + 0.05f, hw - 0.05f, -hd + 0.05f, hd - 0.05f);
+                LRugDisc(rugs, deskC, deskRug, 0.14f * DS);
                 int n = 18; float a0 = open + 45f, a1 = open - 45f + 360f;
                 for (int k = 0; k < n; k++)
                 {
