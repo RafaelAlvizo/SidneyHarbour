@@ -1,0 +1,8 @@
+PASS visitor: in town online
+PASS visitor wears av1/m/tan/hazel/m_auburn_whirl/m_dapper_gentleman
+PASS 7. visitor sees the host's character, hair and all (av1/f/fair/green/f_auburn_cascade/f_button_boo)
+PASS 7. visitor sees the host's new skin, eyes and hair
+PASS the avatar was restyled in place (no second body)
+PASS 7. visitor sees the host's new outfit
+PASS the host has exactly one avatar body here
+DONE failures=0

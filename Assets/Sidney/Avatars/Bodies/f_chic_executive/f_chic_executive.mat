@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: f_chic_executive
+  m_Shader: {fileID: 4800000, guid: c9ceee19dd9b55945bb09bc735007970, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: f3a12b574563b1d4bb582328cb554391, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: a6dd14a5258d1e74d8c945d39befae39, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskTex:
+        m_Texture: {fileID: 2800000, guid: 69eb5951701e865429ebd029f7edd93f, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Glossiness: 0.22
+    m_Colors:
+    - _EyeColor: {r: 0.248, g: 0.1931, b: 0.1127, a: 0}
+    - _EyeRef: {r: 0.248, g: 0.1931, b: 0.1127, a: 1}
+    - _SkinColor: {r: 0.9961, g: 0.6627, b: 0.5137, a: 0}
+    - _SkinRef: {r: 0.9961, g: 0.6627, b: 0.5137, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

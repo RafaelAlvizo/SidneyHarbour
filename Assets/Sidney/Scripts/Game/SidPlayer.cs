@@ -87,6 +87,12 @@ namespace SidneyHarbor.Game
         {
             if (string.IsNullOrEmpty(id)) id = SidLooks.DefaultModel;
             LastModelError = null;
+            // a character changing its hair, skin or eye colour keeps its body (no pop, the animation carries on)
+            if (body && body.castId != id && body.gameObject.activeSelf && SidAppearance.IsKey(id))
+            {
+                var worn = body.GetComponent<SidAvatarBody>();
+                if (worn && worn.Restyle(id)) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn); ModelChanged?.Invoke(body.castId); id = body.castId; }
+            }
             if (!body || body.castId != id || !body.gameObject.activeSelf)
             {
                 SidCharacter next = null; bool spawned = false;
@@ -112,6 +118,7 @@ namespace SidneyHarbor.Game
                 if (old && old != next) { if (IsBuiltIn(old)) old.gameObject.SetActive(false); else Destroy(old.gameObject); }
                 if (heroes != null) foreach (var h in heroes) if (h && h != next) h.gameObject.SetActive(false);
                 body = next;
+                id = next.castId;                                 // (a created character's key comes back made valid)
                 // a smaller body takes shorter strides: play its walk faster so the feet keep up (exactly 1 for Alex)
                 gaitScale = next == builtIn || !next.animator.isHuman ? 1f : Mathf.Clamp(refScale / Mathf.Max(0.2f, next.animator.humanScale), 0.8f, 1.3f);
                 RestoreBodyState();
@@ -134,7 +141,7 @@ namespace SidneyHarbor.Game
             var a = c.animator;
             if (!a || !a.avatar || !a.avatar.isValid || !a.isHuman) { why = "not a valid humanoid"; return false; }
             float s = a.humanScale;
-            if (s < 0.35f || s > 0.8f) { why = "human scale " + s.ToString("0.00") + " is outside 0.35-0.8"; return false; }
+            if (s < 0.3f || s > 0.8f) { why = "human scale " + s.ToString("0.00") + " is outside 0.3-0.8"; return false; }
             foreach (var b in RequiredBones) if (!a.GetBoneTransform(b)) { why = "missing bone " + b; return false; }
             return true;
         }

@@ -1,0 +1,3407 @@
+[
+ {
+  "file": "BODY BALD\\Little_Bald_Buddy\\Little_Bald_Buddy.fbx",
+  "bytes": 12061500,
+  "bounds": [
+   [
+    -0.5428,
+    -0.3727,
+    -0.9519
+   ],
+   [
+    0.5429,
+    0.3732,
+    0.951
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51650,
+    "faces": 103260,
+    "triangles": 103260,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51650,
+      [
+       -0.5428,
+       -0.3727,
+       -0.9519
+      ],
+      [
+       0.5429,
+       0.3732,
+       0.951
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "BODY BALD\\Tiny_Doll_Base\\Tiny_Doll_Base.fbx",
+  "bytes": 29131036,
+  "bounds": [
+   [
+    -0.5128,
+    -0.3684,
+    -0.9519
+   ],
+   [
+    0.512,
+    0.3727,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51770,
+    "faces": 103511,
+    "triangles": 103511,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51770,
+      [
+       -0.5128,
+       -0.3684,
+       -0.9519
+      ],
+      [
+       0.512,
+       0.3727,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Autumn_Oliver\\Autumn_Oliver.fbx",
+  "bytes": 42857532,
+  "bounds": [
+   [
+    -0.4387,
+    -0.3907,
+    -0.9517
+   ],
+   [
+    0.4387,
+    0.394,
+    0.9504
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51503,
+    "faces": 102963,
+    "triangles": 102963,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51503,
+      [
+       -0.4387,
+       -0.3907,
+       -0.9517
+      ],
+      [
+       0.4387,
+       0.394,
+       0.9504
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Dapper_Little_Gentleman\\Dapper_Little_Gentleman.fbx",
+  "bytes": 36491388,
+  "bounds": [
+   [
+    -0.467,
+    -0.4099,
+    -0.9517
+   ],
+   [
+    0.4615,
+    0.4185,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51224,
+    "faces": 102402,
+    "triangles": 102402,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51224,
+      [
+       -0.467,
+       -0.4099,
+       -0.9517
+      ],
+      [
+       0.4615,
+       0.4185,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Dapper_RED_Gentleman\\Dapper_Little_Gentleman\\Dapper_Little_Gentleman.fbx",
+  "bytes": 35204972,
+  "bounds": [
+   [
+    -0.4271,
+    -0.3926,
+    -0.9534
+   ],
+   [
+    0.4281,
+    0.4022,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51293,
+    "faces": 102555,
+    "triangles": 102555,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51293,
+      [
+       -0.4271,
+       -0.3926,
+       -0.9534
+      ],
+      [
+       0.4281,
+       0.4022,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Little_Blue_Explorer\\Little_Blue_Explorer.fbx",
+  "bytes": 35362380,
+  "bounds": [
+   [
+    -0.4482,
+    -0.3953,
+    -0.952
+   ],
+   [
+    0.4456,
+    0.3964,
+    0.9503
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51585,
+    "faces": 103142,
+    "triangles": 103142,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51585,
+      [
+       -0.4482,
+       -0.3953,
+       -0.952
+      ],
+      [
+       0.4456,
+       0.3964,
+       0.9503
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Little_Explorer\\Little_Explorer.fbx",
+  "bytes": 38353740,
+  "bounds": [
+   [
+    -0.4483,
+    -0.4218,
+    -0.9515
+   ],
+   [
+    0.447,
+    0.4227,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51319,
+    "faces": 102585,
+    "triangles": 102585,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51319,
+      [
+       -0.4483,
+       -0.4218,
+       -0.9515
+      ],
+      [
+       0.447,
+       0.4227,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Little_Gentleman\\Little_Gentleman.fbx",
+  "bytes": 38936828,
+  "bounds": [
+   [
+    -0.4636,
+    -0.4118,
+    -0.9497
+   ],
+   [
+    0.4637,
+    0.4168,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51223,
+    "faces": 102401,
+    "triangles": 102401,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51223,
+      [
+       -0.4636,
+       -0.4118,
+       -0.9497
+      ],
+      [
+       0.4637,
+       0.4167,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Little_Hoodie_Buddy\\Little_Hoodie_Buddy.fbx",
+  "bytes": 34987596,
+  "bounds": [
+   [
+    -0.4474,
+    -0.3917,
+    -0.9529
+   ],
+   [
+    0.4486,
+    0.3914,
+    0.9504
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51340,
+    "faces": 102654,
+    "triangles": 102654,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51340,
+      [
+       -0.4474,
+       -0.3917,
+       -0.9529
+      ],
+      [
+       0.4486,
+       0.3914,
+       0.9504
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Little_Maverick\\Little_Maverick.fbx",
+  "bytes": 38373404,
+  "bounds": [
+   [
+    -0.4469,
+    -0.4065,
+    -0.9512
+   ],
+   [
+    0.4459,
+    0.4091,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51223,
+    "faces": 102424,
+    "triangles": 102424,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51223,
+      [
+       -0.4469,
+       -0.4065,
+       -0.9512
+      ],
+      [
+       0.4459,
+       0.4091,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Plaid_Pal\\Plaid_Pal.fbx",
+  "bytes": 38859372,
+  "bounds": [
+   [
+    -0.46,
+    -0.4076,
+    -0.9518
+   ],
+   [
+    0.4572,
+    0.4082,
+    0.9506
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51176,
+    "faces": 102309,
+    "triangles": 102309,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51176,
+      [
+       -0.46,
+       -0.4076,
+       -0.9518
+      ],
+      [
+       0.4572,
+       0.4082,
+       0.9506
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D MEN\\Sunny_Street_Kid\\Sunny_Street_Kid.fbx",
+  "bytes": 38970188,
+  "bounds": [
+   [
+    -0.4505,
+    -0.3892,
+    -0.952
+   ],
+   [
+    0.4477,
+    0.3914,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51485,
+    "faces": 102951,
+    "triangles": 102951,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51485,
+      [
+       -0.4505,
+       -0.3892,
+       -0.952
+      ],
+      [
+       0.4477,
+       0.3914,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Button_Boo\\Button_Boo.fbx",
+  "bytes": 17011868,
+  "bounds": [
+   [
+    -0.4502,
+    -0.4036,
+    -0.9517
+   ],
+   [
+    0.4565,
+    0.4051,
+    0.9507
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51780,
+    "faces": 103621,
+    "triangles": 103621,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51780,
+      [
+       -0.4502,
+       -0.4036,
+       -0.9517
+      ],
+      [
+       0.4565,
+       0.4051,
+       0.9507
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Chic_Little_Executive\\Chic_Little_Executive.fbx",
+  "bytes": 35973420,
+  "bounds": [
+   [
+    -0.4935,
+    -0.4372,
+    -0.952
+   ],
+   [
+    0.4845,
+    0.4392,
+    0.951
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51330,
+    "faces": 102616,
+    "triangles": 102616,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51330,
+      [
+       -0.4935,
+       -0.4372,
+       -0.952
+      ],
+      [
+       0.4845,
+       0.4392,
+       0.951
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Daisy_Doll\\Daisy_Doll.fbx",
+  "bytes": 14927004,
+  "bounds": [
+   [
+    -0.4869,
+    -0.4279,
+    -0.9522
+   ],
+   [
+    0.4891,
+    0.4282,
+    0.9509
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51684,
+    "faces": 103314,
+    "triangles": 103314,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51684,
+      [
+       -0.4869,
+       -0.4279,
+       -0.9522
+      ],
+      [
+       0.4891,
+       0.4282,
+       0.9509
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Luna_Boho_Bloom\\Luna_Boho_Bloom.fbx",
+  "bytes": 17252924,
+  "bounds": [
+   [
+    -0.4765,
+    -0.4253,
+    -0.9523
+   ],
+   [
+    0.4767,
+    0.427,
+    0.9506
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51463,
+    "faces": 103297,
+    "triangles": 103297,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51463,
+      [
+       -0.4765,
+       -0.4253,
+       -0.9523
+      ],
+      [
+       0.4767,
+       0.427,
+       0.9506
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Luna_Punk\\Luna_Punk.fbx",
+  "bytes": 15106172,
+  "bounds": [
+   [
+    -0.4939,
+    -0.426,
+    -0.952
+   ],
+   [
+    0.492,
+    0.4269,
+    0.951
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51567,
+    "faces": 103122,
+    "triangles": 103122,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51567,
+      [
+       -0.4939,
+       -0.426,
+       -0.952
+      ],
+      [
+       0.492,
+       0.4269,
+       0.951
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Mila\\Mila.fbx",
+  "bytes": 15237404,
+  "bounds": [
+   [
+    -0.4872,
+    -0.4221,
+    -0.9524
+   ],
+   [
+    0.4839,
+    0.4286,
+    0.9507
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51552,
+    "faces": 103082,
+    "triangles": 103082,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51552,
+      [
+       -0.4872,
+       -0.4221,
+       -0.9524
+      ],
+      [
+       0.4839,
+       0.4286,
+       0.9507
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Pearl_Eyed_Poppy\\Pearl_Eyed_Poppy.fbx",
+  "bytes": 51335852,
+  "bounds": [
+   [
+    -0.4718,
+    -0.4382,
+    -0.9521
+   ],
+   [
+    0.4717,
+    0.4387,
+    0.951
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     8192,
+     8192
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51544,
+    "faces": 103043,
+    "triangles": 103043,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51544,
+      [
+       -0.4718,
+       -0.4382,
+       -0.9521
+      ],
+      [
+       0.4717,
+       0.4387,
+       0.951
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Rosy_Gold_Little_Star\\Rosy_Gold_Little_Star.fbx",
+  "bytes": 16866188,
+  "bounds": [
+   [
+    -0.4567,
+    -0.4132,
+    -0.9518
+   ],
+   [
+    0.4583,
+    0.423,
+    0.9509
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51570,
+    "faces": 103224,
+    "triangles": 103224,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51570,
+      [
+       -0.4567,
+       -0.4132,
+       -0.9518
+      ],
+      [
+       0.4583,
+       0.423,
+       0.9509
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Sienna_Smiles\\Sienna_Smiles.fbx",
+  "bytes": 14796092,
+  "bounds": [
+   [
+    -0.466,
+    -0.4283,
+    -0.9517
+   ],
+   [
+    0.4642,
+    0.429,
+    0.9507
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51827,
+    "faces": 103616,
+    "triangles": 103616,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51827,
+      [
+       -0.466,
+       -0.4283,
+       -0.9517
+      ],
+      [
+       0.4642,
+       0.429,
+       0.9507
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "CHIBI 3D WOMAN\\Stella_Starling\\Stella_Starling.fbx",
+  "bytes": 16051100,
+  "bounds": [
+   [
+    -0.4729,
+    -0.4278,
+    -0.952
+   ],
+   [
+    0.4734,
+    0.4316,
+    0.9505
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     2048,
+     2048
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     2048,
+     2048
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 51702,
+    "faces": 103402,
+    "triangles": 103402,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      51702,
+      [
+       -0.4729,
+       -0.4278,
+       -0.952
+      ],
+      [
+       0.4734,
+       0.4316,
+       0.9505
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE MEN\\1menhair\\Auburn_Whirl\\Auburn_Whirl.fbx",
+  "bytes": 38023500,
+  "bounds": [
+   [
+    -0.9479,
+    -0.9482,
+    -0.8586
+   ],
+   [
+    0.9296,
+    0.9507,
+    0.8722
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15195,
+    "faces": 30370,
+    "triangles": 30370,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15195,
+      [
+       -0.9479,
+       -0.9482,
+       -0.8586
+      ],
+      [
+       0.9296,
+       0.9507,
+       0.8722
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE MEN\\2menhair\\Chestnut_Waves\\Chestnut_Waves.fbx",
+  "bytes": 31160636,
+  "bounds": [
+   [
+    -0.9124,
+    -0.9506,
+    -0.8744
+   ],
+   [
+    0.9163,
+    0.9512,
+    0.8718
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15162,
+    "faces": 30322,
+    "triangles": 30322,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15162,
+      [
+       -0.9124,
+       -0.9506,
+       -0.8744
+      ],
+      [
+       0.9163,
+       0.9512,
+       0.8718
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE MEN\\3menhair\\Sunlit_Tousle\\Sunlit_Tousle.fbx",
+  "bytes": 38775628,
+  "bounds": [
+   [
+    -0.9514,
+    -0.938,
+    -0.8457
+   ],
+   [
+    0.95,
+    0.9312,
+    0.8324
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15045,
+    "faces": 30113,
+    "triangles": 30113,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 3,
+    "largest_shells": [
+     [
+      14951,
+      [
+       -0.9514,
+       -0.938,
+       -0.8457
+      ],
+      [
+       0.95,
+       0.9312,
+       0.8324
+      ]
+     ],
+     [
+      54,
+      [
+       -0.2504,
+       0.6196,
+       -0.0281
+      ],
+      [
+       -0.1938,
+       0.7627,
+       0.2576
+      ]
+     ],
+     [
+      40,
+      [
+       -0.2663,
+       -0.4437,
+       0.5753
+      ],
+      [
+       -0.039,
+       -0.2819,
+       0.6086
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\1\\Auburn_Cascade\\Auburn_Cascade.fbx",
+  "bytes": 31424108,
+  "bounds": [
+   [
+    -0.6832,
+    -0.6517,
+    -0.9521
+   ],
+   [
+    0.6817,
+    0.6494,
+    0.9507
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 14856,
+    "faces": 29709,
+    "triangles": 29709,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      14856,
+      [
+       -0.6832,
+       -0.6517,
+       -0.9521
+      ],
+      [
+       0.6817,
+       0.6494,
+       0.9507
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\2\\Golden_Side_Swept_Bob\\Golden_Side_Swept_Bob.fbx",
+  "bytes": 34211532,
+  "bounds": [
+   [
+    -0.951,
+    -0.8942,
+    -0.9063
+   ],
+   [
+    0.9507,
+    0.8976,
+    0.9068
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15003,
+    "faces": 30034,
+    "triangles": 30034,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15003,
+      [
+       -0.951,
+       -0.8942,
+       -0.9063
+      ],
+      [
+       0.9507,
+       0.8976,
+       0.9068
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\3\\Golden_Side_Swept_Bob\\Golden_Side_Swept_Bob.fbx",
+  "bytes": 34211532,
+  "bounds": [
+   [
+    -0.951,
+    -0.8942,
+    -0.9063
+   ],
+   [
+    0.9507,
+    0.8976,
+    0.9068
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15003,
+    "faces": 30034,
+    "triangles": 30034,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15003,
+      [
+       -0.951,
+       -0.8942,
+       -0.9063
+      ],
+      [
+       0.9507,
+       0.8976,
+       0.9068
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\4\\Midnight_Bob\\Midnight_Bob.fbx",
+  "bytes": 29497676,
+  "bounds": [
+   [
+    -0.9303,
+    -0.9497,
+    -0.8731
+   ],
+   [
+    0.9315,
+    0.951,
+    0.8673
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 14940,
+    "faces": 29878,
+    "triangles": 29878,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      14940,
+      [
+       -0.9303,
+       -0.9497,
+       -0.8731
+      ],
+      [
+       0.9315,
+       0.951,
+       0.8673
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\5\\Chocolate_Cascades\\Chocolate_Cascades.fbx",
+  "bytes": 31258748,
+  "bounds": [
+   [
+    -0.7937,
+    -0.7163,
+    -0.9513
+   ],
+   [
+    0.7943,
+    0.7162,
+    0.9496
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15282,
+    "faces": 30662,
+    "triangles": 30662,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15282,
+      [
+       -0.7937,
+       -0.7163,
+       -0.9513
+      ],
+      [
+       0.7943,
+       0.7162,
+       0.9496
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\6\\Auburn_Waves\\Auburn_Waves.fbx",
+  "bytes": 39556716,
+  "bounds": [
+   [
+    -0.7458,
+    -0.6128,
+    -0.9507
+   ],
+   [
+    0.7447,
+    0.6126,
+    0.9506
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15259,
+    "faces": 30573,
+    "triangles": 30573,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15259,
+      [
+       -0.7458,
+       -0.6128,
+       -0.9507
+      ],
+      [
+       0.7447,
+       0.6126,
+       0.9506
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\7\\Golden_Waves\\Golden_Waves.fbx",
+  "bytes": 37505228,
+  "bounds": [
+   [
+    -0.7985,
+    -0.6405,
+    -0.9504
+   ],
+   [
+    0.7905,
+    0.6422,
+    0.9503
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15243,
+    "faces": 30497,
+    "triangles": 30497,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      15243,
+      [
+       -0.7985,
+       -0.6405,
+       -0.9504
+      ],
+      [
+       0.7905,
+       0.6422,
+       0.9503
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\8\\Chestnut_Curtain_Bob\\Chestnut_Curtain_Bob.fbx",
+  "bytes": 31019660,
+  "bounds": [
+   [
+    -0.5983,
+    -0.574,
+    -0.9478
+   ],
+   [
+    0.5986,
+    0.5755,
+    0.9511
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 14420,
+    "faces": 28861,
+    "triangles": 28861,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 1,
+    "largest_shells": [
+     [
+      14420,
+      [
+       -0.5983,
+       -0.574,
+       -0.9478
+      ],
+      [
+       0.5986,
+       0.5755,
+       0.9511
+      ]
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "file": "HAIRSTYLE WOMAN\\9\\Chestnut_Whorls\\Chestnut_Whorls.fbx",
+  "bytes": 37058956,
+  "bounds": [
+   [
+    -0.9507,
+    -0.8327,
+    -0.8276
+   ],
+   [
+    0.9498,
+    0.8355,
+    0.8181
+   ]
+  ],
+  "objects": [
+   {
+    "name": "output_unwrapped",
+    "type": "MESH",
+    "parent": null,
+    "scale": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "rotation": [
+     -0.0,
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "armatures": [],
+  "actions": [],
+  "images": [
+   {
+    "name": "normal",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_metallic.png",
+    "size": [
+     4096,
+     4096
+    ]
+   },
+   {
+    "name": "texture_0_roughness.png",
+    "size": [
+     4096,
+     4096
+    ]
+   }
+  ],
+  "meshes": [
+   {
+    "name": "output_unwrapped",
+    "vertices": 15409,
+    "faces": 31053,
+    "triangles": 31053,
+    "uv_layers": [
+     "UVMap"
+    ],
+    "color_layers": [],
+    "vertex_groups": [],
+    "modifiers": [],
+    "shape_keys": [],
+    "materials": [
+     "Material.001"
+    ],
+    "shells": 2,
+    "largest_shells": [
+     [
+      15318,
+      [
+       -0.9507,
+       -0.8327,
+       -0.8276
+      ],
+      [
+       0.9498,
+       0.8355,
+       0.8181
+      ]
+     ],
+     [
+      91,
+      [
+       0.3071,
+       0.3994,
+       0.0152
+      ],
+      [
+       0.4449,
+       0.627,
+       0.3043
+      ]
+     ]
+    ]
+   }
+  ]
+ }
+]

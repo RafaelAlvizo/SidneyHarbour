@@ -1,0 +1,117 @@
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:209: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat = bpy.data.materials.new(obj.name + '_Mat'); mat.use_nodes = True; nt = mat.node_tree
+D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Tools\prepare_character_closet.py:187: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+00:06.875  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\m_auburn_whirl.png'
+00:07.187  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_auburn_whirl_front.png'
+00:07.437  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_auburn_whirl_side.png'
+00:07.718  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_auburn_whirl_back.png'
+00:08.000  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_auburn_whirl_quarter.png'
+FBX version: 7400
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\m_auburn_whirl\\m_auburn_whirl.fbx'
+export finished in 0.0235 sec.
+HAIR {"id": "m_auburn_whirl", "sex": "m", "name": "Tousled auburn", "source": "HAIRSTYLE MEN/1menhair/Auburn_Whirl", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.25, "+x": 0.95, "-x": 0.9}, "scale": 0.4568, "poke": 0.08, "gap": 0.0786, "uncovered": 0.0, "source_triangles": 30370, "triangles": 6999, "vertices": 3505, "hangs": false, "slim": {"before": 0.689, "after": 0.295}, "boundsLo": [-1.181, -1.236, -0.848], "boundsHi": [1.178, 1.101, 1.288]} 5s
+00:14.906  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\m_chestnut_waves.png'
+00:15.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_chestnut_waves_front.png'
+00:15.500  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_chestnut_waves_side.png'
+00:15.812  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_chestnut_waves_back.png'
+00:16.140  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_chestnut_waves_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\m_chestnut_waves\\m_chestnut_waves.fbx'
+export finished in 0.0293 sec.
+HAIR {"id": "m_chestnut_waves", "sex": "m", "name": "Chestnut waves", "source": "HAIRSTYLE MEN/2menhair/Chestnut_Waves", "facing": "+y", "escape": {"+y": 0.85, "-y": 0.0, "+x": 0.2, "-x": 0.25}, "scale": 0.5077, "poke": 0.08, "gap": 0.0989, "uncovered": 0.0, "source_triangles": 30322, "triangles": 6999, "vertices": 3499, "hangs": true, "slim": {"before": 0.561, "after": 0.258}, "boundsLo": [-1.275, -1.229, -1.447], "boundsHi": [1.21, 1.282, 1.209]} 8s
+00:22.875  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\m_sunlit_tousle.png'
+00:23.187  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunlit_tousle_front.png'
+00:23.484  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunlit_tousle_side.png'
+00:23.765  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunlit_tousle_back.png'
+00:24.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\m_sunlit_tousle_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\m_sunlit_tousle\\m_sunlit_tousle.fbx'
+export finished in 0.0247 sec.
+HAIR {"id": "m_sunlit_tousle", "sex": "m", "name": "Sandy spikes", "source": "HAIRSTYLE MEN/3menhair/Sunlit_Tousle", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.05, "+x": 0.85, "-x": 0.8}, "scale": 0.5186, "poke": 0.108, "gap": 0.0981, "uncovered": 0.013, "source_triangles": 30113, "triangles": 7000, "vertices": 3480, "hangs": false, "slim": {"before": 0.9, "after": 0.346}, "boundsLo": [-1.214, -1.277, -0.919], "boundsHi": [1.204, 1.139, 1.329]} 8s
+00:29.078  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_auburn_cascade.png'
+00:29.609  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_cascade_front.png'
+00:30.093  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_cascade_side.png'
+00:30.562  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_cascade_back.png'
+00:31.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_cascade_quarter.png'
+FBX version: 7400
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_auburn_cascade\\f_auburn_cascade.fbx'
+export finished in 0.0297 sec.
+HAIR {"id": "f_auburn_cascade", "sex": "f", "name": "Long brunette", "source": "HAIRSTYLE WOMAN/1/Auburn_Cascade", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.05, "-x": 0.05}, "scale": 0.5777, "poke": 0.02, "gap": 0.0298, "uncovered": 0.0, "source_triangles": 29709, "triangles": 6999, "vertices": 3501, "hangs": true, "slim": {"before": 0.267, "after": 0.15}, "boundsLo": [-1.134, -1.056, -2.471], "boundsHi": [1.146, 1.104, 1.072]} 6s
+00:38.328  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_golden_bob.png'
+00:39.046  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_bob_front.png'
+00:39.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_bob_side.png'
+00:40.093  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_bob_back.png'
+00:40.609  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_bob_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_golden_bob\\f_golden_bob.fbx'
+export finished in 0.0230 sec.
+HAIR {"id": "f_golden_bob", "sex": "f", "name": "Side-swept bob", "source": "HAIRSTYLE WOMAN/2/Golden_Side_Swept_Bob", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.2, "-x": 0.15}, "scale": 0.4845, "poke": 0.04, "gap": 0.0349, "uncovered": 0.0, "source_triangles": 30034, "triangles": 7000, "vertices": 3484, "hangs": false, "slim": {"before": 0.675, "after": 0.291}, "boundsLo": [-1.282, -1.141, -1.275], "boundsHi": [1.302, 1.171, 1.255]} 10s
+00:47.546  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_midnight_bob.png'
+00:48.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_midnight_bob_front.png'
+00:48.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_midnight_bob_side.png'
+00:49.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_midnight_bob_back.png'
+00:49.578  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_midnight_bob_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_midnight_bob\\f_midnight_bob.fbx'
+export finished in 0.0463 sec.
+HAIR {"id": "f_midnight_bob", "sex": "f", "name": "Midnight bob", "source": "HAIRSTYLE WOMAN/4/Midnight_Bob", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.05, "-x": 0.3}, "scale": 0.4883, "poke": 0.067, "gap": 0.0471, "uncovered": 0.0, "source_triangles": 29878, "triangles": 6999, "vertices": 3500, "hangs": false, "slim": {"before": 0.592, "after": 0.267}, "boundsLo": [-1.253, -1.249, -1.373], "boundsHi": [1.263, 1.051, 1.19]} 8s
+00:54.140  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_chocolate_cascades.png'
+00:54.750  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chocolate_cascades_front.png'
+00:55.250  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chocolate_cascades_side.png'
+00:55.718  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chocolate_cascades_back.png'
+00:56.281  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chocolate_cascades_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_chocolate_cascades\\f_chocolate_cascades.fbx'
+export finished in 0.0317 sec.
+HAIR {"id": "f_chocolate_cascades", "sex": "f", "name": "Dark waves", "source": "HAIRSTYLE WOMAN/5/Chocolate_Cascades", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.1, "-x": 0.05}, "scale": 0.7772, "poke": 0.147, "gap": 0.0839, "uncovered": 0.0, "source_triangles": 30662, "triangles": 7000, "vertices": 3451, "hangs": true, "slim": {"before": 1.039, "after": 0.373}, "boundsLo": [-1.357, -1.335, -2.903], "boundsHi": [1.402, 0.894, 1.335]} 7s
+01:04.406  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_auburn_waves.png'
+01:05.015  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_waves_front.png'
+01:05.515  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_waves_side.png'
+01:06.062  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_waves_back.png'
+01:06.875  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_auburn_waves_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_auburn_waves\\f_auburn_waves.fbx'
+export finished in 0.0306 sec.
+HAIR {"id": "f_auburn_waves", "sex": "f", "name": "Red waves", "source": "HAIRSTYLE WOMAN/6/Auburn_Waves", "facing": "-y", "escape": {"+y": 0.0, "-y": 1.0, "+x": 0.05, "-x": 0.0}, "scale": 0.8264, "poke": 0.167, "gap": 0.1262, "uncovered": 0.0, "source_triangles": 30573, "triangles": 6999, "vertices": 3469, "hangs": true, "slim": {"before": 0.937, "after": 0.354}, "boundsLo": [-1.409, -1.256, -3.243], "boundsHi": [1.362, 1.176, 1.324]} 11s
+01:16.234  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_golden_waves.png'
+01:17.171  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_waves_front.png'
+01:17.890  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_waves_side.png'
+01:18.609  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_waves_back.png'
+01:19.500  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_golden_waves_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_golden_waves\\f_golden_waves.fbx'
+export finished in 0.0325 sec.
+HAIR {"id": "f_golden_waves", "sex": "f", "name": "Golden waves", "source": "HAIRSTYLE WOMAN/7/Golden_Waves", "facing": "-y", "escape": {"+y": 0.0, "-y": 0.95, "+x": 0.0, "-x": 0.0}, "scale": 0.7098, "poke": 0.047, "gap": 0.0613, "uncovered": 0.0, "source_triangles": 30497, "triangles": 7000, "vertices": 3494, "hangs": true, "slim": {"before": 0.737, "after": 0.308}, "boundsLo": [-1.354, -1.256, -2.707], "boundsHi": [1.389, 1.033, 1.289]} 13s
+01:31.531  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_curtain_bob.png'
+01:32.093  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_curtain_bob_front.png'
+01:32.593  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_curtain_bob_side.png'
+01:33.109  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_curtain_bob_back.png'
+01:33.656  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_curtain_bob_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_curtain_bob\\f_curtain_bob.fbx'
+export finished in 0.0352 sec.
+HAIR {"id": "f_curtain_bob", "sex": "f", "name": "Sleek curtain bob", "source": "HAIRSTYLE WOMAN/8/Chestnut_Curtain_Bob", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.3, "-x": 0.35}, "scale": 0.6199, "poke": 0.06, "gap": 0.0626, "uncovered": 0.0, "source_triangles": 28861, "triangles": 6999, "vertices": 3488, "hangs": true, "slim": {"before": 0.42, "after": 0.211}, "boundsLo": [-1.101, -1.097, -2.459], "boundsHi": [1.104, 0.977, 1.19]} 14s
+01:41.140  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Assets\Sidney\Resources\Avatars\Thumbs\f_chestnut_whorls.png'
+01:41.687  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chestnut_whorls_front.png'
+01:42.203  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chestnut_whorls_side.png'
+01:42.718  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chestnut_whorls_back.png'
+01:43.265  render           | Saved: 'D:\WORK\VIDEOGAMES\SidneyHarbor\SidneyHarbor\Reports\Sidney\CharacterCloset\prepared\f_chestnut_whorls_quarter.png'
+FBX version: 7400
+
+FBX export starting... 'D:\\WORK\\VIDEOGAMES\\SidneyHarbor\\SidneyHarbor\\Assets\\Sidney\\Avatars\\Hair\\f_chestnut_whorls\\f_chestnut_whorls.fbx'
+export finished in 0.0253 sec.
+HAIR {"id": "f_chestnut_whorls", "sex": "f", "name": "Chestnut curls", "source": "HAIRSTYLE WOMAN/9/Chestnut_Whorls", "facing": "+y", "escape": {"+y": 1.0, "-y": 0.0, "+x": 0.35, "-x": 0.2}, "scale": 0.6338, "poke": 0.147, "gap": 0.1805, "uncovered": 0.0, "source_triangles": 31053, "triangles": 6999, "vertices": 3381, "hangs": false, "slim": {"before": 1.212, "after": 0.402}, "boundsLo": [-1.318, -1.347, -1.241], "boundsHi": [1.303, 1.109, 1.375]} 10s
+DONE

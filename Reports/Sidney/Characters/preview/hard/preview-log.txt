@@ -1,0 +1,20 @@
+clips: A_TPose(2.50) Crouch_Fwd_Loop(2.00) Crouch_Idle_Loop(2.93) Dance_Loop(1.00) Death01(2.40) Driving_Loop(1.67) Fixing_Kneeling(5.20) Hit_Chest(0.33) Hit_Head(0.43) Idle_Loop(2.50) Idle_Talking_Loop(2.93) Idle_Torch_Loop(1.27) Interact(2.00) Jog_Fwd_Loop(0.93) Jump_Land(1.27) Jump_Loop(2.50) Jump_Start(1.33) PickUp_Table(0.83) Pistol_Aim_Down(0.17) Pistol_Aim_Neutral(0.17) Pistol_Aim_Up(0.17) Pistol_Idle_Loop(1.67) Pistol_Reload(1.67) Pistol_Shoot(0.63) Punch_Cross(1.00) Punch_Jab(0.87) Push_Loop(2.67) Roll(1.47) SH_Bow(2.80) SH_Cast(1.33) SH_Cheer(2.50) SH_Clap(1.20) SH_Point(1.27) SH_Shrug(2.60) SH_Stretch(3.50) SH_Wave(1.47) Sitting_Enter(1.30) Sitting_Exit(1.03) Sitting_Idle_Loop(1.67) Sitting_Talking_Loop(2.93) Spell_Simple_Enter(0.53) Spell_Simple_Exit(0.43) Spell_Simple_Idle_Loop(2.10) Spell_Simple_Shoot(0.50) Sprint_Loop(0.67) Swim_Fwd_Loop(1.33) Swim_Idle_Loop(3.33) Sword_Attack(1.53) Sword_Idle(1.67) Walk_Formal_Loop(1.33) Walk_Loop(1.33)
+woodland_wanderer A_TPose@0.0: lowest 0.016 highest 1.514 hips 0.470 | torso 1 thigh L -1 R -1 shin L -1 R -1 arm L -82 hips rot (359, 180, 0)
+woodland_wanderer SH_Wave@0.5: lowest 0.020 highest 1.517 hips 0.472 | torso 0 thigh L -2 R -2 shin L 1 R 1 arm L 3 hips rot (0, 180, 0)
+woodland_wanderer SH_Cheer@0.5: lowest -0.013 highest 1.461 hips 0.432 | torso 9 thigh L 18 R -13 shin L 2 R -19 arm L 159 hips rot (2, 194, 359)
+woodland_wanderer SH_Stretch@0.5: lowest -0.014 highest 1.433 hips 0.427 | torso 10 thigh L 25 R -8 shin L 3 R -18 arm L 160 hips rot (6, 194, 357)
+woodland_wanderer Sitting_Idle_Loop@0.3: lowest -0.006 highest 1.276 hips 0.276 | torso 15 thigh L 83 R 82 shin L 3 R 2 arm L -25 hips rot (357, 181, 359)
+woodland_wanderer Driving_Loop@0.5: lowest -0.006 highest 1.321 hips 0.283 | torso -2 thigh L 81 R 81 shin L 2 R 3 arm L 31 hips rot (14, 181, 360)
+woodland_wanderer Idle_Loop@0.4: lowest 0.005 highest 1.450 hips 0.449 | torso 11 thigh L 20 R -13 shin L 0 R -20 arm L -23 hips rot (1, 194, 359)
+woodland_wanderer Walk_Loop@0.25: lowest 0.013 highest 1.468 hips 0.470 | torso 14 thigh L 1 R 29 shin L -10 R -55 arm L -22 hips rot (357, 180, 360)
+sheet woodland_wanderer
+hero_explorer A_TPose@0.0: lowest 0.011 highest 1.476 hips 0.506 | torso 1 thigh L -3 R -3 shin L 2 R 2 arm L -82 hips rot (359, 180, 0)
+hero_explorer SH_Wave@0.5: lowest 0.018 highest 1.477 hips 0.507 | torso 0 thigh L -4 R -4 shin L 2 R 2 arm L 3 hips rot (0, 180, 0)
+hero_explorer SH_Cheer@0.5: lowest -0.013 highest 1.432 hips 0.469 | torso 5 thigh L 17 R -15 shin L 6 R -21 arm L 160 hips rot (3, 194, 359)
+hero_explorer SH_Stretch@0.5: lowest -0.014 highest 1.404 hips 0.464 | torso 6 thigh L 23 R -10 shin L 7 R -21 arm L 161 hips rot (7, 194, 356)
+hero_explorer Sitting_Idle_Loop@0.3: lowest -0.017 highest 1.251 hips 0.313 | torso 12 thigh L 82 R 81 shin L 4 R 5 arm L -24 hips rot (357, 181, 359)
+hero_explorer Driving_Loop@0.5: lowest -0.022 highest 1.286 hips 0.321 | torso -6 thigh L 79 R 80 shin L 2 R 2 arm L 32 hips rot (15, 181, 360)
+hero_explorer Idle_Loop@0.4: lowest 0.002 highest 1.410 hips 0.483 | torso 7 thigh L 18 R -14 shin L 4 R -23 arm L -22 hips rot (2, 194, 359)
+hero_explorer Walk_Loop@0.25: lowest 0.005 highest 1.423 hips 0.504 | torso 10 thigh L 0 R 27 shin L -7 R -52 arm L -21 hips rot (358, 180, 360)
+sheet hero_explorer
+OK

@@ -107,7 +107,26 @@ namespace SidneyHarbor.Game
         public bool Sitting => animator && animator.GetBool(SitId);
         public bool Dancing => animator && animator.GetBool(DanceId);
         public void Jump() { if (animator) { animator.SetBool(GroundedId, false); animator.SetTrigger(JumpId); } }
-        public void SetGrounded(bool g) { if (animator) animator.SetBool(GroundedId, g); }
+        public void SetGrounded(bool g)
+        {
+            if (!animator) return;
+            bool was = animator.GetBool(GroundedId);
+            animator.SetBool(GroundedId, g);
+            if (quickLanding && g && !was) Land();
+        }
+        /// <summary>The playable characters only (set by SidAvatarBody; the heroes and the townsfolk keep the controller's
+        /// own timing, so nothing changes for them).  A hop is over in 0.6 s, but the controller only looks for the
+        /// ground a third of the way through the one-second take-off clip and again at its end: a body that lands in
+        /// between stands on the ground in the airborne pose - arms out wide - for another third of a second before
+        /// the landing plays.  With this on, touching the ground goes straight to the landing.</summary>
+        [System.NonSerialized] public bool quickLanding;
+        static readonly int JumpStartState = Animator.StringToHash("JumpStart"), JumpLoopState = Animator.StringToHash("JumpLoop"), JumpLandState = Animator.StringToHash("JumpLand");
+        void Land()
+        {
+            int now = animator.GetCurrentAnimatorStateInfo(0).shortNameHash;
+            bool landing = animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == JumpLandState;
+            if ((now == JumpStartState || now == JumpLoopState) && !landing) animator.CrossFadeInFixedTime(JumpLandState, 0.08f, 0);
+        }
         /// <summary>Knocked over (lying on the ground) or getting back up.</summary>
         public void Down(bool on) { if (animator) animator.SetBool(DownId, on); }
 

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6fbe866c93002d245aa47be335bed78f, type: 3}
+  m_Name: SidAvatarCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::SidneyHarbor.Game.SidAvatarCatalog
+  characters:
+  - id: woodland_wanderer
+    name: Woodland Wanderer
+    resource: Avatars/Characters/woodland_wanderer
+    thumb: Avatars/Thumbs/woodland_wanderer
+    skinRef: {r: 0.9961, g: 0.8314, b: 0.7059, a: 1}
+    eyeRef: {r: 0.3059, g: 0.1686, b: 0.0627, a: 1}
+    hairRef: {r: 0.3412, g: 0.2039, b: 0.102, a: 1}
+    beardRef: {r: 0.4392, g: 0.3137, b: 0.2157, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 1
+    height: 1.5
+    notes: idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
