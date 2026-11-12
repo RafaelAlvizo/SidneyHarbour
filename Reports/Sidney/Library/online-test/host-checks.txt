@@ -1,0 +1,17 @@
+PASS joined a session (Direct, client 0)
+PASS the Sidney Library is in this town
+PASS the street door into the library
+PASS went inside the library
+PASS a free armchair
+PASS sat in an armchair
+PASS saw the visitor come into the library
+PASS saw the visitor sit down
+PASS the visitor's armchair is busy here (Armchair)
+PASS both players are in the library at once
+PASS the visitor left the library
+PASS the library's door back out
+PASS back out on Beacon Avenue
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

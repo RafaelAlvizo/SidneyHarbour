@@ -1,0 +1,9 @@
+0.00 in session Direct 192.168.1.28:7787 as client 0 (host)
+0.00 players in session: 1 [0]
+4.56 inside the library
+5.58 seated in the library
+28.17 players in session: 2 [0 1]
+28.17 client 1 joined
+30.71 avatar for client 1 (visitor) wearing hero_explorer
+34.02 host seated True at (-109.40, -104.00, -20.20); visitor avatar at (-107.50, -104.00, -20.20); nearest seat Armchair (-107.54, -104.00, -20.24)
+35.25 screenshot host_library_seated.png of visitor

@@ -1,0 +1,9 @@
+0.00 in session Direct 127.0.0.1:7787 as client 1
+0.00 avatar for client 0 (host) wearing hero_explorer
+0.00 players in session: 2 [0 1]
+0.00 client 0 joined
+1.88 inside the library
+2.91 seated at (-107.50, -104.00, -20.20), seat point (-107.54, -104.00, -20.24)
+3.92 a second later at (-107.50, -104.00, -20.20), seat point (-107.54, -104.00, -20.24), seated True
+13.13 screenshot visitor_library_seated.png of host
+17.85 leaving the town
