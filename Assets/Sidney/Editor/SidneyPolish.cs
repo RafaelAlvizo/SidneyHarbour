@@ -65,6 +65,7 @@ namespace SidneyHarbor.EditorTools
             NewShops(portals);
             Arcade(portals);                // Harbor Arcade (SidneyArcade.cs): its kit building comes from sidney_cozy.json
             Cafe(portals);                  // Morning Tide Coffee House (SidneyCafe.cs): in place of Beacon Bakery, from its shop POI's "venue"
+            Library(portals);               // Sidney Library (SidneyLibrary.cs): next to Morning Tide, from its shop POI's "venue"
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
             Physics.SyncTransforms();

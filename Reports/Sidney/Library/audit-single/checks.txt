@@ -1,0 +1,89 @@
+PASS Sidney Library store exists with a street door and a room
+PASS exactly one library store
+PASS it is a shop on the map (the phone map lists shops)
+PASS library interaction handler registered
+PASS it stands on Beacon Avenue, east of Morning Tide ((-108.5, 0.2, -10.7))
+PASS next to Morning Tide (11.4 m between the doors)
+PASS the library building (cozy_library_0) is behind the door
+PASS the old corner shop building is gone from the lot
+PASS the old shop's a-board is gone from the pavement
+PASS the building has its collision (2 boxes)
+PASS neighbouring store "cafe" still has its door and room
+PASS neighbouring store "arcade" still has its door and room
+PASS neighbouring store "restaurant" still has its door and room
+PASS neighbouring store "books" still has its door and room
+PASS neighbouring store "market" still has its door and room
+PASS Morning Tide is intact (kit and name)
+PASS the Sidney Library sign is in view from across Beacon Avenue
+PASS the sign reads "Sidney" / "Library"
+PASS two hydrangea planters, the chalkboard and the bench stand out front
+PASS E prompt at the street door leads into the library (Go inside · Sidney Library)
+PASS entering puts you inside the Sidney Library
+PASS walk to (1.8, 0.0, 3.7) (clear path)
+PASS walk to (1.8, 0.0, 0.0) (clear path)
+PASS walk to (1.8, 0.0, -2.6) (clear path)
+PASS walk to (1.8, 0.0, -4.5) (clear path)
+PASS walk to (-1.8, 0.0, -4.5) (clear path)
+PASS walk to (-1.8, 0.0, -2.6) (clear path)
+PASS walk to (-1.8, 0.0, 0.0) (clear path)
+PASS walk to (-1.8, 0.0, 3.7) (clear path)
+PASS walk to (-4.6, 0.0, 3.9) (clear path)
+PASS walk to (-1.8, 0.0, 3.9) (clear path)
+PASS walk to (5.2, 0.0, 3.7) (clear path)
+PASS walk to (5.2, 0.0, 0.0) (clear path)
+PASS walk to (5.2, 0.0, -3.0) (clear path)
+PASS walk to (5.2, 0.0, 3.7) (clear path)
+PASS walk to (0.0, 0.0, 3.9) (clear path)
+PASS 6 armchairs: 4 in the reading group, 2 in the lounge (Armchair 6)
+PASS the readers' seats are taken (2)
+PASS Armchair 1: taken by a townsperson, it doesn't seat you
+PASS Armchair 2: E prompt shows (Sit · Armchair)
+PASS Armchair 2: sits the player down
+PASS Armchair 2: stands up and walks away
+PASS Armchair 3: E prompt shows (Sit · Armchair)
+PASS Armchair 3: sits the player down
+PASS Armchair 3: stands up and walks away
+PASS Armchair 4: E prompt shows (Sit · Armchair)
+PASS Armchair 4: sits the player down
+PASS Armchair 4: stands up and walks away
+PASS Armchair 5: taken by a townsperson, it doesn't seat you
+PASS Armchair 6: E prompt shows (Sit · Armchair)
+PASS Armchair 6: sits the player down
+PASS Armchair 6: stands up and walks away
+PASS 6 shelf points, the circulation desk and the community board (shelf:Children's corner, shelf:Gardening and crafts, shelf:Harbour and local history, shelf:Fiction, shelf:Mysteries and adventures, shelf:New arrivals, desk:Circulation desk, board:Community board)
+PASS shelf "Children's corner": E prompt (Browse · Children's corner)
+PASS shelf "Children's corner": answers with a note, no new gameplay
+PASS shelf "Gardening and crafts": E prompt (Browse · Gardening and crafts)
+PASS shelf "Gardening and crafts": answers with a note, no new gameplay
+PASS shelf "Harbour and local history": E prompt (Browse · Harbour and local history)
+PASS shelf "Harbour and local history": answers with a note, no new gameplay
+PASS shelf "Fiction": E prompt (Browse · Fiction)
+PASS shelf "Fiction": answers with a note, no new gameplay
+PASS shelf "Mysteries and adventures": E prompt (Browse · Mysteries and adventures)
+PASS shelf "Mysteries and adventures": answers with a note, no new gameplay
+PASS shelf "New arrivals": E prompt (Browse · New arrivals)
+PASS shelf "New arrivals": answers with a note, no new gameplay
+PASS desk "Circulation desk": E prompt (Ask · Circulation desk)
+PASS desk "Circulation desk": answers with a note, no new gameplay
+PASS board "Community board": E prompt (Read · Community board)
+PASS board "Community board": answers with a note, no new gameplay
+PASS reception, stacks, reading, lounge, community and entrance zones are set up (6)
+PASS the zones hold their points (reading 4, lounge 2, stacks 6, reception 1)
+PASS the entrance zone covers the door
+PASS the windows show Beacon Avenue (2) and the sea and lighthouse (5) by day
+PASS the room has a door back to the street
+PASS leaving puts you back on Beacon Avenue
+PASS back inside
+PASS after going out and back in, the readers are still seated
+PASS in the evening the windows show the lamps lit
+PASS two bench seats on the pavement in front of the library (2)
+PASS the bench seats you
+PASS and lets you up again
+PASS Morning Tide's street door is there
+PASS Morning Tide: the door still leads inside
+PASS Morning Tide: the E prompt at a chair (Sit · Chair)
+PASS Morning Tide: a chair seats you
+PASS Morning Tide: the counter still has its Order point
+PASS Morning Tide: the door back out works
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0
