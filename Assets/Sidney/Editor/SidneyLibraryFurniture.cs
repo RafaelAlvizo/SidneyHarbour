@@ -171,7 +171,7 @@ namespace SidneyHarbor.EditorTools
             }
 
             // ================= plants in the corners and between the bookcases, the entrance mat
-            foreach (var (px, db) in new[] { (-7.3f, 0.7f), (-3.4f, 0.7f), (3.5f, 0.7f), (7.4f, 0.7f) })
+            foreach (var (px, db) in new[] { (-7.3f, 0.7f), (-3.4f, 0.7f), (3.5f, 0.7f), (6.85f, 0.85f) })
             {
                 var at = Rl(px, 0, db);
                 CModel("cafe_plant_tall", parent, Wl(at), Fc(Look(at, Rl(0, 0, 5f))), 1f, true, 0.45f);
@@ -182,7 +182,7 @@ namespace SidneyHarbor.EditorTools
             // 30% smaller than before (x0.7 in plan); the whole round rug is visible and clear of both walls.
             const float DS = 0.7f;
             float rMid = 1.3f * DS, deskRug = 2.15f * DS;
-            Vector3 deskC = new Vector3(-hw + deskRug + 0.15f, 0, hd - deskRug - 0.15f); float open = 225f;   // the whole round rug fits: 15 cm clear of both walls
+            Vector3 deskC = new Vector3(-hw + deskRug + 0.15f, 0, hd - deskRug - 0.15f); float open = 270f;   // the C opens towards the north aisle (along the west wall); the whole round rug fits: 15 cm clear of both walls
             {
                 LRugDisc(rugs, deskC, deskRug, 0.14f * DS);
                 int n = 18; float a0 = open + 45f, a1 = open - 45f + 360f;
