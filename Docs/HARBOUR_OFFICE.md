@@ -11,11 +11,12 @@ page covers the game's side. Branch: `harbour-office-admin`.
 | `Scripts/Game/Admin/SidDbWatch.cs` | Keeps one database location up to date over REST streaming (Server-Sent Events), falling back to polling when a stream can't stay open. Renews the ID token when the database says it ran out. |
 | `Scripts/Game/Admin/SidRadio.cs` | The town-wide radio, **audio only** through a 2D `AudioSource`: a bundled track (`Resources/Audio/music_*`) or an MP3/OGG/WAV file the office links to (downloaded, at most 50 MB). Plays at server time minus start time, so everyone hears the same moment and late joiners start mid-track. Drift beyond 0.75 s is corrected. Scaled by the player's **Music** volume, switched off with **Settings → Harbour radio**. Fades the game's own music while it plays. |
 | `Scripts/Game/Admin/SidHarbourOffice.cs` | **Weather override** (`SidWorld.SetAdminWeather`: Sunny, Light rain or Heavy rain, rain strength tunable within the preset's band, gradual or instant; the player's own choice is kept and returns afterwards). **Announcements** (a toast and a chat line, once). **Maintenance** (warning countdown, then save and back to the title; staff may still play). The title-screen notice. |
-| `Scripts/Game/Admin/SidModeration.cs` | **Restrictions** (ban or timeout): leave the online town, save, return to the title, refuse to start until it ends; remembered in `UserData/sidney_restriction.json` so offline play respects it too. **Commands**: a warning card, a kick, send home (`SidGame.ResetToHome`: the player's house, or the Bevan Avenue safe spawn). Each command runs once per session, only on the sessions it names, never after it expires, and is acknowledged. |
+| `Scripts/Game/Admin/SidModeration.cs` | **Restrictions** (ban or timeout): leave the online town, save, return to the title, refuse to start until it ends; remembered in `UserData/sidney_restriction.json` so offline play respects it too. **Commands**: a warning card, a kick, send home (`SidGame.ResetToHome`: the player's house, or the Bevan Avenue safe spawn). **Rewards** (an admin's custom reward, coins for now): kept until the player is in town, claimed by exactly one session (the rules allow one acknowledgement), then added to the save with the admin's message. Each command runs once per session, only on the sessions it names, never after it expires, and is acknowledged. |
+| `Scripts/Game/Admin/SidChatCommands.cs` | **Admin chat commands** (branch `chat-commands`), typed in the chat box (T) by accounts with the admin or owner role, alone in town too; only the admin sees them. `/weather sunny`, `rain`, `rain low`, `rain high`, `rain 30`, `storm`, `auto` (+ `now`, `30m`/`2h`/`1d`) call the `weatherControl` Cloud Function, so it's the website's global override (role re-checked, audited). `/timeset night`, `morning`, `noon`, `evening`, `sunset`, `midnight`, `21:30`, `7pm` move this game's clock within the town day (`SidWorld.SetClock`); a host's change reaches the whole town, visitors are refused. `/time`, `/help`. Other players' lines starting with these words are refused rather than sent. |
 | `Scripts/Game/Admin/SidAdminTest.cs` | Test driver, only with `-sidneyAdminTest`. Used by SidneyAdmin's `tests/game-e2e.mjs` (41 checks) and `tests/game-online-e2e.mjs` (two signed-in copies in one town: 10 checks); the latter goes through `SidOnline.TestHostLan` and `TestJoinLan`. |
 
 Hooks in existing files:
-- `SidFirebase`: the emulator switch (`-sidneyFirebaseConfig <json>`, and the `authEmulator` and `databaseNamespace` config fields), `DbUrl`, the server clock (`ServerNow`), friendlier text for suspended accounts.
+- `SidFirebase`: `Call` for the Harbour Office's callable Cloud Functions (and a `functionsEmulator` config field); the emulator switch (`-sidneyFirebaseConfig <json>`, and the `authEmulator` and `databaseNamespace` config fields), `DbUrl`, the server clock (`ServerNow`), friendlier text for suspended accounts.
 - `SidAccount`: the new flags count as manual.
 - `SidGame.NewGame` and `Continue`: refuse while restricted or in maintenance.
 - `SidWorld`: `AdminWeather` and `SavedWeatherChoice`.
@@ -60,7 +61,8 @@ SidneyHarbor.exe -sidneyFirebaseConfig D:\path\firebase-emulator.json -sidneySav
 
 ```json
 { "apiKey": "demo-key", "projectId": "demo-sidneyharbor", "databaseURL": "http://127.0.0.1:9000",
-  "databaseNamespace": "demo-sidneyharbor-default-rtdb", "authEmulator": "http://127.0.0.1:9099" }
+  "databaseNamespace": "demo-sidneyharbor-default-rtdb", "authEmulator": "http://127.0.0.1:9099",
+  "functionsEmulator": "http://127.0.0.1:5001" }
 ```
 
 The automated end-to-end test (`npm run test:game` in SidneyAdmin) does all of this itself.

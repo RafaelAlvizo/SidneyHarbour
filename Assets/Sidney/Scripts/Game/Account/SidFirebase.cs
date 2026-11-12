@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
     {
         /// <summary>The web config.  authEmulator / databaseNamespace are only set by a development config (the Firebase
         /// emulators, see -sidneyFirebaseConfig); released builds talk to the real project.</summary>
-        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = "", authEmulator = "", databaseNamespace = ""; }
+        [Serializable] public class Config { public string apiKey = "", authDomain = "", databaseURL = "", projectId = "", authEmulator = "", databaseNamespace = "", functionsEmulator = ""; }
 
         /// <summary>The database branch the game owns (its rules are in Docs/firebase/database.rules.json).</summary>
         public const string Root = "sidneyHarbor";
@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
         public static Config Parse(string text)
         {
             string F(string name) { var m = Regex.Match(text ?? "", "\"?" + name + "\"?\\s*[:=]\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value.Trim() : ""; }
-            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace") };
+            return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace"), functionsEmulator = F("functionsEmulator").TrimEnd('/') };
         }
 
         // ------------------------------------------------------------ replies
@@ -88,12 +88,13 @@ namespace SidneyHarbor.Game
         /// <summary>Account test only: every request fails as if the computer were offline.</summary>
         internal static bool SimulateOffline;
 
-        static IEnumerator Send(string method, string url, string body, string contentType, Action<Reply> done)
+        static IEnumerator Send(string method, string url, string body, string contentType, Action<Reply> done, string bearer = null)
         {
             if (SimulateOffline) { yield return null; done(new Reply { error = "NETWORK", message = "simulated offline" }); yield break; }
             using (var req = new UnityWebRequest(url, method))
             {
                 if (body != null) { req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(body)); req.SetRequestHeader("Content-Type", contentType); }
+                if (bearer != null) req.SetRequestHeader("Authorization", "Bearer " + bearer);
                 req.downloadHandler = new DownloadHandlerBuffer();
                 req.timeout = TimeoutSeconds;
                 yield return req.SendWebRequest();
@@ -158,6 +159,23 @@ namespace SidneyHarbor.Game
             if (query != null) foreach (var kv in query) q.Add(Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(kv.Value));
             return Cfg.databaseURL + "/" + Root + (string.IsNullOrEmpty(path) ? "" : "/" + path) + ".json" + (q.Count > 0 ? "?" + string.Join("&", q) : "");
         }
+
+        // ------------------------------------------------------------ Cloud Functions (the Harbour Office's callables)
+        /// <summary>The region SidneyAdmin's Cloud Functions run in (functions/src/index.ts).</summary>
+        public const string FunctionsRegion = "us-central1";
+
+        /// <summary>Call one of the Harbour Office's callable Cloud Functions as the signed-in account (admin chat
+        /// commands use weatherControl).  The reply's Json holds "result"; a refusal comes back with the server's own
+        /// message in <see cref="Reply.message"/>.  A development config's functionsEmulator points it at the emulator.</summary>
+        public static IEnumerator Call(string name, Dictionary<string, object> data, string idToken, Action<Reply> done)
+        {
+            if (!Configured) { done(new Reply { error = "NOT_CONFIGURED", message = ConfigProblem }); yield break; }
+            if (string.IsNullOrEmpty(Cfg.projectId)) { done(new Reply { error = "NOT_CONFIGURED", message = "The Firebase config has no projectId, so the Harbour Office server can't be found." }); yield break; }
+            yield return Send("POST", FunctionUrl(name), Json(new Dictionary<string, object> { { "data", data } }), "application/json", done, idToken);
+        }
+        public static string FunctionUrl(string name) => !string.IsNullOrEmpty(Cfg.functionsEmulator)
+            ? Cfg.functionsEmulator + "/" + Cfg.projectId + "/" + FunctionsRegion + "/" + name
+            : "https://" + FunctionsRegion + "-" + Cfg.projectId + ".cloudfunctions.net/" + name;
 
         // ------------------------------------------------------------ the server's clock
         // Bans, timeouts, the radio's start time and announcements all use the server's clock (ms since 1970).  The

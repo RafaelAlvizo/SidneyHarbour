@@ -15,7 +15,9 @@ namespace SidneyHarbor.Game
     ///    friendly half, not the lock.  It is remembered on this computer so offline play respects it as well;
     ///  - <b>commands</b>: a warning (a card the player confirms), a kick (out of the online town and back to the title)
     ///    and send home (to their house, or the Bevan Avenue safe spawn without one).  Each command runs once per session,
-    ///    only on the sessions it names, never after it expires, and is acknowledged (control/&lt;uid&gt;/acks).</summary>
+    ///    only on the sessions it names, never after it expires, and is acknowledged (control/&lt;uid&gt;/acks);
+    ///  - <b>rewards</b> (an admin's custom reward, for now coins): kept for the player until they are in town, claimed
+    ///    by exactly one session (the database rules allow a single acknowledgement), then added to this save.</summary>
     public class SidModeration : MonoBehaviour
     {
         public static SidModeration I;
@@ -75,6 +77,7 @@ namespace SidneyHarbor.Game
                 var targets = cmd.D("sessions");
                 if (targets != null && !targets.ContainsKey(SidLiveLink.SessionId ?? "")) { handled.Add(id); continue; }
                 if (mine != null && (mine.ContainsKey(SidLiveLink.SessionId ?? "") || (cmd.S("type") == "warn" && mine.Count > 0))) { handled.Add(id); continue; }
+                if (cmd.S("type") == "reward" && Claimed(mine)) { handled.Add(id); continue; }      // another game of theirs has it
                 handled.Add(id);
                 StartCoroutine(Run(id, cmd, SidLiveLink.SessionId));
             }
@@ -115,6 +118,9 @@ namespace SidneyHarbor.Game
                     SidLiveLink.Ack(id, "done", home ? "Moved to their house" : "No house yet: moved to the Bevan Avenue safe spawn", sid);
                     break;
                 }
+                case "reward":
+                    yield return Reward(id, cmd);
+                    break;
                 case "restrict":
                     lastSessionCommand = Time.unscaledTime;
                     // the restriction itself is enforced from control/<uid>/restriction (see Enforce); this confirms it
@@ -126,6 +132,72 @@ namespace SidneyHarbor.Game
                 default:
                     SidLiveLink.Ack(id, "skipped", "This game doesn't know the command " + cmd.S("type"), sid);
                     break;
+            }
+        }
+
+        // ------------------------------------------------------------ custom rewards
+        /// <summary>Rewards added in this run of the game (tests read these).</summary>
+        public static int RewardsAdded { get; private set; }
+        public static string LastReward { get; private set; } = "";
+
+        /// <summary>Some session has answered this reward (an older build's "skipped" doesn't count: the server clears it).</summary>
+        static bool Claimed(D acks) => acks != null && acks.Values.OfType<D>().Any(a => a.S("status") != "skipped");
+
+        /// <summary>An admin's custom reward.  Coins belong in a save, so it waits (as long as the server keeps it) until
+        /// the player is in town, then claims it for this session (the rules let exactly one session do that, so two
+        /// copies of the game can't both add it) and adds it to the save straight away.</summary>
+        IEnumerator Reward(string id, D cmd)
+        {
+            string who = SidLiveLink.Uid, kind = cmd.S("kind"), message = cmd.S("reason");
+            int amount = cmd.I("amount");
+            if (kind != "coins" || amount <= 0)
+            {
+                // a reward this build doesn't know: the server keeps it for a game that does
+                SidLiveLink.Ack(id, "skipped", "This game can't give the reward " + (kind == "" ? "(none)" : kind), SidLiveLink.SessionId);
+                yield break;
+            }
+            string flag = "officeReward_" + id;
+            float retryAt = 0;
+            while (true)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                if (!SidLiveLink.Running || SidLiveLink.Uid != who) yield break;           // signed out: it waits for the next sign-in
+                var c = SidLiveLink.Control;
+                if (c.D("commands").D(id) == null || Claimed(c.D("acks").D(id))) yield break;   // expired, or another game claimed it
+                if (cmd.TryGetValue("expiresAt", out var e) && e is double exp && exp <= SidFirebase.ServerNow) yield break;
+                var g = SidGame.I;
+                if (!(g && g.Started) || Blocked || !SidLiveLink.HeartbeatOk || Time.unscaledTime < retryAt) continue;
+                if (SidSave.State.Flag(flag)) yield break;                               // this save already has it
+
+                string sid = SidLiveLink.SessionId, token = null;
+                yield return SidAccount.Token((t, err) => token = t);
+                if (token == null || sid == null) { retryAt = Time.unscaledTime + 10; continue; }
+                string what = amount.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + (amount == 1 ? " coin" : " coins");
+                var body = new D { { "status", "done" }, { "detail", "Added " + what + " to their purse" }, { "at", SidFirebase.ServerTime } };
+                string path = "control/" + SidFirebase.Seg(who) + "/acks/" + SidFirebase.Seg(id) + "/" + sid;
+                SidFirebase.Reply r = null;
+                yield return SidFirebase.Db("PUT", path, token, body, x => r = x);
+                bool mine = r != null && r.Ok;
+                if (r != null && r.Network)
+                {
+                    // the claim may have landed before the connection dropped: it's ours if our answer is there
+                    SidFirebase.Reply check = null;
+                    yield return SidFirebase.Db("GET", path, token, null, x => check = x);
+                    if (check == null || !check.Ok) { retryAt = Time.unscaledTime + 10; continue; }
+                    mine = check.Json.S("status") == "done";
+                    if (!mine) { retryAt = Time.unscaledTime + 5; continue; }
+                }
+                if (!mine) { Debug.Log("harbour office: reward " + id + " was claimed elsewhere (" + r?.error + ")"); yield break; }
+
+                var s = SidSave.State;
+                s.coins += amount; s.SetFlag(flag);
+                SidSave.Save();
+                RewardsAdded++; LastReward = what;
+                SidAudio.Play("coin", 0.8f, true);
+                string line = "The Harbour Office sent you " + what + (string.IsNullOrEmpty(message) ? "!" : ": " + message);
+                SidHUD.I?.Toast(line, SidUI.Gold, 8);
+                SidChat.Note(line);
+                yield break;
             }
         }
 

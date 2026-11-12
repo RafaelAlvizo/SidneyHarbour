@@ -112,6 +112,12 @@ namespace SidneyHarbor.Game
             if (I.control != null) yield return I.control.Refresh();
         }
 
+        /// <summary>Read the account's staff level again (a role granted or removed while playing; chat commands ask).</summary>
+        public static IEnumerator RefreshStaffLevel()
+        {
+            if (I && I.uid != null) yield return I.ReadStaffLevel();
+        }
+
         IEnumerator ReadStaffLevel()
         {
             string token = null;

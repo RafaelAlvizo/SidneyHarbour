@@ -205,6 +205,17 @@ namespace SidneyHarbor.Game
 
         public void Sleep() { var s = SidSave.State; Sleep(s.day + 1, MorningMinutes(s.minutes)); }
 
+        /// <summary>Move the clock to this time of the current town day (an admin's /timeset): the sun, sky and lamps
+        /// follow at once.  The day doesn't change, so nothing daily (chores, gifts, rewards) refreshes.  Online, the
+        /// host's town clock notices the change and carries it to everyone (SidNetPlayer.FollowTownClock).</summary>
+        public void SetClock(float minutes)
+        {
+            var s = SidSave.State;
+            s.minutes = Mathf.Clamp(minutes, 7 * 60, 31 * 60 - 1);
+            if (weather) weather.ApplyLight(s.Hours % 24f);
+            cycleTimer = 0; lampTimer = 0; lampsSettled = true;
+        }
+
         /// <summary>A town day runs from 7 am through the following night. Keep the extended hours used by saves
         /// and sleep, then roll over at 7 am without moving players or skipping any part of the lighting cycle.</summary>
         public static void NormalizeClock(ref int day, ref float minutes)
