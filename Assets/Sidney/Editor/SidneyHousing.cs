@@ -116,8 +116,8 @@ namespace SidneyHarbor.EditorTools
                 builtRooms.Add(RoomVolume(plot, y));
                 plots.Add(plot);
             }
-            // two-lot houses (House 2): neighbouring lots paired, and House 2's rooms under the lots that offer it
-            TwoLotHouses(plots, types, world, HouseTwo.ToPlan(HouseTwo.Build()));
+            // two-lot houses (Houses 2 and 3): neighbouring lots paired, and each design's rooms under the lots that offer it
+            TwoLotHouses(plots, types, world, TwoLotPlans());
             // Authored properties already have their own perimeter. Only the original vacant
             // lawns need a new boundary; an inset second fence would cut through retained gardens.
             // ("fence": false marks a vacant lot that already has the town's own boundary, like P8)
@@ -257,8 +257,8 @@ namespace SidneyHarbor.EditorTools
             Materials();
             var cottage = Template.Build();
             var template = new List<Plan> { Template.ToPlan(cottage), HouseOne.ToPlan(HouseOne.Build()) };
-            var withTwo = template.Concat(new[] { HouseTwo.ToPlan(HouseTwo.Build()) }).ToList();
-            var twoLot = new HashSet<string>(housing.types.Where(t => t.lots > 1).Select(t => t.id));
+            var twoPlans = TwoLotPlans();
+            var twoLot = housing.types.Where(t => t.lots > 1).ToList();
             housing.starter = Starter(data);
             foreach (var plot in housing.plots)
             {
@@ -267,7 +267,9 @@ namespace SidneyHarbor.EditorTools
                 float y = old.transform.position.y; int index = old.transform.GetSiblingIndex(); bool active = old.activeSelf;
                 if (old.transform.parent != root.transform) throw new Exception("SidneyHousing: " + old.name + " is not under " + RootName);
                 Object.DestroyImmediate(old);
-                BuildInterior(root.transform, plot, y, plot.types.Any(twoLot.Contains) ? withTwo : template);     // House 2's rooms only where it is offered
+                // a two-lot design's rooms only where it is offered
+                var offered = twoPlans.Where(kv => twoLot.Any(t => t.interior == kv.Key && plot.types.Contains(t.id))).Select(kv => kv.Value);
+                BuildInterior(root.transform, plot, y, template.Concat(offered).ToList());
                 plot.room.transform.SetSiblingIndex(index); plot.room.gameObject.SetActive(active);
             }
             EditorUtility.SetDirty(housing);
@@ -312,9 +314,10 @@ namespace SidneyHarbor.EditorTools
             if (source == null) throw new Exception("SidneyHousing: no installed cottage interior to copy the template from.");
             if (AssetDatabase.IsValidFolder(GenDir + "/House1")) AssetDatabase.DeleteAsset(GenDir + "/House1");
             var others = new List<Plan> { HouseOne.ToPlan(HouseOne.Build()) };
-            var twoPlan = HouseTwo.ToPlan(HouseTwo.Build());
+            var twoPlans = TwoLotPlans();
             var world = new Surroundings();
-            // lots whose house moved or went (House 2 across two old lots) are made again from the house standing there
+            // lots whose house moved or went (House 2 across two old lots), or changed size (House 3 on its own pivot), are made
+            // again from the house standing there
             ReplotMovedHouses(housing, root.transform, data, types, world, MakePlan(SidPlotInterior.Cottage, TemplateFrom(CottageFrame(source))));
             ApplyApprovedCuts(data, housing);          // (the old divider between two lots made one)
             int added = 0, frames = 0;
@@ -339,7 +342,7 @@ namespace SidneyHarbor.EditorTools
                 plot.types.RemoveAll(id => types.All(t => t.id != id));
             }
             Physics.SyncTransforms();
-            TwoLotHouses(housing.plots, types, world, twoPlan);
+            TwoLotHouses(housing.plots, types, world, twoPlans);
             housing.types = types; housing.starter = Starter(data);
             EditorUtility.SetDirty(housing);
             int online = housing.plots.Count(x => x.frame && x.arrive && x.room && x.exitDoor && types.Where(t => t.lots < 2).All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t)));
@@ -441,7 +444,10 @@ namespace SidneyHarbor.EditorTools
             int hash = 17; unchecked { foreach (char c in shape) hash = hash * 31 + c; }
             string name = SidHouseGrounding.SupportName + " " + hash.ToString("X8");
             var old = house.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith(SidHouseGrounding.SupportName, StringComparison.Ordinal));
-            if (old && old.name == name && Mathf.Abs(house.position.y - support.baseY) < .0001f) return false;
+            // (the same shape: same heights and as many foundation and step boxes, so a porch measured again is rebuilt too)
+            if (old && old.name == name && Mathf.Abs(house.position.y - support.baseY) < .0001f
+                && old.Cast<Transform>().Count(t => t.name == "Foundation") == support.foundations.Count
+                && old.Cast<Transform>().Count(t => t.name == "Entrance step") == support.steps.Count) return false;
             if (old) Object.DestroyImmediate(old.gameObject);
             var position = house.position; position.y = support.baseY; house.position = position;
             var root = new GameObject(name).transform; root.SetParent(house, false);
@@ -927,6 +933,11 @@ namespace SidneyHarbor.EditorTools
                 {
                     list.AddRange(Starter(plan.L("starter"), kind, HouseTwo.Rooms, HouseTwo.KeepClear));
                     list.AddRange(Starter(plan.L("spots"), kind, HouseTwo.Rooms, HouseTwo.KeepClear, true));
+                }
+                else if (kind == HouseThree.Kind)
+                {
+                    list.AddRange(Starter(plan.L("starter"), kind, HouseThree.Rooms, HouseThree.KeepClear));
+                    list.AddRange(Starter(plan.L("spots"), kind, HouseThree.Rooms, HouseThree.KeepClear, true));
                 }
                 else Report.Add("  starter: no interior plan '" + kind + "' (skipped)");
             }
@@ -2131,7 +2142,8 @@ namespace SidneyHarbor.EditorTools
         // =====================================================================================================
         /// <summary>The interior plans by kind, with the name of the frame each is built under.  The first is the shared
         /// plan of the kit cottages (its frame keeps the original name, so saved paths and older tools still find it).</summary>
-        static readonly Dictionary<string, string> Plans = new Dictionary<string, string> { { SidPlotInterior.Cottage, "Frame" }, { HouseOne.Kind, "Frame " + HouseOne.Kind }, { HouseTwo.Kind, "Frame " + HouseTwo.Kind } };
+        static readonly Dictionary<string, string> Plans = new Dictionary<string, string> { { SidPlotInterior.Cottage, "Frame" }, { HouseOne.Kind, "Frame " + HouseOne.Kind },
+            { HouseTwo.Kind, "Frame " + HouseTwo.Kind }, { HouseThree.Kind, "Frame " + HouseThree.Kind } };
 
         /// <summary>One interior plan as BuildFrame needs it: its meshes, rooms, doorways, walls, collision and lights,
         /// all in the frame (origin on the floor in the middle, +z to the back, +x to the right walking in).</summary>
@@ -2157,7 +2169,8 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>The plan of this kind around these meshes (fresh from Build, or the shared meshes an installed frame
         /// already uses).</summary>
-        static Plan MakePlan(string kind, List<Piece> pieces) => kind == HouseOne.Kind ? HouseOne.ToPlan(pieces) : kind == HouseTwo.Kind ? HouseTwo.ToPlan(pieces) : Template.ToPlan(pieces);
+        static Plan MakePlan(string kind, List<Piece> pieces) => kind == HouseOne.Kind ? HouseOne.ToPlan(pieces) : kind == HouseTwo.Kind ? HouseTwo.ToPlan(pieces)
+            : kind == HouseThree.Kind ? HouseThree.ToPlan(pieces) : Template.ToPlan(pieces);
 
         /// <summary>One plot's interior: a room below the lot holding every interior plan (BuildFrame), the first one in
         /// use.  The lot's frame / arrive / exitDoor point at it; SidHousing switches plans per house type.</summary>
