@@ -1,7 +1,8 @@
 old building: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
 candidate cozy_cafe_0 (parent Cozy buildings) at (-119.80, 0.15, -12.55), front-local (-11.35, -0.03, 0.00)
-candidate cozy_library_0 (parent Cozy buildings) at (-108.45, 0.18, -12.55), front-local (0.00, 0.00, 0.00)
-removed the earlier library building
+candidate cozy_shop_0 (parent Storybook buildings) at (-108.50, 0.18, -12.50), front-local (-0.05, 0.00, 0.05)
+removed the old corner building cozy_shop_0 at (-108.50, 0.18, -12.50)
+removed a_board on the old shop's pavement at (-106.8, 0.2, -11.1)
 exterior: walls, barrel roofs, portico and door, awning, sign board, finial, 5 side/back windows
 venue building cozy_library_0 at (-108.45, 0.18, -12.55)
 room shell: 4 windows' worth of frames (2 front, 2 east, 1 big and 2 high on the back), columns 2, ceiling lights 4
