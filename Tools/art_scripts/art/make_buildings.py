@@ -2250,7 +2250,9 @@ def npc_garden_cottage(name, seed, lite=0):
     base = NPC_BASE
     w, d = 8.8, 7.6
     zt = base + NPC_WALL
-    wx0, wx1, wf = 1.45, w / 2, 0.55          # the living-room wing (viewer's left in the front view): x range, front
+    # the living-room wing (viewer's left in the front view): x range, front.  It stops 0.35 m short of the side wall, so its
+    # roof runs back into the main roof behind the side gable instead of poking out of the side wall
+    wx0, wx1, wf = 1.42, w / 2 - 0.35, 0.55
     siding = through('M_Siding', '#F6EDDA')
     orange = through('M_Trim', '#B45D2D')     # rust-brown timber trim (the board's barge boards, posts and frames)
     orange_d = through('M_Trim', '#934821')
@@ -2274,10 +2276,11 @@ def npc_garden_cottage(name, seed, lite=0):
     kb.rbox(((wx0 + wx1) / 2 + 0.01, (wf - 0.3) / 2, wb / 2), (wx1 - wx0 + 0.14, wf + 0.3 + 0.12, wb), 'M_Stone', found, r=0.04, segs=1)
     kb.rbox((0, -d / 2, (base + zt) / 2), (w, d, zt - base), 'M_Siding', siding, r=0.06, segs=1)
     kb.rbox(((wx0 + wx1) / 2 + 0.01, (wf - 0.3) / 2, (wb + zt) / 2), (wx1 - wx0 + 0.02, wf + 0.3, zt - wb), 'M_Siding', siding, r=0.06, segs=1)
-    for (cx, cy) in ((-w / 2, 0.0), (-w / 2, -d), (w / 2, -d), (wx1, wf), (wx0, wf)):
+    for (cx, cy) in ((-w / 2, 0.0), (-w / 2, -d), (w / 2, -d), (w / 2, 0.0), (wx1, wf), (wx0, wf)):
         kb.rbox((cx, cy, (base + zt) / 2), (0.22, 0.22, zt - base), 'M_Trim', orange, r=0.03, segs=1)
     # frieze boards under the eaves (front and back) in the rust trim
     kb.rbox(((wx0 - w / 2) / 2, 0.05, zt - 0.12), (w / 2 + wx0 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
+    kb.rbox(((wx1 + w / 2) / 2, 0.05, zt - 0.12), (w / 2 - wx1 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
     kb.rbox(((wx0 + wx1) / 2, wf + 0.05, zt - 0.12), (wx1 - wx0 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
     kb.rbox((0, -d - 0.05, zt - 0.12), (w + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
 
@@ -2311,14 +2314,18 @@ def npc_garden_cottage(name, seed, lite=0):
         p0 = (math.cos(a0) * rx, spring + math.sin(a0) * rx)
         p1 = (math.cos(a1) * rx, spring + math.sin(a1) * rx)
         kb.prism([(p0[0], yf, p0[1]), (p1[0], yf, p1[1]), (p1[0], yf, zb), (p0[0], yf, zb)], (0, -0.24, 0), 'M_Siding', siding)
-        q0 = (math.cos(a0) * (rx + 0.1), spring + math.sin(a0) * (rx + 0.1))
-        q1 = (math.cos(a1) * (rx + 0.1), spring + math.sin(a1) * (rx + 0.1))
-        kb.prism([(p0[0], yf + 0.03, p0[1]), (p1[0], yf + 0.03, p1[1]), (q1[0], yf + 0.03, q1[1]), (q0[0], yf + 0.03, q0[1])], (0, -0.3, 0), 'M_Trim', orange_d)
+        # the rust band: from just inside the arch (it covers the cream face's curved underside: no two surfaces in one
+        # place) to 10 cm outside it, deeper than the cream face on both sides
+        r0, r1 = rx - 0.03, rx + 0.1
+        i0 = (math.cos(a0) * r0, spring + math.sin(a0) * r0); i1 = (math.cos(a1) * r0, spring + math.sin(a1) * r0)
+        q0 = (math.cos(a0) * r1, spring + math.sin(a0) * r1); q1 = (math.cos(a1) * r1, spring + math.sin(a1) * r1)
+        kb.prism([(i0[0], yf + 0.03, i0[1]), (i1[0], yf + 0.03, i1[1]), (q1[0], yf + 0.03, q1[1]), (q0[0], yf + 0.03, q0[1])], (0, -0.3, 0), 'M_Trim', orange_d)
     kb.rbox((0, yf - 0.1, zb - 0.06), (pspan + 0.12, 0.3, 0.14), 'M_Trim', orange, r=0.02, segs=1)
     pl = NPC_DECK + 0.3 + 1.6
     zp = npc_gable(kb, 0, NPC_DECK + 0.1 - pl / 2, pl, pspan, zb, 0.7, roofc, rng, rot=math.pi / 2, oe=0.18, og=0.12, course=course,
                     fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), plain=0.26)
-    kb.fbox((0, NPC_DECK / 2, zb - 0.22), (pspan - 0.3, NPC_DECK, 0.04), 'M_Wood', wood('#D9A877'))
+    # the porch ceiling: behind the arch face (it used to poke out under the beam)
+    kb.fbox((0, (yf - 0.3) / 2, zb - 0.2), (pspan - 0.3, yf - 0.3, 0.04), 'M_Wood', wood('#D9A877'))
     # hanging lantern in the arch
     ly = NPC_DECK * 0.62
     kb.rod((0, ly, zb - 0.22), (0, ly, spring + rx - 0.25), 0.02, 'M_PaintedMetal', hexc(DARKIRON), n=4)
@@ -2348,7 +2355,7 @@ def npc_garden_cottage(name, seed, lite=0):
         potted_plant(kb, s * 1.32, 2.42, 0.0, rng, h=1.12, kind='bush', pot=hexc('#D9875F'))
 
     # ---- front windows: the wing's shuttered living-room window with pink flowers, a small window on the other side
-    wz, ww, wh = base + 0.72, 1.6, 1.42
+    wz, ww, wh = base + 0.72, 1.45, 1.42
     window(kb, wcx, wz, ww, wh, orange, y=wf, mull=(3, 2), rng=rng, shutters=orange_d)
     kb.rbox((wcx, wf + 0.07, wz + wh + 0.2), (ww + 0.45, 0.14, 0.12), 'M_Trim', orange, r=0.03, segs=1)
     kb.rbox((wcx, wf + 0.2, wz - 0.3), (ww + 0.25, 0.32, 0.28), 'M_Wood', wood('#A8683A'), r=0.04, segs=1)

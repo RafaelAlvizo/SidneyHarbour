@@ -295,6 +295,9 @@ namespace SidneyHarbor.Game
                 yield return Shot("11-" + t.id + "-three-quarter", root.position + root.forward * 11f + root.right * 9f + Vector3.up * 5f, root.position - root.forward * 3f + Vector3.up * 2f, 50);
                 yield return Shot("12-" + t.id + "-back", root.position - root.forward * 20f - root.right * 3f + Vector3.up * 4f, root.position - root.forward * 4f + Vector3.up * 2f, 50);
                 yield return Shot("13-" + t.id + "-side", root.position + root.right * 16f - root.forward * 2f + Vector3.up * 3f, root.position - root.forward * 3f + Vector3.up * 2f, 45);
+                // close up under the entry, looking up at its arch (where surfaces sharing a place would flicker)
+                yield return Shot("14-" + t.id + "-entry-close", root.position + root.forward * 4.2f + root.right * 0.6f + Vector3.up * 1.5f, root.position + root.forward * 1.2f + Vector3.up * 3.0f, 60);
+                yield return Shot("15-" + t.id + "-side-close", root.position + root.right * 9f + root.forward * 3f + Vector3.up * 2f, root.position + root.right * 3f - root.forward * 2f + Vector3.up * 3f, 55);
             }
             var m = mine.World(0, 0);
             yield return Shot("20-our-lot", m + mine.Forward * (mine.size.y / 2 + 10) + mine.Right * 10 + Vector3.up * 6, m + Vector3.up * 2, 55);
