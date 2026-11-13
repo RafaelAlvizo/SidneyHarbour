@@ -169,7 +169,7 @@ namespace SidneyHarbor.EditorTools
                     if (k % 2 == 0) items.Cyl(P(uu, 1.995f, 0.27f), 0.036f, 0.095f, StHue(k * 0.13f), 8); else B(items, uu - 0.1f, uu + 0.1f, 1.995f, 2.12f, 0.15f, 0.38f, pastel[(k + 1) % pastel.Length]);
                 }
                 // the counter: maroon panelled body, a cream top, a register, a brass lamp, hydrangeas, pattern cards, a bell
-                float cu0 = -1.9f, cu1 = 1.9f, cdb0 = 1.7f, cdb1 = 2.8f;
+                float cu0 = -1.9f, cu1 = 1.9f, cdb0 = 1.2f, cdb1 = 2.3f;
                 B(counter, cu0, cu1, 0.1f, 0.98f, cdb0, cdb1, StMaroon);
                 B(counter, cu0 - 0.04f, cu1 + 0.04f, 0f, 0.1f, cdb0 - 0.04f, cdb1 + 0.04f, StMaroonDk);
                 B(counter, cu0 - 0.08f, cu1 + 0.08f, 0.98f, 1.05f, cdb0 - 0.06f, cdb1 + 0.1f, StCream);
@@ -193,8 +193,8 @@ namespace SidneyHarbor.EditorTools
                 }
                 var cp = StPoint(parent, "counter", "Checkout counter", "Speak", Wl(P(0, 1.0f, cdb1 + 0.7f)), 1.7f);
                 BkSconce(parent, F, P(-2.85f, 2.45f, 0f), Vector3.forward); BkSconce(parent, F, P(2.85f, 2.45f, 0f), Vector3.forward);
-                BkPendant(parent, F, decor, glows, 0f, -hd + 2.3f, 0.95f, 0.36f, 0.85f);
-                StZone(parent, "checkout", SidStitcheryZone.Kind.Checkout, F, P(0, 0, 2.1f), new Vector3(5.2f, 3f, 3.6f), new[] { cp });
+                BkPendant(parent, F, decor, glows, 0f, -hd + 1.8f, 0.95f, 0.36f, 0.85f);
+                StZone(parent, "checkout", SidStitcheryZone.Kind.Checkout, F, P(0, 0, 1.6f), new Vector3(5.2f, 3f, 3.6f), new[] { cp });
             }
 
             // =========================================== the thread wall (left wall): a rainbow of spools over a run of sage drawers
@@ -251,26 +251,27 @@ namespace SidneyHarbor.EditorTools
                     StBolt(items, P(hw - 0.3f, 0.5f, dbk), 1.85f - (k % 3) * 0.08f, pastel[(k * 3) % pastel.Length], pastel[(k * 3 + 4) % pastel.Length] * 0.9f);
                 }
                 // the folded-fabric unit in front: four tiers of folded stacks, a basket of rolled fabric at the end
-                var M3 = Matrix4x4.TRS(P(hw - 1.15f, 0, (db0 + db1) / 2 - 0.1f), Quaternion.Euler(0, 90, 0), Vector3.one);
+                float fu = hw - 1.95f;                                             // moved 0.8 m into the room, off the rack
+                var M3 = Matrix4x4.TRS(P(fu, 0, (db0 + db1) / 2 - 0.1f), Quaternion.Euler(0, 90, 0), Vector3.one);
                 float fw = w - 0.7f;
-                StShelf(wood, M3, fw, 1.55f, 0.55f, 0.15f, 4, StWood, (tier, yf, th) =>
+                StShelf(wood, M3, fw, 0.9f, 0.55f, 0.15f, 3, StWood, (tier, yf, th) =>
                 {
                     int ns = 5;
                     for (int k = 0; k < ns; k++)
-                        for (int q = 0; q < 4; q++)
+                        for (int q = 0; q < 3; q++)
                             BoxM(items, M3, new Vector3(-fw / 2 + 0.3f + k * (fw - 0.4f) / ns, yf + 0.03f + q * 0.05f, 0.0f), new Vector3((fw - 0.4f) / ns - 0.05f, 0.045f, 0.4f), pastel[(k * 2 + tier + q) % pastel.Length] * (q % 2 == 0 ? 1f : 0.93f));
                 });
-                var bk = P(hw - 1.15f, 0, db1 - 0.1f + 0.45f);
+                var bk = P(fu, 0, db1 - 0.1f + 0.45f);
                 items.Cyl(bk, 0.24f, 0.4f, H("#B98A4E"), 12, null, 0.28f);
-                for (int k = 0; k < 4; k++) items.Cyl(bk + new Vector3(-0.1f + k * 0.07f, 0.35f, ((k % 2) * 2 - 1) * 0.05f), 0.06f, 0.6f, pastel[(k * 2) % pastel.Length], 8, Quaternion.Euler(8 * (k - 1.5f), 0, 6 * (k - 1.5f)));
-                Solid(P(hw - 0.3f, 1.25f, (db0 + db1) / 2), new Vector3(0.6f, 2.5f, w), "Fabric rack"); Solid(P(hw - 1.15f, 0.78f, (db0 + db1) / 2 - 0.1f), new Vector3(0.55f, 1.55f, fw), "Folded fabrics");
+                for (int k = 0; k < 4; k++) items.Cyl(bk + new Vector3(-0.1f + k * 0.07f, 0.35f, ((k % 2) * 2 - 1) * 0.05f), 0.06f, 0.45f, pastel[(k * 2) % pastel.Length], 8, Quaternion.Euler(8 * (k - 1.5f), 0, 6 * (k - 1.5f)));
+                Solid(P(hw - 0.3f, 1.25f, (db0 + db1) / 2), new Vector3(0.6f, 2.5f, w), "Fabric rack"); Solid(P(fu, 0.45f, (db0 + db1) / 2 - 0.1f), new Vector3(0.55f, 0.9f, fw), "Folded fabrics");
                 CModel("cafe_plant_tall", parent, Wl(P(hw - 0.5f, 0, 4.4f)), Fc(Look(P(hw - 0.5f, 0, 4.4f), P(0, 0, 6f))), 1f, true, 0.45f);
                 CModel("cafe_plant_tall", parent, Wl(P(hw - 0.5f, 0, 8.95f)), Fc(Look(P(hw - 0.5f, 0, 8.95f), P(0, 0, 6f))), 1f, true, 0.45f);
                 BkPainting(decor, new Vector3(-hw + 0.06f, 2.95f, -hd + 6.6f), Vector3.right, 1.2f, 0.7f);
                 BkSconce(parent, F, new Vector3(-hw, 2.9f, -hd + 5.1f), Vector3.right); BkSconce(parent, F, new Vector3(-hw, 2.9f, -hd + 8.2f), Vector3.right);
-                var fp = StPoint(parent, "fabric", "Fabric shelves", "Browse", Wl(P(hw - 2.4f, 1.0f, (db0 + db1) / 2)), 1.8f);
+                var fp = StPoint(parent, "fabric", "Fabric shelves", "Browse", Wl(P(hw - 3.2f, 1.0f, (db0 + db1) / 2)), 1.8f);
                 BkPendant(parent, F, decor, glows, -4.9f, -hd + 6.65f, 0.9f, 0.34f, 0.8f);
-                StZone(parent, "fabrics", SidStitcheryZone.Kind.Fabrics, F, P(hw - 1.6f, 0, (db0 + db1) / 2), new Vector3(3.4f, 3f, 4.2f), new[] { fp });
+                StZone(parent, "fabrics", SidStitcheryZone.Kind.Fabrics, F, P(hw - 2.3f, 0, (db0 + db1) / 2), new Vector3(3.4f, 3f, 4.2f), new[] { fp });
             }
 
             // =========================================== the workshop (back right): a table with four chairs on a lavender rug, an easel
@@ -310,8 +311,8 @@ namespace SidneyHarbor.EditorTools
 
             // =========================================== the central display tables on a lavender rug
             {
-                Rug(-2.1f, 2.1f, 4.5f, 8.5f);
-                foreach (var (tdb, upper) in new[] { (5.0f, true), (7.0f, false) })
+                Rug(-2.1f, 2.1f, 3.3f, 7.3f);
+                foreach (var (tdb, upper) in new[] { (3.8f, true), (5.8f, false) })
                 {
                     float u0 = -1.6f, u1 = 1.6f, d0 = tdb, d1 = tdb + 1.0f;
                     B(wood, u0, u1, 0.78f, 0.86f, d0, d1, StWoodLt); B(wood, u0 - 0.04f, u1 + 0.04f, 0.86f, 0.9f, d0 - 0.04f, d1 + 0.04f, StWood);
@@ -349,9 +350,9 @@ namespace SidneyHarbor.EditorTools
                     }
                     SolidU(u0 - 0.04f, u1 + 0.04f, 0.92f, d0 - 0.04f, d1 + 0.04f, "Display table");
                 }
-                var dp = StPoint(parent, "display", "Display tables", "Browse", Wl(P(0, 1.0f, 6.5f)), 1.6f);
-                BkPendant(parent, F, decor, glows, 0f, -hd + 6.5f, 0.95f, 0.4f, 0.9f);
-                StZone(parent, "display", SidStitcheryZone.Kind.Display, F, P(0, 0, 6.5f), new Vector3(4.6f, 3f, 4.6f), new[] { dp });
+                var dp = StPoint(parent, "display", "Display tables", "Browse", Wl(P(0, 1.0f, 5.3f)), 1.6f);
+                BkPendant(parent, F, decor, glows, 0f, -hd + 5.3f, 0.95f, 0.4f, 0.9f);
+                StZone(parent, "display", SidStitcheryZone.Kind.Display, F, P(0, 0, 5.3f), new Vector3(4.6f, 3f, 4.6f), new[] { dp });
             }
 
             // =========================================== the entrance: display platforms under the windows, a mat, plants, banners

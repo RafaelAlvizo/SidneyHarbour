@@ -25,7 +25,7 @@ PASS entering puts you inside the shop
 PASS walk to (2.8, 0.0, 3.5) (clear path)
 PASS walk to (3.0, 0.0, 1.7) (clear path)
 PASS walk to (3.0, 0.0, -0.4) (clear path)
-PASS walk to (0.0, 0.0, -0.8) (clear path)
+PASS walk to (0.0, 0.0, -1.8) (clear path)
 PASS walk to (-3.0, 0.0, -0.5) (clear path)
 PASS walk to (-3.2, 0.0, 1.7) (clear path)
 PASS walk to (-3.0, 0.0, 3.5) (clear path)

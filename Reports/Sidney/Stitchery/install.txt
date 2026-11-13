@@ -1,5 +1,4 @@
-old building: 24 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
-venue lots: cut 24 triangles from Buildings_-1_-1 (Assets/Sidney/Town/Generated/Venues/Buildings_-1_-1_venues.asset)
+old building: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
 candidate cozy_stitchery_0 (parent Cozy buildings) at (-35.65, 0.15, -12.60), front-local (0.00, 0.00, 0.00)
 removed the earlier stitchery building
 exterior: sage and cream walls, slate gable roof, recessed porch with posts, brackets and railings, maroon double door, 2 striped awnings, gable sign with hoop emblem, little gable window, side windows

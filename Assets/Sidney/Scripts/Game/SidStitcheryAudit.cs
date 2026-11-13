@@ -186,7 +186,7 @@ namespace SidneyHarbor.Game
             Inside(PL(0, 0.05f, 9.0f), room.eulerAngles.y + 180);
             yield return null;
             bool ok = false;
-            foreach (var wp in new[] { PL(-2.8f, 0, 8.3f), PL(-3.0f, 0, 6.5f), PL(-3.0f, 0, 4.4f), PL(0, 0, 4.0f), PL(3.0f, 0, 4.3f), PL(3.2f, 0, 6.5f), PL(3.0f, 0, 8.3f), PL(0, 0, 9.0f) })
+            foreach (var wp in new[] { PL(-2.8f, 0, 8.3f), PL(-3.0f, 0, 6.5f), PL(-3.0f, 0, 4.4f), PL(0, 0, 3.0f), PL(3.0f, 0, 4.3f), PL(3.2f, 0, 6.5f), PL(3.0f, 0, 8.3f), PL(0, 0, 9.0f) })
             {
                 yield return Walk(player, wp, 14f, r => ok = r);
                 Check(ok, "walk to " + room.InverseTransformPoint(wp).ToString("F1") + " (clear path)");

@@ -50,3 +50,7 @@ Status: implemented and installed in the saved scene. Single-player audit **PASS
 - Runtime: `SidStitchery.cs`, `SidStitcheryZone.cs`, `SidStitcheryAudit.cs`, `Online/SidOnlineTestStitchery.cs` (new); `SidWorld.cs` (`SidKind.Stitchery`), `Online/SidOnlineTest.cs`, `SidCast.cs` (Grace), `SidPolishAudit.cs` (the `wardrobe` shop is no longer expected).
 - Tools and docs: `Tools/test_online_on_d.ps1` (`stitchery` scenario), `Reports/Sidney/Stitchery/` (this file, `PROPOSAL.md`, `install.txt`, `shots.txt`, `shots/`, `audit-single/`, `online-test/`).
 - Generated: `Assets/Sidney/Town/Generated/Stitchery/`, `Venues/` meshes, `Assets/Sidney/Bank/Materials/M_StitcheryUpholsteryLavender.mat`.
+
+## Layout revision (interior)
+
+After in-game review: the central rug with its two display tables moved 1.2 m toward the checkout (rug db 3.3–7.3), the checkout counter with its props, pendant and zone moved 0.5 m toward the back wall, and the folded-fabric unit moved 0.8 m away from the fabric rack (gap now about 1.1 m) and lowered from 1.55 m to 0.9 m, the height of the display tables. Reinstalled, rebuilt, single-player audit re-run: PASS, 0 failures, 0 errors (waypoint at the centre aisle adjusted to the new table position).
