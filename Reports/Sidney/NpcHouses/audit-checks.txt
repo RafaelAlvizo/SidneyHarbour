@@ -14,7 +14,7 @@ PASS a new life's lots stand open while it chooses (no NPC house, no town house)
 PASS no town house shows on an NPC lot
 PASS a free NPC lot to build on (P8)
 PASS built our first house on P8 (12 Bevan Avenue)
-INFO building the first house and filling the town took 1968 ms (one frame)
+INFO building the first house and filling the town took 1577 ms (one frame)
 PASS first house built: every other NPC lot shows its planned design (127 of 127)
 PASS first house built: no town house shows on an NPC lot (no lot shows two houses)
 PASS first house built: our own lot shows only our house
@@ -25,9 +25,9 @@ PASS first house built: every NPC house stands inside its lot (worst corner 0.00
 PASS first house built: every NPC house sits on its measured ground with full foundations (0 not)
 PASS first house built: every NPC house is solid and carved out of the navmesh (127 solid, 127 carved of 127)
 PASS first house built: no NPC house overlaps another house (127 NPC houses against each other, our house and the showcases)
-INFO frame time street (NPC houses): mean 54.8 ms, median 58.2 ms, p95 66.7 ms (1600x900, quality 5, 1)
-INFO frame time overview (NPC houses): mean 46.0 ms, median 41.7 ms, p95 58.3 ms (1600x900, quality 5, 1)
-INFO frame time eye level (NPC houses): mean 55.7 ms, median 58.3 ms, p95 66.7 ms (1600x900, quality 5, 1)
+INFO frame time street (NPC houses): mean 60.0 ms, median 58.3 ms, p95 75.0 ms (1600x900, quality 5, 1)
+INFO frame time overview (NPC houses): mean 49.2 ms, median 50.0 ms, p95 66.7 ms (1600x900, quality 5, 1)
+INFO frame time eye level (NPC houses): mean 58.6 ms, median 58.3 ms, p95 66.7 ms (1600x900, quality 5, 1)
 PASS our house is back on P8 after a reload
 PASS every NPC lot shows the same design after a reload
 PASS after a reload: every other NPC lot shows its planned design (127 of 127)

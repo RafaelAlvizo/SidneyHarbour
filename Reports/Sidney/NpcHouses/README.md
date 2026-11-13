@@ -168,6 +168,10 @@ behind the build cutscene's fade. Without the installer's stored ground it took 
   the town's scale it made a third peak that crowded the front. The entry gets the cottages' standard
   three steps, centred, and the stepping stones to the pavement are the game's runtime path (`SidHousing.GardenPath`)
   rather than modelled ones.
+  A second pass the same day fixed two flaws the user spotted. The wing's roof ran out to the side wall, so its eave
+  stuck out of the side gable as a dark shelf; the wing now stops 0.35 m short of the side wall, with its own corner
+  board. Under the arch, the rust band and the cream face shared a surface and flickered as the camera moved; the band
+  now sits 3 cm inside the opening and the porch ceiling sits behind the arch. Model 1 is 7,678 triangles.
 * Model 2: the trees are part of the model and smaller than on the board, so the house stays inside the lot envelope
   (±5.1 m). The paved terrace is 10 cm high and walkable.
 * Both: the steps are the town's standard 3 × 0.32 m, so they match every other house. Window glass is the town's
