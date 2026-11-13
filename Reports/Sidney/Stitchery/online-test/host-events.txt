@@ -1,0 +1,9 @@
+0.00 in session Direct 192.168.1.28:7787 as client 0 (host)
+0.00 players in session: 1 [0]
+4.50 inside the shop
+5.51 seated in the shop
+20.78 players in session: 2 [0 1]
+20.78 client 1 joined
+22.97 avatar for client 1 (visitor) wearing hero_explorer
+26.36 host seated True at (-39.80, -128.00, -19.87); visitor avatar at (-40.70, -128.00, -19.87); nearest seat Chair (-40.70, -128.00, -19.92)
+27.60 screenshot host_stitchery_seated.png of visitor

@@ -1,0 +1,9 @@
+0.00 in session Direct 127.0.0.1:7787 as client 1
+0.00 avatar for client 0 (host) wearing hero_explorer
+0.00 players in session: 2 [0 1]
+0.00 client 0 joined
+1.81 inside the shop
+2.90 seated at (-40.70, -128.00, -19.87), seat point (-40.70, -128.00, -19.92)
+3.90 a second later at (-40.70, -128.00, -19.87), seat point (-40.70, -128.00, -19.92), seated True
+13.12 screenshot visitor_stitchery_seated.png of host
+17.86 leaving the town
