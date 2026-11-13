@@ -27,8 +27,8 @@ There were no 3D files, only the concept boards, so both designs are modelled fr
 | Built by | `npc_garden_cottage` | `npc_harbour_townhouse` |
 | Size (walls) | 8.8 × 7.6 m, one storey, ridge 6.2 m | 8.0 × 7.6 m, one storey, hip roof |
 | Whole model | 10.10 × 11.34 m | 10.09 × 11.30 m |
-| Triangles | 7,638 | 7,860 |
-| Front | Front-gable living-room wing with a louvred vent, a white climbing rose and a shuttered three-light window with a pink flower box. A covered entry under its own gable on rust posts, with an arched header and a hanging lantern. A four-light timber door, topiaries in terracotta pots, a small window on the other side, and a small second gable behind | A cream portico with columns, an arch, a pediment and a hanging lantern. Navy glazed double doors with brass handles between two wall lanterns. Wide cream steps between cheek blocks, potted topiaries, and two cream-framed windows with boxes of pink flowers |
+| Triangles | 7,590 | 7,860 |
+| Front | Front-gable living-room wing with a louvred vent, a white climbing rose and a shuttered three-light window with a pink flower box. An entry under its own lower gable, with a round arch between two stout rust posts and a hanging lantern. A four-light timber door, topiaries in terracotta pots, and a small window on the other side. Plain rust barge boards with no finials | A cream portico with columns, an arch, a pediment and a hanging lantern. Navy glazed double doors with brass handles between two wall lanterns. Wide cream steps between cheek blocks, potted topiaries, and two cream-framed windows with boxes of pink flowers |
 | Back / sides | Two small windows and a wide one, a trellis with white roses. Two windows on the wing side; a shuttered window, a vent and a trellis on the other side | Three windows on the back, one window on each side |
 | Materials | Cream clapboard, rust-orange trim, dark slate roof, grey stone foundation, cream stone-block chimney | Steel-blue lap siding, cream pilasters, frieze and bracketed cornice, navy roof, cream brick chimney |
 | Garden | Pink and white hydrangeas, round shrubs, boulders | A paved terrace with navy bollards and gold ropes at the corners, a round yellow-green tree on each side, cream and pink hydrangeas, clipped shrubs |
@@ -161,7 +161,11 @@ behind the build cutscene's fade. Without the installer's stored ground it took 
   glass, lamp glow, leaves); there are no new textures.
 * The boards show the side views inconsistently (porch and chimney swap sides between views). I followed the front and
   rear views.
-* Model 1: the second, smaller gable is a small gable on the roof behind the wing. The entry gets the cottages' standard
+* Model 1 (revised 13 Nov after the user's review, which said the first version looked odd): there were three similar
+  gables with block finials and a thin arched header. Now the steep, wide wing gable is clearly the largest, the entry
+  has its own lower gable with a cream face cut by a round arch on stout rust posts (as on the board), the barge boards
+  are plain, and the trim is a browner rust. The board's small second gable peeking behind the wing is left out: at
+  the town's scale it made a third peak that crowded the front. The entry gets the cottages' standard
   three steps, centred, and the stepping stones to the pavement are the game's runtime path (`SidHousing.GardenPath`)
   rather than modelled ones.
 * Model 2: the trees are part of the model and smaller than on the board, so the house stays inside the lot envelope

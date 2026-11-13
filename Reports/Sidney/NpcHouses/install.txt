@@ -1,4 +1,4 @@
-SidneyHousing.InstallNpcHouses 2026-11-13 09:42
+SidneyHousing.InstallNpcHouses 2026-11-13 10:27
 type npc_garden (cozy_npc_0, 0 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.07), body (-4.40, 0.00, -7.60)..(4.40, 3.25, 0.00), whole (-5.07, 0.00, -8.42)..(5.03, 7.26, 2.92), deck -1.37/1.37/0.03/1.92/0.50, steps 3, front 2.89
 type npc_harbour (cozy_npc_1, 0 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.07), body (-4.00, 0.00, -7.60)..(4.00, 3.35, 0.00), whole (-5.05, 0.00, -8.38)..(5.05, 6.70, 2.92), deck -1.47/1.47/0.03/1.92/0.50, steps 3, front 2.89
   P1 14 Second Street: NPC npc_garden/npc_harbour

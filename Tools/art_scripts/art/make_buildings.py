@@ -2171,6 +2171,29 @@ NPC_BASE, NPC_WALL = 0.5, 2.75
 NPC_DECK = 1.95
 
 
+def npc_gable(kb, cx, cy, L, D, zb, pitch, col, rng, rot=0.0, oe=0.45, og=0.4, course=0.44, fill=None, fill_mat='M_Siding',
+              barge=None, barge_mat='M_Trim', ends=(True, True), fill_ends=(True, True), plain=0.3):
+    """gable_roof with plain barge boards (plain = their depth) and no block where they meet at the ridge (npc house1.png)."""
+    thick = 0.18
+    zt = gable_roof(kb, cx, cy, L, D, zb, pitch, col, rng, rot=rot, oe=oe, og=og, thick=thick, course=course, fill=fill, fill_mat=fill_mat,
+                    barge=None, ends=ends, fill_ends=fill_ends)
+    if barge is None:
+        return zt
+    hd = D / 2
+    ze = zb - oe * pitch
+    with kb.at(T(cx, cy, 0) @ Rz(rot)):
+        for k, xs in enumerate((-L / 2, L / 2)):
+            if not ends[k]:
+                continue
+            sg = -1 if k == 0 else 1
+            xe = xs + sg * (og - 0.02)
+            for s in (1, -1):
+                ye = s * (hd + oe + 0.02)
+                poly = [(xe, ye, ze - 0.1), (xe, ye, ze - 0.1 + plain), (xe, 0, zt + thick + plain - 0.12), (xe, 0, zt + thick - 0.12)]
+                kb.prism(poly, (sg * 0.16, 0, 0), barge_mat, barge, r=0.03, segs=1)
+    return zt
+
+
 def npc_stoop(kb, pw, stone, sw=1.8):
     """The cottages' stoop: a stone deck (top = the floor, 0.5 m) and three 0.32 m steps (front 2.92 m)."""
     base, deck_d = NPC_BASE, NPC_DECK
@@ -2227,10 +2250,10 @@ def npc_garden_cottage(name, seed, lite=0):
     base = NPC_BASE
     w, d = 8.8, 7.6
     zt = base + NPC_WALL
-    wx0, wx1, wf = 1.55, w / 2, 0.55          # the living-room wing (viewer's left in the front view): x range, front
-    siding = through('M_Siding', '#F5E9D2')
-    orange = through('M_Trim', '#C4622D')
-    orange_d = through('M_Trim', '#A94F22')
+    wx0, wx1, wf = 1.45, w / 2, 0.55          # the living-room wing (viewer's left in the front view): x range, front
+    siding = through('M_Siding', '#F6EDDA')
+    orange = through('M_Trim', '#B45D2D')     # rust-brown timber trim (the board's barge boards, posts and frames)
+    orange_d = through('M_Trim', '#934821')
     roofc = hexc('#3B4256')
     found = through('M_Stone', '#B7AFA3')
     stone = through('M_Stone', '#D9CFC0')
@@ -2258,47 +2281,53 @@ def npc_garden_cottage(name, seed, lite=0):
     kb.rbox(((wx0 + wx1) / 2, wf + 0.05, zt - 0.12), (wx1 - wx0 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
     kb.rbox((0, -d - 0.05, zt - 0.12), (w + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
 
-    # ---- roofs: the main side gable, the wing's front gable, a small gable behind it
-    zr = gable_roof(kb, 0, -d / 2, w, d, zt, 0.78, roofc, rng, oe=0.45, og=0.32, course=course,
-                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim')
+    # ---- roofs: the main side gable and the wing's tall front gable (no finial blocks: the board has plain barge boards)
+    zr = npc_gable(kb, 0, -d / 2, w, d, zt, 0.78, roofc, rng, oe=0.45, og=0.32, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', plain=0.3)
     wcx, wspan = (wx0 + wx1) / 2, wx1 - wx0
-    wl = wf + 1.85                            # back until the main roof buries its ridge
-    zw = gable_roof(kb, wcx, wf - wl / 2, wl, wspan, zt, 0.95, roofc, rng, rot=math.pi / 2, oe=0.08, og=0.3, course=course,
-                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), ridge=True)
-    # the second, smaller gable peeking over the roof behind the wing (npc house1.png front view)
-    g2y = -1.5
-    g2z = zt + (-g2y) * 0.78
-    gable_roof(kb, 0.55, g2y - 0.75, 1.5, 1.6, g2z, 1.0, roofc, rng, rot=math.pi / 2, oe=0.1, og=0.2, course=course,
-               fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
-    npc_vent(kb, wcx, zt + 0.62, wf + 0.02, orange)
+    wl = wf + 2.4                             # back until the main roof buries its ridge
+    zw = npc_gable(kb, wcx, wf - wl / 2, wl, wspan, zt, 1.18, roofc, rng, rot=math.pi / 2, oe=0.08, og=0.32, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), plain=0.3)
+    npc_vent(kb, wcx, zt + 0.72, wf + 0.02, orange)
 
-    # ---- the entry: stoop, orange posts with an arched header, its own gable roof, a hanging lantern
+    # ---- the entry (npc house1.png): stoop, two stout rust posts carrying a cream gable whose face is cut by a round arch
+    # trimmed in rust, a hanging lantern in the arch
     npc_stoop(kb, 2.8, stone)
-    py = NPC_DECK - 0.22
-    pspan = 2.42
+    py = NPC_DECK - 0.2
+    pspan = 2.6
+    zb = zt - 0.1                                  # the porch gable's eaves
+    px = pspan / 2 - 0.15
     for s in (-1, 1):
-        px = s * (pspan / 2 - 0.1)
-        kb.rbox((px, py, base + 0.1), (0.3, 0.3, 0.2), 'M_Stone', stone, r=0.03, segs=1)
-        kb.rbox((px, py, (base + zt) / 2), (0.2, 0.2, zt - base), 'M_Trim', orange, r=0.03, segs=1)
-        kb.fbox((px, py / 2, zt - 0.08), (0.16, py, 0.18), 'M_Trim', orange)
-    kb.rbox((0, py, zt - 0.08), (pspan + 0.2, 0.24, 0.22), 'M_Trim', orange, r=0.03, segs=1)
-    # arched header: segments between the springing and the beam
-    rx, spring, top = pspan / 2 - 0.2, zt - 0.62, zt - 0.2
-    segs = 8
+        kb.rbox((s * px, py, base + 0.1), (0.36, 0.36, 0.2), 'M_Stone', stone, r=0.03, segs=1)
+        kb.rbox((s * px, py, (base + zb) / 2), (0.26, 0.26, zb - base), 'M_Trim', orange, r=0.03, segs=1)
+        kb.fbox((s * px, py / 2, zb - 0.12), (0.18, py, 0.2), 'M_Trim', orange)
+    # the arch face: cream spandrels between a semicircle (springing on the posts) and the eaves line, a rust band round it
+    rx = px - 0.13
+    spring = zb - 0.25 - rx
+    yf = py + 0.13
+    segs = 10
     for k in range(segs):
         a0, a1 = math.pi * k / segs, math.pi * (k + 1) / segs
-        p0 = (math.cos(a0) * rx, spring + math.sin(a0) * (top - spring))
-        p1 = (math.cos(a1) * rx, spring + math.sin(a1) * (top - spring))
-        kb.prism([(p0[0], py + 0.07, p0[1]), (p1[0], py + 0.07, p1[1]), (p1[0], py + 0.07, zt - 0.08), (p0[0], py + 0.07, zt - 0.08)], (0, -0.14, 0), 'M_Trim', orange_d)
-    pl = NPC_DECK + 0.35 + 1.4
-    zp = gable_roof(kb, 0, NPC_DECK + 0.3 - pl / 2, pl, pspan, zt - 0.02, 0.85, roofc, rng, rot=math.pi / 2, oe=0.14, og=0.25, course=course,
-                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
-    kb.fbox((0, NPC_DECK / 2, zt - 0.2), (pspan, NPC_DECK, 0.04), 'M_Wood', wood('#D9A877'))
-    # hanging lantern under the gable
-    kb.rod((0, NPC_DECK * 0.6, zt - 0.2), (0, NPC_DECK * 0.6, zt - 0.45), 0.02, 'M_PaintedMetal', hexc(DARKIRON), n=4)
-    kb.rbox((0, NPC_DECK * 0.6, zt - 0.62), (0.22, 0.22, 0.3), 'M_LampGlow', hexc(GLOW), r=0.03, segs=1)
-    kb.prism([(-0.17, NPC_DECK * 0.6 - 0.17, zt - 0.47), (0.17, NPC_DECK * 0.6 - 0.17, zt - 0.47), (0.17, NPC_DECK * 0.6 + 0.17, zt - 0.47), (-0.17, NPC_DECK * 0.6 + 0.17, zt - 0.47)],
+        p0 = (math.cos(a0) * rx, spring + math.sin(a0) * rx)
+        p1 = (math.cos(a1) * rx, spring + math.sin(a1) * rx)
+        kb.prism([(p0[0], yf, p0[1]), (p1[0], yf, p1[1]), (p1[0], yf, zb), (p0[0], yf, zb)], (0, -0.24, 0), 'M_Siding', siding)
+        q0 = (math.cos(a0) * (rx + 0.1), spring + math.sin(a0) * (rx + 0.1))
+        q1 = (math.cos(a1) * (rx + 0.1), spring + math.sin(a1) * (rx + 0.1))
+        kb.prism([(p0[0], yf + 0.03, p0[1]), (p1[0], yf + 0.03, p1[1]), (q1[0], yf + 0.03, q1[1]), (q0[0], yf + 0.03, q0[1])], (0, -0.3, 0), 'M_Trim', orange_d)
+    kb.rbox((0, yf - 0.1, zb - 0.06), (pspan + 0.12, 0.3, 0.14), 'M_Trim', orange, r=0.02, segs=1)
+    pl = NPC_DECK + 0.3 + 1.6
+    zp = npc_gable(kb, 0, NPC_DECK + 0.1 - pl / 2, pl, pspan, zb, 0.7, roofc, rng, rot=math.pi / 2, oe=0.18, og=0.12, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), plain=0.26)
+    kb.fbox((0, NPC_DECK / 2, zb - 0.22), (pspan - 0.3, NPC_DECK, 0.04), 'M_Wood', wood('#D9A877'))
+    # hanging lantern in the arch
+    ly = NPC_DECK * 0.62
+    kb.rod((0, ly, zb - 0.22), (0, ly, spring + rx - 0.25), 0.02, 'M_PaintedMetal', hexc(DARKIRON), n=4)
+    kb.rbox((0, ly, spring + rx - 0.46), (0.22, 0.22, 0.3), 'M_LampGlow', hexc(GLOW), r=0.03, segs=1)
+    kb.prism([(-0.17, ly - 0.17, spring + rx - 0.31), (0.17, ly - 0.17, spring + rx - 0.31), (0.17, ly + 0.17, spring + rx - 0.31), (-0.17, ly + 0.17, spring + rx - 0.31)],
              (0, 0, 0.07), 'M_PaintedMetal', hexc(DARKIRON))
+    # the porch's side walls: cream cheeks between the posts and the house (the board's recessed entry)
+    for s in (-1, 1):
+        kb.rbox((s * (px + 0.02), py / 2 - 0.02, (base + zb) / 2 + 0.4), (0.12, py - 0.1, zb - base - 0.8), 'M_Siding', siding, r=0.02, segs=1)
     # the door: four lites over two panels, rust casing, brass knob
     dw, dh = 1.0, 2.15
     kb.rbox((0, 0.02, base + dh / 2), (dw, 0.08, dh), 'M_Wood', doorc, r=0.02, segs=1)
@@ -2329,12 +2358,13 @@ def npc_garden_cottage(name, seed, lite=0):
         kb.sphere((px + rng.uniform(-0.04, 0.04), wf + 0.36, wz - 0.02 + rng.uniform(0, 0.08)), 0.1, 'M_LeafBlob', hexc(rng.choice(pinks + ['#FFFFFF'])), subdiv=1)
     window(kb, -2.8, base + 0.95, 0.95, 1.0, orange, mull=(2, 2), rng=rng)
     # the climber up the wing's outer corner and along its barge board
-    vine(kb, wx1 - 0.12, wf, base + 0.2, zt + 0.1, rng, flower_cols=tuple(whites), wiggle=0.15, step=0.45, r=0.22)
-    for k in range(4):
-        f = (k + 0.5) / 4
-        p = (wx1 + 0.05 - f * 1.2, wf + 0.22, zt + 0.1 + f * 1.15)
-        kb.blob(p, 0.22, shade(hexc('#5FAE4E'), rng.uniform(-0.08, 0.04)), scale=(1, 0.7, 0.9))
-        kb.sphere((p[0], p[1] + 0.15, p[2] + 0.05), 0.07, 'M_LeafBlob', hexc(rng.choice(whites)), subdiv=0)
+    vine(kb, wx1 - 0.1, wf, base + 0.1, zt + 0.1, rng, flower_cols=tuple(whites), wiggle=0.12, step=0.3, r=0.16)
+    for k in range(6):
+        f = (k + 0.5) / 6
+        p = (wx1 + 0.05 - f * 1.35, wf + 0.2, zt + 0.15 + f * 1.4 + rng.uniform(-0.06, 0.06))
+        kb.blob(p, 0.16 + rng.uniform(-0.02, 0.03), shade(hexc('#5FAE4E'), rng.uniform(-0.08, 0.04)), scale=(1.1, 0.7, 0.85))
+        if k % 2 == 0:
+            kb.sphere((p[0] + rng.uniform(-0.06, 0.06), p[1] + 0.12, p[2] + 0.04), 0.065, 'M_LeafBlob', hexc(rng.choice(whites)), subdiv=0)
 
     # ---- front planting (all behind y 1.8: the steps are read from what lies in front of the deck)
     npc_hydrangea(kb, wx1 - 0.55, wf + 0.55, 0.0, rng, whites, r=0.4)
