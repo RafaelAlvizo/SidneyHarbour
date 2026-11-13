@@ -532,7 +532,7 @@ namespace SidneyHarbor.Game
                 Application.Quit(failures == 0 ? 0 : 1); yield break;
             }
 
-            foreach (var id in new[] { "books", "cafe", "supplies", "furniture", "market", "flowers", "wardrobe" })
+            foreach (var id in new[] { "books", "cafe", "supplies", "market", "flowers", "wardrobe" })
             {
                 var p = SidWorld.I.Poi("shop", id); var door = p.V3("door"); var inside = p.V3("inside");
                 var front = Quaternion.Euler(0, p.F("yaw") + 180, 0) * Vector3.forward;

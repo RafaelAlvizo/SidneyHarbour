@@ -1,0 +1,16 @@
+PASS joined a session (Direct, client 1)
+PASS the host is in the bank
+PASS the Sidney Bank is in this town
+PASS the street door into the bank
+PASS went inside the bank
+PASS the host is seated
+PASS the host's armchair is busy
+PASS can't sit in the host's place
+PASS a free armchair
+PASS sat down in the bank
+PASS the bank's door back out
+PASS back out on Beacon Avenue
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

@@ -1,0 +1,9 @@
+old buildings: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
+candidate cozy_bank_0 (parent Cozy buildings) at (-112.00, 0.15, 12.70), front-local (0.00, 0.00, 0.00)
+removed the earlier bank building
+exterior: walls, hipped slate roof, portico and arched double door, pediment with sign board and shell crest, ATM alcove with awning, niche, 4 side/back windows
+venue building cozy_bank_0 at (-112.00, 0.15, 12.70)
+room: seats 10 (waiting 4, atm corner 2, consultation 4), tellers 3, atms 2, lights 14
+street front: sign, display bays 2, planters 2 + flower boxes, bench (2 seats), ATM, doormat, door and badge
+venue cozy_bank_0 at (-112.00, 0.15, 12.70) yaw 180; seats inside 10, outside 2; tellers 3, atms 2, service 1, consult 1; zones 6; lights 14; room (-112.0, -116.0, 18.7)
+OK
