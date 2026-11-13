@@ -1,0 +1,5 @@
+NPC plan 128-040294a9: 128 lots (npc_garden 64, npc_harbour 64) of 141 installed lots
+building the first house and filling the town took 1577 ms (one frame)
+frame time street (NPC houses): mean 60.0 ms, median 58.3 ms, p95 75.0 ms (1600x900, quality 5, 1)
+frame time overview (NPC houses): mean 49.2 ms, median 50.0 ms, p95 66.7 ms (1600x900, quality 5, 1)
+frame time eye level (NPC houses): mean 58.6 ms, median 58.3 ms, p95 66.7 ms (1600x900, quality 5, 1)

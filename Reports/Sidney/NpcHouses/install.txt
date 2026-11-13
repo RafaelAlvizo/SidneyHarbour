@@ -1,0 +1,146 @@
+SidneyHousing.InstallNpcHouses 2026-11-13 12:15
+type npc_garden (cozy_npc_0, 0 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.07), body (-4.40, 0.00, -7.60)..(4.40, 3.25, 0.00), whole (-5.07, 0.00, -8.42)..(5.03, 7.26, 2.92), deck -1.37/1.37/0.03/1.92/0.50, steps 3, front 2.89
+type npc_harbour (cozy_npc_1, 0 coins) from mesh(door)+mesh(porch, 3 steps): door (0.00, 0.07), body (-4.00, 0.00, -7.60)..(4.00, 3.35, 0.00), whole (-5.05, 0.00, -8.38)..(5.05, 6.70, 2.92), deck -1.47/1.47/0.03/1.92/0.50, steps 3, front 2.89
+  P1 14 Second Street: NPC npc_garden/npc_harbour
+  P3 8 Oakville Avenue: NPC npc_garden/npc_harbour
+  P4 11 Oakville Avenue: NPC npc_garden/npc_harbour
+  P5 30 Second Street: NPC npc_garden/npc_harbour
+  P7 5 Bevan Avenue: no NPC house (npc_garden does not fit the lot (10.10 x 11.34 m on 9.50 x 13.00); npc_harbour does not fit the lot (10.09 x 11.30 m on 9.50 x 13.00))
+  R_-35250_-20860 Oakville Avenue · 352: NPC npc_garden/npc_harbour
+  R_-33950_-20860 Oakville Avenue · 340: NPC npc_garden/npc_harbour
+  R_-20900_-20860 Oakville Avenue · 209: NPC npc_garden/npc_harbour
+  R_-19250_-20860 Oakville Avenue · 192: NPC npc_garden/npc_harbour
+  R_-13800_-20860 Oakville Avenue · 138: NPC npc_garden/npc_harbour
+  R_-12600_-20860 Oakville Avenue · 126: NPC npc_garden/npc_harbour
+  R_-6850_-20860 Oakville Avenue · 68: NPC npc_garden/npc_harbour
+  R_-5600_-20860 Oakville Avenue · 56: NPC npc_garden/npc_harbour
+  R_-29310_-20500 Fourth Street · 205: NPC npc_garden/npc_harbour
+  R_-17640_-20450 Second Street · 204: NPC npc_garden/npc_harbour
+  R_-10640_-20400 First Street · 204: NPC npc_garden/npc_harbour
+  R_-24640_-19700 Third Street · 197: NPC npc_garden/npc_harbour
+  R_-31640_-19450 Fourth Street · 194: NPC npc_garden/npc_harbour
+  R_-8310_-19185 First Street · 192: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-17640_-19049 Second Street · 190: NPC npc_garden/npc_harbour
+  R_-7792_-17565 Oakville Avenue · 78: NPC npc_garden/npc_harbour
+  R_-28820_-17547 Oakville Avenue · 288: NPC npc_garden/npc_harbour
+  R_-25180_-17518 Oakville Avenue · 252: NPC npc_garden/npc_harbour
+  R_-11180_-17500 Oakville Avenue · 112: NPC npc_garden/npc_harbour
+  R_-18180_-17454 Oakville Avenue · 182: NPC npc_garden/npc_harbour
+  R_-34235_-17448 Oakville Avenue · 342: NPC npc_garden/npc_harbour
+  R_-14820_-17441 Oakville Avenue · 148: NPC npc_garden/npc_harbour
+  R_-20000_-17440 Oakville Avenue · 200: NPC npc_garden/npc_harbour
+  R_-13000_-17426 Oakville Avenue · 130: NPC npc_garden/npc_harbour
+  R_-32258_-17397 Oakville Avenue · 323: NPC npc_garden/npc_harbour
+  R_-36212_-17387 Oakville Avenue · 362: NPC npc_garden/npc_harbour
+  R_-21820_-17360 Oakville Avenue · 218: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-27000_-17342 Oakville Avenue · 270: NPC npc_garden/npc_harbour
+  R_-18180_-14678 Bevan Avenue · 182: NPC npc_garden/npc_harbour
+  R_-14820_-14673 Bevan Avenue · 148: NPC npc_garden/npc_harbour
+  R_-36212_-14636 Bevan Avenue · 362: NPC npc_garden/npc_harbour
+  R_-34235_-14632 Bevan Avenue · 342: NPC npc_garden/npc_harbour
+  R_-21820_-14602 Bevan Avenue · 218: NPC npc_garden/npc_harbour
+  R_-26102_-14576 Bevan Avenue · 261: keeps its showcase house cozy_house_13 (no NPC house)
+  R_-11180_-14523 Bevan Avenue · 112: NPC npc_garden/npc_harbour
+  R_-28820_-14499 Bevan Avenue · 288: keeps its showcase house cozy_house_14 (no NPC house)
+  R_-7792_-14475 Bevan Avenue · 78: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-20000_-14465 Bevan Avenue · 200: NPC npc_garden/npc_harbour
+  R_-13000_-14434 Bevan Avenue · 130: NPC npc_garden/npc_harbour
+  R_-32258_-14433 Bevan Avenue · 323: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-36760_-13000 Fifth Street · 130: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-17640_-12900 Second Street · 129: NPC npc_garden/npc_harbour
+  R_-15310_-12800 Second Street · 128: NPC npc_garden/npc_harbour
+  R_-31640_-12700 Fourth Street · 127: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-10640_-12600 First Street · 126: NPC npc_garden/npc_harbour
+  R_-24640_-11800 Third Street · 118: NPC npc_garden/npc_harbour
+  R_-22310_-11800 Third Street · 118: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-8310_-11800 First Street · 118: NPC npc_garden/npc_harbour
+  R_-36760_-11652 Fifth Street · 117: NPC npc_garden/npc_harbour
+  R_-29310_-11600 Fourth Street · 116: NPC npc_garden/npc_harbour
+  R_-31640_-11190 Fourth Street · 112: NPC npc_garden/npc_harbour
+  R_-18180_-9561 Bevan Avenue · 182: NPC npc_garden/npc_harbour
+  R_-14820_-9548 Bevan Avenue · 148: NPC npc_garden/npc_harbour
+  R_-6550_-9540 Bevan Avenue · 66: NPC npc_garden/npc_harbour
+  R_-34235_-9539 Bevan Avenue · 342: NPC npc_garden/npc_harbour
+  R_-27000_-9537 Bevan Avenue · 270: keeps its showcase house cozy_house_12 (no NPC house)
+  R_-13000_-9528 Bevan Avenue · 130: NPC npc_garden/npc_harbour
+  R_-36212_-9506 Bevan Avenue · 362: NPC npc_garden/npc_harbour
+  R_-25180_-9495 Bevan Avenue · 252: NPC npc_garden/npc_harbour
+  R_-7792_-9491 Bevan Avenue · 78: NPC npc_garden/npc_harbour
+  R_-20000_-9486 Bevan Avenue · 200: NPC npc_garden/npc_harbour
+  R_-32258_-9415 Bevan Avenue · 323: NPC npc_garden/npc_harbour
+  R_-21820_-9384 Bevan Avenue · 218: NPC npc_garden/npc_harbour
+  R_-28820_-9378 Bevan Avenue · 288: NPC npc_garden/npc_harbour
+  R_-21820_9330 Sidney Avenue · 218: NPC npc_garden/npc_harbour
+  R_-14820_9334 Sidney Avenue · 148: NPC npc_garden/npc_harbour
+  R_-28820_9341 Sidney Avenue · 288: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-20000_9363 Sidney Avenue · 200: NPC npc_garden/npc_harbour
+  R_-27000_9371 Sidney Avenue · 270: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-11180_9380 Sidney Avenue · 112: NPC npc_garden/npc_harbour
+  R_-7842_9402 Sidney Avenue · 78: NPC npc_garden/npc_harbour
+  R_-34235_9429 Sidney Avenue · 342: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-13000_9441 Sidney Avenue · 130: NPC npc_garden/npc_harbour
+  R_-6065_9474 Sidney Avenue · 61: NPC npc_garden/npc_harbour
+  R_-18180_9491 Sidney Avenue · 182: NPC npc_garden/npc_harbour
+  R_-25180_9510 Sidney Avenue · 252: NPC npc_garden/npc_harbour
+  R_-32258_9523 Sidney Avenue · 323: NPC npc_garden/npc_harbour
+  R_-36212_9542 Sidney Avenue · 362: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-29310_11100 Fourth Street · 111: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-15310_11100 Second Street · 111: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-31640_11400 Fourth Street · 114: NPC npc_garden/npc_harbour
+  R_-22310_12100 Third Street · 121: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-8310_12100 First Street · 121: NPC npc_garden/npc_harbour
+  R_-36760_12300 Fifth Street · 123: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-17640_12300 Second Street · 123: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-29310_12380 Fourth Street · 124: NPC npc_garden/npc_harbour
+  R_-15310_12430 Second Street · 124: NPC npc_garden/npc_harbour
+  R_-36212_14435 Sidney Avenue · 362: NPC npc_garden/npc_harbour
+  R_-28820_14439 Sidney Avenue · 288: NPC npc_garden/npc_harbour
+  R_-25180_14441 Sidney Avenue · 252: NPC npc_garden/npc_harbour
+  R_-32258_14465 Sidney Avenue · 323: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-18180_14502 Sidney Avenue · 182: NPC npc_garden/npc_harbour
+  R_-27000_14516 Sidney Avenue · 270: NPC npc_garden/npc_harbour
+  R_-21820_14528 Sidney Avenue · 218: NPC npc_garden/npc_harbour
+  R_-20000_14543 Sidney Avenue · 200: NPC npc_garden/npc_harbour
+  R_-11180_14569 Sidney Avenue · 112: NPC npc_garden/npc_harbour
+  R_-13000_14592 Sidney Avenue · 130: NPC npc_garden/npc_harbour
+  R_-7842_14623 Sidney Avenue · 78: NPC npc_garden/npc_harbour
+  R_-6065_14632 Sidney Avenue · 61: NPC npc_garden/npc_harbour
+  R_-14820_14648 Sidney Avenue · 148: no NPC house (npc_garden stands inside no house the lot offers; npc_harbour stands inside no house the lot offers)
+  R_-34235_14668 Sidney Avenue · 342: NPC npc_garden/npc_harbour
+  R_-14820_17397 Mount Baker Avenue · 148: NPC npc_garden/npc_harbour
+  R_-21820_17401 Mount Baker Avenue · 218: NPC npc_garden/npc_harbour
+  R_-34235_17425 Mount Baker Avenue · 342: NPC npc_garden/npc_harbour
+  R_-20000_17452 Mount Baker Avenue · 200: NPC npc_garden/npc_harbour
+  R_-6082_17454 Mount Baker Avenue · 61: NPC npc_garden/npc_harbour
+  R_-28820_17461 Mount Baker Avenue · 288: NPC npc_garden/npc_harbour
+  R_-7848_17466 Mount Baker Avenue · 78: NPC npc_garden/npc_harbour
+  R_-13000_17474 Mount Baker Avenue · 130: NPC npc_garden/npc_harbour
+  R_-18180_17496 Mount Baker Avenue · 182: NPC npc_garden/npc_harbour
+  R_-25180_17511 Mount Baker Avenue · 252: NPC npc_garden/npc_harbour
+  R_-27000_17547 Mount Baker Avenue · 270: NPC npc_garden/npc_harbour
+  R_-36212_17548 Mount Baker Avenue · 362: NPC npc_garden/npc_harbour
+  R_-11180_17549 Mount Baker Avenue · 112: NPC npc_garden/npc_harbour
+  R_-32258_17568 Mount Baker Avenue · 323: NPC npc_garden/npc_harbour
+  R_-22310_18950 Third Street · 190: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-8310_19100 First Street · 191: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-17640_19200 Second Street · 192: NPC npc_garden/npc_harbour
+  R_-31640_19300 Fourth Street · 193: NPC npc_garden/npc_harbour
+  R_-36760_19350 Fifth Street · 194: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-29310_19400 Fourth Street · 194: NPC npc_garden/npc_harbour (npc_garden ground measured in the game (a raised bed there goes when the game starts); npc_harbour ground measured in the game (a raised bed there goes when the game starts))
+  R_-24640_19400 Third Street · 194: NPC npc_garden/npc_harbour
+  R_-10640_19400 First Street · 194: NPC npc_garden/npc_harbour
+  R_-4390_19700 Seaport Place · 197: NPC npc_garden/npc_harbour
+  R_-15310_20307 Second Street · 203: NPC npc_garden/npc_harbour
+  R_-8310_20447 First Street · 204: NPC npc_garden/npc_harbour
+  R_-36500_21060 Mount Baker Avenue · 365: NPC npc_garden/npc_harbour
+  R_-35250_21060 Mount Baker Avenue · 352: NPC npc_garden/npc_harbour
+  R_-33950_21060 Mount Baker Avenue · 340: NPC npc_garden/npc_harbour
+  R_-29000_21060 Mount Baker Avenue · 290: NPC npc_garden/npc_harbour
+  R_-27700_21060 Mount Baker Avenue · 277: NPC npc_garden/npc_harbour
+  R_-25450_21060 Mount Baker Avenue · 254: NPC npc_garden/npc_harbour
+  R_-20200_21060 Mount Baker Avenue · 202: NPC npc_garden/npc_harbour
+  R_-18950_21060 Mount Baker Avenue · 190: NPC npc_garden/npc_harbour
+  R_-13300_21060 Mount Baker Avenue · 133: NPC npc_garden/npc_harbour
+  P8 12 Bevan Avenue: NPC npc_garden/npc_harbour
+npc designs npc_garden (cozy_npc_0, 10.10 x 11.34 m, on 128 lots), npc_harbour (cozy_npc_1, 10.09 x 11.30 m, on 128 lots); 128 of 141 lots take an NPC house (26 designs' ground measured in the game); 3 showcase lots keep their house
+overlap check (BLD-4): 256 possible NPC houses against each other and 21 town houses that stay: 0 NPC/NPC and 0 NPC/town overlaps beyond 0.05 m

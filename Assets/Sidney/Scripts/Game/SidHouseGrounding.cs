@@ -18,6 +18,7 @@ namespace SidneyHarbor.Game
         static readonly RaycastHit[] Hits = new RaycastHit[64];
         static readonly Dictionary<Mesh, int[]> TriangleEnds = new Dictionary<Mesh, int[]>();
 
+        [Serializable]
         public struct Support
         {
             public float baseY, minY, maxY, approachY, extraDepth;

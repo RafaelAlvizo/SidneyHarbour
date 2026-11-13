@@ -89,6 +89,7 @@ namespace SidneyHarbor.Game
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()
+                : script == "npchost" ? NpcHostRoutine() : script == "npcthird" ? NpcThirdRoutine()
                 : script == "restohost" ? RestaurantHostRoutine() : script == "restoguest" ? RestaurantGuestRoutine()
                 : script == "cafehost" ? CafeHostRoutine() : script == "cafeguest" ? CafeGuestRoutine()
                 : script == "libhost" ? LibraryHostRoutine() : script == "libguest" ? LibraryGuestRoutine()

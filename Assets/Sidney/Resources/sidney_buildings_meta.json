@@ -1077,5 +1077,49 @@
   "venue": true,
   "lite": 0,
   "top": 7.6
+ },
+ "cozy_npc_0": {
+  "w": 8.8,
+  "d": 7.6,
+  "h": 7.26,
+  "eave": 3.25,
+  "porch": 2.92,
+  "kind": "house",
+  "floors": 1,
+  "tris": 7678,
+  "doors": [
+   [
+    0.0,
+    0.08
+   ]
+  ],
+  "named": true,
+  "npc": true,
+  "design": "NPC House Model 1 (Garden Cottage)",
+  "back": 8.1,
+  "lite": 0,
+  "top": 7.26
+ },
+ "cozy_npc_1": {
+  "w": 8.0,
+  "d": 7.6,
+  "h": 6.72,
+  "eave": 3.35,
+  "porch": 2.92,
+  "kind": "house",
+  "floors": 1,
+  "tris": 7860,
+  "doors": [
+   [
+    0.0,
+    0.08
+   ]
+  ],
+  "named": true,
+  "npc": true,
+  "design": "NPC House Model 2 (Harbour Townhouse)",
+  "back": 8.35,
+  "lite": 0,
+  "top": 6.7
  }
 }

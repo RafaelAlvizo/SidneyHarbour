@@ -75,8 +75,17 @@ looks lived in.
 * **Which lots:** the lots where every cottage fits (`SidHousing.OnlinePlot`, 124 of 142 today), so any player's house
   can stand on any of them. The narrow lots always show a neighbour's house in an online town. The host also turns a
   player away when every lot has a player's house (never reached: the town size is at most 16).
-* Neighbours' houses in a town are the same on every screen (the same house type per lot, as in a neighbourhood) and
-  never go into anyone's save. Solo play is unchanged.
+* **NPC houses.** A neighbour's house is one of the Design Team's two NPC designs (Garden Cottage, Harbour Townhouse) on
+  every lot that offers them (`SidHousePlot.npcTypes`, set by `SidneyHousing.InstallNpcHouses`); the Design Team's
+  showcase lots (House 1, 2, 3) keep their own house. Which design a lot shows is decided by the lot, not by who is in
+  town (`SidHousing.NpcType`: the two designs alternate along each side of a street), so every screen shows the same
+  house on the same lot, players coming and going never reshuffle the others, and a lot gets the same design back when
+  its player leaves. A player's house always wins: it replaces the lot's NPC house the moment it is published (another
+  player's lot never shows one, `SidHousing.RestoreTown`), and the NPC house returns when they leave.
+* Neighbours' houses in a town are the same on every screen and never go into anyone's save. The host also checks the
+  NPC plan at the door (`SidHousing.NpcSignature` in the connection data, `SidOnline.Approve`): a game whose plot data
+  plans them differently is told to update, like another protocol. Solo play shows the same NPC designs on its
+  neighbours' lots (see `Reports/Sidney/NpcHouses/README.md`).
 
 ## Public and private towns
 
@@ -129,7 +138,7 @@ connection approval enforces it, Lobby enforces it too (`MaxPlayers` of the sess
   in slot 20 + its place (`SidHouseSession`), so a town must stay below 20 players. Hence the ceiling of 16.
 * The transport's packet queue is raised to `CapacityCeiling × 16` (256) so a full town's packets fit in a frame.
 
-Players can stay outside and continue available activities all night. Everyone in a session must use the same current build (online protocol 11).
+Players can stay outside and continue available activities all night. Everyone in a session must use the same current build (online protocol 12: 11 plus the NPC houses' plan check).
 
 ## Play (players)
 
@@ -198,7 +207,9 @@ driving the host's car, and the permission taken back mid-drive; `sleep` / `slee
 anyone is up, getting up again, a player leaving while the others sleep, and exactly one morning for everyone; `homes`:
 `SidOnlineTestHomes.cs`: every lot open while choosing, one player per lot (the host refuses a taken lot and a narrow one),
 a visitor whose saved lot is taken moving its own house onto another lot for the visit while its save keeps the old one,
-nobody else seeing open lots, and a neighbour's house back on a lot its player left). It then writes
+nobody else seeing open lots, and a neighbour's house back on a lot its player left; `npchomes`: `SidOnlineTestNpc.cs`, three
+players: every free lot's NPC design on every screen, never one on a player's lot, each lot's NPC house back as its player
+leaves). It then writes
 `LocalToolData/Online/test/<run>/report.md`: per observer/owner latency, position error, step size, animation and
 flag agreement, plus each copy's ownership/camera/duplicate checks and join/leave events.
 

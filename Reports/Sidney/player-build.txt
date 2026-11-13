@@ -1,2 +1,3 @@
-player build: Succeeded size 1638 MB errors 0 time 00:02:35.7594583
+player build: forcing full content rebuild (-sidneyForceFullPlayer)
+player build: Succeeded size 1524 MB errors 0 time 00:08:55.1600196
 OK
