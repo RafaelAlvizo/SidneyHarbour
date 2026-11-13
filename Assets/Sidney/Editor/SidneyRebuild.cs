@@ -41,6 +41,7 @@ namespace SidneyHarbor.EditorTools
             public Lot join;             // ... that lot, resolved
             public bool joined;          // this lot is taken by its neighbour's two-lot design: cut out, nothing of its own is built
             public float eave;           // "eaveCut": the old building's eaves reach this much further out at the sides and back (InEave)
+            public float airY;           // "eaveMinY": a venue's own lowest height for that cut (default AirY); a roof and fascia only, never a neighbour's shopfront
             public Rect box;             // world x/z bounds of the cut area (quick reject)
             public void Bound()
             {
@@ -93,7 +94,7 @@ namespace SidneyHarbor.EditorTools
         const float AirY = 1.35f;
         static bool InEave(Lot l, Vector3 p)
         {
-            if (l.eave <= 0 || p.y < AirY) return false;
+            if (l.eave <= 0 || p.y < (l.airY > 0 ? l.airY : AirY)) return false;
             var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
             return Mathf.Abs(q.x) < l.s.x / 2 + 0.6f + l.eave && q.z > -l.s.z / 2 - 0.6f - l.eave && q.z < l.s.z / 2 + l.frontPad;
         }
@@ -693,7 +694,8 @@ namespace SidneyHarbor.EditorTools
             layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("venue") && p.Has("inside") && p.Has("size")).Select(p =>
             {
                 var sz = p.L("size");
-                return new Lot { c = p.V3("inside"), s = new Vector3((float)(double)sz[0] + 1.1f, 20f, (float)(double)sz[1] + 1.1f), yaw = p.F("yaw") + 180f, want = "venue", frontPad = 1.6f, venue = true };
+                return new Lot { c = p.V3("inside"), s = new Vector3((float)(double)sz[0] + 1.1f, 20f, (float)(double)sz[1] + 1.1f), yaw = p.F("yaw") + 180f, want = "venue", frontPad = 1.6f, venue = true,
+                    eave = p.Has("eaveCut") ? p.F("eaveCut") : 0, airY = p.Has("eaveMinY") ? p.F("eaveMinY") : 0 };
             }).ToList();
 
         /// <summary>The same cut on the saved scene (no rebuild): every triangle of the merged old buildings (and the clear
@@ -708,6 +710,9 @@ namespace SidneyHarbor.EditorTools
                 var q = Quaternion.Euler(0, -l.yaw, 0) * (p - l.c);
                 return Mathf.Abs(q.x) < l.s.x / 2 + 0.05f && q.z > -l.s.z / 2 - 0.05f && q.z < l.s.z / 2 + l.frontPad;
             }
+            // a venue whose data gives "eaveCut": the old roof and fascia that overhang past its lot also go, when they lie wholly in the
+            // air (from "eaveMinY" up) and the triangle's centre is inside the lot, so a neighbour's own trim past the line is never touched
+            var eaveLots = lots.Where(l => l.eave > 0).ToList();
             const string dir = "Assets/Sidney/Town/Generated/Venues";
             Directory.CreateDirectory(dir);
             int cut = 0;
@@ -722,7 +727,8 @@ namespace SidneyHarbor.EditorTools
                     for (int t = 0; t < tri.Length; t += 3)
                     {
                         var a = w.MultiplyPoint3x4(v[tri[t]]); var b = w.MultiplyPoint3x4(v[tri[t + 1]]); var c = w.MultiplyPoint3x4(v[tri[t + 2]]);
-                        if (lots.Any(l => In(l, a) && In(l, b) && In(l, c))) { cut++; continue; }
+                        if (lots.Any(l => In(l, a) && In(l, b) && In(l, c))
+                            || (eaveLots.Count > 0 && eaveLots.Any(l => In(l, (a + b + c) / 3f) && InEave(l, a) && InEave(l, b) && InEave(l, c)))) { cut++; continue; }
                         keep.Add(tri[t]); keep.Add(tri[t + 1]); keep.Add(tri[t + 2]);
                     }
                     if (keep.Count == tri.Length) continue;

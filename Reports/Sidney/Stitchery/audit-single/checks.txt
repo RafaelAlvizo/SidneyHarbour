@@ -1,0 +1,71 @@
+PASS The Stitchery store exists with a street door and a room
+PASS exactly one Stitchery store
+PASS it is a shop on the map (the phone map lists shops)
+PASS Stitchery interaction handler registered
+PASS Coastal Threads (the old clothes shop) is gone
+PASS it stands on the south side of Beacon Avenue where Coastal Threads was ((-35.7, 0.2, -10.7))
+PASS the shop building (cozy_stitchery_0) is behind the door
+PASS the old shop building is gone from its lot
+PASS the building has its collision (3 boxes)
+PASS neighbouring store "supplies" still has its door and room
+PASS neighbouring store "cafe" still has its door and room
+PASS neighbouring store "library" still has its door and room
+PASS neighbouring store "bank" still has its door and room
+PASS neighbouring store "arcade" still has its door and room
+PASS neighbouring store "restaurant" still has its door and room
+PASS neighbouring store "books" still has its door and room
+PASS neighbouring store "market" still has its door and room
+PASS neighbouring store "flowers" still has its door and room
+PASS Seaside Florist is still next to it on the west (7.5 m between the doors)
+PASS The Stitchery sign is in view from across Beacon Avenue
+PASS the sign reads "The Stitchery"
+PASS the chalkboard and the bench stand out front
+PASS E prompt at the street door leads into the shop (Go inside · The Stitchery)
+PASS entering puts you inside the shop
+PASS walk to (2.8, 0.0, 3.5) (clear path)
+PASS walk to (3.0, 0.0, 1.7) (clear path)
+PASS walk to (3.0, 0.0, -0.4) (clear path)
+PASS walk to (0.0, 0.0, -1.8) (clear path)
+PASS walk to (-3.0, 0.0, -0.5) (clear path)
+PASS walk to (-3.2, 0.0, 1.7) (clear path)
+PASS walk to (-3.0, 0.0, 3.5) (clear path)
+PASS walk to (0.0, 0.0, 4.2) (clear path)
+PASS 4 workshop chairs at the workshop table (Chair 4)
+PASS the waiting townsperson's seat is taken (1)
+PASS Chair 1: taken by a townsperson, it doesn't seat you
+PASS Chair 2: E prompt shows (Sit · Chair)
+PASS Chair 2: sits the player down
+PASS Chair 2: stands up and walks away
+PASS Chair 3: E prompt shows (Sit · Chair)
+PASS Chair 3: sits the player down
+PASS Chair 3: stands up and walks away
+PASS Chair 4: E prompt shows (Sit · Chair)
+PASS Chair 4: sits the player down
+PASS Chair 4: stands up and walks away
+PASS the checkout, thread wall, fabric shelves, hoop display, display tables and workshop table (counter:Checkout counter, thread:Thread wall, hoops:Hoops and patterns, fabric:Fabric shelves, craft:Workshop table, display:Display tables)
+PASS counter "Checkout counter": E prompt (Speak · Checkout counter)
+PASS counter "Checkout counter": answers with a note, no shopping or embroidery gameplay
+PASS thread "Thread wall": E prompt (Browse · Thread wall)
+PASS thread "Thread wall": answers with a note, no shopping or embroidery gameplay
+PASS hoops "Hoops and patterns": E prompt (Browse · Hoops and patterns)
+PASS hoops "Hoops and patterns": answers with a note, no shopping or embroidery gameplay
+PASS fabric "Fabric shelves": E prompt (Browse · Fabric shelves)
+PASS fabric "Fabric shelves": answers with a note, no shopping or embroidery gameplay
+PASS craft "Workshop table": E prompt (Look · Workshop table)
+PASS craft "Workshop table": answers with a note, no shopping or embroidery gameplay
+PASS display "Display tables": E prompt (Browse · Display tables)
+PASS display "Display tables": answers with a note, no shopping or embroidery gameplay
+PASS checkout, threads, fabrics, hoops, display, workshop and entrance zones are set up (7)
+PASS the zones hold their points (checkout 1, threads 1, fabrics 1, hoops 1, display 1, workshop 5)
+PASS the entrance zone covers the door
+PASS the two front windows show Beacon Avenue by day
+PASS the room has a door back to the street
+PASS leaving puts you back on Beacon Avenue
+PASS back inside
+PASS after going out and back in, the townsperson is still seated
+PASS in the evening the windows show the lamps lit
+PASS Seaside Florist's street door is there
+PASS Seaside Florist: the door still leads inside
+PASS Seaside Florist: the door back out works
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

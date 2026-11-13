@@ -1,0 +1,4 @@
+[2026-11-13T15:09:06.778Z][INFO] Command-line: 'C:\\Program Files\\Unity\\Hub\\Editor\\6000.6.4f1\\Editor\\Data\\Resources\\PackageManager\\Server\\UnityPackageManager.exe' server -s 20948 --ipc-path Unity-Upm-20948 -l 2 --log-file 'C:\\Users\\Isabella Torres\\OneDrive\\Escritorio\\CODE2\\SidneyHarbour\\Assets/./Logs/upm.log'
+[2026-11-13T15:09:06.901Z][INFO] IPC server started (IPC path=Unity-Upm-20948).
+[2026-11-13T15:09:06.901Z][INFO] Hint: To connect to this UPM instance, launch Unity with the command-line parameter -upmIpcPath Upm-20948.
+[2026-11-13T15:09:07.913Z][INFO] Shutting down UnityPackageManager.exe: parent process [20948] is no longer running.

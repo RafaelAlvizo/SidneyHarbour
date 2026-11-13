@@ -19,5 +19,5 @@ cozy_house_2: 12 instances, 145488 vertices use shared instancing
 arcade_cabinet: 23 instances, 221329 vertices use shared instancing
 arcade_stool: 20 instances, 186800 vertices use shared instancing
 rest_dining_chair: 28 instances, 179984 vertices use shared instancing
-cafe_hydrangea: 33 instances, 648252 vertices use shared instancing
-Avoided static vertex copies: 5346125
+cafe_hydrangea: 38 instances, 746472 vertices use shared instancing
+Avoided static vertex copies: 5444345

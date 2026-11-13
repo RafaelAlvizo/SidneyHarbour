@@ -1,0 +1,17 @@
+PASS joined a session (Direct, client 0)
+PASS The Stitchery is in this town
+PASS the street door into the shop
+PASS went inside the shop
+PASS a free chair
+PASS sat in a workshop chair
+PASS saw the visitor come into the shop
+PASS saw the visitor sit down
+PASS the visitor's chair is busy here (Chair)
+PASS both players are in the shop at once
+PASS the visitor left the shop
+PASS the shop's door back out
+PASS back out on Beacon Avenue
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

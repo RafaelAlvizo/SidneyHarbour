@@ -193,11 +193,11 @@ namespace SidneyHarbor.Game
                 hearts8 = new[] { "Want a stall at the Saturday market? Your own sign and everything. I'll put in a word." } },
 
             new SidPerson {
-                id = "grace", name = "Grace Mitchell", first = "Grace", role = "Owner of Coastal Threads", shop = "wardrobe",
+                id = "grace", name = "Grace Mitchell", first = "Grace", role = "Dressmaker (Coastal Threads closed to make way for The Stitchery)", shop = null,
                 loves = new[] { "bouquet", "dahlia" }, likes = new[] { "tea", "quilt", "scone" }, dislikes = new[] { "crab" },
                 intro = "Darling, welcome. Grace Mitchell, Coastal Threads. Clothes are how we tell the world who we are before we say a word.",
-                day = new[] { new SidSlot(7.5f, Act.Sit, "cafe"), new SidSlot(10, Act.Work, "shop:wardrobe"), new SidSlot(17.5f, Act.Wander, "promenade"), new SidSlot(19.5f, Act.Home, "home") },
-                weekend = new[] { new SidSlot(9, Act.Wander, "beacon"), new SidSlot(11, Act.Work, "shop:wardrobe"), new SidSlot(16, Act.Sit, "bandshell"), new SidSlot(19, Act.Home, "home") },
+                day = new[] { new SidSlot(7.5f, Act.Sit, "cafe"), new SidSlot(10, Act.Wander, "beacon"), new SidSlot(17.5f, Act.Wander, "promenade"), new SidSlot(19.5f, Act.Home, "home") },
+                weekend = new[] { new SidSlot(9, Act.Wander, "beacon"), new SidSlot(11, Act.Wander, "beacon"), new SidSlot(16, Act.Sit, "bandshell"), new SidSlot(19, Act.Home, "home") },
                 chat = new[] { "Navy is the new black. It has been since 1952, actually.",
                                "I was a buyer in Vancouver for twenty years. Then I came to Sidney for a long weekend and never left.",
                                "A good scarf can save any outfit. And most bad days.",
