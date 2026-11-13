@@ -88,6 +88,7 @@ namespace SidneyHarbor.Game
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
             if (TwoLot) PartnerTaken(hs, lot?.id, "our");
+            NpcTownChecks(hs, "after we built");
             yield return ElevationChecks();
             yield return MailboxFrontageChecks();
             Event("built on " + lot?.id);
@@ -105,6 +106,8 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidHouseSecurity.Houses.Count() == 1, 120); Check(waited, "the visitor's house left with them");
             yield return new WaitForSecondsRealtime(1);
             Check(theirLot != null && hs.HouseStands(theirLot) && !SidHouseSecurity.HasOtherHouse(theirLot) && !hs.IsFree(theirLot), "a neighbour's house is back on the visitor's lot");
+            if (theirLot != null) NpcBack(hs, theirLot, "the visitor");
+            NpcTownChecks(hs, "the visitor left");
             Check(!hs.PlotIds.Any(hs.IsFree), "still no empty lot");
             float until = Time.unscaledTime + 15;
             while (SidNetPlayer.All.Count > 1 && Time.unscaledTime < until) yield return null;
@@ -157,8 +160,17 @@ namespace SidneyHarbor.Game
             saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
             Check(saved.houses.Count == 1 && saved.houses[0].plotId == home && saved.activeHome == home, "the save keeps our own town's lot");
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
+            Check(hs.NpcStanding(hostLot) == null && hs.NpcStanding(lot?.id) == null, "no NPC house on the host's lot or ours");
+            NpcTownChecks(hs, "after we built");
             yield return new WaitForSecondsRealtime(5);
             yield return MailboxFrontageChecks();
+            // (npchomes: stay until the third player's house stands too, so the host sees three at once)
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyOnlineNpcStay"))
+            {
+                yield return Until(() => SidHouseSecurity.Houses.Count() >= 3, 120);
+                yield return new WaitForSecondsRealtime(3);
+                NpcTownChecks(hs, "three players' houses in town");
+            }
             Event("leaving the town");
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession && !hs.Online, 20); Check(waited, "back in our own town");

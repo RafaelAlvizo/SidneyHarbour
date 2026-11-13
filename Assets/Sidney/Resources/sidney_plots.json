@@ -120,6 +120,24 @@
       "extra": [[-3.35, -3.05, 1.65, 1.95, 3.2], [4.0, 4.3, 1.65, 1.95, 3.2], [-1.45, 1.75, -8.8, -8.5, 0.5], [2.3, 6.9, -8.95, -8.5, 0.45],
                 [-7.3, -7.15, -6.8, -0.2, 3.0], [-7.3, -3.5, -6.8, -6.65, 3.0], [-7.3, -6.8, -0.35, -0.2, 3.0], [-4.0, -3.5, -0.35, -0.2, 3.0]] }
   ],
+  "_npcTypes": "NPC placeholder houses (the Design Team's NPC House Models, npchouses/*.png; SidneyHousing.InstallNpcHouses measures them like the types above). Never buildable and without an interior: SidHousing stands one on every lot that offers it (SidHousePlot.npcTypes) while no player's house stands there, alternating the two designs along each side of a street (SidHousing.NpcType). Same porch as the buildable cottages and inside their envelope, so they stand wherever those were checked. extra: x0 x1 z0 z1 top of further solid boxes (the wing, porch posts, cheek blocks, trees, bollard ropes, the terrace)",
+  "npcTypes": [
+    { "id": "npc_garden", "label": "Garden Cottage", "prefab": "cozy_npc_0", "swatch": "#F5E9D2",
+      "desc": "NPC House Model 1: cream clapboard, rust-orange trim, a front gable wing with a shuttered window and a covered entry", "dims": "9 × 8 m",
+      "doorLocal": [0.0, 0.08], "footprint": [10.11, 11.34],
+      "porch": { "deck": [-1.4, 1.4, 0.0, 1.95, 0.5], "steps": [[-0.9, 0.9, 1.94, 2.28, 0.375], [-0.9, 0.9, 2.26, 2.6, 0.25], [-0.9, 0.9, 2.58, 2.92, 0.125]] },
+      "body": [-4.4, 4.4, -7.6, 0.0, 3.25], "bounds": [-5.07, 5.04, -8.42, 2.92, 7.26],
+      "extra": [[1.54, 4.42, 0.0, 0.55, 3.25], [-1.21, -1.01, 1.63, 1.83, 3.25], [1.01, 1.21, 1.63, 1.83, 3.25]] },
+    { "id": "npc_harbour", "label": "Harbour Townhouse", "prefab": "cozy_npc_1", "swatch": "#5D7EA8",
+      "desc": "NPC House Model 2: blue lap siding, cream pilasters and portico, navy double doors, on a paved terrace with bollards and two trees", "dims": "8 × 8 m",
+      "doorLocal": [0.0, 0.08], "footprint": [10.1, 11.3],
+      "porch": { "deck": [-1.5, 1.5, 0.0, 1.95, 0.5], "steps": [[-1.15, 1.15, 1.94, 2.28, 0.375], [-1.15, 1.15, 2.26, 2.6, 0.25], [-1.15, 1.15, 2.58, 2.92, 0.125]] },
+      "body": [-4.0, 4.0, -7.6, 0.0, 3.35], "bounds": [-5.05, 5.05, -8.38, 2.92, 6.7],
+      "extra": [[-1.46, -1.18, 1.59, 1.87, 3.3], [1.18, 1.46, 1.59, 1.87, 3.3], [-1.58, -1.16, 1.95, 2.91, 0.8], [1.16, 1.58, 1.95, 2.91, 0.8],
+                [4.4, 4.7, -2.05, -1.75, 2.8], [-4.7, -4.4, -2.05, -1.75, 2.8],
+                [4.72, 4.94, 0.9, 2.85, 0.95], [-4.94, -4.72, 0.9, 2.85, 0.95], [4.72, 4.94, -8.25, -6.5, 0.95], [-4.94, -4.72, -8.25, -6.5, 0.95],
+                [-4.95, 4.95, -8.35, 2.92, 0.1]] }
+  ],
   "starter": [
     { "item": "furn_fridge", "x": -5.01, "z": 4.43, "yaw": 180 },
     { "item": "furn_stove", "x": -4.25, "z": 4.46, "yaw": 180 },

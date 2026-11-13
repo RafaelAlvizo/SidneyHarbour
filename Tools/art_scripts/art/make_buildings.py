@@ -2161,6 +2161,424 @@ def house_three(name, seed, lite=0):
     return o, meta
 
 
+# ======================================================================= NPC houses (Design Team)
+# The two "NPC House Models" (npchouses/npc house1.png, npc house2.png, npchouses.png): the placeholder homes SidHousing
+# stands on every residential lot no player lives on.  Not buildable, no interior.  Both are one storey with the buildable
+# cottages' porch (deck 1.95 m at 0.5 m, three 0.32 m steps: front 2.92 m) centred on the walls, and they stay inside the
+# buildable cottages' envelope (x within +-5.1 m, back within 8.35 m), so SidneyHousing.InstallNpcHouses can offer them on
+# every lot whose own houses passed the scene checks.  Front view: the viewer's right is -x (as for House 2).
+NPC_BASE, NPC_WALL = 0.5, 2.75
+NPC_DECK = 1.95
+
+
+def npc_stoop(kb, pw, stone, sw=1.8):
+    """The cottages' stoop: a stone deck (top = the floor, 0.5 m) and three 0.32 m steps (front 2.92 m)."""
+    base, deck_d = NPC_BASE, NPC_DECK
+    kb.rbox((0, deck_d / 2, base - 0.08), (pw, deck_d, 0.16), 'M_Stone', stone, r=0.03, segs=1)
+    kb.rbox((0, deck_d / 2 - 0.05, (base - 0.16) / 2), (pw - 0.12, deck_d - 0.1, base - 0.16), 'M_Stone', shade(stone, -0.06), r=0.04, segs=1)
+    for k in range(3):
+        top = base * (3 - k) / 4
+        kb.rbox((0, deck_d + (k + 0.5) * 0.32, top / 2), (sw, 0.34, top), 'M_Stone', shade(stone, 0.04 - 0.03 * k), r=0.035, segs=1)
+
+
+def npc_hydrangea(kb, x, y, z, rng, cols, r=0.38, heads=4):
+    """A hydrangea: a round green bush with big round flower heads facing out (+y)."""
+    g = hexc('#5E9E48')
+    kb.blob((x, y, z + r * 0.75), r, shade(g, rng.uniform(-0.05, 0.05)), scale=(1.25, 0.9, 0.85))
+    for k in range(heads):
+        a = math.pi * (k + 0.5) / heads
+        kb.sphere((x + math.cos(a) * r * 0.85, y + math.sin(a) * r * 0.35 + r * 0.3, z + r * (0.95 + 0.25 * math.sin(a)) + rng.uniform(-0.04, 0.06)),
+                  r * 0.34, 'M_LeafBlob', hexc(rng.choice(cols)), subdiv=1)
+
+
+def npc_shrub(kb, x, y, z, r, rng, g='#5FAE4E', flowers=None):
+    kb.blob((x, y, z + r * 0.7), r, shade(hexc(g), rng.uniform(-0.06, 0.04)), scale=(1.1, 0.95, 0.85))
+    if flowers:
+        flowers_on(kb, [(x + math.cos(a) * r * 0.7, y + math.sin(a) * r * 0.45 + r * 0.25, z + r * (1.05 + 0.12 * (k % 2)))
+                        for k, a in enumerate([0.3, 1.0, 1.7, 2.4, 2.9, 3.6, 5.3])], rng, r=0.075, cols=flowers)
+
+
+def npc_vent(kb, x, z, y, col):
+    """A louvred gable vent (a frame and four slats)."""
+    kb.rbox((x, y + 0.03, z), (0.62, 0.08, 0.52), 'M_Trim', col, r=0.02, segs=1)
+    for k in range(4):
+        kb.fbox((x, y + 0.08, z - 0.17 + k * 0.115), (0.46, 0.05, 0.05), 'M_Trim', shade(col, -0.15))
+
+
+def npc_trellis(kb, x, y, z0, z1, w, col, rng, flower_cols):
+    """A timber trellis on a +y facing wall plane y (lattice of laths) with a climbing rose on it."""
+    for k in range(4):
+        kb.fbox((x - w / 2 + k * w / 3, y + 0.05, (z0 + z1) / 2), (0.05, 0.05, z1 - z0), 'M_Wood', col)
+    for k in range(5):
+        kb.fbox((x, y + 0.09, z0 + (k + 0.5) * (z1 - z0) / 5), (w, 0.04, 0.04), 'M_Wood', col)
+    vine(kb, x, y, z0 + 0.1, z1 + 0.1, rng, flower_cols=flower_cols, wiggle=w * 0.3, step=0.42, r=0.2)
+
+
+def npc_garden_cottage(name, seed, lite=0):
+    """NPC House Model 1, "Garden Cottage" (npc house1.png): cream clapboard over a grey stone foundation, rust-orange
+    corner boards and barge boards, a dark slate side-gabled roof with a front gable over the living-room wing (a louvred
+    vent in it, a white-flowered climber up its corner) and a small second gable behind; the living room's shuttered
+    window with a box of pink flowers; a covered entry under its own gable on orange posts with an arched header and a
+    hanging lantern; a glazed four-lite timber door, potted topiaries on the stoop and at the foot of the steps; a small
+    window on the other side; a cream stone-block chimney.  Back: two small windows and a wide one, a trellis with white
+    roses.  Sides: two windows on the wing's side; a shuttered window, a vent and a trellis on the other.  Pink and white
+    hydrangeas, round shrubs and boulders along the foundation."""
+    rng = random.Random(seed)
+    base = NPC_BASE
+    w, d = 8.8, 7.6
+    zt = base + NPC_WALL
+    wx0, wx1, wf = 1.55, w / 2, 0.55          # the living-room wing (viewer's left in the front view): x range, front
+    siding = through('M_Siding', '#F5E9D2')
+    orange = through('M_Trim', '#C4622D')
+    orange_d = through('M_Trim', '#A94F22')
+    roofc = hexc('#3B4256')
+    found = through('M_Stone', '#B7AFA3')
+    stone = through('M_Stone', '#D9CFC0')
+    doorc = wood('#B0602F')
+    chim = through('M_Stone', '#E9D7B4')
+    pinks = ['#F49AC1', '#F7B6D2', '#EE86B4']
+    whites = ['#FFFFFF', '#FFF6DE', '#FBF3E2']
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    course = 0.5 if kb.cheap else 0.38
+
+    # ---- body: stone foundation, cream clapboard, the wing stepping forward, rust corner boards
+    kb.rbox((0, -d / 2, base / 2), (w + 0.12, d + 0.12, base), 'M_Stone', found, r=0.04, segs=1)
+    # (the wing stands 2 cm proud of the side wall, so the two never share a face; its foundation is 1 cm lower than the
+    # stoop's deck, so the installer never takes its top for part of the porch)
+    wb = base - 0.01
+    kb.rbox(((wx0 + wx1) / 2 + 0.01, (wf - 0.3) / 2, wb / 2), (wx1 - wx0 + 0.14, wf + 0.3 + 0.12, wb), 'M_Stone', found, r=0.04, segs=1)
+    kb.rbox((0, -d / 2, (base + zt) / 2), (w, d, zt - base), 'M_Siding', siding, r=0.06, segs=1)
+    kb.rbox(((wx0 + wx1) / 2 + 0.01, (wf - 0.3) / 2, (wb + zt) / 2), (wx1 - wx0 + 0.02, wf + 0.3, zt - wb), 'M_Siding', siding, r=0.06, segs=1)
+    for (cx, cy) in ((-w / 2, 0.0), (-w / 2, -d), (w / 2, -d), (wx1, wf), (wx0, wf)):
+        kb.rbox((cx, cy, (base + zt) / 2), (0.22, 0.22, zt - base), 'M_Trim', orange, r=0.03, segs=1)
+    # frieze boards under the eaves (front and back) in the rust trim
+    kb.rbox(((wx0 - w / 2) / 2, 0.05, zt - 0.12), (w / 2 + wx0 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
+    kb.rbox(((wx0 + wx1) / 2, wf + 0.05, zt - 0.12), (wx1 - wx0 + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
+    kb.rbox((0, -d - 0.05, zt - 0.12), (w + 0.1, 0.1, 0.22), 'M_Trim', orange, r=0.02, segs=1)
+
+    # ---- roofs: the main side gable, the wing's front gable, a small gable behind it
+    zr = gable_roof(kb, 0, -d / 2, w, d, zt, 0.78, roofc, rng, oe=0.45, og=0.32, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim')
+    wcx, wspan = (wx0 + wx1) / 2, wx1 - wx0
+    wl = wf + 1.85                            # back until the main roof buries its ridge
+    zw = gable_roof(kb, wcx, wf - wl / 2, wl, wspan, zt, 0.95, roofc, rng, rot=math.pi / 2, oe=0.08, og=0.3, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True), ridge=True)
+    # the second, smaller gable peeking over the roof behind the wing (npc house1.png front view)
+    g2y = -1.5
+    g2z = zt + (-g2y) * 0.78
+    gable_roof(kb, 0.55, g2y - 0.75, 1.5, 1.6, g2z, 1.0, roofc, rng, rot=math.pi / 2, oe=0.1, og=0.2, course=course,
+               fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
+    npc_vent(kb, wcx, zt + 0.62, wf + 0.02, orange)
+
+    # ---- the entry: stoop, orange posts with an arched header, its own gable roof, a hanging lantern
+    npc_stoop(kb, 2.8, stone)
+    py = NPC_DECK - 0.22
+    pspan = 2.42
+    for s in (-1, 1):
+        px = s * (pspan / 2 - 0.1)
+        kb.rbox((px, py, base + 0.1), (0.3, 0.3, 0.2), 'M_Stone', stone, r=0.03, segs=1)
+        kb.rbox((px, py, (base + zt) / 2), (0.2, 0.2, zt - base), 'M_Trim', orange, r=0.03, segs=1)
+        kb.fbox((px, py / 2, zt - 0.08), (0.16, py, 0.18), 'M_Trim', orange)
+    kb.rbox((0, py, zt - 0.08), (pspan + 0.2, 0.24, 0.22), 'M_Trim', orange, r=0.03, segs=1)
+    # arched header: segments between the springing and the beam
+    rx, spring, top = pspan / 2 - 0.2, zt - 0.62, zt - 0.2
+    segs = 8
+    for k in range(segs):
+        a0, a1 = math.pi * k / segs, math.pi * (k + 1) / segs
+        p0 = (math.cos(a0) * rx, spring + math.sin(a0) * (top - spring))
+        p1 = (math.cos(a1) * rx, spring + math.sin(a1) * (top - spring))
+        kb.prism([(p0[0], py + 0.07, p0[1]), (p1[0], py + 0.07, p1[1]), (p1[0], py + 0.07, zt - 0.08), (p0[0], py + 0.07, zt - 0.08)], (0, -0.14, 0), 'M_Trim', orange_d)
+    pl = NPC_DECK + 0.35 + 1.4
+    zp = gable_roof(kb, 0, NPC_DECK + 0.3 - pl / 2, pl, pspan, zt - 0.02, 0.85, roofc, rng, rot=math.pi / 2, oe=0.14, og=0.25, course=course,
+                    fill=siding, fill_mat='M_Siding', barge=orange, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
+    kb.fbox((0, NPC_DECK / 2, zt - 0.2), (pspan, NPC_DECK, 0.04), 'M_Wood', wood('#D9A877'))
+    # hanging lantern under the gable
+    kb.rod((0, NPC_DECK * 0.6, zt - 0.2), (0, NPC_DECK * 0.6, zt - 0.45), 0.02, 'M_PaintedMetal', hexc(DARKIRON), n=4)
+    kb.rbox((0, NPC_DECK * 0.6, zt - 0.62), (0.22, 0.22, 0.3), 'M_LampGlow', hexc(GLOW), r=0.03, segs=1)
+    kb.prism([(-0.17, NPC_DECK * 0.6 - 0.17, zt - 0.47), (0.17, NPC_DECK * 0.6 - 0.17, zt - 0.47), (0.17, NPC_DECK * 0.6 + 0.17, zt - 0.47), (-0.17, NPC_DECK * 0.6 + 0.17, zt - 0.47)],
+             (0, 0, 0.07), 'M_PaintedMetal', hexc(DARKIRON))
+    # the door: four lites over two panels, rust casing, brass knob
+    dw, dh = 1.0, 2.15
+    kb.rbox((0, 0.02, base + dh / 2), (dw, 0.08, dh), 'M_Wood', doorc, r=0.02, segs=1)
+    gx0, gx1, gz0, gz1 = -dw * 0.32, dw * 0.32, base + dh * 0.52, base + dh * 0.9
+    kb.glass(gx0, gx1, gz0, gz1, 0.07, 'M_ShopWindow')        # the only M_ShopWindow: the installer finds the door by it
+    kb.fbox((0, 0.08, (gz0 + gz1) / 2), (0.06, 0.03, gz1 - gz0), 'M_Wood', shade(doorc, -0.15))
+    kb.fbox((0, 0.08, (gz0 + gz1) / 2), (gx1 - gx0, 0.03, 0.06), 'M_Wood', shade(doorc, -0.15))
+    for s in (-1, 1):
+        kb.rbox((s * dw * 0.2, 0.07, base + dh * 0.24), (dw * 0.3, 0.03, dh * 0.32), 'M_Wood', shade(doorc, 0.08), r=0.015, segs=1)
+    kb.sphere((-dw * 0.36, 0.13, base + 1.0), 0.05, 'M_Metal', hexc('#E2B95A'), subdiv=1)
+    for s in (-1, 1):
+        kb.rbox((s * (dw / 2 + 0.07), 0.05, base + (dh + 0.14) / 2), (0.14, 0.12, dh + 0.14), 'M_Trim', orange, r=0.03, segs=1)
+    kb.rbox((0, 0.05, base + dh + 0.07), (dw + 0.38, 0.14, 0.14), 'M_Trim', orange, r=0.03, segs=1)
+    # potted topiaries by the door and at the foot of the steps (the tall pots' tops at 0.48-0.53 m: above the step
+    # heights the installer reads the porch from, below its deck)
+    for s in (-1, 1):
+        potted_plant(kb, s * 0.95, 0.5, base, rng, h=0.72, kind='bush', pot=hexc('#D9875F'))
+        potted_plant(kb, s * 1.32, 2.42, 0.0, rng, h=1.12, kind='bush', pot=hexc('#D9875F'))
+
+    # ---- front windows: the wing's shuttered living-room window with pink flowers, a small window on the other side
+    wz, ww, wh = base + 0.72, 1.6, 1.42
+    window(kb, wcx, wz, ww, wh, orange, y=wf, mull=(3, 2), rng=rng, shutters=orange_d)
+    kb.rbox((wcx, wf + 0.07, wz + wh + 0.2), (ww + 0.45, 0.14, 0.12), 'M_Trim', orange, r=0.03, segs=1)
+    kb.rbox((wcx, wf + 0.2, wz - 0.3), (ww + 0.25, 0.32, 0.28), 'M_Wood', wood('#A8683A'), r=0.04, segs=1)
+    for k in range(6):
+        px = wcx - (ww + 0.1) / 2 + (k + 0.5) * (ww + 0.1) / 6
+        kb.blob((px, wf + 0.26, wz - 0.12), 0.17, shade(hexc('#5FAE4E'), rng.uniform(-0.06, 0.05)), scale=(1.1, 0.8, 0.75))
+        kb.sphere((px + rng.uniform(-0.04, 0.04), wf + 0.36, wz - 0.02 + rng.uniform(0, 0.08)), 0.1, 'M_LeafBlob', hexc(rng.choice(pinks + ['#FFFFFF'])), subdiv=1)
+    window(kb, -2.8, base + 0.95, 0.95, 1.0, orange, mull=(2, 2), rng=rng)
+    # the climber up the wing's outer corner and along its barge board
+    vine(kb, wx1 - 0.12, wf, base + 0.2, zt + 0.1, rng, flower_cols=tuple(whites), wiggle=0.15, step=0.45, r=0.22)
+    for k in range(4):
+        f = (k + 0.5) / 4
+        p = (wx1 + 0.05 - f * 1.2, wf + 0.22, zt + 0.1 + f * 1.15)
+        kb.blob(p, 0.22, shade(hexc('#5FAE4E'), rng.uniform(-0.08, 0.04)), scale=(1, 0.7, 0.9))
+        kb.sphere((p[0], p[1] + 0.15, p[2] + 0.05), 0.07, 'M_LeafBlob', hexc(rng.choice(whites)), subdiv=0)
+
+    # ---- front planting (all behind y 1.8: the steps are read from what lies in front of the deck)
+    npc_hydrangea(kb, wx1 - 0.55, wf + 0.55, 0.0, rng, whites, r=0.4)
+    npc_shrub(kb, wx1 + 0.2, wf + 0.3, 0.0, 0.38, rng)
+    npc_hydrangea(kb, wx0 + 0.15, wf + 0.5, 0.0, rng, whites, r=0.3, heads=4)
+    npc_hydrangea(kb, -2.75, 0.55, 0.0, rng, pinks, r=0.42)
+    npc_shrub(kb, -w / 2 + 0.25, 0.5, 0.0, 0.42, rng)
+    npc_shrub(kb, -1.75, 0.45, 0.0, 0.3, rng)
+    for (bx, by, bs) in ((wx0 + 0.75, wf + 0.95, 0.26), (-3.6, 1.05, 0.22), (-1.95, 1.0, 0.2), (wx1 - 1.3, wf + 1.0, 0.18)):
+        kb.rbox((bx, by, bs * 0.35), (bs * 1.5, bs * 1.2, bs * 0.8), 'M_Stone', through('M_Stone', '#C9C0B2'), r=0.07, segs=1)
+
+    # ---- sides: two windows on the wing's side (+x); a shuttered window, the vent and a trellis on the other (-x)
+    for yy, ww2 in ((-1.8, 1.25), (-5.3, 0.9)):
+        with kb.at(T(w / 2, yy, 0) @ Rz(-math.pi / 2)):
+            window(kb, 0, base + 0.85, ww2, 1.15, orange, mull=(2, 2), rng=rng)
+    with kb.at(T(-w / 2, -3.8, 0) @ Rz(math.pi / 2)):
+        window(kb, 0, base + 0.75, 1.3, 1.25, orange, mull=(2, 2), rng=rng, shutters=orange_d)
+        npc_vent(kb, 0, zt + 1.5, 0.0, orange)
+        npc_trellis(kb, -2.1, 0.0, base, zt - 0.4, 0.85, wood('#B47A4A'), rng, whites)
+    npc_hydrangea(kb, -w / 2 - 0.3, -2.4, 0.0, rng, pinks, r=0.33, heads=3)
+    npc_shrub(kb, -w / 2 - 0.28, -5.6, 0.0, 0.32, rng)
+    npc_shrub(kb, w / 2 + 0.3, -3.6, 0.0, 0.34, rng, flowers=whites)
+
+    # ---- back: a small window, the wide window, a trellis with white roses, a small window
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        window(kb, -2.9, base + 0.95, 0.9, 1.0, orange, mull=(2, 2), rng=rng)
+        window(kb, -0.2, base + 0.7, 1.9, 1.35, orange, mull=(3, 2), rng=rng)
+        window(kb, 2.9, base + 0.95, 0.9, 1.0, orange, mull=(2, 2), rng=rng)
+        npc_trellis(kb, 1.55, 0.0, base, zt - 0.5, 0.9, wood('#B47A4A'), rng, whites)
+        npc_hydrangea(kb, -3.7, 0.45, 0.0, rng, pinks, r=0.36, heads=4)
+        npc_hydrangea(kb, 3.7, 0.45, 0.0, rng, pinks, r=0.4)
+        npc_shrub(kb, 1.5, 0.45, 0.0, 0.3, rng, flowers=whites)
+        npc_shrub(kb, -1.6, 0.45, 0.0, 0.32, rng)
+
+    # ---- chimney: cream stone blocks with a dark cap, on the ridge right of the entry
+    cx, cy = -2.3, -d / 2 + 0.55
+    ctop = zr + 0.75
+    zc0 = zr - 1.4                            # below this the stack stands inside the roof
+    kb.rbox((cx, cy, (zt + zc0) / 2), (0.86, 0.78, zc0 - zt), 'M_Stone', chim, r=0.03, segs=1)
+    z, k = zc0, 0
+    while z < ctop - 0.05:                    # stone blocks in courses, the joints staggered
+        hgt = min(0.3, ctop - z)
+        cuts = (-0.45, 0.0, 0.45) if k % 2 == 0 else (-0.45, -0.22, 0.22, 0.45)
+        for a, b in zip(cuts, cuts[1:]):
+            kb.fbox((cx + (a + b) / 2, cy, z + hgt / 2), (b - a - 0.025, 0.82, hgt - 0.025), 'M_Stone', shade(chim, rng.uniform(-0.06, 0.04)))
+        z += hgt
+        k += 1
+    kb.rbox((cx, cy, ctop + 0.05), (1.02, 0.94, 0.12), 'M_Stone', through('M_Stone', '#4A4E58'), r=0.03, segs=1)
+    kb.rbox((cx, cy, ctop + 0.2), (0.7, 0.6, 0.2), 'M_Paint', hexc('#3E424C'), r=0.03, segs=1)
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(ctop + 0.3, 2), eave=round(zt, 2), porch=round(NPC_DECK + 3 * 0.32 + 0.01, 2),
+                kind='house', floors=1, tris=kb_tris(o), doors=[[0.0, 0.08]], named=True, npc=True, design='NPC House Model 1 (Garden Cottage)',
+                back=round(d + 0.5, 2))
+    return o, meta
+
+
+def npc_harbour_townhouse(name, seed, lite=0):
+    """NPC House Model 2, "Harbour Townhouse" (npc house2.png): steel-blue lap siding between cream corner pilasters
+    under a cream frieze and bracketed cornice, a dark navy hip roof and a cream brick chimney; a centred cream portico
+    (columns, an arched opening under a pediment) with a hanging lantern, navy glazed double doors with brass handles
+    between two wall lanterns, wide cream steps between cheek blocks with potted topiaries; a cream-framed window either
+    side with a box of pink flowers.  The house stands on a paved stone terrace with navy bollards and gold ropes at its
+    corners and a round yellow-green tree either side.  Cream and pink hydrangeas and clipped shrubs along the walls.
+    Back: three cream-framed windows.  Sides: one window each."""
+    rng = random.Random(seed)
+    base = NPC_BASE
+    w, d = 8.0, 7.6
+    zt = base + NPC_WALL + 0.1
+    blue = through('M_Siding', '#5D7EA8')
+    cream = through('M_Trim', '#F3E7D0')
+    cream_d = through('M_Trim', '#E6D6BA')
+    roofc = hexc('#363D58')
+    navy = hexc('#2F3A5C')
+    pave = through('M_Stone', '#D8CEC0')
+    stone = through('M_Stone', '#EFE4D2')
+    found = through('M_Stone', '#CFC4B4')
+    brick = through('M_Stone', '#E7D3B4')
+    gold = hexc('#D9AE4E')
+    yellows = ['#FFF1B8', '#FBE7A2', '#FFFFFF', '#FFF6D6']
+    pinks = ['#F49AC1', '#F7B6D2', '#EE86B4']
+    kb = KB()
+    kb.ao = ground_ao
+    kb.cheap = lite >= 1
+    course = 0.5 if kb.cheap else 0.38
+    # ---- the paved terrace (top 0.1 m), from the back of the house to the foot of the steps
+    tx = 4.95
+    kb.rbox((0, (-d - 0.75 + 2.92) / 2, 0.05), (2 * tx, d + 0.75 + 2.92, 0.1), 'M_Stone', pave, r=0.03, segs=1)
+    if not kb.cheap:
+        for k in range(1, 4):
+            yk = 2.92 - k * 0.72
+            kb.fbox((0, yk, 0.101), (2 * tx - 0.1, 0.03, 0.004), 'M_Stone', shade(pave, -0.08))
+    # ---- body: foundation, blue lap siding, cream pilasters, frieze and cornice
+    kb.rbox((0, -d / 2, base / 2 + 0.05), (w + 0.14, d + 0.14, base - 0.1), 'M_Stone', found, r=0.03, segs=1)
+    kb.rbox((0, -d / 2, (base + zt) / 2), (w, d, zt - base), 'M_Siding', blue, r=0.05, segs=1)
+    for sx in (-1, 1):
+        for sy in (0.0, -d):
+            kb.rbox((sx * (w / 2 - 0.02), sy + (0.03 if sy == 0 else -0.03), (base + zt) / 2), (0.34, 0.3, zt - base), 'M_Trim', cream, r=0.03, segs=1)
+            kb.rbox((sx * (w / 2 - 0.02), sy + (0.03 if sy == 0 else -0.03), zt - 0.15), (0.44, 0.38, 0.22), 'M_Trim', cream_d, r=0.03, segs=1)
+    for (cy, sx_, sy_) in ((0.05, w + 0.16, 0.14), (-d - 0.05, w + 0.16, 0.14)):
+        kb.rbox((0, cy, zt - 0.2), (sx_, sy_, 0.42), 'M_Trim', cream, r=0.03, segs=1)
+    for sx in (-1, 1):
+        kb.rbox((sx * (w / 2 + 0.05), -d / 2, zt - 0.2), (0.14, d + 0.16, 0.42), 'M_Trim', cream, r=0.03, segs=1)
+    # the cornice with its brackets (front and back)
+    for yy in (0.0, -d):
+        sgn = 1 if yy == 0 else -1
+        kb.rbox((0, yy + sgn * 0.2, zt + 0.06), (w + 0.7, 0.42, 0.12), 'M_Trim', cream, r=0.03, segs=1)
+        if not kb.cheap:
+            n = 9
+            for k in range(n):
+                bx = -w / 2 + 0.3 + k * (w - 0.6) / (n - 1)
+                if abs(bx) < 1.9 and yy == 0:
+                    continue
+                kb.fbox((bx, yy + sgn * 0.14, zt - 0.06), (0.12, 0.2, 0.18), 'M_Trim', cream_d)
+    zr = hip_roof(kb, 0, -d / 2, w, d, zt + 0.12, 0.5, roofc, rng, oe=0.38, course=course)
+
+    # ---- the portico: cheek blocks, wide steps, columns, an arch under a pediment
+    npc_stoop(kb, 3.0, stone, sw=2.3)
+    for s in (-1, 1):      # cheek blocks (tops at 0.8 m: above the heights the installer reads the porch from)
+        kb.rbox((s * 1.37, NPC_DECK + 0.48, 0.4), (0.42, 0.96, 0.8), 'M_Stone', stone, r=0.04, segs=1)
+        kb.rbox((s * 1.37, NPC_DECK + 0.47, 0.83), (0.5, 0.98, 0.08), 'M_Stone', shade(stone, -0.05), r=0.02, segs=1)
+    pspan, py = 3.0, NPC_DECK - 0.22
+    ptop = zt - 0.05
+    for s in (-1, 1):
+        px = s * (pspan / 2 - 0.18)
+        kb.rbox((px, py, base + 0.12), (0.4, 0.4, 0.24), 'M_Trim', cream_d, r=0.03, segs=1)
+        kb.rcyl((px, py, base + 0.22), 0.14, ptop - base - 0.55, 'M_Trim', cream, n=10)
+        kb.rbox((px, py, ptop - 0.25), (0.38, 0.38, 0.18), 'M_Trim', cream_d, r=0.03, segs=1)
+        kb.rbox((s * (pspan / 2 - 0.18), 0.12, (base + ptop) / 2), (0.3, 0.16, ptop - base), 'M_Trim', cream, r=0.03, segs=1)    # pilasters
+        kb.fbox((px, py / 2, ptop - 0.08), (0.24, py, 0.26), 'M_Trim', cream)
+    kb.rbox((0, py, ptop), (pspan + 0.3, 0.42, 0.36), 'M_Trim', cream, r=0.03, segs=1)
+    rx, spring = pspan / 2 - 0.36, ptop - 0.95
+    for k in range(8):
+        a0, a1 = math.pi * k / 8, math.pi * (k + 1) / 8
+        p0 = (math.cos(a0) * rx, spring + math.sin(a0) * (ptop - 0.2 - spring))
+        p1 = (math.cos(a1) * rx, spring + math.sin(a1) * (ptop - 0.2 - spring))
+        kb.prism([(p0[0], py + 0.18, p0[1]), (p1[0], py + 0.18, p1[1]), (p1[0], py + 0.18, ptop), (p0[0], py + 0.18, ptop)], (0, -0.3, 0), 'M_Trim', cream)
+    for s in (-1, 1):
+        kb.prism([(s * rx, py + 0.18, spring - 0.05), (s * (rx + 0.2), py + 0.18, spring - 0.05), (s * (rx + 0.2), py + 0.18, ptop), (s * rx, py + 0.18, ptop)], (0, -0.3, 0), 'M_Trim', cream)
+    pl = NPC_DECK + 0.3 + 1.0
+    gable_roof(kb, 0, NPC_DECK + 0.25 - pl / 2, pl, pspan + 0.2, ptop + 0.18, 0.55, roofc, rng, rot=math.pi / 2, oe=0.22, og=0.2, course=course,
+               fill=cream, fill_mat='M_Trim', barge=cream, barge_mat='M_Trim', ends=(False, True), fill_ends=(False, True))
+    kb.fbox((0, NPC_DECK / 2, ptop - 0.28), (pspan - 0.2, NPC_DECK - 0.1, 0.04), 'M_Trim', cream_d)
+    # hanging lantern in the arch
+    lx = NPC_DECK * 0.55
+    kb.rod((0, lx, ptop - 0.3), (0, lx, spring + 0.25), 0.02, 'M_PaintedMetal', hexc(DARKIRON), n=4)
+    kb.rbox((0, lx, spring + 0.05), (0.24, 0.24, 0.34), 'M_LampGlow', hexc(GLOW), r=0.03, segs=1)
+    kb.prism([(-0.19, lx - 0.19, spring + 0.22), (0.19, lx - 0.19, spring + 0.22), (0.19, lx + 0.19, spring + 0.22), (-0.19, lx + 0.19, spring + 0.22)],
+             (0, 0, 0.08), 'M_PaintedMetal', hexc(DARKIRON))
+    # navy double doors: six lites each over a panel, brass handles, a transom
+    dw, dh = 1.5, 2.2
+    for s in (-1, 1):
+        cxd = s * dw / 4
+        kb.rbox((cxd, 0.02, base + dh / 2), (dw / 2 - 0.02, 0.08, dh), 'M_Paint', navy, r=0.02, segs=1)
+        kb.rbox((cxd, 0.07, base + dh * 0.2), (dw / 2 - 0.22, 0.03, dh * 0.24), 'M_Paint', shade(navy, 0.1), r=0.015, segs=1)
+        kb.rod((s * 0.08, 0.13, base + 0.95), (s * 0.08, 0.13, base + 1.25), 0.022, 'M_Metal', gold, n=6)
+    gz0, gz1 = base + dh * 0.42, base + dh * 0.92
+    kb.glass(-dw / 2 + 0.12, dw / 2 - 0.12, gz0, gz1, 0.07, 'M_ShopWindow')    # the only M_ShopWindow: the installer finds the door by it
+    for gx in (-dw / 2 + 0.12 + (dw - 0.24) * k / 4 for k in range(1, 4)):
+        kb.fbox((gx, 0.08, (gz0 + gz1) / 2), (0.05 if abs(gx) > 0.05 else 0.09, 0.03, gz1 - gz0), 'M_Paint', shade(navy, -0.1))
+    for gz in (gz0 + (gz1 - gz0) * k / 3 for k in range(1, 3)):
+        kb.fbox((0, 0.08, gz), (dw - 0.24, 0.03, 0.05), 'M_Paint', shade(navy, -0.1))
+    kb.rbox((0, 0.04, base + dh + 0.08), (dw + 0.3, 0.12, 0.16), 'M_Trim', cream, r=0.02, segs=1)
+    for s in (-1, 1):
+        kb.rbox((s * (dw / 2 + 0.08), 0.04, base + dh / 2), (0.16, 0.12, dh + 0.1), 'M_Trim', cream, r=0.02, segs=1)
+        lantern(kb, s * (dw / 2 + 0.38), base + 1.55, 0.06)
+        potted_plant(kb, s * 1.05, 0.62, base, rng, h=0.78, kind='bush', pot=hexc('#D9875F'))
+
+    # ---- front windows: cream frames and casings, flower boxes of pink flowers
+    wz, ww, wh = base + 0.72, 1.35, 1.45
+    for s in (-1, 1):
+        x = s * 2.65
+        window(kb, x, wz, ww, wh, cream, mull=(2, 3), rng=rng)
+        kb.rbox((x, 0.08, wz + wh + 0.24), (ww + 0.5, 0.16, 0.16), 'M_Trim', cream, r=0.03, segs=1)
+        kb.rbox((x, 0.2, wz - 0.3), (ww + 0.25, 0.3, 0.26), 'M_Trim', cream_d, r=0.04, segs=1)
+        for k in range(5):
+            px = x - (ww + 0.1) / 2 + (k + 0.5) * (ww + 0.1) / 5
+            kb.blob((px, 0.26, wz - 0.14), 0.16, shade(hexc('#5FAE4E'), rng.uniform(-0.06, 0.05)), scale=(1.1, 0.8, 0.75))
+            kb.sphere((px + rng.uniform(-0.04, 0.04), 0.35, wz - 0.04 + rng.uniform(0, 0.08)), 0.1, 'M_LeafBlob', hexc(rng.choice(pinks + ['#FFFFFF'])), subdiv=1)
+    # ---- planting on the terrace along the front (behind y 1.8)
+    for s in (-1, 1):
+        npc_hydrangea(kb, s * 2.65, 0.55, 0.1, rng, yellows, r=0.4)
+        npc_shrub(kb, s * 3.75, 0.5, 0.1, 0.36, rng)
+        npc_shrub(kb, s * 1.75, 0.45, 0.1, 0.26, rng)
+
+    # ---- the bollards and their gold ropes, at the terrace's corners
+    def bollard(x, y):
+        kb.rcyl((x, y, 0.1), 0.09, 0.78, 'M_PaintedMetal', navy, n=6)
+        kb.sphere((x, y, 0.92), 0.11, 'M_PaintedMetal', navy, subdiv=1)
+        kb.rcyl((x, y, 0.62), 0.11, 0.05, 'M_Metal', gold, n=6)
+    def rope(a, b):
+        n = 3
+        pts = []
+        for k in range(n + 1):
+            f = k / n
+            pts.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, 0.66 - 0.22 * math.sin(math.pi * f)))
+        for p, q in zip(pts, pts[1:]):
+            kb.rod(p, q, 0.025, 'M_Metal', gold, n=4)
+    for s in (-1, 1):
+        for (ya, yb) in ((2.75, 1.0), (-d - 0.55, -d + 1.0)):
+            bollard(s * (tx - 0.12), ya); bollard(s * (tx - 0.12), yb)
+            rope((s * (tx - 0.12), ya), (s * (tx - 0.12), yb))
+
+    # ---- the round trees either side
+    # (dx: towards the house; the canopy stays within x +-5.1 m, leaning in over the eaves as in npc house2.png)
+    for s in (-1, 1):
+        x, y = s * 4.55, -1.9
+        kb.rod((x, y, 0.1), (x - s * 0.1, y, 3.0), 0.12, 'M_Wood', wood('#8E5B37'), n=8)
+        g = hexc('#9DBE45')
+        for (dx, dy, dz, rr) in ((0.3, 0.0, 3.75, 0.82), (-0.05, 0.45, 3.2, 0.5), (0.0, -0.5, 3.25, 0.52), (0.45, 0.55, 4.25, 0.55),
+                                 (0.4, -0.5, 4.35, 0.55), (0.75, 0.0, 4.75, 0.5), (-0.05, 0.0, 4.25, 0.5)):
+            kb.blob((x - s * dx, y + dy, dz), rr, shade(g, rng.uniform(-0.08, 0.05)), scale=(1, 1, 0.92))
+        kb.rbox((x, y, 0.12), (0.5, 0.5, 0.04), 'M_Stone', shade(pave, -0.12), r=0.02, segs=1)
+
+    # ---- sides: one window each, a hydrangea under it
+    for s in (-1, 1):
+        with kb.at(T(s * w / 2, -2.6, 0) @ Rz(-s * math.pi / 2)):
+            window(kb, 0, wz, ww, wh, cream, mull=(2, 3), rng=rng)
+            kb.rbox((0, 0.08, wz + wh + 0.24), (ww + 0.5, 0.16, 0.16), 'M_Trim', cream, r=0.03, segs=1)
+            npc_hydrangea(kb, 0, 0.45, 0.1, rng, pinks if s > 0 else yellows, r=0.36, heads=4)
+            npc_shrub(kb, -2.6, 0.4, 0.1, 0.3, rng)
+
+    # ---- back: three windows, hydrangeas and shrubs
+    with kb.at(T(0, -d, 0) @ Rz(math.pi)):
+        for x in (-2.65, 0.0, 2.65):
+            window(kb, x, wz, ww, wh, cream, mull=(2, 3), rng=rng)
+            kb.rbox((x, 0.08, wz + wh + 0.24), (ww + 0.5, 0.16, 0.16), 'M_Trim', cream, r=0.03, segs=1)
+        for x, cols in ((-3.5, pinks), (1.3, yellows)):
+            npc_hydrangea(kb, x, 0.45, 0.1, rng, cols, r=0.36, heads=4)
+        for x in (-2.4, -1.3, 0.0, 2.4, 3.5):
+            npc_shrub(kb, x, 0.4, 0.1, 0.28, rng, flowers=pinks if x > 3 else None)
+
+    # ---- chimney: cream brick, right of the entry towards the back
+    cx, cy = -2.3, -d * 0.62
+    ctop = zr + 1.0
+    kb.rbox((cx, cy, (zt + ctop) / 2), (0.85, 0.85, ctop - zt), 'M_Stone', brick, r=0.04, segs=1)
+    kb.rbox((cx, cy, ctop + 0.05), (1.0, 1.0, 0.14), 'M_Stone', through('M_Stone', '#F3E9D8'), r=0.03, segs=1)
+    kb.rbox((cx, cy, ctop + 0.22), (0.6, 0.6, 0.22), 'M_Paint', hexc('#2F3448'), r=0.03, segs=1)
+    o = kb.obj(name)
+    meta = dict(w=round(w, 2), d=round(d, 2), h=round(ctop + 0.35, 2), eave=round(zt, 2), porch=round(NPC_DECK + 3 * 0.32 + 0.01, 2),
+                kind='house', floors=1, tris=kb_tris(o), doors=[[0.0, 0.08]], named=True, npc=True, design='NPC House Model 2 (Harbour Townhouse)',
+                back=round(d + 0.75, 2))
+    return o, meta
+
+
 # ======================================================================= export
 def jobs():
     J = []
@@ -2182,6 +2600,8 @@ def jobs():
     J.append(('cozy_house_12', lambda n, lite=0: house_one(n, 1412, lite=lite)))              # House 1 (Design Team; Bevan Avenue 270, buildable)
     J.append(('cozy_house_13', lambda n, lite=0: house_two(n, 1513, lite=lite)))              # House 2 (Design Team; two lots, Oakville Avenue corner, buildable)
     J.append(('cozy_house_14', lambda n, lite=0: house_three(n, 1614, lite=lite)))            # House 3 (Design Team; two lots, Bevan Avenue 288 corner, buildable)
+    J.append(('cozy_npc_0', lambda n, lite=0: npc_garden_cottage(n, 1715, lite=lite)))          # NPC House Model 1, Garden Cottage (placeholder on free lots)
+    J.append(('cozy_npc_1', lambda n, lite=0: npc_harbour_townhouse(n, 1816, lite=lite)))       # NPC House Model 2, Harbour Townhouse (placeholder on free lots)
     return J
 
 

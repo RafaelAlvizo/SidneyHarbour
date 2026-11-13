@@ -480,7 +480,7 @@ namespace SidneyHarbor.EditorTools
         /// <summary>Point a kit model's embedded materials at the shared Sidney materials of the same name (vertex-coloured
         /// toy look), as the venue producers do for their kits; a model fresh from make_buildings.py has none yet.
         /// True when something changed.</summary>
-        static bool RemapToShared(string path)
+        internal static bool RemapToShared(string path)
         {
             var imp = AssetImporter.GetAtPath(path) as ModelImporter; if (!imp) return false;
             var mapped = imp.GetExternalObjectMap();
