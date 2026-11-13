@@ -1,6 +1,11 @@
 old building: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
-candidate cozy_stitchery_0 (parent Cozy buildings) at (-35.65, 0.15, -12.60), front-local (0.00, 0.00, 0.00)
-removed the earlier stitchery building
+removed the old shop Coastal Threads (wardrobe): street front and room
+removed shell collider at (-35.7, 4.7, -30.5)
+removed shell collider at (-31.5, 4.7, -21.5)
+removed shell collider at (-35.7, 6.7, -12.7)
+removed shell collider at (-39.2, 2.3, -12.7)
+removed shell collider at (-34.2, 2.3, -12.7)
+removed a_board on the old shop's pavement at (-36.7, 0.2, -11.1)
 exterior: sage and cream walls, slate gable roof, recessed porch with posts, brackets and railings, maroon double door, 2 striped awnings, gable sign with hoop emblem, little gable window, side windows
 venue building cozy_stitchery_0 at (-35.65, 0.15, -12.60)
 room: seats 4, points counter, thread, hoops, fabric, craft, display, lights 10

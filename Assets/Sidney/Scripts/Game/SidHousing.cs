@@ -27,6 +27,10 @@ namespace SidneyHarbor.Game
         public List<GameObject> neighborhoodBackdropHomes = new List<GameObject>();
         // lots whose id changed (sidney_plots.json "renamedPlots": a house moved, or two lots became one): saves follow them
         public List<SidPlotRename> renamed = new List<SidPlotRename>();
+        // The Design Team's two NPC placeholder designs (sidney_plots.json "npcTypes", measured by SidneyHousing.InstallNpcHouses):
+        // never buildable, no interior.  They stand on every lot that offers them (SidHousePlot.npcTypes) while no player lives there.
+        [Header("NPC placeholder houses (SidneyHousing.InstallNpcHouses)")]
+        public List<SidHouseType> npcTypes = new List<SidHouseType>();
         public Material highlight;          // Resources/Fx/M_PlotHighlight (Sidney/PlotHighlight)
         public Material toy;                // vertex-coloured Sidney/Toy, for the stepping stones and the stone skirt
         public GameObject mailboxPrefab;
@@ -79,10 +83,108 @@ namespace SidneyHarbor.Game
             return PlotAvailability.Available;
         }
         public int ResidentCount => Neighborhood ? SidSave.State.neighbors.Count : 0;
+
+        // ------------------------------------------------------------ NPC placeholder houses
+        // Which of the two NPC designs a lot shows is decided by the lot, not by who is in town: the same lot always shows the
+        // same design, on every screen in an online town (the plan comes from the plot data every player's build carries, and
+        // the host refuses a player whose plan differs, NpcSignature).  Whether it shows depends only on the lot being free of
+        // players: a player's house (yours, a neighbour's in your own town's save, or another player's online) always wins.
+        Dictionary<string, SidHouseType> npcPlan;
+        string npcSignature;
+        /// <summary>The NPC design this lot shows while no player lives on it, or null: the lot keeps its own town house (a
+        /// Design Team showcase, House 1-3) or, a vacant lot, a resident's kit cottage.</summary>
+        public SidHouseType NpcType(SidHousePlot p)
+        {
+            if (p == null) return null;
+            if (npcPlan == null) PlanNpcHouses();
+            return npcPlan.TryGetValue(p.id, out var t) ? t : null;
+        }
+        /// <summary>An NPC design by id (null for any other id: the NPC designs are never a player's house).</summary>
+        public SidHouseType NpcDesign(string id) { foreach (var t in npcTypes) if (t != null && t.id == id) return t; return null; }
+        /// <summary>The lots that show an NPC design while free, and which design each one shows.</summary>
+        public IReadOnlyDictionary<string, SidHouseType> NpcPlan { get { if (npcPlan == null) PlanNpcHouses(); return npcPlan; } }
+        /// <summary>A short digest of the NPC plan (lot ids and designs) and the designs' shape: the same on every build with the
+        /// same plot data.  An online town's host lets in only players with the same digest (SidOnline.Approve).</summary>
+        public string NpcSignature { get { if (npcPlan == null) PlanNpcHouses(); return npcSignature; } }
+
+        /// <summary>The designs are spread systematically: lots are taken row by row (a row is the lots along one side of a
+        /// street: the same street and facing, one behind the other no more than 4 m), in order along the street, and the
+        /// designs alternate along each row; each row starts with the other design than the row before, so the rows facing
+        /// each other differ too.  A lot that takes only one of the designs gets that one.  Lot data only (no positions are
+        /// written anywhere), so a lot added or dropped by the installer changes the plan the same way for everybody.</summary>
+        void PlanNpcHouses()
+        {
+            npcPlan = new Dictionary<string, SidHouseType>();
+            // (-sidneyNoNpcHouses: the town as before the NPC designs, for comparisons: every lot keeps its town house)
+            var designs = Environment.GetCommandLineArgs().Contains("-sidneyNoNpcHouses") ? new List<SidHouseType>()
+                : npcTypes.Where(t => t != null && t.prefab && !string.IsNullOrEmpty(t.id)).ToList();
+            var sb = new StringBuilder();
+            foreach (var t in designs) sb.Append(t.id).Append(':').Append(t.prefab.name).Append(':').Append(t.Width.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)).Append(';');
+            if (designs.Count > 0)
+            {
+                var lots = plots.Where(p => p != null && !string.IsNullOrEmpty(p.id) && p.frame && p.npcTypes != null && p.npcTypes.Any(id => designs.Any(t => t.id == id))).ToList();
+                int start = 0;
+                foreach (var side in lots.GroupBy(p => (p.street ?? "") + "|" + ((Mathf.RoundToInt(Mathf.Repeat(p.yaw, 360f) / 90f)) % 4)).OrderBy(g => g.Key, StringComparer.Ordinal))
+                {
+                    var f = side.First().Forward; var r = side.First().Right;
+                    float Depth(SidHousePlot p) => p.center.x * f.x + p.center.y * f.z;
+                    float Along(SidHousePlot p) => p.center.x * r.x + p.center.y * r.z;
+                    // one side of a street can have a second row of lots behind the first: split where the front lines jump
+                    var byDepth = side.OrderBy(Depth).ThenBy(p => p.id, StringComparer.Ordinal).ToList();
+                    var rows = new List<List<SidHousePlot>>();
+                    float last = float.NegativeInfinity;
+                    foreach (var p in byDepth) { if (Depth(p) - last > 4f) rows.Add(new List<SidHousePlot>()); rows[rows.Count - 1].Add(p); last = Depth(p); }
+                    foreach (var row in rows)
+                    {
+                        var ordered = row.OrderBy(Along).ThenBy(p => p.id, StringComparer.Ordinal).ToList();
+                        for (int i = 0; i < ordered.Count; i++)
+                        {
+                            var allowed = designs.Where(t => ordered[i].npcTypes.Contains(t.id)).ToList();
+                            var want = designs[(start + i) % designs.Count];
+                            npcPlan[ordered[i].id] = allowed.Contains(want) ? want : allowed[0];
+                        }
+                        start++;
+                    }
+                }
+            }
+            foreach (var kv in npcPlan.OrderBy(kv => kv.Key, StringComparer.Ordinal)) sb.Append(kv.Key).Append('=').Append(kv.Value.id).Append(';');
+            npcSignature = npcPlan.Count + "-" + StableHash(sb.ToString()).ToString("x8");
+        }
+
+        /// <summary>A lot nobody plays on: its resident's house while on (the lot's NPC design; else, as before the NPC designs,
+        /// the lot's own town house, or on a vacant lot a resident's kit cottage of the saved type), nothing while off.  A
+        /// player's house standing on the lot is never touched, and the town house never shows beside it.  Idempotent: an
+        /// unchanged lot is left as it is.  Returns whether anything changed.</summary>
+        bool ShowResident(SidHousePlot p, bool on, string savedType = null)
+        {
+            bool changed = false;
+            houses.TryGetValue(p.id, out var h);
+            if (h != null && !h.resident) on = false;               // a player's house stands here
+            var npc = NpcType(p);
+            bool town = on && npc == null && p.existingHouse;
+            if (p.existingHouse && p.existingHouse.activeSelf != town) { p.existingHouse.SetActive(town); changed = true; }
+            foreach (var yard in p.existingYard) if (yard && yard.activeSelf != town) yard.SetActive(town);
+            SidHouseType want = null;
+            if (on && !town)
+            {
+                want = npc;
+                if (want == null)
+                {
+                    var saved = Type(savedType);
+                    var options = ResidentTypes(p);
+                    want = saved != null && saved.lots < 2 && options.Contains(saved) ? saved : options.Count > 0 ? options[(int)(StableHash(p.id) % (uint)options.Count)] : null;
+                }
+            }
+            if (h != null && h.resident && h.type != want) { Despawn(h); h = null; changed = true; }
+            if (want != null && h == null && Spawn(new SidHouse { plotId = p.id, type = want.id, seeded = true }, false, true) != null) changed = true;
+            return changed;
+        }
         public int StandingHouseCount => houses.Count + plots.Count(p => p.existingHouse && p.existingHouse.activeSelf && Neighborhood);
         public int OrdinaryHomesVisible => plots.Count(p => p.existingHouse && p.existingHouse.activeSelf) + neighborhoodBackdropHomes.Count(go => go && go.activeSelf);
         static readonly int FadeId = Shader.PropertyToID("_Fade");
         const string PreviewName = "House preview";
+        /// <summary>The start of an NPC placeholder house's name under "Housing (runtime)".</summary>
+        public const string NpcHousePrefix = "NPC house (";
 
         // Online towns: every player chooses a lot each time they join, and it is theirs only while they stay.
         // The save keeps the home in your own town (soloPlot, soloActive); the town's lot never reaches it.
@@ -201,6 +303,9 @@ namespace SidneyHarbor.Game
         /// <summary>Your house as it stands in town right now, or null.</summary>
         public House Mine { get { var o = Owned; return o != null && houses.TryGetValue(o.plotId ?? "", out var h) ? h : null; } }
         public GameObject StandingRoot(string plotId) => houses.TryGetValue(plotId, out var h) ? h.root : null;
+        /// <summary>The NPC design standing (shown) on this lot right now, or null.</summary>
+        public SidHouseType NpcStanding(string plotId)
+            => houses.TryGetValue(plotId ?? "", out var h) && h.resident && h.root && h.root.activeInHierarchy && NpcDesign(h.type.id) != null ? h.type : null;
         /// <summary>Your house when it is your active home (where you respawn), or null.</summary>
         public House Active { get { var h = Mine; return h != null && SidSave.State.activeHome == h.plot.id ? h : null; } }
         /// <summary>Your house's door store, for map pins (null until it stands).</summary>
@@ -287,6 +392,18 @@ namespace SidneyHarbor.Game
             return SidHouseGrounding.Height(p, fallback);
         }
 
+        /// <summary>The ground under a house of type t on this site (SidHouseGrounding.Measure): an NPC design's as the
+        /// installer measured it, anything else measured once and kept (the town's ground never changes while it runs).</summary>
+        readonly Dictionary<string, SidHouseGrounding.Support> grounds = new Dictionary<string, SidHouseGrounding.Support>();
+        SidHouseGrounding.Support Ground(SidHousePlot site, SidHouseType t)
+        {
+            if (site.npcGround != null && NpcDesign(t.id) != null)
+                foreach (var g in site.npcGround) if (g != null && g.type == t.id && g.support.foundations != null) return g.support;
+            string key = site.id + "|" + t.id + "|" + site.center.x.ToString("F3") + "," + site.center.y.ToString("F3") + "|" + site.size.x.ToString("F3");
+            if (!grounds.TryGetValue(key, out var s)) grounds[key] = s = SidHouseGrounding.Measure(site, t);
+            return s;
+        }
+
         /// <summary>One terrain pose shared with previews and visiting homes.</summary>
         float BaseHeight(SidHousePlot plot, SidHouseType t)
         {
@@ -352,17 +469,12 @@ namespace SidneyHarbor.Game
             foreach (var go in neighborhoodBackdropHomes) if (go) go.SetActive(!Neighborhood || s.neighborhoodPopulated);
             foreach (var p in plots)
             {
-                bool resident = Neighborhood && s.neighbors.Exists(n => n.plotId == p.id);
-                if (p.existingHouse) p.existingHouse.SetActive(!Neighborhood || resident);
-                foreach (var yard in p.existingYard) if (yard) yard.SetActive(!Neighborhood || resident);
+                // a resident lives here: a neighbour of a populated neighbourhood, or (an older save without one) every lot
+                // that has a town house of its own; what stands is the lot's NPC design where it has one (ShowResident)
+                var n = Neighborhood ? s.neighbors.Find(x => x != null && x.plotId == p.id) : null;
+                bool resident = Neighborhood ? n != null && CoveredBy(p) == null : (bool)p.existingHouse;
+                ShowResident(p, resident, n?.type);
                 SetBuildOnlyYard(p, houses.ContainsKey(p.id));
-            }
-            if (!Neighborhood) return;
-            foreach (var n in s.neighbors)
-            {
-                var p = Plot(n.plotId);
-                if (p == null || p.existingHouse || houses.ContainsKey(n.plotId) || CoveredBy(p) != null) continue;
-                Spawn(new SidHouse { plotId = n.plotId, type = n.type, seeded = true }, false, true);
             }
             ApplyCover();
             Physics.SyncTransforms();
@@ -433,26 +545,15 @@ namespace SidneyHarbor.Game
             foreach (var go in neighborhoodBackdropHomes) if (go && !go.activeSelf) { go.SetActive(true); changed = true; }
             foreach (var p in plots)
             {
-                // a player's house: ours is in houses, another player's is drawn by SidHouseSession
-                SetBuildOnlyYard(p, houses.ContainsKey(p.id) || SidHouseSecurity.HasOtherHouse(p.id));
-                if (p.id == sessionPlot || SidHouseSecurity.HasOtherHouse(p.id) || CoveredBy(p) != null) continue;
-                bool resident = !Choosing || !OnlinePlot(p);
-                if (p.existingHouse)
-                {
-                    if (p.existingHouse.activeSelf != resident) { p.existingHouse.SetActive(resident); changed = true; }
-                    foreach (var yard in p.existingYard) if (yard) yard.SetActive(resident);
-                    continue;
-                }
-                houses.TryGetValue(p.id, out var h);
-                if (!resident && h != null) { Despawn(h); changed = true; }
-                else if (resident && h == null)
-                {
-                    // the same house on the same lot for everyone in town, as in a neighbourhood
-                    var options = ResidentTypes(p);
-                    if (options.Count == 0) continue;
-                    Spawn(new SidHouse { plotId = p.id, type = options[(int)(StableHash(p.id) % (uint)options.Count)].id, seeded = true }, false, true);
-                    changed = true;
-                }
+                // a player's house: ours is in houses, another player's is drawn by SidHouseSession (the lot's NPC house goes:
+                // the player's house replaces it, and it comes back when they leave)
+                bool other = SidHouseSecurity.HasOtherHouse(p.id);
+                if (p.id == sessionPlot || CoveredBy(p) != null) { SetBuildOnlyYard(p, houses.ContainsKey(p.id) || other); continue; }
+                if (other) { if (houses.TryGetValue(p.id, out var r) && r.resident) { Despawn(r); changed = true; } SetBuildOnlyYard(p, true); continue; }
+                // the same house on the same lot for everyone in town (its NPC design, NpcType), except on the screen of a
+                // player who is still choosing, where the lots players can live on stand open
+                changed |= ShowResident(p, !Choosing || !OnlinePlot(p));
+                SetBuildOnlyYard(p, houses.ContainsKey(p.id));
             }
             ApplyCover();
             if (changed) Physics.SyncTransforms();
@@ -510,11 +611,12 @@ namespace SidneyHarbor.Game
             foreach (var p in plots)
             {
                 Bounds b;
-                if (p != selected && p.existingHouse) b = WorldBounds(p.existingHouse);
+                var npc = p != selected ? NpcType(p) : null;
+                if (p != selected && npc == null && p.existingHouse) b = WorldBounds(p.existingHouse);
                 else
                 {
                     var options = ResidentTypes(p);
-                    var t = p == selected ? selectedType : options.Count > 0 ? options[(int)(StableHash(p.id) % (uint)options.Count)] : null;
+                    var t = p == selected ? selectedType : npc ?? (options.Count > 0 ? options[(int)(StableHash(p.id) % (uint)options.Count)] : null);
                     if (t == null) continue;
                     var pos = p.Site(t).HousePosition(t, p.groundY); b = new Bounds(pos, Vector3.zero);
                     for (int k = 0; k < 8; k++) b.Encapsulate(pos + p.Rotation * new Vector3((k & 1) == 0 ? t.boundsMin.x : t.boundsMax.x, (k & 2) == 0 ? 0 : t.boundsMax.y, (k & 4) == 0 ? t.boundsMin.z : t.boundsMax.z));
@@ -708,7 +810,8 @@ namespace SidneyHarbor.Game
 
         House Spawn(SidHouse save, bool rise, bool resident = false)
         {
-            var plot = Plot(save.plotId); var type = Type(save.type);
+            // (an NPC design only ever stands as a resident's house: it is no player's type)
+            var plot = Plot(save.plotId); var type = Type(save.type) ?? (resident ? NpcDesign(save.type) : null);
             if (plot == null || type == null || !type.prefab || !plot.frame || !plot.arrive) return null;
             if (houses.TryGetValue(plot.id, out var existing)) Despawn(existing);
             // the lot's interior plan for this kind of house (House 1 has its own rooms; the kit cottages share one)
@@ -717,11 +820,11 @@ namespace SidneyHarbor.Game
             SetBuildOnlyYard(plot, true);
             var site = plot.Site(type);          // a two-lot house stands on both lots together
             var h = new House { save = save, plot = plot, site = site, type = type, rising = rise, resident = resident };
-            var support = SidHouseGrounding.Measure(site, type);
+            var support = Ground(site, type);
             var pos = site.HousePosition(type, support.baseY);
             // the plot decides the pose; the save's copy is kept honest for anything that reads it
             save.x = pos.x; save.y = pos.y; save.z = pos.z; save.yaw = plot.yaw;
-            h.root = new GameObject((resident ? "Neighbour's house (" : "Your house (") + plot.label + ")");
+            h.root = new GameObject((!resident ? "Your house (" : NpcDesign(type.id) != null ? NpcHousePrefix + type.label + ", " : "Neighbour's house (") + plot.label + ")");
             h.root.transform.SetParent(runtime, false);
             h.root.transform.SetPositionAndRotation(pos, plot.Rotation);
             var model = Instantiate(type.prefab, h.root.transform, false);

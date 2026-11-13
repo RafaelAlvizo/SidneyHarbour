@@ -1,0 +1,47 @@
+PASS both NPC designs are installed (npc_garden = cozy_npc_0, Garden Cottage, npc_harbour = cozy_npc_1, Harbour Townhouse)
+PASS the NPC designs are no player's house (never offered to build)
+PASS the designs were measured from their models: the cottages' porch (2.92 m), within the buildable envelope (npc_garden 10.10 x 11.34 m, 10 boxes; npc_harbour 10.09 x 11.30 m, 18 boxes)
+INFO NPC plan 128-040294a9: 128 lots (npc_garden 64, npc_harbour 64) of 141 installed lots
+PASS the NPC designs stand on most residential lots (128)
+PASS both designs are spread over the lots (npc_garden 64, npc_harbour 64)
+PASS every planned design is one its lot offers and fits the lot
+PASS the showcase lots (House 1, 2, 3) keep their own houses: R_-27000_-9537, R_-26102_-14576, R_-28820_-14499
+PASS every lot players can live on online has an NPC design, except the showcases (121 of 124)
+PASS next-door NPC lots alternate the designs (57 of 57 next-door pairs differ)
+PASS with 0, 1, 2, 3, 8, 16, 32, half, all but one and all of the NPC lots taken by players, every other lot keeps its own design
+PASS the plan digest players are checked with at the door: 128-040294a9
+PASS a new life's lots stand open while it chooses (no NPC house, no town house)
+PASS no town house shows on an NPC lot
+PASS a free NPC lot to build on (P8)
+PASS built our first house on P8 (12 Bevan Avenue)
+INFO building the first house and filling the town took 1577 ms (one frame)
+PASS first house built: every other NPC lot shows its planned design (127 of 127)
+PASS first house built: no town house shows on an NPC lot (no lot shows two houses)
+PASS first house built: our own lot shows only our house
+PASS first house built: one NPC house per lot, none twice (127 standing)
+PASS first house built: the showcase houses stand
+PASS first house built: no lot looks empty
+PASS first house built: every NPC house stands inside its lot (worst corner 0.00 m past the edge)
+PASS first house built: every NPC house sits on its measured ground with full foundations (0 not)
+PASS first house built: every NPC house is solid and carved out of the navmesh (127 solid, 127 carved of 127)
+PASS first house built: no NPC house overlaps another house (127 NPC houses against each other, our house and the showcases)
+INFO frame time street (NPC houses): mean 60.0 ms, median 58.3 ms, p95 75.0 ms (1600x900, quality 5, 1)
+INFO frame time overview (NPC houses): mean 49.2 ms, median 50.0 ms, p95 66.7 ms (1600x900, quality 5, 1)
+INFO frame time eye level (NPC houses): mean 58.6 ms, median 58.3 ms, p95 66.7 ms (1600x900, quality 5, 1)
+PASS our house is back on P8 after a reload
+PASS every NPC lot shows the same design after a reload
+PASS after a reload: every other NPC lot shows its planned design (127 of 127)
+PASS after a reload: no town house shows on an NPC lot (no lot shows two houses)
+PASS after a reload: our own lot shows only our house
+PASS after a reload: one NPC house per lot, none twice (127 standing)
+PASS after a reload: the showcase houses stand
+PASS after a reload: no lot looks empty
+PASS after a reload: every NPC house stands inside its lot (worst corner 0.00 m past the edge)
+PASS after a reload: every NPC house sits on its measured ground with full foundations (0 not)
+PASS after a reload: every NPC house is solid and carved out of the navmesh (127 solid, 127 carved of 127)
+PASS after a reload: no NPC house overlaps another house (127 NPC houses against each other, our house and the showcases)
+PASS the save never records an NPC design (neighbours keep their own entries)
+PASS an older save shows the NPC designs on every NPC lot that had a town house (123 of 123), not the town houses
+PASS an older save keeps the other lots' own town houses (showcases)
+PASS no Unity errors or exceptions during the tour
+RESULT PASS failures=0 errors=0

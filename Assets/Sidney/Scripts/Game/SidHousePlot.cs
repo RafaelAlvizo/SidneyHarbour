@@ -37,6 +37,14 @@ namespace SidneyHarbor.Game
         public string partner = "";
         public Vector2 pairCenter, pairSize;
         public List<GameObject> pairYard = new List<GameObject>();
+        // NPC placeholder houses (sidney_plots.json "npcTypes", SidneyHousing.InstallNpcHouses): the Design Team's NPC designs
+        // that fit this lot (each stands inside the ground a house the lot offers was checked on).  While no player's house
+        // stands here, SidHousing shows one of them (SidHousing.NpcType) instead of the lot's own town house.  Empty: the lot
+        // keeps its town house (a Design Team showcase house, House 1-3, or a lot the designs don't fit).
+        public List<string> npcTypes = new List<string>();
+        // ...and each one's ground (foundations, steps, the height it stands at), measured once by the installer: a town full
+        // of NPC houses goes up without measuring the lawn under each one again (SidHouseGrounding.Measure, the same numbers)
+        public List<SidNpcGround> npcGround = new List<SidNpcGround>();
         [NonSerialized] SidHousePlot site;
 
         /// <summary>Lawn between the bottom porch step and the street edge of the lot.</summary>
@@ -89,7 +97,7 @@ namespace SidneyHarbor.Game
             if (!Pairs(t)) return this;
             if (site == null) site = new SidHousePlot();
             site.id = id; site.label = label; site.street = street; site.blurb = blurb; site.yaw = yaw; site.groundY = groundY;
-            site.types = types; site.room = room; site.frame = frame; site.arrive = arrive; site.exitDoor = exitDoor; site.interiors = interiors;
+            site.types = types; site.npcTypes = npcTypes; site.npcGround = npcGround; site.room = room; site.frame = frame; site.arrive = arrive; site.exitDoor = exitDoor; site.interiors = interiors;
             site.existingHouse = existingHouse; site.existingYard = existingYard; site.buildOnlyYard = buildOnlyYard; site.neighborhoodOnly = neighborhoodOnly;
             site.center = pairCenter; site.size = pairSize; site.partner = partner;
             return site;
@@ -121,6 +129,10 @@ namespace SidneyHarbor.Game
             get { if (interiors != null) foreach (var i in interiors) if (i != null && i.frame && i.frame == frame) return SidPlotInterior.Kind(i.kind); return SidPlotInterior.Cottage; }
         }
     }
+
+    /// <summary>The measured ground of an NPC design on a lot (SidneyHousing.InstallNpcHouses).</summary>
+    [Serializable]
+    public class SidNpcGround { public string type; public SidHouseGrounding.Support support; }
 
     /// <summary>A lot whose id changed (sidney_plots.json "renamedPlots"): saved houses and neighbours on it follow.</summary>
     [Serializable]

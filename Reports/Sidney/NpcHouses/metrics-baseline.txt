@@ -1,0 +1,4 @@
+baseline: building the first house and filling the town took 729 ms (one frame)
+frame time street (baseline: town houses, no NPC designs): mean 53.1 ms, median 50.0 ms, p95 66.6 ms (1600x900, quality 5, 1)
+frame time overview (baseline: town houses, no NPC designs): mean 42.5 ms, median 41.7 ms, p95 50.0 ms (1600x900, quality 5, 1)
+frame time eye level (baseline: town houses, no NPC designs): mean 55.0 ms, median 50.1 ms, p95 66.7 ms (1600x900, quality 5, 1)

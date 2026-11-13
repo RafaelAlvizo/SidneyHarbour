@@ -155,6 +155,7 @@ namespace SidneyHarbor.EditorTools
             housing.renamed = (data.L("renamedPlots") ?? new List<object>()).OfType<Dictionary<string, object>>().Select(r => new SidPlotRename { from = r.S("from"), to = r.S("to") }).ToList();
             housing.highlight = highlight; housing.toy = toy;
             housing.mailboxPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropDir + "mailbox_post.fbx");
+            OfferNpcHouses(housing, data, false);       // the NPC placeholder designs on the new plots (SidneyHousingNpcHouses.cs)
             EditorUtility.SetDirty(housing);
             int accessEdits = SidneyResidentialAccessFix.ApplyOpenScene();
             Report.Add("residential access: " + accessEdits + " fence and entrance prop edits");
@@ -344,6 +345,7 @@ namespace SidneyHarbor.EditorTools
             Physics.SyncTransforms();
             TwoLotHouses(housing.plots, types, world, twoPlans);
             housing.types = types; housing.starter = Starter(data);
+            OfferNpcHouses(housing, data, false);       // (lots made again keep their NPC designs: SidneyHousingNpcHouses.cs)
             EditorUtility.SetDirty(housing);
             int online = housing.plots.Count(x => x.frame && x.arrive && x.room && x.exitDoor && types.Where(t => t.lots < 2).All(t => t.prefab && x.types.Contains(t.id) && x.Fits(t)));
             Report.Add("house types " + string.Join(", ", types.Select(t => t.id + " (" + t.interior + ")")) + "; " + frames + " interior plans added under " + housing.plots.Count + " lots; "

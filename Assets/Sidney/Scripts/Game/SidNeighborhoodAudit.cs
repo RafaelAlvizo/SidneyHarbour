@@ -169,7 +169,8 @@ namespace SidneyHarbor.Game
             legacy.Add("thread", 7); SidSave.State = legacy; SidSave.Save();
             Game.Continue(); yield return Until(() => Playing, 30);
             Check(!Housing.Neighborhood && SidSave.State.coins == 777 && SidSave.State.Count("thread") == 7, "legacy save loads without resetting inventory or opting into new housing");
-            Check(Housing.plots.All(p => !p.existingHouse || p.existingHouse.activeSelf), "legacy save preserves all authored residential homes");
+            // (each lot keeps a resident's house: its NPC placeholder design where it has one, else its authored home)
+            Check(Housing.plots.All(p => !p.existingHouse || p.existingHouse.activeSelf || Housing.NpcStanding(p.id) != null && Housing.NpcStanding(p.id) == Housing.NpcType(p)), "legacy save preserves a home on every authored residential lot");
             var oldPlots = Housing.plots.Where(p => !p.neighborhoodOnly).ToList();
             if (oldPlots.Count > 1)
             {

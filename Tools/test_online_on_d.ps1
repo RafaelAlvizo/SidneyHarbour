@@ -12,6 +12,9 @@ param(
     # homes2: homes with House 2, the two-lot house: the host builds it on a pair of free lots, the visitor brings the
     #        same house and gets another pair; each sees the other's second lot taken, and the host refuses it to the visitor.
     # homes3: the same with House 3 (Bevan Avenue 288's design, also a two-lot house).
+    # npchomes: the NPC placeholder houses with three players: the host builds on a lot that showed an NPC house, the visitor
+    #        (a copy of its save) and a third player (a new life) do too; every screen shows each free lot's NPC design, never
+    #        one on a player's lot, and each lot gets its NPC house back as its player leaves.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
     # restaurant: host and visitor in the Restaurant & Bar together: the host at the bar sees the visitor come in, dance
@@ -25,7 +28,7 @@ param(
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','carbump','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -80,8 +83,8 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
-$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump') { '2' } else { '1' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
@@ -115,7 +118,7 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'sleepstay'))
     Start-Sleep -Seconds 6
     $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'sleepthird'))
-} elseif ($Scenario -like 'homes*') {
+} elseif ($Scenario -like 'homes*' -or $Scenario -eq 'npchomes') {
     # the visitor starts from the host's save once the host has built its first home (host-built.txt)
     $built = Join-Path $out 'host-built.txt'; $wait = (Get-Date).AddSeconds(120)
     while (-not (Test-Path $built) -and (Get-Date) -lt $wait -and -not $procs.host.HasExited) { Start-Sleep -Seconds 1 }
@@ -123,7 +126,14 @@ if ($Scenario -like 'cars*') {
     $visitorSave = Join-Path $out 'save-visitor'
     New-Item -ItemType Directory -Force -Path $visitorSave | Out-Null
     Copy-Item -LiteralPath (Join-Path $out 'save-host/sidney_save.json') -Destination (Join-Path $visitorSave 'sidney_save.json')
-    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'homeguest'))
+    if ($Scenario -eq 'npchomes') {
+        # the visitor stays until the third player's house stands too; the third starts from a new life
+        $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'homeguest', '-sidneyOnlineNpcStay'))
+        Start-Sleep -Seconds 4
+        $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'npcthird'))
+    } else {
+        $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'homeguest'))
+    }
 } elseif ($Scenario -eq 'restaurant') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'restoguest'))
 } elseif ($Scenario -eq 'cafe') {

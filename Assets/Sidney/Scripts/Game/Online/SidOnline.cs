@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/11";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep
+        public const string Protocol = "SidneyOnline/12";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep; 12: NPC placeholder houses on the free lots (the host also checks the NPC plan, SidHousing.NpcSignature)
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -413,7 +413,7 @@ namespace SidneyHarbor.Game
                 net.OnClientStopped += _ => Ended(net.DisconnectReason);
                 net.OnTransportFailure += () => Log("transport failure");
             }
-            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route + "|" + (ticket ?? "") + "|" + (SidLiveLink.SessionId ?? ""));
+            net.NetworkConfig.ConnectionData = Encoding.UTF8.GetBytes(Protocol + "|" + route + "|" + (ticket ?? "") + "|" + (SidLiveLink.SessionId ?? "") + "|" + NpcPlan);
         }
 
         /// <summary>A Harbour Office join ticket for the next knock ("" without the admin link: automated runs, offline).
@@ -441,6 +441,9 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 100 && net && (net.ShutdownInProgress || net.IsListening); i++) await Task.Delay(50);
         }
 
+        /// <summary>The NPC placeholder plan of this build (SidHousing.NpcSignature; "" without housing data).</summary>
+        static string NpcPlan => SidHousing.I ? SidHousing.I.NpcSignature ?? "" : "";
+
         /// <summary>Host: let a player in only with the same protocol, while there's room, and (in a private town) only
         /// if they came with the code: the session search already hides private towns, this is the second lock.</summary>
         void Approve(NetworkManager.ConnectionApprovalRequest req, NetworkManager.ConnectionApprovalResponse res)
@@ -449,8 +452,12 @@ namespace SidneyHarbor.Game
             string payload = req.Payload != null ? Encoding.UTF8.GetString(req.Payload) : "";
             var parts = payload.Split('|');
             string version = parts[0], route = parts.Length > 1 ? parts[1] : "", ticket = parts.Length > 2 ? parts[2] : "", sid = parts.Length > 3 ? parts[3] : "";
+            string npcPlan = parts.Length > 4 ? parts[4] : "";
             res.CreatePlayerObject = true;
             if (!self && version != Protocol) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (" + version + " vs " + Protocol + "). Update both games."; }
+            // every screen must show the same NPC house on the same lot: a player whose plot data plans them differently
+            // (another build of the town) is told to update, like another protocol
+            else if (!self && npcPlan != NpcPlan) { res.Approved = false; res.Reason = "That town runs a different version of Sidney Harbour (its neighbours' houses differ from yours: " + npcPlan + " vs " + NpcPlan + "). Update both games."; }
             else if (!self && route == RoutePublic && access != Access.Public) { res.Approved = false; res.Reason = "That town is private: only people with its code can join."; }
             else if (!self && net.ConnectedClientsIds.Count >= capacity) { res.Approved = false; res.Reason = "That town is full (" + capacity + " of " + capacity + " players)."; }
             // every player needs a lot of their own (the town has far more than CapacityCeiling, but never let it run out)
