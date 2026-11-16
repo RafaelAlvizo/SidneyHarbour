@@ -27,3 +27,59 @@ MonoBehaviour:
     hasBeard: 1
     height: 1.5
     notes: idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
+  - id: autumn_charm
+    name: Autumn Charm
+    resource: Avatars/Characters/autumn_charm
+    thumb: Avatars/Thumbs/autumn_charm
+    skinRef: {r: 0.9882, g: 0.6431, b: 0.4392, a: 1}
+    eyeRef: {r: 0.2784, g: 0.1451, b: 0.0863, a: 1}
+    hairRef: {r: 0.251, g: 0.1255, b: 0.0549, a: 1}
+    beardRef: {r: 0.251, g: 0.1255, b: 0.0549, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.38 m, ground offset 0.009, human scale 0.64, 29998 triangles; Idle@0.4 edge 0.26, Walk@0.0 edge 0.27, Walk@0.5 edge 0.28, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.28; posture within 0.4 deg of Alex
+  - id: adventure_buddy
+    name: Adventure Buddy
+    resource: Avatars/Characters/adventure_buddy
+    thumb: Avatars/Thumbs/adventure_buddy
+    skinRef: {r: 0.9961, g: 0.7412, b: 0.5529, a: 1}
+    eyeRef: {r: 0.9922, g: 0.5176, b: 0.4118, a: 1}
+    hairRef: {r: 0.3725, g: 0.2196, b: 0.0667, a: 1}
+    beardRef: {r: 0.3725, g: 0.2196, b: 0.0667, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.46 m, reach 0.42 m, ground offset 0.016, human scale 0.55, 30000 triangles; Idle@0.4 edge 0.22, Walk@0.0 edge 0.22, Walk@0.5 edge 0.22, Jog@0.25 edge 0.22, Sitting_Idle@0.3 edge 0.22; posture within 0.4 deg of Alex
+  - id: golden_meadow_doll
+    name: Golden Meadow Doll
+    resource: Avatars/Characters/golden_meadow_doll
+    thumb: Avatars/Thumbs/golden_meadow_doll
+    skinRef: {r: 0.9804, g: 0.7647, b: 0.5882, a: 1}
+    eyeRef: {r: 0.2902, g: 0.3451, b: 0.1882, a: 1}
+    hairRef: {r: 0.8275, g: 0.6, b: 0.3843, a: 1}
+    beardRef: {r: 0.8275, g: 0.6, b: 0.3843, a: 1}
+    hasSkin: 0
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.48 m, reach 0.40 m, ground offset 0.020, human scale 0.60, 29999 triangles; Idle@0.4 edge 0.37, Walk@0.0 edge 0.39, Walk@0.5 edge 0.37, Jog@0.25 edge 0.39, Sitting_Idle@0.3 edge 0.31; posture within 0.3 deg of Alex
+  - id: little_gentleman
+    name: Little Gentleman
+    resource: Avatars/Characters/little_gentleman
+    thumb: Avatars/Thumbs/little_gentleman
+    skinRef: {r: 0.9961, g: 0.7216, b: 0.5373, a: 1}
+    eyeRef: {r: 0.1804, g: 0.2431, b: 0.3529, a: 1}
+    hairRef: {r: 0.5686, g: 0.4078, b: 0.2353, a: 1}
+    beardRef: {r: 0.5686, g: 0.4078, b: 0.2353, a: 1}
+    hasSkin: 1
+    hasIris: 1
+    hasHair: 1
+    hasBeard: 0
+    height: 1.5
+    notes: idle height 1.45 m, reach 0.42 m, ground offset 0.016, human scale 0.58, 30000 triangles; Idle@0.4 edge 0.31, Walk@0.0 edge 0.29, Walk@0.5 edge 0.30, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.33; posture within 0.4 deg of Alex

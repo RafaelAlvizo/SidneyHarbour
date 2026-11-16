@@ -1,3 +1,7 @@
-SidneyAvatars.Install 2026-11-11 12:39
+SidneyAvatars.Install 2026-11-16 12:44
   woodland_wanderer         Woodland Wanderer  [beard colour]  idle height 1.44 m, reach 0.42 m, ground offset 0.009, human scale 0.57, 30000 triangles; Idle@0.4 edge 0.30, Walk@0.0 edge 0.29, Walk@0.5 edge 0.29, Jog@0.25 edge 0.27, Sitting_Idle@0.3 edge 0.24; posture within 0.4 deg of Alex
-catalog: 1 character -> Assets/Sidney/Resources/SidAvatarCatalog.asset
+  autumn_charm              Autumn Charm  idle height 1.46 m, reach 0.38 m, ground offset 0.009, human scale 0.64, 29998 triangles; Idle@0.4 edge 0.26, Walk@0.0 edge 0.27, Walk@0.5 edge 0.28, Jog@0.25 edge 0.29, Sitting_Idle@0.3 edge 0.28; posture within 0.4 deg of Alex
+  adventure_buddy           Adventure Buddy  idle height 1.46 m, reach 0.42 m, ground offset 0.016, human scale 0.55, 30000 triangles; Idle@0.4 edge 0.22, Walk@0.0 edge 0.22, Walk@0.5 edge 0.22, Jog@0.25 edge 0.22, Sitting_Idle@0.3 edge 0.22; posture within 0.4 deg of Alex
+  golden_meadow_doll        Golden Meadow Doll  idle height 1.48 m, reach 0.40 m, ground offset 0.020, human scale 0.60, 29999 triangles; Idle@0.4 edge 0.37, Walk@0.0 edge 0.39, Walk@0.5 edge 0.37, Jog@0.25 edge 0.39, Sitting_Idle@0.3 edge 0.31; posture within 0.3 deg of Alex
+  little_gentleman          Little Gentleman  idle height 1.45 m, reach 0.42 m, ground offset 0.016, human scale 0.58, 30000 triangles; Idle@0.4 edge 0.31, Walk@0.0 edge 0.29, Walk@0.5 edge 0.30, Jog@0.25 edge 0.33, Sitting_Idle@0.3 edge 0.33; posture within 0.4 deg of Alex
+catalog: 5 characters -> Assets/Sidney/Resources/SidAvatarCatalog.asset

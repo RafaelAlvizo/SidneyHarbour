@@ -44,7 +44,9 @@ colour, as it looked then.
 
 The colours are material properties set through a property block on the character's one skinned mesh, so changing
 a colour never rebuilds the body and never copies a material. The hair is part of the mesh and is skinned entirely
-to the Head bone: there is no attached wig, nothing to align, and nothing that can pass through the head.
+to the Head bone: there is no attached wig, nothing to align, and nothing that can pass through the head. Long
+hair (Autumn Charm, Golden Meadow Doll) is on the Head bone down to the chin and follows the back and shoulders
+it lies on below that.
 
 Landing from a jump: the shared animation controller only looks for the ground a third of the way through its
 one-second take-off clip and again at its end, while a hop lasts 0.6 s, so a body stood on the ground with its
@@ -58,6 +60,10 @@ Every character is available to every player.
 
 `Tools/prepare_character.py` turns each export listed in `Tools/characters.json` into a rigged character under
 `Assets/Sidney/Avatars/Characters/<id>` (details and the rules for the exports: `Docs/CHARACTER_ASSET_SPEC.md`).
+It reads A-pose and T-pose exports. The Woodland Wanderer came from an A pose; Autumn Charm, Adventure Buddy,
+Golden Meadow Doll and Little Gentleman from the T-pose exports in `D:\WORK\VIDEOGAMES\Assets\meshy avatars T pose`
+(the A-pose versions of the same designs in `meshy avatars` are kept as reference only: their arms touch the
+skirts and coats, and their hair lies on the arms).
 `SidneyHarbor.EditorTools.SidneyAvatars.Install` (Sidney Harbor → Characters → Install playable characters) imports
 them as Humanoid, runs the rig acceptance in the game's own clips, builds the prefabs under
 `Resources/Avatars/Characters` and writes the catalog; its report is `Reports/Sidney/Characters/install.txt`.

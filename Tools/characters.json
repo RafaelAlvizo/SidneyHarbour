@@ -7,6 +7,38 @@
       "name": "Woodland Wanderer",
       "source": "Meshy_AI_Woodland_Wanderer_20261111_texture_fbx/Meshy_AI_Woodland_Wanderer_20261111_texture_fbx",
       "height": 1.5
+    },
+    {
+      "id": "autumn_charm",
+      "name": "Autumn Charm",
+      "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Autumn_Charm_20261112_texture_fbx/Meshy_AI_Autumn_Charm_20261112_texture_fbx",
+      "height": 1.5,
+      "crotch": 0.35,
+      "hairFloor": 0.40,
+      "beard": false
+    },
+    {
+      "id": "adventure_buddy",
+      "name": "Adventure Buddy",
+      "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Adventure_Buddy_20261112_texture_fbx/Meshy_AI_Adventure_Buddy_20261112_texture_fbx",
+      "height": 1.5,
+      "neck": 0.61
+    },
+    {
+      "id": "golden_meadow_doll",
+      "name": "Golden Meadow Doll",
+      "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx/Meshy_AI_Golden_Meadow_Doll_20261112_texture_fbx",
+      "height": 1.5,
+      "crotch": 0.29,
+      "hairFloor": 0.38,
+      "beard": false,
+      "skin": false
+    },
+    {
+      "id": "little_gentleman",
+      "name": "Little Gentleman",
+      "source": "meshy avatars T pose/meshy avatars T pose/Meshy_AI_Little_Gentleman_20261112_texture_fbx/Meshy_AI_Little_Gentleman_20261112_texture_fbx",
+      "height": 1.5
     }
   ]
 }
