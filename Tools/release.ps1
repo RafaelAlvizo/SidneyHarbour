@@ -39,9 +39,9 @@ if (-not $SkipBuild) {
     if (Test-Path -LiteralPath (Join-Path $projectRoot 'Temp\UnityLockfile')) { throw 'Unity has this project open. Close Unity first.' }
     # Only ever delete our own output folder.
     if (Test-Path -LiteralPath $out) {
-        $full = (Resolve-Path -LiteralPath $out).Path
-        if (-not $full.StartsWith($releaseRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "Refusing to delete $full" }
-        Remove-Item -LiteralPath $full -Recurse -Force
+        $target = (Resolve-Path -LiteralPath $out).Path
+        if (-not $target.StartsWith($releaseRoot + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "Refusing to delete $target" }
+        Remove-Item -LiteralPath $target -Recurse -Force
     }
     if (Test-Path -LiteralPath $stamp) { Remove-Item -LiteralPath $stamp -Force }
     $unityArgs = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $PSScriptRoot 'run_unity_on_d.ps1'),
