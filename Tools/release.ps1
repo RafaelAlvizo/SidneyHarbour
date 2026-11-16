@@ -97,7 +97,7 @@ if (-not $Push) {
 }
 if (-not $builtClean) { throw "The release folder was not built from the current commit ($commit, version $version) with everything committed. Build again without -SkipBuild." }
 # butler: the copy beside the project (../Toolchain/butler, with its sign-in kept there too), else the one on PATH.
-$butler = Join-Path $projectRoot '..\Toolchainutlerutler.exe'
+$butler = Join-Path $projectRoot '..\Toolchain\butler\butler.exe'
 $butlerArgs = @()
 if (Test-Path -LiteralPath $butler) {
     $creds = Join-Path (Split-Path $butler) 'butler_creds'
