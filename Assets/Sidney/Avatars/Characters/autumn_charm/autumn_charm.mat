@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: autumn_charm
+  m_Shader: {fileID: 4800000, guid: c9ceee19dd9b55945bb09bc735007970, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 5a203e4c8939018448344b24d4c2c2ca, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: b176c495844004747b283b5ea4721ebf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MaskTex:
+        m_Texture: {fileID: 2800000, guid: fdd4e7194b1ec30459c13292f8e6583c, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Glossiness: 0.22
+    - _HairContrast: 0.65
+    - _HairShine: 0.35
+    m_Colors:
+    - _BeardColor: {r: 0.251, g: 0.1255, b: 0.0549, a: 0}
+    - _BeardRef: {r: 0.251, g: 0.1255, b: 0.0549, a: 1}
+    - _EyeColor: {r: 0.2784, g: 0.1451, b: 0.0863, a: 0}
+    - _EyeRef: {r: 0.2784, g: 0.1451, b: 0.0863, a: 1}
+    - _HairColor: {r: 0.251, g: 0.1255, b: 0.0549, a: 0}
+    - _HairRef: {r: 0.251, g: 0.1255, b: 0.0549, a: 1}
+    - _SkinColor: {r: 0.9882, g: 0.6431, b: 0.4392, a: 0}
+    - _SkinRef: {r: 0.9882, g: 0.6431, b: 0.4392, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
