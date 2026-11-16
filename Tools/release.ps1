@@ -96,8 +96,16 @@ if (-not $Push) {
     exit 0
 }
 if (-not $builtClean) { throw "The release folder was not built from the current commit ($commit, version $version) with everything committed. Build again without -SkipBuild." }
-if (-not (Get-Command butler -ErrorAction SilentlyContinue)) { throw 'butler (the itch.io uploader) is not on PATH. Install it from https://itch.io/docs/butler/ and run "butler login" once.' }
+# butler: the copy beside the project (../Toolchain/butler, with its sign-in kept there too), else the one on PATH.
+$butler = Join-Path $projectRoot '..\Toolchainutlerutler.exe'
+$butlerArgs = @()
+if (Test-Path -LiteralPath $butler) {
+    $creds = Join-Path (Split-Path $butler) 'butler_creds'
+    if (-not (Test-Path -LiteralPath $creds)) { throw "butler is not signed in. Run once: `"$butler`" -i `"$creds`" login" }
+    $butlerArgs = @('-i', $creds)
+} elseif (Get-Command butler -ErrorAction SilentlyContinue) { $butler = 'butler' }
+else { throw 'butler (the itch.io uploader) was not found. Install it from https://itch.io/docs/butler/ and run "butler login" once.' }
 Write-Host "Uploading $version to ${Push}:windows ..."
-& butler push $out "${Push}:windows" --userversion $version
+& $butler @butlerArgs push $out "${Push}:windows" --userversion $version
 if ($LASTEXITCODE -ne 0) { throw "butler push failed ($LASTEXITCODE)." }
 Write-Host "Published $version. The itch app will offer the update to players."
