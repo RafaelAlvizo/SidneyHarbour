@@ -41,7 +41,7 @@ namespace SidneyHarbor.Game
 
         public void Add(RectTransform rt, Kind kind, float delay)
         {
-            var group = rt.GetComponent<CanvasGroup>() ?? rt.gameObject.AddComponent<CanvasGroup>();
+            var group = rt.TryGetComponent<CanvasGroup>(out var have) ? have : rt.gameObject.AddComponent<CanvasGroup>();      // (not ??: in the editor GetComponent returns a fake null that ?? keeps)
             items.Add(new Item { rt = rt, group = group, kind = calm ? Kind.Fade : kind, delay = delay, home = rt.anchoredPosition });
             Apply(items[items.Count - 1], Time.unscaledTime - start);
         }

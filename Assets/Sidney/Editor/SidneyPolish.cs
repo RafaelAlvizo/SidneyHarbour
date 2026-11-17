@@ -67,6 +67,7 @@ namespace SidneyHarbor.EditorTools
             Cafe(portals);                  // Morning Tide Coffee House (SidneyCafe.cs): in place of Beacon Bakery, from its shop POI's "venue"
             Library(portals);               // Sidney Library (SidneyLibrary.cs): next to Morning Tide, from its shop POI's "venue"
             Stitchery(portals);             // The Stitchery (SidneyStitchery.cs): in place of Coastal Threads, from its shop POI's "venue"
+            DeptStore(portals);             // Sidney Harbour Department Store (SidneyDeptStore.cs): on the three lots the town-plan proposal cleared, from its shop POI's "venue"
             Bank(portals);                  // Sidney Harbour Bank (SidneyBank.cs): in place of Woods & Co. and the house beside it, from its shop POI's "venue"
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
