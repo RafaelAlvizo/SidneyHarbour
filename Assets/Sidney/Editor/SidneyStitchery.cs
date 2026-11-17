@@ -149,8 +149,31 @@ namespace SidneyHarbor.EditorTools
                     + "; points " + string.Join(", ", its.Where(i => i.kind == SidKind.Stitchery && i.id != "seat").GroupBy(i => i.id).Select(g => g.Key + " " + g.Count()))
                     + "; zones " + root.GetComponentsInChildren<SidStitcheryZone>(true).Length
                     + "; lights " + roomRoot.GetComponentsInChildren<Light>(true).Length + "; room " + roomRoot.position.ToString("F1"));
+                StStreetFurniture();
             }
             finally { emitDir = keepDir; meshCount = keepCount; }
+        }
+
+        /// <summary>Beacon Avenue street furniture, tidied with the Stitchery (idempotent; the layout JSON carries the same two edits for a rebuild):
+        /// the bench beside Seaside Florist is gone, the bin outside Needle &amp; Thread is two metres further west, and the wharf taxi stand
+        /// (sign and sittable bench) leaves the Stitchery's door for the pavement to the east, so no two benches overlap there.</summary>
+        static void StStreetFurniture()
+        {
+            var props = SidneyTownBuilder.Root ? SidneyTownBuilder.Root.Find("Props") : null;
+            if (props)
+            {
+                foreach (var t in props.Cast<Transform>().Where(t => t.name == "bench" && Vector2.Distance(new Vector2(t.position.x, t.position.z), new Vector2(-56.896f, -9.3f)) < 0.3f).ToList())
+                { StLog.Add("street: bench beside Seaside Florist removed at " + t.position.ToString("F2")); Object.DestroyImmediate(t.gameObject); }
+                foreach (var t in props.Cast<Transform>().Where(t => t.name == "bin" && Vector2.Distance(new Vector2(t.position.x, t.position.z), new Vector2(-127.431f, 8.6f)) < 0.3f).ToList())
+                { t.position = new Vector3(-129.6f, t.position.y, t.position.z); StLog.Add("street: Needle & Thread bin moved to " + t.position.ToString("F2")); }
+            }
+            var stands = GameObject.Find("Taxi stands");
+            var wharf = stands ? stands.transform.Find("Taxi stand wharf") : null;
+            if (wharf)
+            {
+                var target = new Vector3(-32.2f, wharf.position.y, -11.11f);                       // the bench (1.4 m along the stand's x) sits centred on x -30.8
+                if ((wharf.position - target).sqrMagnitude > 0.0004f) { wharf.position = target; StLog.Add("street: wharf taxi stand moved to " + target.ToString("F2")); }
+            }
         }
 
         // ------------------------------------------------------------------ interaction points and zones
