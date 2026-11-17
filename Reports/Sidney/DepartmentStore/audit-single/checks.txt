@@ -1,0 +1,96 @@
+PASS Sidney Harbour Department Store store exists with a street door and a room
+PASS exactly one department store
+PASS it is a shop on the map
+PASS department store interaction handler registered
+PASS it stands on Beacon Avenue's south side at the west end, where the town plan cleared three lots (door (-259.0, 0.2, -10.6))
+PASS the building (cozy_dept_0) has the placement file's front line and facing: (-259.00, -12.50) yaw 0)
+PASS the removed building cozy_shoprow_4 at x -249 is gone
+PASS the removed building cozy_shoprow_2 at x -259.8 is gone
+PASS the removed building cozy_shop_3 at x -269.8 is gone
+PASS the tall apartment block to the west is still there
+PASS the other store "cafe" still has its door and room
+PASS the other store "library" still has its door and room
+PASS the other store "bank" still has its door and room
+PASS the other store "stitchery" still has its door and room
+PASS the other store "books" still has its door and room
+PASS the other store "market" still has its door and room
+PASS the other store "flowers" still has its door and room
+PASS the other store "supplies" still has its door and room
+PASS the store's cloud sign is in view from across Beacon Avenue
+PASS E prompt at the street door leads into the store (Go inside · Sidney Harbour Department Store)
+PASS entering puts you inside the store
+PASS five sections: Furniture, Appliances, Cleaning, Gardening, Grocery / Food
+PASS every section's catalog is empty for now (and is its own list)
+PASS each section has a catalog of its own to receive items later
+PASS one shop point per section (gardening, cleaning, appliances, furniture, grocery)
+PASS Grocery / Food: the player walks there from the last stop (own controller and collision)
+PASS Grocery / Food: the "E · Shop · Grocery / Food" prompt shows (Shop · Grocery / Food)
+PASS Grocery / Food: E opens the shop of this section (Grocery / Food)
+PASS Grocery / Food: the shop shows the section's name ("Grocery / Food")
+PASS Grocery / Food: the empty catalog reads "No items available yet" (0 cards)
+PASS Grocery / Food: the shop fills the screen
+PASS Grocery / Food: the Close button (and the cross) are visible
+PASS Grocery / Food: while it is open the game is in a window: no movement or gameplay input, the cursor is free (Window)
+PASS Grocery / Food: the character stays put while shopping and a second E opens nothing more
+PASS Grocery / Food: Close shuts the shop and gives the controls back
+PASS Grocery / Food: the player is on the same spot, facing the same way
+PASS Grocery / Food: gameplay input is live again
+PASS Grocery / Food: the player can walk away at once
+PASS Furniture: the player walks there from the last stop (own controller and collision)
+PASS Furniture: the "E · Shop · Furniture" prompt shows (Shop · Furniture)
+PASS Furniture: E opens the shop of this section (Furniture)
+PASS Furniture: the shop shows the section's name ("Furniture")
+PASS Furniture: the empty catalog reads "No items available yet" (0 cards)
+PASS Furniture: the shop fills the screen
+PASS Furniture: the Close button (and the cross) are visible
+PASS Furniture: while it is open the game is in a window: no movement or gameplay input, the cursor is free (Window)
+PASS Furniture: the character stays put while shopping and a second E opens nothing more
+PASS Furniture: the cross shuts the shop and gives the controls back
+PASS Furniture: the player is on the same spot, facing the same way
+PASS Furniture: gameplay input is live again
+PASS Furniture: the player can walk away at once
+PASS Appliances: the player walks there from the last stop (own controller and collision)
+PASS Appliances: the "E · Shop · Appliances" prompt shows (Shop · Appliances)
+PASS Appliances: E opens the shop of this section (Appliances)
+PASS Appliances: the shop shows the section's name ("Appliances")
+PASS Appliances: the empty catalog reads "No items available yet" (0 cards)
+PASS Appliances: the shop fills the screen
+PASS Appliances: the Close button (and the cross) are visible
+PASS Appliances: while it is open the game is in a window: no movement or gameplay input, the cursor is free (Window)
+PASS Appliances: the character stays put while shopping and a second E opens nothing more
+PASS Appliances: Esc shuts the shop and gives the controls back
+PASS Appliances: the player is on the same spot, facing the same way
+PASS Appliances: gameplay input is live again
+PASS Appliances: the player can walk away at once
+PASS Cleaning: the player walks there from the last stop (own controller and collision)
+PASS Cleaning: the "E · Shop · Cleaning" prompt shows (Shop · Cleaning)
+PASS Cleaning: E opens the shop of this section (Cleaning)
+PASS Cleaning: the shop shows the section's name ("Cleaning")
+PASS Cleaning: the empty catalog reads "No items available yet" (0 cards)
+PASS Cleaning: the shop fills the screen
+PASS Cleaning: the Close button (and the cross) are visible
+PASS Cleaning: while it is open the game is in a window: no movement or gameplay input, the cursor is free (Window)
+PASS Cleaning: the character stays put while shopping and a second E opens nothing more
+PASS Cleaning: Close shuts the shop and gives the controls back
+PASS Cleaning: the player is on the same spot, facing the same way
+PASS Cleaning: gameplay input is live again
+PASS Cleaning: the player can walk away at once
+PASS Gardening: the player walks there from the last stop (own controller and collision)
+PASS Gardening: the "E · Shop · Gardening" prompt shows (Shop · Gardening)
+PASS Gardening: E opens the shop of this section (Gardening)
+PASS Gardening: the shop shows the section's name ("Gardening")
+PASS Gardening: the empty catalog reads "No items available yet" (0 cards)
+PASS Gardening: the shop fills the screen
+PASS Gardening: the Close button (and the cross) are visible
+PASS Gardening: while it is open the game is in a window: no movement or gameplay input, the cursor is free (Window)
+PASS Gardening: the character stays put while shopping and a second E opens nothing more
+PASS Gardening: Close shuts the shop and gives the controls back
+PASS Gardening: the player is on the same spot, facing the same way
+PASS Gardening: gameplay input is live again
+PASS Gardening: the player can walk away at once
+PASS every section has its zone holding its shop point (6 zones)
+PASS the front windows show the avenue and the gardening windows the side street
+PASS the room has a door back to the street
+PASS leaving puts you back on Beacon Avenue
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

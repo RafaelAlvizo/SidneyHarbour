@@ -1,0 +1,8 @@
+old buildings: 0 triangles cut from the chunk meshes (all venue lots; 0 once they are empty)
+removed the earlier department store building
+exterior: peach and cream two storeys, 6 display windows under section-coloured awnings (Gardening, Cleaning, Grocery, Appliances, Furniture, Bedroom), recessed glass entrance, terracotta canopy, sign band, 6 upper windows with flower boxes, cloud sign, cornice, raised parapet with medallion
+venue building cozy_dept_0 at (-259.00, 0.18, -12.50)
+room: points gardening at (9.9, 1.0, -1.2), cleaning at (5.0, 1.0, -4.7), appliances at (-3.4, 1.0, -5.4), furniture at (-9.4, 1.0, 1.1), grocery at (0.0, 1.0, 4.2), lights 26, models 231
+street front: 6 display windows (gardening, cleaning, grocery, appliances, furniture, bedroom), 2 potted trees, 2 benches (4 seats), doormat, lanterns, door and badge
+venue cozy_dept_0 at (-259.00, 0.18, -12.50) yaw 0; shop points gardening (Gardening), cleaning (Cleaning), appliances (Appliances), furniture (Furniture), grocery (Grocery / Food); seats outside 4; zones 6; lights 26; room (-259.0, -140.0, -21.5)
+OK
