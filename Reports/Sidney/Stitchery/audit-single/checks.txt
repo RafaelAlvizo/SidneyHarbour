@@ -19,7 +19,7 @@ PASS neighbouring store "flowers" still has its door and room
 PASS Seaside Florist is still next to it on the west (7.5 m between the doors)
 PASS The Stitchery sign is in view from across Beacon Avenue
 PASS the sign reads "The Stitchery"
-PASS the chalkboard and the bench stand out front
+PASS the chalkboard stands out front
 PASS E prompt at the street door leads into the shop (Go inside · The Stitchery)
 PASS entering puts you inside the shop
 PASS walk to (2.8, 0.0, 3.5) (clear path)

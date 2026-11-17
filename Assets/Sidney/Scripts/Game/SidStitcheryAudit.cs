@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
             }
             Check(sign && signSeen, "The Stitchery sign is in view from across Beacon Avenue");
             Check(kit && kit.GetComponentsInChildren<TextMesh>(true).Select(t => t.text).OrderBy(t => t).SequenceEqual(new[] { "The Stitchery" }), "the sign reads \"The Stitchery\"");
-            Check(store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Chalkboard A-frame") && store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Bench"), "the chalkboard and the bench stand out front");
+            Check(store.GetComponentsInChildren<Transform>(true).Any(t => t.name == "Chalkboard A-frame"), "the chalkboard stands out front");
             yield return Capture("01-front-day", 0.8f);
             CameraAt(face + f * 8f - right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.8f, 55); yield return Capture("02-front-angle");
             CameraAt(face + f * 8f + right * 7f + Vector3.up * 1.8f, face + Vector3.up * 2.8f, 55); yield return Capture("03-front-angle-other");

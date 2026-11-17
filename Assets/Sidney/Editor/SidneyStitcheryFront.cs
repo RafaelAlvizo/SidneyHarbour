@@ -310,7 +310,7 @@ namespace SidneyHarbor.EditorTools
             Emit(disp, "Display windows", front, FB);
             Emit(bulbs, "Display lamps", front, FB, bkGlow, false);
 
-            // ---- flower boxes under the windows, topiary pots by the door, a bench with a plaid cushion, the chalkboard, the mat
+            // ---- flower boxes under the windows, topiary pots by the door, the chalkboard, the mat
             var fb = new MB();
             foreach (var o in new[] { StWinL, StWinR })
             {
@@ -328,24 +328,6 @@ namespace SidneyHarbor.EditorTools
                 for (int k = 0; k < 9; k++) { float aa = k * 2.4f; fb.Sphere(pc + new Vector3(Mathf.Cos(aa) * 0.2f, 0.62f + k * 0.07f, Mathf.Sin(aa) * 0.2f), 0.045f, H("#FFF1D6"), 5); }
             }
             Emit(fb, "Flower boxes and topiary", front, FB);
-            {
-                float bu = -3.0f, bz = 0.95f, bx = -bu; var bm = new MB(); float gy = G(bx, bz);
-                var P = Matrix4x4.TRS(new Vector3(bx, gy, bz), Quaternion.identity, Vector3.one);
-                for (int k = 0; k < 4; k++) BoxM(bm, P, new Vector3(0, 0.45f, -0.18f + k * 0.12f), new Vector3(1.5f, 0.035f, 0.1f), H("#E8A857"));
-                for (int k = 0; k < 3; k++) BoxM(bm, P, new Vector3(0, 0.62f + k * 0.12f, -0.27f - k * 0.02f), new Vector3(1.5f, 0.09f, 0.03f), H("#E8A857"));
-                foreach (var ex in new[] { -1f, 1f })
-                {
-                    BoxM(bm, P, new Vector3(ex * 0.7f, 0.22f, 0f), new Vector3(0.05f, 0.44f, 0.5f), H("#2F3238"));
-                    BoxM(bm, P, new Vector3(ex * 0.7f, 0.6f, -0.27f), new Vector3(0.05f, 0.8f, 0.05f), H("#2F3238"));
-                    BoxM(bm, P, new Vector3(ex * 0.7f, 0.58f, 0f), new Vector3(0.05f, 0.04f, 0.5f), H("#2F3238"));
-                }
-                BoxM(bm, P, new Vector3(-0.35f, 0.56f, -0.05f), new Vector3(0.42f, 0.14f, 0.34f), H("#B8C4DD"));       // a plaid cushion
-                BoxM(bm, P, new Vector3(-0.35f, 0.565f, -0.05f), new Vector3(0.43f, 0.01f, 0.35f), H("#8FA0C8"));
-                var bgo = Emit(bm, "Bench", front, FB);
-                if (bgo) { var bc = bgo.AddComponent<BoxCollider>(); bc.size = new Vector3(1.6f, 0.8f, 0.55f); bc.center = bgo.transform.InverseTransformPoint(W(bx, gy + 0.4f, bz - 0.1f)); }
-                foreach (var dx in new[] { -0.4f, 0.4f })
-                    Seat(front, front.InverseTransformPoint(W(bx + dx, gy, bz)), (FB.rotation).eulerAngles.y - front.eulerAngles.y, "Bench", 0.45f);
-            }
             {
                 float ax = -3.1f, az = 1.0f; var am2 = new MB(); float gy = G(ax, az);
                 var P = Matrix4x4.TRS(new Vector3(ax, gy, az), Quaternion.Euler(0, -12, 0), Vector3.one);
@@ -367,7 +349,7 @@ namespace SidneyHarbor.EditorTools
             outside.position = new Vector3(outside.position.x, SidneyCozyTownGround(outside.position.x, outside.position.z) + 0.05f, outside.position.z);
             Door(front, door + fwd * (PD + 0.7f) + Vector3.up * 1.0f, StRootName, "Go inside", arrive, true, 2.4f);
             Marker(front, b.TransformPoint(new Vector3(0, 3.2f, 0)) + fwd * 2.2f, SidStore.Kind.Shop);
-            StLog.Add("street front: sign, display windows 2 (mannequin; thread shelves), flower boxes, topiary pots, bench (2 seats), chalkboard, doormat, door and badge");
+            StLog.Add("street front: sign, display windows 2 (mannequin; thread shelves), flower boxes, topiary pots, chalkboard, doormat, door and badge");
         }
 
         /// <summary>An embroidery hoop: a wooden ring, a cream fabric disc and a little pink flower, facing <paramref name="n"/>.</summary>
