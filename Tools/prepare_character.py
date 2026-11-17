@@ -1,7 +1,7 @@
 """Prepare a complete character for the game: rig, colour masks, textures, tile picture.
 
-A character is ONE dressed mesh with its hair on (a static, unrigged Meshy export in an A pose) listed in
-Tools/characters.json.  Nothing is swapped on it in the game: players pick a character and may change its
+A character is ONE dressed mesh with its hair on (a static, unrigged Meshy export in an A pose or a T pose) listed
+in Tools/characters.json.  Nothing is swapped on it in the game: players pick a character and may change its
 hair, skin and eye colour.  This script makes the export playable:
 
   rig     the mesh is scaled to the character's height and measured (chin line, crotch, each arm traced as
@@ -9,6 +9,10 @@ hair, skin and eye colour.  This script makes the export playable:
           decimated to a game mesh with its original UVs, raised to a T pose for the bind and exported.
           Everything that belongs to the head - hair, beard, whatever hangs below the chin line - is rigid
           on the Head bone, so hair never stretches or sinks into the face.
+          A T-pose export (arms straight out: told by its width) has its arms traced along their length
+          instead, needs no cut at the armpits, and gets its tile picture after the rig with the arms lowered.
+          Long hair (it hangs below the shoulder joints) is rigid on the head down to the chin line and goes
+          over to the body below it, so it stays on the shoulders and the back when the head turns.
   mask    one texture marking skin (R), irises (G) and hair with beard and brows (B), so the game's shader
           (Sidney/Avatar) can recolour each without touching the clothes.
 
@@ -28,6 +32,8 @@ Per-character settings in characters.json (all optional but id, name, source):
   eyes        false: the irises cannot be recoloured
   hairFloor   fraction of the height below which nothing counts as hair (default: 0.15 under the chin line)
   triangles   size of the game mesh (default 30000)
+  pose        "T" or "A", when the width of the export does not tell (default: wider than 0.62 of its height = T)
+  longHair    true / false, when the measure is wrong (default: T pose and 3 % of the hair below the shoulder joints)
 """
 import os, sys, json, math, time
 from pathlib import Path
@@ -156,6 +162,28 @@ def far(v, a, b, ref):
     About 1 = the same paint, above 2.5 = another colour."""
     return np.sqrt(((a - ref[1]) / .13) ** 2 + ((b - ref[2]) / .16) ** 2 + (np.log((v + .03) / (ref[0] + .03)) / .55) ** 2)
 
+def colour_points(v, a, b):
+    """Colours as points whose distances are those of far(): two hue ratios and the lightness."""
+    return np.stack([a / .13, b / .16, np.log(v + .03) / .55], -1)
+
+class Palette:
+    """How much of a sample of colours lies near a colour: a 3-D histogram of colour_points, softened once.  Two of
+    them (the hair seen at the back of the head, the skin seen on the face) tell hair of several shades from skin
+    where one reference colour each cannot: pale blonde on fair skin, sandy hair, roots darker than the lengths."""
+    BIN = .25
+    def __init__(self, pts):
+        self.lo = pts.min(0); self.shape = tuple(int(q) for q in np.ceil((pts.max(0) - self.lo) / self.BIN) + 1)
+    def index(self, pts):
+        i = np.clip(((pts - self.lo) / self.BIN).astype(np.int64), 0, np.array(self.shape) - 1)
+        return i[..., 0], i[..., 1], i[..., 2]
+    def density(self, pts):
+        h = np.zeros(self.shape); np.add.at(h, self.index(pts), 1.0); h /= max(1, len(pts))
+        for ax in range(3):
+            p = np.pad(h, [(1, 1) if i == ax else (0, 0) for i in range(3)])
+            cut = lambda s: tuple(s if i == ax else slice(None) for i in range(3))
+            h = (p[cut(slice(0, -2))] + 2 * p[cut(slice(1, -1))] + p[cut(slice(2, None))]) / 4
+        return h
+
 def studio(scene, w, h, samples=24, transparent=False):
     scene.render.engine = 'CYCLES'; scene.cycles.device = 'CPU'; scene.cycles.samples = samples; scene.cycles.use_denoising = False
     scene.render.threads_mode = 'FIXED'; scene.render.threads = 3
@@ -177,6 +205,37 @@ def shoot(path, centre, direction, span, w, h, samples=24, transparent=False):
     scene.render.filepath = str(path); bpy.ops.render.render(write_still=True)
     bpy.data.objects.remove(cam, do_unlink=True)
 
+def shoot_bones(path, obj, arm, centre, direction, span, w, h):
+    """A check picture of the skeleton inside the body: the body as pale glass, every bone a stick with a ball at
+    its joint.  (Each joint must sit inside the part it moves.)"""
+    H = HEIGHT; bm = bmesh.new()
+    for b in arm.data.bones:
+        head = arm.matrix_world @ b.head_local; tail = arm.matrix_world @ b.tail_local; d = tail - head
+        bmesh.ops.create_icosphere(bm, subdivisions=2, radius=.011 * H, matrix=Matrix.Translation(head))
+        if d.length > 1e-5:
+            m = Matrix.Translation((head + tail) / 2) @ Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+            bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=.006 * H, radius2=.002 * H, depth=d.length, matrix=m)
+    me = bpy.data.meshes.new('bones'); bm.to_mesh(me); bm.free()
+    sticks = bpy.data.objects.new('bones', me); bpy.context.scene.collection.objects.link(sticks)
+    mat = bpy.data.materials.new('bones'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1, .12, 0, 1); out = nt.nodes.new('ShaderNodeOutputMaterial')
+    nt.links.new(em.outputs['Emission'], out.inputs['Surface']); me.materials.append(mat)
+    old = list(obj.data.materials); image = None
+    for m0 in old:
+        for nd in (m0.node_tree.nodes if m0 and m0.use_nodes else []):
+            if nd.type == 'TEX_IMAGE' and nd.image and image is None: image = nd.image
+    glass = bpy.data.materials.new('glass'); glass.use_nodes = True; nt = glass.node_tree; nt.nodes.clear()
+    em = nt.nodes.new('ShaderNodeEmission'); clear = nt.nodes.new('ShaderNodeBsdfTransparent'); mix = nt.nodes.new('ShaderNodeMixShader'); out = nt.nodes.new('ShaderNodeOutputMaterial')
+    if image: tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = image; nt.links.new(tex.outputs['Color'], em.inputs['Color'])
+    mix.inputs[0].default_value = .3
+    nt.links.new(clear.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs['Surface'])
+    obj.data.materials.clear(); obj.data.materials.append(glass)
+    bpy.context.scene.cycles.transparent_max_bounces = 16
+    shoot(path, centre, direction, span, w, h, 8)
+    obj.data.materials.clear()
+    for m0 in old: obj.data.materials.append(m0)
+    bpy.data.objects.remove(sticks, do_unlink=True); bpy.data.materials.remove(glass); bpy.data.materials.remove(mat)
+
 def flat_material(obj, image_path):
     """An unlit material showing a texture (for mask previews)."""
     mat = bpy.data.materials.new('preview'); mat.use_nodes = True; nt = mat.node_tree; nt.nodes.clear()
@@ -185,11 +244,14 @@ def flat_material(obj, image_path):
     nt.links.new(tex.outputs['Color'], em.inputs['Color']); nt.links.new(em.outputs['Emission'], out.inputs['Surface'])
     obj.data.materials.clear(); obj.data.materials.append(mat)
 
-def lit_material(obj, colour_path):
+def lit_material(obj, colour_path, normal_path=None):
     mat = bpy.data.materials.new(obj.name + '_Mat'); mat.use_nodes = True; nt = mat.node_tree
     bsdf = nt.nodes['Principled BSDF']; bsdf.inputs['Roughness'].default_value = .7
     tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(str(colour_path), check_existing=False)
     nt.links.new(tex.outputs['Color'], bsdf.inputs['Base Color'])
+    if normal_path is not None and Path(normal_path).exists():          # (the game mesh's fine relief, as the game shows it)
+        nrm = nt.nodes.new('ShaderNodeTexImage'); nrm.image = bpy.data.images.load(str(normal_path), check_existing=False); nrm.image.colorspace_settings.name = 'Non-Color'
+        bump = nt.nodes.new('ShaderNodeNormalMap'); nt.links.new(nrm.outputs['Color'], bump.inputs['Color']); nt.links.new(bump.outputs['Normal'], bsdf.inputs['Normal'])
     obj.data.materials.clear(); obj.data.materials.append(mat)
     return mat
 
@@ -257,16 +319,30 @@ def measure(co, tris, cfg):
     Nothing here assumes a body type: the chin line is the narrowest place between the head and the shoulders, the
     crotch the highest place the legs are apart."""
     H = HEIGHT; L = {}; cut = Slicer(co, tris)
-    zs = np.arange(.30, .86, .004) * H; w = np.full(len(zs), np.nan)
+    zs = np.arange(.30, .86, .004) * H; w = np.full(len(zs), np.nan); wf = np.full(len(zs), np.nan); full = np.zeros(len(zs))
     for i, z in enumerate(zs):
         pts = cut.at(z)
-        mid = [c for c in x_clusters(pts[:, 0], .012 * H) if c[0] < 0 < c[1]] if len(pts) else []
+        if not len(pts): continue
+        full[i] = pts[:, 0].max() - pts[:, 0].min()
+        mid = [c for c in x_clusters(pts[:, 0], .012 * H) if c[0] < 0 < c[1]]
         if mid: w[i] = mid[0][1] - mid[0][0]
-    best = None
-    for i in range(len(zs)):
-        if np.isnan(w[i]): continue
-        if np.nanmax(w[i:]) < 1.25 * w[i] or np.nanmax(w[:i + 1]) < 1.25 * w[i]: continue     # (wider above: the head; wider below: the shoulders)
-        if best is None or w[i] < best[0]: best = (w[i], zs[i])
+        front = pts[pts[:, 1] > 0]                 # (the front half alone: without the hair that hangs behind the neck)
+        mid = [c for c in x_clusters(front[:, 0], .012 * H) if c[0] < 0 < c[1]] if len(front) else []
+        if mid: wf[i] = mid[0][1] - mid[0][0]
+    # a T pose: the chin line is above the arms (below them the waist is a narrow place between two wide ones too)
+    first = int(np.argmax(full)) + int(round(.03 / .004)) if full.max() > .62 * H else 0
+    def narrowest(w):
+        best = None
+        for i in range(first, len(zs)):
+            if np.isnan(w[i]) or np.nanmax(w[i:]) < 1.25 * w[i]: continue             # (wider above: the head)
+            if not first and np.nanmax(w[:i + 1]) < 1.25 * w[i]: continue             # (wider below: the shoulders; in a T pose the arms are, just under the search)
+            if best is None or w[i] < best[0]: best = (w[i], zs[i])
+        return best
+    best = narrowest(w)
+    # long hair down the back and beside the neck leaves no narrow place in the whole outline: the front half has one
+    if best is None or best[0] > .22 * H:
+        seen = narrowest(wf)
+        if seen is not None and (best is None or seen[0] < best[0]): best = seen
     if best is None and 'neck' not in cfg: raise RuntimeError('no chin line found between the head and the shoulders: set "neck" for this character in characters.json')
     L['neck_seen'] = float(best[1]) if best else 0.0
     L['neck'] = float(cfg['neck'] * H) if 'neck' in cfg else float(best[1])
@@ -282,7 +358,9 @@ def measure(co, tris, cfg):
     L['torso'] = L['neck'] - L['crotch']
     L['armpit_usual'] = float(cfg['armpit'] * H) if 'armpit' in cfg else L['neck'] - .45 * L['torso']
     # legs: the middle of each leg's own outline (the piece nearest the centre line: a hand may hang beside it) just
-    # under the crotch, at the knee and at the ankle
+    # under the crotch, at the knee and at the ankle.  Under a skirt the legs are read where they first show apart
+    # (below the hem): higher up the outline is the skirt's, and its middle is not the leg's.
+    seen = L['crotch_seen'] if L['crotch_seen'] > 0 else L['crotch']
     for side, sign in (('Left', -1), ('Right', 1)):
         def centre(z):
             pts = cut.at(z); pts = pts[pts[:, 0] * sign > 0] if len(pts) else pts
@@ -290,7 +368,7 @@ def measure(co, tris, cfg):
             lo, hi = x_clusters(pts[:, 0] * sign, .012 * H)[0]
             leg = pts[(pts[:, 0] * sign >= lo) & (pts[:, 0] * sign <= hi)]
             return (sign * float(lo + hi) / 2, float((leg[:, 1].min() + leg[:, 1].max()) / 2))
-        L[side + '_hip'] = centre(L['crotch'] - .03 * H)
+        L[side + '_hip'] = centre(min(L['crotch'], seen) - .03 * H)
         L[side + '_ankle'] = centre(.055 * H); L[side + '_knee'] = centre(.5 * (L['crotch'] + .055 * H))
     # the head with its hair: a box
     head = co[co[:, 2] > L['neck'] + .02 * H]
@@ -378,7 +456,13 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
     crown = head & (z > zn + .5 * (H - zn)) & (y < hy)
     not_skin = crown & (d_skin > 2.6)
     has_hair = bool(cfg.get('hair', True)) and not_skin.sum() > .3 * max(1, crown.sum())
-    hair = np.zeros(n, bool); hair0 = None; d_hair = np.full(n, 99.0)
+    hair = np.zeros(n, bool); hair0 = None; d_hair = np.full(n, 99.0); palette = False; Dh = Ds = pal = None
+    if not has_hair and cfg.get('hair', True) and crown.sum() > 200:
+        # Hair near the skin's own colour (sandy hair on fair skin): the crown itself says what colour the hair is,
+        # and the hair is then told from the skin by the two palettes (below).
+        c0 = (float(np.median(v[crown])), float(np.median(a[crown])), float(np.median(b[crown])))
+        near = crown & (far(v, a, b, c0) < 2.0) & (d_skin > .8)
+        if near.sum() > .3 * crown.sum(): not_skin = near; has_hair = palette = True
     if has_hair:
         hair0 = (float(np.median(v[not_skin])), float(np.median(a[not_skin])), float(np.median(b[not_skin])))
         keep = not_skin & (far(v, a, b, hair0) < 2.0)
@@ -386,7 +470,8 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         S = np.array([skin0[1] / .13, skin0[2] / .16, math.log(skin0[0] + .03) / .55])
         axis = np.array([hair0[1] / .13, hair0[2] / .16, math.log(hair0[0] + .03) / .55]) - S; span2 = float(axis @ axis)
         notes['hair_from_skin'] = round(math.sqrt(span2), 2)
-        if span2 < 2.5 ** 2: has_hair = False; hair0 = None; notes['hair'] = 'the hair is the colour of the skin: it cannot be told apart to recolour'
+        if span2 < 1.2 ** 2: has_hair = False; hair0 = None; notes['hair'] = 'the hair is the colour of the skin: it cannot be told apart to recolour'
+        elif span2 < 2.5 ** 2: palette = True
     if has_hair:
         def between(vv, aa, bb):
             """Where a colour lies from the skin's (0) to the hair's (1), and how far off that line it is.  A beard
@@ -402,8 +487,65 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         # the chin line; and what hangs lower than that is followed along the surface only over paint that is clearly
         # the hair's own, never below the floor
         floor = float(cfg['hairFloor'] * H) if 'hairFloor' in cfg else zn - .15 * H
-        on_head = family & head
-        hair = grow(on_head, on_head | (family & (z > zn - .03 * H)) | ((d_hair < 1.5) & ~eye & (z > floor)), adj)
+        # The back of the head is hair whatever its colours.  Where a good part of it does not pass for the one hair
+        # colour (pale lengths under darker roots, highlights near the skin's colour), one colour cannot say what
+        # is hair: the palettes do.
+        back = head & (y < hy - .2 * hd) & (z > zn + .3 * (H - zn))
+        outside = float((~family[back]).mean()) if back.sum() > 200 else 0.0; notes['hair_outside_one_colour'] = round(outside, 3)
+        if outside > .08: palette = True
+        if 'hairPalette' in cfg: palette = bool(cfg['hairPalette'])
+        if palette and back.sum() > 200:
+            notes['hair_by_palette'] = True
+            Q = colour_points(v, a, b); pal = Palette(Q)
+            neck_front = (z < zn + .02 * H) & (z > zn - .04 * H) & (y > 0) & (np.abs(x) < .04 * H) & (d_skin < 3.0)       # (skin in shade)
+            Dh = pal.density(Q[back & ~white]); Ds = pal.density(Q[zone | neck_front])
+            ix = pal.index(Q); lh = Dh[ix]; ls = Ds[ix]
+            hair_col = (lh > ls) & (lh > .02 * Dh.max()) & ~eye
+            # what is joined to the hair at the back of the head, or is plainly not skin (the brows); a shadow on a
+            # cheek may have one of the hair's colours too, and is neither
+            on_head = grow((back | (head & (d_skin > 2.6))) & hair_col, hair_col & head, adj)
+            # a patch of the head that looks like skin but is cut off from the face by hair is a pale strand: hair too
+            cand = head & (d_skin < 2.6) & ~on_head & ~white & ~eye & (v > .2 * skin0[0])
+            on_head |= cand & ~grow(zone & cand, cand, adj)
+            # the lengths of long hair have shades the back of the head does not show (pale ends under darker roots):
+            # the palette of all the hair on the head has them, and with it the hair is followed down
+            Dh = pal.density(Q[on_head]); lh = Dh[ix]; hair_col = (lh > ls) & (lh > .02 * Dh.max()) & ~eye
+            hair = grow(on_head, on_head | (hair_col & (z > floor)), adj)
+            # Pale strands in the lengths down the back have the skin's own colours: one that lies between hair on both
+            # sides is hair.  (A closing along the surface: the hair spreads half a strand's width over light-coloured
+            # surface behind the body; where that front still faces more light surface - the back of a cardigan - it is
+            # taken back again, ring by ring.  Dark cloth between the tips of the curls is never light: left alone.)
+            e_med = float(np.median(np.linalg.norm(co[adj[::97, 0]] - co[adj[::97, 1]], axis=1)))
+            rings = int(np.clip(math.ceil(.014 * H / max(e_med, 1e-6)), 2, 40))
+            light = ((lh > .02 * Dh.max()) | (ls > .02 * Ds.max())) & ~eye
+            region = light & ~head & (z > floor) & (y < -.02 * H) & (arm_label == 0)
+            filled = hair.copy()
+            for _ in range(rings):
+                more = filled.copy(); more[adj[filled[adj[:, 0]], 1]] = True; more[adj[filled[adj[:, 1]], 0]] = True
+                filled = hair | (more & region)
+            for _ in range(rings):
+                left = region & ~filled; front = np.zeros(n, bool)
+                front[adj[left[adj[:, 0]], 1]] = True; front[adj[left[adj[:, 1]], 0]] = True
+                filled &= ~front | hair
+            notes['hair_strands_closed'] = int((filled & ~hair).sum()); hair = filled
+            if '--trace' in sys.argv:
+                Dz = pal.density(Q[zone]); lz = Dz[ix]
+                regions = {'back lengths': ~head & (y < -.05 * H) & (z > floor) & (z < zn) & (np.abs(x) < .1 * H), 'neck front': neck_front,
+                           'hands': (arm_label > 0) & (np.abs(x) > .3 * H), 'sleeves': (arm_label > 0) & (np.abs(x) > .15 * H) & (np.abs(x) < .25 * H), 'face zone': zone, 'head hair': on_head}
+                for nm, sel in regions.items():
+                    if sel.sum() == 0: print('TRACE', nm, 'empty'); continue
+                    print('TRACE %-13s n %7d  hair_col %.2f  lh>ls %.2f  lh>face-only %.2f  lh>2%% %.2f  ls>2%% %.2f  d_skin med %.2f  rgb %s' % (
+                        nm, sel.sum(), hair_col[sel].mean(), (lh > ls)[sel].mean(), (lh > lz)[sel].mean(), (lh > .02 * Dh.max())[sel].mean(), (ls > .02 * Ds.max())[sel].mean(),
+                        float(np.median(d_skin[sel])), np.round(np.median(vcol[sel], 0), 2)), flush=True)
+        else:
+            palette = False; on_head = family & head
+            hair = grow(on_head, on_head | (family & (z > zn - .03 * H)) | ((d_hair < 1.5) & ~eye & (z > floor)), adj)
+        # no beard ("beard": false): what is of the hair's colours on the lower face and not joined to the hair beside
+        # it - the line of the mouth, the lips, a nostril - is not hair either, so the hair's colour leaves it alone
+        if not cfg.get('beard', True) and 'eye' in L:
+            ex, ey, ez = L['eye']
+            low_face = (y > hy + .25 * hd) & (z < ez - 1.0 * L['eye_rz']) & (np.abs(x) < abs(ex) + 3 * L['eye_rx'])
+            hair = grow(hair & ~low_face, hair, adj)
         notes['hair_below_chin'] = int((hair & ~head).sum())
         if '--trace' in sys.argv:
             print('TRACE skin0', np.round(skin0, 3), 'hair0', np.round(hair0, 3), 'apart', notes['hair_from_skin'], 'hair verts', int(hair.sum()))
@@ -411,7 +553,13 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
     # ---- skin: the head by colour; the body by growing over skin-coloured surface from the hands, bare legs and the
     # neck, never across an edge along which the texture stops looking like skin (cuffs, hems, watch straps)
     head_skin = head & (d_skin < 2.6) & ~hair & ~white & ~eye & (v > .2 * skin0[0])
+    if palette:
+        # a patch of the head that looks like skin but is cut off from the face by hair is a highlight in the hair
+        face_skin = grow(zone & head_skin, head_skin, adj); hair |= head_skin & ~face_skin; head_skin = face_skin
+        notes['hair_vertices'] = int(hair.sum())
     tight = (d_skin < 1.7) & (s > .55 * s0) & (v > .4 * skin0[0]) & ~hair
+    # (skin is told by its palette too: cloth of nearly the skin's colour - a cream cardigan on fair skin - is not in it)
+    if palette: tight &= (ls > lh) & (ls > .02 * Ds.max())
     t = np.array([.25, .5, .75]); blocked = []
     for i, j in ((0, 1), (1, 2), (2, 0)):
         ua = uv[i::3]; ub = uv[j::3]; okk = np.ones(len(tris), bool)
@@ -426,7 +574,7 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
     legs_zone = (z < L['crotch'] + .03 * H) & tight
     leg_lab = components(legs_zone, adj[edge_ok])
     ids, counts = np.unique(leg_lab[leg_lab >= 0], return_counts=True)
-    legs = np.isin(leg_lab, ids[counts >= 60])
+    legs = np.isin(leg_lab, ids[counts >= max(60, int(.0015 * n))])        # (bare skin, not a buckle or a stripe of its colour)
     body_skin = grow(seed | hands | legs, (tight & ~head) | seed, adj, edge_ok)
     skin = head_skin | (head & eye) | (body_skin & ~head)       # (round the eyes the texture decides, texel by texel)
     notes['skin_vertices'] = int(skin.sum()); notes['hand_skin'] = int(hands.sum()); notes['leg_skin'] = int(legs.sum())
@@ -462,8 +610,16 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
     hair_t = np.zeros_like(iris_t); beard_t = np.zeros_like(iris_t); main = np.zeros(iris_t.shape, bool)
     if has_hair:
         tf, toff = between(tv, ta, tb)
-        hair_t = smooth((baked[:, :, 2] - .25) / .4) * smooth((tf - .22) / .2) * smooth((2.6 - toff) / .8) * (1 - in_eye)
-        main = (hair_t > .9) & (tf > .8) & (tf < 1.2)          # (the hair itself, not a paler beard or darker brows)
+        if palette:
+            # where the hair is the vertices have said: in it every texel is hair but what is plainly of the skin's palette
+            tix = pal.index(colour_points(tv, ta, tb)); tlh = Dh[tix]; tls = Ds[tix]
+            skin_here = smooth((tls / (tlh + tls + 1e-12) - .5) / .25) * smooth(tls / (.02 * Ds.max()))
+            # (and only where the skin's region reaches: a pale glint deep in the hair is hair)
+            hair_t = (smooth((baked[:, :, 2] - .25) / .4) * (1 - skin_here * smooth((baked[:, :, 0] - .25) / .4)) * (1 - in_eye)).astype(np.float32)
+            main = hair_t > .9
+        else:
+            hair_t = smooth((baked[:, :, 2] - .25) / .4) * smooth((tf - .22) / .2) * smooth((2.6 - toff) / .8) * (1 - in_eye)
+            main = (hair_t > .9) & (tf > .8) & (tf < 1.2)          # (the hair itself, not a paler beard or darker brows)
     everything_hairy = hair_t.copy()
     skin_t = smooth((baked[:, :, 0] - .25) / .4) * skin_like * (1 - iris_t) * (1 - everything_hairy) * (1 - sclera)
     if beard.sum() > 40:
@@ -500,8 +656,24 @@ def masks(obj, L, colour_px, mask_size, notes, arm_label, cfg):
         out[:, :, 0] = skin_t; out[:, :, 1] = iris_t
     hair_ref = ref(main) if has_hair and main.sum() > 60 else None
     beard_ref = ref(beard_t > .9) if (beard_t > .9).sum() > 60 else None
+    if not cfg.get('skin', True): out[:, :, 0] = 0          # ("skin": false - the skin keeps its own colour)
     notes['iris_texels'] = int(iris_px.sum()); notes['hair_texels'] = int((hair_t > .5).sum()); notes['skin_texels'] = int((skin_t > .5).sum())
-    return out, skin_ref, eye_ref, hair_ref, beard_ref, small, hair
+    # The hair FOR THE RIG, with its shade: below the chin the undersides of the locks and the clefts between them are
+    # painted darker than hair is taken to be above (they are not recoloured: a dark cleft stays dark), but they are
+    # hair, and where a lock rests on a sleeve they must not be weighted as arm.  So: what is of the hair's own hue,
+    # however dark, and lies within a lock's thickness of hair, along the surface.  (Never further: dark clothes
+    # under dark hair stay clothes.)
+    wide = hair.copy()
+    if has_hair:
+        if palette: shade = (lh > ls) & (lh > .004 * Dh.max())
+        else: shade = (np.sqrt(((a - hair0[1]) / .13) ** 2 + ((b - hair0[2]) / .16) ** 2 + (np.log((v + .03) / (hair0[0] + .03)) / 1.1) ** 2) < 3.0) | (v < .08)
+        shade &= (d_skin > 2.6) & ~eye & ~skin & (z > max(floor, L['crotch'] + .05 * H)) & (z < zn + .03 * H)
+        e_med = float(np.median(np.linalg.norm(co[adj[::97, 0]] - co[adj[::97, 1]], axis=1)))
+        for _ in range(int(np.clip(math.ceil(.035 * H / max(e_med, 1e-6)), 2, 60))):
+            more = wide.copy(); more[adj[wide[adj[:, 0]], 1]] = True; more[adj[wide[adj[:, 1]], 0]] = True
+            wide = hair | (more & shade)
+        notes['hair_shade_vertices'] = int((wide & ~hair).sum())
+    return out, skin_ref, eye_ref, hair_ref, beard_ref, small, hair, wide
 
 
 def tinted(small, mask, refs, skin=None, eye=None, hair=None, beard=None):
@@ -698,6 +870,105 @@ def separate_arms(obj, L, chains, label, notes):
     return all('failed' not in d for d in done.values())
 
 
+def hair_islands(co, edges, hair, L, arms, floor):
+    """Long hair: the bits of surface INSIDE the hair that were not read as hair - the dark clefts between two locks,
+    a shadow under a curl.  They are hair all the same: left as body they would be weighted as whatever the lock lies
+    on, and where that is an arm they would leave with it, as dark splinters.  They are what the rest of the body
+    cannot be reached from without crossing hair: the body below the hair, the head and the arms beyond the armpits
+    are followed over everything that is not hair, and what is left over, and touches hair, is an island."""
+    H = HEIGHT; x, z = co[:, 0], co[:, 2]; zn = L['neck']
+    out = arms['Left']['pit'][0] + 2 * arms['Left']['radius'] if arms['Left'].get('tpose') else .3 * H
+    known = ~hair & ((z < floor - .01 * H) | (z > zn + .03 * H) | (np.abs(x) > out))
+    left = ~hair & ~grow(known, ~hair, edges)
+    a, b = edges[:, 0], edges[:, 1]; beside = np.zeros(len(co), bool); beside[a[hair[b]]] = True; beside[b[hair[a]]] = True
+    return grow(left & beside, left, edges)
+
+def free_arms_from_hair(obj, label, hair, notes, colour_px=None):
+    """T pose, long hair: where a lock rests on an arm the export joins the two surfaces.  The hair never moves with an
+    arm, so the triangles across that join would be drawn out, by an arm lowered from the T pose, into strips hanging
+    from the hair down to the elbow.  Cut the two apart along the join and close both cut faces (as separate_arms
+    does for an arm joined to the body).  The marks a vertex carries (hair, which arm) are kept as attributes, since
+    the cut renumbers the vertices: 'head_part' and 'arm_label'.  Returns the number of edges cut."""
+    t0 = time.time()
+    me = obj.data; tris = triangles(me); arm_v = label > 0
+    f_hair = hair[tris].any(1); f_arm = arm_v[tris].any(1) & ~f_hair
+    bridge = np.where(f_hair & arm_v[tris].any(1))[0]             # hair's faces that reach onto an arm
+    set_flag(me, 'arm_label', label.astype(np.float32))
+    if len(bridge) == 0: return 0
+    bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table()
+    lay_h = bm.verts.layers.float['head_part']; lay_a = bm.verts.layers.float['arm_label']; uv = bm.loops.layers.uv.active
+    flawed = {e for e in bm.edges if len(e.link_faces) != 2}          # the odd flaw the export already has
+    bridges = [bm.faces[i] for i in bridge.tolist()]
+    cut = set(); arm_side = set(); hair_side = set()
+    for f in bridges:
+        for e in f.edges:
+            if len(e.link_faces) != 2: continue
+            g = e.link_faces[1] if e.link_faces[0] is f else e.link_faces[0]
+            if f_arm[g.index]: cut.add(e); arm_side.add(g); hair_side.add(f)
+    if len(cut) < 3: bm.free(); return 0
+    bmesh.ops.split_edges(bm, edges=list(cut))
+    # the hair's side of the cut has its own copies of the arm's vertices now, and a spot of sleeve that shows in the
+    # middle of a lock is no arm either: what has nothing but hair round it is hair
+    for f in bridges:
+        for v in f.verts:
+            if v[lay_h] < .5 and all(f_hair[g.index] for g in v.link_faces): v[lay_a] = 0; v[lay_h] = 1
+    # Close the cut, EACH SIDE BY ITSELF (one face over the whole gap would join the two again): every lip gets a point
+    # of its own in its middle and a fan of triangles from its edges to that point.  A lip that runs from one end of
+    # the join to the other is closed between its two ends as well: where the join ends, the two lids then hinge on
+    # that line like a shell, so the surface stays whole however far the arm is lowered.
+    print('FREE split done', len(cut), 'edges', '%.0fs' % (time.time() - t0), flush=True)
+    rim = {e for f in (hair_side | arm_side) for e in f.edges if len(e.link_faces) == 1 and e not in flawed}
+    def runs_of(edges):
+        edges = set(edges); out = []
+        while edges:
+            first = edges.pop(); run = [first]; todo = [first]
+            while todo:
+                e = todo.pop()
+                for v in e.verts:
+                    for g in v.link_edges:
+                        if g in edges: edges.discard(g); run.append(g); todo.append(g)
+            out.append(run)
+        return out
+    caps = 0; lips = 0
+    for side, hairy in ((arm_side, False), (hair_side, True)):
+        for run in runs_of([e for e in rim if e.link_faces[0] in side]):
+            if len(run) < 3: continue
+            # each edge as the new face must run along it: against the way the face beside it does
+            pairs = []; ref = None; seen_uv = []
+            for e in run:
+                beside = e.link_faces[0]
+                for lp in beside.loops:
+                    if lp.edge is e:
+                        pairs.append((lp.link_loop_next.vert, lp.vert))
+                        if ref is None or (hairy and lp.vert[lay_h] >= .5): ref = lp[uv].uv.copy()
+                    if not hairy or lp.vert[lay_h] >= .5: seen_uv.append(tuple(lp[uv].uv))
+            # the lid's one colour: the cloth's own, not the shade the hair cast on it where it lay (the lighter of
+            # what is painted along the lip); for the hair's lid a middling shade of the hair there
+            if colour_px is not None and seen_uv:
+                seen_uv = np.array(seen_uv); luma = sample(colour_px, seen_uv) @ LUMA
+                ref = Vector(seen_uv[np.argsort(luma)[int((.5 if hairy else .8) * (len(luma) - 1))]])
+            seen = {}
+            for u, w in pairs: seen[u] = seen.get(u, 0) + 1; seen[w] = seen.get(w, 0) + 1
+            middle = Vector((0, 0, 0))
+            for v in seen: middle += v.co
+            labels = [v[lay_a] for v in seen if v[lay_a] > 0]
+            hub = bm.verts.new(middle / len(seen))
+            hub[lay_h] = 1.0 if hairy else 0.0; hub[lay_a] = 0.0 if hairy or not labels else max(set(labels), key=labels.count)
+            starts = {u for u, w in pairs}; stops = {w for u, w in pairs}
+            first = [v for v in starts if v not in stops]; last = [v for v in stops if v not in starts]
+            if len(first) == 1 and len(last) == 1: pairs.append((last[0], first[0]))        # (the straight line between the two ends)
+            for u, w in pairs:
+                try: face = bm.faces.new((u, w, hub))
+                except ValueError: continue
+                for lp in face.loops: lp[uv].uv = ref
+                face.smooth = True; caps += 1
+            lips += 1
+    print('FREE caps done', lips, 'lips', caps, 'triangles', '%.0fs' % (time.time() - t0), flush=True)
+    bm.to_mesh(me); bm.free(); me.update()
+    notes['arms_freed_from_hair'] = {'cut_edges': len(cut), 'lips_closed': lips, 'cap_triangles': caps}
+    return len(cut)
+
+
 # ------------------------------------------------------------------ rig
 def arm_chains(co, edges, L, notes, ceiling=None):
     """Each arm, found slice by slice: below the armpit a horizontal band of the surface cuts the arm as a ring of
@@ -808,6 +1079,96 @@ def arm_chains(co, edges, L, notes, ceiling=None):
                          'shoulder': [round(float(v) / H, 4) for v in A['shoulder']]} for s, A in arms.items()}
     return arms, label
 
+JOINT_OUT = .4           # T pose: the shoulder joint, in arm radii outward of the armpit (on the arm's own line)
+
+def arm_chains_t(co, edges, L, notes, hair=None):
+    """The arms of a character standing in a T pose (arms straight out to the sides), found slice by slice along
+    their length: outward of the armpit a band of the surface across the arm is a ring of its own; where the band
+    first reaches down the side of the body the arm has met it - the armpit.  Hair that hangs over the shoulders is
+    left out when it is known (it moves with the head, and it would join the arm to the body early).
+    Returns what arm_chains returns: per side the joints and the arm's radius, and the per-vertex label."""
+    H = HEIGHT; n = len(co); label = np.zeros(n, np.int8); step = .005 * H; half = .012 * H; zn = L['neck']
+    solid = np.ones(n, bool) if hair is None else ~hair
+    zone = solid & (co[:, 2] > L['crotch'] + .35 * L['torso']) & (co[:, 2] < zn - .005 * H)
+    arms = {}
+    for side, sign, code in (('Left', -1, 1), ('Right', 1, 2)):
+        pick = np.where(zone & (co[:, 0] * sign > .03 * H))[0]
+        if len(pick) < 200: raise RuntimeError(side + ' arm was not found')
+        remap = np.full(n, -1, np.int64); remap[pick] = np.arange(len(pick))
+        e = remap[edges[(remap[edges[:, 0]] >= 0) & (remap[edges[:, 1]] >= 0)]]
+        p = co[pick]; u = p[:, 0] * sign; tip = float(u.max()); rows = []; stop = None; missed = 0
+        for uc in np.arange(tip - half, .04 * H, -step):
+            band = (u > uc - half) & (u < uc + half)
+            lab = components(band, e); ids, counts = np.unique(lab[lab >= 0], return_counts=True)
+            comps = []
+            for l, c in zip(ids, counts):
+                if c < 14: continue
+                v = np.where(lab == l)[0]; q = p[v]
+                comps.append(dict(v=v, zlo=float(q[:, 2].min()), zhi=float(q[:, 2].max()), ylo=float(q[:, 1].min()), yhi=float(q[:, 1].max())))
+            if rows:
+                cz = float(np.median([r_[2] for r_ in rows[-6:]])); cy = float(np.median([r_[1] for r_ in rows[-6:]]))
+                rr = max(.02 * H, float(np.percentile([r_[3] for r_ in rows], 75)))
+                big = max(rr, max(r_[3] for r_ in rows[-6:]))
+                lo_ok = cz - big - .9 * rr; hi_ok = cz + big + 1.2 * rr
+                # (what lies about the arm's own line: not a wisp of hair hanging behind it at the same height)
+                touching = [k for k in comps if k['zhi'] > cz - rr and k['zlo'] < cz + rr and k['yhi'] > cy - rr and k['ylo'] < cy + rr]
+                if any(k['zlo'] < lo_ok or k['zhi'] > hi_ok for k in touching):
+                    if len(rows) < 8: raise RuntimeError(side + ' arm is joined to something %.2f of the height out from the centre line: in a T pose the arms must be clear of the body, the clothes and the hair' % (uc / H))
+                    stop = uc; break
+                comps = touching
+            if not comps:
+                missed += 1
+                if missed > 4 and rows: stop = uc; break
+                continue
+            missed = 0
+            v = np.concatenate([k['v'] for k in comps]); q = p[v]; cen = q.mean(0)
+            rows.append((uc, float(cen[1]), float(cen[2]), float(np.linalg.norm((q - cen)[:, 1:], axis=1).mean()), pick[v[np.abs(u[v] - uc) <= step * .5 + 1e-9]]))
+        if len(rows) < 12: raise RuntimeError(side + ' arm was not found apart from the body: a T pose needs both arms straight out to the sides')
+        for r_ in rows: label[r_[4]] = code
+        label[pick[u > tip - half - step]] = code                       # (the fingertips)
+        U = np.array([r_[0] for r_ in rows])[::-1]; CY = np.array([r_[1] for r_ in rows])[::-1]; CZ = np.array([r_[2] for r_ in rows])[::-1]; R = np.array([r_[3] for r_ in rows])[::-1]
+        pit_u = float(U[0] - half - .5 * step)
+        arms[side] = dict(tpose=True, code=code, U=U, CY=CY, CZ=CZ, tip=tip, pit_u=pit_u, radius=float(np.median(R[:max(3, 2 * len(R) // 3)])))
+    # the two arms mirror each other: one armpit, one radius and one line serve both.  (Hair that covers one armpit
+    # lets that side's slices run on too far in: the armpit further out is the one that was seen.)
+    pit_u = max(arms[sd]['pit_u'] for sd in arms); r = float(np.mean([arms[sd]['radius'] for sd in arms])); tip = float(np.mean([arms[sd]['tip'] for sd in arms]))
+    span = tip - pit_u; fits = {}
+    for sd in arms:
+        A = arms[sd]; mid = (A['U'] > pit_u + .25 * span) & (A['U'] < pit_u + .75 * span)
+        if mid.sum() < 4: mid = np.ones(len(A['U']), bool)
+        fits[sd] = (np.polyfit(A['U'][mid], A['CY'][mid], 1), np.polyfit(A['U'][mid], A['CZ'][mid], 1))
+    fy = np.mean([fits[sd][0] for sd in fits], 0); fz = np.mean([fits[sd][1] for sd in fits], 0)
+    ju = pit_u + JOINT_OUT * r; zj = float(np.polyval(fz, ju)); pit_z = float(np.polyval(fz, pit_u)) - r
+    tops = []
+    for sign in (-1, 1):
+        sl = co[zone & (np.abs(co[:, 0] * sign - ju) < .008 * H)]
+        if len(sl) >= 4: tops.append(float(sl[:, 2].max()))
+    shoulder_top = float(np.mean(tops)) if tops else zj + r
+    zj = float(np.clip(zj, pit_z + .5 * r, max(pit_z + .5 * r, shoulder_top - .6 * r)))
+    # Out beyond the armpit nothing but the arm is at this height.  A thumb or a finger that the slices showed as a piece
+    # of its own, off the arm's line, belongs to the hand all the same (left unmarked it would stay behind with the
+    # chest when the arm moves, and draw the hand out into a spike).  Up to the wrist only what lies round the arm's
+    # own line is taken: a lock of hair that was not recognised may hang beside the upper arm.
+    wrist_u = ju + .72 * (tip - ju)
+    for side, sign, code in (('Left', -1, 1), ('Right', 1, 2)):
+        uu = co[:, 0] * sign
+        near = np.hypot(co[:, 1] - np.polyval(fy, uu), co[:, 2] - np.polyval(fz, uu)) < 2.2 * r
+        whole = zone & (label == 0) & (uu > pit_u + 1.5 * r) & (near | (uu > wrist_u))
+        label[whole] = code; notes[side + '_hand_completed'] = int(whole.sum())
+    for side, sign in (('Left', -1), ('Right', 1)):
+        A = arms[side]
+        def at(uu, A=A, sign=sign):
+            if uu < A['U'][0]: return np.array([sign * uu, float(np.polyval(fy, uu)), float(np.polyval(fz, uu)) + (zj - float(np.polyval(fz, ju))) * max(0.0, 1 - (uu - ju) / max(1e-6, A['U'][0] - ju))])
+            return np.array([sign * uu, float(np.interp(uu, A['U'], A['CY'])), float(np.interp(uu, A['U'], A['CZ']))])
+        A.update(radius=r, pit=(pit_u, pit_z), shoulder_top=shoulder_top, seen_top=pit_z, top=pit_z, bottom=pit_z,
+                 shoulder=np.array([sign * ju, float(np.polyval(fy, ju)), zj]), elbow=at(ju + .42 * (tip - ju)), wrist=at(ju + .72 * (tip - ju)), end=at(A['tip']))
+    for key in ('shoulder', 'elbow', 'wrist', 'end'):
+        l = arms['Left'][key] * [-1, 1, 1]; rgt = arms['Right'][key]; m = (l + rgt) / 2
+        arms['Left'][key] = m * [-1, 1, 1]; arms['Right'][key] = m.copy()
+    notes['arms'] = {s: {'pose': 'T', 'tip': round(A['tip'] / H, 4), 'armpit_out': round(A['pit_u'] / H, 4), 'armpit': [round(pit_u / H, 4), round(pit_z / H, 4)], 'radius': round(r / H, 4),
+                         'shoulder_top': round(shoulder_top / H, 4), 'shoulder': [round(float(v) / H, 4) for v in A['shoulder']]} for s, A in arms.items()}
+    return arms, label
+
 BONES = ['Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head']
 for _s in ('Left', 'Right'): BONES += [_s + b for b in ('Shoulder', 'UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot', 'Toes')]
 
@@ -859,9 +1220,12 @@ def skeleton(co, L, arms):
                  (side + 'Toes', side + 'Foot', (ax, ay + .085 * H, .018 * H), (ax, ay + .13 * H, .018 * H))]
     return defs, sp, knee_z
 
-def skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part):
+def skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part, long_hair=False):
     """Weights on the full-resolution mesh (the decimation that follows carries them along).  head_part: the vertices
-    that belong to the head wherever they are (hair, beard): they move with the Head bone only."""
+    that belong to the head wherever they are (hair, beard): they move with the Head bone only.
+    long_hair: hair that hangs down over the shoulders and the back.  Above the chin line it is rigid on the head as
+    all hair is; below it the hair goes over to the body it lies on (by its height, like the body under it), so a
+    turning head does not swing it through the shoulders like a board.  The arms never move it."""
     H = HEIGHT; n = len(co); idx = {nm: i for i, nm in enumerate(BONES)}; W = np.zeros((n, len(BONES)))
     x, y, z = co[:, 0], co[:, 1], co[:, 2]; zc = L['crotch']; zn = L['neck']
     def band(lo, hi): return smooth((z - lo) / max(1e-5, hi - lo))
@@ -885,17 +1249,31 @@ def skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part):
         # below the armpit the arm is the rings that hang free; above it, the cap of the shoulder: what lies outward of
         # the joint (the armhole), fading in across it
         ring = (label == A['code']) & ~head_part
-        # the armhole: a plane from the armpit (the inner side of the highest ring that hangs free) up through the joint -
-        # it leans in towards the neck, as a sleeve's seam does
-        pit = np.array([abs(float(A['cx'][-1])) - float(A['rad'][-1]), A['seen_top']]); up = np.array([sign * J[0], J[2]]) - pit
-        if up[1] < .5 * r or abs(up[0]) > up[1]: up = np.array([0.0, 1.0])
-        up /= np.linalg.norm(up)
-        out = (x * sign - sign * J[0]) * up[1] - (z - J[2]) * up[0]
-        cap_zone = (z >= A['seen_top'] - .004 * H) & (x * sign > 0) & (z < zn - .01 * H) & (out > -.6 * r) & ~head_part & ~ring
-        member = ring | cap_zone
-        on = np.where(ring, 1.0, cap_zone * smooth((out + .6 * r) / (1.2 * r)))
-        zw = A['wrist'][2]; ze = A['elbow'][2]
-        hand = 1 - band(zw - .012 * H, zw + .012 * H); fore = (1 - hand) * (1 - band(ze - .016 * H, ze + .016 * H)); upper = 1 - hand - fore
+        if A.get('tpose'):
+            # T pose: the arm lies along x.  The armhole is a plane from the armpit up through the joint; the arm's
+            # weight fades in across it, on the rings and on the cap of the shoulder alike (one even slope).
+            pit = np.array(A['pit']); up = np.array([sign * J[0], J[2]]) - pit
+            if up[1] < .5 * r or abs(up[0]) > up[1]: up = np.array([0.0, 1.0])
+            up /= np.linalg.norm(up)
+            out = (x * sign - sign * J[0]) * up[1] - (z - J[2]) * up[0]
+            # (the cap of the shoulder only: further out than the armpit the arm is what was traced as arm, nothing else)
+            cap_zone = (z >= pit[1] - .004 * H) & (x * sign > 0) & (x * sign < pit[0] + 2 * r) & (z < zn - .01 * H) & (out > -.6 * r) & ~head_part & ~ring
+            member = ring | cap_zone
+            on = member * smooth((out + .6 * r) / (1.2 * r))
+            uu = x * sign; uw = sign * A['wrist'][0]; ue = sign * A['elbow'][0]
+            hand = smooth((uu - (uw - .012 * H)) / (.024 * H)); fore = (1 - hand) * smooth((uu - (ue - .016 * H)) / (.032 * H)); upper = 1 - hand - fore
+        else:
+            # the armhole: a plane from the armpit (the inner side of the highest ring that hangs free) up through the joint -
+            # it leans in towards the neck, as a sleeve's seam does
+            pit = np.array([abs(float(A['cx'][-1])) - float(A['rad'][-1]), A['seen_top']]); up = np.array([sign * J[0], J[2]]) - pit
+            if up[1] < .5 * r or abs(up[0]) > up[1]: up = np.array([0.0, 1.0])
+            up /= np.linalg.norm(up)
+            out = (x * sign - sign * J[0]) * up[1] - (z - J[2]) * up[0]
+            cap_zone = (z >= A['seen_top'] - .004 * H) & (x * sign > 0) & (z < zn - .01 * H) & (out > -.6 * r) & ~head_part & ~ring
+            member = ring | cap_zone
+            on = np.where(ring, 1.0, cap_zone * smooth((out + .6 * r) / (1.2 * r)))
+            zw = A['wrist'][2]; ze = A['elbow'][2]
+            hand = 1 - band(zw - .012 * H, zw + .012 * H); fore = (1 - hand) * (1 - band(ze - .016 * H, ze + .016 * H)); upper = 1 - hand - fore
         W *= (1 - on)[:, None]
         W[:, idx[side + 'Hand']] += on * hand; W[:, idx[side + 'LowerArm']] += on * fore; W[:, idx[side + 'UpperArm']] += on * upper
         # the top of the shoulder leans on the clavicle so a lowered arm rounds off instead of folding
@@ -904,6 +1282,13 @@ def skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part):
     # relax across the surface so no triangle jumps between bones (the head, with all its hair, stays rigid)
     a, b = edges[:, 0], edges[:, 1]; deg = np.bincount(np.r_[a, b], minlength=n).astype(float)[:, None]
     rigid = (z > zn + .03 * H) | head_part
+    if long_hair:
+        # (the arms and the legs left the hair alone: what it has here is the body's own weights for its height)
+        shoulder_z = float(np.mean([arms[sd]['shoulder'][2] for sd in ('Left', 'Right')])); r = float(np.mean([arms[sd]['radius'] for sd in ('Left', 'Right')]))
+        hw = smooth((z - (shoulder_z - .5 * r)) / max(1e-5, zn + .02 * H - (shoulder_z - .5 * r)))
+        hang = head_part & (hw < 1)
+        W[hang] *= (1 - hw[hang])[:, None]; W[hang, idx['Head']] += hw[hang]
+        rigid &= ~hang
     W[rigid] = 0; W[rigid, idx['Head']] = 1
     for _ in range(6):
         acc = np.zeros_like(W); np.add.at(acc, a, W[b]); np.add.at(acc, b, W[a])
@@ -942,20 +1327,40 @@ def soften_joints(obj, L, arms, notes):
     H = HEIGHT; me = obj.data; names, W = read_weights(obj); co = coords(me); tris = triangles(me); edges = edges_of(tris)
     n = len(co); a, b = edges[:, 0], edges[:, 1]; deg = np.bincount(np.r_[a, b], minlength=n).astype(float)[:, None]
     head = names.index('Head'); rigid = (W[:, head] > .98) | (co[:, 2] > L['neck'] + .03 * H)
+    # long hair that lies on the shoulders keeps the weights it was given (it must not follow an arm beside it)
+    kept = (get_flag(me, 'head_part') > .5) if notes.get('long_hair') else np.zeros(n, bool)
     reach = np.zeros(n)
     for side in ('Left', 'Right'):
         A = arms[side]; r = A['radius']; J = A['shoulder']
-        pit = np.array([J[0] - np.sign(J[0]) * .6 * r, 0.0, A['seen_top']])
+        if A.get('tpose'): pit = np.array([np.sign(J[0]) * A['pit'][0], 0.0, A['pit'][1]])
+        else: pit = np.array([J[0] - np.sign(J[0]) * .6 * r, 0.0, A['seen_top']])
         d = np.sqrt(((co - pit)[:, [0, 2]] ** 2).sum(1))                 # (front to back the armpit is a line)
         reach = np.maximum(reach, smooth((4.5 * r - d) / (2.5 * r)))
     seat = smooth((.06 * H - np.abs(co[:, 2] - (L['crotch'] + .01 * H))) / (.04 * H))
-    reach = np.maximum(reach, .6 * seat); reach[rigid] = 0
+    reach = np.maximum(reach, .6 * seat); reach[rigid | kept] = 0
     for _ in range(10):
         acc = np.zeros_like(W); np.add.at(acc, a, W[b]); np.add.at(acc, b, W[a])
         W = W + (acc / np.maximum(deg, 1) - W) * (.6 * reach)[:, None]
     W[rigid] = 0; W[rigid, head] = 1
     write_weights(obj, names, W)
     notes['softened_vertices'] = int((reach > .05).sum())
+
+def hang_long_hair(obj, L, arms, notes):
+    """On the game mesh: long hair takes its weights again, by the rule alone - the head's down to the chin line, below
+    it the spine's by its height, never an arm's or a leg's.  (Making the game mesh blends neighbours into one vertex:
+    a lock that lay against a sleeve came out partly on the arm, and an arm lowered from the T pose then drew it out
+    into a spike down to the elbow.)"""
+    H = HEIGHT; me = obj.data; names, W = read_weights(obj); z = coords(me)[:, 2]; zn = L['neck']; sp = L['spine']
+    hairy = get_flag(me, 'head_part') > .5
+    def band(lo, hi): return smooth((z - lo) / max(1e-5, hi - lo))
+    t1 = band(sp[1] - .03 * H, sp[1] + .03 * H); t2 = band(sp[2] - .03 * H, sp[2] + .03 * H); t3 = band(sp[3] - .03 * H, sp[3] + .03 * H)
+    shoulder_z = float(np.mean([arms[sd]['shoulder'][2] for sd in ('Left', 'Right')])); r = float(np.mean([arms[sd]['radius'] for sd in ('Left', 'Right')]))
+    lo = shoulder_z - .5 * r; hw = smooth((z - lo) / max(1e-5, zn + .02 * H - lo))
+    col = {nm: names.index(nm) for nm in ('Hips', 'Spine', 'Chest', 'UpperChest', 'Head')}; new = np.zeros_like(W)
+    new[:, col['Hips']] = (1 - t1) * (1 - hw); new[:, col['Spine']] = t1 * (1 - t2) * (1 - hw); new[:, col['Chest']] = t2 * (1 - t3) * (1 - hw)
+    new[:, col['UpperChest']] = t3 * (1 - hw); new[:, col['Head']] = hw
+    notes['long_hair_reweighted'] = int((hairy & (np.abs(W - new).sum(1) > .05)).sum())
+    W[hairy] = new[hairy]; write_weights(obj, names, W)
 
 def heat_weights(obj, arm, L, notes):
     """Blender's bone-heat weights on the game mesh, kept only where they are sound: every vertex weighted, and the
@@ -976,6 +1381,7 @@ def heat_weights(obj, arm, L, notes):
     for j, nm in enumerate(names1):
         if nm in BONES: W[:, BONES.index(nm)] = W1[:, j]
     miss = ~got
+    if notes.get('long_hair'): W[rigid] = 0; miss = miss | rigid; rigid = co[:, 2] > L['neck'] + .03 * H     # (long hair keeps its measured weights)
     for j, nm in enumerate(names0):
         if nm in BONES: W[miss, BONES.index(nm)] = W0[miss, j]
     W[rigid] = 0; W[rigid, BONES.index('Head')] = 1
@@ -994,6 +1400,7 @@ def build_armature(obj, defs, L=None, arms=None, notes=None, heat=False):
     bpy.ops.object.mode_set(mode='OBJECT')
     if L is not None:
         if not (heat and heat_weights(obj, arm, L, notes)): soften_joints(obj, L, arms, notes)
+        if notes.get('long_hair'): hang_long_hair(obj, L, arms, notes)
         obj.parent = None
     # at most four bones a vertex, summing to one (the decimation blended neighbours)
     activate(obj); bpy.ops.object.vertex_group_limit_total(group_select_mode='ALL', limit=4); bpy.ops.object.vertex_group_normalize_all(group_select_mode='ALL', lock_active=False)
@@ -1026,6 +1433,8 @@ SIT = {'LeftUpperArm': ((0, 1, 0), -60), 'RightUpperArm': ((0, 1, 0), 60), 'Left
        'LeftLowerLeg': ((1, 0, 0), -80), 'RightLowerLeg': ((1, 0, 0), -80)}
 LOOK = {'LeftUpperArm': ((0, 1, 0), -68), 'RightUpperArm': ((0, 1, 0), 68), 'Head': ((0, 0, 1), 38), 'Neck': ((1, 0, 0), 12)}
 REACH = {'LeftUpperArm': ((0, 1, 0), 55), 'RightUpperArm': ((0, 1, 0), -68), 'LeftLowerArm': ((0, 1, 0), 30)}
+HOLD = {'LeftUpperArm': ((0, -1, -1), 90), 'RightUpperArm': ((0, 1, 1), 90)}       # (both arms forward and down, as when sitting or driving: nothing of the hair may come with them)
+TILE = {'LeftUpperArm': ((0, 1, 0), -58), 'RightUpperArm': ((0, 1, 0), 58), 'LeftLowerArm': ((0, 1, 0), -10), 'RightLowerArm': ((0, 1, 0), 10)}     # (standing at ease, for the tile picture)
 
 # colours for the check renders (the game's own lists are in SidAppearance.cs)
 CHECK_HAIR = {'black': (.12, .10, .10), 'blonde': (.87, .70, .40), 'ginger': (.74, .36, .16), 'white': (.93, .92, .90), 'blue': (.25, .45, .78), 'pink': (.90, .50, .68)}
@@ -1062,11 +1471,31 @@ def prepare(cfg, root, dry, thumbs):
         sl = band_of(co, f * H, .006 * H)
         if len(sl) > 20: mids.append((sl[:, 0].min() + sl[:, 0].max()) / 2)
     co[:, 0] -= float(np.median(mids))
+    # the feet stand evenly about the centre line: lopsided hair or the swing of a skirt can pull the outline's middle
+    # aside, and the skeleton (which is symmetric) would then run beside the legs
+    feet = x_clusters(band_of(co, .055 * H, .006 * H)[:, 0], .012 * H)
+    if len(feet) == 2 and feet[0][1] < feet[1][0]:
+        off = float(feet[0][0] + feet[0][1] + feet[1][0] + feet[1][1]) / 4
+        if .004 * H < abs(off) < .03 * H: co[:, 0] -= off; notes['centred_on_feet'] = round(off / H, 4)
     hipsl = co[(co[:, 2] > .25 * H) & (co[:, 2] < .35 * H) & (np.abs(co[:, 0]) < .1 * H)]
     co[:, 1] -= (hipsl[:, 1].min() + hipsl[:, 1].max()) / 2
     set_coords(me, co)
     for p in me.polygons: p.use_smooth = True
+    # the pose of the export: arms straight out to the sides (T) or hanging away from the body (A)
+    tpose = str(cfg.get('pose', 'T' if co[:, 0].max() - co[:, 0].min() > .62 * H else 'A')).upper() == 'T'
+    notes['pose'] = 'T' if tpose else 'A'
+    if tpose:
+        # A T pose shows whether the body stands straight: both hands reach equally far from the middle of the feet.
+        # An export whose upper body sits a few centimetres to one side of its legs is straightened (sheared sideways,
+        # from the knees up to the arms; the head goes with the shoulders), so that the skeleton - which is symmetric -
+        # fits the legs and the arms alike.  Otherwise one shoulder joint would lie in the neck and the other out in the sleeve.
+        lean = float(co[:, 0].max() + co[:, 0].min()) / 2
+        if .012 * H < abs(lean) < .05 * H:
+            wide = np.abs(co[:, 0] - lean) > .8 * (co[:, 0].max() - co[:, 0].min()) / 2
+            z1 = float(np.median(co[wide, 2])); z0 = .3 * z1
+            co[:, 0] -= lean * smooth((co[:, 2] - z0) / (z1 - z0)); set_coords(me, co); notes['straightened'] = round(lean / H, 4)
     L = measure(co, triangles(me), cfg)
+    print('MEASURE', cid, notes['pose'], {k: (round(q / H, 4) if isinstance(q, float) else [round(float(t) / H, 4) for t in q]) for k, q in L.items()}, flush=True)
     out = OUT / 'Characters' / cid; out.mkdir(parents=True, exist_ok=True)
     cim, cpx = load_pixels(colour_src, 2048)
     colour_path = out / (cid + '_color.png')
@@ -1077,16 +1506,33 @@ def prepare(cfg, root, dry, thumbs):
     if npath.exists() and (not dry or not (out / (cid + '_normal.png')).exists()):
         nim, _ = load_pixels(npath, 1024, colour=False); nim.filepath_raw = str(out / (cid + '_normal.png')); nim.file_format = 'PNG'; nim.save(); bpy.data.images.remove(nim)
     tris = triangles(me); edges = edges_of(tris)
-    arms, label = arm_chains(co, edges, L, notes)
-    mask, skin_ref, eye_ref, hair_ref, beard_ref, small, hair = masks(obj, L, cpx, 2048, notes, label, cfg)
+    arms, label = arm_chains_t(co, edges, L, notes) if tpose else arm_chains(co, edges, L, notes)
+    mask, skin_ref, eye_ref, hair_ref, beard_ref, small, hair, hair_wide = masks(obj, L, cpx, 2048, notes, label, cfg)
     save_image('mask', mask, out / (cid + '_mask.png'), colour=False)
     refs = {'skin': skin_ref, 'eye': eye_ref, 'hair': hair_ref, 'beard': beard_ref}
     set_flag(me, 'head_part', hair.astype(np.float32))
+    if tpose:
+        # again, now that the hair is known: where it hangs over the shoulders it must not pass for the body
+        arms, label = arm_chains_t(co, edges, L, notes, hair)
+        L['armpit_usual'] = arms['Left']['pit'][1]
+    # long hair: a good part of it hangs below the shoulder joints (or "longHair" says so)
+    shoulder_z = float(np.mean([arms[sd]['shoulder'][2] for sd in ('Left', 'Right')]))
+    hangs = int((hair & (co[:, 2] < shoulder_z)).sum()); notes['hair_below_shoulders'] = hangs
+    long_hair = bool(cfg['longHair']) if 'longHair' in cfg else bool(tpose and hangs > .03 * max(1, int(hair.sum())))
+    if long_hair: notes['long_hair'] = True
+    if long_hair and tpose:
+        # (long hair is rigged with its shade, and the arms are traced once more without it)
+        hair = hair_wide; set_flag(me, 'head_part', hair.astype(np.float32))
+        arms, label = arm_chains_t(co, edges, L, notes, hair); L['armpit_usual'] = arms['Left']['pit'][1]
     c = (0, 0, H * .5); head_c = (0, 0, L['neck'] + .42 * (H - L['neck'])); head_span = 1.5 * (H - L['neck'])
 
     # ---- check renders on the full-resolution mesh: landmarks, the mask, and every kind of recolouring
     col = np.full((len(co), 3), .72); col[label == 1] = (1, .1, .1); col[label == 2] = (.1, .8, .1); col[hair] = (.85, .45, 1)
     for zline, tone in ((L['neck'], (0, 0, 1)), (L['crotch'], (1, 0, 1)), (L['armpit_usual'], (0, .8, .9))): col[np.abs(co[:, 2] - zline) < .004 * H] = tone
+    if tpose:
+        # (a T pose: the armpits are places along the arms - light blue; the shoulder joints - yellow)
+        col[(np.abs(np.abs(co[:, 0]) - arms['Left']['pit'][0]) < .004 * H) & (co[:, 2] > L['crotch'])] = (0, .8, .9)
+        col[(np.abs(np.abs(co[:, 0]) - abs(arms['Left']['shoulder'][0])) < .003 * H) & (np.abs(co[:, 2] - arms['Left']['shoulder'][2]) < .03 * H)] = (1, .9, 0)
     vertex_colour_material(obj, col)
     shoot(REPORT / (cid + '_landmarks_front.png'), c, (0, 1, 0), H * 1.1, 400, 500, 4)
     shoot(REPORT / (cid + '_landmarks_side.png'), c, (1, 0, 0), H * 1.1, 400, 500, 4)
@@ -1116,14 +1562,30 @@ def prepare(cfg, root, dry, thumbs):
             if tag.startswith('skin') or tag == 'all_changed': shoot(REPORT / (cid + '_tint_' + tag + '_body.png'), c, (.2, 1, .08), H * 1.1, 400, 500, 12)
             if tag.startswith('eyes') and 'eye' in L: shoot(REPORT / (cid + '_tint_' + tag + '_close.png'), (0, 0, L['eye'][2]), (0, 1, 0), 7 * L['eye_r'], 700, 420, 16)
     lit_material(obj, colour_path)
-    if thumbs: shoot(THUMBS / (cid + '.png'), c, (.35, 1, .12), H * 1.1, 512, 640, 48, True)
+    # (the tile shows the character standing at ease: a T-pose export is pictured after the rig, with its arms lowered)
+    if thumbs and not tpose: shoot(THUMBS / (cid + '.png'), c, (.35, 1, .12), H * 1.1, 512, 640, 48, True)
 
     # ---- rig
-    free = separate_arms(obj, L, arms, label, notes)
-    co = coords(me); tris = triangles(me); edges = edges_of(tris)
-    for key in [k for k in notes if k.endswith('_arm_touches_body')]: del notes[key]       # (what counts is the arm after the cut)
-    tops = [d['armpit'] * H for d in notes['arm_cut'].values() if 'armpit' in d]
-    arms, label = arm_chains(co, edges, L, notes, max(tops) if tops else None)
+    if tpose:
+        free = True; notes['arm_cut'] = {sd: {'free_already': True, 'pose': 'T'} for sd in ('Left', 'Right')}
+        if long_hair:
+            # Beyond the armpits nothing but the arms is at their height: what was not traced as arm there rests on
+            # them, and is hair (a lock's dark underside, a curl standing off the sleeve).
+            resting = ~hair & (label == 0) & (np.abs(co[:, 0]) > arms['Left']['pit'][0] + 1.5 * arms['Left']['radius']) & (co[:, 2] > L['crotch'] + .35 * L['torso'])
+            notes['hair_resting_on_arms'] = int(resting.sum()); hair = hair | resting
+            inside = hair_islands(co, edges, hair, L, arms, float(cfg['hairFloor'] * H) if 'hairFloor' in cfg else L['neck'] - .15 * H)
+            notes['hair_islands'] = int(inside.sum())
+            hair = hair | inside; label = np.where(inside, 0, label).astype(np.int8); set_flag(me, 'head_part', hair.astype(np.float32))
+        if long_hair and free_arms_from_hair(obj, label, hair, notes, cpx):
+            co = coords(me); tris = triangles(me); edges = edges_of(tris)
+            label = np.round(get_flag(me, 'arm_label')).astype(np.int8)
+        if 'arm_label' in me.attributes: me.attributes.remove(me.attributes['arm_label'])
+    else:
+        free = separate_arms(obj, L, arms, label, notes)
+        co = coords(me); tris = triangles(me); edges = edges_of(tris)
+        for key in [k for k in notes if k.endswith('_arm_touches_body')]: del notes[key]       # (what counts is the arm after the cut)
+        tops = [d['armpit'] * H for d in notes['arm_cut'].values() if 'armpit' in d]
+        arms, label = arm_chains(co, edges, L, notes, max(tops) if tops else None)
     head_part = get_flag(me, 'head_part') > .5
     # game mesh: the face keeps more of its triangles
     face = smooth((co[:, 1] - (L['head_y'] + .2 * L['head_hd'])) / (.2 * L['head_hd'])) * (co[:, 2] > L['neck']) * (co[:, 2] < L['neck'] + .75 * (H - L['neck']))
@@ -1131,8 +1593,8 @@ def prepare(cfg, root, dry, thumbs):
     w = 1 - .8 * face
     for q in np.unique(np.round(w, 1)): vg.add(np.where(np.round(w, 1) == q)[0].tolist(), float(q), 'REPLACE')
     source_tris = len(me.polygons)
-    defs, sp, knee_z = skeleton(co, L, arms)
-    skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part)
+    defs, sp, knee_z = skeleton(co, L, arms); L['spine'] = [float(q) for q in sp]
+    skin_weights(obj, co, edges, L, arms, label, sp, knee_z, head_part, long_hair)
     target = int(cfg.get('triangles', BODY_TRIS))
     if source_tris > target:
         activate(obj); mod = obj.modifiers.new('Game mesh', 'DECIMATE'); mod.ratio = target / source_tris; mod.use_collapse_triangulate = True
@@ -1144,7 +1606,7 @@ def prepare(cfg, root, dry, thumbs):
     row = {'id': cid, 'name': cfg['name'], 'source': str(cfg['source']), 'height': H, 'source_triangles': source_tris, 'triangles': len(me.polygons),
            'vertices': len(me.vertices), 'neck': round(L['neck'] / H, 4), 'neckSeen': round(L['neck_seen'] / H, 4), 'crotch': round(L['crotch'] / H, 4),
            'crotchSeen': round(L['crotch_seen'] / H, 4), 'armsFree': bool(free) and not any(k.endswith('_arm_touches_body') for k in notes),
-           'hasSkin': True, 'hasIris': bool(eye_ref is not None and notes.get('iris_texels', 0) > 200), 'hasHair': hair_ref is not None, 'hasBeard': beard_ref is not None,
+           'hasSkin': bool(cfg.get('skin', True)), 'hasIris': bool(eye_ref is not None and notes.get('iris_texels', 0) > 200), 'hasHair': hair_ref is not None, 'hasBeard': beard_ref is not None,
            'skinRef': [round(v, 4) for v in skin_ref], 'eyeRef': [round(v, 4) for v in (eye_ref or [.3, .2, .1])], 'hairRef': [round(v, 4) for v in (hair_ref or [.3, .2, .1])], 'beardRef': [round(v, 4) for v in (beard_ref or hair_ref or [.3, .2, .1])],
            'notes': notes}
     if not dry:
@@ -1159,6 +1621,22 @@ def prepare(cfg, root, dry, thumbs):
     pose(arm, SIT); shoot(REPORT / (cid + '_sit.png'), c, (1, .5, .15), H * 1.15, 400, 500, 6)
     pose(arm, LOOK); shoot(REPORT / (cid + '_look.png'), c, (.25, 1, .1), H * 1.15, 400, 500, 6); shoot(REPORT / (cid + '_look_back.png'), c, (-.4, -1, .15), H * 1.15, 400, 500, 6)
     pose(arm, REACH); shoot(REPORT / (cid + '_reach.png'), c, (.1, 1, .1), H * 1.35, 500, 500, 6)
+    pose(arm, HOLD); shoot(REPORT / (cid + '_hold.png'), c, (.7, 1, .15), H * 1.15, 400, 500, 6); shoot(REPORT / (cid + '_hold_back.png'), c, (-.7, -1, .15), H * 1.15, 400, 500, 6)
+    # the same pose in numbers: triangles an edge of which grows by more than 2 % of the height (a few at each armpit
+    # are cloth giving; dozens are something following the arms that should not - hair, or a part left behind)
+    rest_co = coords(me); game_tris = triangles(me); posed_co = coords(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).data)
+    def longest_edges(q): return np.max(np.stack([np.linalg.norm(q[game_tris[:, i]] - q[game_tris[:, j]], axis=1) for i, j in ((0, 1), (1, 2), (2, 0))]), 0)
+    row['notes']['stretched_arms_forward'] = int((longest_edges(posed_co) - longest_edges(rest_co) > .02 * H).sum())
+    print('STRETCH', cid, row['notes']['stretched_arms_forward'], flush=True)
+    if '--bones' in sys.argv or tpose:
+        # the skeleton over the body in its bind pose (front and side): every joint must sit inside its part
+        pose(arm, {})
+        shoot_bones(REPORT / (cid + '_skeleton_front.png'), obj, arm, c, (0, 1, 0), H * 1.1, 520, 650)
+        shoot_bones(REPORT / (cid + '_skeleton_side.png'), obj, arm, c, (1, 0, 0), H * 1.1, 520, 650)
+    if thumbs and tpose:
+        lit_material(obj, colour_path, out / (cid + '_normal.png'))
+        pose(arm, TILE); shoot(THUMBS / (cid + '.png'), c, (.35, 1, .12), H * 1.1, 512, 640, 48, True)
+        lit_material(obj, colour_path); pose(arm, {})
     print('CHARACTER', json.dumps(row, default=float), '%.0fs' % (time.time() - t0), flush=True)
     return row
 
@@ -1180,7 +1658,8 @@ if __name__ == '__main__':
         try: row = prepare(cfg, root, dry, thumbs)
         except Exception as e:
             import traceback; traceback.print_exc(); failed.append(cfg['id']); print('FAILED', cfg['id'], e, flush=True); continue
-        manifest['characters'] = [r for r in manifest['characters'] if r['id'] != row['id'] and r['id'] in order] + [row]
+        if manifest_path.exists(): manifest = json.loads(manifest_path.read_text())      # (read again: another character may have been prepared meanwhile)
+        manifest['characters'] =[r for r in manifest['characters'] if r['id'] != row['id'] and r['id'] in order] + [row]
         manifest['characters'].sort(key=lambda r: order.index(r['id']))
         if not dry: manifest_path.write_text(json.dumps(manifest, indent=1, default=float))
     print('DONE' if not failed else 'DONE with failures: ' + ', '.join(failed), flush=True)

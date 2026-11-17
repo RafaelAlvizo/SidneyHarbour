@@ -36,14 +36,22 @@ message or needs a manual setting (section 6).
 
 ### Pose (most important)
 
-- **Must** stand upright in an **A pose**: arms straight, held away from the body at roughly 30 to 45 degrees,
-  palms toward the thighs. (A T pose, arms straight out to the sides, is **not read yet**: the arms are found as
-  they hang. The game's own bind pose is a T pose; the script raises the arms itself.)
-- **Must** have a clear gap of air between each arm and the body, all the way from the hand up to the armpit.
-  The hands must not touch the hips, pockets, a skirt, a coat or a bag.
+- **Must** stand upright in a **T pose** (arms straight out to the sides, level, palms down) or an **A pose**
+  (arms straight, held away from the body at roughly 30 to 45 degrees, palms toward the thighs). The script tells
+  the two apart by the width of the export (set `"pose"` if it guesses wrong).
+  - **T pose is the better one**: the arms are clear of everything, the game's own bind pose is a T pose, and
+    nothing has to be cut or raised. Long hair, skirts, coats and bags beside the hips are no trouble in a T pose.
+    The four characters after the Woodland Wanderer were made this way.
+  - An A pose is read by following the arms as they hang; the script raises them to the T pose itself.
+- A pose: **must** have a clear gap of air between each arm and the body, all the way from the hand up to the
+  armpit. The hands must not touch the hips, pockets, a skirt, a coat or a bag.
+- T pose: the arms **must** be clear of the body, the clothes and the hair from the fingertips in to the armpit
+  (hair may lie on the shoulders, not on the forearms).
 - **Must** have the legs apart with a visible gap between them up to the crotch (trousers, shorts, bare legs).
   Skirts, dresses and long coats are accepted: the legs are then rigged by position and the skirt follows both legs.
 - **Must** be symmetric in stance: both feet flat on the same ground, weight even, no step forward, no hip tilt.
+  (A T-pose export whose upper body sits a few centimetres to one side of its legs is straightened by the script:
+  the manifest then has `"straightened"` in the character's notes. Golden Meadow Doll needed it.)
 - **Must** face straight forward with the head level (no head turn or tilt). The whole face must be visible.
 - Fingers together (mitten or relaxed hand). There are no finger bones: each hand moves as one piece.
 - Nothing held in the hands, nothing attached that crosses from one body part to another (a strap from shoulder
@@ -52,10 +60,14 @@ message or needs a manual setting (section 6).
 ### Head and hair
 
 - Hair is **part of the mesh** (sculpted on the head). No separate wig file.
-- Hair **should end at or above the shoulders**. All hair moves rigidly with the head, so long hair down the back
-  would swing like a board and cut through the shoulders when the head turns. If a character needs long hair, keep
-  it close to the neck and expect to set `hairFloor` (section 6).
-- The hair colour **must be clearly different from the skin colour** (the game tells them apart by colour).
+- Short hair (it ends at or above the shoulders) moves rigidly with the head.
+- **Long hair** (down the back, over the shoulders) is accepted **in a T-pose export**: above the chin line it is
+  rigid on the head, below it the hair goes over to the body it lies on, so it stays on the shoulders and the back
+  when the head turns, and the arms never drag it. There is no strand physics: the arms pass through curls that
+  hang beside the body. Expect to set `hairFloor` (section 6) so the whole length counts as hair.
+- The hair colour **should be clearly different from the skin colour** (the game tells them apart by colour).
+  Blonde or sandy hair on fair skin is read by its palette instead (every shade seen at the back of the head
+  against the shades seen on the face): it works, but look at the `mask_*` pictures with extra care.
 - Eyebrows are recoloured with the hair. A beard or moustache gets **its own colour choice** in the game: it is
   found as the hair-coloured paint on the front of the face below the eyes.
 - Hats, hoods and helmets: allowed, but then the hair cannot be recoloured. Set `"hair": false` for that character
@@ -131,12 +143,18 @@ this order; each one answers one question.
 | `tint_hair_*`, `tint_beard_*`, `tint_skin_*`, `tint_eyes_*`, `tint_all_changed` | Each recolour looks clean: no patches of the old colour, no colour leaking onto neighbours. |
 | `tint_eyes_*_close` | The eyes close up: the whole iris recoloured, the pupil and the line round the eye still dark, the eye white still white (also with a darker skin: `tint_eyes_teal_skin_tan_close`). |
 | `tpose`, `tpose_back` | The bind pose: arms level, no web of cloth between arm and body, shoulders not caved in. |
+| `skeleton_front`, `skeleton_side` | The skeleton inside the body (T-pose exports, or `--bones`): every joint inside the part it moves, the shoulder joints inside the shoulders at the arms' height, the leg bones down the middle of the legs, the spine in the middle of the body. |
 | `idle`, `stride`, `sit`, `reach`, `look`, `look_back` | Simple test poses. `look` turns the head: the hair must stay whole and on the head. |
+| `hold`, `hold_back` | Both arms forward and down, as when sitting or driving. With long hair: no lock and no strip of hair may come away with an arm. |
 
 Then `Reports/Sidney/Characters/install.txt` (one line per character with its measured height, ground offset and
 the longest stretched edge in each animation) and the preview sheet
 `Reports/Sidney/Characters/preview/<id>.png`: the character in the game's real idle, walk, jog and sitting clips,
 from the front, side and back, with Alex beside it as the reference.
+
+With long hair, look at the **sitting and driving** cells first: a lock drawn out into a spike towards an elbow or
+a hip means hair is following an arm (it must never: check `stretched_arms_forward` in the notes and the `hold`
+pictures), and a spike at a hand means a finger was left out of the arm (`*_hand_completed`).
 
 Walking hides shoulder problems. Also render the hard poses once per new character and compare with Alex:
 
@@ -160,7 +178,10 @@ Every character gets the same parts, so adding one never needs code:
   `Hips, Spine, Chest, UpperChest, Neck, Head`, and on each side
   `Shoulder, UpperArm, LowerArm, Hand, UpperLeg, LowerLeg, Foot, Toes`.
 - **Bind pose**: an exact T pose. Each leg is one straight vertical line hip, knee, ankle with the foot pointing
-  forward (Unity twists a leg whose knee is off that line).
+  forward (Unity twists a leg whose knee is off that line). A T-pose export keeps the pose it was made in; an
+  A-pose export has its arms raised.
+- **Tile picture pose**: an A-pose export is pictured as it was made; a T-pose export after the rig, with its
+  arms lowered, so every tile shows a character standing at ease.
 - **Skeleton layout**. A humanoid animation stores no bone rotations: Unity works the pose out again for every
   skeleton, so where the joints sit in the bind pose decides how the character holds itself in every clip. These
   rules are why each character stands and moves like Alex. They were measured on bare skeletons
@@ -182,7 +203,16 @@ Every character gets the same parts, so adding one never needs code:
   of the arms, the height of the neck and head, the feet.
 - **Skin weights**: at most 4 bones per vertex. The head and everything belonging to it (hair, beard, anything
   hair-coloured that hangs below the chin) is 100 % on the `Head` bone, so hair cannot stretch, float or sink
-  into the face.
+  into the face. Long hair (T-pose exports) is on the `Head` bone down to the chin line and goes over to the
+  spine bones of its own height below it; the arm bones never carry hair. To keep it so, long hair is rigged
+  wider than it is recoloured (the manifest's notes count each step): the darker undersides of the locks
+  (`hair_shade_vertices`), whatever rests on an arm beyond the armpit without being arm
+  (`hair_resting_on_arms`) and the clefts between locks (`hair_islands`) all count as hair; the hair is cut free
+  of the sleeves it rests on and both cut faces are closed (`arms_freed_from_hair`); and on the game mesh the
+  hair's weights are set again by that rule alone (`long_hair_reweighted`).
+- **Stretch check**: `stretched_arms_forward` in the notes is the number of triangles that an edge of grows by
+  more than 2 % of the height when both arms come forward and down (the `hold` pictures). 0 to a handful is
+  cloth giving at the armpits; dozens mean something follows the arms that should not.
 - **Mesh**: one skinned mesh, about 30 000 triangles, original UVs.
 - **Textures**: `<id>_color.png` (2048), `<id>_normal.png` (1024), `<id>_mask.png` (2048, with alpha).
 - **Mask channels**: R = skin, G = iris, B = hair with the brows, alpha = 1 − beard. Soft edges, drawn per texel
@@ -219,11 +249,15 @@ character's height (0 = soles, 1 = top of the hair); read them off the `landmark
 | `"hair": false` | Hat, hood, helmet or bald head: nothing should be recoloured as hair. |
 | `"eyes": false` | Something other than the eyes is being recoloured as iris. |
 | `"hairFloor": 0.50` | Clothing below the chin is being recoloured as hair (raise it), or long hair is cut off (lower it). |
-| `"beard": false` | Something on the lower face that is not a beard is offered as one (a brown scarf over the chin, a pipe). |
+| `"beard": false` | Something on the lower face that is not a beard is offered as one (a brown scarf over the chin, a pipe, lips and lashes of the hair's colour). What is not joined to the hair beside the face is then left alone by the hair colour too. |
+| `"skin": false` | The skin cannot be told from the clothes (they are painted in the skin's colour): the skin keeps its own colour and the game offers no skin tab. |
+| `"hairPalette": true` | Force (or, with `false`, forbid) reading the hair by its palette. It is chosen automatically when the hair has shades one reference colour cannot cover: pale lengths under darker roots, blonde or sandy hair near the skin's colour. |
 | `"beardTop": 0.70` | The line between beard and hair is in the wrong place (sideburns): everything hair-coloured on the front of the face below this height is beard. |
 | `"eyeLine": 0.12` | The dark line round the eyes takes the eye colour (raise it), or a rim of the iris keeps its old colour (lower it). A fraction of the eye's size. |
 | `"weights": "heat"` | Try Blender's automatic weights instead of the measured ones, when a joint folds badly. The head and hair stay rigid either way. |
 | `"turn": 0` | The export faces the wrong way (default 180: Meshy exports face backwards). |
+| `"pose": "T"` | The pose was guessed wrong (`"T"` or `"A"`; default: an export wider than 0.62 of its height is a T pose). |
+| `"longHair": true` | Hair below the chin line should (or, with `false`, should not) go over to the body instead of staying rigid on the head (default: a T pose with 3 % of its hair below the shoulder joints). |
 | `"triangles": 36000` | The game mesh needs more or fewer triangles. |
 
 If an arm is still joined to the body after that, or a hand is welded to the clothes, the export itself has to be
