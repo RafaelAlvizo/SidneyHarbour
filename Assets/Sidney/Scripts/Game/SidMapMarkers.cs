@@ -229,6 +229,10 @@ namespace SidneyHarbor.Game
             return SidWorld.I.homeDoor;
         }
 
+        /// <summary>Sights and civic spots with their own map marker: the postcard spots, the roundabout, the wharf cafe, the noticeboard.</summary>
+        public static IEnumerable<Dictionary<string, object>> Landmarks(SidWorld w) =>
+            w.Pois("postcard").Concat(w.Pois("landmark")).Concat(w.Pois("cafe_window")).Concat(w.Pois("board")).Where(p => !string.IsNullOrEmpty(p.S("label")));
+
         /// <summary>Something to do in town, for both maps and the legend.</summary>
         public struct Spot { public string label, glyph; public Vector3 pos; public Func<bool> open; }
 

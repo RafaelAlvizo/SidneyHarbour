@@ -27,7 +27,10 @@ namespace SidneyHarbor.Game
             public bool player;
             public RectTransform leader, pointer;
             public string playerName; public bool interior;
+            public string label;                // shown only in the hover tooltip (places); players keep their caption
         }
+        /// <summary>One place marker as the player sees it (used by the map audit).</summary>
+        public struct PlaceInfo { public string label; public Vector3 world; public bool visible; public SidMapMarkers.Cat? layer; public Vector2 screen; }
         sealed class Name { public RectTransform rt; public Text text; public Vector3 position; public bool street, vertical; public int fontSize; }
 
         RectTransform viewport, atlas, names, routes;
@@ -67,11 +70,11 @@ namespace SidneyHarbor.Game
         /// <summary>A pin made from a ready-built marker (see SidMapMarkers.Badge).  <paramref name="layer"/> lets the legend
         /// hide it; <paramref name="onClick"/> makes it clickable; <paramref name="animate"/> runs on the icon each frame.</summary>
         public void AddPin(RectTransform icon, Vector3 position, string label, float size, int priority = 0, Func<Vector3?> follow = null,
-            SidMapMarkers.Cat? layer = null, Action onClick = null, Action<RectTransform> animate = null, bool pulse = false, Func<bool> open = null, float captionZoom = 0)
+            SidMapMarkers.Cat? layer = null, Action onClick = null, Action<RectTransform> animate = null, bool pulse = false, Func<bool> open = null, float captionZoom = 0, bool captioned = false)
         {
             icon.SetParent(viewport, false);
             icon.anchorMin = icon.anchorMax = icon.pivot = Vector2.one * 0.5f;
-            var pin = new Pin { icon = icon, position = position, size = size, priority = priority, order = nextPinOrder++, follow = follow, layer = layer, animate = animate, pulse = pulse, open = open, captionZoom = captionZoom };
+            var pin = new Pin { icon = icon, position = position, size = size, priority = priority, order = nextPinOrder++, follow = follow, layer = layer, animate = animate, pulse = pulse, open = open, captionZoom = captionZoom, label = label };
             icon.name = "Map marker " + (label ?? layer?.ToString() ?? "place");
             if (open != null) pin.group = icon.gameObject.AddComponent<CanvasGroup>();
             if (onClick != null)
@@ -84,7 +87,9 @@ namespace SidneyHarbor.Game
                     b.onClick.AddListener(() => { SidAudio.Click(); onClick(); });
                 }
             }
-            if (!string.IsNullOrEmpty(label))
+            // Place names are never printed on the map: they appear in one tooltip while the cursor rests on the marker.
+            // Only the session's players keep a caption, which is how everyone is told apart.
+            if (captioned && !string.IsNullOrEmpty(label))
             {
                 var panel = SidUI.Panel(viewport, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Round, "Map label " + label);
                 panel.raycastTarget = false;
@@ -115,7 +120,7 @@ namespace SidneyHarbor.Game
         }
         Pin PlayerPin(RectTransform icon, string name, float size, int priority, Func<Vector3?> position, Action<RectTransform> animate = null)
         {
-            AddPin(icon, Vector3.zero, name, size, priority, position, animate: animate);
+            AddPin(icon, Vector3.zero, name, size, priority, position, animate: animate, captioned: true);
             var pin = pins.Find(p => p.icon == icon); pin.player = true;
             icon.SetParent(playerLayer, false); pin.caption.SetParent(playerLayer, false);
             pin.text.supportRichText = false; pin.text.horizontalOverflow = HorizontalWrapMode.Wrap;
@@ -389,6 +394,81 @@ namespace SidneyHarbor.Game
             }
             PlaceCaptions(bounds, readability, markerScale, false);
             foreach (var pin in pins) if (pin.caption) pin.caption.gameObject.SetActive(pin.visible && pin.captionPlaced);
+            UpdateTooltip(bounds, readability, markerScale);
+        }
+
+        // ------------------------------------------------------------ hover tooltip
+        RectTransform tip; Text tipText;
+        /// <summary>Test hook: a screen position that stands in for the mouse.</summary>
+        public Vector2? pointerOverride;
+        /// <summary>The place name currently shown in the tooltip, or null while none is.</summary>
+        public string TooltipText => tip && tip.gameObject.activeSelf ? tipText.text : null;
+        public RectTransform TooltipRect => tip;
+
+        /// <summary>Every place marker (not players), where it truly is and where it sits on screen.</summary>
+        public List<PlaceInfo> Places()
+        {
+            var list = new List<PlaceInfo>(); var cam = CanvasCamera();
+            foreach (var pin in pins)
+            {
+                if (pin.player || string.IsNullOrEmpty(pin.label)) continue;
+                var pos = pin.follow != null ? pin.follow() : (Vector3?)pin.position;
+                list.Add(new PlaceInfo { label = pin.label, world = pos ?? Vector3.zero, visible = pin.visible && pos.HasValue, layer = pin.layer,
+                    screen = RectTransformUtility.WorldToScreenPoint(cam, pin.icon.position) });
+            }
+            return list;
+        }
+        Camera CanvasCamera()
+        {
+            var canvas = GetComponentInParent<Canvas>();
+            canvas = canvas ? canvas.rootCanvas : null;
+            return canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+        }
+        void UpdateTooltip(Rect bounds, float readability, float markerScale)
+        {
+            Pin hit = null; Vector2 local = Vector2.zero;
+            var screen = pointerOverride ?? (Vector2)Input.mousePosition;
+            var cam = CanvasCamera();
+            bool over = !Input.GetMouseButton(0) && RectTransformUtility.RectangleContainsScreenPoint(viewport, screen, cam)
+                && RectTransformUtility.ScreenPointToLocalPointInRectangle(viewport, screen, cam, out local);
+            if (over)
+            {
+                // a card or control laid over the map owns the cursor
+                foreach (var overlay in overlays)
+                {
+                    if (!overlay || !overlay.gameObject.activeInHierarchy) continue;
+                    if (RectTransformUtility.RectangleContainsScreenPoint(overlay, screen, cam)) { over = false; break; }
+                }
+            }
+            if (over)
+                foreach (var pin in pins)          // highest priority first, so the marker drawn on top wins
+                {
+                    if (pin.player || !pin.visible || string.IsNullOrEmpty(pin.label) || !pin.icon.gameObject.activeSelf) continue;
+                    float r = pin.size * markerScale * .5f + 3;
+                    if ((pin.icon.anchoredPosition - local).sqrMagnitude <= r * r) { hit = pin; break; }
+                }
+            if (hit == null) { if (tip && tip.gameObject.activeSelf) tip.gameObject.SetActive(false); return; }
+            if (!tip)
+            {
+                var panel = SidUI.Panel(viewport, new Color(1, 0.985f, 0.955f, 0.97f), SidUI.Round, "Map place tooltip");
+                panel.raycastTarget = false;
+                tip = (RectTransform)panel.transform; tip.anchorMin = tip.anchorMax = Vector2.one * 0.5f; tip.pivot = Vector2.zero;
+                tipText = SidUI.Label(tip, "", 17, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
+                tipText.raycastTarget = false; tipText.supportRichText = false;
+                tipText.horizontalOverflow = HorizontalWrapMode.Wrap; tipText.verticalOverflow = VerticalWrapMode.Truncate;
+                tipText.rectTransform.Fill(4);
+            }
+            tip.SetAsLastSibling();                          // above every pin and caption
+            tipText.text = hit.label; tipText.fontSize = Mathf.RoundToInt(17 * readability);
+            float width = Mathf.Min(Mathf.Ceil(tipText.preferredWidth) + 20, bounds.width * .6f);
+            var size = new Vector2(width, Mathf.Max(tipText.fontSize * 1.35f, SidUI.TextHeight(tipText, width - 16)) + 12);
+            var at = hit.icon.anchoredPosition; float half = hit.size * markerScale * .5f;
+            var pos = new Vector2(at.x - size.x * .5f, at.y + half + 8);                                  // above the marker
+            if (pos.y + size.y > bounds.yMax) pos.y = at.y - half - 8 - size.y;                          // no room: below it
+            pos.x = Mathf.Clamp(pos.x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - size.x));
+            pos.y = Mathf.Clamp(pos.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - size.y));
+            tip.sizeDelta = size; tip.anchoredPosition = pos;
+            if (!tip.gameObject.activeSelf) tip.gameObject.SetActive(true);
         }
         Vector2 CaptionSize(Pin pin, Rect bounds, float readability)
         {

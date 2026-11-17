@@ -1,0 +1,125 @@
+PASS the phone map opens
+INFO places 194: Destination@(0, 0, 0) HIDDEN | Goal · A place to call home@(-112, 0, -91) | Your car@(0, 0, 0) HIDDEN | Your taxi@(0, 0, 0) HIDDEN | Fishing@(89, 0, 7) | Fishing pier@(157, 1, -73) | Fishing pier@(157, 1, -88) | Café shift · Morning Tide Coffee House · closed now@(-120, 0, -11) | Bouquet workshop · Seaside Florist@(-43, 0, -11) | Harbor Arcade · games coming soon@(-101, 0, -50) | The Harbour Lights · dinner and dancing@(-82, 0, 11) | The Bandshell@(-4, 0, 36) | The Cove@(-10, 0, -32) | Port Sidney Marina@(-14, 0, 175) | Beacon Roundabout@(-26, 0, 0) | The Wharf Cafe@(84, 0, -2) | Harbour Noticeboard@(-6, 0, -6) | Sidney Library@(-108, 0, -11) | Seaside Florist@(-43, 0, -11) | Fresh Market@(-85, 0, -11) | Harbor Arcade@(-101, 0, -50) | Needle & Thread@(-123, 0, 11) | Fish Market@(62, 0, 7) | The Stitchery@(-36, 0, -11) | Saanich Motors@(-175, 0, 11) | Harbour Homes Realty@(-54, 0, 11) | Sidney Harbour Department Store@(-259, 0, -11) | Morning Tide Coffee House@(-120, 0, -11) | Sidney Booktown@(-155, 0, -11) | The Harbour Lights@(-82, 0, 11) | Sidney Harbour Bank@(-112, 0, 11) | Bevan House@(-24, 0, -68) | Shoal Harbour Flats@(-273, 0, 11) | Saanich View@(-140, 0, -11) | Orchard Court@(-66, 0, -11) | Tulista Terrace@(-334, 0, -11) | Seaview Apartments@(-24, 0, -212) | Resthaven Rooms@(-63, 0, 11) | Iroquois Court@(-142, 0, 11) | Roberts Bay Rooms@(-287, 0, -11) | Beacon Flats@(-24, 0, -140) | Marina Court@(-24, 0, -104) | Lochside Lofts@(-214, 0, -11) | Harbour Lofts@(-24, 0, -176) | Gulf Islands House@(-345, 0, 11) | Available: 14 Second Street@(-151, 0, -116) | Available: 8 Oakville Avenue@(-57, 0, -145) HIDDEN | Available: 11 Oakville Avenue@(-56, 0, -174) HIDDEN | Available: 30 Second Street@(-151, 0, -192) | Available: 5 Bevan Avenue@(-55, 0, -95) HIDDEN | Available: Oakville Avenue · 352@(-353, 0, -206) | Available: Oakville Avenue · 340@(-340, 0, -206) HIDDEN | Available: Oakville Avenue · 209@(-215, 0, -206) | Available: Oakville Avenue · 192@(-197, 0, -206) HIDDEN | Available: Oakville Avenue · 138@(-139, 0, -206) HIDDEN | Available: Oakville Avenue · 126@(-127, 0, -206) | Available: Oakville Avenue · 68@(-69, 0, -206) | Available: Oakville Avenue · 56@(-56, 0, -206) HIDDEN | Available: Fourth Street · 205@(-291, 0, -205) | Available: Second Street · 204@(-179, 0, -205) | Available: First Street · 204@(-109, 0, -204) HIDDEN | Available: Third Street · 197@(-249, 0, -197) | Available: Fourth Street · 194@(-319, 0, -195) | Available: First Street · 192@(-81, 0, -192) HIDDEN | Available: Second Street · 190@(-179, 0, -190) HIDDEN | Available: Oakville Avenue · 78@(-78, 0, -178) HIDDEN | Available: Oakville Avenue · 288@(-288, 0, -178) | Available: Oakville Avenue · 252@(-252, 0, -178) HIDDEN | Available: Oakville Avenue · 112@(-112, 0, -178) HIDDEN | Available: Oakville Avenue · 182@(-182, 0, -177) | Available: Oakville Avenue · 342@(-342, 0, -177) | Available: Oakville Avenue · 148@(-148, 0, -177) HIDDEN | Available: Oakville Avenue · 200@(-200, 0, -177) HIDDEN | Available: Oakville Avenue · 130@(-130, 0, -176) HIDDEN | Available: Oakville Avenue · 323@(-323, 0, -177) HIDDEN | Available: Oakville Avenue · 362@(-362, 0, -176) HIDDEN | Available: Oakville Avenue · 218@(-218, 0, -176) | Available: Oakville Avenue · 270@(-270, 0, -175) HIDDEN | Available: Bevan Avenue · 182@(-182, 0, -145) | Available: Bevan Avenue · 148@(-148, 0, -145) | Available: Bevan Avenue · 362@(-362, 0, -144) | Available: Bevan Avenue · 342@(-342, 0, -144) HIDDEN | Available: Bevan Avenue · 218@(-218, 0, -144) | Available: Bevan Avenue · 261@(-261, 0, -143) | Available: Bevan Avenue · 112@(-112, 0, -143) HIDDEN | Available: Bevan Avenue · 288@(-288, 0, -142) | Available: Bevan Avenue · 78@(-78, 0, -143) HIDDEN | Available: Bevan Avenue · 200@(-200, 0, -142) HIDDEN | Available: Bevan Avenue · 130@(-130, 0, -142) HIDDEN | Available: Bevan Avenue · 323@(-323, 0, -142) | Available: Fifth Street · 130@(-365, 0, -130) HIDDEN | Available: Second Street · 129@(-179, 0, -129) HIDDEN | Available: Second Street · 128@(-151, 0, -128) HIDDEN | Available: Fourth Street · 127@(-319, 0, -127) HIDDEN | Available: First Street · 126@(-109, 0, -126) | Available: Third Street · 118@(-249, 0, -115) | Available: Third Street · 118@(-221, 0, -115) | Available: First Street · 118@(-81, 0, -115) | Available: Fifth Street · 117@(-365, 0, -114) | Available: Fourth Street · 116@(-291, 0, -114) | Available: Fourth Street · 112@(-319, 0, -112) | Available: Bevan Avenue · 182@(-182, 0, -98) | Available: Bevan Avenue · 148@(-148, 0, -98) HIDDEN | Available: Bevan Avenue · 66@(-66, 0, -98) HIDDEN | Available: Bevan Avenue · 342@(-342, 0, -98) | Available: Bevan Avenue · 270@(-270, 0, -98) HIDDEN | Available: Bevan Avenue · 130@(-130, 0, -98) HIDDEN | Available: Bevan Avenue · 362@(-362, 0, -98) HIDDEN | Available: Bevan Avenue · 252@(-252, 0, -97) HIDDEN | Available: Bevan Avenue · 78@(-78, 0, -97) HIDDEN | Available: Bevan Avenue · 200@(-200, 0, -97) HIDDEN | Available: Bevan Avenue · 323@(-323, 0, -97) HIDDEN | Available: Bevan Avenue · 218@(-218, 0, -96) HIDDEN | Available: Bevan Avenue · 288@(-288, 0, -96) HIDDEN | Available: Sidney Avenue · 218@(-218, 0, 96) | Available: Sidney Avenue · 148@(-148, 0, 95) HIDDEN | Available: Sidney Avenue · 288@(-288, 0, 96) | Available: Sidney Avenue · 200@(-200, 0, 96) HIDDEN | Available: Sidney Avenue · 270@(-270, 0, 96) HIDDEN | Available: Sidney Avenue · 112@(-112, 0, 96) | Available: Sidney Avenue · 78@(-78, 0, 97) | Available: Sidney Avenue · 342@(-342, 0, 96) | Available: Sidney Avenue · 130@(-130, 0, 97) HIDDEN | Available: Sidney Avenue · 61@(-61, 0, 97) HIDDEN | Available: Sidney Avenue · 182@(-182, 0, 97) | Available: Sidney Avenue · 252@(-252, 0, 98) | Available: Sidney Avenue · 323@(-323, 0, 98) HIDDEN | Available: Sidney Avenue · 362@(-362, 0, 97) HIDDEN | Available: Fourth Street · 111@(-291, 0, 111) HIDDEN | Available: Second Street · 111@(-151, 0, 111) | Available: Fourth Street · 114@(-319, 0, 114) | Available: Third Street · 121@(-221, 0, 125) | Available: First Street · 121@(-81, 0, 125) | Available: Fifth Street · 123@(-365, 0, 126) | Available: Second Street · 123@(-179, 0, 126) | Available: Fourth Street · 124@(-291, 0, 126) | Available: Second Street · 124@(-151, 0, 126) HIDDEN | Available: Sidney Avenue · 362@(-362, 0, 142) HIDDEN | Available: Sidney Avenue · 288@(-288, 0, 142) HIDDEN | Available: Sidney Avenue · 252@(-252, 0, 142) | Available: Sidney Avenue · 323@(-323, 0, 143) | Available: Sidney Avenue · 182@(-182, 0, 143) HIDDEN | Available: Sidney Avenue · 270@(-270, 0, 143) HIDDEN | Available: Sidney Avenue · 218@(-218, 0, 143) HIDDEN | Available: Sidney Avenue · 200@(-200, 0, 143) HIDDEN | Available: Sidney Avenue · 112@(-112, 0, 143) | Available: Sidney Avenue · 130@(-130, 0, 143) HIDDEN | Available: Sidney Avenue · 78@(-78, 0, 144) HIDDEN | Available: Sidney Avenue · 61@(-61, 0, 144) HIDDEN | Available: Sidney Avenue · 148@(-148, 0, 144) | Available: Sidney Avenue · 342@(-342, 0, 145) HIDDEN | Available: Mount Baker Avenue · 148@(-148, 0, 177) | Available: Mount Baker Avenue · 218@(-218, 0, 177) | Available: Mount Baker Avenue · 342@(-342, 0, 177) | Available: Mount Baker Avenue · 200@(-200, 0, 177) HIDDEN | Available: Mount Baker Avenue · 61@(-61, 0, 177) | Available: Mount Baker Avenue · 288@(-288, 0, 177) | Available: Mount Baker Avenue · 78@(-78, 0, 177) HIDDEN | Available: Mount Baker Avenue · 130@(-130, 0, 177) HIDDEN | Available: Mount Baker Avenue · 182@(-182, 0, 178) | Available: Mount Baker Avenue · 252@(-252, 0, 178) | Available: Mount Baker Avenue · 270@(-270, 0, 178) HIDDEN | Available: Mount Baker Avenue · 362@(-362, 0, 178) HIDDEN | Available: Mount Baker Avenue · 112@(-112, 0, 178) | Available: Mount Baker Avenue · 323@(-323, 0, 178) HIDDEN | Available: Third Street · 190@(-221, 0, 190) HIDDEN | Available: First Street · 191@(-81, 0, 191) HIDDEN | Available: Second Street · 192@(-179, 0, 192) HIDDEN | Available: Fourth Street · 193@(-319, 0, 193) | Available: Fifth Street · 194@(-365, 0, 194) | Available: Fourth Street · 194@(-291, 0, 194) HIDDEN | Available: Third Street · 194@(-249, 0, 194) HIDDEN | Available: First Street · 194@(-109, 0, 194) HIDDEN | Available: Seaport Place · 197@(-45, 0, 197) HIDDEN | Available: Second Street · 203@(-151, 0, 203) | Available: First Street · 204@(-81, 0, 204) | Available: Mount Baker Avenue · 365@(-365, 0, 208) HIDDEN | Available: Mount Baker Avenue · 352@(-353, 0, 208) HIDDEN | Available: Mount Baker Avenue · 340@(-340, 0, 208) HIDDEN | Available: Mount Baker Avenue · 290@(-290, 0, 208) | Available: Mount Baker Avenue · 277@(-273, 0, 208) HIDDEN | Available: Mount Baker Avenue · 254@(-255, 0, 208) | Available: Mount Baker Avenue · 202@(-202, 0, 208) | Available: Mount Baker Avenue · 190@(-186, 0, 208) HIDDEN | Available: Mount Baker Avenue · 133@(-133, 0, 208) HIDDEN | Available: 12 Bevan Avenue@(-112, 0, -98) HIDDEN | Bevan Avenue taxi stand@(-121, 0, -86) HIDDEN | Beacon Avenue Shops taxi stand@(-100, 0, -11) HIDDEN | Beacon Plaza & Noticeboard taxi stand@(-42, 0, 11) HIDDEN | Beacon Park Bandshell taxi stand@(-31, 0, 40) HIDDEN | Fish Market & Wharf taxi stand@(-36, 0, -12) HIDDEN | Fishing Pier taxi stand@(-44, 0, -74) HIDDEN | Port Sidney Marina taxi stand@(-38, 0, 160) | Sidney Booktown taxi stand@(-160, 0, -11) HIDDEN
+PASS marker for Beacon Flats (Apartment): exactly one (1)
+PASS Beacon Flats: marker at its street door (-24.1, 0.2, -139.8)
+PASS Beacon Flats: marker visible on the whole-town view
+PASS marker for Bevan House (Apartment): exactly one (1)
+PASS Bevan House: marker at its street door (-24.1, 0.2, -67.8)
+PASS Bevan House: marker visible on the whole-town view
+PASS marker for Fish Market (Counter): exactly one (1)
+PASS Fish Market: marker at its street door (62.0, 0.2, 7.2)
+PASS Fish Market: marker visible on the whole-town view
+PASS marker for Fresh Market (Shop): exactly one (1)
+PASS Fresh Market: marker at its street door (-84.6, 0.2, -10.9)
+PASS Fresh Market: marker visible on the whole-town view
+PASS marker for Gulf Islands House (Apartment): exactly one (1)
+PASS Gulf Islands House: marker at its street door (-345.4, 0.2, 10.6)
+PASS Gulf Islands House: marker visible on the whole-town view
+PASS marker for Harbor Arcade (Shop): exactly one (1)
+PASS Harbor Arcade: marker at its street door (-101.3, 0.2, -49.8)
+PASS Harbor Arcade: marker visible on the whole-town view
+PASS marker for Harbour Homes Realty (Shop): exactly one (1)
+PASS Harbour Homes Realty: marker at its street door (-54.2, 0.2, 10.7)
+PASS Harbour Homes Realty: marker visible on the whole-town view
+PASS marker for Harbour Lofts (Apartment): exactly one (1)
+PASS Harbour Lofts: marker at its street door (-24.1, 0.2, -175.8)
+PASS Harbour Lofts: marker visible on the whole-town view
+PASS marker for Iroquois Court (Apartment): exactly one (1)
+PASS Iroquois Court: marker at its street door (-142.1, 0.2, 10.6)
+PASS Iroquois Court: marker visible on the whole-town view
+PASS marker for Lochside Lofts (Apartment): exactly one (1)
+PASS Lochside Lofts: marker at its street door (-213.9, 0.2, -10.6)
+PASS Lochside Lofts: marker visible on the whole-town view
+PASS marker for Marina Court (Apartment): exactly one (1)
+PASS Marina Court: marker at its street door (-24.1, 0.2, -103.9)
+PASS Marina Court: marker visible on the whole-town view
+PASS marker for Morning Tide Coffee House (Shop): exactly one (1)
+PASS Morning Tide Coffee House: marker at its street door (-119.8, 0.2, -10.7)
+PASS Morning Tide Coffee House: marker visible on the whole-town view
+PASS marker for Needle & Thread (Shop): exactly one (1)
+PASS Needle & Thread: marker at its street door (-123.3, 0.2, 10.9)
+PASS Needle & Thread: marker visible on the whole-town view
+PASS marker for Orchard Court (Apartment): exactly one (1)
+PASS Orchard Court: marker at its street door (-66.5, 0.2, -10.6)
+PASS Orchard Court: marker visible on the whole-town view
+PASS marker for Resthaven Rooms (Apartment): exactly one (1)
+PASS Resthaven Rooms: marker at its street door (-63.4, 0.2, 10.6)
+PASS Resthaven Rooms: marker visible on the whole-town view
+PASS marker for Roberts Bay Rooms (Apartment): exactly one (1)
+PASS Roberts Bay Rooms: marker at its street door (-287.3, 0.2, -10.6)
+PASS Roberts Bay Rooms: marker visible on the whole-town view
+PASS marker for Saanich Motors (Shop): exactly one (1)
+PASS Saanich Motors: marker at its street door (-175.0, 0.2, 10.7)
+PASS Saanich Motors: marker visible on the whole-town view
+PASS marker for Saanich View (Apartment): exactly one (1)
+PASS Saanich View: marker at its street door (-140.1, 0.2, -10.6)
+PASS Saanich View: marker visible on the whole-town view
+PASS marker for Seaside Florist (Shop): exactly one (1)
+PASS Seaside Florist: marker at its street door (-43.2, 0.2, -10.9)
+PASS Seaside Florist: marker visible on the whole-town view
+PASS marker for Seaview Apartments (Apartment): exactly one (1)
+PASS Seaview Apartments: marker at its street door (-24.1, 0.2, -211.8)
+PASS Seaview Apartments: marker visible on the whole-town view
+PASS marker for Shoal Harbour Flats (Apartment): exactly one (1)
+PASS Shoal Harbour Flats: marker at its street door (-273.4, 0.2, 10.6)
+PASS Shoal Harbour Flats: marker visible on the whole-town view
+PASS marker for Sidney Booktown (Shop): exactly one (1)
+PASS Sidney Booktown: marker at its street door (-154.6, 0.2, -10.9)
+PASS Sidney Booktown: marker visible on the whole-town view
+PASS marker for Sidney Harbour Bank (Shop): exactly one (1)
+PASS Sidney Harbour Bank: marker at its street door (-112.0, 0.2, 10.8)
+PASS Sidney Harbour Bank: marker visible on the whole-town view
+PASS marker for Sidney Harbour Department Store (Shop): exactly one (1)
+PASS Sidney Harbour Department Store: marker at its street door (-259.0, 0.2, -10.6)
+PASS Sidney Harbour Department Store: marker visible on the whole-town view
+PASS marker for Sidney Library (Shop): exactly one (1)
+PASS Sidney Library: marker at its street door (-108.5, 0.2, -10.7)
+PASS Sidney Library: marker visible on the whole-town view
+PASS marker for The Harbour Lights (Shop): exactly one (1)
+PASS The Harbour Lights: marker at its street door (-82.3, 0.2, 10.7)
+PASS The Harbour Lights: marker visible on the whole-town view
+PASS marker for The Stitchery (Shop): exactly one (1)
+PASS The Stitchery: marker at its street door (-35.7, 0.2, -10.7)
+PASS The Stitchery: marker visible on the whole-town view
+PASS marker for Tulista Terrace (Apartment): exactly one (1)
+PASS Tulista Terrace: marker at its street door (-334.2, 0.2, -10.6)
+PASS Tulista Terrace: marker visible on the whole-town view
+PASS The Bandshell: landmark marker at (-4.0, 0.3, 36.0)
+PASS The Cove: landmark marker at (-10.0, 0.0, -32.0)
+PASS Port Sidney Marina: landmark marker at (-14.0, 0.2, 175.0)
+PASS Beacon Roundabout: landmark marker at (-26.0, 0.0, 0.0)
+PASS The Wharf Cafe: landmark marker at (84.2, 0.2, -2.0)
+PASS Harbour Noticeboard: landmark marker at (-6.0, 0.2, -5.5)
+PASS fishing spot wharf_fishing: marker
+PASS fishing spot pier_fishing: marker
+PASS fishing spot pier_fishing2: marker
+PASS layout shop Sidney Booktown: a shop marker within 12 m of its door
+PASS layout shop Morning Tide Coffee House: a shop marker within 12 m of its door
+PASS layout shop Sidney Library: a shop marker within 12 m of its door
+PASS layout shop Needle & Thread: a shop marker within 12 m of its door
+PASS layout shop Sidney Harbour Bank: a shop marker within 12 m of its door
+PASS layout shop Fresh Market: a shop marker within 12 m of its door
+PASS layout shop Seaside Florist: a shop marker within 12 m of its door
+PASS layout shop The Stitchery: a shop marker within 12 m of its door
+PASS layout shop Sidney Harbour Department Store: a shop marker within 12 m of its door
+PASS layout shop Fish Market: a shop marker within 12 m of its door
+PASS no duplicate markers
+PASS no two markers share one spot
+PASS whole town: no place name is printed (1 captions: Map label You)
+PASS whole town: hovering a marker shows a place name (106 tested)
+PASS whole town: every tooltip stays inside the map
+PASS whole town: the tooltip disappears when the cursor leaves the marker
+PASS whole town: no place name printed on the map (1 captions)
+PASS zoomed in (2.6x): hovering a marker shows a place name (38 tested)
+PASS zoomed in (2.6x): every tooltip stays inside the map
+PASS zoomed in (2.6x): the tooltip disappears when the cursor leaves the marker
+PASS zoomed in (2.6x): no place name printed on the map (1 captions)
+PASS zoomed on the Stitchery (4.2x): hovering a marker shows a place name (25 tested)
+PASS zoomed on the Stitchery (4.2x): every tooltip stays inside the map
+PASS zoomed on the Stitchery (4.2x): the tooltip disappears when the cursor leaves the marker
+PASS zoomed on the Stitchery (4.2x): no place name printed on the map (1 captions)
+PASS zoomed: hovering The Stitchery names it (The Stitchery)
+PASS back to the whole town: no tooltip while the cursor is elsewhere
+PASS player marker still there, once
+PASS zero runtime errors
+RESULT PASS failures=0 errors=0

@@ -127,7 +127,7 @@ namespace SidneyHarbor.Game
                 foreach (var spot in street.NameSpots()) map.AddName(street.name.ToUpperInvariant(), spot, true, street.northSouth);
             // an area whose name a pin already carries (The Cove, the marina, the fishing pier) isn't printed twice
             var pinned = new HashSet<string>(SidMapMarkers.Activities().Select(a => a.label), StringComparer.OrdinalIgnoreCase);
-            if (w) foreach (var p in w.Pois("postcard")) pinned.Add(p.S("label"));
+            if (w) foreach (var p in SidMapMarkers.Landmarks(w)) pinned.Add(p.S("label"));
             foreach (var area in SidMapMarkers.Areas.Where(a => !pinned.Contains(a.name))) map.AddName(area.name, area.pos, false, area.vertical);
             // picking a place (a pin, or a right-click anywhere) opens a card with the way there, like a maps app
             Vector3? picked = null; string pickedLabel = null; SidRoute.Plan preview = null; int previewKey = 0;
@@ -149,16 +149,17 @@ namespace SidneyHarbor.Game
             map.onMark = p => Head(p, "Your marker");
             if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
             {
-                var stand = pl; map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 20), pl.stand, null, 20, 6, layer: Cat.Taxi, onClick: () => Head(stand.stand, stand.label + " taxi stand"));
+                var stand = pl; map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 20), pl.stand, pl.label + " taxi stand", 20, 6, layer: Cat.Taxi, onClick: () => Head(stand.stand, stand.label + " taxi stand"));
             }
             foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Apartment))
             {
-                var flat = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Apartment, null, 20), st.DoorPosition, null, 20, 5, layer: Cat.Apartment, onClick: () => Head(flat.DoorPosition, flat.label));
+                var flat = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Apartment, null, 20), st.DoorPosition, st.label, 20, 50, layer: Cat.Apartment, onClick: () => Head(flat.DoorPosition, flat.label));
             }
-            if (w) foreach (var p in w.Pois("postcard"))
+            // every sight you can walk up to and admire, plus the noticeboard: the postcard spots, the roundabout, the wharf cafe
+            if (w) foreach (var p in SidMapMarkers.Landmarks(w))
             {
                 var at = p.V3("pos"); var label = p.S("label");
-                map.AddPin(SidMapMarkers.Badge(fr, Cat.Landmark, "landmark", 22), at, label, 22, 30, layer: Cat.Landmark, onClick: () => Head(at, label));
+                map.AddPin(SidMapMarkers.Badge(fr, Cat.Landmark, "landmark", 22), at, label, 22, 55, layer: Cat.Landmark, onClick: () => Head(at, label));
             }
             if (SidHousing.I && SidHousing.I.PickingHome) foreach (var plot in SidHousing.I.plots)
                 if (SidHousing.I.IsFree(plot.id))
@@ -168,7 +169,7 @@ namespace SidneyHarbor.Game
                 }
             foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
             {
-                var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 50, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label), captionZoom: 1.35f);
+                var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 52, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label), captionZoom: 1.35f);
             }
             foreach (var spot in SidMapMarkers.Activities())
             {

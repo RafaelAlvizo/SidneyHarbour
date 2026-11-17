@@ -1,0 +1,35 @@
+PASS solo: no remote players in the roster (0)
+PASS solo: your map point is where you stand
+PASS minimap: exactly one marker for you (1)
+PASS minimap and atlas: no remote player markers in solo
+PASS phone map, open #1: exactly one marker for you, no stray players
+PASS phone map, closed #1: its marker is gone with it (no leftovers)
+PASS phone map, open #2: exactly one marker for you, no stray players
+PASS phone map: the marker follows you after a walk of 65 m (296 px)
+PASS phone map: the map point equals your new position
+PASS phone map: the marker moves while the map stays open
+PASS phone map, closed #2: its marker is gone with it (no leftovers)
+PASS phone map, open #3: exactly one marker for you, no stray players
+PASS phone map, closed #3: its marker is gone with it (no leftovers)
+PASS minimap after closing and reopening the map: still exactly one marker for you
+PASS The Stitchery: outside, the marker is where you stand
+PASS The Stitchery: inside the shop
+PASS The Stitchery: inside, the marker stays at the street door of the shop ((-35.7, 0.2, -10.7))
+PASS The Stitchery: and not at the staged room below the town (y -128)
+PASS The Stitchery: inside, the marker is on the atlas
+PASS The Stitchery: phone map shows one marker for you while inside
+PASS The Stitchery: the marker rests at the door while you stand inside
+PASS The Stitchery: back outside
+PASS The Stitchery: outside again, the marker follows your real position
+PASS The Bank: outside, the marker is where you stand
+PASS The Bank: inside the shop
+PASS The Bank: inside, the marker stays at the street door of the shop ((-112.0, 0.2, 10.8))
+PASS The Bank: and not at the staged room below the town (y -116)
+PASS The Bank: inside, the marker is on the atlas
+PASS The Bank: phone map shows one marker for you while inside
+PASS The Bank: the marker rests at the door while you stand inside
+PASS The Bank: back outside
+PASS The Bank: outside again, the marker follows your real position
+PASS minimap at the end: exactly one marker for you
+PASS zero runtime errors
+RESULT PASS failures=0 errors=0
