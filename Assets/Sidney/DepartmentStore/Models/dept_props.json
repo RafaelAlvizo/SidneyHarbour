@@ -1,0 +1,482 @@
+{
+ "dept_air_fryer": {
+  "maps": {
+   "metallic": "Meshy_AI_Air_Fryer_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Air_Fryer_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptAirFryer",
+  "size": [
+   0.3245,
+   0.4779,
+   0.34
+  ],
+  "source_tris": 377410,
+  "src": "AirFryer\\Meshy_AI_Air_Fryer_20261105_texture_fbx",
+  "texture": "T_DeptAirFryer",
+  "tris": 4000
+ },
+ "dept_armchair": {
+  "maps": {
+   "metallic": "Meshy_AI_Green_Leaf_Armchair_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Green_Leaf_Armchair_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptArmchair",
+  "size": [
+   0.86,
+   0.8661,
+   0.8669
+  ],
+  "source_tris": 561472,
+  "src": "Armchair\\Meshy_AI_Green_Leaf_Armchair_20261105_texture_fbx",
+  "texture": "T_DeptArmchair",
+  "tris": 9000
+ },
+ "dept_baguettes": {
+  "maps": {
+   "metallic": "Meshy_AI_Basket_of_Baguettes_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Basket_of_Baguettes_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptBaguettes",
+  "size": [
+   0.508,
+   0.4876,
+   0.62
+  ],
+  "source_tris": 2740822,
+  "src": "Baguettes\\Meshy_AI_Basket_of_Baguettes_20261105_texture_fbx",
+  "texture": "T_DeptBaguettes",
+  "tris": 6356
+ },
+ "dept_bananas": {
+  "maps": {
+   "metallic": "Meshy_AI_Bunch_of_Bananas_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Bunch_of_Bananas_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptBananas",
+  "size": [
+   0.26,
+   0.3972,
+   0.29
+  ],
+  "source_tris": 261556,
+  "src": "Banana Bunch\\Meshy_AI_Bunch_of_Bananas_20261105_texture_fbx",
+  "texture": "T_DeptBananas",
+  "tris": 2500
+ },
+ "dept_basket": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Wicker_Basket_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Wicker_Basket_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptBasket",
+  "size": [
+   0.46,
+   0.35,
+   0.2295
+  ],
+  "source_tris": 6379732,
+  "src": "General Basket\\Meshy_AI_Golden_Wicker_Basket_20261105_texture_fbx",
+  "texture": "T_DeptBasket",
+  "tris": 8578
+ },
+ "dept_bed": {
+  "maps": {
+   "metallic": "Meshy_AI_Autumn_Comfort_Bed_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Autumn_Comfort_Bed_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptBed",
+  "size": [
+   1.75,
+   1.8952,
+   1.1687
+  ],
+  "source_tris": 739560,
+  "src": "Bed\\Meshy_AI_Autumn_Comfort_Bed_20261105_texture_fbx",
+  "texture": "T_DeptBed",
+  "tris": 14000
+ },
+ "dept_blender": {
+  "maps": {
+   "metallic": "Meshy_AI_Copper_Blender_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Copper_Blender_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptBlender",
+  "size": [
+   0.2879,
+   0.2669,
+   0.42
+  ],
+  "source_tris": 351222,
+  "src": "Copper Blender\\Meshy_AI_Copper_Blender_20261105_texture_fbx",
+  "texture": "T_DeptBlender",
+  "tris": 8034
+ },
+ "dept_coffee_maker": {
+  "maps": {
+   "metallic": "Meshy_AI_Midnight_Brew_Station_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Midnight_Brew_Station_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptCoffeeMaker",
+  "size": [
+   0.2936,
+   0.4832,
+   0.4
+  ],
+  "source_tris": 455320,
+  "src": "Coffeemaker\\Meshy_AI_Midnight_Brew_Station_20261105_texture_fbx",
+  "texture": "T_DeptCoffeeMaker",
+  "tris": 3998
+ },
+ "dept_cookies": {
+  "maps": {
+   "metallic": "Meshy_AI_Chocolate_Chip_Cookie_Platter_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Chocolate_Chip_Cookie_Platter_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptCookies",
+  "size": [
+   0.34,
+   0.3385,
+   0.1225
+  ],
+  "source_tris": 942512,
+  "src": "Cookie Platter\\Meshy_AI_Chocolate_Chip_Cookie_Platter_20261105_texture_fbx",
+  "texture": "T_DeptCookies",
+  "tris": 4000
+ },
+ "dept_cream_sofa": {
+  "maps": {
+   "metallic": "Meshy_AI_Cozy_Citrus_Sofa_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Cozy_Citrus_Sofa_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptCreamSofa",
+  "size": [
+   2.05,
+   0.9655,
+   0.9359
+  ],
+  "source_tris": 703942,
+  "src": "White Sofa\\Meshy_AI_Cozy_Citrus_Sofa_20261105_texture_fbx",
+  "texture": "T_DeptCreamSofa",
+  "tris": 12000
+ },
+ "dept_dining_chair": {
+  "maps": {
+   "metallic": "Meshy_AI_Olive_Dining_Chair_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Olive_Dining_Chair_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptDiningChair",
+  "size": [
+   0.489,
+   0.5808,
+   0.96
+  ],
+  "source_tris": 123884,
+  "src": "Dining Chair\\Meshy_AI_Olive_Dining_Chair_20261105_texture_fbx",
+  "texture": "T_DeptDiningChair",
+  "tris": 5000
+ },
+ "dept_gloves": {
+  "maps": {
+   "metallic": "Meshy_AI_Garden_Gloves_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Garden_Gloves_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptGloves",
+  "size": [
+   0.26,
+   0.1843,
+   0.2427
+  ],
+  "source_tris": 994220,
+  "src": "Garden Gloves\\Meshy_AI_Garden_Gloves_20261105_texture_fbx",
+  "texture": "T_DeptGloves",
+  "tris": 2500
+ },
+ "dept_grapes": {
+  "maps": {
+   "metallic": "Meshy_AI_Purple_Grapes_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Purple_Grapes_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptGrapes",
+  "size": [
+   0.3048,
+   0.2324,
+   0.24
+  ],
+  "source_tris": 837604,
+  "src": "Purple Grapes\\Meshy_AI_Purple_Grapes_20261105_texture_fbx",
+  "texture": "T_DeptGrapes",
+  "tris": 3500
+ },
+ "dept_hose_reel": {
+  "maps": {
+   "metallic": "Meshy_AI_Garden_Hose_Reel_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Garden_Hose_Reel_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptHoseReel",
+  "size": [
+   0.5159,
+   0.5448,
+   0.62
+  ],
+  "source_tris": 1911454,
+  "src": "Hose Reel\\Meshy_AI_Garden_Hose_Reel_20261105_texture_fbx",
+  "texture": "T_DeptHoseReel",
+  "tris": 6000
+ },
+ "dept_hydrangea": {
+  "maps": {
+   "metallic": "Meshy_AI_Pink_Hydrangea_Pot_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Pink_Hydrangea_Pot_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptHydrangea",
+  "size": [
+   0.5879,
+   0.5772,
+   0.55
+  ],
+  "source_tris": 7873384,
+  "src": "Pink Hydrangeas\\Meshy_AI_Pink_Hydrangea_Pot_20261105_texture_fbx",
+  "texture": "T_DeptHydrangea",
+  "tris": 19826
+ },
+ "dept_kale": {
+  "maps": {
+   "metallic": "Meshy_AI_Fresh_Green_Kale_Bouquet_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Fresh_Green_Kale_Bouquet_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptKale",
+  "size": [
+   0.5545,
+   0.159,
+   0.36
+  ],
+  "source_tris": 3330030,
+  "src": "Green Kale\\Meshy_AI_Fresh_Green_Kale_Bouquet_20261105_texture_fbx",
+  "texture": "T_DeptKale",
+  "tris": 3498
+ },
+ "dept_kettle": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Electric_Kettle_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Electric_Kettle_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptKettle",
+  "size": [
+   0.2488,
+   0.1962,
+   0.26
+  ],
+  "source_tris": 255788,
+  "src": "Electric Kettle\\Meshy_AI_Golden_Electric_Kettle_20261105_texture_fbx",
+  "texture": "T_DeptKettle",
+  "tris": 3000
+ },
+ "dept_leafy_plant": {
+  "maps": {
+   "metallic": "Meshy_AI_Lush_Potted_Greenery_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Lush_Potted_Greenery_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptLeafyPlant",
+  "size": [
+   0.4971,
+   0.4692,
+   0.7
+  ],
+  "source_tris": 1514618,
+  "src": "Leafy Plant\\Meshy_AI_Lush_Potted_Greenery_20261105_texture_fbx",
+  "texture": "T_DeptLeafyPlant",
+  "tris": 6000
+ },
+ "dept_leather_sofa": {
+  "maps": {
+   "metallic": "Meshy_AI_Orange_Leather_Sofa_with_Cream_Pillows_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Orange_Leather_Sofa_with_Cream_Pillows_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptLeatherSofa",
+  "size": [
+   2.15,
+   0.8058,
+   0.9196
+  ],
+  "source_tris": 651180,
+  "src": "Orange Brown Couch\\Meshy_AI_Orange_Leather_Sofa_with_Cream_Pillows_20261105_texture_fbx",
+  "texture": "T_DeptLeatherSofa",
+  "tris": 11998
+ },
+ "dept_loveseat": {
+  "maps": {
+   "metallic": "Meshy_AI_Cozy_Gray_Loveseat_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Cozy_Gray_Loveseat_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptLoveseat",
+  "size": [
+   1.7,
+   1.0928,
+   1.0145
+  ],
+  "source_tris": 359138,
+  "src": "Gray Blue Sofa\\Meshy_AI_Cozy_Gray_Loveseat_20261105_texture_fbx",
+  "texture": "T_DeptLoveseat",
+  "tris": 12000
+ },
+ "dept_mop": {
+  "maps": {
+   "metallic": "Meshy_AI_Blue_Handled_Mop_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Blue_Handled_Mop_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptMop",
+  "size": [
+   0.3856,
+   0.3723,
+   1.35
+  ],
+  "source_tris": 973876,
+  "src": "Mop Head\\Meshy_AI_Blue_Handled_Mop_20261105_texture_fbx",
+  "texture": "T_DeptMop",
+  "tris": 3000
+ },
+ "dept_pouf": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Knit_Pouf_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Knit_Pouf_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptPouf",
+  "size": [
+   0.62,
+   0.6196,
+   0.4054
+  ],
+  "source_tris": 4855570,
+  "src": "Knitted Ottoman\\Meshy_AI_Golden_Knit_Pouf_20261105_texture_fbx",
+  "texture": "T_DeptPouf",
+  "tris": 5000
+ },
+ "dept_pruners": {
+  "maps": {
+   "metallic": "Meshy_AI_Garden_Pruners_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Garden_Pruners_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptPruners",
+  "size": [
+   0.0985,
+   0.0268,
+   0.22
+  ],
+  "source_tris": 136566,
+  "src": "Pruners\\Meshy_AI_Garden_Pruners_20261105_texture_fbx",
+  "texture": "T_DeptPruners",
+  "tris": 2500
+ },
+ "dept_soap_brush": {
+  "maps": {
+   "metallic": "Meshy_AI_Soap_Brush_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Soap_Brush_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptSoapBrush",
+  "size": [
+   0.2,
+   0.1142,
+   0.0818
+  ],
+  "source_tris": 632376,
+  "src": "Soap Brush\\Meshy_AI_Soap_Brush_20261105_texture_fbx",
+  "texture": "T_DeptSoapBrush",
+  "tris": 2000
+ },
+ "dept_spinach": {
+  "maps": {
+   "metallic": "Meshy_AI_Spinach_Bouquet_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Spinach_Bouquet_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptSpinach",
+  "size": [
+   0.3306,
+   0.1355,
+   0.3
+  ],
+  "source_tris": 1673860,
+  "src": "Spinach Bunch\\Meshy_AI_Spinach_Bouquet_20261105_texture_fbx",
+  "texture": "T_DeptSpinach",
+  "tris": 3500
+ },
+ "dept_stand_mixer": {
+  "maps": {
+   "metallic": "Meshy_AI_Cream_Stand_Mixer_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Cream_Stand_Mixer_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptStandMixer",
+  "size": [
+   0.2674,
+   0.4228,
+   0.38
+  ],
+  "source_tris": 498068,
+  "src": "Stand Mixer\\Meshy_AI_Cream_Stand_Mixer_20261105_texture_fbx",
+  "texture": "T_DeptStandMixer",
+  "tris": 5000
+ },
+ "dept_trailing_plant": {
+  "maps": {
+   "metallic": "Meshy_AI_Trailing_Heartleaf_Plant_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Trailing_Heartleaf_Plant_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptTrailingPlant",
+  "size": [
+   0.2795,
+   0.2495,
+   0.5
+  ],
+  "source_tris": 1611786,
+  "src": "Trailing Plant\\Meshy_AI_Trailing_Heartleaf_Plant_20261105_texture_fbx",
+  "texture": "T_DeptTrailingPlant",
+  "tris": 6000
+ },
+ "dept_tree_pot": {
+  "maps": {
+   "metallic": "Meshy_AI_Golden_Potted_Greenery_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Golden_Potted_Greenery_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptTreePot",
+  "size": [
+   0.6973,
+   0.6593,
+   1.75
+  ],
+  "source_tris": 2166240,
+  "src": "Indoor tree pot\\Meshy_AI_Golden_Potted_Greenery_20261105_texture_fbx",
+  "texture": "T_DeptTreePot",
+  "tris": 9000
+ },
+ "dept_washer": {
+  "maps": {
+   "metallic": "Meshy_AI_Silver_Front_Load_Washing_Machine_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Silver_Front_Load_Washing_Machine_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptWasher",
+  "size": [
+   0.6521,
+   0.7693,
+   0.86
+  ],
+  "source_tris": 371628,
+  "src": "Washing Machine\\Meshy_AI_Silver_Front_Load_Washing_Machine_20261105_texture_fbx",
+  "texture": "T_DeptWasher",
+  "tris": 7000
+ },
+ "dept_watering_can": {
+  "maps": {
+   "metallic": "Meshy_AI_Copper_Garden_Watering_Can_20261105_texture_metallic.png",
+   "roughness": "Meshy_AI_Copper_Garden_Watering_Can_20261105_texture_roughness.png"
+  },
+  "material": "M_DeptWateringCan",
+  "size": [
+   0.52,
+   0.264,
+   0.3424
+  ],
+  "source_tris": 202242,
+  "src": "Watering Can\\Meshy_AI_Copper_Garden_Watering_Can_20261105_texture_fbx",
+  "texture": "T_DeptWateringCan",
+  "tris": 4000
+ }
+}

@@ -8,7 +8,8 @@ param(
     [string]$LogDir = 'Reports/Sidney/TexturedHero',
     [string]$UnityPath = '',
     [string[]]$ExtraArgs = @(),
-    [switch]$ShowProgress
+    [switch]$ShowProgress,
+    [switch]$NoQuit                # leave out -quit: the method keeps the editor running (Play Mode checks) and exits it itself
 )
 $ErrorActionPreference = 'Stop'
 
@@ -96,7 +97,7 @@ $env:DOTNET_SKIP_FIRST_TIME_EXPERIENCE = '1'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 New-Item -ItemType Directory -Force -Path (Join-Path $projectRoot $LogDir) | Out-Null
 $logPath = Join-Path $projectRoot (Join-Path $LogDir $LogName)
-$unityArgs = @('-batchmode','-quit','--burst-disable-compilation','-job-worker-count','1',
+$unityArgs = @('-batchmode') + $(if ($NoQuit) { @() } else { @('-quit') }) + @('--burst-disable-compilation','-job-worker-count','1',
     '-projectPath',('"' + $projectRoot + '"'),
     '-logFile',('"' + $logPath + '"'),'-crash-report-folder',('"' + (Join-Path $taskCache 'Crashes') + '"'))
 if ($Method) { $unityArgs += @('-executeMethod',$Method) }

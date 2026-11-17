@@ -1078,6 +1078,32 @@
   "lite": 0,
   "top": 7.6
  },
+ "cozy_dept_0": {
+  "w": 31.2,
+  "d": 17.8,
+  "h": 11.8,
+  "eave": 9.6,
+  "porch": 0.0,
+  "awning": 1.6,
+  "kind": "venue",
+  "floors": 2,
+  "tris": 0,
+  "doors": [
+   [
+    0.0,
+    -1.2
+   ]
+  ],
+  "sign": [
+   0.0,
+   7.6,
+   5.0,
+   3.2
+  ],
+  "venue": true,
+  "lite": 0,
+  "top": 11.8
+ },
  "cozy_stitchery_0": {
   "w": 8.1,
   "d": 17.4,

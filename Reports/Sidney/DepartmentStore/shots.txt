@@ -1,0 +1,13 @@
+walkability: 7723 free cells of 10560 (0.25 m grid), 7721 reachable from the arrival point (True at start)
+reachable   DepartmentStore/gardening Gardening at u -9.9 db 9.8
+reachable   DepartmentStore/cleaning Cleaning at u -5.0 db 6.3
+reachable   DepartmentStore/appliances Appliances at u 3.4 db 5.6
+reachable   DepartmentStore/furniture Furniture at u 9.4 db 12.1
+reachable   DepartmentStore/grocery Grocery / Food at u 0.0 db 15.2
+reachable   Door/door Back out to Beacon Avenue at u 0.0 db 21.7
+BLD-1 department store: 8875 footprint samples; class 3 x8875; first at (-274.48, 0.18, -30.18)
+surface east of the east wall: class 3
+surface west of the west wall: class 3
+surface front pavement: class 3
+surface behind: class 3
+OK
