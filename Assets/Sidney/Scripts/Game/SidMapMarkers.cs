@@ -83,6 +83,34 @@ namespace SidneyHarbor.Game
             return root;
         }
 
+        /// <summary>Where something at <paramref name="pos"/> belongs on a map.  Rooms behind doors are staged far from the town they
+        /// belong to (below it), so a player inside one is drawn at that room's street door; everything else is where it is.
+        /// Both maps, solo and online, use this for every player, so nobody is ever drawn off the atlas.</summary>
+        public static Vector3 PlaceOnMap(Vector3 pos, bool interior)
+        {
+            if (!interior) return pos;
+            SidStore best = null; float bd = 30f * 30f;
+            foreach (var st in SidStore.All)
+            {
+                if (!st || !st.room) continue;
+                float d = (st.room.transform.position - pos).sqrMagnitude;
+                if (d < bd) { bd = d; best = st; }
+            }
+            return best ? best.DoorPosition : pos;
+        }
+
+        /// <summary>You, for a map: the same rule as everyone else's marker (inside a shop, the shop's door).  Null before the player exists.</summary>
+        public static Vector3? LocalMapPoint()
+        {
+            var p = SidPlayer.I; if (!p) return null;
+            if (SidRoom.Current)
+            {
+                var st = SidStore.All.FirstOrDefault(x => x && x.room == SidRoom.Current);
+                if (st) return st.DoorPosition;
+            }
+            return PlaceOnMap(p.transform.position, p.InInterior);
+        }
+
         /// <summary>A small wedge that sits on the minimap rim and points at something out of view.</summary>
         public static Sprite Pointer => Glyph("pointer");
 

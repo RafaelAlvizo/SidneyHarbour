@@ -147,6 +147,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => Names(true, 2) && Labels(true).All(t => t.text != "Late guest"), "departed guest removed from open map");
             SidPhone.Close(); Camera(); yield return new WaitForSecondsRealtime(.3f); yield return new WaitForEndOfFrame();
             Check(Names(false, 2) && Labels(false).All(t => t.text != "Late guest"), "departed guest nameplate removed");
+            Check(SidUI.RootRT.GetComponentsInChildren<Transform>().Count(t => t.name == "Minimap player marker") == 1, "minimap shows exactly the one remote player left (departed guest removed, no duplicates)");
             SidPhone.Open("map"); File.WriteAllText(Path.Combine(folder, "need-rejoin"), "ready");
             yield return Until(() => SidPlayerIdentity.Players.Count == 3 && Names(true, 3), "fresh client rejoins an already open map", 60);
             yield return Until(() => Ready("rejoin"), "rejoined client finishes entering town before server shutdown", 60);

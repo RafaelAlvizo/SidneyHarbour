@@ -214,6 +214,33 @@ namespace SidneyHarbor.Game
             edgePins.Add(new EdgePin { rt = rt, pointer = prt, distance = dist, where = where, size = size, pulse = distance });
         }
 
+        /// <summary>Other players in the session, as teal person badges that stay on the rim when out of view.  One per roster entry,
+        /// made when a player joins and removed when they leave; you are the blue arrow and never get a badge.</summary>
+        readonly Dictionary<SidPlayerIdentity.Player, EdgePin> playerPins = new Dictionary<SidPlayerIdentity.Player, EdgePin>();
+        readonly List<SidPlayerIdentity.Player> goneBuffer = new List<SidPlayerIdentity.Player>();
+        void SyncPlayerPins()
+        {
+            var roster = SidPlayerIdentity.Players;
+            goneBuffer.Clear();
+            foreach (var pair in playerPins)
+            {
+                bool present = false; for (int i = 0; i < roster.Count; i++) if (roster[i] == pair.Key) { present = true; break; }
+                if (!present) goneBuffer.Add(pair.Key);
+            }
+            foreach (var player in goneBuffer)
+            {
+                var pin = playerPins[player]; playerPins.Remove(player); edgePins.Remove(pin);
+                if (pin.rt) Destroy(pin.rt.gameObject);
+            }
+            for (int i = 0; i < roster.Count; i++)
+            {
+                var peer = roster[i];
+                if (peer.Local || playerPins.ContainsKey(peer)) continue;
+                EdgeMarker(SidMapMarkers.Cat.Player, "person", 24, () => peer.HasPosition ? (Vector3?)peer.MapPosition : null, false);
+                var pin = edgePins[edgePins.Count - 1]; pin.rt.name = "Minimap player marker"; playerPins[peer] = pin;
+            }
+        }
+
         /// <summary>The activities you can start out in town, on the turning map (faded while they're closed).</summary>
         void PinActivities()
         {
@@ -485,7 +512,8 @@ namespace SidneyHarbor.Game
             goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;
             if (!activitiesPinned && SidWorld.I) PinActivities();
-            var p = SidPlayer.I.transform.position;
+            var p = SidMapMarkers.LocalMapPoint() ?? SidPlayer.I.transform.position;
+            SyncPlayerPins();
             var world = SidMapMarkers.World;
             mapScale = Mathf.Lerp(mapScale, SidVehicle.Inside || SidTaxi.Riding ? 2.1f : 3.2f, 1 - Mathf.Exp(-3 * Time.unscaledDeltaTime));
             mapRT.sizeDelta = new Vector2(world.width, world.height) * mapScale;
