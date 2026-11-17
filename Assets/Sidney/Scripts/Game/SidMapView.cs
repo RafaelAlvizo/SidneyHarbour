@@ -110,7 +110,7 @@ namespace SidneyHarbor.Game
             trackPlayers = true;
             playerLayer = SidUI.New("Online players", viewport); playerLayer.Fill();
             localPlayer = PlayerPin(SidMapMarkers.PlayerMarker(viewport, 34, true), "You", 34, 110,
-                () => ownPlayer != null && ownPlayer.HasPosition ? ownPlayer.MapPosition : SidPlayer.I ? (Vector3?)SidPlayer.I.transform.position : null, faceYou);
+                SidMapMarkers.LocalMapPoint, faceYou);
             SyncPlayers();
         }
         Pin PlayerPin(RectTransform icon, string name, float size, int priority, Func<Vector3?> position, Action<RectTransform> animate = null)

@@ -21,11 +21,13 @@ namespace SidneyHarbor.Game
             public void Move(Vector3 position, Transform target, SidCharacter body, bool active, bool hidden = false, bool interior = false)
             {
                 Target = target; Body = body; Active = active; Hidden = hidden; Interior = interior;
-                if (!active) return;
+                // A player who is not in the game right now (loading, between worlds) has no position: no frozen, outdated marker.
+                if (!active) { HasPosition = false; return; }
                 Position = position; HasPosition = true;
-                // Interior rooms can be staged below/outside town. Keep the entrance on the atlas.
-                if (!interior || !outdoor) MapPosition = position;
-                if (!interior) outdoor = true;
+                // Rooms behind doors are staged below the town: the map shows the door of the room (see SidMapMarkers.PlaceOnMap).
+                var onMap = SidMapMarkers.PlaceOnMap(position, interior);
+                if (!interior) { MapPosition = position; outdoor = true; }
+                else if (onMap != position || !outdoor) MapPosition = onMap;     // unknown room: keep the last outdoor spot
             }
         }
         static readonly Dictionary<object, Player> byOwner = new Dictionary<object, Player>();

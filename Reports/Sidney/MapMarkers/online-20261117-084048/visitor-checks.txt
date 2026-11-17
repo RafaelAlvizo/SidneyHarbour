@@ -1,0 +1,4 @@
+PASS session and local identity ready
+PASS host departure clears visitor's session identities
+PASS visitor remains functional through host departure
+RESULT PASS failures=0
