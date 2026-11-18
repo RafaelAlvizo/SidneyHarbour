@@ -98,6 +98,24 @@ namespace SidneyHarbor.Game
             }
             Check(Count("You") == 1, "minimap after closing and reopening the map: still exactly one marker for you");
 
+            // beside a crowded shop door, the arrow must stay exactly on the player at every zoom (it used to slide away to dodge labels)
+            var crowded = SidStore.Get("cafe");     // a shop door with the shop, activity and taxi pins all around it
+            var home = crowded ? (Vector3?)crowded.DoorPosition : null;
+            Check(home.HasValue, "crowded shop door found for the zoom check");
+            if (home.HasValue)
+            {
+                player.Teleport(home.Value + new Vector3(0, 0, -3), 0); yield return new WaitForSecondsRealtime(0.6f);
+                SidPhone.Open("map"); yield return new WaitForSecondsRealtime(0.8f);
+                var v = View();
+                foreach (var z in new[] { 1f, 2.6f, 1.6f, 1.6f })
+                {
+                    if (v) { v.ZoomBy(z); v.Focus(player.transform.position); }
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(v && v.PlayerOffset() < 0.5f, "next to crowded markers at zoom " + (v ? v.Zoom.ToString("F1") : "?") + ": your arrow is exactly on your position (" + (v ? v.PlayerOffset().ToString("F2") : "?") + " px off)");
+                }
+                SidPhone.Close(); yield return new WaitForSecondsRealtime(0.3f);
+            }
+
             yield return InOut(game, player, SidStore.Get(SidStitchery.StoreId), "The Stitchery");
             yield return InOut(game, player, SidStore.Get(SidBank.StoreId), "The Bank");
             Check(Count("You") == 1, "minimap at the end: exactly one marker for you");

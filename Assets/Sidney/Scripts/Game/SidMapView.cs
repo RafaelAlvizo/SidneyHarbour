@@ -160,6 +160,7 @@ namespace SidneyHarbor.Game
                     pin.text.text = player.Name + (player.Interior ? " (indoors)" : "");
                 }
             }
+            localPlayer.icon.SetAsLastSibling();             // when two players stand together, your arrow stays visible on top
             string ownName = own != null ? own.Name : null;
             ownPlayer = own;
             if (localPlayer.playerName != ownName) { localPlayer.playerName = ownName; localPlayer.text.text = own != null ? ownName + " (you)" : "You"; }
@@ -404,6 +405,22 @@ namespace SidneyHarbor.Game
         /// <summary>The place name currently shown in the tooltip, or null while none is.</summary>
         public string TooltipText => tip && tip.gameObject.activeSelf ? tipText.text : null;
         public RectTransform TooltipRect => tip;
+        /// <summary>Largest distance in pixels between a player marker and the true map point of its player (0 = exact);
+        /// markers pinned to the map edge because their player is off-screen are not counted.</summary>
+        public float PlayerOffset()
+        {
+            float worst = 0; var bounds = Padded(viewport.rect, -10);
+            foreach (var pin in pins)
+            {
+                if (!pin.player || !pin.visible) continue;
+                var pos = pin.follow != null ? pin.follow() : null;
+                if (!pos.HasValue) continue;
+                var actual = InView(pos.Value);
+                if (!bounds.Contains(actual)) continue;
+                worst = Mathf.Max(worst, Vector2.Distance(actual, pin.icon.anchoredPosition));
+            }
+            return worst;
+        }
 
         /// <summary>Every place marker (not players), where it truly is and where it sits on screen.</summary>
         public List<PlaceInfo> Places()
@@ -481,22 +498,29 @@ namespace SidneyHarbor.Game
         {
             var caption = CaptionSize(pin, bounds, readability);
             float size = pin.size * markerScale, gap = size * .5f + 7;
-            float rowHeight = Mathf.Max(caption.y, size) + 12;
-            for (int attempt = 0; attempt < 48; attempt++)
+            float rowHeight = Mathf.Max(caption.y, size) + 6;
+            // The marker NEVER moves off the player's true position (that read as being "off by several streets");
+            // only the name tag slides around it, a couple of rows at most, to find free space.
+            Vector2 best = Vector2.zero; bool found = false;
+            for (int attempt = 0; attempt < 10; attempt++)
             {
                 int row = attempt / 2;
-                float shift = row == 0 ? 0 : ((row + 1) / 2) * (row % 2 == 1 ? 1 : -1) * rowHeight;
+                float shift = row == 0 ? 0 : ((row + 1) / 2) * (row % 2 == 1 ? 1 : -1) * rowHeight * .8f;
                 bool left = attempt % 2 == 1;
-                var at = ClampPoint(origin + Vector2.up * shift, bounds, rowHeight * .5f);
                 float offset = left ? -gap - caption.x : gap;
-                float minX = left ? offset : -size * .5f;
-                float maxX = left ? size * .5f : gap + caption.x;
-                at.x = Mathf.Clamp(at.x, bounds.xMin - minX + 4, bounds.xMax - maxX - 4);
-                var rect = new Rect(at.x + minX - 3, at.y - rowHeight * .5f, maxX - minX + 6, rowHeight);
-                if (!Fits(rect, bounds) || Collides(rect, occupied) || Collides(rect, locationIcons)) continue;
-                pin.caption.sizeDelta = caption; pin.caption.anchoredPosition = at + new Vector2(offset, -caption.y * .5f);
-                pin.captionPlaced = true; occupied.Add(rect); return at;
+                var tag = new Rect(origin.x + offset, origin.y + shift - caption.y * .5f, caption.x, caption.y);
+                tag.x = Mathf.Clamp(tag.x, bounds.xMin, Mathf.Max(bounds.xMin, bounds.xMax - caption.x));
+                tag.y = Mathf.Clamp(tag.y, bounds.yMin, Mathf.Max(bounds.yMin, bounds.yMax - caption.y));
+                if (attempt == 0) { best = tag.position; found = true; }
+                if (Collides(Padded(tag, 2), occupied) || Collides(tag, locationIcons)) continue;
+                best = tag.position; found = true; break;
             }
+            if (found)
+            {
+                pin.caption.sizeDelta = caption; pin.caption.anchoredPosition = best; pin.captionPlaced = true;
+                occupied.Add(new Rect(best, caption));
+            }
+            occupied.Add(new Rect(origin - Vector2.one * (size * .5f + 3), Vector2.one * (size + 6)));
             return origin;
         }
         void PlaceCaptions(Rect bounds, float readability, float markerScale, bool personal)
