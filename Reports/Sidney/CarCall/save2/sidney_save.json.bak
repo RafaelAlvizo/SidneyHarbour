@@ -1,0 +1,1268 @@
+{
+    "version": 2,
+    "coins": 150,
+    "day": 1,
+    "minutes": 840.0,
+    "position": {
+        "x": -110.80000305175781,
+        "y": 0.1899997740983963,
+        "z": -86.5
+    },
+    "yaw": 180.0,
+    "hasPosition": true,
+    "carPos": {
+        "x": -130.0,
+        "y": 0.08999999612569809,
+        "z": -84.1500015258789
+    },
+    "carYaw": 90.0,
+    "hasCar": true,
+    "inCar": false,
+    "inventory": [
+        {
+            "id": "fabric_cream",
+            "count": 1
+        },
+        {
+            "id": "thread",
+            "count": 1
+        },
+        {
+            "id": "seeds_sweetpea",
+            "count": 3
+        },
+        {
+            "id": "seeds_lettuce",
+            "count": 3
+        }
+    ],
+    "home": [],
+    "friends": [],
+    "quests": [],
+    "garden": [],
+    "flags": [
+        "cozybase:house=743"
+    ],
+    "journal": [],
+    "quiltsMade": 0,
+    "fishCaught": 0,
+    "coffeesServed": 0,
+    "dishesWashed": 0,
+    "flowersArranged": 0,
+    "thimblesFound": 0,
+    "weather": 0,
+    "weatherChoice": 0,
+    "look": {
+        "hair": 0,
+        "skin": 1,
+        "hero": 2,
+        "modelId": "",
+        "created": false,
+        "appearanceVersion": 1,
+        "legacyModel": "",
+        "hairColor": {
+            "r": 0.3700000047683716,
+            "g": 0.23000000417232513,
+            "b": 0.15000000596046448,
+            "a": 1.0
+        },
+        "top": {
+            "r": 0.8999999761581421,
+            "g": 0.8700000047683716,
+            "b": 0.8100000023841858,
+            "a": 1.0
+        },
+        "bottom": {
+            "r": 0.23999999463558197,
+            "g": 0.30000001192092896,
+            "b": 0.38999998569488525,
+            "a": 1.0
+        },
+        "shoes": {
+            "r": 0.41999998688697815,
+            "g": 0.28999999165534973,
+            "b": 0.20000000298023224,
+            "a": 1.0
+        }
+    },
+    "wallTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "floorTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "cozyStars": 0,
+    "schema": 3,
+    "houses": [
+        {
+            "plotId": "R_-13000_-9528",
+            "type": "primrose",
+            "x": -130.0,
+            "y": 0.320000022649765,
+            "z": -95.28050231933594,
+            "yaw": 0.0,
+            "claimedDay": 1,
+            "seeded": true,
+            "interior": 1,
+            "layout": "",
+            "items": [
+                {
+                    "uid": "b347cb940e864023a7cd9b4b254c1c62",
+                    "item": "furn_fridge",
+                    "x": -124.98999786376953,
+                    "y": -38.0,
+                    "z": -102.2905044555664,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": -5.010000228881836,
+                    "ly": 0.0,
+                    "lz": 4.429999828338623,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "5c9dfc0210dd496f9c36645061df93d3",
+                    "item": "furn_stove",
+                    "x": -125.75,
+                    "y": -38.0,
+                    "z": -102.32050323486328,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": -4.25,
+                    "ly": 0.0,
+                    "lz": 4.460000038146973,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "776d0e36c3a748c1a61dad8124d18de1",
+                    "item": "furn_kitchen_counter",
+                    "x": -127.16999816894531,
+                    "y": -38.0,
+                    "z": -102.32050323486328,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": -2.8299999237060547,
+                    "ly": 0.0,
+                    "lz": 4.460000038146973,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "dcd6a39675ad4abab668c1c3c813805d",
+                    "item": "furn_plant_small",
+                    "x": -128.47000122070313,
+                    "y": -38.0,
+                    "z": -102.3905029296875,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -1.5299999713897705,
+                    "ly": 0.0,
+                    "lz": 4.53000020980835,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "64903242213b4d4597a05fe7397066a9",
+                    "item": "furn_dining_table",
+                    "x": -127.5,
+                    "y": -38.0,
+                    "z": -99.76050567626953,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -2.5,
+                    "ly": 0.0,
+                    "lz": 1.899999976158142,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "b7bf13a11ff643c9b6055ebc49c6d133",
+                    "item": "furn_chair",
+                    "x": -126.44999694824219,
+                    "y": -38.0,
+                    "z": -99.76050567626953,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": -3.549999952316284,
+                    "ly": 0.0,
+                    "lz": 1.899999976158142,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "535d79d4a1db4ee68cbe0d4f95717258",
+                    "item": "furn_chair_sage",
+                    "x": -128.5500030517578,
+                    "y": -38.0,
+                    "z": -99.76050567626953,
+                    "yaw": 90.0,
+                    "local": true,
+                    "lx": -1.4500000476837158,
+                    "ly": 0.0,
+                    "lz": 1.899999976158142,
+                    "lyaw": -90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "232e239254144c2da8e4eb89603db869",
+                    "item": "furn_wall_art_2",
+                    "x": -131.33999633789063,
+                    "y": -38.0,
+                    "z": -100.76050567626953,
+                    "yaw": 90.0,
+                    "local": true,
+                    "lx": 1.340000033378601,
+                    "ly": 0.0,
+                    "lz": 2.9000000953674316,
+                    "lyaw": -90.0,
+                    "variant": "",
+                    "mount": "wall"
+                },
+                {
+                    "uid": "a068e1a950554035a84fbf0d338a703b",
+                    "item": "furn_wood_stove",
+                    "x": -125.0,
+                    "y": -38.0,
+                    "z": -96.46050262451172,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": -5.0,
+                    "ly": 0.0,
+                    "lz": -1.399999976158142,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "9193a472644845f899c8f7c5800050ab",
+                    "item": "furn_plant_tall",
+                    "x": -125.19999694824219,
+                    "y": -38.0,
+                    "z": -97.86050415039063,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -4.800000190734863,
+                    "ly": 0.0,
+                    "lz": 0.0,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "fa1c6047d5c84692ab75266371ca186d",
+                    "item": "furn_rug_round",
+                    "x": -126.8499984741211,
+                    "y": -38.0,
+                    "z": -96.46050262451172,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -3.1500000953674316,
+                    "ly": 0.0,
+                    "lz": -1.399999976158142,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "rug"
+                },
+                {
+                    "uid": "10e9f3856b7c4739b1442ad6d89b6de9",
+                    "item": "furn_coffee_table",
+                    "x": -126.80000305175781,
+                    "y": -38.0,
+                    "z": -96.46050262451172,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": -3.200000047683716,
+                    "ly": 0.0,
+                    "lz": -1.399999976158142,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "c8db7290fdde427f9c8fe893f72f8d67",
+                    "item": "furn_sofa",
+                    "x": -128.25,
+                    "y": -38.0,
+                    "z": -96.46050262451172,
+                    "yaw": 90.0,
+                    "local": true,
+                    "lx": -1.75,
+                    "ly": 0.0,
+                    "lz": -1.399999976158142,
+                    "lyaw": -90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "2d15439767564c8f9408e08930f4c394",
+                    "item": "furn_armchair",
+                    "x": -126.4000015258789,
+                    "y": -38.0,
+                    "z": -94.66050720214844,
+                    "yaw": 210.0,
+                    "local": true,
+                    "lx": -3.5999999046325684,
+                    "ly": 0.0,
+                    "lz": -3.200000047683716,
+                    "lyaw": 30.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "678ea4133b1244eea38bc13efb42a439",
+                    "item": "furn_floor_lamp",
+                    "x": -124.94999694824219,
+                    "y": -38.0,
+                    "z": -93.36050415039063,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -5.050000190734863,
+                    "ly": 0.0,
+                    "lz": -4.5,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "224cf738ee394528886da112768c0e6a",
+                    "item": "furn_bookshelf",
+                    "x": -127.94999694824219,
+                    "y": -38.0,
+                    "z": -93.28050231933594,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": -2.049999952316284,
+                    "ly": 0.0,
+                    "lz": -4.579999923706055,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "4b7c856a4c14412ab59ebfe08c738f8c",
+                    "item": "furn_wall_art",
+                    "x": -124.5999984741211,
+                    "y": -38.0,
+                    "z": -94.16050720214844,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": -5.400000095367432,
+                    "ly": 0.0,
+                    "lz": -3.700000047683716,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "wall"
+                },
+                {
+                    "uid": "dc4085deba894225bcaf89a8fdd6e523",
+                    "item": "furn_sewing_table",
+                    "x": -135.02000427246094,
+                    "y": -38.0,
+                    "z": -95.06050109863281,
+                    "yaw": 90.0,
+                    "local": true,
+                    "lx": 5.019999980926514,
+                    "ly": 0.0,
+                    "lz": -2.799999952316284,
+                    "lyaw": -90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "efa2255c6ffa4036ac169a7d745a4902",
+                    "item": "furn_chair",
+                    "x": -134.3000030517578,
+                    "y": -38.0,
+                    "z": -95.06050109863281,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": 4.300000190734863,
+                    "ly": 0.0,
+                    "lz": -2.799999952316284,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "1e6c450bb00c49369aa5047fd4a0d80f",
+                    "item": "furn_quilt_rack",
+                    "x": -134.89999389648438,
+                    "y": -38.0,
+                    "z": -93.2905044555664,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": 4.900000095367432,
+                    "ly": 0.0,
+                    "lz": -4.570000171661377,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "6a631309f4bc4c47b01c3e780ef1a6b5",
+                    "item": "furn_plant_small",
+                    "x": -131.60000610351563,
+                    "y": -38.0,
+                    "z": -93.31050109863281,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": 1.600000023841858,
+                    "ly": 0.0,
+                    "lz": -4.550000190734863,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "670ac5a615444d12993a4bb43a140322",
+                    "item": "furn_wall_quilt",
+                    "x": -134.5500030517578,
+                    "y": -38.0,
+                    "z": -98.58550262451172,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": 4.550000190734863,
+                    "ly": 0.0,
+                    "lz": 0.7250000238418579,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "wall"
+                },
+                {
+                    "uid": "9d66b81067ec4a73baf1eaca9610a60f",
+                    "item": "furn_bed_double",
+                    "x": -133.85000610351563,
+                    "y": -38.0,
+                    "z": -101.58050537109375,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": 3.8499999046325684,
+                    "ly": 0.0,
+                    "lz": 3.7200000286102295,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "d4e17a5fe6dd4d89abdd6f18e0e11678",
+                    "item": "furn_nightstand",
+                    "x": -132.6999969482422,
+                    "y": -38.0,
+                    "z": -102.43050384521484,
+                    "yaw": 0.0,
+                    "local": true,
+                    "lx": 2.700000047683716,
+                    "ly": 0.0,
+                    "lz": 4.570000171661377,
+                    "lyaw": 180.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "a1c2f42927ca4525977032a8d98c1ea9",
+                    "item": "furn_dresser",
+                    "x": -131.72000122070313,
+                    "y": -38.0,
+                    "z": -99.41050720214844,
+                    "yaw": 270.0,
+                    "local": true,
+                    "lx": 1.7200000286102295,
+                    "ly": 0.0,
+                    "lz": 1.5499999523162842,
+                    "lyaw": 90.0,
+                    "variant": "",
+                    "mount": "floor"
+                },
+                {
+                    "uid": "16de82c005bc42d88a9a4d3a19b61b9b",
+                    "item": "furn_rug_rect",
+                    "x": -133.85000610351563,
+                    "y": -38.0,
+                    "z": -100.76050567626953,
+                    "yaw": 180.0,
+                    "local": true,
+                    "lx": 3.8499999046325684,
+                    "ly": 0.0,
+                    "lz": 2.9000000953674316,
+                    "lyaw": 0.0,
+                    "variant": "",
+                    "mount": "rug"
+                },
+                {
+                    "uid": "0d0fad211f584a8ea24927765b21fce7",
+                    "item": "furn_wall_art_2",
+                    "x": -135.39999389648438,
+                    "y": -38.0,
+                    "z": -99.26050567626953,
+                    "yaw": 90.0,
+                    "local": true,
+                    "lx": 5.400000095367432,
+                    "ly": 0.0,
+                    "lz": 1.399999976158142,
+                    "lyaw": -90.0,
+                    "variant": "",
+                    "mount": "wall"
+                }
+            ],
+            "wallTint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "floorTint": {
+                "r": 1.0,
+                "g": 1.0,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "security": {
+                "access": 0,
+                "decorate": false,
+                "chores": false,
+                "closet": false,
+                "other": false,
+                "allowed": []
+            }
+        }
+    ],
+    "activeHome": "R_-13000_-9528",
+    "neighborhoodVersion": 1,
+    "neighborhoodPopulated": true,
+    "neighbors": [
+        {
+            "plotId": "P1",
+            "type": "rosehip",
+            "ownerId": "resident:P1"
+        },
+        {
+            "plotId": "P3",
+            "type": "house1",
+            "ownerId": "resident:P3"
+        },
+        {
+            "plotId": "P4",
+            "type": "primrose",
+            "ownerId": "resident:P4"
+        },
+        {
+            "plotId": "P5",
+            "type": "rosehip",
+            "ownerId": "resident:P5"
+        },
+        {
+            "plotId": "P7",
+            "type": "primrose",
+            "ownerId": "resident:P7"
+        },
+        {
+            "plotId": "P8",
+            "type": "primrose",
+            "ownerId": "resident:P8"
+        },
+        {
+            "plotId": "R_-10640_-12600",
+            "type": "existing",
+            "ownerId": "resident:R_-10640_-12600"
+        },
+        {
+            "plotId": "R_-10640_-20400",
+            "type": "existing",
+            "ownerId": "resident:R_-10640_-20400"
+        },
+        {
+            "plotId": "R_-10640_19400",
+            "type": "existing",
+            "ownerId": "resident:R_-10640_19400"
+        },
+        {
+            "plotId": "R_-11180_-14523",
+            "type": "existing",
+            "ownerId": "resident:R_-11180_-14523"
+        },
+        {
+            "plotId": "R_-11180_-17500",
+            "type": "existing",
+            "ownerId": "resident:R_-11180_-17500"
+        },
+        {
+            "plotId": "R_-11180_14569",
+            "type": "existing",
+            "ownerId": "resident:R_-11180_14569"
+        },
+        {
+            "plotId": "R_-11180_17549",
+            "type": "existing",
+            "ownerId": "resident:R_-11180_17549"
+        },
+        {
+            "plotId": "R_-11180_9380",
+            "type": "existing",
+            "ownerId": "resident:R_-11180_9380"
+        },
+        {
+            "plotId": "R_-12600_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-12600_-20860"
+        },
+        {
+            "plotId": "R_-13000_-14434",
+            "type": "existing",
+            "ownerId": "resident:R_-13000_-14434"
+        },
+        {
+            "plotId": "R_-13000_-17426",
+            "type": "existing",
+            "ownerId": "resident:R_-13000_-17426"
+        },
+        {
+            "plotId": "R_-13000_14592",
+            "type": "existing",
+            "ownerId": "resident:R_-13000_14592"
+        },
+        {
+            "plotId": "R_-13000_17474",
+            "type": "existing",
+            "ownerId": "resident:R_-13000_17474"
+        },
+        {
+            "plotId": "R_-13000_9441",
+            "type": "existing",
+            "ownerId": "resident:R_-13000_9441"
+        },
+        {
+            "plotId": "R_-13300_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-13300_21060"
+        },
+        {
+            "plotId": "R_-13800_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-13800_-20860"
+        },
+        {
+            "plotId": "R_-14820_-14673",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_-14673"
+        },
+        {
+            "plotId": "R_-14820_-17441",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_-17441"
+        },
+        {
+            "plotId": "R_-14820_-9548",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_-9548"
+        },
+        {
+            "plotId": "R_-14820_14648",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_14648"
+        },
+        {
+            "plotId": "R_-14820_17397",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_17397"
+        },
+        {
+            "plotId": "R_-14820_9334",
+            "type": "existing",
+            "ownerId": "resident:R_-14820_9334"
+        },
+        {
+            "plotId": "R_-15310_-12800",
+            "type": "existing",
+            "ownerId": "resident:R_-15310_-12800"
+        },
+        {
+            "plotId": "R_-15310_11100",
+            "type": "existing",
+            "ownerId": "resident:R_-15310_11100"
+        },
+        {
+            "plotId": "R_-15310_12430",
+            "type": "existing",
+            "ownerId": "resident:R_-15310_12430"
+        },
+        {
+            "plotId": "R_-15310_20307",
+            "type": "existing",
+            "ownerId": "resident:R_-15310_20307"
+        },
+        {
+            "plotId": "R_-17640_-12900",
+            "type": "existing",
+            "ownerId": "resident:R_-17640_-12900"
+        },
+        {
+            "plotId": "R_-17640_-19049",
+            "type": "existing",
+            "ownerId": "resident:R_-17640_-19049"
+        },
+        {
+            "plotId": "R_-17640_-20450",
+            "type": "existing",
+            "ownerId": "resident:R_-17640_-20450"
+        },
+        {
+            "plotId": "R_-17640_12300",
+            "type": "existing",
+            "ownerId": "resident:R_-17640_12300"
+        },
+        {
+            "plotId": "R_-17640_19200",
+            "type": "existing",
+            "ownerId": "resident:R_-17640_19200"
+        },
+        {
+            "plotId": "R_-18180_-14678",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_-14678"
+        },
+        {
+            "plotId": "R_-18180_-17454",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_-17454"
+        },
+        {
+            "plotId": "R_-18180_-9561",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_-9561"
+        },
+        {
+            "plotId": "R_-18180_14502",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_14502"
+        },
+        {
+            "plotId": "R_-18180_17496",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_17496"
+        },
+        {
+            "plotId": "R_-18180_9491",
+            "type": "existing",
+            "ownerId": "resident:R_-18180_9491"
+        },
+        {
+            "plotId": "R_-18950_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-18950_21060"
+        },
+        {
+            "plotId": "R_-19250_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-19250_-20860"
+        },
+        {
+            "plotId": "R_-20000_-14465",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_-14465"
+        },
+        {
+            "plotId": "R_-20000_-17440",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_-17440"
+        },
+        {
+            "plotId": "R_-20000_-9486",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_-9486"
+        },
+        {
+            "plotId": "R_-20000_14543",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_14543"
+        },
+        {
+            "plotId": "R_-20000_17452",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_17452"
+        },
+        {
+            "plotId": "R_-20000_9363",
+            "type": "existing",
+            "ownerId": "resident:R_-20000_9363"
+        },
+        {
+            "plotId": "R_-20200_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-20200_21060"
+        },
+        {
+            "plotId": "R_-20900_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-20900_-20860"
+        },
+        {
+            "plotId": "R_-21820_-14602",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_-14602"
+        },
+        {
+            "plotId": "R_-21820_-17360",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_-17360"
+        },
+        {
+            "plotId": "R_-21820_-9384",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_-9384"
+        },
+        {
+            "plotId": "R_-21820_14528",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_14528"
+        },
+        {
+            "plotId": "R_-21820_17401",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_17401"
+        },
+        {
+            "plotId": "R_-21820_9330",
+            "type": "existing",
+            "ownerId": "resident:R_-21820_9330"
+        },
+        {
+            "plotId": "R_-22310_-11800",
+            "type": "existing",
+            "ownerId": "resident:R_-22310_-11800"
+        },
+        {
+            "plotId": "R_-22310_12100",
+            "type": "existing",
+            "ownerId": "resident:R_-22310_12100"
+        },
+        {
+            "plotId": "R_-22310_18950",
+            "type": "existing",
+            "ownerId": "resident:R_-22310_18950"
+        },
+        {
+            "plotId": "R_-24640_-11800",
+            "type": "existing",
+            "ownerId": "resident:R_-24640_-11800"
+        },
+        {
+            "plotId": "R_-24640_-19700",
+            "type": "existing",
+            "ownerId": "resident:R_-24640_-19700"
+        },
+        {
+            "plotId": "R_-24640_19400",
+            "type": "existing",
+            "ownerId": "resident:R_-24640_19400"
+        },
+        {
+            "plotId": "R_-25180_-17518",
+            "type": "existing",
+            "ownerId": "resident:R_-25180_-17518"
+        },
+        {
+            "plotId": "R_-25180_-9495",
+            "type": "existing",
+            "ownerId": "resident:R_-25180_-9495"
+        },
+        {
+            "plotId": "R_-25180_14441",
+            "type": "existing",
+            "ownerId": "resident:R_-25180_14441"
+        },
+        {
+            "plotId": "R_-25180_17511",
+            "type": "existing",
+            "ownerId": "resident:R_-25180_17511"
+        },
+        {
+            "plotId": "R_-25180_9510",
+            "type": "existing",
+            "ownerId": "resident:R_-25180_9510"
+        },
+        {
+            "plotId": "R_-25450_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-25450_21060"
+        },
+        {
+            "plotId": "R_-26102_-14576",
+            "type": "existing",
+            "ownerId": "resident:R_-26102_-14576"
+        },
+        {
+            "plotId": "R_-27000_-17342",
+            "type": "existing",
+            "ownerId": "resident:R_-27000_-17342"
+        },
+        {
+            "plotId": "R_-27000_-9537",
+            "type": "existing",
+            "ownerId": "resident:R_-27000_-9537"
+        },
+        {
+            "plotId": "R_-27000_14516",
+            "type": "existing",
+            "ownerId": "resident:R_-27000_14516"
+        },
+        {
+            "plotId": "R_-27000_17547",
+            "type": "existing",
+            "ownerId": "resident:R_-27000_17547"
+        },
+        {
+            "plotId": "R_-27000_9371",
+            "type": "existing",
+            "ownerId": "resident:R_-27000_9371"
+        },
+        {
+            "plotId": "R_-27700_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-27700_21060"
+        },
+        {
+            "plotId": "R_-28820_-14499",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_-14499"
+        },
+        {
+            "plotId": "R_-28820_-17547",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_-17547"
+        },
+        {
+            "plotId": "R_-28820_-9378",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_-9378"
+        },
+        {
+            "plotId": "R_-28820_14439",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_14439"
+        },
+        {
+            "plotId": "R_-28820_17461",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_17461"
+        },
+        {
+            "plotId": "R_-28820_9341",
+            "type": "existing",
+            "ownerId": "resident:R_-28820_9341"
+        },
+        {
+            "plotId": "R_-29000_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-29000_21060"
+        },
+        {
+            "plotId": "R_-29310_-11600",
+            "type": "existing",
+            "ownerId": "resident:R_-29310_-11600"
+        },
+        {
+            "plotId": "R_-29310_-20500",
+            "type": "existing",
+            "ownerId": "resident:R_-29310_-20500"
+        },
+        {
+            "plotId": "R_-29310_11100",
+            "type": "existing",
+            "ownerId": "resident:R_-29310_11100"
+        },
+        {
+            "plotId": "R_-29310_12380",
+            "type": "existing",
+            "ownerId": "resident:R_-29310_12380"
+        },
+        {
+            "plotId": "R_-29310_19400",
+            "type": "existing",
+            "ownerId": "resident:R_-29310_19400"
+        },
+        {
+            "plotId": "R_-31640_-11190",
+            "type": "existing",
+            "ownerId": "resident:R_-31640_-11190"
+        },
+        {
+            "plotId": "R_-31640_-12700",
+            "type": "existing",
+            "ownerId": "resident:R_-31640_-12700"
+        },
+        {
+            "plotId": "R_-31640_-19450",
+            "type": "existing",
+            "ownerId": "resident:R_-31640_-19450"
+        },
+        {
+            "plotId": "R_-31640_11400",
+            "type": "existing",
+            "ownerId": "resident:R_-31640_11400"
+        },
+        {
+            "plotId": "R_-31640_19300",
+            "type": "existing",
+            "ownerId": "resident:R_-31640_19300"
+        },
+        {
+            "plotId": "R_-32258_-14433",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_-14433"
+        },
+        {
+            "plotId": "R_-32258_-17397",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_-17397"
+        },
+        {
+            "plotId": "R_-32258_-9415",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_-9415"
+        },
+        {
+            "plotId": "R_-32258_14465",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_14465"
+        },
+        {
+            "plotId": "R_-32258_17568",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_17568"
+        },
+        {
+            "plotId": "R_-32258_9523",
+            "type": "existing",
+            "ownerId": "resident:R_-32258_9523"
+        },
+        {
+            "plotId": "R_-33950_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-33950_-20860"
+        },
+        {
+            "plotId": "R_-33950_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-33950_21060"
+        },
+        {
+            "plotId": "R_-34235_-14632",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_-14632"
+        },
+        {
+            "plotId": "R_-34235_-17448",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_-17448"
+        },
+        {
+            "plotId": "R_-34235_-9539",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_-9539"
+        },
+        {
+            "plotId": "R_-34235_14668",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_14668"
+        },
+        {
+            "plotId": "R_-34235_17425",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_17425"
+        },
+        {
+            "plotId": "R_-34235_9429",
+            "type": "existing",
+            "ownerId": "resident:R_-34235_9429"
+        },
+        {
+            "plotId": "R_-35250_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-35250_-20860"
+        },
+        {
+            "plotId": "R_-35250_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-35250_21060"
+        },
+        {
+            "plotId": "R_-36212_-14636",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_-14636"
+        },
+        {
+            "plotId": "R_-36212_-17387",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_-17387"
+        },
+        {
+            "plotId": "R_-36212_-9506",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_-9506"
+        },
+        {
+            "plotId": "R_-36212_14435",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_14435"
+        },
+        {
+            "plotId": "R_-36212_17548",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_17548"
+        },
+        {
+            "plotId": "R_-36212_9542",
+            "type": "existing",
+            "ownerId": "resident:R_-36212_9542"
+        },
+        {
+            "plotId": "R_-36500_21060",
+            "type": "existing",
+            "ownerId": "resident:R_-36500_21060"
+        },
+        {
+            "plotId": "R_-36760_-11652",
+            "type": "existing",
+            "ownerId": "resident:R_-36760_-11652"
+        },
+        {
+            "plotId": "R_-36760_-13000",
+            "type": "existing",
+            "ownerId": "resident:R_-36760_-13000"
+        },
+        {
+            "plotId": "R_-36760_12300",
+            "type": "existing",
+            "ownerId": "resident:R_-36760_12300"
+        },
+        {
+            "plotId": "R_-36760_19350",
+            "type": "existing",
+            "ownerId": "resident:R_-36760_19350"
+        },
+        {
+            "plotId": "R_-4390_19700",
+            "type": "existing",
+            "ownerId": "resident:R_-4390_19700"
+        },
+        {
+            "plotId": "R_-5600_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-5600_-20860"
+        },
+        {
+            "plotId": "R_-6065_14632",
+            "type": "existing",
+            "ownerId": "resident:R_-6065_14632"
+        },
+        {
+            "plotId": "R_-6065_9474",
+            "type": "existing",
+            "ownerId": "resident:R_-6065_9474"
+        },
+        {
+            "plotId": "R_-6082_17454",
+            "type": "existing",
+            "ownerId": "resident:R_-6082_17454"
+        },
+        {
+            "plotId": "R_-6550_-9540",
+            "type": "existing",
+            "ownerId": "resident:R_-6550_-9540"
+        },
+        {
+            "plotId": "R_-6850_-20860",
+            "type": "existing",
+            "ownerId": "resident:R_-6850_-20860"
+        },
+        {
+            "plotId": "R_-7792_-14475",
+            "type": "existing",
+            "ownerId": "resident:R_-7792_-14475"
+        },
+        {
+            "plotId": "R_-7792_-17565",
+            "type": "existing",
+            "ownerId": "resident:R_-7792_-17565"
+        },
+        {
+            "plotId": "R_-7792_-9491",
+            "type": "existing",
+            "ownerId": "resident:R_-7792_-9491"
+        },
+        {
+            "plotId": "R_-7842_14623",
+            "type": "existing",
+            "ownerId": "resident:R_-7842_14623"
+        },
+        {
+            "plotId": "R_-7842_9402",
+            "type": "existing",
+            "ownerId": "resident:R_-7842_9402"
+        },
+        {
+            "plotId": "R_-7848_17466",
+            "type": "existing",
+            "ownerId": "resident:R_-7848_17466"
+        },
+        {
+            "plotId": "R_-8310_-11800",
+            "type": "existing",
+            "ownerId": "resident:R_-8310_-11800"
+        },
+        {
+            "plotId": "R_-8310_-19185",
+            "type": "existing",
+            "ownerId": "resident:R_-8310_-19185"
+        },
+        {
+            "plotId": "R_-8310_12100",
+            "type": "existing",
+            "ownerId": "resident:R_-8310_12100"
+        },
+        {
+            "plotId": "R_-8310_19100",
+            "type": "existing",
+            "ownerId": "resident:R_-8310_19100"
+        },
+        {
+            "plotId": "R_-8310_20447",
+            "type": "existing",
+            "ownerId": "resident:R_-8310_20447"
+        }
+    ],
+    "carAccess": 3,
+    "carDrivers": [],
+    "homeDay": 0,
+    "homeMinutes": 0.0,
+    "homeWeather": 0,
+    "choreDay": 1,
+    "choreList": [
+        "trimBushes",
+        "washingDishes",
+        "changeBatteries",
+        "fixLeaks",
+        "resetWifi"
+    ],
+    "choreDone": [],
+    "choreLaundry": {
+        "category": "",
+        "cycle": "",
+        "items": [],
+        "startedUtc": 0
+    }
+}

@@ -47,6 +47,7 @@ namespace SidneyHarbor.Game
         Bounds footprint;
         bool placementRequested;
         // driven on another machine: the driver's pose, received through SidNetCars
+        Vector3 lastFollowPos;
         bool following, followDriven; Vector3 followPos; Quaternion followRot = Quaternion.identity; float followSpeed, followSteer;
         static readonly int Mask = ~((1 << 2) | (1 << 4));      // ignore 'Ignore Raycast' and water layers
 
@@ -72,7 +73,7 @@ namespace SidneyHarbor.Game
                 var d = door.transform.localPosition; passengerDoor.transform.localPosition = new Vector3(-d.x, d.y, d.z);
                 passengerDoor.kind = SidKind.Vehicle; passengerDoor.id = "passenger"; passengerDoor.verb = "Ride along"; passengerDoor.label = door.label; passengerDoor.radius = door.radius;
             }
-            if (passengerDoor) passengerDoor.available = () => SidOnline.InSession;
+            if (passengerDoor) passengerDoor.available = () => SidOnline.InSession && !Autopilot;
         }
         static Transform FindDeep(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var r = FindDeep(c, n); if (r) return r; } return null; }
 
@@ -191,6 +192,7 @@ namespace SidneyHarbor.Game
         public void Enter()
         {
             if (playerCar && !Available) return;
+            if (Autopilot) return;
             var p = SidPlayer.I; if (!p || Driving || p.InVehicle || Time.frameCount <= ExitFrame + 2) return;
             Driving = this; enteredFrame = Time.frameCount;
             p.EnterVehicle(this);
@@ -297,6 +299,42 @@ namespace SidneyHarbor.Game
             SidNetCars.Left(v);
         }
 
+        // ------------------------------------------------------------ autopilot (Call car)
+        /// <summary>SidCarCall is driving this car: it brings its own throttle, steering and brake each frame (no driver).</summary>
+        public bool Autopilot { get; private set; }
+        float apThrottle, apSteer; bool apBrake;
+        public void SetAutopilot(bool on)
+        {
+            Autopilot = on; apThrottle = apSteer = 0; apBrake = false;
+            if (door && Driving != this) door.enabled = !on;      // nobody climbs into a car that is driving itself
+        }
+        /// <summary>Throttle and steering in -1..1 (steering to the right is positive), and the handbrake.</summary>
+        public void AutoControl(float throttle, float steering, bool brake) { apThrottle = Mathf.Clamp(throttle, -1, 1); apSteer = Mathf.Clamp(steering, -1, 1); apBrake = brake; }
+        /// <summary>The widest front-wheel angle (degrees) the car can steer at its present speed.</summary>
+        public float SteerLimit => Mathf.Lerp(maxSteer, maxSteer * 0.38f, Mathf.Abs(speed) / maxSpeed);
+        public float WheelBaseLength => wheelBase;
+        /// <summary>A person, traffic car or solid thing within <paramref name="ahead"/> metres of the bumper, straight ahead.</summary>
+        public string ObstacleName; public bool ObstacleStatic;
+        /// <summary>A person, traffic car or solid thing within <paramref name="ahead"/> metres of the bumper, straight ahead.</summary>
+        public bool ObstacleAhead(float ahead) => ObstacleAlong(transform.forward, ahead);
+        /// <summary>The same, behind the car (backing out of a parking space).</summary>
+        public bool ObstacleBehind(float behind) => ObstacleAlong(-transform.forward, behind);
+        bool ObstacleAlong(Vector3 dir, float ahead)
+        {
+            ObstacleName = null; ObstacleStatic = false;
+            var who = PersonAhead(dir, ahead); if (who) { ObstacleName = "person " + who.name; return true; }
+            var other = CarAhead(dir, ahead); if (other) { ObstacleName = "traffic car " + other.name; return true; }
+            var center = transform.position + transform.up * (halfExtents.y + 0.35f);
+            if (box) box.enabled = false;
+            bool hit = Physics.BoxCast(center, new Vector3(halfExtents.x * 0.92f, halfExtents.y * 0.6f, 0.2f), dir, out var h, transform.rotation, ahead + halfExtents.z * 0.5f, Mask, QueryTriggerInteraction.Ignore)
+                && h.normal.y < 0.6f;
+            if (box) box.enabled = true;
+            if (hit) { ObstacleStatic = true; ObstacleName = "solid " + h.collider.name + " (" + (h.collider.transform.parent ? h.collider.transform.parent.name : "-") + ") at " + h.distance.ToString("F1") + " m"; }
+            return hit;
+        }
+        /// <summary>Stand still where it is (the trip ended or was cancelled).</summary>
+        public void HoldStill() { speed = 0; steer = 0; }
+
         float testThrottle, testSteer, testUntil;
         /// <summary>Automated tour hook: hold the throttle / steering for a while.</summary>
         public void TestDrive(float throttle, float steering, float seconds) { testThrottle = throttle; testSteer = steering; testUntil = Time.time + seconds; }
@@ -321,6 +359,7 @@ namespace SidneyHarbor.Game
                 if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
                 if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
             }
+            if (Autopilot && !driving) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
             float dt = Time.deltaTime;
             // longitudinal
             if (handbrake) speed = Mathf.MoveTowards(speed, 0, brake * 1.3f * dt);
@@ -349,9 +388,9 @@ namespace SidneyHarbor.Game
                 if (Physics.BoxCast(center, new Vector3(halfExtents.x * 0.92f, halfExtents.y * 0.6f, halfExtents.z * 0.5f), dir, out var hit, transform.rotation, dist + halfExtents.z * 0.5f + 0.15f, Mask, QueryTriggerInteraction.Ignore))
                     blocked = hit.normal.y < 0.6f;
                 if (box) box.enabled = true;
-                var other = driving ? CarAhead(dir, dist) : null;
-                var person = driving ? PersonAhead(dir, dist) : null;
-                var friend = person ? person.GetComponent<SidNetPlayer>() : null;
+                var other = driving || Autopilot ? CarAhead(dir, dist) : null;
+                var person = driving || Autopilot ? PersonAhead(dir, dist) : null;
+                var friend = person && !Autopilot ? person.GetComponent<SidNetPlayer>() : null;
                 if (friend)
                 {
                     // a friend on foot online: knocked over (or, slowly, shoved along) on their own machine, via the host
@@ -364,7 +403,7 @@ namespace SidneyHarbor.Game
                 else if (person)
                 {
                     // a bump knocks the pedestrian over (they're fine!) and the car stops
-                    if (Mathf.Abs(speed) > 1.2f)
+                    if (Mathf.Abs(speed) > 1.2f && !Autopilot)
                     {
                         var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
                         Knock(person, dir * 0.75f + side * 0.65f);
@@ -374,7 +413,7 @@ namespace SidneyHarbor.Game
                 }
                 else if (blocked || other)
                 {
-                    if (Mathf.Abs(speed) > 2.2f && Time.time > bump)
+                    if (Mathf.Abs(speed) > 2.2f && Time.time > bump && !Autopilot)
                     {
                         bump = Time.time + 0.35f;
                         SidAudio.PlayAt("boing", transform.position, 0.75f); SidAudio.PlayAt("car_bump", transform.position, 0.35f);
@@ -394,7 +433,7 @@ namespace SidneyHarbor.Game
             }
             AnimateSquash(dt);
             SnapToGround(false);
-            WheelsAndEngine(driving, dt);
+            WheelsAndEngine(driving || Autopilot, dt);
             if (driving && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(transform.position, transform.rotation);
             CarryPassenger();
             // camera settles behind the car when the mouse is idle
@@ -437,7 +476,14 @@ namespace SidneyHarbor.Game
                 float k = 1 - Mathf.Exp(-14f * dt);
                 transform.SetPositionAndRotation(Vector3.Lerp(transform.position, followPos, k), Quaternion.Slerp(transform.rotation, followRot, k));
             }
-            speed = followSpeed;
+            if (followDriven) speed = followSpeed;
+            else if (dt > 0 && lastFollowPos != Vector3.zero)
+            {
+                // a car sent off by its owner (Call car) is published as a plain pose: read its speed from how it glides
+                float v = Vector3.Dot(transform.position - lastFollowPos, transform.forward) / dt;
+                speed = Mathf.Lerp(speed, Mathf.Abs(v) < 0.05f ? 0 : v, 1 - Mathf.Exp(-8f * dt));
+            }
+            lastFollowPos = transform.position;
             steer = Mathf.MoveTowards(steer, followSteer, 110 * dt);
             AnimateSquash(dt);
             WheelsAndEngine(followDriven, dt);
