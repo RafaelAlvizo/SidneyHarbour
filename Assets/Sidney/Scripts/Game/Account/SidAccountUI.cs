@@ -229,15 +229,17 @@ namespace SidneyHarbor.Game
 
             // ---- account
             Section(right, "Account");
-            var mail = SidUI.HStack(right, 10); mail.Size(0, 52);
-            SidUI.Label(mail, "Email", 20, SidUI.Heavy, SidUI.InkSoft).rectTransform.Size(72, 48);
-            var address = SidUI.Label(mail, SidAccount.Email, 21, SidUI.Bold, SidUI.Ink); address.rectTransform.Size(0, 48).Flex(1);
-            address.horizontalOverflow = HorizontalWrapMode.Overflow;
+            // the address gets a full-width line of its own (long ones wrap, never clip or run under the buttons); the buttons sit beside its label
+            var mail = SidUI.HStack(right, 10); mail.Size(0, 48);
+            SidUI.Label(mail, "Email", 20, SidUI.Heavy, SidUI.InkSoft).rectTransform.Size(0, 46).Flex(1);
             if (!SidAccount.EmailVerified)
             {
-                SidUI.Button(mail, "Verify", () => SidAccount.SendVerification(e => Say(e ?? "Verification email sent to " + SidAccount.Email + ". Open its link, then press Check.", e == null)), SidUI.Style.Secondary, 20, 120, 50);
-                SidUI.Button(mail, "Check", () => SidAccount.CheckVerified(e => Say(e ?? "Email verified. Thank you!", e == null)), SidUI.Style.Secondary, 20, 110, 50);
+                SidUI.Button(mail, "Verify", () => SidAccount.SendVerification(e => Say(e ?? "Verification email sent to " + SidAccount.Email + ". Open its link, then press Check.", e == null)), SidUI.Style.Secondary, 20, 120, 46);
+                SidUI.Button(mail, "Check", () => SidAccount.CheckVerified(e => Say(e ?? "Email verified. Thank you!", e == null)), SidUI.Style.Secondary, 20, 110, 46);
             }
+            var address = SidUI.Label(right, SidAccount.Email, 21, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft, "Profile email");
+            address.horizontalOverflow = HorizontalWrapMode.Wrap; address.verticalOverflow = VerticalWrapMode.Overflow;
+            address.rectTransform.Size(0, Mathf.Max(30, SidUI.TextHeight(address, 600) + 4));
             var row = SidUI.HStack(right, 10); row.Size(0, 56);
             ((RectTransform)SidUI.Button(row, "Change password", ChangePassword, SidUI.Style.Secondary, 21, 0, 56).transform).Flex(1);
             ((RectTransform)SidUI.Button(row, "Email me a reset link", () => SidAccount.SendPasswordReset(SidAccount.Email, e => Say(e ?? "A password reset link is on its way to " + SidAccount.Email + ".", e == null)), SidUI.Style.Secondary, 21, 0, 56).transform).Flex(1);
@@ -245,7 +247,7 @@ namespace SidneyHarbor.Game
             ((RectTransform)SidUI.Button(exit, "Sign out", SignOutAsk, SidUI.Style.Secondary, 21, 0, 56).transform).Flex(1);
             ((RectTransform)SidUI.Button(exit, "Delete account", DeleteAsk, SidUI.Style.Danger, 21, 0, 56).transform).Flex(1);
             panelStatus = SidUI.Label(right, "", 20, SidUI.Bold, SidUI.SageDark, TextAnchor.UpperLeft, "Profile status");
-            panelStatus.rectTransform.Size(0, 52);
+            panelStatus.rectTransform.Size(0, 44);
         }
 
         static void Say(string message, bool good) => SidAccountForm.Say(panelStatus, message, good ? SidUI.SageDark : SidUI.Coral);
