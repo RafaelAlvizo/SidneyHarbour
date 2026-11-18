@@ -1,0 +1,152 @@
+PASS the player car exists
+PASS no home yet: Call car says there is no car (no car)
+PASS a house is chosen
+PASS with a home the car is available at the kerb
+INFO car starts at (-130.0, 0.1, -84.2)
+PASS Actions window shows "Call car"
+PASS Actions window shows "Change look"
+PASS Actions window shows "Sit on the ground  ·  G"
+PASS Actions window shows "Stand up"
+PASS Actions window shows "Wave  ·  1"
+PASS Actions window shows "Stretch  ·  8"
+INFO Beacon Avenue (Seaside Florist): player at (-43.2, 0.2, -10.9), car at (-130.0, 0.1, -84.2) facing 90
+INFO Beacon Avenue (Seaside Florist): seg 0/59 rem 144.7 off 0.0 v 0.0->10.0 steer -0.27 alpha -8 pos (-130.0, 0.0, -84.2)
+PASS Beacon Avenue (Seaside Florist): Call car starts the trip (started)
+INFO Beacon Avenue (Seaside Florist): path 145 m, bay (-59.0, 0.1, -6.0), player (-43.2, 0.2, -10.9)
+PASS Beacon Avenue (Seaside Florist): a repeated call is refused politely (busy)
+PASS Beacon Avenue (Seaside Florist): no second car appears
+PASS Beacon Avenue (Seaside Florist): the driver's door is shut while the car drives itself
+INFO Beacon Avenue (Seaside Florist) t=0: seg 0/59 rem 143.0 off 0.1 v 2.4->0.0 steer -0.23 alpha -6 BLOCKED by solid parked_car (Props) at 6.1 m pos (-128.3, 0.0, -84.0)
+INFO Beacon Avenue (Seaside Florist) t=3: seg 16/59 rem 107.1 off 0.1 v 6.4->7.0 steer -0.53 alpha -14 pos (-94.5, 0.0, -77.0)
+INFO Beacon Avenue (Seaside Florist) t=6: seg 43/59 rem 38.7 off 0.0 v 3.1->3.2 steer 0.24 alpha 6 pos (-93.1, 0.0, -8.9)
+PASS Beacon Avenue (Seaside Florist): the car arrived (arrived, 9 s)
+PASS Beacon Avenue (Seaside Florist): it really drove (144 m)
+PASS Beacon Avenue (Seaside Florist): it stayed on the street surface the whole way (max 0.01 m off)
+PASS Beacon Avenue (Seaside Florist): it stopped at the street nearest the player (16.9 m)
+PASS Beacon Avenue (Seaside Florist): it is parked fully on asphalt
+PASS Beacon Avenue (Seaside Florist): it leaves every traffic lane and the roundabout clear
+PASS Beacon Avenue (Seaside Florist): clear of other cars and of the player
+PASS Beacon Avenue (Seaside Florist): its door works again
+PASS Beacon Avenue (Seaside Florist): the saved car position is where it stopped
+PASS Beacon Avenue (Seaside Florist): the player gets in and drives normally
+PASS Beacon Avenue (Seaside Florist): it drives under the player's control (speed 3.5)
+PASS Beacon Avenue (Seaside Florist): and gets out again
+INFO West end (Booktown): player at (-154.6, 0.2, -10.9), car at (-64.0, 0.1, -4.9) facing 102
+INFO West end (Booktown): seg 0/133 rem 318.0 off 0.0 v 0.0->9.6 steer -0.49 alpha -15 pos (-64.0, 0.0, -4.9)
+PASS West end (Booktown): Call car starts the trip (started)
+INFO West end (Booktown): path 318 m, bay (-147.0, 0.1, -6.0), player (-154.6, 0.2, -10.9)
+PASS West end (Booktown): a repeated call is refused politely (busy)
+PASS West end (Booktown): no second car appears
+PASS West end (Booktown): the driver's door is shut while the car drives itself
+INFO West end (Booktown) t=0: seg 0/133 rem 316.6 off 0.1 v 2.1->10.0 steer -0.44 alpha -12 pos (-62.6, 0.0, -5.1)
+INFO West end (Booktown) t=3: seg 13/133 rem 286.4 off 1.9 v 3.4->3.5 steer -1.46 alpha -60 pos (-39.1, 0.0, 4.5)
+INFO West end (Booktown) t=6: seg 37/133 rem 228.0 off 0.0 v 6.5->0.0 steer -0.48 alpha -13 BLOCKED by solid Taxi stand beacon (Taxi stands) at 10.9 m pos (-95.4, 0.0, -2.5)
+INFO West end (Booktown) t=10: seg 65/133 rem 158.7 off 0.1 v 3.1->3.2 steer 0.23 alpha 6 pos (-97.0, 0.0, -71.5)
+INFO West end (Booktown) t=13: seg 91/133 rem 95.7 off 0.0 v 3.1->3.2 steer 0.19 alpha 5 pos (-155.7, 0.0, -78.1)
+INFO West end (Booktown) t=16: seg 118/133 rem 27.6 off 0.0 v 0.7->3.2 steer 0.00 alpha 0 pos (-163.1, 0.0, -14.9)
+INFO West end (Booktown) t=19: seg 125/133 rem 14.4 off 0.1 v 0.0->0.0 steer 0.50 alpha 11 BLOCKED by person folk_3 pos (-159.8, 0.0, -3.2)
+INFO West end (Booktown) t=22: seg 133/133 rem 0.4 off 0.0 v 1.2->1.0 steer -0.15 alpha -2 pos (-147.4, 0.0, -5.9)
+PASS West end (Booktown): the car arrived (arrived, 22 s)
+PASS West end (Booktown): it really drove (316 m)
+PASS West end (Booktown): it stayed on the street surface the whole way (max 0.00 m off)
+PASS West end (Booktown): it stopped at the street nearest the player (8.7 m)
+PASS West end (Booktown): it is parked fully on asphalt
+PASS West end (Booktown): it leaves every traffic lane and the roundabout clear
+PASS West end (Booktown): clear of other cars and of the player
+PASS West end (Booktown): its door works again
+PASS West end (Booktown): the saved car position is where it stopped
+PASS West end (Booktown): the player gets in and drives normally
+PASS West end (Booktown): it drives under the player's control (speed 3.9)
+PASS West end (Booktown): and gets out again
+INFO Beacon Avenue (The Stitchery): player at (-35.7, 0.2, -10.7), car at (-145.5, 0.1, -6.3) facing 101
+INFO Beacon Avenue (The Stitchery): seg 0/55 rem 126.0 off 0.0 v 0.0->9.0 steer -0.59 alpha -18 pos (-145.5, 0.0, -6.3)
+PASS Beacon Avenue (The Stitchery): Call car starts the trip (started)
+INFO Beacon Avenue (The Stitchery): path 126 m, bay (-50.0, 0.1, 6.0), player (-35.7, 0.2, -10.7)
+PASS Beacon Avenue (The Stitchery): a repeated call is refused politely (busy)
+PASS Beacon Avenue (The Stitchery): no second car appears
+PASS Beacon Avenue (The Stitchery): the driver's door is shut while the car drives itself
+INFO Beacon Avenue (The Stitchery) t=0: seg 0/55 rem 124.2 off 0.1 v 3.9->7.0 steer -0.55 alpha -15 pos (-143.7, 0.0, -6.3)
+INFO Beacon Avenue (The Stitchery) t=3: seg 36/55 rem 40.0 off 0.0 v 9.9->10.0 steer 0.00 alpha 0 pos (-60.2, 0.0, -2.6)
+INFO Beacon Avenue (The Stitchery) t=6: seg 54/55 rem 3.0 off 0.2 v 5.3->5.0 steer 0.11 alpha 2 pos (-47.1, 0.0, 5.5)
+PASS Beacon Avenue (The Stitchery): the car arrived (arrived, 7 s)
+PASS Beacon Avenue (The Stitchery): it really drove (125 m)
+PASS Beacon Avenue (The Stitchery): it stayed on the street surface the whole way (max 0.00 m off)
+PASS Beacon Avenue (The Stitchery): it stopped at the street nearest the player (21.7 m)
+PASS Beacon Avenue (The Stitchery): it is parked fully on asphalt
+PASS Beacon Avenue (The Stitchery): it leaves every traffic lane and the roundabout clear
+PASS Beacon Avenue (The Stitchery): clear of other cars and of the player
+PASS Beacon Avenue (The Stitchery): its door works again
+PASS Beacon Avenue (The Stitchery): the saved car position is where it stopped
+PASS Beacon Avenue (The Stitchery): the player gets in and drives normally
+PASS Beacon Avenue (The Stitchery): it drives under the player's control (speed 3.9)
+PASS Beacon Avenue (The Stitchery): and gets out again
+INFO Pier Hotel: player at (-14.5, -1.8, 100.0), car at (-51.5, 0.1, 6.1) facing 277
+INFO Pier Hotel: seg 0/76 rem 176.4 off 0.0 v 0.0->9.4 steer -0.51 alpha -15 pos (-51.5, 0.0, 6.1)
+PASS Pier Hotel: Call car starts the trip (started)
+INFO Pier Hotel: path 176 m, bay (-58.0, 0.1, 84.2), player (-14.0, 0.3, 100.0)
+PASS Pier Hotel: a repeated call is refused politely (busy)
+PASS Pier Hotel: no second car appears
+PASS Pier Hotel: the driver's door is shut while the car drives itself
+INFO Pier Hotel t=0: seg 1/76 rem 173.7 off 0.1 v 4.6->7.0 steer -0.40 alpha -11 pos (-54.2, 0.0, 6.0)
+INFO Pier Hotel t=3: seg 2/55 rem 119.7 off 0.0 v 9.9->10.0 steer -0.03 alpha -1 pos (-93.2, 0.0, 19.3)
+INFO Pier Hotel t=7: seg 6/30 rem 51.9 off 0.4 v 9.4->10.0 steer 0.10 alpha 3 pos (-81.7, 0.0, 78.5)
+INFO Pier Hotel t=10: seg 8/11 rem 7.1 off 0.0 v 0.0->7.7 steer 0.01 alpha 0 pos (-51.1, 0.0, 82.4)
+PASS Pier Hotel: the car arrived (arrived, 11 s)
+PASS Pier Hotel: it really drove (171 m)
+PASS Pier Hotel: it stayed on the street surface the whole way (max 0.05 m off)
+PASS Pier Hotel: it stopped at the street nearest the player (46.5 m)
+PASS Pier Hotel: it is parked fully on asphalt
+PASS Pier Hotel: it leaves every traffic lane and the roundabout clear
+PASS Pier Hotel: clear of other cars and of the player
+PASS Pier Hotel: its door works again
+PASS Pier Hotel: the saved car position is where it stopped
+PASS Pier Hotel: the player gets in and drives normally
+PASS Pier Hotel: it drives under the player's control (speed 3.9)
+PASS Pier Hotel: and gets out again
+INFO Beacon Park (Bandshell): player at (-4.0, 0.3, 36.0), car at (-59.5, 0.1, 84.3) facing 276
+INFO Beacon Park (Bandshell): seg 0/81 rem 190.4 off 0.0 v 0.0->10.0 steer -0.40 alpha -12 pos (-59.5, 0.0, 84.3)
+PASS Beacon Park (Bandshell): Call car starts the trip (started)
+INFO Beacon Park (Bandshell): path 190 m, bay (-50.0, 0.2, 6.0), player (-4.0, 0.3, 36.0)
+PASS Beacon Park (Bandshell): a repeated call is refused politely (busy)
+PASS Beacon Park (Bandshell): no second car appears
+PASS Beacon Park (Bandshell): the driver's door is shut while the car drives itself
+INFO Beacon Park (Bandshell) t=0: seg 0/81 rem 188.3 off 0.1 v 4.1->7.0 steer -0.35 alpha -9 pos (-61.6, 0.0, 84.3)
+INFO Beacon Park (Bandshell) t=3: seg 2/57 rem 127.2 off 0.0 v 9.9->10.0 steer 0.02 alpha 0 pos (-96.9, 0.0, 52.3)
+INFO Beacon Park (Bandshell) t=6: seg 2/30 rem 61.6 off 0.1 v 9.6->10.0 steer -0.11 alpha -3 pos (-81.8, 0.0, -3.0)
+INFO Beacon Park (Bandshell) t=9: seg 5/12 rem 12.1 off 2.8 v 0.8->3.5 steer -1.50 alpha -90 pos (-39.4, 0.0, 5.4)
+PASS Beacon Park (Bandshell): the car arrived (arrived, 11 s)
+PASS Beacon Park (Bandshell): it really drove (185 m)
+PASS Beacon Park (Bandshell): it stayed on the street surface the whole way (max 0.00 m off)
+PASS Beacon Park (Bandshell): it stopped at the street nearest the player (54.5 m)
+PASS Beacon Park (Bandshell): it is parked fully on asphalt
+PASS Beacon Park (Bandshell): it leaves every traffic lane and the roundabout clear
+PASS Beacon Park (Bandshell): clear of other cars and of the player
+PASS Beacon Park (Bandshell): its door works again
+PASS Beacon Park (Bandshell): the saved car position is where it stopped
+PASS Beacon Park (Bandshell): the player gets in and drives normally
+PASS Beacon Park (Bandshell): it drives under the player's control (speed 3.8)
+PASS Beacon Park (Bandshell): and gets out again
+INFO Fishing pier: player at (156.5, 0.6, -72.5), car at (-51.0, 0.1, 5.8) facing 258
+INFO Fishing pier: seg 0/48 rem 111.5 off 0.0 v 0.0->7.0 steer -0.16 alpha -5 pos (-51.0, 0.0, 5.8)
+PASS Fishing pier: Call car starts the trip (started)
+INFO Fishing pier: path 112 m, bay (-50.0, 0.2, 6.0), player (156.5, 0.6, -72.5)
+PASS Fishing pier: a repeated call is refused politely (busy)
+PASS Fishing pier: no second car appears
+PASS Fishing pier: the driver's door is shut while the car drives itself
+INFO Fishing pier t=0: seg 0/48 rem 109.2 off 0.0 v 4.3->7.0 steer -0.11 alpha -3 pos (-53.2, 0.0, 5.2)
+INFO Fishing pier t=3: seg 0/30 rem 68.2 off 0.0 v 0.0->0.0 steer -1.30 alpha -49 BLOCKED by solid bench (Props) at 3.6 m pos (-87.2, 0.0, -6.0)
+INFO Fishing pier t=6: seg 4/12 rem 12.5 off 0.2 v 3.4->3.5 steer -1.94 alpha -90 pos (-39.0, 0.0, 2.8)
+PASS Fishing pier: the car arrived (arrived, 9 s)
+PASS Fishing pier: it really drove (106 m)
+PASS Fishing pier: it stayed on the street surface the whole way (max 0.00 m off)
+PASS Fishing pier: it stopped at the street nearest the player (220.6 m)
+PASS Fishing pier: it is parked fully on asphalt
+PASS Fishing pier: it leaves every traffic lane and the roundabout clear
+PASS Fishing pier: clear of other cars and of the player
+PASS Fishing pier: its door works again
+PASS Fishing pier: the saved car position is where it stopped
+PASS Fishing pier: the player gets in and drives normally
+PASS Fishing pier: it drives under the player's control (speed 3.9)
+PASS Fishing pier: and gets out again
+PASS zero runtime errors
+RESULT PASS failures=0 errors=0
