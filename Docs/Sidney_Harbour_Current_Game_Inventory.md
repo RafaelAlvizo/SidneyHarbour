@@ -302,7 +302,7 @@ Nearby neighbours can bark a short line (`SidGame.Bark`). That is separate from 
 
 ### Realty and the dealership
 
-Realty sells houses: with a home of your own it opens the house chooser on your lot (`SidHousingClaim.OpenRenovation`), where any house the Harbour Office offers can replace yours for the price difference (a smaller one is free), keeping the furniture; a two-lot house takes the neighbour's lot next door. Before your first home it shows you the free lots; in an online town it explains that changes happen in your own town. Your mailbox carries the same offer as a flyer. **Status: implemented as a transaction.** The dealership says a test drive is “coming soon” and gives a keyring toast. **Status: flavour, not a transaction.**
+Realty sells houses: with a home of your own it opens the house chooser on your lot (`SidHousingClaim.OpenRenovation`), where any house the Harbour Office offers can replace yours for the price difference (a smaller one is free), keeping the furniture; a two-lot house takes the neighbour's lot next door. Before your first home it shows you the free lots; in an online town a different house is bought in the lot chooser ("Buy and build here"), and it becomes your house at home too. Your mailbox carries the same offer as a flyer. **Status: implemented as a transaction.** The dealership says a test drive is “coming soon” and gives a keyring toast. **Status: flavour, not a transaction.**
 
 ---
 
