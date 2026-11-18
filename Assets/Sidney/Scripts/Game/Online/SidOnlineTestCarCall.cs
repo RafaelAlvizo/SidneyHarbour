@@ -50,13 +50,6 @@ namespace SidneyHarbor.Game
             Check(visitorCar && Flat2(visitorCar.transform.position, visitorCarAt) < 0.5f, "the visitor's own car did not move");
             yield return new WaitForSecondsRealtime(10);                      // the visitor checks what it saw
 
-            // a place the streets don't reach: the park east of the roundabout
-            SidPlayer.I.Teleport(new Vector3(-4, 0.3f, 36), 0);
-            yield return new WaitForSecondsRealtime(1);
-            var before = car.transform.position;
-            SidCarCall.Call(); yield return null;
-            Check(SidCarCall.Outcome == "unreachable" && !SidCarCall.Active, "no street near: the car says it cannot reach us (" + SidCarCall.Outcome + ")");
-            Check(Flat2(car.transform.position, before) < 0.5f, "and it stays where it was");
             float until = Time.unscaledTime + 60;
             while (SidNetPlayer.All.Count > 1 && Time.unscaledTime < until) yield return null;
         }

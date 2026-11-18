@@ -203,36 +203,44 @@ namespace SidneyHarbor.Game
             best = default;
             var shape = SidVehiclePlacement.Measure(vehicle.transform);
             var nodes = SidCozyData.Nodes; var net = SidTraffic.I;
-            var candidates = new List<Bay>();
-            foreach (var (x, y) in SidCozyData.Edges)
-                foreach (var (u, v) in new[] { (x, y), (y, x) })
-                {
-                    var pa = nodes[u]; var pb = nodes[v]; var delta = Flat(pb - pa); float len = delta.magnitude;
-                    if (len < 40) continue;
-                    var dir = delta / len; var right = Vector3.Cross(Vector3.up, dir);
-                    float closest = Mathf.Clamp(Vector3.Dot(Flat(player) - pa, dir), 18, len - 18);
-                    if (Vector3.Distance(Flat(player), pa + dir * closest) > ReachBay + 12) continue;
-                    float hw = SidTraffic.HalfWidth(u, v); float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
-                    for (float s = 18; s <= len - 18; s += 3f)
-                        foreach (float inset in new[] { 1.15f, 1.6f })
-                        {
-                            var at = pa + dir * s + right * (hw - inset);
-                            float d = Vector3.Distance(Flat(at), Flat(player));
-                            if (d <= ReachBay) candidates.Add(new Bay { pos = at, yaw = yaw, u = u, v = v, s = s });
-                        }
-                }
-            candidates.Sort((p, q) => Vector3.Distance(Flat(p.pos), Flat(player)).CompareTo(Vector3.Distance(Flat(q.pos), Flat(player))));
-            int tried = 0; int poseOk = 0;
-            foreach (var c in candidates)
+            // the nearest street always wins: look close first, then wider and wider, and in the end accept a stop in the lane itself
+            float[] radii = { ReachBay, 90f, 160f, 300f, 700f, 5000f };
+            // first with the normal parking rules at every distance; only then, as a last resort, a stop in the lane itself
+            for (int stage = 0; stage < radii.Length * 2; stage++)
             {
-                if (tried++ >= 160) break;
-                if (SidVehiclePlacement.TryPose(vehicle.transform, shape, c.pos, c.yaw, out var pos, out var rot, true))
+                float reach = radii[stage % radii.Length]; bool lastResort = stage >= radii.Length;
+                var candidates = new List<Bay>();
+                foreach (var (x, y) in SidCozyData.Edges)
+                    foreach (var (u, v) in new[] { (x, y), (y, x) })
+                    {
+                        var pa = nodes[u]; var pb = nodes[v]; var delta = Flat(pb - pa); float len = delta.magnitude;
+                        float margin = len >= 40 ? 18f : 10f;
+                        if (len < 24) continue;
+                        var dir = delta / len; var right = Vector3.Cross(Vector3.up, dir);
+                        float closest = Mathf.Clamp(Vector3.Dot(Flat(player) - pa, dir), margin, len - margin);
+                        if (Vector3.Distance(Flat(player), pa + dir * closest) > reach + 12) continue;
+                        float hw = SidTraffic.HalfWidth(u, v); float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
+                        var insets = lastResort ? new[] { 1.15f, 1.6f, hw * 0.5f } : new[] { 1.15f, 1.6f };
+                        for (float s = margin; s <= len - margin; s += 3f)
+                            foreach (float inset in insets)
+                            {
+                                var at = pa + dir * s + right * (hw - inset);
+                                float d = Vector3.Distance(Flat(at), Flat(player));
+                                if (d <= reach) candidates.Add(new Bay { pos = at, yaw = yaw, u = u, v = v, s = s });
+                            }
+                    }
+                candidates.Sort((p, q) => Vector3.Distance(Flat(p.pos), Flat(player)).CompareTo(Vector3.Distance(Flat(q.pos), Flat(player))));
+                int tried = 0; int poseOk = 0;
+                foreach (var c in candidates)
                 {
+                    if (tried++ >= 220) break;
+                    if (!SidVehiclePlacement.TryPose(vehicle.transform, shape, c.pos, c.yaw, out var pos, out var rot, true)) continue;
                     poseOk++;
-                    if (SidVehiclePlacement.ParkingClear(vehicle.transform, shape, pos, rot) && PullInClear(vehicle, shape, net, c, pos)) { best = c; best.pos = pos; Debug = "bay found after " + tried + " of " + candidates.Count; return true; }
+                    if (lastResort || (SidVehiclePlacement.ParkingClear(vehicle.transform, shape, pos, rot) && PullInClear(vehicle, shape, net, c, pos)))
+                    { best = c; best.pos = pos; Debug = "bay found (stage " + stage + ") after " + tried + " of " + candidates.Count; return true; }
                 }
+                Debug = "no bay: stage " + stage + ", " + candidates.Count + " candidates, " + tried + " tried, " + poseOk + " on asphalt and clear";
             }
-            Debug = "no bay: " + candidates.Count + " candidates, " + tried + " tried, " + poseOk + " on asphalt and clear";
             return false;
         }
 

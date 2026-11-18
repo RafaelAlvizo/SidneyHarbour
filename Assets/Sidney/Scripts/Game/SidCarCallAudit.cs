@@ -35,7 +35,7 @@ namespace SidneyHarbor.Game
         void Finish() { Time.timeScale = 1; results.Add("RESULT " + (failures + errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors); File.WriteAllLines(Path.Combine(folder, "checks.txt"), results); Application.Quit(failures + errors == 0 ? 0 : 1); }
         static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
 
-        IEnumerator Trip(SidPlayer player, SidVehicle car, string place, Vector3 spot)
+        IEnumerator Trip(SidPlayer player, SidVehicle car, string place, Vector3 spot, float maxDist = 52f)
         {
             player.Teleport(spot, 0); yield return new WaitForSecondsRealtime(1.0f);
             Info(place + ": player at " + player.transform.position.ToString("F1") + ", car at " + car.transform.position.ToString("F1") + " facing " + car.transform.eulerAngles.y.ToString("F0"));
@@ -65,7 +65,7 @@ namespace SidneyHarbor.Game
             Check(travelled > 8, place + ": it really drove (" + travelled.ToString("F0") + " m)");
             Check(worstY < 0.6f, place + ": it stayed on the street surface the whole way (max " + worstY.ToString("F2") + " m off)");
             var shape = SidVehiclePlacement.Measure(car.transform);
-            Check(Flat(car.transform.position, spot) <= 52, place + ": it stopped near the player (" + Flat(car.transform.position, spot).ToString("F1") + " m)");
+            Check(Flat(car.transform.position, spot) <= maxDist, place + ": it stopped at the street nearest the player (" + Flat(car.transform.position, spot).ToString("F1") + " m)");
             Check(SidVehiclePlacement.OnRoad(car.transform, shape, car.transform.position, car.transform.rotation), place + ": it is parked fully on asphalt");
             Check(SidVehiclePlacement.ParkingClear(car.transform, shape, car.transform.position, car.transform.rotation), place + ": it leaves every traffic lane and the roundabout clear");
             Check(SidVehiclePlacement.VehiclesClear(car.transform, shape, car.transform.position, car.transform.rotation, 0.0f), place + ": clear of other cars and of the player");
@@ -120,18 +120,9 @@ namespace SidneyHarbor.Game
             if (books) yield return Trip(player, car, "West end (Booktown)", books.DoorPosition);
             if (stitch) yield return Trip(player, car, "Beacon Avenue (The Stitchery)", stitch.DoorPosition);
 
-            // places the street network doesn't reach (the park east of the roundabout, the marina): a clear refusal, and the car stays put
-            foreach (var (name, spot) in new[] { ("Beacon Park (Bandshell)", new Vector3(-4, 0.3f, 36)), ("Fishing pier", new Vector3(156.5f, 0.6f, -72.5f)) })
-            {
-                var before = car.transform.position;
-                player.Teleport(spot, 0); yield return new WaitForSecondsRealtime(1);
-                Info(name + ": player at " + player.transform.position.ToString("F1"));
-                SidCarCall.Call(); yield return null;
-                Info(name + ": " + SidCarCall.Debug);
-                Check(Flat(player.transform.position, spot) < 3, name + ": the player stands there");
-                Check(SidCarCall.Outcome == "unreachable" && !SidCarCall.Active && !car.Autopilot, name + ": no street near: the car cannot reach you, and says so (" + SidCarCall.Outcome + ")");
-                Check(Flat(car.transform.position, before) < 0.5f, name + ": the car stays where it was");
-            }
+            // places the streets don't reach (the park east of the roundabout, the marina): the car comes to the nearest street anyway
+            yield return Trip(player, car, "Beacon Park (Bandshell)", new Vector3(-4, 0.3f, 36), 400f);
+            yield return Trip(player, car, "Fishing pier", new Vector3(156.5f, 0.6f, -72.5f), 600f);
             Check(errors == 0, "zero runtime errors");
             Finish();
         }
