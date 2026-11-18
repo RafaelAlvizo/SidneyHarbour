@@ -10,7 +10,11 @@ namespace SidneyHarbor.Game
     /// Left and right arrows (and the matching keys) step through every free lot so you can compare them
     /// without walking; Select house sits in the middle bottom (or Move here / Choose this lot when that
     /// fits).  It goes on the SidWindows stack, so Esc, Cancel and anything else that closes windows all
-    /// put everything back; only Select house keeps the house (SidHousing.Build plays the rest).</summary>
+    /// put everything back; only Select house keeps the house (SidHousing.Build plays the rest).
+    /// Renovating (OpenRenovation: Harbour Homes Realty, the flyer in your mailbox) it opens on the lot you live on and
+    /// lists the houses that can go up there instead of yours; your house steps aside while the preview stands in its
+    /// place, and Buy has the new one built (SidHousing.Renovate).  The Harbour Office decides which houses are listed
+    /// and which are for sale (SidHouseOffers); the list follows its changes while the window is open.</summary>
     public class SidHousingClaim : MonoBehaviour
     {
         public static SidHousingClaim Current;
@@ -18,7 +22,9 @@ namespace SidneyHarbor.Game
         SidHousing hs; SidHousePlot plot; SidHousePlotView view;
         readonly List<SidHousePlot> free = new List<SidHousePlot>();
         readonly List<SidHouseType> options = new List<SidHouseType>();
-        int plotIndex, sel; string preferType; GameObject ghost; bool confirmed;
+        int plotIndex, sel; string preferType; GameObject ghost; bool confirmed, renovating;
+        /// <summary>The window is choosing a new house for the lot you live on.</summary>
+        public bool Renovating => renovating;
         SidHousePlot framed;                    // what the camera frames: the lot, or the two lots of a two-lot house
         RectTransform list; ScrollRect houseScroll; Text title, blurb, info, wallet, counter;
         Button build, prev, next;
@@ -29,32 +35,55 @@ namespace SidneyHarbor.Game
         public static void Open(SidHousing hs, SidHousePlot plot)
         {
             if (Current || !SidGame.I || !hs.IsFree(plot.id)) return;
-            if (hs.TypesFor(plot).Count == 0) return;
+            if (hs.ChooserTypes(plot).Count == 0) return;
             var free = FreePlots(hs);
             if (free.Count == 0) return;
             int start = free.FindIndex(p => p.id == plot.id);
             if (start < 0) { free.Insert(0, plot); start = 0; }
+            Show(hs, free, start, false);
+        }
+
+        /// <summary>Choose a new house for the lot you live on (Harbour Homes Realty, your mailbox's flyer).  False when
+        /// there is nothing to choose: not in your own town, no house standing yet, or no other house fits your lot.</summary>
+        public static bool OpenRenovation(SidHousing hs)
+        {
+            if (Current || !SidGame.I || !hs || !hs.CanRenovate) return false;
+            var mine = hs.Mine;
+            var types = hs.RenovationTypes(mine.plot);
+            if (!types.Exists(t => t != mine.type)) return false;
+            Show(hs, new List<SidHousePlot> { mine.plot }, 0, true);
+            return true;
+        }
+
+        static void Show(SidHousing hs, List<SidHousePlot> free, int start, bool renovating)
+        {
             SidGame.I.SetMode(SidGame.GameMode.Window);
-            var root = SidUI.New("Choose a house", SidUI.RootRT); root.Fill();
+            var root = SidUI.New(renovating ? "Choose a new house" : "Choose a house", SidUI.RootRT); root.Fill();
             var c = root.gameObject.AddComponent<SidHousingClaim>();
             Current = c;
             c.hs = hs;
+            c.renovating = renovating;
             c.free.AddRange(free);
             c.plotIndex = start;
             c.plot = free[start];
-            c.view = hs.View(c.plot); if (c.view) c.view.selected = true;
+            c.view = renovating ? null : hs.View(c.plot); if (c.view) c.view.selected = true;
             c.Build();
             c.LoadPlot(c.plotIndex);
             SidWindows.Track(root.gameObject);
+            SidHouseOffers.Changed += c.OffersChanged;
             SidAudio.Play("ui_open", 0.5f, true);
         }
+
+        /// <summary>The Harbour Office changed which houses it offers: list them again (the window closes when this lot has
+        /// none left).</summary>
+        void OffersChanged() { if (this && !confirmed) LoadPlot(plotIndex); }
         /// <summary>Close without building (a new game starting, a test taking over).</summary>
         public void Abort() { if (this && gameObject) SidWindows.CloseTop(); }
 
         static List<SidHousePlot> FreePlots(SidHousing hs)
         {
             var list = new List<SidHousePlot>();
-            foreach (var p in hs.plots) if (hs.IsFree(p.id) && hs.TypesFor(p).Count > 0) list.Add(p);
+            foreach (var p in hs.plots) if (hs.IsFree(p.id) && hs.ChooserTypes(p).Count > 0) list.Add(p);
             list.Sort((a, b) =>
             {
                 int street = string.CompareOrdinal(a.street ?? "", b.street ?? "");
@@ -74,10 +103,10 @@ namespace SidneyHarbor.Game
             var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(600, cardH); fit.Refresh();
             var col = SidUI.VStack(cr, 12, 34); col.Fill();
             bool visiting = hs.Online && own != null;
-            Line(col, visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
+            Line(col, renovating ? "Harbour Homes Realty  ·  a new house for your lot" : visiting ? "Your lot in this town" : own != null ? "Move house" : "Choose your home", 18, SidUI.Heavy, SidUI.Sage, 24);
             title = Line(col, plot.label, 42, SidUI.Title, SidUI.Ink, 54);
             blurb = Line(col, plot.blurb, 22, SidUI.Body, SidUI.InkSoft, -1);
-            Line(col, visiting ? "Houses on this lot" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
+            Line(col, visiting ? "Houses on this lot" : renovating ? "Houses for sale" : "Choose your house", 26, SidUI.Heavy, SidUI.Ink, 40);
             // Every cottage that fits stays in this list, paid or not. The list scrolls instead of
             // growing the card, so a house you cannot afford yet is still there to look at.
             var houseView = SidUI.Scroll(col, out list);
@@ -91,7 +120,10 @@ namespace SidneyHarbor.Game
             stack.childForceExpandWidth = true; stack.childForceExpandHeight = false;
             SidUI.Fit(list);
             houseScroll = houseView.GetComponent<ScrollRect>();
-            info = Line(col, visiting
+            info = Line(col, renovating
+                ? "The house you choose goes up where yours stands now. Your furniture and paint come along, and your " + (own != null ? hs.Type(own.type)?.label ?? "house" : "house")
+                    + " is part-exchanged, so you only pay the difference. A two-lot house takes the lot next door as well: the neighbour there sells up and moves away."
+                : visiting
                 ? "Your house and everything in it will stand here while you're in this town. The other cottages stay in the list so you can look, even when you can't take one. Your home in your own town stays where it is."
                 : hs.Online ? "This becomes your home, here and in your own town. Next time you join a town you'll choose a lot there."
                 : own != null
@@ -113,7 +145,7 @@ namespace SidneyHarbor.Game
             var row = SidUI.HStack(chrome.transform, 18, 0, TextAnchor.MiddleCenter);
             row.Place(Vector2.zero, new Vector2(1, 0), new Vector2(28, 18), new Vector2(-28, 90));
             prev = SidUI.Button(row, "<", () => LoadPlot((plotIndex + free.Count - 1) % free.Count), SidUI.Style.Secondary, 32, 90, 70);
-            build = SidUI.Button(row, "Select house", Confirm, SidUI.Style.Primary, 26, 360, 70);
+            build = SidUI.Button(row, renovating ? "Buy house" : "Select house", Confirm, SidUI.Style.Primary, 26, 360, 70);
             next = SidUI.Button(row, ">", () => LoadPlot((plotIndex + 1) % free.Count), SidUI.Style.Secondary, 32, 90, 70);
             bool many = free.Count > 1;
             prev.gameObject.SetActive(many); next.gameObject.SetActive(many);
@@ -138,18 +170,25 @@ namespace SidneyHarbor.Game
             if (view) view.selected = false;
             plotIndex = Mathf.Clamp(index, 0, free.Count - 1);
             plot = free[plotIndex]; framed = null;
-            view = hs.View(plot); if (view) view.selected = true;
+            view = renovating ? null : hs.View(plot); if (view) view.selected = true;
 
             options.Clear();
-            var opts = hs.TypesFor(plot);
+            var opts = renovating ? hs.RenovationTypes(plot) : hs.ChooserTypes(plot);
             opts.Sort((a, b) => a.Cost.CompareTo(b.Cost));
             options.AddRange(opts);
-            if (options.Count == 0) { SidWindows.CloseTop(); return; }
-
-            // keep the cottage you were previewing (or the one you already own) when it still fits
             var own = hs.Owned;
-            string want = own != null ? own.type : preferType;
+            if (options.Count == 0 || renovating && (own == null || !options.Exists(t => t.id != own.type))) { SidWindows.CloseTop(); return; }
+
+            // keep the cottage you were previewing (or the one you already own) when it still fits; renovating starts on
+            // the first house for sale that is bigger than yours (the list is cheapest first)
+            string want = renovating ? preferType : own != null ? own.type : preferType;
             int i = !string.IsNullOrEmpty(want) ? options.FindIndex(t => t.id == want) : -1;
+            if (i < 0 && renovating)
+            {
+                int ownCost = hs.Type(own.type)?.Cost ?? 0;
+                i = options.FindIndex(t => t.id != own.type && SidHouseOffers.ForSale(t.id) && t.Cost > ownCost);
+                if (i < 0) i = options.FindIndex(t => t.id != own.type);
+            }
             sel = Mathf.Max(0, i);
 
             if (title) { title.text = plot.label; title.rectTransform.Size(0, 54); }
@@ -218,14 +257,17 @@ namespace SidneyHarbor.Game
                 var desc = SidUI.Label(br, t.desc + "  ·  " + t.dims, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft); ((RectTransform)desc.transform).Place(new Vector2(0, 0), new Vector2(1, 0.5f), new Vector2(98, 8), new Vector2(-24, -2));
                 br.Size(0, Mathf.Max(112, 2 * (SidUI.TextHeight(desc, 410) + 10)));
                 int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
-                bool visiting = hs.Online && hs.Owned != null, yours = visiting && hs.Owned.type == t.id;
+                bool visiting = !renovating && hs.Online && hs.Owned != null, yours = (visiting || renovating) && hs.Owned != null && hs.Owned.type == t.id;
+                bool forSale = SidHouseOffers.ForSale(t.id);         // (the Harbour Office may list a house it doesn't sell)
                 bool afford = coins >= cost;
-                string price = yours || (!visiting && cost == 0) ? "Free"
+                string price = yours ? (renovating ? "Yours" : "Free")
                     : visiting ? t.Cost.ToString("N0")
+                    : !forSale ? "Not for sale"
+                    : cost == 0 ? "Free"
                     : !afford ? "Need " + (cost - coins).ToString("N0") + " more"
                     : (hs.Owned != null ? "+" : "") + cost.ToString("N0");
-                var tag = SidUI.Panel(br, yours || (!visiting && cost == 0) ? SidUI.Sage : !visiting && !afford ? SidUI.Coral : SidUI.Gold, SidUI.Pill, "Price");
-                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(!visiting && cost > 0 && !afford ? 188 : 124, 38));
+                var tag = SidUI.Panel(br, yours || (!visiting && forSale && cost == 0) ? SidUI.Sage : !visiting && !forSale ? SidUI.InkSoft : !visiting && !afford ? SidUI.Coral : SidUI.Gold, SidUI.Pill, "Price");
+                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(!yours && !visiting && (!forSale || cost > 0 && !afford) ? 188 : 124, 38));
                 var tt = SidUI.Label(tag.transform, price, 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill(6);
                 tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 12; tt.resizeTextMaxSize = tt.fontSize;
             }
@@ -237,29 +279,51 @@ namespace SidneyHarbor.Game
             var t = options[sel];
             preferType = t.id;
             if (ghost) Destroy(ghost);
+            if (renovating) hs.PreviewClear(plot, t);       // your house (and a neighbour's, for two lots) steps aside
             ghost = hs.MakeGhost(plot, t);
             var site = plot.Site(t);            // a two-lot house: both lots in view
             if (site != framed) { framed = site; hs.FramePlot(site); ClearTreesAround(site); }
             Tiles();
             int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
-            bool moving = hs.Owned != null, visiting = moving && hs.Online, yours = visiting && hs.Owned.type == t.id;
+            bool moving = hs.Owned != null, visiting = !renovating && moving && hs.Online, yours = (visiting || renovating) && moving && hs.Owned.type == t.id;
+            bool forSale = visiting || SidHouseOffers.ForSale(t.id);
             bool afford = yours || coins >= cost;
             bool lookOnly = visiting && !yours;
-            SidUI.SetLabel(build, lookOnly ? "Look only  ·  yours comes along"
-                : !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
-                : visiting ? "Choose this lot  ·  free"
-                : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
-                : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
-            build.interactable = afford && !lookOnly;
-            var ownedName = visiting ? hs.Type(hs.Owned.type)?.label : null;
-            bool ownNeedsTwo = visiting && hs.Type(hs.Owned.type)?.lots > 1 && !options.Exists(o => o.id == hs.Owned.type);
-            wallet.text = ownNeedsTwo ? "Your " + ownedName + " takes two lots side by side: choose a lot whose neighbour is free as well."
-                : visiting ? (yours
-                    ? "Free: your house comes along with everything in it. The other cottages stay listed so you can look."
-                    : "Your " + (string.IsNullOrEmpty(ownedName) ? "house" : ownedName) + " is the one that comes along. This one is here to look at.")
-                : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
-                : "  ·  the town's welcome deed covers your first cottage")
-                + (!afford ? "  ·  every house stays in the list, so you can still look" : "");
+            if (renovating)
+            {
+                SidUI.SetLabel(build, yours ? "This is your house"
+                    : !forSale ? "Not for sale right now"
+                    : !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
+                    : "Buy house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free"));
+                build.interactable = !yours && forSale && afford;
+                var ownLabel = hs.Type(hs.Owned.type)?.label ?? "house";
+                wallet.text = "You have " + coins.ToString("N0") + " coins"
+                    + (yours ? "  ·  this is the house you live in now"
+                    : cost > 0 ? "  ·  you only pay the difference to your " + ownLabel : "  ·  a smaller house costs nothing")
+                    + (!yours && hs.NeighbourMovesFor(plot, t) ? "  ·  the neighbour next door sells you their lot" : "")
+                    + (!forSale ? "  ·  the Harbour Office has taken it off the market for now" : "")
+                    + (forSale && !afford ? "  ·  every house stays in the list, so you can still look" : "");
+            }
+            else
+            {
+                SidUI.SetLabel(build, lookOnly ? "Look only  ·  yours comes along"
+                    : !forSale ? "Not for sale right now"
+                    : !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
+                    : visiting ? "Choose this lot  ·  free"
+                    : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
+                    : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
+                build.interactable = afford && !lookOnly && forSale;
+                var ownedName = visiting ? hs.Type(hs.Owned.type)?.label : null;
+                bool ownNeedsTwo = visiting && hs.Type(hs.Owned.type)?.lots > 1 && !options.Exists(o => o.id == hs.Owned.type);
+                wallet.text = ownNeedsTwo ? "Your " + ownedName + " takes two lots side by side: choose a lot whose neighbour is free as well."
+                    : visiting ? (yours
+                        ? "Free: your house comes along with everything in it. The other cottages stay listed so you can look."
+                        : "Your " + (string.IsNullOrEmpty(ownedName) ? "house" : ownedName) + " is the one that comes along. This one is here to look at.")
+                    : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
+                    : "  ·  the town's welcome deed covers your first cottage")
+                    + (!forSale ? "  ·  the Harbour Office has taken this one off the market for now" : "")
+                    + (forSale && !afford ? "  ·  every house stays in the list, so you can still look" : "");
+            }
             wallet.rectTransform.Size(0, SidUI.TextHeight(wallet, 532) + 6);
             var column = (RectTransform)wallet.transform.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(column);
@@ -288,20 +352,38 @@ namespace SidneyHarbor.Game
         void Confirm()
         {
             var t = options[sel]; int cost = hs.CostFor(t, plot);
-            if (!hs.IsFree(plot.id)) { SidWindows.CloseTop(); return; }
+            if (renovating)
+            {
+                if (!hs.CanRenovate || hs.Owned == null || hs.Owned.type == t.id || !SidHouseOffers.ForSale(t.id)) { SidAudio.Play("ui_error", 0.5f, true); return; }
+            }
+            else
+            {
+                if (!hs.IsFree(plot.id)) { SidWindows.CloseTop(); return; }
+                bool comesAlong = hs.Online && hs.Owned != null;
+                if (!comesAlong && !SidHouseOffers.ForSale(t.id)) { SidAudio.Play("ui_error", 0.5f, true); return; }
+            }
             if (SidSave.State.coins < cost) { SidAudio.Play("ui_error", 0.5f, true); return; }
             confirmed = true;
             var g = ghost; ghost = null;
             if (view) view.selected = false;
             SidWindows.CloseTop();                 // back to Play for a moment; the build cutscene takes over at once
-            hs.Build(plot, t, g, cost);
+            if (renovating) hs.Renovate(t, g); else hs.Build(plot, t, g, cost);
         }
 
         public bool TestConfirm()
         {
-            if (!build || !build.interactable || !hs.IsFree(plot.id)) return false;
+            if (!build || !build.interactable || !renovating && !hs.IsFree(plot.id)) return false;
             Confirm(); return true;
         }
+        /// <summary>Select the listed house with this id (tests); false when it isn't listed.</summary>
+        public bool TestSelect(string typeId)
+        {
+            int i = options.FindIndex(t => t.id == typeId);
+            if (i < 0) return false;
+            Select(i); return true;
+        }
+        /// <summary>The ids of the houses listed, in order (tests).</summary>
+        public List<string> TestListed => options.ConvertAll(t => t.id);
 
         void Update()
         {
@@ -314,9 +396,11 @@ namespace SidneyHarbor.Game
 
         void OnDestroy()
         {
+            SidHouseOffers.Changed -= OffersChanged;
             RestoreTrees();
             if (ghost) Destroy(ghost);
             if (view) view.selected = false;
+            if (!confirmed && hs) hs.EndPreview();     // renovating, cancelled: your house stands again
             if (Current == this) Current = null;
             // cancelled: SidWindows put the game back in Play, which hands the camera back to the follow view
             if (!confirmed && SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Shot && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play) SidCamera.I.mode = SidCamera.CamMode.Follow;

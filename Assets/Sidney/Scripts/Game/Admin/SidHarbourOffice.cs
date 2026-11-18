@@ -11,7 +11,8 @@ namespace SidneyHarbor.Game
     ///    is kept and comes back when the override ends.  Visitors in an online town follow their host as before;
     ///  - <b>announcements</b>: shown once as a toast and a chat line while they last;
     ///  - <b>maintenance</b>: nobody but staff starts or joins a game; players already in town get the warning time the
-    ///    office chose, then the game saves and goes back to the title.  The database also refuses join tickets.
+    ///    office chose, then the game saves and goes back to the title.  The database also refuses join tickets;
+    ///  - <b>houses</b>: which houses players can buy, see but not buy, or not see at all (SidHouseOffers).
     /// Each change is reported back in the session heartbeat (SidLiveLink) so the office sees what games applied.</summary>
     public class SidHarbourOffice : MonoBehaviour
     {
@@ -55,6 +56,7 @@ namespace SidneyHarbor.Game
             ApplyWeather(false);
             Announcement();
             Maintenance();
+            SidHouseOffers.OnLive();
         }
 
         // ------------------------------------------------------------ weather

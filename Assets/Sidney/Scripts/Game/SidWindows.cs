@@ -201,7 +201,16 @@ namespace SidneyHarbor.Game
         public static void Mailbox()
         {
             var s = SidSave.State;
-            SidHUD.I.Toast(s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.", SidUI.Sea);
+            string mail = s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.";
+            // a flyer from Harbour Homes Realty: a different house for your lot, straight from your front gate
+            var hs = SidHousing.I;
+            if (hs && hs.CanRenovate && hs.RenovationTypes(hs.Mine.plot).Exists(t => t != hs.Mine.type && SidHouseOffers.ForSale(t.id)))
+            {
+                Confirm("Your mailbox", mail + "\n\nThere's also a flyer from Harbour Homes Realty: \"Dreaming of a bigger home? Any house on our list can go up on your lot. Your furniture comes along and you only pay the difference.\"",
+                    "Browse houses", () => SidHousingClaim.OpenRenovation(hs), "Close", null);
+                return;
+            }
+            SidHUD.I.Toast(mail, SidUI.Sea);
         }
 
         public static void Letter(string title, string text, string from, Action onClose)
