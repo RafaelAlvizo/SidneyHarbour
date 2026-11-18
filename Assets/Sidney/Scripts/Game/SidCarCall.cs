@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
     {
         static SidCarCall I;
         const float Cruise = 10f, ReachBay = 45f, Merge = 12f, Pull = 12f, NodeMargin = 7f;
-        const float StuckAfter = 20f, TripLimit = 240f;
+        const float StuckAfter = 20f, TripLimit = 600f;
 
         // path being followed
         readonly List<Vector3> path = new List<Vector3>();
@@ -90,11 +90,26 @@ namespace SidneyHarbor.Game
             reason = "Your car can't reach you here: there's no road or free parking space close enough. Walk to a street and call it again.";
             var net = SidTraffic.I;
             if (!net || !net.BuildGraph() || !SidCozyData.Load()) return false;
-            if (!FindBay(vehicle, player, out var bay)) return false;
+            // the nearest street first; if the car can't get there (no route), the next nearest one, and so on
+            var skip = new HashSet<(string, string)>(); string why = null;
+            for (int attempt = 0; attempt < 10; attempt++)
+            {
+                if (!FindBay(vehicle, player, skip, out var found)) break;
+                if (PlanTo(vehicle, found, out why)) return true;
+                skip.Add((found.u, found.v)); skip.Add((found.v, found.u));
+            }
+            if (why != null) reason = why;
+            return false;
+        }
+
+        bool PlanTo(SidVehicle vehicle, Bay bay, out string reason)
+        {
+            reason = "";
+            var net = SidTraffic.I;
             var nodes = SidCozyData.Nodes;
             string fail = "Your car can't find a way through the streets to reach you.";
             // where the car stands now: its street, the way it faces
-            if (!NearestEdge(vehicle.transform.position, out var ca, out var cb, out float ct, out float cdist) || cdist > 30f) { reason = "Your car can't get onto a street from where it is parked."; return false; }
+            if (!NearestEdge(vehicle.transform.position, out var ca, out var cb, out float ct, out float cdist) || cdist > 120f) { reason = "Your car can't get onto a street from where it is parked."; return false; }
             var fwd = Flat(vehicle.transform.forward).normalized;
             if (Vector3.Dot(fwd, nodes[cb] - nodes[ca]) < 0) { (ca, cb) = (cb, ca); ct = 1 - ct; }
             float clen = Vector3.Distance(nodes[ca], nodes[cb]);
@@ -163,7 +178,7 @@ namespace SidneyHarbor.Game
             for (int i = 1; i < path.Count; i++) along.Add(along[i - 1] + Vector3.Distance(path[i - 1], path[i]));
             total = along[along.Count - 1]; seg = 0;
             bayPos = bay.pos; bayYaw = bay.yaw;
-            return total > 1f && total < 2500f;
+            return total > 1f && total < 8000f;
         }
 
         /// <summary>A smooth curve from a point and heading to another point and heading (cubic Bezier, flat).</summary>
@@ -198,7 +213,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>A bay at the right-hand kerb of a street near the player where the car fits on asphalt, clear of the traffic lanes, other
         /// cars and people (the same admission rules every parked car follows).</summary>
-        bool FindBay(SidVehicle vehicle, Vector3 player, out Bay best)
+        bool FindBay(SidVehicle vehicle, Vector3 player, HashSet<(string, string)> skip, out Bay best)
         {
             best = default;
             var shape = SidVehiclePlacement.Measure(vehicle.transform);
@@ -213,6 +228,7 @@ namespace SidneyHarbor.Game
                 foreach (var (x, y) in SidCozyData.Edges)
                     foreach (var (u, v) in new[] { (x, y), (y, x) })
                     {
+                        if (skip.Contains((u, v))) continue;
                         var pa = nodes[u]; var pb = nodes[v]; var delta = Flat(pb - pa); float len = delta.magnitude;
                         float margin = len >= 40 ? 18f : 10f;
                         if (len < 24) continue;

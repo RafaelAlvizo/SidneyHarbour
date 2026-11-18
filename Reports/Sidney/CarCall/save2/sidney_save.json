@@ -11,11 +11,11 @@
     "yaw": 0.0,
     "hasPosition": true,
     "carPos": {
-        "x": -49.61895751953125,
+        "x": -48.506778717041016,
         "y": 0.05999999865889549,
-        "z": 6.102897644042969
+        "z": 6.389695644378662
     },
-    "carYaw": 260.88763427734375,
+    "carYaw": 257.1436462402344,
     "hasCar": true,
     "inCar": false,
     "inventory": [
@@ -113,7 +113,7 @@
             "layout": "",
             "items": [
                 {
-                    "uid": "c33bbae12ce34d40aaaedd62e1858c06",
+                    "uid": "bee2d2a5514f41079ce57d01cf8d94e0",
                     "item": "furn_fridge",
                     "x": -124.98999786376953,
                     "y": -38.0,
@@ -128,7 +128,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "5e622ef4a41e4d53b653ad8eab6569cf",
+                    "uid": "1ed8745a4d884414b874ef4826dd74c0",
                     "item": "furn_stove",
                     "x": -125.75,
                     "y": -38.0,
@@ -143,7 +143,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "eab003d50b654009af5b817ab4dec651",
+                    "uid": "d312ccc026fe4129b3c3b95b1db7c505",
                     "item": "furn_kitchen_counter",
                     "x": -127.16999816894531,
                     "y": -38.0,
@@ -158,7 +158,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "e3f4e2e9a37a47c4b5de8348774ffadb",
+                    "uid": "214c8abb34a948d7abd662f15e3b4672",
                     "item": "furn_plant_small",
                     "x": -128.47000122070313,
                     "y": -38.0,
@@ -173,7 +173,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "0b87bed7f67c401394c0d809ec1c04dd",
+                    "uid": "b226b2ac1e3d48b9929549ac5a55aa96",
                     "item": "furn_dining_table",
                     "x": -127.5,
                     "y": -38.0,
@@ -188,7 +188,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "ba0277eba97044bba4cba64eb5a0a8e7",
+                    "uid": "5b598d5350664fd983bd06c4b7e7868d",
                     "item": "furn_chair",
                     "x": -126.44999694824219,
                     "y": -38.0,
@@ -203,7 +203,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "bd5e376fb9ff4babaf3e7a68ff0af9f0",
+                    "uid": "ecfc0bd46b844aa6a6372be8925f4f6e",
                     "item": "furn_chair_sage",
                     "x": -128.5500030517578,
                     "y": -38.0,
@@ -218,7 +218,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "c0f65c2edc7f4c25a183dde60b8418e9",
+                    "uid": "473e26e8348e4eeb8a4ad8b9f9087c0e",
                     "item": "furn_wall_art_2",
                     "x": -131.33999633789063,
                     "y": -38.0,
@@ -233,7 +233,7 @@
                     "mount": "wall"
                 },
                 {
-                    "uid": "6bd9ad96028149c3be98398778175aa9",
+                    "uid": "05a42d25f6754a4793cdca2ce1df5f7c",
                     "item": "furn_wood_stove",
                     "x": -125.0,
                     "y": -38.0,
@@ -248,7 +248,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "6cbc58f44de94b65ba35baccea6c0ad7",
+                    "uid": "018de124a63d4048add376b7d6445d86",
                     "item": "furn_plant_tall",
                     "x": -125.19999694824219,
                     "y": -38.0,
@@ -263,7 +263,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "7f358eb4c347497a9802bee485f2ed4d",
+                    "uid": "70894b2105894f2bbc483f4c8cddab3b",
                     "item": "furn_rug_round",
                     "x": -126.8499984741211,
                     "y": -38.0,
@@ -278,7 +278,7 @@
                     "mount": "rug"
                 },
                 {
-                    "uid": "43a62d28901a40d69b71eb8ac875d787",
+                    "uid": "221c1303678d49febb2e31505c8cccd9",
                     "item": "furn_coffee_table",
                     "x": -126.80000305175781,
                     "y": -38.0,
@@ -293,7 +293,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "cdf7ce1dad124e8b89e01fef4a7295bd",
+                    "uid": "f5d22ec3c79f447e97f201c689041697",
                     "item": "furn_sofa",
                     "x": -128.25,
                     "y": -38.0,
@@ -308,7 +308,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "37339d03ef5d4d5bab22771fceb4ac7d",
+                    "uid": "008a848a78c240f8b24bf8e296cc6ea8",
                     "item": "furn_armchair",
                     "x": -126.4000015258789,
                     "y": -38.0,
@@ -323,7 +323,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "b177297373b64c6d89941d8a6db7e4fd",
+                    "uid": "28934620d7a54fe48dbb170307eca247",
                     "item": "furn_floor_lamp",
                     "x": -124.94999694824219,
                     "y": -38.0,
@@ -338,7 +338,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "20d120be3a7c468e8156d2d74c16756a",
+                    "uid": "126239d112e1471eb7ca70e15c46c7b8",
                     "item": "furn_bookshelf",
                     "x": -127.94999694824219,
                     "y": -38.0,
@@ -353,7 +353,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "6071d635eb374c61aa6f66b1c3d3584d",
+                    "uid": "b6432aab83bf4df883b3fb1728668ac9",
                     "item": "furn_wall_art",
                     "x": -124.5999984741211,
                     "y": -38.0,
@@ -368,7 +368,7 @@
                     "mount": "wall"
                 },
                 {
-                    "uid": "f8a7e0b1294f4e9c9bb5515bb5dae34b",
+                    "uid": "5820a51e9f2f4dd9ab2757ff9bff09cc",
                     "item": "furn_sewing_table",
                     "x": -135.02000427246094,
                     "y": -38.0,
@@ -383,7 +383,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "ad7d32f0596d4b489783090999c39fe9",
+                    "uid": "7b1405456fbb471eb6d812ae951ccba1",
                     "item": "furn_chair",
                     "x": -134.3000030517578,
                     "y": -38.0,
@@ -398,7 +398,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "ce1946be2eae430793be33f2af14ae7f",
+                    "uid": "0d285db61a144b3fb455516c977b7205",
                     "item": "furn_quilt_rack",
                     "x": -134.89999389648438,
                     "y": -38.0,
@@ -413,7 +413,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "6c72921655744e09a78019885d1b3e73",
+                    "uid": "fffee8ab576749ec988e11e8add71acc",
                     "item": "furn_plant_small",
                     "x": -131.60000610351563,
                     "y": -38.0,
@@ -428,7 +428,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "f8398d0dccb04a068a7d6cb4efea58d8",
+                    "uid": "4c5f5a0c047f49549035e7a2724921f3",
                     "item": "furn_wall_quilt",
                     "x": -134.5500030517578,
                     "y": -38.0,
@@ -443,7 +443,7 @@
                     "mount": "wall"
                 },
                 {
-                    "uid": "1d0e439571f24009afd81d846fadd6c2",
+                    "uid": "6ba4273136ca4ef9a6e1a544cc0f1b41",
                     "item": "furn_bed_double",
                     "x": -133.85000610351563,
                     "y": -38.0,
@@ -458,7 +458,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "eed8fd30b15d417c8a5047d749240f6f",
+                    "uid": "1f11edbe3a104e8b99592553ede3092e",
                     "item": "furn_nightstand",
                     "x": -132.6999969482422,
                     "y": -38.0,
@@ -473,7 +473,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "8521ea437b9a4500aec461a78edfef21",
+                    "uid": "c440a1a53de44c7ca6ebbe0b6870c82b",
                     "item": "furn_dresser",
                     "x": -131.72000122070313,
                     "y": -38.0,
@@ -488,7 +488,7 @@
                     "mount": "floor"
                 },
                 {
-                    "uid": "8e9be09c5d794d7daad3355001d93a73",
+                    "uid": "db571f905b064aeeba006df1a7e102e4",
                     "item": "furn_rug_rect",
                     "x": -133.85000610351563,
                     "y": -38.0,
@@ -503,7 +503,7 @@
                     "mount": "rug"
                 },
                 {
-                    "uid": "cac84a2bcb144064ae0bb3dc537e8f26",
+                    "uid": "d0a8338e7b7648bb85482461a2418bdc",
                     "item": "furn_wall_art_2",
                     "x": -135.39999389648438,
                     "y": -38.0,
