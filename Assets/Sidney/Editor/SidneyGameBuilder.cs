@@ -50,6 +50,25 @@ namespace SidneyHarbor.EditorTools
             File.WriteAllLines("Reports/Sidney/player-build.txt", log);
         }
 
+        /// <summary>The public release (Tools/release.ps1): the same game as PlayerOnly, compiled with SIDNEY_RELEASE
+        /// (saves in the player's Windows profile, development switches refused) into its own clean folder,
+        /// Builds/Release/windows, which never holds anyone's saves or sign-in.  Never a development player.</summary>
+        public static void Release()
+        {
+            log.Clear();
+            if (Application.isBatchMode)
+            {
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate();
+                GC.Collect();
+            }
+            bool ok = false;
+            try { BuildPlayer(true); log.Add("version " + PlayerSettings.bundleVersion); log.Add("OK"); ok = true; }
+            catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
+            Directory.CreateDirectory("Builds/Release"); File.WriteAllLines("Builds/Release/release-build.txt", log);
+            if (Application.isBatchMode && !ok) EditorApplication.Exit(1);
+        }
+
         public static void Build(bool player)
         {
             log.Clear();
@@ -468,7 +487,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         // ------------------------------------------------------------ player build
-        static void BuildPlayer()
+        static void BuildPlayer(bool release = false)
         {
             SidneyStableFurnitureMeshes.Build();
             PlayerSettings.productName = "Sidney Harbour";
@@ -481,10 +500,10 @@ namespace SidneyHarbor.EditorTools
             var args = Environment.GetCommandLineArgs();
             int outputArg = Array.IndexOf(args, "-sidneyPlayerOutput");
             string output = outputArg >= 0 && outputArg + 1 < args.Length
-                ? args[outputArg + 1] : "Builds/Windows/SidneyHarbor.exe";
+                ? args[outputArg + 1] : release ? "Builds/Release/windows/SidneyHarbor.exe" : "Builds/Windows/SidneyHarbor.exe";
             Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(output)));
             var flags = BuildOptions.None;
-            bool profilePlayer = args.Contains("-sidneyProfilePlayer");
+            bool profilePlayer = !release && args.Contains("-sidneyProfilePlayer");
             bool previousFrameTiming = PlayerSettings.enableFrameTimingStats;
             if (profilePlayer)
             {
@@ -498,6 +517,12 @@ namespace SidneyHarbor.EditorTools
                 log.Add("player build: forcing full content rebuild (-sidneyForceFullPlayer)");
             }
             var opts = new BuildPlayerOptions { scenes = new[] { ScenePath }, locationPathName = output, target = BuildTarget.StandaloneWindows64, options = flags };
+            if (release)
+            {
+                if (Resources.Load<TextAsset>("Account/firebase") == null) throw new Exception("Release build refused: no Firebase config (Assets/Sidney/Resources/Account/firebase.json). See Docs/ACCOUNTS.md.");
+                opts.extraScriptingDefines = new[] { "SIDNEY_RELEASE" };
+                log.Add("release build: SIDNEY_RELEASE, output " + output);
+            }
             UnityEditor.Build.Reporting.BuildReport report;
             try { report = BuildPipeline.BuildPlayer(opts); }
             finally { PlayerSettings.enableFrameTimingStats = previousFrameTiming; }

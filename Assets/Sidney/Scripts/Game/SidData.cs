@@ -201,6 +201,48 @@ namespace SidneyHarbor.Game
         {
             get
             {
+#if SIDNEY_RELEASE
+                // Public release builds (Tools/release.ps1): saves live in the player's own Windows profile, never
+                // beside the game, so installing, updating or reinstalling the game cannot touch them.
+                return releaseDir ??= ReleaseDir();
+#else
+                return DevDir;
+#endif
+            }
+        }
+#if SIDNEY_RELEASE
+        static string releaseDir;
+        static string ReleaseDir()
+        {
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Sidney Harbour");
+            if (Directory.Exists(dir)) return dir;
+            Directory.CreateDirectory(dir);
+            try
+            {
+                // First launch: bring along an earlier portable copy's progress (UserData beside the game), or the
+                // two files from before that.  Nothing is moved or deleted, and nothing existing is overwritten.
+                string portable = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "UserData"));
+                if (Directory.Exists(portable)) CopyTree(portable, dir);
+                else foreach (string file in new[] { "sidney_save.json", "sidney_settings.json" })
+                {
+                    string legacy = Path.Combine(Application.persistentDataPath, file);
+                    if (File.Exists(legacy)) File.Copy(legacy, Path.Combine(dir, file), false);
+                }
+            }
+            catch (Exception e) { Debug.LogWarning("Could not bring earlier saves along: " + e.Message); }
+            return dir;
+        }
+        static void CopyTree(string from, string to)
+        {
+            Directory.CreateDirectory(to);
+            foreach (string f in Directory.GetFiles(from)) { string t = Path.Combine(to, Path.GetFileName(f)); if (!File.Exists(t)) File.Copy(f, t, false); }
+            foreach (string d in Directory.GetDirectories(from)) CopyTree(d, Path.Combine(to, Path.GetFileName(d)));
+        }
+#endif
+        static string DevDir
+        {
+            get
+            {
                 var args = Environment.GetCommandLineArgs();
                 string custom = Arg("-sidneySaveDir");
                 if (!string.IsNullOrEmpty(custom)) { Directory.CreateDirectory(custom); return Path.GetFullPath(custom); }
