@@ -121,6 +121,8 @@ namespace SidneyHarbor.Game
             if (stitch) yield return Trip(player, car, "Beacon Avenue (The Stitchery)", stitch.DoorPosition);
 
             // places the streets don't reach (the park east of the roundabout, the marina): the car comes to the nearest street anyway
+            // Pier Hotel (0, 104): the nearest street is the east end of Sidney Avenue (z = 80), not Beacon Avenue
+            yield return Trip(player, car, "Pier Hotel", new Vector3(-14, 0.3f, 100), 75f);
             yield return Trip(player, car, "Beacon Park (Bandshell)", new Vector3(-4, 0.3f, 36), 400f);
             yield return Trip(player, car, "Fishing pier", new Vector3(156.5f, 0.6f, -72.5f), 600f);
             Check(errors == 0, "zero runtime errors");

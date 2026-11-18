@@ -220,10 +220,11 @@ namespace SidneyHarbor.Game
             var nodes = SidCozyData.Nodes; var net = SidTraffic.I;
             // the nearest street always wins: look close first, then wider and wider, and in the end accept a stop in the lane itself
             float[] radii = { ReachBay, 90f, 160f, 300f, 700f, 5000f };
-            // first with the normal parking rules at every distance; only then, as a last resort, a stop in the lane itself
+            // at each distance: the normal parking rules first, then (as a last resort) a stop in the lane itself, before looking any farther:
+            // the street nearest the player always wins
             for (int stage = 0; stage < radii.Length * 2; stage++)
             {
-                float reach = radii[stage % radii.Length]; bool lastResort = stage >= radii.Length;
+                float reach = radii[stage / 2]; bool lastResort = stage % 2 == 1;
                 var candidates = new List<Bay>();
                 foreach (var (x, y) in SidCozyData.Edges)
                     foreach (var (u, v) in new[] { (x, y), (y, x) })
