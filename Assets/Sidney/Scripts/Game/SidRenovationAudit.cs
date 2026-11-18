@@ -53,8 +53,8 @@ namespace SidneyHarbor.Game
         }
         IEnumerator Watchdog()
         {
-            yield return new WaitForSecondsRealtime(360);
-            if (!finished) { Check(false, "renovation checks complete within six minutes"); Finish(); }
+            yield return new WaitForSecondsRealtime(600);
+            if (!finished) { Check(false, "renovation checks complete within ten minutes"); Finish(); }
         }
         void Finish()
         {
@@ -87,6 +87,91 @@ namespace SidneyHarbor.Game
             yield return Until(() => Housing.Building, 2);
             yield return Until(() => Playing && !Housing.Building && Housing.Mine != null && !Housing.Mine.rising, 20);
             yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>Host a town on this machine only (no visitors), and wait until housing follows it.</summary>
+        IEnumerator HostTown(ushort port)
+        {
+            SidOnline.TestHostLan(port, "127.0.0.1");
+            yield return Until(() => Housing.Online && Housing.Choosing && Playing && SidNetPlayer.Local, 25);
+            yield return new WaitForSecondsRealtime(1);
+        }
+        IEnumerator LeaveTown()
+        {
+            SidOnline.Leave();
+            yield return Until(() => !Housing.Online && Housing.Mine != null && Playing, 20);
+            yield return new WaitForSecondsRealtime(1);
+        }
+        /// <summary>The online chooser: pick a lot, buy the house, wait for the host's yes and the build.</summary>
+        IEnumerator BuyInTown(SidHousePlot townLot, SidHouseType t)
+        {
+            SidHousingClaim.Open(Housing, townLot);
+            yield return Until(() => SidHousingClaim.IsOpen, 3);
+            var c = SidHousingClaim.Current;
+            if (!c || !c.TestSelect(t.id) || !c.TestConfirm())
+            {
+                Info(t.label + " couldn't be bought in the online chooser");
+                if (c) { c.Abort(); yield return Until(() => !SidHousingClaim.IsOpen && Playing, 3); }
+                yield break;
+            }
+            yield return Until(() => Housing.Building, 3);
+            yield return Until(() => Playing && !Housing.Building && Housing.Mine != null && !Housing.Mine.rising, 25);
+            yield return Until(() => SidHouseSecurity.Own != null && SidHouseSecurity.Own.house.type == t.id, 10);
+        }
+
+        IEnumerator Online(SidHousePlot home, SidHouseType big)
+        {
+            var s = SidSave.State;
+            var had = Housing.Type(Housing.Owned.type);
+            int neighbours = s.neighbors.Count;
+            yield return HostTown(7781);
+            Check(Housing.Online && Housing.Choosing && Housing.Mine == null, "online town: your house waits for the lot you choose");
+            if (!Housing.Online) yield break;
+
+            // a dearer one-lot house, bought where the chooser used to say "Look only  ·  yours comes along"
+            SidHouseType buy = null;
+            var townLot = Housing.PlotIds.Where(Housing.IsFree).Select(Housing.Plot).FirstOrDefault(p =>
+                (buy = Housing.ChooserTypes(p).Where(t => t.lots < 2 && t.Cost > had.Cost && Housing.FitsHomeLot(t)).OrderBy(t => t.Cost).FirstOrDefault()) != null
+                && Housing.ChooserTypes(p).Contains(had));
+            Check(townLot != null && buy != null, "a free lot in town takes your " + had.label + " and a dearer house (" + buy?.label + ")");
+            if (townLot == null) { yield return LeaveTown(); yield break; }
+            SidHousingClaim.Open(Housing, townLot);
+            yield return Until(() => SidHousingClaim.IsOpen, 3);
+            var c = SidHousingClaim.Current;
+            Check(c && c.TestSelect(had.id) && c.TestCanConfirm, "your own " + had.label + " can still come along for free");
+            Check(c && c.TestSelect(buy.id) && c.TestCanConfirm, "and the " + buy.label + " can be bought for this lot (no more \"Look only\")");
+            if (c) { c.Abort(); yield return Until(() => !SidHousingClaim.IsOpen && Playing, 3); }
+            int coins = s.coins, cost = buy.Cost - had.Cost;
+            yield return BuyInTown(townLot, buy);
+            Check(Housing.Mine != null && Housing.Mine.plot == townLot && Housing.Mine.type == buy && Housing.Owned.type == buy.id, "bought: a " + buy.label + " stands on " + townLot.label + " in town");
+            Check(s.coins == coins - cost, "paid only the difference (" + (coins - s.coins) + ", expected " + cost + ")");
+            Check(SidHouseSecurity.Own != null && SidHouseSecurity.Own.house.type == buy.id, "the town's host has it as your house (what other players see)");
+            yield return LeaveTown();
+            Check(Housing.Mine != null && Housing.Mine.plot == home && Housing.Mine.type == buy && Housing.Owned.type == buy.id && s.activeHome == home.id,
+                "back home it's your house on " + home.label + " (" + Housing.Mine?.type.label + ")");
+            Check(s.neighbors.Count == neighbours && HomesInTown() == 1 && s.coins == coins - cost, "the neighbours and your coins stay as they were");
+
+            // a two-lot house bought in town: at home it buys out the neighbour next door
+            var partner = big != null && home.Pairs(big) ? Housing.Plot(home.partner) : null;
+            if (partner == null || !Housing.FitsHomeLot(big)) { Info("the home lot takes no two-lot house: not checked online"); yield break; }
+            yield return HostTown(7783);
+            var me = SidPlayer.I.transform.position;
+            var pairLot = Housing.PlotIds.Where(Housing.IsFree).Select(Housing.Plot).Where(p => Housing.ChooserTypes(p).Contains(big) && p.Pairs(big))
+                .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+            Check(pairLot != null, "a free pair of lots in town for the " + big.label);
+            if (pairLot == null) { yield return LeaveTown(); yield break; }
+            coins = s.coins; cost = big.Cost - buy.Cost;
+            yield return BuyInTown(pairLot, big);
+            Check(Housing.Owned.type == big.id && Housing.Mine != null && Housing.Mine.type == big && Housing.CoveredBy(Housing.Plot(pairLot.partner)) == pairLot,
+                "bought: a " + big.label + " across two lots in town");
+            Check(s.coins == coins - cost, "paid the difference (" + (coins - s.coins) + ", expected " + cost + ")");
+            Check(neighbours == s.neighbors.Count && s.neighbors.Exists(n => n.plotId == partner.id), "your own town's neighbours wait until you're home");
+            yield return LeaveTown();
+            Check(Housing.Mine != null && Housing.Mine.plot == home && Housing.Mine.type == big, "back home the " + big.label + " stands on " + home.label);
+            Check(Housing.CoveredBy(partner) == home && !s.neighbors.Exists(n => n.plotId == partner.id) && s.neighbors.Count == neighbours - 1
+                && Housing.NpcStanding(partner.id) == null && !(partner.existingHouse && partner.existingHouse.activeSelf),
+                "it takes the lot next door at home too; that neighbour moved away");
+            Check(HomesInTown() == 1 && s.houses.Count == 1, "still exactly one home");
         }
 
         IEnumerator Run()
@@ -206,6 +291,9 @@ namespace SidneyHarbor.Game
                     "the lot next door gets a neighbour again");
             }
             else Info("no two-lot house fits " + lot.label + ": the two-lot purchase isn't checked");
+
+            // ---- an online town: buy a different house while choosing your lot there (it used to say "Look only")
+            yield return Online(lot, big);
 
             // ---- it's in the save
             Game.SaveNow(false);

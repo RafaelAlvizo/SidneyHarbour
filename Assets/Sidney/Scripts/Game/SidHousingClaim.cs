@@ -124,7 +124,7 @@ namespace SidneyHarbor.Game
                 ? "The house you choose goes up where yours stands now. Your furniture and paint come along, and your " + (own != null ? hs.Type(own.type)?.label ?? "house" : "house")
                     + " is part-exchanged, so you only pay the difference. A two-lot house takes the lot next door as well: the neighbour there sells up and moves away."
                 : visiting
-                ? "Your house and everything in it will stand here while you're in this town. The other cottages stay in the list so you can look, even when you can't take one. Your home in your own town stays where it is."
+                ? "Your house and everything in it will stand here while you're in this town; your home in your own town stays where it is. Or buy one of the other houses for this lot: it becomes your house everywhere, your furniture comes along, and you only pay the difference."
                 : hs.Online ? "This becomes your home, here and in your own town. Next time you join a town you'll choose a lot there."
                 : own != null
                 ? "You'll move from " + (from != null ? from.label : "your house") + ". Your furniture and paint come too, and the old lot goes back on the market."
@@ -259,15 +259,16 @@ namespace SidneyHarbor.Game
                 int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
                 bool visiting = !renovating && hs.Online && hs.Owned != null, yours = (visiting || renovating) && hs.Owned != null && hs.Owned.type == t.id;
                 bool forSale = SidHouseOffers.ForSale(t.id);         // (the Harbour Office may list a house it doesn't sell)
+                bool fits = !visiting || hs.FitsHomeLot(t);           // (bought in an online town, it's your house at home too)
                 bool afford = coins >= cost;
                 string price = yours ? (renovating ? "Yours" : "Free")
-                    : visiting ? t.Cost.ToString("N0")
                     : !forSale ? "Not for sale"
+                    : !fits ? "Look only"
                     : cost == 0 ? "Free"
                     : !afford ? "Need " + (cost - coins).ToString("N0") + " more"
                     : (hs.Owned != null ? "+" : "") + cost.ToString("N0");
-                var tag = SidUI.Panel(br, yours || (!visiting && forSale && cost == 0) ? SidUI.Sage : !visiting && !forSale ? SidUI.InkSoft : !visiting && !afford ? SidUI.Coral : SidUI.Gold, SidUI.Pill, "Price");
-                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(!yours && !visiting && (!forSale || cost > 0 && !afford) ? 188 : 124, 38));
+                var tag = SidUI.Panel(br, yours || (forSale && fits && cost == 0) ? SidUI.Sage : !forSale || !fits ? SidUI.InkSoft : !afford ? SidUI.Coral : SidUI.Gold, SidUI.Pill, "Price");
+                ((RectTransform)tag.transform).At(new Vector2(1, 1), new Vector2(-16, -14), new Vector2(!yours && (!forSale || fits && cost > 0 && !afford) ? 188 : 124, 38));
                 var tt = SidUI.Label(tag.transform, price, 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); ((RectTransform)tt.transform).Fill(6);
                 tt.resizeTextForBestFit = true; tt.resizeTextMinSize = 12; tt.resizeTextMaxSize = tt.fontSize;
             }
@@ -286,7 +287,7 @@ namespace SidneyHarbor.Game
             Tiles();
             int cost = hs.CostFor(t, plot), coins = SidSave.State.coins;
             bool moving = hs.Owned != null, visiting = !renovating && moving && hs.Online, yours = (visiting || renovating) && moving && hs.Owned.type == t.id;
-            bool forSale = visiting || SidHouseOffers.ForSale(t.id);
+            bool forSale = yours || SidHouseOffers.ForSale(t.id);      // (your own house comes along whatever the office says)
             bool afford = yours || coins >= cost;
             bool lookOnly = visiting && !yours;
             if (renovating)
@@ -306,19 +307,27 @@ namespace SidneyHarbor.Game
             }
             else
             {
-                SidUI.SetLabel(build, lookOnly ? "Look only  ·  yours comes along"
+                // in an online town your own house comes along for free, and any other house for sale can be bought for this
+                // lot instead: it then becomes your house everywhere, so it has to fit your home lot as well
+                bool fits = !visiting || yours || hs.FitsHomeLot(t);
+                lookOnly = visiting && !yours && !fits;
+                SidUI.SetLabel(build, lookOnly ? "Look only  ·  doesn't fit your home lot"
                     : !forSale ? "Not for sale right now"
                     : !afford ? "Need " + (cost - coins).ToString("N0") + " more coins"
-                    : visiting ? "Choose this lot  ·  free"
+                    : visiting ? (yours ? "Choose this lot  ·  free" : "Buy and build here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free"))
                     : moving ? "Move here" + (cost > 0 ? "  ·  " + cost.ToString("N0") : "  ·  free")
                     : "Select house" + (cost > 0 ? "  ·  " + cost.ToString("N0") : ""));
                 build.interactable = afford && !lookOnly && forSale;
                 var ownedName = visiting ? hs.Type(hs.Owned.type)?.label : null;
+                if (string.IsNullOrEmpty(ownedName)) ownedName = "house";
                 bool ownNeedsTwo = visiting && hs.Type(hs.Owned.type)?.lots > 1 && !options.Exists(o => o.id == hs.Owned.type);
-                wallet.text = ownNeedsTwo ? "Your " + ownedName + " takes two lots side by side: choose a lot whose neighbour is free as well."
+                wallet.text = ownNeedsTwo && yours ? "Your " + ownedName + " takes two lots side by side: choose a lot whose neighbour is free as well."
                     : visiting ? (yours
-                        ? "Free: your house comes along with everything in it. The other cottages stay listed so you can look."
-                        : "Your " + (string.IsNullOrEmpty(ownedName) ? "house" : ownedName) + " is the one that comes along. This one is here to look at.")
+                        ? "Free: your " + ownedName + " comes along with everything in it. Or buy one of the others for this lot: you only pay the difference."
+                        : lookOnly ? "This one doesn't fit your home lot in your own town, so it's here to look at. Your " + ownedName + " comes along for free."
+                        : "You have " + coins.ToString("N0") + " coins  ·  it replaces your " + ownedName + " here and in your own town, your furniture comes along"
+                            + (cost > 0 ? ", and you only pay the difference" : ", and a smaller house costs nothing")
+                            + (hs.NeighbourMovesAtHome(t) ? "  ·  at home it takes the lot next door as well: that neighbour sells up" : ""))
                     : "You have " + coins.ToString("N0") + " coins" + (moving ? (cost > 0 ? "  ·  you only pay the difference" : "")
                     : "  ·  the town's welcome deed covers your first cottage")
                     + (!forSale ? "  ·  the Harbour Office has taken this one off the market for now" : "")
@@ -359,8 +368,8 @@ namespace SidneyHarbor.Game
             else
             {
                 if (!hs.IsFree(plot.id)) { SidWindows.CloseTop(); return; }
-                bool comesAlong = hs.Online && hs.Owned != null;
-                if (!comesAlong && !SidHouseOffers.ForSale(t.id)) { SidAudio.Play("ui_error", 0.5f, true); return; }
+                bool visiting = hs.Online && hs.Owned != null, comesAlong = visiting && hs.Owned.type == t.id;
+                if (!comesAlong && !SidHouseOffers.ForSale(t.id) || visiting && !comesAlong && !hs.FitsHomeLot(t)) { SidAudio.Play("ui_error", 0.5f, true); return; }
             }
             if (SidSave.State.coins < cost) { SidAudio.Play("ui_error", 0.5f, true); return; }
             confirmed = true;
@@ -382,6 +391,8 @@ namespace SidneyHarbor.Game
             if (i < 0) return false;
             Select(i); return true;
         }
+        /// <summary>The selected house can be built/bought right now (tests).</summary>
+        public bool TestCanConfirm => build && build.interactable;
         /// <summary>The ids of the houses listed, in order (tests).</summary>
         public List<string> TestListed => options.ConvertAll(t => t.id);
 

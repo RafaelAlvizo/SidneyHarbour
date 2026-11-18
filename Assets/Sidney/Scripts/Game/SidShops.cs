@@ -37,7 +37,8 @@ namespace SidneyHarbor.Game
 
         /// <summary>Harbour Homes Realty sells the houses the Harbour Office offers (SidHouseOffers): with a house of your
         /// own, any of them can go up on your lot instead (SidHousingClaim.OpenRenovation, you pay the difference); before
-        /// your first home they show you the free lots.  In an online town your house comes along as it is.</summary>
+        /// your first home they show you the free lots.  In an online town a different house is bought in the lot chooser
+        /// (SidHousingClaim: "Buy and build here").</summary>
         public static void Realty()
         {
             var hs = SidHousing.I; var s = SidSave.State;
@@ -48,8 +49,8 @@ namespace SidneyHarbor.Game
             }
             if (hs.Online)
             {
-                Brochure(hs.Choosing ? "\"Welcome to town! Pick any green lot and press E to see the houses that fit there.\""
-                    : "\"Lovely to see a visitor! Your house came along with you. If you'd like a different one, come and see us in your own town.\"");
+                Brochure(hs.Choosing ? "\"Welcome to town! Pick any green lot and press E: bring your own house along, or buy any house on our list for that lot.\""
+                    : "\"Lovely to see a visitor! Your house came along with you. For a different one, choose it when you pick your lot in the next town you visit, or come and see us in your own town.\"");
                 return;
             }
             if (hs.Owned == null)

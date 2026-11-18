@@ -71,6 +71,11 @@ looks lived in.
   stands on the lot you choose, for free. Your save keeps the lot in your own town (`SidHousing.SoloSave`); back on
   your own (you leave, or the town closes) your house is on that lot again, with your own neighbourhood. A new life
   builds its first home in town as usual (the welcome deed), and that lot becomes its home in its own town too.
+* **Or buy a different house for the lot.** The chooser offers every house the Harbour Office has on offer ("Buy and
+  build here"): you pay the difference to your house (a smaller one is free), and the new house becomes your house
+  everywhere, furniture included. It must also fit your home lot in your own town (`SidHousing.FitsHomeLot`; others say
+  "Look only"). Back home, the save checks settle it on your lot: a two-lot house buys out the neighbour next door.
+  The host sees an ordinary first registration of the new type, so no host change is needed.
 * **When a player leaves**, their lot shows a neighbour's house again until someone else chooses it.
 * **Which lots:** the lots where every cottage fits (`SidHousing.OnlinePlot`, 124 of 142 today), so any player's house
   can stand on any of them. The narrow lots always show a neighbour's house in an online town. The host also turns a
