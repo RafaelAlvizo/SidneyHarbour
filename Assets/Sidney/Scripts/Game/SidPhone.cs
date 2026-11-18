@@ -390,10 +390,12 @@ namespace SidneyHarbor.Game
             SidUI.Button(row, "Sit on the ground  ·  G", () => { Close(); if (SidPlayer.I) SidPlayer.I.SitOnGround(); }, SidUI.Style.Primary, 24, 420, 72);
             var stand = SidUI.Button(row, "Stand up", () => { Close(); if (SidPlayer.I) SidPlayer.I.Stand(); }, SidUI.Style.Secondary, 24, 280, 72);
             stand.interactable = SidPlayer.I && SidPlayer.I.IsSeated;
-            // your look and your home
-            SidUI.Label(column, "Your look & your home", 28, SidUI.Title);
+            // your look, your home and your car
+            SidUI.Label(column, "Your look, home & car", 28, SidUI.Title);
             var home = SidUI.HStack(column, 18);
             SidUI.Button(home, "Change look", () => { Close(); SidWindows.Wardrobe(); }, SidUI.Style.Secondary, 24, 340, 72);
+            // no key for this one: the car drives itself to the kerb nearest you (SidCarCall says how it went)
+            SidUI.Button(home, "Call car", () => { Close(); SidCarCall.Call(); }, SidUI.Style.Secondary, 24, 340, 72);
             // inside a home of your own (any registered home): the same test SidHome.Enter makes
             if (SidPlayer.I && !SidPlayer.I.InVehicle && !SidPlayer.I.RidingIn && SidHome.HomeHere() != null)
                 SidUI.Button(home, "Decorate  ·  H", () => { Close(); SidHome.Enter(); }, SidUI.Style.Primary, 24, 340, 72);
