@@ -1,0 +1,37 @@
+PASS a new account has the Welcome Mail waiting
+PASS opening the mailbox opens the Welcome Mail
+PASS the reward is exactly 100 coins (150 -> 250)
+PASS the letter tells the player about the 100-coin reward
+PASS the claim is recorded on the account (server) and the payment is settled
+PASS reopening the mail five times pays nothing more (250)
+PASS only one write reached the server (1)
+PASS a re-read letter says the gift was already collected
+PASS a second session or computer asking again is told it was claimed, no coins (AlreadyClaimed)
+PASS logging out and back in does not make the gift claimable again (250)
+PASS joining another town gives no second gift (150 -> 150)
+PASS the server still holds exactly one gift record for the account after the other town (3 attempts, the later ones refused)
+PASS an existing account has no Welcome Mail
+PASS an existing account gets no coins from its mailbox
+PASS and a direct claim is refused for it (NotEligible)
+PASS the server rules refuse the existing account's write too
+PASS and a second write for a new account
+PASS and an account the database does not know
+PASS no connection: no coins, the letter explains it is held (150)
+PASS once the connection is back the gift is delivered (150 -> 250)
+PASS and not again
+PASS a dropped answer after the write still pays once (250 -> 350)
+PASS and never twice
+PASS the server pays before the coins are saved
+PASS the unsaved payment is made good once, when the mail is opened (350 -> 450)
+PASS and only once
+PASS without the rewards rules the gift is still paid and recorded on the account (450 -> 550)
+PASS and reopening pays nothing more
+PASS another computer is told it was claimed (550)
+PASS Hal, the fisherman, is still in the cast with his fish market and fishing hours
+PASS the whole cast is still there (16)
+PASS Hal is standing in town (16 neighbours)
+PASS every neighbour still greets
+PASS the fishing spots are still there (3)
+PASS the shopkeepers still run their shops
+PASS every neighbour keeps a name and a daily schedule
+RESULT PASS failures=0 errors=0

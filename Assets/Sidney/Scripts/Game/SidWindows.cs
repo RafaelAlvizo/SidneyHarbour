@@ -198,7 +198,55 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ letters
+        static bool openingWelcome;
         public static void Mailbox()
+        {
+            if (SidAccount.WelcomeLetterDue) { OpenWelcomeLetter(); return; }
+            RegularMail();
+        }
+
+        /// <summary>The Welcome Mail: a letter from the Harbour Office that carries a one-time gift of 100 coins for a new account.
+        /// Opening it collects the gift (once per account); reading it again later pays nothing.</summary>
+        static void OpenWelcomeLetter()
+        {
+            if (openingWelcome) return;
+            if (SidAccount.WelcomeUnpaid) { PayWelcome(); ShowWelcomeLetter("paid", null); return; }
+            if (SidAccount.WelcomeClaimed) { ShowWelcomeLetter("kept", null); return; }
+            openingWelcome = true;
+            SidHUD.I.Toast("Opening your mail...", SidUI.Sea, 2);
+            SidAccount.ClaimWelcome((result, message) =>
+            {
+                openingWelcome = false;
+                if (!SidGame.I || !SidGame.I.Started) return;
+                if (result == SidAccount.WelcomeResult.Granted) { PayWelcome(); ShowWelcomeLetter("paid", null); }
+                else if (result == SidAccount.WelcomeResult.AlreadyClaimed) ShowWelcomeLetter("kept", null);
+                else if (result == SidAccount.WelcomeResult.Failed) ShowWelcomeLetter("held", message);
+                else RegularMail();
+            });
+        }
+
+        static void PayWelcome()
+        {
+            var s = SidSave.State;
+            s.coins += SidAccount.WelcomeCoins;
+            SidSave.Save();                                   // the coins reach the save before the gift counts as paid
+            SidAccount.ConfirmWelcomePaid();
+            SidAccount.SyncStats(true);
+            SidAudio.Play("coin", 0.8f, true);
+            SidHUD.I.Toast("+" + SidAccount.WelcomeCoins + " coins! Your welcome gift is in your purse (" + s.coins + " coins).", SidUI.Gold, 6);
+        }
+
+        static void ShowWelcomeLetter(string state, string problem)
+        {
+            if (SidGame.I.Mode != SidGame.GameMode.Play) return;
+            string name = SidSave.Settings.playerName;
+            string gift = state == "paid" ? "To help you settle in, we've tucked " + SidAccount.WelcomeCoins + " coins into this envelope. They have just been added to your purse!"
+                : state == "kept" ? "Your welcome gift of " + SidAccount.WelcomeCoins + " coins is already in your purse. It is a one-time present, so there is nothing more in this envelope."
+                : "Your welcome gift of " + SidAccount.WelcomeCoins + " coins is waiting for you, but we couldn't deliver it just now." + (string.IsNullOrEmpty(problem) ? "" : " (" + problem + ")") + "\n\nOpen your mailbox again in a moment.";
+            Letter("Welcome to Sidney", "Dear " + name + ",\n\nWelcome to Sidney!\n\n" + gift + "\n\nSpend them at the shops on Beacon Avenue, and make your home cosy.\n\nWarmly,\nThe Harbour Office", "The Harbour Office", RegularMail);
+        }
+
+        static void RegularMail()
         {
             var s = SidSave.State;
             string mail = s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.";

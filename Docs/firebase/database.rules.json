@@ -18,14 +18,31 @@
         ".read": "auth != null && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').isNumber() && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').val() >= 1",
         "$uid": {
           ".read": "auth != null",
-          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || !root.child('sidneyHarbor/control/' + auth.uid + '/restriction').exists() || (root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').isNumber() && root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').val() <= now))",
+          ".write": "auth != null && auth.uid === $uid && (newData.exists() || newData.parent().parent().child('rewards').child($uid).child('gone').exists()) && (!newData.exists() || !root.child('sidneyHarbor/control/' + auth.uid + '/restriction').exists() || (root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').isNumber() && root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').val() <= now))",
           "nametag": { ".validate": "newData.isString() && newData.parent().child('nametagKey').isString() && newData.parent().parent().parent().child('nametags').child(newData.parent().child('nametagKey').val()).child('name').val() === newData.val()" },
           "nametagKey": { ".validate": "newData.isString() && newData.parent().parent().parent().child('nametags').child(newData.val()).child('uid').val() === $uid && (!data.exists() || data.val() === newData.val() || !newData.parent().parent().parent().child('nametags').child(data.val()).exists())" },
           "motto": { ".validate": "newData.isString() && newData.val().length <= 80" },
-          "createdAt": { ".validate": "newData.isNumber()" },
+          "createdAt": { ".validate": "newData.isNumber() && (data.exists() ? data.val() === newData.val() : (!data.parent().exists() && newData.val() === now))" },
           "lastSeen": { ".validate": "newData.isNumber()" },
           "stats": {
             "$stat": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 40)" }
+          },
+          "$other": { ".validate": false }
+        }
+      },
+      "rewards": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "welcome": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+            ".validate": "newData.hasChildren(['at', 'coins']) && newData.child('coins').val() === 100 && newData.child('at').val() === now && root.child('sidneyHarbor/users/' + $uid + '/createdAt').isNumber() && root.child('sidneyHarbor/users/' + $uid + '/createdAt').val() >= 1795111072000 && !root.child('sidneyHarbor/control/' + $uid + '/restriction').exists() && !root.child('sidneyHarbor/rewards/' + $uid + '/gone').exists()",
+            "at": { ".validate": "newData.isNumber()" },
+            "coins": { ".validate": "newData.isNumber()" },
+            "$other": { ".validate": false }
+          },
+          "gone": {
+            ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+            ".validate": "newData.isNumber()"
           },
           "$other": { ".validate": false }
         }
