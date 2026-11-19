@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -118,42 +119,186 @@ namespace SidneyHarbor.Game
         }
     }
 
-    // Small mesh icons stay sharp at every canvas scale without relying on OS glyphs.
+    // The Settings icons are drawn once into small anti-aliased textures from distance fields (smooth round-capped strokes, one stroke weight
+    // for the whole set) and shown tinted, so they stay clean at every canvas scale instead of the jagged hard-edged polygons they were.
     internal sealed class SidSettingsIcon : MaskableGraphic
     {
-        internal string Kind;
+        string kind;
+        internal string Kind { get => kind; set { kind = value; SetMaterialDirty(); SetVerticesDirty(); } }
+        public override Texture mainTexture => SidSettingsIconArt.Get(kind);
         protected override void OnPopulateMesh(VertexHelper vh)
         {
-            vh.Clear(); var r = rectTransform.rect; var tint = color;
-            Vector2 P(float x, float y) => new Vector2(r.xMin + x * r.width, r.yMin + y * r.height);
-            void Line(float x, float y, float xx, float yy, float width = .09f)
-            {
-                Vector2 a = P(x, y), b = P(xx, yy), n = new Vector2(-(b-a).y, (b-a).x).normalized * r.width * width / 2;
-                int i = vh.currentVertCount; vh.AddVert(a-n, tint, Vector2.zero); vh.AddVert(a+n, tint, Vector2.zero);
-                vh.AddVert(b+n, tint, Vector2.zero); vh.AddVert(b-n, tint, Vector2.zero); vh.AddTriangle(i,i+1,i+2); vh.AddTriangle(i,i+2,i+3);
-            }
-            void Disc(float x, float y, float radius)
-            {
-                for (int j=0;j<24;j++) { float a=j*Mathf.PI/12, b=(j+1)*Mathf.PI/12; int i=vh.currentVertCount;
-                    vh.AddVert(P(x,y),tint,Vector2.zero); vh.AddVert(P(x+Mathf.Cos(a)*radius,y+Mathf.Sin(a)*radius),tint,Vector2.zero);
-                    vh.AddVert(P(x+Mathf.Cos(b)*radius,y+Mathf.Sin(b)*radius),tint,Vector2.zero); vh.AddTriangle(i,i+1,i+2); }
-            }
-            void Triangle(float x, float y, float xx, float yy, float xxx, float yyy)
-            {
-                int i = vh.currentVertCount; vh.AddVert(P(x,y), tint, Vector2.zero);
-                vh.AddVert(P(xx,yy), tint, Vector2.zero); vh.AddVert(P(xxx,yyy), tint, Vector2.zero); vh.AddTriangle(i,i+1,i+2);
-            }
-            if (Kind == "arrow") { Line(.35f,.2f,.65f,.5f); Line(.65f,.5f,.35f,.8f); }
-            else if (Kind == "graphics") { Line(.12f,.3f,.88f,.3f); Line(.12f,.3f,.12f,.85f); Line(.12f,.85f,.88f,.85f); Line(.88f,.85f,.88f,.3f); Line(.5f,.3f,.5f,.12f); Line(.28f,.12f,.72f,.12f); }
-            else if (Kind == "comfort") { Disc(.5f,.76f,.16f); Line(.25f,.18f,.38f,.43f,.15f); Line(.38f,.43f,.62f,.43f,.15f); Line(.62f,.43f,.75f,.18f,.15f); }
-            else if (Kind == "mic") { Line(.5f,.44f,.5f,.82f,.23f); Disc(.5f,.82f,.115f); Disc(.5f,.44f,.115f); Line(.23f,.55f,.23f,.32f,.06f); Line(.23f,.32f,.5f,.2f,.06f); Line(.5f,.2f,.77f,.32f,.06f); Line(.77f,.32f,.77f,.55f,.06f); Line(.5f,.2f,.5f,.06f,.06f); Line(.32f,.06f,.68f,.06f,.06f); }
-            else if (Kind == "controls") { Line(.22f,.65f,.78f,.65f,.34f); Line(.22f,.65f,.12f,.28f,.22f); Line(.78f,.65f,.88f,.28f,.22f); var old=tint; tint=PaperColor; Line(.2f,.62f,.4f,.62f,.05f); Line(.3f,.52f,.3f,.72f,.05f); Disc(.7f,.67f,.04f); Disc(.8f,.56f,.04f); tint=old; }
-            else if (Kind == "music") { Line(.35f,.22f,.35f,.8f); Line(.35f,.8f,.78f,.9f); Line(.78f,.9f,.78f,.32f); Disc(.22f,.22f,.14f); Disc(.65f,.32f,.14f); }
-            else if (Kind == "gear") { for(int j=0;j<8;j++) { float a=j*Mathf.PI/4, b=(j+1)*Mathf.PI/4; Line(.5f+Mathf.Cos(a)*.26f,.5f+Mathf.Sin(a)*.26f,.5f+Mathf.Cos(b)*.26f,.5f+Mathf.Sin(b)*.26f,.15f); Line(.5f+Mathf.Cos(a)*.26f,.5f+Mathf.Sin(a)*.26f,.5f+Mathf.Cos(a)*.42f,.5f+Mathf.Sin(a)*.42f,.16f); } }
-            else if (Kind == "ambience") { Disc(.35f,.65f,.2f); Disc(.7f,.48f,.18f); Line(.35f,.65f,.35f,.12f); Line(.7f,.48f,.7f,.12f); Line(.12f,.12f,.88f,.12f); }
-            else if (Kind == "effects") { for(int j=0;j<6;j++) { float a=j*Mathf.PI/3; Line(.5f,.5f,.5f+Mathf.Cos(a)*.4f,.5f+Mathf.Sin(a)*.4f,.12f); } }
-            else { Line(.12f,.5f,.36f,.5f,.28f); Triangle(.3f,.36f,.62f,.15f,.62f,.85f); Triangle(.3f,.36f,.62f,.85f,.3f,.64f); Line(.76f,.3f,.84f,.5f,.06f); Line(.84f,.5f,.76f,.7f,.06f); Line(.87f,.17f,.98f,.5f,.05f); Line(.98f,.5f,.87f,.83f,.05f); }
+            vh.Clear(); var r = rectTransform.rect; if (r.width < 1 || r.height < 1) return;
+            // keep the artwork square inside whatever box it is given, centred
+            float side = Mathf.Min(r.width, r.height); var c = r.center; var h = side / 2;
+            vh.AddVert(new Vector2(c.x - h, c.y - h), color, new Vector2(0, 0)); vh.AddVert(new Vector2(c.x - h, c.y + h), color, new Vector2(0, 1));
+            vh.AddVert(new Vector2(c.x + h, c.y + h), color, new Vector2(1, 1)); vh.AddVert(new Vector2(c.x + h, c.y - h), color, new Vector2(1, 0));
+            vh.AddTriangle(0, 1, 2); vh.AddTriangle(0, 2, 3);
         }
-        static Color PaperColor => SidSettingsUI.Paper;
+    }
+
+    internal static class SidSettingsIconArt
+    {
+        const int N = 128; const float W = .085f;            // texture size, the shared stroke weight (fraction of the icon)
+        static readonly Dictionary<string, Texture2D> cache = new Dictionary<string, Texture2D>();
+
+        internal static Texture2D Get(string kind)
+        {
+            kind = kind ?? "audio";
+            if (cache.TryGetValue(kind, out var t) && t) return t;
+            var shape = Shape(kind); var px = new Color32[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float d = shape(new Vector2((x + .5f) / N, (y + .5f) / N));
+                    px[y * N + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(.5f - d * N) * 255));
+                }
+            t = new Texture2D(N, N, TextureFormat.RGBA32, true) { name = "Settings icon " + kind, wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, hideFlags = HideFlags.HideAndDontSave };
+            t.SetPixels32(px); t.Apply(true); cache[kind] = t;
+            return t;
+        }
+
+        // ---- distance helpers (negative inside), in 0..1 icon space, y up
+        static float Capsule(Vector2 p, float ax, float ay, float bx, float by, float r)
+        {
+            Vector2 a = new Vector2(ax, ay), b = new Vector2(bx, by), pa = p - a, ba = b - a;
+            float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-6f, Vector2.Dot(ba, ba)));
+            return (pa - ba * h).magnitude - r;
+        }
+        static float Disc(Vector2 p, float x, float y, float r) => (p - new Vector2(x, y)).magnitude - r;
+        static float Ring(Vector2 p, float x, float y, float r, float w) => Mathf.Abs((p - new Vector2(x, y)).magnitude - r) - w / 2;
+        static float Rect(Vector2 p, float x, float y, float hx, float hy, float rad)
+        {
+            var q = new Vector2(Mathf.Abs(p.x - x) - (hx - rad), Mathf.Abs(p.y - y) - (hy - rad));
+            return new Vector2(Mathf.Max(q.x, 0), Mathf.Max(q.y, 0)).magnitude + Mathf.Min(Mathf.Max(q.x, q.y), 0) - rad;
+        }
+        static float Outline(float d, float w) => Mathf.Abs(d) - w / 2;
+        static float Poly(Vector2 p, params float[] xy)
+        {
+            int n = xy.Length / 2; float best = float.MaxValue; bool inside = false;
+            for (int i = 0, j = n - 1; i < n; j = i++)
+            {
+                Vector2 a = new Vector2(xy[i * 2], xy[i * 2 + 1]), b = new Vector2(xy[j * 2], xy[j * 2 + 1]);
+                if (((a.y > p.y) != (b.y > p.y)) && (p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x)) inside = !inside;
+                Vector2 pa = p - a, ba = b - a; float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-6f, Vector2.Dot(ba, ba)));
+                best = Mathf.Min(best, (pa - ba * h).magnitude);
+            }
+            return inside ? -best : best;
+        }
+        static float Star(Vector2 p, float x, float y, float outer, float inner)
+        {
+            var pts = new float[16];
+            for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4, r = i % 2 == 0 ? outer : inner; pts[i * 2] = x + Mathf.Cos(a) * r; pts[i * 2 + 1] = y + Mathf.Sin(a) * r; }
+            return Poly(p, pts) - .012f;
+        }
+        // ---- the Controls icon, traced from the reference pad (reference pixels x 232..688, y 112..430 map to the icon's square, aspect kept)
+        static float PadX(float px) => .055f + (px - 232f) / 456f * .89f;
+        static float PadY(float py) => .5f + ((430f - py) - 159f) * .89f / 456f;
+        static float PadR(float r) => r / 456f * .96f;
+        static System.Func<Vector2, float> Pad()
+        {
+            // outline of the body, clockwise from the top-left bumper: bumpers, outer grips, the curved underside between them
+            float[] outline = { 292,140, 318,120, 345,115, 380,122, 402,136, 440,140, 480,140, 520,136, 542,122, 575,115, 605,120, 630,140, 662,200, 684,290, 688,350, 676,405, 655,428,
+                630,425, 600,395, 565,360, 520,347, 460,343, 400,347, 355,360, 320,395, 290,425, 265,428, 245,405, 234,350, 238,290, 260,200 };
+            int n = outline.Length / 2; var line = new List<Vector2>();
+            Vector2 Pt(int i) { i = (i % n + n) % n; return new Vector2(PadX(outline[i * 2]), PadY(outline[i * 2 + 1])); }
+            for (int i = 0; i < n; i++)                           // Catmull-Rom through the points: a smooth closed curve
+                for (int t = 0; t < 8; t++)
+                {
+                    float u = t / 8f, u2 = u * u, u3 = u2 * u; Vector2 a = Pt(i - 1), b = Pt(i), c = Pt(i + 1), d = Pt(i + 2);
+                    line.Add(.5f * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3));
+                }
+            line.Add(line[0]);
+            var pts = line.ToArray(); const float body = .09f;                  // the same stroke weight as the rest of the set; the details are solid, like theirs
+            float lx = PadX(335), ly = PadY(202), gx = PadX(455), gy = PadY(206), dx = PadX(390), dy = PadY(282), rx = PadX(517), ry = PadY(282);
+            return p =>
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    Vector2 a = pts[i], ba = pts[i + 1] - a, pa = p - a;
+                    float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
+                    best = Mathf.Min(best, (pa - ba * h).magnitude);
+                }
+                return U(best - body / 2,
+                    Disc(p, lx, ly, .062f), Disc(p, rx, ry, .062f),                                              // the two sticks
+                    Disc(p, gx, gy, .045f),                                                                      // guide button
+                    Disc(p, PadX(410), PadY(207), .024f), Disc(p, PadX(509), PadY(207), .024f),                    // back / start
+                    Capsule(p, dx - .04f, dy, dx + .04f, dy, .025f), Capsule(p, dx, dy - .04f, dx, dy + .04f, .025f),   // d-pad
+                    Disc(p, PadX(582), PadY(170), .038f), Disc(p, PadX(553), PadY(201), .038f), Disc(p, PadX(615), PadY(201), .038f), Disc(p, PadX(582), PadY(232), .038f)); // face buttons
+            };
+        }
+        // Comfort & accessibility: a round head over a thick, round-topped arch (the body with its arms and legs), drawn as one smooth curve
+        static System.Func<Vector2, float> Person()
+        {
+            float[] c = { .21f, .18f, .27f, .31f, .34f, .41f, .42f, .46f, .58f, .46f, .66f, .41f, .73f, .31f, .79f, .18f };
+            int n = c.Length / 2; var line = new List<Vector2>();
+            Vector2 Pt(int i) { i = Mathf.Clamp(i, 0, n - 1); return new Vector2(c[i * 2], c[i * 2 + 1]); }
+            for (int i = 0; i < n - 1; i++)
+                for (int t = 0; t < 10; t++)
+                {
+                    float u = t / 10f, u2 = u * u, u3 = u2 * u; Vector2 a = Pt(i - 1), b = Pt(i), e = Pt(i + 1), d = Pt(i + 2);
+                    line.Add(.5f * ((2 * b) + (-a + e) * u + (2 * a - 5 * b + 4 * e - d) * u2 + (-a + 3 * b - 3 * e + d) * u3));
+                }
+            line.Add(Pt(n - 1)); var pts = line.ToArray();
+            return p =>
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    Vector2 a = pts[i], ba = pts[i + 1] - a, pa = p - a;
+                    float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
+                    best = Mathf.Min(best, (pa - ba * h).magnitude);
+                }
+                return U(Disc(p, .5f, .79f, .13f), best - .07f);
+            };
+        }
+        static float U(params float[] d) { float m = float.MaxValue; foreach (var v in d) m = Mathf.Min(m, v); return m; }
+        static float Cut(float a, float b) => Mathf.Max(a, -b);
+
+        static System.Func<Vector2, float> Shape(string kind)
+        {
+            switch (kind)
+            {
+                case "arrow": return p => U(Capsule(p, .36f, .2f, .66f, .5f, W * .8f), Capsule(p, .66f, .5f, .36f, .8f, W * .8f));
+                case "graphics":
+                    return p => U(Outline(Rect(p, .5f, .6f, .4f, .27f, .07f), W), Capsule(p, .5f, .33f, .5f, .17f, W / 2), Capsule(p, .3f, .14f, .7f, .14f, W / 2));
+                case "comfort": return Person();
+                case "mic":
+                    return p => U(Capsule(p, .5f, .52f, .5f, .7f, .15f),
+                        Mathf.Max(Ring(p, .5f, .52f, .27f, W * .85f), p.y - .52f), Disc(p, .23f, .52f, W * .42f), Disc(p, .77f, .52f, W * .42f),
+                        Capsule(p, .5f, .25f, .5f, .13f, W / 2), Capsule(p, .33f, .12f, .67f, .12f, W / 2));
+                case "controls": return Pad();
+                case "music":
+                    return p => U(Capsule(p, .35f, .26f, .35f, .84f, W * .55f), Capsule(p, .75f, .34f, .75f, .9f, W * .55f), Capsule(p, .35f, .84f, .75f, .9f, W * .75f),
+                        Disc(p, .24f, .26f, .135f), Disc(p, .64f, .34f, .135f));
+                case "effects":
+                    return p => U(Star(p, .43f, .57f, .4f, .09f), Star(p, .78f, .24f, .17f, .04f));
+                case "ambience":
+                    return p => U(Disc(p, .32f, .66f, .2f), Disc(p, .72f, .5f, .17f), Capsule(p, .32f, .66f, .32f, .14f, W * .5f), Capsule(p, .72f, .5f, .72f, .14f, W * .5f), Capsule(p, .1f, .13f, .9f, .13f, W * .5f));
+                case "gear":
+                    return p =>
+                    {
+                        float teeth = float.MaxValue;
+                        for (int j = 0; j < 8; j++) { float a = j * Mathf.PI / 4; teeth = Mathf.Min(teeth, Capsule(p, .5f + Mathf.Cos(a) * .3f, .5f + Mathf.Sin(a) * .3f, .5f + Mathf.Cos(a) * .4f, .5f + Mathf.Sin(a) * .4f, .075f)); }
+                        return Cut(U(Disc(p, .5f, .5f, .32f), teeth), Disc(p, .5f, .5f, .14f));
+                    };
+                default:   // "audio": a loudspeaker with two sound waves
+                    return p =>
+                    {
+                        float body = Poly(p, .08f, .4f, .26f, .4f, .46f, .2f, .46f, .8f, .26f, .6f, .08f, .6f) - .02f;
+                        return U(body, Wave(p, .2f), Wave(p, .35f));
+                    };
+            }
+        }
+        // an arc of a circle centred on the speaker's cone, 48 degrees either side of straight ahead, round-ended
+        static float Wave(Vector2 p, float radius)
+        {
+            const float cx = .46f, cy = .5f; float half = 48 * Mathf.Deg2Rad;
+            var v = p - new Vector2(cx, cy); float len = v.magnitude;
+            float sector = len * Mathf.Cos(half) - v.x;
+            float arc = Mathf.Max(Mathf.Abs(len - radius) - W * .42f, sector);
+            return Mathf.Min(arc, Mathf.Min(Disc(p, cx + Mathf.Cos(half) * radius, cy + Mathf.Sin(half) * radius, W * .42f), Disc(p, cx + Mathf.Cos(half) * radius, cy - Mathf.Sin(half) * radius, W * .42f)));
+        }
     }
 }
