@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Getting around town: taxi stands (and the phone map) offer every favourite spot.
+    /// <summary>Getting around town: taxi stands offer every favourite spot (the phone map gives directions only).
     /// Choosing one calls a real taxi (SidTaxi) that drives to you and then to the destination.</summary>
     public static class SidTravel
     {
@@ -70,16 +70,6 @@ namespace SidneyHarbor.Game
             SidHUD.I.StartCoroutine(Fade(p));
         }
 
-        /// <summary>A stop made on the spot for a place picked on the phone map: on the nearest walkable ground,
-        /// facing the place itself.</summary>
-        public static SidCozyData.Place Stop(Vector3 at, string label)
-        {
-            var stand = at;
-            SidNavMesh.Ensure();
-            if (UnityEngine.AI.NavMesh.SamplePosition(at, out var hit, 30, UnityEngine.AI.NavMesh.AllAreas)) stand = hit.position;
-            stand.y = 0;
-            return new SidCozyData.Place { id = "map", label = string.IsNullOrEmpty(label) ? "your marker" : label, stand = stand, look = new Vector3(at.x, 0, at.z), yaw = 0 };
-        }
         static IEnumerator Fade(SidCozyData.Place p)
         {
             var game = SidGame.I;

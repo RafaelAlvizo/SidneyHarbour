@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Taxis that really drive: call one (taxi stand or the phone map) and a yellow cab
+    /// <summary>Taxis that really drive: call one at a taxi stand and a yellow cab
     /// comes through town and pulls up at the kerb beside you (it follows along if you wander off
     /// while it's on its way).  Press E to hop in, or just walk away to send it off.  It then
     /// drives you through the streets to your stop and lets you out on the pavement.  Press E
@@ -64,7 +64,7 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ calling
         public static void Request(string placeId) => Request(SidCozyData.Get(placeId));
-        /// <summary>A taxi to any stop, including one made on the spot for a place picked on the phone map.</summary>
+        /// <summary>A taxi to one of the town's taxi-stand stops.</summary>
         public static void Request(SidCozyData.Place p)
         {
             if (p == null) return;

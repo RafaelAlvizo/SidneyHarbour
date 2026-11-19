@@ -120,6 +120,8 @@ namespace SidneyHarbor.Game
             var shop = viewportRT.GetComponentsInChildren<Button>().First(b => b.name == "icon" || b.transform.parent == viewportRT);
             shop.onClick.Invoke(); yield return new WaitForSecondsRealtime(.2f);
             Check(viewportRT.GetComponentsInChildren<RectTransform>().Any(r => r.name == "Place card"), "location click opens destination card");
+            Check(!SidTaxi.Busy, "location click does not call a taxi");
+            NoMapTaxi("location click");
             yield return new WaitForEndOfFrame(); Layout(view, "destination card"); yield return Shot("destination-card");
             Find("Start route").onClick.Invoke(); Check(SidRoute.Active && !SidPhone.IsOpen, "Start route preserves minimap navigation");
             SidPhone.Open("map"); yield return new WaitForSecondsRealtime(.3f); Find("End route").onClick.Invoke();
@@ -129,6 +131,8 @@ namespace SidneyHarbor.Game
             click.pointerPressRaycast = new RaycastResult { gameObject = view.gameObject }; view.OnPointerClick(click);
             yield return new WaitForSecondsRealtime(.2f);
             Check(SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text == "Your marker"), "right click still picks custom destination");
+            Check(!SidTaxi.Busy, "right click marker does not call a taxi");
+            NoMapTaxi("custom marker");
             SidMapMarkers.Shown[SidMapMarkers.Cat.Shop] = false; SidMapMarkers.StreetNames = false; yield return null; yield return null;
             Check(!view.transform.Find("Names").gameObject.activeSelf, "street name layer toggle retained");
             var shops = new HashSet<string>(SidStore.All.Where(s => s.kind == SidStore.Kind.Shop || s.kind == SidStore.Kind.Counter).Select(s => "Map marker " + s.label));
@@ -142,7 +146,28 @@ namespace SidneyHarbor.Game
             view = SidUI.RootRT.GetComponentInChildren<SidMapView>(); view.Focus(SidPlayer.I.transform.position);
             yield return new WaitForSecondsRealtime(.2f); yield return new WaitForEndOfFrame();
             Layout(view, "offline map", 1); yield return Shot("offline-map-1280x720");
+            NoMapTaxi("offline map");
+            // taxi stands are a separate transport feature and must still call a cab
+            SidPhone.Close(); yield return new WaitForSecondsRealtime(.3f);
+            var standPlace = SidCozyData.Load() ? SidCozyData.Get("home") : null;
+            if (standPlace != null) SidTravel.PlaceAtStand(standPlace);
+            yield return new WaitForSecondsRealtime(.5f);
+            SidTravel.Open("home"); yield return new WaitForSecondsRealtime(.4f);
+            var tile = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.interactable && b.GetComponentsInChildren<Text>().Any(t => t.text.StartsWith("<b>")));
+            Check(tile, "taxi stand window still lists destinations");
+            yield return Shot("taxi-stand-window");
+            if (tile) { tile.onClick.Invoke(); yield return null; }
+            Check(SidTaxi.Busy || (SidGame.I.Mode == SidGame.GameMode.Cutscene), "taxi stand still calls a taxi");
+            SidTaxi.Cancel(); SidWindows.CloseAll();
             Check(errors == 0, "zero runtime errors"); Finish();
+        }
+        /// <summary>The map no longer offers a taxi: no "Taxi here" button on the place card, no "Call a taxi" list, no taxi in the hints.</summary>
+        void NoMapTaxi(string context)
+        {
+            var texts = SidUI.RootRT.GetComponentsInChildren<Text>(true);
+            Check(!texts.Any(t => t.text == "Taxi here" || t.text == "Call a taxi" || t.text.Contains("Your cab comes to you") || t.text.Contains("directions or a taxi")),
+                context + ": no map taxi request buttons, list or prompts");
+            Check(!GameObject.Find("Button Taxi here"), context + ": no Taxi here button object");
         }
     }
 }
