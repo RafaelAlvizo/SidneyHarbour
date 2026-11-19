@@ -98,48 +98,48 @@ namespace SidneyHarbor.Game
             var s = Section;
             // ---- top bar: the store, the breadcrumb, the cross
             var bar = SidUI.Panel(page, Bar, null, "Top bar"); bar.sprite = null;
-            ((RectTransform)bar.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -108), Vector2.zero);
+            ((RectTransform)bar.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -84), Vector2.zero);
             var line = SidUI.Panel(bar.transform, Line, null, "Rule"); line.sprite = null; ((RectTransform)line.transform).Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 3));
             var badge = SidUI.Panel(bar.transform, SidUI.Hex("#D9783F"), SidUI.Circle, "Store badge");
-            ((RectTransform)badge.transform).At(new Vector2(0, 0.5f), new Vector2(56, 0), new Vector2(68, 68));      // At: the pivot is the anchor (the left edge)
-            var bagIcon = SidUI.Label(badge.transform, "SH", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); bagIcon.rectTransform.Fill();
-            SidUI.Label(bar.transform, "Sidney Harbour", 20, SidUI.Bold, SidUI.InkSoft, TextAnchor.LowerLeft, "Store name small").rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 1), new Vector2(142, 0), new Vector2(560, -14));
-            SidUI.Label(bar.transform, "Department Store", 34, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Store name").rectTransform.Place(Vector2.zero, new Vector2(0, 0.5f), new Vector2(142, 8), new Vector2(560, 4));
-            var crumb = SidUI.Label(bar.transform, "Department Store  ›  <b>" + s.name + "</b>", 24, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Breadcrumb");
+            ((RectTransform)badge.transform).At(new Vector2(0, 0.5f), new Vector2(48, 0), new Vector2(56, 56));      // At: the pivot is the anchor (the left edge)
+            var bagIcon = SidUI.Label(badge.transform, "SH", 22, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter); bagIcon.rectTransform.Fill();
+            SidUI.Label(bar.transform, "Sidney Harbour", 17, SidUI.Bold, SidUI.InkSoft, TextAnchor.LowerLeft, "Store name small").rectTransform.Place(new Vector2(0, 0.5f), new Vector2(0, 1), new Vector2(118, 0), new Vector2(520, -10));
+            SidUI.Label(bar.transform, "Department Store", 28, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Store name").rectTransform.Place(Vector2.zero, new Vector2(0, 0.5f), new Vector2(118, 6), new Vector2(520, 4));
+            var crumb = SidUI.Label(bar.transform, "Department Store  ›  <b>" + s.name + "</b>", 21, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Breadcrumb");
             crumb.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(-420, 0), new Vector2(420, 0));
-            coinsText = SidUI.Label(bar.transform, "", 24, SidUI.Heavy, PriceInk, TextAnchor.MiddleRight, "Coins");
-            coinsText.rectTransform.Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-470, 0), new Vector2(-150, 0));
-            crossButton = SidUI.CloseButton(bar.transform, Close, 64); crossButton.name = "Button Close (cross)";
-            ((RectTransform)crossButton.transform).At(new Vector2(1, 0.5f), new Vector2(-62, 0), new Vector2(64, 64));
+            coinsText = SidUI.Label(bar.transform, "", 21, SidUI.Heavy, PriceInk, TextAnchor.MiddleRight, "Coins");
+            coinsText.rectTransform.Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-440, 0), new Vector2(-124, 0));
+            crossButton = SidUI.CloseButton(bar.transform, Close, 52); crossButton.name = "Button Close (cross)";
+            ((RectTransform)crossButton.transform).At(new Vector2(1, 0.5f), new Vector2(-50, 0), new Vector2(52, 52));
 
             // ---- the section's banner: its cloud sign, name and tagline
             var hero = SidUI.Panel(page, s.color, SidUI.RoundLg, "Section banner", true);
-            var hr = ((RectTransform)hero.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -250), new Vector2(-64, -120));
+            var hr = ((RectTransform)hero.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -196), new Vector2(-64, -96));
             float signW = 200;
             var signTex = Resources.Load<Texture2D>(s.sign);
             if (signTex)
             {
                 var ri = SidUI.New("Section sign", hr).gameObject.AddComponent<RawImage>(); ri.texture = signTex; ri.raycastTarget = false;
-                float h = 112, w = h * signTex.width / Mathf.Max(1f, signTex.height); signW = w;
-                ri.rectTransform.At(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(w, h));
+                float h = 86, w = h * signTex.width / Mathf.Max(1f, signTex.height); signW = w;
+                ri.rectTransform.At(new Vector2(0, 0.5f), new Vector2(24, 0), new Vector2(w, h));
             }
-            titleText = SidUI.Label(hr, s.name, 52, SidUI.Heavy, Color.white, TextAnchor.LowerLeft, "Section name");
-            titleText.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(signW + 66, -10), new Vector2(-40, -12));
+            titleText = SidUI.Label(hr, s.name, 42, SidUI.Heavy, Color.white, TextAnchor.LowerLeft, "Section name");
+            titleText.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(signW + 52, -6), new Vector2(-40, -8));
             titleText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.18f);
-            var tag = SidUI.Label(hr, s.tagline, 24, SidUI.Bold, new Color(1, 1, 1, 0.92f), TextAnchor.UpperLeft, "Tagline");
-            tag.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(signW + 68, 14), new Vector2(-40, -6));
+            var tag = SidUI.Label(hr, s.tagline, 20, SidUI.Bold, new Color(1, 1, 1, 0.92f), TextAnchor.UpperLeft, "Tagline");
+            tag.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(signW + 54, 10), new Vector2(-40, -4));
 
             // ---- filters: the rooms, then the categories; the item count
-            roomRow = SidUI.New("Room filters", page); roomRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -318), new Vector2(-64 - DetailW - 24 - 220, -262));
+            roomRow = SidUI.New("Room filters", page); roomRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -258), new Vector2(-64 - DetailW - 24 - 220, -208));
             var rl = roomRow.gameObject.AddComponent<HorizontalLayoutGroup>(); rl.spacing = 12; rl.childAlignment = TextAnchor.MiddleLeft; rl.childControlWidth = rl.childControlHeight = true; rl.childForceExpandWidth = rl.childForceExpandHeight = false;
-            catRow = SidUI.New("Category filters", page); catRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -372), new Vector2(-64 - DetailW - 24, -326));
+            catRow = SidUI.New("Category filters", page); catRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -306), new Vector2(-64 - DetailW - 24, -266));
             var cl = catRow.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.spacing = 10; cl.childAlignment = TextAnchor.MiddleLeft; cl.childControlWidth = cl.childControlHeight = true; cl.childForceExpandWidth = cl.childForceExpandHeight = false;
-            countText = SidUI.Label(page, "", 26, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleRight, "Item count");
-            countText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-64 - DetailW - 24 - 220, -318), new Vector2(-64 - DetailW - 24, -262));
+            countText = SidUI.Label(page, "", 24, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleRight, "Item count");
+            countText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-64 - DetailW - 24 - 220, -258), new Vector2(-64 - DetailW - 24, -208));
 
             // ---- the product grid (a scrolling area of cards)
             var areaImg = SidUI.Panel(page, Bar, SidUI.RoundLg, "Product area");
-            area = ((RectTransform)areaImg.transform).Place(Vector2.zero, Vector2.one, new Vector2(64, 140), new Vector2(-64 - DetailW - 24, -382));
+            area = ((RectTransform)areaImg.transform).Place(Vector2.zero, Vector2.one, new Vector2(64, 76), new Vector2(-64 - DetailW - 24, -316));
             var view = SidUI.Scroll(area, out grid); view.Fill(20); view.name = "Product grid view";
             grid.name = "Product grid";
             var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(250, 318); gl.spacing = new Vector2(22, 22);
@@ -150,13 +150,13 @@ namespace SidneyHarbor.Game
             BuildDetail(page);
 
             // ---- footer: Esc, where the catalog comes from, the Close button
-            var hint = SidUI.KeyHint(page, "Esc", "Close the shop", 22);
-            hint.At(new Vector2(0, 0), new Vector2(240, 58), new Vector2(360, 48));
-            statusText = SidUI.Label(page, SidDeptCatalog.SourceText, 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Catalog status");
-            statusText.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(900, 44));
-            closeButton = SidUI.Button(page, "Close", Close, SidUI.Style.Primary, 28, 260, 64);
+            var hint = SidUI.KeyHint(page, "Esc", "Close the shop", 19);
+            hint.At(new Vector2(0, 0), new Vector2(200, 38), new Vector2(300, 40));
+            statusText = SidUI.Label(page, SidDeptCatalog.SourceText, 19, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Catalog status");
+            statusText.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 38), new Vector2(800, 36));
+            closeButton = SidUI.Button(page, "Close", Close, SidUI.Style.Primary, 23, 200, 50);
             closeButton.name = "Button Close";
-            ((RectTransform)closeButton.transform).At(new Vector2(1, 0), new Vector2(-194, 58), new Vector2(260, 64));
+            ((RectTransform)closeButton.transform).At(new Vector2(1, 0), new Vector2(-164, 38), new Vector2(200, 50));
 
             Refill();
         }
@@ -164,17 +164,18 @@ namespace SidneyHarbor.Game
         void BuildDetail(RectTransform page)
         {
             var panel = SidUI.Panel(page, Bar, SidUI.RoundLg, "Item details", true);
-            detail = ((RectTransform)panel.transform).Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-64 - DetailW, 140), new Vector2(-64, -262));
+            detail = ((RectTransform)panel.transform).Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-64 - DetailW, 76), new Vector2(-64, -208));
             var picBg = SidUI.Panel(detail, Field, SidUI.RoundLg, "Picture");
-            ((RectTransform)picBg.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -290), new Vector2(-24, -20));
-            dPicture = SidUI.New("Image", picBg.transform).gameObject.AddComponent<RawImage>(); dPicture.raycastTarget = false; dPicture.rectTransform.Fill(14);
+            ((RectTransform)picBg.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -330), new Vector2(-24, -20));
+            dPicture = SidUI.New("Image", picBg.transform).gameObject.AddComponent<RawImage>(); dPicture.raycastTarget = false; dPicture.rectTransform.Fill(10);
+            KeepSquare(dPicture);
             dName = SidUI.Label(detail, "", 32, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
-            dName.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -366), new Vector2(-28, -298));
+            dName.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -406), new Vector2(-28, -338));
             dName.horizontalOverflow = HorizontalWrapMode.Wrap; dName.verticalOverflow = VerticalWrapMode.Truncate; dName.lineSpacing = 0.9f; dName.resizeTextForBestFit = true; dName.resizeTextMinSize = 20; dName.resizeTextMaxSize = 30;
             dMeta = SidUI.Label(detail, "", 21, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft, "Room and category");
-            dMeta.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -396), new Vector2(-28, -370));
+            dMeta.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -436), new Vector2(-28, -410));
             dDesc = SidUI.Label(detail, "", 21, SidUI.Body, SidUI.Ink, TextAnchor.UpperLeft, "Description");
-            dDesc.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(28, 196), new Vector2(-28, -402));
+            dDesc.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(28, 196), new Vector2(-28, -442));
             dDesc.horizontalOverflow = HorizontalWrapMode.Wrap; dDesc.verticalOverflow = VerticalWrapMode.Truncate;
             dPrice = SidUI.Label(detail, "", 34, SidUI.Heavy, PriceInk, TextAnchor.MiddleLeft, "Price");
             dPrice.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(28, 142), new Vector2(-28, 192));
@@ -274,7 +275,7 @@ namespace SidneyHarbor.Game
             var pic = SidUI.Panel(face, Field, SidUI.RoundLg, "Picture"); ((RectTransform)pic.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -206), new Vector2(-14, -14));
             var tex = SidDeptItems.PreviewAt(item.icon);
             var ri = SidUI.New("Image", pic.transform).gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
-            if (tex) { ri.texture = tex; ri.rectTransform.Fill(6); }
+            if (tex) { ri.texture = tex; ri.rectTransform.Fill(6); KeepSquare(ri); }
             else { ri.texture = Resources.Load<Texture2D>(s.icon); ri.color = new Color(s.color.r, s.color.g, s.color.b, 0.55f); ri.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96, 96)); }
             var nm = SidUI.Label(face, item.name ?? item.id, 21, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
             nm.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 46), new Vector2(-12, 104));
@@ -328,6 +329,13 @@ namespace SidneyHarbor.Game
             coinsText.text = "You have " + s.coins + " coins";
             ShowDetail();
             ItemBought?.Invoke(Section, it);
+        }
+
+        /// <summary>The previews are square pictures: keep them square (centred, as big as fits) whatever the slot's shape.</summary>
+        static void KeepSquare(RawImage ri)
+        {
+            var f = ri.gameObject.AddComponent<AspectRatioFitter>();
+            f.aspectMode = AspectRatioFitter.AspectMode.FitInParent; f.aspectRatio = 1f;
         }
 
         // ---- automated checks (SidDeptStoreAudit) ----
