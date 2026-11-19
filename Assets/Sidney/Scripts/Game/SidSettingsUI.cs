@@ -191,6 +191,45 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4, r = i % 2 == 0 ? outer : inner; pts[i * 2] = x + Mathf.Cos(a) * r; pts[i * 2 + 1] = y + Mathf.Sin(a) * r; }
             return Poly(p, pts) - .012f;
         }
+        // ---- the Controls icon, traced from the reference pad (reference pixels x 232..688, y 112..430 map to the icon's square, aspect kept)
+        static float PadX(float px) => .02f + (px - 232f) / 456f * .96f;
+        static float PadY(float py) => .5f + ((430f - py) - 159f) * .96f / 456f;
+        static float PadR(float r) => r / 456f * .96f;
+        static System.Func<Vector2, float> Pad()
+        {
+            // outline of the body, clockwise from the top-left bumper: bumpers, outer grips, the curved underside between them
+            float[] outline = { 292,140, 318,120, 345,115, 380,122, 402,136, 440,140, 480,140, 520,136, 542,122, 575,115, 605,120, 630,140, 662,200, 684,290, 688,350, 676,405, 655,428,
+                630,425, 600,395, 565,360, 520,347, 460,343, 400,347, 355,360, 320,395, 290,425, 265,428, 245,405, 234,350, 238,290, 260,200 };
+            int n = outline.Length / 2; var line = new List<Vector2>();
+            Vector2 Pt(int i) { i = (i % n + n) % n; return new Vector2(PadX(outline[i * 2]), PadY(outline[i * 2 + 1])); }
+            for (int i = 0; i < n; i++)                           // Catmull-Rom through the points: a smooth closed curve
+                for (int t = 0; t < 8; t++)
+                {
+                    float u = t / 8f, u2 = u * u, u3 = u2 * u; Vector2 a = Pt(i - 1), b = Pt(i), c = Pt(i + 1), d = Pt(i + 2);
+                    line.Add(.5f * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3));
+                }
+            line.Add(line[0]);
+            var pts = line.ToArray(); const float body = .052f, ring = .026f;
+            float lx = PadX(335), ly = PadY(202), gx = PadX(455), gy = PadY(206), dx = PadX(390), dy = PadY(282), rx = PadX(517), ry = PadY(282);
+            return p =>
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    Vector2 a = pts[i], ba = pts[i + 1] - a, pa = p - a;
+                    float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
+                    best = Mathf.Min(best, (pa - ba * h).magnitude);
+                }
+                float d0 = best - body / 2;
+                return U(d0,
+                    Ring(p, lx, ly, .079f, ring), Disc(p, lx, ly, .042f),                                       // left stick
+                    Ring(p, rx, ry, .079f, ring), Disc(p, rx, ry, .042f),                                       // right stick
+                    Ring(p, gx, gy, .07f, ring), Disc(p, gx, gy, .036f),                                        // guide button
+                    Disc(p, PadX(410), PadY(207), .016f), Disc(p, PadX(509), PadY(207), .016f),                 // back / start
+                    Ring(p, dx, dy, .07f, ring), Capsule(p, dx - .034f, dy, dx + .034f, dy, .014f), Capsule(p, dx, dy - .034f, dx, dy + .034f, .014f),   // d-pad
+                    Disc(p, PadX(582), PadY(170), .03f), Disc(p, PadX(553), PadY(201), .03f), Disc(p, PadX(615), PadY(201), .03f), Disc(p, PadX(582), PadY(232), .03f)); // face buttons
+            };
+        }
         static float U(params float[] d) { float m = float.MaxValue; foreach (var v in d) m = Mathf.Min(m, v); return m; }
         static float Cut(float a, float b) => Mathf.Max(a, -b);
 
@@ -202,22 +241,12 @@ namespace SidneyHarbor.Game
                 case "graphics":
                     return p => U(Outline(Rect(p, .5f, .6f, .4f, .27f, .07f), W), Capsule(p, .5f, .33f, .5f, .17f, W / 2), Capsule(p, .3f, .14f, .7f, .14f, W / 2));
                 case "comfort":
-                    return p => U(Ring(p, .5f, .5f, .43f, W * .8f), Disc(p, .5f, .76f, .09f), Capsule(p, .24f, .63f, .76f, .63f, W / 2),
-                        Capsule(p, .5f, .63f, .5f, .42f, W / 2), Capsule(p, .5f, .42f, .36f, .2f, W / 2), Capsule(p, .5f, .42f, .64f, .2f, W / 2));
+                    return p => U(Disc(p, .5f, .76f, .16f), Capsule(p, .25f, .18f, .38f, .43f, .075f), Capsule(p, .38f, .43f, .62f, .43f, .075f), Capsule(p, .62f, .43f, .75f, .18f, .075f));
                 case "mic":
                     return p => U(Capsule(p, .5f, .52f, .5f, .7f, .15f),
                         Mathf.Max(Ring(p, .5f, .52f, .27f, W * .85f), p.y - .52f), Disc(p, .23f, .52f, W * .42f), Disc(p, .77f, .52f, W * .42f),
                         Capsule(p, .5f, .25f, .5f, .13f, W / 2), Capsule(p, .33f, .12f, .67f, .12f, W / 2));
-                case "controls":
-                    return p =>
-                    {
-                        float body = U(Rect(p, .5f, .63f, .37f, .22f, .15f), Capsule(p, .25f, .55f, .17f, .22f, .11f), Capsule(p, .75f, .55f, .83f, .22f, .11f));
-                        return U(Outline(body, W * .85f),
-                            Disc(p, .30f, .67f, .07f), Disc(p, .61f, .46f, .07f),                                                    // the two sticks
-                            Capsule(p, .33f, .47f, .45f, .47f, .026f), Capsule(p, .39f, .41f, .39f, .53f, .026f),                     // d-pad
-                            Disc(p, .5f, .70f, .033f),                                                                               // guide button
-                            Disc(p, .72f, .75f, .032f), Disc(p, .72f, .61f, .032f), Disc(p, .65f, .68f, .032f), Disc(p, .79f, .68f, .032f)); // face buttons
-                    };
+                case "controls": return Pad();
                 case "music":
                     return p => U(Capsule(p, .35f, .26f, .35f, .84f, W * .55f), Capsule(p, .75f, .34f, .75f, .9f, W * .55f), Capsule(p, .35f, .84f, .75f, .9f, W * .75f),
                         Disc(p, .24f, .26f, .135f), Disc(p, .64f, .34f, .135f));
