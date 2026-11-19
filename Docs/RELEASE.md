@@ -26,7 +26,23 @@ Team builds (`Global.cmd`, `PlayerOnly`) are unchanged.
 1. Make the game's page on itch.io (kind: downloadable; keep it Restricted or Draft while testing).
 2. Install [butler](https://itch.io/docs/butler/) and run `butler login`.
 
-## Each release
+## The quick way: Itch.cmd
+
+Double-click **Itch.cmd** (on `SidneyHarbourMain`, Unity closed, nothing uncommitted). It:
+
+1. checks this PC and fast-forwards `SidneyHarbourMain` to GitHub,
+2. picks the next version number, one above what itch.io has (0.3.2 -> 0.3.3),
+3. asks once, then builds the release, checks it and uploads it.
+
+The version number is given to the build, so nothing is committed and the project's own version does not
+change. If itch.io already has the current commit it says so and does nothing. It never commits, pushes to
+GitHub or repairs git: when something is in the way it stops and says what.
+
+`powershell -File Tools\itch.ps1 -CheckOnly` shows what it would do without building or uploading.
+For a bigger version step (0.4.0), raise the version in Project Settings and merge that; Itch.cmd counts on from it.
+
+## Each release, by hand
+
 
 1. Raise the version (`bundleVersion` in Project Settings → Player → Version) and commit everything.
 2. Build and check, without uploading:

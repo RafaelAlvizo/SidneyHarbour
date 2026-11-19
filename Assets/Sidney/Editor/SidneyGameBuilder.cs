@@ -63,8 +63,21 @@ namespace SidneyHarbor.EditorTools
                 GC.Collect();
             }
             bool ok = false;
-            try { BuildPlayer(true); log.Add("version " + PlayerSettings.bundleVersion); log.Add("OK"); ok = true; }
+            // Itch.cmd numbers each release itself (SIDNEY_RELEASE_VERSION), so publishing never needs a commit.
+            // The project's own version is put back afterwards.
+            string projectVersion = PlayerSettings.bundleVersion;
+            string wanted = Environment.GetEnvironmentVariable("SIDNEY_RELEASE_VERSION");
+            try
+            {
+                if (!string.IsNullOrEmpty(wanted))
+                {
+                    if (!Version.TryParse(wanted, out _)) throw new Exception("SIDNEY_RELEASE_VERSION is not a version: " + wanted);
+                    PlayerSettings.bundleVersion = wanted;
+                }
+                BuildPlayer(true); log.Add("version " + PlayerSettings.bundleVersion); log.Add("OK"); ok = true;
+            }
             catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
+            finally { PlayerSettings.bundleVersion = projectVersion; }
             Directory.CreateDirectory("Builds/Release"); File.WriteAllLines("Builds/Release/release-build.txt", log);
             if (Application.isBatchMode && !ok) EditorApplication.Exit(1);
         }
