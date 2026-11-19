@@ -10,6 +10,7 @@ param(
     [string]$Push = '',            # itch.io target "account/game"; empty = do not upload anything
     [switch]$AllowDirty,           # build from uncommitted files (for trying things out; can never be combined with -Push)
     [switch]$Full,                 # repack all game content from scratch (slow; use when a normal build looks stale)
+    [string]$ReleaseVersion = '',         # release as this version instead of the project's own (Itch.cmd passes the next number)
     [switch]$SkipBuild,            # re-check (and upload) the release folder that is already there
     [string]$UnityPath = ''
 )
@@ -26,6 +27,10 @@ if ($Push -and $Push -notmatch '^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$') { throw "-Push
 $settings = Get-Content -LiteralPath (Join-Path $projectRoot 'ProjectSettings\ProjectSettings.asset') -Raw
 if ($settings -notmatch '(?m)^\s*bundleVersion:\s*(\S+)') { throw 'No bundleVersion in ProjectSettings.asset.' }
 $version = $Matches[1]
+if ($ReleaseVersion) {
+    if ($ReleaseVersion -notmatch '^[0-9]+[.][0-9]+[.][0-9]+$') { throw "-ReleaseVersion expects three numbers like 0.3.3, not '$ReleaseVersion'." }
+    $version = $ReleaseVersion
+}
 $commit = (& git -C $projectRoot rev-parse --short HEAD).Trim()
 # Reports/ only holds build logs, so it does not count as unfinished work.
 $dirty = @(& git -C $projectRoot status --porcelain -- . ':(exclude)Reports' | Where-Object { $_ })
@@ -48,13 +53,21 @@ if (-not $SkipBuild) {
         '-Method', 'SidneyHarbor.EditorTools.SidneyGameBuilder.Release', '-LowMemory', '-LogDir', 'LocalToolData/Logs', '-LogName', 'release-unity.log', '-ShowProgress')
     if ($Full) { $unityArgs += '-ForceFullPlayer' }
     if ($UnityPath) { $unityArgs += @('-UnityPath', $UnityPath) }
-    & powershell @unityArgs
-    $code = $LASTEXITCODE
+    $env:SIDNEY_RELEASE_VERSION = $ReleaseVersion      # empty = the project's own version
+    try { & powershell @unityArgs; $code = $LASTEXITCODE } finally { $env:SIDNEY_RELEASE_VERSION = $null }
     $report = Join-Path $releaseRoot 'release-build.txt'
     $lines = @(); if (Test-Path -LiteralPath $report) { $lines = @(Get-Content -LiteralPath $report) }
     if ($code -ne 0 -or $lines.Count -eq 0 -or $lines[-1] -ne 'OK' -or -not (Test-Path -LiteralPath $exe)) {
         throw ("The release build failed (Unity exit $code). See LocalToolData\Logs\release-unity.log.`n" + ($lines -join "`n"))
     }
+    if ($lines -notcontains "version $version") { throw "The build did not come out as version $version. See Builds/Release/release-build.txt." }
+    # Unity re-saves the project settings with other line endings while building. When nothing in the file
+    # really changed, put git's own copy back so the project is left exactly as it was.
+    $settingsFile = 'ProjectSettings/ProjectSettings.asset'
+    $ErrorActionPreference = 'Continue'
+    & git -C $projectRoot diff --quiet -- $settingsFile 2>$null
+    if ($LASTEXITCODE -eq 0) { & git -C $projectRoot checkout -q -- $settingsFile 2>$null }
+    $ErrorActionPreference = 'Stop'
     # Remember exactly what this folder was built from, so a later -SkipBuild -Push cannot publish something else.
     @("version=$version", "source=$source") | Set-Content -LiteralPath $stamp -Encoding ascii
 }
