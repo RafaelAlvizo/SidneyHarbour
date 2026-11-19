@@ -359,6 +359,7 @@ namespace SidneyHarbor.Game
         {
             if (iconCache.TryGetValue(id, out var s)) return s;
             var tex = Resources.Load<Texture2D>("Icons/" + id);
+            if (!tex) tex = SidDeptItems.Preview(id);          // department store items: their shop picture
             if (tex) s = Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.5f));
             else s = DrawIcon(SidCatalog.Get(id));
             iconCache[id] = s;

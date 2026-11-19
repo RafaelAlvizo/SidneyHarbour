@@ -155,6 +155,24 @@
         }
       },
 
+      "store": {
+        ".read": true,
+        "items": {
+          ".indexOn": ["section", "active", "sortOrder"],
+          "$itemId": {
+            ".write": "auth != null && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').isNumber() && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').val() >= 2",
+            ".validate": "$itemId.matches(/^[a-z0-9_]{3,64}$/) && newData.hasChildren(['id', 'name', 'section', 'active'])",
+            "id": { ".validate": "newData.isString() && newData.val() === $itemId" },
+            "name": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 80" },
+            "section": { ".validate": "newData.isString() && newData.val().matches(/^(furniture|appliances|cleaning|gardening|grocery)$/)" },
+            "description": { ".validate": "newData.isString() && newData.val().length <= 400" },
+            "price": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1000000" },
+            "active": { ".validate": "newData.isBoolean()" },
+            "sortOrder": { ".validate": "newData.isNumber()" }
+          }
+        }
+      },
+
       "admin": {
         "roles": {
           ".read": "auth != null && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').isNumber() && root.child('sidneyHarbor/admin/roles/' + auth.uid + '/level').val() >= 3",

@@ -38,6 +38,8 @@ namespace SidneyHarbor.Game
             folder = i >= 0 && i + 1 < args.Length && !args[i + 1].StartsWith("-") ? args[i + 1]
                 : Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "..", "LocalToolData", "DeptAudit"));
             Directory.CreateDirectory(folder);
+            int ci = Array.FindIndex(args, x => string.Equals(x, "-sidneyDeptCatalogFile", StringComparison.OrdinalIgnoreCase));
+            catalogFile = ci >= 0 && ci + 1 < args.Length ? args[ci + 1] : null;
             Application.logMessageReceived += (message, stack, type) => { if (type == LogType.Error || type == LogType.Exception) { errors++; results.Add("ERROR " + message); } };
             StartCoroutine(Run());
         }
@@ -160,10 +162,22 @@ namespace SidneyHarbor.Game
             CameraAt(PL(-1, 4.2f, 21.6f), PL(0, 0.4f, 9f), 84); yield return Capture("12-room-overview");
             SidCamera.I.mode = SidCamera.CamMode.Follow;
 
-            // ---- the catalogs
+            // ---- the catalogs: the build's items, then the catalog as Firebase serves it (a local file stands in for the database)
             Check(SidDeptCatalog.Sections.Count == 5 && SidDeptCatalog.Sections.Select(s => s.id).Distinct().Count() == 5, "five sections: " + string.Join(", ", SidDeptCatalog.Sections.Select(s => s.name)));
-            Check(SidDeptCatalog.Sections.All(s => s.items != null && s.items.Count == 0), "every section's catalog is empty for now (and is its own list)");
-            Check(SidDeptCatalog.Sections.Select(s => s.items).Distinct().Count() == 5, "each section has a catalog of its own to receive items later");
+            Check(SidDeptCatalog.Sections.Select(s => s.items).Distinct().Count() == 5, "each section has a catalog of its own");
+            yield return ItemAssetChecks();
+            if (catalogFile != null)
+            {
+                WriteCatalog(null);
+                yield return SyncNow();
+                Check(SidDeptCatalog.CatalogSource == SidDeptCatalog.Source.Live, "the catalog is read from the (stand-in) Firebase records (" + SidDeptCatalog.CatalogSource + ", " + SidDeptCatalogSync.Problem + ")");
+            }
+            var defs = SidDeptItems.All;
+            Check(SidDeptCatalog.Sections.All(s => s.items.Count == defs.Count(d => d.section == s.id)) && SidDeptCatalog.Sections.Sum(s => s.items.Count) == defs.Count,
+                "every item appears in its own section (" + string.Join(", ", SidDeptCatalog.Sections.Select(s => s.id + " " + s.items.Count)) + ")");
+            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).All(i => SidDeptCatalog.Sections.Count(s => s.items.Any(x => x.id == i.id)) == 1 && i.section == SidDeptCatalog.Sections.First(s => s.items.Contains(i)).id),
+                "no item is in two sections");
+            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).All(i => !i.HasPrice && !i.price.HasValue && !i.Purchasable), "no item has a price (all null) and none can be bought before a price is set");
 
             // ---- the five sections, walked in turn from the door
             var points = SidDepartmentStore.I.ShopPoints.Where(i => SidRoom.Of(i.transform) == store.room).ToList();
@@ -205,7 +219,15 @@ namespace SidneyHarbor.Game
                 Check(SidDeptShop.IsOpen && shop.Section == sec, sec.name + ": E opens the shop of this section (" + (shop ? shop.Section.name : "none") + ")");
                 if (!shop) continue;
                 Check(shop.TitleShown == sec.name && PromptShowsAny(sec.name), sec.name + ": the shop shows the section's name (\"" + shop.TitleShown + "\")");
-                Check(shop.EmptyShown == "No items available yet" && shop.CardCount == 0, sec.name + ": the empty catalog reads \"No items available yet\" (" + shop.CardCount + " cards)");
+                if (sec.items.Count == 0)
+                    Check(shop.EmptyShown == "No items available yet" && shop.CardCount == 0, sec.name + ": the empty catalog reads \"No items available yet\" (" + shop.CardCount + " cards)");
+                else
+                {
+                    Check(shop.EmptyShown == null && shop.CardCount == sec.items.Count && shop.CardItems.All(i => i.section == sec.id), sec.name + ": all " + sec.items.Count + " of its items are shown, and only its own (" + shop.CardCount + " cards)");
+                    Check(shop.CardItems.All(i => shop.CardHasPicture(i.id)), sec.name + ": every card shows its item's preview picture");
+                    Check(shop.CardItems.All(i => shop.CardPriceShown(i.id) == "Price coming soon"), sec.name + ": every card says \"Price coming soon\" (no placeholder prices)");
+                    Check(shop.Selected != null && shop.BuyButton && !shop.BuyButton.interactable && shop.DetailPriceShown == "Price coming soon", sec.name + ": the selected item (" + (shop.Selected != null ? shop.Selected.name : "none") + ") cannot be bought");
+                }
                 var rootRt = (RectTransform)shop.Root.transform; var c = new Vector3[4]; rootRt.GetWorldCorners(c);
                 Check(c[0].x <= 1 && c[0].y <= 1 && c[2].x >= Screen.width - 1 && c[2].y >= Screen.height - 1, sec.name + ": the shop fills the screen");
                 Check(shop.CloseButton && shop.CloseButton.interactable && OnScreen((RectTransform)shop.CloseButton.transform) && shop.CrossButton && OnScreen((RectTransform)shop.CrossButton.transform), sec.name + ": the Close button (and the cross) are visible");
@@ -232,6 +254,9 @@ namespace SidneyHarbor.Game
                 Check(moved, sec.name + ": the player can walk away at once");
             }
 
+            // ---- the Harbour Office changes the catalog: a price, an item switched off, one removed, odd values
+            if (catalogFile != null) yield return AdminChanges();
+
             // ---- zones; the windows
             var zones = SidDepartmentStore.I.Zones.ToList();
             Check(SidDeptCatalog.Sections.All(s => zones.Any(z => z.section == s.id && z.points.Length == 1 && z.points[0] && z.points[0].id == s.id && z.Contains(z.points[0].transform.position))),
@@ -244,6 +269,96 @@ namespace SidneyHarbor.Game
             if (exit) { game.PlaceAt(new SidSpawn { pos = exit.transform.position - room.TransformDirection(Vector3.forward) * 1.2f - Vector3.up * 0.95f, yaw = room.eulerAngles.y, room = store.room, interior = true }); yield return null; game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
             Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on Beacon Avenue");
             Finish();
+        }
+
+        // ------------------------------------------------------------------ items and the Firebase catalog
+        string catalogFile;
+
+        IEnumerator ItemAssetChecks()
+        {
+            var defs = SidDeptItems.All;
+            Check(defs.Count >= 100 && defs.Select(d => d.id).Distinct().Count() == defs.Count && defs.All(d => d.id.StartsWith("dept_")), "the build has its department store items, each with a unique id (" + defs.Count + ")");
+            var noPrefab = defs.Where(d => !SidDeptItems.Prefab(d.id)).Select(d => d.id).ToList();
+            var noPreview = defs.Where(d => !SidDeptItems.Preview(d.id)).Select(d => d.id).ToList();
+            Check(noPrefab.Count == 0, "every item has its prefab (" + string.Join(", ", noPrefab.Take(8)) + ")");
+            Check(noPreview.Count == 0, "every item has its preview picture (" + string.Join(", ", noPreview.Take(8)) + ")");
+            var notFurniture = defs.Where(d => { var it = SidCatalog.Get(d.id); return it == null || !it.furniture || it.price != 0; }).Select(d => d.id).ToList();
+            Check(notFurniture.Count == 0, "every item is a placeable piece of furniture in the catalogue, sold only by the store (" + string.Join(", ", notFurniture.Take(8)) + ")");
+            Check(!SidHome.I || defs.All(d => SidHome.I.Prefab(d.id)), "home decorating finds every item's model");
+            var badBox = defs.Where(d => d.box.size.x < 0.05f || d.box.size.y < 0.005f || d.box.size.z < 0.005f || d.box.size.y > 2.9f).Select(d => d.id).ToList();
+            Check(badBox.Count == 0, "every model has a sensible size (" + string.Join(", ", badBox.Take(8)) + ")");
+            yield return null;
+        }
+
+        IEnumerator SyncNow()
+        {
+            float t = 0;
+            while (SidDeptCatalogSync.Busy && t < 10) { t += Time.unscaledDeltaTime; yield return null; }
+            int before = SidDeptCatalogSync.Completed;
+            SidDeptCatalog.Refresh(true);
+            t = 0;
+            while (SidDeptCatalogSync.Completed == before && t < 10) { t += Time.unscaledDeltaTime; yield return null; }
+            yield return null;
+        }
+
+        /// <summary>Write the stand-in database: every item of the build as the seed has it (no price, active), changed by
+        /// <paramref name="edit"/>.</summary>
+        void WriteCatalog(Action<Dictionary<string, object>> edit)
+        {
+            var recs = new Dictionary<string, object>();
+            foreach (var d in SidDeptItems.All)
+                recs[d.id] = new Dictionary<string, object> { { "id", d.id }, { "name", d.name }, { "section", d.section }, { "room", d.room }, { "category", d.category },
+                    { "description", d.description }, { "active", true }, { "sortOrder", (double)d.order }, { "inventoryId", d.id }, { "assetKey", d.prefab }, { "previewKey", d.preview } };
+            edit?.Invoke(recs);
+            File.WriteAllText(catalogFile, SidFirebase.Json(recs));
+        }
+
+        IEnumerator AdminChanges()
+        {
+            var furn = SidDeptCatalog.Get(SidDeptCatalog.Furniture); var gard = SidDeptCatalog.Get(SidDeptCatalog.Gardening);
+            var seats = furn.items.Where(i => i.category == "Seating").ToList();
+            if (seats.Count < 4 || gard.items.Count < 2) { Check(false, "enough seating and garden items for the catalog-change test"); yield break; }
+            string priced = seats[0].id, off = seats[1].id, zero = seats[2].id, text = seats[3].id, removed = gard.items[0].id;
+            WriteCatalog(r =>
+            {
+                ((Dictionary<string, object>)r[priced])["price"] = 120.0;
+                ((Dictionary<string, object>)r[off])["active"] = false;
+                ((Dictionary<string, object>)r[zero])["price"] = 0.0;
+                ((Dictionary<string, object>)r[text])["price"] = "a lot";
+                r.Remove(removed);
+                r["dept_not_in_this_game"] = new Dictionary<string, object> { { "id", "dept_not_in_this_game" }, { "name", "Future sofa" }, { "section", "furniture" }, { "active", true }, { "price", 50.0 } };
+            });
+            yield return SyncNow();
+            var pi = SidDeptCatalog.Item(priced);
+            Check(pi != null && pi.HasPrice && pi.price == 120 && pi.Purchasable, "a price set in Firebase reaches the game (" + (pi != null ? pi.PriceText : "missing") + ")");
+            Check(SidDeptCatalog.Item(off) == null, "an item switched off (active false) leaves the shop");
+            Check(SidDeptCatalog.Item(removed) == null && gard.items.Count == SidDeptItems.All.Count(d => d.section == SidDeptCatalog.Gardening) - 1, "a removed record takes only that item out of the shop");
+            Check(SidDeptCatalog.Item(zero) != null && !SidDeptCatalog.Item(zero).HasPrice && SidDeptCatalog.Item(text) != null && !SidDeptCatalog.Item(text).HasPrice,
+                "a price of 0 or a non-number counts as no price");
+            Check(SidDeptCatalog.Item("dept_not_in_this_game") == null && SidDeptCatalog.Notes.Any(n => n.StartsWith("dept_not_in_this_game")), "a record without a model in this game is skipped");
+            Check(SidDeptCatalog.Sections.SelectMany(s => s.items).Count(i => i.HasPrice) == 1, "the other items are not affected (one priced item in the whole store)");
+
+            var shop = SidDeptShop.Open(SidDeptCatalog.Furniture);
+            yield return null; yield return null;
+            Check(shop && shop.CardPriceShown(priced) == "120 coins" && shop.CardPriceShown(zero) == "Price coming soon" && !shop.CardItems.Any(i => i.id == off),
+                "the shop shows the price on the card, and the others still say \"Price coming soon\"");
+            if (!shop) yield break;
+            shop.Select(priced); yield return null;
+            int coins = SidSave.State.coins, owned = SidSave.State.Count(priced);
+            Check(shop.BuyButton.interactable && shop.DetailPriceShown == "120 coins", "an item with a price can be bought (" + coins + " coins in hand)");
+            yield return Capture("40-priced-item", 0.4f);
+            shop.PressBuy(); yield return null;
+            Check(SidSave.State.coins == coins - 120 && SidSave.State.Count(priced) == owned + 1, "buying spends 120 coins and puts the item in the bag (" + SidSave.State.coins + " coins, " + SidSave.State.Count(priced) + " owned)");
+            Check(SidCatalog.Get(priced) != null && SidCatalog.Get(priced).furniture && SidHome.I && SidHome.I.Prefab(priced), "the bought item is placeable furniture at home");
+            shop.Select(zero); yield return null;
+            Check(!shop.BuyButton.interactable, "an item without a valid price still cannot be bought");
+            // a change while the shop is open shows at once
+            WriteCatalog(r => ((Dictionary<string, object>)r[priced])["price"] = 95.0);
+            yield return SyncNow(); yield return null;
+            Check(SidDeptShop.Current == shop && shop.CardPriceShown(priced) == "95 coins" && shop.CardItems.Any(i => i.id == off), "changes made while the shop is open show straight away (" + shop.CardPriceShown(priced) + ")");
+            yield return Capture("41-price-changed", 0.3f);
+            shop.Close(); yield return null;
+            WriteCatalog(null); yield return SyncNow();
         }
 
         static bool PromptShowsAny(string text) => FindObjectsByType<Text>(FindObjectsInactive.Exclude).Any(t => t && t.isActiveAndEnabled && t.text != null && t.text.Contains(text));

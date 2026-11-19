@@ -1,0 +1,303 @@
+{
+ "dept_sew_cream_tub_chair": {
+  "tris": 2516,
+  "materials": [
+   "M_Wood",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.582,
+   0.561,
+   0.925
+  ],
+  "min": [
+   -0.291,
+   -0.281,
+   0.0
+  ],
+  "max": [
+   0.291,
+   0.281,
+   0.925
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.0,
+    0.05,
+    0.665
+   ]
+  ]
+ },
+ "dept_sew_embroidery_hoops": {
+  "tris": 4278,
+  "materials": [
+   "M_Canvas",
+   "TX_T_DeptItem_sew_hoop_koala",
+   "M_Wood",
+   "M_Metal",
+   "TX_T_DeptItem_sew_hoop_wren",
+   "TX_T_DeptItem_sew_hoop_kookaburra"
+  ],
+  "size": [
+   0.481,
+   0.06,
+   0.46
+  ],
+  "min": [
+   -0.241,
+   -0.0,
+   1.275
+  ],
+  "max": [
+   0.24,
+   0.059,
+   1.736
+  ]
+ },
+ "dept_sew_floral_bench": {
+  "tris": 3444,
+  "materials": [
+   "M_Upholstery",
+   "M_Wood",
+   "M_Metal",
+   "M_Paint"
+  ],
+  "size": [
+   1.131,
+   0.394,
+   0.807
+  ],
+  "min": [
+   -0.566,
+   -0.197,
+   0.0
+  ],
+  "max": [
+   0.566,
+   0.197,
+   0.807
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.02,
+    0.03,
+    0.46
+   ],
+   [
+    -0.36,
+    0.03,
+    0.46
+   ]
+  ]
+ },
+ "dept_sew_floral_cross_stitch": {
+  "tris": 686,
+  "materials": [
+   "M_Paint",
+   "M_Canvas",
+   "TX_T_DeptItem_sew_cross_stitch"
+  ],
+  "size": [
+   0.41,
+   0.046,
+   0.41
+  ],
+  "min": [
+   -0.205,
+   0.0,
+   1.245
+  ],
+  "max": [
+   0.205,
+   0.046,
+   1.655
+  ]
+ },
+ "dept_sew_ironing_board": {
+  "tris": 1921,
+  "materials": [
+   "M_Upholstery",
+   "TX_T_DeptItem_sew_board_floral",
+   "M_PaintedMetal",
+   "M_Paint"
+  ],
+  "size": [
+   0.372,
+   0.223,
+   1.572
+  ],
+  "min": [
+   -0.186,
+   -0.112,
+   0.0
+  ],
+  "max": [
+   0.186,
+   0.112,
+   1.572
+  ]
+ },
+ "dept_sew_led_desk_lamp": {
+  "tris": 1284,
+  "materials": [
+   "M_Paint",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.37,
+   0.234,
+   0.454
+  ],
+  "min": [
+   -0.185,
+   -0.117,
+   0.0
+  ],
+  "max": [
+   0.185,
+   0.117,
+   0.454
+  ]
+ },
+ "dept_sew_pink_arch_lamp": {
+  "tris": 1672,
+  "materials": [
+   "M_Paint",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.48,
+   0.11,
+   0.239
+  ],
+  "min": [
+   -0.24,
+   -0.055,
+   0.0
+  ],
+  "max": [
+   0.24,
+   0.055,
+   0.239
+  ]
+ },
+ "dept_sew_pleated_floor_lamp": {
+  "tris": 1722,
+  "materials": [
+   "M_Metal",
+   "M_Wood",
+   "M_Lampshade",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.506,
+   0.358,
+   1.535
+  ],
+  "min": [
+   -0.253,
+   -0.179,
+   0.0
+  ],
+  "max": [
+   0.253,
+   0.179,
+   1.535
+  ]
+ },
+ "dept_sew_sewing_machine": {
+  "tris": 3568,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_LampGlow",
+   "M_Upholstery",
+   "TX_T_DeptItem_sew_machine_fabric"
+  ],
+  "size": [
+   0.47,
+   0.268,
+   0.409
+  ],
+  "min": [
+   -0.235,
+   -0.134,
+   0.0
+  ],
+  "max": [
+   0.235,
+   0.134,
+   0.409
+  ],
+  "use": "sewing"
+ },
+ "dept_sew_steam_iron": {
+  "tris": 3172,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.297,
+   0.13,
+   0.29
+  ],
+  "min": [
+   -0.148,
+   -0.065,
+   0.0
+  ],
+  "max": [
+   0.148,
+   0.065,
+   0.29
+  ]
+ },
+ "dept_sew_thread_rack": {
+  "tris": 6487,
+  "materials": [
+   "M_Wood",
+   "M_Paint"
+  ],
+  "size": [
+   0.272,
+   0.047,
+   0.64
+  ],
+  "min": [
+   -0.136,
+   -0.023,
+   0.0
+  ],
+  "max": [
+   0.136,
+   0.023,
+   0.64
+  ]
+ },
+ "dept_sew_yarn_basket": {
+  "tris": 6430,
+  "materials": [
+   "M_Upholstery",
+   "M_Wood"
+  ],
+  "size": [
+   0.666,
+   0.466,
+   0.498
+  ],
+  "min": [
+   -0.333,
+   -0.233,
+   0.0
+  ],
+  "max": [
+   0.333,
+   0.233,
+   0.498
+  ]
+ }
+}
