@@ -23,6 +23,7 @@ namespace SidneyHarbor.Game
     {
         public string nametag = "", nametagKey = "", motto = "";
         public long createdAt, lastSeen;          // ms since 1970 (server clock)
+        public long welcomeAt;                    // when the one-time welcome gift was claimed (server clock), 0 = not yet
         public SidProfileStats stats = new SidProfileStats();
     }
 
@@ -43,6 +44,7 @@ namespace SidneyHarbor.Game
             public string uid = "", email = "", refreshToken = "";
             public bool remember = true, emailVerified;
             public long accountCreated;                       // Firebase Auth createdAt (ms)
+            public bool welcomeUnpaid;                        // the server paid out the welcome gift but the coins aren't in a save yet
             public SidProfile profile = new SidProfile();
             public List<string> legacyAsked = new List<string>();   // accounts already asked about the pre-account save
         }
@@ -231,6 +233,96 @@ namespace SidneyHarbor.Game
             CaptureStats(); SaveStored();
             if (Offline || pushing || (!force && Time.realtimeSinceStartup - lastPush < 60)) return;
             I.StartCoroutine(I.PushStats());
+        }
+
+
+        // ------------------------------------------------------------ the welcome gift
+        /// <summary>Accounts created after this moment (server clock, ms since 1970) get the welcome gift; every account that
+        /// existed before it never does.  The same number is in Docs/firebase/database.rules.json (rewards/$uid/welcome).</summary>
+        public const long WelcomeCutoffMs = 1795111072000L;
+        public const int WelcomeCoins = 100;
+        public enum WelcomeResult { Granted, AlreadyClaimed, NotEligible, Failed }
+        static bool claimingWelcome;
+        /// <summary>The tests answer the database calls of the gift with their own copy of its rules (method, path, body).</summary>
+        internal static Func<string, string, object, SidFirebase.Reply> TestDb;
+
+        /// <summary>The account was made after the gift began (an older account is never offered it).</summary>
+        public static bool WelcomeNewAccount => SignedIn && (!Automated || TestDb != null) && stored.profile != null && stored.profile.createdAt >= WelcomeCutoffMs
+            && (stored.accountCreated == 0 || stored.accountCreated >= WelcomeCutoffMs);
+        /// <summary>This account has already collected its gift (in any town, on any computer).</summary>
+        public static bool WelcomeClaimed => stored.profile != null && stored.profile.welcomeAt > 0;
+        /// <summary>The server paid the gift out but the coins haven't reached a save yet (the game closed in between).</summary>
+        public static bool WelcomeUnpaid => stored.welcomeUnpaid;
+        /// <summary>The welcome letter is in the mailbox: while the gift waits, and for a week after it was collected.</summary>
+        public static bool WelcomeLetterDue => WelcomeNewAccount && (!WelcomeClaimed || stored.welcomeUnpaid || NowMs() - stored.profile.welcomeAt < 7L * 24 * 3600 * 1000);
+        /// <summary>The coins are in a save: nothing is owed any more.</summary>
+        public static void ConfirmWelcomePaid() { stored.welcomeUnpaid = false; SaveStored(); }
+
+        /// <summary>Collect the welcome gift.  The database lets rewards/&lt;uid&gt;/welcome be written exactly once (by its own account,
+        /// only for accounts made after <see cref="WelcomeCutoffMs"/>), so even two sessions asking at the same moment can
+        /// be paid once: the one that wrote it is Granted, the other is AlreadyClaimed.  Granted means the caller adds
+        /// <see cref="WelcomeCoins"/> to the save and calls <see cref="ConfirmWelcomePaid"/>.</summary>
+        public static void ClaimWelcome(Action<WelcomeResult, string> done)
+        {
+            Ensure();
+            if (claimingWelcome) { done?.Invoke(WelcomeResult.Failed, "Your welcome gift is already being collected."); return; }
+            I.StartCoroutine(I.WelcomeRoutine(done));
+        }
+
+        /// <summary>The welcome-gift audit: act as this signed-in account (no local memory of any claim).</summary>
+        internal static void TestSignIn(string uid, long profileCreated, long authCreated)
+        {
+            Ensure(); stored = new Stored { uid = uid, accountCreated = authCreated };
+            stored.profile = new SidProfile { nametag = "Tester", createdAt = profileCreated };
+            Current = Status.Ready; Offline = false; claimingWelcome = false;
+        }
+
+        IEnumerator DbCall(string method, string path, object body, Action<SidFirebase.Reply> done)
+        {
+            if (TestDb != null) { done(TestDb(method, path, body)); yield break; }
+            yield return SidFirebase.Db(method, path, idToken, body, done);
+        }
+
+        IEnumerator WelcomeRoutine(Action<WelcomeResult, string> done)
+        {
+            claimingWelcome = true;
+            var result = WelcomeResult.Failed; string message = null;
+            if (!WelcomeNewAccount) result = WelcomeResult.NotEligible;
+            else if (WelcomeClaimed) result = WelcomeResult.AlreadyClaimed;
+            else if (Offline && TestDb == null) message = "Your welcome gift is held for you. Open your mailbox again once you're back online.";
+            else
+            {
+                var op = new Op();
+                if (TestDb == null) yield return Fresh(op);
+                if (op.error != null) message = op.error;
+                else
+                {
+                    string path = "rewards/" + SidFirebase.Seg(stored.uid) + "/welcome";
+                    SidFirebase.Reply r = null;
+                    yield return DbCall("PUT", path, new D { { "at", SidFirebase.ServerTime }, { "coins", WelcomeCoins } }, x => r = x);
+                    if (r.Ok) { stored.profile.welcomeAt = NowMs(); stored.welcomeUnpaid = true; SaveStored(); result = WelcomeResult.Granted; }
+                    else
+                    {
+                        // refused (written already, or not an account the gift is for), or the connection dropped: read what the server holds
+                        SidFirebase.Reply held = null;
+                        yield return DbCall("GET", path, null, x => held = x);
+                        var d = held != null && held.Ok ? held.Value as D : null;
+                        if (d != null)
+                        {
+                            long at = Ms(d, "at");
+                            // after a dropped connection the write may have landed a moment ago: then it was ours
+                            bool ours = r.Network && at > 0 && Math.Abs(SidFirebase.ServerNow - at) < 120000 && !WelcomeClaimed;
+                            stored.profile.welcomeAt = Math.Max(1, at);
+                            if (ours) { stored.welcomeUnpaid = true; result = WelcomeResult.Granted; } else result = WelcomeResult.AlreadyClaimed;
+                            SaveStored();
+                        }
+                        else if (held != null && held.Ok && r.error == "PERMISSION_DENIED") result = WelcomeResult.NotEligible;
+                        else message = r.error == "PERMISSION_DENIED" ? SidFirebase.RulesMissing : SidFirebase.Friendly(r);
+                    }
+                }
+            }
+            claimingWelcome = false;
+            done?.Invoke(result, message);
         }
 
         // ------------------------------------------------------------ running operations
@@ -439,6 +531,10 @@ namespace SidneyHarbor.Game
             if (!r.Ok) { op.error = SidFirebase.Friendly(r); op.network = r.Network; yield break; }
             ReadProfile(r.Value as D);
             op.changed = true;
+            // the gift is per account: ask the server whether it was collected (in any town, on any computer)
+            SidFirebase.Reply gift = null;
+            yield return SidFirebase.Db("GET", "rewards/" + SidFirebase.Seg(stored.uid) + "/welcome", idToken, null, x => gift = x);
+            if (gift != null && gift.Ok && gift.Value is D gd) stored.profile.welcomeAt = Math.Max(1, Ms(gd, "at"));
             if (string.IsNullOrEmpty(stored.profile.nametag)) { Current = Status.NeedsNametag; Offline = false; SaveStored(); yield break; }
             GoReady(false);
             StartCoroutine(Touch());
@@ -599,6 +695,7 @@ namespace SidneyHarbor.Game
         static void ReadProfile(D d)
         {
             var p = new SidProfile();
+            if (stored.profile != null) p.welcomeAt = stored.profile.welcomeAt;
             if (d != null)
             {
                 p.nametag = d.S("nametag"); p.nametagKey = d.S("nametagKey"); p.motto = d.S("motto");

@@ -1,0 +1,119 @@
+{
+    "version": 2,
+    "coins": 450,
+    "day": 1,
+    "minutes": 1100.3499755859375,
+    "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "yaw": 0.0,
+    "hasPosition": false,
+    "carPos": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+    },
+    "carYaw": 0.0,
+    "hasCar": false,
+    "inCar": false,
+    "inventory": [
+        {
+            "id": "fabric_cream",
+            "count": 1
+        },
+        {
+            "id": "thread",
+            "count": 1
+        },
+        {
+            "id": "seeds_sweetpea",
+            "count": 3
+        },
+        {
+            "id": "seeds_lettuce",
+            "count": 3
+        }
+    ],
+    "home": [],
+    "friends": [],
+    "quests": [],
+    "garden": [],
+    "flags": [],
+    "journal": [],
+    "quiltsMade": 0,
+    "fishCaught": 0,
+    "coffeesServed": 0,
+    "dishesWashed": 0,
+    "flowersArranged": 0,
+    "thimblesFound": 0,
+    "weather": 0,
+    "weatherChoice": 0,
+    "look": {
+        "hair": 0,
+        "skin": 1,
+        "hero": 2,
+        "modelId": "",
+        "created": false,
+        "appearanceVersion": 1,
+        "legacyModel": "",
+        "hairColor": {
+            "r": 0.3700000047683716,
+            "g": 0.23000000417232513,
+            "b": 0.15000000596046448,
+            "a": 1.0
+        },
+        "top": {
+            "r": 0.8999999761581421,
+            "g": 0.8700000047683716,
+            "b": 0.8100000023841858,
+            "a": 1.0
+        },
+        "bottom": {
+            "r": 0.23999999463558197,
+            "g": 0.30000001192092896,
+            "b": 0.38999998569488525,
+            "a": 1.0
+        },
+        "shoes": {
+            "r": 0.41999998688697815,
+            "g": 0.28999999165534973,
+            "b": 0.20000000298023224,
+            "a": 1.0
+        }
+    },
+    "wallTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "floorTint": {
+        "r": 1.0,
+        "g": 1.0,
+        "b": 1.0,
+        "a": 1.0
+    },
+    "cozyStars": 0,
+    "schema": 3,
+    "houses": [],
+    "activeHome": "cottage",
+    "neighborhoodVersion": 1,
+    "neighborhoodPopulated": false,
+    "neighbors": [],
+    "carAccess": 3,
+    "carDrivers": [],
+    "homeDay": 0,
+    "homeMinutes": 0.0,
+    "homeWeather": 0,
+    "choreDay": 0,
+    "choreList": [],
+    "choreDone": [],
+    "choreLaundry": {
+        "category": "",
+        "cycle": "",
+        "items": [],
+        "startedUtc": 0
+    }
+}

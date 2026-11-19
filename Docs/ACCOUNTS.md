@@ -100,3 +100,16 @@ run, so no account gate) passes at 1280×720, 1920×1080 and 1024×768 with zero
 * The refresh token in `UserData/sidney_account.json` is stored as plain text (like most game launchers). Sign out on
   shared computers, or untick *Keep me signed in*.
 * Nametags are ASCII only (no accents) because the database rules check the key with `toLowerCase()`.
+
+## Welcome gift (100 coins, once per account)
+
+New accounts find a Welcome Mail in their mailbox with a one-time gift of 100 coins. The database enforces the "once":
+`rewards/<uid>/welcome` can only be **created** (never overwritten or deleted) by its own account, only while
+`users/<uid>/createdAt` (a write-once server timestamp) is at or after the cutoff `1795111072000` (Nov 19, 2026). Every
+account made before the cutoff, so every existing player, is refused by the rules. The game (`SidAccount.ClaimWelcome`)
+grants the coins only after that write succeeded, so repeated opening, a second session, signing in again, another computer
+or another town can never pay twice. **The updated `Docs/firebase/database.rules.json` must be published (Realtime Database →
+Rules) before the gift works; until then the mailbox says the gift is held.** The `createdAt` cutoff lives in both the rules
+and `SidAccount.WelcomeCutoffMs`; keep them equal. Check: `-sidneyWelcomeAudit <dir> -sidneySaveDir <dir>`.
+Limit: Realtime Database rules cannot read the Auth account's creation date, so a tampered client could try to fake a new
+`createdAt`; a Cloud Function that grants the coins would close that gap completely.
