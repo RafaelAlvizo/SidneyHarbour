@@ -209,7 +209,7 @@ namespace SidneyHarbor.Game
                     line.Add(.5f * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3));
                 }
             line.Add(line[0]);
-            var pts = line.ToArray(); const float body = .052f, ring = .026f;
+            var pts = line.ToArray(); const float body = W;                  // the same stroke weight as the rest of the set; the details are solid, like theirs
             float lx = PadX(335), ly = PadY(202), gx = PadX(455), gy = PadY(206), dx = PadX(390), dy = PadY(282), rx = PadX(517), ry = PadY(282);
             return p =>
             {
@@ -220,14 +220,12 @@ namespace SidneyHarbor.Game
                     float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
                     best = Mathf.Min(best, (pa - ba * h).magnitude);
                 }
-                float d0 = best - body / 2;
-                return U(d0,
-                    Ring(p, lx, ly, .079f, ring), Disc(p, lx, ly, .042f),                                       // left stick
-                    Ring(p, rx, ry, .079f, ring), Disc(p, rx, ry, .042f),                                       // right stick
-                    Ring(p, gx, gy, .07f, ring), Disc(p, gx, gy, .036f),                                        // guide button
-                    Disc(p, PadX(410), PadY(207), .016f), Disc(p, PadX(509), PadY(207), .016f),                 // back / start
-                    Ring(p, dx, dy, .07f, ring), Capsule(p, dx - .034f, dy, dx + .034f, dy, .014f), Capsule(p, dx, dy - .034f, dx, dy + .034f, .014f),   // d-pad
-                    Disc(p, PadX(582), PadY(170), .03f), Disc(p, PadX(553), PadY(201), .03f), Disc(p, PadX(615), PadY(201), .03f), Disc(p, PadX(582), PadY(232), .03f)); // face buttons
+                return U(best - body / 2,
+                    Disc(p, lx, ly, .066f), Disc(p, rx, ry, .066f),                                              // the two sticks
+                    Disc(p, gx, gy, .046f),                                                                      // guide button
+                    Disc(p, PadX(410), PadY(207), .02f), Disc(p, PadX(509), PadY(207), .02f),                    // back / start
+                    Capsule(p, dx - .042f, dy, dx + .042f, dy, .021f), Capsule(p, dx, dy - .042f, dx, dy + .042f, .021f),   // d-pad
+                    Disc(p, PadX(582), PadY(170), .036f), Disc(p, PadX(553), PadY(201), .036f), Disc(p, PadX(615), PadY(201), .036f), Disc(p, PadX(582), PadY(232), .036f)); // face buttons
             };
         }
         static float U(params float[] d) { float m = float.MaxValue; foreach (var v in d) m = Mathf.Min(m, v); return m; }
