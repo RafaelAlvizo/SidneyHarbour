@@ -11,7 +11,8 @@ namespace SidneyHarbor.Game
     ///    is kept and comes back when the override ends.  Visitors in an online town follow their host as before;
     ///  - <b>announcements</b>: shown once as a toast and a chat line while they last;
     ///  - <b>maintenance</b>: nobody but staff starts or joins a game; players already in town get the warning time the
-    ///    office chose, then the game saves and goes back to the title.  The database also refuses join tickets.
+    ///    office chose, then the game saves and goes back to the title.  The database also refuses join tickets;
+    ///  - <b>houses</b>: which houses players can buy, see but not buy, or not see at all (SidHouseOffers).
     /// Each change is reported back in the session heartbeat (SidLiveLink) so the office sees what games applied.</summary>
     public class SidHarbourOffice : MonoBehaviour
     {
@@ -22,6 +23,17 @@ namespace SidneyHarbor.Game
         public static string MaintenanceText { get { var m = Maint.S("message"); return "Sidney Harbour is closed for maintenance" + (string.IsNullOrEmpty(m) ? "." : ": " + m); } }
         /// <summary>Maintenance keeps this account out (staff can still play).</summary>
         public static bool MaintenanceBlocks => MaintenanceOn && SidLiveLink.StaffLevel < 1;
+        /// <summary>The oldest game version the office still lets into online towns (sidneyHarbor/live/minVersion,
+        /// for example "0.3.1"; absent or unreadable = no minimum).  Playing alone is never blocked by it.</summary>
+        public static bool UpdateRequired
+        {
+            get
+            {
+                if (!SidLiveLink.Running) return false;
+                return Version.TryParse(SidLiveLink.Live.S("minVersion"), out var min) && Version.TryParse(Application.version, out var mine) && mine < min;
+            }
+        }
+        public static string UpdateText => "A newer version of Sidney Harbour is out (you have " + Application.version + "). Close the game and update it to visit towns online. You can keep playing on your own.";
         /// <summary>Seconds until maintenance sends this player to the title (-1 = not counting down).</summary>
         public static float MaintenanceCountdown => I && I.kickAt > 0 ? Mathf.Max(0, I.kickAt - Time.unscaledTime) : -1;
         /// <summary>The last announcement shown in this game (tests read it).</summary>
@@ -44,6 +56,7 @@ namespace SidneyHarbor.Game
             ApplyWeather(false);
             Announcement();
             Maintenance();
+            SidHouseOffers.OnLive();
         }
 
         // ------------------------------------------------------------ weather
@@ -152,7 +165,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I;
             string text = null;
             if (g && !g.Started && g.Mode == SidGame.GameMode.Menu && SidUI.RootRT)
-                text = SidModeration.Blocked ? SidModeration.BlockedMessage : MaintenanceBlocks ? MaintenanceText : null;
+                text = SidModeration.Blocked ? SidModeration.BlockedMessage : MaintenanceBlocks ? MaintenanceText : UpdateRequired ? UpdateText : null;
             if (text == noticeFor && (notice != null) == (text != null)) return;
             if (notice) Destroy(notice);
             notice = null; noticeFor = text;

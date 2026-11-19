@@ -322,6 +322,126 @@ namespace SidneyHarbor.Game
             }
             return list;
         }
+        /// <summary>The houses the chooser lists on this free lot: the ones that fit (TypesFor) and the Harbour Office hasn't
+        /// hidden (SidHouseOffers).  Your own house is always listed (in an online town it is the one that comes along).</summary>
+        public List<SidHouseType> ChooserTypes(SidHousePlot plot)
+        {
+            var own = Owned?.type;
+            var list = TypesFor(plot);
+            list.RemoveAll(t => t.id != own && !SidHouseOffers.Listed(t.id));
+            return list;
+        }
+
+        // ------------------------------------------------------------ a new house on your own lot (renovating)
+        // Once your first home stands, every other lot of your own town has a neighbour on it, so the only way to a
+        // different house is to have it built where yours stands: Harbour Homes Realty (SidShops) and the flyer in your
+        // mailbox open the chooser on your lot (SidHousingClaim.OpenRenovation).  You pay the difference to the house you
+        // have (a smaller one is free), and the furniture and paint stay with you (Spawn refits them to the new rooms).
+        /// <summary>You can have a different house built on your lot right now: your own town (in an online town your
+        /// house comes along as it is), your house is standing, and nothing is being built.</summary>
+        public bool CanRenovate => !session && !Building && Ready && Mine != null && !Mine.rising;
+        /// <summary>The houses that can go up on your lot instead of the one standing there (yours is listed too, for
+        /// comparison).  A two-lot house may take the lot next door when nobody plays on it: it is free, already part of
+        /// your house, or a resident neighbour's, who sells up and moves away.</summary>
+        public List<SidHouseType> RenovationTypes(SidHousePlot plot)
+        {
+            var list = new List<SidHouseType>();
+            var own = Owned?.type;
+            if (plot == null) return list;
+            foreach (var id in plot.types)
+            {
+                var t = Type(id);
+                if (t == null || !t.prefab || !plot.Takes(t) || list.Contains(t)) continue;
+                if (t.id != own && !SidHouseOffers.Listed(t.id)) continue;
+                if (plot.Pairs(t) && !PartnerOpenForRenovation(plot)) continue;
+                list.Add(t);
+            }
+            return list;
+        }
+        /// <summary>A two-lot house on your lot may take its partner lot too (see RenovationTypes).</summary>
+        bool PartnerOpenForRenovation(SidHousePlot plot)
+        {
+            var q = plot != null ? Plot(plot.partner) : null;
+            if (q == null || session) return false;
+            switch (Availability(q.id))
+            {
+                case PlotAvailability.Available: return true;
+                case PlotAvailability.PlayerHome: return CoveredBy(q) == plot;       // your two-lot house stands on it already
+                case PlotAvailability.ResidentHome:
+                    return Neighborhood && CoveredBy(q) == null && !SidHouseSecurity.HasOtherHouse(q.id) && SidSave.State.neighbors.Exists(n => n != null && n.plotId == q.id);
+                default: return false;
+            }
+        }
+        /// <summary>Online towns: the house you place on your lot there may be a different one you buy on the spot (the
+        /// chooser's "Buy and build here").  It becomes your house everywhere, so it must also fit your home lot in your own
+        /// town; a two-lot house buys out the neighbour next door there when you get back (LeaveTown runs Migrate).</summary>
+        public bool FitsHomeLot(SidHouseType t)
+        {
+            if (t == null || !t.prefab) return false;
+            if (Owned == null) return true;                      // a first home: it's built where you choose it
+            var home = Plot(session ? soloPlot : Owned.plotId);
+            return home != null && home.types.Contains(t.id) && home.Takes(t);
+        }
+        /// <summary>A house of type t bought in an online town would take a resident neighbour's lot next to your home lot.</summary>
+        public bool NeighbourMovesAtHome(SidHouseType t)
+        {
+            var home = Owned != null ? Plot(session ? soloPlot : Owned.plotId) : null;
+            return home != null && home.Pairs(t) && Neighborhood && SidSave.State.neighbors.Exists(n => n != null && n.plotId == home.partner);
+        }
+        /// <summary>Renovating: a house of type t on your lot would take a resident neighbour's lot next door (they move away).</summary>
+        public bool NeighbourMovesFor(SidHousePlot plot, SidHouseType t)
+            => plot != null && plot.Pairs(t) && Neighborhood && CoveredBy(Plot(plot.partner)) != plot && SidSave.State.neighbors.Exists(n => n != null && n.plotId == plot.partner);
+        /// <summary>Have this house built on your lot instead of the one standing there (the chooser's Buy).</summary>
+        public void Renovate(SidHouseType type, GameObject ghost)
+        {
+            var h = Mine;
+            if (!CanRenovate || type == null || h == null || type == h.type || !SidHouseOffers.ForSale(type.id) || !RenovationTypes(h.plot).Contains(type))
+            {
+                if (ghost) Destroy(ghost);
+                EndPreview();
+                return;
+            }
+            StartCoroutine(BuildRoutine(h.plot, type, ghost, CostFor(type, h.plot), true));
+        }
+
+        // While the chooser previews a house on your lot, what stands there now steps aside (your house, and for a two-lot
+        // house the neighbour's next door), so the see-through preview isn't drawn inside it.  EndPreview puts it back.
+        readonly List<GameObject> previewHidden = new List<GameObject>();
+        public void PreviewClear(SidHousePlot plot, SidHouseType t)
+        {
+            EndPreview();
+            if (plot == null || t == null) return;
+            void Hide(GameObject go) { if (go && go.activeSelf) { go.SetActive(false); previewHidden.Add(go); } }
+            if (houses.TryGetValue(plot.id, out var mine) && !mine.resident) Hide(mine.root);
+            var q = plot.Pairs(t) ? Plot(plot.partner) : null;
+            if (q == null) return;
+            if (houses.TryGetValue(q.id, out var r) && r.resident) Hide(r.root);
+            Hide(q.existingHouse);
+            foreach (var y in q.existingYard) Hide(y);
+            foreach (var y in plot.pairYard) Hide(y);
+        }
+        public void EndPreview()
+        {
+            foreach (var go in previewHidden) if (go) go.SetActive(true);
+            previewHidden.Clear();
+        }
+        /// <summary>Walkers standing where a new house goes up step out onto its pavement (renovating: the town around is
+        /// already built, so only this site is checked).</summary>
+        void ClearSite(SidHousePlot plot, SidHouseType t)
+        {
+            var site = plot.Site(t);
+            var pos = site.HousePosition(t, plot.groundY); var b = new Bounds(pos, Vector3.zero);
+            for (int k = 0; k < 8; k++) b.Encapsulate(pos + plot.Rotation * new Vector3((k & 1) == 0 ? t.boundsMin.x : t.boundsMax.x, (k & 2) == 0 ? 0 : t.boundsMax.y, (k & 4) == 0 ? t.boundsMin.z : t.boundsMax.z));
+            b.Expand(.8f);
+            var at = SafeSpot(site.World(0, site.size.y / 2 + 1.1f), plot.Forward, plot.groundY);
+            foreach (var agent in FindObjectsByType<NavMeshAgent>(FindObjectsSortMode.None))
+            {
+                if (!agent.enabled || !agent.isOnNavMesh || agent.transform.position.y < -5 || !b.Contains(agent.transform.position + Vector3.up * .5f)) continue;
+                bool hadPath = agent.hasPath; var destination = agent.destination;
+                if (SidNavMesh.PlaceAgent(agent, at, 1.5f) && hadPath) agent.SetDestination(destination);
+            }
+        }
+
         /// <summary>The houses the town's own residents get here: one-lot houses only.</summary>
         List<SidHouseType> ResidentTypes(SidHousePlot plot) => TypesFor(plot).Where(t => t.lots < 2).OrderBy(t => t.id, StringComparer.Ordinal).ToList();
         SidHouseType DefaultType(SidHousePlot plot) { var l = TypesFor(plot).Where(t => t.lots < 2).ToList(); return l.Count > 0 ? l[0] : null; }
@@ -367,15 +487,19 @@ namespace SidneyHarbor.Game
                 if (houses.TryGetValue(p.id, out var r) && r.resident) Despawn(r);
             }
         }
-        /// <summary>What building this type here costs: the full price, or when moving only the difference
-        /// to a dearer house (the house you leave is part-exchanged; moving to a smaller one is free).</summary>
         /// <summary>What building this cottage costs now.  Your first home comes with the town's welcome deed: the
-        /// plainest cottage is free and the others cost the difference (a new life starts with 150 coins, so a price
-        /// would have kept the feature out of reach for days).  Moving pays the difference to the house you leave.</summary>
+        /// plainest cottage for sale is free and the others cost the difference (a new life starts with 150 coins, so a
+        /// price would have kept the feature out of reach for days).  Moving, or a new house on your lot, pays the
+        /// difference to the house you have (it is part-exchanged; a smaller one is free).</summary>
         public int CostFor(SidHouseType t, SidHousePlot plot = null)
         {
             var own = Owned;
-            if (own == null) { int cheapest = int.MaxValue; foreach (var x in plot != null ? TypesFor(plot) : types) cheapest = Mathf.Min(cheapest, x.Cost); return Mathf.Max(0, t.Cost - (cheapest == int.MaxValue ? 0 : cheapest)); }
+            if (own == null)
+            {
+                int cheapest = int.MaxValue;
+                foreach (var x in plot != null ? TypesFor(plot) : types) if (SidHouseOffers.ForSale(x.id)) cheapest = Mathf.Min(cheapest, x.Cost);
+                return Mathf.Max(0, t.Cost - (cheapest == int.MaxValue ? 0 : cheapest));
+            }
             var old = Type(own.type);
             return Mathf.Max(0, t.Cost - (old != null ? old.Cost : 0));
         }
@@ -530,8 +654,12 @@ namespace SidneyHarbor.Game
             if (s == null) return;
             // a first house built in the town: its own neighbourhood moves in now
             if (s.neighborhoodVersion > 0 && s.houses.Count > 0 && !s.neighborhoodPopulated) Populate(s);
+            // a house bought in the town is your house here now: the save checks settle it on your lot (a two-lot house buys
+            // out the neighbour next door, a smaller one gives that lot a neighbour back)
+            Migrate(s);
             RestoreNeighborhood();
             foreach (var h in s.houses) Spawn(h, false);
+            ApplyCover();
             if (!SidGame.I || !SidGame.I.Started) return;
             if (inside && HouseContext != null) SidGame.I.PlaceAt(HouseContext.entrance);
             else StepOffLots();
@@ -668,18 +796,28 @@ namespace SidneyHarbor.Game
         /// over to the real house, which rises out of the lawn with a few sparkles.</summary>
         public void Build(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
         {
-            if (session && Owned != null) type = Type(Owned.type);     // in an online town your own house comes along, as it is
-            if (Building || plot == null || type == null || !IsFree(plot.id) || !plot.types.Contains(type.id) || !plot.Takes(type) || plot.Pairs(type) && !PartnerFree(plot)) { if (ghost) Destroy(ghost); return; }
-            StartCoroutine(BuildRoutine(plot, type, ghost, CostFor(type, plot)));
+            // in an online town your own house comes along as it is, unless you buy a different one for this lot (it then
+            // becomes your house everywhere, so it has to fit your home lot too)
+            var mine = session && Owned != null ? Type(Owned.type) : null;
+            bool comesAlong = mine != null && (type == null || type == mine);
+            if (comesAlong) type = mine;
+            if (Building || plot == null || type == null || !IsFree(plot.id) || !plot.types.Contains(type.id) || !plot.Takes(type) || plot.Pairs(type) && !PartnerFree(plot)) { if (ghost) Destroy(ghost); EndPreview(); return; }
+            // the Harbour Office took it off the market (SidHouseOffers) while the chooser was open
+            if (!comesAlong && !SidHouseOffers.ForSale(type.id)) { if (ghost) Destroy(ghost); EndPreview(); SidHUD.I?.Toast("The " + type.label + " isn't for sale right now.", SidUI.Coral, 4); return; }
+            if (mine != null && !comesAlong && !FitsHomeLot(type)) { if (ghost) Destroy(ghost); EndPreview(); SidHUD.I?.Toast("The " + type.label + " doesn't fit your home lot, so it can't be your house.", SidUI.Coral, 4); return; }
+            StartCoroutine(BuildRoutine(plot, type, ghost, CostFor(type, plot), false));
         }
 
-        IEnumerator BuildRoutine(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost)
+        /// <summary>The build cutscene: a first home or a move (renovating false), or a new house on your own lot.</summary>
+        IEnumerator BuildRoutine(SidHousePlot plot, SidHouseType type, GameObject ghost, int cost, bool renovating)
         {
             var g = SidGame.I; var s = SidSave.State;
-            if (cost > 0 && s.coins < cost) { if (ghost) Destroy(ghost); SidHUD.I?.Toast("You need " + cost + " coins for the " + type.label + ".", SidUI.Coral, 4); yield break; }
+            if (cost > 0 && s.coins < cost) { if (ghost) Destroy(ghost); EndPreview(); SidHUD.I?.Toast("You need " + cost + " coins for the " + type.label + ".", SidUI.Coral, 4); yield break; }
+            var oldType = renovating ? Owned?.type : null;
+            bool bought = Owned != null && Owned.type != type.id;     // a different house than the one you had
             Building = true;
             g.SetMode(SidGame.GameMode.Cutscene);
-            FramePlot(plot);                    // the claim window's view of the lot stays while the house goes up
+            FramePlot(renovating ? plot.Site(type) : plot);     // the claim window's view of the lot stays while the house goes up
             if (session)
             {
                 // the host hands out the town's lots, so two players never end up on the same one
@@ -700,19 +838,29 @@ namespace SidneyHarbor.Game
             // nobody stands where the walls go up: you step out onto the front path behind a short fade, a car parked on the lawn goes home
             var car = SidVehicle.Player;
             bool lotsFill = session || Neighborhood && !s.neighborhoodPopulated;     // the other free lots get their houses too
-            if (car && SidVehicle.Driving != car && (plot.Contains(car.transform.position, 1f)
+            if (car && SidVehicle.Driving != car && (plot.Site(type).Contains(car.transform.position, 1f)
                 || lotsFill && plots.Any(p => p.Contains(car.transform.position, 1f)))) car.ParkAtHome();
             var pl = SidPlayer.I;
             // always bring you to the front path of the house you just chose (browsing lots leaves you far away)
             if (pl && SidHUD.I) yield return SidHUD.I.Fade(1, 0.2f);
-            ClearBuildingFootprints(plot, type);
-            var h = Claim(plot, type, true);
+            EndPreview();                       // (behind the fade: what stood here comes back for Claim to replace)
+            if (renovating) ClearSite(plot, type); else ClearBuildingFootprints(plot, type);
+            var h = Claim(plot, type, true, renovating);
             if (h == null)
             {
                 s.coins += cost; Abort(true);
+                // a new house on your lot that couldn't go up: the one you had stands again
+                if (renovating && Owned != null && Mine == null) { if (!string.IsNullOrEmpty(oldType)) Owned.type = oldType; Spawn(Owned, false); RestoreNeighborhood(); }
                 if (pl && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);
-                SidHUD.I?.Toast("This lot isn't ready to build on yet. Your coins are back in your purse.", SidUI.Coral, 5);
+                SidHUD.I?.Toast(renovating ? "The " + type.label + " can't go up on your lot right now. Your coins are back in your purse." : "This lot isn't ready to build on yet. Your coins are back in your purse.", SidUI.Coral, 5);
                 yield break;
+            }
+            if (renovating)
+            {
+                // a two-lot house: the resident next door sold up and moved away; a smaller house: its old second lot gets
+                // a neighbour again.  Both happen behind the fade, before the new house rises.
+                if (plot.Pairs(type)) s.neighbors.RemoveAll(n => n != null && n.plotId == plot.partner);
+                Populate(s); RestoreNeighborhood();
             }
             if (pl) { pl.Teleport(h.outside.position, plot.yaw + 180); if (SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f); }
             SidAudio.Play("chime_soft", 0.6f, true);
@@ -746,13 +894,16 @@ namespace SidneyHarbor.Game
             if (SidHUD.I)
             {
                 yield return SidHUD.I.Fade(0, 0.45f);
-                SidHUD.I.Toast(session && moving ? "Your house is on " + plot.label + " while you're in this town. Everything inside came along!"
+                SidHUD.I.Toast(renovating ? "Your " + type.label + " is ready! Your furniture came along too."
+                    : session && moving && bought ? "Your new " + type.label + " is on " + plot.label + " while you're in this town, and it's your home in your own town too. Your furniture came along!"
+                    : session && moving ?"Your house is on " + plot.label + " while you're in this town. Everything inside came along!"
                     : moving ? "You've moved to " + plot.label + ". Your furniture came along too!" : "Welcome home! " + plot.label + " is all yours. Step inside to make it cosy.", SidUI.Sage, 6);
             }
 
             void Abort(bool release)
             {
                 Building = false; if (ghost) Destroy(ghost);
+                EndPreview();
                 if (g.Started) g.SetMode(SidGame.GameMode.Play);
                 if (SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Shot) SidCamera.I.mode = SidCamera.CamMode.Follow;
                 // give the town's lot back to the host when we got it but couldn't build
@@ -786,17 +937,29 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Make the save say you live on this plot (a first house, or moving the one you have) and put
-        /// the house there.  Furniture lives in the interior frame, so moving simply brings it along.</summary>
-        House Claim(SidHousePlot plot, SidHouseType type, bool rise)
+        /// the house there.  Furniture lives in the interior frame, so moving simply brings it along.  Renovating: a
+        /// different house on the lot you already live on (see RenovationTypes).</summary>
+        House Claim(SidHousePlot plot, SidHouseType type, bool rise, bool renovating = false)
         {
-            if (!type.prefab || !plot.frame || !plot.arrive || !IsFree(plot.id) || !plot.Takes(type) || !plot.types.Contains(type.id)) return null;
-            if (plot.Pairs(type) && !PartnerFree(plot)) return null;          // a two-lot house needs the lot next door free too
-            if (Neighborhood && Owned != null && !session) return null; // the welcome deed is permanent for this adventure
+            if (!type.prefab || !plot.frame || !plot.arrive || !plot.Takes(type) || !plot.types.Contains(type.id)) return null;
+            if (renovating)
+            {
+                if (session || Owned == null || Owned.plotId != plot.id) return null;
+                if (plot.Pairs(type) && !PartnerOpenForRenovation(plot)) return null;
+            }
+            else
+            {
+                if (!IsFree(plot.id)) return null;
+                if (plot.Pairs(type) && !PartnerFree(plot)) return null;          // a two-lot house needs the lot next door free too
+                // the welcome deed is permanent for this adventure: no moving to another lot (a new house on your own lot
+                // is renovating)
+                if (Neighborhood && Owned != null && !session) return null;
+            }
             var s = SidSave.State;
             var h = Owned;
             if (h != null) { if (houses.TryGetValue(h.plotId ?? "", out var old) && !old.resident) Despawn(old); }
             else { h = new SidHouse(); s.houses.Add(h); h.claimedDay = s.day; }
-            if (!session) h.claimedDay = s.day;
+            if (!session && !renovating) h.claimedDay = s.day;
             h.plotId = plot.id; h.type = type.id;
             s.activeHome = plot.id;
             if (session)

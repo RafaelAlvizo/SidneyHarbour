@@ -239,7 +239,7 @@ namespace SidneyHarbor.Game
         public static string PlayRefusal()
         {
             if (!SidAccount.Automated && SidAccount.SignedIn && current == null) current = Recall(SidAccount.Uid);
-            return Blocked ? BlockedMessage : SidHarbourOffice.MaintenanceBlocks ? SidHarbourOffice.MaintenanceText : null;
+            return Blocked ? BlockedMessage : SidHarbourOffice.MaintenanceBlocks ? SidHarbourOffice.MaintenanceText : SidHarbourOffice.UpdateRequired ? SidHarbourOffice.UpdateText : null;
         }
 
         // ------------------------------------------------------------ UI helpers

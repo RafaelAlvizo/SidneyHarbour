@@ -1,0 +1,41 @@
+PASS a new life starts in its own neighbourhood
+PASS a free lot with a choice of houses (R_-35250_-20860, primrose/sagebrook/rosehip/house1/house2/house3)
+PASS hidden: Primrose Cottage leaves the chooser; withdrawn: Sagebrook Cottage stays listed
+PASS the welcome deed covers the cheapest house still for sale (Bluebell Cottage)
+PASS the first-home chooser hides Primrose Cottage and won't sell the withdrawn Sagebrook Cottage
+PASS nothing was bought
+PASS first home: a Primrose Cottage on Oakville Avenue · 352
+PASS the house stands
+PASS every other lot has a neighbour now (free lots: 0)
+INFO coins 5050, neighbours 140, furniture 27
+PASS other houses can go up on your lot (primrose/sagebrook/rosehip/house1/house2/house3)
+PASS your mailbox has a Harbour Homes Realty flyer with Browse houses
+PASS Harbour Homes Realty offers to show you the houses
+PASS the chooser opens on your own lot
+PASS it lists your house and the others (primrose/sagebrook/house1/rosehip/house2/house3)
+PASS your house steps aside while the preview stands in its place
+PASS your own house isn't for sale to you
+PASS cancel: your house is back, nothing paid
+PASS a dearer house fits (Sagebrook Cottage)
+PASS bought: a Sagebrook Cottage stands on Oakville Avenue · 352
+PASS paid only the difference (4950 coins left, expected 4950)
+PASS the furniture came along (27 of 27)
+PASS still exactly one home (1 saved, 1 in town)
+PASS the neighbours and your home spot are unchanged
+PASS the new front door opens
+PASS inside the new house
+PASS and back out
+PASS the chooser opens again
+PASS the list follows the office: Rosehip Cottage hidden, Primrose Cottage still listed
+PASS a withdrawn house can't be bought
+PASS nothing changed
+PASS a neighbour lives next door on Oakville Avenue · 340
+PASS bought: a Hydrangea House across both lots
+PASS paid the difference (450)
+PASS the lot next door is part of your house; its neighbour moved away
+PASS no other house stands inside yours
+PASS one neighbour fewer, still one home
+PASS back to a Primrose Cottage: a smaller house is free
+PASS the lot next door gets a neighbour again
+PASS the save has the new house and the coins left
+RESULT PASS failures=0 errors=0

@@ -105,7 +105,7 @@ Documented town bounds in `sidney_layout.json`: x from −402 to 170, z from −
 | Port Sidney Marina and waterfront | Scenery, boats, promenade | Walk or swim | Admire landmarks, sit, swim | Playable space. Boats are not player-driven |
 | The Harbour Lights, Restaurant & Bar (Beacon Avenue, in place of Golden Lantern Kitchen) | The dancing place: dining room, curved bar, dance floor, stage | Door on Beacon Avenue (map: activities) | Sit at 28 dining chairs and 6 bar stools, order from the bar menu, dance on the dance floor (the synced dance emote), see the stage | Implemented and connected (`SidneyRestaurant.cs`, `SidRestaurant.cs`). Live music and table service are prepared as zones and interaction points but not playable yet ("coming soon") |
 | Morning Tide Coffee House (Beacon Avenue, in place of Beacon Bakery) | The coffee shop: counter, pastry case, lounge, tables, pavement bistro sets | Door on Beacon Avenue | Sit on 16 seats inside (chairs, tub armchairs, the sofa) and 4 bistro chairs outside, order at the counter (Rosa's menu), look at the pastry case and the menu board | Implemented and connected (`SidneyCafe.cs`, `SidCoffeeShop.cs`). Ordering pastries and social activities are prepared as zones but not playable yet |
-| Harbour Homes Realty, Saanich Motors | Extra interiors built by the town polish pass, below the street | Door, then counter | Brochure / keyring conversations, not purchases | Implemented and connected. “Bigger homes” and “test drives” are spoken as not available yet (`SidShops.cs`) |
+| Harbour Homes Realty, Saanich Motors | Extra interiors built by the town polish pass, below the street | Door, then counter | Realty sells a new house for your lot (the house chooser, paying the difference) or shows the free lots before your first home; the dealership is a keyring conversation | Implemented and connected. “Test drives” are spoken as not available yet (`SidShops.cs`) |
 | Apartment blocks (`cozy_apartment_*`) | Lobby, lift, roof garden with seated residents | Front door, then the lift | Visit and sit. These are not player-owned homes | Built by `SidneyPolish.Apartments`. How many blocks the saved scene contains: Needs verification |
 | Hazel's seaside cottage | Exterior neighbour model with collision | Walk up to it | Scenery / collision. Not a player interior in the housing list | Placed by the Meshy expansion installer. Present in the saved scene: Needs verification |
 | Islands, Mount Baker, far shore | Horizon scenery | Seen from town | Not a destination with interactions | Decorative |
@@ -126,7 +126,7 @@ Layout POIs (`sidney_layout.json`) define these counters. A normal shop is open 
 | wardrobe | Coastal Threads | Grace | Opens the wardrobe |
 | fishmarket | Fish Market | Hal | Sells every fish in the bag at the catalog sell price |
 
-Three further counters are created by `SidneyPolish` rather than the layout POI list: The Harbour Lights (food and alcohol-free drinks, the bar's Order counter), Harbour Homes Realty (brochure only), Saanich Motors (keyring only). They do not use the keeper-hours check.
+Three further counters are created by `SidneyPolish` rather than the layout POI list: The Harbour Lights (food and alcohol-free drinks, the bar's Order counter), Harbour Homes Realty (sells houses: `SidShops.Realty`), Saanich Motors (keyring only). They do not use the keeper-hours check.
 
 Evidence: `SidneyGameBuilder.cs` lines 190–208; `SidGame.Interact` shop case lines 248–255; `SidCatalog.Shop` `SidData.cs` lines 507–519; `SidneyPolish.cs` lines 705–717 and 1557–1585.
 
@@ -302,7 +302,7 @@ Nearby neighbours can bark a short line (`SidGame.Bark`). That is separate from 
 
 ### Realty and the dealership
 
-Both are conversations. Realty describes listings and gives a brochure toast. The dealership says a test drive is “coming soon” and gives a keyring toast. Neither changes the save beyond the toast. **Status: implemented as flavour, not as a transaction.**
+Realty sells houses: with a home of your own it opens the house chooser on your lot (`SidHousingClaim.OpenRenovation`), where any house the Harbour Office offers can replace yours for the price difference (a smaller one is free), keeping the furniture; a two-lot house takes the neighbour's lot next door. Before your first home it shows you the free lots; in an online town a different house is bought in the lot chooser ("Buy and build here"), and it becomes your house at home too. Your mailbox carries the same offer as a flyer. **Status: implemented as a transaction.** The dealership says a test drive is “coming soon” and gives a keyring toast. **Status: flavour, not a transaction.**
 
 ---
 
@@ -310,7 +310,7 @@ Both are conversations. Realty describes listings and gives a brochure toast. Th
 
 | Topic | Current behaviour |
 | --- | --- |
-| Ownership | One home per solo adventure. The first home uses a welcome deed: the cheapest cottage that fits is free, and a dearer one costs the difference. Confirming populates the rest of the neighbourhood. The player cannot pick a different solo lot afterwards |
+| Ownership | One home per solo adventure. The first home uses a welcome deed: the cheapest cottage that fits is free, and a dearer one costs the difference. Confirming populates the rest of the neighbourhood. The player cannot pick a different solo lot afterwards, but can have a different house built on their lot (Harbour Homes Realty or the mailbox flyer), paying the difference |
 | Types in data | Primrose Cottage, 350 coins, cream. Sagebrook Cottage, 450, sage. Rosehip Cottage, 520, blush. A new life starts with 150 coins, so Primrose is free and the other two cost 100 and 170 |
 | Online | On every join, the player chooses a lot again. The saved house (type, furniture, paint, security) is shown on that lot. The solo lot in the save is kept. One player per lot. Leaving restores a neighbour house on that lot. Narrow lots that cannot fit every cottage stay as neighbour houses |
 | Entry | Own door with **E**. Online, the host checks privacy. **F** inside, by the front door, opens House security. **E** exits |
@@ -347,7 +347,7 @@ There is one currency: **coins**, stored on the save. A new life starts with **1
 | Selling fish or harvest | Catalog `sell` price. Harvest names: sweet peas 14, lettuce 10, tomatoes 16, dahlias 28 |
 | Cozy stars | 25, then 50, then 75, then 100, then 125 as each new star is reached |
 
-Spending: shop prices in `SidCatalog` and `sidney_catalog.json`, and the house price difference. Food, fabric, seeds, and furniture are the sinks. Realty and the dealership do not take coins.
+Spending: shop prices in `SidCatalog` and `sidney_catalog.json`, and the house price difference. Food, fabric, seeds, and furniture are the sinks. Realty takes the price difference for a new house; the dealership does not take coins.
 
 | Persists in the save | Resets or does not persist |
 | --- | --- |
