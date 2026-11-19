@@ -228,6 +228,31 @@ namespace SidneyHarbor.Game
                     Disc(p, PadX(582), PadY(170), .036f), Disc(p, PadX(553), PadY(201), .036f), Disc(p, PadX(615), PadY(201), .036f), Disc(p, PadX(582), PadY(232), .036f)); // face buttons
             };
         }
+        // Comfort & accessibility: a round head over a thick, round-topped arch (the body with its arms and legs), drawn as one smooth curve
+        static System.Func<Vector2, float> Person()
+        {
+            float[] c = { .21f, .18f, .27f, .31f, .34f, .41f, .42f, .46f, .58f, .46f, .66f, .41f, .73f, .31f, .79f, .18f };
+            int n = c.Length / 2; var line = new List<Vector2>();
+            Vector2 Pt(int i) { i = Mathf.Clamp(i, 0, n - 1); return new Vector2(c[i * 2], c[i * 2 + 1]); }
+            for (int i = 0; i < n - 1; i++)
+                for (int t = 0; t < 10; t++)
+                {
+                    float u = t / 10f, u2 = u * u, u3 = u2 * u; Vector2 a = Pt(i - 1), b = Pt(i), e = Pt(i + 1), d = Pt(i + 2);
+                    line.Add(.5f * ((2 * b) + (-a + e) * u + (2 * a - 5 * b + 4 * e - d) * u2 + (-a + 3 * b - 3 * e + d) * u3));
+                }
+            line.Add(Pt(n - 1)); var pts = line.ToArray();
+            return p =>
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i + 1 < pts.Length; i++)
+                {
+                    Vector2 a = pts[i], ba = pts[i + 1] - a, pa = p - a;
+                    float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
+                    best = Mathf.Min(best, (pa - ba * h).magnitude);
+                }
+                return U(Disc(p, .5f, .79f, .14f), best - .085f);
+            };
+        }
         static float U(params float[] d) { float m = float.MaxValue; foreach (var v in d) m = Mathf.Min(m, v); return m; }
         static float Cut(float a, float b) => Mathf.Max(a, -b);
 
@@ -238,8 +263,7 @@ namespace SidneyHarbor.Game
                 case "arrow": return p => U(Capsule(p, .36f, .2f, .66f, .5f, W * .8f), Capsule(p, .66f, .5f, .36f, .8f, W * .8f));
                 case "graphics":
                     return p => U(Outline(Rect(p, .5f, .6f, .4f, .27f, .07f), W), Capsule(p, .5f, .33f, .5f, .17f, W / 2), Capsule(p, .3f, .14f, .7f, .14f, W / 2));
-                case "comfort":
-                    return p => U(Disc(p, .5f, .76f, .16f), Capsule(p, .25f, .18f, .38f, .43f, .075f), Capsule(p, .38f, .43f, .62f, .43f, .075f), Capsule(p, .62f, .43f, .75f, .18f, .075f));
+                case "comfort": return Person();
                 case "mic":
                     return p => U(Capsule(p, .5f, .52f, .5f, .7f, .15f),
                         Mathf.Max(Ring(p, .5f, .52f, .27f, W * .85f), p.y - .52f), Disc(p, .23f, .52f, W * .42f), Disc(p, .77f, .52f, W * .42f),
