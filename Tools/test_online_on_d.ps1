@@ -15,6 +15,8 @@ param(
     # npchomes: the NPC placeholder houses with three players: the host builds on a lot that showed an NPC house, the visitor
     #        (a copy of its save) and a third player (a new life) do too; every screen shows each free lot's NPC design, never
     #        one on a player's lot, and each lot gets its NPC house back as its player leaves.
+    # carlights: at night the host drives its car: the visitor sees its headlights, brake lamps, L off / on and the car go dark
+    #        when the host gets out; then the visitor drives its own car with its lights on and the host sees them.
     # carcall: the host calls its own car (Actions, Call car) to where it stands: the visitor sees it drive, arrive and park, as one car.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
@@ -29,7 +31,7 @@ param(
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -84,7 +86,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -107,6 +109,8 @@ if ($Relay) {
 if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'carguest'))
     if ($Scenario -eq 'cars3') { Start-Sleep -Seconds 6; $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'carthird')) }
+} elseif ($Scenario -eq 'carlights') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'lightguest'))
 } elseif ($Scenario -eq 'carcall') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'callguest'))
 } elseif ($Scenario -eq 'carbump') {

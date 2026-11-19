@@ -36,7 +36,7 @@ namespace SidneyHarbor.Game
             B(Walking, "Wheel", "Zoom (all the way in for first person)"),
             B(Walking, "C", "First / third person", 4, "C", "view"),
             B(Walking, "Q / R", "Turn the camera"),
-            B(Menus, "M", "Phone: town map and taxis", 5, "M", "map"),
+            B(Menus, "M", "Phone: town map", 5, "M", "map"),
             B(Menus, "Tab", "Who's in your town (and its code)"),
             B(Menus, "J", "Journal"),
             B(Menus, "I", "Bag"),
