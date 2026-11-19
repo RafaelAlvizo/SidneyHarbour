@@ -61,6 +61,13 @@ if (-not $SkipBuild) {
         throw ("The release build failed (Unity exit $code). See LocalToolData\Logs\release-unity.log.`n" + ($lines -join "`n"))
     }
     if ($lines -notcontains "version $version") { throw "The build did not come out as version $version. See Builds/Release/release-build.txt." }
+    # Unity re-saves the project settings with other line endings while building. When nothing in the file
+    # really changed, put git's own copy back so the project is left exactly as it was.
+    $settingsFile = 'ProjectSettings/ProjectSettings.asset'
+    $ErrorActionPreference = 'Continue'
+    & git -C $projectRoot diff --quiet -- $settingsFile 2>$null
+    if ($LASTEXITCODE -eq 0) { & git -C $projectRoot checkout -q -- $settingsFile 2>$null }
+    $ErrorActionPreference = 'Stop'
     # Remember exactly what this folder was built from, so a later -SkipBuild -Push cannot publish something else.
     @("version=$version", "source=$source") | Set-Content -LiteralPath $stamp -Encoding ascii
 }
