@@ -1,0 +1,5 @@
+FAIL: System.InvalidOperationException: The following game object is invoking the DontDestroyOnLoad method: Sidney UI. Notice that DontDestroyOnLoad can only be used in play mode and, as such, cannot be part of an editor script.
+  at (wrapper managed-to-native) UnityEngine.Object.DontDestroyOnLoad_Injected(intptr)
+  at UnityEngine.Object.DontDestroyOnLoad (UnityEngine.Object target) [0x00023] in <93e6391e4688454a985ab5dc6ed6bd98>:0 
+  at SidneyHarbor.Game.SidUI.Init () [0x00156] in C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Assets\Sidney\Scripts\Game\SidUI.cs:34 
+  at SidneyHarbor.EditorTools.SidSettingsLayoutCheck.Run () [0x00013] in C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Assets\Sidney\Editor\SidSettingsLayoutCheck.cs:26 
