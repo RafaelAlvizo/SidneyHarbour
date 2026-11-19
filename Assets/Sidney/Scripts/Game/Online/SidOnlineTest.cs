@@ -86,6 +86,7 @@ namespace SidneyHarbor.Game
             try { File.WriteAllText(Path.Combine(dir, role + "-code.txt"), SidOnline.Code ?? ""); } catch { }    // the test script hands a Relay code to the visitors
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
             yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
+                : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()

@@ -14,8 +14,8 @@ namespace SidneyHarbor.Game
     /// Everyone reads the seat variables to know who drives (whose pose a car follows) and to seat the avatars.</summary>
     public partial class SidNetPlayer
     {
-        public struct CarState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public byte has, access; }
-        public struct DriveState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public float speed, steer; public ulong car; public byte on; }
+        public struct CarState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public byte has, access, lights; }
+        public struct DriveState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public float speed, steer; public ulong car; public byte on, lights; }
         public struct SeatState : INetworkSerializeByMemcpy { public ulong car; public int seat; public bool Taken => seat >= 0; }
         public const int NoSeat = -1;
         /// <summary>The host's reply to a seat request (or its note that a seat changed).</summary>
@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
             bool has = active && s != null && SidVehicle.Available;
             var c = car.Value;
             var next = new CarState { has = (byte)(has ? 1 : 0), access = (byte)(s != null ? s.carAccess : SidCarAccess.OwnerOnly) };
-            if (has) { next.pos = mine.transform.position; next.rot = mine.transform.rotation; }
+            if (has) { next.pos = mine.transform.position; next.rot = mine.transform.rotation; next.lights = mine.LightBits; }     // lit while Call car drives it
             // the allowed ids first, so a new setting and its list reach the host in the same message
             allowedTimer -= Time.unscaledDeltaTime;
             if (allowedTimer <= 0 || next.access != c.access)
@@ -57,20 +57,20 @@ namespace SidneyHarbor.Game
                 var a = AllowedKeys();
                 if (!allowed.Value.Equals(a)) allowed.Value = a;
             }
-            if (next.has != c.has || next.access != c.access || (next.pos - c.pos).sqrMagnitude > 0.0004f || Quaternion.Angle(next.rot, c.rot) > 0.5f) car.Value = next;
+            if (next.has != c.has || next.access != c.access || next.lights != c.lights || (next.pos - c.pos).sqrMagnitude > 0.0004f || Quaternion.Angle(next.rot, c.rot) > 0.5f) car.Value = next;
             // the car we drive, ours or a friend's
             var d = SidVehicle.Driving;
             DriveState dn = default;
             if (d && active)
             {
-                dn = new DriveState { on = 1, car = SidNetCars.OwnerOf(d), pos = d.transform.position, rot = d.transform.rotation, speed = Q(d.Speed), steer = Mathf.Round(d.Steer) };
+                dn = new DriveState { on = 1, car = SidNetCars.OwnerOf(d), pos = d.transform.position, rot = d.transform.rotation, speed = Q(d.Speed), steer = Mathf.Round(d.Steer), lights = d.LightBits };
                 lastDrive = dn;
             }
             // just got out: hold the car where we left it until the host has freed the driver's seat
-            else if (lastDrive.on != 0 && seat.Value.seat == 0 && seat.Value.car == lastDrive.car) { dn = lastDrive; dn.speed = 0; }
+            else if (lastDrive.on != 0 && seat.Value.seat == 0 && seat.Value.car == lastDrive.car) { dn = lastDrive; dn.speed = 0; dn.lights = 0; }
             else lastDrive = default;
             var dc = drive.Value;
-            if (dn.on != dc.on || dn.car != dc.car || dn.speed != dc.speed || dn.steer != dc.steer
+            if (dn.on != dc.on || dn.car != dc.car || dn.speed != dc.speed || dn.steer != dc.steer || dn.lights != dc.lights
                 || (dn.pos - dc.pos).sqrMagnitude > 1e-4f || Quaternion.Angle(dn.rot, dc.rot) > 0.2f) drive.Value = dn;
         }
 
