@@ -119,7 +119,7 @@ namespace SidneyHarbor.Game
             map = frame.gameObject.AddComponent<SidMapView>(); map.Init(img, SidMapMarkers.World, percentage, plus, minus);
             var routeLine = SidUI.New("Route", map.RouteLayer).Fill().gameObject.AddComponent<SidRouteLine>();     // pans and zooms with the map
             routeLine.width = 9; routeLine.casing = 3;
-            var hint = SidUI.Label(mapColumn, "Scroll to zoom · Drag to explore · Click a place for directions or a taxi · Right-click to drop a marker", 18, SidUI.Bold, SidUI.InkSoft);
+            var hint = SidUI.Label(mapColumn, "Scroll to zoom · Drag to explore · Click a place for directions · Right-click to drop a marker", 18, SidUI.Bold, SidUI.InkSoft);
             hint.rectTransform.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 30));
 
             // street and area names, then the pins from least to most important (later pins draw on top)
@@ -131,7 +131,7 @@ namespace SidneyHarbor.Game
             foreach (var area in SidMapMarkers.Areas.Where(a => !pinned.Contains(a.name))) map.AddName(area.name, area.pos, false, area.vertical);
             // picking a place (a pin, or a right-click anywhere) opens a card with the way there, like a maps app
             Vector3? picked = null; string pickedLabel = null; SidRoute.Plan preview = null; int previewKey = 0;
-            RectTransform placeCard = null; Text placeTitle = null, placeInfo = null; Button placeGo = null, placeTaxi = null;
+            RectTransform placeCard = null; Text placeTitle = null, placeInfo = null; Button placeGo = null;
             bool RoutingTo(Vector3 p) => SidRoute.Active && (SidRoute.Destination.Value - p).sqrMagnitude < 1;
             void Head(Vector3 p, string label)
             {
@@ -142,7 +142,6 @@ namespace SidneyHarbor.Game
                 placeTitle.text = label;
                 placeInfo.text = SidRoute.Summary(preview.Length, preview.mode) + " · to the " + SidMapMarkers.Heading(SidMapMarkers.Bearing(from, p));
                 SidUI.SetLabel(placeGo, RoutingTo(p) ? "End route" : "Start route");
-                placeTaxi.interactable = !SidTaxi.Busy && !SidVehicle.Driving;
                 placeCard.gameObject.SetActive(true);
             }
             void Unpick() { picked = null; preview = null; placeCard.gameObject.SetActive(false); }
@@ -199,7 +198,7 @@ namespace SidneyHarbor.Game
             var roseShadow = rose.gameObject.AddComponent<Shadow>(); roseShadow.effectColor = new Color(0, 0, 0, 0.25f); roseShadow.effectDistance = new Vector2(0, -2);
             var needle = SidUI.Icon(rose.transform, SidMapMarkers.Pointer, SidUI.Heart, 28); ((RectTransform)needle.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 7), new Vector2(28, 28));
             var north = SidUI.Label(rose.transform, "N", 16, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); north.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 3), new Vector2(30, 22));
-            // the place card along the bottom of the map: name, how far, and Start route / Taxi here
+            // the place card along the bottom of the map: name, how far, and Start route
             var cardPanel = SidUI.Panel(fr, SidUI.Paper, SidUI.RoundLg, "Place card", true);
             placeCard = ((RectTransform)cardPanel.transform).At(new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(660, 150));
             map.Avoid(placeCard);
@@ -220,14 +219,6 @@ namespace SidneyHarbor.Game
                 Close();
                 SidHUD.I?.Toast("Route to " + label + " started. Follow the blue line on your minimap.", SidUI.Sea, 4);
             }, SidUI.Style.Primary, 21, 230, 52);
-            placeTaxi = SidUI.Button(cardButtons, "Taxi here", () =>
-            {
-                if (!picked.HasValue) return;
-                var to = picked.Value; var label = pickedLabel;
-                SidRoute.Start(to, label);          // the minimap shows the ride, then any walk left after the drop-off
-                Close();
-                SidTaxi.Request(SidTravel.Stop(to, label));
-            }, SidUI.Style.Secondary, 21, 200, 52);
             placeCard.gameObject.SetActive(false);
             // already on a route: its card is up as soon as the map opens, with End route on it
             if (SidRoute.Active)
@@ -236,7 +227,6 @@ namespace SidneyHarbor.Game
                 placeTitle.text = SidRoute.Label;
                 placeInfo.text = SidRoute.Current != null ? "On your way · " + SidRoute.Summary(SidRoute.Remaining, SidRoute.Current.mode) : "On your way";
                 SidUI.SetLabel(placeGo, "End route");
-                placeTaxi.interactable = !SidTaxi.Busy && !SidVehicle.Driving;
                 placeCard.gameObject.SetActive(true);
                 if (SidRoute.Current != null) map.Frame(SidRoute.Current.points);
             }
@@ -269,7 +259,7 @@ namespace SidneyHarbor.Game
                 // the line: the place you're looking at, else the route you're on
                 if (preview != null) routeLine.Show(preview, -previewKey);
                 else routeLine.Show(SidRoute.Current, SidRoute.Version);
-                string text = "Click any place on the map for directions or a taxi, or right-click to drop your own marker. Your minimap shows the way.";
+                string text = "Click any place on the map for directions, or right-click to drop your own marker. Your minimap shows the way.";
                 if (SidRoute.Active && SidRoute.Current != null)
                 {
                     float facing = SidPlayer.I ? SidPlayer.I.transform.eulerAngles.y : 0;
@@ -303,13 +293,6 @@ namespace SidneyHarbor.Game
             LayerRow(legend, Cat.Landmark, "landmark", "Postcard landmarks");
             ToggleRow(legend, row => { var t = SidUI.Label(row, "Aa", 18, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter); t.rectTransform.Size(30, 30); return t.rectTransform; },
                 "Street & area names", () => SidMapMarkers.StreetNames, v => SidMapMarkers.StreetNames = v);
-            SidUI.Label(side, "Call a taxi", 25, SidUI.Title, SidUI.Ink);
-            SidUI.Label(side, "Choose a destination. Your cab comes to you.", 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            if (SidCozyData.Load()) foreach (var pl in SidCozyData.Places)
-            {
-                var id = pl.id;
-                SidUI.Button(side, SidTravel.DestinationLabel(pl), () => { Close(); SidTravel.Go(id); }, SidUI.Style.Secondary, 19, 0, 54);
-            }
         }
 
         static void StackLayout(RectTransform rect, float spacing, int padding)

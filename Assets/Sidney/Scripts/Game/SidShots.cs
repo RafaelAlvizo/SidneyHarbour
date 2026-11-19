@@ -254,22 +254,20 @@ namespace SidneyHarbor.Game
                 log.Add("route active " + SidRoute.Active + " mode " + (plan != null ? plan.mode.ToString() : "-") + " points " + (plan != null ? plan.points.Count : 0) +
                     " left " + SidRoute.Remaining.ToString("0") + " m, step: " + SidRoute.NextStep(SidPlayer.I.transform.eulerAngles.y));
                 var drive = SidRoute.Make(SidPlayer.I.transform.position, bakery.DoorPosition, SidRoute.Mode.Drive);
-                log.Add("street route points " + drive.points.Count + " length " + drive.Length.ToString("0") + " m; taxi stop for the marina " + SidTravel.Stop(SidCozyData.Get("marina").stand, "Marina").stand);
+                log.Add("street route points " + drive.points.Count + " length " + drive.Length.ToString("0") + " m");
                 SidPhone.Open("map");
                 yield return Shot("08d-phone-route", 2);
                 SidRoute.End();
-                // a taxi to a place picked on the map (not a taxi stand)
+                // picking a place on the map gives directions only: no taxi button, and no cab is called
                 var view = FindAnyObjectByType<SidMapView>();
                 var marina = SidCozyData.Get("marina");
                 if (view && marina != null)
                 {
                     view.onMark(marina.stand + new Vector3(6, 0, 4));
                     yield return new WaitForSecondsRealtime(0.5f);
-                    var taxiHere = GameObject.Find("Button Taxi here");
-                    if (taxiHere) taxiHere.GetComponent<UnityEngine.UI.Button>().onClick.Invoke();
-                    yield return Shot("08e-taxi-to-place", 2);
-                    log.Add("taxi to a picked place: coming " + SidTaxi.Coming + ", route " + SidRoute.Active + " (" + (SidRoute.Current != null ? SidRoute.Current.mode.ToString() : "-") + "), step: " + SidRoute.NextStep(SidPlayer.I.transform.eulerAngles.y));
-                    SidTaxi.Cancel(); SidRoute.End();
+                    yield return Shot("08e-place-card-no-taxi", 1);
+                    log.Add("map place card: taxi button " + (GameObject.Find("Button Taxi here") ? "PRESENT (FAIL)" : "absent") + ", taxi busy " + SidTaxi.Busy);
+                    SidRoute.End();
                 }
                 if (SidPhone.IsOpen) SidPhone.Close();
             }
