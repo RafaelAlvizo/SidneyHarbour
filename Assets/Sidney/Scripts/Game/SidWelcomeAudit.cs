@@ -20,6 +20,7 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, long> createdAt = new Dictionary<string, long>();
         string mode = "ok";                   // ok | down | dropAfterWrite
         int puts;
+        readonly Dictionary<string, long> marks = new Dictionary<string, long>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -45,6 +46,12 @@ namespace SidneyHarbor.Game
         {
             if (mode == "down") return new SidFirebase.Reply { error = "NETWORK", message = "offline" };
             string uid = path.Split('/')[1];
+            if (mode == "norules" && path.StartsWith("rewards/")) return new SidFirebase.Reply { status = 401, error = "PERMISSION_DENIED", message = "Permission denied" };   // rewards rules not published
+            if (path.StartsWith("users/"))                                                                         // the published rules: the owner may write stats/welcomeAt
+            {
+                if (method == "GET") return new SidFirebase.Reply { status = 200, text = marks.TryGetValue(path, out var mk) ? mk.ToString() : "null" };
+                puts++; marks[path] = SidFirebase.ServerNow; return new SidFirebase.Reply { status = 200, text = "{}" };
+            }
             if (method == "GET")
                 return new SidFirebase.Reply { status = 200, text = server.TryGetValue(path, out var v) ? "{\"at\":" + v["at"] + ",\"coins\":" + v["coins"] + "}" : "null" };
             puts++;
@@ -160,6 +167,17 @@ namespace SidneyHarbor.Game
             Check(Coins == crash + 100 && !SidAccount.WelcomeUnpaid, "the unsaved payment is made good once, when the mail is opened (" + crash + " -> " + Coins + ")");
             yield return Open(); Close();
             Check(Coins == crash + 100, "and only once");
+
+            // ---- the rewards rules are not published yet: the claim is kept on the account itself, still once
+            SignIn("plain", newer, newer); mode = "norules";
+            int plain = Coins; yield return Open(); Close();
+            Check(Coins == plain + 100 && marks.ContainsKey("users/plain/stats/welcomeAt"), "without the rewards rules the gift is still paid and recorded on the account (" + plain + " -> " + Coins + ")");
+            for (int i = 0; i < 3; i++) { yield return Open(); Close(); }
+            Check(Coins == plain + 100, "and reopening pays nothing more");
+            SidAccount.TestSignIn("plain", newer, newer);           // another computer: no local memory
+            yield return Open(); Close();
+            Check(Coins == plain + 100, "another computer is told it was claimed (" + Coins + ")");
+            mode = "ok";
 
             // ---- the neighbours stay, the fisherman at the port first
             var hal = SidCast.Get("hal");

@@ -317,6 +317,23 @@ namespace SidneyHarbor.Game
                             SaveStored();
                         }
                         else if (held != null && held.Ok && r.error == "PERMISSION_DENIED") result = WelcomeResult.NotEligible;
+                        else if (r.error == "PERMISSION_DENIED" && (held == null || !held.Ok))
+                        {
+                            // the rewards rules aren't published yet: keep the claim on the account itself (users/<uid>/stats/welcomeAt,
+                            // which the published rules already allow), so the gift still arrives once per account
+                            string mark = "users/" + SidFirebase.Seg(stored.uid) + "/stats/welcomeAt";
+                            SidFirebase.Reply have = null;
+                            yield return DbCall("GET", mark, null, x => have = x);
+                            if (have != null && have.Ok && have.Value is double hv && hv > 0) { stored.profile.welcomeAt = Math.Max(1, (long)hv); SaveStored(); result = WelcomeResult.AlreadyClaimed; }
+                            else if (have != null && have.Ok)
+                            {
+                                SidFirebase.Reply put = null;
+                                yield return DbCall("PUT", mark, SidFirebase.ServerTime, x => put = x);
+                                if (put.Ok) { stored.profile.welcomeAt = NowMs(); stored.welcomeUnpaid = true; SaveStored(); result = WelcomeResult.Granted; }
+                                else message = SidFirebase.Friendly(put);
+                            }
+                            else message = SidFirebase.Friendly(have ?? r);
+                        }
                         else message = r.error == "PERMISSION_DENIED" ? SidFirebase.RulesMissing : SidFirebase.Friendly(r);
                     }
                 }
@@ -505,6 +522,9 @@ namespace SidneyHarbor.Game
             // friends, requests, blocks and presence first, on their own: an older rules file must not stop the deletion
             var social = SidFriends.CleanupPatch(uid);
             if (social.Count > 0) yield return SidFirebase.Db("PATCH", "", idToken, social, x => { if (!x.Ok) Debug.LogWarning("account: friends not cleaned up (" + x.error + ")"); });
+            // the database only lets a profile be deleted once this account is marked as gone (a write-once mark), so that
+            // deleting and re-creating the profile can never make an old account look new; an older rules file just refuses it
+            yield return SidFirebase.Db("PUT", "rewards/" + SidFirebase.Seg(uid) + "/gone", idToken, SidFirebase.ServerTime, x => { });
             var patch = new D { { "users/" + uid, null } };
             if (!string.IsNullOrEmpty(key)) patch["nametags/" + key] = null;
             SidFirebase.Reply r = null;
@@ -606,6 +626,7 @@ namespace SidneyHarbor.Game
                         { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" } } },
                     { "lastSeen", SidFirebase.ServerTime },
                 };
+                if (stored.profile.welcomeAt > 0) ((D)body["stats"])["welcomeAt"] = stored.profile.welcomeAt;   // keep the claim mark the stats node may hold
                 SidFirebase.Reply r = null;
                 yield return SidFirebase.Db("PATCH", "users/" + SidFirebase.Seg(stored.uid), idToken, body, x => r = x);
                 if (!r.Ok) Debug.LogWarning("account: profile stats not synced (" + r.error + ")");
@@ -706,6 +727,7 @@ namespace SidneyHarbor.Game
                     p.stats.day = s.I("day"); p.stats.coins = s.I("coins"); p.stats.friends = s.I("friends"); p.stats.bestHearts = s.I("bestHearts");
                     p.stats.quilts = s.I("quilts"); p.stats.fish = s.I("fish"); p.stats.coffees = s.I("coffees"); p.stats.flowers = s.I("flowers");
                     p.stats.playMinutes = s.F("playMinutes"); p.stats.look = s.S("look"); p.stats.home = s.S("home");
+                    long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
                 }
             }
             // this computer may have counted play time the server hasn't heard about yet

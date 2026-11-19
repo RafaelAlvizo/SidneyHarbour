@@ -24,6 +24,9 @@ PASS and never twice
 PASS the server pays before the coins are saved
 PASS the unsaved payment is made good once, when the mail is opened (350 -> 450)
 PASS and only once
+PASS without the rewards rules the gift is still paid and recorded on the account (450 -> 550)
+PASS and reopening pays nothing more
+PASS another computer is told it was claimed (550)
 PASS Hal, the fisherman, is still in the cast with his fish market and fishing hours
 PASS the whole cast is still there (16)
 PASS Hal is standing in town (16 neighbours)
