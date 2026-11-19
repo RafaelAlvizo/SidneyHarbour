@@ -192,8 +192,8 @@ namespace SidneyHarbor.Game
             return Poly(p, pts) - .012f;
         }
         // ---- the Controls icon, traced from the reference pad (reference pixels x 232..688, y 112..430 map to the icon's square, aspect kept)
-        static float PadX(float px) => .02f + (px - 232f) / 456f * .96f;
-        static float PadY(float py) => .5f + ((430f - py) - 159f) * .96f / 456f;
+        static float PadX(float px) => .055f + (px - 232f) / 456f * .89f;
+        static float PadY(float py) => .5f + ((430f - py) - 159f) * .89f / 456f;
         static float PadR(float r) => r / 456f * .96f;
         static System.Func<Vector2, float> Pad()
         {
@@ -209,7 +209,7 @@ namespace SidneyHarbor.Game
                     line.Add(.5f * ((2 * b) + (-a + c) * u + (2 * a - 5 * b + 4 * c - d) * u2 + (-a + 3 * b - 3 * c + d) * u3));
                 }
             line.Add(line[0]);
-            var pts = line.ToArray(); const float body = W;                  // the same stroke weight as the rest of the set; the details are solid, like theirs
+            var pts = line.ToArray(); const float body = .09f;                  // the same stroke weight as the rest of the set; the details are solid, like theirs
             float lx = PadX(335), ly = PadY(202), gx = PadX(455), gy = PadY(206), dx = PadX(390), dy = PadY(282), rx = PadX(517), ry = PadY(282);
             return p =>
             {
@@ -221,11 +221,11 @@ namespace SidneyHarbor.Game
                     best = Mathf.Min(best, (pa - ba * h).magnitude);
                 }
                 return U(best - body / 2,
-                    Disc(p, lx, ly, .066f), Disc(p, rx, ry, .066f),                                              // the two sticks
-                    Disc(p, gx, gy, .046f),                                                                      // guide button
-                    Disc(p, PadX(410), PadY(207), .02f), Disc(p, PadX(509), PadY(207), .02f),                    // back / start
-                    Capsule(p, dx - .042f, dy, dx + .042f, dy, .021f), Capsule(p, dx, dy - .042f, dx, dy + .042f, .021f),   // d-pad
-                    Disc(p, PadX(582), PadY(170), .036f), Disc(p, PadX(553), PadY(201), .036f), Disc(p, PadX(615), PadY(201), .036f), Disc(p, PadX(582), PadY(232), .036f)); // face buttons
+                    Disc(p, lx, ly, .062f), Disc(p, rx, ry, .062f),                                              // the two sticks
+                    Disc(p, gx, gy, .045f),                                                                      // guide button
+                    Disc(p, PadX(410), PadY(207), .024f), Disc(p, PadX(509), PadY(207), .024f),                    // back / start
+                    Capsule(p, dx - .04f, dy, dx + .04f, dy, .025f), Capsule(p, dx, dy - .04f, dx, dy + .04f, .025f),   // d-pad
+                    Disc(p, PadX(582), PadY(170), .038f), Disc(p, PadX(553), PadY(201), .038f), Disc(p, PadX(615), PadY(201), .038f), Disc(p, PadX(582), PadY(232), .038f)); // face buttons
             };
         }
         // Comfort & accessibility: a round head over a thick, round-topped arch (the body with its arms and legs), drawn as one smooth curve
@@ -250,7 +250,7 @@ namespace SidneyHarbor.Game
                     float h = Mathf.Clamp01(Vector2.Dot(pa, ba) / Mathf.Max(1e-8f, Vector2.Dot(ba, ba)));
                     best = Mathf.Min(best, (pa - ba * h).magnitude);
                 }
-                return U(Disc(p, .5f, .79f, .14f), best - .085f);
+                return U(Disc(p, .5f, .79f, .13f), best - .07f);
             };
         }
         static float U(params float[] d) { float m = float.MaxValue; foreach (var v in d) m = Mathf.Min(m, v); return m; }
