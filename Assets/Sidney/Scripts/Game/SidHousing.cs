@@ -576,10 +576,12 @@ namespace SidneyHarbor.Game
         {
             if (s.neighborhoodVersion <= 0 || s.houses.Count == 0) return;
             s.neighborhoodPopulated = true;
+            // the other half of your two-lot house, from the save (on load and coming home from a town it isn't standing yet)
+            var taken = new HashSet<string>(s.houses.Select(h => (plot: Plot(h.plotId), type: Type(h.type))).Where(x => x.plot != null && x.plot.Pairs(x.type)).Select(x => x.plot.partner));
             foreach (var p in plots.OrderBy(p => p.id, StringComparer.Ordinal))
             {
                 if (!p.frame || !p.arrive || p.types.Count == 0 || s.houses.Any(h => h.plotId == p.id) || s.neighbors.Any(n => n.plotId == p.id)) continue;
-                if (CoveredBy(p) != null) continue;          // the other half of your two-lot house
+                if (CoveredBy(p) != null || taken.Contains(p.id)) continue;          // the other half of your two-lot house
                 var options = ResidentTypes(p);
                 if (options.Count == 0) continue;
                 s.neighbors.Add(new SidNeighbor { plotId = p.id, ownerId = "resident:" + p.id,

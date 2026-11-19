@@ -37,5 +37,21 @@ PASS no other house stands inside yours
 PASS one neighbour fewer, still one home
 PASS back to a Primrose Cottage: a smaller house is free
 PASS the lot next door gets a neighbour again
+PASS online town: your house waits for the lot you choose
+PASS a free lot in town takes your Primrose Cottage and a dearer house (Sagebrook Cottage)
+PASS your own Primrose Cottage can still come along for free
+PASS and the Sagebrook Cottage can be bought for this lot (no more "Look only")
+PASS bought: a Sagebrook Cottage stands on 14 Second Street in town
+PASS paid only the difference (100, expected 100)
+PASS the town's host has it as your house (what other players see)
+PASS back home it's your house on Oakville Avenue · 352 (Sagebrook Cottage)
+PASS the neighbours and your coins stay as they were
+PASS a free pair of lots in town for the Hydrangea House
+PASS bought: a Hydrangea House across two lots in town
+PASS paid the difference (450, expected 450)
+PASS your own town's neighbours wait until you're home
+PASS back home the Hydrangea House stands on Oakville Avenue · 352
+PASS it takes the lot next door at home too; that neighbour moved away
+PASS still exactly one home
 PASS the save has the new house and the coins left
 RESULT PASS failures=0 errors=0
