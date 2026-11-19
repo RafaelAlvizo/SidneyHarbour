@@ -1,0 +1,340 @@
+{
+ "dept_kit_blue_pantry_hutch": {
+  "tris": 10080,
+  "materials": [
+   "M_Paint",
+   "M_Wood",
+   "M_Metal",
+   "M_LampGlow",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "M_Wicker",
+   "M_Upholstery"
+  ],
+  "size": [
+   1.52,
+   0.557,
+   2.015
+  ],
+  "min": [
+   -0.76,
+   -0.265,
+   0.0
+  ],
+  "max": [
+   0.76,
+   0.292,
+   2.015
+  ],
+  "surfaceTop": 0.9,
+  "surfaceRect": [
+   -0.7,
+   -0.2,
+   0.7,
+   0.24
+  ]
+ },
+ "dept_kit_double_lower_cabinet": {
+  "tris": 2088,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   1.0,
+   0.625,
+   0.9
+  ],
+  "min": [
+   -0.5,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.5,
+   0.325,
+   0.9
+  ],
+  "surfaceTop": 0.9,
+  "surfaceRect": [
+   -0.48,
+   -0.28,
+   0.48,
+   0.28
+  ]
+ },
+ "dept_kit_drawer_cabinet": {
+  "tris": 2836,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.8,
+   0.625,
+   0.9
+  ],
+  "min": [
+   -0.4,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.4,
+   0.325,
+   0.9
+  ],
+  "surfaceTop": 0.9,
+  "surfaceRect": [
+   -0.38,
+   -0.28,
+   0.38,
+   0.28
+  ]
+ },
+ "dept_kit_dutch_oven": {
+  "tris": 2584,
+  "materials": [
+   "M_Ceramic",
+   "M_Metal"
+  ],
+  "size": [
+   0.348,
+   0.264,
+   0.19
+  ],
+  "min": [
+   -0.174,
+   -0.132,
+   0.0
+  ],
+  "max": [
+   0.174,
+   0.132,
+   0.19
+  ]
+ },
+ "dept_kit_island_with_stools": {
+  "tris": 7476,
+  "materials": [
+   "M_Paint",
+   "M_Wood",
+   "M_Upholstery",
+   "M_Ceramic",
+   "M_LeafBlob"
+  ],
+  "size": [
+   2.04,
+   1.106,
+   1.447
+  ],
+  "min": [
+   -1.02,
+   -0.55,
+   -0.001
+  ],
+  "max": [
+   1.02,
+   0.556,
+   1.446
+  ],
+  "surfaceTop": 0.925,
+  "surfaceRect": [
+   -0.9700000000000001,
+   -0.52,
+   0.9700000000000001,
+   0.27
+  ]
+ },
+ "dept_kit_knife_block": {
+  "tris": 3400,
+  "materials": [
+   "M_Wood",
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.15,
+   0.289,
+   0.468
+  ],
+  "min": [
+   -0.075,
+   -0.179,
+   0.0
+  ],
+  "max": [
+   0.075,
+   0.11,
+   0.468
+  ]
+ },
+ "dept_kit_single_lower_cabinet": {
+  "tris": 1340,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.6,
+   0.625,
+   0.9
+  ],
+  "min": [
+   -0.3,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.3,
+   0.325,
+   0.9
+  ],
+  "surfaceTop": 0.9,
+  "surfaceRect": [
+   -0.27999999999999997,
+   -0.28,
+   0.27999999999999997,
+   0.28
+  ]
+ },
+ "dept_kit_sink_cabinet": {
+  "tris": 6664,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Ceramic"
+  ],
+  "size": [
+   1.22,
+   0.623,
+   1.269
+  ],
+  "min": [
+   -0.61,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.61,
+   0.323,
+   1.269
+  ],
+  "surfaceTop": 0.9,
+  "surfaceRect": [
+   0.21,
+   -0.28,
+   0.58,
+   0.28
+  ],
+  "use": "sink"
+ },
+ "dept_kit_striped_dish_set": {
+  "tris": 3380,
+  "materials": [
+   "M_Ceramic"
+  ],
+  "size": [
+   0.521,
+   0.273,
+   0.268
+  ],
+  "min": [
+   -0.236,
+   -0.112,
+   0.0
+  ],
+  "max": [
+   0.285,
+   0.16,
+   0.268
+  ]
+ },
+ "dept_kit_tall_pantry": {
+  "tris": 2088,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.94,
+   0.657,
+   2.05
+  ],
+  "min": [
+   -0.47,
+   -0.3,
+   0.0
+  ],
+  "max": [
+   0.47,
+   0.357,
+   2.05
+  ],
+  "surfaceTop": 2.05,
+  "surfaceRect": [
+   -0.42000000000000004,
+   -0.27,
+   0.42000000000000004,
+   0.27
+  ]
+ },
+ "dept_kit_upper_compact": {
+  "tris": 2088,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.64,
+   0.407,
+   0.62
+  ],
+  "min": [
+   -0.32,
+   0.0,
+   1.45
+  ],
+  "max": [
+   0.32,
+   0.407,
+   2.07
+  ],
+  "surfaceTop": 2.07,
+  "surfaceRect": [
+   -0.27,
+   0.03,
+   0.27,
+   0.31999999999999995
+  ]
+ },
+ "dept_kit_upper_wide": {
+  "tris": 2088,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.94,
+   0.407,
+   0.7
+  ],
+  "min": [
+   -0.47,
+   0.0,
+   1.45
+  ],
+  "max": [
+   0.47,
+   0.407,
+   2.15
+  ],
+  "surfaceTop": 2.15,
+  "surfaceRect": [
+   -0.42000000000000004,
+   0.03,
+   0.42000000000000004,
+   0.31999999999999995
+  ]
+ }
+}

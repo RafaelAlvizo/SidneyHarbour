@@ -534,6 +534,8 @@ namespace SidneyHarbor.Game
             G("quilt", "Finished quilt", "Quilts", 0, "Made with love at your sewing table.", new Color(0.85f, 0.6f, 0.55f), 120);
             G("letter", "Letter", "Post", 0, "A sealed letter.", new Color(0.95f, 0.93f, 0.85f));
             G("thimble", "Silver thimble", "Treasure", 0, "A silver thimble.", new Color(0.8f, 0.8f, 0.82f));
+            // the department store's items (furniture you can place; sold only by the store, at the Harbour Office's prices)
+            SidDeptItems.AddToCatalog(items);
         }
 
         public static IEnumerable<SidItem> Shop(string fn)

@@ -1,0 +1,393 @@
+{
+ "dept_sew_beige_bay_window": {
+  "tris": 9408,
+  "materials": [
+   "M_Paint",
+   "TX_T_DeptItem_sew_b_view_leaves",
+   "M_Metal",
+   "M_Canvas",
+   "TX_T_DeptItem_sew_b_stripes"
+  ],
+  "size": [
+   2.08,
+   0.534,
+   2.33
+  ],
+  "min": [
+   -1.04,
+   -0.29,
+   0.0
+  ],
+  "max": [
+   1.04,
+   0.244,
+   2.33
+  ]
+ },
+ "dept_sew_blanket_ladder": {
+  "tris": 2268,
+  "materials": [
+   "M_Paint",
+   "M_Quilt",
+   "TX_T_DeptItem_sew_b_quilt_yellow",
+   "TX_T_DeptItem_sew_b_quilt_floral",
+   "TX_T_DeptItem_sew_b_quilt_spools",
+   "TX_T_DeptItem_sew_b_quilt_daisy",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.568,
+   0.411,
+   1.67
+  ],
+  "min": [
+   -0.284,
+   -0.219,
+   0.005
+  ],
+  "max": [
+   0.284,
+   0.192,
+   1.675
+  ]
+ },
+ "dept_sew_craft_island": {
+  "tris": 7990,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Wicker",
+   "M_Upholstery",
+   "M_Paper",
+   "M_GlassClear",
+   "TX_T_DeptItem_sew_b_cutmat",
+   "M_LeafBlob",
+   "M_Ceramic"
+  ],
+  "size": [
+   1.59,
+   0.76,
+   1.146
+  ],
+  "min": [
+   -0.82,
+   -0.38,
+   -0.002
+  ],
+  "max": [
+   0.77,
+   0.38,
+   1.144
+  ],
+  "surfaceTop": 0.92,
+  "surfaceRect": [
+   -0.7899999999999999,
+   -0.35,
+   0.44999999999999996,
+   0.35
+  ]
+ },
+ "dept_sew_cubby_organizer": {
+  "tris": 7620,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Upholstery",
+   "M_GlassClear",
+   "M_LeafBlob",
+   "M_Paper"
+  ],
+  "size": [
+   1.299,
+   0.385,
+   1.682
+  ],
+  "min": [
+   -0.664,
+   -0.18,
+   -0.001
+  ],
+  "max": [
+   0.635,
+   0.205,
+   1.681
+  ],
+  "surfaceTop": 1.42,
+  "surfaceRect": [
+   -0.3,
+   -0.16,
+   0.3,
+   0.16
+  ]
+ },
+ "dept_sew_embroidery_corner": {
+  "tris": 6795,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Canvas",
+   "M_LeafBlob",
+   "TX_T_DeptItem_sew_b_hoop",
+   "M_Ceramic",
+   "M_Upholstery",
+   "M_Wicker"
+  ],
+  "size": [
+   0.68,
+   0.419,
+   1.182
+  ],
+  "min": [
+   -0.32,
+   -0.2,
+   0.0
+  ],
+  "max": [
+   0.36,
+   0.219,
+   1.182
+  ],
+  "surfaceTop": 0.7,
+  "surfaceRect": [
+   -0.28,
+   0.06,
+   0.28,
+   0.18
+  ]
+ },
+ "dept_sew_knit_throw_armchair": {
+  "tris": 6900,
+  "materials": [
+   "M_Paint",
+   "M_Upholstery",
+   "TX_T_DeptItem_sew_b_flower_pillow"
+  ],
+  "size": [
+   0.937,
+   0.912,
+   1.094
+  ],
+  "min": [
+   -0.494,
+   -0.477,
+   0.0
+  ],
+  "max": [
+   0.443,
+   0.434,
+   1.094
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0.0,
+    0.06,
+    0.52
+   ]
+  ]
+ },
+ "dept_sew_light_workbench": {
+  "tris": 2048,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   1.6,
+   0.56,
+   0.97
+  ],
+  "min": [
+   -0.8,
+   -0.28,
+   0.0
+  ],
+  "max": [
+   0.8,
+   0.28,
+   0.97
+  ],
+  "surfaceTop": 0.75,
+  "surfaceRect": [
+   -0.76,
+   -0.22,
+   0.76,
+   0.26
+  ]
+ },
+ "dept_sew_pastel_sewing_table": {
+  "tris": 7574,
+  "materials": [
+   "M_Paint",
+   "M_Upholstery",
+   "M_Wicker",
+   "TX_T_DeptItem_sew_b_cutmat",
+   "M_Metal",
+   "M_LeafBlob",
+   "M_Ceramic",
+   "M_GlassClear",
+   "TX_T_DeptItem_sew_b_patchwork"
+  ],
+  "size": [
+   1.704,
+   0.737,
+   1.087
+  ],
+  "min": [
+   -0.894,
+   -0.34,
+   -0.0
+  ],
+  "max": [
+   0.81,
+   0.397,
+   1.087
+  ],
+  "use": "sewing",
+  "seats": [
+   [
+    -0.63,
+    0.12,
+    0.5
+   ]
+  ],
+  "surfaceTop": 0.75,
+  "surfaceRect": [
+   -0.43999999999999995,
+   -0.3,
+   0.76,
+   0.3
+  ]
+ },
+ "dept_sew_pink_vintage_chair": {
+  "tris": 3768,
+  "materials": [
+   "M_Paint",
+   "M_PaintedMetal",
+   "M_Metal",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.645,
+   0.653,
+   1.105
+  ],
+  "min": [
+   -0.323,
+   -0.321,
+   -0.0
+  ],
+  "max": [
+   0.323,
+   0.332,
+   1.105
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0.0,
+    0.03,
+    0.5
+   ]
+  ]
+ },
+ "dept_sew_sewing_bookcase": {
+  "tris": 10314,
+  "materials": [
+   "M_Paint",
+   "TX_T_DeptItem_sew_b_gingham",
+   "M_Upholstery",
+   "M_Metal",
+   "M_Paper",
+   "M_GlassClear",
+   "M_Wicker"
+  ],
+  "size": [
+   0.9,
+   0.41,
+   2.128
+  ],
+  "min": [
+   -0.45,
+   -0.195,
+   0.0
+  ],
+  "max": [
+   0.45,
+   0.215,
+   2.128
+  ]
+ },
+ "dept_sew_sunny_curtain_window": {
+  "tris": 5714,
+  "materials": [
+   "M_Paint",
+   "TX_T_DeptItem_sew_b_view_sunny",
+   "M_PaintedMetal",
+   "M_Canvas"
+  ],
+  "size": [
+   2.008,
+   0.178,
+   1.581
+  ],
+  "min": [
+   -1.004,
+   -0.0,
+   0.745
+  ],
+  "max": [
+   1.004,
+   0.178,
+   2.326
+  ]
+ },
+ "dept_sew_window_seat": {
+  "tris": 7638,
+  "materials": [
+   "M_Paint",
+   "M_Upholstery",
+   "TX_T_DeptItem_sew_b_view_garden",
+   "M_LampGlow",
+   "TX_T_DeptItem_sew_b_pillow_damask",
+   "TX_T_DeptItem_sew_b_pillow_cream",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "TX_T_DeptItem_sew_b_curtain_floral",
+   "M_Canvas"
+  ],
+  "size": [
+   2.08,
+   0.72,
+   2.145
+  ],
+  "min": [
+   -1.04,
+   -0.405,
+   0.0
+  ],
+  "max": [
+   1.04,
+   0.315,
+   2.145
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.4,
+    0.05,
+    0.56
+   ],
+   [
+    0.0,
+    0.05,
+    0.56
+   ],
+   [
+    0.4,
+    0.05,
+    0.56
+   ]
+  ]
+ }
+}

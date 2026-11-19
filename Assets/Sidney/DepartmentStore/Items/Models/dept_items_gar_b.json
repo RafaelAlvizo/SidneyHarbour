@@ -1,0 +1,293 @@
+{
+ "dept_gar_black_patio_chair": {
+  "tris": 7120,
+  "materials": [
+   "M_PaintedMetal",
+   "TX_T_DeptItem_gar_b_lace"
+  ],
+  "size": [
+   0.578,
+   0.538,
+   1.032
+  ],
+  "min": [
+   -0.289,
+   -0.262,
+   0.0
+  ],
+  "max": [
+   0.289,
+   0.276,
+   1.032
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0,
+    0.02,
+    0.45
+   ]
+  ]
+ },
+ "dept_gar_black_patio_table": {
+  "tris": 4812,
+  "materials": [
+   "M_PaintedMetal",
+   "TX_T_DeptItem_gar_b_lace"
+  ],
+  "size": [
+   0.64,
+   0.661,
+   0.708
+  ],
+  "min": [
+   -0.32,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.32,
+   0.341,
+   0.708
+  ],
+  "surfaceTop": 0.7,
+  "surfaceRect": [
+   -0.2025,
+   -0.2025,
+   0.2025,
+   0.2025
+  ]
+ },
+ "dept_gar_picnic_bench": {
+  "tris": 2284,
+  "materials": [
+   "M_Wood",
+   "M_Metal"
+  ],
+  "size": [
+   1.5,
+   0.41,
+   0.45
+  ],
+  "min": [
+   -0.75,
+   -0.2,
+   0.0
+  ],
+  "max": [
+   0.75,
+   0.21,
+   0.45
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.45,
+    0,
+    0.45
+   ],
+   [
+    0,
+    0,
+    0.45
+   ],
+   [
+    0.45,
+    0,
+    0.45
+   ]
+  ],
+  "surfaceTop": 0.45,
+  "surfaceRect": [
+   -0.7,
+   -0.17,
+   0.7,
+   0.17
+  ]
+ },
+ "dept_gar_porch_swing": {
+  "tris": 10620,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "TX_T_DeptItem_gar_b_stripe_blue",
+   "M_Upholstery"
+  ],
+  "size": [
+   2.04,
+   1.72,
+   2.262
+  ],
+  "min": [
+   -1.02,
+   -0.86,
+   -0.007
+  ],
+  "max": [
+   1.02,
+   0.86,
+   2.255
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.3,
+    0.02,
+    0.495
+   ],
+   [
+    0.3,
+    0.02,
+    0.495
+   ]
+  ]
+ },
+ "dept_gar_rattan_nest_chair": {
+  "tris": 8558,
+  "materials": [
+   "M_Wood",
+   "M_Upholstery",
+   "TX_T_DeptItem_gar_b_stripe_navy"
+  ],
+  "size": [
+   1.195,
+   0.653,
+   1.548
+  ],
+  "min": [
+   -0.597,
+   -0.317,
+   -0.01
+  ],
+  "max": [
+   0.597,
+   0.336,
+   1.538
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0,
+    0.03,
+    0.56
+   ]
+  ]
+ },
+ "dept_gar_rattan_side_table": {
+  "tris": 5896,
+  "materials": [
+   "M_Wood",
+   "M_GlassClear"
+  ],
+  "size": [
+   0.644,
+   0.641,
+   0.479
+  ],
+  "min": [
+   -0.324,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.32,
+   0.32,
+   0.479
+  ],
+  "surfaceTop": 0.46699999999999997,
+  "surfaceRect": [
+   -0.17,
+   -0.17,
+   0.17,
+   0.17
+  ]
+ },
+ "dept_gar_riveted_wood_table": {
+  "tris": 2756,
+  "materials": [
+   "M_Wood",
+   "M_Metal"
+  ],
+  "size": [
+   1.5,
+   0.791,
+   0.74
+  ],
+  "min": [
+   -0.75,
+   -0.39,
+   0.0
+  ],
+  "max": [
+   0.75,
+   0.401,
+   0.74
+  ],
+  "surfaceTop": 0.74,
+  "surfaceRect": [
+   -0.72,
+   -0.37,
+   0.72,
+   0.37
+  ]
+ },
+ "dept_gar_wicker_armchair": {
+  "tris": 7342,
+  "materials": [
+   "M_Wicker",
+   "M_Wood",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.77,
+   0.656,
+   1.014
+  ],
+  "min": [
+   -0.385,
+   -0.333,
+   0.0
+  ],
+  "max": [
+   0.385,
+   0.323,
+   1.014
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0,
+    0.03,
+    0.47
+   ]
+  ]
+ },
+ "dept_gar_wood_dining_table": {
+  "tris": 2132,
+  "materials": [
+   "M_Wood"
+  ],
+  "size": [
+   1.6,
+   0.86,
+   0.75
+  ],
+  "min": [
+   -0.8,
+   -0.43,
+   0.0
+  ],
+  "max": [
+   0.8,
+   0.43,
+   0.75
+  ],
+  "surfaceTop": 0.75,
+  "surfaceRect": [
+   -0.76,
+   -0.41,
+   0.76,
+   0.41
+  ]
+ }
+}

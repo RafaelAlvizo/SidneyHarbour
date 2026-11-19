@@ -57,7 +57,7 @@ namespace SidneyHarbor.Game
             I = null;
         }
 
-        public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : null;
+        public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : SidDeptItems.Prefab(id);      // department store items live in Resources
 
         // ------------------------------------------------------------ homes and their furniture
         /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage, if the
@@ -350,6 +350,22 @@ namespace SidneyHarbor.Game
                 case "furn_chair": case "furn_chair_sage": Seat(Vector3.zero, 0.47f); break;
                 case "furn_bench": case "furn_garden_bench": Seat(Vector3.zero, 0.47f); break;
                 case "furn_piano": Add(SidKind.Easel, "Piano", "Play a tune", new Vector3(0, 0.8f, 0.6f)); break;
+                default:
+                {
+                    // department store pieces: what they do comes with the item (SidDeptItems: use, seats)
+                    var dept = SidDeptItems.Get(item); if (dept == null) break;
+                    float front = Mathf.Max(0.3f, dept.box.max.z);
+                    switch (dept.use)
+                    {
+                        case "bed": Add(SidKind.Bed, "Bed", "Sleep", new Vector3(0, 0.5f, Mathf.Min(0.6f, front)), 1.8f); break;
+                        case "seat": foreach (var st in dept.seats) Seat(new Vector3(st.x, 0, st.z), st.y); break;
+                        case "stove": Add(SidKind.Kitchen, "Stove", "Cook", new Vector3(0, 0.9f, front + 0.4f), 1.5f); break;
+                        case "sink": Add(SidKind.Sink, "Sink", "Wash dishes", new Vector3(0, 0.9f, front + 0.3f), 1.5f); break;
+                        case "sewing": Add(SidKind.Sewing, "Sewing table", "Sew", new Vector3(0, 0.8f, front + 0.2f), 1.6f); break;
+                        case "wardrobe": Add(SidKind.Wardrobe, dept.name, "Change clothes", new Vector3(0, 0.8f, front + 0.3f), 1.5f); break;
+                    }
+                    break;
+                }
             }
             f.useSpots = spots.ToArray(); f.useNames = names.ToArray();
         }

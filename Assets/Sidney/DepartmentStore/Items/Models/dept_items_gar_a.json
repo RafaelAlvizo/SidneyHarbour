@@ -1,0 +1,236 @@
+{
+ "dept_gar_bird_bath": {
+  "tris": 5312,
+  "materials": [
+   "M_Stone",
+   "M_WaterStill",
+   "M_LeafBlob",
+   "M_Paint"
+  ],
+  "size": [
+   0.89,
+   0.653,
+   1.008
+  ],
+  "min": [
+   -0.445,
+   -0.327,
+   0.0
+  ],
+  "max": [
+   0.445,
+   0.327,
+   1.008
+  ]
+ },
+ "dept_gar_candle_lantern": {
+  "tris": 6528,
+  "materials": [
+   "M_PaintedMetal",
+   "M_Metal",
+   "M_GlassClear",
+   "M_Paint",
+   "M_LampGlow",
+   "M_FireGlow"
+  ],
+  "size": [
+   0.388,
+   0.338,
+   0.974
+  ],
+  "min": [
+   -0.194,
+   -0.169,
+   0.0
+  ],
+  "max": [
+   0.194,
+   0.169,
+   0.974
+  ]
+ },
+ "dept_gar_cascade_fountain": {
+  "tris": 9692,
+  "materials": [
+   "M_Rock",
+   "M_WaterStill",
+   "M_LeafBlob",
+   "M_LampGlow",
+   "M_Paint"
+  ],
+  "size": [
+   0.883,
+   0.837,
+   1.264
+  ],
+  "min": [
+   -0.442,
+   -0.418,
+   0.0
+  ],
+  "max": [
+   0.442,
+   0.418,
+   1.264
+  ]
+ },
+ "dept_gar_cherry_blossom_tree": {
+  "tris": 11326,
+  "materials": [
+   "M_Bark",
+   "M_Paint",
+   "M_LeafBlob"
+  ],
+  "size": [
+   2.372,
+   2.056,
+   2.49
+  ],
+  "min": [
+   -1.186,
+   -1.028,
+   0.0
+  ],
+  "max": [
+   1.186,
+   1.028,
+   2.49
+  ]
+ },
+ "dept_gar_dwarf_cypress": {
+  "tris": 11600,
+  "materials": [
+   "M_LeafBlob",
+   "M_Bark",
+   "M_Paint",
+   "M_Rock"
+  ],
+  "size": [
+   0.628,
+   0.621,
+   1.752
+  ],
+  "min": [
+   -0.314,
+   -0.31,
+   0.0
+  ],
+  "max": [
+   0.314,
+   0.31,
+   1.752
+  ]
+ },
+ "dept_gar_flower_statue": {
+  "tris": 6956,
+  "materials": [
+   "M_Stone",
+   "M_Paint"
+  ],
+  "size": [
+   0.428,
+   0.335,
+   1.163
+  ],
+  "min": [
+   -0.214,
+   -0.168,
+   0.0
+  ],
+  "max": [
+   0.214,
+   0.168,
+   1.163
+  ]
+ },
+ "dept_gar_hydrangea_urn": {
+  "tris": 11552,
+  "materials": [
+   "M_Stone",
+   "M_Paint",
+   "M_LeafBlob"
+  ],
+  "size": [
+   0.636,
+   0.646,
+   0.977
+  ],
+  "min": [
+   -0.318,
+   -0.323,
+   0.0
+  ],
+  "max": [
+   0.318,
+   0.323,
+   0.977
+  ]
+ },
+ "dept_gar_round_topiary": {
+  "tris": 7948,
+  "materials": [
+   "M_LeafBlob",
+   "M_Bark"
+  ],
+  "size": [
+   0.832,
+   0.834,
+   0.891
+  ],
+  "min": [
+   -0.416,
+   -0.417,
+   0.0
+  ],
+  "max": [
+   0.416,
+   0.417,
+   0.891
+  ]
+ },
+ "dept_gar_three_tier_fountain": {
+  "tris": 9048,
+  "materials": [
+   "M_Stone",
+   "M_WaterStill",
+   "M_GlassClear"
+  ],
+  "size": [
+   1.68,
+   1.68,
+   2.3
+  ],
+  "min": [
+   -0.84,
+   -0.84,
+   0.0
+  ],
+  "max": [
+   0.84,
+   0.84,
+   2.3
+  ]
+ },
+ "dept_gar_tulip_pot": {
+  "tris": 7040,
+  "materials": [
+   "M_Paint",
+   "M_LeafBlob"
+  ],
+  "size": [
+   0.709,
+   0.727,
+   0.77
+  ],
+  "min": [
+   -0.354,
+   -0.363,
+   0.0
+  ],
+  "max": [
+   0.354,
+   0.363,
+   0.77
+  ]
+ }
+}

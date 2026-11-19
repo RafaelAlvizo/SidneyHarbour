@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,27 +8,38 @@ namespace SidneyHarbor.Game
 {
     /// <summary>The department store's shop window: one full-screen online-storefront page, reused by all five sections.
     /// <see cref="Open"/> builds it for one section (<see cref="SidDeptCatalog"/>): a top bar with the store's name, the breadcrumb
-    /// and the round close button; the section's banner (its cloud sign, name and tagline); a toolbar with the item count; the
-    /// product grid (a card per catalog item, or "No items available yet" while the catalog is empty); a footer with a big Close
-    /// button.  It goes on the window stack (<see cref="SidWindows.Push"/>), so the game is in Window mode while it is open: the
-    /// character stands still, the camera and the HUD rest, the cursor is free; Esc, the cross or Close shut it and the stack gives
-    /// the controls back where the player stood.</summary>
+    /// and the round close button; the section's banner (its cloud sign, name and tagline); filter chips (the room the items come
+    /// from, then their category) and the item count; the product grid (a card per item: its preview picture, name and price, or
+    /// "Price coming soon"), and beside it the selected item's details with the Buy button, which only works for an active item
+    /// with a price the Harbour Office has set; a footer with Esc, where the catalog comes from and a big Close button.  An empty
+    /// catalog says "No items available yet".  The catalog is re-read from Firebase when the shop opens and every 20 s while it is
+    /// open, and the page follows any change at once.  It goes on the window stack (<see cref="SidWindows.Push"/>), so the game is
+    /// in Window mode while it is open: the character stands still, the camera and the HUD rest, the cursor is free; Esc, the
+    /// cross or Close shut it and the stack gives the controls back where the player stood.</summary>
     public sealed class SidDeptShop : MonoBehaviour
     {
         public static SidDeptShop Current { get; private set; }
         public static bool IsOpen => Current && Current.root;
-        /// <summary>Raised when a product card is clicked (the buying gameplay to come hooks in here).</summary>
+        /// <summary>Raised when a product card is clicked (selected).</summary>
         public static event Action<SidDeptSection, SidDeptItem> ItemChosen;
+        /// <summary>Raised after an item was bought (coins spent, the item in the bag).</summary>
+        public static event Action<SidDeptSection, SidDeptItem> ItemBought;
 
         public SidDeptSection Section { get; private set; }
         GameObject root;
-        Button closeButton, crossButton;
-        Text titleText, countText, emptyText;
-        RectTransform grid;
+        Button closeButton, crossButton, buyButton;
+        Text titleText, countText, emptyText, statusText, coinsText;
+        Text dName, dMeta, dDesc, dPrice, dNote;
+        RawImage dPicture;
+        RectTransform grid, area, roomRow, catRow, detail, emptyRoot;
         bool closing;
+        string room = "", category = "";       // "" = all
+        SidDeptItem selected;
+        readonly List<(SidDeptItem item, Button card, Image ring, Text price)> cards = new List<(SidDeptItem, Button, Image, Text)>();
 
         // the page's own palette on top of SidUI's (cream paper, warm ink)
-        static readonly Color Bar = SidUI.Hex("#FFFDF8"), Line = SidUI.Hex("#EADCC6"), Field = SidUI.Hex("#F6ECDC");
+        static readonly Color Bar = SidUI.Hex("#FFFDF8"), Line = SidUI.Hex("#EADCC6"), Field = SidUI.Hex("#F6ECDC"), PriceInk = SidUI.Hex("#C98A1E"), Muted = SidUI.Hex("#A09083");
+        const float DetailW = 500;
 
         /// <summary>Open the shop of one section (null if the section is unknown or a shop is already open).</summary>
         public static SidDeptShop Open(string sectionId)
@@ -41,6 +53,8 @@ namespace SidneyHarbor.Game
             shop.Build(rt);
             SidWindows.Push(bg.gameObject, shop.OnClosed);
             SidAudio.Play("ui_open", 0.5f, true);
+            SidDeptCatalog.Changed += shop.OnCatalogChanged;
+            SidDeptCatalog.Refresh();
             return shop;
         }
 
@@ -57,11 +71,26 @@ namespace SidneyHarbor.Game
         void OnClosed()
         {
             closing = true;
+            SidDeptCatalog.Changed -= OnCatalogChanged;
             if (Current == this) Current = null;
             SidAudio.Play("pop", 0.35f, true);
         }
 
-        void OnDestroy() { if (Current == this) Current = null; }
+        void OnDestroy() { SidDeptCatalog.Changed -= OnCatalogChanged; if (Current == this) Current = null; }
+
+        void Update()
+        {
+            if (closing || !root) return;
+            SidDeptCatalog.Refresh();                       // throttled: at most every 20 s after a good read
+            if (statusText && Time.frameCount % 30 == 0) statusText.text = SidDeptCatalog.SourceText;
+        }
+
+        void OnCatalogChanged()
+        {
+            if (closing || !root) return;
+            Section = SidDeptCatalog.Get(Section.id) ?? Section;
+            Refill();
+        }
 
         // ------------------------------------------------------------------ the page
         void Build(RectTransform page)
@@ -78,98 +107,244 @@ namespace SidneyHarbor.Game
             SidUI.Label(bar.transform, "Department Store", 34, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Store name").rectTransform.Place(Vector2.zero, new Vector2(0, 0.5f), new Vector2(142, 8), new Vector2(560, 4));
             var crumb = SidUI.Label(bar.transform, "Department Store  ›  <b>" + s.name + "</b>", 24, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Breadcrumb");
             crumb.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 1), new Vector2(-420, 0), new Vector2(420, 0));
+            coinsText = SidUI.Label(bar.transform, "", 24, SidUI.Heavy, PriceInk, TextAnchor.MiddleRight, "Coins");
+            coinsText.rectTransform.Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-470, 0), new Vector2(-150, 0));
             crossButton = SidUI.CloseButton(bar.transform, Close, 64); crossButton.name = "Button Close (cross)";
             ((RectTransform)crossButton.transform).At(new Vector2(1, 0.5f), new Vector2(-62, 0), new Vector2(64, 64));
 
             // ---- the section's banner: its cloud sign, name and tagline
             var hero = SidUI.Panel(page, s.color, SidUI.RoundLg, "Section banner", true);
-            var hr = ((RectTransform)hero.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -366), new Vector2(-64, -136));
-            float signW = 300;
+            var hr = ((RectTransform)hero.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -250), new Vector2(-64, -120));
+            float signW = 200;
             var signTex = Resources.Load<Texture2D>(s.sign);
             if (signTex)
             {
                 var ri = SidUI.New("Section sign", hr).gameObject.AddComponent<RawImage>(); ri.texture = signTex; ri.raycastTarget = false;
-                float h = 196, w = h * signTex.width / Mathf.Max(1f, signTex.height); signW = w;
-                ri.rectTransform.At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(w, h));
+                float h = 112, w = h * signTex.width / Mathf.Max(1f, signTex.height); signW = w;
+                ri.rectTransform.At(new Vector2(0, 0.5f), new Vector2(30, 0), new Vector2(w, h));
             }
-            titleText = SidUI.Label(hr, s.name, 66, SidUI.Heavy, Color.white, TextAnchor.LowerLeft, "Section name");
-            titleText.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(signW + 76, -6), new Vector2(-40, -20));
+            titleText = SidUI.Label(hr, s.name, 52, SidUI.Heavy, Color.white, TextAnchor.LowerLeft, "Section name");
+            titleText.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(signW + 66, -10), new Vector2(-40, -12));
             titleText.gameObject.AddComponent<Shadow>().effectColor = new Color(0, 0, 0, 0.18f);
-            var tag = SidUI.Label(hr, s.tagline, 28, SidUI.Bold, new Color(1, 1, 1, 0.92f), TextAnchor.UpperLeft, "Tagline");
-            tag.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(signW + 78, 20), new Vector2(-40, -8));
+            var tag = SidUI.Label(hr, s.tagline, 24, SidUI.Bold, new Color(1, 1, 1, 0.92f), TextAnchor.UpperLeft, "Tagline");
+            tag.rectTransform.Place(Vector2.zero, new Vector2(1, 0.5f), new Vector2(signW + 68, 14), new Vector2(-40, -6));
 
-            // ---- toolbar: the number of items, the sort order
-            countText = SidUI.Label(page, "", 26, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, "Item count");
-            countText.rectTransform.Place(new Vector2(0, 1), new Vector2(0.5f, 1), new Vector2(72, -440), new Vector2(0, -384));
-            var sort = SidUI.Panel(page, Field, SidUI.Pill, "Sort");
-            ((RectTransform)sort.transform).Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-380, -438), new Vector2(-64, -386));
-            SidUI.Label(sort.transform, "Sort by:  <b>Featured</b>", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter).rectTransform.Fill();
+            // ---- filters: the rooms, then the categories; the item count
+            roomRow = SidUI.New("Room filters", page); roomRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -318), new Vector2(-64 - DetailW - 24 - 220, -262));
+            var rl = roomRow.gameObject.AddComponent<HorizontalLayoutGroup>(); rl.spacing = 12; rl.childAlignment = TextAnchor.MiddleLeft; rl.childControlWidth = rl.childControlHeight = true; rl.childForceExpandWidth = rl.childForceExpandHeight = false;
+            catRow = SidUI.New("Category filters", page); catRow.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(64, -372), new Vector2(-64 - DetailW - 24, -326));
+            var cl = catRow.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.spacing = 10; cl.childAlignment = TextAnchor.MiddleLeft; cl.childControlWidth = cl.childControlHeight = true; cl.childForceExpandWidth = cl.childForceExpandHeight = false;
+            countText = SidUI.Label(page, "", 26, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleRight, "Item count");
+            countText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-64 - DetailW - 24 - 220, -318), new Vector2(-64 - DetailW - 24, -262));
 
             // ---- the product grid (a scrolling area of cards)
-            var area = SidUI.Panel(page, Bar, SidUI.RoundLg, "Product area");
-            var ar = ((RectTransform)area.transform).Place(Vector2.zero, Vector2.one, new Vector2(64, 132), new Vector2(-64, -456));
-            var view = SidUI.Scroll(ar, out grid); view.Fill(24); view.name = "Product grid view";
+            var areaImg = SidUI.Panel(page, Bar, SidUI.RoundLg, "Product area");
+            area = ((RectTransform)areaImg.transform).Place(Vector2.zero, Vector2.one, new Vector2(64, 140), new Vector2(-64 - DetailW - 24, -382));
+            var view = SidUI.Scroll(area, out grid); view.Fill(20); view.name = "Product grid view";
             grid.name = "Product grid";
-            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(300, 372); gl.spacing = new Vector2(28, 28);
+            var gl = grid.gameObject.AddComponent<GridLayoutGroup>(); gl.cellSize = new Vector2(250, 318); gl.spacing = new Vector2(22, 22);
             gl.padding = new RectOffset(8, 8, 8, 8); gl.constraint = GridLayoutGroup.Constraint.Flexible; gl.childAlignment = TextAnchor.UpperLeft;
             SidUI.Fit(grid);
 
-            // ---- footer: Esc and the Close button
-            var hint = SidUI.KeyHint(page, "Esc", "Close the shop", 22);
-            hint.At(new Vector2(0, 0), new Vector2(240, 66), new Vector2(360, 48));
-            closeButton = SidUI.Button(page, "Close", Close, SidUI.Style.Primary, 30, 300, 76);
-            closeButton.name = "Button Close";
-            ((RectTransform)closeButton.transform).At(new Vector2(1, 0), new Vector2(-214, 66), new Vector2(300, 76));
+            // ---- the selected item's details
+            BuildDetail(page);
 
-            Fill(ar);
+            // ---- footer: Esc, where the catalog comes from, the Close button
+            var hint = SidUI.KeyHint(page, "Esc", "Close the shop", 22);
+            hint.At(new Vector2(0, 0), new Vector2(240, 58), new Vector2(360, 48));
+            statusText = SidUI.Label(page, SidDeptCatalog.SourceText, 22, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Catalog status");
+            statusText.rectTransform.At(new Vector2(0.5f, 0), new Vector2(0, 58), new Vector2(900, 44));
+            closeButton = SidUI.Button(page, "Close", Close, SidUI.Style.Primary, 28, 260, 64);
+            closeButton.name = "Button Close";
+            ((RectTransform)closeButton.transform).At(new Vector2(1, 0), new Vector2(-194, 58), new Vector2(260, 64));
+
+            Refill();
         }
 
-        /// <summary>The cards, or the empty catalog's note.</summary>
-        void Fill(RectTransform area)
+        void BuildDetail(RectTransform page)
+        {
+            var panel = SidUI.Panel(page, Bar, SidUI.RoundLg, "Item details", true);
+            detail = ((RectTransform)panel.transform).Place(new Vector2(1, 0), new Vector2(1, 1), new Vector2(-64 - DetailW, 140), new Vector2(-64, -262));
+            var picBg = SidUI.Panel(detail, Field, SidUI.RoundLg, "Picture");
+            ((RectTransform)picBg.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -290), new Vector2(-24, -20));
+            dPicture = SidUI.New("Image", picBg.transform).gameObject.AddComponent<RawImage>(); dPicture.raycastTarget = false; dPicture.rectTransform.Fill(14);
+            dName = SidUI.Label(detail, "", 32, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
+            dName.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -366), new Vector2(-28, -298));
+            dName.horizontalOverflow = HorizontalWrapMode.Wrap; dName.verticalOverflow = VerticalWrapMode.Truncate; dName.lineSpacing = 0.9f; dName.resizeTextForBestFit = true; dName.resizeTextMinSize = 20; dName.resizeTextMaxSize = 30;
+            dMeta = SidUI.Label(detail, "", 21, SidUI.Bold, SidUI.InkSoft, TextAnchor.UpperLeft, "Room and category");
+            dMeta.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(28, -396), new Vector2(-28, -370));
+            dDesc = SidUI.Label(detail, "", 21, SidUI.Body, SidUI.Ink, TextAnchor.UpperLeft, "Description");
+            dDesc.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 1), new Vector2(28, 196), new Vector2(-28, -402));
+            dDesc.horizontalOverflow = HorizontalWrapMode.Wrap; dDesc.verticalOverflow = VerticalWrapMode.Truncate;
+            dPrice = SidUI.Label(detail, "", 34, SidUI.Heavy, PriceInk, TextAnchor.MiddleLeft, "Price");
+            dPrice.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(28, 142), new Vector2(-28, 192));
+            dNote = SidUI.Label(detail, "", 19, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, "Price note");
+            dNote.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(28, 98), new Vector2(-28, 142));
+            dNote.horizontalOverflow = HorizontalWrapMode.Wrap;
+            buyButton = SidUI.Button(detail, "Buy", Buy, SidUI.Style.Primary, 28, DetailW - 56, 72);
+            buyButton.name = "Button Buy";
+            ((RectTransform)buyButton.transform).At(new Vector2(0.5f, 0), new Vector2(0, 24), new Vector2(DetailW - 56, 72));
+        }
+
+        /// <summary>Rebuild the filters, the cards and the details from the section's catalog (keeps the filters and the
+        /// selected item when they still exist).</summary>
+        void Refill()
         {
             var s = Section;
-            SidUI.Clear(grid);
-            int n = s.items.Count;
+            var all = s.items;
+            var rooms = all.Select(i => i.room ?? "").Where(r => r.Length > 0).Distinct().ToList();
+            if (room.Length > 0 && !rooms.Contains(room)) room = "";
+            var inRoom = all.Where(i => room.Length == 0 || i.room == room).ToList();
+            var cats = inRoom.Select(i => i.category ?? "").Where(c => c.Length > 0).Distinct().ToList();
+            if (category.Length > 0 && !cats.Contains(category)) category = "";
+            var shown = inRoom.Where(i => category.Length == 0 || i.category == category).ToList();
+
+            // filters: rooms only when the section holds more than one; categories when there is more than one to pick
+            SidUI.Clear(roomRow); SidUI.Clear(catRow);
+            if (rooms.Count > 1)
+            {
+                Chip(roomRow, "All rooms", room.Length == 0, () => { room = ""; category = ""; Refill(); }, 22, 54);
+                foreach (var r in rooms) { var rr = r; Chip(roomRow, r, room == r, () => { room = rr; category = ""; Refill(); }, 22, 54); }
+            }
+            else if (cats.Count > 1)        // one room (the garden): its categories go on the first row
+            {
+                Chip(roomRow, "All", category.Length == 0, () => { category = ""; Refill(); }, 22, 54);
+                foreach (var c in cats) { var cc = c; Chip(roomRow, c, category == c, () => { category = cc; Refill(); }, 22, 54); }
+            }
+            if (rooms.Count > 1 && cats.Count > 1)
+            {
+                Chip(catRow, "All", category.Length == 0, () => { category = ""; Refill(); }, 19, 44);
+                foreach (var c in cats) { var cc = c; Chip(catRow, c, category == c, () => { category = cc; Refill(); }, 19, 44); }
+            }
+
+            int n = shown.Count;
             countText.text = n == 0 ? "0 items" : n == 1 ? "1 item" : n + " items";
-            foreach (var item in s.items) Card(item);
-            if (n > 0) return;
-            var empty = SidUI.New("Empty catalog", area); empty.Fill(24);
+            coinsText.text = "You have " + (SidSave.State != null ? SidSave.State.coins : 0) + " coins";
+            statusText.text = SidDeptCatalog.SourceText;
+
+            SidUI.Clear(grid); cards.Clear();
+            foreach (var item in shown) Card(item);
+            if (emptyRoot) { emptyRoot.gameObject.SetActive(false); Destroy(emptyRoot.gameObject); emptyRoot = null; emptyText = null; }
+            if (all.Count == 0) BuildEmpty();
+            detail.gameObject.SetActive(all.Count > 0);
+
+            if (selected != null) selected = shown.FirstOrDefault(i => i.id == selected.id);
+            if (selected == null) selected = shown.FirstOrDefault();
+            ShowDetail();
+        }
+
+        void BuildEmpty()
+        {
+            var s = Section;
+            emptyRoot = SidUI.New("Empty catalog", area); emptyRoot.Fill(24);
             var iconTex = Resources.Load<Texture2D>(s.icon);
             if (iconTex)
             {
-                var disc = SidUI.Panel(empty, new Color(s.color.r, s.color.g, s.color.b, 0.16f), SidUI.Circle, "Icon disc");
+                var disc = SidUI.Panel(emptyRoot, new Color(s.color.r, s.color.g, s.color.b, 0.16f), SidUI.Circle, "Icon disc");
                 ((RectTransform)disc.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 110), new Vector2(170, 170));
                 var ri = SidUI.New("Icon", disc.transform).gameObject.AddComponent<RawImage>(); ri.texture = iconTex; ri.color = s.color; ri.raycastTarget = false;
                 ri.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 110));
             }
-            emptyText = SidUI.Label(empty, "No items available yet", 46, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Empty message");
+            emptyText = SidUI.Label(emptyRoot, "No items available yet", 46, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Empty message");
             emptyText.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, -30), new Vector2(1100, 70));
-            var sub = SidUI.Label(empty, "New " + s.name + " products are on their way. Check back soon!", 26, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Empty note");
+            var sub = SidUI.Label(emptyRoot, "New " + s.name + " products are on their way. Check back soon!", 26, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleCenter, "Empty note");
             sub.rectTransform.At(new Vector2(0.5f, 0.5f), new Vector2(0, -90), new Vector2(1100, 50));
         }
 
-        /// <summary>A product card: its picture (or the section's icon), name, price; a click raises <see cref="ItemChosen"/>.</summary>
+        static Button Chip(RectTransform row, string label, bool on, Action click, int size, float h)
+        {
+            var b = SidUI.Button(row, label, click, SidUI.Style.Secondary, size, 0, h);
+            b.name = "Filter " + label;
+            var le = b.GetComponent<LayoutElement>() ?? b.gameObject.AddComponent<LayoutElement>();
+            le.preferredWidth = Mathf.Max(h * 1.6f, label.Length * size * 0.56f + 48); le.preferredHeight = h; le.minHeight = h;
+            SidUI.SetChoice(b, on);
+            return b;
+        }
+
+        /// <summary>A product card: its picture, name and price (or "Price coming soon"); a click selects it.</summary>
         void Card(SidDeptItem item)
         {
             var s = Section;
-            var b = SidUI.Button(grid, "", () => ItemChosen?.Invoke(s, item), SidUI.Style.Tile, 22, 300, 372);
+            var b = SidUI.Button(grid, "", () => { selected = item; ShowDetail(); ItemChosen?.Invoke(Section, item); }, SidUI.Style.Tile, 22, 250, 318);
             b.name = "Item " + item.id;
+            var ring = SidUI.Panel(b.transform, SidUI.Sage, SidUI.RoundLg, "Selected ring"); ring.raycastTarget = false;
+            ((RectTransform)ring.transform).Place(Vector2.zero, Vector2.one, new Vector2(-5, -5), new Vector2(5, 5)); ring.transform.SetAsFirstSibling();
+            ring.enabled = false;
             var face = b.targetGraphic.transform;
-            var pic = SidUI.Panel(face, Field, SidUI.RoundLg, "Picture"); ((RectTransform)pic.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(16, -232), new Vector2(-16, -16));
-            var tex = !string.IsNullOrEmpty(item.icon) ? Resources.Load<Texture2D>(item.icon) : null;
+            var pic = SidUI.Panel(face, Field, SidUI.RoundLg, "Picture"); ((RectTransform)pic.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(14, -206), new Vector2(-14, -14));
+            var tex = SidDeptItems.PreviewAt(item.icon);
             var ri = SidUI.New("Image", pic.transform).gameObject.AddComponent<RawImage>(); ri.raycastTarget = false;
-            if (tex) { ri.texture = tex; ri.rectTransform.Fill(10); }
-            else { ri.texture = Resources.Load<Texture2D>(s.icon); ri.color = new Color(s.color.r, s.color.g, s.color.b, 0.55f); ri.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(110, 110)); }
-            SidUI.Label(face, item.name ?? item.id, 26, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name").rectTransform.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(20, 54), new Vector2(-16, 132));
-            SidUI.Label(face, item.price > 0 ? item.price + " coins" : "", 24, SidUI.Heavy, SidUI.Hex("#C98A1E"), TextAnchor.MiddleLeft, "Price").rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(20, 14), new Vector2(-16, 52));
+            if (tex) { ri.texture = tex; ri.rectTransform.Fill(6); }
+            else { ri.texture = Resources.Load<Texture2D>(s.icon); ri.color = new Color(s.color.r, s.color.g, s.color.b, 0.55f); ri.rectTransform.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(96, 96)); }
+            var nm = SidUI.Label(face, item.name ?? item.id, 21, SidUI.Heavy, SidUI.Ink, TextAnchor.UpperLeft, "Name");
+            nm.rectTransform.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(16, 46), new Vector2(-12, 104));
+            nm.horizontalOverflow = HorizontalWrapMode.Wrap; nm.verticalOverflow = VerticalWrapMode.Truncate; nm.lineSpacing = 0.9f;
+            var price = SidUI.Label(face, item.PriceText, item.HasPrice ? 22 : 19, item.HasPrice ? SidUI.Heavy : SidUI.Bold, item.HasPrice ? PriceInk : Muted, TextAnchor.MiddleLeft, "Price");
+            price.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(16, 10), new Vector2(-12, 44));
+            cards.Add((item, b, ring, price));
+        }
+
+        void ShowDetail()
+        {
+            foreach (var c in cards) if (c.ring) c.ring.enabled = selected != null && c.item.id == selected.id;
+            var it = selected;
+            if (!detail || it == null)
+            {
+                if (dName) { dName.text = ""; dMeta.text = ""; dDesc.text = Section.items.Count > 0 ? "Pick something to see it here." : ""; dPrice.text = ""; dNote.text = ""; dPicture.texture = null; dPicture.enabled = false; }
+                if (buyButton) { buyButton.interactable = false; SidUI.SetLabel(buyButton, "Buy"); }
+                return;
+            }
+            var tex = SidDeptItems.PreviewAt(it.icon);
+            dPicture.texture = tex; dPicture.enabled = tex;
+            dName.text = it.name;
+            dMeta.text = string.Join("  ·  ", new[] { it.room, it.category }.Where(x => !string.IsNullOrEmpty(x)));
+            int owned = SidSave.State != null ? SidSave.State.Count(it.id) : 0;
+            dDesc.text = (it.description ?? "") + (owned > 0 ? "\n\nYou own " + owned + "." : "");
+            dPrice.text = it.PriceText;
+            dPrice.color = it.HasPrice ? PriceInk : Muted; dPrice.fontSize = it.HasPrice ? 34 : 28;
+            bool afford = it.HasPrice && SidSave.State != null && SidSave.State.coins >= it.price.Value;
+            dNote.text = !it.HasPrice ? "This item can't be bought until its price is set." : !it.InThisGame ? "Not available in this version of the game."
+                : afford ? "Delivered to your home: press H there to decorate." : "You need " + (it.price.Value - (SidSave.State?.coins ?? 0)) + " more coins.";
+            buyButton.interactable = it.Purchasable && afford;
+            SidUI.SetLabel(buyButton, it.Purchasable ? "Buy  ·  " + it.price.Value.ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " coins" : "Not for sale yet");
+        }
+
+        /// <summary>Buy the selected item: only an active item with a valid price, paid in coins, into the bag (delivered home).</summary>
+        void Buy()
+        {
+            var it = selected;
+            if (it == null || !it.Purchasable) { SidAudio.Play("ui_error", 0.45f, true); return; }
+            var s = SidSave.State; int price = it.price.Value;
+            if (!s.Spend(price))
+            {
+                SidHUD.I?.Toast("The " + SidDecorPlacement.Lower(it.name) + " is " + price + " coins - you have " + s.coins + ".", SidUI.Coral, 3.5f);
+                SidAudio.Play("ui_error", 0.45f, true);
+                return;
+            }
+            s.Add(it.id, 1);
+            SidSave.Save();
+            SidAudio.Play("coin", 0.6f);
+            SidHUD.I?.Toast(it.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);
+            coinsText.text = "You have " + s.coins + " coins";
+            ShowDetail();
+            ItemBought?.Invoke(Section, it);
         }
 
         // ---- automated checks (SidDeptStoreAudit) ----
         internal Button CloseButton => closeButton;
         internal Button CrossButton => crossButton;
+        internal Button BuyButton => buyButton;
         internal string TitleShown => titleText ? titleText.text : null;
         internal string EmptyShown => emptyText && emptyText.isActiveAndEnabled ? emptyText.text : null;
-        internal int CardCount => grid ? grid.childCount : 0;
+        internal int CardCount => grid ? cards.Count : 0;
         internal GameObject Root => root;
+        internal SidDeptItem Selected => selected;
+        internal IEnumerable<SidDeptItem> CardItems => cards.Select(c => c.item);
+        internal string CardPriceShown(string id) => cards.Where(c => c.item.id == id).Select(c => c.price ? c.price.text : null).FirstOrDefault();
+        internal bool CardHasPicture(string id) => cards.Any(c => c.item.id == id && c.card && c.card.GetComponentsInChildren<RawImage>().Any(r => r.name == "Image" && r.texture && r.texture.name == id));
+        internal string DetailPriceShown => dPrice ? dPrice.text : null;
+        internal void Select(string id) { var it = cards.Select(c => c.item).FirstOrDefault(i => i.id == id); if (it != null) { selected = it; ShowDetail(); } }
+        internal void FilterRoom(string r) { room = r ?? ""; category = ""; Refill(); }
+        internal void PressBuy() { if (buyButton && buyButton.interactable) buyButton.onClick.Invoke(); }
     }
 }
