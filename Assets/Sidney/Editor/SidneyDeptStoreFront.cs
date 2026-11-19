@@ -26,6 +26,62 @@ namespace SidneyHarbor.EditorTools
         static readonly Color DpPeach = H("#F2CFAA"), DpCream = H("#F8E9D2"), DpWhite = H("#FFF8EC"), DpHoney = H("#D49A57"), DpHoneyDk = H("#B47A3C"),
             DpTerra = H("#D06A35"), DpTerraDk = H("#A9532A"), DpStone = H("#D8C6AE"), DpRoofC = H("#8C8780"), DpGlassC = H("#BFD8E2");
 
+        /// <summary>The canopy's outline (x, z) from the wall on one side round the rounded front to the wall on the other: 7 m wide
+        /// at the wall, 3.5 m at the front, 1.75 m deep, its sides quarter-ellipses.  <paramref name="off"/> moves it outwards (or
+        /// inwards when negative) along the outline's normals; the wall ends stay on the wall (z 0).</summary>
+        static List<Vector2> DpCanopyLine(float off)
+        {
+            const int n = 16; const float cw = 3.5f, cd = 1.75f;
+            var right = new List<Vector2>();
+            for (int i = 0; i <= n; i++)
+            {
+                float t = (float)i / n, a = t * Mathf.PI * 0.5f;          // even steps in angle round the quarter-ellipse
+                right.Add(new Vector2(cw * 0.5f + cw * 0.5f * Mathf.Cos(a), cd * Mathf.Sin(a)));
+            }
+            var line = new List<Vector2>(right);
+            for (int i = right.Count - 1; i >= 0; i--) line.Add(new Vector2(-right[i].x, right[i].y));
+            var outl = new List<Vector2>();
+            for (int i = 0; i < line.Count; i++)
+            {
+                var a = line[Mathf.Max(0, i - 1)]; var b = line[Mathf.Min(line.Count - 1, i + 1)];
+                var d = (b - a).normalized; var nrm = new Vector2(d.y, -d.x);          // outward: the line runs anticlockwise seen from above
+                if (Vector2.Dot(nrm, line[i]) < 0) nrm = -nrm;
+                var p = line[i] + nrm * off;
+                if (i == 0 || i == line.Count - 1) p = new Vector2(line[i].x + Mathf.Sign(line[i].x) * off, 0f);
+                outl.Add(p);
+            }
+            return outl;
+        }
+
+        /// <summary>A closed slab between y0 and y1 over a convex outline (x, z).</summary>
+        static void DpPrism(MB mb, List<Vector2> o, float y0, float y1, Color col)
+        {
+            mb.Poly(o.Select(p => new Vector3(p.x, y1, p.y)).ToList(), Vector3.up, col);
+            mb.Poly(o.Select(p => new Vector3(p.x, y0, p.y)).ToList(), Vector3.down, col);
+            var ctr = new Vector3(o.Average(p => p.x), 0, o.Average(p => p.y));
+            for (int i = 0; i < o.Count; i++)
+            {
+                var a = o[i]; var b = o[(i + 1) % o.Count];
+                var nrm = new Vector3(b.y - a.y, 0, -(b.x - a.x)); var mid = new Vector3((a.x + b.x) / 2, 0, (a.y + b.y) / 2);
+                if (Vector3.Dot(nrm, mid - ctr) < 0) nrm = -nrm;
+                mb.Poly(new[] { new Vector3(a.x, y0, a.y), new Vector3(b.x, y0, b.y), new Vector3(b.x, y1, b.y), new Vector3(a.x, y1, a.y) }, nrm, col);
+            }
+        }
+
+        /// <summary>A band between two parallel open lines (outer, inner) from y0 to y1: its outside, inside, top and bottom.</summary>
+        static void DpBand(MB mb, List<Vector2> outer, List<Vector2> inner, float y0, float y1, Color col)
+        {
+            for (int i = 0; i < outer.Count - 1; i++)
+            {
+                var a = outer[i]; var b = outer[i + 1]; var c = inner[i]; var d = inner[i + 1];
+                var outN = new Vector3(((a + b) - (c + d)).x, 0, ((a + b) - (c + d)).y);
+                mb.Poly(new[] { new Vector3(a.x, y0, a.y), new Vector3(b.x, y0, b.y), new Vector3(b.x, y1, b.y), new Vector3(a.x, y1, a.y) }, outN, col);
+                mb.Poly(new[] { new Vector3(c.x, y0, c.y), new Vector3(d.x, y0, d.y), new Vector3(d.x, y1, d.y), new Vector3(c.x, y1, c.y) }, -outN, col);
+                mb.Poly(new[] { new Vector3(a.x, y1, a.y), new Vector3(b.x, y1, b.y), new Vector3(d.x, y1, d.y), new Vector3(c.x, y1, c.y) }, Vector3.up, col);
+                mb.Poly(new[] { new Vector3(a.x, y0, a.y), new Vector3(b.x, y0, b.y), new Vector3(d.x, y0, d.y), new Vector3(c.x, y0, c.y) }, Vector3.down, col);
+            }
+        }
+
         static Color DpSectionColor(string id) { var s = SidDeptCatalog.Get(id); return s != null ? s.color : DpTerra; }
 
         static Transform DpBuilding(Matrix4x4 F)
@@ -102,7 +158,8 @@ namespace SidneyHarbor.EditorTools
             }
 
             // ---- the front, ground floor: plinth, pilasters, the walls round the six display windows
-            RU(wm, -hx, hx, 0f, 0.4f, -0.4f, 0.04f, DpStone);
+            // the stone plinth stops either side of the entrance (the recess has its own step-free floor)
+            RU(wm, -hx, -2.6f, 0f, 0.4f, -0.4f, 0.04f, DpStone); RU(wm, 2.6f, hx, 0f, 0.4f, -0.4f, 0.04f, DpStone);
             float prev = -hx;
             foreach (var o in openings.Concat(new[] { new[] { -2.6f, 2.6f } }).OrderBy(o => o[0]))
             {
@@ -154,16 +211,13 @@ namespace SidneyHarbor.EditorTools
             }
             // the canopy: a rounded slab from the wall (z 0) to z 1.75, 7 m wide; terracotta on top, a white rim and cream underside
             {
-                int n = 14; float cw = 3.5f, cd = 1.75f, cy = 4.05f;
-                for (int i = 0; i < n; i++)
-                {
-                    float z0 = cd * i / n, z1 = cd * (i + 1) / n, zm = (z0 + z1) / 2, w2 = cw * Mathf.Sqrt(Mathf.Max(0.02f, 1f - (zm / cd) * (zm / cd)) ) * 0.5f + cw * 0.5f;
-                    w2 = Mathf.Min(cw, w2);
-                    RU(am, -w2, w2, cy + 0.1f, cy + 0.26f, z0, z1, DpTerra);
-                    RU(am, -w2 + 0.04f, w2 - 0.04f, cy + 0.02f, cy + 0.1f, z0, z1, DpCream);
-                    RU(am, -w2 - 0.04f, -w2 + 0.04f, cy - 0.12f, cy + 0.3f, z0, z1, DpWhite); RU(am, w2 - 0.04f, w2 + 0.04f, cy - 0.12f, cy + 0.3f, z0, z1, DpWhite);
-                }
-                RU(am, -cw * 0.5f - 0.04f, cw * 0.5f + 0.04f, cy - 0.12f, cy + 0.3f, cd - 0.08f, cd, DpWhite);
+                // one smooth outline (no stacked slices: their shared faces flickered between white and terracotta): the terracotta
+                // slab, the cream underside set in from it, and a white rim band running round the sides and the front
+                float cy = 4.05f;
+                var outline = DpCanopyLine(0f);
+                DpPrism(am, outline, cy + 0.1f, cy + 0.26f, DpTerra);
+                DpPrism(am, DpCanopyLine(-0.06f), cy + 0.02f, cy + 0.1f, DpCream);
+                DpBand(am, DpCanopyLine(0.05f), DpCanopyLine(-0.05f), cy - 0.12f, cy + 0.3f, DpWhite);
                 foreach (var s in new[] { -1f, 1f })                                                    // brass tie rods to the wall
                 {
                     var a = new Vector3(-s * 2.8f, cy + 0.3f, 1.3f); var c = new Vector3(-s * 2.9f, G - 0.7f, 0.05f);

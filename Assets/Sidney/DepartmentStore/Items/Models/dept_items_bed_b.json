@@ -1,0 +1,375 @@
+{
+ "dept_bed_blue_armchair_ottoman": {
+  "tris": 5456,
+  "materials": [
+   "M_Paint",
+   "M_Upholstery",
+   "TX_T_DeptItem_bed_b_leaf_pillow"
+  ],
+  "size": [
+   1.248,
+   1.309,
+   1.077
+  ],
+  "min": [
+   -0.624,
+   -0.654,
+   0.0
+  ],
+  "max": [
+   0.624,
+   0.654,
+   1.077
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0.07817834615707397,
+    -0.13559688329696656,
+    0.4760982131399214
+   ]
+  ]
+ },
+ "dept_bed_blue_ornate_chest": {
+  "tris": 7400,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   1.112,
+   0.529,
+   0.51
+  ],
+  "min": [
+   -0.556,
+   -0.25,
+   0.0
+  ],
+  "max": [
+   0.556,
+   0.279,
+   0.51
+  ],
+  "surfaceTop": 0.51,
+  "surfaceRect": [
+   -0.46,
+   -0.2,
+   0.46,
+   0.2
+  ]
+ },
+ "dept_bed_cabriole_bench": {
+  "tris": 3060,
+  "materials": [
+   "M_Paint",
+   "M_Upholstery"
+  ],
+  "size": [
+   1.2,
+   0.437,
+   0.502
+  ],
+  "min": [
+   -0.6,
+   -0.219,
+   0.0
+  ],
+  "max": [
+   0.6,
+   0.219,
+   0.502
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    -0.28,
+    0.02,
+    0.49007040008902547
+   ],
+   [
+    0.28,
+    0.02,
+    0.49007040008902547
+   ]
+  ]
+ },
+ "dept_bed_chocolate_wardrobe": {
+  "tris": 7708,
+  "materials": [
+   "M_Wood",
+   "M_Metal"
+  ],
+  "size": [
+   1.272,
+   0.659,
+   2.147
+  ],
+  "min": [
+   -0.636,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.636,
+   0.339,
+   2.147
+  ],
+  "use": "wardrobe"
+ },
+ "dept_bed_floral_ceiling_lamp": {
+  "tris": 6948,
+  "materials": [
+   "M_Metal",
+   "M_LampGlow",
+   "M_Lampshade"
+  ],
+  "size": [
+   0.645,
+   0.645,
+   0.426
+  ],
+  "min": [
+   -0.322,
+   -0.322,
+   -0.426
+  ],
+  "max": [
+   0.323,
+   0.323,
+   0.0
+  ]
+ },
+ "dept_bed_ginkgo_ceiling_lamp": {
+  "tris": 6492,
+  "materials": [
+   "M_Metal",
+   "M_Lampshade",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.736,
+   0.771,
+   0.336
+  ],
+  "min": [
+   -0.368,
+   -0.394,
+   -0.336
+  ],
+  "max": [
+   0.368,
+   0.377,
+   0.0
+  ]
+ },
+ "dept_bed_globe_floor_lamp": {
+  "tris": 1572,
+  "materials": [
+   "M_Metal",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.372,
+   0.372,
+   1.72
+  ],
+  "min": [
+   -0.186,
+   -0.186,
+   0.0
+  ],
+  "max": [
+   0.186,
+   0.186,
+   1.72
+  ]
+ },
+ "dept_bed_ivory_chaise": {
+  "tris": 4124,
+  "materials": [
+   "M_Wood",
+   "M_Upholstery"
+  ],
+  "size": [
+   0.72,
+   0.875,
+   1.053
+  ],
+  "min": [
+   -0.36,
+   -0.437,
+   0.0
+  ],
+  "max": [
+   0.36,
+   0.437,
+   1.053
+  ],
+  "use": "seat",
+  "seats": [
+   [
+    0.03484904766082764,
+    0.11946317851543427,
+    0.49430564910173413
+   ]
+  ]
+ },
+ "dept_bed_ivory_nightstand": {
+  "tris": 6064,
+  "materials": [
+   "M_Paint",
+   "M_Metal"
+  ],
+  "size": [
+   0.645,
+   0.484,
+   0.68
+  ],
+  "min": [
+   -0.322,
+   -0.242,
+   0.0
+  ],
+  "max": [
+   0.322,
+   0.242,
+   0.68
+  ],
+  "surfaceTop": 0.6802513858675957,
+  "surfaceRect": [
+   -0.28,
+   -0.2,
+   0.28,
+   0.2
+  ]
+ },
+ "dept_bed_ornate_table_lamp": {
+  "tris": 3888,
+  "materials": [
+   "M_Metal",
+   "M_Paint",
+   "M_LampGlow",
+   "M_Lampshade",
+   "M_Canvas"
+  ],
+  "size": [
+   0.343,
+   0.343,
+   0.64
+  ],
+  "min": [
+   -0.171,
+   -0.171,
+   0.0
+  ],
+  "max": [
+   0.171,
+   0.171,
+   0.64
+  ]
+ },
+ "dept_bed_rococo_vanity": {
+  "tris": 12204,
+  "materials": [
+   "M_Metal",
+   "M_Paint",
+   "M_Mirror",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "M_GlassClear",
+   "M_Upholstery"
+  ],
+  "size": [
+   1.16,
+   0.907,
+   1.869
+  ],
+  "min": [
+   -0.58,
+   -0.453,
+   0.0
+  ],
+  "max": [
+   0.58,
+   0.453,
+   1.869
+  ],
+  "surfaceTop": 0.7425,
+  "surfaceRect": [
+   -0.18,
+   -0.2884999871253967,
+   0.18,
+   0.011500012874603283
+  ]
+ },
+ "dept_bed_round_mirror_vanity": {
+  "tris": 4196,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_Paint",
+   "M_Mirror",
+   "M_Ceramic",
+   "M_Paper",
+   "M_LeafBlob",
+   "M_Upholstery"
+  ],
+  "size": [
+   1.51,
+   0.825,
+   1.309
+  ],
+  "min": [
+   -0.755,
+   -0.413,
+   0.0
+  ],
+  "max": [
+   0.755,
+   0.413,
+   1.309
+  ],
+  "surfaceTop": 0.76,
+  "surfaceRect": [
+   0.004999995231628418,
+   -0.30263569474220275,
+   0.7049999952316284,
+   -0.0026356947422027655
+  ]
+ },
+ "dept_bed_sage_vintage_desk": {
+  "tris": 5108,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Wood",
+   "M_Paper",
+   "M_LampGlow",
+   "M_Ceramic",
+   "M_LeafBlob"
+  ],
+  "size": [
+   1.276,
+   0.633,
+   1.231
+  ],
+  "min": [
+   -0.638,
+   -0.316,
+   0.0
+  ],
+  "max": [
+   0.638,
+   0.316,
+   1.231
+  ],
+  "surfaceTop": 0.76,
+  "surfaceRect": [
+   -0.27183209657669066,
+   -0.22640335261821748,
+   0.3281679034233093,
+   0.19359664738178253
+  ]
+ }
+}

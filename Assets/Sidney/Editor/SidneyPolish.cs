@@ -129,6 +129,18 @@ namespace SidneyHarbor.EditorTools
                     Tri(j0, j0 + 2, j0 + 1); Tri(j0 + 3, j0 + 5, j0 + 4);
                 }
             }
+            /// <summary>A flat convex polygon facing <paramref name="normal"/> (a fan from its first corner; every triangle is wound to face it).</summary>
+            public void Poly(IList<Vector3> pts, Vector3 normal, Color col)
+            {
+                int i = v.Count, m = pts.Count; col.a = 1; normal = normal.normalized;
+                var cc = col * (normal.y > 0.5f ? 1.06f : normal.y < -0.5f ? 0.8f : 0.96f); cc.a = 1;
+                foreach (var p in pts) { v.Add(p); n.Add(normal); c.Add(cc); }
+                for (int k = 1; k < m - 1; k++)
+                {
+                    if (Vector3.Dot(Vector3.Cross(pts[k] - pts[0], pts[k + 1] - pts[0]), normal) >= 0) Tri(i, i + k, i + k + 1);
+                    else Tri(i, i + k + 1, i + k);
+                }
+            }
             /// <summary>A flat polygon facing up: a fan from <paramref name="centre"/> to <paramref name="ring"/> (in increasing angle order, seen from above).</summary>
             public void Fan(Vector3 centre, IList<Vector3> ring, Color col)
             {

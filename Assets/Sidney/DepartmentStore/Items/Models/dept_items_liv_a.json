@@ -1,0 +1,217 @@
+{
+ "dept_liv_botanical_panels": {
+  "tris": 1434,
+  "materials": [
+   "M_Wood",
+   "TX_T_DeptItem_liv_a_panels"
+  ],
+  "size": [
+   1.29,
+   0.045,
+   0.6
+  ],
+  "min": [
+   -0.645,
+   0.0,
+   1.2
+  ],
+  "max": [
+   0.645,
+   0.045,
+   1.8
+  ]
+ },
+ "dept_liv_cream_tribal_rug": {
+  "tris": 286,
+  "materials": [
+   "M_Rug",
+   "TX_T_DeptItem_liv_a_rug"
+  ],
+  "size": [
+   2.0,
+   1.4,
+   0.019
+  ],
+  "min": [
+   -1.0,
+   -0.7,
+   0.0
+  ],
+  "max": [
+   1.0,
+   0.7,
+   0.019
+  ]
+ },
+ "dept_liv_crystal_ceiling_fan": {
+  "tris": 8000,
+  "materials": [
+   "M_PaintedMetal",
+   "M_Wood",
+   "M_LampGlow",
+   "M_GlassClear"
+  ],
+  "size": [
+   1.186,
+   1.137,
+   0.515
+  ],
+  "min": [
+   -0.593,
+   -0.52,
+   -0.515
+  ],
+  "max": [
+   0.593,
+   0.617,
+   0.0
+  ]
+ },
+ "dept_liv_gold_floral_wreath": {
+  "tris": 7884,
+  "materials": [
+   "M_Metal",
+   "M_Ceramic"
+  ],
+  "size": [
+   1.004,
+   0.113,
+   0.569
+  ],
+  "min": [
+   -0.493,
+   0.0,
+   1.263
+  ],
+  "max": [
+   0.512,
+   0.113,
+   1.833
+  ]
+ },
+ "dept_liv_lantern_table_lamp": {
+  "tris": 2940,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_LampGlow",
+   "M_Lampshade",
+   "M_Paint"
+  ],
+  "size": [
+   0.31,
+   0.31,
+   0.62
+  ],
+  "min": [
+   -0.155,
+   -0.155,
+   0.0
+  ],
+  "max": [
+   0.155,
+   0.155,
+   0.62
+  ]
+ },
+ "dept_liv_six_cube_ceiling_lamp": {
+  "tris": 2556,
+  "materials": [
+   "M_Wood",
+   "M_Metal",
+   "M_Lampshade",
+   "M_LampGlow"
+  ],
+  "size": [
+   0.918,
+   0.678,
+   0.301
+  ],
+  "min": [
+   -0.459,
+   -0.339,
+   -0.301
+  ],
+  "max": [
+   0.459,
+   0.339,
+   0.0
+  ]
+ },
+ "dept_liv_spiral_pot_plant": {
+  "tris": 4672,
+  "materials": [
+   "M_Ceramic",
+   "M_Paint",
+   "M_LeafBlob"
+  ],
+  "size": [
+   0.658,
+   0.428,
+   1.089
+  ],
+  "min": [
+   -0.375,
+   -0.214,
+   0.0
+  ],
+  "max": [
+   0.283,
+   0.214,
+   1.089
+  ]
+ },
+ "dept_liv_stone_fireplace": {
+  "tris": 11742,
+  "materials": [
+   "M_Stone",
+   "M_PaintedMetal",
+   "M_Paint",
+   "M_FireGlow",
+   "M_Wood",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "TX_T_DeptItem_liv_a_mantel_picture"
+  ],
+  "size": [
+   1.504,
+   0.64,
+   2.25
+  ],
+  "min": [
+   -0.752,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.752,
+   0.32,
+   2.25
+  ]
+ },
+ "dept_liv_tripod_floor_lamp": {
+  "tris": 1856,
+  "materials": [
+   "M_Wood",
+   "M_Paint",
+   "M_Lampshade",
+   "M_LampGlow",
+   "M_Canvas"
+  ],
+  "size": [
+   0.568,
+   0.594,
+   1.561
+  ],
+  "min": [
+   -0.284,
+   -0.31,
+   -0.003
+  ],
+  "max": [
+   0.284,
+   0.284,
+   1.558
+  ]
+ }
+}

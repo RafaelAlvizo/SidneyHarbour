@@ -1,0 +1,320 @@
+{
+ "dept_kit_chibi_microwave": {
+  "tris": 2596,
+  "materials": [
+   "M_Metal",
+   "M_Paint",
+   "M_LampGlow",
+   "M_GlassClear",
+   "TX_T_DeptItem_kit_a_mw_display"
+  ],
+  "size": [
+   0.502,
+   0.41,
+   0.325
+  ],
+  "min": [
+   -0.252,
+   -0.18,
+   0.0
+  ],
+  "max": [
+   0.25,
+   0.23,
+   0.325
+  ],
+  "surfaceTop": 0.325,
+  "surfaceRect": [
+   -0.2,
+   -0.13,
+   0.2,
+   0.1
+  ]
+ },
+ "dept_kit_cozy_lamp_corner": {
+  "tris": 5188,
+  "materials": [
+   "M_Wood",
+   "M_Ceramic",
+   "M_Metal",
+   "M_LampGlow",
+   "M_Lampshade",
+   "M_Wicker",
+   "M_LeafBlob"
+  ],
+  "size": [
+   0.666,
+   0.322,
+   0.38
+  ],
+  "min": [
+   -0.328,
+   -0.169,
+   0.0
+  ],
+  "max": [
+   0.338,
+   0.154,
+   0.38
+  ]
+ },
+ "dept_kit_four_globe_pendant": {
+  "tris": 5836,
+  "materials": [
+   "M_Metal",
+   "M_LampGlow",
+   "M_GlassClear"
+  ],
+  "size": [
+   1.12,
+   0.24,
+   0.747
+  ],
+  "min": [
+   -0.56,
+   -0.12,
+   -0.747
+  ],
+  "max": [
+   0.56,
+   0.12,
+   0.0
+  ]
+ },
+ "dept_kit_fruit_bowl": {
+  "tris": 4668,
+  "materials": [
+   "M_Wood",
+   "M_Ceramic",
+   "M_LeafBlob"
+  ],
+  "size": [
+   0.448,
+   0.317,
+   0.321
+  ],
+  "min": [
+   -0.228,
+   -0.158,
+   0.0
+  ],
+  "max": [
+   0.22,
+   0.158,
+   0.321
+  ]
+ },
+ "dept_kit_glass_hutch": {
+  "tris": 12762,
+  "materials": [
+   "M_Paint",
+   "M_Metal",
+   "M_Wood",
+   "M_GlassClear",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "M_Wicker"
+  ],
+  "size": [
+   1.19,
+   0.55,
+   2.023
+  ],
+  "min": [
+   -0.595,
+   -0.265,
+   0.0
+  ],
+  "max": [
+   0.595,
+   0.285,
+   2.023
+  ],
+  "surfaceTop": 0.885,
+  "surfaceRect": [
+   -0.54,
+   0.11500000000000003,
+   0.54,
+   0.28
+  ]
+ },
+ "dept_kit_lemon_counter_light": {
+  "tris": 4808,
+  "materials": [
+   "M_Stone",
+   "M_Paint",
+   "M_LampGlow",
+   "M_Metal",
+   "M_Wood",
+   "M_Ceramic",
+   "M_LeafBlob",
+   "M_GlassClear"
+  ],
+  "size": [
+   0.984,
+   0.305,
+   0.433
+  ],
+  "min": [
+   -0.489,
+   -0.155,
+   0.0
+  ],
+  "max": [
+   0.495,
+   0.15,
+   0.433
+  ]
+ },
+ "dept_kit_pantry_jars": {
+  "tris": 5968,
+  "materials": [
+   "M_Paint",
+   "M_GlassClear",
+   "M_Wood"
+  ],
+  "size": [
+   0.538,
+   0.327,
+   0.351
+  ],
+  "min": [
+   -0.268,
+   -0.163,
+   0.0
+  ],
+  "max": [
+   0.27,
+   0.164,
+   0.351
+  ]
+ },
+ "dept_kit_retro_range": {
+  "tris": 6916,
+  "materials": [
+   "M_Metal",
+   "M_Paint",
+   "M_LampGlow",
+   "M_Ceramic",
+   "M_GlassClear",
+   "TX_T_DeptItem_kit_a_range_display",
+   "M_PaintedMetal"
+  ],
+  "size": [
+   0.76,
+   0.691,
+   0.947
+  ],
+  "min": [
+   -0.38,
+   -0.32,
+   0.0
+  ],
+  "max": [
+   0.38,
+   0.371,
+   0.947
+  ],
+  "use": "stove"
+ },
+ "dept_kit_sage_fridge": {
+  "tris": 2830,
+  "materials": [
+   "M_PaintedMetal",
+   "M_Metal",
+   "M_Paint",
+   "TX_T_DeptItem_kit_a_fridge_icons"
+  ],
+  "size": [
+   0.94,
+   0.8,
+   1.78
+  ],
+  "min": [
+   -0.47,
+   -0.37,
+   0.0
+  ],
+  "max": [
+   0.47,
+   0.43,
+   1.78
+  ],
+  "use": "fridge"
+ },
+ "dept_kit_stainless_fridge": {
+  "tris": 2820,
+  "materials": [
+   "M_PaintedMetal",
+   "M_Metal",
+   "M_Paint"
+  ],
+  "size": [
+   0.9,
+   0.817,
+   1.78
+  ],
+  "min": [
+   -0.45,
+   -0.37,
+   0.0
+  ],
+  "max": [
+   0.45,
+   0.447,
+   1.78
+  ],
+  "use": "fridge"
+ },
+ "dept_kit_stainless_stove": {
+  "tris": 4082,
+  "materials": [
+   "M_PaintedMetal",
+   "M_Metal",
+   "M_LampGlow",
+   "M_GlassClear",
+   "M_Ceramic",
+   "M_Paint"
+  ],
+  "size": [
+   0.78,
+   0.7,
+   1.17
+  ],
+  "min": [
+   -0.39,
+   -0.33,
+   0.0
+  ],
+  "max": [
+   0.39,
+   0.37,
+   1.17
+  ],
+  "use": "stove"
+ },
+ "dept_kit_utensil_triptych": {
+  "tris": 1566,
+  "materials": [
+   "M_Paint",
+   "TX_T_DeptItem_kit_a_trip_cutlery",
+   "TX_T_DeptItem_kit_a_trip_coffee",
+   "TX_T_DeptItem_kit_a_trip_wine"
+  ],
+  "size": [
+   0.93,
+   0.034,
+   0.47
+  ],
+  "min": [
+   -0.465,
+   0.0,
+   1.245
+  ],
+  "max": [
+   0.465,
+   0.034,
+   1.715
+  ]
+ }
+}
