@@ -6,7 +6,7 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Shared cars online (the state is SidNetPlayer's, SidNetPlayerCar.cs).  On every machine: a copy of each
     /// friend's car stands in this town; every car goes where its driver puts it (the driver's machine drives it, the
-    /// others follow); our own seat is taken and given up as the host decides; the door prompts say whether we may
+    /// others follow, lights included: SidVehicle.LightBits travels with the pose); our own seat is taken and given up as the host decides; the door prompts say whether we may
     /// drive; the car we drive bumps friends on foot through the host.  On the host it also tidies the seats.  Nothing here runs outside an online session.</summary>
     [DefaultExecutionOrder(-40)]          // before the cars (order 0) read where to go
     public class SidNetCars : MonoBehaviour
@@ -217,13 +217,13 @@ namespace SidneyHarbor.Game
             var d = driver ? driver.Drive : default;
             if (driver && !driver.IsOwner && d.on != 0 && d.car == owner)
             {
-                v.Follow(true, d.pos, d.rot, d.speed, d.steer, true);
+                v.Follow(true, d.pos, d.rot, d.speed, d.steer, true, d.lights);
                 if (own && SidSave.State != null) { SidSave.State.carPos = v.transform.position; SidSave.State.carYaw = v.transform.eulerAngles.y; }
                 return;
             }
             if (own) { v.StopFollowing(); return; }
             var p = SidNetPlayer.ById(owner);
-            if (p) { var c = p.Car; v.Follow(true, c.pos, c.rot, 0, 0, false); }
+            if (p) { var c = p.Car; v.Follow(true, c.pos, c.rot, 0, 0, false, c.lights); }
         }
 
         /// <summary>Act on our seat variable: board when the host gives us a seat, switch to a passenger seat when the

@@ -9,7 +9,9 @@ namespace SidneyHarbor.Game
     /// and the water's edge, and spins its wheels.
     /// Online (SidNetCars), friends' cars are copies of this one, everyone's car has passenger seats, and a car
     /// driven on another machine follows that driver's pose instead of simulating.  The car we drive stops for
-    /// friends on foot as for the townsfolk, and bumps them through the host (SidNetCars.Bump).</summary>
+    /// friends on foot as for the townsfolk, and bumps them through the host (SidNetCars.Bump).
+    /// Headlights and rear lights (SidCarLights): on by themselves after dusk and in heavy rain, L switches them, and the
+    /// brake lights show while slowing down or standing with a driver; online the driving machine's lights are shown.</summary>
     public class SidVehicle : MonoBehaviour
     {
         public static SidVehicle Player;          // the player's car
@@ -48,12 +50,13 @@ namespace SidneyHarbor.Game
         bool placementRequested;
         // driven on another machine: the driver's pose, received through SidNetCars
         Vector3 lastFollowPos;
-        bool following, followDriven; Vector3 followPos; Quaternion followRot = Quaternion.identity; float followSpeed, followSteer;
+        bool following, followDriven; Vector3 followPos; Quaternion followRot = Quaternion.identity; float followSpeed, followSteer; byte followLights;
         static readonly int Mask = ~((1 << 2) | (1 << 4));      // ignore 'Ignore Raycast' and water layers
 
         void Awake()
         {
             if (playerCar) Player = this;
+            SidCarLights.Strip(transform);              // a copy (SidNetCars) brings the original's lamps: not part of its footprint
             box = GetComponent<BoxCollider>();
             footprint = SidVehiclePlacement.Measure(transform);
             SidVehiclePlacement.Register(transform, footprint);
@@ -74,6 +77,8 @@ namespace SidneyHarbor.Game
                 passengerDoor.kind = SidKind.Vehicle; passengerDoor.id = "passenger"; passengerDoor.verb = "Ride along"; passengerDoor.label = door.label; passengerDoor.radius = door.radius;
             }
             if (passengerDoor) passengerDoor.available = () => SidOnline.InSession && !Autopilot;
+            if (!TryGetComponent(out lights)) lights = gameObject.AddComponent<SidCarLights>();
+            lights.Build(this);
         }
         static Transform FindDeep(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var r = FindDeep(c, n); if (r) return r; } return null; }
 
@@ -113,8 +118,9 @@ namespace SidneyHarbor.Game
         public Vector3 Eye(int seat) => transform.TransformPoint(seatSpots[Mathf.Clamp(seat, 0, seatSpots.Length - 1)] + new Vector3(0.02f, 1.06f, -0.05f));
 
         /// <summary>SidNetCars, every frame: follow a pose driven on another machine (on), or simulate here again (off).</summary>
-        public void Follow(bool on, Vector3 pos, Quaternion rot, float netSpeed, float netSteer, bool driven)
+        public void Follow(bool on, Vector3 pos, Quaternion rot, float netSpeed, float netSteer, bool driven, byte netLights = 0)
         {
+            followLights = netLights;
             if (on && !following && (transform.position - pos).sqrMagnitude > 64) transform.SetPositionAndRotation(pos, rot);
             if (on != following) speed = 0;
             following = on;
@@ -194,12 +200,12 @@ namespace SidneyHarbor.Game
             if (playerCar && !Available) return;
             if (Autopilot) return;
             var p = SidPlayer.I; if (!p || Driving || p.InVehicle || Time.frameCount <= ExitFrame + 2) return;
-            Driving = this; enteredFrame = Time.frameCount;
+            Driving = this; enteredFrame = Time.frameCount; headMode = HeadMode.Auto;
             p.EnterVehicle(this);
             if (door) door.enabled = false;
             CameraIn();
             SidAudio.Play("car_door", 0.6f);
-            SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · E to get out", SidUI.Sea, 5);
+            SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · L lights · E to get out", SidUI.Sea, 5);
         }
 
         /// <summary>Online: sit in passenger seat <paramref name="seat"/> (the host gave it to us).  No controls.</summary>
@@ -335,6 +341,55 @@ namespace SidneyHarbor.Game
         /// <summary>Stand still where it is (the trip ended or was cancelled).</summary>
         public void HoldStill() { speed = 0; steer = 0; }
 
+        // ------------------------------------------------------------ lights (SidCarLights shows them)
+        public enum HeadMode : byte { Auto, On, Off }
+        /// <summary>The driver's headlight switch: Auto (after dusk and in heavy rain), or switched on / off with L.
+        /// Back to Auto whenever someone gets in.</summary>
+        public HeadMode Headlights => headMode;
+        HeadMode headMode;
+        byte lightBits; bool autoDark; float brakeUntil;
+        SidCarLights lights;
+        public SidCarLights Lights => lights;
+        /// <summary>Which lamps are lit (SidCarLights.Head / Brake): decided by the machine driving the car (a person,
+        /// Call car, a test) and, for a car driven on another machine, the bits it publishes.  A parked car is dark.</summary>
+        public byte LightBits => lightBits;
+
+        /// <summary>L at the wheel: headlights on if they are off, off if they are on.</summary>
+        public void ToggleHeadlights()
+        {
+            bool lit = (lightBits & SidCarLights.Head) != 0;
+            headMode = lit ? HeadMode.Off : HeadMode.On;
+            lightBits = (byte)(lit ? lightBits & ~SidCarLights.Head : lightBits | SidCarLights.Head);
+            SidAudio.Play("ui_click", 0.35f, true);
+            if (Driving == this && SidHUD.I && SidHUD.I.isActiveAndEnabled) SidHUD.I.Toast(lit ? "Headlights off  ·  L to switch them on" : "Headlights on", SidUI.Sea, 2);
+        }
+        /// <summary>Audit / test hook: set the switch directly.</summary>
+        public void SetHeadlights(HeadMode mode) { headMode = mode; }
+
+        /// <summary>Dark enough for headlights: from early dusk (the street lamps' glow) or in heavy rain, with a little
+        /// hysteresis so they don't flicker at the threshold.</summary>
+        bool AutoDark()
+        {
+            float glow = SidneyDayCycle.LampGlow(Shader.GetGlobalFloat(NightId));
+            float rain = SidWeather.I ? SidWeather.I.Rain : 0;
+            float dark = Mathf.Max(glow, Mathf.InverseLerp(0.35f, 0.6f, rain));
+            autoDark = autoDark ? dark > 0.03f : dark > 0.09f;
+            return autoDark;
+        }
+        static readonly int NightId = Shader.PropertyToID("_SidneyNight");
+
+        /// <summary>Lights for a car simulated here: <paramref name="occupied"/> when someone (or Call car) drives it.</summary>
+        void UpdateLights(bool occupied, float throttle, bool handbrake)
+        {
+            if (!occupied) { lightBits = 0; return; }
+            bool headOn = headMode == HeadMode.On || (headMode == HeadMode.Auto && AutoDark());
+            // braking: the handbrake, pedal against the motion, or standing still with a foot on the brake
+            bool braking = handbrake || (throttle > 0.1f && speed < -0.2f) || (throttle < -0.1f && speed > 0.2f)
+                || (Mathf.Abs(speed) < 0.3f && Mathf.Abs(throttle) < 0.1f);
+            if (braking) brakeUntil = Time.time + 0.2f;          // hold a moment: no flicker on a tap
+            lightBits = (byte)((headOn ? SidCarLights.Head : 0) | (Time.time < brakeUntil ? SidCarLights.Brake : 0));
+        }
+
         float testThrottle, testSteer, testUntil;
         /// <summary>Automated tour hook: hold the throttle / steering for a while.</summary>
         public void TestDrive(float throttle, float steering, float seconds) { testThrottle = throttle; testSteer = steering; testUntil = Time.time + seconds; }
@@ -346,7 +401,7 @@ namespace SidneyHarbor.Game
             // a passenger has no controls, only the door
             if (Riding == this && game && game.Mode == SidGame.GameMode.Play && Time.frameCount > enteredFrame + 2
                 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) GetOut();
-            if (following && !driving) { FollowNet(Time.deltaTime); return; }
+            if (following && !driving) { lightBits = followLights; FollowNet(Time.deltaTime); return; }
             bool control = driving && game && game.Mode == SidGame.GameMode.Play;
             float throttle = 0, steerIn = 0; bool handbrake = false;
             if (control)
@@ -358,8 +413,10 @@ namespace SidneyHarbor.Game
                 if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
                 if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
                 if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
+                if (Input.GetKeyDown(KeyCode.L)) ToggleHeadlights();
             }
             if (Autopilot && !driving) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
+            UpdateLights(driving || Autopilot, throttle, handbrake);
             float dt = Time.deltaTime;
             // longitudinal
             if (handbrake) speed = Mathf.MoveTowards(speed, 0, brake * 1.3f * dt);

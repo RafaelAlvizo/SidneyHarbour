@@ -71,6 +71,7 @@ namespace SidneyHarbor.Game
             foreach (var r in root.GetComponentsInChildren<Renderer>(true))
             {
                 if (r is ParticleSystemRenderer || r is TrailRenderer || r is LineRenderer) continue;
+                if (InLamps(r.transform, root)) continue;          // a car's lamp glows (SidCarLights) are no part of its body
                 var b = r.localBounds;
                 for (int i = 0; i < 8; i++)
                 {
@@ -82,6 +83,11 @@ namespace SidneyHarbor.Game
             var body = root.GetComponent<BoxCollider>();
             if (body) { if (!any) bounds = new Bounds(body.center, body.size); else { bounds.Encapsulate(body.center - body.size / 2); bounds.Encapsulate(body.center + body.size / 2); } any = true; }
             return any ? bounds : new Bounds(Vector3.up, new Vector3(1.9f, 2, 3.6f));
+        }
+        static bool InLamps(Transform t, Transform root)
+        {
+            for (; t && t != root; t = t.parent) if (t.name == SidCarLights.ContainerName) return true;
+            return false;
         }
         public static bool IsGround(Collider c)
         {
