@@ -23,17 +23,17 @@ $creds = Join-Path $projectRoot '..\Toolchain\butler\butler_creds'
 
 function Stop-With([string]$why) { Write-Host ''; Write-Host "  STOPPED: $why" -ForegroundColor Yellow; exit 1 }
 function Step([string]$text) { Write-Host ''; Write-Host "  $text" -ForegroundColor Cyan }
-function Git { & git -C $projectRoot @args }
+function Repo { & git.exe -C $projectRoot @args }
 
 # ---- 1. this PC
 Step '1/4  Checking this PC'
 if (-not (Test-Path -LiteralPath $butler)) { Stop-With "butler (the itch.io uploader) is not at $butler. See Docs\RELEASE.md." }
 if (-not (Test-Path -LiteralPath $creds)) { Stop-With "butler is not signed in to itch.io. Run once:`n    `"$butler`" -i `"$creds`" login" }
 if (Test-Path -LiteralPath (Join-Path $projectRoot 'Temp\UnityLockfile')) { Stop-With 'Unity has this project open. Close Unity, then run Itch.cmd again.' }
-$current = (Git rev-parse --abbrev-ref HEAD).Trim()
+$current = (Repo rev-parse --abbrev-ref HEAD).Trim()
 if ($current -ne $Branch) { Stop-With "You are on branch '$current'. Itch.cmd publishes ${Branch}: switch to it first (git checkout $Branch)." }
 # Reports/ only holds build logs, so it does not count as unfinished work.
-$dirty = @(Git status --porcelain -- . ':(exclude)Reports' | Where-Object { $_ })
+$dirty = @(Repo status --porcelain -- . ':(exclude)Reports' | Where-Object { $_ })
 if ($dirty.Count -gt 0) {
     Stop-With ("$($dirty.Count) file(s) here are not committed, and a release is built from committed files only:`n    " + (($dirty | Select-Object -First 8) -join "`n    "))
 }
@@ -42,13 +42,13 @@ Write-Host '       Unity is closed, butler is signed in, nothing uncommitted.'
 # ---- 2. latest main
 Step "2/4  Getting the latest $Branch from GitHub"
 $ErrorActionPreference = 'Continue'      # git and butler write notes to stderr; only their exit codes matter from here on
-Git fetch --quiet origin $Branch 2>$null
+Repo fetch --quiet origin $Branch 2>$null
 if ($LASTEXITCODE -ne 0) { Stop-With 'Could not reach GitHub (git fetch failed). Check the internet connection.' }
-$before = (Git rev-parse --short HEAD).Trim()
-Git merge --ff-only --quiet "origin/$Branch" 2>$null | Out-Null
+$before = (Repo rev-parse --short HEAD).Trim()
+Repo merge --ff-only --quiet "origin/$Branch" 2>$null | Out-Null
 if ($LASTEXITCODE -ne 0) { Stop-With "Your local $Branch cannot simply be moved forward to GitHub's (it has its own commits, or a changed file is in the way). Nothing was changed. Sort that out in git, then run Itch.cmd again." }
-$commit = (Git rev-parse --short HEAD).Trim()
-$subject = (Git log -1 --format=%s).Trim()
+$commit = (Repo rev-parse --short HEAD).Trim()
+$subject = (Repo log -1 --format=%s).Trim()
 if ($before -eq $commit) { Write-Host "       Already up to date: $commit  $subject" } else { Write-Host "       Updated $before -> $commit  $subject" }
 
 $last = @{}
