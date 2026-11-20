@@ -76,6 +76,7 @@ namespace SidneyHarbor.Game
             {
                 { "nametags/" + key, new D { { "uid", a.uid }, { "name", a.nametag }, { "at", SidFirebase.ServerTime } } },
                 { "users/" + a.uid + "/nametag", a.nametag }, { "users/" + a.uid + "/nametagKey", key }, { "users/" + a.uid + "/createdAt", SidFirebase.ServerTime },
+                { "ageGate/" + a.uid, new D { { "adultSince", 1L }, { "at", SidFirebase.ServerTime } } },
             }, x => r = x);
             Check(r.Ok, "account " + letter + " has nametag " + a.nametag + (r.Ok ? "" : " (" + r.error + ")"));
             a.client = new SidFriendsClient(a.uid, a.nametag, done => TokenOf(a, done), this);

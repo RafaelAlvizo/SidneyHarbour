@@ -147,10 +147,44 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ operations
         public static void SignIn(string email, string password, bool remember, Action<string> done)
             => Launch(op => I.SignInRoutine(op, (email ?? "").Trim(), password ?? "", remember), done);
-        public static void Register(string nametag, string email, string password, string confirm, bool remember, Action<string> done)
-            => Launch(op => I.RegisterRoutine(op, nametag, (email ?? "").Trim(), password ?? "", confirm ?? "", remember), done);
+        public static void Register(string nametag, string email, string password, string confirm, string birth, bool remember, Action<string> done)
+            => Launch(op => I.RegisterRoutine(op, nametag, (email ?? "").Trim(), password ?? "", confirm ?? "", birth, remember), done);
         /// <summary>Take a nametag (the first one, or a new one: the old one is released in the same write).</summary>
         public static void ClaimNametag(string nametag, Action<string> done) => Launch(op => I.ClaimRoutine(op, nametag), done);
+        /// <summary>The first nametag of an account that has no profile yet: it also needs the date of birth (age screening).</summary>
+        public static void ClaimFirstNametag(string nametag, string birth, Action<string> done) => Launch(op => I.FirstClaimRoutine(op, nametag, birth), done);
+
+        // ------------------------------------------------------------ age screening
+        /// <summary>The youngest age that may play.  A profile can only be created together with an ageGate/&lt;uid&gt; record, which the
+        /// database rules accept only when it is written by the account itself and its date is not in the future (server clock).</summary>
+        public const int MinAge = 18;
+        public enum AgeResult { Adult, Invalid, Minor }
+        /// <summary>Set when someone under the minimum age tried to join; the title shows the restriction card until they go back home.</summary>
+        public static string AgeBlock;
+        public const string AgeMessage = "Sidney Harbour is for players aged 18 and over, so we can't create your account. Thank you for your interest!";
+        /// <summary>This account is signed in but has no profile yet: its first nametag also asks for the date of birth.</summary>
+        public static bool AgeNeeded => Current == Status.NeedsNametag && stored.profile != null && stored.profile.createdAt == 0;
+
+        /// <summary>Screen a typed date of birth (month / day / year).  Only the month in which the player turns 18 is kept
+        /// (adultSince, as ms since 1970); the birth date itself is never stored or sent.</summary>
+        public static AgeResult AgeCheck(string text, out long adultSince, out string problem)
+        {
+            adultSince = 0; problem = null;
+            var parts = System.Text.RegularExpressions.Regex.Split((text ?? "").Trim(), @"\D+").Where(p => p.Length > 0).ToArray();
+            const string format = "Enter your date of birth as month / day / year, for example 04 / 27 / 1990.";
+            int m = 0, d = 0, y = 0;
+            if (parts.Length != 3 || parts[0].Length > 2 || parts[1].Length > 2 || parts[2].Length != 4
+                || !int.TryParse(parts[0], out m) || !int.TryParse(parts[1], out d) || !int.TryParse(parts[2], out y))
+            { problem = string.IsNullOrWhiteSpace(text) ? "Please enter your date of birth to continue." : format; return AgeResult.Invalid; }
+            var today = DateTime.UtcNow.Date;
+            if (y < 1900 || y > today.Year || m < 1 || m > 12 || d < 1 || d > DateTime.DaysInMonth(y, m)) { problem = format; return AgeResult.Invalid; }
+            var born = new DateTime(y, m, d);
+            if (born > today) { problem = "That date is in the future. " + format; return AgeResult.Invalid; }
+            var eighteenth = born.AddYears(MinAge);
+            if (eighteenth > today) return AgeResult.Minor;
+            adultSince = new DateTimeOffset(new DateTime(eighteenth.Year, eighteenth.Month, 1, 0, 0, 0, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
+            return AgeResult.Adult;
+        }
         public static void SaveMotto(string motto, Action<string> done) => Launch(op => I.MottoRoutine(op, motto), done);
         public static void SendPasswordReset(string email, Action<string> done) => Launch(op => I.ResetRoutine(op, (email ?? "").Trim()), done);
         public static void SendVerification(Action<string> done) => Launch(op => I.VerifyRoutine(op), done);
@@ -397,8 +431,20 @@ namespace SidneyHarbor.Game
             op.changed = true;
         }
 
-        IEnumerator RegisterRoutine(Op op, string nametag, string email, string password, string confirm, bool remember)
+        IEnumerator FirstClaimRoutine(Op op, string nametag, string birth)
         {
+            var age = AgeCheck(birth, out long adultSince, out string problem);
+            if (age == AgeResult.Invalid) { op.error = problem; yield break; }
+            if (age == AgeResult.Minor) { AgeBlock = AgeMessage; SignOut(); yield break; }       // back to the title; the screening starts over
+            yield return ClaimRoutine(op, nametag, adultSince);
+        }
+
+        IEnumerator RegisterRoutine(Op op, string nametag, string email, string password, string confirm, string birth, bool remember)
+        {
+            // the age screening comes first: nothing is sent to the server (no account, no nametag) for someone under age
+            var age = AgeCheck(birth, out long adultSince, out string ageProblem);
+            if (age == AgeResult.Invalid) { op.error = ageProblem; yield break; }
+            if (age == AgeResult.Minor) { AgeBlock = AgeMessage; op.changed = true; yield break; }
             nametag = SidNametag.Clean(nametag);
             op.error = SidNametag.Problem(nametag) ?? EmailProblem(email) ?? PasswordProblem(password, confirm);
             if (op.error != null) yield break;
@@ -414,12 +460,12 @@ namespace SidneyHarbor.Game
             stored.profile = new SidProfile(); stored.accountCreated = NowMs(); stored.emailVerified = false;
             Current = Status.NeedsNametag; Offline = false; op.changed = true;     // if the claim fails, the title asks for another nametag
             SaveStored();
-            yield return ClaimRoutine(op, nametag);
+            yield return ClaimRoutine(op, nametag, adultSince);
             if (op.error != null) { Notice = "Your account was created, but the nametag couldn't be saved: " + op.error; yield break; }
             if (SendVerifyOnRegister) StartCoroutine(Quietly(VerifyRoutine));
         }
 
-        IEnumerator ClaimRoutine(Op op, string nametag)
+        IEnumerator ClaimRoutine(Op op, string nametag, long adultSince = 0)
         {
             nametag = SidNametag.Clean(nametag);
             if ((op.error = SidNametag.Problem(nametag)) != null) yield break;
@@ -441,7 +487,13 @@ namespace SidneyHarbor.Game
             };
             if (!string.IsNullOrEmpty(old) && old != key) patch["nametags/" + old] = null;
             bool first = stored.profile.createdAt == 0;
-            if (first) patch["users/" + uid + "/createdAt"] = SidFirebase.ServerTime;
+            if (first)
+            {
+                if (adultSince <= 0) { op.error = "Please enter your date of birth to continue."; yield break; }
+                // the profile can only be created together with the age record (the rules refuse it otherwise)
+                patch["ageGate/" + uid] = new D { { "adultSince", adultSince }, { "at", SidFirebase.ServerTime } };
+                patch["users/" + uid + "/createdAt"] = SidFirebase.ServerTime;
+            }
             SidFirebase.Reply r = null;
             yield return SidFirebase.Db("PATCH", "", idToken, patch, x => r = x);
             if (!r.Ok)

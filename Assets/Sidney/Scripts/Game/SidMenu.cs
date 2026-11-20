@@ -64,7 +64,7 @@ namespace SidneyHarbor.Game
             if (SidGame.I) SyncMode(SidGame.I.Mode);
         }
         // the text size setting is in the key too: the title's labels are sized when it is built
-        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
+        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.AgeBlock != null) + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
 
         /// <summary>Logo, ribbon, buttons and events, authored for a 1920x1080 canvas; scaled down as one block to fit shorter or ultrawide windows.</summary>
         static readonly Vector2 TitleBlock = new Vector2(700, 940);

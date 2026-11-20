@@ -207,14 +207,14 @@ namespace SidneyHarbor.Game
             Check(SidAccount.Current == SidAccount.Status.SignedOut && !SidAccount.CanPlay && FindField("Email"), "signing out brings the sign-in card back");
             yield return Availability(tagA.ToUpperInvariant(), x => a = x);
             Check(a == SidAccount.Availability.Taken, "\"" + tagA.ToUpperInvariant() + "\" is taken: nametags ignore case (" + a + ")");
-            yield return Do(d => SidAccount.Register(tagA.ToUpperInvariant(), emailB, pwB, pwB, true, d));
+            yield return Do(d => SidAccount.Register(tagA.ToUpperInvariant(), emailB, pwB, pwB, "01/01/1990", true, d));
             Check(result != null && result.Contains("already taken") && !SidAccount.SignedIn, "registering with a taken nametag is refused before any account is made: \"" + result + "\"");
-            yield return Do(d => SidAccount.Register("Sid Other " + id, emailA, pwB, pwB, true, d));
+            yield return Do(d => SidAccount.Register("Sid Other " + id, emailA, pwB, pwB, "01/01/1990", true, d));
             Check(result != null && result.Contains("already an account") && !SidAccount.SignedIn, "an email can only have one account: \"" + result + "\"");
             yield return Availability("Sid Other " + id, x => a = x);
             Check(a == SidAccount.Availability.Free, "...and that failed sign-up claimed no nametag (" + a + ")");
             made[emailB] = pwB;
-            yield return Do(d => SidAccount.Register(tagB, emailB, pwB, pwB, true, d));
+            yield return Do(d => SidAccount.Register(tagB, emailB, pwB, pwB, "01/01/1990", true, d));
             string uidB = SidAccount.Uid;
             Check(result == null && SidAccount.Current == SidAccount.Status.Ready && SidAccount.Nametag == tagB, "\"" + tagB + "\" is accepted beside \"" + tagA + "\" (" + (result ?? "ok") + ")");
             yield return Do(d => SidAccount.ClaimNametag(tagA, d));
