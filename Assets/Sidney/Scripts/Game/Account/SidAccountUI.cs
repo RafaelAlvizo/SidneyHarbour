@@ -82,10 +82,8 @@ namespace SidneyHarbor.Game
             var hint = Hint(col, NametagRules);
             form.WatchNametag(tag, hint, NametagRules);
             var email = Field(col, "Email", "you@example.com", Kind.Email, 120, carriedEmail);
-            var passes = SidUI.HStack(col, 16); passes.Size(0, 86);
-            var pass = Field(passes, "Password", "At least 6 characters", Kind.Password, 128);
-            var again = Field(passes, "Confirm password", "Type it again", Kind.Password, 128);
-            ((RectTransform)pass.transform.parent.parent).Flex(1); ((RectTransform)again.transform.parent.parent).Flex(1);
+            var pass = Field(col, "Password", "At least 6 characters", Kind.Password, 128);
+            var again = Field(col, "Confirm password", "Type it again", Kind.Password, 128);
             var birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
             Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
             bool remember = SidAccount.Remember;
@@ -372,7 +370,7 @@ namespace SidneyHarbor.Game
             var card = (RectTransform)col.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(col);
             float h = Mathf.Ceil(LayoutUtility.GetPreferredHeight(col)) + 88;
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 150; fit.Refresh();   // leaves room under the card for the version line
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 260; fit.clearLeft = 682 + 28; fit.blockSize = new Vector2(700, 940); fit.rightGap = 80; fit.Refresh();   // the card shrinks to leave a clear band under it for the version line
         }
 
         static RectTransform Dialog(string title, string sub, float h, out SidAccountForm form)

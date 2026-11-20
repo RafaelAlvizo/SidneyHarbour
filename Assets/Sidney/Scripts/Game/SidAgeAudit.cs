@@ -101,6 +101,20 @@ namespace SidneyHarbor.Game
             {
                 Btn("Tab Create account").onClick.Invoke(); yield return Frames();
                 Check(Fld(Dob) != null && Says("18 or older") && Says("don't keep your birth date"), "Create account asks for the date of birth and explains it");
+                yield return Frames(4);
+                Canvas.ForceUpdateCanvases();
+                RectTransform Find(string n) => SidUI.RootRT.GetComponentsInChildren<RectTransform>().FirstOrDefault(t => Visible(t.gameObject) && t.name == n);
+                Rect Bounds(RectTransform t) { var c = new Vector3[4]; t.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
+                var card = Find("Account card"); var ribbon = Find("Ribbon"); var logoBlock = Find("Title block");
+                if (card && ribbon)
+                {
+                    Rect cb = Bounds(card), rb = Bounds(ribbon), root = Bounds(SidUI.RootRT);
+                    Write("INFO window " + Screen.width + "x" + Screen.height + " card x " + cb.xMin.ToString("0") + ".." + cb.xMax.ToString("0") + " y " + cb.yMin.ToString("0") + ".." + cb.yMax.ToString("0")
+                        + " | ribbon right " + rb.xMax.ToString("0") + " | screen " + root.width.ToString("0") + "x" + root.height.ToString("0"));
+                    Check(cb.xMin >= rb.xMax + 10, "the registration window stays clear of the logo and ribbon (gap " + (cb.xMin - rb.xMax).ToString("0") + ")");
+                    Check(cb.yMin >= root.yMin + 50 && cb.yMax <= root.yMax - 10 && cb.xMax <= root.xMax, "and fully inside the screen with a free band at the bottom for the version line (" + (cb.yMin - root.yMin).ToString("0") + ")");
+                }
+                else Check(false, "the card and the ribbon were found for the layout check");
                 string u = "age-audit-" + Guid.NewGuid().ToString("N").Substring(0, 6) + "@example.invalid";
 
                 yield return FillAndSubmit("Age Tester", u, "");
