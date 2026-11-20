@@ -11,7 +11,7 @@ namespace SidneyHarbor.Game
     public class SidHUD : MonoBehaviour
     {
         public static SidHUD I;
-        RectTransform root, goalCard, clockCard, decorChip, bedChip;
+        RectTransform root, goalCard, clockCard, coinCard, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
@@ -66,7 +66,7 @@ namespace SidneyHarbor.Game
             ((RectTransform)weatherIcon.transform).At(new Vector2(1, 1), new Vector2(-24, -24), new Vector2(46, 46));
             // coins
             var coinCard = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.92f), SidUI.Pill, "Coins", true);
-            ((RectTransform)coinCard.transform).At(new Vector2(0, 1), new Vector2(32, -170), new Vector2(200, 56));
+            this.coinCard = ((RectTransform)coinCard.transform).At(new Vector2(0, 1), new Vector2(32, -170), new Vector2(200, 56));
             var ci = SidUI.Icon(coinCard.transform, SidUI.Circle, SidUI.Gold, 30); ((RectTransform)ci.transform).At(new Vector2(0, 0.5f), new Vector2(16, 0), new Vector2(30, 30));
             coins = SidUI.Label(coinCard.transform, "150", 28, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft);
             ((RectTransform)coins.transform).Place(Vector2.zero, Vector2.one, new Vector2(58, 0), new Vector2(-10, 0));
@@ -427,10 +427,13 @@ namespace SidneyHarbor.Game
         void DecorPanels()
         {
             decorating = SidDecor.Active;
-            clockCard.gameObject.SetActive(shown && !decorating);
-            goalCard.gameObject.SetActive(shown && !decorating && hasGoal);
+            // the tutorial's practice meadow: only its guide card, the prompts and the toasts (no clock, coins or goal)
+            meadow = SidTutorial.Active;
+            clockCard.gameObject.SetActive(shown && !decorating && !meadow);
+            goalCard.gameObject.SetActive(shown && !decorating && hasGoal && !meadow);
+            coinCard.gameObject.SetActive(shown && !meadow);
         }
-        bool decorating, hasGoal;
+        bool decorating, hasGoal, meadow;
 
         void LateUpdate()
         {
@@ -476,8 +479,8 @@ namespace SidneyHarbor.Game
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
             SetPromptKey(keyText);
-            hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play);
-            if (decorating != SidDecor.Active) DecorPanels();
+            hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active);
+            if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
             string beds = shown && !decorating ? SidNetPlayer.BedLine() : null;
@@ -507,7 +510,7 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            bool showMap = mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating;
+            bool showMap = mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow;
             if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
             goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;

@@ -295,7 +295,8 @@ namespace SidneyHarbor.Game
             }
             // the sea: once the floor drops away below chest height we float and swim
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
-            var area = SidWorld.I?.NavigationArea;
+            // the tutorial's practice meadow lies far outside the town's bounds (it keeps you in with its own fence)
+            var area = SidTutorial.Active ? null : SidWorld.I?.NavigationArea;
             bool outdoors = !InInterior && !Indoors && !SidHomeGarden.InGarden;     // (a house's garden is its own space, not the town)
             // Validate before entering the swim branch; otherwise the old fall rescue
             // was never reached by someone swimming outside or underneath the town.
@@ -383,7 +384,10 @@ namespace SidneyHarbor.Game
                     if (!wasDancing || wasStyle != style) body.Dance(true, style);
                     break;
             }
+            EmotePlayed?.Invoke(slot);
         }
+        /// <summary>An emote slot (1-5) was played (the tutorial ticks them off).</summary>
+        public static event System.Action<int> EmotePlayed;
 
         static bool offerHinted;
         /// <summary>Hold a hand out for a handshake: a friend standing by can press E to shake it (SidNetPlayer).</summary>

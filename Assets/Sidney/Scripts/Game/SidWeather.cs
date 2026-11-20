@@ -182,6 +182,7 @@ namespace SidneyHarbor.Game
 
         float Targets(out float cloud, out float over)
         {
+            if (SidTutorial.Active) { cloud = 0.2f; over = 0; return 0; }          // the practice meadow is always fine and dry
             if (FollowingHost) { cloud = netCloud; over = netOver; return netRain; }
             return world.WeatherTarget(out cloud, out over);
         }
@@ -205,7 +206,7 @@ namespace SidneyHarbor.Game
         {
             bool raining = Rain > 0.15f, heavy = Rain > 0.65f, gathering = State == Phase.Gathering;
             var g = SidGame.I;
-            if (SidHUD.I && g && g.Mode == SidGame.GameMode.Play)
+            if (SidHUD.I && g && g.Mode == SidGame.GameMode.Play && !SidTutorial.Active)
             {
                 float h = SidSave.State.Hours % 24f; bool night = h >= 20.5f || h < 6f;
                 if (raining && !wasRaining) SidHUD.I.Toast(heavy || TargetRain > 0.6f ? "Heavy rain rolling in! Out come the umbrellas." : "A light shower drifts over the harbour.", SidUI.Sea, 4);
