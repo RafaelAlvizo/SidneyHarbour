@@ -6,6 +6,25 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
+### The tutorial (November 20, 2026)
+
+A gentle, guided tutorial for people who have never played a game like this. The first time a new player presses **Play**, the game asks whether they'd like it ("Yes, show me how" or "No thanks, skip it"). It can be played again any time: **Play tutorial** on the title screen, or **Esc → Play tutorial** in town.
+
+It takes place in a practice meadow of its own, far from town, on a sunny morning (the town clock waits meanwhile, and nothing of the meadow is saved). A guide card in the top-left corner shows one small step at a time, with the keys drawn as key caps and a checklist that ticks itself off:
+
+1. **Look around**: slide the mouse to find three balloons (why: it's how you see where you're going).
+2. **Walk** with W, A, S and D (the arrow keys work too).
+3. **Walk and steer together**: hold W and steer with the mouse through three numbered flower arches.
+4. **Walk to the next stop**: follow the stepping stones to a glowing green square, like the green lots in town.
+5. **Jump** with Space, then hop over the log in the hedge.
+6. **Use things with E**: say hello to a neighbour, sit on a bench, open the mailbox, water the flowers.
+7. **Chat** with T: a practice chat box (type a hello, Enter sends, Esc closes); nobody else sees it.
+8. **The game menu**: Esc opens it, and the card explains what's in it.
+9. **Emotes** 1 to 5 on a little stage: wave, handshake, and three dances.
+10. **Driving**: press E at a parked car's door for a short explanation of the car keys and taxis.
+
+In the tutorial, **Esc** also offers **Skip this step** and **Leave the tutorial**, and **Unstuck me** goes back to the start of the step. You come back to where you were in town (or your front path if you were inside). From an online town, **Play tutorial** leaves the town first, since the tutorial is played on your own. Automated check: `Tools/test_tutorial.ps1` (build the test player first, see the top of the script).
+
 ### The bank's ATMs (November 20, 2026)
 
 Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM screen shows your balance, a **daily bank bonus** (10 coins a day, 50 on the fifth day in a row, then a new run; missing a day starts over), your last 8 purchases, and **transfers**: send coins to a friend or any player by nametag, and they arrive as soon as that player is in town. Transfers need a signed-in account and a connection. Details, the database layout and the rules to publish: [Docs/BANK.md](Docs/BANK.md).

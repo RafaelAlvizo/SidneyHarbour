@@ -559,6 +559,12 @@ namespace SidneyHarbor.Game
         {
             while (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) yield return null;
             yield return new WaitForSecondsRealtime(7);
+            // a new life that starts with the tutorial: the hint waits for the town (the meadow has no lots)
+            if (SidTutorial.Busy)
+            {
+                while (SidTutorial.Busy && SidGame.I.Started) yield return null;
+                yield return new WaitForSecondsRealtime(6);
+            }
             if (!SidGame.I.Started) yield break;        // back on the title within those seconds: no hint over it
             if (Owned == null && !session) SidHUD.I?.Toast("Find a green lot and press E to preview. Use the arrows to browse every free lot, then Select house when you're ready for your neighbours to move in.", SidUI.Sage, 9);
         }
