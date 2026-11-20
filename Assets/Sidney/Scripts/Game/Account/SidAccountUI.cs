@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
         static Text panelStatus;
         static bool hooked, askedLegacy;
         static readonly Color CardColor = new Color(0.99f, 0.965f, 0.92f, 0.97f), HintInk = new Color(0.6f, 0.55f, 0.5f);
-        const float CardWidth = 680, CardInner = CardWidth - 88, DialogInner = 780 - 96, LeftWidth = 380;
+        const float CardWidth = 820, CardInner = CardWidth - 88, DialogInner = 780 - 96, LeftWidth = 380;
         static string NametagRules => SidNametag.Min + "–" + SidNametag.Max + " characters: " + SidNametag.Allowed + ". Nobody else can have the same one.";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -31,6 +31,7 @@ namespace SidneyHarbor.Game
         public static void Gate(RectTransform menu)
         {
             var col = Card(menu, out var form);
+            if (SidAccount.AgeBlock != null) { RestrictedCard(col); Finish(col); return; }
             switch (SidAccount.Current)
             {
                 case SidAccount.Status.Unconfigured:
@@ -83,6 +84,8 @@ namespace SidneyHarbor.Game
             var email = Field(col, "Email", "you@example.com", Kind.Email, 120, carriedEmail);
             var pass = Field(col, "Password", "At least 6 characters", Kind.Password, 128);
             var again = Field(col, "Confirm password", "Type it again", Kind.Password, 128);
+            var birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
+            Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
             bool remember = SidAccount.Remember;
             Toggle(col, "Keep me signed in on this computer", remember, v => remember = v);
             var status = Status(col);
@@ -90,11 +93,21 @@ namespace SidneyHarbor.Game
             go = SidUI.Button(col, "Create my account", () =>
             {
                 Working(go, status, "Creating your account...");
-                SidAccount.Register(tag.text, email.text, pass.text, again.text, remember, Finished(go, status));
+                SidAccount.Register(tag.text, email.text, pass.text, again.text, birth.text, remember, Finished(go, status));
             }, SidUI.Style.Primary, 28, 0, 66);
-            form.Setup(() => go.onClick.Invoke(), go, tag, email, pass, again);
+            form.Setup(() => go.onClick.Invoke(), go, tag, email, pass, again, birth);
             ShowNotice(status);
             SidAccountForm.Focus(tag);
+        }
+
+        /// <summary>Shown when someone under the minimum age tried to join: a clear message, and the way back to the home screen,
+        /// where creating an account starts the screening again.</summary>
+        static void RestrictedCard(RectTransform col)
+        {
+            Heading(col, "You can't join yet", null);
+            Para(col, SidAccount.AgeMessage, 22, SidUI.Body, SidUI.Coral, CardInner);
+            Para(col, "If you entered your date of birth by mistake, you can go back and try again.", 20, SidUI.Body, SidUI.InkSoft, CardInner);
+            SidUI.Button(col, "Back to home", () => { SidAccount.AgeBlock = null; GateTab = Tab.SignIn; SidMenu.RefreshMain(true); }, SidUI.Style.Primary, 26, 0, 64).name = "Button Back to home";
         }
 
         static void ForgotCard(RectTransform col, SidAccountForm form)
@@ -116,18 +129,25 @@ namespace SidneyHarbor.Game
         static void NametagCard(RectTransform col, SidAccountForm form)
         {
             Heading(col, "Choose your nametag", "Signed in as " + SidAccount.Email + ". Pick the name everyone in Sidney will see.");
-            var tag = Field(col, "Nametag", "e.g. John Smith", Kind.Text, SidNametag.Max);
+            var tag = Field(col, "Nametag", "e.g. John Smith", Kind.Text, SidNametag.Max, SidAccount.PendingNametag ?? "");
             var hint = Hint(col, NametagRules);
             form.WatchNametag(tag, hint, NametagRules);
+            InputField birth = null;
+            if (SidAccount.AgeNeeded)
+            {
+                birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
+                Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
+            }
             var status = Status(col);
             Button go = null;
             go = SidUI.Button(col, "Claim this nametag", () =>
             {
                 Working(go, status, "Saving your nametag...");
-                SidAccount.ClaimNametag(tag.text, Finished(go, status));
+                if (birth != null) SidAccount.ClaimFirstNametag(tag.text, birth.text, Finished(go, status));
+                else SidAccount.ClaimNametag(tag.text, Finished(go, status));
             }, SidUI.Style.Primary, 26, 0, 64);
             SidUI.Button(col, "Sign out", () => SidAccount.SignOut(), SidUI.Style.Ghost, 20, 0, 44);
-            form.Setup(() => go.onClick.Invoke(), go, tag);
+            if (birth != null) form.Setup(() => go.onClick.Invoke(), go, tag, birth); else form.Setup(() => go.onClick.Invoke(), go, tag);
             ShowNotice(status);
             SidAccountForm.Focus(tag);
         }
@@ -350,7 +370,7 @@ namespace SidneyHarbor.Game
             var card = (RectTransform)col.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(col);
             float h = Mathf.Ceil(LayoutUtility.GetPreferredHeight(col)) + 88;
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.Refresh();
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 260; fit.clearLeft = 682 + 28; fit.blockSize = new Vector2(700, 940); fit.rightGap = 80; fit.Refresh();   // the card shrinks to leave a clear band under it for the version line
         }
 
         static RectTransform Dialog(string title, string sub, float h, out SidAccountForm form)

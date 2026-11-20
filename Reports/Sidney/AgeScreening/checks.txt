@@ -1,0 +1,29 @@
+PASS the minimum age is 18
+PASS an adult born in 1990 may continue
+PASS the usual separators are all understood
+PASS someone who turns 18 today may continue
+PASS the only thing kept is the month they turned 18, never in the future (1793491200000)
+PASS someone who turns 18 tomorrow is refused
+PASS children are refused
+PASS a refused answer produces no age record
+PASS an empty answer asks for the date: "Please enter your date of birth to continue."
+PASS blank spaces are incomplete
+PASS a partial date is incomplete
+PASS impossible dates are invalid
+PASS two-digit and absurd years are invalid
+PASS a date in the future is invalid: "That date is in the future. Enter your date of birth as month / day / year, for example 04 / 27 / 1990."
+PASS text and nothing at all are invalid
+PASS a leap-day birthday is handled
+PASS an under-age registration ends at the restriction message, nobody is signed in
+PASS and the message says why: "Sidney Harbour is for players aged 18 and over, so we can't create your account. Thank you for your interest!"
+PASS an empty date is refused with a message and is not a restriction (Please enter your date of birth to continue.)
+PASS an invalid date is refused with a message (Enter your date of birth as month / day / year, for example 04 / 27 / 1990.)
+PASS the sign-in card is on the title (accounts are on)
+PASS Create account asks for the date of birth and explains it
+PASS an empty date keeps the form and shows a message
+PASS an invalid date keeps the form and shows the format
+PASS an under-age answer replaces the form with the clear restriction message (block=True back=True text=True email=False signedIn=False)
+PASS and there is no way to play
+PASS Back to home returns to the home screen with the sign-in card
+PASS the screening starts over with a clean form
+RESULT PASS failures=0

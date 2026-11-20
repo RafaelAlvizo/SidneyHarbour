@@ -278,6 +278,7 @@ namespace SidneyHarbor.Game
                     if (SidShops.Special(t.id)) { SidShops.Open(t.id); break; }
                     var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
                     bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
+                    if (!open && SidJobCashier.PlayerCashierAt(t.id)) open = true;          // a player works the till (SidJobs): open at any hour
                     if (!open && t.id != "furniture_catalog") { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); break; }
                     SidWindows.Shop(t.id, keeper);
                     break;
