@@ -199,7 +199,7 @@ namespace SidneyHarbor.Game
             // Resolve steering separately from gravity: a downward contact on a furniture
             // edge must not consume the entire diagonal move and cancel backing away.
             var destination = before + horizontal * dt;
-            if (!interior && SidWorld.I?.NavigationArea != null)
+            if (!interior && !SidTutorial.Active && SidWorld.I?.NavigationArea != null)
                 destination = SidWorld.I.NavigationArea.Clamp(destination, ClearanceRadius + .5f);
             var flags = MoveBody(destination - before);
             flags |= MoveBody(Vector3.up * Mathf.Max(-25f, verticalSpeed) * dt);

@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
         static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.AgeBlock != null) + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
 
         /// <summary>Logo, ribbon, buttons and events, authored for a 1920x1080 canvas; scaled down as one block to fit shorter or ultrawide windows.</summary>
-        static readonly Vector2 TitleBlock = new Vector2(700, 940);
+        static readonly Vector2 TitleBlock = new Vector2(700, 1010);
         const float ColumnWidth = 440;
         static SidTitleFx fx;
         static float fxDelay;
@@ -103,17 +103,22 @@ namespace SidneyHarbor.Game
             // one line, clear of the pill's rounded ends, whatever the text size setting
             SidUI.OneLine(tag, 580 - 2 * 28, 58 - 12 + 2);
             fx.Add(rr, SidTitleFx.Kind.Fade, 0.25f);
-            // one big Play (the Play together window: SidOnline.ShowPlay); settings and quit side by side underneath
+            // one big Play (the Play together window: SidOnline.ShowPlay; a brand-new player is first offered the
+            // tutorial), the tutorial under it, settings and quit side by side underneath
             var col = SidUI.VStack(block, 16, 0, TextAnchor.UpperLeft, true);
             bool profile = SidAccount.CanPlay && !SidAccount.Automated;
             col.At(new Vector2(0, 1), new Vector2(84, -452), new Vector2(ColumnWidth, 380));
-            if (SidAccount.CanPlay) MenuButton(col, "Play", "play", SidOnline.ShowPlay, true, false, "Join friends online · solo available too");
+            if (SidAccount.CanPlay)
+            {
+                MenuButton(col, "Play", "play", () => SidTutorial.BeforePlay(SidOnline.ShowPlay), true, false, "Join friends online · solo available too");
+                MenuButton(col, "Play tutorial", "pin", SidTutorial.StartFromTitle, false);
+            }
             else SidAccountUI.Gate(r);                   // nobody plays without an account: the sign-in card on the right
             var row = SidUI.HStack(col, 12); row.Size(ColumnWidth, 56);
             MenuButton(row, "Settings", "gear", () => ShowSettings(null), false, true);
             MenuButton(row, "Quit", "door", Application.Quit, false, true);
             // under the buttons, what's on in Sidney (placeholder events for now)
-            if (SidAccount.CanPlay) fx.Add(SidTitleEvents.Card(block, new Vector2(84, -664)), SidTitleFx.Kind.Slide, fxDelay + 0.05f);
+            if (SidAccount.CanPlay) fx.Add(SidTitleEvents.Card(block, new Vector2(84, -742)), SidTitleFx.Kind.Slide, fxDelay + 0.05f);
             // top right: who you are, and what your friends are up to
             if (profile) { SidAccountUI.Chip(r); fx.Add((RectTransform)r.GetChild(r.childCount - 1), SidTitleFx.Kind.Fade, 0.6f); }
             // the title audit (automated, no account) lays the friends card out too, in its waiting state
@@ -297,20 +302,30 @@ namespace SidneyHarbor.Game
             // Online this is a local input/menu state: physics, avatars and the host's simulation must keep running.
             Time.timeScale = SidOnline.InSession ? 1 : 0;
             bool profile = SidAccount.SignedIn && !SidAccount.Automated;
-            var body = SidUI.Modal("Paused", out var root, 640, profile ? 890 : 888, SidSave.State.DayName + " · " + SidSave.State.Clock);
+            bool tutorial = SidTutorial.Active;
+            // one button more either way: the tutorial adds its own two (skip a step, leave) and has no photo mode; everywhere
+            // else the menu offers the tutorial
+            const float extra = 78;
+            var body = SidUI.Modal("Paused", out var root, 640, (profile ? 890 : 888) + extra, tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
+            if (tutorial)
+            {
+                SidUI.Button(col, "Skip this step", () => { HidePause(); SidTutorial.SkipStep(); }, SidUI.Style.Secondary, 26, 0, 64);
+                SidUI.Button(col, "Leave the tutorial", () => { HidePause(); SidTutorial.Leave(); }, SidUI.Style.Secondary, 26, 0, 64);
+            }
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
-            SidUI.Button(col, "Photo mode · K", () => { HidePause(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 26, 0, 64);
+            if (!tutorial) SidUI.Button(col, "Photo mode · K", () => { HidePause(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 26, 0, 64);
             string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
-            SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
+            SidUI.Button(col, tutorial ? "Unstuck me · back to the start of this step" : "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);
             if (profile || SidOnline.InSession) SidUI.Button(col, "People & friends · P", () => SidPeople.Open(), SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Settings", () => ShowSettings(() => { }), SidUI.Style.Secondary, 26, 0, 64);
             // the weather is the Harbour Office's to choose; only automated tours and audits still pick it here
             if (SidAccount.Automated) SidUI.Button(col, "Weather", SidWindows.Weather, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Controls", SidWindows.Controls, SidUI.Style.Secondary, 26, 0, 64);
+            if (!tutorial) SidUI.Button(col, "Play tutorial", SidTutorial.FromPause, SidUI.Style.Secondary, 26, 0, 64);
             SidUI.Button(col, "Back to title", () => { HidePause(); SidGame.I.QuitToMenu(); }, SidUI.Style.Ghost, 24, 0, 58);
         }
         public static void HidePause()
