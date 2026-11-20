@@ -95,14 +95,11 @@ namespace SidneyHarbor.Game
             yield return Capture("02-settings"); CheckText("settings");
             Check(Shows("Comfort & accessibility") && Shows("Voice chat"), "settings headings and labels use sentence case");
             SidMenu.Back(); yield return null;
-            SidMenu.ShowCreator(); yield return Capture("03-new-life"); CheckText("new life");
-            var input = SidUI.RootRT.GetComponentInChildren<InputField>();
-            input.text = "Ada McKenzie";
-            var begin = SidUI.RootRT.GetComponentsInChildren<Button>().First(b => b.GetComponentsInChildren<Text>().Any(t => t.text == "Begin your new life"));
-            begin.onClick.Invoke();
+            // the game is online only: the title has no new-life screen any more, so the run begins one directly
+            SidGame.I.NewGame("Ada McKenzie", new SidLook { modelId = SidLooks.DefaultModel });
             float deadline = Time.realtimeSinceStartup + 40;
             while (!SidGame.I.Started && Time.realtimeSinceStartup < deadline) yield return null;
-            Check(SidGame.I.Started, "new life begins from the real menu");
+            Check(SidGame.I.Started, "new life begins");
             if (SidGame.I.Started)
             {
                 yield return new WaitForSecondsRealtime(2);
@@ -227,7 +224,6 @@ namespace SidneyHarbor.Game
             }
             Screen.SetResolution(1600, 900, false); yield return new WaitForSecondsRealtime(0.6f);
             SidMenu.ShowMain(); yield return new WaitForSecondsRealtime(0.5f);
-            SidMenu.ShowCreator(); yield return Capture("creator", 3);
             results.Add("RESULT PASS captures only");
             File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
             Application.Quit(0);
@@ -332,25 +328,16 @@ namespace SidneyHarbor.Game
             if (imported)
             {
                 Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(1);
-                SidMenu.ShowCreator(); yield return new WaitForSecondsRealtime(1);
                 // Update 2.0: Alex is the one starting hero; other looks come from the wardrobe catalog
                 Check(SidLooks.Heroes.Length == 1 && SidPlayer.I.heroes.Length == 1 && SidPlayer.I.heroes[0].castId == "hero_explorer", "Alex is the only built-in playable hero");
                 Check(SidMenuStage.I && SidMenuStage.I.heroes.Length == 1 && SidMenuStage.I.heroes[0].castId == "hero_explorer", "Alex is the only title preview hero");
-                var alex = SidUI.RootRT.GetComponentsInChildren<Image>().FirstOrDefault(b => b.name == "Hero Alex");
-                Check(!alex, "creator omits Alex's card");
-                Check(!SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text.Contains("You'll arrive as Alex")), "creator omits Alex introduction");
-                yield return Capture("creator-alex",1); CheckText("Alex creator");
-                Check(SidMenuStage.I.Shown && SidMenuStage.I.Shown.castId == "hero_explorer" && SidMenuStage.I.Shown.gameObject.activeSelf, "creator previews Alex");
                 Check(Resources.Load<Texture2D>("Portraits/hero_explorer"), "Alex portrait included");
-                Screen.SetResolution(1024,768,false); yield return new WaitForSecondsRealtime(.5f);
-                yield return Capture("creator-1024x768"); CheckText("small-window creator");
-                Screen.SetResolution(1600,900,false); yield return new WaitForSecondsRealtime(.5f);
-                var begin=SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b=>b.GetComponentsInChildren<Text>().Any(t=>t.text=="Begin your new life"));
-                Check(begin,"creator has start button"); if (begin) begin.onClick.Invoke();
+                // (the game is online only: the title has no new-life screen any more, so the run begins one directly)
+                game.NewGame("Polish verification", new SidLook());
                 if (Environment.GetCommandLineArgs().Contains("-sidneyCreatorOnly"))
                 {
                     yield return new WaitForSecondsRealtime(5);
-                    Check(game.Started && game.Mode == SidGame.GameMode.Play, "creator begins a playable new life");
+                    Check(game.Started && game.Mode == SidGame.GameMode.Play, "a new life is playable");
                     results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
                     File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
                     Application.Quit(failures == 0 && errors == 0 ? 0 : 1);
