@@ -8,7 +8,7 @@ namespace SidneyHarbor.Game
     /// <summary>Opt-in (-sidneyTutorialAudit &lt;dir&gt; -sidneySaveDir &lt;dir&gt;) play-through of the tutorial: the title's
     /// buttons, the newcomer offer, then all ten steps driven the way a player would (walking with the movement keys,
     /// turning the camera, jumping, E on each thing, the chat, the menu, the emotes, the car), a screenshot of each,
-    /// and the way back to town.  Writes checks.txt (PASS / FAIL lines) and quits with 0 when everything passed.
+    /// and the way out to the title's Play window.  Writes checks.txt (PASS / FAIL lines) and quits with 0 when everything passed.
     /// Run by Tools/test_tutorial.ps1.</summary>
     public sealed class SidTutorialAudit : MonoBehaviour
     {
@@ -208,21 +208,17 @@ namespace SidneyHarbor.Game
             yield return Shot("step10-driving");
             SidWindows.CloseTop();
 
-            // the farewell, and back to town
+            // the farewell, and (the game is online only) back to the title's Play window to choose a town
             yield return Until(() => SidWindows.HasOpen && SidTutorial.I.TestStep == SidTutorial.Steps, 10);
             yield return Shot("farewell");
             SidWindows.CloseTop();
-            yield return Until(() => !SidTutorial.Active && Playing, 15);
+            yield return Until(() => !SidTutorial.Active && !SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Menu, 15);
             yield return new WaitForSecondsRealtime(1.5f);
             Check(!SidTutorial.Active, "the tutorial ends after the farewell");
-            Check(SidWorld.I.NavigationArea.Contains(SidPlayer.I.transform.position), "the player is back in town");
+            Check(!SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Menu, "the tutorial ends on the title, not in a town of your own");
+            Check(GameObject.Find("Modal Play together"), "the Play window opens to choose a town");
             Check(SidSave.State.Flag(SidTutorial.DoneFlag), "finishing marks the tutorial done in the save");
-            yield return Shot("back-in-town");
-            SidMenu.ShowPause();
-            yield return null;
-            Check(GameObject.Find("Button Play tutorial"), "the pause menu in town offers Play tutorial");
-            yield return Shot("pause-in-town");
-            SidMenu.HidePause();
+            yield return Shot("play-window");
             Finish();
         }
     }

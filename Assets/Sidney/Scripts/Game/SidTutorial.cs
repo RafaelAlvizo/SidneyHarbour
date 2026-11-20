@@ -17,9 +17,9 @@ namespace SidneyHarbor.Game
     ///
     /// How it starts: a brand-new player is asked on the title's Play (<see cref="BeforePlay"/>); the title's
     /// "Play tutorial" and the pause menu's "Play tutorial" start it any time.  It is played on your own: from an
-    /// online town the pause menu leaves the town first.  Your town waits: at the end you're back where you were
-    /// (or on your street, if you were inside), and nothing of the meadow is saved.  The clock stands still and the
-    /// meadow keeps its own sunny morning while you're there.</summary>
+    /// online town the pause menu leaves the town first.  The game is online only, so at the end the game saves and
+    /// goes back to the title with the Play window open to choose a town; nothing of the meadow is saved.  The clock
+    /// stands still and the meadow keeps its own sunny morning while you're there.</summary>
     public class SidTutorial : MonoBehaviour
     {
         public static SidTutorial I { get; private set; }
@@ -103,8 +103,8 @@ namespace SidneyHarbor.Game
             SidAudio.Play("ui_open", 0.5f, true);
         }
 
-        /// <summary>From the title screen: into your own town (a new life starts by making its character), straight
-        /// into the tutorial.  Played on your own, never in an online town.</summary>
+        /// <summary>From the title screen: your save is loaded (a new life starts by making its character), straight
+        /// into the tutorial.  Played on your own, never in an online town; it ends on the title's Play window.</summary>
         public static void StartFromTitle()
         {
             var g = SidGame.I;
@@ -126,16 +126,10 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I;
             if (Active || !g || !g.Started) return;
-            if (SidOnline.InSession)
-            {
-                SidWindows.Confirm("Play the tutorial?",
-                    "The tutorial is a quiet practice meadow just for you, so it's played on your own.\n\nYou'll leave this online town first. Your own town and everything you've done are kept.",
-                    "Leave and start", () => { Ensure(); I.StartCoroutine(I.LeaveOnlineThenStart()); }, "Stay here", null);
-                return;
-            }
+            // the game is online only: the town is left first, and the tutorial ends on the title's Play window
             SidWindows.Confirm("Play the tutorial?",
-                "A short, gentle practice in a quiet meadow: looking around, walking, jumping, using things, the chat, the menu, emotes and driving.\n\nYour town waits for you. When you finish (or leave the tutorial from this menu), you'll be back right here.",
-                "Start the tutorial", () => { SidMenu.HidePause(); Ensure(); I.Launch(false); }, "Not now", null);
+                "The tutorial is a quiet practice meadow just for you, so it's played on your own.\n\nYou'll leave this town first. Everything you've done is kept, and when you finish you can choose a town to play in again.",
+                "Leave and start", () => { Ensure(); I.StartCoroutine(I.LeaveOnlineThenStart()); }, "Stay here", null);
         }
 
         IEnumerator LeaveOnlineThenStart()
@@ -265,18 +259,20 @@ namespace SidneyHarbor.Game
             g.SetMode(SidGame.GameMode.Cutscene);             // (closes any window still open)
             yield return SidHUD.I.Fade(1, 0.6f);
             Teardown();
-            yield return new WaitForSecondsRealtime(0.25f);
-            g.SetMode(SidGame.GameMode.Play);
-            yield return SidHUD.I.Fade(0, 0.9f);
-            if (completed && SidSave.State != null) { SidSave.State.SetFlag(DoneFlag); g.SaveNow(false); }
-            var w = SidWorld.I;
-            if (welcomeAfter)
-                SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || (w && !w.HasCottage))
-                    ? "! Walk to a green lot and press E to choose your home." : "! Check your mailbox."), SidUI.Coral, 7);
-            else SidHUD.I.Toast(completed ? "Welcome back to Sidney! You can play the tutorial again any time from the menu (Esc)."
-                : "You left the tutorial. You can play it again any time from the menu (Esc).", SidUI.Sea, 6);
+            if (completed && SidSave.State != null) SidSave.State.SetFlag(DoneFlag);
+            bool newcomer = welcomeAfter;
             welcomeAfter = false;
             leaving = false; run = null;
+            yield return new WaitForSecondsRealtime(0.25f);
+            // the game is online only: there is no town of your own to stay in, so back to the title (QuitToMenu saves,
+            // the done flag included) and the Play window, to choose a town
+            if (g.Started) g.QuitToMenu();
+            yield return null;
+            SidOnline.ShowPlay();
+            SidOnline.Report(newcomer && completed ? "Welcome to Sidney, " + SidSave.Settings.playerName + "! Now choose a town to move into."
+                : completed ? "Tutorial complete! Choose a town to play in."
+                : "You left the tutorial. Choose a town to play in.", SidOnline.Problem.None);
+            yield return SidHUD.I.Fade(0, 0.9f);
         }
 
         /// <summary>Back to town (where you were), the meadow gone, the camera and sky as they were.</summary>
@@ -783,7 +779,7 @@ namespace SidneyHarbor.Game
                 SidTutorialCard.Explain(right, "wave and dance", "1 – 5");
                 SidTutorialCard.Explain(right, "the town map", "M");
                 SidTutorialCard.Para(c, "Every key is in the menu any time: press Esc, then Controls. And you can play this tutorial again from the menu whenever you like.", 24, SidUI.InkSoft);
-            }, "Go to Sidney Harbour", () => { closed = true; info = null; }, 1240, 800);
+            }, "Choose a town", () => { closed = true; info = null; }, 1240, 800);
             while (!closed && active) yield return null;
         }
     }

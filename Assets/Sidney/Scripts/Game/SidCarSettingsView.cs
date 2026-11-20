@@ -80,9 +80,9 @@ namespace SidneyHarbor.Game
             }
             if (entries.Count == 0)
             {
-                Message((SidOnline.InSession ? "No one else is in town right now." : "You're playing on your own right now.")
+                Message((SidOnline.InSession ? "No one else is in town right now." : "You're not in a town right now.")
                     + "\nPlayers who visit appear here, so you can " + (friends ? "add them as friends." : "let them drive.")
-                    + (SidOnline.InSession ? "" : "\nChoose Play on the title screen to invite friends."));
+                    + (SidOnline.InSession ? "" : "\nChoose Play on the title screen to join a town."));
                 return;
             }
             var view = SidUI.Scroll(listArea, out var content); view.Fill(14);
