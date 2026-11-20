@@ -681,7 +681,7 @@ namespace SidneyHarbor.Game
             string note = price + " coins" + (price < it.price && who != null ? " (friend price)" : "") + "  ·  you have " + s.coins + ".\nWoods & Co. brings it round, and it goes straight into your hands to place.";
             SidWindows.Confirm("Buy the " + name + "?", note, "Buy & place", () =>
             {
-                if (!Active || !SidSave.State.Spend(price)) return;
+                if (!Active || !SidSave.State.Spend(price, it.name, "Woods & Co.")) return;
                 SidSave.State.Add(it.id, 1);
                 SidAudio.Play("coin", 0.6f);
                 SidSave.Save();

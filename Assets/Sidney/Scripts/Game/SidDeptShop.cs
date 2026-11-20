@@ -316,7 +316,7 @@ namespace SidneyHarbor.Game
             var it = selected;
             if (it == null || !it.Purchasable) { SidAudio.Play("ui_error", 0.45f, true); return; }
             var s = SidSave.State; int price = it.price.Value;
-            if (!s.Spend(price))
+            if (!s.Spend(price, it.name, "Department Store"))
             {
                 SidHUD.I?.Toast("The " + SidDecorPlacement.Lower(it.name) + " is " + price + " coins - you have " + s.coins + ".", SidUI.Coral, 3.5f);
                 SidAudio.Play("ui_error", 0.45f, true);
