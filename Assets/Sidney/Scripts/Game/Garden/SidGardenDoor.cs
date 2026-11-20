@@ -28,7 +28,32 @@ namespace SidneyHarbor.Game
 
         /// <summary>The best stretch of wall: the back wall first (the one facing the front door), a long free run of it, in
         /// the middle of a room; never over a door or window or in front of another door.</summary>
-        static Spot? Choose(SidHomeContext ctx)
+        static readonly Vector2[] doorPoly = new Vector2[4], itemPoly = new Vector2[4];
+        /// <summary>Does furniture stand in front of (or hang on the wall over) a door at this spot?</summary>
+        static bool Furnished(SidHomeContext ctx, SidWallSeg w, Vector2 onWall, Vector2 dir, Vector2 inward, float half)
+        {
+            if (ctx.items == null) return false;
+            doorPoly[0] = onWall - dir * half; doorPoly[1] = onWall + dir * half;
+            doorPoly[2] = onWall + dir * half + inward * 1.2f; doorPoly[3] = onWall - dir * half + inward * 1.2f;
+            foreach (var it in ctx.items)
+            {
+                if (it == null || !it.local || it.mount == "rug") continue;
+                var info = SidCatalog.Get(it.item); if (info == null) continue;
+                if (it.mount == "wall")
+                {
+                    var p = new Vector2(it.lx, it.lz);
+                    float d = Mathf.Abs(Vector2.Dot(p - w.a, inward)), along = Vector2.Dot(p - onWall, dir);
+                    if (d < 0.35f && Mathf.Abs(along) < half + Mathf.Max(info.box.extents.x, 0.3f)) return true;
+                    continue;
+                }
+                SidDecorPlacement.Corners(info.box, it.LocalPos, it.lyaw, -0.05f, itemPoly);
+                if (SidDecorPlacement.Overlap(doorPoly, itemPoly)) return true;
+            }
+            return false;
+        }
+
+        static Spot? Choose(SidHomeContext ctx) => Choose(ctx, true) ?? Choose(ctx, false);
+        static Spot? Choose(SidHomeContext ctx, bool strict)
         {
             var L = ctx.layout; if (!L) return null;
             float half = Width / 2 + 0.12f;
@@ -69,6 +94,7 @@ namespace SidneyHarbor.Game
                         }
                     }
                     if (blocked) continue;
+                    if (strict && Furnished(ctx, w, onWall, dir, inward, half)) continue;     // never behind a counter or a bed
                     float score = baseScore + Mathf.Abs(s - len / 2) * 0.08f;
                     if (best == null || score < best.Value.score)
                         best = new Spot { wall = wi, along = s, point = onWall, inward = inward, dir = dir, score = score };

@@ -106,7 +106,7 @@ namespace SidneyHarbor.Game
                     var b = SidUI.Button(row2, "Expand  ·  " + next.price + " coins", () =>
                     {
                         SidWindows.CloseTop();
-                        SidWindows.Confirm("Expand your garden?", "Your garden becomes a " + next.name + " (" + next.w + " × " + next.d + " m) for " + next.price + " coins. Everything planted stays where it is.",
+                        SidWindows.Confirm("Expand your garden?", "Your garden becomes " + ("AEIOU".IndexOf(next.name[0]) >= 0 ? "an " : "a ") + next.name + " (" + next.w + " × " + next.d + " m) for " + next.price + " coins. Everything planted stays where it is.",
                             "Expand", () => SidHomeGarden.Act(g, SidGardenRules.Act.Expand, 0, ""));
                     }, SidUI.Style.Primary, 24, 340, 64);
                     b.interactable = SidSave.State.coins >= next.price;

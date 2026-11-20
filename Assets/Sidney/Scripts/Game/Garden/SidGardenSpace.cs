@@ -197,9 +197,7 @@ namespace SidneyHarbor.Game
             }
             lay.arrive = arrive; lay.exitDoor = door ? door.transform : null;
 
-            // the beds of the new size (existing beds keep their places)
-            foreach (var kv in spots) if (kv.Value.go) Destroy(kv.Value.go);
-            spots.Clear();
+            // the beds of the new size (existing beds keep their places and their prompts; RefreshSpots adds the new ones)
             RefreshSpots();
         }
 

@@ -136,20 +136,36 @@ namespace SidneyHarbor.Game
                 var yp = y.transform.position; var yf = y.transform.forward;
                 yield return Shot("01-yard-empty", yp - yf * (y.depth / 2 + 4.5f) + Vector3.up * 4.2f, yp);
             }
-            // every NPC house lot in town could carry a yard garden that stays inside it
+            // every other lot in town, measured for each house a player can build there (seeing through the house standing
+            // there now): a yard garden always stays inside the lot, and how often there is lawn for one
             int probed = 0, fits = 0, escaped = 0;
+            var noRoom = new Dictionary<string, int>(); var byType = new Dictionary<string, int>();
+            foreach (var p in housing.plots)
+            {
+                if (p == lot || p.types.Count == 0) continue;
+                var root = housing.StandingRoot(p.id); var through = root ? root.transform : p.existingHouse ? p.existingHouse.transform : null;
+                foreach (var tid in p.types)
+                {
+                    var t = housing.Type(tid); if (t == null || !p.Takes(t)) continue;
+                    probed++; byType[tid] = byType.TryGetValue(tid, out var n0) ? n0 + 1 : 1;
+                    if (!SidGardenYard.Find(null, p, p.Site(t), t, through, out var r, out _)) { noRoom[tid] = noRoom.TryGetValue(tid, out var n) ? n + 1 : 1; continue; }
+                    fits++;
+                    var site = p.Site(t);
+                    if (r.xMin < -site.size.x / 2 - 0.01f || r.xMax > site.size.x / 2 + 0.01f || r.yMin < -site.size.y / 2 - 0.01f || r.yMax > site.size.y / 2 + 0.01f) escaped++;
+                }
+            }
+            Check(probed > 100 && escaped == 0, "on " + probed + " lot and house combinations the yard garden stays inside the lot every time (" + escaped + " would not)");
+            Note("lot and house combinations without lawn for a yard garden: " + string.Join(", ", noRoom.Select(kv => kv.Key + " " + kv.Value + "/" + byType[kv.Key])));
+            Check(fits >= probed * 0.8f, "most lots have lawn for a yard garden, whatever house is built (" + fits + " of " + probed + ")");
+            // the NPC placeholder designs (never a player's house) for comparison
+            int npc = 0, npcFits = 0;
             foreach (var p in housing.plots)
             {
                 var t = housing.NpcStanding(p.id); var root = housing.StandingRoot(p.id);
                 if (t == null || !root) continue;
-                probed++;
-                if (!SidGardenYard.Find(root.transform, p, p.Site(t), t, out var r, out _)) continue;
-                fits++;
-                var site = p.Site(t);
-                if (r.xMin < -site.size.x / 2 - 0.01f || r.xMax > site.size.x / 2 + 0.01f || r.yMin < -site.size.y / 2 - 0.01f || r.yMax > site.size.y / 2 + 0.01f) escaped++;
+                npc++; if (SidGardenYard.Find(root.transform, p, p.Site(t), t, out _, out _)) npcFits++;
             }
-            Check(probed > 20 && escaped == 0, "on " + probed + " other lots the yard garden would stay inside the lot every time (" + escaped + " would not)");
-            Check(fits >= probed * 0.8f, "most lots have lawn for a yard garden (" + fits + " of " + probed + ")");
+            Note("NPC placeholder designs (not player houses) with room: " + npcFits + " of " + npc);
 
             // ---- the garden door in the house
             Check(housing.TestEnter(), "walked in through the front door");
@@ -179,7 +195,7 @@ namespace SidneyHarbor.Game
             Check(g.Room.transform.position.y > 1000, "the garden is a space of its own, far above the town (y " + g.Room.transform.position.y.ToString("0") + ")");
             Check(g.space.Layout.rooms.Count == 1 && g.space.Layout.size.x > (y ? y.width : 0), "the full garden is bigger than the yard view (" + g.space.Layout.size + ")");
             var ga = g.space.frame; var gf = ga.forward; var gr = ga.right;
-            yield return Shot("10-garden-starter", ga.TransformPoint(new Vector3(0, 7.5f, 13.5f)), ga.TransformPoint(new Vector3(0, 0, 3.5f)), 60);
+            yield return Shot("10-garden-starter", ga.TransformPoint(new Vector3(0, 7.0f, 9.2f)), ga.TransformPoint(new Vector3(0, 0, 3.0f)), 62);
             yield return Shot("11-garden-from-the-door", ga.TransformPoint(new Vector3(2.5f, 1.7f, 0.9f)), ga.TransformPoint(new Vector3(-1.5f, 0.4f, 7f)), 60);
 
             // ---- the garden plan and the seed picker
@@ -269,7 +285,7 @@ namespace SidneyHarbor.Game
             if (y && y.hasRoom)
             {
                 var yp = y.transform.position; var yf = y.transform.forward;
-                yield return Shot("22-yard-reflects-the-garden", yp - yf * (y.depth / 2 + 3.6f) + Vector3.up * 3.2f, yp);
+                yield return Shot("22-yard-reflects-the-garden", yp - yf * (y.depth / 2 + 2.6f) + Vector3.up * 2.6f, yp);
                 Check(y.shownBeds > 0, "the yard view outside shows the garden's beds (" + y.shownBeds + ")");
             }
             SidHomeGarden.Act(g, SidGardenRules.Act.TrimHedges, 0, "");
@@ -354,7 +370,7 @@ namespace SidneyHarbor.Game
             if (g2 != null && g2.yard && g2.yard.hasRoom)
             {
                 var yp = g2.yard.transform.position; var yf = g2.yard.transform.forward;
-                yield return Shot("50-yard-after-reload", yp - yf * (g2.yard.depth / 2 + 3.6f) + Vector3.up * 3.2f, yp);
+                yield return Shot("50-yard-after-reload", yp - yf * (g2.yard.depth / 2 + 2.6f) + Vector3.up * 2.6f, yp);
             }
             Note("gardens: " + SidHomeGarden.Describe().Trim());
             Finish();

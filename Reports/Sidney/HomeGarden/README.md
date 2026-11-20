@@ -15,7 +15,7 @@ There is no second garden. Planting, watering, weeding, picking, decorating and 
 
 The ticket listed six decisions to confirm. Nobody answered them, so I took the defaults below. Each one is a small, contained change if you want something else.
 
-1. **How the expanded garden shows outside: a simplified selection.** The yard shows as many mini beds as fit (scale 0.62). The beds furthest along come first, so ripe crops and blooms show, followed by the rest in bed order. It also shows one fruit tree if any grows, and up to four of the garden's ornaments, fountains first. Shaggy hedges, thirsty or watered soil, weeds and wilting show there too. Lots are only 13.2 m deep, so a house leaves about 0.3 m behind it. On most lots the yard view therefore sits in the **front garden beside the porch**. It stays clear of the house (its collider boxes, porch and steps plus 0.45 m), the front path, any driveway, the mailbox and a back door. It keeps 0.6 m from the lot's sides and back and 0.8 m from the pavement, and it only goes on level ground with nothing standing on it.
+1. **How the expanded garden shows outside: a simplified selection.** The yard shows as many mini beds as fit (scale 0.62). The beds furthest along come first, so ripe crops and blooms show, followed by the rest in bed order. It also shows one fruit tree if any grows, and up to four of the garden's ornaments, fountains first. Shaggy hedges, thirsty or watered soil, weeds and wilting show there too. Lots are only 13.2 m deep, so a house leaves about 0.3 m behind it. On most lots the yard view therefore sits in the **front garden beside the porch**. It stays clear of the house (its collider boxes, porch and steps plus 0.35 m), the front path, any driveway, the mailbox and a back door. It keeps 0.5 m from the lot's sides, 0.45 m from the back and 0.7 m from the pavement, and it only goes on level ground with nothing standing on it. It needs at least 1.6 × 1.3 m and prefers a squarish patch to a long strip. In a narrow yard the beds and ornaments shrink to fit (two smaller beds side by side rather than one).
 2. **Sizes and limits:**
 
    | Level | Name | Size | Beds | Tree spots | Price |
@@ -96,16 +96,30 @@ Modified:
 - **No new sounds.** The existing dig, water, pickup and chime sounds are reused.
 - **Ornament prices:** the department store's gardening items still have `price: null` in Firebase. Until the Harbour Office prices them, players can only place ones they already own. That was already the case before this change.
 
-## Verification
-- **Compiles:** the runtime scripts (`LocalToolData/ChoresCheck/check.sh`) and the editor scripts (`LocalToolData/House1/EditorCheck/check.sh`) both compile with no errors.
-- **Rules (headless):** 54 checks pass, run against the compiled game scripts. They cover:
+## Verification (20 Nov 2026, after the Unity licence was renewed)
+- **Compiles:** the runtime scripts (`LocalToolData/ChoresCheck/check.sh`) and the editor scripts (`LocalToolData/House1/EditorCheck/check.sh`) both compile with no errors. The PlayerOnly build succeeds.
+- **Rules, outside Unity:** 54 checks pass against the compiled game scripts. They cover:
   - every level's spots lie inside the hedges, never overlap and keep clear of the patio, path and sign, and each level keeps every earlier spot in place;
   - planting rules for beds and trees, watering, rain, dry nights, growth to ready, and harvest amounts;
   - perennials, weeds blocking growth and weeding, rose trimming;
   - deterministic weeds, hedges, expansion prices (3050 in all), and plants surviving expansion;
   - the rain barrel, digging up, the permission mapping and clean-up of bad records.
-- **In Unity: not run yet.** The Unity batch build failed on licensing: "No valid Unity Editor license found". The cached entitlement license (`%LOCALAPPDATA%\Unity\licenses\UnityEntitlementLicense.xml`) had an update deadline of 20 Nov 2026 at 10:25 local time and needs a signed-in Unity Hub to refresh. Builds earlier that morning worked. Once the Hub is signed in, run:
-  - `LocalToolData/Garden/garden-run.ps1 -Build`: the PlayerOnly build, then the in-game audit (about 80 checks plus screenshots into `LocalToolData/GardenAudit`). It covers: one garden per house; the yard view inside the lot, off the house and off every neighbour (also measured on every NPC house lot); the garden door; the full garden (outdoor light, its own room); planting, watering, nights, thirst, weeds, trimming, the tree, harvests and hedges; decorating with garden pieces only; expanding to the largest level with the lot, yard and plant positions unchanged; the rain barrel; the evening lamp; the way back in; save and reload.
-  - `Tools/test_online_on_d.ps1 -Scenario garden`: host and visitor, as described in `SidOnlineTestGarden.cs`.
-  - The existing house checks to confirm nothing regressed: `LocalToolData/House1/house1-run.ps1`, `LocalToolData/House2/house2-run.ps1`, `LocalToolData/ChoreAudit` (`chore-run.ps1`), and `Tools/test_online_on_d.ps1 -Scenario homes`.
-- After the build, revert `Reports/Sidney/player-build.txt` and the `StableFurniture` asset churn (see the other house reports).
+- **In-game audit:** `LocalToolData/Garden/garden-run.ps1 [-Build]` passes **77 of 77, with no errors**. Screenshots are in `LocalToolData/GardenAudit`. It covers:
+  - one garden per house;
+  - the yard view inside the lot, off the house and off every neighbour;
+  - every one of the town's **649 lot and house-type combinations** has lawn for a yard garden, and it stays inside the lot every time;
+  - the garden door kept clear of furniture;
+  - the full garden: outdoor light, a room of its own;
+  - planting, watering, nights, thirst, weeds, roses, the fruit tree, harvests and hedges;
+  - decorating with garden pieces only;
+  - expanding to the Grand garden, with the lot, the yard and every plant's position unchanged;
+  - the rain barrel, the evening lamp, the way back in, and save and reload.
+- **Online:** `Tools/test_online_on_d.ps1 -Scenario garden` passes for both the host and the visitor. On the visitor's screen, the host's yard garden shows but its full garden isn't loaded. The visitor is refused from the street and at the private door, and is let in once the house opens. Through the garden door it sees the same lettuce, plants tulips with its own bulbs, waters, is refused picking and expanding, and places a bench. On the host's screen, all of that arrives in its own garden, its save and its yard. One night on the host grows the garden on both screens.
+- **Nothing else broke** (all pass): House 1, House 2, House 3, NPC houses, the chore board, and online `homes`, `homes2` and `npchomes`.
+- **Decorate-camera audit** (`decorcam-run.ps1 -Build`): 9 failures with the garden and 8 on `SidneyHarbourMain` without it (`618cc3e2`, the same audit on a baseline build). They are the same borderline kinds: one or two "jumpy" frames at 1.01–1.27× the allowed step, and 98% instead of 100% of the floor in view, scattered across the same rooms, with the counts moving by a frame or two from run to run. This was already there before the garden; it comes from main.
+- Found and fixed while testing:
+  - the interior garden door could land behind furniture (a kitchen counter): it now avoids furniture first;
+  - a narrow yard could end up with no beds;
+  - the town-wide lot probe was measuring the NPC placeholder designs instead of the houses players can build;
+  - every bed was recreated whenever the hedges changed state;
+  - "a Orchard garden" in two messages.

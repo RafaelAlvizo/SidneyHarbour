@@ -337,7 +337,7 @@ namespace SidneyHarbor.Game
                     s.Spend(amount, "Garden expansion", "Your garden");
                     var L = SidGardenRules.At(g.data.level);
                     SidAudio.Play("chime_soft", 0.7f, true);
-                    hud?.Toast("Your garden grew into a " + L.name + " (" + L.w + " × " + L.d + " m): " + SidGardenRules.BedCount(g.data.level) + " beds and "
+                    hud?.Toast("Your garden grew into " + ("AEIOU".IndexOf(L.name[0]) >= 0 ? "an " : "a ") + L.name + " (" + L.w + " × " + L.d + " m): " + SidGardenRules.BedCount(g.data.level) + " beds and "
                         + SidGardenRules.TreeCount(g.data.level) + " tree spots. Your lot outside stays the same size.", SidUI.Gold, 6); break;
                 }
                 case SidGardenRules.Act.TrimHedges:
