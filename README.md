@@ -6,6 +6,10 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
+### The bank's ATMs (November 20, 2026)
+
+Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM screen shows your balance, a **daily bank bonus** (10 coins a day, 50 on the fifth day in a row, then a new run; missing a day starts over), your last 8 purchases, and **transfers**: send coins to a friend or any player by nametag, and they arrive as soon as that player is in town. Transfers need a signed-in account and a connection. Details, the database layout and the rules to publish: [Docs/BANK.md](Docs/BANK.md).
+
 ### Town and neighborhood overhaul (October 19, 2026)
 
 Use **Global.cmd** and choose Play for the current Windows build. On a new solo adventure, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Later you can buy a different house for your lot at **Harbour Homes Realty** (or from the realty flyer in your mailbox): you pay the difference to the house you have, your furniture comes along, and a two-lot house buys out the neighbour next door. In an online town you can also buy a different house when you choose your lot there; it becomes your house at home too. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.

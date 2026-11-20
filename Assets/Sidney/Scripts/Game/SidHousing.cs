@@ -829,7 +829,7 @@ namespace SidneyHarbor.Game
                 while (answer == null) yield return null;
                 if (answer != true || !session || !IsFree(plot.id) || plot.Pairs(type) && !PartnerFree(plot)) { Abort(answer == true); yield break; }   // (SidHouseSecurity already said why)
             }
-            if (cost > 0 && !s.Spend(cost))
+            if (cost > 0 && !s.Spend(cost, type.label, "Harbour Homes Realty"))
             {
                 Abort(true);
                 SidHUD.I?.Toast("You need " + cost + " coins for the " + type.label + ".", SidUI.Coral, 4);
@@ -850,7 +850,7 @@ namespace SidneyHarbor.Game
             var h = Claim(plot, type, true, renovating);
             if (h == null)
             {
-                s.coins += cost; Abort(true);
+                s.Refund(cost); Abort(true);
                 // a new house on your lot that couldn't go up: the one you had stands again
                 if (renovating && Owned != null && Mine == null) { if (!string.IsNullOrEmpty(oldType)) Owned.type = oldType; Spawn(Owned, false); RestoreNeighborhood(); }
                 if (pl && SidHUD.I) yield return SidHUD.I.Fade(0, 0.3f);

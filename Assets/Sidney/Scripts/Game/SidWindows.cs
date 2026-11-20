@@ -305,7 +305,7 @@ namespace SidneyHarbor.Game
             {
                 if (sel == null) return;
                 int price = Mathf.RoundToInt(sel.price * (100 - discount) / 100f);
-                if (!s.Spend(price)) { SidHUD.I.Toast("Not enough coins", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return; }
+                if (!s.Spend(price, sel.name, title)) { SidHUD.I.Toast("Not enough coins", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return; }
                 s.Add(sel.id, 1); SidAudio.Play("coin", 0.6f);
                 if (sel.id.StartsWith("fabric") || sel.id == "thread") { if (s.Count("thread") > 0 && s.inventory.Count(i => i.id.StartsWith("fabric")) > 0) s.SetFlag("bought_fabric"); }
                 if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);
