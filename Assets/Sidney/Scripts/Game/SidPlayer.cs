@@ -178,7 +178,7 @@ namespace SidneyHarbor.Game
         public Transform RidingIn { get; private set; }
         public void Ride(Transform taxi)
         {
-            StopKnock();
+            StopKnock(); EndHandshake();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             RidingIn = taxi; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -197,7 +197,7 @@ namespace SidneyHarbor.Game
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
-            StopKnock();
+            StopKnock(); EndHandshake();
             if (IsSeated) Stand(true);
             Navigation.Reset();
             hasDry = hasWater = false;
@@ -216,7 +216,7 @@ namespace SidneyHarbor.Game
         public SidVehicle InVehicle { get; private set; }
         public void EnterVehicle(SidVehicle v)
         {
-            StopKnock();
+            StopKnock(); EndHandshake();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -243,7 +243,7 @@ namespace SidneyHarbor.Game
             // Boats update first. Sync their hulls before swimming or querying a deck.
             if (SidBoat.All.Count > 0) Physics.SyncTransforms();
             CarryByBoat();
-            bool control = game && game.CanUseGameplayInput && !frozen && !Knocked;
+            bool control = game && game.CanUseGameplayInput && !frozen && !Knocked && !ShakingHands;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
             if (IsSeated)
@@ -268,22 +268,23 @@ namespace SidneyHarbor.Game
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 wish = fwd * input.z + right * input.x;
+            if (ShakingHands) wish = HandshakeStep();
             bool run = SidSave.Settings.alwaysRun ^ (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || TestRun);
-            float targetSpeed = wish.magnitude * (run && !Indoors ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
+            float targetSpeed = wish.magnitude * (run && !Indoors && !ShakingHands ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
             speedNow = Mathf.MoveTowards(speedNow, targetSpeed, (targetSpeed > speedNow ? 6f : 9f) * Time.deltaTime);
-            if (wish.sqrMagnitude > 0.001f)
+            if (wish.sqrMagnitude > 0.001f && !ShakingHands)
             {
                 var q = Quaternion.LookRotation(wish.normalized, Vector3.up);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, q, turnSpeed * Time.deltaTime);
             }
             else if (Time.time < faceUntil)
             {
-                // turn to whoever we're waving at
+                // turn to whoever we're waving at (or shaking hands with)
                 var to = Vector3.ProjectOnPlane(faceAt - transform.position, Vector3.up);
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), 420 * Time.deltaTime);
             }
             // first person: the (hidden) body always faces where we look
-            if (SidCamera.I && SidCamera.I.FirstPersonActive) transform.rotation = Quaternion.Euler(0, SidCamera.I.yaw, 0);
+            if (SidCamera.I && SidCamera.I.FirstPersonActive && !ShakingHands) transform.rotation = Quaternion.Euler(0, SidCamera.I.yaw, 0);
             // bumped by a friend's car: carried along the push like a walk (walls, cars and people still stop it)
             if (Knocked)
             {
@@ -355,31 +356,89 @@ namespace SidneyHarbor.Game
                 if (Input.GetKeyDown(KeyCode.B)) { SidPhone.Open("actions"); return; }
                 if (Input.GetKeyDown(KeyCode.G)) SitOnGround();
                 if (input.sqrMagnitude < 0.01f && !airborne)
-                    for (int i = 1; i <= 8; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i)) PlayEmote(i);
+                    for (int i = 1; i <= SidControls.EmoteNames.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i)) PlayEmote(i);
             }
         }
 
-        /// <summary>The same action slots are used by the keyboard and the phone's Actions panel.</summary>
+        /// <summary>The same action slots are used by the keyboard and the phone's Actions panel (SidControls.EmoteNames):
+        /// 1 waves; 2 holds a hand out for a handshake (2 again, X or moving puts it away); 3, 4 and 5 dance (the same key
+        /// again stops, another key changes the dance).</summary>
         public void PlayEmote(int slot)
         {
-            if (!body || slot < 1 || slot > 8 || Swimming || InVehicle || RidingIn || airborne || frozen) return;
+            if (!body || slot < 1 || slot > SidControls.EmoteNames.Length || Swimming || InVehicle || RidingIn || airborne || frozen || ShakingHands) return;
             if (SidGame.I && SidGame.I.Mode != SidGame.GameMode.Play) return;
             if (IsSeated) Stand();
             speedNow = 0; body.Move(0); body.Eat(false);
             if (body.animator) body.animator.speed = 1;
-            bool wasDancing = body.Dancing;
+            bool wasDancing = body.Dancing, wasOffering = body.Offering; int wasStyle = body.DanceStyle;
             body.CancelAction();
             switch (slot)
             {
                 case 1: WaveHello(); break;
-                case 2: body.Do(SidCharacter.Action.Clap); break;
-                case 3: body.Dance(!wasDancing); break;
-                case 4: body.Do(SidCharacter.Action.Point); break;
-                case 5: body.Do(SidCharacter.Action.Cheer); break;
-                case 6: body.Do(SidCharacter.Action.Bow); break;
-                case 7: body.Do(SidCharacter.Action.Shrug); break;
-                case 8: body.Do(SidCharacter.Action.Stretch); break;
+                case 2: if (!wasOffering) OfferHand(); break;
+                default:
+                    int style = slot - 2;
+                    if (!wasDancing || wasStyle != style) body.Dance(true, style);
+                    break;
             }
+        }
+
+        static bool offerHinted;
+        /// <summary>Hold a hand out for a handshake: a friend standing by can press E to shake it (SidNetPlayer).</summary>
+        void OfferHand()
+        {
+            body.Offer(true);
+            if (offerHinted) return;
+            offerHinted = true;
+            SidHUD.I?.Toast(SidOnline.InSession ? "Hand held out: a friend beside you can press E to shake it. Move to stop."
+                : "Hand held out for a handshake. Friends visiting your town can shake it with E. Move to stop.", SidUI.Sage, 4);
+        }
+
+        // ------------------------------------------------------------ shaking hands (Emotes update)
+        float shakeLockUntil, shakeAt = -1, shakeStepUntil; Vector3 shakeStand; bool shakeStep; SidCharacter shakeWith;
+        /// <summary>Shaking a friend's hand: turning to them, stepping in and shaking, with no controls for those two seconds.</summary>
+        public bool ShakingHands => Time.time < shakeLockUntil;
+        /// <summary>How long the shake itself takes (the clip lets go by 1.6 s and is back to standing by 1.9 s).</summary>
+        public const float ShakeTime = 1.9f;
+
+        /// <summary>Shake hands with a friend, once the host has agreed (SidNetPlayer): turn to face them, stepping to
+        /// <paramref name="standAt"/> when given (the one who accepted), and shake after <paramref name="leadIn"/> seconds.
+        /// <paramref name="partner"/> is their body as seen here: the two hands meet (SidCharacter.ShakeWith).</summary>
+        public void BeginHandshake(SidCharacter partner, Vector3 partnerAt, Vector3? standAt, float leadIn)
+        {
+            if (!body || InVehicle || RidingIn || Swimming || Knocked) return;
+            if (IsSeated) Stand();
+            body.Eat(false);
+            if (!body.Offering) body.CancelAction();     // a held-out hand goes straight into the shake
+            shakeWith = partner;
+            faceAt = partnerAt; faceUntil = Time.time + leadIn + ShakeTime;
+            shakeStep = standAt.HasValue; shakeStand = standAt ?? transform.position;
+            shakeAt = Time.time + leadIn; shakeStepUntil = shakeAt - 0.2f; shakeLockUntil = shakeAt + ShakeTime;
+            speedNow = 0;
+        }
+
+        void EndHandshake() { shakeLockUntil = 0; shakeAt = -1; shakeStep = false; shakeWith = null; }
+
+        /// <summary>While shaking hands: the short step in front of the friend (as a walking wish), then the shake itself once
+        /// we have come to a stop (a moving body would leave the gesture at once).</summary>
+        Vector3 HandshakeStep()
+        {
+            var wish = Vector3.zero;
+            if (shakeStep)
+            {
+                var to = Vector3.ProjectOnPlane(shakeStand - transform.position, Vector3.up);
+                if (to.magnitude < 0.04f || Time.time >= shakeStepUntil) shakeStep = false;
+                else wish = to.normalized * Mathf.Clamp01(to.magnitude / 0.35f);
+            }
+            if (shakeAt > 0 && Time.time >= shakeAt && body && (speedNow < 0.05f || Time.time > shakeAt + 0.35f))
+            {
+                shakeAt = -1; shakeStep = false;
+                body.Do(SidCharacter.Action.Handshake);
+                body.ShakeWith(shakeWith);
+                shakeLockUntil = Time.time + ShakeTime;
+                SidAudio.Play("pop", 0.35f, true);
+            }
+            return wish;
         }
 
         /// <summary>Rest on any dry, reasonably level floor with room for the outstretched legs.</summary>
@@ -463,6 +522,7 @@ namespace SidneyHarbor.Game
             if (InVehicle || RidingIn || Swimming || IsSeated || InInterior || knockDown || !cc.enabled) return;
             push.y = 0; if (push.sqrMagnitude < .01f) push = -transform.forward;
             knockDir = push.normalized;
+            EndHandshake();
             body?.CancelAction();
             if (!tumble) { knockLeft = Mathf.Max(knockLeft, .55f); knockSpeed = 2.6f; knockedUntil = Mathf.Max(knockedUntil, Time.time + .3f); return; }
             knockLeft = 2.4f; knockSpeed = 5.7f; knockUp = Time.time + 2.42f; knockedUntil = Time.time + 3.12f; knockDown = true;

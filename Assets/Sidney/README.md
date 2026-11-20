@@ -15,7 +15,7 @@ The old sidewalk beneath the roundabout is clipped out of the visible road, and 
 find a valid navigation surface before resuming after sitting or leaving a shop.
 
 Characters blink, breathe and move subtly while idle. Open **Actions with B** (or the phone's
-Actions tab) for eight gestures and ground sitting. **G** sits on a clear, dry, level floor;
+Actions tab) for the wave, the handshake, three dances and ground sitting. **G** sits on a clear, dry, level floor;
 **E, G, Space or movement** stands up. **X** cancels a gesture. The map supports wheel/button
 zoom, drag panning, **Whole town**, and **Find me**. Its sidebar scrolls independently and
 text/popups adapt to the larger-text setting.
@@ -48,8 +48,8 @@ text/popups adapt to the larger-text setting.
 | J | journal |
 | I | bag |
 | H | decorate (when you're in your home) |
-| 1 / 2 / 3 / 4 | wave / clap / dance / point |
-| 5 / 6 / 7 / 8 | cheer / bow / shrug / stretch |
+| 1 / 2 | wave / hold out your hand (a friend shakes it with E) |
+| 3 / 4 / 5 | dance / groove / disco (the same key again stops) |
 | B / G / X | actions menu / sit on the ground or stand / stop gesture |
 | T | co-op chat |
 | V | hold to talk (voice chat) |
