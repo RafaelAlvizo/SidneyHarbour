@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
         public Transform target;
         public float yaw, pitch = 12, distance = 4.2f;
         float curDist = 4.2f; Vector3 pivot; bool snapped;
-        public enum CamMode { Follow, Dialogue, Cutaway, Shot, Decorate }
+        public enum CamMode { Follow, Dialogue, Cutaway, Shot, Decorate, Photo }
         public CamMode mode = CamMode.Follow;
         public Transform talkPartner;
         Vector3 shotPos, shotLook; float shotFov = 50;
@@ -137,6 +137,14 @@ namespace SidneyHarbor.Game
             var st = SidSave.Settings;
             bool look = game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Decorate) && Cursor.lockState == CursorLockMode.Locked;
             if (mode == CamMode.Decorate) { Decorate(); return; }
+            if (mode == CamMode.Photo)
+            {
+                // photo mode (SidPhotoMode) flies the camera; the orbit (yaw, pitch, zoom, first person) waits untouched
+                HideBody(null);         // photos show the player, even straight out of first person
+                SidPhotoMode.Drive(this);
+                ApplyCutaway(SidPlayer.I && SidPlayer.I.Indoors);     // in a cut-away home the walls toward the camera stay open
+                return;
+            }
             if (mode == CamMode.Shot)
             {
                 HideBody(null);         // a scripted shot always shows the player, even straight out of first person
