@@ -252,6 +252,7 @@ namespace SidneyHarbor.Game
                 float spd = pl.body && pl.body.animator ? pl.body.animator.GetFloat("Speed") : 0;
                 byte flags = (byte)((pl.IsSeated ? 1 : 0) | (SidDialogue.IsOpen ? 2 : 0) | (pl.body && pl.body.animator && pl.body.animator.GetBool("Dance") ? 4 : 0) | (pl.GroundSitting ? 8 : 0));
                 if (pl.InVehicle || pl.RidingIn) flags |= 32;
+                if (pl.body && pl.body.Dancing) flags |= (byte)(((pl.body.DanceStyle - 1) & 3) << 6);     // which dance (keys 3-5)
                 uint seq = ++contactSequence;
                 bool warp = contactWarp; contactWarp = false;
                 if (contactObservedValid && !warp) contactTravel += p - contactObserved;
@@ -290,7 +291,7 @@ namespace SidneyHarbor.Game
                 t.rotation = Quaternion.Slerp(t.rotation, Quaternion.Euler(0, p.yaw, 0), 1 - Mathf.Exp(-10 * dt));
                 p.body.Move(p.speed);
                 if ((p.flags & 8) != 0) p.body.SitAt(t, 0, true); else p.body.Sit((p.flags & 1) != 0);
-                p.body.Talk((p.flags & 2) != 0); p.body.Dance((p.flags & 4) != 0);
+                p.body.Talk((p.flags & 2) != 0); p.body.Dance((p.flags & 4) != 0, 1 + ((p.flags >> 6) & 3));
                 p.identity = p.identity ?? SidPlayerIdentity.Join(p, false, p.name);
                 if (p.identity.Name != p.name) SidPlayerIdentity.Rename(p.identity, p.name);
                 p.identity.Move(t.position, t, p.body, p.hasPosition);

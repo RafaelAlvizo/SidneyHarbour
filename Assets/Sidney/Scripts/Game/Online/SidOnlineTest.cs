@@ -171,7 +171,7 @@ namespace SidneyHarbor.Game
             yield return At(16); StopWalk(); Emote(1, "wave");
             yield return At(19); if (SidNetPlayer.Local) { SidNetPlayer.Local.SendChat("hello from " + role); Event("chat sent"); }
             yield return At(20); StartLine(5.2f); Event("jog line 5.2 m/s");
-            yield return At(27); StopWalk(); Emote(5, "cheer");
+            yield return At(27); StopWalk(); Emote(2, "hand held out for a handshake");
             yield return At(30); yield return Shoot("a");
             yield return At(33); { var far = FreeSpot(SidPlayer.I.transform.position, 25f); SidPlayer.I.Teleport(far, SidPlayer.I.transform.eulerAngles.y); Event("teleport to " + far.ToString("0.0")); }
             yield return At(37); if (SidNetPlayer.Host) { var h = SidNetPlayer.Host.transform; SidPlayer.I.Teleport(h.position + h.right * 1.5f + Vector3.up * 0.05f, h.eulerAngles.y + 180); Event("teleport back beside host"); }

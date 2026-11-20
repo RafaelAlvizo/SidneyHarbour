@@ -20,8 +20,8 @@ namespace SidneyHarbor.Game
             Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together", Photo = "Photo mode";
         public static readonly string[] Groups = { Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
 
-        /// <summary>The emote slots, in key order (1-8); SidPlayer.PlayEmote(slot) plays them.</summary>
-        public static readonly string[] EmoteNames = { "Wave", "Clap", "Dance", "Point", "Cheer", "Bow", "Shrug", "Stretch" };
+        /// <summary>The emote slots, in key order (1-5); SidPlayer.PlayEmote(slot) plays them.</summary>
+        public static readonly string[] EmoteNames = { "Wave", "Handshake", "Dance", "Groove", "Disco" };
 
         static Binding B(string group, string keys, string action, int hudOrder = 0, string hudKeys = null, string hudText = null)
             => new Binding { group = group, keys = keys, action = action, hudOrder = hudOrder, hudKeys = hudKeys ?? keys, hudText = hudText };
@@ -43,7 +43,8 @@ namespace SidneyHarbor.Game
             B(Menus, "I", "Bag"),
             B(Menus, "B", "Actions: emotes, outfits, decorating", 6, "B", "actions"),
             B(Menus, "Esc", "Back, or the pause menu", 9, "Esc", "menu"),
-            B(Emotes, "1 – 8", "Wave, clap, dance, point, cheer, bow, shrug, stretch", 7, "1–8", "emotes"),
+            B(Emotes, "1 – 5", "Wave, handshake, and three dances (the same key again stops a dance)", 7, "1–5", "emotes"),
+            B(Emotes, "2", "Hold out your hand: a friend beside you shakes it with E (move to stop)"),
             B(Emotes, "G", "Sit on the ground / stand up", 8, "G", "sit"),
             B(Emotes, "X", "Stop an emote"),
             B(Emotes, "E · Space · move", "Stand up from a seat"),
@@ -71,6 +72,7 @@ namespace SidneyHarbor.Game
             B(Together, "P", "People & friends: mute, block, friend requests, join friends"),
             B(Together, "Y", "Answer a friend's town invitation"),
             B(Together, "E (friend's car)", "Drive it if they let you, or ride along as a passenger"),
+            B(Together, "E (friend's held-out hand)", "Shake hands"),
             // SidPhotoMode: its help card lists this group too
             B(Photo, "K", "Photo mode on / off (also in the pause menu and B Actions)"),
             B(Photo, "Drag", "Look around (hold a mouse button)"),
@@ -79,7 +81,7 @@ namespace SidneyHarbor.Game
             B(Photo, "Shift · Ctrl", "Move faster · slower"),
             B(Photo, "Wheel", "Zoom in and out"),
             B(Photo, "Z / X", "Tilt the camera"),
-            B(Photo, "1 – 8", "Strike a pose (emotes)"),
+            B(Photo, "1 – 5", "Strike a pose (emotes)"),
             B(Photo, "G · H", "Thirds grid · hide the photo panels"),
             B(Photo, "R", "Back to where the camera started"),
             B(Photo, "Space · Enter", "Take the photo (saved as a PNG)"),

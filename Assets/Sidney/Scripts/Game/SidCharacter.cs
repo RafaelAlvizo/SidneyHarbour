@@ -38,9 +38,13 @@ namespace SidneyHarbor.Game
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), SitId = Animator.StringToHash("Sitting"), TalkId = Animator.StringToHash("Talking"),
             KneelId = Animator.StringToHash("Kneel"), DanceId = Animator.StringToHash("Dance"), ActId = Animator.StringToHash("Act"), ActNumId = Animator.StringToHash("ActId"),
-            SwimId = Animator.StringToHash("Swim"), JumpId = Animator.StringToHash("Jump"), GroundedId = Animator.StringToHash("Grounded"), DownId = Animator.StringToHash("Down");
+            SwimId = Animator.StringToHash("Swim"), JumpId = Animator.StringToHash("Jump"), GroundedId = Animator.StringToHash("Grounded"), DownId = Animator.StringToHash("Down"),
+            DanceStyleId = Animator.StringToHash("DanceStyle"), OfferId = Animator.StringToHash("Offer");
 
-        public enum Action { Interact = 1, PickUp = 2, Wave = 3, Clap = 4, Cast = 5, Point = 6, Cheer = 7, Bow = 8, Shrug = 9, Stretch = 10 }
+        /// <summary>One-shot gestures (the controller's ActId).  Handshake (Emotes update) is the shake that follows a held-out hand.</summary>
+        public enum Action { Interact = 1, PickUp = 2, Wave = 3, Clap = 4, Cast = 5, Point = 6, Cheer = 7, Bow = 8, Shrug = 9, Stretch = 10, Handshake = 11 }
+        /// <summary>The dances the player's controller knows (keys 3, 4 and 5); the neighbours' controller only has the first.</summary>
+        public const int DanceStyles = 3;
 
         struct BlinkTarget { public SkinnedMeshRenderer renderer; public int index; }
         BlinkTarget[] blinkTargets;
@@ -87,25 +91,116 @@ namespace SidneyHarbor.Game
         }
         public void Talk(bool on) { if (animator) animator.SetBool(TalkId, on); }
         public void Kneel(bool on) { if (animator) animator.SetBool(KneelId, on); }
-        public void Dance(bool on) { if (animator) animator.SetBool(DanceId, on); Notes(on); }
+        /// <summary>Dance (or stop).  <paramref name="style"/> 1-3 picks the dance on the player's controller (3: Dance_Loop,
+        /// 4: the groove, 5: disco); a body whose controller has no styles always does the first.</summary>
+        public void Dance(bool on, int style = 1)
+        {
+            if (animator)
+            {
+                if (on && Has(DanceStyleId)) animator.SetInteger(DanceStyleId, Mathf.Clamp(style, 1, DanceStyles));
+                animator.SetBool(DanceId, on);
+            }
+            if (on) danceStyle = Mathf.Clamp(style, 1, DanceStyles);
+            Notes(on);
+        }
+        /// <summary>Hold the right hand out for a handshake (until it is shaken, or the player moves or does something else).</summary>
+        public void Offer(bool on) { if (animator && Has(OfferId)) animator.SetBool(OfferId, on); }
         public void Swim(bool on) { if (animator) animator.SetBool(SwimId, on); }
         public void Do(Action a)
         {
             if (!animator) return;
-            Dance(false); animator.ResetTrigger(ActId);
+            // (the controller tries the shake before putting a held-out hand away, so the handshake can follow the offer here)
+            Dance(false); Offer(false); animator.ResetTrigger(ActId);
             animator.SetInteger(ActNumId, (int)a); animator.SetTrigger(ActId);
         }
         /// <summary>Clear pending gestures as well as a gesture already playing, so moving never queues an old emote.</summary>
         public void CancelAction()
         {
             if (!animator) return;
-            animator.ResetTrigger(ActId); Dance(false); Kneel(false);
+            animator.ResetTrigger(ActId); Dance(false); Kneel(false); Offer(false);
+            shakePartner = null;
             var state = animator.GetCurrentAnimatorStateInfo(0);
             if (state.IsTag("Gesture") || (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).IsTag("Gesture")))
                 animator.CrossFadeInFixedTime("Locomotion", 0.16f);
         }
         public bool Sitting => animator && animator.GetBool(SitId);
         public bool Dancing => animator && animator.GetBool(DanceId);
+        /// <summary>Which dance (1-3) while <see cref="Dancing"/>.</summary>
+        public int DanceStyle => danceStyle;
+        int danceStyle = 1;
+        /// <summary>Holding a hand out for a handshake.</summary>
+        public bool Offering => animator && Has(OfferId) && animator.GetBool(OfferId);
+
+        // the neighbours' controller has no dance styles or handshake: asking it for them would only log warnings
+        RuntimeAnimatorController paramsOf; bool hasStyle, hasOffer;
+        bool Has(int id)
+        {
+            var c = animator.runtimeAnimatorController;
+            if (c != paramsOf && animator.isInitialized)
+            {
+                paramsOf = c; hasStyle = hasOffer = false;
+                if (c) foreach (var p in animator.parameters) { if (p.nameHash == DanceStyleId) hasStyle = true; if (p.nameHash == OfferId) hasOffer = true; }
+            }
+            if (c != paramsOf) return false;
+            return id == DanceStyleId ? hasStyle : id == OfferId && hasOffer;
+        }
+
+        // ------------------------------------------------------------ shaking hands
+        // Both people play the same shake.  So that the two hands really meet whatever the bodies' sizes and wherever
+        // they stand, each right hand is drawn to the middle of the two as the clip places them (a two-bone reach of the
+        // arm after the animator has run), for as long as the clip holds the hands together.
+        SidCharacter shakePartner; float shakeUntil;
+        Vector3 shakeHand; int shakeHandFrame = -10;
+        static readonly int HandShakeState = Animator.StringToHash("HandShake");
+        /// <summary>Shake hands with <paramref name="partner"/>: the hands meet while this body plays the shake.</summary>
+        public void ShakeWith(SidCharacter partner) { shakePartner = partner; shakeUntil = Time.time + 6f; }
+
+        /// <summary>How firmly the hand is drawn to the partner's: in through the first moments of the shake, out as the arm
+        /// comes down (the clip pumps until 1.3 s and lets go by 1.6 s).</summary>
+        float ShakeWeight()
+        {
+            if (!shakePartner || Time.time > shakeUntil || !animator || !shakePartner.isActiveAndEnabled) return 0;
+            var st = animator.GetCurrentAnimatorStateInfo(0);
+            float t;
+            if (st.shortNameHash == HandShakeState) t = st.normalizedTime * st.length;
+            else if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).shortNameHash == HandShakeState) t = 0;
+            else return 0;
+            return Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0, 0.2f, t)) * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1.3f, 1.6f, t)));
+        }
+
+        void ShakeReach()
+        {
+            float w = ShakeWeight();
+            var hand = w > 0 ? animator.GetBoneTransform(HumanBodyBones.RightHand) : null;
+            if (!hand) return;
+            var mine = hand.position;
+            // the partner's hand as its clip placed it (this frame if it has already run, otherwise the last)
+            var theirs = shakePartner.shakeHandFrame >= Time.frameCount - 1 ? shakePartner.shakeHand : mine;
+            shakeHand = mine; shakeHandFrame = Time.frameCount;
+            var meet = (mine + theirs) * 0.5f;
+            Reach(animator.GetBoneTransform(HumanBodyBones.RightUpperArm), animator.GetBoneTransform(HumanBodyBones.RightLowerArm), hand, Vector3.Lerp(mine, meet, w));
+        }
+
+        /// <summary>Bend a shoulder-elbow-hand chain so the hand reaches <paramref name="target"/> (as far as the arm goes),
+        /// keeping the elbow in the plane it already bends in.</summary>
+        static void Reach(Transform a, Transform b, Transform c, Vector3 target)
+        {
+            if (!a || !b || !c) return;
+            Vector3 pa = a.position, pb = b.position, pc = c.position;
+            float lab = (pb - pa).magnitude, lbc = (pc - pb).magnitude;
+            if (lab < 1e-4f || lbc < 1e-4f) return;
+            float lat = Mathf.Clamp((target - pa).magnitude, Mathf.Abs(lab - lbc) + 1e-3f, lab + lbc - 1e-3f);
+            float acab0 = Vector3.Angle(pc - pa, pb - pa), babc0 = Vector3.Angle(pa - pb, pc - pb);
+            float acab1 = Mathf.Acos(Mathf.Clamp((lbc * lbc - lab * lab - lat * lat) / (-2 * lab * lat), -1, 1)) * Mathf.Rad2Deg;
+            float babc1 = Mathf.Acos(Mathf.Clamp((lat * lat - lab * lab - lbc * lbc) / (-2 * lab * lbc), -1, 1)) * Mathf.Rad2Deg;
+            var axis = Vector3.Cross(pc - pa, pb - pa);
+            if (axis.sqrMagnitude < 1e-8f) axis = Vector3.Cross(pc - pa, a.root.up);       // a straight arm: bend it downwards
+            if (axis.sqrMagnitude < 1e-8f) return;
+            axis.Normalize();
+            a.rotation = Quaternion.AngleAxis(acab1 - acab0, axis) * a.rotation;
+            b.rotation = Quaternion.AngleAxis(babc1 - babc0, axis) * b.rotation;
+            a.rotation = Quaternion.FromToRotation(c.position - pa, target - pa) * a.rotation;
+        }
         public void Jump() { if (animator) { animator.SetBool(GroundedId, false); animator.SetTrigger(JumpId); } }
         public void SetGrounded(bool g)
         {
@@ -320,6 +415,7 @@ namespace SidneyHarbor.Game
                 umbrella.transform.rotation = Quaternion.LookRotation(transform.forward) * Quaternion.Euler(-9, 0, 4);
                 umbrella.transform.localScale = new Vector3(ease, Mathf.Lerp(0.3f, 1, ease), ease);
             }
+            ShakeReach();
         }
 
         void OnAnimatorIK(int layer)

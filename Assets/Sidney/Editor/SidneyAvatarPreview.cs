@@ -51,6 +51,20 @@ namespace SidneyHarbor.EditorTools
                 if (size.Length == 2 && int.TryParse(size[0], out int w) && int.TryParse(size[1], out int h)) { W = w; H = h; }
                 string who = SidSave.Arg("-sidneyPreview") ?? "woodland_wanderer,hero_explorer";
                 string poseArg = SidSave.Arg("-sidneyPreviewPoses") ?? "Idle_Loop@0.4,Walk_Loop@0.0,Walk_Loop@0.25,Walk_Loop@0.5,Walk_Loop@0.75,Jog_Fwd_Loop@0.2,Sitting_Idle_Loop@0.3";
+                Render(who, poseArg, outDir, W, H, log);
+                log.Add("OK");
+            }
+            catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
+            File.WriteAllLines(outDir + "/preview-log.txt", log);
+            if (Application.isBatchMode) EditorApplication.Exit(0);
+        }
+
+        /// <summary>One sheet per character in <paramref name="who"/>, written to <paramref name="outDir"/> as the
+        /// character's name plus <paramref name="suffix"/> (SidneyEmoteAnimation renders a sheet per emote this way).</summary>
+        public static void Render(string who, string poseArg, string outDir, int W, int H, List<string> log, string suffix = "")
+        {
+            Directory.CreateDirectory(outDir);
+            {
                 var clips = SidneyCharacters.Clips();
                 log.Add("clips: " + string.Join(" ", clips.OrderBy(k => k.Key).Select(k => k.Key + "(" + k.Value.length.ToString("0.00") + ")")));
                 var poses = new List<(AnimationClip clip, float t, string name)>();
@@ -133,18 +147,14 @@ namespace SidneyHarbor.EditorTools
                             foreach (var k in skins) k.enabled = true;
                         }
                         sheet.Apply();
-                        File.WriteAllBytes(outDir + "/" + spec.Replace('/', '-') + ".png", sheet.EncodeToPNG());
+                        File.WriteAllBytes(outDir + "/" + spec.Replace('/', '-') + suffix + ".png", sheet.EncodeToPNG());
                         Object.DestroyImmediate(rt); Object.DestroyImmediate(cell); Object.DestroyImmediate(sheet);
-                        log.Add("sheet " + spec);
+                        log.Add("sheet " + spec + suffix);
                     }
                     catch (Exception e) { log.Add(spec + " EXCEPTION " + e); }
                     finally { if (AnimationMode.InAnimationMode()) AnimationMode.StopAnimationMode(); if (go) Object.DestroyImmediate(go); }
                 }
-                log.Add("OK");
             }
-            catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
-            File.WriteAllLines(outDir + "/preview-log.txt", log);
-            if (Application.isBatchMode) EditorApplication.Exit(0);
         }
     }
 }
