@@ -15,9 +15,11 @@ namespace SidneyHarbor.Game
     /// <item>"service": the customer service desk;</item>
     /// <item>"consult": the private consultation table.</item>
     /// </list>
-    /// Only the seats do something (the existing sit action).  The tellers, ATMs, service desk and consultation table answer with
-    /// a short note: deposits, withdrawals, accounts, loans or any other banking activity is not approved gameplay yet, so none
-    /// of it is implemented.  The zones (<see cref="SidBankZone"/>) mark the areas so that gameplay can be attached later.</summary>
+    /// The seats sit (the existing sit action) and the ATMs open the ATM screen (<see cref="SidAtm"/>: balance, the daily bank
+    /// bonus, recent expenses and transfers to other players, kept by <see cref="SidBankAccount"/>).  Walking in while today's
+    /// bonus waits says so.  The tellers, service desk and consultation table answer with a short note: deposits, withdrawals,
+    /// loans and the rest are not approved gameplay yet.  The zones (<see cref="SidBankZone"/>) mark the areas so that gameplay
+    /// can be attached later.</summary>
     public class SidBank : MonoBehaviour
     {
         public static SidBank I;
@@ -48,7 +50,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             bool inside = PlayerInside;
-            if (inside && !wasInside) { SidAudio.Play("bell", 0.25f); UpdateWindows(); }
+            if (inside && !wasInside) { SidAudio.Play("bell", 0.25f); UpdateWindows(); BonusNudge(); }
             wasInside = inside;
             if (inside && Time.frameCount % 120 == 0) UpdateWindows();
         }
@@ -60,6 +62,15 @@ namespace SidneyHarbor.Game
             bool dusk = h >= 19f || h < 6f;
             var m = dusk ? streetDusk : streetDay; if (!m) return;
             foreach (var r in streetViews) if (r && r.sharedMaterial != m) r.sharedMaterial = m;
+        }
+
+        /// <summary>Walking in: today's daily bank bonus is waiting at the ATMs.</summary>
+        static void BonusNudge()
+        {
+            if (!(SidGame.I && SidGame.I.Started)) return;
+            var b = SidBankAccount.TodaysBonus;
+            if (!b.ready) return;
+            SidHUD.I?.Toast("Welcome to the bank! Your daily bonus is waiting at the ATMs: " + b.coins + " coins (day " + b.day + " of " + SidBankAccount.RunLength + ").", SidUI.Gold, 5);
         }
 
         /// <summary>E at one of the bank's interaction points.</summary>
@@ -79,8 +90,7 @@ namespace SidneyHarbor.Game
                     SidHUD.I?.Toast("The teller counter. Deposits and withdrawals are coming soon.", SidUI.Gold, 4);
                     break;
                 case "atm":
-                    SidAudio.Play("chime_soft", 0.4f);
-                    SidHUD.I?.Toast("The ATM. Banking is coming soon.", SidUI.Gold, 4);
+                    SidAtm.Open();
                     break;
                 case "service":
                     SidAudio.Play("chime_soft", 0.4f);

@@ -578,7 +578,7 @@ namespace SidneyHarbor.Game
             var f = SidHome.Pieces.First(p => p && p.home == ctx && string.IsNullOrEmpty(p.Item.essential));
             boughtItem = f.item; boughtCount = SidSave.State.Count(boughtItem); boughtCoins = SidSave.State.coins;
             // The same bag changes as Buy & place, followed by storing a piece. No actual account or player data is used.
-            SidSave.State.Spend(1); SidSave.State.Add(boughtItem, 1);
+            SidSave.State.Spend(1, "Audit purchase", "House security audit"); SidSave.State.Add(boughtItem, 1);
             SidHome.PutAway(f);
             SidSave.Save();
             Check(SidHouseSecurity.IsDraft(ctx), "Draft stays separate from canonical house");

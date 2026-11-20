@@ -57,6 +57,41 @@
           "$other": { ".validate": false }
         }
       },
+      "bank": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          "inbox": {
+            "$tid": {
+              ".write": "auth != null && ((!data.exists() && newData.exists() && $tid.length >= 16 && $tid.length <= 40 && $uid !== auth.uid && newData.child('from').val() === auth.uid && root.child('sidneyHarbor/users/' + $uid + '/nametag').exists() && !root.child('sidneyHarbor/social/' + $uid + '/blocked/' + auth.uid).exists() && (!root.child('sidneyHarbor/control/' + auth.uid + '/restriction').exists() || (root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').isNumber() && root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').val() <= now))) || (auth.uid === $uid && !newData.exists()))",
+              ".validate": "newData.hasChildren(['from', 'fromName', 'amount', 'at'])",
+              "from": { ".validate": "newData.isString()" },
+              "fromName": { ".validate": "newData.isString() && (data.exists() ? newData.val() === data.val() : newData.val() === root.child('sidneyHarbor/users/' + auth.uid + '/nametag').val())" },
+              "amount": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000 && (!data.exists() || newData.val() === data.val())" },
+              "at": { ".validate": "data.exists() ? newData.val() === data.val() : newData.val() === now" },
+              "claim": {
+                ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+                ".validate": "newData.hasChildren(['by', 'at'])",
+                "by": { ".validate": "newData.isString() && newData.val().length <= 40" },
+                "at": { ".validate": "newData.val() === now" },
+                "$other": { ".validate": false }
+              },
+              "$other": { ".validate": false }
+            }
+          },
+          "sent": {
+            "$tid": {
+              ".write": "auth != null && auth.uid === $uid && (data.exists() ? !newData.exists() : newData.exists() && $tid.length >= 16 && $tid.length <= 40)",
+              ".validate": "newData.hasChildren(['to', 'toName', 'amount', 'at'])",
+              "to": { ".validate": "newData.isString() && newData.val() !== $uid" },
+              "toName": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "amount": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000" },
+              "at": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          },
+          "$other": { ".validate": false }
+        }
+      },
       "social": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",
