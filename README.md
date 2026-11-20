@@ -98,7 +98,8 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 
 | Emotes & resting | |
 | --- | --- |
-| 1 – 8 | Wave, clap, dance, point, cheer, bow, shrug, stretch |
+| 1 – 5 | Wave, handshake, and three dances (the same key again stops a dance) |
+| 2 | Hold out your hand: a friend beside you shakes it with E (move to stop) |
 | G | Sit on the ground / stand up |
 | X | Stop an emote |
 | E · Space · move | Stand up from a seat |
@@ -128,6 +129,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |
 | Y | Answer a friend's town invitation |
 | E (friend's car) | Drive it if they let you, or ride along as a passenger |
+| E (friend's held-out hand) | Shake hands |
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 

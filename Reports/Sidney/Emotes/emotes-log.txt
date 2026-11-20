@@ -1,0 +1,18 @@
+  Spine Front-Back +0.3 turns Spine -2.5 deg about (1.00, 0.00, 0.00)
+  Chest Front-Back +0.3 turns Chest -6.3 deg about (1.00, 0.00, 0.00)
+  Neck Nod Down-Up +0.3 turns Neck -11.6 deg about (1.00, 0.00, 0.00)
+  Head Nod Down-Up +0.3 turns Head -11.6 deg about (1.00, 0.00, 0.00)
+  Neck Turn Left-Right +0.3 turns Neck 11.9 deg about (0.00, 1.00, 0.00)
+  Head Turn Left-Right +0.3 turns Head 11.5 deg about (0.00, 1.00, 0.00)
+  Spine Left-Right +0.3 turns Spine -2.5 deg about (0.00, 0.00, 1.00)
+  Chest Left-Right +0.3 turns Chest -6.3 deg about (0.00, 0.00, 1.00)
+  Head Tilt Left-Right +0.3 turns Head -11.3 deg about (0.00, 0.00, 1.00)
+  Chest Twist Left-Right +0.3 turns Chest 4.9 deg about (0.00, 1.00, 0.00)
+reference hero_explorer: arm 24.8 cm (upper 13.4), leg 36.9 cm, human scale 0.546, idle 2.50 s, body at (0.005, 0.946, -0.034)
+SH_WaveHello: 79 frames, 2.60 s, hand off target avg 0.2 cm max 0.3 cm, feet off their spots max 1.3 cm
+SH_HandOffer: 61 frames, 2.00 s loop, hand off target avg 1.2 cm max 1.2 cm, feet off their spots max 0.8 cm
+SH_HandShake: 61 frames, 2.00 s, hand off target avg 1.2 cm max 2.0 cm, feet off their spots max 1.2 cm
+SH_DanceGroove: 121 frames, 4.00 s loop, hand off target avg 0.0 cm max 0.1 cm, feet off their spots max 3.1 cm
+SH_DanceDisco: 121 frames, 4.00 s loop, hand off target avg 2.5 cm max 3.9 cm, feet off their spots max 2.9 cm
+controller wired: wave SH_WaveHello, dances Armature|Dance_Loop/SH_DanceGroove/SH_DanceDisco, offer SH_HandOffer, shake SH_HandShake
+OK

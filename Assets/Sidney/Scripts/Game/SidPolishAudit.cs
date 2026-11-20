@@ -496,20 +496,22 @@ namespace SidneyHarbor.Game
             var chest = animator.GetBoneTransform(HumanBodyBones.Chest);
             var before = chest.localRotation; yield return new WaitForSecondsRealtime(0.7f);
             Check(Quaternion.Angle(before, chest.localRotation) > 0.05f, "idle pose has visible breathing motion");
-            for (int slot = 1; slot <= 8; slot++)
+            // the emotes update: 1 wave, 2 hand held out for a handshake, 3-5 the three dances
+            for (int slot = 1; slot <= SidControls.EmoteNames.Length; slot++)
             {
                 player.PlayEmote(slot); yield return new WaitForSecondsRealtime(0.55f);
-                Check(slot == 3 ? body.Dancing : animator.GetCurrentAnimatorStateInfo(0).IsTag("Gesture"), "emote slot " + slot + " enters animation");
+                bool playing = slot == 1 ? animator.GetCurrentAnimatorStateInfo(0).IsTag("Gesture")
+                    : slot == 2 ? body.Offering && animator.GetCurrentAnimatorStateInfo(0).IsName("HandOffer")
+                    : body.Dancing && body.DanceStyle == slot - 2 && animator.GetCurrentAnimatorStateInfo(0).IsName(slot == 3 ? "Dance" : "Dance" + (slot - 2));
+                Check(playing, "emote slot " + slot + " (" + SidControls.EmoteNames[slot - 1] + ") enters animation");
                 CameraAt(player.transform.position + player.transform.forward * 3.2f + player.transform.right * 1.7f + Vector3.up * 1.3f, player.transform.position + Vector3.up * 0.9f, 42);
-                yield return Capture("emote-" + slot, slot >= 5 ? 0.8f : 0.1f);
-                if (slot == 6)
+                yield return Capture("emote-" + slot, slot >= 3 ? 0.8f : 0.1f);
+                if (slot == 2)
                 {
-                    var torso = animator.GetBoneTransform(HumanBodyBones.Neck).position - animator.GetBoneTransform(HumanBodyBones.Hips).position;
-                    float forwardLean = Vector3.Dot(torso, player.transform.forward);
-                    results.Add("BOW torso forward=" + forwardLean.ToString("F3") + " up=" + torso.y.ToString("F3"));
-                    // Retargeted gestures scale with each avatar; centimetres in
-                    // world space are not comparable between differently sized rigs.
-                    Check(forwardLean > 0.04f * animator.humanScale, "bow bends torso forward");
+                    var hand = animator.GetBoneTransform(HumanBodyBones.RightHand).position - player.transform.position;
+                    results.Add("OFFER hand forward=" + Vector3.Dot(hand, player.transform.forward).ToString("F3") + " up=" + hand.y.ToString("F3"));
+                    // retargeted poses scale with each avatar, so measure against its size
+                    Check(Vector3.Dot(hand, player.transform.forward) > 0.25f * animator.humanScale, "the handshake holds the hand out in front");
                 }
                 body.CancelAction(); yield return new WaitForSecondsRealtime(0.4f);
             }
