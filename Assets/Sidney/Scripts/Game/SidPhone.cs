@@ -373,6 +373,7 @@ namespace SidneyHarbor.Game
             SidUI.Button(row, "Sit on the ground  ·  G", () => { Close(); if (SidPlayer.I) SidPlayer.I.SitOnGround(); }, SidUI.Style.Primary, 24, 420, 72);
             var stand = SidUI.Button(row, "Stand up", () => { Close(); if (SidPlayer.I) SidPlayer.I.Stand(); }, SidUI.Style.Secondary, 24, 280, 72);
             stand.interactable = SidPlayer.I && SidPlayer.I.IsSeated;
+            SidUI.Button(row, "Photo mode  ·  K", () => { Close(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 24, 340, 72);
             // your look, your home and your car
             SidUI.Label(column, "Your look, home & car", 28, SidUI.Title);
             var home = SidUI.HStack(column, 18);

@@ -297,11 +297,12 @@ namespace SidneyHarbor.Game
             // Online this is a local input/menu state: physics, avatars and the host's simulation must keep running.
             Time.timeScale = SidOnline.InSession ? 1 : 0;
             bool profile = SidAccount.SignedIn && !SidAccount.Automated;
-            var body = SidUI.Modal("Paused", out var root, 640, profile ? 812 : 810, SidSave.State.DayName + " · " + SidSave.State.Clock);
+            var body = SidUI.Modal("Paused", out var root, 640, profile ? 890 : 888, SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
+            SidUI.Button(col, "Photo mode · K", () => { HidePause(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 26, 0, 64);
             string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);

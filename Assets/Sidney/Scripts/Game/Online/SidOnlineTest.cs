@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
     /// The car routines (carhost / carguest / carthird) are in SidOnlineTestCars.cs, the sleeping-together routines
     /// (sleephost / sleepguest / sleepstay / sleepthird / nighthost / nightguest) in SidOnlineTestSleep.cs, the public / private town routines
     /// (srvhold / srvprobe / srvopen / srvpublic) in SidOnlineTestServers.cs, the homes routines (homehost / homeguest) in
-    /// SidOnlineTestHomes.cs, the Restaurant & Bar routines (restohost / restoguest) in SidOnlineTestRestaurant.cs, the coffee shop routines (cafehost / cafeguest) in SidOnlineTestCafe.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs.</summary>
+    /// SidOnlineTestHomes.cs, the Restaurant & Bar routines (restohost / restoguest) in SidOnlineTestRestaurant.cs, the coffee shop routines (cafehost / cafeguest) in SidOnlineTestCafe.cs, the car-bump routines (bumphost / bumpguest / bumpthird) in SidOnlineTestBump.cs, the photo mode routines (photohost / photoguest) in SidOnlineTestPhoto.cs.</summary>
     [DefaultExecutionOrder(-50)]          // drives the walk before SidNetPlayer (order 0) reads it in LateUpdate
     public partial class SidOnlineTest : MonoBehaviour
     {
@@ -87,6 +87,7 @@ namespace SidneyHarbor.Game
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
             yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
                 : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
+                : script == "photohost" ? PhotoHostRoutine() : script == "photoguest" ? PhotoGuestRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()
