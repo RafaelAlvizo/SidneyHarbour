@@ -367,7 +367,7 @@ namespace SidneyHarbor.Game
         public void PlayEmote(int slot)
         {
             if (!body || slot < 1 || slot > SidControls.EmoteNames.Length || Swimming || InVehicle || RidingIn || airborne || frozen || ShakingHands) return;
-            if (SidGame.I && SidGame.I.Mode != SidGame.GameMode.Play) return;
+            if (SidGame.I && SidGame.I.Mode != SidGame.GameMode.Play && SidGame.I.Mode != SidGame.GameMode.Photo) return;     // (photo mode: a pose)
             if (IsSeated) Stand();
             speedNow = 0; body.Move(0); body.Eat(false);
             if (body.animator) body.animator.speed = 1;

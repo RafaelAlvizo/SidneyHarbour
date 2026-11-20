@@ -22,11 +22,21 @@
           "nametag": { ".validate": "newData.isString() && newData.parent().child('nametagKey').isString() && newData.parent().parent().parent().child('nametags').child(newData.parent().child('nametagKey').val()).child('name').val() === newData.val()" },
           "nametagKey": { ".validate": "newData.isString() && newData.parent().parent().parent().child('nametags').child(newData.val()).child('uid').val() === $uid && (!data.exists() || data.val() === newData.val() || !newData.parent().parent().parent().child('nametags').child(data.val()).exists())" },
           "motto": { ".validate": "newData.isString() && newData.val().length <= 80" },
-          "createdAt": { ".validate": "newData.isNumber() && (data.exists() ? data.val() === newData.val() : (!data.parent().exists() && newData.val() === now))" },
+          "createdAt": { ".validate": "newData.isNumber() && (data.exists() ? data.val() === newData.val() : (!data.parent().exists() && newData.val() === now && newData.parent().parent().parent().child('ageGate').child($uid).child('adultSince').isNumber()))" },
           "lastSeen": { ".validate": "newData.isNumber()" },
           "stats": {
             "$stat": { ".validate": "newData.isNumber() || (newData.isString() && newData.val().length <= 40)" }
           },
+          "$other": { ".validate": false }
+        }
+      },
+      "ageGate": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid && newData.exists() && !data.exists()",
+          ".validate": "newData.hasChildren(['adultSince', 'at']) && newData.child('adultSince').val() > 0 && newData.child('adultSince').val() <= now && newData.child('at').val() === now",
+          "adultSince": { ".validate": "newData.isNumber()" },
+          "at": { ".validate": "newData.isNumber()" },
           "$other": { ".validate": false }
         }
       },

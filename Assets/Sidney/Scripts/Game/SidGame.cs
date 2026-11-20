@@ -8,14 +8,15 @@ namespace SidneyHarbor.Game
     public class SidGame : MonoBehaviour
     {
         public static SidGame I;
-        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene }
+        /// <summary>Photo: photo mode (SidPhotoMode) — the camera is free, the player stands still, the world carries on.</summary>
+        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene, Photo }
         public GameMode Mode { get; private set; } = GameMode.Menu;
         public GameObject easelPrefab;
         public SidPlayer player;
-        // Solo time stands still while decorating and reading windows.
-        // Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only used while it isn't there.
-        // The tutorial's practice meadow is outside town time: the clock waits until you're back.
-        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || inBed) && !SidTutorial.Active;
+        // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
+        // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
+        // used while it isn't there.  The tutorial's practice meadow is outside town time: the clock waits until you're back.
+        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || inBed) && !SidTutorial.Active;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
         bool inBed, wakeUp, morningCame; int morningDay; float morningMinutes; GameObject bedCard;
@@ -250,7 +251,7 @@ namespace SidneyHarbor.Game
                 // the practice meadow: T opens the practice chat; the town's own screens wait until you're back
                 if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
                 else if (Input.GetKeyDown(KeyCode.M) || Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.J) || Input.GetKeyDown(KeyCode.I)
-                    || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Y)) SidTutorial.NotHere();
+                    || Input.GetKeyDown(KeyCode.P) || Input.GetKeyDown(KeyCode.Y) || Input.GetKeyDown(KeyCode.K)) SidTutorial.NotHere();
             }
             else if (CanUseGameplayInput)
             {
@@ -262,6 +263,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
                 else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
                 else if (Input.GetKeyDown(KeyCode.Y)) SidInviteView.Open();
+                else if (Input.GetKeyDown(KeyCode.K)) SidPhotoMode.Enter();      // (K again, Esc or Leave closes it: SidPhotoMode)
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
             else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed
@@ -289,6 +291,7 @@ namespace SidneyHarbor.Game
                     if (SidShops.Special(t.id)) { SidShops.Open(t.id); break; }
                     var keeper = SidNPC.All.FirstOrDefault(n => n.person.shop == t.id);
                     bool open = keeper && !keeper.atHome && keeper.CurrentSlot().act == Act.Work && Vector3.Distance(keeper.transform.position, t.transform.position) < 12;
+                    if (!open && SidJobCashier.PlayerCashierAt(t.id)) open = true;          // a player works the till (SidJobs): open at any hour
                     if (!open && t.id != "furniture_catalog") { SidHUD.I.Toast(t.label + " is closed right now. Come back during opening hours.", SidUI.Coral); break; }
                     SidWindows.Shop(t.id, keeper);
                     break;

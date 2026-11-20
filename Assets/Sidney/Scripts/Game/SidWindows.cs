@@ -306,6 +306,13 @@ namespace SidneyHarbor.Game
                 if (sel == null) return;
                 int price = Mathf.RoundToInt(sel.price * (100 - discount) / 100f);
                 if (!s.Spend(price, sel.name, title)) { SidHUD.I.Toast("Not enough coins", SidUI.Coral); SidAudio.Play("ui_error", 0.5f, true); return; }
+                // Jobs: a player works this till, so the item waits in your basket until they check you out
+                var held = sel;
+                if (SidJobCustomer.Hold(fn, held.name, price, title, () => { SidSave.State?.Add(held.id, 1); if (held.furniture) SidHUD.I?.Toast(held.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5); }))
+                {
+                    var subtitle = stack.Peek().GetComponentsInChildren<Text>().FirstOrDefault(x => x.name == "Subtitle"); if (subtitle) subtitle.text = "You have " + s.coins + " coins";
+                    return;
+                }
                 s.Add(sel.id, 1); SidAudio.Play("coin", 0.6f);
                 if (sel.id.StartsWith("fabric") || sel.id == "thread") { if (s.Count("thread") > 0 && s.inventory.Count(i => i.id.StartsWith("fabric")) > 0) s.SetFlag("bought_fabric"); }
                 if (sel.furniture) SidHUD.I.Toast(sel.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5);

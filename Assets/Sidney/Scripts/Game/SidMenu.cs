@@ -64,7 +64,7 @@ namespace SidneyHarbor.Game
             if (SidGame.I) SyncMode(SidGame.I.Mode);
         }
         // the text size setting is in the key too: the title's labels are sized when it is built
-        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
+        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.AgeBlock != null) + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale;
 
         /// <summary>Logo, ribbon, buttons and events, authored for a 1920x1080 canvas; scaled down as one block to fit shorter or ultrawide windows.</summary>
         static readonly Vector2 TitleBlock = new Vector2(700, 1010);
@@ -303,9 +303,10 @@ namespace SidneyHarbor.Game
             Time.timeScale = SidOnline.InSession ? 1 : 0;
             bool profile = SidAccount.SignedIn && !SidAccount.Automated;
             bool tutorial = SidTutorial.Active;
-            // the tutorial adds its own two buttons (skip a step, leave); everywhere else the menu offers the tutorial
-            float extra = tutorial ? 2 * 78 : 78;
-            var body = SidUI.Modal("Paused", out var root, 640, (profile ? 812 : 810) + extra, tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock);
+            // one button more either way: the tutorial adds its own two (skip a step, leave) and has no photo mode; everywhere
+            // else the menu offers the tutorial
+            const float extra = 78;
+            var body = SidUI.Modal("Paused", out var root, 640, (profile ? 890 : 888) + extra, tutorial ? "Tutorial · practice meadow" : SidSave.State.DayName + " · " + SidSave.State.Clock);
             I.pause = root;
             var col = SidUI.VStack(body, 14); col.Fill();
             SidUI.Button(col, "Resume", HidePause, SidUI.Style.Primary, 28, 0, 70);
@@ -315,6 +316,7 @@ namespace SidneyHarbor.Game
                 SidUI.Button(col, "Leave the tutorial", () => { HidePause(); SidTutorial.Leave(); }, SidUI.Style.Secondary, 26, 0, 64);
             }
             SidUI.Button(col, "Save game", () => { SidGame.I.SaveNow(true); }, SidUI.Style.Secondary, 26, 0, 64);
+            if (!tutorial) SidUI.Button(col, "Photo mode · K", () => { HidePause(); SidPhotoMode.Enter(); }, SidUI.Style.Secondary, 26, 0, 64);
             string home = SidHousing.I && SidHousing.I.Active != null ? "my house" : SidWorld.I && SidWorld.I.HasCottage ? "my cottage" : "Bevan Avenue";
             SidUI.Button(col, tutorial ? "Unstuck me · back to the start of this step" : "Unstuck me · back to " + home, () => { HidePause(); SidGame.I.ResetToHome(); }, SidUI.Style.Secondary, 24, 0, 64);
             if (profile) SidUI.Button(col, "My profile · " + SidAccount.Nametag, SidAccountUI.OpenProfile, SidUI.Style.Secondary, 26, 0, 64);

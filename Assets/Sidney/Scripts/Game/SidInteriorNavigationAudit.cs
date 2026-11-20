@@ -121,7 +121,8 @@ namespace SidneyHarbor.Game
             bool Reach(SidInteractable it) => Enumerable.Range(0, seen.Length).Any(i =>
             { if (!seen[i]) return false; var d = it.transform.position - points[i]; d.y *= .5f; return d.magnitude <= it.radius; });
             var inside = room.GetComponentsInChildren<SidInteractable>().ToList();
-            foreach (var it in inside.Where(t => t.kind != SidKind.Seat))
+            // (job points are left out: the till's serve point is behind the counter, where only a cashier stands)
+            foreach (var it in inside.Where(t => t.kind != SidKind.Seat && t.kind != SidKind.Job))
                 Check(Reach(it), "reach '" + (string.IsNullOrEmpty(it.label) ? it.verb : it.label) + "' from the door: " + name);
             var sealedOff = Enumerable.Range(0, free.Length).Where(i => free[i] && !seen[i]).ToList();
             var frame = shell ? shell.transform : room.transform;

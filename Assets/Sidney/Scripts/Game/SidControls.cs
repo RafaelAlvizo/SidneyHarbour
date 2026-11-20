@@ -17,8 +17,8 @@ namespace SidneyHarbor.Game
         }
 
         public const string Walking = "Walking around", Menus = "Phone & menus", Emotes = "Emotes & resting",
-            Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together";
-        public static readonly string[] Groups = { Walking, Menus, Emotes, Home, Driving, Sea, Together };
+            Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together", Photo = "Photo mode";
+        public static readonly string[] Groups = { Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
 
         /// <summary>The emote slots, in key order (1-5); SidPlayer.PlayEmote(slot) plays them.</summary>
         public static readonly string[] EmoteNames = { "Wave", "Handshake", "Dance", "Groove", "Disco" };
@@ -36,6 +36,7 @@ namespace SidneyHarbor.Game
             B(Walking, "Wheel", "Zoom (all the way in for first person)"),
             B(Walking, "C", "First / third person", 4, "C", "view"),
             B(Walking, "Q / R", "Turn the camera"),
+            B(Walking, "K", "Photo mode: frame a picture and save it"),
             B(Menus, "M", "Phone: town map", 5, "M", "map"),
             B(Menus, "Tab", "Who's in your town (and its code)"),
             B(Menus, "J", "Journal"),
@@ -72,6 +73,19 @@ namespace SidneyHarbor.Game
             B(Together, "Y", "Answer a friend's town invitation"),
             B(Together, "E (friend's car)", "Drive it if they let you, or ride along as a passenger"),
             B(Together, "E (friend's held-out hand)", "Shake hands"),
+            // SidPhotoMode: its help card lists this group too
+            B(Photo, "K", "Photo mode on / off (also in the pause menu and B Actions)"),
+            B(Photo, "Drag", "Look around (hold a mouse button)"),
+            B(Photo, "W A S D", "Move the camera"),
+            B(Photo, "Q / E", "Camera down / up"),
+            B(Photo, "Shift · Ctrl", "Move faster · slower"),
+            B(Photo, "Wheel", "Zoom in and out"),
+            B(Photo, "Z / X", "Tilt the camera"),
+            B(Photo, "1 – 5", "Strike a pose (emotes)"),
+            B(Photo, "G · H", "Thirds grid · hide the photo panels"),
+            B(Photo, "R", "Back to where the camera started"),
+            B(Photo, "Space · Enter", "Take the photo (saved as a PNG)"),
+            B(Photo, "Esc", "Leave photo mode"),
         };
 
         public static IEnumerable<Binding> In(string group) => All.Where(b => b.group == group);

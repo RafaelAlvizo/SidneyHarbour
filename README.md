@@ -6,6 +6,10 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
+### Jobs (November 20, 2026)
+
+Open the phone (**M**) and choose **Jobs** to work a shift and earn coins for every finished task: **taxi driver** (20 coins a ride: pick up a townsperson waving at a taxi stop and drive them to theirs), **delivery worker** (20 coins a delivery: collect an order at a shop's door and hand it to the customer or leave it at the right neighbour's door) or **store cashier** (10 coins a customer, at the café, The Harbour Lights, the bank, The Stitchery, the department store, the library or the arcade: **E** serves, scans and takes payment). The goal card and the minimap always show the next step. While no player works a register, a townsperson does, so the shops stay open. Online, other players can ride in your taxi, order a delivery from you or pay at your till. Pay is adjustable (`Resources/sidney_jobs.json`, or live from the Harbour Office) and each task pays once. Details: [Docs/JOBS.md](Docs/JOBS.md).
+
 ### The tutorial (November 20, 2026)
 
 A gentle, guided tutorial for people who have never played a game like this. The first time a new player presses **Play**, the game asks whether they'd like it ("Yes, show me how" or "No thanks, skip it"). It can be played again any time: **Play tutorial** on the title screen, or **Esc → Play tutorial** in town.
@@ -110,6 +114,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Mouse / wheel | Look around / zoom (all the way in for first person) |
 | C | First / third person |
 | Q / R | Turn the camera |
+| K | Photo mode: frame a picture and save it |
 
 | Phone & menus | |
 | --- | --- |
@@ -153,6 +158,19 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Y | Answer a friend's town invitation |
 | E (friend's car) | Drive it if they let you, or ride along as a passenger |
 | E (friend's held-out hand) | Shake hands |
+
+| Photo mode | |
+| --- | --- |
+| K | Photo mode on / off (also **Esc → Photo mode** and **B → Photo mode**) |
+| Drag (right or left mouse) | Look around |
+| W A S D · Q / E | Move the camera · down / up (Shift faster, Ctrl slower) |
+| Wheel · Z / X | Zoom · tilt |
+| 1 – 8 | Strike a pose (emotes) |
+| G · H · R | Thirds grid · hide the photo panels · back to where the camera started |
+| Space · Enter | Take the photo |
+| Esc | Leave photo mode |
+
+**Photo mode.** Press **K** (or choose **Photo mode** in the pause menu or the phone's **Actions**) to free the camera and frame a picture. The HUD steps aside and you stand still while the camera flies, turns, zooms and tilts; it slides along walls and stays within 30 m of you (inside the room you are in, indoors). Photos are the game view only — the HUD, the photo panels, name tags, chat and notifications are never in them, and the floating door badges and green free-lot lawns hide too. Each photo is saved as its own PNG in **Pictures\Sidney Harbour** (`SidneyHarbour_2026-11-19_001.png`, numbered on from the day's highest number; an existing file is never replaced). A card shows the picture with its exact file name and folder (**Show in folder**, **Copy path**), and a notification says the same. If the folder can't be written (permissions, a missing drive, a full disk) the card says why; when the game's own backup folder (`%USERPROFILE%\AppData\LocalLow\…\Photos`) works, the photo is saved there instead and the card says so. Online, photo mode is yours alone: the town, its clock and your friends carry on, they see you standing (and posing) where you were, and push-to-talk still works. Leaving puts the camera, the view (first or third person), the HUD and the controls back exactly as they were. The check is `-sidneyPhotoAudit <dir>` (`SidPhotoModeAudit.cs`) and `Tools/test_online_on_d.ps1 -Scenario photo`.
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 

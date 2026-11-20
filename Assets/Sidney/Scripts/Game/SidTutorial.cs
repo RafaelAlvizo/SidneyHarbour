@@ -185,7 +185,7 @@ namespace SidneyHarbor.Game
         /// <summary>Keys that open things belonging to the town (map, journal, bag...) wait until you're back there.</summary>
         public static void NotHere()
         {
-            SidHUD.I?.Toast("The map, phone and journal open in town. Here it's just you and the meadow.", SidUI.Sea, 3);
+            SidHUD.I?.Toast("The phone, map, journal and photo mode open in town. Here it's just you and the meadow.", SidUI.Sea, 3);
         }
 
         /// <summary>T in the meadow: the practice chat.</summary>
