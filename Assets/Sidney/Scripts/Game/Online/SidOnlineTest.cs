@@ -88,6 +88,7 @@ namespace SidneyHarbor.Game
             yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
                 : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
                 : script == "photohost" ? PhotoHostRoutine() : script == "photoguest" ? PhotoGuestRoutine()
+                : script == "gardenhost" ? GardenHostRoutine() : script == "gardenguest" ? GardenGuestRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()

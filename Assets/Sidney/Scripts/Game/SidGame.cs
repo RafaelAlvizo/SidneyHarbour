@@ -210,7 +210,7 @@ namespace SidneyHarbor.Game
         public void SaveNow(bool toast = true)
         {
             var s = SidSave.State;
-            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.RidingIn && !player.InInterior; }
+            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.RidingIn && !player.InInterior && !SidHomeGarden.InGarden; }
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();

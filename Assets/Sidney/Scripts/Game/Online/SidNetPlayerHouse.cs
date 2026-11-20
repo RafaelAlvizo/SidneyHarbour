@@ -135,7 +135,7 @@ namespace SidneyHarbor.Game
             foreach (var h in serverHouses.Values)
             {
                 var ctx = SidHouseSession.Context(h.Id);
-                if (ctx == null || !ctx.ContainsInterior(transform.position)) continue;
+                if (ctx == null || !InHouse(h, ctx)) continue;
                 // A reliable exit request can arrive before the owner's movement sample. Do not mistake
                 // that old position for a new trespass; other houses and every action are still checked.
                 if (leavingHouse == h.Id && Time.unscaledTime < leaveUntil) return;
@@ -173,8 +173,14 @@ namespace SidneyHarbor.Game
                     || !p.local || (p.mount != "floor" && p.mount != "rug" && p.mount != "wall" && p.mount != "surface")
                     || !Finite(p.lx) || !Finite(p.ly) || !Finite(p.lz) || !Finite(p.lyaw)
                     || Mathf.Abs(p.lx) > 50 || Mathf.Abs(p.lz) > 50 || p.ly < -1 || p.ly > 15) return false;
+            // the house's garden (both its views draw from it): sane sizes, known crops, garden pieces
+            if (h.garden == null) h.garden = new SidGardenData();
+            SidGardenRules.Sanitize(h.garden);           // (what it can't accept is dropped: a garden never keeps a house out of town)
             return true;
         }
+
+        /// <summary>This player stands in that house: in its rooms or out in its garden.</summary>
+        bool InHouse(SidSharedHouse h, SidHomeContext ctx) => ctx != null && ctx.ContainsInterior(transform.position) || SidHomeGarden.InsideGarden(h.Id, transform.position);
 
         static bool Finite(float v) => !float.IsNaN(v) && !float.IsInfinity(v);
         bool HoldsPlot(string plotId) => serverPlots.TryGetValue(OwnerClientId, out var p) && Lots(p)[0] == plotId;
@@ -294,7 +300,7 @@ namespace SidneyHarbor.Game
             { Reply(request, false, "The owner hasn't allowed this visit or action."); return; }
             var ctx = SidHouseSession.Context(id);
             bool enter = action == (byte)SidHouseAction.Enter;
-            bool inside = ctx != null && ctx.ContainsInterior(transform.position) && HouseInside == id;
+            bool inside = InHouse(h, ctx) && HouseInside == id;
             // Entry uses the exterior door. Sitting uses the already-admitted interior membership,
             // and never acquires membership or changes the entry grace period.
             bool near = enter ? Near(transform.position, SidHouseSession.DoorPosition(id), 6) : inside;
@@ -335,16 +341,31 @@ namespace SidneyHarbor.Game
         [Rpc(SendTo.SpecifiedInParams)]
         void HouseReplyRpc(int request, bool ok, string why, RpcParams rpc = default) => SidHouseSecurity.Answer(request, ok, why);
 
-        internal void CommitHouse(int request, string id, int revision, SidHouse house) => HouseEditRpc(request, id, revision, JsonUtility.ToJson(house));
+        internal void CommitHouse(int request, string id, int revision, SidHouse house, bool garden = false) => HouseEditRpc(request, id, revision, JsonUtility.ToJson(house), garden);
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void HouseEditRpc(int request, string id, int revision, string json, RpcParams rpc = default)
+        void HouseEditRpc(int request, string id, int revision, string json, bool garden, RpcParams rpc = default)
         {
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
-            var ctx = SidHouseSession.Context(id);
+            // a garden's ornaments are checked in the garden, the furniture in the house
+            var ctx = garden ? SidHomeGarden.Context(id) : SidHouseSession.Context(id);
             if (h == null || ctx == null || !Allowed(h, this, SidHouseAction.Decorate) || HouseInside != id || !ctx.ContainsInterior(transform.position)
-                || h.revision != revision || !ReadHouse(json, out var edited) || edited.plotId != h.house.plotId || edited.type != h.house.type)
+                || h.edits != revision || !ReadHouse(json, out var edited) || edited.plotId != h.house.plotId || edited.type != h.house.type)
             { if (h != null) HouseSnapshotRpc(Wire(h)); Reply(request, false, "The house changed or decorating is no longer allowed. Your changes were returned."); return; }
+            if (garden)
+            {
+                string bad = SidHouseSecurity.ValidateGardenDecor(ctx, h.house.garden.decor, edited.garden.decor);
+                if (bad != null) { HouseSnapshotRpc(Wire(h)); Reply(request, false, bad); return; }
+                foreach (var p in edited.garden.decor)
+                {
+                    var world = ctx.ToWorld(p.LocalPos);
+                    p.x = world.x; p.y = world.y; p.z = world.z; p.yaw = ctx.YawToWorld(p.lyaw);
+                }
+                // only the ornaments come from the edit: the plants, the level and everything else stay the host's
+                h.house.garden.decor = edited.garden.decor; h.revision++; h.edits++;
+                HouseSnapshotRpc(Wire(h)); Reply(request, true, "");
+                return;
+            }
             string invalid = SidHouseSecurity.ValidateDecor(ctx, h.house, edited);
             if (invalid != null) { HouseSnapshotRpc(Wire(h)); Reply(request, false, invalid); return; }
             // Only furniture and paint come from the edit. Policy, ownership and friendships never do.
@@ -353,7 +374,7 @@ namespace SidneyHarbor.Game
                 var world = ctx.ToWorld(p.LocalPos);
                 p.x = world.x; p.y = world.y; p.z = world.z; p.yaw = ctx.YawToWorld(p.lyaw);
             }
-            h.house.items = edited.items; h.house.wallTint = edited.wallTint; h.house.floorTint = edited.floorTint; h.revision++;
+            h.house.items = edited.items; h.house.wallTint = edited.wallTint; h.house.floorTint = edited.floorTint; h.revision++; h.edits++;
             HouseSnapshotRpc(Wire(h)); Reply(request, true, "");
         }
     }

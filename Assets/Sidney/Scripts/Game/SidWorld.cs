@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake }
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, HomeGarden }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the
@@ -232,8 +232,10 @@ namespace SidneyHarbor.Game
         public void Sleep(int day, float minutes, bool snapWeather = true)
         {
             var s = SidSave.State;
+            int was = s.day;
             s.day = day; s.minutes = minutes;
             SidGarden.GrowAll();
+            SidHomeGarden.Nights(day - was, s.weather == 2);      // (s.weather is still the night's day: StartDay picks the new one)
             StartDay(snapWeather);
             SidSave.Save();
         }

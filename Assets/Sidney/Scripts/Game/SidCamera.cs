@@ -196,7 +196,7 @@ namespace SidneyHarbor.Game
             float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = Mathf.Lerp(70, 75, cutawayBlend);
             pitch = Mathf.Clamp(pitch, minP, maxP);
             // Update 2.0: rooms behind doors are 3.5 m high; looking steeply down from above the ceiling only shows its top
-            if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
+            if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f && !SidHomeGarden.InGarden) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
             Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Inside ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
             // a house shown room by room (SidRoomView): frame the room you are in so it fills the screen
@@ -387,7 +387,7 @@ namespace SidneyHarbor.Game
             }
             if (rescued) RescuedFrames++;
             // rooms behind doors: stay under the ceiling (works without ceiling colliders too)
-            if (SidPlayer.I && SidPlayer.I.InInterior && dir.y > 0.02f)
+            if (SidPlayer.I && SidPlayer.I.InInterior && dir.y > 0.02f && !SidHomeGarden.InGarden)
             {
                 float top = CeilingAbove(origin, mask);
                 if (!float.IsNaN(top)) d = Mathf.Max(MinDist, Mathf.Min(d, (top - 0.3f - origin.y) / dir.y));

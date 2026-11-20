@@ -249,6 +249,7 @@ namespace SidneyHarbor.Game
         {
             var L = ctx != null ? ctx.layout : null;
             if (!L || it == null) return "You can only decorate inside your home";
+            if (ctx.garden && !SidGardenRules.Outdoor(it)) return "That belongs indoors";
             // a house shown room by room: you arrange the room you are in (the others aren't drawn)
             if (!SidRoomView.Allows(ctx, pose.pos)) return "Go into that room to decorate it";
             float ceil = L.ceiling;
@@ -293,11 +294,11 @@ namespace SidneyHarbor.Game
                 default:     // floor / rug
                 {
                     Corners(b, pose.pos, pose.yaw, Shrink, poly);
-                    for (int k = 0; k < 4; k++) if (!L.InsideRooms(poly[k])) return "It doesn't fit inside the room";
+                    for (int k = 0; k < 4; k++) if (!L.InsideRooms(poly[k])) return ctx.garden ? "Keep it inside the hedges" : "It doesn't fit inside the room";
                     for (int i = 0; i < L.walls.Count; i++) if (Crosses(L.walls[i].a, L.walls[i].b, poly)) return "It would poke through the wall";
                     if (pose.mount != "rug")
                     {
-                        for (int i = 0; i < L.keepClear.Count; i++) { RectPoly(L.keepClear[i], other); if (Overlap(poly, other)) return DoorNear(L, L.keepClear[i]) ? "Keep the doorway clear" : "Leave a way through the room"; }
+                        for (int i = 0; i < L.keepClear.Count; i++) { RectPoly(L.keepClear[i], other); if (Overlap(poly, other)) return ctx.garden ? "Keep the beds, the path and the patio clear" : DoorNear(L, L.keepClear[i]) ? "Keep the doorway clear" : "Leave a way through the room"; }
                         for (int i = 0; i < L.walls.Count; i++)
                         {
                             var w = L.walls[i]; if (w.openings == null) continue;
@@ -372,7 +373,7 @@ namespace SidneyHarbor.Game
                 }
                 if (col.isTrigger || col is CharacterController) continue;
                 if (pose.mount == "rug") continue;           // rugs lie under everything else
-                return pose.mount == "wall" ? "Something's in the way on that wall" : "It would poke through the wall";
+                return pose.mount == "wall" ? "Something's in the way on that wall" : ctx.garden ? "Something's in the way there" : "It would poke through the wall";
             }
             return null;
         }

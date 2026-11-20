@@ -245,7 +245,9 @@ namespace SidneyHarbor.Game
             CarryByBoat();
             bool control = game && game.CanUseGameplayInput && !frozen && !Knocked && !ShakingHands;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
-            Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
+            // (a house's garden is a home you can decorate, but you walk and run in it as outdoors)
+            var home = SidHomes.All.Count > 0 ? SidHomes.Current : null;
+            Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (home != null && !home.garden);
             if (IsSeated)
             {
                 body?.Move(0);
@@ -294,7 +296,7 @@ namespace SidneyHarbor.Game
             // the sea: once the floor drops away below chest height we float and swim
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
             var area = SidWorld.I?.NavigationArea;
-            bool outdoors = !InInterior && !Indoors;
+            bool outdoors = !InInterior && !Indoors && !SidHomeGarden.InGarden;     // (a house's garden is its own space, not the town)
             // Validate before entering the swim branch; otherwise the old fall rescue
             // was never reached by someone swimming outside or underneath the town.
             if (outdoors && ((area != null && !area.Contains(transform.position, SidPlayerNavigation.ClearanceRadius))

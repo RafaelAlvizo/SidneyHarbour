@@ -164,7 +164,7 @@ namespace SidneyHarbor.Game
             Status("Fabrics, thread, batting and seeds added (dev save).", 3);
         }
         public void CheatFriends() { foreach (var p in SidCast.People) { var f = SidSave.State.Friend(p.id); f.points = 1000; f.met = true; } Status("Every resident is a best friend (dev save).", 3); }
-        public void CheatGrowGarden() { try { SidGarden.GrowAll(); Status("Garden grown.", 3); } catch (Exception e) { Status("Could not grow the garden: " + e.Message, 4); } }
+        public void CheatGrowGarden() { try { SidGarden.GrowAll(); SidHomeGarden.Nights(1, false); Status("Garden grown.", 3); } catch (Exception e) { Status("Could not grow the garden: " + e.Message, 4); } }
 
         // ================================================================== performance overlay (F9)
         public bool ShowStats;

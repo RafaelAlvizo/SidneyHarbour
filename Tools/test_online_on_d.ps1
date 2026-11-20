@@ -19,6 +19,10 @@ param(
     #        when the host gets out; then the visitor drives its own car with its lights on and the host sees them.
     # photo: the host takes photos in photo mode (and dances for one) while the visitor walks round it, then the visitor
     #        takes photos while the host walks: each side keeps seeing the other move, the session and clock carry on.
+    # garden: the host builds a private house and plants lettuce in its garden; the visitor sees the host's yard garden but
+    #        not its full garden, is refused from the street and at the closed door; the host opens the house (decorate and
+    #        chores); the visitor walks in through the garden door, sees the same lettuce, plants tulips, waters, is refused
+    #        picking and expanding, places a bench; the host sees all of it in its own garden; a host night grows it for both.
     # carcall: the host calls its own car (Actions, Call car) to where it stands: the visitor sees it drive, arrive and park, as one car.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
@@ -33,7 +37,7 @@ param(
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','garden','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
@@ -88,7 +92,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -115,6 +119,8 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'lightguest'))
 } elseif ($Scenario -eq 'photo') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'photoguest'))
+} elseif ($Scenario -eq 'garden') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'gardenguest'))
 } elseif ($Scenario -eq 'carcall') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'callguest'))
 } elseif ($Scenario -eq 'carbump') {

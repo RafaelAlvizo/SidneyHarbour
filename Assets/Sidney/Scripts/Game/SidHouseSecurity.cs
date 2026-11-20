@@ -9,7 +9,7 @@ namespace SidneyHarbor.Game
     /// SidNetPlayerHouse; these local checks improve feedback but never grant a network action themselves.</summary>
     public sealed class SidHouseSecurity : MonoBehaviour
     {
-        sealed class Request { public Action<bool> done; public float until; }
+        sealed class Request { public Action<bool> done; public Action<bool, string> result; public float until; }
         static readonly Dictionary<string, SidSharedHouse> homes = new Dictionary<string, SidSharedHouse>();
         static readonly Dictionary<int, Request> requests = new Dictionary<int, Request>();
         static int serial, authorized;
@@ -63,7 +63,10 @@ namespace SidneyHarbor.Game
         public static string OtherHouseType(string plot) => SidOnline.InSession
             ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.house.type : null;
         public static SidSharedHouse Get(string id) => id != null && homes.TryGetValue(id, out var h) ? h : null;
-        public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I && ctx == SidHousing.I.HouseContext;
+        public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I
+            && (ctx == SidHousing.I.HouseContext || ctx.garden && SidHomeGarden.Own != null && SidHomeGarden.Own.ctx == ctx);      // (your garden is yours too)
+        /// <summary>This screen's view of whether you may do this in that shared house (feedback only: the host decides).</summary>
+        public static bool Allows(string houseId, SidHouseAction action) { var h = Get(houseId); return h != null && LocalAllowed(h, action); }
         public static bool PromptVisible
         {
             get
@@ -180,6 +183,13 @@ namespace SidneyHarbor.Game
             requests[id] = new Request { done = done, until = Time.unscaledTime + 10 };
             return id;
         }
+        /// <summary>Like Ask, for a request whose yes carries a result (a gardening action: what it gave you).</summary>
+        internal static int AskResult(Action<bool, string> result)
+        {
+            int id = ++serial;
+            requests[id] = new Request { result = result, until = Time.unscaledTime + 10 };
+            return id;
+        }
         internal static void Answer(int id, bool ok, string why)
         {
             if (!requests.TryGetValue(id, out var r)) return;
@@ -187,6 +197,7 @@ namespace SidneyHarbor.Game
             if (!ok) LastRefusal = why;
             if (!ok && !string.IsNullOrEmpty(why)) SidHUD.I?.Toast(why, SidUI.Coral, 5);
             r.done?.Invoke(ok);
+            r.result?.Invoke(ok, ok ? why : null);
         }
 
         /// <summary>Returns true when this call has been handled asynchronously (or refused). Re-entry of the
@@ -219,6 +230,7 @@ namespace SidneyHarbor.Game
         {
             if (!t || authorized > 0 || !SidOnline.InSession) return false;
             var ctx = SidHomes.Current;
+            if (t.kind == SidKind.HomeGarden) return false;     // gardening asks the host itself, per action (SidHomeGarden.Act)
             if (t.kind == SidKind.Door)
             {
                 var mine = SidHousing.I?.Mine;
@@ -292,7 +304,7 @@ namespace SidneyHarbor.Game
         {
             if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return;
             var h = Get(ctx.sharedId); if (h == null) return;
-            draftId = h.Id; draftRevision = h.revision; draft = h.Copy().house;
+            draftId = h.Id; draftRevision = h.edits; draft = h.Copy().house;      // (the furniture's own count: watering a bed meanwhile doesn't spoil it)
             bagChanges.Clear();
             cancelDraft = false;
         }
@@ -309,10 +321,11 @@ namespace SidneyHarbor.Game
             if (draftId == null || ctx.sharedId != draftId) return false;
             if (cancelDraft || !SidOnline.InSession || !SidNetPlayer.Local) { FinishDecor(false); return true; }
             var proposal = JsonUtility.FromJson<SidHouse>(JsonUtility.ToJson(draft));
-            proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint();
+            if (ctx.garden) { if (proposal.garden == null) proposal.garden = new SidGardenData(); proposal.garden.decor = ctx.items; }     // a garden's ornaments
+            else { proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint(); }
             committing = true;
             SidGame.I.SetMode(SidGame.GameMode.Cutscene);
-            SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal);
+            SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal, ctx.garden);
             return true;
         }
         static void FinishDecor(bool ok)
@@ -324,7 +337,10 @@ namespace SidneyHarbor.Game
             var h = Get(id);
             if (h != null) SidHouseSession.Apply(h);
             else if (draft != null && SidHousing.I?.Owned?.plotId == draft.plotId)
+            {
                 SidHome.SyncShared(SidHousing.I.HouseContext, draft);
+                if (draft.garden != null && SidHomeGarden.Own != null) SidHome.SyncItems(SidHomeGarden.Own.ctx, draft.garden.decor);
+            }
             draft = null;
             if (ok && h != null && IsOwner(SidHouseSession.Context(id))) SidHome.RewardCozy(SidHouseSession.Context(id));
             if (SidGame.I && SidGame.I.Started)
@@ -358,6 +374,42 @@ namespace SidneyHarbor.Game
             // An online town's lot lasts only while you're there: the save keeps your own town's address.
             if (town) SidHousing.I.SoloSave(copy);
             return JsonUtility.ToJson(copy, true);
+        }
+
+        /// <summary>The host's check of a garden's ornaments after a visitor (or the owner) decorated it: the same placement
+        /// rules as indoors, against the garden's own plan, only pieces that changed are tested, only garden pieces allowed.</summary>
+        internal static string ValidateGardenDecor(SidHomeContext ctx, List<SidPlaced> old, List<SidPlaced> after)
+        {
+            if (ctx == null || !ctx.layout) return "The garden isn't available.";
+            foreach (var p in after)
+            {
+                if (old.Any(o => o.uid == p.uid && o.item != p.item)) return "Furniture types cannot be replaced through a move.";
+                if (!SidGardenRules.Outdoor(SidCatalog.Get(p.item))) return "That belongs indoors.";
+            }
+            string error = null;
+            bool active = ctx.room && ctx.room.gameObject.activeSelf;
+            try
+            {
+                if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
+                SidHome.SyncItems(ctx, after);
+                foreach (var p in after)
+                {
+                    var previous = old.Find(o => o.uid == p.uid);
+                    if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
+                    var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
+                    if (!f) { error = "That piece is unavailable."; break; }
+                    var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
+                    if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && SidDecorPlacement.IsOn(f, x));
+                    error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, null);
+                    if (error != null) break;
+                }
+            }
+            finally
+            {
+                try { SidHome.SyncItems(ctx, old); }
+                finally { if (ctx.room && !active) ctx.room.gameObject.SetActive(false); }
+            }
+            return error;
         }
 
         /// <summary>Validate a complete decorating transaction on the host using the existing placement rules.

@@ -90,6 +90,9 @@ namespace SidneyHarbor.Game
                     // The room template can be the local owner's live room. Its furniture is not part of the template.
                     foreach (var f in room.GetComponentsInChildren<SidFurniture>(true))
                     { f.gameObject.SetActive(false); Object.Destroy(f.gameObject); }
+                    // ...nor is the owner's garden door (this copy gets its own, to its own garden)
+                    foreach (var d in room.GetComponentsInChildren<SidGardenDoorTag>(true))
+                    { d.gameObject.SetActive(false); Object.Destroy(d.gameObject); }
                     // the interior plan of their kind of house (House 1 or a kit cottage), whichever this lot shows here
                     var type = housing.Type(data.house.type);
                     var plan = p.InteriorFor(type != null ? type.interior : null);
@@ -135,6 +138,8 @@ namespace SidneyHarbor.Game
                         outside = new SidSpawn { pos = outside.position, yaw = p.yaw } };
                     // Register without invoking the local-save furniture migration/refund handler.
                     SidHomes.All.Add(v.ctx);
+                    // their garden: a door in this copy of their house, and the full garden behind it
+                    try { SidHomeGarden.AddGuest(data, v.ctx, v.backing, p, houseType); } catch (System.Exception e) { Debug.LogException(e); }
                 }
                 v.ctx.sharedId = data.Id;
                 views[data.Id] = v;
@@ -142,6 +147,7 @@ namespace SidneyHarbor.Game
             v.data = data;
             v.backing.security = data.house.security;
             SidHome.SyncShared(v.ctx, data.house);
+            SidHomeGarden.Sync(data, own);              // the same garden record, both of its views
             v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint;
             SidHome.ApplyPaint(v.ctx);
             RebuildFront(p.id);
@@ -161,6 +167,7 @@ namespace SidneyHarbor.Game
             var at = Original(p) - Vector3.up * (slot * RoomSpacing);
             var delta = at - p.room.transform.position;
             p.room.transform.position = at;
+            SidHomeGarden.MoveOwn(slot);                // the garden takes the same online slot
             if (ctx != null) ctx.entrance = new SidSpawn { pos = p.arrive.position, yaw = p.arrive.eulerAngles.y, room = p.room, interior = true };
             if (inside && delta.sqrMagnitude > .001f && SidPlayer.I && SidGame.I && SidGame.I.Started)
             {
@@ -217,15 +224,19 @@ namespace SidneyHarbor.Game
                 back.label = ""; back.verb = "Visit house"; back.radius = 2.0f;
             }
             fronts[plotId] = front;
+            // their garden as the town sees it, in their yard
+            try { SidHomeGarden.AttachYard(v.data.Id, front.root.transform, p, t); } catch (System.Exception e) { Debug.LogException(e); }
         }
 
         public static void Remove(string id)
         {
             if (!views.TryGetValue(id, out var v)) return;
             var p = SidHousing.I ? SidHousing.I.Plot(v.data.house.plotId) : null;
-            if (SidHomes.Current == v.ctx) SidHouseSecurity.Evict("This home is no longer available.");
+            var here = SidHomes.Current;
+            if (here != null && (here == v.ctx || here == SidHomeGarden.Context(id))) SidHouseSecurity.Evict("This home is no longer available.");
             if (v.copy)
             {
+                SidHomeGarden.RemoveGuest(id);
                 if (v.exit && v.exit.target) Object.Destroy(v.exit.target.gameObject);
                 if (v.backExit && v.backExit.target) Object.Destroy(v.backExit.target.gameObject);
                 SidHome.ClearShared(v.ctx); SidHomes.All.Remove(v.ctx);
@@ -235,6 +246,7 @@ namespace SidneyHarbor.Game
             {
                 if (p != null) MoveOwnRoom(p, 0);
                 if (v.ctx != null) v.ctx.sharedId = null;
+                SidHomeGarden.Unshare();
             }
             views.Remove(id);
             if (fronts.TryGetValue(v.data.house.plotId, out var front))
