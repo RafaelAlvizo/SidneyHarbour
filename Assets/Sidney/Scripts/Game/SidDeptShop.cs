@@ -322,6 +322,14 @@ namespace SidneyHarbor.Game
                 SidAudio.Play("ui_error", 0.45f, true);
                 return;
             }
+            // Jobs: a player works the checkout, so the item waits in your basket until they check you out
+            var held = it;
+            if (SidJobCustomer.Hold(SidDepartmentStore.StoreId, it.name, price, "Department Store", () => { SidSave.State?.Add(held.id, 1); SidHUD.I?.Toast(held.name + " will be delivered to your home. Press H at home to decorate!", SidUI.Sage, 5); }))
+            {
+                coinsText.text = "You have " + s.coins + " coins";
+                ShowDetail();
+                return;
+            }
             s.Add(it.id, 1);
             SidSave.Save();
             SidAudio.Play("coin", 0.6f);

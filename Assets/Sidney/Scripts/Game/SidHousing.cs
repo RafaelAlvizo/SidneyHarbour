@@ -1564,6 +1564,15 @@ namespace SidneyHarbor.Game
         public Transform HouseOutside => Mine?.outside;
         public Transform HouseMailbox => Mine != null && Mine.mailbox ? Mine.mailbox.transform : null;
         public SidHomeContext HouseContext => Mine?.ctx;
+        /// <summary>The front doors of the standing houses no player lives in (the NPC houses and the residents' houses), with
+        /// their lots: where the delivery job leaves parcels (SidJobDelivery).</summary>
+        public List<(SidHousePlot plot, Transform door)> ResidentDoors()
+        {
+            var list = new List<(SidHousePlot, Transform)>();
+            foreach (var h in houses.Values)
+                if (h != null && h.resident && !h.rising && h.door && h.plot != null && h.root && h.root.activeInHierarchy) list.Add((h.plot, h.door.transform));
+            return list;
+        }
         /// <summary>One line per plot plus the active home, for the test log.</summary>
         public string TestState()
         {

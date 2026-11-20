@@ -84,6 +84,7 @@ namespace SidneyHarbor.Game
         public override void OnNetworkDespawn()
         {
             HandshakeDespawned();
+            JobsDespawned();
             MotionDespawned();
             HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
@@ -153,6 +154,7 @@ namespace SidneyHarbor.Game
             PublishMotion(active);
             PublishBed(active);
             PublishHouse();
+            PublishJobs(active);
             if ((socialTimer -= Time.unscaledDeltaTime) <= 0) { socialTimer = 0.25f; PublishSocial(); }
             // one-shot gestures (wave, clap, cheer...) are events, replayed on everyone else's avatar
             var an = active && pl.body ? pl.body.animator : null;
@@ -165,6 +167,7 @@ namespace SidneyHarbor.Game
                 clockTimer -= Time.unscaledDeltaTime;
                 if (clockTimer <= 0) SendWeather();
                 CheckBeds();
+                ServerJobsTick();
             }
         }
 
