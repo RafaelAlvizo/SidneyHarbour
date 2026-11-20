@@ -169,7 +169,7 @@ namespace SidneyHarbor.Game
             // ---- account A through the card
             Click("Tab Create account");
             yield return null;
-            Type("Nametag", tagA); Type("Email", emailA); Type("Password", pwA); Type("Confirm password", pwA);
+            Type("Nametag", tagA); Type("Email", emailA); Type("Password", pwA); Type("Confirm password", pwA); Type("Date of birth (month / day / year)", "03/20/2002");
             yield return Until(() => Named("Nametag hint").Contains("is free"), 20, "the nametag hint");
             Check(Named("Nametag hint").Contains("is free"), "live nametag hint: \"" + Named("Nametag hint") + "\"");
             yield return Shot("02-create-account");
@@ -384,6 +384,7 @@ namespace SidneyHarbor.Game
                 if (token == null) { lines.Add("cleanup: " + pair.Key + " could not sign in (already gone?)"); continue; }
                 SidFirebase.Reply r = null;
                 yield return SidFirebase.Db("GET", "users/" + uid, token, null, x => r = x);
+                yield return SidFirebase.Db("PUT", "rewards/" + uid + "/gone", token, SidFirebase.ServerTime, x => { });      // the rules want this mark before a profile is deleted
                 var patch = new D { { "users/" + uid, null } };
                 string key = r.Json != null ? r.Json.S("nametagKey") : "";
                 if (!string.IsNullOrEmpty(key)) patch["nametags/" + key] = null;

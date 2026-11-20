@@ -342,6 +342,7 @@ namespace SidneyHarbor.Game
                 SidFirebase.Reply r = null;
                 yield return SidFirebase.Db("PATCH", "", a.token, social, x => r = x);
                 if (!r.Ok) Debug.LogWarning("friends test: cleanup of " + a.nametag + " social: " + r.error);
+                yield return SidFirebase.Db("PUT", "rewards/" + a.uid + "/gone", a.token, SidFirebase.ServerTime, x => { });
                 yield return SidFirebase.Db("PATCH", "", a.token, new D { { "users/" + a.uid, null }, { "nametags/" + SidNametag.Key(a.nametag), null } }, x => r = x);
                 yield return SidFirebase.Auth("delete", new D { { "idToken", a.token } }, x => r = x);
                 if (r.Ok) deleted++;
