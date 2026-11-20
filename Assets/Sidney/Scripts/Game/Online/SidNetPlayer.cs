@@ -150,6 +150,7 @@ namespace SidneyHarbor.Game
             var cur = pose.Value;
             if (cur.flags != next.flags || cur.anim != next.anim || cur.rate != next.rate || cur.seatTop != next.seatTop) pose.Value = next;
             PublishCar(active);
+            PublishBoat(active);
             PublishMotion(active);
             PublishBed(active);
             PublishHouse();
@@ -236,6 +237,7 @@ namespace SidneyHarbor.Game
             if (active && (!body || bodyModel != ModelId)) SpawnAvatar(ModelId);
             if (!body) return;
             var seatAt = active ? SidNetCars.SeatFor(this) : null;     // a car seat the host gave them, in that car as seen here
+            if (!seatAt && active) seatAt = SidNetBoats.SeatFor(this);    // or the helm of their own boat
             bool show = active && (seatAt || !ps.Has(Hidden));
             if (show != shown)
             {

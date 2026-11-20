@@ -210,7 +210,8 @@ namespace SidneyHarbor.Game
         public void SaveNow(bool toast = true)
         {
             var s = SidSave.State;
-            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.RidingIn && !player.InInterior; }
+            if (player) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior; }
+            SidPlayerBoat.Remember();
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();
@@ -291,7 +292,7 @@ namespace SidneyHarbor.Game
                 case SidKind.Garden: SidGarden.Use(t); break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
-                case SidKind.Vehicle: { var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
+                case SidKind.Vehicle: { var boat = t.GetComponentInParent<SidPlayerBoat>(); if (boat) { boat.Use(); break; } var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
                 case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
@@ -450,6 +451,7 @@ namespace SidneyHarbor.Game
             SidTaxi.Cancel();
             if (player.IsSeated) player.Stand();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
+            if (player.Aboard) player.Aboard.Abandon();
             var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.1f);
             PlaceAt(at);
             if (SidCamera.I) { SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.pitch = 14; SidCamera.I.Snap(); }
@@ -460,6 +462,7 @@ namespace SidneyHarbor.Game
         {
             SidTaxi.Cancel(); SidRoute.End();
             if (player.InVehicle) { SidVehicle.Abandon(player.InVehicle); player.ExitVehicle(player.transform.position, 0); }
+            if (player.Aboard) player.Aboard.Abandon();
             SaveNow(false); SidAccount.SyncStats(true); started = false; beginning = false; StopAllCoroutines(); EndBedWait();
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
