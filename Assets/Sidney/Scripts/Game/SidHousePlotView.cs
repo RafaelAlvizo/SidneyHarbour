@@ -73,6 +73,7 @@ namespace SidneyHarbor.Game
                 }
             }
             shown = Mathf.MoveTowards(shown, want, Time.unscaledDeltaTime * 2.5f);
+            if (g && g.Mode == SidGame.GameMode.Photo && !selected) shown = 0;       // a game overlay: never in a photo
             if (shown > 0 && !built) Build();
             bool on = built && shown > 0.002f;
             if (rend.enabled != on) rend.enabled = on;

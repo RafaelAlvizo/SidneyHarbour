@@ -8,13 +8,15 @@ namespace SidneyHarbor.Game
     public class SidGame : MonoBehaviour
     {
         public static SidGame I;
-        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene }
+        /// <summary>Photo: photo mode (SidPhotoMode) — the camera is free, the player stands still, the world carries on.</summary>
+        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene, Photo }
         public GameMode Mode { get; private set; } = GameMode.Menu;
         public GameObject easelPrefab;
         public SidPlayer player;
-        // Solo time stands still while decorating and reading windows.
-        // Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only used while it isn't there.
-        public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Phone || inBed;
+        // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
+        // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
+        // used while it isn't there.
+        public bool ClockShouldRun => Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || inBed;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
         bool inBed, wakeUp, morningCame; int morningDay; float morningMinutes; GameObject bedCard;
@@ -248,6 +250,7 @@ namespace SidneyHarbor.Game
                 else if (Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();
                 else if (Input.GetKeyDown(KeyCode.P)) SidPeople.Open();
                 else if (Input.GetKeyDown(KeyCode.Y)) SidInviteView.Open();
+                else if (Input.GetKeyDown(KeyCode.K)) SidPhotoMode.Enter();      // (K again, Esc or Leave closes it: SidPhotoMode)
             }
             else if (Mode == GameMode.Phone && Input.GetKeyDown(KeyCode.M)) SidPhone.Close();
             else if (inBed && Mode == GameMode.Cutscene && Input.GetKeyDown(KeyCode.T)) SidNet.OpenChat();     // chatting while you wait in bed

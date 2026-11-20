@@ -87,6 +87,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Mouse / wheel | Look around / zoom (all the way in for first person) |
 | C | First / third person |
 | Q / R | Turn the camera |
+| K | Photo mode: frame a picture and save it |
 
 | Phone & menus | |
 | --- | --- |
@@ -128,6 +129,19 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |
 | Y | Answer a friend's town invitation |
 | E (friend's car) | Drive it if they let you, or ride along as a passenger |
+
+| Photo mode | |
+| --- | --- |
+| K | Photo mode on / off (also **Esc → Photo mode** and **B → Photo mode**) |
+| Drag (right or left mouse) | Look around |
+| W A S D · Q / E | Move the camera · down / up (Shift faster, Ctrl slower) |
+| Wheel · Z / X | Zoom · tilt |
+| 1 – 8 | Strike a pose (emotes) |
+| G · H · R | Thirds grid · hide the photo panels · back to where the camera started |
+| Space · Enter | Take the photo |
+| Esc | Leave photo mode |
+
+**Photo mode.** Press **K** (or choose **Photo mode** in the pause menu or the phone's **Actions**) to free the camera and frame a picture. The HUD steps aside and you stand still while the camera flies, turns, zooms and tilts; it slides along walls and stays within 30 m of you (inside the room you are in, indoors). Photos are the game view only — the HUD, the photo panels, name tags, chat and notifications are never in them, and the floating door badges and green free-lot lawns hide too. Each photo is saved as its own PNG in **Pictures\Sidney Harbour** (`SidneyHarbour_2026-11-19_001.png`, numbered on from the day's highest number; an existing file is never replaced). A card shows the picture with its exact file name and folder (**Show in folder**, **Copy path**), and a notification says the same. If the folder can't be written (permissions, a missing drive, a full disk) the card says why; when the game's own backup folder (`%USERPROFILE%\AppData\LocalLow\…\Photos`) works, the photo is saved there instead and the card says so. Online, photo mode is yours alone: the town, its clock and your friends carry on, they see you standing (and posing) where you were, and push-to-talk still works. Leaving puts the camera, the view (first or third person), the HUD and the controls back exactly as they were. The check is `-sidneyPhotoAudit <dir>` (`SidPhotoModeAudit.cs`) and `Tools/test_online_on_d.ps1 -Scenario photo`.
 
 **Your look.** Every new life starts as Alex. The **wardrobe** — the dresser in your home, Coastal Threads, or **B → Change outfit** — lets you dress as any neighbour or townsperson: pick a tile to try the look on in the world, drag (or A / D) to turn round, then **Wear this look** to keep it or **Cancel** / **Esc** to change back. Your choice is saved straight away and friends visiting in co-op see it too.
 

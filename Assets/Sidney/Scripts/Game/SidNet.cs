@@ -557,7 +557,7 @@ namespace SidneyHarbor.Game
 
         void Voice()
         {
-            bool want = Connected && Input.GetKey(KeyCode.V) && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && Microphone.devices.Length > 0;
+            bool want = Connected && Input.GetKey(KeyCode.V) && SidGame.I && (SidGame.I.Mode == SidGame.GameMode.Play || SidGame.I.Mode == SidGame.GameMode.Photo) && Microphone.devices.Length > 0;
             if (want && !talking) { mic = Microphone.Start(null, true, 1, 16000); micPos = 0; talking = true; }
             else if (!want && talking) { Microphone.End(null); talking = false; }
             if (!talking || !mic) return;
