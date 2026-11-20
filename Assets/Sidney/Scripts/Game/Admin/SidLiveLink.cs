@@ -58,6 +58,7 @@ namespace SidneyHarbor.Game
             I.gameObject.AddComponent<SidRadio>();
             I.gameObject.AddComponent<SidHarbourOffice>();
             I.gameObject.AddComponent<SidModeration>();
+            I.gameObject.AddComponent<SidBankAccount>();      // the bank's daily bonus and transfers between players
         }
 
         static bool Ready => !SidAccount.Automated && SidFirebase.Configured && SidAccount.Current == SidAccount.Status.Ready && !SidAccount.Offline && !string.IsNullOrEmpty(SidAccount.Uid);

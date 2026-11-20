@@ -34,6 +34,18 @@ namespace SidneyHarbor.Game
     }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
+    /// <summary>One purchase (or coins sent to another player), for the ATM's recent expenses.</summary>
+    [Serializable] public class SidExpense
+    {
+        public string what = "", where = "";
+        public int amount;
+        public int day;                    // the town day it was spent on
+        public long at;                    // when (ms since 1970, this computer's clock)
+    }
+    /// <summary>Coins sent to another player whose arrival on the server isn't confirmed yet (the connection dropped
+    /// mid-send).  The coins are already out of the purse: SidBankAccount checks later and gives them back if the
+    /// transfer never landed.</summary>
+    [Serializable] public class SidBankPending { public string id = "", to = "", toName = ""; public int amount; }
     [Serializable] public class SidPlot { public int index; public string crop = ""; public int planted = -1, watered = -1, growth; }
     /// <summary>Another online player, remembered by the id their game publishes (SidSettings.playerId) and the name
     /// they last had (shown while they are away).</summary>
@@ -147,6 +159,12 @@ namespace SidneyHarbor.Game
         public int choreDay;
         public List<string> choreList = new List<string>(), choreDone = new List<string>();
         public SidChoreLaundry choreLaundry = new SidChoreLaundry();
+        // The bank (additive): the last purchases (newest first, at most SidBankAccount.ExpenseLimit), the daily bank bonus
+        // run (days collected in the current five-day run; the calendar day it was last collected, days since 1970, 0 =
+        // never) and transfers still being confirmed.
+        public List<SidExpense> expenses = new List<SidExpense>();
+        public int bankStreak, bankLastDay;
+        public List<SidBankPending> bankPending = new List<SidBankPending>();
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -156,7 +174,28 @@ namespace SidneyHarbor.Game
             s.count = Mathf.Clamp(s.count + n, 0, 999);
             if (s.count == 0) inventory.Remove(s);
         }
-        public bool Spend(int c) { if (coins < c) return false; coins -= c; return true; }
+        /// <summary>Pay <paramref name="c"/> coins (false when the purse is short).  <paramref name="what"/> and
+        /// <paramref name="where"/> name the purchase in the ATM's recent expenses.</summary>
+        public bool Spend(int c, string what, string where)
+        {
+            if (coins < c) return false;
+            coins -= c;
+            if (c > 0)
+            {
+                if (expenses == null) expenses = new List<SidExpense>();
+                expenses.Insert(0, new SidExpense { what = what ?? "", where = where ?? "", amount = c, day = day, at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+                if (expenses.Count > SidBankAccount.ExpenseLimit) expenses.RemoveRange(SidBankAccount.ExpenseLimit, expenses.Count - SidBankAccount.ExpenseLimit);
+            }
+            return true;
+        }
+        /// <summary>Give back coins from a purchase that didn't go through (it leaves the recent expenses again).</summary>
+        public void Refund(int c, string what = null)
+        {
+            if (c <= 0) return;
+            coins += c;
+            int i = expenses != null ? expenses.FindIndex(e => e != null && e.amount == c && (what == null || e.what == what)) : -1;
+            if (i >= 0) expenses.RemoveAt(i);
+        }
         public bool Flag(string f) => flags.Contains(f);
         public void SetFlag(string f) { if (!flags.Contains(f)) flags.Add(f); }
         public SidFriend Friend(string id)
@@ -407,6 +446,11 @@ namespace SidneyHarbor.Game
             if (s.journal == null) s.journal = new List<string>();
             if (s.houses == null) s.houses = new List<SidHouse>();
             if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
+            if (s.expenses == null) s.expenses = new List<SidExpense>();
+            s.expenses.RemoveAll(e => e == null || e.amount <= 0);
+            if (s.expenses.Count > SidBankAccount.ExpenseLimit) s.expenses.RemoveRange(SidBankAccount.ExpenseLimit, s.expenses.Count - SidBankAccount.ExpenseLimit);
+            if (s.bankPending == null) s.bankPending = new List<SidBankPending>();
+            s.bankPending.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id) || p.amount <= 0);
             if (s.carDrivers == null) s.carDrivers = new List<SidPlayerRef>();
             s.carDrivers.RemoveAll(d => d == null || string.IsNullOrEmpty(d.id));
             if (s.look == null) s.look = new SidLook();

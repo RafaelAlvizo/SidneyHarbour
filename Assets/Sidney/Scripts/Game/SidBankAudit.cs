@@ -12,8 +12,9 @@ namespace SidneyHarbor.Game
     /// The Bank stands where Woods &amp; Co. and the house beside it were, on the north side of Beacon Avenue; the old shop and
     /// house are gone; the neighbouring shops are still there and work; the sign is in view from across the street; the door
     /// in; a camera tour of the room; walking the aisles with the player's own controller and collision; every seat (the E
-    /// prompt, sitting, standing up and walking away, the taken one refusing); the tellers, ATMs, customer service desk and
-    /// consultation table answering with a note only; the zones; the windows by day and by evening; the townsperson still seated
+    /// prompt, sitting, standing up and walking away, the taken one refusing); the tellers, customer service desk and
+    /// consultation table answering with a note only; the ATMs opening the ATM screen (balance, the daily bonus over a
+    /// five-day run on pinned dates, recent expenses, transfers closed without an account) and Done closing it; the zones; the windows by day and by evening; the townsperson still seated
     /// after going out and back in; the door out.  -bankQuick skips the screenshots.  checks.txt and the screenshots go to the
     /// folder given (default LocalToolData/BankAudit next to the build).</summary>
     public sealed class SidBankAudit : MonoBehaviour
@@ -250,7 +251,14 @@ namespace SidneyHarbor.Game
                 if (!tgt) results.Add("INFO " + pt.label + ": the prompt picked " + (player.Target ? player.Target.Prompt : "nothing") + " from " + at.ToString("F1"));
                 Check(tgt && PromptShows(pt.verb + " · " + pt.label), pt.id + " \"" + pt.label + "\": E prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 int before = errors; SidBank.Use(pt); yield return null;
-                Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": answers with a note, no banking gameplay");
+                if (pt.id != "atm") { Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": answers with a note, no banking gameplay"); continue; }
+                // the ATMs open the full-screen ATM (balance, daily bonus, recent expenses, transfers)
+                var atm = SidAtm.Current;
+                Check(errors == before && atm && SidWindows.HasOpen && game.Mode == SidGame.GameMode.Window && !player.IsSeated, "atm \"" + pt.label + "\": E opens the full-screen ATM");
+                if (!atm) continue;
+                if (!atmChecked) { atmChecked = true; yield return AtmChecks(atm); }
+                atm.DoneButton.onClick.Invoke(); yield return null;
+                Check(!SidAtm.IsOpen && !SidWindows.HasOpen && game.Mode == SidGame.GameMode.Play, "atm \"" + pt.label + "\": Done closes the ATM and gives the controls back");
             }
 
             // ---- zones for the gameplay to come; the windows
@@ -300,6 +308,83 @@ namespace SidneyHarbor.Game
                 Check(!player.InInterior && !SidRoom.Current, "Needle & Thread: the door back out works");
             }
             Finish();
+        }
+
+        bool atmChecked;
+
+        /// <summary>The ATM screen: the balance, the daily bank bonus (a five-day run, on pinned dates), recent expenses and
+        /// the transfer column (closed without an account, as in every automated run).</summary>
+        IEnumerator AtmChecks(SidAtm atm)
+        {
+            var s = SidSave.State; var inv = System.Globalization.CultureInfo.InvariantCulture;
+            // the bonus rules on their own
+            var b = SidBankAccount.BonusFor(0, 0, 100);
+            Check(b.ready && b.day == 1 && b.coins == 10 && !b.broken, "bonus: never collected -> day 1, 10 coins");
+            b = SidBankAccount.BonusFor(99, 3, 100);
+            Check(b.ready && b.day == 4 && b.coins == 10 && b.filled == 3, "bonus: the day after day 3 -> day 4, 10 coins");
+            b = SidBankAccount.BonusFor(99, 4, 100);
+            Check(b.ready && b.day == 5 && b.coins == 50, "bonus: the fifth day in a row pays 50");
+            b = SidBankAccount.BonusFor(100, 0, 100);
+            Check(!b.ready && b.filled == 5 && b.coins == 0, "bonus: after day 5 is collected nothing more today (run complete)");
+            b = SidBankAccount.BonusFor(97, 3, 100);
+            Check(b.ready && b.day == 1 && b.broken && b.coins == 10, "bonus: a missed day starts the run again at day 1");
+            b = SidBankAccount.BonusFor(100, 2, 100);
+            Check(!b.ready && b.filled == 2, "bonus: collected today -> waits for tomorrow");
+
+            // the screen
+            s.coins = Math.Max(s.coins, 200);
+            s.expenses.Clear(); s.bankLastDay = 0; s.bankStreak = 0;
+            s.Spend(18, "Cream calico", "Needle & Thread"); s.Spend(120, "Reading chair", "Woods & Co."); s.Spend(5, "Cup of coffee", "Morning Tide");
+            SidBankAccount.TestToday = 20000;
+            atm.RefreshAll(); yield return null;
+            Check(atm.BalanceShown == s.coins.ToString("N0", inv), "the ATM shows the balance (" + atm.BalanceShown + ")");
+            Check(atm.ExpenseRows == 3 && s.expenses[0].what == "Cup of coffee", "recent expenses: one row per purchase, newest first (" + atm.ExpenseRows + ")");
+            Check(!atm.TransferFormShown, "transfers stay closed without an account (automated run)");
+            yield return Capture("40-atm", 0.3f);
+
+            // five days in a row: 10, 10, 10, 10, 50, then a new run
+            int[] pays = { 10, 10, 10, 10, 50, 10 };
+            bool runOk = true;
+            for (int d = 0; d < pays.Length; d++)
+            {
+                SidBankAccount.TestToday = 20000 + d; atm.RefreshAll();
+                int coins = s.coins;
+                atm.CollectButton.onClick.Invoke(); yield return null;
+                bool once = s.coins == coins + pays[d] && !atm.CollectButton.interactable;
+                atm.CollectButton.onClick.Invoke(); yield return null;      // a second press the same day pays nothing
+                once &= s.coins == coins + pays[d] && atm.BalanceShown == s.coins.ToString("N0", inv);
+                if (!once) { runOk = false; results.Add("INFO day " + (d + 1) + ": " + coins + " -> " + s.coins + " (expected +" + pays[d] + "), streak " + s.bankStreak); }
+                if (d == 4) Check(s.bankStreak == 0, "after the fifth day the run resets");
+                if (d == 1) yield return Capture("41-atm-collected", 0.2f);
+            }
+            Check(runOk, "Collect pays 10, 10, 10, 10, 50, then 10 for a new run, once a day, and the balance follows");
+            SidBankAccount.TestToday = 20000 + pays.Length + 1; atm.RefreshAll();          // a day skipped
+            Check(SidBankAccount.TodaysBonus.ready && SidBankAccount.TodaysBonus.day == 1, "skipping a day starts again at day 1");
+
+            // at most eight purchases are kept; a refund takes its purchase back out
+            for (int i = 0; i < 10; i++) s.Spend(1 + i, "Audit item " + i, "Audit shop");
+            atm.RefreshAll(); yield return null;
+            Check(s.expenses.Count == SidBankAccount.ExpenseLimit && s.expenses[0].what == "Audit item 9" && atm.ExpenseRows == SidBankAccount.ExpenseLimit, "only the last 8 purchases are kept and shown");
+            s.Refund(10, "Audit item 9");
+            Check(s.expenses.Count == SidBankAccount.ExpenseLimit - 1 && s.expenses[0].what == "Audit item 8", "a refunded purchase leaves the list");
+            SidBankAccount.TestToday = 0;
+            atm.RefreshAll();
+
+            // the transfer form (opened for the test: an automated run has no account, so nothing can be sent)
+            SidBankAccount.TestOpen = true;
+            atm.TestResults(new List<SidFriends.Person> { new SidFriends.Person { uid = "audit-a", name = "Mia Harbour" }, new SidFriends.Person { uid = "audit-b", name = "Finn" } });
+            yield return null;
+            Check(atm.TransferFormShown && atm.SendLabel == "Choose who to send to", "transfer form: find a player first (" + atm.SendLabel + ")");
+            yield return Capture("42-atm-transfer-find", 0.3f);
+            atm.TestChoose(new SidFriends.Person { uid = "audit-a", name = "Mia Harbour" }, "50");
+            yield return null;
+            Check(atm.SendLabel == "Send 50 coins to Mia Harbour", "transfer form: a player and an amount make the Send button (" + atm.SendLabel + ")");
+            yield return Capture("43-atm-transfer-send", 0.3f);
+            atm.TestChoose(new SidFriends.Person { uid = "audit-a", name = "Mia Harbour" }, (s.coins + 1).ToString(inv));
+            Check(atm.SendLabel == "You have " + s.coins.ToString("N0", inv) + " coins", "transfer form: more than the purse holds can't be sent (" + atm.SendLabel + ")");
+            atm.TestChoose(null, "");
+            SidBankAccount.TestOpen = false;
+            atm.RefreshAll();
         }
 
         void Finish()
