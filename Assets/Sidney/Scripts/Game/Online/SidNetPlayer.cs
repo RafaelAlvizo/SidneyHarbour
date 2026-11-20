@@ -29,7 +29,11 @@ namespace SidneyHarbor.Game
             public uint flags;
             public bool Has(uint f) => (flags & f) != 0;
         }
-        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024;
+        public const uint Active = 1, Seated = 2, GroundSit = 4, Talking = 8, Dancing = 16, Swimming = 32, Airborne = 64, Hidden = 128, Interior = 256, Tumbled = 512, Paused = 1024,
+            DanceStyleBits = 2048 | 4096, Offering = 8192;   // which dance (style - 1, two bits) while Dancing; a hand held out for a handshake
+        const int DanceStyleShift = 11;
+        static uint StyleFlags(int style) => (uint)((Mathf.Clamp(style, 1, SidCharacter.DanceStyles) - 1) << DanceStyleShift) & DanceStyleBits;
+        static int StyleOf(uint flags) => 1 + (int)((flags & DanceStyleBits) >> DanceStyleShift);
 
         readonly NetworkVariable<FixedString64Bytes> playerName = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         // the worn model: a catalog id or a player's own character key (SidAppearance: character, skin, eyes, hair), which needs the room
@@ -73,11 +77,13 @@ namespace SidneyHarbor.Game
             SocialSpawned();
             HouseSpawned();
             MotionSpawned();
+            HandshakeSpawned();
             SidOnline.Log("spawned player " + OwnerClientId + (IsOwner ? " (local)" : "") + " as client " + NetworkManager.LocalClientId);
         }
 
         public override void OnNetworkDespawn()
         {
+            HandshakeDespawned();
             MotionDespawned();
             HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
@@ -94,7 +100,11 @@ namespace SidneyHarbor.Game
         }
 
         public override void OnDestroy() { SidPlayerIdentity.Leave(this); All.Remove(this); if (Local == this) Local = null; DropAvatar(); if (Speaker) Destroy(Speaker.gameObject); base.OnDestroy(); }
-        void NameChanged(FixedString64Bytes before, FixedString64Bytes after) => SidPlayerIdentity.Rename(identity, after.ToString());
+        void NameChanged(FixedString64Bytes before, FixedString64Bytes after)
+        {
+            SidPlayerIdentity.Rename(identity, after.ToString());
+            if (shakeSpot) shakeSpot.label = PlayerName;
+        }
 
         static FixedString64Bytes Fixed(string s)
         {
@@ -165,7 +175,8 @@ namespace SidneyHarbor.Game
             if (pl.SeatedOn) f |= Seated;
             if (pl.GroundSitting) f |= GroundSit;
             if (SidDialogue.IsOpen) f |= Talking;
-            if (b && b.Dancing) f |= Dancing;
+            if (b && b.Dancing) f |= Dancing | StyleFlags(b.DanceStyle);
+            if (b && b.Offering && !pl.IsSeated && !pl.ShakingHands) f |= Offering;
             if (pl.Swimming) f |= Swimming;
             if (an && an.isActiveAndEnabled && !an.GetBool(GroundedId) && !pl.Tumbling) f |= Airborne;     // (a tumble's hop is no jump)
             // taxis are not shared yet: hide rather than float down the road (a car seat the host gave us is shown in the car)
@@ -243,7 +254,8 @@ namespace SidneyHarbor.Game
                 else body.Sit(false);
             }
             if ((changed & Talking) != 0) body.Talk(ps.Has(Talking));
-            if ((changed & Dancing) != 0) body.Dance(ps.Has(Dancing));
+            if ((changed & (Dancing | DanceStyleBits)) != 0) body.Dance(ps.Has(Dancing), StyleOf(ps.flags));
+            if ((changed & Offering) != 0) body.Offer(ps.Has(Offering));
             if ((changed & Swimming) != 0) body.Swim(ps.Has(Swimming));
             if ((changed & Airborne) != 0) { if (ps.Has(Airborne)) body.Jump(); else body.SetGrounded(true); }
             if ((changed & Tumbled) != 0) body.Down(ps.Has(Tumbled));
@@ -262,7 +274,7 @@ namespace SidneyHarbor.Game
             {
                 t.SetParent(seatAt, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.identity;
                 body.Move(0); if (body.animator) body.animator.speed = 1;
-                body.Talk(false); body.Dance(false); body.Swim(false); body.Down(false); body.SetGrounded(true);
+                body.Talk(false); body.Dance(false); body.Offer(false); body.Swim(false); body.Down(false); body.SetGrounded(true);
                 var car = seatAt.GetComponentInParent<SidVehicle>();
                 body.SitAt(seatAt, car ? car.seatTop : 0.3f);
                 return true;

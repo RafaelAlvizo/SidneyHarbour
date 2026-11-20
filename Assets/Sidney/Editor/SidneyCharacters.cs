@@ -267,6 +267,8 @@ namespace SidneyHarbor.EditorTools
                 T(st, loco, 0.12f).AddCondition(AnimatorConditionMode.Greater, 0.15f, "Speed");
                 id++;
             }
+            // the emotes update: the new wave, the handshake and the second and third dances (clips made by SidneyEmoteAnimation)
+            SidneyEmoteAnimation.Wire(ac);
             EditorUtility.SetDirty(ac);
             return ac;
         }
