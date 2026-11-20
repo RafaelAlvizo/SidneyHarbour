@@ -20,7 +20,7 @@ namespace SidneyHarbor.Game
         static Text panelStatus;
         static bool hooked, askedLegacy;
         static readonly Color CardColor = new Color(0.99f, 0.965f, 0.92f, 0.97f), HintInk = new Color(0.6f, 0.55f, 0.5f);
-        const float CardWidth = 680, CardInner = CardWidth - 88, DialogInner = 780 - 96, LeftWidth = 380;
+        const float CardWidth = 820, CardInner = CardWidth - 88, DialogInner = 780 - 96, LeftWidth = 380;
         static string NametagRules => SidNametag.Min + "–" + SidNametag.Max + " characters: " + SidNametag.Allowed + ". Nobody else can have the same one.";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -82,8 +82,10 @@ namespace SidneyHarbor.Game
             var hint = Hint(col, NametagRules);
             form.WatchNametag(tag, hint, NametagRules);
             var email = Field(col, "Email", "you@example.com", Kind.Email, 120, carriedEmail);
-            var pass = Field(col, "Password", "At least 6 characters", Kind.Password, 128);
-            var again = Field(col, "Confirm password", "Type it again", Kind.Password, 128);
+            var passes = SidUI.HStack(col, 16); passes.Size(0, 86);
+            var pass = Field(passes, "Password", "At least 6 characters", Kind.Password, 128);
+            var again = Field(passes, "Confirm password", "Type it again", Kind.Password, 128);
+            ((RectTransform)pass.transform.parent.parent).Flex(1); ((RectTransform)again.transform.parent.parent).Flex(1);
             var birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
             Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
             bool remember = SidAccount.Remember;
@@ -129,7 +131,7 @@ namespace SidneyHarbor.Game
         static void NametagCard(RectTransform col, SidAccountForm form)
         {
             Heading(col, "Choose your nametag", "Signed in as " + SidAccount.Email + ". Pick the name everyone in Sidney will see.");
-            var tag = Field(col, "Nametag", "e.g. John Smith", Kind.Text, SidNametag.Max);
+            var tag = Field(col, "Nametag", "e.g. John Smith", Kind.Text, SidNametag.Max, SidAccount.PendingNametag ?? "");
             var hint = Hint(col, NametagRules);
             form.WatchNametag(tag, hint, NametagRules);
             InputField birth = null;
@@ -370,7 +372,7 @@ namespace SidneyHarbor.Game
             var card = (RectTransform)col.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(col);
             float h = Mathf.Ceil(LayoutUtility.GetPreferredHeight(col)) + 88;
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.Refresh();
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 150; fit.Refresh();   // leaves room under the card for the version line
         }
 
         static RectTransform Dialog(string title, string sub, float h, out SidAccountForm form)

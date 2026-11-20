@@ -163,7 +163,11 @@ namespace SidneyHarbor.Game
         public static string AgeBlock;
         public const string AgeMessage = "Sidney Harbour is for players aged 18 and over, so we can't create your account. Thank you for your interest!";
         /// <summary>This account is signed in but has no profile yet: its first nametag also asks for the date of birth.</summary>
-        public static bool AgeNeeded => Current == Status.NeedsNametag && stored.profile != null && stored.profile.createdAt == 0;
+        public static bool AgeNeeded => Current == Status.NeedsNametag && stored.profile != null && stored.profile.createdAt == 0 && ageOkUid != stored.uid;
+        // the age was already screened for this account in this session (the claim failed afterwards): it is not asked twice
+        static string ageOkUid; static long ageOkSince;
+        /// <summary>The nametag typed while registering, kept if saving it failed so it need not be typed again.</summary>
+        public static string PendingNametag;
 
         /// <summary>Screen a typed date of birth (month / day / year).  Only the month in which the player turns 18 is kept
         /// (adultSince, as ms since 1970); the birth date itself is never stored or sent.</summary>
@@ -203,7 +207,7 @@ namespace SidneyHarbor.Game
             idToken = refreshToken = null; tokenUntil = 0;
             stored.uid = ""; stored.profile = new SidProfile(); stored.emailVerified = false; stored.accountCreated = 0;
             Current = SidFirebase.Configured ? Status.SignedOut : Status.Unconfigured;
-            Offline = false; Notice = notice;
+            Offline = false; Notice = notice; PendingNametag = null;
             if (!(SidGame.I && SidGame.I.Started)) SidSave.AccountId = null;
             SaveStored();
             Raise();
@@ -436,6 +440,7 @@ namespace SidneyHarbor.Game
             var age = AgeCheck(birth, out long adultSince, out string problem);
             if (age == AgeResult.Invalid) { op.error = problem; yield break; }
             if (age == AgeResult.Minor) { AgeBlock = AgeMessage; SignOut(); yield break; }       // back to the title; the screening starts over
+            ageOkUid = stored.uid; ageOkSince = adultSince;
             yield return ClaimRoutine(op, nametag, adultSince);
         }
 
@@ -457,6 +462,7 @@ namespace SidneyHarbor.Game
             yield return SidFirebase.Auth("signUp", new D { { "email", email }, { "password", password }, { "returnSecureToken", true } }, x => r = x);
             if (!r.Ok) { op.error = SidFirebase.Friendly(r); yield break; }
             TakeSignIn(r, remember);
+            ageOkUid = stored.uid; ageOkSince = adultSince; PendingNametag = nametag;
             stored.profile = new SidProfile(); stored.accountCreated = NowMs(); stored.emailVerified = false;
             Current = Status.NeedsNametag; Offline = false; op.changed = true;     // if the claim fails, the title asks for another nametag
             SaveStored();
@@ -489,6 +495,7 @@ namespace SidneyHarbor.Game
             bool first = stored.profile.createdAt == 0;
             if (first)
             {
+                if (adultSince <= 0 && ageOkUid == uid) adultSince = ageOkSince;         // screened a moment ago: not asked again
                 if (adultSince <= 0) { op.error = "Please enter your date of birth to continue."; yield break; }
                 // the profile can only be created together with the age record (the rules refuse it otherwise)
                 patch["ageGate/" + uid] = new D { { "adultSince", adultSince }, { "at", SidFirebase.ServerTime } };
@@ -496,6 +503,14 @@ namespace SidneyHarbor.Game
             }
             SidFirebase.Reply r = null;
             yield return SidFirebase.Db("PATCH", "", idToken, patch, x => r = x);
+            if (!r.Ok && r.error == "PERMISSION_DENIED" && first && patch.ContainsKey("ageGate/" + uid))
+            {
+                // a database whose rules don't know ageGate yet (not published): the profile is still created, without the age
+                // record; once the rules are published the record is required and this retry is refused like the first write
+                Debug.LogWarning("account: the database rules don't include ageGate yet (publish Docs/firebase/database.rules.json)");
+                patch.Remove("ageGate/" + uid);
+                yield return SidFirebase.Db("PATCH", "", idToken, patch, x => r = x);
+            }
             if (!r.Ok)
             {
                 if (r.error == "PERMISSION_DENIED")
@@ -508,7 +523,7 @@ namespace SidneyHarbor.Game
                 else op.error = SidFirebase.Friendly(r);
                 yield break;
             }
-            stored.profile.nametag = nametag; stored.profile.nametagKey = key;
+            stored.profile.nametag = nametag; stored.profile.nametagKey = key; PendingNametag = null;
             if (first) stored.profile.createdAt = NowMs();
             GoReady(false); op.changed = true;
             StartCoroutine(SetDisplayName(nametag));
