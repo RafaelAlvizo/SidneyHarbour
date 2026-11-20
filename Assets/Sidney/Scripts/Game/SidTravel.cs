@@ -1,6 +1,8 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
@@ -39,16 +41,33 @@ namespace SidneyHarbor.Game
         public static void Open(string fromStand = null)
         {
             if (Busy || !SidCozyData.Load()) { if (Busy) SidHUD.I?.Toast("Your taxi is already on its way.", SidUI.Coral, 3); return; }
-            var body = SidUI.Modal("Where to?", out var root, 1180, 760, "Pick a stop and a taxi will pull up beside you. Rides are free for residents.", SidWindows.CloseTop);
+            if (SidJobCustomer.Waiting) { SidHUD.I?.Toast("You're already waiting for another player (the phone's Jobs page can cancel it).", SidUI.Coral, 4); return; }
+            // Jobs: while another player drives a taxi, you can ride with them instead of a town taxi
+            var drivers = SidJobCustomer.Available(SidJob.Taxi) ? SidNetPlayer.Working(SidJob.Taxi).Select(d => d.PlayerName).ToList() : new List<string>();
+            bool players = drivers.Count > 0, withPlayer = players;
+            var body = SidUI.Modal("Where to?", out var root, 1180, players ? 850 : 760,
+                players ? "Pick a stop. A player is driving a taxi: ride with them, or call a town taxi." : "Pick a stop and a taxi will pull up beside you. Rides are free for residents.", SidWindows.CloseTop);
             SidGame.I.SetMode(SidGame.GameMode.Window);
             SidWindows.Track(root);
             SidAudio.Play("ui_open", 0.5f, true);
-            var grid = SidUI.Grid(body, new Vector2(530, 118), new Vector2(18, 16), 2); grid.Fill();
-            foreach (var p in SidCozyData.Places)
+            if (players)
             {
-                var info = Info.FirstOrDefault(i => i.id == p.id);
-                var place = p;
-                var b = SidUI.Button(grid, "", () => { SidWindows.CloseAll(); Go(place.id); }, SidUI.Style.Tile, 24, 530, 118);
+                var bar = SidUI.HStack(body, 14, 0, TextAnchor.MiddleLeft);
+                bar.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -60), Vector2.zero);
+                Button town = null, mine = null;
+                void Pick(bool p) { withPlayer = p; SidUI.SetChoice(town, !p); SidUI.SetChoice(mine, p); }
+                mine = SidUI.Button(bar, "Player taxi · " + string.Join(", ", drivers.Take(2)) + (drivers.Count > 2 ? " +" + (drivers.Count - 2) : ""), () => Pick(true), SidUI.Style.Secondary, 22, 520, 56);
+                town = SidUI.Button(bar, "Town taxi", () => Pick(false), SidUI.Style.Secondary, 22, 240, 56);
+                Pick(true);
+            }
+            var grid = SidUI.Grid(body, new Vector2(530, 118), new Vector2(18, 16), 2);
+            if (players) grid.Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -76)); else grid.Fill();
+            for (int i = 0; i < SidCozyData.Places.Count; i++)
+            {
+                var p = SidCozyData.Places[i];
+                var info = Info.FirstOrDefault(x => x.id == p.id);
+                var place = p; int stop = i;
+                var b = SidUI.Button(grid, "", () => { SidWindows.CloseAll(); if (withPlayer) SidJobCustomer.RequestRide(stop); else Go(place.id); }, SidUI.Style.Tile, 24, 530, 118);
                 var dot = SidUI.Icon(b.transform, SidUI.Circle, info.c == default ? SidUI.Sage : info.c, 64);
                 ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(22, 0), new Vector2(64, 64));
                 var ic = Resources.Load<Sprite>("UI/icon_taxi");

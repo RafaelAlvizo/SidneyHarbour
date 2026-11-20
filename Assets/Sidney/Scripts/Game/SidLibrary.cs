@@ -80,8 +80,9 @@ namespace SidneyHarbor.Game
                     player.SitOn(it);
                     break;
                 case "desk":
+                    // Jobs: the circulation desk (borrowing, returns, a library card), served by a townsperson or a player working it
                     SidAudio.Play("chime_soft", 0.4f);
-                    SidHUD.I?.Toast("The circulation desk. Library cards and borrowing are coming soon.", SidUI.Gold, 4);
+                    SidJobCashier.OpenCounter("library");
                     break;
                 case "shelf":
                     SidAudio.Play("paper", 0.4f);

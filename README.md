@@ -6,6 +6,10 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
+### Jobs (November 20, 2026)
+
+Open the phone (**M**) and choose **Jobs** to work a shift and earn coins for every finished task: **taxi driver** (20 coins a ride: pick up a townsperson waving at a taxi stop and drive them to theirs), **delivery worker** (20 coins a delivery: collect an order at a shop's door and hand it to the customer or leave it at the right neighbour's door) or **store cashier** (10 coins a customer, at the café, The Harbour Lights, the bank, The Stitchery, the department store, the library or the arcade: **E** serves, scans and takes payment). The goal card and the minimap always show the next step. While no player works a register, a townsperson does, so the shops stay open. Online, other players can ride in your taxi, order a delivery from you or pay at your till. Pay is adjustable (`Resources/sidney_jobs.json`, or live from the Harbour Office) and each task pays once. Details: [Docs/JOBS.md](Docs/JOBS.md).
+
 ### The bank's ATMs (November 20, 2026)
 
 Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM screen shows your balance, a **daily bank bonus** (10 coins a day, 50 on the fifth day in a row, then a new run; missing a day starts over), your last 8 purchases, and **transfers**: send coins to a friend or any player by nametag, and they arrive as soon as that player is in town. Transfers need a signed-in account and a connection. Details, the database layout and the rules to publish: [Docs/BANK.md](Docs/BANK.md).
