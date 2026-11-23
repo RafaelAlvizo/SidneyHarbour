@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
         public float maxSpeed = 9f, reverseSpeed = 3f, accel = 3.2f, brake = 7f, maxTurn = 62f;
         Vector3 half = new Vector3(1f, 0.5f, 2f), centre;      // hull half extents and its centre, in the boat's own frame
         Vector3 helm;
-        float speed, steer, yaw, sea, bumpAt, idleLook, bobPhase, enteredAt = -10, exitedAt = -10;
+        float speed, steer, yaw, sea, bumpAt, idleLook, bobPhase, enteredAt = -10, exitedAt = -10, slideSide = 1;
         bool driving;
         SidInteractable door;
         // a friend's boat: the pose its owner's machine sends
@@ -106,6 +106,7 @@ namespace SidneyHarbor.Game
             SidOnline.Log("moorage chosen " + at.ToString("0.0") + "; ideal spot: " + boat.Why(new Vector3(12, 0, -9)) + "; rejected on the way " + boat.rejects);
             boat.Place(at, yaw);
             Mine = boat;
+            foreach (var other in SidBoat.All) if (other) HullOf(other);                  // measure the town's boats now, not in the middle of a drive
             SidOnline.Log("player boat moored at " + at.ToString("0.0"));
             return true;
         }
@@ -264,20 +265,105 @@ namespace SidneyHarbor.Game
         }
         static bool Person(Collider c) => c.GetComponentInParent<SidNetPlayer>() || c.GetComponentInParent<SidPlayer>() || c.GetComponentInParent<SidNPC>() || c.GetComponentInParent<SidWalker>();
 
+        // ---- the town's other boats and sailing ships are solid: every part of them (hull, cabin, mast, sail) keeps us off
+        /// <summary>Every mesh part of another boat as it floats now.  Colliders are not trusted for this: a boat's single mesh collider
+        /// is a thin shell that moves with the swell, and the sails stand high above the waterline.</summary>
+        sealed class Hull { public Renderer[] parts; public float reach; }
+        static readonly Dictionary<SidBoat, Hull> hulls = new Dictionary<SidBoat, Hull>();
+        static float hullsStamp;
+        static readonly Vector3[] corners = new Vector3[8];
+        static readonly Vector2[] poly = new Vector2[8], mine = new Vector2[4];
+
+        static Hull HullOf(SidBoat b)
+        {
+            if (hulls.TryGetValue(b, out var h)) return h;
+            var list = new List<Renderer>(); float reach = 0; var root = b.transform.position;
+            foreach (var r in b.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+                var bb = r.bounds; if (bb.size.x < 0.05f && bb.size.z < 0.05f) continue;
+                list.Add(r);
+                reach = Mathf.Max(reach, new Vector2(bb.center.x - root.x, bb.center.z - root.z).magnitude + bb.extents.magnitude);
+            }
+            return hulls[b] = new Hull { parts = list.ToArray(), reach = reach };
+        }
+
+        /// <summary>The hull's rectangle at this pose overlaps a part of another boat; <paramref name="push"/> is the shortest move
+        /// (flat, x and z) that gets us out of the deepest one.</summary>
+        bool HitsBoat(Vector3 pos, float heading, float hx, float hz, out Vector2 push)
+        {
+            push = Vector2.zero;
+            if (SidBoat.All.Count == 0 || SidSave.Arg("-sidneyBoatNoFootprints") != null) return false;
+            if (Time.unscaledTime > hullsStamp + 20f) { hullsStamp = Time.unscaledTime; var dead = new List<SidBoat>(); foreach (var k in hulls.Keys) if (!k) dead.Add(k); foreach (var k in dead) hulls.Remove(k); }
+            var rot = Quaternion.Euler(0, heading, 0);
+            var c = pos + rot * centre;
+            var ax = new Vector2(Mathf.Cos(heading * Mathf.Deg2Rad), -Mathf.Sin(heading * Mathf.Deg2Rad));         // our right
+            var az = new Vector2(Mathf.Sin(heading * Mathf.Deg2Rad), Mathf.Cos(heading * Mathf.Deg2Rad));          // our forward
+            var c2 = new Vector2(c.x, c.z);
+            mine[0] = c2 + ax * hx + az * hz; mine[1] = c2 - ax * hx + az * hz; mine[2] = c2 - ax * hx - az * hz; mine[3] = c2 + ax * hx - az * hz;
+            float myReach = Mathf.Sqrt(hx * hx + hz * hz); bool hit = false;
+            foreach (var b in SidBoat.All)
+            {
+                if (!b || b.transform == transform || b.transform.IsChildOf(transform)) continue;
+                var bp = b.transform.position;
+                if ((new Vector2(bp.x, bp.z) - c2).sqrMagnitude > 2500f) continue;                // no boat is 50 m across: far ones cost nothing
+                var h = HullOf(b);
+                if ((new Vector2(bp.x, bp.z) - c2).sqrMagnitude > (h.reach + myReach + 1f) * (h.reach + myReach + 1f)) continue;
+                foreach (var r in h.parts)
+                {
+                    if (!r || !r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    var wb = r.bounds; if (wb.min.y > sea + 7f || wb.max.y < sea - 0.3f) continue;
+                    if (OverlapPart(r, c2, ax, az, out var p) && (!hit || p.sqrMagnitude > push.sqrMagnitude)) { push = p; hit = true; }
+                }
+            }
+            return hit;
+        }
+
+        static bool OverlapPart(Renderer r, Vector2 c2, Vector2 ax, Vector2 az, out Vector2 push)
+        {
+            push = Vector2.zero;
+            var lb = r.localBounds;
+            var m = r.localToWorldMatrix; var e = lb.extents; int n = 0;
+            for (int sx = -1; sx <= 1; sx += 2) for (int sy = -1; sy <= 1; sy += 2) for (int sz = -1; sz <= 1; sz += 2)
+            { var w = m.MultiplyPoint3x4(lb.center + new Vector3(e.x * sx, e.y * sy, e.z * sz)); corners[n] = w; poly[n] = new Vector2(w.x, w.z); n++; }
+            var pc = Vector2.zero; for (int i = 0; i < 8; i++) pc += poly[i]; pc /= 8f;
+            var a1 = new Vector2(m.m00, m.m20); var a2 = new Vector2(m.m02, m.m22); var a3 = new Vector2(m.m01, m.m21);
+            Vector2 d1 = a1.sqrMagnitude > 1e-6f ? a1.normalized : Vector2.right, d2 = a2.sqrMagnitude > 1e-6f ? a2.normalized : Vector2.up, d3 = a3.sqrMagnitude > 1e-6f ? a3.normalized : Vector2.right;
+            float best = float.MaxValue; var bestAxis = Vector2.zero;
+            if (!Depth(ax, ref best, ref bestAxis) || !Depth(az, ref best, ref bestAxis) || !Depth(d1, ref best, ref bestAxis) || !Depth(d2, ref best, ref bestAxis) || !Depth(d3, ref best, ref bestAxis)) return false;
+            if (Vector2.Dot(c2 - pc, bestAxis) < 0) bestAxis = -bestAxis;               // away from the other boat's part
+            push = bestAxis * best;
+            return true;
+        }
+
+        /// <summary>How deep the two shapes overlap along this axis (false when they are apart); keeps the shallowest axis.</summary>
+        static bool Depth(Vector2 axis, ref float best, ref Vector2 bestAxis)
+        {
+            float a0 = float.MaxValue, a1 = float.MinValue, b0 = float.MaxValue, b1 = float.MinValue;
+            for (int i = 0; i < 4; i++) { float d = Vector2.Dot(mine[i], axis); if (d < a0) a0 = d; if (d > a1) a1 = d; }
+            for (int i = 0; i < 8; i++) { float d = Vector2.Dot(poly[i], axis); if (d < b0) b0 = d; if (d > b1) b1 = d; }
+            float depth = Mathf.Min(a1, b1) - Mathf.Max(a0, b0);
+            if (depth <= 0) return false;
+            if (depth < best) { best = depth; bestAxis = axis; }
+            return true;
+        }
+
         /// <summary>The hull at <paramref name="pos"/> facing <paramref name="heading"/> floats on open water and touches nothing
         /// solid.  <paramref name="margin"/> widens the hull (moorings keep a little room).</summary>
-        bool Clear(Vector3 pos, float heading, float margin = 0)
+        bool Clear(Vector3 pos, float heading, float margin = 0, bool boats = true)
         {
             var rot = Quaternion.Euler(0, heading, 0);
             float hx = half.x + margin, hz = half.z + margin;
             for (int i = 0; i < samples.Length; i++)
                 if (!Water(pos + rot * (centre + new Vector3(samples[i].x * hx, 0, samples[i].y * hz)))) return false;
+            if (boats && HitsBoat(pos, heading, hx, hz, out _)) return false;
             var box = pos + rot * centre; box.y = sea + 0.9f;
             int n = Physics.OverlapBoxNonAlloc(box, new Vector3(hx, 0.6f, hz), overlaps, rot, Mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
                 var c = overlaps[i];
                 if (!c || c is CharacterController || c.transform.IsChildOf(transform) || Person(c)) continue;
+                if (!boats && c.GetComponentInParent<SidBoat>()) continue;
                 return false;
             }
             return true;
@@ -438,6 +524,25 @@ namespace SidneyHarbor.Game
         public bool OnOpenWater => Clear(transform.position, yaw);
         /// <summary>Whether a boat may float at this point (the water the swimmers use, free of land at the surface).</summary>
         public bool OpenAt(Vector3 p) => Water(p);
+        /// <summary>Audits: put the boat here, at rest.</summary>
+        public void TestPlace(Vector3 p, float heading) => Place(p, heading);
+        /// <summary>Audits: how many points of the boat's rectangle (0.4 m apart) lie over the real geometry of another boat, seen from above.</summary>
+        public int CoveredByOtherBoats()
+        {
+            int covered = 0; var rot = Quaternion.Euler(0, yaw, 0);
+            for (float x = -half.x; x <= half.x + 0.01f; x += 0.4f)
+                for (float z = -half.z; z <= half.z + 0.01f; z += 0.4f)
+                {
+                    var p = transform.position + rot * (centre + new Vector3(x, 0, z));
+                    int n = Physics.RaycastNonAlloc(new Vector3(p.x, sea + 14f, p.z), Vector3.down, rays, 17f, ~0, QueryTriggerInteraction.Ignore);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var sb = rays[i].collider.GetComponentInParent<SidBoat>();
+                        if (sb && sb.transform != transform && !sb.transform.IsChildOf(transform) && rays[i].point.y > sea - 0.3f) { covered++; break; }
+                    }
+                }
+            return covered;
+        }
         /// <summary>The whole hull fits at this point facing this way (audits flood-fill the sea with it).</summary>
         public bool FitsAt(Vector3 p, float heading) => Clear(p, heading);
         /// <summary>Per-frame cost of steering and bobbing, in milliseconds (audits watch it for hitches).</summary>
@@ -447,6 +552,40 @@ namespace SidneyHarbor.Game
         public static void ResetCost() { costTotal = CostMax = 0; costFrames = 0; }
         /// <summary>A dock or quay is within a step or two of the hull.</summary>
         public bool DockInReach => DockNear(transform.position, yaw);
+        /// <summary>Why the hull could not float at this pose (empty when it can): the thing that stops it.  For logs and audits.</summary>
+        public string BlockerAt(Vector3 pos, float heading)
+        {
+            var rot = Quaternion.Euler(0, heading, 0);
+            for (int i = 0; i < samples.Length; i++)
+            {
+                var why = WhyLand(pos + rot * (centre + new Vector3(samples[i].x * half.x, 0, samples[i].y * half.z)));
+                if (why != null) return "land: " + why;
+            }
+            if (HitsBoat(pos, heading, half.x, half.z, out _)) return "touch: another boat (hull, cabin, mast or sail)";
+            var box = pos + rot * centre; box.y = sea + 0.9f;
+            int n = Physics.OverlapBoxNonAlloc(box, new Vector3(half.x, 0.6f, half.z), overlaps, rot, Mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var c = overlaps[i];
+                if (!c || c is CharacterController || c.transform.IsChildOf(transform) || Person(c)) continue;
+                return "touch: " + c.name + " (" + (c.transform.parent ? c.transform.parent.name : "-") + ")";
+            }
+            return "";
+        }
+        string WhyLand(Vector3 p)
+        {
+            var area = SidWorld.I ? SidWorld.I.NavigationArea : null;
+            if (area != null && !area.Contains(p, 0.8f)) return "outside the town bounds";
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, sea + 6f, p.z), Vector3.down, rays, 6.03f, Mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                if (rays[i].point.y < sea - 0.03f) continue;
+                var c = rays[i].collider;
+                if (c is CharacterController || c.GetComponentInParent<SidBoat>() || Person(c)) continue;
+                return c.name + " (" + (c.transform.parent ? c.transform.parent.name : "-") + ") at y" + rays[i].point.y.ToString("0.00");
+            }
+            return null;
+        }
         /// <summary>Why the hull is not on open water right now (empty when it is): for logs and tests.</summary>
         public string Blocker()
         {
@@ -483,6 +622,7 @@ namespace SidneyHarbor.Game
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Sail(dt, throttle, steerIn, handbrake);
             Bob(dt);
+            Shove();
             float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
             costTotal += ms; costFrames++; LastMs = ms; if (ms > CostMax) CostMax = ms;
             if (driving)
@@ -513,9 +653,22 @@ namespace SidneyHarbor.Game
             if (Clear(to, nextYaw)) { yaw = nextYaw; transform.position = to; return; }
             bool turned = Mathf.Abs(turn) > 0.01f && Clear(pos, nextYaw);          // swing off the obstacle without going on
             bool moved = Mathf.Abs(speed) > 0.01f && Clear(to, yaw);               // keep going straight, the rudder only brushes it
-            if (!turned && !moved && !Clear(pos, yaw)) { yaw = nextYaw; transform.position = to; return; }   // already inside something (a boat moored on top of us): sail clear
+            if (!turned && !moved && !Clear(pos, yaw) && !HitsBoat(pos, yaw, half.x, half.z, out _)) { yaw = nextYaw; transform.position = to; return; }   // stuck inside land or a mooring (never inside a boat: that is Shove's business)
             if (turned) yaw = nextYaw;
             if (moved && !turned) transform.position = to;
+            if (!moved && Mathf.Abs(speed) > 0.01f)
+            {
+                // something ahead: swing the course a little either way so the hull glides along it instead of stopping dead
+                float side = steerIn != 0 ? Mathf.Sign(steerIn) : slideSide;
+                float[] swing = { 22f, 45f, 70f };
+                for (int k = 0; k < swing.Length && !moved; k++)
+                    for (int s = 0; s < 2 && !moved; s++)
+                    {
+                        float a = swing[k] * (s == 0 ? side : -side);
+                        var step = Quaternion.Euler(0, yaw + a, 0) * Vector3.forward * speed * dt * 0.85f;
+                        if (Clear(pos + step, turned ? nextYaw : yaw)) { transform.position = pos + step; moved = true; slideSide = s == 0 ? side : -side; speed *= 1f - Mathf.Min(0.9f, 1.6f * dt); }
+                    }
+            }
             if (!moved)
             {
                 // land, a dock or another boat dead ahead: ease to a stop (never onto the shore)
@@ -524,6 +677,26 @@ namespace SidneyHarbor.Game
             }
             if (!turned) steer = Mathf.MoveTowards(steer, 0, 6f * dt);
         }
+
+        /// <summary>Another boat (a sailing ship on its loop, a friend's boat) has come into ours: it pushes us aside like a real hull,
+        /// whether we are under way or moored.  It never pushes us onto land.</summary>
+        void Shove()
+        {
+            var pos = transform.position;
+            if (!HitsBoat(pos, yaw, half.x, half.z, out var push)) return;
+            var step = new Vector3(push.x, 0, push.y); float m = step.magnitude;
+            if (m < 1e-4f) return;
+            var dir = step / m; float mag = Mathf.Min(0.5f, m) * 1.1f;
+            // straight away from the other hull, or, when land is in that way, sliding along it
+            foreach (float a in shoveAngles)
+            {
+                var to = pos + Quaternion.Euler(0, a, 0) * dir * (mag * (a == 0 ? 1f : 1.3f));
+                if (!Clear(to, yaw, 0, false)) continue;
+                transform.position = to; if (Mathf.Abs(speed) > 0.5f) speed *= 0.96f;
+                return;
+            }
+        }
+        static readonly float[] shoveAngles = { 0f, 50f, -50f, 100f, -100f };
 
         void Bob(float dt)
         {

@@ -37,8 +37,164 @@ namespace SidneyHarbor.Game
             Application.Quit(failures + errors == 0 ? 0 : 1);
 #endif
         }
-        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(300); Check(false, "completed within five minutes"); Finish(); }
+        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(SidSave.Arg("-sidneyBoatSurvey") != null ? 1200 : 300); Check(false, "completed within five minutes"); Finish(); }
         static int Boats() => FindObjectsByType<SidPlayerBoat>(FindObjectsSortMode.None).Count(b => !b.Remote);
+
+        /// <summary>What stops the boat in open sea, and how the town's boats are built (colliders), written to survey.txt.</summary>
+        IEnumerator Survey(SidPlayerBoat boat, SidPlayer player)
+        {
+            var o = new List<string>();
+            var area = SidWorld.I.NavigationArea; float sea = SidWorld.I.seaY; var b = area.Bounds;
+            var reasons = new Dictionary<string, (int n, Vector3 first)>();
+            int w = Mathf.CeilToInt(b.width / 2f), h = Mathf.CeilToInt(b.height / 2f), blocked = 0;
+            for (int ix = 0; ix < w; ix++)
+                for (int iz = 0; iz < h; iz++)
+                {
+                    var q = new Vector3(b.xMin + ix * 2f + 1f, sea + 0.1f, b.yMin + iz * 2f + 1f);
+                    if (!(area.Contains(q, SidPlayerNavigation.ClearanceRadius + .5f) && area.WaterAt(q) && !player.Navigation.DryLandAbove(q, sea))) continue;
+                    if (boat.FitsAt(q, 0) || boat.FitsAt(q, 90)) continue;
+                    blocked++;
+                    var why = boat.BlockerAt(q, 0);
+                    var key = System.Text.RegularExpressions.Regex.Replace(why, @"\d+(\.\d+)?", "#");
+                    reasons.TryGetValue(key, out var e); reasons[key] = (e.n + 1, e.n == 0 ? q : e.first);
+                }
+            o.Add("swimmable cells where the hull does not fit (either heading): " + blocked);
+            foreach (var kv in reasons.OrderByDescending(k => k.Value.n).Take(40)) o.Add("  " + kv.Value.n + " x " + kv.Key + "   first at " + kv.Value.first.ToString("F0"));
+            o.Add("");
+            o.Add("the town's boats (SidBoat): " + SidBoat.All.Count);
+            foreach (var sb in SidBoat.All.Where(x => x && !x.GetComponent<SidPlayerBoat>()))
+            {
+                var rs = sb.GetComponentsInChildren<Renderer>(); Bounds rb = rs.Length > 0 ? rs[0].bounds : new Bounds(sb.transform.position, Vector3.one);
+                foreach (var r in rs) rb.Encapsulate(r.bounds);
+                var cs = sb.GetComponentsInChildren<Collider>(true);
+                o.Add(sb.name + " at " + sb.transform.position.ToString("F1") + " renderers " + rb.center.ToString("F1") + " size " + rb.size.ToString("F1") + " (y " + rb.min.y.ToString("F1") + ".." + rb.max.y.ToString("F1") + ") scripts: " + string.Join(",", sb.GetComponents<MonoBehaviour>().Select(m => m.GetType().Name)) + " colliders: " + cs.Length + " rigidbody " + (sb.GetComponentInParent<Rigidbody>() != null));
+                foreach (var c in cs.Take(8)) o.Add("    " + c.GetType().Name + " " + c.name + " trigger " + c.isTrigger + " enabled " + c.enabled + " layer " + c.gameObject.layer + " bounds " + c.bounds.center.ToString("F1") + " size " + c.bounds.size.ToString("F1") + " (y " + c.bounds.min.y.ToString("F1") + ".." + c.bounds.max.y.ToString("F1") + ")");
+            }
+            File.WriteAllLines(Path.Combine(folder, "survey.txt"), o);
+
+            // freeze the town's moving boats where they float so the runs below are repeatable
+            player.Teleport(boat.HelmSeat.position + Vector3.up * 0.1f, 90); Physics.SyncTransforms();
+            yield return new WaitForSecondsRealtime(0.6f);
+            boat.Use();
+            Check(player.Aboard == boat, "survey: at the helm");
+
+            // ---- the sailing ships never stop on their loops: one comes at our boat, and we charge one
+            {
+                var ships = SidBoat.All.Where(x => x && x.GetComponent<SidSailing>() != null && x.name.StartsWith("boat_sail")).ToList();
+                int runs = 0, through = 0;
+                // where a sailing ship will be at a given time (the same loop SidSailing sails) and which way it points there
+                Vector3 ShipAt(SidSailing sl, float time, out Vector3 tangent)
+                {
+                    float t = (time / sl.period + sl.phase) * Mathf.PI * 2;
+                    tangent = new Vector3(-Mathf.Sin(t) * sl.rx, 0, Mathf.Cos(t) * sl.rz) * Mathf.Sign(sl.period); tangent.Normalize();
+                    var q = sl.center + new Vector3(Mathf.Cos(t) * sl.rx, 0, Mathf.Sin(t) * sl.rz); q.y = sea + 0.1f; return q;
+                }
+                foreach (var ship in ships)
+                    foreach (bool charge in new[] { false, true })
+                    {
+                        if (runs >= 8) break;
+                        var sl = ship.GetComponent<SidSailing>(); float now = Time.time;
+                        bool placed = false; Vector3 S = default; float hd = 0;
+                        // wait: the ship will be at S in `lead` seconds; we sit there (or, charging, start 30 m before it on its path and race to meet it)
+                        foreach (float lead in new[] { 7f, 9f, 11f })
+                        {
+                            var tgt = ShipAt(sl, now + lead, out var tan);
+                            S = charge ? tgt + tan * 30f : tgt; hd = charge ? Mathf.Atan2(-tan.x, -tan.z) * Mathf.Rad2Deg : Mathf.Atan2(-tan.x, -tan.z) * Mathf.Rad2Deg;
+                            if (boat.FitsAt(S, hd)) { placed = true; break; }
+                        }
+                        if (!placed) continue;
+                        boat.TestPlace(S, hd); yield return null;
+                        int maxCov = 0; float closest = 999, moved = 0; var startAt = S; float endAt = Time.realtimeSinceStartup + 16f;
+                        while (Time.realtimeSinceStartup < endAt)
+                        {
+                            if (charge) boat.TestDrive(1, 0, 0.2f);
+                            maxCov = Mathf.Max(maxCov, boat.CoveredByOtherBoats());
+                            var dd = ship.transform.position - boat.transform.position; dd.y = 0; closest = Mathf.Min(closest, dd.magnitude);
+                            moved = Mathf.Max(moved, Vector3.Distance(startAt, boat.transform.position));
+                            yield return null;
+                        }
+                        runs++; if (maxCov > 4) through++;
+                        Write("ship: " + ship.name + ", we " + (charge ? "charge it head on" : "sit on its path") + ": closest centres " + closest.ToString("F1") + " m, we ended up to " + moved.ToString("F1") + " m from where we began, most points of our hull over its geometry " + maxCov);
+                    }
+                Check(runs >= 4 && through == 0, "sailing ships and our boat never pass through each other (" + runs + " meetings, " + through + " went through)");
+            }
+            foreach (var sb in SidBoat.All.ToList()) foreach (var mb in sb.GetComponents<MonoBehaviour>()) if (mb is SidSailing || mb.GetType().Name == "HarborFloat") mb.enabled = false;
+            yield return null;
+            Physics.SyncTransforms();
+
+            // ---- ramming every kind of boat head on: the hull must never end up over another boat
+            var all = SidBoat.All.Where(x => x && !x.GetComponent<SidPlayerBoat>()).ToList();
+            bool IsSail(SidBoat x) => x.GetComponent<SidSailing>() != null;
+            bool IsHarbor(SidBoat x) => x.GetComponent<SidSailing>() == null;
+            var targets = all.Where(x => IsSail(x) && x.name.StartsWith("boat_sail")).Take(5).Concat(all.Where(x => IsSail(x) && !x.name.StartsWith("boat_sail")).Take(4)).Concat(all.Where(IsHarbor).Where(x => x.transform.position.z < 100).Take(3)).Concat(all.Where(IsHarbor).Where(x => x.transform.position.z > 100).Take(3)).ToList();
+            int rammed = 0, bad = 0;
+            foreach (var t in targets)
+            {
+                bool placed = false; float heading = 0; Vector3 start = default;
+                for (int k = 0; k < 8 && !placed; k++)
+                {
+                    float a = k * 45f; var dirV = Quaternion.Euler(0, a, 0) * Vector3.forward;
+                    var s0 = t.transform.position - dirV * 18f; s0.y = SidWorld.I.seaY + 0.1f;
+                    if (boat.FitsAt(s0, a)) { placed = true; start = s0; heading = a; }
+                }
+                if (!placed) { Write("ram: " + t.name + " at " + t.transform.position.ToString("F0") + ": no open water to run at it from"); continue; }
+                boat.TestPlace(start, heading); yield return null;
+                int maxCov = 0; float endAt = Time.realtimeSinceStartup + 9f; float stopped = 0; var finalPos = start;
+                while (Time.realtimeSinceStartup < endAt)
+                {
+                    boat.TestDrive(1, 0, 0.2f);
+                    maxCov = Mathf.Max(maxCov, boat.CoveredByOtherBoats());
+                    stopped = Mathf.Abs(boat.Speed) < 0.2f && Time.realtimeSinceStartup > endAt - 6f ? stopped + Time.unscaledDeltaTime : 0;
+                    if (stopped > 1.2f) break;
+                    yield return null;
+                }
+                rammed++; if (maxCov > 2) bad++;
+                var dd = t.transform.position - boat.transform.position; dd.y = 0;
+                Write("ram: " + t.name + " at " + t.transform.position.ToString("F0") + " from heading " + heading.ToString("F0") + ": reached " + dd.magnitude.ToString("F1") + " m from its middle, speed " + boat.Speed.ToString("F1") + ", most points of our hull over its geometry " + maxCov);
+            }
+            Check(rammed >= 8 && bad == 0, "driving straight at " + rammed + " boats and sailing ships never puts the hull over them (" + bad + " went through)");
+
+            // ---- sail the open sea along clear lines: the boat must arrive, never stop on its own
+            {
+                var fits = new bool[w * h];
+                Vector3 At(int ix, int iz) => new Vector3(b.xMin + ix * 2f + 1f, sea + 0.1f, b.yMin + iz * 2f + 1f);
+                for (int ix = 0; ix < w; ix++) for (int iz = 0; iz < h; iz++)
+                { var q = At(ix, iz); fits[ix * h + iz] = area.Contains(q, SidPlayerNavigation.ClearanceRadius + .5f) && area.WaterAt(q) && !player.Navigation.DryLandAbove(q, sea) && (boat.FitsAt(q, 0) || boat.FitsAt(q, 90)); }
+                bool Fit(Vector3 p) { int ix = Mathf.FloorToInt((p.x - b.xMin) / 2f), iz = Mathf.FloorToInt((p.z - b.yMin) / 2f); return ix >= 0 && iz >= 0 && ix < w && iz < h && fits[ix * h + iz]; }
+                bool Lane(Vector3 a, Vector3 c)
+                {
+                    var d = c - a; d.y = 0; float len = d.magnitude; var u = d / len; var side = new Vector3(-u.z, 0, u.x) * 2.5f;
+                    for (float s = 0; s <= len; s += 1f) { var p = a + u * s; if (!Fit(p) || !Fit(p + side) || !Fit(p - side)) return false; }
+                    return true;
+                }
+                var rnd = new System.Random(11); int routes = 0, arrived = 0, tries = 0; var stalls = new List<string>();
+                Time.timeScale = 2f;
+                while (routes < 16 && tries++ < 4000)
+                {
+                    var A = At(rnd.Next(w), rnd.Next(h)); var B = At(rnd.Next(w), rnd.Next(h));
+                    float dist = Vector3.Distance(A, B); if (dist < 45 || dist > 110 || !Fit(A) || !Fit(B) || !Lane(A, B)) continue;
+                    float head = Mathf.Atan2(B.x - A.x, B.z - A.z) * Mathf.Rad2Deg;
+                    if (!boat.FitsAt(A, head)) continue;
+                    routes++; boat.TestPlace(A, head); yield return null;
+                    float t0 = Time.realtimeSinceStartup, limit = (dist / 4f + 12f) / 2f; float still = 0; bool done = false; string why = "";
+                    while (Time.realtimeSinceStartup - t0 < limit)
+                    {
+                        var to = B - boat.transform.position; to.y = 0;
+                        if (to.magnitude < 5f) { done = true; break; }
+                        float delta = Mathf.DeltaAngle(boat.Heading, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg);
+                        boat.TestDrive(Mathf.Abs(delta) > 80 ? 0.4f : 1f, Mathf.Clamp(delta / 25f, -1, 1), 0.2f);
+                        still = Mathf.Abs(boat.Speed) < 0.4f && Time.realtimeSinceStartup - t0 > 2f ? still + Time.unscaledDeltaTime : 0;
+                        if (still > 1.5f) { why = "stopped at " + boat.transform.position.ToString("F1") + " heading " + boat.Heading.ToString("F0") + ", " + to.magnitude.ToString("F0") + " m short: " + boat.BlockerAt(boat.transform.position + Quaternion.Euler(0, boat.Heading, 0) * Vector3.forward * 1.2f, boat.Heading); break; }
+                        yield return null;
+                    }
+                    if (done) arrived++; else stalls.Add("route " + A.ToString("F0") + " to " + B.ToString("F0") + ": " + (why != "" ? why : "ran out of time at " + boat.transform.position.ToString("F1") + " (" + (B - boat.transform.position).magnitude.ToString("F0") + " m short)"));
+                }
+                Time.timeScale = 1f;
+                foreach (var st in stalls) Write("STALL " + st);
+                Write("clear routes sailed: " + routes + ", arrived " + arrived);
+                Check(routes >= 10 && stalls.Count == 0, "on " + routes + " clear lines across the open sea the boat always arrives (" + stalls.Count + " stalls)");
+            }
+        }
 
         IEnumerator Run()
         {
@@ -63,6 +219,7 @@ namespace SidneyHarbor.Game
             Check(boat && Boats() == 1, "exactly one boat floats after the unlock");
             if (!boat) { Finish(); yield break; }
             Write("boat moored at " + boat.transform.position.ToString("F1") + " heading " + boat.Heading.ToString("F0"));
+            if (SidSave.Arg("-sidneyBoatSurvey") != null) { yield return Survey(boat, player); Finish(); yield break; }
             Check(boat.OnOpenWater, "the moored boat floats on open water, clear of docks and other solids");
             Check(boat.DockInReach, "the boat is moored where someone on the dock can step aboard");
             SidPlayerBoat.Unlock();
