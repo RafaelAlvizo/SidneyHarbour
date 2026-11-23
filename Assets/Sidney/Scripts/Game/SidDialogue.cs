@@ -74,6 +74,11 @@ namespace SidneyHarbor.Game
             if (working && person.shop != null) opts.Add(("Browse the shop", () => { Close(); SidWindows.Shop(person.shop, npc); }));
             if (person.id == "rosa" && working) opts.Add(("Help behind the counter", () => { Close(); SidCafe.Open(); }));
             if (person.id == "evelyn" && working) opts.Add(("Arrange a bouquet", () => { Close(); SidFlowers.Open(); }));
+            if (person.id == "hal" && working)
+                opts.Add((SidPlayerBoat.Unlocked ? "Ask about my boat" : "Ask about boats", () => Say(SidPlayerBoat.Unlocked
+                    ? "Your boat's tied up by the wharf, {name}. W and S for the throttle, A and D to steer, E to climb out. Mind the shallows and the pier!"
+                    : "Boats? Aye, {name}, the strait's no good to anyone standing on the shore. Tell you what: there's a little boat tied up by my wharf with your name on it. She's yours to take out, so long as you keep her in the water. Off you go.",
+                    new (string, Action)[] { ("Thanks, Hal!", Close), ("Goodbye", Close) })));
             opts.Add(("Goodbye", Close));
             Say(line, opts.ToArray());
         }
@@ -115,6 +120,8 @@ namespace SidneyHarbor.Game
             if (mode == SidGame.GameMode.Dialogue || !IsOpen) return;
             I.root.SetActive(false);
             if (I.npc) I.npc.EndTalk();
+            // the chat is over: Hal hands the boat over (once; talking again never makes a second one)
+            if (I.npc && I.npc.person != null && I.npc.person.id == "hal") SidPlayerBoat.Unlock();
             SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.talkPartner = null;
         }
         public static bool IsOpen => I && I.root.activeSelf;
