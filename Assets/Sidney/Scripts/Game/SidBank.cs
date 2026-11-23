@@ -10,7 +10,8 @@ namespace SidneyHarbor.Game
     /// <list type="bullet">
     /// <item>"seat": a waiting-area armchair, a chair by the ATMs or a consultation-room chair.  A seat with someone on it (a
     /// townsperson, or a friend online) is busy;</item>
-    /// <item>"teller": one of the three teller stations;</item>
+    /// <item>"teller": one of the three teller stations: the teller's window (SidJobCashier.OpenCounter: balance, the daily
+    /// bonus, served by the townsperson at the till or a player working it);</item>
     /// <item>"atm": one of the two ATMs;</item>
     /// <item>"service": the customer service desk;</item>
     /// <item>"consult": the private consultation table.</item>
@@ -86,8 +87,9 @@ namespace SidneyHarbor.Game
                     player.SitOn(it);
                     break;
                 case "teller":
+                    // Jobs: the teller's window (a townsperson, or a player working the bank's register)
                     SidAudio.Play("chime_soft", 0.4f);
-                    SidHUD.I?.Toast("The teller counter. Deposits and withdrawals are coming soon.", SidUI.Gold, 4);
+                    SidJobCashier.OpenCounter(StoreId);
                     break;
                 case "atm":
                     SidAtm.Open();

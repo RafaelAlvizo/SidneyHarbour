@@ -5,7 +5,8 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake }
+    // (Tutorial is only ever made at runtime, by the tutorial's meadow: it stays last so the saved values of the others never move)
+    public enum SidKind { Mail, Board, Shop, Bed, Kitchen, Sewing, Seat, Npc, Fishing, Garden, Sink, Florist, Cafe, Thimble, Wardrobe, Landmark, Door, Market, Mailbox, Easel, Vehicle, Taxi, Pet, Plot, Decorate, Arcade, Restaurant, CoffeeShop, Chores, Garage, Library, Bank, Stitchery, DepartmentStore, Handshake, Job, Tutorial }
 
 
     /// <summary>Clock, day cycle, weather, layout data (points of interest), seats and the
@@ -257,7 +258,9 @@ namespace SidneyHarbor.Game
             if (cycleTimer <= 0)
             {
                 cycleTimer = 0.1f;
-                float h = s.Hours % 24f;
+                // the tutorial's practice meadow keeps its own sunny morning (the town clock waits meanwhile)
+                bool meadow = SidTutorial.Active;
+                float h = meadow ? SidTutorial.LightHour : s.Hours % 24f;
                 float night = weather.ApplyLight(h);
                 lampTimer -= 0.1f;
                 if (lampTimer <= 0)
@@ -271,6 +274,7 @@ namespace SidneyHarbor.Game
                 float sea = Mathf.Clamp01(1 - ShoreDistance(p) / 60f);
                 bool indoors = SidPlayer.I && SidPlayer.I.Indoors;
                 float busy = Mathf.Clamp01(1 - Mathf.Abs(p.z) / 60f) * Mathf.Clamp01((p.x + 330) / 100f);
+                if (meadow) { sea = 0.05f; busy = 0; }          // birdsong, not the harbour
                 // a closed room (shop, lobby, plot house) hears the town and the rain only faintly; the cottage, muffled
                 if (SidAudio.I) SidAudio.I.Tick(h, sea, rain, indoors, busy, weather.InRoom);
             }

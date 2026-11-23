@@ -1,0 +1,6 @@
+{
+    "_note": "Coins paid for one finished task in each job (SidJobs.PayFor). The Harbour Office can override these live for every linked game with sidneyHarbor/live/jobs { \"taxi\": n, \"delivery\": n, \"cashier\": n }. See Docs/JOBS.md.",
+    "taxi": 20,
+    "delivery": 20,
+    "cashier": 10
+}

@@ -559,6 +559,12 @@ namespace SidneyHarbor.Game
         {
             while (!SidGame.I || !SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play) yield return null;
             yield return new WaitForSecondsRealtime(7);
+            // a new life that starts with the tutorial: the hint waits for the town (the meadow has no lots)
+            if (SidTutorial.Busy)
+            {
+                while (SidTutorial.Busy && SidGame.I.Started) yield return null;
+                yield return new WaitForSecondsRealtime(6);
+            }
             if (!SidGame.I.Started) yield break;        // back on the title within those seconds: no hint over it
             if (Owned == null && !session) SidHUD.I?.Toast("Find a green lot and press E to preview. Use the arrows to browse every free lot, then Select house when you're ready for your neighbours to move in.", SidUI.Sage, 9);
         }
@@ -1564,6 +1570,15 @@ namespace SidneyHarbor.Game
         public Transform HouseOutside => Mine?.outside;
         public Transform HouseMailbox => Mine != null && Mine.mailbox ? Mine.mailbox.transform : null;
         public SidHomeContext HouseContext => Mine?.ctx;
+        /// <summary>The front doors of the standing houses no player lives in (the NPC houses and the residents' houses), with
+        /// their lots: where the delivery job leaves parcels (SidJobDelivery).</summary>
+        public List<(SidHousePlot plot, Transform door)> ResidentDoors()
+        {
+            var list = new List<(SidHousePlot, Transform)>();
+            foreach (var h in houses.Values)
+                if (h != null && h.resident && !h.rising && h.door && h.plot != null && h.root && h.root.activeInHierarchy) list.Add((h.plot, h.door.transform));
+            return list;
+        }
         /// <summary>One line per plot plus the active home, for the test log.</summary>
         public string TestState()
         {

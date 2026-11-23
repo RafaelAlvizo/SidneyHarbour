@@ -124,7 +124,7 @@ namespace SidneyHarbor.Game
                 yield return Ask(SidHouseAction.Decorate, false);
                 Check(!SidHouseSecurity.PromptVisible, "Visitor never gets owner settings prompt");
                 Signal("rejoin-done");
-                yield return Wait(() => !SidOnline.InSession, "Host departure returns to offline play", 90);
+                yield return Wait(() => !SidOnline.InSession, "Host departure ends the visit (back to the title: online only)", 90);
                 Check(SidHomes.Current == null || !SidHomes.Current.guest, "No stranded guest room after owner departure");
                 Application.Quit(failed == 0 ? 0 : 1); yield break;
             }

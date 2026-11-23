@@ -532,6 +532,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ chat & voice
         public static void OpenChat()
         {
+            if (SidTutorial.Active) { SidTutorial.OpenChat(); return; }     // the tutorial's practice chat
             if (SidOnline.InSession) { SidOnline.OpenChat(); return; }      // Netcode sessions have their own chat
             if ((!I || !I.Connected) && SidChatCommands.Available) { SidChat.Open(); return; }     // admins: chat commands alone in town
             if (!I || !I.Connected) { SidHUD.I?.Toast("Chat works when a friend is visiting (Co-op from the title screen)", SidUI.Sea); return; }

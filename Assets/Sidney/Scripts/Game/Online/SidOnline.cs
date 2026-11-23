@@ -28,8 +28,8 @@ namespace SidneyHarbor.Game
     /// host turns away anyone who arrives from it).  Friends on one Wi-Fi/LAN can also play without the
     /// internet: a same-network town announces itself and shows up in the lobby (SidLanBeacon), so nobody types an IP.  The
     /// host is the server; every machine keeps its own SidPlayer, camera and save, and a SidNetPlayer per player shows
-    /// the others.  The host's clock and weather are everyone's.  Nothing here runs until the lobby is opened (or an
-    /// -sidneyOnline* flag is passed), so single player is untouched.</summary>
+    /// the others.  The host's clock and weather are everyone's.  The game is online only: the title's Play opens the
+    /// lobby, and a game that loses its town goes back to the title (<see cref="ToTitle"/>).</summary>
     public partial class SidOnline : MonoBehaviour
     {
         public static SidOnline I;
@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/12";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep; 12: NPC placeholder houses on the free lots (the host also checks the NPC plan, SidHousing.NpcSignature)
+        public const string Protocol = "SidneyOnline/13";      // 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep; 12: NPC placeholder houses on the free lots (the host also checks the NPC plan, SidHousing.NpcSignature); 13: jobs (each player's shift and customer request, matched and checked by the host)
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -236,7 +236,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The title's Play, and a friend's Join: the Play together window (public towns, a private town,
-        /// same-network), with solo play along the bottom while the game hasn't started.</summary>
+        /// same-network).  The game is online only: there is no solo play.</summary>
         public static void ShowPlay() => ShowLobby();
 
         /// <summary>A query that outlives the lobby must not surface as an unobserved task error.</summary>
@@ -538,7 +538,8 @@ namespace SidneyHarbor.Game
             Log("session ended: " + reason);
             SidChat.Note(wasPublic ? "The public town closed." : "The online session ended.");
             string why = plain ? reason.TrimEnd('.') : "the connection dropped";
-            if (SidGame.I && SidGame.I.Started) SidHUD.I?.Toast((wasPublic ? "Disconnected from the public town: " : "The online session ended: ") + why + ". You're playing on your own now.", SidUI.Coral, 6);
+            // the game is online only: without a town there is nothing to carry on in, so back to the title and its Play window
+            if (SidGame.I && SidGame.I.Starting) ToTitle((wasPublic ? "Disconnected from the public town: " : "The online session ended: ") + why + ".", plain ? Classify(reason) : Problem.Closed);
             else if (plain) Say("Couldn't join. " + char.ToUpperInvariant(reason[0]) + reason.Substring(1), Classify(reason));
             else Say("Couldn't join: no town answered. Check the code, and that the host is still playing.", Problem.Offline);
         }
@@ -548,7 +549,44 @@ namespace SidneyHarbor.Game
             try { await s.LeaveAsync(); } catch (Exception e) { Log("leave: " + e.Message); }
         }
 
-        /// <summary>Leave the session (back to playing alone; the town and your save carry on).</summary>
+        /// <summary>The game is online only: a game that has lost its town (the session ended, or a join after leaving
+        /// one failed) saves and goes back to the title, where the Play window says why and lists the towns again.
+        /// <paramref name="why"/> colours the message (None: a plain note).</summary>
+        internal static void ToTitle(string message, Problem why)
+        {
+            Ensure();
+            if (I.toTitle) return;
+            I.toTitle = true;
+            I.StartCoroutine(I.ToTitleRoutine(message, why));
+        }
+        bool toTitle;
+
+        IEnumerator ToTitleRoutine(string message, Problem why)
+        {
+            var g = SidGame.I;
+            // a game still fading in finishes first; a minigame or conversation ends first too (at most a minute)
+            while (g && g.Starting && !g.Started) yield return null;
+            float until = Time.unscaledTime + 60;
+            while (g && g.Started && Time.unscaledTime < until && !InSession
+                   && !(g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Paused || g.Mode == SidGame.GameMode.Window || g.Mode == SidGame.GameMode.Phone))
+                yield return null;
+            toTitle = false;
+            if (InSession || Busy) yield break;            // back in a town meanwhile (an invitation, a quick rejoin)
+            if (g && g.Started)
+            {
+                if (g.Mode == SidGame.GameMode.Paused) SidMenu.HidePause();
+                while (SidWindows.HasOpen) SidWindows.CloseTop();
+                g.QuitToMenu();                            // saves on the way out
+                // a door, a wake-up or a sleep cut short may have left the screen dark
+                if (SidHUD.I) SidHUD.I.StartCoroutine(SidHUD.I.Fade(0, 0.3f));
+                yield return null; yield return null;      // the title builds itself first
+            }
+            ShowLobby();
+            Say(message + " Choose a town to keep playing.", why);
+        }
+
+        /// <summary>Leave the session; your save carries on.  The game is online only, so players leave through Back to
+        /// title (or just before joining another town, SidInvites); automated runs also call this directly.</summary>
         public static void Leave()
         {
             if (!I || I.kind == Link.None) return;
@@ -1142,7 +1180,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A visitor arrives at the shared town gate on Bevan Avenue — same spot every join, never the
-        /// solo save's last footsteps or wherever the host happens to be standing.</summary>
+        /// save's last footsteps or wherever the host happens to be standing.</summary>
         void ArriveBeside(SidNetPlayer host)
         {
             var at = SidGame.I.TownStart();

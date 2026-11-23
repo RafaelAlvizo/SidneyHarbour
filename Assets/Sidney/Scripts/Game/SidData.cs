@@ -168,6 +168,8 @@ namespace SidneyHarbor.Game
         public List<SidExpense> expenses = new List<SidExpense>();
         public int bankStreak, bankLastDay;
         public List<SidBankPending> bankPending = new List<SidBankPending>();
+        // Jobs (additive): completed tasks and the coins they earned, for the phone's Jobs page (SidJobs).
+        public int jobRides, jobDeliveries, jobCheckouts, jobEarned;
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)

@@ -33,7 +33,7 @@ namespace SidneyHarbor.Game
                 return Version.TryParse(SidLiveLink.Live.S("minVersion"), out var min) && Version.TryParse(Application.version, out var mine) && mine < min;
             }
         }
-        public static string UpdateText => "A newer version of Sidney Harbour is out (you have " + Application.version + "). Close the game and update it to visit towns online. You can keep playing on your own.";
+        public static string UpdateText => "A newer version of Sidney Harbour is out (you have " + Application.version + "). Close the game and update it to keep playing.";
         /// <summary>Seconds until maintenance sends this player to the title (-1 = not counting down).</summary>
         public static float MaintenanceCountdown => I && I.kickAt > 0 ? Mathf.Max(0, I.kickAt - Time.unscaledTime) : -1;
         /// <summary>The last announcement shown in this game (tests read it).</summary>

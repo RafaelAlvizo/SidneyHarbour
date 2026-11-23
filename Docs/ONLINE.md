@@ -7,6 +7,11 @@ Everyone keeps their own character, camera, controls and save. Each player sees 
 swimming, sitting, dancing, waving and jumping in real time. They also share the host's time of day and weather,
 plus text chat (**T**), proximity voice chat (hold **V**) and friends (**P**): see `Docs/SOCIAL.md`.
 
+**The game is online only** (November 20, 2026): the title's Play opens the Play together window and there is no
+solo game. A game that loses its town (the session ends, the town closes, or an invitation's join fails after
+leaving one) saves and returns to the title with the Play window open (`SidOnline.ToTitle`). The tutorial ends there
+too. Notes below about playing "on your own" or "your own town" describe what the save keeps between towns.
+
 ## How it works
 
 | Piece | What it does |
@@ -162,8 +167,8 @@ Title screen → **Play together (online)**:
   find it under Play together). UDP 7777 for the game and 7778 for the announcements; allow Sidney Harbour through
   Windows Firewall on **private** networks when Windows asks.
 * **T** = chat. **Tab** = who's here and the town code. **Esc → Back to title** leaves the session. If the player hosting a Relay town leaves, another player in it quietly takes over and the town carries on (see Host migration below).
-* **Classic co-op (older builds)** is on the Local network tab. It opens the old UDP co-op (`SidNet`): it lists the towns open on your network (its own
-  discovery beacon); the IP box is gone.
+* **Classic co-op (older builds)** is no longer offered: its lobby started your own game before any host answered
+  (a way to play alone). `SidNet` remains for the automated audits that drive it directly.
 
 Command-line shortcuts (also used by the tests):
 `-sidneyOnlinePublic` (Play public), `-sidneyOnlineHost` (a private town), `-sidneyOnlineJoin CODE`,

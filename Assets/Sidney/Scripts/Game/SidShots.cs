@@ -95,8 +95,6 @@ namespace SidneyHarbor.Game
         {
             yield return new WaitForSecondsRealtime(3);
             yield return Shot("01-title", 6);
-            SidMenu.ShowCreator();
-            yield return Shot("01b-select", 4);
             var g = SidGame.I; var w = SidWorld.I;
             g.NewGame("Alex", new SidLook());
             yield return Shot("02-arrival", 5);

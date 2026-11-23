@@ -88,8 +88,9 @@ namespace SidneyHarbor.Game
                     SidHUD.I?.Toast("The display tables: seasonal sets and craft essentials. Shopping is coming soon.", SidUI.Gold, 4);
                     break;
                 case "counter":
+                    // Jobs: the checkout sells sewing supplies (a townsperson at the till, or a player working it)
                     SidAudio.Play("chime_soft", 0.4f);
-                    SidHUD.I?.Toast("The checkout counter. Buying needlework supplies is coming soon.", SidUI.Gold, 4);
+                    SidJobCashier.OpenCounter(StoreId);
                     break;
                 case "craft":
                     SidAudio.Play("paper", 0.4f);
