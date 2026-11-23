@@ -153,8 +153,8 @@ namespace SidneyHarbor.Game
         public SidCarAccess carAccess = SidCarAccess.OwnerOnly;
         public List<SidPlayerRef> carDrivers = new List<SidPlayerRef>();   // "Selected players"
         // Boat driving (additive; old saves read as locked): unlocked by finishing a chat with Hal the fisherman.  The boat is
-        // moored at the wharf once, then stays where its owner last left it (boatPos/boatYaw; hasBoat = a pose was saved).
-        public bool boatDriving, hasBoat; public Vector3 boatPos; public float boatYaw;
+        // moored at the wharf; it stays where it is left while the game runs and is back at the wharf in every new game.
+        public bool boatDriving;
         // Online visits (additive): this save's own day, time and weather while its player follows another town's clock
         // (SidNetPlayerClock); homeDay 0 = at home.
         public int homeDay; public float homeMinutes; public int homeWeather;

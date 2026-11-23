@@ -217,7 +217,6 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             // (in the tutorial's meadow the save keeps where you were in town)
             if (player && !SidTutorial.Active) { s.position = player.transform.position; s.yaw = player.transform.eulerAngles.y; s.hasPosition = !player.IsSeated && !player.InVehicle && !player.Aboard && !player.RidingIn && !player.InInterior; }
-            SidPlayerBoat.Remember();
             s.hasCar = SidVehicle.Player && SidVehicle.Player.gameObject.activeInHierarchy && SidHousing.I && SidHousing.I.Owned != null;
             if (s.hasCar) { s.carPos = SidVehicle.Player.transform.position; s.carYaw = SidVehicle.Player.transform.eulerAngles.y; }
             SidSave.Save();

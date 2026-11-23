@@ -5,11 +5,11 @@ using UnityEngine;
 namespace SidneyHarbor.Game
 {
     /// <summary>The player's own little boat.  Hal the fisherman hands it over when a chat with him ends (Unlock): it is then
-    /// moored in the water beside the wharf, once, and stays wherever its owner last left it (saved with the game).
-    /// E at the helm to get in, W / S throttle, A / D steer, Space brake, E to climb out (onto the dock when there is one
-    /// in reach, otherwise onto the deck).  The hull is checked against the sea floor and against every solid thing around
-    /// it each frame, so the boat only ever floats on open water: shallows, beaches, the wharf, the pier, piles, other
-    /// boats and cars all stop it.
+    /// moored in the water beside the wharf, once.  It stays wherever its owner leaves it while the game runs, and is moored at
+    /// the wharf again whenever the game is started anew (a boat is never saved anywhere else).
+    /// E near the boat, on the dock or swimming beside it, to get in; arrows / W A S D drive, Space brakes, E climbs out (onto the dock when there
+    /// is one in reach, otherwise onto the deck).  The boat sails over all the water the swimmers use (the harbour's water
+    /// mesh) and is stopped by land, docks, piles, other boats and cars; it slides along such things instead of sticking.
     /// Online (SidNetPlayerBoat / SidNetBoats): every player's boat is shown on every machine; the owner's machine drives
     /// it, the others glide after the pose it publishes, and the driver sits at the helm on every screen.</summary>
     [DisallowMultipleComponent]
@@ -37,6 +37,9 @@ namespace SidneyHarbor.Game
         Vector3 followPos; Quaternion followRot = Quaternion.identity; bool followSet;
         static readonly Collider[] overlaps = new Collider[48];
         static readonly RaycastHit[] rays = new RaycastHit[24];
+        /// <summary>Open water or not, per half-metre cell of the town (land, docks and the water mesh never move; refreshed now and then).</summary>
+        static readonly Dictionary<long, bool> cells = new Dictionary<long, bool>();
+        static float cellsStamp;
         static readonly Vector2[] samples = { Vector2.zero, new Vector2(-1, -1), new Vector2(1, -1), new Vector2(-1, 1), new Vector2(1, 1), new Vector2(0, -1), new Vector2(0, 1), new Vector2(-1, 0), new Vector2(1, 0) };
 
         // ------------------------------------------------------------------ the unlock
@@ -47,17 +50,9 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             if (s == null || s.boatDriving) return;
             s.boatDriving = true;
-            SidHUD.I?.Toast("Boat Driving Unlocked!\nYour boat is moored beside the wharf. Walk up to it and press E.", SidUI.Gold, 6);
+            SidHUD.I?.Toast("Boat Driving Unlocked!\nYour boat is moored beside the wharf. Go up to it, on foot or swimming, and press E.", SidUI.Gold, 6);
             SidAudio.Play("bell", 0.6f);
             if (SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
-        }
-
-        /// <summary>SidGame.SaveNow: remember where the boat is.</summary>
-        public static void Remember()
-        {
-            var s = SidSave.State;
-            if (s == null || !Mine || Mine.Remote) return;
-            s.hasBoat = true; s.boatPos = Mine.transform.position; s.boatYaw = Mine.yaw;
         }
 
         // ------------------------------------------------------------------ keeping exactly one boat per player
@@ -76,9 +71,8 @@ namespace SidneyHarbor.Game
                     if (!Mine.driving && (crowd -= Time.unscaledDeltaTime) <= 0) { crowd = 1f; Mine.MakeRoom(); }
                     return;
                 }
-                if (failures >= 6) return;
                 if ((retry -= Time.unscaledDeltaTime) > 0) return;
-                retry = 2f;
+                retry = failures >= 6 ? 6f : 2f;                      // every berth taken for now (a crowded wharf): keep trying, slowly
                 if (Spawn()) failures = 0; else failures++;
             }
         }
@@ -92,22 +86,26 @@ namespace SidneyHarbor.Game
 
         static void Retire()
         {
+            cells.Clear();
             if (!Mine) { Mine = null; return; }
             if (Mine.driving) Mine.Abandon();
             Destroy(Mine.gameObject); Mine = null;
         }
 
-        /// <summary>Put our boat in the water: where it was left, otherwise in the moorage beside the wharf.</summary>
+        /// <summary>Put our boat in the water, in the moorage beside the wharf: wherever it was left when the last game ended,
+        /// a new game always finds it back at the dock.</summary>
         static bool Spawn()
         {
-            var s = SidSave.State;
             var boat = Build("Your boat", false);
             if (!boat) return false;
-            Vector3 at; float yaw;
-            if (s.hasBoat && boat.Clear(s.boatPos, s.boatYaw)) { at = s.boatPos; yaw = s.boatYaw; }
-            else if (!boat.FindMoorage(out at, out yaw)) { Debug.LogWarning("boat: no free water beside the wharf to moor the player's boat"); Destroy(boat.gameObject); return false; }
+            if (!boat.FindMoorage(out var at, out var yaw))
+            {
+                Debug.LogWarning("boat: no free water beside the wharf to moor the player's boat; " + boat.Why(new Vector3(12, 0, -9)) + "; hull half " + boat.half.ToString("0.0") + " centre " + boat.centre.ToString("0.0") + "; rejected " + boat.rejects);
+                Destroy(boat.gameObject); return false;
+            }
+            SidOnline.Log("moorage chosen " + at.ToString("0.0") + "; ideal spot: " + boat.Why(new Vector3(12, 0, -9)) + "; rejected on the way " + boat.rejects);
             boat.Place(at, yaw);
-            Mine = boat; boat.Remember1();
+            Mine = boat;
             SidOnline.Log("player boat moored at " + at.ToString("0.0"));
             return true;
         }
@@ -130,11 +128,9 @@ namespace SidneyHarbor.Game
             foreach (var f in FriendBoats())
             {
                 var d = f.pos - transform.position; d.y = 0;
-                if (f.owner < me && d.sqrMagnitude < r * r && FindMoorage(out var at, out var heading)) { Place(at, heading); Remember1(); SidOnline.Log("player boat moved to its own berth at " + at.ToString("0.0")); return; }
+                if (f.owner < me && d.sqrMagnitude < r * r && FindMoorage(out var at, out var heading)) { Place(at, heading); SidOnline.Log("player boat moved to its own berth at " + at.ToString("0.0")); return; }
             }
         }
-
-        void Remember1() { var s = SidSave.State; if (s != null) { s.hasBoat = true; s.boatPos = transform.position; s.boatYaw = yaw; } }
 
         // ------------------------------------------------------------------ building the hull
         /// <summary>A friend's boat as this town shows it (SidNetBoats).</summary>
@@ -176,6 +172,9 @@ namespace SidneyHarbor.Game
             }
             go.name = name;
             go.SetActive(true);
+            // a hull that moves every frame as a plain collider makes the physics rebuild its tree each time: a kinematic body is cheap
+            var rb = go.GetComponent<Rigidbody>() ? go.GetComponent<Rigidbody>() : go.AddComponent<Rigidbody>();
+            rb.isKinematic = true; rb.useGravity = false; rb.interpolation = RigidbodyInterpolation.None; rb.collisionDetectionMode = CollisionDetectionMode.Discrete;
             var b = go.AddComponent<SidPlayerBoat>();
             b.Remote = remote;
             b.Measure();
@@ -223,18 +222,45 @@ namespace SidneyHarbor.Game
         void OnDestroy() { if (Mine == this) Mine = null; }
 
         // ------------------------------------------------------------------ is this stretch of water free?
-        /// <summary>Open water at <paramref name="p"/>: nothing solid stands at or just below the surface (beach, shallows, dock,
-        /// pier deck above it).  Boats, people and cars are checked separately by Clear.</summary>
+        /// <summary>Open water at <paramref name="p"/>: inside the town's bounds with no land, dock, pier or pile standing at or above
+        /// the surface (the sea the swimmers use; there is no draught to run aground on).  Land and water never move, so the answer is remembered per half-metre
+        /// cell; boats, people and cars are checked separately by Clear.</summary>
         bool Water(Vector3 p)
         {
-            int n = Physics.RaycastNonAlloc(new Vector3(p.x, sea + 7f, p.z), Vector3.down, rays, 14f, Mask, QueryTriggerInteraction.Ignore);
+            if (Time.unscaledTime > cellsStamp + 40f) { cells.Clear(); cellsStamp = Time.unscaledTime; }
+            int ix = Mathf.RoundToInt(p.x * 2f), iz = Mathf.RoundToInt(p.z * 2f);
+            long key = ix * 200003L + iz;
+            if (cells.TryGetValue(key, out var open)) return open;
+            Probes++;
+            open = Probe(new Vector3(ix * 0.5f, 0, iz * 0.5f));
+            cells[key] = open;
+            return open;
+        }
+
+        bool Probe(Vector3 p)
+        {
+            var area = SidWorld.I ? SidWorld.I.NavigationArea : null;
+            // inside the town's bounds, and nothing solid at the surface.  (The water mesh the swimmers use is not asked: a built
+            // game may not carry its triangles, and then every berth beside the wharf looked like land.)
+            if (area != null && !area.Contains(p, 0.8f)) return false;
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, sea + 6f, p.z), Vector3.down, rays, 6.03f, Mask, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < n; i++)
             {
+                if (rays[i].point.y < sea - 0.03f) continue;                // below the surface: a boat floats over it
                 var c = rays[i].collider;
                 if (c is CharacterController || c.GetComponentInParent<SidBoat>() || Person(c)) continue;
-                if (rays[i].point.y > sea - 0.9f) return false;          // floor within a boat's draught, or something over the water
+                return false;
             }
             return true;
+        }
+        /// <summary>Why a point is, or is not, open water (for logs).</summary>
+        string Why(Vector3 p)
+        {
+            var area = SidWorld.I ? SidWorld.I.NavigationArea : null;
+            string r = "(" + p.x.ToString("0.0") + "," + p.z.ToString("0.0") + ") area " + (area == null ? "none" : "in " + area.Contains(p, 0.8f) + " water " + area.WaterAt(p));
+            int n = Physics.RaycastNonAlloc(new Vector3(p.x, sea + 6f, p.z), Vector3.down, rays, 6.03f, Mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++) r += " | " + rays[i].collider.name + " y" + rays[i].point.y.ToString("0.00");
+            return r;
         }
         static bool Person(Collider c) => c.GetComponentInParent<SidNetPlayer>() || c.GetComponentInParent<SidPlayer>() || c.GetComponentInParent<SidNPC>() || c.GetComponentInParent<SidWalker>();
 
@@ -260,9 +286,11 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------------ moorage beside the wharf
         /// <summary>The nearest free water to the wharf that someone standing on the dock can step into: scan around the wharf,
         /// keep spots with a dock within a few metres, take the closest to the wharf's stand.</summary>
+        string rejects = "";
         bool FindMoorage(out Vector3 at, out float heading)
         {
             at = default; heading = 90;
+            int noWater = 0, friend = 0, noRoom = 0, noDock = 0;
             if (!SidCozyData.Load()) return false;
             var wharf = SidCozyData.Get("wharf");
             var anchor = wharf != null ? new Vector3(wharf.look.x, 0, wharf.look.z) : new Vector3(10, 0, 0);
@@ -278,14 +306,18 @@ namespace SidneyHarbor.Game
             foreach (var g in grid)
             {
                 var p = new Vector3(g.x, sea + 0.1f, g.z);
-                if (!Water(p) || NearFriend(p, room)) continue;
+                if (!Water(p)) { noWater++; continue; }
+                if (NearFriend(p, room)) { friend++; continue; }
                 foreach (var h in yaws)
                 {
-                    if (!Clear(p, h, 0.8f) || !DockNear(p, h)) continue;
+                    if (!Clear(p, h, 0.8f)) { noRoom++; continue; }
+                    if (!DockNear(p, h)) { noDock++; continue; }
                     at = p; heading = h;
+                    rejects = "water " + noWater + ", friend " + friend + ", room " + noRoom + ", dock " + noDock;
                     return true;
                 }
             }
+            rejects = "water " + noWater + ", friend " + friend + ", room " + noRoom + ", dock " + noDock;
             return false;
         }
 
@@ -321,6 +353,22 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------------ boarding and leaving
+        /// <summary>How far <paramref name="p"/> is from the hull's edge (flat), 0 when it is over the hull.</summary>
+        public float EdgeDistance(Vector3 p)
+        {
+            var l = transform.InverseTransformPoint(p) - centre;
+            float dx = Mathf.Max(Mathf.Abs(l.x) - half.x, 0), dz = Mathf.Max(Mathf.Abs(l.z) - half.z, 0);
+            return Mathf.Sqrt(dx * dx + dz * dz);
+        }
+
+        /// <summary>The boat the player can climb into right now from the water (swimming beside it): ours, free, unlocked, in reach.</summary>
+        public static SidPlayerBoat Boardable(SidPlayer pl)
+        {
+            var b = Mine;
+            if (!b || b.Remote || b.driving || !Unlocked || !pl || pl.Aboard || pl.InVehicle || pl.RidingIn) return null;
+            return b.EdgeDistance(pl.transform.position) <= 3f && Mathf.Abs(pl.transform.position.y - b.transform.position.y) < 4f ? b : null;
+        }
+
         /// <summary>E at the helm.</summary>
         public void Use()
         {
@@ -333,7 +381,7 @@ namespace SidneyHarbor.Game
             if (door) door.enabled = false;
             if (SidCamera.I) { SidCamera.I.target = transform; SidCamera.I.distance = Mathf.Max(SidCamera.I.distance, 9f); SidCamera.I.yaw = yaw; SidCamera.I.pitch = 16; }
             SidAudio.Play("pop", 0.5f, true);
-            SidHUD.I?.Toast("W / S throttle · A / D steer · Space brake · E to climb out", SidUI.Sea, 5);
+            SidHUD.I?.Toast("Arrows (or W A S D) to drive · Space brake · E to climb out", SidUI.Sea, 5);
         }
 
         void Leave()
@@ -360,7 +408,6 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (pl) pl.ExitBoat(spot, transform.eulerAngles.y);
             if (SidCamera.I && pl) { SidCamera.I.target = pl.transform; SidCamera.I.distance = Mathf.Min(SidCamera.I.distance, 4.5f); SidCamera.I.Snap(); }
-            if (!Remote) Remember1();
         }
 
         /// <summary>We're leaving the boat some other way (a teleport, "Unstuck me", the title screen): the caller puts the player somewhere.</summary>
@@ -372,7 +419,6 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (pl) pl.ExitBoat(pl.transform.position, pl.transform.eulerAngles.y);
             if (SidCamera.I && pl) SidCamera.I.target = pl.transform;
-            Remember1();
         }
 
         // ------------------------------------------------------------------ a friend's boat
@@ -390,6 +436,15 @@ namespace SidneyHarbor.Game
         public float Heading => yaw;
         /// <summary>The hull floats on open water and touches nothing solid right now.</summary>
         public bool OnOpenWater => Clear(transform.position, yaw);
+        /// <summary>Whether a boat may float at this point (the water the swimmers use, free of land at the surface).</summary>
+        public bool OpenAt(Vector3 p) => Water(p);
+        /// <summary>The whole hull fits at this point facing this way (audits flood-fill the sea with it).</summary>
+        public bool FitsAt(Vector3 p, float heading) => Clear(p, heading);
+        /// <summary>Per-frame cost of steering and bobbing, in milliseconds (audits watch it for hitches).</summary>
+        public static float CostAvg => costFrames > 0 ? costTotal / costFrames : 0;
+        public static float CostMax, LastMs; public static int Probes;
+        static float costTotal; static int costFrames;
+        public static void ResetCost() { costTotal = CostMax = 0; costFrames = 0; }
         /// <summary>A dock or quay is within a step or two of the hull.</summary>
         public bool DockInReach => DockNear(transform.position, yaw);
         /// <summary>Why the hull is not on open water right now (empty when it is): for logs and tests.</summary>
@@ -425,8 +480,11 @@ namespace SidneyHarbor.Game
                 if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) && Time.time > enteredAt + 0.25f) { Leave(); return; }
             }
             if (driving && Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
+            long t0 = System.Diagnostics.Stopwatch.GetTimestamp();
             Sail(dt, throttle, steerIn, handbrake);
             Bob(dt);
+            float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            costTotal += ms; costFrames++; LastMs = ms; if (ms > CostMax) CostMax = ms;
             if (driving)
             {
                 var pl = SidPlayer.I;
@@ -446,26 +504,25 @@ namespace SidneyHarbor.Game
             if (Mathf.Abs(speed) < 0.02f && Mathf.Abs(throttle) < 0.1f) speed = 0;
 
             if (speed == 0 && Mathf.Abs(steer) < 0.01f) return;                // moored or idle: nothing to check
-            bool nowClear = Clear(transform.position, yaw);
             // the rudder bites with way on: gentle turning when slow, a wide arc when fast
             float turn = steer * maxTurn * Mathf.Clamp01(0.25f + Mathf.Abs(speed) / 3.5f) * (speed < -0.1f ? -1f : 1f);
-            if (Mathf.Abs(turn) > 0.01f)
+            float nextYaw = yaw + turn * dt;
+            var pos = transform.position;
+            var to = pos + Quaternion.Euler(0, nextYaw, 0) * Vector3.forward * speed * dt;
+            // one look at where the hull is going this frame; only when that is blocked do we try the easier moves
+            if (Clear(to, nextYaw)) { yaw = nextYaw; transform.position = to; return; }
+            bool turned = Mathf.Abs(turn) > 0.01f && Clear(pos, nextYaw);          // swing off the obstacle without going on
+            bool moved = Mathf.Abs(speed) > 0.01f && Clear(to, yaw);               // keep going straight, the rudder only brushes it
+            if (!turned && !moved && !Clear(pos, yaw)) { yaw = nextYaw; transform.position = to; return; }   // already inside something (a boat moored on top of us): sail clear
+            if (turned) yaw = nextYaw;
+            if (moved && !turned) transform.position = to;
+            if (!moved)
             {
-                float next = yaw + turn * dt;
-                if (!nowClear || Clear(transform.position, next)) yaw = next; else steer = 0;
+                // land, a dock or another boat dead ahead: ease to a stop (never onto the shore)
+                if (Mathf.Abs(speed) > 2.2f && Time.time > bumpAt) { bumpAt = Time.time + 0.5f; SidAudio.PlayAt("car_bump", transform.position, 0.45f); }
+                speed = Mathf.MoveTowards(speed, 0, (4f + Mathf.Abs(speed) * 3f) * dt);
             }
-            if (Mathf.Abs(speed) > 0.01f)
-            {
-                var forward = Quaternion.Euler(0, yaw, 0) * Vector3.forward;
-                var to = transform.position + forward * speed * dt;
-                if (!nowClear || Clear(to, yaw)) transform.position = to;
-                else
-                {
-                    // land, a dock or another boat dead ahead: bump and stop (never onto the shore)
-                    if (Mathf.Abs(speed) > 2.2f && Time.time > bumpAt) { bumpAt = Time.time + 0.4f; SidAudio.PlayAt("car_bump", transform.position, 0.45f); }
-                    speed = Mathf.Abs(speed) > 2.5f ? -speed * 0.2f : 0;
-                }
-            }
+            if (!turned) steer = Mathf.MoveTowards(steer, 0, 6f * dt);
         }
 
         void Bob(float dt)

@@ -221,6 +221,7 @@ namespace SidneyHarbor.Game
             StopKnock(); EndHandshake();
             if (IsSeated) Stand(true);
             body?.CancelAction();
+            if (Swimming) SetSwimming(false);
             Aboard = boat; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0; airborne = false;
             standingBoat = null;
             body?.Move(0);
@@ -326,7 +327,13 @@ namespace SidneyHarbor.Game
             if (Swimming && !waterHere) { RecoverOutdoors(); return; }
             bool deep = waterHere && FloorBelow() < sea - 1.15f && transform.position.y < sea + 0.6f;
             if (!Swimming && deep) { StopKnock(); SetSwimming(true); }
-            if (Swimming) { Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return; }
+            if (Swimming)
+            {
+                // swimming beside our own boat: E climbs aboard, as it does from the dock
+                var ownBoat = SidPlayerBoat.Boardable(this);
+                if (ownBoat && control && game.Mode == SidGame.GameMode.Play && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) { ownBoat.Use(); if (Aboard) return; }
+                Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return;
+            }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
             // House interiors live below town, with additional room slots online. Measure a fall
