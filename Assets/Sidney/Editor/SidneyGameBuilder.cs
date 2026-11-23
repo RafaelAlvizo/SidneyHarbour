@@ -45,9 +45,11 @@ namespace SidneyHarbor.EditorTools
                 EditorUtility.UnloadUnusedAssetsImmediate();
                 GC.Collect();
             }
-            try { BuildPlayer(); log.Add("OK"); }
+            bool ok = false;
+            try { BuildPlayer(); log.Add("OK"); ok = true; }
             catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
             File.WriteAllLines("Reports/Sidney/player-build.txt", log);
+            if (Application.isBatchMode && !ok) EditorApplication.Exit(1);
         }
 
         /// <summary>The public release (Tools/release.ps1): the same game as PlayerOnly, compiled with SIDNEY_RELEASE

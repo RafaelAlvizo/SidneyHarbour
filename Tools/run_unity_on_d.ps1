@@ -14,8 +14,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 function Get-UnityLogTail {
-    param([string]$Path, [int]$MaxLines = 40)
-    if (-not (Test-Path -LiteralPath $Path)) { return @() }
+    param([string]$Path, [datetime]$StartedAt, [int]$MaxLines = 40)
+    $log = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+    if (-not $log -or $log.LastWriteTimeUtc -lt $StartedAt) { return @() }
     $stream = $null
     try {
         $stream = [System.IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite')
@@ -46,7 +47,7 @@ function Get-BuildPhase {
 }
 
 function Wait-UnityWithProgress {
-    param($Process, [string]$LogPath)
+    param($Process, [string]$LogPath, [datetime]$StartedAt)
     $labels = @(
         'Starting Unity',
         'Importing assets',
@@ -60,7 +61,7 @@ function Wait-UnityWithProgress {
     $width = 96
     $started = Get-Date
     while (-not $Process.HasExited) {
-        $lines = @(Get-UnityLogTail -Path $LogPath)
+        $lines = @(Get-UnityLogTail -Path $LogPath -StartedAt $StartedAt)
         $phase = Get-BuildPhase -Lines $lines -Current $phase
         $last = 'waiting for the Unity log'
         if ($lines.Count -gt 0) {
@@ -77,6 +78,35 @@ function Wait-UnityWithProgress {
     }
     $Process.WaitForExit()
     Write-Host ''
+}
+
+function Show-PlayerWriteErrors {
+    param([string]$LogPath, [datetime]$StartedAt)
+    $log = Get-Item -LiteralPath $LogPath -ErrorAction SilentlyContinue
+    if (-not $log -or $log.LastWriteTimeUtc -lt $StartedAt) { return }
+
+    $patterns = @(
+        'not enough (disk )?space|disk (is )?full|no space left',
+        'Failed to write temp shader cache entry',
+        'Building - Failed to write file'
+    )
+    $errors = foreach ($pattern in $patterns) {
+        Select-String -LiteralPath $LogPath -Pattern $pattern -List -ErrorAction SilentlyContinue
+    }
+    if (-not $errors) { return }
+
+    Write-Host '  Unity reported file write errors:' -ForegroundColor Red
+    foreach ($entry in $errors) { Write-Host "    $($entry.Line.Trim())" }
+    Write-Host '  Check free space and write access on the project drive before retrying.' -ForegroundColor Yellow
+}
+
+function Show-ProjectDiskSpace([string]$ProjectRoot) {
+    try {
+        $drive = [System.IO.DriveInfo]::new([System.IO.Path]::GetPathRoot($ProjectRoot))
+        Write-Host ('  Project drive {0} has {1:N1} GiB available.' -f $drive.Name, ($drive.AvailableFreeSpace / 1GB))
+    } catch [System.ArgumentException], [System.IO.IOException], [System.UnauthorizedAccessException] {
+        # A network project path or an unavailable drive may not report free space.
+    }
 }
 
 if ($MyInvocation.InvocationName -ne '.') {
@@ -109,13 +139,20 @@ $unityArgs += $ExtraArgs
 if (-not $UnityPath) { $UnityPath = Join-Path $projectRoot '../Toolchain/UnityPortable/Editor/Unity.exe' }
 if (-not (Test-Path -LiteralPath $UnityPath)) { throw "Unity editor not found: $UnityPath" }
 $unity = (Resolve-Path -LiteralPath $UnityPath).Path
+$buildsLocalPlayer = $Method -eq 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly'
+if ($buildsLocalPlayer) { Show-ProjectDiskSpace $projectRoot }
+$startedAt = [datetime]::UtcNow
 $process = Start-Process -FilePath $unity -ArgumentList $unityArgs -WindowStyle Hidden -PassThru
 # Wait for the editor itself; Unity's long-lived licensing helper can outlive
 # a successful batch build and must not keep this wrapper waiting forever.
 if ($ShowProgress) {
-    Wait-UnityWithProgress -Process $process -LogPath $logPath
+    Wait-UnityWithProgress -Process $process -LogPath $logPath -StartedAt $startedAt
 } else {
     $process.WaitForExit()
+}
+if ($buildsLocalPlayer -and $process.ExitCode -ne 0) {
+    Show-PlayerWriteErrors -LogPath $logPath -StartedAt $startedAt
+    Show-ProjectDiskSpace $projectRoot
 }
 Write-Output "Unity exit: $($process.ExitCode); log: $logPath"
 exit $process.ExitCode

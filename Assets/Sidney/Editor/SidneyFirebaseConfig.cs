@@ -9,7 +9,7 @@ namespace SidneyHarbor.EditorTools
 {
     /// <summary>Player accounts: copies the Firebase web config from env.local.txt (project root, git-ignored) into
     /// Assets/Sidney/Resources/Account/firebase.json (git-ignored too) so player builds carry it.  Runs when the editor
-    /// loads and before every player build.  A build without it starts, but nobody can sign in (see Docs/ACCOUNTS.md).</summary>
+    /// loads and before every player build.  Rejects malformed config before packaging it (see Docs/ACCOUNTS.md).</summary>
     [InitializeOnLoad]
     public class SidneyFirebaseConfig : IPreprocessBuildWithReport
     {
@@ -17,7 +17,11 @@ namespace SidneyHarbor.EditorTools
         public int callbackOrder => 0;
 
         static SidneyFirebaseConfig() { EditorApplication.delayCall += () => Write(); }
-        public void OnPreprocessBuild(BuildReport report) => Write();
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (!Write() && (File.Exists(Env) || File.Exists(Out)))
+                throw new BuildFailedException("Invalid Firebase account config. See the accounts warning for the file and field to fix.");
+        }
 
         [MenuItem("Sidney Harbor/Accounts/Write Firebase config")]
         static void Menu() { if (Write()) Debug.Log("accounts: " + Out + " is up to date"); }
@@ -25,18 +29,20 @@ namespace SidneyHarbor.EditorTools
         /// <summary>True when the config is in place.</summary>
         public static bool Write()
         {
-            if (!File.Exists(Env))
+            string source = File.Exists(Env) ? Env : Out;
+            if (!File.Exists(source))
             {
-                if (File.Exists(Out)) return true;
                 Debug.LogWarning("accounts: no " + Env + " beside the project, so this build can't sign anyone in (Docs/ACCOUNTS.md)");
                 return false;
             }
-            var c = SidFirebase.Parse(File.ReadAllText(Env));
-            if (string.IsNullOrEmpty(c.apiKey) || string.IsNullOrEmpty(c.databaseURL))
+            var c = SidFirebase.Parse(File.ReadAllText(source));
+            var problem = SidFirebase.ConfigError(c);
+            if (problem != null)
             {
-                Debug.LogWarning("accounts: " + Env + " has no apiKey / databaseURL (paste the Firebase web config into it)");
-                return File.Exists(Out);
+                Debug.LogWarning("accounts: " + source + " " + problem);
+                return false;
             }
+            if (source == Out) return true;
             string json = JsonUtility.ToJson(c, true);
             if (File.Exists(Out) && File.ReadAllText(Out) == json) return true;
             Directory.CreateDirectory(Path.GetDirectoryName(Out));
