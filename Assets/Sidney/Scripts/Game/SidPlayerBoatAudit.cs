@@ -342,17 +342,31 @@ namespace SidneyHarbor.Game
             Check(Vector3.Distance(player.transform.position, boat.HelmSeat.position) < 0.1f, "the captain rides at the helm");
 
             // every direction, hard against whatever is there: the hull must always float on open water, and the frames stay even
-            bool wet = true; int samples = 0; var frames = new List<float>(); var spikes = new List<string>(); int movingSlow = 0, movingFrames = 0;
+            bool wet = true; int samples = 0; var frames = new List<float>(); var spikes = new List<string>(); int movingSlow = 0, movingFrames = 0; float lastCam = -1; int camJumps = 0, nearJumps = 0, camClose = 0, bodyBlinks = 0; bool lastHid = false;
             SidPlayerBoat.ResetCost();
             for (int leg = 0; leg < 8 && wet; leg++)
             {
                 boat.TestDrive(1, leg % 2 == 0 ? 1 : -1, 1.2f); yield return new WaitForSecondsRealtime(1.2f);
                 float until = Time.realtimeSinceStartup + 10f;
                 boat.TestDrive(1, 0, 10f);
-                while (Time.realtimeSinceStartup < until) { samples++; wet &= boat.OnOpenWater; frames.Add(Time.unscaledDeltaTime * 1000f); if (Mathf.Abs(boat.Speed) > 1f) { movingFrames++; if (Time.unscaledDeltaTime > 0.035f) movingSlow++; }
+                while (Time.realtimeSinceStartup < until) { samples++; wet &= boat.OnOpenWater; frames.Add(Time.unscaledDeltaTime * 1000f);
+                    // look all round the boat, high and low, as a player does with the mouse
+                    SidCamera.I.yaw = boat.Heading + Mathf.Sin(Time.realtimeSinceStartup * 0.6f) * 175f; SidCamera.I.pitch = 10f + Mathf.Sin(Time.realtimeSinceStartup * 0.37f) * 12f;
+                    { var camT = SidCamera.I.transform; float cd = Vector3.Distance(camT.position, boat.transform.position + Vector3.up * 1.4f);
+                      if (lastCam >= 0 && Mathf.Abs(cd - lastCam) > 0.5f)
+                      {
+                          // in open water (nothing but our own boat within 12 m) the camera has no reason at all to move in
+                          bool open = Physics.OverlapSphere(boat.transform.position + Vector3.up * 1.4f, 12f, ~(1 << 4) & ~(1 << 2) & ~(1 << 8), QueryTriggerInteraction.Ignore).All(c => c.transform.IsChildOf(boat.transform));
+                          if (open) { camJumps++; Write("camera jump in open water " + lastCam.ToString("F1") + " -> " + cd.ToString("F1") + " m at " + boat.transform.position.ToString("F0")); } else nearJumps++;
+                      }
+                      if (cd < 2f) camClose++; lastCam = cd;
+                      var br = player.body ? player.body.GetComponentInChildren<Renderer>() : null; bool hid = br && br.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                      if (hid != lastHid) bodyBlinks++; lastHid = hid; } if (Mathf.Abs(boat.Speed) > 1f) { movingFrames++; if (Time.unscaledDeltaTime > 0.035f) movingSlow++; }
                     if (Time.unscaledDeltaTime > 0.035f) spikes.Add("frame " + Time.frameCount + ": " + (Time.unscaledDeltaTime * 1000f).ToString("F0") + " ms, boat " + SidPlayerBoat.LastMs.ToString("F2") + " ms, " + SidPlayerBoat.Probes + " cells probed so far, speed " + boat.Speed.ToString("F1")); yield return null; }
             }
             Check(wet, "driving in all directions for " + samples + " frames never put the hull on land, a dock or a solid");
+            Write("camera while driving: " + camJumps + " jumps of over half a metre in one frame in open water (" + nearJumps + " beside land or docks, where walls, poles and rails rightly pull it in), " + camClose + " frames closer than 2 m to the helm, the captain blinked out " + bodyBlinks + " times (of " + samples + " frames)");
+            Check(camJumps == 0 && bodyBlinks == 0, "the camera follows the boat smoothly: " + camJumps + " jumps, " + bodyBlinks + " body blinks");
             Write("frames over 35 ms with the boat under way (speed above 1): " + movingSlow + " of " + movingFrames);
             Write("slow frames (over 35 ms): " + spikes.Count + (spikes.Count > 0 ? "\n  " + string.Join("\n  ", spikes.Take(12)) : ""));
             frames.Sort();
