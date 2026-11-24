@@ -77,6 +77,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I; var net = SidTraffic.I;
             if (p == null || !pl) return;
             if (Busy) { SidHUD.I?.Toast(Riding ? "You're already on your way." : "Your taxi is already coming — wait by the kerb.", SidUI.Coral, 3); return; }
+            if (pl.Aboard) { SidHUD.I?.Toast("Moor your boat first, then call a taxi.", SidUI.Coral, 3); return; }
             if (pl.InVehicle) { SidHUD.I?.Toast("Park your car first, then call a taxi.", SidUI.Coral, 3); return; }
             if (pl.RidingIn) return;
             if (Vector3.Distance(Flat(pl.transform.position), Flat(p.stand)) < 14) { SidHUD.I?.Toast("You're already at " + p.label + "!", SidUI.Sea, 3); return; }

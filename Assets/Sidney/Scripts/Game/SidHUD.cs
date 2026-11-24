@@ -477,7 +477,11 @@ namespace SidneyHarbor.Game
             if (carSettingsChip.gameObject.activeSelf != carChip) carSettingsChip.gameObject.SetActive(carChip);
             if (carChip) carSettingsChip.anchoredPosition = new Vector2(promptShown ? 260 + 16 + carSettingsChip.sizeDelta.x / 2 : 0, 150);
             else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
-            else if (SidPlayer.I && SidPlayer.I.Swimming) { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
+            else if (SidPlayer.I && SidPlayer.I.Swimming)
+            {
+                if (SidPlayerBoat.Boardable(SidPlayer.I)) { prompt.text = "Get in your boat"; keyText = "E"; }
+                else { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
+            }
             SetPromptKey(keyText);
             hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active);
             if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();

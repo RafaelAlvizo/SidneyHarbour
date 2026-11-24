@@ -32,9 +32,14 @@ param(
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
+    # boats: four players (host, visitor, third, fourth) each unlock boat driving, moor their own boat at the wharf, climb in
+    #        together and drive at once: every screen shows the other three boats at their own berths with their captains at the
+    #        helm, gliding where they drive, never on land; everyone climbs out and is back on foot.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','restaurant','cafe','library','bank','stitchery')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','restaurant','cafe','library','bank','stitchery','boats')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
+    # boats: how many copies play (3 or 4; four copies need a strong machine)
+    [int]$BoatPlayers = 3,
     [int]$Width = 960, [int]$Height = 540,
     [string]$Exe = '',
     [string]$MailboxPlots = '',
@@ -65,6 +70,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
         '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
+    if ($Scenario -eq 'boats') { $argList += @('-sidneyOnlineTestPlayers', $BoatPlayers) }
     if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
@@ -88,8 +94,8 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } else { 'host' }
-$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } else { '1' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
@@ -153,6 +159,11 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'libguest'))
 } elseif ($Scenario -eq 'bank') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'bankguest'))
+} elseif ($Scenario -eq 'boats') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'boats'))
+    Start-Sleep -Seconds 25
+    $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'boats'))
+    if ($BoatPlayers -ge 4) { Start-Sleep -Seconds 25; $procs.fourth = Start-Copy 'fourth' ($join + @('-sidneyOnlineTestScript', 'boats')) }
 } elseif ($Scenario -eq 'stitchery') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'stitchguest'))
 } elseif ($Scenario -eq 'basic') {
@@ -166,7 +177,7 @@ if ($Scenario -like 'cars*') {
     Stop-Process -Id $procs.late.Id -Force
 }
 # host quits on its own once the visitors are gone (or after its QuitAt); wait for everyone
-$deadline = (Get-Date).AddMinutes(4)
+$deadline = (Get-Date).AddMinutes($(if ($Scenario -eq 'boats') { 14 } else { 4 }))
 while ((Get-Date) -lt $deadline -and ($procs.Values | Where-Object { -not $_.HasExited })) { Start-Sleep -Seconds 2 }
 foreach ($p in $procs.Values) { if (-not $p.HasExited) { Write-Output ("still running after 4 min, stopping pid {0}" -f $p.Id); Stop-Process -Id $p.Id -Force } }
 Write-Output "results: $out"
