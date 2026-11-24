@@ -12,7 +12,7 @@ namespace SidneyHarbor.Game
     /// <summary>Firebase over plain REST (UnityWebRequest, no SDK to install): Authentication with email and password
     /// (Identity Toolkit + Secure Token APIs) and the Realtime Database.  The web config is read from
     /// Resources/Account/firebase.json, which the editor writes from the git-ignored env.local.txt (SidneyFirebaseConfig);
-    /// in the editor env.local.txt itself is the fallback.  Everything Sidney Harbour stores lives under <see cref="Root"/>,
+    /// the editor reads env.local.txt directly when present.  Everything Sidney Harbour stores lives under <see cref="Root"/>,
     /// beside whatever else the Firebase project holds.  See Docs/ACCOUNTS.md.</summary>
     public static class SidFirebase
     {
@@ -45,8 +45,6 @@ namespace SidneyHarbor.Game
             var args = Environment.GetCommandLineArgs();
             int at = Array.FindIndex(args, a => string.Equals(a, "-sidneyFirebaseConfig", StringComparison.OrdinalIgnoreCase));
             if (at >= 0 && at + 1 < args.Length && System.IO.File.Exists(args[at + 1])) { text = System.IO.File.ReadAllText(args[at + 1]); from = args[at + 1]; }
-            var asset = text == null ? Resources.Load<TextAsset>("Account/firebase") : null;
-            if (asset) { text = asset.text; from = "Resources/Account/firebase.json"; }
 #if UNITY_EDITOR
             if (text == null)
             {
@@ -54,10 +52,12 @@ namespace SidneyHarbor.Game
                 if (System.IO.File.Exists(env)) { text = System.IO.File.ReadAllText(env); from = "env.local.txt"; }
             }
 #endif
+            var asset = text == null ? Resources.Load<TextAsset>("Account/firebase") : null;
+            if (asset) { text = asset.text; from = "Resources/Account/firebase.json"; }
             if (text == null) { ConfigProblem = "This build has no Firebase config (Resources/Account/firebase.json). See Docs/ACCOUNTS.md."; return; }
             var c = Parse(text);
-            if (string.IsNullOrEmpty(c.apiKey) || string.IsNullOrEmpty(c.databaseURL))
-            { ConfigProblem = "The Firebase config in " + from + " has no apiKey or databaseURL."; return; }
+            var problem = ConfigError(c);
+            if (problem != null) { ConfigProblem = "The Firebase config in " + from + " " + problem; return; }
             c.databaseURL = c.databaseURL.TrimEnd('/');
             cfg = c;
         }
@@ -68,6 +68,25 @@ namespace SidneyHarbor.Game
         {
             string F(string name) { var m = Regex.Match(text ?? "", "\"?" + name + "\"?\\s*[:=]\\s*\"([^\"]*)\""); return m.Success ? m.Groups[1].Value.Trim() : ""; }
             return new Config { apiKey = F("apiKey"), authDomain = F("authDomain"), databaseURL = F("databaseURL"), projectId = F("projectId"), authEmulator = F("authEmulator").TrimEnd('/'), databaseNamespace = F("databaseNamespace"), functionsEmulator = F("functionsEmulator").TrimEnd('/') };
+        }
+
+        /// <summary>Describes a config problem before the game tries to sign in.</summary>
+        public static string ConfigError(Config config)
+        {
+            if (string.IsNullOrEmpty(config.apiKey)) return "is missing its apiKey.";
+            if (string.IsNullOrEmpty(config.databaseURL)) return "is missing its databaseURL.";
+
+            bool emulated = !string.IsNullOrEmpty(config.authEmulator);
+            if (Uri.TryCreate(config.databaseURL, UriKind.Absolute, out var url) && !string.IsNullOrEmpty(url.Host)
+                && string.IsNullOrEmpty(url.UserInfo) && string.IsNullOrEmpty(url.Query) && string.IsNullOrEmpty(url.Fragment))
+            {
+                if (emulated && (url.Scheme == Uri.UriSchemeHttp || url.Scheme == Uri.UriSchemeHttps)) return null;
+                if (url.Scheme == Uri.UriSchemeHttps && url.AbsolutePath == "/" &&
+                    (url.Host.EndsWith(".firebaseio.com", StringComparison.OrdinalIgnoreCase) ||
+                     url.Host.EndsWith(".firebasedatabase.app", StringComparison.OrdinalIgnoreCase))) return null;
+            }
+            return emulated ? "has an invalid Realtime Database emulator URL (databaseURL)."
+                : "has an invalid databaseURL. Use the HTTPS URL from Firebase Console > Realtime Database.";
         }
 
         // ------------------------------------------------------------ replies
