@@ -77,7 +77,7 @@ namespace SidneyHarbor.Game
                 Write(true); Application.Quit(); yield break;
             }
             // the session and our own game must both be up
-            float give = Time.unscaledTime + 90;
+            float give = Time.unscaledTime + (script == "boats" ? 360 : 90);       // four copies loading on one machine are slow
             while (!(SidOnline.InSession && SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play && SidNetPlayer.Local) && Time.unscaledTime < give) yield return null;
             if (!SidOnline.InSession || !SidNetPlayer.Local) { Check(false, "joined a session within 90 s"); Finish(); yield break; }
             t0 = Time.unscaledTime;
@@ -85,7 +85,7 @@ namespace SidneyHarbor.Game
             Check(true, "joined a session (" + SidOnline.Kind + ", client " + SidOnline.Net.LocalClientId + ")");
             try { File.WriteAllText(Path.Combine(dir, role + "-code.txt"), SidOnline.Code ?? ""); } catch { }    // the test script hands a Relay code to the visitors
             if (SidPlayer.I) SidPlayer.I.frozen = true;            // no keyboard here: the routine drives the player
-            yield return script == "host" ? HostRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
+            yield return script == "host" ? HostRoutine() : script == "boats" ? BoatRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
                 : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
                 : script == "photohost" ? PhotoHostRoutine() : script == "photoguest" ? PhotoGuestRoutine()
                 : script == "gardenhost" ? GardenHostRoutine() : script == "gardenguest" ? GardenGuestRoutine()
@@ -281,7 +281,7 @@ namespace SidneyHarbor.Game
             var ids = SidNetPlayer.All.Where(p => p).Select(p => p.OwnerClientId).ToList();
             if (owned != 1 && seen.Add("owned " + owned)) Event("PROBLEM: " + owned + " player objects owned here");
             if (ids.Count != ids.Distinct().Count() && seen.Add("dup")) Event("PROBLEM: duplicate player objects " + string.Join(" ", ids));
-            if (SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && SidCamera.I.target != SidPlayer.I.transform && !SidVehicle.Inside && seen.Add("cam")) Event("PROBLEM: camera follows " + (SidCamera.I.target ? SidCamera.I.target.name : "nothing"));
+            if (SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && SidCamera.I.target != SidPlayer.I.transform && !SidVehicle.Inside && !SidPlayer.I.Aboard && seen.Add("cam")) Event("PROBLEM: camera follows " + (SidCamera.I.target ? SidCamera.I.target.name : "nothing"));
             if (seen.Add("count " + ids.Count)) Event("players in session: " + ids.Count + " [" + string.Join(" ", ids) + "]");
             foreach (var id in ids) if (present.Add(id) && id != net.LocalClientId) Event("client " + id + " joined");
             foreach (var gone in present.Where(id => !ids.Contains(id)).ToList()) { present.Remove(gone); Event("client " + gone + " left"); }

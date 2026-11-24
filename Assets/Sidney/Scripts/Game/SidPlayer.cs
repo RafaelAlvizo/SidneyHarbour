@@ -204,6 +204,7 @@ namespace SidneyHarbor.Game
             standingBoat = null;
             body?.CancelAction(); body?.Eat(false);
             if (InVehicle) { SidVehicle.Abandon(InVehicle); ExitVehicle(p, yaw); if (SidCamera.I) SidCamera.I.target = transform; }
+            if (Aboard) { Aboard.Abandon(); if (SidCamera.I) SidCamera.I.target = transform; }
             if (RidingIn) { RidingIn = null; if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true; }
             cc.enabled = false; transform.position = p; transform.rotation = Quaternion.Euler(0, yaw, 0); cc.enabled = true;
             InInterior = false;
@@ -211,6 +212,27 @@ namespace SidneyHarbor.Game
             velocity = Vector3.zero; vy = 0; speedNow = 0; airborne = false;
             if (Swimming) SetSwimming(false);
             if (SidCamera.I) SidCamera.I.Snap();
+        }
+
+        /// <summary>The boat we are driving (SidPlayerBoat).  Unlike a car the body stays visible: friends see the captain at the helm.</summary>
+        public SidPlayerBoat Aboard { get; private set; }
+        public void EnterBoat(SidPlayerBoat boat)
+        {
+            StopKnock(); EndHandshake();
+            if (IsSeated) Stand(true);
+            body?.CancelAction();
+            if (Swimming) SetSwimming(false);
+            Aboard = boat; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0; airborne = false;
+            standingBoat = null;
+            body?.Move(0);
+        }
+        public void ExitBoat(Vector3 at, float yaw)
+        {
+            SidNetPlayer.Local?.MarkMotionWarp();
+            if (SidNet.I) SidNet.I.MarkContactWarp();
+            Aboard = null;
+            transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0);
+            cc.enabled = true;
         }
 
         public SidVehicle InVehicle { get; private set; }
@@ -238,7 +260,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             var game = SidGame.I;
-            if (InVehicle) { Target = null; Indoors = false; return; }
+            if (InVehicle || Aboard) { Target = null; Indoors = false; return; }
             if (RidingIn) { transform.SetPositionAndRotation(RidingIn.position, RidingIn.rotation); Target = null; Indoors = false; return; }
             // Boats update first. Sync their hulls before swimming or querying a deck.
             if (SidBoat.All.Count > 0) Physics.SyncTransforms();
@@ -307,7 +329,13 @@ namespace SidneyHarbor.Game
             if (Swimming && !waterHere) { RecoverOutdoors(); return; }
             bool deep = waterHere && FloorBelow() < sea - 1.15f && transform.position.y < sea + 0.6f;
             if (!Swimming && deep) { StopKnock(); SetSwimming(true); }
-            if (Swimming) { Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return; }
+            if (Swimming)
+            {
+                // swimming beside our own boat: E climbs aboard, as it does from the dock
+                var ownBoat = SidPlayerBoat.Boardable(this);
+                if (ownBoat && control && game.Mode == SidGame.GameMode.Play && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) { ownBoat.Use(); if (Aboard) return; }
+                Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return;
+            }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
             // House interiors live below town, with additional room slots online. Measure a fall

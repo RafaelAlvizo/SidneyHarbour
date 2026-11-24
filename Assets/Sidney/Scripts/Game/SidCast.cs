@@ -63,8 +63,8 @@ namespace SidneyHarbor.Game
             new SidPerson {
                 id = "hal", name = "Harold Brennan", first = "Hal", role = "Retired fisherman", shop = "fishmarket",
                 loves = new[] { "fish_lingcod", "fish_salmon", "coffee" }, likes = new[] { "bread", "fish_rockfish", "scone" }, dislikes = new[] { "bouquet" },
-                day = new[] { new SidSlot(5, Act.Fish, "pier"), new SidSlot(10, Act.Work, "shop:fishmarket"), new SidSlot(14, Act.Sit, "bench:wharf"), new SidSlot(17, Act.Fish, "wharf"), new SidSlot(20, Act.Home, "home") },
-                weekend = new[] { new SidSlot(5, Act.Fish, "pier"), new SidSlot(12, Act.Sit, "bench:wharf"), new SidSlot(16, Act.Wander, "marina"), new SidSlot(20, Act.Home, "home") },
+                day = new[] { new SidSlot(5, Act.Fish, "pier"), new SidSlot(8, Act.Work, "shop:fishmarket"), new SidSlot(20, Act.Home, "home") },          // at his fish market 08:00-20:00
+                weekend = new[] { new SidSlot(5, Act.Fish, "pier"), new SidSlot(8, Act.Work, "shop:fishmarket"), new SidSlot(20, Act.Home, "home") },
                 morning = new[] { "Tide's turning. Good time to be on the pier.", "Morning. Coffee? No? Suit yourself." },
                 evening = new[] { "Water's like glass tonight. That's when the big ones come up." },
                 rain = new[] { "Rain's just the sky fishing for a change." },

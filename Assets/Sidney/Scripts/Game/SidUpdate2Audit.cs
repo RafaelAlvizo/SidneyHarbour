@@ -157,8 +157,6 @@ namespace SidneyHarbor.Game
             Check(!children.Contains("hero_boy") && !children.Contains("hero_girl"), "Leo and Mia are not in the Player root (" + string.Join(",", children) + ")");
             Check(SidLooks.DefaultModel == "hero_explorer", "default model is hero_explorer");
             yield return Capture("title");
-            SidMenu.ShowCreator(); yield return Wait(.6f);
-            yield return Capture("character-creator");
             SidMenu.ShowMain(); yield return Wait(.3f);
         }
 

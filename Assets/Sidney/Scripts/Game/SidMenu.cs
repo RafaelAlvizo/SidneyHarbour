@@ -5,12 +5,12 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Title screen over a slow cinematic tour of Sidney, the character creator,
-    /// settings and the pause menu.</summary>
+    /// <summary>Title screen over a slow cinematic tour of Sidney, settings and the pause menu.  The game is online
+    /// only: Play opens the Play together window (SidOnline), and a new character is made on arriving in a town.</summary>
     public class SidMenu : MonoBehaviour
     {
         static SidMenu I;
-        GameObject main, creator, pause, settings;
+        GameObject main, pause, settings;
         Coroutine tour;
         string builtFor;                    // the account state the title's panel was built for (see RefreshMain)
         static readonly (Vector3 pos, Vector3 look, float hour)[] Tour = {
@@ -36,7 +36,6 @@ namespace SidneyHarbor.Game
         {
             if (!I) return false;
             if (I.settings) { CloseSettings(); return true; }
-            if (I.creator) { Destroy(I.creator); ShowMain(); return true; }
             if (I.pause) { HidePause(); return true; }
             return false;
         }
@@ -57,7 +56,7 @@ namespace SidneyHarbor.Game
         /// between the sign-in forms), so a half-typed form isn't wiped.</summary>
         public static void RefreshMain(bool force = false)
         {
-            if (!I || !I.main || I.creator) return;
+            if (!I || !I.main) return;
             if (!force && I.builtFor == AccountKey()) return;
             I.main.SetActive(false); Destroy(I.main); I.main = null;
             BuildMain();
@@ -110,7 +109,7 @@ namespace SidneyHarbor.Game
             col.At(new Vector2(0, 1), new Vector2(84, -452), new Vector2(ColumnWidth, 380));
             if (SidAccount.CanPlay)
             {
-                MenuButton(col, "Play", "play", () => SidTutorial.BeforePlay(SidOnline.ShowPlay), true, false, "Join friends online · solo available too");
+                MenuButton(col, "Play", "play", () => SidTutorial.BeforePlay(SidOnline.ShowPlay), true, false, "Join a town online · play together");
                 MenuButton(col, "Play tutorial", "pin", SidTutorial.StartFromTitle, false);
             }
             else SidAccountUI.Gate(r);                   // nobody plays without an account: the sign-in card on the right
@@ -225,9 +224,9 @@ namespace SidneyHarbor.Game
             if (I.tour != null) I.StopCoroutine(I.tour);
             I.tour = null;
             if (I.pause) Time.timeScale = 1;
-            foreach (var g in new[] { I.main, I.creator, I.pause, I.settings })
+            foreach (var g in new[] { I.main, I.pause, I.settings })
                 if (g) { g.SetActive(false); Destroy(g); }
-            I.main = I.creator = I.pause = I.settings = null;
+            I.main = I.pause = I.settings = null;
         }
 
         internal static void SyncMode(SidGame.GameMode mode)
@@ -236,61 +235,9 @@ namespace SidneyHarbor.Game
             if (mode != SidGame.GameMode.Menu && mode != SidGame.GameMode.Paused && mode != SidGame.GameMode.Window)
             { HideAll(); return; }
             bool menu = mode == SidGame.GameMode.Menu, paused = mode == SidGame.GameMode.Paused;
-            if (I.main) I.main.SetActive(menu && !I.creator && !I.settings);
-            if (I.creator) I.creator.SetActive(menu && !I.settings);
+            if (I.main) I.main.SetActive(menu && !I.settings);
             if (I.pause) I.pause.SetActive(paused && !I.settings);
             if (I.settings) I.settings.SetActive(menu || paused);
-        }
-
-        // ------------------------------------------------------------ character creator
-        /// <summary>A new life: choose your name. Other looks are found later in
-        /// the wardrobe (your dresser at home, Coastal Threads, the phone's Actions).</summary>
-        public static void ShowCreator()
-        {
-            Ensure();
-            var look = new SidLook { modelId = SidLooks.DefaultModel, hero = SidLooks.LegacyAlexIndex };
-            if (I.main) I.main.SetActive(false);
-            if (I.tour != null) I.StopCoroutine(I.tour);
-            var stage = SidMenuStage.I;
-            if (stage) { stage.ShowSelect(); stage.SelectCamera(); }
-            SidSave.State.minutes = 16.5f * 60;
-            var r = SidUI.New("Creator", SidUI.RootRT); r.Fill(); I.creator = r.gameObject;
-            var card = SidUI.Panel(r, new Color(0.99f, 0.965f, 0.92f, 0.95f), SidUI.RoundLg, "Card", true);
-            var cr = ((RectTransform)card.transform).At(new Vector2(0, 0.5f), new Vector2(36, 0), new Vector2(1000, 460));
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = cr.sizeDelta; fit.Refresh();
-            var t = SidUI.Label(cr, "Who's moving to Sidney?", 46, SidUI.Title, SidUI.Ink, TextAnchor.UpperLeft);
-            float titleHeight = SidUI.TextHeight(t, 912);
-            t.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -32 - titleHeight), new Vector2(-44, -32));
-            // player accounts: the town knows you by your (unique) nametag; it is changed in My profile
-            bool account = SidAccount.Current == SidAccount.Status.Ready && !SidAccount.Automated;
-            var sub = SidUI.Label(cr, account ? "Everyone in Sidney will know you by your nametag. Make yourself at home." : "Tell the town your name, then make yourself at home.", 22, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
-            float subtitleTop = 40 + titleHeight, subtitleHeight = SidUI.TextHeight(sub, 912);
-            sub.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(44, -subtitleTop - subtitleHeight), new Vector2(-44, -subtitleTop));
-            // Keep the name row clear of the measured heading, including larger text settings.
-            fit.designSize = new Vector2(1000, Mathf.Max(460, subtitleTop + subtitleHeight + 32 + 280));
-            fit.Refresh();
-            var nameRow = SidUI.HStack(cr, 14); nameRow.Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 210), new Vector2(-44, 280));
-            var nl = SidUI.Label(nameRow, "Your name", 24, SidUI.Heavy, SidUI.InkSoft); ((RectTransform)nl.transform).Size(184, 64);
-            var field = SidUI.Panel(nameRow, Color.white, SidUI.Round, "Name"); ((RectTransform)field.transform).Size(0, 64).Flex(1);
-            var input = field.gameObject.AddComponent<InputField>();
-            var it = SidUI.Label(field.transform, "", 26, SidUI.Bold, SidUI.Ink); it.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(14, 4), new Vector2(-14, -4));
-            var ph = SidUI.Label(field.transform, "Your name", 26, SidUI.Body, new Color(0.6f, 0.55f, 0.5f)); ph.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(14, 4), new Vector2(-14, -4));
-            it.horizontalOverflow = ph.horizontalOverflow = HorizontalWrapMode.Overflow;
-            it.verticalOverflow = ph.verticalOverflow = VerticalWrapMode.Truncate;
-            input.textComponent = it; input.placeholder = ph; input.characterLimit = 16; it.supportRichText = false;
-            var hero = SidLooks.Heroes[0];
-            input.text = SidSave.Settings.playerName == hero.name ? "" : SidSave.Settings.playerName;
-            if (account) { nl.text = "Nametag"; input.characterLimit = SidNametag.Max; input.text = SidAccount.Nametag; input.interactable = false; }
-            var line = SidUI.Label(cr, account ? "A cottage by the sea, a little green car, and a fresh start. You can change your nametag in My profile."
-                : "A cottage by the sea, a little green car, and a fresh start.", 20, SidUI.Body, SidUI.InkSoft, TextAnchor.MiddleLeft);
-            ((RectTransform)line.transform).Place(new Vector2(0, 0), new Vector2(1, 0), new Vector2(44, 128), new Vector2(-44, 190));
-            var foot = SidUI.New("Footer", cr); foot.Place(Vector2.zero, new Vector2(1, 0), new Vector2(44, 30), new Vector2(-44, 104));
-            SidUI.Footer(foot, "Back", () => { Destroy(I.creator); ShowMain(); }, "Begin your new life", () =>
-            {
-                string n = account ? SidAccount.Nametag : string.IsNullOrWhiteSpace(input.text) ? hero.name : input.text;
-                SidSave.Settings.hero = SidLooks.LegacyAlexIndex; SidSave.Settings.modelId = SidLooks.DefaultModel;   // the title shows Alex next time
-                SidGame.I.NewGame(n, look);
-            }, out _, 70);
         }
 
         // ------------------------------------------------------------ pause

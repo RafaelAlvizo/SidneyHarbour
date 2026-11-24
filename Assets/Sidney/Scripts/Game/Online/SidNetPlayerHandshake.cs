@@ -42,7 +42,7 @@ namespace SidneyHarbor.Game
         {
             if (!IsSpawned || !body || carSeat || !Visible || !pose.Value.Has(Offering)) return false;
             var me = SidPlayer.I;
-            if (!me || !Local || !Local.Visible || me.IsSeated || me.InVehicle || me.RidingIn || me.Swimming || me.Airborne || me.ShakingHands) return false;
+            if (!me || !Local || !Local.Visible || me.IsSeated || me.InVehicle || me.Aboard || me.RidingIn || me.Swimming || me.Airborne || me.ShakingHands) return false;
             return true;
         }
 

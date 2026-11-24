@@ -73,7 +73,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             if (!pl || !SidGame.I || Current || !SidUI.RootRT) return;
             if (!SidAvatarCatalog.Ready) { SidHUD.I?.Toast("The closet is empty: the characters are not installed in this build.", SidUI.Coral, 5); return; }
-            if (pl.Swimming || pl.InVehicle || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change your look.", SidUI.Sea, 3); return; }
+            if (pl.Swimming || pl.InVehicle || pl.Aboard || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change your look.", SidUI.Sea, 3); return; }
             Make().Build(Kind.Closet, place);
         }
 

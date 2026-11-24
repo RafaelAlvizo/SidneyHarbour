@@ -153,6 +153,9 @@ namespace SidneyHarbor.Game
         // Car security (additive): who may drive your car when friends visit online.
         public SidCarAccess carAccess = SidCarAccess.OwnerOnly;
         public List<SidPlayerRef> carDrivers = new List<SidPlayerRef>();   // "Selected players"
+        // Boat driving (additive; old saves read as locked): unlocked by finishing a chat with Hal the fisherman.  The boat is
+        // moored at the wharf; it stays where it is left while the game runs and is back at the wharf in every new game.
+        public bool boatDriving;
         // Online visits (additive): this save's own day, time and weather while its player follows another town's clock
         // (SidNetPlayerClock); homeDay 0 = at home.
         public int homeDay; public float homeMinutes; public int homeWeather;

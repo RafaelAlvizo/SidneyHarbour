@@ -278,9 +278,10 @@ namespace SidneyHarbor.Game
                 else if (verdict != Verdict.Full) yield return c.Drop(inv.from, e => { });
                 AcceptingFrom = null; Raise(); yield break;
             }
+            bool left = false;
             if (SidOnline.InSession)
             {
-                SidOnline.Leave();
+                SidOnline.Leave(); left = true;
                 float until = Time.unscaledTime + 6;
                 while (SidOnline.Net && SidOnline.Net.IsListening && Time.unscaledTime < until) yield return null;
             }
@@ -294,6 +295,9 @@ namespace SidneyHarbor.Game
             }
             // a town that has closed can't be joined again; a full one or a hiccup can be tried again
             else if (SidOnline.LastProblem == SidOnline.Problem.Closed) yield return c.Drop(inv.from, e => { });
+            // the game is online only: the town we left for this invitation is gone, so back to the title's Play window
+            if (left && !SidOnline.InSession && SidGame.I && SidGame.I.Started)
+                SidOnline.ToTitle(string.IsNullOrEmpty(SidOnline.Status) ? "Couldn't join " + friend + "'s town." : SidOnline.Status, SidOnline.LastProblem);
             AcceptingFrom = null; Raise();
         }
 

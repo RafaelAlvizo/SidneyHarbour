@@ -46,7 +46,7 @@ namespace SidneyHarbor.Game
             if (SidHouseSecurity.Gate(SidHouseAction.Closet, () => Open(place))) return;
             var pl = SidPlayer.I; var g = SidGame.I;
             if (!pl || !g || Current || !SidUI.RootRT) return;
-            if (pl.Swimming || pl.InVehicle || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change clothes.", SidUI.Sea, 3); return; }
+            if (pl.Swimming || pl.InVehicle || pl.Aboard || pl.RidingIn) { SidHUD.I?.Toast("Find a dry spot on solid ground to change clothes.", SidUI.Sea, 3); return; }
             var go = new GameObject("Wardrobe", typeof(RectTransform));
             go.transform.SetParent(SidUI.RootRT, false);
             go.AddComponent<SidWardrobe>().Build(place);

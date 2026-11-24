@@ -245,8 +245,8 @@ namespace SidneyHarbor.Game
             Vector3 shoulder = rot * new Vector3(0.38f * (1 - cutawayBlend), 0, 0);
             int camMask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
             // a wall right beside the player: keep the cast origin out of it, or the cast starts inside and misses
-            if (shoulder.sqrMagnitude > 0.0001f && Physics.SphereCast(pivot, 0.2f, shoulder.normalized, out var sh, shoulder.magnitude + 0.05f, camMask, QueryTriggerInteraction.Ignore))
-                shoulder = shoulder.normalized * Mathf.Max(0, sh.distance - 0.05f);
+            if (shoulder.sqrMagnitude > 0.0001f && NearestHit(pivot, 0.2f, shoulder.normalized, shoulder.magnitude + 0.05f, camMask, out float sh))
+                shoulder = shoulder.normalized * Mathf.Max(0, sh - 0.05f);
             Vector3 dir = rot * Vector3.back;
             float want = cutawayBlend < 0.5f ? Collide(pivot + shoulder, dir, dist, camMask) : dist;
             curDist = snapped ? (want < curDist ? want : Mathf.Lerp(curDist, want, 1 - Mathf.Exp(-4 * Time.deltaTime))) : want;
@@ -349,6 +349,22 @@ namespace SidneyHarbor.Game
 
         bool Own(Collider c) => target && c.transform.IsChildOf(target);
 
+        /// <summary>The nearest thing a sphere cast meets that is not what the camera follows.  A boat (or anything the camera
+        /// follows that has colliders of its own) must not block its own camera: its cabin and mast pulled the camera in
+        /// to the helm and back out every few frames, hiding and showing the captain.</summary>
+        bool NearestHit(Vector3 origin, float radius, Vector3 dir, float range, int mask, out float distance)
+        {
+            distance = float.MaxValue;
+            int n = Physics.SphereCastNonAlloc(origin, radius, dir, castHits, range, mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                var h = castHits[i];
+                if (h.distance <= 0 || Own(h.collider)) continue;
+                if (h.distance < distance) distance = h.distance;
+            }
+            return distance < float.MaxValue;
+        }
+
         /// <summary>How far behind <paramref name="origin"/> (along <paramref name="dir"/>) the camera can sit, at most
         /// <paramref name="want"/>. The forward sphere cast alone misses one-sided shells seen from behind (old open sheets,
         /// a facade whose front faces away from the player) and anything the cast starts inside, which left the camera
@@ -356,8 +372,8 @@ namespace SidneyHarbor.Game
         float Collide(Vector3 origin, Vector3 dir, float want, int mask)
         {
             float d = want;
-            if (Physics.SphereCast(origin, 0.22f, dir, out var hit, want, mask, QueryTriggerInteraction.Ignore))
-                d = Mathf.Max(hit.distance - 0.1f < MinDist ? CloseDist : MinDist, hit.distance - 0.1f);
+            if (NearestHit(origin, 0.22f, dir, want, mask, out float hitDist))
+                d = Mathf.Max(hitDist - 0.1f < MinDist ? CloseDist : MinDist, hitDist - 0.1f);
             // look back from the camera: front faces between it and the player block it as well
             float back = d - 0.5f;          // stop short of the player's own capsule
             if (back > 0.05f)
