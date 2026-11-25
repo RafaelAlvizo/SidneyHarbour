@@ -6,6 +6,22 @@ A house with a back door of its own, **House 2 and House 3**, has a garden. Its 
 
 The garden is stored once, on the house's save record (`SidHouse.garden`), so it moves, gets renovated and goes online with the house. It is its own space (a `SidRoom`, `SidGardenSpace`) placed high above the lot under the town's sky, sun and rain, so only the people standing in it see it.
 
+## 25 Nov revision: pieces kept on Done, resizing
+- **Pieces vanished after Done.** A piece chosen from the tray stays in your hand as a see-through ghost until you click the lawn. Clicking Done (or pressing H) while it was still in hand put it back in the bag. With the mouse over the Done button the ghost even sits still and green, so it looks placed. Now Done (and H) places a piece in your hand wherever it fits. One that doesn't fit goes back with the note "The ... didn't fit where it was, so it's back in your bag." A host-only online reproduction (`LocalToolData/Garden/repro-run.ps1`, routine `gardenrepro`) confirmed every Done is kept through the host's checks. That held across growing the garden from decorate mode and back in the solo town.
+- **Smaller and bigger.** The decorate tray's top row in your garden has **Smaller** and **Bigger** buttons.
+  - The garden remembers the largest size you've bought (`SidGardenData.unlocked`). Any size up to it is free to go back to, and only a size never had before costs coins (it asks first).
+  - Shrinking needs the lawn it gives up to be clear ("Move or put away the 2 pieces near the edge first"). Nothing is ever thrown away.
+  - If the garden shrinks around you, you're brought back in by the door.
+  - The header shows the current size (SIZE 2/5).
+  - Online, the change goes through the host as `SidGardenRules.Act.Resize` and is the owner's alone.
+- Verified: the garden audit passes **83 of 83**. New checks:
+  - Done places the piece in your hand;
+  - Bigger asks first and charges 250 coins; Smaller is free; Bigger back up is free;
+  - a piece on the extra lawn blocks shrinking until it's put away;
+  - growing to the Grand garden is paid once (3050 coins in all); all the way down and up again is free.
+
+  Also passing: online `garden` (host and visitor), the online repro, House 2 and House 3.
+
 ## What changed in the 24 Nov revision
 | Request | Done |
 |---|---|
@@ -14,7 +30,7 @@ The garden is stored once, on the house's save record (`SidHouse.garden`), so it
 | An empty garden, laid out by the player | A new garden is an empty, freshly mown lawn: striped, with hedges, the house's back with its French doors, a small stone landing at the door, a few wildflowers at the foot of the hedges, and a lamp for the evenings. There are no preset beds, tree spots, sign, patio, path or rain barrel. Everything else is placed by the player in decorate mode (H). |
 | Places to plant seeds | Three **planters** are new garden furniture in a new **Planters** tab of the decorate tray. That tab is offered in gardens only; planters are refused indoors with "That goes in the garden". Players place them anywhere on the lawn, move them (whatever grows moves along) or put them away (the plant goes with it). Walk up to one and press E to plant, water, weed, trim or pick. |
 | Department store gardening items | The tray in a garden offers every gardening item from the department store (fountains, garden seating and tables, potted trees and so on), Woods & Co.'s garden bench and birdbath, and a few terrace pieces such as the lantern, rocking chair and pot plants. Indoor furniture is refused with "That belongs indoors". |
-| Garden info and expanding without a sign | The info now lives in decorate mode. The header shows the garden's name, size and a size bar ("Starter garden · 12 × 10 m · 3 planters, 2 growing"). A **Grow garden · 250 coins** button sits in the tray's top row, for the owner only; it asks first, then the garden grows around you. Stepping into a garden shows a short note with its name and size. The very first time, a tip explains how to lay it out. |
+| Garden info and expanding without a sign | The info now lives in decorate mode. The header shows the garden's name, size and a size bar ("Starter garden · 12 × 10 m · 3 planters, 2 growing"). **Smaller / Bigger** buttons sit in the tray's top row, for the owner only (see the 25 Nov revision). Stepping into a garden shows a short note with its name and size. The very first time, a tip explains how to lay it out. |
 | A pretty garden, good UI/UX | In decorate mode the house, the hedges and the nearest trees cut away like a room's walls, so the camera can look in from any side. The house's shadow stays, so the light doesn't jump. The planters have pictures in the tray, rendered from their models. |
 
 ### The planters

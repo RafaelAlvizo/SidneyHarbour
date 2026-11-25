@@ -203,8 +203,12 @@ namespace SidneyHarbor.Game
             if (g == null) return;
             SidGardenRules.Normalize(g.data);          // a planter just placed gets its record, one put away takes its plant along
             g.signature = SidGardenRules.Signature(g.data); g.rain = Raining;
+            int was = g.space ? g.space.BuiltLevel : -1;
             if (g.space) g.space.Build();
             RefreshPlanters(g);
+            // the garden got smaller round you: step back in by the door
+            if (was >= 0 && g.space.BuiltLevel < was && Current == g && SidPlayer.I && !SidDecor.Active && !g.ctx.Contains(SidPlayer.I.transform.position, 0.2f) && SidGame.I && SidGame.I.Started)
+                SidGame.I.PlaceAt(g.ctx.entrance);
         }
 
         float tick, saveAt; bool savePending; SidRoom lastRoom;
@@ -241,7 +245,7 @@ namespace SidneyHarbor.Game
             if (g.own && !s.Flag("garden_intro"))
             {
                 s.SetFlag("garden_intro");
-                SidHUD.I.Toast("Your garden is yours to lay out. Press H to decorate: place raised beds, borders and fruit tree plots wherever you like, add garden pieces from the department store, then plant seeds in the beds.", SidUI.Sage, 9);
+                SidHUD.I.Toast("Your garden is yours to lay out. Press H to decorate: place raised beds, borders and fruit tree plots wherever you like, add garden pieces from the department store, then plant seeds in the beds. You change the garden's size there too.", SidUI.Sage, 9);
             }
             else SidHUD.I.Toast(g.Label + "  ·  " + L.name + ", " + L.w + " × " + L.d + " m", SidUI.Sage, 3);
         }
@@ -385,38 +389,50 @@ namespace SidneyHarbor.Game
             return tex;
         }
 
-        // ------------------------------------------------------------ growing the garden (from decorate mode)
-        /// <summary>The decorate tray's "Expand" button in your garden: confirm, pay, and the garden grows round you.  Online the
-        /// decorating is committed first (the host applies the expansion to the house record), then decorating resumes.</summary>
-        public static void ExpandFromDecorate()
+        // ------------------------------------------------------------ the garden's size (from decorate mode)
+        /// <summary>The decorate tray's size buttons in your garden: one size smaller or bigger.  Any size up to the largest one
+        /// ever bought is free to go back to; only a size never had before is paid for (and asks first).  Shrinking needs
+        /// the lawn it gives up to be clear.  Online the decorating is committed first (the host applies the change to the
+        /// house record), then decorating resumes.</summary>
+        public static void ResizeFromDecorate(int step)
         {
             var g = Own;
-            if (g == null || SidDecor.Ctx != g.ctx) return;
-            if (g.data.level >= SidGardenRules.MaxLevel) { SidHUD.I?.Toast("Your garden is as big as it can be.", SidUI.Sea); return; }
-            var next = SidGardenRules.Levels[g.data.level + 1];
-            if (SidSave.State.coins < next.price) { SidHUD.I?.Toast("Growing your garden costs " + next.price + " coins. You have " + SidSave.State.coins + ".", SidUI.Coral, 4); return; }
-            SidWindows.Confirm("Grow your garden?", "Your garden becomes " + SidGardenRules.Article(next.name) + " " + next.name + ": " + next.w + " × " + next.d + " m, for " + next.price
-                + " coins.\nEverything you've placed stays where it is, and your lot in town stays the same size.", "Grow it", () =>
+            if (g == null || SidDecor.Ctx != g.ctx || step == 0) return;
+            int to = g.data.level + Math.Sign(step);
+            if (to < 0) { SidHUD.I?.Toast("This is the smallest your garden goes.", SidUI.Sea, 3); return; }
+            if (to > SidGardenRules.MaxLevel) { SidHUD.I?.Toast("Your garden is as big as it can be.", SidUI.Sea, 3); return; }
+            var L = SidGardenRules.At(to);
+            if (to < g.data.level)
             {
-                if (I) I.StartCoroutine(I.Expanding(g));
+                int outside = SidGardenRules.PiecesOutside(g.data, to);
+                if (outside > 0) { SidHUD.I?.Toast("Move or put away the " + (outside == 1 ? "piece" : outside + " pieces") + " near the edge first: the " + L.name.ToLowerInvariant() + " is " + L.w + " × " + L.d + " m.", SidUI.Coral, 5); return; }
+            }
+            int price = SidGardenRules.ResizePrice(g.data, to);
+            if (price < 0) return;
+            if (price == 0) { if (I) I.StartCoroutine(I.Resizing(g, to)); return; }
+            if (SidSave.State.coins < price) { SidHUD.I?.Toast("Growing your garden to " + L.w + " × " + L.d + " m costs " + price + " coins. You have " + SidSave.State.coins + ".", SidUI.Coral, 4); return; }
+            SidWindows.Confirm("Grow your garden?", "Your garden becomes " + SidGardenRules.Article(L.name) + " " + L.name + ": " + L.w + " × " + L.d + " m, for " + price
+                + " coins.\nYou only pay once: after this you can make it smaller and bigger again for free. Everything you've placed stays where it is, and your lot in town stays the same size.", "Grow it", () =>
+            {
+                if (I) I.StartCoroutine(I.Resizing(g, to));
             });
         }
-        IEnumerator Expanding(Garden g)
+        IEnumerator Resizing(Garden g, int to)
         {
             bool shared = SidOnline.InSession && !string.IsNullOrEmpty(g.SharedId);
             if (!shared)
             {
                 yield return null;
-                Act(g, SidGardenRules.Act.Expand, "", "");
+                Act(g, SidGardenRules.Act.Resize, "", to.ToString());
                 SidDecor.I?.Reframe();
                 yield break;
             }
-            // online: finish this decorating first (so the host's record and ours agree), grow, and pick decorating up again
+            // online: finish this decorating first (so the host's record and ours agree), resize, and pick decorating up again
             if (SidDecor.Active) SidDecor.I.Finish();
             float until = Time.unscaledTime + 15;
             while ((SidHouseSecurity.Busy || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) && Time.unscaledTime < until) yield return null;
             bool done = false;
-            Act(g, SidGardenRules.Act.Expand, "", "", () => done = true);
+            Act(g, SidGardenRules.Act.Resize, "", to.ToString(), () => done = true);
             until = Time.unscaledTime + 12;
             while (!done && Time.unscaledTime < until) yield return null;
             yield return new WaitForSecondsRealtime(0.3f);
@@ -460,7 +476,7 @@ namespace SidneyHarbor.Game
         public static string Refusal(Garden g, SidGardenRules.Act act)
         {
             if (g == null) return "This garden isn't available.";
-            if (act == SidGardenRules.Act.Expand && !g.own) return "Only the owner can grow this garden.";
+            if (act == SidGardenRules.Act.Resize && !g.own) return "Only the owner can change the size of this garden.";
             if (!g.own && SidOnline.InSession && !SidHouseSecurity.Allows(g.SharedId, SidGardenRules.Permission(act)))
                 return "The owner hasn't allowed that in their garden.";
             return null;
@@ -474,10 +490,10 @@ namespace SidneyHarbor.Game
             if (why != null) { SidHUD.I?.Toast(why, SidUI.Coral, 4); after?.Invoke(); return; }
             var s = SidSave.State;
             if (act == SidGardenRules.Act.Plant && s.Count(item) <= 0) { SidHUD.I?.Toast("You have no " + SidCatalog.Name(item) + " left.", SidUI.Coral); after?.Invoke(); return; }
-            if (act == SidGardenRules.Act.Expand)
+            if (act == SidGardenRules.Act.Resize)
             {
-                if (g.data.level >= SidGardenRules.MaxLevel) { SidHUD.I?.Toast("Your garden is as big as it can be.", SidUI.Sea); after?.Invoke(); return; }
-                int price = SidGardenRules.Levels[g.data.level + 1].price;
+                int price = int.TryParse(item, out int to) ? SidGardenRules.ResizePrice(g.data, to) : -1;
+                if (price < 0) { SidHUD.I?.Toast("Your garden can't be that size.", SidUI.Sea); after?.Invoke(); return; }
                 if (s.coins < price) { SidHUD.I?.Toast("Growing your garden costs " + price + " coins. You have " + s.coins + ".", SidUI.Coral); after?.Invoke(); return; }
             }
             if (SidOnline.InSession && !string.IsNullOrEmpty(g.SharedId) && SidNetPlayer.Local)
@@ -534,12 +550,14 @@ namespace SidneyHarbor.Game
                 case SidGardenRules.Act.DigUp:
                     SidAudio.Play("dig", 0.6f);
                     hud?.Toast("Dug up the " + (SidGardenRules.Get(product)?.name.ToLowerInvariant() ?? "plant") + ". The planter is free to plant again.", SidUI.Sea, 3.5f); break;
-                case SidGardenRules.Act.Expand:
+                case SidGardenRules.Act.Resize:
                 {
-                    s.Spend(amount, "Garden expansion", "Your garden");
-                    var L = SidGardenRules.At(g.data.level);
-                    SidAudio.Play("chime_soft", 0.7f, true);
-                    hud?.Toast("Your garden grew into " + SidGardenRules.Article(L.name) + " " + L.name + " (" + L.w + " × " + L.d + " m). Your lot in town stays the same size.", SidUI.Gold, 5); break;
+                    if (amount > 0) s.Spend(amount, "Garden expansion", "Your garden");
+                    int.TryParse(product, out int to);
+                    var L = SidGardenRules.At(to);
+                    SidAudio.Play(amount > 0 ? "chime_soft" : "pop", 0.6f, true);
+                    hud?.Toast((amount > 0 ? "Your garden grew into " : "Your garden is now ") + SidGardenRules.Article(L.name) + " " + L.name + " (" + L.w + " × " + L.d + " m)."
+                        + (amount > 0 ? " From now on you can make it smaller and bigger again for free." : ""), amount > 0 ? SidUI.Gold : SidUI.Sage, 4.5f); break;
                 }
             }
         }

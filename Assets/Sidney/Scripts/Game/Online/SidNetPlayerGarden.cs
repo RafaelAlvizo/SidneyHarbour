@@ -20,10 +20,10 @@ namespace SidneyHarbor.Game
         {
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
-            if (h == null || act > (byte)SidGardenRules.Act.Expand || item == null || item.Length > 64 || uid == null || uid.Length > 128) { Reply(request, false, "This garden isn't available."); return; }
+            if (h == null || act > (byte)SidGardenRules.Act.Resize || item == null || item.Length > 64 || uid == null || uid.Length > 128) { Reply(request, false, "This garden isn't available."); return; }
             var a = (SidGardenRules.Act)act;
             bool owner = h.client == OwnerClientId;
-            if (a == SidGardenRules.Act.Expand && !owner) { Reply(request, false, "Only the owner can expand this garden."); return; }
+            if (a == SidGardenRules.Act.Resize && !owner) { Reply(request, false, "Only the owner can change the size of this garden."); return; }
             if (!owner && !Allowed(h, this, SidGardenRules.Permission(a))) { Reply(request, false, "The owner hasn't allowed that in their garden."); return; }
             // in that garden (a visitor also admitted to the house), never from across town
             if (!SidHomeGarden.InsideGarden(h.Id, transform.position) || !owner && HouseInside != h.Id)

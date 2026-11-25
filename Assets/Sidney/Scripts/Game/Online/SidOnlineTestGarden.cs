@@ -144,7 +144,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => ok.HasValue, 12);
             Check(ok == false, "the host refuses our picking (not allowed: " + SidHouseSecurity.LastRefusal + ")");
             ok = null;
-            SidNetPlayer.Local.GardenAct(SidHouseSecurity.AskResult((y, r) => ok = y), gardenId, SidGardenRules.Act.Expand, "", "");
+            SidNetPlayer.Local.GardenAct(SidHouseSecurity.AskResult((y, r) => ok = y), gardenId, SidGardenRules.Act.Resize, "", "1");
             yield return Until(() => ok.HasValue, 12);
             Check(ok == false && g.data.level == 0, "the host refuses our growing someone else's garden (" + SidHouseSecurity.LastRefusal + ")");
             // decorate their garden with a bench
@@ -173,6 +173,65 @@ namespace SidneyHarbor.Game
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession, 20);
             Check(SidHomeGarden.ByKey(gardenId) == null, "leaving the town takes the host's garden off our screen");
+        }
+
+        /// <summary>-sidneyOnlineTestScript gardenrepro: a host alone, as a player would: House 3, out through its back door,
+        /// department-store garden pieces and planters placed by decorating, the garden grown from decorate mode, more pieces;
+        /// after each "Done" the pieces must still stand (in the garden and in the host's record), and back in the solo town.</summary>
+        IEnumerator GardenReproRoutine()
+        {
+            var hs = SidHousing.I; var s = SidSave.State;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            var t = hs.Type("house3"); var me = SidPlayer.I.transform.position;
+            var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => t != null && hs.TypesFor(p).Contains(t) && p.Takes(t))
+                .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+            s.coins += 6000;
+            Check(lot != null && hs.TestClaim(lot.id, "house3"), "House 3 on " + lot?.id);
+            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building && SidHomeGarden.Own != null && SidHomeGarden.Own.SharedId != null, 30);
+            var g = SidHomeGarden.Own;
+            Check(g != null, "our garden"); if (g == null) yield break;
+            yield return GardenWalkIn(g, true);
+            foreach (var id in new[] { "dept_gar_bird_bath", "dept_gar_porch_swing", "dept_gar_rattan_nest_chair", "dept_gar_round_topiary", "dept_gar_candle_lantern" }) s.Add(id, 2);
+            IEnumerator Round(string name, params (string item, Vector3 at)[] pieces)
+            {
+                SidGame.I.PlaceAt(new SidSpawn { pos = g.space.frame.TransformPoint(new Vector3(0, 0.05f, 2.5f)), yaw = g.space.frame.eulerAngles.y, room = g.Room, interior = true });
+                yield return new WaitForSecondsRealtime(0.5f);
+                SidDecor.TestBegin();
+                yield return Until(() => SidDecor.Active, 12);
+                int placed = 0; var errs = new System.Collections.Generic.List<string>();
+                foreach (var pc in pieces) { if (SidDecor.TestPlace(pc.item, pc.at, 0) != null) placed++; else errs.Add(pc.item + ": " + SidDecor.LastTestError); }
+                int before = g.data.decor.Count;
+                SidDecor.TestEnd();
+                yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+                yield return new WaitForSecondsRealtime(1.5f);
+                int live = SidHome.Pieces.Count(f => f && f.home == g.ctx);
+                Check(placed == pieces.Length, name + ": placed " + placed + " of " + pieces.Length + " (" + string.Join("; ", errs) + ")");
+                Check(g.data.decor.Count == before && live == before && SidHouseSecurity.Own.house.garden.decor.Count == before,
+                    name + ": after Done every piece stays (record " + before + " -> " + g.data.decor.Count + ", standing " + live + ", host " + SidHouseSecurity.Own.house.garden.decor.Count + ", refusal: " + SidHouseSecurity.LastRefusal + ")");
+            }
+            yield return Round("first layout", ("dept_gar_bird_bath", new Vector3(-3, 0, 4)), ("garden_bed", new Vector3(-3, 0, 6.5f)), ("dept_gar_porch_swing", new Vector3(3, 0, 6)));
+            // grow from decorate mode, the way a player does (the confirm's button)
+            SidDecor.TestBegin(); yield return Until(() => SidDecor.Active, 12);
+            int lv = g.data.level;
+            SidHomeGarden.ResizeFromDecorate(1);
+            yield return new WaitForSecondsRealtime(0.6f);
+            var yes = GameObject.Find("Button Grow it")?.GetComponent<UnityEngine.UI.Button>();
+            Check(yes, "the grow confirmation has its button");
+            if (yes) yes.onClick.Invoke();
+            yield return Until(() => g.data.level > lv && SidDecor.Active, 25);
+            Check(g.data.level == lv + 1 && SidDecor.Active, "grew the garden and decorating picked up again (level " + g.data.level + ")");
+            int kept = g.data.decor.Count;
+            Check(kept == 3 && SidHome.Pieces.Count(f => f && f.home == g.ctx) == 3, "the first layout survived growing (" + kept + ")");
+            SidDecor.TestEnd();
+            yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            yield return Round("after growing", ("dept_gar_bird_bath", new Vector3(-5, 0, 9)), ("dept_gar_rattan_nest_chair", new Vector3(5, 0, 9)), ("dept_gar_round_topiary", new Vector3(0, 0, 10)));
+            yield return Round("a second visit to decorating", ("dept_gar_candle_lantern", new Vector3(2, 0, 3)));
+            var layout = string.Join(",", g.data.decor.Select(d => d.item).OrderBy(x => x));
+            SidOnline.Leave();
+            yield return Until(() => !SidOnline.InSession && !hs.Online, 20);
+            yield return new WaitForSecondsRealtime(2);
+            var solo = SidHomeGarden.Own;
+            Check(solo != null && string.Join(",", solo.data.decor.Select(d => d.item).OrderBy(x => x)) == layout, "back in our own town the garden has the same pieces (" + layout + ")");
         }
 
         /// <summary>From wherever we are, out into this garden through its house's back door (our own house: its front door first).</summary>

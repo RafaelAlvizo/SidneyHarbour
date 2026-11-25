@@ -24,7 +24,8 @@ namespace SidneyHarbor.Game
     /// fountains, plants - is what the player placed (decor) and grew there (plants).</summary>
     [Serializable] public class SidGardenData
     {
-        public int level;                // expansion level (SidGardenRules.Levels)
+        public int level;                // the size it is now (SidGardenRules.Levels)
+        public int unlocked;             // the largest size ever bought: any size up to it is free to go back to
         public int nights;               // nights the garden has lived through (seeds the weeds)
         public int harvested;            // everything ever picked here
         public List<SidGardenPlant> plants = new List<SidGardenPlant>();
@@ -37,7 +38,7 @@ namespace SidneyHarbor.Game
     public static class SidGardenRules
     {
         public enum Kind { Leafy, Root, Vine, Berry, Flower, Bush, Tree }
-        public enum Act : byte { Plant, Water, Weed, Trim, Harvest, DigUp, Expand }
+        public enum Act : byte { Plant, Water, Weed, Trim, Harvest, DigUp, Resize }
 
         public sealed class Crop
         {
@@ -123,6 +124,7 @@ namespace SidneyHarbor.Game
         {
             if (g == null) return;
             g.level = Mathf.Clamp(g.level, 0, MaxLevel);
+            g.unlocked = Mathf.Clamp(Mathf.Max(g.unlocked, g.level), 0, MaxLevel);
             if (g.plants == null) g.plants = new List<SidGardenPlant>();
             if (g.decor == null) g.decor = new List<SidPlaced>();
             g.nights = Mathf.Max(0, g.nights);
@@ -188,18 +190,49 @@ namespace SidneyHarbor.Game
             }
         }
 
+        /// <summary>The lawn of a garden this size, in the garden frame (where pieces may stand).</summary>
+        public static Rect Lawn(int level) { var L = At(level); return Rect.MinMaxRect(-L.w / 2 + 0.62f, 0.12f, L.w / 2 - 0.62f, L.d - 0.62f); }
+        static readonly Vector2[] corners = new Vector2[4];
+        /// <summary>How many placed pieces would stand outside the lawn of a garden this size (they must move first).</summary>
+        public static int PiecesOutside(SidGardenData g, int level)
+        {
+            var lawn = Lawn(level); int n = 0;
+            foreach (var d in g.decor)
+            {
+                var it = d != null ? SidCatalog.Get(d.item) : null; if (it == null) continue;
+                SidDecorPlacement.Corners(it.box, d.LocalPos, d.lyaw, 0.05f, corners);
+                foreach (var c in corners) if (c.x < lawn.xMin - 0.05f || c.x > lawn.xMax + 0.05f || c.y < lawn.yMin - 0.05f || c.y > lawn.yMax + 0.05f) { n++; break; }
+            }
+            return n;
+        }
+        /// <summary>What changing the garden to this size costs: nothing up to the largest size already bought, the size's
+        /// price for the next one (one size at a time).  -1: not possible.</summary>
+        public static int ResizePrice(SidGardenData g, int to)
+        {
+            if (g == null || to < 0 || to > MaxLevel || to == g.level || to > Mathf.Max(g.unlocked, g.level) + 1) return -1;
+            return to > Mathf.Max(g.unlocked, g.level) ? Levels[to].price : 0;
+        }
+
         /// <summary>Apply one gardening action to the planter with this id.  Returns null when it was done (amount/product: what
-        /// the gardener gets, or for Expand the coins it costs), else why it can't be done.</summary>
+        /// the gardener gets, or for Resize - item is the new size - the coins it costs), else why it can't be done.</summary>
         public static string Apply(SidGardenData g, Act act, string uid, string item, out int amount, out string product)
         {
             amount = 0; product = "";
             if (g == null) return "This garden isn't available.";
             Normalize(g);
-            if (act == Act.Expand)
+            if (act == Act.Resize)
             {
-                if (g.level >= MaxLevel) return "Your garden is as big as it can be.";
-                amount = Levels[g.level + 1].price;
-                g.level++;
+                if (!int.TryParse(item, out int to) || to < 0 || to > MaxLevel) return "That size isn't available.";
+                if (to == g.level) return "Your garden is already that size.";
+                int price = ResizePrice(g, to);
+                if (price < 0) return "Grow your garden one size at a time.";
+                if (to < g.level)
+                {
+                    int outside = PiecesOutside(g, to);
+                    if (outside > 0) return "Move or put away the " + (outside == 1 ? "piece" : outside + " pieces") + " outside the smaller garden first.";
+                }
+                amount = price; product = to.ToString();
+                g.level = to; g.unlocked = Mathf.Max(g.unlocked, to);
                 return null;
             }
             var p = Plant(g, uid); var placed = PlacedOf(g, uid); var planter = placed != null ? PlanterOf(placed.item) : null;
@@ -294,7 +327,7 @@ namespace SidneyHarbor.Game
             if (g == null) return 0;
             unchecked
             {
-                int h = 17 * 31 + g.level; h = h * 31 + g.plants.Count; h = h * 31 + g.decor.Count;
+                int h = 17 * 31 + g.level; h = h * 31 + g.unlocked; h = h * 31 + g.plants.Count; h = h * 31 + g.decor.Count;
                 foreach (var p in g.plants) if (p != null) h = h * 31 + PlantSignature(p);
                 foreach (var d in g.decor)
                 {
@@ -322,7 +355,7 @@ namespace SidneyHarbor.Game
         {
             if (dst == null) return;
             var c = Copy(src);
-            dst.level = c.level; dst.nights = c.nights; dst.harvested = c.harvested;
+            dst.level = c.level; dst.unlocked = c.unlocked; dst.nights = c.nights; dst.harvested = c.harvested;
             dst.plants.Clear(); dst.plants.AddRange(c.plants);
             dst.decor.Clear(); dst.decor.AddRange(c.decor);
         }

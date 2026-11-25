@@ -26,7 +26,7 @@ namespace SidneyHarbor.Game
         /// <summary>Room at the tray's top right for the view buttons and the wall you're facing (reference pixels).</summary>
         const float ViewWidth = 420;
         Image cozyFill;
-        Button growButton; Text growText;
+        Button growButton, shrinkButton; Text growText;
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
         readonly List<Swatch> swatches = new List<Swatch>();
@@ -126,11 +126,15 @@ namespace SidneyHarbor.Game
             facingText.rectTransform.Size(132, 50);
             facingText.resizeTextForBestFit = true; facingText.resizeTextMinSize = 13; facingText.resizeTextMaxSize = 18;
             SidUI.Button(turn, "Turn  ·  E", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
-            // in your garden: grow it, from the tray's top row (a garden has only a few tabs; SidHomeGarden.ExpandFromDecorate asks first)
-            growButton = SidUI.Button(tr, "Grow garden", SidHomeGarden.ExpandFromDecorate, SidUI.Style.Primary, 19, 300, 50);
-            ((RectTransform)growButton.transform).At(new Vector2(1, 1), new Vector2(-22 - ViewWidth - 16, -15), new Vector2(300, 50));
+            // in your garden: its size, from the tray's top row (a garden has only a few tabs).  Bigger is free back up to the
+            // largest size ever bought, and asks first for a new one; smaller is always free (SidHomeGarden.ResizeFromDecorate)
+            growButton = SidUI.Button(tr, "Bigger", () => SidHomeGarden.ResizeFromDecorate(1), SidUI.Style.Primary, 19, 250, 50);
+            ((RectTransform)growButton.transform).At(new Vector2(1, 1), new Vector2(-22 - ViewWidth - 16, -15), new Vector2(250, 50));
             growText = growButton.GetComponentInChildren<Text>(); if (growText) growText.supportRichText = true;
             growButton.gameObject.SetActive(false);
+            shrinkButton = SidUI.Button(tr, "Smaller", () => SidHomeGarden.ResizeFromDecorate(-1), SidUI.Style.Secondary, 19, 150, 50);
+            ((RectTransform)shrinkButton.transform).At(new Vector2(1, 1), new Vector2(-22 - ViewWidth - 16 - 250 - 10, -15), new Vector2(150, 50));
+            shrinkButton.gameObject.SetActive(false);
             var view = SidUI.Scroll(tr, out content, false);
             view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
@@ -305,6 +309,7 @@ namespace SidneyHarbor.Game
         {
             if (home == null) return;
             if (growButton) growButton.gameObject.SetActive(false);
+            if (shrinkButton) shrinkButton.gameObject.SetActive(false);
             if (home.garden)
             {
                 // the garden at a glance: its size (the bar fills as it grows), what's laid out and growing, and growing it
@@ -315,14 +320,13 @@ namespace SidneyHarbor.Game
                 cozyNote.text = lv.name + " · " + lv.w + " × " + lv.d + " m · " + (planters == 0 ? "no planters yet" : planters + " planter" + (planters == 1 ? "" : "s") + ", " + growing + " growing");
                 if (growButton && g != null && g.own)
                 {
+                    // smaller (free), bigger (free up to the largest size bought, else its price)
+                    growButton.gameObject.SetActive(true); shrinkButton.gameObject.SetActive(true);
+                    shrinkButton.interactable = level > 0;
                     bool more = level < SidGardenRules.MaxLevel;
-                    growButton.gameObject.SetActive(more);
-                    if (more)
-                    {
-                        var nx = SidGardenRules.Levels[level + 1];
-                        growButton.interactable = SidSave.State.coins >= nx.price;
-                        if (growText) growText.text = "Grow garden  ·  " + nx.price + " coins";
-                    }
+                    int price = more ? SidGardenRules.ResizePrice(g.data, level + 1) : -1;
+                    growButton.interactable = more && SidSave.State.coins >= Mathf.Max(0, price);
+                    if (growText) growText.text = !more ? "Largest size" : price > 0 ? "Bigger  ·  " + price + " coins" : "Bigger  ·  free";
                 }
                 return;
             }

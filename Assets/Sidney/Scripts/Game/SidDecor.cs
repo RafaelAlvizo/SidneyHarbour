@@ -149,7 +149,15 @@ namespace SidneyHarbor.Game
             var home = ctx;
             try
             {
-                CancelHeld();
+                // a piece still in hand where it fits stays there (Done right after choosing a spot is the same as clicking it);
+                // one that doesn't fit goes back (a new one to the bag), and says so
+                if (held && hasTarget)
+                {
+                    if (!hasChecked || !target.Same(checkedPose)) { why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried); checkedPose = target; hasChecked = true; }
+                    if (why == null) Commit(false);
+                    else if (hold == Hold.New) SidHUD.I?.Toast("The " + SidDecorPlacement.Lower(heldItem.name) + " didn't fit where it was, so it's back in your bag.", SidUI.Coral, 4);
+                }
+                CancelHeld(); TestNoAim = false;
                 HideOutline(); if (marks) marks.SetActive(false);
                 hover = null;
                 ui?.Hide();
@@ -503,7 +511,7 @@ namespace SidneyHarbor.Game
             bool fine = Ctrl;
             if (Input.GetKeyDown(KeyCode.R)) Turn(Shift ? -1 : 1, fine);
             if (!overUI) { float w = Input.mouseScrollDelta.y; if (w > 0.01f) Turn(1, fine); else if (w < -0.01f) Turn(-1, fine); }
-            if (!overUI) Aim(ray, fine);               // over the tray the piece waits where it was
+            if (!overUI && !TestNoAim) Aim(ray, fine);               // over the tray the piece waits where it was
             if (hasTarget && (!hasChecked || !target.Same(checkedPose)))
             {
                 why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried);
@@ -914,6 +922,20 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Test: place a piece by the same rules a player has (it is added to the bag first if needed).
         /// Returns its uid, or null with LastTestError set.</summary>
+        /// <summary>Test: take a piece into your hands and hold it at a frame pose (the mouse no longer moves it), as a
+        /// player who chose a spot but hasn't clicked yet.</summary>
+        public static bool TestHoldAt(string itemId, Vector3 local, float yaw)
+        {
+            var it = SidCatalog.Get(itemId);
+            if (!Active || it == null) return false;
+            if (SidSave.State.Count(itemId) < 1) SidSave.State.Add(itemId, 1);
+            I.StartNew(itemId);
+            if (!I.held) return false;
+            TestNoAim = true;
+            I.target = Resolve(I.ctx, I.heldBounds, local, yaw, MountFor(it, null), I.held); I.hasTarget = true; I.hasChecked = false;
+            return true;
+        }
+        internal static bool TestNoAim;
         public static string TestPlace(string itemId, Vector3 local, float yaw, string mount = null)
         {
             LastTestError = null;

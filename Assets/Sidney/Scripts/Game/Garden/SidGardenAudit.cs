@@ -160,9 +160,15 @@ namespace SidneyHarbor.Game
             Check(SidDecor.TestPlace("garden_bed", new Vector3(0, 0, 0.9f), 0) == null, "the landing at the back door is kept clear (\"" + SidDecor.LastTestError + "\")");
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shot("21-decorating-laid-out");
+            // a piece still in your hand where it fits stays there when you press Done (it used to go back to the bag)
+            Check(SidDecor.TestHoldAt("dept_gar_bird_bath", new Vector3(-0.9f, 0, 3.6f), 0), "holding a bird bath over a free spot, not clicked yet");
+            yield return new WaitForSecondsRealtime(0.4f);
+            int bathsInBag = s.Count("dept_gar_bird_bath");
             SidDecor.TestEnd();
             yield return new WaitForSecondsRealtime(1.0f);
-            Check(g.data.decor.Count >= 5 && g.Planters == 4, "the layout is saved in the garden's record (" + g.data.decor.Count + " pieces, " + g.Planters + " planters)");
+            Check(g.data.decor.Any(d => d.item == "dept_gar_bird_bath") && SidHome.Pieces.Any(f => f && f.home == g.ctx && f.item == "dept_gar_bird_bath") && s.Count("dept_gar_bird_bath") == bathsInBag - 1,
+                "Done places the piece in your hand where it fits, instead of putting it back in the bag");
+            Check(g.data.decor.Count >= 6 && g.Planters == 4, "the layout is saved in the garden's record (" + g.data.decor.Count + " pieces, " + g.Planters + " planters)");
             Check(housing.Owned.items.All(i => !SidGardenRules.IsPlanter(i.item) && i.item != "furn_garden_bench"), "...not in the house's furniture");
             yield return Until(() => PlanterOf(g, bed) != null, 3);
             var pBed = PlanterOf(g, bed);
@@ -256,33 +262,58 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.0f);
             Check(SidGardenRules.Plant(g.data, border) == null && s.Count("garden_border") >= 1, "the border went back to the bag with its tulips gone");
 
-            // ---- growing the garden: it grows, the lot doesn't, and everything stays where it was
+            // ---- the garden's size: bigger for coins the first time, smaller and bigger again for free; the lot never changes
             var bedLocal = g.data.decor.Find(d => d.uid == bed).LocalPos;
             int coins = s.coins + 5000; s.coins = coins;
             Stand(g, new Vector3(0, 0, 3), 0);
-            Check(SidDecor.TestBegin(), "decorate mode, to grow the garden");
+            Check(SidDecor.TestBegin(), "decorate mode, where the garden's size is changed");
             yield return new WaitForSecondsRealtime(1.0f);
-            SidHomeGarden.ExpandFromDecorate();
+            yield return Shot("40-size-buttons");
+            SidHomeGarden.ResizeFromDecorate(1);
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(SidWindows.HasOpen, "\"Grow garden\" asks first");
-            yield return Shot("40-grow-garden-confirm");
-            SidWindows.CloseAll(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(SidWindows.HasOpen, "\"Bigger\" for a size never had before asks first");
+            yield return Shot("41-grow-garden-confirm");
+            var yes = GameObject.Find("Button Grow it")?.GetComponent<UnityEngine.UI.Button>();
+            if (yes) yes.onClick.Invoke();
+            yield return Until(() => g.data.level == 1, 5);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(g.data.level == 1 && g.data.unlocked == 1 && s.coins == coins - 250 && SidDecor.Active, "grew to the Cottage garden for 250 coins, still decorating");
+            SidHomeGarden.ResizeFromDecorate(-1);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(!SidWindows.HasOpen && g.data.level == 0 && s.coins == coins - 250, "\"Smaller\" back to the Starter garden: free, no question");
+            Check(g.space.BuiltLevel == 0 && g.space.Layout.rooms[0].width < 11, "the lawn is the small one again");
+            SidHomeGarden.ResizeFromDecorate(1);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(!SidWindows.HasOpen && g.data.level == 1 && s.coins == coins - 250, "\"Bigger\" back to a size already bought: free, no question");
+            // something placed on the extra lawn keeps the garden from shrinking under it
+            var edge = SidDecor.TestPlace("dept_gar_bird_bath", new Vector3(6.4f, 0, 11.6f), 0);
+            Check(edge != null, "a bird bath out in the Cottage garden's extra lawn (" + (edge ?? SidDecor.LastTestError) + ")");
+            SidHomeGarden.ResizeFromDecorate(-1);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(g.data.level == 1, "it can't shrink with a piece standing on the lawn it would give up");
+            Check(SidDecor.TestStore(edge), "put that bird bath away");
+            SidHomeGarden.ResizeFromDecorate(-1);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(g.data.level == 0, "then it shrinks");
             SidDecor.TestEnd(); yield return new WaitForSecondsRealtime(0.6f);
-            for (int k = 0; k < SidGardenRules.MaxLevel; k++) SidHomeGarden.Act(g, SidGardenRules.Act.Expand, "", "");
+            for (int k = 1; k <= SidGardenRules.MaxLevel; k++) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
             yield return new WaitForSecondsRealtime(0.8f);
-            Check(g.data.level == SidGardenRules.MaxLevel && g.space.BuiltLevel == SidGardenRules.MaxLevel, "grew four times to the " + SidGardenRules.At(g.data.level).name);
-            Check(s.coins == coins - (250 + 500 + 900 + 1400), "each step is paid in coins (" + (coins - s.coins) + ")");
+            Check(g.data.level == SidGardenRules.MaxLevel && g.space.BuiltLevel == SidGardenRules.MaxLevel, "grew one size at a time to the " + SidGardenRules.At(g.data.level).name);
+            Check(s.coins == coins - (250 + 500 + 900 + 1400), "each size was paid for once (" + (coins - s.coins) + " coins in all)");
             var room = g.space.Layout.rooms[0];
             Check(room.width > 26 && room.height > 20, "the lawn is the Grand garden's (" + room.width.ToString("0.0") + " × " + room.height.ToString("0.0") + " m)");
+            for (int k = SidGardenRules.MaxLevel - 1; k >= 0; k--) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
+            for (int k = 1; k <= SidGardenRules.MaxLevel; k++) SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", k.ToString());
+            Check(g.data.level == SidGardenRules.MaxLevel && g.data.unlocked == SidGardenRules.MaxLevel && s.coins == coins - 3050, "all the way down and up again: free");
             Check(g.data.decor.Find(d => d.uid == bed).LocalPos == bedLocal && SidGardenRules.Plant(g.data, bed).crop == "bush_rose", "everything placed stays exactly where it was");
             Check(lot.center == lotCentre && lot.size == lotSize && lot.yaw == lotYaw, "the residential lot is exactly the same size and place");
-            SidHomeGarden.Act(g, SidGardenRules.Act.Expand, "", "");
+            SidHomeGarden.Act(g, SidGardenRules.Act.Resize, "", (SidGardenRules.MaxLevel + 1).ToString());
             Check(g.data.level == SidGardenRules.MaxLevel, "no growing past the largest garden");
-            yield return Shot("41-grand-garden", ga.TransformPoint(new Vector3(0, 14f, 26f)), ga.TransformPoint(new Vector3(0, 0, 8f)), 60);
+            yield return Shot("42-grand-garden", ga.TransformPoint(new Vector3(0, 14f, 26f)), ga.TransformPoint(new Vector3(0, 0, 8f)), 60);
             s.minutes = 21 * 60 + 30;
             yield return new WaitForSecondsRealtime(1.5f);
             Check(g.space.lamp && g.space.lamp.enabled, "the garden lamp comes on in the evening");
-            yield return Shot("42-garden-evening", ga.TransformPoint(new Vector3(3f, 3f, 7f)), ga.TransformPoint(new Vector3(0, 1, 0)), 60);
+            yield return Shot("43-garden-evening", ga.TransformPoint(new Vector3(3f, 3f, 7f)), ga.TransformPoint(new Vector3(0, 1, 0)), 60);
             s.minutes = 11 * 60;
             yield return new WaitForSecondsRealtime(0.8f);
 
