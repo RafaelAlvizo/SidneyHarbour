@@ -6,6 +6,25 @@ A house with a back door of its own, **House 2 and House 3**, has a garden. Its 
 
 The garden is stored once, on the house's save record (`SidHouse.garden`), so it moves, gets renovated and goes online with the house. It is its own space (a `SidRoom`, `SidGardenSpace`) placed high above the lot under the town's sky, sun and rain, so only the people standing in it see it.
 
+## 25 Nov revision 3: decorating online while signed in
+Arrangements were still lost after Done for a signed-in player hosting a town. The automated runs never lost one, because their house reaches the host the moment it is built.
+
+**Cause.** A signed-in player's house reaches the host only after the host has checked the account, which can take a while. Until then the house is the player's alone, so decorating it, garden or rooms, is kept on that screen only. When the check finished partway through decorating, the host's copy of the house was the house as it was at that moment. Then:
+- the snapshot that came back replaced the pieces being arranged;
+- Done was never sent to the host (decorating had started without the host's copy);
+- the host's next snapshot (a night, watering a bed, a visitor) put the garden back as it was. The save followed.
+
+**Fix:**
+- `SidHouseSecurity`: decorating your own home before the host has it is remembered, including the pieces taken from your bag. If the house is shared by Done, what you made goes to the host like any other decorating, checked the same way. If the host refuses, the bag is refunded.
+- `SidHomeGarden.Sync` and `SidHouseSession.Apply`: a host snapshot that arrives while you are decorating that garden or those rooms leaves the pieces as you are arranging them. Plants, size and permissions still update. Done sends the arrangement.
+- `player.log` now records each step: `decor: draft of / decorating ... locally / sending / the host kept / refused`, `garden: the host's record of our garden arrived` and `house: request ... refused`.
+
+**Verified:**
+- New online routine `gardenlate` (`LocalToolData/Garden/repro-run.ps1 -Script gardenlate -Save <a save>`) holds the house back from the host (`SidNetPlayer.TestHoldHouse`) as a slow account check does. It shares the house halfway through decorating, then moves more pieces and adds a bird bath. Before the fix it **failed** and lost the moves and the bird bath, as the player saw. After the fix it **passes**: the arrangement holds after Done, after the host's next snapshot, in the save and back home.
+- New online routine `gardenmouse` arranges with a virtual mouse through the real decorate code (`SidDecor.TestMouse`). It drags pieces, clicks to pick up and set down, sets down a new piece from the bag and waits before Done. It passes. So do `gardenmine` and `gardenrepro`, run on a copy of the player's own save.
+- Online `garden` (host and visitor) and `homes2` pass. The garden audit passes 88 of 88.
+- The host-alone routines report one FAIL, "saw 0 remote avatar(s)". That check looks for other players, and these routines run with none.
+
 ## 25 Nov revision 2: rearranging is kept
 Arranging the garden lost some moves. Decorate mode is click to pick up, click to set down. A player who drags a piece (press, move, release) left it stuck to the cursor. Their next click, on another piece, tried to set the first one down on top of that piece, which was refused. On Done the first piece went back to where it had been, without a word. Choosing something from the tray while holding a moved piece did the same.
 

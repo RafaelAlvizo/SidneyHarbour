@@ -258,6 +258,224 @@ namespace SidneyHarbor.Game
             Check(solo != null && string.Join(" ", solo.data.decor.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.0") + "/" + d.lz.ToString("0.0") + "/" + Mathf.RoundToInt(d.lyaw))) == arranged, "...in the same arrangement");
         }
 
+        /// <summary>-sidneyOnlineTestScript gardenmine: a host with an existing save (copied in): its own house on a lot in town, out
+        /// into its existing garden, every piece moved a little and one more placed, Done; then the arrangement is checked on
+        /// screen, in the save and in the host's record, after a night, and back in the solo town.  Everything is logged.</summary>
+        IEnumerator GardenMineRoutine()
+        {
+            var hs = SidHousing.I; var s = SidSave.State;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            Check(hs.Owned != null, "the save has a house (" + hs.Owned?.type + ", garden level " + hs.Owned?.garden?.level + ", " + hs.Owned?.garden?.decor.Count + " pieces)");
+            if (hs.Owned == null) yield break;
+            var t = hs.Type(hs.Owned.type); var me = SidPlayer.I.transform.position;
+            var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => t != null && hs.TypesFor(p).Contains(t) && p.Takes(t) && (!p.Pairs(t) || hs.PartnerFree(p)))
+                .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+            Check(lot != null && hs.TestClaim(lot.id, ""), "our " + t?.label + " on " + lot?.id);
+            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building && SidHomeGarden.Own != null, 30);
+            var g = SidHomeGarden.Own;
+            Check(g != null, "our garden"); if (g == null) yield break;
+            Event("garden shared id at start: " + (g.SharedId ?? "none"));
+            string Where(System.Collections.Generic.IEnumerable<SidPlaced> list) => string.Join(" ", list.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.00") + "/" + d.lz.ToString("0.00") + "/" + Mathf.RoundToInt(d.lyaw)));
+            Event("pieces at start: " + Where(g.data.decor));
+            yield return GardenWalkIn(g, true);
+            Check(SidHomeGarden.InGarden, "out through our back door into our garden (" + g.data.decor.Count + " pieces, shared " + (g.SharedId ?? "none") + ")");
+            SidGame.I.PlaceAt(new SidSpawn { pos = g.space.frame.TransformPoint(new Vector3(0, 0.05f, 1.4f)), yaw = g.space.frame.eulerAngles.y, room = g.Room, interior = true });
+            yield return new WaitForSecondsRealtime(0.8f);
+            SidDecor.TestBegin(); yield return Until(() => SidDecor.Active, 12);
+            Check(SidDecor.Active && SidDecor.Ctx == g.ctx, "decorating our garden (" + SidDecor.Describe() + ")");
+            int moved = 0; var notes = new System.Collections.Generic.List<string>();
+            foreach (var d in g.data.decor.ToList())
+            {
+                bool ok = false;
+                foreach (var off in new[] { new Vector3(0.6f, 0, 0), new Vector3(-0.6f, 0, 0), new Vector3(0, 0, 0.6f), new Vector3(0, 0, -0.6f), new Vector3(1.2f, 0, 0.6f) })
+                    if (SidDecor.TestMove(d.uid, d.LocalPos + off, d.lyaw + 90)) { ok = true; break; }
+                if (ok) moved++; else notes.Add(d.item + ": " + SidDecor.LastTestError);
+            }
+            string placedNew = null;
+            s.Add("dept_gar_bird_bath", 1);
+            for (float z = 3; z < 14 && placedNew == null; z += 0.8f) for (float x = -6; x < 6 && placedNew == null; x += 0.8f) placedNew = SidDecor.TestPlace("dept_gar_bird_bath", new Vector3(x, 0, z), 0);
+            string arranged = Where(g.data.decor);
+            Event("moved " + moved + ", new piece " + (placedNew ?? "none") + "; not moved: " + string.Join("; ", notes));
+            Event("arranged: " + arranged);
+            SidDecor.TestEnd();
+            yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            yield return new WaitForSecondsRealtime(2f);
+            string now = Where(g.data.decor), host = Where(SidHouseSecurity.Own.house.garden.decor);
+            Event("after Done: " + now);
+            Event("host record: " + host);
+            Check(now == arranged && host == arranged, "after Done the arrangement stays (moved " + moved + ", refusal: " + SidHouseSecurity.LastRefusal + ")");
+            Check(SidHome.Pieces.Where(f => f && f.home == g.ctx).All(f => (f.transform.position - g.ctx.ToWorld(f.placed.LocalPos)).sqrMagnitude < 0.01f) && SidHome.Pieces.Count(f => f && f.home == g.ctx) == g.data.decor.Count,
+                "every piece stands where its record says (" + SidHome.Pieces.Count(f => f && f.home == g.ctx) + " standing)");
+            SidGame.I.SaveNow(false);
+            var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+            Check(saved.houses.Count == 1 && Where(saved.houses[0].garden.decor) == arranged, "the save has the arrangement");
+            SidHomeGarden.Nights(1, false);
+            yield return new WaitForSecondsRealtime(2);
+            Check(Where(g.data.decor) == arranged, "a night later it's still there");
+            SidOnline.Leave();
+            yield return Until(() => !SidOnline.InSession && !hs.Online, 20);
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidHomeGarden.Own != null && Where(SidHomeGarden.Own.data.decor) == arranged, "back in our own town, the same arrangement");
+        }
+
+        /// <summary>-sidneyOnlineTestScript gardenmouse: as gardenmine, but the arranging is done with the (virtual) mouse through the
+        /// real decorate code: point at a piece, press, drag it across the lawn, let go; click-pick and click-place; a new piece
+        /// from the bag set down with a click; pauses as a player takes; then the Done button.</summary>
+        IEnumerator GardenMouseRoutine()
+        {
+            var hs = SidHousing.I; var s = SidSave.State;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            Check(hs.Owned != null, "the save has a house (" + hs.Owned?.type + ", garden level " + hs.Owned?.garden?.level + ", " + hs.Owned?.garden?.decor.Count + " pieces)");
+            if (hs.Owned == null) yield break;
+            var t = hs.Type(hs.Owned.type); var me = SidPlayer.I.transform.position;
+            var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => t != null && hs.TypesFor(p).Contains(t) && p.Takes(t) && (!p.Pairs(t) || hs.PartnerFree(p)))
+                .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+            Check(lot != null && hs.TestClaim(lot.id, ""), "our " + t?.label + " on " + lot?.id);
+            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building && SidHomeGarden.Own != null, 30);
+            var g = SidHomeGarden.Own;
+            Check(g != null, "our garden"); if (g == null) yield break;
+            string Where(System.Collections.Generic.IEnumerable<SidPlaced> list) => string.Join(" ", list.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.00") + "/" + d.lz.ToString("0.00") + "/" + Mathf.RoundToInt(d.lyaw)));
+            Event("pieces at start: " + Where(g.data.decor));
+            yield return GardenWalkIn(g, true);
+            Check(SidHomeGarden.InGarden, "out through our back door into our garden (" + g.data.decor.Count + " pieces)");
+            yield return new WaitForSecondsRealtime(1.5f);
+            SidDecor.TestBegin(); yield return Until(() => SidDecor.Active, 12);
+            Check(SidDecor.Active && SidDecor.Ctx == g.ctx, "decorating our garden");
+            yield return new WaitForSecondsRealtime(1.5f);
+            var cam = SidCamera.I.cam;
+            SidDecor.TestMouse = true; SidDecor.TestMouseHeld = false; SidDecor.TestMouseDown = false;
+            Vector3 Screen(Vector3 local) => cam.WorldToScreenPoint(g.ctx.ToWorld(local));
+            IEnumerator MoveTo(Vector3 to, int frames) { var from = SidDecor.TestMousePos; for (int i = 1; i <= frames; i++) { SidDecor.TestMousePos = Vector3.Lerp(from, to, i / (float)frames); yield return null; } }
+            IEnumerator Click() { SidDecor.TestMouseDown = true; SidDecor.TestMouseHeld = true; yield return null; yield return null; SidDecor.TestMouseHeld = false; yield return null; }
+            var log = new System.Collections.Generic.List<string>();
+            var spots = new[] { new Vector3(-4.5f, 0, 5.5f), new Vector3(4.5f, 0, 6.5f), new Vector3(-4f, 0, 12f), new Vector3(4f, 0, 11.5f), new Vector3(0, 0, 6.5f), new Vector3(-1.5f, 0, 14.5f) };
+            int k = 0;
+            foreach (var d in g.data.decor.ToList().Take(6))
+            {
+                var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == g.ctx && x.placed.uid == d.uid);
+                if (!f) { log.Add(d.item + ": no piece"); continue; }
+                var target = spots[k++ % spots.Length];
+                yield return MoveTo(Screen(f.lpos + Vector3.up * Mathf.Min(0.5f, f.bounds.max.y * 0.5f)), 10);
+                yield return null; yield return null;
+                string over = SidDecor.TestHover;
+                bool drag = k % 2 == 1;
+                if (drag)
+                {
+                    // press on it, drag it across the lawn, let go
+                    SidDecor.TestMouseDown = true; SidDecor.TestMouseHeld = true; yield return null; yield return null;
+                    string held = SidDecor.Held ? SidDecor.Held.uid : null;
+                    yield return MoveTo(Screen(target), 25);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    SidDecor.TestMouseHeld = false; yield return null; yield return null;
+                    log.Add(d.item + " drag over=" + (over == d.uid) + " held=" + (held == d.uid) + " -> " + (SidDecor.Held ? "still in hand" : "down") + " at " + g.data.decor.Find(x => x.uid == d.uid)?.lx.ToString("0.00") + "/" + g.data.decor.Find(x => x.uid == d.uid)?.lz.ToString("0.00"));
+                }
+                else
+                {
+                    // click it, move, click to set it down
+                    yield return Click();
+                    string held = SidDecor.Held ? SidDecor.Held.uid : null;
+                    yield return MoveTo(Screen(target), 25);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Click();
+                    log.Add(d.item + " click over=" + (over == d.uid) + " held=" + (held == d.uid) + " -> " + (SidDecor.Held ? "still in hand" : "down") + " at " + g.data.decor.Find(x => x.uid == d.uid)?.lx.ToString("0.00") + "/" + g.data.decor.Find(x => x.uid == d.uid)?.lz.ToString("0.00"));
+                }
+                if (SidDecor.Held) { SidDecor.I.CancelHeld(); log.Add("  (didn't fit: back)"); }
+                yield return new WaitForSecondsRealtime(1.2f);
+            }
+            // a new piece from the bag, set down with a click
+            if (s.Count("dept_gar_bird_bath") < 1) s.Add("dept_gar_bird_bath", 1);
+            int before = g.data.decor.Count;
+            SidDecor.TestChoose("dept_gar_bird_bath"); yield return null;
+            yield return MoveTo(Screen(new Vector3(2.5f, 0, 14f)), 20);
+            yield return new WaitForSecondsRealtime(0.3f);
+            yield return Click();
+            log.Add("new bird bath " + (g.data.decor.Count > before ? "placed" : "not placed") + (SidDecor.Held ? " (still in hand)" : ""));
+            foreach (var l in log) Event(l);
+            // a player looks at it a while before Done
+            yield return new WaitForSecondsRealtime(12f);
+            string arranged = Where(g.data.decor);
+            Event("arranged: " + arranged);
+            SidDecor.TestMouse = false;
+            SidDecor.I.Finish();                                   // the Done button
+            yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            yield return new WaitForSecondsRealtime(2f);
+            string now = Where(g.data.decor), host = Where(SidHouseSecurity.Own.house.garden.decor);
+            Event("after Done: " + now);
+            Event("host record: " + host);
+            Check(now == arranged && host == arranged, "after Done the arrangement made with the mouse stays (refusal: " + SidHouseSecurity.LastRefusal + ")");
+            Check(SidHome.Pieces.Where(f => f && f.home == g.ctx).All(f => (f.transform.position - g.ctx.ToWorld(f.placed.LocalPos)).sqrMagnitude < 0.01f) && SidHome.Pieces.Count(f => f && f.home == g.ctx) == g.data.decor.Count,
+                "every piece stands where its record says (" + SidHome.Pieces.Count(f => f && f.home == g.ctx) + " standing)");
+            SidGame.I.SaveNow(false);
+            var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+            Check(saved.houses.Count == 1 && Where(saved.houses[0].garden.decor) == arranged, "the save has the arrangement");
+            yield return new WaitForSecondsRealtime(5);
+            Check(Where(g.data.decor) == arranged, "a while later it's still there");
+            SidOnline.Leave();
+            yield return Until(() => !SidOnline.InSession && !hs.Online, 20);
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidHomeGarden.Own != null && Where(SidHomeGarden.Own.data.decor) == arranged, "back in our own town, the same arrangement");
+        }
+
+        /// <summary>-sidneyOnlineTestScript gardenlate: a signed-in player's house reaches the host late (the account check is slow),
+        /// so decorating starts before the house is shared and the house is shared halfway through.  The arrangement has to
+        /// survive Done, the host's next snapshots (a night) and leaving town.</summary>
+        IEnumerator GardenLateRoutine()
+        {
+            var hs = SidHousing.I; var s = SidSave.State;
+            yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
+            if (hs.Owned == null) { Check(false, "the save has a house"); yield break; }
+            SidNetPlayer.TestHoldHouse = true;
+            var t = hs.Type(hs.Owned.type); var me = SidPlayer.I.transform.position;
+            var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).Where(p => t != null && hs.TypesFor(p).Contains(t) && p.Takes(t) && (!p.Pairs(t) || hs.PartnerFree(p)))
+                .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
+            Check(lot != null && hs.TestClaim(lot.id, ""), "our " + t?.label + " on " + lot?.id);
+            yield return Until(() => !hs.Building && SidHomeGarden.Own != null && hs.Mine != null, 30);
+            var g = SidHomeGarden.Own;
+            Check(g != null && SidHouseSecurity.Own == null, "our garden, the house not shared yet"); if (g == null) yield break;
+            string Where(System.Collections.Generic.IEnumerable<SidPlaced> list) => string.Join(" ", list.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.00") + "/" + d.lz.ToString("0.00") + "/" + Mathf.RoundToInt(d.lyaw)));
+            yield return GardenWalkIn(g, true);
+            Check(SidHomeGarden.InGarden, "out into our garden");
+            SidGame.I.PlaceAt(new SidSpawn { pos = g.space.frame.TransformPoint(new Vector3(0, 0.05f, 1.4f)), yaw = g.space.frame.eulerAngles.y, room = g.Room, interior = true });
+            yield return new WaitForSecondsRealtime(0.8f);
+            SidDecor.TestBegin(); yield return Until(() => SidDecor.Active, 12);
+            Check(SidDecor.Active && SidDecor.Ctx == g.ctx && string.IsNullOrEmpty(g.SharedId), "decorating before the house is shared");
+            var pieces = g.data.decor.ToList();
+            int moved = 0;
+            bool Move(SidPlaced d)
+            {
+                foreach (var off in new[] { new Vector3(0.75f, 0, 0), new Vector3(-0.75f, 0, 0), new Vector3(0, 0, 0.75f), new Vector3(0, 0, -0.75f) })
+                    if (SidDecor.TestMove(d.uid, d.LocalPos + off, d.lyaw + 90)) return true;
+                return false;
+            }
+            foreach (var d in pieces.Take(pieces.Count / 2)) if (Move(d)) moved++;
+            // the account check finishes: the house reaches the host as it is right now, halfway through decorating
+            SidNetPlayer.TestHoldHouse = false;
+            yield return Until(() => SidHouseSecurity.Own != null && !string.IsNullOrEmpty(g.SharedId), 15);
+            yield return new WaitForSecondsRealtime(1.5f);
+            Check(SidDecor.Active, "still decorating after the house was shared (" + g.SharedId + ")");
+            foreach (var d in pieces.Skip(pieces.Count / 2)) if (Move(d)) moved++;
+            s.Add("dept_gar_bird_bath", 1);
+            string placedNew = null;
+            for (float z = 3; z < 14 && placedNew == null; z += 0.8f) for (float x = -6; x < 6 && placedNew == null; x += 0.8f) placedNew = SidDecor.TestPlace("dept_gar_bird_bath", new Vector3(x, 0, z), 0);
+            string arranged = Where(g.data.decor);
+            Event("moved " + moved + " of " + pieces.Count + ", new " + (placedNew ?? "none") + "; arranged: " + arranged);
+            SidDecor.TestEnd();
+            yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            yield return new WaitForSecondsRealtime(2f);
+            Check(Where(g.data.decor) == arranged && Where(SidHouseSecurity.Own.house.garden.decor) == arranged,
+                "after Done the arrangement stays, on our screen and in the host's record (refusal: " + SidHouseSecurity.LastRefusal + ")\n   now  " + Where(g.data.decor) + "\n   host " + Where(SidHouseSecurity.Own.house.garden.decor));
+            SidHomeGarden.Nights(1, false);                     // the host sends every house out again
+            yield return new WaitForSecondsRealtime(2);
+            Check(Where(g.data.decor) == arranged, "after the host's next snapshot it's still there (" + Where(g.data.decor) + ")");
+            SidGame.I.SaveNow(false);
+            var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
+            Check(saved.houses.Count == 1 && Where(saved.houses[0].garden.decor) == arranged, "the save has the arrangement");
+            SidOnline.Leave();
+            yield return Until(() => !SidOnline.InSession && !hs.Online, 20);
+            yield return new WaitForSecondsRealtime(2);
+            Check(SidHomeGarden.Own != null && Where(SidHomeGarden.Own.data.decor) == arranged, "back in our own town, the same arrangement");
+        }
+
         /// <summary>From wherever we are, out into this garden through its house's back door (our own house: its front door first).</summary>
         IEnumerator GardenWalkIn(SidHomeGarden.Garden g, bool own)
         {

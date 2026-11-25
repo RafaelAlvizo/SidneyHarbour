@@ -18,6 +18,9 @@ namespace SidneyHarbor.Game
         static string draftId;
         static int draftRevision;
         static SidHouse draft;
+        // your own home decorated online before the host had your house (a signed-in player's house is shared once the
+        // account check is done, which can take a while): what you change is kept here and sent to the host on Done
+        static SidHomeContext unshared;
         static readonly Dictionary<string, int> bagChanges = new Dictionary<string, int>();
         static bool cancelDraft, committing, clearing;
         static bool savePending;
@@ -194,7 +197,7 @@ namespace SidneyHarbor.Game
         {
             if (!requests.TryGetValue(id, out var r)) return;
             requests.Remove(id);
-            if (!ok) LastRefusal = why;
+            if (!ok) { LastRefusal = why; Debug.Log("house: request " + id + " refused: " + why); }
             if (!ok && !string.IsNullOrEmpty(why)) SidHUD.I?.Toast(why, SidUI.Coral, 5);
             r.done?.Invoke(ok);
             r.result?.Invoke(ok, ok ? why : null);
@@ -302,8 +305,15 @@ namespace SidneyHarbor.Game
 
         internal static void DecorBegin(SidHomeContext ctx)
         {
-            if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return;
-            var h = Get(ctx.sharedId); if (h == null) return;
+            unshared = null;
+            if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId) || Get(ctx.sharedId) == null)
+            {
+                Debug.Log("decor: decorating " + ctx.id + " locally (" + (!SidOnline.InSession ? "solo" : string.IsNullOrEmpty(ctx.sharedId) ? "not shared yet" : "no host record for " + ctx.sharedId + " yet") + ")");
+                if (SidOnline.InSession && IsOwner(ctx)) { unshared = ctx; bagChanges.Clear(); }
+                return;
+            }
+            var h = Get(ctx.sharedId);
+            Debug.Log("decor: draft of " + ctx.id + " (" + h.Id + ", edits " + h.edits + ", " + ctx.items.Count + " pieces)");
             draftId = h.Id; draftRevision = h.edits; draft = h.Copy().house;      // (the furniture's own count: watering a bed meanwhile doesn't spoil it)
             bagChanges.Clear();
             cancelDraft = false;
@@ -318,6 +328,16 @@ namespace SidneyHarbor.Game
         }
         internal static bool DecorEnd(SidHomeContext ctx)
         {
+            // decorated before the host had our house, and it has it now (the host's copy is how the house was when it was
+            // shared, halfway through): what we made goes to the host like any decorating, or the host's copy would undo it
+            if (unshared == ctx && draftId == null)
+            {
+                unshared = null;
+                var shared = SidOnline.InSession && !string.IsNullOrEmpty(ctx.sharedId) ? Get(ctx.sharedId) : null;
+                if (shared == null) { bagChanges.Clear(); return false; }      // still ours alone: kept and saved here, the host gets it with the house
+                Debug.Log("decor: " + ctx.id + " was shared while we decorated: sending it to the host");
+                draftId = shared.Id; draftRevision = shared.edits; draft = shared.Copy().house; cancelDraft = false;
+            }
             if (draftId == null || ctx.sharedId != draftId) return false;
             if (cancelDraft || !SidOnline.InSession || !SidNetPlayer.Local) { FinishDecor(false); return true; }
             var proposal = JsonUtility.FromJson<SidHouse>(JsonUtility.ToJson(draft));
@@ -325,12 +345,14 @@ namespace SidneyHarbor.Game
             else { proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint(); }
             committing = true;
             SidGame.I.SetMode(SidGame.GameMode.Cutscene);
+            Debug.Log("decor: sending " + ctx.id + " to the host (" + ctx.items.Count + " pieces, edits " + draftRevision + ")");
             SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal, ctx.garden);
             return true;
         }
         static void FinishDecor(bool ok)
         {
             var id = draftId; if (id == null) return;
+            Debug.Log("decor: the host " + (ok ? "kept" : "refused") + " the decorating of " + id + (ok ? "" : " (" + LastRefusal + ")"));
             draftId = null; committing = false;
             if (!ok) foreach (var change in bagChanges) SidSave.State.Add(change.Key, -change.Value);
             bagChanges.Clear();
@@ -351,9 +373,11 @@ namespace SidneyHarbor.Game
         }
 
         internal static bool IsDraft(SidHomeContext ctx) => ctx != null && draftId != null && ctx.sharedId == draftId;
+        /// <summary>Is this home being decorated on this screen right now (a host snapshot must leave its pieces alone until Done)?</summary>
+        internal static bool Decorating(SidHomeContext ctx) => ctx != null && SidDecor.Active && SidDecor.Ctx == ctx;
         internal static void BagChange(SidHomeContext ctx, string item, int count)
         {
-            if (!IsDraft(ctx)) return;
+            if (!IsDraft(ctx) && (ctx == null || ctx != unshared)) return;
             bagChanges.TryGetValue(item, out var old); bagChanges[item] = old + count;
         }
         internal static string SaveJson(SidState state)

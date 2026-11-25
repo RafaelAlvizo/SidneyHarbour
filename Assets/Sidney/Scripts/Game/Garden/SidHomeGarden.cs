@@ -140,9 +140,15 @@ namespace SidneyHarbor.Game
             if (g == null) return;
             if (own) g.ctx.sharedId = data.Id;
             else g.ownerName = data.name;
+            int before = SidGardenRules.Signature(g.data);
+            // being decorated here right now: the pieces stay as you're arranging them (Done sends them to the host)
+            bool arranging = SidHouseSecurity.Decorating(g.ctx);
+            var keep = arranging ? g.data.decor.ToList() : null;
             SidGardenRules.CopyInto(data.house.garden ?? new SidGardenData(), g.data);
+            if (arranging) { g.data.decor.Clear(); g.data.decor.AddRange(keep); }
+            if (own && SidGardenRules.Signature(g.data) != before) Debug.Log("garden: the host's record of our garden arrived (" + g.data.decor.Count + " pieces, size " + (g.data.level + 1) + (arranging ? ", ornaments kept as you're arranging them" : "") + ")");
             SidGardenRules.Normalize(g.data);
-            SidHome.SyncItems(g.ctx, g.data.decor);
+            if (!arranging) SidHome.SyncItems(g.ctx, g.data.decor);
             Redraw(g);
         }
         /// <summary>Your house is no longer shared (the session ended or it moved): the garden is yours alone again.</summary>

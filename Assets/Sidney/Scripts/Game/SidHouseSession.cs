@@ -138,10 +138,11 @@ namespace SidneyHarbor.Game
             }
             v.data = data;
             v.backing.security = data.house.security;
-            SidHome.SyncShared(v.ctx, data.house);
+            // the rooms being decorated here right now keep what you're doing to them until Done sends it to the host
+            bool arranging = SidHouseSecurity.Decorating(v.ctx);
+            if (!arranging) SidHome.SyncShared(v.ctx, data.house);
             SidHomeGarden.Sync(data, own);              // the same garden record, both of its views
-            v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint;
-            SidHome.ApplyPaint(v.ctx);
+            if (!arranging) { v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint; SidHome.ApplyPaint(v.ctx); }
             RebuildFront(p.id);
         }
 

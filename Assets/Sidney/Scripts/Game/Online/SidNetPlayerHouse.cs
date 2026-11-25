@@ -34,8 +34,11 @@ namespace SidneyHarbor.Game
             if (IsOwner) { publishedPlot = null; houseTimer = 0; }
         }
 
+        /// <summary>Test: hold our house back from the host for now (as a slow account check does).</summary>
+        internal static bool TestHoldHouse;
         void PublishHouse()
         {
+            if (TestHoldHouse) return;
             if (!IsOwner || !SidGame.I || !SidGame.I.Started || (houseTimer -= Time.unscaledDeltaTime) > 0) return;
             houseTimer = 1;
             if (string.IsNullOrEmpty(HouseIdentity))

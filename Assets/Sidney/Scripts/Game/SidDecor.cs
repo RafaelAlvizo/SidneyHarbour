@@ -164,6 +164,7 @@ namespace SidneyHarbor.Game
                 ctx = null; exitedFrame = Time.frameCount;
                 var g = SidGame.I;
                 if (g && g.Mode == SidGame.GameMode.Decorate) g.SetMode(SidGame.GameMode.Play);    // locks the cursor again
+                Debug.Log("decor: done in " + home.id + " (" + (home.items != null ? home.items.Count : 0) + " pieces)");
                 if (g && g.Started && !SidHouseSecurity.DecorEnd(home))
                 {
                     SidHome.RewardCozy(home);
@@ -360,11 +361,12 @@ namespace SidneyHarbor.Game
             if (!g || !cam) return;
             if (g.Mode != SidGame.GameMode.Decorate) { ui?.Follow(cam, false, Vector3.zero, null, false, Vector3.zero, null); return; }   // a window is open over us
             float dt = Time.unscaledDeltaTime;
-            bool overUI = EventSystem.current && EventSystem.current.IsPointerOverGameObject();
+            bool overUI = !TestMouse && EventSystem.current && EventSystem.current.IsPointerOverGameObject();
             if (Input.GetKeyDown(KeyCode.H) && Time.frameCount != enteredFrame) { End(false); return; }
             Look(dt, overUI);
-            var ray = cam.ScreenPointToRay(Input.mousePosition);
+            var ray = cam.ScreenPointToRay(MousePos);
             if (held) Holding(ray, overUI, dt, cam); else Browsing(ray, overUI, cam);
+            TestMouseDown = false;
         }
 
         void Look(float dt, bool overUI)
@@ -422,7 +424,7 @@ namespace SidneyHarbor.Game
                 ShowOutline(hover.Item, hover.bounds, new SidPose { pos = hover.lpos, yaw = hover.lyaw, mount = hover.mount, wall = -1 }, Pointing, hover.mount == "wall");
                 ui.SetState("hover");
                 ui.Follow(cam, false, Vector3.zero, null, true, ctx.ToWorld(hover.lpos + Vector3.up * (hover.bounds.max.y + 0.25f)), hoverLine);
-                if (Input.GetMouseButtonDown(0)) Pick(hover, ray);
+                if (Mouse0Down) Pick(hover, ray);
                 else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) PutAwayPiece(hover);
             }
             else
@@ -478,7 +480,7 @@ namespace SidneyHarbor.Game
             Lift(f, true);
             foreach (var c in carried) Lift(c, true);
             SidAudio.Play("pickup", 0.45f);
-            dragging = Input.GetMouseButton(0); pickMouse = Input.mousePosition;
+            dragging = Mouse0; pickMouse = MousePos;
         }
 
         /// <summary>A piece from the bag into your hands; it appears in the middle of the view and then follows the cursor.</summary>
@@ -536,13 +538,13 @@ namespace SidneyHarbor.Game
             ui.SetState(m == "wall" ? "wall" : m == "rug" ? "rug" : m == "surface" ? "surface" : "floor");
             string say = refusal != null && Time.unscaledTime < refusalUntil ? refusal : hasTarget ? why : null;
             ui.Follow(cam, true, t.position + Vector3.up * (heldBounds.max.y + 0.3f), say, false, Vector3.zero, null);
-            if (dragging && !Input.GetMouseButton(0))
+            if (dragging && !Mouse0)
             {
                 dragging = false;
                 // let go after dragging it somewhere: down it goes (a click without moving keeps it in hand, as before)
-                if ((Input.mousePosition - pickMouse).sqrMagnitude > 20 * 20 && !overUI) { if (ok) { Commit(false); return; } Refuse(null); }
+                if ((MousePos - pickMouse).sqrMagnitude > 20 * 20 && !overUI) { if (ok) { Commit(false); return; } Refuse(null); }
             }
-            if (Input.GetMouseButtonDown(0) && !overUI) { if (ok) Commit(Shift); else Refuse(null); }
+            if (Mouse0Down && !overUI) { if (ok) Commit(Shift); else Refuse(null); }
             else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) PutAwayHeld();
         }
 
@@ -960,6 +962,13 @@ namespace SidneyHarbor.Game
             return true;
         }
         internal static bool TestNoAim;
+        /// <summary>Test: a virtual mouse (left button only) driving the real pointing, picking, dragging and clicking code.</summary>
+        internal static bool TestMouse, TestMouseHeld, TestMouseDown; internal static Vector3 TestMousePos;
+        static Vector3 MousePos => TestMouse ? TestMousePos : Input.mousePosition;
+        static bool Mouse0 => TestMouse ? TestMouseHeld : Input.GetMouseButton(0);
+        static bool Mouse0Down => TestMouse ? TestMouseDown : Input.GetMouseButtonDown(0);
+        /// <summary>Test: what the pointer is over, and what's in hand.</summary>
+        public static string TestHover => I && I.hover ? I.hover.uid : null;
         /// <summary>Test: pick up a placed piece and hold it at a frame pose, not set down yet.</summary>
         public static bool TestPickAt(string uid, Vector3 local, float yaw)
         {
