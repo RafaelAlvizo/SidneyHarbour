@@ -11,8 +11,8 @@ namespace SidneyHarbor.Game
     /// pointing at).  The labels never take the mouse, so they can't steal a click from the room.</summary>
     public class SidDecorUI
     {
-        public static readonly string[] Groups = { "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc", "paint" };
-        static readonly string[] GroupNames = { "Beds", "Seating", "Tables", "Storage", "Lighting", "Plants", "Wall decor", "Rugs", "Kitchen & bath", "Misc", "Paint" };
+        public static readonly string[] Groups = { "garden", "beds", "seating", "tables", "storage", "lighting", "plants", "wall", "rugs", "kitchen_bath", "misc", "paint" };
+        static readonly string[] GroupNames = { "Planters", "Beds", "Seating", "Tables", "Storage", "Lighting", "Plants", "Wall decor", "Rugs", "Kitchen & bath", "Misc", "Paint" };
         static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.95f), Muted = SidUI.Hex("#C9B8A6"), CreamLip = new Color(0.88f, 0.8f, 0.7f, 1);
 
         class Tab { public string group; public Image lip, face, dot; public Text label; public GameObject go; }
@@ -26,6 +26,7 @@ namespace SidneyHarbor.Game
         /// <summary>Room at the tray's top right for the view buttons and the wall you're facing (reference pixels).</summary>
         const float ViewWidth = 420;
         Image cozyFill;
+        Button growButton; Text growText;
         readonly List<Tab> tabs = new List<Tab>();
         readonly List<Tile> tiles = new List<Tile>();
         readonly List<Swatch> swatches = new List<Swatch>();
@@ -125,6 +126,11 @@ namespace SidneyHarbor.Game
             facingText.rectTransform.Size(132, 50);
             facingText.resizeTextForBestFit = true; facingText.resizeTextMinSize = 13; facingText.resizeTextMaxSize = 18;
             SidUI.Button(turn, "Turn  ·  E", () => decor.TurnView(1), SidUI.Style.Secondary, 18, 128, 50);
+            // in your garden: grow it, from the tray's top row (a garden has only a few tabs; SidHomeGarden.ExpandFromDecorate asks first)
+            growButton = SidUI.Button(tr, "Grow garden", SidHomeGarden.ExpandFromDecorate, SidUI.Style.Primary, 19, 300, 50);
+            ((RectTransform)growButton.transform).At(new Vector2(1, 1), new Vector2(-22 - ViewWidth - 16, -15), new Vector2(300, 50));
+            growText = growButton.GetComponentInChildren<Text>(); if (growText) growText.supportRichText = true;
+            growButton.gameObject.SetActive(false);
             var view = SidUI.Scroll(tr, out content, false);
             view.Place(Vector2.zero, Vector2.one, new Vector2(18, 14), new Vector2(-18, -76));
             content.anchorMin = new Vector2(0, 0); content.anchorMax = new Vector2(0, 1); content.pivot = new Vector2(0, 0.5f);
@@ -209,11 +215,12 @@ namespace SidneyHarbor.Game
             // a garden shows only its tabs (seating, tables, lighting, plants, misc): no paint, beds or kitchen
             foreach (var t in tabs)
             {
-                bool any = t.group != "paint" || !Garden;
+                bool any = Garden ? t.group != "paint" : t.group != "garden";      // (planters go in gardens only)
                 if (Garden && t.group != "paint") { any = false; foreach (var tl in tiles) if (tl.item.group == t.group && Fits(tl.item) && (tl.item.price > 0 || s.Count(tl.item.id) > 0 || SidDeptItems.IsDeptItem(tl.item.id))) { any = true; break; } }
                 t.go.SetActive(any);
             }
-            if (Garden && (group == "paint" || first == null && !System.Array.Exists(new[] { "seating", "tables", "lighting", "plants", "misc" }, x => x == group))) group = "seating";
+            if (Garden && first == null) first = "garden";                   // a garden starts on its planters
+            if (!Garden && (first == "garden" || group == "garden")) { if (first == "garden") first = null; group = "seating"; }
             SetGroup(first ?? (group == "paint" ? "seating" : group));
             actionBar.gameObject.SetActive(false); reason.gameObject.SetActive(false); hoverTag.gameObject.SetActive(false);
         }
@@ -291,18 +298,32 @@ namespace SidneyHarbor.Game
         }
         /// <summary>Decorating a garden: only what belongs outdoors (SidGardenRules.Outdoor).</summary>
         bool Garden => home != null && home.garden;
-        bool Fits(SidItem it) => !Garden || SidGardenRules.Outdoor(it);
+        bool Fits(SidItem it) => Garden ? SidGardenRules.Outdoor(it) : !SidGardenRules.GardenOnly(it);
         static bool Close(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.02f;
 
         void Cozy()
         {
             if (home == null) return;
+            if (growButton) growButton.gameObject.SetActive(false);
             if (home.garden)
             {
-                var g = SidHomeGarden.Current ?? SidHomeGarden.Own; var lv = SidGardenRules.At(g != null ? g.data.level : 0);
-                cozyStars.text = "";
-                ((RectTransform)cozyFill.transform).anchorMax = new Vector2(Mathf.Clamp01((g != null ? g.data.level + 1 : 1) / (float)(SidGardenRules.MaxLevel + 1)), 1);
-                cozyNote.text = lv.name + "  ·  " + lv.w + " × " + lv.d + " m  ·  garden pieces only";
+                // the garden at a glance: its size (the bar fills as it grows), what's laid out and growing, and growing it
+                var g = SidHomeGarden.ByContext(home) ?? SidHomeGarden.Current; int level = g != null ? g.data.level : 0; var lv = SidGardenRules.At(level);
+                cozyStars.text = "<size=20>SIZE</size> " + (level + 1) + "<color=#D8CBB8>/" + (SidGardenRules.MaxLevel + 1) + "</color>";
+                ((RectTransform)cozyFill.transform).anchorMax = new Vector2(Mathf.Clamp01((level + 1) / (float)(SidGardenRules.MaxLevel + 1)), 1);
+                int planters = g != null ? g.Planters : 0, growing = g != null ? g.Growing : 0;
+                cozyNote.text = lv.name + " · " + lv.w + " × " + lv.d + " m · " + (planters == 0 ? "no planters yet" : planters + " planter" + (planters == 1 ? "" : "s") + ", " + growing + " growing");
+                if (growButton && g != null && g.own)
+                {
+                    bool more = level < SidGardenRules.MaxLevel;
+                    growButton.gameObject.SetActive(more);
+                    if (more)
+                    {
+                        var nx = SidGardenRules.Levels[level + 1];
+                        growButton.interactable = SidSave.State.coins >= nx.price;
+                        if (growText) growText.text = "Grow garden  ·  " + nx.price + " coins";
+                    }
+                }
                 return;
             }
             int gain = SidHome.CozyGain(home), stars = SidHome.StarsFor(gain), max = SidHome.Stars.Length;

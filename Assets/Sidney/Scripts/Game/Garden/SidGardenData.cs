@@ -4,40 +4,40 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>One planting spot of a home garden: a raised bed (spot id &lt; 100) or a fruit tree spot (100 and up), with
-    /// what grows there.  Every spot the garden's level has unlocked keeps a record, planted or not (weeds grow in empty
-    /// beds too).</summary>
+    /// <summary>What grows in one planter the player placed in their garden (a raised bed, a flower border or a fruit tree
+    /// plot: SidGardenRules.Planters), found by that planter's id.  Every planter in the garden keeps a record, planted or
+    /// not (weeds creep into empty ones too).</summary>
     [Serializable] public class SidGardenPlant
     {
-        public int spot;                 // SidGardenRules.Spots id
+        public string uid = "";          // the planter's SidPlaced.uid in SidGardenData.decor
         public string crop = "";         // the seed item planted there ("" = nothing growing)
         public int growth;               // nights it has grown
         public bool watered;             // watered since the last night
         public int weeds;                // 0..3
-        public int untrimmed;            // a bush: nights since it was last trimmed (once grown)
+        public int untrimmed;            // a rose bush: nights since it was last trimmed (once grown)
         public int dry;                  // nights in a row without water (it wilts from 2)
         public int harvests;             // times picked (a bush or a tree keeps giving)
     }
 
-    /// <summary>The one garden of a house (saved on SidHouse.garden, so it moves, renovates and travels online with the
-    /// house).  Both the full garden behind the house's garden door and the small garden in the yard outside are drawn
-    /// from this one record: there is no second garden.</summary>
+    /// <summary>The one garden of a house that has a back door (House 2 and House 3), saved on SidHouse.garden so it moves,
+    /// renovates and travels online with the house.  It starts as an empty lawn: everything in it - planters, furniture,
+    /// fountains, plants - is what the player placed (decor) and grew there (plants).</summary>
     [Serializable] public class SidGardenData
     {
         public int level;                // expansion level (SidGardenRules.Levels)
         public int nights;               // nights the garden has lived through (seeds the weeds)
-        public int hedge;                // nights since the hedges were last trimmed
         public int harvested;            // everything ever picked here
         public List<SidGardenPlant> plants = new List<SidGardenPlant>();
-        public List<SidPlaced> decor = new List<SidPlaced>();      // furniture and ornaments, in the garden frame (decorate mode)
+        public List<SidPlaced> decor = new List<SidPlaced>();      // everything placed in decorate mode, in the garden frame (planters too)
     }
 
-    /// <summary>What grows in a home garden, how a garden grows bigger, and every gardening action: pure data rules shared by
-    /// the solo game, the online host (which applies visitors' actions to the house record) and the checks.</summary>
+    /// <summary>What grows in a home garden, the planters to grow it in, how a garden grows bigger, and every gardening action:
+    /// pure data rules shared by the solo game, the online host (which applies visitors' actions to the house record) and the
+    /// checks.</summary>
     public static class SidGardenRules
     {
         public enum Kind { Leafy, Root, Vine, Berry, Flower, Bush, Tree }
-        public enum Act : byte { Plant, Water, Weed, Trim, Harvest, DigUp, Expand, TrimHedges, WaterAll }
+        public enum Act : byte { Plant, Water, Weed, Trim, Harvest, DigUp, Expand }
 
         public sealed class Crop
         {
@@ -69,10 +69,36 @@ namespace SidneyHarbor.Game
             return null;
         }
 
+        // ------------------------------------------------------------ planters: garden furniture you grow things in
+        public sealed class Planter { public string id, name, desc; public int price; public float w, d, h; public bool tree; }
+        /// <summary>The pieces that make a planting spot, placed anywhere on the lawn in decorate mode (bought from the tray
+        /// like any furniture).  A raised bed and a long border take seeds, bulbs and rose cuttings; a tree plot a sapling.</summary>
+        public static readonly Planter[] Planters =
+        {
+            new Planter { id = "garden_bed", name = "Raised garden bed", desc = "A cedar bed of good soil for vegetables and flowers.", price = 40, w = 1.2f, d = 1.2f, h = 0.3f },
+            new Planter { id = "garden_border", name = "Long flower border", desc = "A long, low bed to edge a lawn or a path.", price = 55, w = 2.4f, d = 0.7f, h = 0.26f },
+            new Planter { id = "garden_tree_plot", name = "Fruit tree plot", desc = "A ring of stones round deep soil, for an apple or a pear tree.", price = 60, w = 1.7f, d = 1.7f, h = 0.12f, tree = true },
+        };
+        public static Planter PlanterOf(string item) { if (string.IsNullOrEmpty(item)) return null; foreach (var p in Planters) if (p.id == item) return p; return null; }
+        public static bool IsPlanter(string item) => PlanterOf(item) != null;
+        public static SidPlaced PlacedOf(SidGardenData g, string uid) { if (g == null || string.IsNullOrEmpty(uid)) return null; foreach (var d in g.decor) if (d != null && d.uid == uid) return d; return null; }
+
+        /// <summary>The planters as catalogue furniture (SidCatalog.Load): they go in the decorate tray's Planters tab, in gardens only.</summary>
+        public static void AddToCatalog(Dictionary<string, SidItem> items)
+        {
+            foreach (var p in Planters)
+                items[p.id] = new SidItem
+                {
+                    id = p.id, name = p.name, category = "Garden", price = p.price, sell = p.price / 2, furniture = true, desc = p.desc,
+                    size = new[] { p.w, p.d }, group = "garden", mount = "floor", surface = "floor", color = p.tree ? new Color(0.55f, 0.4f, 0.28f) : new Color(0.66f, 0.47f, 0.3f),
+                    box = new Bounds(new Vector3(0, p.h / 2, 0), new Vector3(p.w, p.h, p.d)), variants = new string[0],
+                };
+        }
+
         // ------------------------------------------------------------ size and expansion
         public struct Level { public float w, d; public int price; public string name; }
         /// <summary>The garden's size at each level (metres across and deep, from the house's back wall) and what the next
-        /// level costs.  The residential lot never changes: only the full garden behind the garden door grows.</summary>
+        /// level costs.  The residential lot never changes: only the garden behind the back door grows.</summary>
         public static readonly Level[] Levels =
         {
             new Level { w = 12, d = 10, price = 0, name = "Starter garden" },
@@ -83,98 +109,35 @@ namespace SidneyHarbor.Game
         };
         public static int MaxLevel => Levels.Length - 1;
         public static Level At(int level) => Levels[Mathf.Clamp(level, 0, MaxLevel)];
-        /// <summary>The rain barrel (water every bed at once) comes with the Kitchen garden.</summary>
-        public const int RainBarrelLevel = 2;
-        public const float BedSize = 1.2f, BedPitch = 1.9f, TreeRadius = 1.1f;     // (0.7 m paths between the beds)
-        const float Hedge = 0.6f;            // the hedges' depth inside the garden's edge
-
-        public struct Spot { public int id; public Vector2 pos; public bool tree; }
-        static readonly Dictionary<int, List<Spot>> spots = new Dictionary<int, List<Spot>>();
-        static readonly Vector2[] TreeSpots =
-        {
-            new Vector2(3.6f, 7.4f), new Vector2(3.6f, 10.6f), new Vector2(6.8f, 7.4f), new Vector2(6.8f, 10.6f), new Vector2(3.6f, 13.8f),
-            new Vector2(6.8f, 13.8f), new Vector2(10.0f, 7.4f), new Vector2(10.0f, 10.6f), new Vector2(10.0f, 13.8f), new Vector2(3.6f, 17.0f),
-            new Vector2(6.8f, 17.0f), new Vector2(10.0f, 17.0f),
-        };
-        /// <summary>The planting spots a garden of this level has, in the garden frame (x across, z away from the house):
-        /// raised beds in a block left of the path, fruit tree spots to the right.  A spot never moves when the garden
-        /// grows (it only grows outwards at the sides and the back), so plants stay where they were planted.</summary>
-        public static List<Spot> Spots(int level)
-        {
-            level = Mathf.Clamp(level, 0, MaxLevel);
-            if (spots.TryGetValue(level, out var list)) return list;
-            list = new List<Spot>();
-            var L = At(level);
-            float maxX = L.w / 2 - Hedge, maxZ = L.d - Hedge;
-            for (int c = 0; c < 6; c++)
-                for (int r = 0; r < 7; r++)
-                {
-                    var p = new Vector2(-1.75f - BedPitch * c, 3.4f + BedPitch * r);
-                    if (Mathf.Abs(p.x) + BedSize / 2 > maxX + 0.01f || p.y + BedSize / 2 > maxZ + 0.01f) continue;
-                    list.Add(new Spot { id = c * 10 + r, pos = p });
-                }
-            for (int i = 0; i < TreeSpots.Length; i++)
-            {
-                var p = TreeSpots[i];
-                if (p.x + TreeRadius > maxX + 0.01f || p.y + TreeRadius > maxZ + 0.01f) continue;
-                list.Add(new Spot { id = 100 + i, pos = p, tree = true });
-            }
-            spots[level] = list;
-            return list;
-        }
-        public static bool FindSpot(int level, int id, out Spot spot)
-        {
-            foreach (var s in Spots(level)) if (s.id == id) { spot = s; return true; }
-            spot = default; return false;
-        }
-        public static int BedCount(int level) { int n = 0; foreach (var s in Spots(level)) if (!s.tree) n++; return n; }
-        public static int TreeCount(int level) { int n = 0; foreach (var s in Spots(level)) if (s.tree) n++; return n; }
+        public static string Article(string name) => !string.IsNullOrEmpty(name) && "AEIOU".IndexOf(name[0]) >= 0 ? "an" : "a";
 
         // ------------------------------------------------------------ state
-        public static SidGardenPlant Plant(SidGardenData g, int spot)
+        public static SidGardenPlant Plant(SidGardenData g, string uid)
         {
-            if (g == null) return null;
-            foreach (var p in g.plants) if (p != null && p.spot == spot) return p;
+            if (g == null || string.IsNullOrEmpty(uid)) return null;
+            foreach (var p in g.plants) if (p != null && p.uid == uid) return p;
             return null;
         }
-        /// <summary>A record for every spot the level has unlocked (and none for others); anything unreadable cleared.</summary>
+        /// <summary>A record for every planter in the garden (and none for anything else); anything unreadable cleared.</summary>
         public static void Normalize(SidGardenData g)
         {
             if (g == null) return;
             g.level = Mathf.Clamp(g.level, 0, MaxLevel);
             if (g.plants == null) g.plants = new List<SidGardenPlant>();
             if (g.decor == null) g.decor = new List<SidPlaced>();
-            g.hedge = Mathf.Clamp(g.hedge, 0, 99); g.nights = Mathf.Max(0, g.nights);
-            var seen = new HashSet<int>();
-            g.plants.RemoveAll(p => p == null || !FindSpot(g.level, p.spot, out _) || !seen.Add(p.spot));
-            foreach (var s in Spots(g.level)) if (!seen.Contains(s.id)) g.plants.Add(new SidGardenPlant { spot = s.id });
-            g.plants.Sort((a, b) => a.spot.CompareTo(b.spot));
+            g.nights = Mathf.Max(0, g.nights);
+            var planters = new Dictionary<string, Planter>();
+            foreach (var d in g.decor) { var pl = d != null ? PlanterOf(d.item) : null; if (pl != null && !string.IsNullOrEmpty(d.uid)) planters[d.uid] = pl; }
+            var seen = new HashSet<string>();
+            g.plants.RemoveAll(p => p == null || string.IsNullOrEmpty(p.uid) || !planters.ContainsKey(p.uid) || !seen.Add(p.uid));
+            foreach (var uid in planters.Keys) if (!seen.Contains(uid)) g.plants.Add(new SidGardenPlant { uid = uid });
             foreach (var p in g.plants)
             {
                 var c = Get(p.crop);
-                FindSpot(g.level, p.spot, out var s);
-                if (c == null || c.Tree != s.tree) { p.crop = ""; p.growth = 0; p.untrimmed = 0; p.dry = 0; p.harvests = 0; }
+                if (c == null || c.Tree != planters[p.uid].tree) { p.crop = ""; p.growth = 0; p.untrimmed = 0; p.dry = 0; p.harvests = 0; }
                 p.weeds = Mathf.Clamp(p.weeds, 0, 3); p.growth = Mathf.Clamp(p.growth, 0, 99);
                 p.untrimmed = Mathf.Clamp(p.untrimmed, 0, 99); p.dry = Mathf.Clamp(p.dry, 0, 99);
             }
-        }
-
-        /// <summary>The host's check of a garden sent with a house: sizes, known crops, sane numbers and placeable decor.</summary>
-        public static bool Valid(SidGardenData g)
-        {
-            if (g == null || g.plants == null || g.decor == null) return false;
-            if (g.level < 0 || g.level > MaxLevel || g.plants.Count > 80 || g.decor.Count > 96) return false;
-            foreach (var p in g.plants)
-                if (p == null || p.crop != null && p.crop.Length > 64 || !string.IsNullOrEmpty(p.crop) && Get(p.crop) == null
-                    || p.growth < 0 || p.growth > 99 || p.weeds < 0 || p.weeds > 3) return false;
-            var ids = new HashSet<string>();
-            foreach (var d in g.decor)
-            {
-                if (d == null || string.IsNullOrEmpty(d.uid) || d.uid.Length > 128 || !ids.Add(d.uid) || SidCatalog.Get(d.item) == null || !d.local
-                    || d.mount != "floor" && d.mount != "rug" && d.mount != "surface") return false;
-                if (float.IsNaN(d.lx + d.ly + d.lz + d.lyaw) || float.IsInfinity(d.lx + d.ly + d.lz + d.lyaw) || Mathf.Abs(d.lx) > 40 || d.lz < -5 || d.lz > 40 || d.ly < -1 || d.ly > 6) return false;
-            }
-            return true;
         }
 
         /// <summary>The host's clean-up of a garden that came with a house: anything it can't accept (an unknown piece, a bad
@@ -188,9 +151,8 @@ namespace SidneyHarbor.Game
             g.decor.RemoveAll(d => d == null || string.IsNullOrEmpty(d.uid) || d.uid.Length > 128 || !ids.Add(d.uid) || SidCatalog.Get(d.item) == null || !d.local
                 || d.mount != "floor" && d.mount != "rug" && d.mount != "surface"
                 || float.IsNaN(d.lx + d.ly + d.lz + d.lyaw) || float.IsInfinity(d.lx + d.ly + d.lz + d.lyaw) || Mathf.Abs(d.lx) > 40 || d.lz < -5 || d.lz > 40 || d.ly < -1 || d.ly > 6);
-            if (g.decor.Count > 96) g.decor.RemoveRange(96, g.decor.Count - 96);
-            g.plants.RemoveAll(p => p == null || p.crop != null && p.crop.Length > 64);
-            if (g.plants.Count > 80) g.plants.RemoveRange(80, g.plants.Count - 80);
+            if (g.decor.Count > 128) g.decor.RemoveRange(128, g.decor.Count - 128);
+            g.plants.RemoveAll(p => p == null || p.crop != null && p.crop.Length > 64 || p.uid != null && p.uid.Length > 128);
             Normalize(g);
         }
 
@@ -213,8 +175,6 @@ namespace SidneyHarbor.Game
         public static bool NeedsTrim(SidGardenPlant p) { var c = p != null ? Get(p.crop) : null; return c != null && c.kind == Kind.Bush && p.untrimmed >= 3; }
         public static bool Thirsty(SidGardenPlant p, bool raining) => p != null && Get(p.crop) != null && !p.watered && !raining;
         public static bool Wilting(SidGardenPlant p) => p != null && Get(p.crop) != null && p.dry >= 2;
-        /// <summary>The hedges look shaggy after four nights untrimmed (inside and in the yard outside).</summary>
-        public static bool HedgesOvergrown(SidGardenData g) => g != null && g.hedge >= 4;
 
         /// <summary>Which house permission an action needs from a visitor (the owner may do anything).  Expanding is the
         /// owner's alone.</summary>
@@ -228,9 +188,9 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>Apply one gardening action.  Returns null when it was done (amount/product: what the gardener gets, or
-        /// for Expand the coins it costs, for WaterAll the beds watered), else why it can't be done.</summary>
-        public static string Apply(SidGardenData g, Act act, int spot, string item, out int amount, out string product)
+        /// <summary>Apply one gardening action to the planter with this id.  Returns null when it was done (amount/product: what
+        /// the gardener gets, or for Expand the coins it costs), else why it can't be done.</summary>
+        public static string Apply(SidGardenData g, Act act, string uid, string item, out int amount, out string product)
         {
             amount = 0; product = "";
             if (g == null) return "This garden isn't available.";
@@ -239,22 +199,11 @@ namespace SidneyHarbor.Game
             {
                 if (g.level >= MaxLevel) return "Your garden is as big as it can be.";
                 amount = Levels[g.level + 1].price;
-                g.level++; Normalize(g);
+                g.level++;
                 return null;
             }
-            if (act == Act.TrimHedges)
-            {
-                if (g.hedge < 2) return "The hedges are already neat.";
-                g.hedge = 0; return null;
-            }
-            if (act == Act.WaterAll)
-            {
-                if (g.level < RainBarrelLevel) return "The rain barrel comes with the " + Levels[RainBarrelLevel].name + ".";
-                foreach (var q in g.plants) if (Get(q.crop) != null && !q.watered) { q.watered = true; amount++; }
-                return amount > 0 ? null : "Everything is already watered.";
-            }
-            var p = Plant(g, spot);
-            if (p == null || !FindSpot(g.level, spot, out var s)) return "That spot isn't part of this garden.";
+            var p = Plant(g, uid); var placed = PlacedOf(g, uid); var planter = placed != null ? PlanterOf(placed.item) : null;
+            if (p == null || planter == null) return "That planter isn't in this garden any more.";
             var c = Get(p.crop);
             switch (act)
             {
@@ -263,7 +212,7 @@ namespace SidneyHarbor.Game
                     var want = Get(item);
                     if (want == null) return "Those can't be planted here.";
                     if (c != null) return "Something is already growing here.";
-                    if (want.Tree != s.tree) return want.Tree ? "Trees need a tree spot." : "Plant that in a garden bed.";
+                    if (want.Tree != planter.tree) return want.Tree ? "Trees need a fruit tree plot." : "Plant that in a bed or a border.";
                     if (p.weeds > 0) return "Pull the weeds first.";
                     p.crop = want.seed; p.growth = 0; p.watered = false; p.untrimmed = 0; p.dry = 0; p.harvests = 0;
                     product = want.seed;
@@ -283,8 +232,7 @@ namespace SidneyHarbor.Game
                 case Act.Harvest:
                 {
                     if (!Ready(p)) return "It isn't ready to pick yet.";
-                    amount = c.yield;
-                    product = c.product;
+                    amount = c.yield; product = c.product;
                     g.harvested++;
                     if (c.Perennial) { p.growth = Mathf.Max(1, c.nights - c.regrow); p.harvests++; p.untrimmed = 0; }
                     else { p.crop = ""; p.growth = 0; p.harvests = 0; p.dry = 0; p.untrimmed = 0; p.watered = false; }
@@ -299,9 +247,9 @@ namespace SidneyHarbor.Game
             return "That can't be done here.";
         }
 
-        /// <summary>Nights pass: a watered (or rained-on) plant grows one step a night unless the weeds have taken its bed or
-        /// a rose bush wants trimming; the water dries up; weeds creep into the beds; a grown bush and the hedges get
-        /// shaggier.  Deterministic (the weeds follow the garden's own night count), so every screen agrees.</summary>
+        /// <summary>Nights pass: a watered (or rained-on) plant grows one step a night unless the weeds have taken its planter or
+        /// a rose bush wants trimming; the water dries up; weeds creep in; a grown rose bush gets shaggier.  Deterministic (the
+        /// weeds follow the garden's own night count and the planter's id), so every screen agrees.</summary>
         public static void Night(SidGardenData g, int nights, bool rain)
         {
             if (g == null || nights <= 0) return;
@@ -310,7 +258,7 @@ namespace SidneyHarbor.Game
             for (int n = 0; n < nights; n++)
             {
                 bool wet = rain && n == 0;       // a rainy day waters the first night only
-                g.nights++; g.hedge = Mathf.Min(99, g.hedge + 1);
+                g.nights++;
                 foreach (var p in g.plants)
                 {
                     var c = Get(p.crop);
@@ -323,16 +271,18 @@ namespace SidneyHarbor.Game
                         if (c.kind == Kind.Bush && p.growth >= c.nights) p.untrimmed = Mathf.Min(99, p.untrimmed + 1);
                     }
                     p.watered = false;
-                    if (p.weeds < 3 && Hash(g.nights, p.spot) % 100 < (c != null ? 16 : 24)) p.weeds++;
+                    if (p.weeds < 3 && Hash(g.nights, p.uid) % 100 < (c != null ? 16 : 24)) p.weeds++;
                 }
             }
         }
-        static uint Hash(int night, int spot)
+        /// <summary>A stable hash (the same on every machine and every run, unlike string.GetHashCode).</summary>
+        public static uint Hash(int night, string uid)
         {
             unchecked
             {
                 uint h = 2166136261;
-                h = (h ^ (uint)(night * 7919)) * 16777619; h = (h ^ (uint)(spot * 104729 + 17)) * 16777619;
+                h = (h ^ (uint)(night * 7919)) * 16777619;
+                foreach (var ch in uid ?? "") h = (h ^ ch) * 16777619;
                 h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
                 return h;
             }
@@ -344,19 +294,23 @@ namespace SidneyHarbor.Game
             if (g == null) return 0;
             unchecked
             {
-                int h = 17 * 31 + g.level; h = h * 31 + g.hedge; h = h * 31 + g.plants.Count; h = h * 31 + g.decor.Count;
-                foreach (var p in g.plants)
-                {
-                    if (p == null) continue;
-                    h = h * 31 + p.spot; h = h * 31 + (p.crop ?? "").GetHashCode(); h = h * 31 + p.growth; h = h * 31 + (p.watered ? 1 : 0);
-                    h = h * 31 + p.weeds; h = h * 31 + p.untrimmed; h = h * 31 + p.dry;
-                }
+                int h = 17 * 31 + g.level; h = h * 31 + g.plants.Count; h = h * 31 + g.decor.Count;
+                foreach (var p in g.plants) if (p != null) h = h * 31 + PlantSignature(p);
                 foreach (var d in g.decor)
                 {
                     if (d == null) continue;
-                    h = h * 31 + (d.uid ?? "").GetHashCode(); h = h * 31 + (d.item ?? "").GetHashCode();
+                    h = h * 31 + (int)Hash(0, d.uid); h = h * 31 + (int)Hash(0, d.item);
                     h = h * 31 + Mathf.RoundToInt(d.lx * 100); h = h * 31 + Mathf.RoundToInt(d.lz * 100); h = h * 31 + Mathf.RoundToInt(d.lyaw);
                 }
+                return h;
+            }
+        }
+        public static int PlantSignature(SidGardenPlant p)
+        {
+            unchecked
+            {
+                int h = (int)Hash(p.growth, p.uid); h = h * 31 + (int)Hash(0, p.crop); h = h * 31 + (p.watered ? 1 : 0);
+                h = h * 31 + p.weeds; h = h * 31 + p.untrimmed; h = h * 31 + p.dry;
                 return h;
             }
         }
@@ -368,17 +322,17 @@ namespace SidneyHarbor.Game
         {
             if (dst == null) return;
             var c = Copy(src);
-            dst.level = c.level; dst.nights = c.nights; dst.hedge = c.hedge; dst.harvested = c.harvested;
+            dst.level = c.level; dst.nights = c.nights; dst.harvested = c.harvested;
             dst.plants.Clear(); dst.plants.AddRange(c.plants);
             dst.decor.Clear(); dst.decor.AddRange(c.decor);
         }
 
-        /// <summary>Garden furniture and ornaments decorate mode offers outside: everything from the department store's garden
-        /// section, the garden pieces of Woods &amp; Co., and the few indoor pieces that belong on a terrace too.</summary>
+        /// <summary>What decorate mode offers in a garden: the planters, everything from the department store's garden section,
+        /// the garden pieces of Woods &amp; Co., and the few indoor pieces that belong on a terrace too.</summary>
         public static bool Outdoor(SidItem it)
         {
             if (it == null || !it.furniture) return false;
-            if (it.category == "Garden") return true;
+            if (it.category == "Garden" || IsPlanter(it.id)) return true;
             switch (it.id)
             {
                 case "furn_lantern": case "furn_rocking_chair": case "furn_plant_tall": case "furn_plant_small": case "furn_bench": return true;
@@ -386,5 +340,7 @@ namespace SidneyHarbor.Game
             var dept = SidDeptItems.Get(it.id);
             return dept != null && dept.section == "gardening";
         }
+        /// <summary>Planters belong in a garden, never indoors.</summary>
+        public static bool GardenOnly(SidItem it) => it != null && IsPlanter(it.id);
     }
 }

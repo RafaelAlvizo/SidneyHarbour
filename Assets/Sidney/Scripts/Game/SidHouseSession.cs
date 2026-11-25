@@ -90,9 +90,6 @@ namespace SidneyHarbor.Game
                     // The room template can be the local owner's live room. Its furniture is not part of the template.
                     foreach (var f in room.GetComponentsInChildren<SidFurniture>(true))
                     { f.gameObject.SetActive(false); Object.Destroy(f.gameObject); }
-                    // ...nor is the owner's garden door (this copy gets its own, to its own garden)
-                    foreach (var d in room.GetComponentsInChildren<SidGardenDoorTag>(true))
-                    { d.gameObject.SetActive(false); Object.Destroy(d.gameObject); }
                     // the interior plan of their kind of house (House 1 or a kit cottage), whichever this lot shows here
                     var type = housing.Type(data.house.type);
                     var plan = p.InteriorFor(type != null ? type.interior : null);
@@ -116,18 +113,13 @@ namespace SidneyHarbor.Game
                     at = SidHousing.SafeSpot(at, p.Forward, p.groundY);
                     outside.SetPositionAndRotation(at, p.Rotation);
                     v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
-                    // the back door (House 2): out to the garden behind their house
+                    // the back door (House 2 and 3): out into their garden (SidHomeGarden.AddGuest points it there)
+                    Transform copyArrive = null;
                     if (houseType.hasBackDoor && plan != null && plan.backExit)
                     {
                         var copyBack = room.transform.Find(Path(p.room.transform, plan.backExit.transform));
                         v.backExit = copyBack ? copyBack.GetComponent<SidInteractable>() : null;
-                        if (v.backExit)
-                        {
-                            var behind = new GameObject("Behind " + data.name + "'s house").transform;
-                            var back = site.HousePosition(houseType, baseY) + p.Rotation * new Vector3(houseType.backDoor.x, 0, houseType.backDoor.y - 1.3f);
-                            behind.SetPositionAndRotation(SidHousing.SafeSpot(back, -p.Forward, p.groundY), Quaternion.Euler(0, p.yaw + 180, 0));
-                            v.backExit.target = behind; v.backExit.interior = false; v.backExit.verb = "Go out the back"; v.backExit.label = ""; v.backExit.key = "E";
-                        }
+                        if (plan.backArrive) copyArrive = room.transform.Find(Path(p.room.transform, plan.backArrive));
                     }
                     v.ctx = new SidHomeContext { id = "online:" + data.Id, sharedId = data.Id, guest = true,
                         label = data.name + "'s house", room = v.copy, frame = frame,
@@ -138,8 +130,8 @@ namespace SidneyHarbor.Game
                         outside = new SidSpawn { pos = outside.position, yaw = p.yaw } };
                     // Register without invoking the local-save furniture migration/refund handler.
                     SidHomes.All.Add(v.ctx);
-                    // their garden: a door in this copy of their house, and the full garden behind it
-                    try { SidHomeGarden.AddGuest(data, v.ctx, v.backing, p, houseType); } catch (System.Exception e) { Debug.LogException(e); }
+                    // their garden, behind this copy's back door
+                    try { SidHomeGarden.AddGuest(data, v.ctx, v.backing, p, houseType, v.backExit, copyArrive); } catch (System.Exception e) { Debug.LogException(e); }
                 }
                 v.ctx.sharedId = data.Id;
                 views[data.Id] = v;
@@ -224,8 +216,6 @@ namespace SidneyHarbor.Game
                 back.label = ""; back.verb = "Visit house"; back.radius = 2.0f;
             }
             fronts[plotId] = front;
-            // their garden as the town sees it, in their yard
-            try { SidHomeGarden.AttachYard(v.data.Id, front.root.transform, p, t); } catch (System.Exception e) { Debug.LogException(e); }
         }
 
         public static void Remove(string id)

@@ -57,7 +57,12 @@ namespace SidneyHarbor.Game
             I = null;
         }
 
-        public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : SidDeptItems.Prefab(id);      // department store items live in Resources
+        public GameObject Prefab(string id)
+        {
+            if (id != null && byId.TryGetValue(id, out var p)) return p;
+            var dept = SidDeptItems.Prefab(id);                     // department store items live in Resources
+            return dept ? dept : SidHomeGarden.PlanterPrefab(id);   // a garden's planters are built at run time
+        }
 
         // ------------------------------------------------------------ homes and their furniture
         /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage, if the

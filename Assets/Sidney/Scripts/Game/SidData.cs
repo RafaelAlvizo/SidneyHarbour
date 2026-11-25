@@ -644,6 +644,8 @@ namespace SidneyHarbor.Game
             G("thimble", "Silver thimble", "Treasure", 0, "A silver thimble.", new Color(0.8f, 0.8f, 0.82f));
             // the department store's items (furniture you can place; sold only by the store, at the Harbour Office's prices)
             SidDeptItems.AddToCatalog(items);
+            // the planters you lay out a home garden with (decorate mode, in a garden)
+            SidGardenRules.AddToCatalog(items);
         }
 
         public static IEnumerable<SidItem> Shop(string fn)

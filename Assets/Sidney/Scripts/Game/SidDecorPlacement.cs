@@ -250,6 +250,7 @@ namespace SidneyHarbor.Game
             var L = ctx != null ? ctx.layout : null;
             if (!L || it == null) return "You can only decorate inside your home";
             if (ctx.garden && !SidGardenRules.Outdoor(it)) return "That belongs indoors";
+            if (!ctx.garden && SidGardenRules.GardenOnly(it)) return "That goes in the garden";
             // a house shown room by room: you arrange the room you are in (the others aren't drawn)
             if (!SidRoomView.Allows(ctx, pose.pos)) return "Go into that room to decorate it";
             float ceil = L.ceiling;

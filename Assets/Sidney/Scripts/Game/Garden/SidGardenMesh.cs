@@ -142,18 +142,41 @@ namespace SidneyHarbor.Game
             Bark = new Color(0.45f, 0.32f, 0.22f), Hedge = new Color(0.32f, 0.55f, 0.3f), Picket = new Color(0.96f, 0.94f, 0.9f);
 
         /// <summary>A raised bed: a wooden frame round a square of soil (darker when watered), centred on c, side s.</summary>
-        public void Bed(Vector3 c, float s, bool wet, float scale = 1)
+        public void Bed(Vector3 c, float s, bool wet, float scale = 1) => Bed(c, s, s, wet, scale);
+        /// <summary>A raised bed w by d: a cedar frame with corner posts round a bed of soil.</summary>
+        public void Bed(Vector3 c, float w, float d, bool wet, float scale = 1)
         {
             float h = 0.26f * scale, th = 0.07f * scale;
             var soil = wet ? WetSoil : Soil;
-            Box(c + new Vector3(0, h * 0.42f, 0), new Vector3(s - th, h * 0.84f, s - th), soil);
-            Box(c + new Vector3(0, h / 2, (s - th) / 2), new Vector3(s, h, th), Wood);
-            Box(c + new Vector3(0, h / 2, -(s - th) / 2), new Vector3(s, h, th), Wood);
-            Box(c + new Vector3((s - th) / 2, h / 2, 0), new Vector3(th, h, s - 2 * th), Wood);
-            Box(c + new Vector3(-(s - th) / 2, h / 2, 0), new Vector3(th, h, s - 2 * th), Wood);
+            Box(c + new Vector3(0, h * 0.42f, 0), new Vector3(w - th, h * 0.84f, d - th), soil);
+            Box(c + new Vector3(0, h / 2, (d - th) / 2), new Vector3(w, h, th), Wood);
+            Box(c + new Vector3(0, h / 2, -(d - th) / 2), new Vector3(w, h, th), Wood);
+            Box(c + new Vector3((w - th) / 2, h / 2, 0), new Vector3(th, h, d - 2 * th), Wood);
+            Box(c + new Vector3(-(w - th) / 2, h / 2, 0), new Vector3(th, h, d - 2 * th), Wood);
             foreach (var sx in new[] { -1f, 1f }) foreach (var sz in new[] { -1f, 1f })
-                Box(c + new Vector3(sx * (s / 2 - th / 2), h * 0.55f, sz * (s / 2 - th / 2)), new Vector3(th * 1.25f, h * 1.1f, th * 1.25f), WoodDark);
+                Box(c + new Vector3(sx * (w / 2 - th / 2), h * 0.55f, sz * (d / 2 - th / 2)), new Vector3(th * 1.25f, h * 1.1f, th * 1.25f), WoodDark);
+            // a lip of soil a shade lighter along the top, so the bed reads as freshly dug
+            Box(c + new Vector3(0, h * 0.85f, 0), new Vector3(w - th * 2.2f, 0.012f, d - th * 2.2f), Color.Lerp(soil, Color.white, 0.06f));
         }
+        /// <summary>A long, low border w by d: a painted edge round its soil (a lighter, garden-edge look than a raised bed).</summary>
+        public void Border(Vector3 c, float w, float d, bool wet)
+        {
+            float h = 0.2f, th = 0.06f; var soil = wet ? WetSoil : Soil; var edge = new Color(0.93f, 0.9f, 0.84f);
+            Box(c + new Vector3(0, h * 0.4f, 0), new Vector3(w - th, h * 0.8f, d - th), soil);
+            Box(c + new Vector3(0, h / 2, (d - th) / 2), new Vector3(w, h, th), edge);
+            Box(c + new Vector3(0, h / 2, -(d - th) / 2), new Vector3(w, h, th), edge);
+            Box(c + new Vector3((w - th) / 2, h / 2, 0), new Vector3(th, h, d - 2 * th), edge);
+            Box(c + new Vector3(-(w - th) / 2, h / 2, 0), new Vector3(th, h, d - 2 * th), edge);
+        }
+        /// <summary>The empty planter itself (its catalogue model): soil, frame or stones.</summary>
+        public void Planter(SidGardenRules.Planter p, bool wet)
+        {
+            if (p.tree) TreeSpot(Vector3.zero, p.w * 0.44f, wet);
+            else if (p.id == "garden_border") Border(Vector3.zero, p.w, p.d, wet);
+            else Bed(Vector3.zero, p.w, p.d, wet);
+        }
+        /// <summary>The soil height in a planter, where plants and weeds stand.</summary>
+        public static float SoilTop(SidGardenRules.Planter p) => p.tree ? 0.04f : p.id == "garden_border" ? 0.16f : BedTop();
         public static float BedTop(float scale = 1) => 0.22f * scale;
 
         /// <summary>A fruit tree's spot: a disc of soil ringed with stones (darker soil when watered).</summary>
@@ -193,7 +216,7 @@ namespace SidneyHarbor.Game
             bool wilt = SidGardenRules.Wilting(p);
             float droop = wilt ? 0.8f : 1f;
             Color leaf = wilt ? Color.Lerp(crop.leaf, Wilt, 0.55f) : crop.leaf, bloom = wilt ? Color.Lerp(crop.bloom, Wilt, 0.35f) : crop.bloom;
-            var rng = new System.Random(seed * 31 + p.spot);
+            var rng = new System.Random(seed * 31 + (int)(SidGardenRules.Hash(0, p.uid) & 0xffff));
             float R() => (float)rng.NextDouble();
             var b = c + new Vector3(0, baseY, 0);
             if (stage == 0)

@@ -362,7 +362,7 @@ namespace SidneyHarbor.Game
                     p.x = world.x; p.y = world.y; p.z = world.z; p.yaw = ctx.YawToWorld(p.lyaw);
                 }
                 // only the ornaments come from the edit: the plants, the level and everything else stay the host's
-                h.house.garden.decor = edited.garden.decor; h.revision++; h.edits++;
+                h.house.garden.decor = edited.garden.decor; SidGardenRules.Normalize(h.house.garden); h.revision++; h.edits++;
                 HouseSnapshotRpc(Wire(h)); Reply(request, true, "");
                 return;
             }

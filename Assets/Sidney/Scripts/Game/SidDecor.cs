@@ -131,6 +131,13 @@ namespace SidneyHarbor.Game
 
         /// <summary>Done (the button, H, Esc with empty hands).</summary>
         public void Finish() => End(false);
+        /// <summary>Look at the home afresh (the garden just grew round you): re-fit the view, refresh the tray and header.</summary>
+        public void Reframe()
+        {
+            if (!Active || !SidPlayer.I || !SidCamera.I) return;
+            Frame(SidPlayer.I.transform.position, SidCamera.I.transform.eulerAngles.y);
+            ui?.Refresh();
+        }
 
         /// <summary>Leave decorating: whatever is in hand goes back, the camera, cursor and body are restored,
         /// you're never left standing inside a piece, and the home is saved.  force = something else changed the

@@ -8,19 +8,19 @@ namespace SidneyHarbor.Game
     /// so it reaches every screen in the house snapshots and both of its views (the full garden and the yard outside) redraw
     /// from them.  A gardening action is a request to the host, bound to the sender's player: the host checks that they are
     /// in that house's garden and that the house's visitor permissions allow it (planting = Decorate, watering, weeding and
-    /// trimming = Do chores, picking = Other house interactions; growing the garden is the owner's alone), applies it to the
+    /// trimming = Do chores, picking = Other house interactions; growing the garden is the owner's alone; planters are placed by decorating), applies it to the
     /// record with the same rules as the solo game, sends the new snapshot to everyone and tells the gardener what they got.
     /// The host also grows every garden overnight.</summary>
     public partial class SidNetPlayer
     {
-        internal void GardenAct(int request, string id, SidGardenRules.Act act, int spot, string item) => GardenActRpc(request, id ?? "", (byte)act, spot, item ?? "");
+        internal void GardenAct(int request, string id, SidGardenRules.Act act, string uid, string item) => GardenActRpc(request, id ?? "", (byte)act, uid ?? "", item ?? "");
 
         [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
-        void GardenActRpc(int request, string id, byte act, int spot, string item, RpcParams rpc = default)
+        void GardenActRpc(int request, string id, byte act, string uid, string item, RpcParams rpc = default)
         {
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             var h = serverHouses.Values.FirstOrDefault(x => x.Id == id);
-            if (h == null || act > (byte)SidGardenRules.Act.WaterAll || item == null || item.Length > 64) { Reply(request, false, "This garden isn't available."); return; }
+            if (h == null || act > (byte)SidGardenRules.Act.Expand || item == null || item.Length > 64 || uid == null || uid.Length > 128) { Reply(request, false, "This garden isn't available."); return; }
             var a = (SidGardenRules.Act)act;
             bool owner = h.client == OwnerClientId;
             if (a == SidGardenRules.Act.Expand && !owner) { Reply(request, false, "Only the owner can expand this garden."); return; }
@@ -29,7 +29,7 @@ namespace SidneyHarbor.Game
             if (!SidHomeGarden.InsideGarden(h.Id, transform.position) || !owner && HouseInside != h.Id)
             { Reply(request, false, "You need to be in the garden."); return; }
             if (h.house.garden == null) h.house.garden = new SidGardenData();
-            string why = SidGardenRules.Apply(h.house.garden, a, spot, item, out int amount, out string product);
+            string why = SidGardenRules.Apply(h.house.garden, a, uid, item, out int amount, out string product);
             if (why != null) { Reply(request, false, why); return; }
             h.revision++;
             HouseSnapshotRpc(Wire(h));
