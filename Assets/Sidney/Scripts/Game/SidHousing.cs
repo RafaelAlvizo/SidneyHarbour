@@ -1302,14 +1302,32 @@ namespace SidneyHarbor.Game
             float lotEdge = site.size.y / 2 + 0.2f - site.FrontZ(t);      // model-space z of the pavement edge
             int seed = 17; foreach (var ch in site.id) seed = seed * 31 + ch;      // the same stones every visit
             var kit = new SidHousingMesh();
-            Stones(kit, root, t.StepsCentreX, t.stepsFront + extraDepth + 0.15f, lotEdge, site.groundY, seed);
-            if (t.HasDrive) Pavers(kit, root, t.drive.x - 0.15f, t.drive.y + 0.15f, t.drive.z, lotEdge, site.groundY, seed);
+            Stones(kit, root, t.StepsCentreX, t.stepsFront + extraDepth + 0.15f, AcrossVerge(root, t.StepsCentreX, lotEdge), site.groundY, seed);
+            if (t.HasDrive) Pavers(kit, root, t.drive.x - 0.15f, t.drive.y + 0.15f, t.drive.z,
+                Mathf.Min(AcrossVerge(root, t.drive.x + 0.2f, lotEdge), AcrossVerge(root, t.drive.y - 0.2f, lotEdge)), site.groundY, seed);
             var go = new GameObject("Garden path"); go.transform.SetParent(root, false);
             go.AddComponent<MeshFilter>().sharedMesh = kit.Build("Garden path");
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = toy;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off;
             go.AddComponent<SidHousingMeshOwner>();
             return go;
+        }
+        /// <summary>Where a path that reaches the lot's front edge at model-space z meets the pavement: past the grass verge
+        /// between the lot and the pavement, where there is one (the narrower streets of Nov 2026 moved every pavement in
+        /// towards the street; SidneySurface names the verge's ground "Surface_5_*", as the road's is "Surface_1_*").</summary>
+        public static float AcrossVerge(Transform root, float x, float z)
+        {
+            float to = z;
+            for (int k = 0; k < 40; k++)
+            {
+                var w = root.TransformPoint(new Vector3(x, 0, z + k * 0.1f + 0.05f));
+                bool verge = false;
+                foreach (var hit in Physics.RaycastAll(new Vector3(w.x, w.y + 3f, w.z), Vector3.down, 6f, ~0, QueryTriggerInteraction.Ignore))
+                    if (hit.collider.name.StartsWith("Surface_5_", System.StringComparison.Ordinal)) { verge = true; break; }
+                if (!verge) { if (k > 1) break; continue; }      // the lot edge may sit a little short of the verge
+                to = z + (k + 1) * 0.1f;
+            }
+            return to;
         }
         /// <summary>Stepping stones along model-space z from z0 to z1 at x, each settled on the ground (the house's front path;
         /// SidneyRebuild lays the same in front of a named town house).</summary>

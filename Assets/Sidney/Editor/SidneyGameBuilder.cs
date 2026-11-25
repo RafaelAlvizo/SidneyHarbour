@@ -471,7 +471,7 @@ namespace SidneyHarbor.EditorTools
             return data;
         }
 
-        static void RenderMap(Camera cam)
+        internal static void RenderMap(Camera cam)
         {
             SidneyLook.SetTime(13f);
             var go = new GameObject("MapCam"); var mc = go.AddComponent<Camera>();

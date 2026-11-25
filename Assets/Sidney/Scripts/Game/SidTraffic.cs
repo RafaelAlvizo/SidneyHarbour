@@ -193,12 +193,15 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ road geometry (shared with the scene builder)
+        /// <summary>Half-width of the road as the old town ground was scanned (surface_plan.bytes): 5.3 m, Beacon Avenue 7.6 m.</summary>
+        public const float ScanHalfWidth = 5.3f, ScanBeaconHalfWidth = 7.6f;
+        /// <summary>Beacon Avenue: both ends of the edge on its centreline (z = 0).</summary>
+        public static bool IsBeacon(string a, string b) => Mathf.Abs(SidCozyData.Nodes[a].z) < 0.5f && Mathf.Abs(SidCozyData.Nodes[b].z) < 0.5f;
+        /// <summary>How far the kerbs of edge a-b sit in from the scanned surface (sidney_cozy.json traffic.kerbInset /
+        /// beaconKerbInset; SidneySurface.Narrow moves the kerbs and pavements by the same amount).</summary>
+        public static float KerbInset(string a, string b) => IsBeacon(a, b) ? SidCozyData.BeaconKerbInset : SidCozyData.KerbInset;
         /// <summary>Half-width of the paved road along edge a-b (Beacon Avenue is wider).</summary>
-        public static float HalfWidth(string a, string b)
-        {
-            var pa = SidCozyData.Nodes[a]; var pb = SidCozyData.Nodes[b];
-            return Mathf.Abs(pa.z) < 0.5f && Mathf.Abs(pb.z) < 0.5f ? 7.6f : 5.3f;
-        }
+        public static float HalfWidth(string a, string b) => (IsBeacon(a, b) ? ScanBeaconHalfWidth : ScanHalfWidth) - KerbInset(a, b);
         /// <summary>Half-width of the road crossing the junction at 'node' for traffic arriving along inDir
         /// (0 if nothing crosses there, at a dead end).</summary>
         public static float CrossHalf(string node, Vector3 inDir, Dictionary<string, List<string>> adj)

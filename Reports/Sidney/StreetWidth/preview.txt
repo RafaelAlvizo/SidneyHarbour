@@ -1,0 +1,5 @@
+SidneyStreetWidth.Preview 2026-11-25 13:09
+narrowing: road cells 582380 -> 525170, kerb cells 24156, pavement band cells 210108, verge cells 26667, strip cells kept paved (path, driveway or plaza behind) 27061
+PASS ST-5 cross-sections: 123 samples on 41 streets, 138 pavement bands moved in whole
+ST-5 street: carriageway 9.50-9.50 m between kerbs (108 samples)
+ST-5 Beacon Avenue: carriageway 12.50-12.50 m between kerbs (15 samples)

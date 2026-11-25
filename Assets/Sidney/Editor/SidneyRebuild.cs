@@ -478,6 +478,23 @@ namespace SidneyHarbor.EditorTools
             Log.Add(house.name + ": front path to " + walkTo.ToString("F2") + " m and driveway to " + driveTo.ToString("F2") + " m in front of its wall");
         }
 
+        /// <summary>The saved scene: lay every named house's front path and driveway again (Approach), e.g. after the street
+        /// surface in front of it changed (SidneyStreetWidth.Install: the pavement moved in and a verge lies between).
+        /// Returns the houses refreshed.</summary>
+        internal static int RefreshApproaches(Transform town)
+        {
+            var story = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Storybook buildings");
+            if (!story) { Log.Add("REVIEW no 'Storybook buildings': no approaches refreshed"); return 0; }
+            var metas = LoadMeta(); int n = 0;
+            foreach (Transform house in story)
+            {
+                var meta = metas.FirstOrDefault(m => m.id == house.name);
+                if (meta == null || !meta.named || meta.drive == null || meta.drive.Length < 3) continue;
+                Approach(house, meta); n++;
+            }
+            return n;
+        }
+
         /// <summary>Point a kit model's embedded materials at the shared Sidney materials of the same name (vertex-coloured
         /// toy look), as the venue producers do for their kits; a model fresh from make_buildings.py has none yet.
         /// True when something changed.</summary>

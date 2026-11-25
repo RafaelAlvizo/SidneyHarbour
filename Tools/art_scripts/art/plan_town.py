@@ -293,13 +293,17 @@ nodes['-40,-80'] = [-48.0, -80]
 # corners beyond the centre path during a U-turn.
 for z in AVENUES.values():
     nodes['%d,%d' % (round(AV_WEST), round(z))] = [AV_WEST + 2.0, z]
-traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.9, 'beaconLane': 2.6, 'roundabout': [-26.0, 0.0, 7.5]}
+# Narrower streets (Nov 2026): every kerb moves in towards the centreline by kerbInset (Beacon Avenue by beaconKerbInset)
+# and the pavement moves in with it (SidneySurface.Narrow; the scanned surface_plan.bytes keeps the old widths).  The
+# lanes moved in too, so a car parked at the wider kerb of a residential street still leaves the lane clear.
+traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.35, 'beaconLane': 2.6, 'kerbInset': 0.5, 'beaconKerbInset': 1.5,
+           'roundabout': [-26.0, 0.0, 7.5]}
 
 # ---------------------------------------------------------------- taxi stands & places
 home = next(p for p in L['pois'] if p['kind'] == 'home')
 places = [
     {'id': 'home', 'label': 'Bevan Avenue', 'stand': [-121.0, -85.8], 'yaw': 90, 'look': [-114.0, -94.0]},
-    {'id': 'beacon', 'label': 'Beacon Avenue Shops', 'stand': [-100.0, -11.0], 'yaw': 90, 'look': [-100.0, -20.0]},
+    {'id': 'beacon', 'label': 'Beacon Avenue Shops', 'stand': [-101.0, -11.0], 'yaw': 90, 'look': [-100.0, -20.0]},
     {'id': 'plaza', 'label': 'Beacon Plaza & Noticeboard', 'stand': [-42.0, 11.0], 'yaw': 270, 'look': [-10.0, 0.0]},
     {'id': 'park', 'label': 'Beacon Park Bandshell', 'stand': [-31.0, 40.0], 'yaw': 180, 'look': [-5.0, 30.0]},
     {'id': 'wharf', 'label': 'Fish Market & Wharf', 'stand': [-36.0, -11.5], 'yaw': 90, 'look': [10.0, 0.0]},
@@ -307,7 +311,7 @@ places = [
     {'id': 'marina', 'label': 'Port Sidney Marina', 'stand': [-38.0, 160.0], 'yaw': 90, 'look': [-14.0, 175.0]},
     {'id': 'library', 'label': 'Sidney Booktown', 'stand': [-160.0, -11.0], 'yaw': 90, 'look': [-152.0, -20.0]},
 ]
-player_car = {'pos': [-121.5, -84.2], 'yaw': 90}
+player_car = {'pos': [-121.5, -83.7], 'yaw': 90}      # at the kerb of the narrowed Bevan Avenue
 for pl in places + [{'stand': player_car['pos']}]:
     sx, sz = pl['stand']
     for p in L['props']:

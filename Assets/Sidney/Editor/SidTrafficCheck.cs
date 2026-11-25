@@ -85,19 +85,8 @@ namespace SidneyHarbor.EditorTools
         {
             // Sample the actual authored turn segments with a conservative car body.
             // Centreline-only checks miss the marina kerb and southeast apartment.
-            byte[] cells; float x0, z0, resolution; int nx, nz;
-            using (var file = new BinaryReader(File.OpenRead("Assets/Sidney/Town/Generated/surface_plan.bytes")))
-            {
-                file.ReadInt32(); x0 = file.ReadSingle(); z0 = file.ReadSingle(); resolution = file.ReadSingle();
-                nx = file.ReadInt32(); nz = file.ReadInt32(); cells = file.ReadBytes(nx * nz);
-            }
-            bool Paved(Vector3 p)
-            {
-                int x = Mathf.FloorToInt((p.x - x0) / resolution), z = Mathf.FloorToInt((p.z - z0) / resolution);
-                if (x < 0 || x >= nx || z < 0 || z >= nz) return false;
-                int surface = cells[z * nx + x];
-                return surface == 1 || surface == 4 && Vector3.Distance(new Vector3(p.x, 0, p.z), SidCozyData.Roundabout) > 4.6f;
-            }
+            // the narrowed street surface (SidneySurface.Narrow), the roundabout ring answered analytically
+            bool Paved(Vector3 p) => SidneySurface.ClassAt(p) == SidneySurface.Road;
             Physics.SyncTransforms();
             foreach (var endpoint in net.Adj.Where(p => p.Value.Count == 1))
             {
