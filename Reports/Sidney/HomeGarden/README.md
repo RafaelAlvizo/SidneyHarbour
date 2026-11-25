@@ -6,6 +6,20 @@ A house with a back door of its own, **House 2 and House 3**, has a garden. Its 
 
 The garden is stored once, on the house's save record (`SidHouse.garden`), so it moves, gets renovated and goes online with the house. It is its own space (a `SidRoom`, `SidGardenSpace`) placed high above the lot under the town's sky, sun and rain, so only the people standing in it see it.
 
+## 25 Nov revision 2: rearranging is kept
+Arranging the garden lost some moves. Decorate mode is click to pick up, click to set down. A player who drags a piece (press, move, release) left it stuck to the cursor. Their next click, on another piece, tried to set the first one down on top of that piece, which was refused. On Done the first piece went back to where it had been, without a word. Choosing something from the tray while holding a moved piece did the same.
+
+Fixed in `SidDecor.cs`; indoor decorating gets the same fixes:
+- **Drag and drop works:** press on a piece, drag it, let go, and it is set down there if it fits. A click without moving still picks it up, as before.
+- Choosing another piece from the tray first sets down the one in hand, if it fits.
+- Done and H set down a piece in hand where it fits. One that can't stay goes back to its place (a new one to the bag) with a note saying why. It is never silent.
+
+Verified:
+- The garden audit passes **88 of 88**. New checks cover choosing a tray piece with a moved bench in hand, and a bench held over the fountain going back with a note on Done.
+- The online host repro now rearranges pieces (swaps two, moves a planted bed), presses Done, sleeps a night and leaves town. The arrangement holds on our screen, in the host's record and back home.
+- Online `garden`, House 1, House 2 and the chore board pass.
+- The decorate-camera audit shows only the same borderline smoothness and framing failures `SidneyHarbourMain` has.
+
 ## 25 Nov revision: pieces kept on Done, resizing
 - **Pieces vanished after Done.** A piece chosen from the tray stays in your hand as a see-through ghost until you click the lawn. Clicking Done (or pressing H) while it was still in hand put it back in the bag. With the mouse over the Done button the ghost even sits still and green, so it looks placed. Now Done (and H) places a piece in your hand wherever it fits. One that doesn't fit goes back with the note "The ... didn't fit where it was, so it's back in your bag." A host-only online reproduction (`LocalToolData/Garden/repro-run.ps1`, routine `gardenrepro`) confirmed every Done is kept through the host's checks. That held across growing the garden from decorate mode and back in the solo town.
 - **Smaller and bigger.** The decorate tray's top row in your garden has **Smaller** and **Bigger** buttons.

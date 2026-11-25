@@ -168,6 +168,23 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.0f);
             Check(g.data.decor.Any(d => d.item == "dept_gar_bird_bath") && SidHome.Pieces.Any(f => f && f.home == g.ctx && f.item == "dept_gar_bird_bath") && s.Count("dept_gar_bird_bath") == bathsInBag - 1,
                 "Done places the piece in your hand where it fits, instead of putting it back in the bag");
+            // rearranging: a piece moved and still in hand is set down when you choose another from the tray, and one that
+            // can't stay where it is goes back to its place with a note (never silently)
+            Check(SidDecor.TestBegin(), "decorating again, to rearrange");
+            yield return new WaitForSecondsRealtime(1.0f);
+            Check(SidDecor.TestPickAt(bench, new Vector3(2.6f, 0, 4.4f), 90), "picked the bench up and moved it, not set down yet");
+            s.Add("dept_gar_round_topiary", 1);
+            SidDecor.TestChoose("dept_gar_round_topiary");
+            yield return new WaitForSecondsRealtime(0.4f);
+            var benchNow = g.data.decor.Find(d => d.uid == bench);
+            Check(benchNow != null && Mathf.Abs(benchNow.lx - 2.6f) < 0.05f && Mathf.Abs(benchNow.lz - 4.4f) < 0.05f && SidDecor.HeldItem == "dept_gar_round_topiary",
+                "choosing another piece sets the moved bench down where it was taken (" + (benchNow != null ? benchNow.lx.ToString("0.0") + "/" + benchNow.lz.ToString("0.0") : "-") + ")");
+            SidDecor.TestPickAt(bench, new Vector3(0.6f, 0, 6.2f), 0);        // (onto the fountain: no room)
+            SidDecor.TestEnd();
+            yield return new WaitForSecondsRealtime(1.0f);
+            benchNow = g.data.decor.Find(d => d.uid == bench);
+            Check(benchNow != null && Mathf.Abs(benchNow.lx - 2.6f) < 0.05f && Mathf.Abs(benchNow.lz - 4.4f) < 0.05f, "a move onto the fountain can't stay, so on Done the bench is back where it was set down");
+            Check(s.Count("dept_gar_round_topiary") >= 1, "the topiary chosen but never set down is back in the bag");
             Check(g.data.decor.Count >= 6 && g.Planters == 4, "the layout is saved in the garden's record (" + g.data.decor.Count + " pieces, " + g.Planters + " planters)");
             Check(housing.Owned.items.All(i => !SidGardenRules.IsPlanter(i.item) && i.item != "furn_garden_bench"), "...not in the house's furniture");
             yield return Until(() => PlanterOf(g, bed) != null, 3);

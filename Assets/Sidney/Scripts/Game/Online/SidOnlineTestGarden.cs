@@ -226,12 +226,36 @@ namespace SidneyHarbor.Game
             yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
             yield return Round("after growing", ("dept_gar_bird_bath", new Vector3(-5, 0, 9)), ("dept_gar_rattan_nest_chair", new Vector3(5, 0, 9)), ("dept_gar_round_topiary", new Vector3(0, 0, 10)));
             yield return Round("a second visit to decorating", ("dept_gar_candle_lantern", new Vector3(2, 0, 3)));
+            // rearranging: move pieces about (swap two, move a planter), Done, then a night (the host's snapshot), then leave
+            string Where() => string.Join(" ", g.data.decor.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.0") + "/" + d.lz.ToString("0.0") + "/" + Mathf.RoundToInt(d.lyaw)));
+            SidGame.I.PlaceAt(new SidSpawn { pos = g.space.frame.TransformPoint(new Vector3(0, 0.05f, 2.5f)), yaw = g.space.frame.eulerAngles.y, room = g.Room, interior = true });
+            yield return new WaitForSecondsRealtime(0.5f);
+            SidDecor.TestBegin(); yield return Until(() => SidDecor.Active, 12);
+            var bath = g.data.decor.First(d => d.item == "dept_gar_bird_bath").uid;
+            var swing = g.data.decor.First(d => d.item == "dept_gar_porch_swing").uid;
+            var bedUid = g.data.decor.First(d => d.item == "garden_bed").uid;
+            var moves = new System.Collections.Generic.List<string>();
+            moves.Add("bath " + SidDecor.TestMove(bath, new Vector3(1.5f, 0, 8.5f), 90) + " " + SidDecor.LastTestError);
+            moves.Add("swing " + SidDecor.TestMove(swing, new Vector3(-3, 0, 4), 180) + " " + SidDecor.LastTestError);
+            moves.Add("bed " + SidDecor.TestMove(bedUid, new Vector3(4, 0, 3.5f), 45) + " " + SidDecor.LastTestError);
+            string arranged = Where();
+            SidDecor.TestEnd();
+            yield return Until(() => !SidHouseSecurity.Busy && SidGame.I.Mode == SidGame.GameMode.Play, 15);
+            yield return new WaitForSecondsRealtime(1.5f);
+            string hostSide = string.Join(" ", SidHouseSecurity.Own.house.garden.decor.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.0") + "/" + d.lz.ToString("0.0") + "/" + Mathf.RoundToInt(d.lyaw)));
+            Check(Where() == arranged && hostSide == arranged, "rearranged, Done: the arrangement stays (" + string.Join(", ", moves) + "; refusal: " + SidHouseSecurity.LastRefusal + ")\n   arranged " + arranged + "\n   now      " + Where() + "\n   host     " + hostSide);
+            bool standing = SidHome.Pieces.Where(f => f && f.home == g.ctx).All(f => (f.transform.position - g.ctx.ToWorld(f.placed.LocalPos)).sqrMagnitude < 0.01f);
+            Check(standing, "every piece stands where its record says");
+            SidHomeGarden.Nights(1, false);
+            yield return new WaitForSecondsRealtime(2);
+            Check(Where() == arranged, "a night later the arrangement is still there (" + Where() + ")");
             var layout = string.Join(",", g.data.decor.Select(d => d.item).OrderBy(x => x));
             SidOnline.Leave();
             yield return Until(() => !SidOnline.InSession && !hs.Online, 20);
             yield return new WaitForSecondsRealtime(2);
             var solo = SidHomeGarden.Own;
             Check(solo != null && string.Join(",", solo.data.decor.Select(d => d.item).OrderBy(x => x)) == layout, "back in our own town the garden has the same pieces (" + layout + ")");
+            Check(solo != null && string.Join(" ", solo.data.decor.OrderBy(d => d.uid).Select(d => d.item.Replace("dept_gar_", "") + "@" + d.lx.ToString("0.0") + "/" + d.lz.ToString("0.0") + "/" + Mathf.RoundToInt(d.lyaw))) == arranged, "...in the same arrangement");
         }
 
         /// <summary>From wherever we are, out into this garden through its house's back door (our own house: its front door first).</summary>

@@ -151,13 +151,9 @@ namespace SidneyHarbor.Game
             {
                 // a piece still in hand where it fits stays there (Done right after choosing a spot is the same as clicking it);
                 // one that doesn't fit goes back (a new one to the bag), and says so
-                if (held && hasTarget)
-                {
-                    if (!hasChecked || !target.Same(checkedPose)) { why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried); checkedPose = target; hasChecked = true; }
-                    if (why == null) Commit(false);
-                    else if (hold == Hold.New) SidHUD.I?.Toast("The " + SidDecorPlacement.Lower(heldItem.name) + " didn't fit where it was, so it's back in your bag.", SidUI.Coral, 4);
-                }
-                CancelHeld(); TestNoAim = false;
+                if (!force) SettleHeld();
+                else if (held && HeldFits()) Commit(false);
+                CancelHeld(); TestNoAim = false; dragging = false;
                 HideOutline(); if (marks) marks.SetActive(false);
                 hover = null;
                 ui?.Hide();
@@ -482,13 +478,14 @@ namespace SidneyHarbor.Game
             Lift(f, true);
             foreach (var c in carried) Lift(c, true);
             SidAudio.Play("pickup", 0.45f);
+            dragging = Input.GetMouseButton(0); pickMouse = Input.mousePosition;
         }
 
         /// <summary>A piece from the bag into your hands; it appears in the middle of the view and then follows the cursor.</summary>
         public void StartNew(string id)
         {
             if (!Active) return;
-            if (held) CancelHeld();
+            if (held) { SettleHeld(); if (held) CancelHeld(); }      // the piece in hand goes down where it fits first
             var s = SidSave.State; var it = SidCatalog.Get(id);
             if (it == null || s.Count(id) < 1) return;
             float yaw = Mathf.Repeat(Mathf.Round((viewYaw + 180) / 90) * 90 + 180, 360) - 180;     // its front towards you
@@ -539,6 +536,12 @@ namespace SidneyHarbor.Game
             ui.SetState(m == "wall" ? "wall" : m == "rug" ? "rug" : m == "surface" ? "surface" : "floor");
             string say = refusal != null && Time.unscaledTime < refusalUntil ? refusal : hasTarget ? why : null;
             ui.Follow(cam, true, t.position + Vector3.up * (heldBounds.max.y + 0.3f), say, false, Vector3.zero, null);
+            if (dragging && !Input.GetMouseButton(0))
+            {
+                dragging = false;
+                // let go after dragging it somewhere: down it goes (a click without moving keeps it in hand, as before)
+                if ((Input.mousePosition - pickMouse).sqrMagnitude > 20 * 20 && !overUI) { if (ok) { Commit(false); return; } Refuse(null); }
+            }
             if (Input.GetMouseButtonDown(0) && !overUI) { if (ok) Commit(Shift); else Refuse(null); }
             else if (Input.GetKeyDown(KeyCode.Delete) || Input.GetKeyDown(KeyCode.Backspace)) PutAwayHeld();
         }
@@ -555,6 +558,27 @@ namespace SidneyHarbor.Game
         /// <summary>The action bar's Rotate button (the cursor is on the button, so aim where it last pointed in the room).</summary>
         public void RotateHeld() { if (held) { Turn(1, Ctrl); if (hasAimRay) Aim(aimRay, Ctrl); } }
         Ray aimRay; bool hasAimRay; Vector2 grab;
+        // drag and drop: a piece picked up with the button held goes down where the button is let go (if it fits there)
+        bool dragging; Vector3 pickMouse;
+
+        /// <summary>Does the piece in hand fit where it is now (checked afresh if it moved)?</summary>
+        bool HeldFits()
+        {
+            if (!held || !hasTarget) return false;
+            if (!hasChecked || !target.Same(checkedPose)) { why = SidDecorPlacement.Check(ctx, heldItem, heldBounds, target, held, carried); checkedPose = target; hasChecked = true; }
+            return why == null;
+        }
+        /// <summary>Leaving the piece in hand (Done, H, choosing another piece): where it fits it stays; otherwise it goes back
+        /// (a new one to the bag) and says so, never silently.</summary>
+        void SettleHeld()
+        {
+            if (!held) return;
+            if (HeldFits()) { Commit(false); return; }
+            string name = SidDecorPlacement.Lower(heldItem.name);
+            SidHUD.I?.Toast(hold == Hold.New ? "The " + name + " didn't fit where it was, so it's back in your bag."
+                : "The " + name + " couldn't stay where it was (" + SidDecorPlacement.Lower(why ?? "no room") + "), so it went back to its place.", SidUI.Coral, 4.5f);
+            CancelHeld();
+        }
 
         /// <summary>Where the cursor would put the piece: a wall, a table top, or the floor grid.</summary>
         void Aim(Ray ray, bool fine)
@@ -670,7 +694,7 @@ namespace SidneyHarbor.Game
 
         void Release()
         {
-            held = null; hold = Hold.None; heldItem = null; hasTarget = false; hasChecked = false; why = null; refusal = null;
+            held = null; hold = Hold.None; heldItem = null; hasTarget = false; hasChecked = false; why = null; refusal = null; dragging = false;
             carried.Clear(); carriedRel.Clear();
             HideOutline(); if (marks) marks.SetActive(false);
         }
@@ -936,6 +960,19 @@ namespace SidneyHarbor.Game
             return true;
         }
         internal static bool TestNoAim;
+        /// <summary>Test: pick up a placed piece and hold it at a frame pose, not set down yet.</summary>
+        public static bool TestPickAt(string uid, Vector3 local, float yaw)
+        {
+            var f = Find(uid);
+            if (!Active || !f || f.home != I.ctx) return false;
+            if (I.held) I.CancelHeld();                   // (a player's hands are empty when they pick a piece up)
+            I.Pick(f, new Ray(Vector3.zero, Vector3.down)); I.dragging = false;
+            TestNoAim = true;
+            I.target = Resolve(I.ctx, I.heldBounds, local, yaw, f.mount == "rug" || f.mount == "wall" || f.mount == "surface" ? f.mount : "floor", f); I.hasTarget = true; I.hasChecked = false;
+            return true;
+        }
+        /// <summary>Test: choose a piece from the tray (as clicking its tile with something in hand).</summary>
+        public static void TestChoose(string itemId) { if (Active && SidSave.State.Count(itemId) > 0) I.StartNew(itemId); }
         public static string TestPlace(string itemId, Vector3 local, float yaw, string mount = null)
         {
             LastTestError = null;
