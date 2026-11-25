@@ -1091,6 +1091,8 @@ namespace SidneyHarbor.Game
             h.ctx = Context(h);
             houses[plot.id] = h;
             if (!rise) Finish(h);
+            // its garden: the door inside (before the chore board picks its wall), the full garden behind it, the yard view
+            try { SidHomeGarden.OwnSpawned(h); } catch (Exception e) { Debug.LogException(e); }
             SidHomes.Register(h.ctx);           // SidHome spawns the furniture under h.furniture and applies the paint
             return h;
         }
@@ -1114,7 +1116,7 @@ namespace SidneyHarbor.Game
 
         void Despawn(House h)
         {
-            if (!h.resident) SidHomes.Unregister(h.plot.id);
+            if (!h.resident) { SidHomeGarden.OwnGone(h.plot.id); SidHomes.Unregister(h.plot.id); }
             if (h.store && SidHUD.I) SidHUD.I.UnpinStore(h.store);
             // switched off first, so its door, store and colliders leave the registries this frame, not at its end
             if (h.furniture) { h.furniture.gameObject.SetActive(false); Destroy(h.furniture.gameObject); }

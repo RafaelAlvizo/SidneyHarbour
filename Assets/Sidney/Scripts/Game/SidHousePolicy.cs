@@ -47,6 +47,7 @@ namespace SidneyHarbor.Game
         public string owner = "", name = "";
         public ulong client;
         public int slot, revision;
+        public int edits;                    // furniture and garden ornament commits only (decorating checks this, so a watered bed doesn't spoil a draft)
         public SidHouse house;
         public List<string> friends = new List<string>();
         public string Id => owner + "/" + house.plotId;
