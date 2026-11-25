@@ -1570,7 +1570,9 @@ namespace SidneyHarbor.EditorTools
             var existingDoors = SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>().Where(p => p.S("kind") == "shop" && p.Has("door")).Select(p => p.V3("door")).ToList();
             var cands = new List<Transform>();
             foreach (var parent in new[] { story, cozy })
-                if (parent) foreach (Transform b in parent) if (b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_shoprow")) cands.Add(b);
+                // a decorative storefront (SidDecorativeFacade: Beacon Avenue's smaller storefronts, Buildings Update 1.0) is
+                // scenery only — it never becomes a shop with a room, a door and a counter
+                if (parent) foreach (Transform b in parent) if ((b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_shoprow")) && !b.GetComponent<SidDecorativeFacade>()) cands.Add(b);
             // prefer the shopping streets near Beacon Avenue, well clear of the existing shop doors
             var picked = new List<Transform>();
             foreach (var b in cands.OrderBy(b => Mathf.Abs(b.position.z) < 32 && b.position.x < -34 ? Mathf.Abs(b.position.x + 95) : 1000 + Vector3.Distance(b.position, new Vector3(-95, 0, 0))))

@@ -37,6 +37,8 @@ namespace SidneyHarbor.EditorTools
             public Vector3 c, s; public float yaw; public string want; public float frontPad; public bool skip;
             public string kit;           // the layout names the kit for this lot ("kit": a named design such as House 1), instead of the best fit
             public bool venue;           // a named venue's lot: its old building is cut out, the venue's own producer builds there
+            public bool open;            // "open": true: the old building is cut out and nothing is built — the lot stays open ground
+            public bool decorative;      // "shopKit": the named kit is scenery only (no interior, no door, no shop): SidDecorativeFacade
             public Vector2? joins;       // "joins": [x, z]: a two-lot design (House 2) also takes the lot whose old building box is centred there
             public Lot join;             // ... that lot, resolved
             public bool joined;          // this lot is taken by its neighbour's two-lot design: cut out, nothing of its own is built
@@ -165,9 +167,22 @@ namespace SidneyHarbor.EditorTools
                     else if (Mathf.Abs(ctr.x + 37) < 2 && s.x > 25) { want = "apartment"; front = 2.4f; }
                     else if (Mathf.Abs(ctr.x + 1) < 2 && Mathf.Abs(ctr.z - 100) < 2) { want = "apartment"; front = 2.4f; }
                 }
-                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, kit = c.Has("kit") ? c.S("kit") : null, joins = Joins(c),
+                // Buildings Update 1.0: the data may say what becomes of an old building instead of leaving it to the zoning
+                // bands above.  "open": true clears the lot and builds nothing; "shopKit" puts one named smaller storefront
+                // there, as scenery only.  Either one makes the box a lot, so its old geometry is cut out of the chunk mesh
+                // even where the bands would have kept it (the two merged old buildings off Oakville and by the park).
+                bool open = c.TryGetValue("open", out var op) && op is bool isOpen && isOpen;
+                string shopKit = c.Has("shopKit") ? c.S("shopKit") : null;
+                if (open && shopKit != null) { Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives both \"open\" and \"shopKit\": \"open\" wins, no storefront built"); shopKit = null; }
+                if ((open || shopKit != null) && want == null && s.y >= 2.5f) { want = open ? "open" : "shoprow"; front = 2.4f; }
+                if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, joins = Joins(c),
+                    kit = shopKit ?? (c.Has("kit") ? c.S("kit") : null), open = open, decorative = shopKit != null,
                     eave = c.Has("eaveCut") ? c.F("eaveCut") : 0 });
-                else if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
+                else
+                {
+                    if (open || shopKit != null) Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives \"" + (open ? "open" : "shopKit") + "\" but is not a rebuilt lot (it is a shop interior, or under 2.5 m tall): nothing changed");
+                    if (s.y >= 2.5f) kept.Add(new Box { c = ctr, s = s, yaw = yaw });
+                }
             }
             lots.AddRange(VenueLots(layout));
             ResolveJoins(lots);
@@ -200,7 +215,8 @@ namespace SidneyHarbor.EditorTools
                     if (worst <= 1.0f) continue;
                     l.skip = true; changed = true;
                     kept.Add(new Box { c = l.c, s = l.s, yaw = l.yaw });
-                    Log.Add("lot at " + l.c.ToString("F1") + " kept as it is: it runs " + worst.ToString("F1") + " m into the old building at " + into.ToString("F1") + ", which stays");
+                    Log.Add((l.open || l.decorative ? "REVIEW " : "") + "lot at " + l.c.ToString("F1") + " kept as it is: it runs " + worst.ToString("F1") + " m into the old building at " + into.ToString("F1") + ", which stays"
+                        + (l.open ? " — the data asked for open ground here and it was NOT cleared" : l.decorative ? " — the data asked for storefront " + l.kit + " here and it was NOT built" : ""));
                 }
             }
             lots.RemoveAll(l => l.skip);
@@ -288,7 +304,9 @@ namespace SidneyHarbor.EditorTools
             // ---- place the new kit: best fit per footprint, never the same design twice in a row
             var recent = new Queue<string>(); int placed = 0, squeezed = 0;
             var rng = new System.Random(717);
-            foreach (var l in lots.Where(l => !l.venue && !l.joined).OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
+            int openLots = 0;
+            foreach (var l in lots.Where(l => l.open)) { openLots++; Log.Add("open ground at " + l.c.ToString("F1") + ": the old building is cut out and nothing is built (\"open\" in the layout)"); }
+            foreach (var l in lots.Where(l => !l.venue && !l.joined && !l.open).OrderBy(l => Mathf.Round(l.c.z / 30)).ThenBy(l => l.c.x))
             {
                 // a named design (House 1) stands only on the lot whose layout entry names it, at its own size
                 var named = l.kit != null ? metas.FirstOrDefault(m => m.id == l.kit) : null;
@@ -334,12 +352,17 @@ namespace SidneyHarbor.EditorTools
                 go.transform.position = new Vector3(front.x, gy, front.z);
                 go.transform.rotation = Quaternion.Euler(0, l.yaw, 0);
                 go.transform.localScale = new Vector3(bestSx, (bestSx + bestSz) / 2, bestSz);
-                if (named != null) Log.Add("named kit " + best.id + " on the lot at " + l.c.ToString("F1") + " (front " + front.ToString("F2") + ", yaw " + l.yaw + ")");
+                if (named != null) Log.Add((l.decorative ? "decorative storefront " : "named kit ") + best.id + " on the lot at " + l.c.ToString("F1") + " (front " + front.ToString("F2") + ", yaw " + l.yaw + ")"
+                    + (l.decorative ? ", " + best.w.ToString("F1") + " x " + best.d.ToString("F1") + " x " + best.h.ToString("F1") + " m in place of " + W.ToString("F1") + " x " + D.ToString("F1") + " x " + l.s.y.ToString("F1") + " m" : ""));
                 var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, best.h / 2, -best.d / 2); col.size = new Vector3(best.w, best.h, best.d);
                 if (best.id.StartsWith("cozy_house_", StringComparison.Ordinal) || best.id.StartsWith("cozy_cottage_", StringComparison.Ordinal))
                     SidneyHousing.AlignResidentialBuilding(go.transform);
                 foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
-                if (named != null) Approach(go.transform, best);
+                // a decorative storefront is scenery: exterior and collision only.  The marker keeps the passes that turn a kit
+                // into a real venue (SidneyPolish.NewShops, SidneyRestaurant) off it, so it never gains a room, a door or a
+                // shopping interaction, and it keeps its approved size in Separate.  No Approach: it has no front path.
+                if (l.decorative) go.AddComponent<SidDecorativeFacade>();
+                else if (named != null) Approach(go.transform, best);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
                 recent.Enqueue(best.id); if (recent.Count > 3) recent.Dequeue();
@@ -354,7 +377,8 @@ namespace SidneyHarbor.EditorTools
                 if (bare > 0) Log.Add("REVIEW no ground found beside " + best.id + " at " + front.ToString("F1") + " (" + bare + " of the uncovered lot edge samples)");
             }
             Log.Add("replaced old buildings: " + placed + "/" + lots.Count + " (cut " + cutTris + " tris, clipped " + clippedTris + " at lot edges, kept " + keptTris + ", protected " + protectedTris
-                + ", colliders removed " + colRemoved + "); " + squeezed + " sized down so their eaves stay clear of their neighbours");
+                + ", colliders removed " + colRemoved + "); " + squeezed + " sized down so their eaves stay clear of their neighbours"
+                + "; " + openLots + " lots left as open ground, " + lots.Count(l => l.decorative && !l.skip) + " decorative storefronts");
             Physics.SyncTransforms();
             Separate(townRoot.parent ? townRoot.parent : townRoot, kept, new HashSet<string>(metas.Where(m => m.named).Select(m => m.id)));
         }
@@ -823,8 +847,9 @@ namespace SidneyHarbor.EditorTools
                 foreach (Transform b in p)
                     if (b.gameObject.activeSelf && b.name.StartsWith("cozy_", StringComparison.Ordinal) && !b.name.StartsWith("cozy_far", StringComparison.Ordinal))
                     {
-                        // a named design keeps its approved size: it stands firm like an old building and its neighbours give way
-                        if (named.Contains(b.name)) walls.Add(Obb.Of(b, LocalExtent(b)));
+                        // a named design keeps its approved size: it stands firm like an old building and its neighbours give way.
+                        // So does a decorative storefront: it is already far smaller than the lot it stands on.
+                        if (named.Contains(b.name) || b.GetComponent<SidDecorativeFacade>()) walls.Add(Obb.Of(b, LocalExtent(b)));
                         else items.Add(new Item { t = b, ext = LocalExtent(b), s0 = b.localScale });
                     }
             }

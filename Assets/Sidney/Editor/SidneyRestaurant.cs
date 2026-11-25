@@ -118,7 +118,7 @@ namespace SidneyHarbor.EditorTools
                 var st = old.GetComponent<SidStore>();
                 var door = st && st.outside ? st.outside.position : old.position;
                 if (!building)
-                    building = kits.Where(k => k.name.StartsWith("cozy_shop")).OrderBy(k => Vector3.ProjectOnPlane(k.position - door, Vector3.up).magnitude)
+                    building = kits.Where(k => k.name.StartsWith("cozy_shop") && !k.GetComponent<SidDecorativeFacade>()).OrderBy(k => Vector3.ProjectOnPlane(k.position - door, Vector3.up).magnitude)
                         .FirstOrDefault(k => Vector3.ProjectOnPlane(k.position - door, Vector3.up).magnitude < 4f);
                 RestLog.Add("removed Golden Lantern Kitchen (street front and room) at " + door.ToString("F1"));
                 Object.DestroyImmediate(old.gameObject);
