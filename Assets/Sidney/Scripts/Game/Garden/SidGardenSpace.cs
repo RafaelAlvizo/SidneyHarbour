@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
         [System.NonSerialized] public SidHomeGarden.Garden rec;
         public Transform frame, statics, decorRoot, arrive;
         public SidInteractable door;
-        public Light lamp;
+        public Light lamp, moon;
         int builtLevel = -1;
         public int BuiltLevel => builtLevel;
         /// <summary>The landing at the back door: kept clear when decorating.</summary>
@@ -133,6 +133,12 @@ namespace SidneyHarbor.Game
             SidGardenMesh.Show(statics, "Back door landing", k.Build("Garden landing"), SidGardenMesh.Toy, false);
             var lg = new GameObject("Garden lamp"); lg.transform.SetParent(statics, false); lg.transform.localPosition = new Vector3(0, 2.7f, 0.9f);
             lamp = lg.AddComponent<Light>(); lamp.type = LightType.Point; lamp.color = new Color(1f, 0.82f, 0.6f); lamp.range = 10; lamp.intensity = 1.3f; lamp.shadows = LightShadows.None; lamp.enabled = false;
+            lamp.renderMode = LightRenderMode.ForcePixel;
+            // a soft moonlight over the whole lawn at night, so the far corners read as a garden, not a black hole
+            var mg = new GameObject("Garden moonlight"); mg.transform.SetParent(statics, false); mg.transform.localPosition = new Vector3(0, 9f, D * 0.55f);
+            moon = mg.AddComponent<Light>(); moon.type = LightType.Point; moon.color = new Color(0.66f, 0.74f, 1f);
+            moon.range = Mathf.Sqrt(W * W / 4 + D * D / 4 + 81) * 1.45f; moon.intensity = 0; moon.shadows = LightShadows.None; moon.enabled = false;
+            moon.renderMode = LightRenderMode.ForcePixel;
 
             // ---- the plan decorating works to: one lawn inside the hedges; the landing and the strip along the house stay clear
             var lay = Layout;
@@ -282,8 +288,16 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!lamp) return;
-            bool on = Shader.GetGlobalFloat("_SidneyNight") > 0.35f;
+            float night = Shader.GetGlobalFloat("_SidneyNight");
+            bool on = night > 0.35f;
             if (lamp.enabled != on) lamp.enabled = on;
+            if (moon)
+            {
+                float m = 0.75f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.25f, 0.8f, night));
+                bool mOn = m > 0.01f;
+                if (moon.enabled != mOn) moon.enabled = mOn;
+                if (mOn) moon.intensity = m;
+            }
         }
     }
 }

@@ -154,6 +154,13 @@ namespace SidneyHarbor.Game
                 if (!force) SettleHeld();
                 else if (held && HeldFits()) Commit(false);
                 CancelHeld(); TestNoAim = false; dragging = false;
+                // online, the host checks the whole arrangement again: if it would send it back, say which piece now
+                // (and stay in decorate mode to move it) rather than lose everything after Done
+                if (!force)
+                {
+                    var stop = SidHouseSecurity.Precheck(home);
+                    if (stop != null) { SidHUD.I?.Toast(stop, SidUI.Coral, 7); SidAudio.Play("ui_error", 0.45f, true); return; }
+                }
                 HideOutline(); if (marks) marks.SetActive(false);
                 hover = null;
                 ui?.Hide();

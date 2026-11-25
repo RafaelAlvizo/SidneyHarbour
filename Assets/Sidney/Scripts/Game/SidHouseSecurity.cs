@@ -400,6 +400,57 @@ namespace SidneyHarbor.Game
             return JsonUtility.ToJson(copy, true);
         }
 
+        /// <summary>The placement rules decorate mode used, for every piece that changed, with the home already laid out as
+        /// <paramref name="after"/> (on the host for the check of a decorating, here before Done).  What stands on a piece
+        /// rides with it, as when you move it: a table with a lantern on it doesn't "bump into" its own lantern.</summary>
+        internal static string CheckChanged(SidHomeContext ctx, List<SidPlaced> old, List<SidPlaced> after, out SidPlaced bad)
+        {
+            bad = null;
+            foreach (var p in after)
+            {
+                var previous = old.Find(o => o.uid == p.uid);
+                if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
+                var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
+                if (!f) { bad = p; return "That piece is unavailable."; }
+                var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
+                if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && SidDecorPlacement.IsOn(f, x));
+                if (p.mount == "wall")
+                {
+                    float best = float.MaxValue;
+                    for (int i = 0; i < ctx.layout.walls.Count; i++)
+                    {
+                        var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
+                        var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
+                        float dist = (point - w.a - d * t).sqrMagnitude;
+                        if (dist < best) { best = dist; pose.wall = i; }
+                    }
+                }
+                var riding = SidHome.Pieces.Where(o => o && o != f && o.home == ctx && SidDecorPlacement.IsOn(o, f)).ToList();
+                var error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, riding);
+                if (error != null) { bad = p; return error; }
+            }
+            return null;
+        }
+
+        /// <summary>Done, online: would the host keep this?  The same check it will make, run here first, so a piece that
+        /// can't stay is named while you can still move it, instead of the whole decorating being sent back.</summary>
+        internal static string Precheck(SidHomeContext ctx)
+        {
+            if (ctx == null || !SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return null;
+            var basis = draftId != null && draftId == ctx.sharedId ? draft : unshared == ctx ? Get(ctx.sharedId)?.house : null;
+            if (basis == null) return null;
+            var old = ctx.garden ? basis.garden?.decor ?? new List<SidPlaced>() : basis.items;
+            string error;
+            SidPlaced bad;
+            SidRoomView.Suspended++;
+            try { Physics.SyncTransforms(); error = CheckChanged(ctx, old, ctx.items, out bad); }
+            finally { SidRoomView.Suspended--; }
+            if (error == null) return null;
+            Debug.Log("decor: Done held back in " + ctx.id + ": " + bad?.item + ": " + error);
+            string name = SidDecorPlacement.Lower(SidCatalog.Get(bad?.item ?? "")?.name ?? "piece");
+            return "The " + name + " can't stay where it is (" + SidDecorPlacement.Lower(error) + "). Move it a little, then click Done.";
+        }
+
         /// <summary>The host's check of a garden's ornaments after a visitor (or the owner) decorated it: the same placement
         /// rules as indoors, against the garden's own plan, only pieces that changed are tested, only garden pieces allowed.</summary>
         internal static string ValidateGardenDecor(SidHomeContext ctx, List<SidPlaced> old, List<SidPlaced> after)
@@ -416,17 +467,7 @@ namespace SidneyHarbor.Game
             {
                 if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
                 SidHome.SyncItems(ctx, after);
-                foreach (var p in after)
-                {
-                    var previous = old.Find(o => o.uid == p.uid);
-                    if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
-                    var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
-                    if (!f) { error = "That piece is unavailable."; break; }
-                    var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
-                    if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && SidDecorPlacement.IsOn(f, x));
-                    error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, null);
-                    if (error != null) break;
-                }
+                error = CheckChanged(ctx, old, after, out _);
             }
             finally
             {
@@ -455,28 +496,7 @@ namespace SidneyHarbor.Game
                 // A visitor may decorate while the host is outdoors. Physics rules still need the room's colliders.
                 if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
                 SidHome.SyncShared(ctx, after);
-                foreach (var p in after.items)
-                {
-                    var previous = old.Find(o => o.uid == p.uid);
-                    if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
-                    var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
-                    if (!f) { error = "That furniture is unavailable."; break; }
-                    var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
-                    if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && SidDecorPlacement.IsOn(f, x));
-                    if (p.mount == "wall")
-                    {
-                        float best = float.MaxValue;
-                        for (int i = 0; i < ctx.layout.walls.Count; i++)
-                        {
-                            var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
-                            var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
-                            float dist = (point - w.a - d * t).sqrMagnitude;
-                            if (dist < best) { best = dist; pose.wall = i; }
-                        }
-                    }
-                    error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, null);
-                    if (error != null) break;
-                }
+                error = CheckChanged(ctx, old, after.items, out _);
             }
             finally
             {

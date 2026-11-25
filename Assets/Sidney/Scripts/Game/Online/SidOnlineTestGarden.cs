@@ -294,6 +294,19 @@ namespace SidneyHarbor.Game
             string placedNew = null;
             s.Add("dept_gar_bird_bath", 1);
             for (float z = 3; z < 14 && placedNew == null; z += 0.8f) for (float x = -6; x < 6 && placedNew == null; x += 0.8f) placedNew = SidDecor.TestPlace("dept_gar_bird_bath", new Vector3(x, 0, z), 0);
+            // a candle lantern set on the side table, then the table moved with it (what the host used to refuse)
+            var sideTable = SidHome.Pieces.FirstOrDefault(f => f && f.home == g.ctx && f.item == "dept_gar_rattan_side_table");
+            string lantern = null;
+            if (sideTable)
+            {
+                s.Add("dept_gar_candle_lantern", 1);
+                lantern = SidDecor.TestPlace("dept_gar_candle_lantern", new Vector3(sideTable.lpos.x, 0, sideTable.lpos.z), 0, "surface");
+                bool tableMoved = false;
+                foreach (var off in new[] { new Vector3(0, 0, 1.5f), new Vector3(1.5f, 0, 1.5f), new Vector3(-1.5f, 0, 1.5f), new Vector3(0, 0, 2.5f) })
+                    if (SidDecor.TestMove(sideTable.uid, sideTable.lpos + off, sideTable.lyaw)) { tableMoved = true; break; }
+                notes.Add("lantern on the table " + (lantern != null ? "placed" : SidDecor.LastTestError) + ", table moved with it " + tableMoved);
+            }
+            Check(lantern != null, "a candle lantern on the side table");
             string arranged = Where(g.data.decor);
             Event("moved " + moved + ", new piece " + (placedNew ?? "none") + "; not moved: " + string.Join("; ", notes));
             Event("arranged: " + arranged);

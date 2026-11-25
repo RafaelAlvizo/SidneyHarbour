@@ -231,6 +231,7 @@ namespace SidneyHarbor.Game
                     if (sig != g.signature || rain != g.rain) Redraw(g);
                     else RefreshPlanters(g);        // a planter just placed or moved in decorate mode
                 }
+                SidGardenLight.Budget(SidSave.Settings.quality == 0 ? 6 : 10);
             }
             if (savePending && Time.unscaledTime >= saveAt && SidGame.I && SidGame.I.Started && SidGame.I.Mode == SidGame.GameMode.Play)
             { savePending = false; SidGame.I.SaveNow(false); }
@@ -267,6 +268,7 @@ namespace SidneyHarbor.Game
             foreach (var f in SidHome.Pieces)
             {
                 if (!f || f.home != g.ctx || f.placed == null) continue;
+                if (SidGardenLight.IsLight(f.Item)) SidGardenLight.Attach(f);      // lanterns and lamps light the garden at night
                 var pl = SidGardenRules.PlanterOf(f.item); if (pl == null) continue;
                 if (SidDecor.Held == f) continue;
                 var c = f.GetComponent<SidGardenPlanter>();
@@ -435,6 +437,7 @@ namespace SidneyHarbor.Game
             }
             // online: finish this decorating first (so the host's record and ours agree), resize, and pick decorating up again
             if (SidDecor.Active) SidDecor.I.Finish();
+            if (SidDecor.Active) yield break;          // a piece can't stay where it is (Done said which): no resize yet
             float until = Time.unscaledTime + 15;
             while ((SidHouseSecurity.Busy || !SidGame.I || SidGame.I.Mode != SidGame.GameMode.Play) && Time.unscaledTime < until) yield return null;
             bool done = false;

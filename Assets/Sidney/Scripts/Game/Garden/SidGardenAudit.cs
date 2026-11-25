@@ -331,6 +331,32 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.5f);
             Check(g.space.lamp && g.space.lamp.enabled, "the garden lamp comes on in the evening");
             yield return Shot("43-garden-evening", ga.TransformPoint(new Vector3(3f, 3f, 7f)), ga.TransformPoint(new Vector3(0, 1, 0)), 60);
+
+            // ---- lanterns light the garden at night; a lantern standing on a table rides with it, and the host's check of
+            //      a decorating (CheckChanged) agrees with decorate mode about it (it used to say the table "bumps into" it)
+            s.Add("dept_gar_rattan_side_table", 1); s.Add("dept_gar_candle_lantern", 4); s.Add("furn_lantern", 2);
+            string table = null;
+            for (float z = 10; z < 19 && table == null; z += 0.75f) for (float x = -9; x < 9 && table == null; x += 0.75f) table = SidDecor.TestPlace("dept_gar_rattan_side_table", new Vector3(x, 0, z), 0);
+            var tf = table != null ? SidDecor.Find(table) : null;
+            string onTable = tf ? SidDecor.TestPlace("dept_gar_candle_lantern", new Vector3(tf.lpos.x, 0, tf.lpos.z), 0, "surface") : null;
+            var lf = onTable != null ? SidDecor.Find(onTable) : null;
+            Check(lf && lf.mount == "surface" && SidDecorPlacement.IsOn(lf, tf), "a candle lantern set on a rattan side table (" + (lf ? lf.mount : SidDecor.LastTestError) + ")");
+            var noRider = tf ? SidDecorPlacement.Check(g.ctx, tf.Item, tf.bounds, new SidPose { pos = tf.lpos, yaw = tf.lyaw, mount = "floor", wall = -1 }, tf, null) : null;
+            Note("the table checked without what stands on it (the old host check): " + (noRider ?? "fits"));
+            Check(SidHouseSecurity.CheckChanged(g.ctx, new System.Collections.Generic.List<SidPlaced>(), g.data.decor, out var badPiece) == null,
+                "the host's check of the whole garden keeps the table with its lantern (" + (badPiece != null ? badPiece.item : "-") + ")");
+            int lanterns = 0;
+            foreach (var spot in new[] { new Vector3(-8, 0, 4), new Vector3(8, 0, 4), new Vector3(-8, 0, 17), new Vector3(8, 0, 17), new Vector3(0, 0, 18.5f) })
+                for (int t = 0; t < 6; t++)
+                    if (SidDecor.TestPlace(t % 2 == 0 ? "dept_gar_candle_lantern" : "furn_lantern", spot + new Vector3((t % 3) * 0.7f, 0, (t / 3) * 0.7f), 0) != null) { lanterns++; break; }
+            yield return new WaitForSecondsRealtime(3.5f);      // (attached by the garden's tick, then eased in)
+            var lit = SidGardenLight.All.Where(l => l && l.source && l.GetComponent<SidFurniture>()?.home == g.ctx).ToList();
+            Check(lit.Count >= lanterns + 1 && lit.All(l => l.source.enabled && l.source.intensity > 1.2f),
+                "every lantern in the garden gives light at night (" + lit.Count + " lights, " + lit.Count(l => l.source.enabled) + " on)");
+            Check(lit.Any(l => l.source.renderMode == LightRenderMode.ForcePixel), "the lanterns nearest the camera are drawn per pixel");
+            Check(g.space.moon && g.space.moon.enabled && g.space.moon.intensity > 0.3f, "a soft moonlight over the whole lawn");
+            yield return Shot("44-garden-night-lanterns", ga.TransformPoint(new Vector3(0, 13f, -3f)), ga.TransformPoint(new Vector3(0, 0, 10f)), 62);
+            yield return Shot("45-garden-night-table", ga.TransformPoint(new Vector3(tf ? tf.lpos.x + 2.5f : 0, 1.8f, tf ? tf.lpos.z - 3f : 8)), ga.TransformPoint(tf ? tf.lpos + Vector3.up * 0.5f : new Vector3(0, 0.5f, 10)), 55);
             s.minutes = 11 * 60;
             yield return new WaitForSecondsRealtime(0.8f);
 

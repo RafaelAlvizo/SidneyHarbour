@@ -6,6 +6,29 @@ A house with a back door of its own, **House 2 and House 3**, has a garden. Its 
 
 The garden is stored once, on the house's save record (`SidHouse.garden`), so it moves, gets renovated and goes online with the house. It is its own space (a `SidRoom`, `SidGardenSpace`) placed high above the lot under the town's sky, sun and rain, so only the people standing in it see it.
 
+## 25 Nov revision 4: arrangements with pieces on tables, lanterns that light at night
+**Lost arrangements, the cause found in the player's log.** Small changes were kept, but a real arrangement was lost on Done. `player.log` showed the host refusing it: `house: request 11 refused: It bumps into the ornamental Candle Lantern`.
+
+The host checks every piece that changed against the finished layout. When it checked a table, it didn't count what stands on the table. So a rattan side table with a candle lantern on it "bumped into" its own lantern. Decorate mode had allowed it, because when you place or move a table, whatever stands on it moves with it. One refused piece sent the whole decorating back.
+
+The garden audit now records the old check giving exactly the player's message, and the new one accepting it.
+
+**Fix:**
+- `SidHouseSecurity.CheckChanged` is now the host's one check for gardens and rooms (`ValidateGardenDecor` and `ValidateDecor`). What stands on a piece rides with it, as in decorate mode, and a piece's surface host is looked for in that home only.
+- Before Done is sent online, `SidHouseSecurity.Precheck` runs the same check on this screen. If a piece couldn't stay, Done stays in decorate mode and says which piece and why ("The ... can't stay where it is (...). Move it a little, then click Done."). Nothing is thrown away.
+- Growing or shrinking from decorate mode waits for that too (`Resizing`).
+
+**Lighting at night:**
+- `Garden/SidGardenLight.cs` (new): every lantern or lamp in a garden gets a warm point light at its flame. This covers the Ornamental Candle Lantern, the Iron lantern and anything in the Lighting tray group. The light eases in from dusk and fades out at dawn.
+- The lanterns nearest the camera are drawn per pixel, so their pools on the lawn are smooth: 10 lanterns, or 6 on the lowest quality setting. The rest use Unity's cheaper lighting.
+- `SidGardenSpace`: a soft, cool moonlight over the whole lawn at night, so the far corners read as a garden instead of black. The back-door lamp is now drawn per pixel too.
+- Screenshots: `LocalToolData/GardenAudit/44-garden-night-lanterns.png` and `45-garden-night-table.png`.
+
+**Verified:**
+- The garden audit passes **93 of 93**. New checks cover a candle lantern on a side table, the host's check keeping it, every lantern lit at night, per-pixel lanterns and the moonlight.
+- Online `gardenmine` on a copy of the player's save puts a candle lantern on the side table, moves the table with it and presses Done. The host keeps it, and it holds after a night, in the save and back home.
+- Online `garden`, `homes2` and `gardenlate` pass.
+
 ## 25 Nov revision 3: decorating online while signed in
 Arrangements were still lost after Done for a signed-in player hosting a town. The automated runs never lost one, because their house reaches the host the moment it is built.
 
