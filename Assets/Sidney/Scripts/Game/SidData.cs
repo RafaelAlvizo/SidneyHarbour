@@ -31,6 +31,7 @@ namespace SidneyHarbor.Game
         public List<SidPlaced> items = new List<SidPlaced>();
         public Color wallTint = Color.white, floorTint = Color.white;
         public SidHousePolicy security = new SidHousePolicy();
+        public SidGardenData garden = new SidGardenData();      // the house's one garden (both its views: SidHomeGarden)
     }
     [Serializable] public class SidFriend { public string id; public int points; public int lastTalk = -1, lastGift = -1; public bool met; public int Hearts => Mathf.Clamp(points / 100, 0, 10); }
     [Serializable] public class SidQuest { public string id; public int stage; public bool done; public string target, data; public int reward; }
@@ -450,6 +451,7 @@ namespace SidneyHarbor.Game
             if (s.flags == null) s.flags = new List<string>();
             if (s.journal == null) s.journal = new List<string>();
             if (s.houses == null) s.houses = new List<SidHouse>();
+            foreach (var h in s.houses) if (h != null) { if (h.garden == null) h.garden = new SidGardenData(); SidGardenRules.Normalize(h.garden); }
             if (s.neighbors == null) s.neighbors = new List<SidNeighbor>();
             if (s.expenses == null) s.expenses = new List<SidExpense>();
             s.expenses.RemoveAll(e => e == null || e.amount <= 0);
@@ -613,6 +615,21 @@ namespace SidneyHarbor.Game
             G("lettuce", "Butter lettuce", "Harvest", 10, "Fresh from your garden.", new Color(0.55f, 0.8f, 0.45f));
             G("tomato", "Cherry tomatoes", "Harvest", 16, "A punnet of sweet tomatoes.", new Color(0.88f, 0.3f, 0.25f));
             G("dahlia", "Dahlias", "Harvest", 28, "Big, bright and cheerful.", new Color(0.92f, 0.45f, 0.4f));
+            // home gardens: more to plant, and what it gives (sold like the community garden's crops)
+            G("seeds_carrot", "Carrot seeds", "Seeds", 6, "Sweet little carrots. Ready in 4 nights.", new Color(0.95f, 0.55f, 0.2f));
+            G("seeds_strawberry", "Strawberry runners", "Seeds", 9, "Berries in 4 nights, then more every 2.", new Color(0.9f, 0.25f, 0.3f));
+            G("seeds_sunflower", "Sunflower seeds", "Seeds", 8, "Tall and golden. Ready in 5 nights.", new Color(0.98f, 0.8f, 0.2f));
+            G("bulbs_tulip", "Tulip bulbs", "Seeds", 10, "Spring cups of colour. Ready in 4 nights.", new Color(0.95f, 0.38f, 0.45f));
+            G("bush_rose", "Rose bush cutting", "Seeds", 24, "Roses in 5 nights, then every 2. Keep it trimmed.", new Color(0.86f, 0.3f, 0.42f));
+            G("sapling_apple", "Apple sapling", "Seeds", 40, "A fruit tree for a tree spot. Apples from night 7, then every 3.", new Color(0.86f, 0.25f, 0.22f));
+            G("sapling_pear", "Pear sapling", "Seeds", 40, "A fruit tree for a tree spot. Pears from night 8, then every 3.", new Color(0.78f, 0.82f, 0.35f));
+            G("garden_carrots", "Home-grown carrots", "Harvest", 12, "Pulled from your own garden.", new Color(0.95f, 0.55f, 0.2f));
+            G("garden_strawberries", "Home-grown strawberries", "Harvest", 14, "Warm from the sun in your garden.", new Color(0.9f, 0.22f, 0.28f));
+            G("sunflower", "Sunflowers", "Harvest", 16, "A big, cheerful armful.", new Color(0.98f, 0.8f, 0.2f));
+            G("tulips", "Tulips", "Harvest", 18, "A bunch of bright tulips.", new Color(0.95f, 0.38f, 0.45f));
+            G("roses", "Garden roses", "Harvest", 24, "Fragrant roses from your own bush.", new Color(0.88f, 0.3f, 0.42f));
+            G("garden_apples", "Home-grown apples", "Harvest", 14, "Crisp apples from your own tree.", new Color(0.86f, 0.25f, 0.22f));
+            G("pears", "Pears", "Harvest", 14, "Sweet, juicy pears from your own tree.", new Color(0.8f, 0.84f, 0.35f));
             G("bouquet", "Bouquet", "Flowers", 30, "Arranged at Seaside Florist.", new Color(0.9f, 0.6f, 0.7f));
             // fish (sold at the fish market)
             G("fish_herring", "Pacific herring", "Fish", 0, "Small and silver.", new Color(0.7f, 0.75f, 0.8f), 12);
@@ -627,6 +644,8 @@ namespace SidneyHarbor.Game
             G("thimble", "Silver thimble", "Treasure", 0, "A silver thimble.", new Color(0.8f, 0.8f, 0.82f));
             // the department store's items (furniture you can place; sold only by the store, at the Harbour Office's prices)
             SidDeptItems.AddToCatalog(items);
+            // the planters you lay out a home garden with (decorate mode, in a garden)
+            SidGardenRules.AddToCatalog(items);
         }
 
         public static IEnumerable<SidItem> Shop(string fn)
@@ -635,8 +654,8 @@ namespace SidneyHarbor.Game
             {
                 case "supplies": return new[] { "fabric_cream", "fabric_rose", "fabric_sea", "fabric_navy", "fabric_mustard", "fabric_sage", "fabric_berry", "fabric_sky", "thread", "batting" }.Select(Get);
                 case "cafe": return new[] { "coffee", "tea", "scone", "bread" }.Select(Get);
-                case "flowers": return new[] { "seeds_sweetpea", "seeds_lettuce", "seeds_tomato", "seeds_dahlia", "furn_vase_flowers", "furn_plant_small", "furn_plant_tall" }.Select(Get).Where(x => x != null);
-                case "market": return new[] { "apples", "carrots", "strawberries", "eggs", "milk", "cheese", "bread", "seeds_lettuce", "seeds_tomato" }.Select(Get);
+                case "flowers": return new[] { "seeds_sweetpea", "seeds_lettuce", "seeds_tomato", "seeds_dahlia", "seeds_sunflower", "bulbs_tulip", "bush_rose", "furn_vase_flowers", "furn_plant_small", "furn_plant_tall" }.Select(Get).Where(x => x != null);
+                case "market": return new[] { "apples", "carrots", "strawberries", "eggs", "milk", "cheese", "bread", "seeds_lettuce", "seeds_tomato", "seeds_carrot", "seeds_strawberry", "sapling_apple", "sapling_pear" }.Select(Get);
                 case "restaurant": return new[] { "chowder", "fishchips", "linguine", "lavacake", "lemonade", "spritzer" }.Select(Get);
                 case "furniture": return Items.Values.Where(i => i.furniture && i.price > 0 && i.category != "Plants");
                 case "books": return Items.Values.Where(i => i.furniture && (i.category == "Decor" || i.id == "furn_bookshelf" || i.id == "furn_lantern"));

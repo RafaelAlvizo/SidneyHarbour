@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
         {
             if (ctx == null) return;
             Remove(ctx.id);
-            if (ctx.guest || !ctx.layout || !ctx.frame) return;
+            if (ctx.guest || ctx.garden || !ctx.layout || !ctx.frame) return;
             try { Place(ctx); } catch (System.Exception e) { Debug.LogException(e); }
         }
 
@@ -128,6 +128,10 @@ namespace SidneyHarbor.Game
                     if (fixedDecor != null)
                         foreach (var fd in fixedDecor)
                             if (fd.wall == wi && hi > fd.from && lo < fd.to && y1 > fd.bottom && y0 < fd.top) { blocked = true; break; }
+                    if (blocked) continue;
+                    // ...or anything else already fixed to the walls (the garden door)
+                    foreach (var fd in ctx.extraFixed)
+                        if (fd.wall == wi && hi > fd.from - 0.1f && lo < fd.to + 0.1f && y1 > fd.bottom && y0 < fd.top) { blocked = true; break; }
                     if (blocked) continue;
                     var onWall = w.a + dir * s;
                     var front = onWall + w.inward * 0.45f;

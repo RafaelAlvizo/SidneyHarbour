@@ -350,7 +350,8 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             var pl = SidPlayer.I;
-            bool room = SidRoom.Current || (pl && pl.InInterior);
+            // a house's garden is behind a door but under the open sky: sun, weather and rain as in town
+            bool room = (SidRoom.Current || (pl && pl.InInterior)) && !SidHomeGarden.InGarden;
             bool cottage = !room && pl && pl.Indoors;
             if (room != InRoom || cottage != InCottage)
             {

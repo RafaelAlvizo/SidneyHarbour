@@ -202,7 +202,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
             Check(!Housing.InsideHouse && SidPlayer.I && lot.Contains(SidPlayer.I.transform.position, 3f), "out on the front path");
 
-            // ---- the back door (French doors): in from the garden behind, out to it
+            // ---- the back door (French doors): in from the lawn behind the house; from inside it leads out into the garden
             var root = home.root.transform;
             Check(home.backDoor && home.backDoor.Prompt == "Enter house", "the back door has its E prompt outside (" + (home.backDoor ? home.backDoor.Prompt : "none") + ")");
             Check(Housing.TestEnterBack(), "the back door opens");
@@ -211,9 +211,14 @@ namespace SidneyHarbor.Game
                 "in through the back door: in the gallery by the French doors (" + view.CurrentName + ")");
             yield return Shot("13-gallery-from-the-back-door");
             Check(Housing.TestExitBack(), "and out through the back door");
+            yield return Until(() => Playing && SidHomeGarden.InGarden, 6);
+            Check(SidHomeGarden.InGarden && SidHomeGarden.Current == SidHomeGarden.Own && SidHomeGarden.Own.type == type,
+                "the back door leads out into the house's garden (" + (SidHomeGarden.Current != null ? SidHomeGarden.Current.Label : "none") + ")");
+            SidGame.I.Interact(SidHomeGarden.Own.space.door);
+            yield return Until(() => Playing && Housing.InsideHouse, 6);
+            Check(Housing.InsideHouse && view.Current == 2, "and back in from the garden, by the French doors (" + view.CurrentName + ")");
+            Check(Housing.TestExit(), "out through the front door again");
             yield return Until(() => Playing && !Housing.InsideHouse, 6);
-            var behind = root.InverseTransformPoint(SidPlayer.I.transform.position);
-            Check(!Housing.InsideHouse && behind.z < type.backDoor.y && Mathf.Abs(behind.x - type.backDoor.x) < 2.5f, "out in the garden behind the house (" + behind.ToString("F1") + " from the house)");
 
             // ---- the garage, a room of its own off the driveway: no prompts, its door opens as you come up to it and shuts
             //      once you have gone; inside, the camera looks in from the driveway; a car fits in through it
