@@ -5,7 +5,9 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Orbit camera: mouse look, wheel zoom, shoulder offset, collision, a two-shot
     /// framing for conversations, a dollhouse cut-away inside the cottage (roof and the walls
-    /// between camera and player are hidden) and scripted shots for menus / cutscenes.</summary>
+    /// between camera and player are hidden) and scripted shots for menus / cutscenes.
+    /// In point and click play (SidPov, the default) the same orbit looks down from above, at the angle
+    /// and distance of the view the player picked (ClickView below).</summary>
     public class SidCamera : MonoBehaviour
     {
         public static SidCamera I;
@@ -22,12 +24,14 @@ namespace SidneyHarbor.Game
         int dialogueSide;
         // first person: C toggles, or zoom all the way in with the wheel (zoom back out to leave)
         public bool firstPerson;
-        public bool FirstPersonActive => firstPerson && mode == CamMode.Follow && target && SidPlayer.I && (target == SidPlayer.I.transform || SidVehicle.Inside);
+        // (point and click play looks down from above: SidPov; first person belongs to the classic controls)
+        public bool FirstPersonActive => firstPerson && !SidPov.Click && mode == CamMode.Follow && target && SidPlayer.I && (target == SidPlayer.I.transform || SidVehicle.Inside);
         Vector3 eyeSmooth; SidCharacter fpBody; float defaultNear = -1;
         readonly Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode> bodyShadows = new Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode>();
 
         public void SetFirstPerson(bool on)
         {
+            if (SidPov.Click) return;
             if (firstPerson == on) return;
             firstPerson = on;
             SidSave.Settings.firstPerson = on;
@@ -136,6 +140,9 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             var st = SidSave.Settings;
             bool look = game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Decorate) && Cursor.lockState == CursorLockMode.Locked;
+            bool click = SidPov.Click;
+            Shader.SetGlobalVector(PovFocusId, Vector4.zero);     // (set again below while the overhead view follows you on foot)
+            if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = false; liftNow = 0; }
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Photo)
             {
@@ -168,7 +175,8 @@ namespace SidneyHarbor.Game
                 else if (wheel > 0.01f && distance <= minD + 0.01f && mode == CamMode.Follow) SetFirstPerson(true);
                 else distance = Mathf.Clamp(distance - wheel * 6f, minD, SidVehicle.Inside ? 12f : 9f);
             }
-            if (game && game.Mode == SidGame.GameMode.Play && Input.GetKeyDown(KeyCode.C)) SetFirstPerson(!firstPerson);
+            if (click) { if (mode == CamMode.Follow) ClickView(game, inside); }
+            else if (game && game.Mode == SidGame.GameMode.Play && Input.GetKeyDown(KeyCode.C)) SetFirstPerson(!firstPerson);
             if (defaultNear < 0) defaultNear = cam.nearClipPlane;
             if (FirstPersonActive)
             {
@@ -190,10 +198,11 @@ namespace SidneyHarbor.Game
             bool closeBehind = curDist < 0.6f && garageBlend < 0.5f;
             HideBody(closeBehind && mode == CamMode.Follow && !SidVehicle.Inside && SidPlayer.I ? SidPlayer.I.body : null);
             cam.nearClipPlane = closeBehind ? 0.1f : defaultNear;
-            if (Input.GetKey(KeyCode.Q)) yaw -= 90 * Time.deltaTime;
+            // (point and click keeps its compass direction unless asked: a q typed into the chat must not turn the town)
+            if (Input.GetKey(KeyCode.Q) && (!click || (game && game.Mode == SidGame.GameMode.Play))) yaw -= 90 * Time.deltaTime;
             if (Input.GetKey(KeyCode.R) && game && game.Mode == SidGame.GameMode.Play) yaw += 90 * Time.deltaTime;
             cutawayBlend = Mathf.MoveTowards(cutawayBlend, inside ? 1 : 0, Time.deltaTime * 2.5f);
-            float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = Mathf.Lerp(70, 75, cutawayBlend);
+            float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = click ? 82 : Mathf.Lerp(70, 75, cutawayBlend);
             pitch = Mathf.Clamp(pitch, minP, maxP);
             // Update 2.0: rooms behind doors are 3.5 m high; looking steeply down from above the ceiling only shows its top
             if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
@@ -240,9 +249,11 @@ namespace SidneyHarbor.Game
                 var g = Quaternion.LookRotation(garageLook - garageEye).eulerAngles;
                 yaw = Mathf.LerpAngle(yaw, g.y, garageBlend); pitch = Mathf.LerpAngle(pitch, g.x, garageBlend);
             }
-            pivot = snapped ? Vector3.Lerp(pivot, targetPivot, 1 - Mathf.Exp(-12 * Time.deltaTime)) : targetPivot;
+            // (point and click: a softer follow, and you in the middle of the picture rather than over a shoulder)
+            bool onFoot = SidPlayer.I && target == SidPlayer.I.transform && !SidVehicle.Inside;
+            pivot = snapped ? Vector3.Lerp(pivot, targetPivot, 1 - Mathf.Exp(-(click && onFoot ? 7 : 12) * Time.deltaTime)) : targetPivot;
             var rot = Quaternion.Euler(pitch, yaw, 0);
-            Vector3 shoulder = rot * new Vector3(0.38f * (1 - cutawayBlend), 0, 0);
+            Vector3 shoulder = rot * new Vector3(click ? 0 : 0.38f * (1 - cutawayBlend), 0, 0);
             int camMask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
             // a wall right beside the player: keep the cast origin out of it, or the cast starts inside and misses
             if (shoulder.sqrMagnitude > 0.0001f && NearestHit(pivot, 0.2f, shoulder.normalized, shoulder.magnitude + 0.05f, camMask, out float sh))
@@ -261,8 +272,15 @@ namespace SidneyHarbor.Game
                 transform.position = Vector3.Lerp(transform.position, garageEye, k);
                 transform.rotation = Quaternion.Slerp(rot, Quaternion.LookRotation(garageLook - garageEye), k);
             }
-            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : FollowFov, Time.deltaTime * 3);
+            cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, SidVehicle.Inside ? 58 + Mathf.Abs(SidVehicle.Inside.Speed) * 0.5f : click && onFoot ? clickFov : FollowFov, Time.deltaTime * 3);
             snapped = true;
+            overheadCast = false;
+            // seen from above, leaves between the lens and you open up round you (Sidney/Foliage reads this)
+            if (click && onFoot && cutawayBlend < 0.5f && !SidPlayer.I.InInterior)
+            {
+                var focus = target.position + Vector3.up * 0.9f;
+                Shader.SetGlobalVector(PovFocusId, new Vector4(focus.x, focus.y, focus.z, 1.5f));
+            }
             ApplyCutaway(cutawayBlend > 0.5f);
         }
 
@@ -333,6 +351,131 @@ namespace SidneyHarbor.Game
             ApplyCutaway(true);
         }
 
+        // ---------------------------------------------------------------- point and click: the view from above (the pov update)
+        // The orbit above is reused as it is: this only chooses its angle, distance and lens from the view picked in
+        // SidPov (instead of the mouse), so the cut-away at home, the garage view, the swimming and ceiling rules and
+        // the collision all keep working.  Turning: hold the right mouse button and drag, Q / R, or the HUD's arrows.
+        static readonly int PovFocusId = Shader.PropertyToID("_SidneyPovFocus");
+        bool dragTurn, overheadCast; float turnedAt = -9, turnLeft, liftNow, clickFov = FollowFov, zoomSaveAt; Vector3 trailFrom;
+        /// <summary>Turn the view by this many degrees (the HUD's turn buttons); it glides there.</summary>
+        public void Turn(float degrees) { turnLeft = Mathf.Clamp(turnLeft + degrees, -180, 180); }
+        /// <summary>Turn the view to this compass direction, the short way round.</summary>
+        public void TurnTo(float heading) { turnLeft = Mathf.DeltaAngle(yaw, heading); }
+        /// <summary>A turn button kept pressed: this many degrees, this frame.</summary>
+        public void TurnHeld(float degrees) { yaw += degrees; turnLeft = 0; turnedAt = Time.time; }
+        /// <summary>How much steeper than its view the overhead camera is looking right now, to see over something (tests).</summary>
+        public float OverheadLift => liftNow;
+
+        void ClickView(SidGame game, bool inside)
+        {
+            var view = SidPov.Current; var st = SidSave.Settings; float dt = Time.deltaTime;
+            var pl = SidPlayer.I;
+            if (game && game.Mode == SidGame.GameMode.Play)
+            {
+                if (Input.GetKeyDown(KeyCode.C)) { SidPov.CycleView(); view = SidPov.Current; }
+                bool overUI = SidPov.PointerOverUI;
+                if ((Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2)) && !overUI) dragTurn = true;
+                if (!Input.GetMouseButton(1) && !Input.GetMouseButton(2)) dragTurn = false;
+                if (dragTurn)
+                {
+                    float dx = Input.GetAxis("Mouse X") * 2.2f * st.mouse;
+                    if (Mathf.Abs(dx) > 0.001f) { yaw += dx; turnLeft = 0; turnedAt = Time.time; }
+                }
+                float wheel = Input.GetAxis("Mouse ScrollWheel");
+                if (Mathf.Abs(wheel) > 0.01f && !overUI)
+                {
+                    st.viewZoom = Mathf.Clamp(st.viewZoom - wheel * 0.9f, SidPov.MinZoom, SidPov.MaxZoom);
+                    zoomSaveAt = Time.unscaledTime + 2f;         // (remembered with the other settings once the wheel rests)
+                }
+                if (Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.R)) { turnLeft = 0; turnedAt = Time.time; }     // (turned further down, as ever)
+            }
+            else dragTurn = false;
+            if (zoomSaveAt > 0 && Time.unscaledTime > zoomSaveAt) { zoomSaveAt = 0; SidSave.SaveSettings(); }
+            if (Mathf.Abs(turnLeft) > 0.01f)
+            {
+                float step = Mathf.Clamp(turnLeft, -240 * dt, 240 * dt);
+                yaw += step; turnLeft -= step; turnedAt = Time.time;
+            }
+            float zoom = Mathf.Clamp(st.viewZoom <= 0 ? 1 : st.viewZoom, SidPov.MinZoom, SidPov.MaxZoom);
+            float wantPitch, wantDist; bool trail = false;
+            overheadCast = false; clickFov = FollowFov;
+            if (!pl || target != pl.transform || SidVehicle.Inside)
+            {
+                // at the wheel, at the helm or in a taxi: from behind and a little above, coming round as it turns
+                wantPitch = 24; wantDist = (pl && pl.Aboard ? 12f : 9.5f) * Mathf.Lerp(1, zoom, 0.6f); liftNow = 0;
+                if (Time.time - turnedAt > 2f) yaw = Mathf.LerpAngle(yaw, target.eulerAngles.y, 1 - Mathf.Exp(-2.2f * dt));
+            }
+            else if (inside)
+            {
+                // at home the roof and the near walls are cut away: a doll's house seen from above
+                wantPitch = Mathf.Clamp(view.pitch + 8, 48, 68); wantDist = Mathf.Min(view.distance, 9.5f) * zoom; liftNow = 0;
+                clickFov = Mathf.Max(view.fov, 45);
+            }
+            else if (pl.InInterior)
+            {
+                // a shop or a lobby, its ceiling on: the camera keeps under it, a few steps behind you and coming round as
+                // you walk; with a wall at your back it rises to look down over your head instead of crowding in on it
+                wantPitch = InteriorPitch; wantDist = Mathf.Min(view.distance * zoom, 5.5f); trail = true;
+                float lift = Lift(wantPitch, wantDist, InteriorMaxPitch - 1, InteriorPitch);
+                liftNow = snapped ? Mathf.MoveTowards(liftNow, lift, (lift > liftNow ? 60f : 20f) * dt) : lift;
+                wantPitch += liftNow;
+            }
+            else
+            {
+                wantPitch = view.pitch; wantDist = view.distance * zoom; trail = view.follow; clickFov = view.fov;
+                overheadCast = true;         // (posts, people and parked cars never push this camera about)
+                // something tall between the lens and you (the shop fronts you walk along): look over it rather than zoom in
+                float lift = Lift(wantPitch, wantDist, 80, 14);
+                liftNow = snapped ? Mathf.MoveTowards(liftNow, lift, (Mathf.Abs(lift) > Mathf.Abs(liftNow) ? 70f : 16f) * dt) : lift;
+                wantPitch += liftNow;
+            }
+            // which way the player is going (measured here, so walking, swimming and being carried all count)
+            var v = snapped && dt > 0 ? (target.position - trailFrom) / dt : Vector3.zero; v.y = 0;
+            trailFrom = target.position;
+            if (trail && Time.time - turnedAt > 2f)
+            {
+                if (v.sqrMagnitude > 1f && v.sqrMagnitude < 400f)
+                {
+                    float heading = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+                    // (walking back towards the lens does not swing the whole town round)
+                    if (Mathf.Abs(Mathf.DeltaAngle(yaw, heading)) < 150) yaw = Mathf.LerpAngle(yaw, heading, 1 - Mathf.Exp(-1.2f * dt));
+                }
+            }
+            float k = snapped ? 1 - Mathf.Exp(-5f * dt) : 1;
+            pitch = Mathf.Lerp(pitch, wantPitch, k); distance = Mathf.Lerp(distance, wantDist, k);
+        }
+
+        /// <summary>Indoors, under a ceiling: the angle the camera looks down at when there is room behind the player.</summary>
+        public const float InteriorPitch = 22;
+
+        /// <summary>How many degrees steeper (or, under a roof, shallower) than <paramref name="basePitch"/> the camera
+        /// has to look for a clear line to the player at <paramref name="dist"/>: 0 when nothing is in the way.  Steeper
+        /// angles are tried first (look over it), then shallower ones (look in under it); when no angle between
+        /// <paramref name="lowest"/> and <paramref name="steepest"/> is clear, the one that leaves the camera the most
+        /// room (the collision below then brings it in that far, rather than right up to the player's head).</summary>
+        float Lift(float basePitch, float dist, float steepest, float lowest)
+        {
+            var origin = target.position + Vector3.up * 1.4f;
+            int mask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
+            float best = 0, room = -1;
+            for (int pass = 0; pass < 2; pass++)
+                for (float p = pass == 0 ? basePitch : basePitch - 8f; pass == 0 ? p <= steepest : p >= lowest; p += pass == 0 ? 8f : -8f)
+                {
+                    if (!NearestHit(origin, 0.3f, Quaternion.Euler(p, yaw, 0) * Vector3.back, dist, mask, out float free)) return p - basePitch;
+                    // (an angle further from the view's own has to be clearly roomier to be worth the tilt)
+                    if (free > room + 0.75f) { room = free; best = p - basePitch; }
+                }
+            return best;
+        }
+
+        /// <summary>Too small to hide the player from an overhead camera, or somebody walking by.</summary>
+        static bool Slight(Collider c)
+        {
+            if (c is CharacterController || c is CapsuleCollider || c is SphereCollider) return true;
+            var s = c.bounds.size;
+            return s.x < 2.6f && s.z < 2.6f;
+        }
+
         // ---------------------------------------------------------------- collision (Update 2.0)
         public const float InteriorMaxPitch = 55;
         // your garage seen from its door (SidGarageDoor.Frame): 0 the usual orbit … 1 that view; where it stands and looks
@@ -347,7 +490,7 @@ namespace SidneyHarbor.Game
         /// <summary>Frames this session where the camera had to be pulled out of geometry the forward cast missed (tests).</summary>
         public static int RescuedFrames;
 
-        bool Own(Collider c) => target && c.transform.IsChildOf(target);
+        bool Own(Collider c) => (target && c.transform.IsChildOf(target)) || (overheadCast && Slight(c));
 
         /// <summary>The nearest thing a sphere cast meets that is not what the camera follows.  A boat (or anything the camera
         /// follows that has colliders of its own) must not block its own camera: its cabin and mast pulled the camera in

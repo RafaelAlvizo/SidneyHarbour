@@ -36,11 +36,26 @@ text/popups adapt to the larger-text setting.
 
 ## Controls
 
+The game is played with **point and click** by default (the pov update): click where you want to go and your
+character walks there, click a person or thing to walk up and use it, and the camera looks down from above.
+**C** (or the **View** button) steps through the camera views: Overhead, Bird's eye, Low angle, Follow, Storybook.
+**Settings ▸ Controls ▸ Movement** switches to the classic keyboard and mouse controls below (and picks the view).
+
+| Mouse | Action |
+| --- | --- |
+| Click | walk to that spot |
+| Click a person or thing | walk up to it and use it |
+| Hold the button | keep walking after the pointer |
+| Double click | hurry there |
+| Right-drag | turn the view |
+| Wheel | zoom the view |
+| C | next camera view |
+
 | Key | Action |
 | --- | --- |
 | WASD | walk |
 | Shift | jog |
-| Mouse | look |
+| Mouse | look (classic controls) |
 | Wheel | zoom |
 | Q / R | turn the camera |
 | E | interact / sit / stand |

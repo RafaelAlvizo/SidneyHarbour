@@ -68,6 +68,10 @@ namespace SidneyHarbor.Game
         public float music = 0.55f, sfx = 0.8f, ambience = 0.7f, voice = 0.9f, mouse = 1.0f, textScale = 1.0f;
         public bool invertY, reduceMotion, highContrast, subtitles = true, alwaysRun, showMinimap = true, cameraBob, firstPerson;
         public bool minimapNorthUp;       // false: the minimap turns with the camera; true: north stays at the top
+        // ---- the pov update (additive; SidPov) ----
+        public bool clickMove = true;     // true: point and click (click where to go, the camera overhead); false: the classic keyboard and mouse controls
+        public int cameraView;            // point and click: which of SidPov.Views looks down on you (0 = Overhead)
+        public float viewZoom = 1f;       // point and click: the wheel's zoom on that view (SidPov.MinZoom .. MaxZoom)
         public int quality = 2;
         public int fps = 60;              // frame-rate cap (30 / 60); v-sync on: no more running the GPU flat out
         public string playerName = "Alex";
@@ -386,6 +390,8 @@ namespace SidneyHarbor.Game
             Settings.socialMutes.RemoveAll(m => m == null || string.IsNullOrEmpty(m.id));
             if (Settings.micDevice == null) Settings.micDevice = "";
             Settings.voiceRange = Mathf.Clamp(Settings.voiceRange <= 0 ? 24f : Settings.voiceRange, SidVoice.MinRange, SidVoice.MaxRange);
+            Settings.cameraView = Mathf.Clamp(Settings.cameraView, 0, SidPov.Views.Length - 1);
+            Settings.viewZoom = Mathf.Clamp(Settings.viewZoom <= 0 ? 1f : Settings.viewZoom, SidPov.MinZoom, SidPov.MaxZoom);
         }
         public static void SaveSettings()
         {

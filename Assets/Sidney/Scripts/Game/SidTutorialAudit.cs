@@ -9,7 +9,9 @@ namespace SidneyHarbor.Game
     /// buttons, the newcomer offer, then all ten steps driven the way a player would (walking with the movement keys,
     /// turning the camera, jumping, E on each thing, the chat, the menu, the emotes, the car), a screenshot of each,
     /// and the way out to the title's Play window.  Writes checks.txt (PASS / FAIL lines) and quits with 0 when everything passed.
-    /// Run by Tools/test_tutorial.ps1.</summary>
+    /// Run by Tools/test_tutorial.ps1.  With -sidneyClickMove (test_tutorial.ps1 -ClickMove) the tutorial is played with
+    /// the point and click controls instead, the way its own words then say: clicking where to walk, clicking on each
+    /// thing to use it, and clicking past the log to hop it.</summary>
     public sealed class SidTutorialAudit : MonoBehaviour
     {
         readonly List<string> lines = new List<string>();
@@ -75,6 +77,33 @@ namespace SidneyHarbor.Game
             SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false;
             yield return new WaitForSecondsRealtime(0.25f);
         }
+        static bool Pointing => SidPov.Click;
+        /// <summary>Point and click: turn the view towards a spot, point at it and click, as the mouse would.</summary>
+        IEnumerator ClickOn(Vector3 world)
+        {
+            var d = world - SidPlayer.I.transform.position; d.y = 0;
+            if (d.sqrMagnitude > 1f)
+            {
+                float target = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
+                for (float t = 0; t < 0.8f; t += Time.deltaTime) { SidCamera.I.yaw = Mathf.MoveTowardsAngle(SidCamera.I.yaw, target, 240 * Time.deltaTime); yield return null; }
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            var mover = SidPlayer.I.Click;
+            mover.TestPointer = SidCamera.I.cam.WorldToScreenPoint(world);
+            yield return null;
+            mover.TestPress = true;
+            yield return null; yield return null;
+            mover.TestPointer = null;
+        }
+        /// <summary>Click on a spot of the meadow and wait for the walk there to end.</summary>
+        IEnumerator ClickWalk(Vector3 local, float seconds = 20)
+        {
+            yield return ClickOn(SidTutorialWorld.World(new Vector3(local.x, 0.02f, local.z)));
+            yield return new WaitForSecondsRealtime(0.2f);
+            yield return Until(() => !SidPlayer.I.Click.Active, seconds);
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+
         IEnumerator Hold(Vector3 input, float seconds) { SidPlayer.TestInput = input; yield return new WaitForSecondsRealtime(seconds); SidPlayer.TestInput = Vector3.zero; yield return new WaitForSecondsRealtime(0.2f); }
 
         IEnumerator Run()
@@ -120,17 +149,27 @@ namespace SidneyHarbor.Game
             // 2. W A S D
             yield return StepIs(1, "walk with W A S D");
             yield return Shot("step2-walk");
-            yield return Hold(new Vector3(0, 0, 1), 1.6f);
-            yield return Hold(new Vector3(-1, 0, 0), 0.8f);
-            yield return Hold(new Vector3(0, 0, -1), 0.8f);
-            yield return Hold(new Vector3(1, 0, 0), 0.8f);
-            yield return Hold(new Vector3(0, 0, 1), 1.2f);
+            if (Pointing)
+            {
+                Check(Cursor.lockState == CursorLockMode.None, "point and click: the cursor is free in the meadow");
+                foreach (var hop in new[] { new Vector3(0, 0, 3.5f), new Vector3(2.5f, 0, 2f), new Vector3(-3f, 0, 2.5f) })
+                    yield return ClickWalk(Here + hop);
+            }
+            else
+            {
+                yield return Hold(new Vector3(0, 0, 1), 1.6f);
+                yield return Hold(new Vector3(-1, 0, 0), 0.8f);
+                yield return Hold(new Vector3(0, 0, -1), 0.8f);
+                yield return Hold(new Vector3(1, 0, 0), 0.8f);
+                yield return Hold(new Vector3(0, 0, 1), 1.2f);
+            }
 
             // 3. through the three arches
             yield return StepIs(2, "walk and steer through the arches");
             yield return Shot("step3-arches");
             foreach (var a in SidTutorialWorld.ArchSpots)
             {
+                if (Pointing) { yield return ClickWalk(a); continue; }       // (a click on the green glow under the arch)
                 yield return WalkTo(a + new Vector3(0, 0, -1.8f), 0.4f);
                 yield return WalkTo(a, 0.35f);
             }
@@ -138,20 +177,31 @@ namespace SidneyHarbor.Game
             // 4. to the green square by the hedge
             yield return StepIs(3, "walk to the next stop");
             yield return Shot("step4-go");
-            yield return WalkTo(SidTutorialWorld.GatePad, 0.5f);
+            if (Pointing) yield return ClickWalk(SidTutorialWorld.GatePad); else yield return WalkTo(SidTutorialWorld.GatePad, 0.5f);
 
             // 5. jump, then over the log
             yield return StepIs(4, "jump");
             yield return Shot("step5-jump");
             SidPlayer.I.TestJump();
             yield return new WaitForSecondsRealtime(1.0f);
-            SidPlayer.TestRun = true; SidCamera.I.yaw = 0;
-            SidPlayer.TestInput = new Vector3(0, 0, 1);
-            yield return Until(() => Here.z > SidTutorialWorld.LogZ - 1.1f, 10);
-            SidPlayer.I.TestJump();
-            yield return Until(() => Here.z > SidTutorialWorld.LogZ + 1.2f, 6);
-            SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false;
-            Check(Here.z > SidTutorialWorld.LogZ + 0.7f, "a jump carries you over the log");
+            if (Pointing)
+            {
+                // a click on the grass beyond the log: the walk goes straight at it and hops over by itself
+                yield return ClickOn(SidTutorialWorld.World(new Vector3(0, 0.02f, SidTutorialWorld.LogZ + 3.5f)));
+                yield return Until(() => Here.z > SidTutorialWorld.LogZ + 1.2f, 15);
+                Check(Here.z > SidTutorialWorld.LogZ + 0.7f, "a click beyond the log hops over it");
+                yield return Until(() => !SidPlayer.I.Click.Active, 6);
+            }
+            else
+            {
+                SidPlayer.TestRun = true; SidCamera.I.yaw = 0;
+                SidPlayer.TestInput = new Vector3(0, 0, 1);
+                yield return Until(() => Here.z > SidTutorialWorld.LogZ - 1.1f, 10);
+                SidPlayer.I.TestJump();
+                yield return Until(() => Here.z > SidTutorialWorld.LogZ + 1.2f, 6);
+                SidPlayer.TestInput = Vector3.zero; SidPlayer.TestRun = false;
+                Check(Here.z > SidTutorialWorld.LogZ + 0.7f, "a jump carries you over the log");
+            }
 
             // 6. E on the neighbour, the bench, the mailbox and the flowers
             yield return StepIs(5, "use things with E");
@@ -159,6 +209,27 @@ namespace SidneyHarbor.Game
             var w = World;
             foreach (var it in new[] { w.NeighbourSpot, w.BenchSeat, w.Mailbox, w.FlowerBox })
             {
+                if (Pointing)
+                {
+                    // a click on the thing itself: walk up to it and use it
+                    yield return ClickOn(it.transform.position + Vector3.up * 0.4f);
+                    if (it == w.NeighbourSpot) yield return Shot("step6-prompt");
+                    yield return Until(() => !SidPlayer.I.Click.Active, 15);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    if (it == w.BenchSeat)
+                    {
+                        Check(SidPlayer.I.IsSeated, "the click sits on the bench"); yield return Shot("step6-bench");
+                        // and a click on the grass stands up again
+                        yield return ClickOn(SidPlayer.I.transform.position + SidPlayer.I.transform.forward * 2.5f);
+                        yield return Until(() => !SidPlayer.I.IsSeated, 3);
+                        Check(!SidPlayer.I.IsSeated, "a click on the grass stands up from the bench");
+                        yield return Until(() => !SidPlayer.I.Click.Active, 8);
+                    }
+                    if (it == w.Mailbox) { yield return Until(() => SidWindows.HasOpen, 3); Check(SidWindows.HasOpen, "the click opens the letter"); yield return Shot("step6-letter"); SidWindows.CloseTop(); }
+                    if (it == w.FlowerBox) yield return Shot("step6-flowers");
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    continue;
+                }
                 var spot = SidTutorialWorld.Local(it.transform.position);
                 yield return WalkTo(new Vector3(spot.x, 0, spot.z), 0.6f);
                 var face = it.transform.position - SidPlayer.I.transform.position; face.y = 0;
@@ -202,8 +273,17 @@ namespace SidneyHarbor.Game
             yield return StepIs(9, "driving");
             yield return Shot("step10-car");
             var door = SidTutorialWorld.Local(w.CarDoor);
-            yield return WalkTo(new Vector3(door.x, 0, door.z), 0.5f);
-            SidGame.I.Interact(w.Car);
+            if (Pointing)
+            {
+                yield return ClickOn(w.Car.transform.position + Vector3.up * 0.4f);       // a click on the driver's door
+                yield return Until(() => SidWindows.HasOpen, 20);
+                Check(SidWindows.HasOpen, "a click on the driver's door walks over and opens it");
+            }
+            else
+            {
+                yield return WalkTo(new Vector3(door.x, 0, door.z), 0.5f);
+                SidGame.I.Interact(w.Car);
+            }
             yield return Until(() => SidWindows.HasOpen, 3);
             yield return Shot("step10-driving");
             SidWindows.CloseTop();

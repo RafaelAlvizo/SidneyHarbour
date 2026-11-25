@@ -38,6 +38,9 @@ namespace SidneyHarbor.Game
         Vector3 beforeSeat;
         float seatFloorY;
         public SidPlayerNavigation Navigation => navigation ?? (navigation = new SidPlayerNavigation(GetComponent<CharacterController>()));
+        SidClickMove click;
+        /// <summary>Point and click walking (SidPov.Click): a click on the ground walks there, a click on a thing uses it.</summary>
+        public SidClickMove Click => click ?? (click = new SidClickMove(this, GetComponent<CharacterController>()));
         Vector3 velocity; float vy, stepDist, speedNow, lastGrounded = -1; bool airborne;
         const float JumpSpeed = 5.6f;
         public bool frozen;
@@ -178,7 +181,7 @@ namespace SidneyHarbor.Game
         public Transform RidingIn { get; private set; }
         public void Ride(Transform taxi)
         {
-            StopKnock(); EndHandshake();
+            StopKnock(); EndHandshake(); click?.Stop();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             RidingIn = taxi; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -197,7 +200,7 @@ namespace SidneyHarbor.Game
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
-            StopKnock(); EndHandshake();
+            StopKnock(); EndHandshake(); click?.Stop();
             if (IsSeated) Stand(true);
             Navigation.Reset();
             hasDry = hasWater = false;
@@ -218,7 +221,7 @@ namespace SidneyHarbor.Game
         public SidPlayerBoat Aboard { get; private set; }
         public void EnterBoat(SidPlayerBoat boat)
         {
-            StopKnock(); EndHandshake();
+            StopKnock(); EndHandshake(); click?.Stop();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             if (Swimming) SetSwimming(false);
@@ -238,7 +241,7 @@ namespace SidneyHarbor.Game
         public SidVehicle InVehicle { get; private set; }
         public void EnterVehicle(SidVehicle v)
         {
-            StopKnock(); EndHandshake();
+            StopKnock(); EndHandshake(); click?.Stop();
             if (IsSeated) Stand(true);
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
@@ -268,11 +271,19 @@ namespace SidneyHarbor.Game
             bool control = game && game.CanUseGameplayInput && !frozen && !Knocked && !ShakingHands;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
             Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
+            // point and click (SidPov): the mouse says where to go; the keys below still work and take over when pressed
+            bool pointing = SidPov.Click;
+            if (!pointing) click?.Stop();
             if (IsSeated)
             {
                 body?.Move(0);
-                if (control && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.X)
-                    || Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f || Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f || Input.GetKeyDown(KeyCode.Space))) Stand();
+                bool going = pointing && Click.Pointer(control);          // a click on the ground: up, and off we go
+                if (control && (going || SidPov.UsePulse || Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.G) || Input.GetKeyDown(KeyCode.X)
+                    || Mathf.Abs(Input.GetAxisRaw("Vertical")) > 0.1f || Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.1f || Input.GetKeyDown(KeyCode.Space)))
+                {
+                    Stand();
+                    if (going) Click.Replan();                            // (from where we stand now, not from the seat)
+                }
                 if (control && Input.GetKeyDown(KeyCode.B)) SidPhone.Open("actions");
                 Target = null;
                 return;
@@ -285,19 +296,40 @@ namespace SidneyHarbor.Game
                 if (input.sqrMagnitude > 1) input.Normalize();
                 if (input.sqrMagnitude > 0.01f || Input.GetKeyDown(KeyCode.X) || Input.GetKeyDown(KeyCode.Space)) body?.CancelAction();
             }
+            if (pointing)
+            {
+                // a window, a tumble or a handshake has the controls: wherever we were going can wait for the next click
+                if (!control) Click.Stop();
+                else if (Click.Pointer(true)) body?.CancelAction();
+            }
             var cam = SidCamera.I ? SidCamera.I.transform : Camera.main ? Camera.main.transform : null;
             Vector3 fwd = cam ? Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized : Vector3.forward;
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 wish = fwd * input.z + right * input.x;
+            bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || TestRun;
+            bool run = SidSave.Settings.alwaysRun ^ shift;
+            bool led = false;                                             // walking to where the pointer sent us
+            SidInteractable reached = null;                               // ...and the thing it walked us up to, to use
+            if (pointing && control)
+            {
+                if (wish.sqrMagnitude > 0.01f) Click.Stop();              // the movement keys take over
+                else
+                {
+                    led = Click.Tick(Time.deltaTime, Swimming ? 1.9f : walkSpeed * (Indoors ? 0.85f : 1f), Swimming ? 2.9f : jogSpeed,
+                        Swimming || !Indoors, SidSave.Settings.alwaysRun, out wish, out bool jogging);
+                    if (led) run = jogging ^ shift;
+                    reached = Click.TakeArrived();
+                }
+            }
             if (ShakingHands) wish = HandshakeStep();
-            bool run = SidSave.Settings.alwaysRun ^ (Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || TestRun);
             float targetSpeed = wish.magnitude * (run && !Indoors && !ShakingHands ? jogSpeed : walkSpeed * (Indoors ? 0.85f : 1f));
             speedNow = Mathf.MoveTowards(speedNow, targetSpeed, (targetSpeed > speedNow ? 6f : 9f) * Time.deltaTime);
             if (wish.sqrMagnitude > 0.001f && !ShakingHands)
             {
                 var q = Quaternion.LookRotation(wish.normalized, Vector3.up);
-                transform.rotation = Quaternion.RotateTowards(transform.rotation, q, turnSpeed * Time.deltaTime);
+                // led by the pointer the turn is unhurried, so the walk reads as one smooth line
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, q, (led ? 540f : turnSpeed) * Time.deltaTime);
             }
             else if (Time.time < faceUntil)
             {
@@ -331,8 +363,10 @@ namespace SidneyHarbor.Game
             {
                 // swimming beside our own boat: E climbs aboard, as it does from the dock
                 var ownBoat = SidPlayerBoat.Boardable(this);
-                if (ownBoat && control && game.Mode == SidGame.GameMode.Play && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) { ownBoat.Use(); if (Aboard) return; }
-                Swim(wish, run, control && Input.GetKeyDown(KeyCode.Space), sea, Time.deltaTime); return;
+                bool board = Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse || (reached && reached.kind == SidKind.Vehicle);
+                if (ownBoat && control && game.Mode == SidGame.GameMode.Play && Time.frameCount > SidVehicle.ExitFrame + 2 && board) { ownBoat.Use(); if (Aboard) return; }
+                // (point and click: swimming to a spot on dry land tries the ledge ahead by itself, and so does a click on the prompt)
+                Swim(wish, run, control && (Input.GetKeyDown(KeyCode.Space) || SidPov.UsePulse || (led && Click.ClimbNow())), sea, Time.deltaTime); return;
             }
             if (outdoors && transform.position.y < sea + .5f && Navigation.DryLandAbove(transform.position, sea)
                 && FloorBelow() < transform.position.y - 1.5f) { RecoverOutdoors(); return; }
@@ -344,7 +378,8 @@ namespace SidneyHarbor.Game
             bool grounded = (cc.isGrounded || Navigation.PlayerSupport || (standingBoat && Navigation.BoatBelow(transform.position) == standingBoat)) && vy <= 0.5f;
             if (grounded) lastGrounded = Time.time;
             vy = grounded ? -2f : Mathf.Max(-25f, vy - 18f * Time.deltaTime);
-            if (control && Input.GetKeyDown(KeyCode.Space) && Time.time - lastGrounded < 0.15f && !airborne)
+            // (point and click hops by itself over the one thing it is told to: the tutorial's log)
+            if (control && (Input.GetKeyDown(KeyCode.Space) || (led && Click.JumpNow())) && Time.time - lastGrounded < 0.15f && !airborne)
             {
                 vy = JumpSpeed; airborne = true; lastGrounded = -1;
                 standingBoat = null;
@@ -379,7 +414,8 @@ namespace SidneyHarbor.Game
             bool settingsKey = control && Input.GetKeyDown(KeyCode.F) && SidCarSettings.PromptVisible;
             if (houseSettingsKey) SidHouseSecurity.Open();
             else if (settingsKey) SidCarSettings.Open();
-            else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) game.Interact(Target);
+            else if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
+            else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)
             {
                 if (Input.GetKeyDown(KeyCode.B)) { SidPhone.Open("actions"); return; }
@@ -387,6 +423,14 @@ namespace SidneyHarbor.Game
                 if (input.sqrMagnitude < 0.01f && !airborne)
                     for (int i = 1; i <= SidControls.EmoteNames.Length; i++) if (Input.GetKeyDown(KeyCode.Alpha0 + i)) PlayEmote(i);
             }
+        }
+
+        /// <summary>Point and click: use the person or thing a click walked us up to.  We turn to it; the rest is what E does.</summary>
+        void UseNow(SidInteractable t)
+        {
+            if (!t || !t.isActiveAndEnabled || t.occupied || !t.Available || !SidGame.I) return;
+            faceAt = t.transform.position; faceUntil = Time.time + 0.5f;
+            SidGame.I.Interact(t);
         }
 
         /// <summary>The same action slots are used by the keyboard and the phone's Actions panel (SidControls.EmoteNames):
@@ -397,6 +441,7 @@ namespace SidneyHarbor.Game
             if (!body || slot < 1 || slot > SidControls.EmoteNames.Length || Swimming || InVehicle || RidingIn || airborne || frozen || ShakingHands) return;
             if (SidGame.I && SidGame.I.Mode != SidGame.GameMode.Play && SidGame.I.Mode != SidGame.GameMode.Photo) return;     // (photo mode: a pose)
             if (IsSeated) Stand();
+            click?.Stop();                                       // (an emote is played standing still)
             speedNow = 0; body.Move(0); body.Eat(false);
             if (body.animator) body.animator.speed = 1;
             bool wasDancing = body.Dancing, wasOffering = body.Offering; int wasStyle = body.DanceStyle;
@@ -492,6 +537,7 @@ namespace SidneyHarbor.Game
                 SidHUD.I?.Toast("A little more space in front is needed to sit here.", SidUI.Sea, 3); return false;
             }
             if (IsSeated) Stand();
+            click?.Stop();
             if (!groundSeatPoint)
             {
                 groundSeatPoint = new GameObject("Player ground seat").transform;
@@ -554,7 +600,7 @@ namespace SidneyHarbor.Game
             if (InVehicle || RidingIn || Swimming || IsSeated || InInterior || knockDown || !cc.enabled) return;
             push.y = 0; if (push.sqrMagnitude < .01f) push = -transform.forward;
             knockDir = push.normalized;
-            EndHandshake();
+            EndHandshake(); click?.Stop();
             body?.CancelAction();
             if (!tumble) { knockLeft = Mathf.Max(knockLeft, .55f); knockSpeed = 2.6f; knockedUntil = Mathf.Max(knockedUntil, Time.time + .3f); return; }
             knockLeft = 2.4f; knockSpeed = 5.7f; knockUp = Time.time + 2.42f; knockedUntil = Time.time + 3.12f; knockDown = true;
@@ -758,6 +804,7 @@ namespace SidneyHarbor.Game
         {
             if (!seat || !seat.seat) return;
             if (IsSeated) Stand();
+            click?.Stop();
             beforeSeat = transform.position;
             // Seat points are authored on the floor, not on the cushion. The approach
             // may have been on a furniture edge, so never reuse its height for standing.

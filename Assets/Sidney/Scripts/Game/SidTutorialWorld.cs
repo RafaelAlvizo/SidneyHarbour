@@ -27,6 +27,8 @@ namespace SidneyHarbor.Game
         public static readonly Vector3[] ArchSpots = { new Vector3(-4.5f, 0, 7.5f), new Vector3(4, 0, 13.5f), new Vector3(-2.5f, 0, 20) };
 
         public GameObject Root { get; private set; }
+        /// <summary>The log in the hedge's gap (point and click hops over it by itself: SidClickMove.HopOver).</summary>
+        public Collider Log { get; private set; }
         public readonly List<Transform> Balloons = new List<Transform>();
         public readonly List<Transform> Arches = new List<Transform>();
         public SidCharacter Neighbour; public string NeighbourName = "Rosie";
@@ -421,7 +423,8 @@ namespace SidneyHarbor.Game
             // the log: a box collider just too tall to step over (the player steps up 0.35 m), easy to jump (about 0.85 m)
             var log = Part(PrimitiveType.Cylinder, "Log", g, new Vector3(0, 0.25f, 0), new Vector3(0.5f, gap, 0.5f), bark, false, Quaternion.Euler(0, 0, 90));
             var col = new GameObject("Log collider"); col.transform.SetParent(g, false); col.transform.localPosition = new Vector3(0, 0.23f, 0);
-            col.AddComponent<BoxCollider>().size = new Vector3(gap * 2, 0.46f, 0.5f);
+            var box = col.AddComponent<BoxCollider>(); box.size = new Vector3(gap * 2, 0.46f, 0.5f);
+            Log = box;
             foreach (int side in new[] { -1, 1 })
                 Part(PrimitiveType.Cylinder, "Log end", g, new Vector3(side * (gap + 0.002f), 0.25f, 0), new Vector3(0.42f, 0.01f, 0.42f), wood, false, Quaternion.Euler(0, 0, 90));
             log.name = "Log";

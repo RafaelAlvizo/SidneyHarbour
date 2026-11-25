@@ -400,7 +400,7 @@ namespace SidneyHarbor.Game
             var game = SidGame.I;
             // a passenger has no controls, only the door
             if (Riding == this && game && game.Mode == SidGame.GameMode.Play && Time.frameCount > enteredFrame + 2
-                && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) GetOut();
+                && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) GetOut();
             if (following && !driving) { lightBits = followLights; FollowNet(Time.deltaTime); return; }
             bool control = driving && game && game.Mode == SidGame.GameMode.Play;
             float throttle = 0, steerIn = 0; bool handbrake = false;
@@ -410,7 +410,7 @@ namespace SidneyHarbor.Game
                 steerIn = Input.GetAxisRaw("Horizontal");
                 handbrake = Input.GetKey(KeyCode.Space);
                 // the same E press that got us in must not get us straight back out
-                if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
+                if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
                 if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
                 if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
                 if (Input.GetKeyDown(KeyCode.L)) ToggleHeadlights();

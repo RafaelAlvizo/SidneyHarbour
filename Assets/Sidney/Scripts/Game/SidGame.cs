@@ -71,9 +71,8 @@ namespace SidneyHarbor.Game
             SidMenu.SyncMode(m);
             SidPhone.SyncMode(m);
             SidDialogue.SyncMode(m);
-            bool locked = m == GameMode.Play;
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
+            // the cursor is locked away only while playing with the classic controls; point and click keeps it (SidPov)
+            SidPov.ApplyCursor(m);
             if (SidHUD.I) SidHUD.I.SetVisible(m == GameMode.Play || m == GameMode.Decorate);
             if (SidCamera.I && m == GameMode.Play) SidCamera.I.mode = SidCamera.CamMode.Follow;
             if (old != m) OnModeChanged?.Invoke(old, m);
@@ -200,7 +199,7 @@ namespace SidneyHarbor.Game
             bool tutorial = SidTutorial.TakePending();
             yield return SidHUD.I.Fade(0, 1.2f);
             if (tutorial) SidTutorial.BeginAfterArrival(fresh);
-            else if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Press E on a green lot and browse homes with the arrows!" : ". Check your mailbox!"), SidUI.Coral, 6);
+            else if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());
         }
 

@@ -16,9 +16,11 @@ namespace SidneyHarbor.Game
             public string hudKeys, hudText; // its short wording there ("M", "map")
         }
 
-        public const string Walking = "Walking around", Menus = "Phone & menus", Emotes = "Emotes & resting",
+        // The pov update: point and click is how the game is played by default (SidPov); the keyboard still walks, and
+        // Settings ▸ Controls switches back to the classic keyboard and mouse controls, listed after it.
+        public const string Pointing = "Point and click", Walking = "Walking with the keyboard", Menus = "Phone & menus", Emotes = "Emotes & resting",
             Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together", Photo = "Photo mode";
-        public static readonly string[] Groups = { Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
+        public static readonly string[] Groups = { Pointing, Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
 
         /// <summary>The emote slots, in key order (1-5); SidPlayer.PlayEmote(slot) plays them.</summary>
         public static readonly string[] EmoteNames = { "Wave", "Handshake", "Dance", "Groove", "Disco" };
@@ -28,13 +30,21 @@ namespace SidneyHarbor.Game
 
         public static readonly Binding[] All =
         {
+            B(Pointing, "Click", "Walk to that spot (a ring shows where you're going)"),
+            B(Pointing, "Click a person or thing", "Walk up to it and talk, use, sit, open the door, get in"),
+            B(Pointing, "Hold the button", "Keep walking after the pointer"),
+            B(Pointing, "Double click", "Hurry there (longer trips are jogged anyway)"),
+            B(Pointing, "Right-drag · Q / R", "Turn the view (or the arrows at the bottom right)"),
+            B(Pointing, "Wheel", "Zoom the view in and out"),
+            B(Pointing, "C", "Next camera view: Overhead, Bird's eye, Low angle, Follow, Storybook"),
+            B(Pointing, "W A S D · E · Space", "The keys still walk, use and jump"),
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
             B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
             B(Walking, "Space", "Jump"),
             B(Walking, "E / F", "Talk, use, sit, open doors, get in your car", 3, "E", "interact"),
-            B(Walking, "Mouse", "Look around"),
-            B(Walking, "Wheel", "Zoom (all the way in for first person)"),
-            B(Walking, "C", "First / third person", 4, "C", "view"),
+            B(Walking, "Mouse", "Look around (classic controls)"),
+            B(Walking, "Wheel", "Zoom (classic controls: all the way in for first person)"),
+            B(Walking, "C", "First / third person (classic controls)", 4, "C", "view"),
             B(Walking, "Q / R", "Turn the camera"),
             B(Walking, "K", "Photo mode: frame a picture and save it"),
             B(Menus, "M", "Phone: town map", 5, "M", "map"),
@@ -93,5 +103,9 @@ namespace SidneyHarbor.Game
         static string hud;
         /// <summary>The compact one-line hint the HUD shows on the first two days.</summary>
         public static string HudHint => hud ?? (hud = string.Join(" · ", All.Where(b => b.hudOrder > 0).OrderBy(b => b.hudOrder).Select(b => b.hudKeys + " " + b.hudText)));
+        /// <summary>The same hint for point and click play.</summary>
+        public const string HudHintPointing = "Click to walk · Click people and things to use them · Right-drag turns the view · Wheel zoom · C camera view · M map · B actions · Esc menu";
+        /// <summary>The hint for the controls being played with (SidPov.Click).</summary>
+        public static string HudHintFor(bool pointing) => pointing ? HudHintPointing : HudHint;
     }
 }

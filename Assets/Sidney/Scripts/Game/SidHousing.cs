@@ -566,7 +566,7 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(6);
             }
             if (!SidGame.I.Started) yield break;        // back on the title within those seconds: no hint over it
-            if (Owned == null && !session) SidHUD.I?.Toast("Find a green lot and press E to preview. Use the arrows to browse every free lot, then Select house when you're ready for your neighbours to move in.", SidUI.Sage, 9);
+            if (Owned == null && !session) SidHUD.I?.Toast(SidPov.Text("Click on a green lot to walk onto it, then click the prompt to preview.", "Find a green lot and press E to preview.") + " Use the arrows to browse every free lot, then Select house when you're ready for your neighbours to move in.", SidUI.Sage, 9);
         }
 
         static uint StableHash(string text)
@@ -716,8 +716,8 @@ namespace SidneyHarbor.Game
             while (session && (!SidGame.I.Started || SidGame.I.Mode != SidGame.GameMode.Play)) yield return null;
             yield return new WaitForSecondsRealtime(4);
             if (Choosing && SidGame.I.Started)
-                SidHUD.I?.Toast(Owned != null ? "Choose a green lot for your house while you're in this town: press E on any free lot, then use the arrows to browse. Your home in your own town stays where it is."
-                    : "Choose a green lot for your first home: press E on any free lot, then use the arrows to browse them all.", SidUI.Sage, 9);
+                SidHUD.I?.Toast(Owned != null ? "Choose a green lot for your house while you're in this town: " + SidPov.Text("click on any free lot to walk onto it, click the prompt", "press E on any free lot") + ", then use the arrows to browse. Your home in your own town stays where it is."
+                    : "Choose a green lot for your first home: " + SidPov.Text("click on any free lot to walk onto it, click the prompt", "press E on any free lot") + ", then use the arrows to browse them all.", SidUI.Sage, 9);
         }
 
         /// <summary>SidHouseSecurity.SaveJson: the save keeps your own town's home, never an online town's lot.</summary>
