@@ -97,6 +97,7 @@ namespace SidneyHarbor.Game
                 : script == "cafehost" ? CafeHostRoutine() : script == "cafeguest" ? CafeGuestRoutine()
                 : script == "libhost" ? LibraryHostRoutine() : script == "libguest" ? LibraryGuestRoutine()
                 : script == "arcadehost" ? ArcadeHostRoutine() : script == "arcadeguest" ? ArcadeGuestRoutine()
+                : script == "beaconhost" ? BeaconHostRoutine() : script == "beaconguest" ? BeaconGuestRoutine()
                 : script == "bankhost" ? BankHostRoutine() : script == "bankguest" ? BankGuestRoutine()
                 : script == "stitchhost" ? StitcheryHostRoutine() : script == "stitchguest" ? StitcheryGuestRoutine()
                 : script == "bumphost" ? BumpHostRoutine() : script == "bumpguest" ? BumpGuestRoutine() : script == "bumpthird" ? BumpThirdRoutine()

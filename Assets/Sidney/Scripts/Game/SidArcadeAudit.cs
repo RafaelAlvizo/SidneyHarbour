@@ -67,7 +67,8 @@ namespace SidneyHarbor.Game
             FindObjectsByType<Text>(FindObjectsInactive.Exclude).Any(t => t && t.isActiveAndEnabled && t.text == text);
 
         /// <summary>The arcade's former lot on First Street (its building's front-wall middle, facing and size until Nov 2026;
-        /// SidneyArcadeRelocation.FormerPivot in the editor): it must stay clear for its residential replacement.</summary>
+        /// SidneyArcadeRelocation.FormerPivot in the editor).  Since the Beacon Avenue consolidation (Nov 2026) a neighbour's
+        /// home stands there (SidNeighbourHome): nothing of the arcade, and nothing but the home and its yard.</summary>
         static readonly Vector3 FormerPivot = new Vector3(-103.1f, 0f, -49.75f);
         const float FormerYaw = 90f, FormerW = 10.5f, FormerD = 10f;
 
@@ -117,13 +118,18 @@ namespace SidneyHarbor.Game
                 var fr = Quaternion.Euler(0, FormerYaw, 0); var fc = FormerPivot + fr * new Vector3(0, 0, -FormerD / 2);
                 float fy = SidCozyData.Ground(fc, 0.15f);
                 var left = Physics.OverlapBox(new Vector3(fc.x, fy + 0.45f + 7f, fc.z), new Vector3(FormerW / 2 + 0.3f, 7f, FormerD / 2 + 0.3f), fr, ~0, QueryTriggerInteraction.Collide)
-                    .Where(c => !IsGround(c) && !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<SidPlayer>() && !c.GetComponentInParent<SidNPC>() && !c.GetComponentInParent<SidNetPlayer>()).ToList();     // townsfolk walking across it are not on it
-                Check(left.Count == 0, "the former arcade lot on First Street is clear" + (left.Count > 0 ? ": " + string.Join(", ", left.Take(8).Select(c => c.name + " " + c.transform.position.ToString("F1"))) : ""));
+                    .Where(c => !IsGround(c) && !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<SidPlayer>() && !c.GetComponentInParent<SidNPC>() && !c.GetComponentInParent<SidNetPlayer>())     // townsfolk walking across it are not on it
+                    .Where(c => !c.GetComponentInParent<SidNeighbourHome>() && !c.GetComponentInParent<SidNeighbourYard>() && c.name != "Lawn").ToList();          // the home that stands there now
+                var home = FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude).FirstOrDefault(h => h.Contains(fc));
+                Check(home, "the former arcade lot on First Street holds a neighbour's home" + (home ? " (" + home.design + ", facing " + home.street + ")" : ""));
+                Check(left.Count == 0, "nothing else stands on the former arcade lot" + (left.Count > 0 ? ": " + string.Join(", ", left.Take(8).Select(c => c.name + " " + c.transform.position.ToString("F1"))) : ""));
+                Check(!FindObjectsByType<SidInteractable>(FindObjectsInactive.Exclude).Any(i => i && (i.kind == SidKind.Arcade || i.kind == SidKind.Door) && i.transform.position.y > -5f
+                    && Vector3.ProjectOnPlane(i.transform.position - fc, Vector3.up).magnitude < 12f), "no arcade prompt or door is left at the former lot");
                 Check(SidStore.All.All(s => !s || Vector3.ProjectOnPlane(s.DoorPosition - FormerPivot, Vector3.up).magnitude > 12f), "no shop door is left at the former lot");
                 if (!Environment.GetCommandLineArgs().Contains("-arcadeQuick"))
                 {
                     var ff = fr * Vector3.forward;
-                    CameraAt(FormerPivot + ff * 16f + Vector3.up * 4.5f, FormerPivot - ff * 5f + Vector3.up * 1.5f, 58); yield return Capture("00-former-lot-first-street", 1.2f);
+                    CameraAt(FormerPivot + ff * 16f + Vector3.up * 4.5f, FormerPivot - ff * 5f + Vector3.up * 1.5f, 58); yield return Capture("00-former-lot-first-street-home", 1.2f);
                 }
             }
             // directions: the phone map's route goes to the arcade's door, and you can walk it from the Beacon Avenue shops

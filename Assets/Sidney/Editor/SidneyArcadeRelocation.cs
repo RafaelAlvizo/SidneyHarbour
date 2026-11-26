@@ -197,19 +197,24 @@ namespace SidneyHarbor.EditorTools
             var cars = town.GetComponentsInChildren<Transform>(false).Where(t => t.name.StartsWith("parked_car")).Where(t => Vector3.ProjectOnPlane(t.position - door, Vector3.up).magnitude < 9f).ToList();
             Check(cars.Count == 0, "CAR-2 no parked car within 9 m of the door" + (cars.Count > 0 ? ": " + string.Join(", ", cars.Select(c => c.position.ToString("F1"))) : ""));
 
-            // the former lot is clear: no building, collider or prop stands on it (the ground and the pavement stay)
+            // the former lot: since the Beacon Avenue consolidation (Nov 2026) a neighbour's home stands there (SidneyNeighbourHomes);
+            // nothing of the arcade, and nothing but the home and its yard
             var fr2 = Quaternion.Euler(0, FormerYaw, 0);
             var fcentre = FormerPivot + fr2 * new Vector3(0, 0, -FormerD / 2);
             var fy = SurfaceY(FormerPivot + fr2 * new Vector3(0, 0, -FormerD / 2));
             var leftCols = Physics.OverlapBox(new Vector3(fcentre.x, fy + 0.45f + 7f, fcentre.z), new Vector3(FormerW / 2 + 0.3f, 7f, FormerD / 2 + 0.3f), fr2, ~0, QueryTriggerInteraction.Collide)
-                .Where(c => !SidneyScenePolish.IsGround(c) && !c.name.StartsWith("Ground") && !c.name.StartsWith("Surface") && !c.name.StartsWith("Land")).ToList();
-            Check(leftCols.Count == 0, "the former First Street lot has no collider left on it" + (leftCols.Count > 0 ? ": " + string.Join(", ", leftCols.Take(8).Select(c => c.name + " " + c.transform.position.ToString("F1"))) : ""));
+                .Where(c => !SidneyScenePolish.IsGround(c) && !c.name.StartsWith("Ground") && !c.name.StartsWith("Surface") && !c.name.StartsWith("Land"))
+                .Where(c => !c.GetComponentInParent<SidNeighbourHome>() && !c.GetComponentInParent<SidNeighbourYard>() && c.name != "Lawn").ToList();
+            var home = UnityEngine.Object.FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).FirstOrDefault(h => h.Contains(fcentre));
+            Check(home, "the former First Street lot holds a neighbour's home" + (home ? " (" + home.name + ", " + home.design + ", facing " + home.street + ")" : ""));
+            Check(leftCols.Count == 0, "the former First Street lot has no other collider on it" + (leftCols.Count > 0 ? ": " + string.Join(", ", leftCols.Take(8).Select(c => c.name + " " + c.transform.position.ToString("F1"))) : ""));
             var inv = Matrix4x4.TRS(fcentre, fr2, Vector3.one).inverse;
             var leftR = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
                 .Where(r => r.enabled && r.bounds.size.x < 30 && r.bounds.size.z < 30 && r.bounds.max.y > fy + 0.4f && r.bounds.min.y > -5f)
                 .Where(r => { var l = inv.MultiplyPoint3x4(r.bounds.center); return Mathf.Abs(l.x) < FormerW / 2 + 0.3f && Mathf.Abs(l.z) < FormerD / 2 + 0.3f; })
-                .Where(r => !r.name.StartsWith("Ground") && !r.name.StartsWith("Surface") && !r.name.StartsWith("Land")).ToList();
-            Check(leftR.Count == 0, "the former First Street lot shows nothing standing on it" + (leftR.Count > 0 ? ": " + string.Join(", ", leftR.Take(10).Select(r => r.name + " " + r.bounds.center.ToString("F1"))) : ""));
+                .Where(r => !r.name.StartsWith("Ground") && !r.name.StartsWith("Surface") && !r.name.StartsWith("Land"))
+                .Where(r => !r.GetComponentInParent<SidNeighbourHome>() && !r.GetComponentInParent<SidNeighbourYard>()).ToList();
+            Check(leftR.Count == 0, "the former First Street lot shows nothing but the home standing on it" + (leftR.Count > 0 ? ": " + string.Join(", ", leftR.Take(10).Select(r => r.name + " " + r.bounds.center.ToString("F1"))) : ""));
             Info("former lot ground height " + fy.ToString("F2") + " at its middle " + fcentre.ToString("F1"));
         }
 

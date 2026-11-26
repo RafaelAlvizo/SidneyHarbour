@@ -346,6 +346,12 @@ for key in CLEARED:
 buildings = [b for b in buildings if b]
 out = {'buildings': buildings, 'props': props, 'grass': grass, 'remove': removed_props, 'far': far,
        'traffic': traffic, 'places': places, 'playerCar': player_car, 'bunting': bunting, 'lights': lights}
+# Beacon Avenue consolidation (Nov 2026): the shops stand on Beacon Avenue only.  The shop-houses planned above keep the
+# random sequence and the gardens' ground as they were; the homes planner then takes them out and puts neighbour homes
+# on their ground (Tools/art_scripts/town/plan_neighbour_homes.py, which also trims the pocket gardens and their lights).
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'town'))
+import plan_neighbour_homes
+plan_neighbour_homes.plan(out, json.loads(json.dumps(L)), meta, json.load(open(__import__('os').path.join(__import__('os').path.dirname(META), 'sidney_plots.json'))))
 json.dump(out, open(OUT, 'w'))
 print('buildings', len(buildings), 'props', len(props), 'grass', len(grass), 'far', len(far), 'removed', len(removed_props),
       'nodes', len(nodes), 'edges', len(edges), 'bunting', len(bunting))

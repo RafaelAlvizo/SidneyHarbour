@@ -789,6 +789,13 @@ namespace SidneyHarbor.EditorTools
 
         static void BuildingsUpdate(bool apply)
         {
+            bool ok = RunBuildingsUpdate(apply);
+            if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        /// <summary>The same, for another installer to run first (SidneyNeighbourHomes.Install): saves, never exits.</summary>
+        internal static bool RunBuildingsUpdate(bool apply)
+        {
             Log.Clear();
             Log.Add("SidneyRebuild." + (apply ? "InstallBuildingsUpdate " : "PreviewBuildingsUpdate ") + DateTime.Now.ToString("yyyy-MM-dd HH:mm") + (apply ? "" : " - preview: nothing is changed or saved"));
             bool failed = false;
@@ -828,7 +835,9 @@ namespace SidneyHarbor.EditorTools
                 {
                     string what = (l.decorative ? "storefront " + l.kit : "open ground") + " on the lot at " + l.c.ToString("F1");
                     var front = Front(l); var rot = Quaternion.Euler(0, l.yaw, 0);
-                    var standing = parents.SelectMany(p => p.Cast<Transform>()).Where(t => t.name.StartsWith("cozy_", StringComparison.Ordinal) && LotPlan.InLot(l, t.position, 0.5f)).ToList();
+                    // (a neighbour home on an open lot is the lot's new use, sidney_cozy.json "homes": SidneyNeighbourHomes owns it)
+                    var standing = parents.SelectMany(p => p.Cast<Transform>()).Where(t => t.name.StartsWith("cozy_", StringComparison.Ordinal) && LotPlan.InLot(l, t.position, 0.5f)
+                        && !t.GetComponent<SidNeighbourHome>()).ToList();
                     // the apartment block SidneyPolish.Apartments made of the apartment kit standing here: its street door is on the lot
                     // and its roof spot is on that kit's roof.  It goes with the building, as on a full build
                     var flats = stores.Where(s => s && s.kind == SidStore.Kind.Apartment && LotPlan.InLot(l, s.DoorPosition, 0.5f)
@@ -920,7 +929,7 @@ namespace SidneyHarbor.EditorTools
             Directory.CreateDirectory("Reports/Sidney/BuildingsUpdate");
             File.WriteAllLines("Reports/Sidney/BuildingsUpdate/saved-scene-" + (apply ? "install" : "preview") + ".txt", Log);
             foreach (var line in Log) Debug.Log("SIDNEY_BUILDINGS_UPDATE " + line);
-            if (Application.isBatchMode) EditorApplication.Exit(failed ? 1 : 0);
+            return !failed;
         }
 
         /// <summary>The kits the meta marks as venues ("venue": true: the Arcade, the Restaurant, the Bank...): their own

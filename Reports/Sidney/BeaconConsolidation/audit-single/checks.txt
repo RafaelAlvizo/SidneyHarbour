@@ -1,0 +1,69 @@
+INFO store arcade (Harbor Arcade, Shop) door (-189.8, 0.2, 10.7) on Beacon Ave
+INFO store bank (Sidney Harbour Bank, Shop) door (-112.0, 0.2, 10.8) on Beacon Ave
+INFO store books (Sidney Booktown, Shop) door (-154.6, 0.2, -10.9) on Beacon Ave
+INFO store cafe (Morning Tide Coffee House, Shop) door (-119.8, 0.2, -10.7) on Beacon Ave
+INFO store dealership (Saanich Motors, Shop) door (-175.0, 0.2, 10.7) on Beacon Ave
+INFO store dept (Sidney Harbour Department Store, Shop) door (-259.0, 0.2, -10.6) on Beacon Ave
+INFO store fishmarket (Fish Market, Counter) door (62.0, 0.2, 7.2) on Beacon Wharf
+INFO store flats_10 (Gulf Islands House, Apartment) door (-345.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_11 (Shoal Harbour Flats, Apartment) door (-273.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_13 (Resthaven Rooms, Apartment) door (-63.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_9 (Orchard Court, Apartment) door (-66.5, 0.2, -10.6) on Beacon Ave
+INFO store flowers (Seaside Florist, Shop) door (-43.2, 0.2, -10.9) on Beacon Ave
+INFO store library (Sidney Library, Shop) door (-108.5, 0.2, -10.7) on Beacon Ave
+INFO store market (Fresh Market, Shop) door (-84.6, 0.2, -10.9) on Beacon Ave
+INFO store realestate (Harbour Homes Realty, Shop) door (-54.2, 0.2, 10.7) on Beacon Ave
+INFO store restaurant (The Harbour Lights, Shop) door (-82.3, 0.2, 10.7) on Beacon Ave
+INFO store stitchery (The Stitchery, Shop) door (-35.7, 0.2, -10.7) on Beacon Ave
+INFO store supplies (Needle & Thread, Shop) door (-123.3, 0.2, 10.9) on Beacon Ave
+PASS every store (18: shops, counters, apartment lobbies) opens onto Beacon Avenue or Beacon Wharf
+PASS the store 'books' is still in the town (Sidney Booktown)
+PASS the store 'cafe' is still in the town (Morning Tide Coffee House)
+PASS the store 'library' is still in the town (Sidney Library)
+PASS the store 'supplies' is still in the town (Needle & Thread)
+PASS the store 'bank' is still in the town (Sidney Harbour Bank)
+PASS the store 'market' is still in the town (Fresh Market)
+PASS the store 'flowers' is still in the town (Seaside Florist)
+PASS the store 'stitchery' is still in the town (The Stitchery)
+PASS the store 'dept' is still in the town (Sidney Harbour Department Store)
+PASS the store 'arcade' is still in the town (Harbor Arcade)
+PASS the store 'restaurant' is still in the town (The Harbour Lights)
+PASS the store 'realestate' is still in the town (Harbour Homes Realty)
+PASS the store 'dealership' is still in the town (Saanich Motors)
+PASS the store 'fishmarket' is still in the town (Fish Market)
+PASS the four Beacon Avenue apartment blocks keep their lobbies (Gulf Islands House, Shoal Harbour Flats, Resthaven Rooms, Orchard Court)
+PASS every shop prompt and shop door in the street (18) is on Beacon Avenue or Beacon Wharf
+PASS every storefront building (26) stands on Beacon Avenue
+PASS the map's shop activities sit at Beacon Avenue doors (Café shift · Morning Tide Coffee House, Bouquet workshop · Seaside Florist, Harbor Arcade · arcade games on Beacon Avenue, The Harbour Lights · dinner and dancing)
+PASS a walking route leads from the Beacon Avenue taxi stand to every shop's door
+PASS 64 neighbour homes stand on the old storefront lots (64: Bevan Ave 19, First St 4, Fourth St 4, Second St 4, Sidney Ave 19, Third St 4, Waterfront Walkway 10)
+PASS no home has a shop prompt, door prompt or any other interaction on its lot
+PASS the Harbor Arcade's former lot on First Street holds a home (npc_garden)
+PASS no store door is left at the arcade's former lot
+PASS First St (-109, 0, -46): in from the pavement through the gate
+PASS First St (-109, 0, -46): along the front path to the porch steps
+PASS First St (-109, 0, -46): the house's front wall stops you (0.42 m from it)
+PASS First St (-109, 0, -46): the side hedge stops you at the lot line (-0.78 m)
+PASS First St (-109, 0, -46): back out through the gate to the pavement
+PASS Waterfront Walkway (-27, 0, -133): in from the pavement through the gate
+PASS Waterfront Walkway (-27, 0, -133): along the front path to the porch steps
+PASS Waterfront Walkway (-27, 0, -133): the house's front wall stops you (0.45 m from it)
+PASS Waterfront Walkway (-27, 0, -133): the side hedge stops you at the lot line (-0.78 m)
+PASS Waterfront Walkway (-27, 0, -133): back out through the gate to the pavement
+PASS Sidney Ave (-193, 0, 66): in from the pavement through the gate
+PASS Sidney Ave (-193, 0, 66): along the front path to the porch steps
+PASS Sidney Ave (-193, 0, 66): the house's front wall stops you (0.45 m from it)
+PASS Sidney Ave (-193, 0, 66): the side hedge stops you at the lot line (-0.78 m)
+PASS Sidney Ave (-193, 0, 66): back out through the gate to the pavement
+PASS Bevan Ave (-207, 0, -66): in from the pavement through the gate
+PASS Bevan Ave (-207, 0, -66): along the front path to the porch steps
+PASS Bevan Ave (-207, 0, -66): the house's front wall stops you (0.45 m from it)
+PASS Bevan Ave (-207, 0, -66): the side hedge stops you at the lot line (-0.78 m)
+PASS Bevan Ave (-207, 0, -66): back out through the gate to the pavement
+PASS Third St (-221, 0, -46): in from the pavement through the gate
+PASS Third St (-221, 0, -46): along the front path to the porch steps
+PASS Third St (-221, 0, -46): the house's front wall stops you (0.46 m from it)
+PASS Third St (-221, 0, -46): the side hedge stops you at the lot line (-0.78 m)
+PASS Third St (-221, 0, -46): back out through the gate to the pavement
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0
