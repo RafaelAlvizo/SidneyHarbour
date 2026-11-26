@@ -1,0 +1,19 @@
+PASS joined a session (Direct, client 0)
+PASS the Harbor Arcade is in this town
+PASS its door is on Beacon Avenue (Beacon Ave, (-189.8, 0.2, 10.7))
+PASS the map's arcade marker is at that door
+PASS the street door into the arcade
+PASS went inside the arcade
+PASS a free machine
+PASS sat at a machine and its menu opened
+PASS saw the visitor come into the arcade
+PASS saw the visitor sit at a machine
+PASS the visitor's machine is busy here (Machine 20)
+PASS both players are in the arcade at once
+PASS the visitor left the arcade
+PASS the arcade's door back out to Beacon Avenue (Back out to Beacon Avenue)
+PASS back out on Beacon Avenue at the arcade's door
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

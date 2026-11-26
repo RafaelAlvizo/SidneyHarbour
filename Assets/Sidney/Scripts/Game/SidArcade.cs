@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The Harbor Arcade on First Street.  Lives on the arcade's store root, which stays active while the room
+    /// <summary>The Harbor Arcade on Beacon Avenue.  Lives on the arcade's store root, which stays active while the room
     /// below the town is switched off, and owns the <see cref="SidKind.Arcade"/> interaction: E at a cabinet seats you on
     /// its stool and opens the machine (<see cref="SidArcadeMachine"/>: the shared minigame selection menu, the same
     /// collection on every cabinet).  A machine with someone on its stool, a townsperson here or a friend online, is busy.</summary>

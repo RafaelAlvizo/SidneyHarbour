@@ -12,17 +12,24 @@ using Object = UnityEngine.Object;
 namespace SidneyHarbor.EditorTools
 {
     /// <summary>The Harbor Arcade (Part 1: the place and its machines).  One producer for the whole venue:
-    /// · the street front of its kit building (cozy_arcade_*, placed by sidney_cozy.json / plan_town.py VENUES):
-    ///   the Meshy "Harbor Arcade · Game Room" banner on the sign band, lit display bays with real cabinets behind
-    ///   clear glass (WIN-2: a shallow display, no fake room), an invader doormat, the door and its map badge;
+    /// · its kit building (cozy_arcade_0) on Beacon Avenue, north side, between Second and Third Street (moved from
+    ///   First Street in Nov 2026, Reports/Sidney/ArcadeRelocation): the arcade's shop POI in sidney_layout.json hands
+    ///   that storefront lot to the venue ("venue": the kit, "front": the facade line), as Morning Tide's does.
+    ///   SidneyRebuild cuts the old building out of the merged chunk meshes (venue lots; CutVenueLots on the saved scene)
+    ///   and picks no storybook kit for the lot; this places the arcade's kit there;
+    /// · the street front of that building: the Meshy "Harbor Arcade · Game Room" banner on the sign band, lit display
+    ///   bays with real cabinets behind clear glass (WIN-2: a shallow display, no fake room), an invader doormat, the
+    ///   door and its map badge;
     /// · the room below the town (a SidRoom like every shop): purple walls, neon, bunting, a prize counter with
     ///   shelves and a gumball machine, claw machines, two islands of back-to-back cabinets on rugs, wall rows, posters;
-    /// · twenty cabinets with stools: E (SidKind.Arcade) seats you and opens SidArcadeMachine ("Coming soon").
+    /// · twenty cabinets with stools: E (SidKind.Arcade) seats you and opens SidArcadeMachine (the minigame menu).
     /// Runs inside SidneyPolish.Run on every town build and, for the saved scene, from InstallArcade (idempotent:
     /// the old venue is removed and rebuilt; its meshes live in their own Generated/Arcade folder).</summary>
     public static partial class SidneyPolish
     {
         const string ArcadeRootName = "Harbor Arcade";
+        const string ArcadeStoreId = "arcade";
+        const string ArcadeStreet = "Beacon Avenue";
         const string ArcadeModels = "Assets/Sidney/Arcade/Models/";
         const string ArcadeMats = "Assets/Sidney/Arcade/Materials/";
         const string ArcadeGen = "Assets/Sidney/Town/Generated/Arcade";
@@ -45,8 +52,14 @@ namespace SidneyHarbor.EditorTools
                 SidneyTownBuilder.Root = town.transform;
                 SidneyTownBuilder.LoadLayout();
                 SidneyCozyTown.LoadData();
-                // the kit building from the data (rebuilds place it in SidneyCozyTown.Buildings)
-                SwapVenueBuildings(town.transform);
+                // the lot: the old building's triangles in the chunk meshes (every venue lot; 0 once they are empty), then
+                // what a rebuild would no longer make (the storybook building on the lot, its shell collider, its a-board,
+                // and the arcade's earlier building on First Street)
+                SidneyRebuild.Log.Clear();
+                int cut = SidneyRebuild.CutVenueLots(town.transform);
+                ArcadeLog.Add("old building: " + cut + " triangles cut from the chunk meshes (all venue lots; 0 once they are empty)");
+                ArcadeLog.AddRange(SidneyRebuild.Log);
+                ArcadeClearOld(town.transform);
                 // the shared polish materials the venue uses (the same assets Run makes)
                 toy = SidneyCozyTown.ToyMat("M_InteriorToy", Color.white);
                 glow = SidneyCozyTown.StdMat("M_InteriorGlow", SidUI.Hex("#FFF3D6"), new Color(2.4f, 1.9f, 1.2f));
@@ -59,7 +72,21 @@ namespace SidneyHarbor.EditorTools
                 if (!lived) throw new Exception("Sidney Game/Lived-in pass/Rooms behind doors not found");
                 Physics.SyncTransforms();
                 Arcade(lived);
+                Physics.SyncTransforms();
+                // parked cars keep clear of the new door (CAR-2: no car within 9 m of a venue's door, FrontsVenue)
+                ArcadeLog.AddRange(SidneyTownEnvironment.RefreshParkingInScene().Select(l => "parking: " + l));
+                // the navmesh: the townsfolk walk round the arcade on Beacon Avenue and across its former lot
+                var nav = Object.FindAnyObjectByType<SidNavMesh>();
+                if (!nav) throw new Exception("no navigation loader in the saved scene");
+                var hidden = SidneyHousing.PrepareNavBake();
+                try { nav.data = SidneyGameBuilder.BakeNavMesh(); }
+                finally { SidneyHousing.RestoreNavBake(hidden); }
+                EditorUtility.SetDirty(nav);
+                ArcadeLog.Add("navmesh baked again");
                 EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+                // the map is a picture of the town from above: drawn again after saving (it sets the time of day)
+                SidneyGameBuilder.RenderMap(null);
+                ArcadeLog.Add("map drawn again");
                 ArcadeLog.Add("OK");
             }
             catch (Exception e) { ArcadeLog.Add("EXCEPTION " + e); Debug.LogException(e); }
@@ -68,37 +95,71 @@ namespace SidneyHarbor.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(ArcadeLog.LastOrDefault() == "OK" ? 0 : 1);
         }
 
-        /// <summary>The saved scene was built before the venue existed: put the venue kit where the data says, in place of
-        /// whatever building stood on that footprint (same transform rules as SidneyCozyTown.Buildings).</summary>
-        static void SwapVenueBuildings(Transform town)
+        static Dictionary<string, object> ArcadePoi() => SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>()
+            .FirstOrDefault(p => p.S("kind") == "shop" && p.S("id") == ArcadeStoreId && p.Has("venue"));
+
+        /// <summary>The saved scene only: what a rebuild no longer makes.  On the new lot: the storybook building that stood
+        /// there (a top-level "cozy_*" object under a buildings folder whose pivot, the middle of its front wall, is on the
+        /// lot's front line), its layout shell collider and any a-board on its pavement.  On First Street: the arcade's
+        /// earlier kit building (the data no longer places one there; its street front and room go with the venue root,
+        /// which Arcade rebuilds).  Every other venue's building is left alone.</summary>
+        static void ArcadeClearOld(Transform town)
         {
-            var parent = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cozy buildings");
-            if (!parent || SidneyCozyTown.Data == null) throw new Exception("Cozy buildings / sidney_cozy.json missing");
-            foreach (var o in SidneyCozyTown.Data.L("buildings"))
+            var poi = ArcadePoi(); if (poi == null) throw new Exception("no arcade shop POI with a venue in sidney_layout.json");
+            var F = CafeFrontFrame(poi); var inv = F.inverse;
+            var sz = poi.L("size"); float hw = (float)(double)sz[0] / 2 + 0.8f, depth = (float)(double)sz[1] + 1.2f;
+            bool InFootprint(Vector3 p) { var l = inv.MultiplyPoint3x4(p); return Mathf.Abs(l.x) < hw && l.z < 0.4f && l.z > -depth; }
+            bool OnFrontage(Vector3 p) { var l = inv.MultiplyPoint3x4(p); return Mathf.Abs(l.x) < hw + 0.5f && l.z >= -0.5f && l.z < 4.5f; }
+            string[] venues = { ArcadeKitPrefix, "cozy_cafe", "cozy_library", "cozy_bank", "cozy_restaurant", "cozy_stitchery", "cozy_dept" };
+            foreach (var t in town.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("cozy_") && t.parent && t.parent.name.IndexOf("building", StringComparison.OrdinalIgnoreCase) >= 0).ToList())
             {
-                var b = (Dictionary<string, object>)o; string id = b.S("id");
-                if (!id.StartsWith(ArcadeKitPrefix)) continue;
-                var p = b.V3("pos");
-                var old = parent.Cast<Transform>().FirstOrDefault(t => Vector3.ProjectOnPlane(t.position - p, Vector3.up).magnitude < 0.5f);
-                if (old && old.name == id) { SidneyScenePolish.RepairKit(old); ArcadeLog.Add("venue building " + id + " already in place"); continue; }
-                string path = "Assets/Sidney/Town/Cozy/" + id + ".fbx";
-                RemapKit(path);
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (!prefab) throw new Exception("missing " + path);
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent);
-                go.transform.position = old ? old.position : new Vector3(p.x, 0.15f, p.z);
-                go.transform.rotation = Quaternion.Euler(0, b.F("yaw"), 0);
-                if (old) go.transform.SetSiblingIndex(old.GetSiblingIndex());
-                var sz = b.L("size"); float w = (float)(double)sz[0], d = (float)(double)sz[1], h = (float)(double)sz[2];
-                var col = go.AddComponent<BoxCollider>(); col.center = new Vector3(0, h / 2, -d / 2); col.size = new Vector3(w, h, d);
-                foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
-                foreach (var t in go.GetComponentsInChildren<Transform>(true))
-                    GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
-                ArcadeLog.Add("venue building " + id + " replaces " + (old ? old.name : "nothing") + " at " + go.transform.position.ToString("F1"));
-                if (old) Object.DestroyImmediate(old.gameObject);
-                // the kit repair a rebuild gives every kit building (one-sided glass, duplicate faces removed)
-                SidneyScenePolish.RepairKit(go.transform);
+                if (!t) continue;
+                if (t.name.StartsWith(ArcadeKitPrefix)) { ArcadeLog.Add("removed the arcade's earlier building " + t.name + " at " + t.position.ToString("F2")); Object.DestroyImmediate(t.gameObject); continue; }
+                var l = inv.MultiplyPoint3x4(t.position);
+                if (Mathf.Abs(l.x) < 12f && Mathf.Abs(l.z) < 8f) ArcadeLog.Add("candidate " + t.name + " (parent " + t.parent.name + ") at " + t.position.ToString("F2") + ", front-local " + l.ToString("F2"));
+                if (Mathf.Abs(l.x) < 1.6f && Mathf.Abs(l.z) < 3.5f && !venues.Any(v => t.name.StartsWith(v)))
+                { ArcadeLog.Add("removed the lot's old building " + t.name + " at " + t.position.ToString("F2")); Object.DestroyImmediate(t.gameObject); }
             }
+            var cols = town.Find("Colliders");
+            if (cols)
+                foreach (var t in cols.Cast<Transform>().Where(t => t.name.StartsWith("Collider") && InFootprint(t.position)).ToList())
+                { ArcadeLog.Add("removed shell collider at " + t.position.ToString("F1")); Object.DestroyImmediate(t.gameObject); }
+            foreach (var t in town.GetComponentsInChildren<Transform>(true).Where(t => t && t.name.StartsWith("a_board") && OnFrontage(t.position)).ToList())
+            { ArcadeLog.Add("removed " + t.name + " on the lot's pavement at " + t.position.ToString("F1")); Object.DestroyImmediate(t.gameObject); }
+        }
+
+        /// <summary>The venue kit on its lot, under Cozy buildings (so it counts as kit architecture everywhere), with the
+        /// collision every kit building gets from the town build (SidneyPolish.Collision: its walls, porch and sign as a
+        /// mesh, flower boxes and lantern glass left out, and a slimmer box inside the walls), shadows and static flags,
+        /// and the kit repair (one-sided glass, duplicate faces removed).</summary>
+        static Transform ArcadeBuilding(string kitId, Matrix4x4 F)
+        {
+            var town = SidneyTownBuilder.Root;
+            var cozy = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cozy buildings");
+            if (!cozy) { cozy = new GameObject("Cozy buildings").transform; cozy.SetParent(town); }
+            foreach (var old in cozy.Cast<Transform>().Where(t => t.name.StartsWith(ArcadeKitPrefix)).ToList()) Object.DestroyImmediate(old.gameObject);
+            string path = "Assets/Sidney/Town/Cozy/" + kitId + ".fbx";
+            RemapKit(path);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (!prefab) throw new Exception("missing " + path);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.name = kitId;
+            go.transform.SetParent(cozy, false);
+            go.transform.SetPositionAndRotation(F.GetColumn(3), F.rotation); go.transform.localScale = Vector3.one;
+            var meta = BuildingMeta(kitId);
+            float w = meta.F("w"), d = meta.F("d"), h = meta.F("eave", 7.7f);
+            foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) { r.shadowCastingMode = ShadowCastingMode.On; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
+            foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
+            SidneyScenePolish.RepairKit(go.transform);
+            foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh && Enumerable.Range(0, m.sharedMesh.subMeshCount).Any(i => m.sharedMesh.GetIndexCount(i) >= 3)))
+            {
+                var mc = mf.GetComponent<MeshCollider>(); if (!mc) mc = mf.gameObject.AddComponent<MeshCollider>();
+                mc.sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+            }
+            var box = go.AddComponent<BoxCollider>();
+            box.size = new Vector3(Mathf.Max(1, w - 1.2f), h * 0.6f, Mathf.Max(1, d - 1.2f)); box.center = new Vector3(0, box.size.y / 2, -d / 2);
+            ArcadeLog.Add("venue building " + kitId + " at " + go.transform.position.ToString("F2") + " yaw " + go.transform.eulerAngles.y.ToString("F0"));
+            return go.transform;
         }
 
         /// <summary>Point a kit FBX's materials at the shared Sidney materials of the same name (as the town build's
@@ -119,10 +180,8 @@ namespace SidneyHarbor.EditorTools
         // ------------------------------------------------------------------ the venue
         internal static void Arcade(Transform parent)
         {
-            var town = SidneyTownBuilder.Root;
-            var cozy = town ? town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == "Cozy buildings") : null;
-            var building = cozy ? cozy.Cast<Transform>().FirstOrDefault(t => t.name.StartsWith(ArcadeKitPrefix)) : null;
-            if (!building) { Log.Add("arcade: no " + ArcadeKitPrefix + "* building in the town data"); ArcadeLog.Add("no venue building"); return; }
+            var poi = ArcadePoi();
+            if (poi == null) { Log.Add("arcade: no arcade shop POI with a venue in sidney_layout.json"); ArcadeLog.Add("no venue POI"); return; }
             foreach (var old in parent.Cast<Transform>().Where(t => t.name == ArcadeRootName).ToList()) Object.DestroyImmediate(old.gameObject);
             var keepDir = emitDir;
             if (AssetDatabase.IsValidFolder(ArcadeGen)) AssetDatabase.DeleteAsset(ArcadeGen);
@@ -132,14 +191,15 @@ namespace SidneyHarbor.EditorTools
             try
             {
                 ArcadeAssets();
+                var building = ArcadeBuilding(poi.S("venue"), CafeFrontFrame(poi));
                 var meta = BuildingMeta(building.name);
                 var root = new GameObject(ArcadeRootName).transform; root.SetParent(parent);
                 var f = building.forward; f.y = 0; f.Normalize();
                 // the room under the building, then the street front that leads into it
                 var room = ArcadeRoom(root, building.position - f * 5f, Quaternion.LookRotation(f).eulerAngles.y, out var arrive, out var roomRoot);
                 Front(root, building, meta, arrive, out var outside);
-                Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to First Street", "Leave", outside, false, 1.8f);
-                var st = root.gameObject.AddComponent<SidStore>(); st.id = "arcade"; st.label = "Harbor Arcade"; st.kind = SidStore.Kind.Shop;
+                Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + ArcadeStreet, "Leave", outside, false, 1.8f);
+                var st = root.gameObject.AddComponent<SidStore>(); st.id = ArcadeStoreId; st.label = ArcadeRootName; st.kind = SidStore.Kind.Shop;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();
                 var arcade = root.gameObject.AddComponent<SidArcade>(); arcade.store = st;
                 int machines = roomRoot.GetComponentsInChildren<SidInteractable>(true).Count(i => i.kind == SidKind.Arcade);
