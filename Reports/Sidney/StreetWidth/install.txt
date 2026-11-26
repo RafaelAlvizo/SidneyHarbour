@@ -1,0 +1,26 @@
+SidneyStreetWidth.Install 2026-11-25 13:38
+streets: half-width 5.3 -> 4.8 m, Beacon Avenue 7.6 -> 6.1 m; lanes 1.35 / 2.6 m from the centreline
+surface: roundabout: island r4.6, ring road to r10.6
+surface: lane lines on 41 street legs
+surface: surface meshes 192 quads 1763
+surface: narrower streets: road cells 582380 -> 525170, kerb cells 24156, pavement band cells 210108, verge cells 26667, strip cells kept paved (path, driveway or plaza behind) 27061, seam cells paved 0
+streets: zebra crossings 72
+streets: signal poles placed 72
+your car: (-121.50, 0.06, -83.70) -> (-121.50, 0.06, -83.70)
+parking: parking: 64 validated curb bays; 41 excess parked cars deactivated; 0 occupied bay candidates skipped
+named houses' front paths and driveways laid again: 2
+  cozy_house_14: front path to 7.22 m and driveway to 7.75 m in front of its wall
+  cozy_house_13: front path to 7.02 m and driveway to 6.95 m in front of its wall
+lights: no free kerb-side spot on avenue z=-160 at (-42.0, -160.0) (collider Sidney (town)/Storybook buildings/cozy_apartment_2)
+lights: no free spot beside promenade_park at 9 m
+lights: street lighting: 146 lamps placed (34 slid off a taken spot), 25 spots already lit by an existing lamp, 2 spots with no free place
+lights: street lamps in town: 202 (this pass: 146)
+lights:   dark 4 m on avenue z=-160 to its end (-40.0, -160.0)
+lights: FAIL LGT-1 every street and walk point within 16 m of a street lamp: 2 of 2047 samples dark, longest dark stretch 4 m
+lights: PASS FUR-2 no new lamp on road or kerb (0)
+lights: PASS XW-4 no new lamp within 2 m of a crosswalk landing (0)
+lights: PASS FUR-5 no two street lamps within 4 m (0)
+lights: PASS FUR-4 every new lamp stands on the ground (0)
+navmesh baked again
+scene saved
+map drawn again

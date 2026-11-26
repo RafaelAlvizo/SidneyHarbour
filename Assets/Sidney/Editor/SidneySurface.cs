@@ -16,24 +16,221 @@ namespace SidneyHarbor.EditorTools
     /// covered; and the Beacon roundabout gets a proper round island with a ring road all the way round.</summary>
     public static class SidneySurface
     {
-        public const byte None = 0, Road = 1, Kerb = 2, Pave = 3, Round = 4;
-        public const float RoadY = 0.06f, KerbY = 0.19f, PaveY = 0.18f;
+        /// <summary>Surface classes.  Verge (Nov 2026 narrower streets): the grass strip a pavement left behind when it moved in
+        /// towards the street with its kerb, between the pavement and the gardens.</summary>
+        public const byte None = 0, Road = 1, Kerb = 2, Pave = 3, Round = 4, Verge = 5;
+        public const float RoadY = 0.06f, KerbY = 0.19f, PaveY = 0.18f, VergeY = 0.165f;
         public static readonly Vector3 RbCenter = new Vector3(-26, 0, 0);
         public const float RbIsland = 4.6f, RbRoad = 10.6f, RbKerb = 10.9f, RbZone = 12.75f, RbOuter = 13.0f;
+        /// <summary>The pavement behind the kerb in the scanned plan: 2.25 m (nine cells) along every residential street.
+        /// Narrowing keeps it this wide.</summary>
+        public const float SidewalkWidth = 2.25f;
+        public const string PlanPath = "Assets/Sidney/Town/Generated/surface_plan.bytes", FrontagePath = "Assets/Sidney/Town/Generated/frontage_plan.bytes";
         public static List<string> Log = new List<string>();
 
-        static byte[] plan; static float x0, z0, res; static int nx, nz;
+        static byte[] plan, scanned; static float x0, z0, res; static int nx, nz;
+        /// <summary>What narrowing changed (cells): road and kerb given back, pavement, verge, paved verge.</summary>
+        public static string NarrowSummary = "";
 
+        /// <summary>The scanned plan (Tools/art_scripts/town/plan_surface.py, the old town's widths) narrowed to the street
+        /// widths in sidney_cozy.json (<see cref="Narrow"/>).  Every editor pass that asks what surface is where gets the
+        /// narrowed answer.</summary>
         public static bool Load()
         {
             if (plan != null) return true;
-            var path = "Assets/Sidney/Town/Generated/surface_plan.bytes";
+            var path = PlanPath;
             if (!File.Exists(path)) { Log.Add("surface plan missing"); return false; }
             var b = File.ReadAllBytes(path);
             if (b.Length < 24 || b[0] != 'S' || b[1] != 'U') { Log.Add("surface plan bad header"); return false; }
             x0 = BitConverter.ToSingle(b, 4); z0 = BitConverter.ToSingle(b, 8); res = BitConverter.ToSingle(b, 12);
             nx = BitConverter.ToInt32(b, 16); nz = BitConverter.ToInt32(b, 20);
-            plan = new byte[nx * nz]; Array.Copy(b, 24, plan, 0, plan.Length);
+            scanned = new byte[nx * nz]; Array.Copy(b, 24, scanned, 0, scanned.Length);
+            plan = Narrow(scanned);
+            return true;
+        }
+        /// <summary>Forget the loaded plan (after the data changed).</summary>
+        public static void Reload() { plan = scanned = null; Load(); }
+        /// <summary>Class of the scanned plan (before narrowing) under a point: for reports.</summary>
+        public static byte ScannedAt(Vector3 p)
+        {
+            if (!Load()) return None;
+            int i = Mathf.FloorToInt((p.x - x0) / res), j = Mathf.FloorToInt((p.z - z0) / res);
+            return i < 0 || j < 0 || i >= nx || j >= nz ? None : scanned[j * nx + i];
+        }
+        /// <summary>Write the narrowed plan in the scanned plan's layout (for previews and checks).</summary>
+        public static void WritePlan(string path)
+        {
+            if (!Load()) return;
+            var head = new byte[24]; Array.Copy(File.ReadAllBytes(PlanPath), head, 24);
+            using (var f = File.Create(path)) { f.Write(head, 0, 24); f.Write(plan, 0, plan.Length); }
+        }
+
+        // ------------------------------------------------------------ narrower streets (Nov 2026)
+        /// <summary>Narrow every street of the scanned plan.  Each kerb moves in towards the street by the street's kerb inset
+        /// (sidney_cozy.json traffic.kerbInset; Beacon Avenue beaconKerbInset), and the pavement moves in with it, the
+        /// same width as before (<see cref="SidewalkWidth"/>, as a whole section: kerb, then pavement).  The strip the
+        /// pavement leaves behind becomes a grass verge where a garden lies behind it, and stays paved where paving
+        /// continues behind it: a plaza, a shop forecourt, or a front path or driveway of the old ground
+        /// (frontage_plan.bytes, Tools/art_scripts/town/plan_frontage.py), so every path still reaches the pavement.
+        /// Streets run along x or z, so a kerb moves along x by the inset of the north-south street beside it and along z
+        /// by the east-west street's: corners stay square.  Road ends at the edge of town (no kerb) stay where they are.</summary>
+        static byte[] Narrow(byte[] old)
+        {
+            SidCozyData.Load();
+            int n = nx * nz;
+            var outp = (byte[])old.Clone();
+            // the streets: east-west (along x) and north-south (along z) runs of the graph with their insets, in cells
+            var ew = new List<(float z, float xa, float xb, int cells)>(); var ns = new List<(float x, float za, float zb, int cells)>();
+            foreach (var (a, b) in SidCozyData.Edges)
+            {
+                var pa = SidCozyData.Nodes[a]; var pb = SidCozyData.Nodes[b];
+                int cells = Mathf.RoundToInt(SidTraffic.KerbInset(a, b) / res);
+                if (Mathf.Abs(pb.x - pa.x) >= Mathf.Abs(pb.z - pa.z)) ew.Add(((pa.z + pb.z) / 2, Mathf.Min(pa.x, pb.x), Mathf.Max(pa.x, pb.x), cells));
+                else ns.Add(((pa.x + pb.x) / 2, Mathf.Min(pa.z, pb.z), Mathf.Max(pa.z, pb.z), cells));
+            }
+            if (ew.Count + ns.Count == 0 || ew.All(e => e.cells == 0) && ns.All(e => e.cells == 0)) { NarrowSummary = "no kerb insets: plan as scanned"; return outp; }
+            // the inset across z (from the nearest east-west street) and across x (nearest north-south street) of a cell
+            int InsetZ(int i, int j)
+            {
+                float x = x0 + (i + .5f) * res, z = z0 + (j + .5f) * res, best = float.MaxValue; int cells = 0;
+                foreach (var e in ew) { float d = Mathf.Abs(z - e.z) + Mathf.Max(0, Mathf.Max(e.xa - x, x - e.xb)); if (d < best) { best = d; cells = e.cells; } }
+                return cells;
+            }
+            int InsetX(int i, int j)
+            {
+                float x = x0 + (i + .5f) * res, z = z0 + (j + .5f) * res, best = float.MaxValue; int cells = 0;
+                foreach (var e in ns) { float d = Mathf.Abs(x - e.x) + Mathf.Max(0, Mathf.Max(e.za - z, z - e.zb)); if (d < best) { best = d; cells = e.cells; } }
+                return cells;
+            }
+            bool IsRoadCell(byte c) => c == Road || c == Kerb;
+            byte Old(int i, int j) => i < 0 || j < 0 || i >= nx || j >= nz ? None : old[j * nx + i];
+            // where the road meets raised ground: the pavement, and the ground next to a kerb (a road end against a lawn).
+            // A road that simply stops at the edge of the scan (no kerb) has no such edge, and does not move.
+            var edge = new bool[n];
+            for (int j = 0; j < nz; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    byte c = old[j * nx + i];
+                    if (c == Pave) { edge[j * nx + i] = true; continue; }
+                    if (c != None) continue;
+                    for (int dj = -1; dj <= 1 && !edge[j * nx + i]; dj++)
+                        for (int di = -1; di <= 1; di++) if (Old(i + di, j + dj) == Kerb) { edge[j * nx + i] = true; break; }
+                }
+            var edgeSum = Sums(edge);
+            // the new road: every road cell farther from that edge than the street's inset (a box: square corners)
+            var road = new bool[n]; var freed = new bool[n];
+            int roadBefore = 0, roadAfter = 0;
+            for (int j = 0; j < nz; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    int k = j * nx + i;
+                    if (!IsRoadCell(old[k])) continue;
+                    roadBefore++;
+                    int ax = InsetX(i, j), az = InsetZ(i, j);
+                    if (Any(edgeSum, i - ax, j - az, i + ax, j + az)) freed[k] = true;
+                    else { road[k] = true; roadAfter++; }
+                }
+            var roadSum = Sums(road);
+            bool hardOk = LoadFrontage(out var hard);
+            int kerbs = 0, paved = 0, verge = 0, kept = 0;
+            int reach = Mathf.CeilToInt((SidewalkWidth + 2f) / res) + 2;
+            int widthCells = Mathf.RoundToInt(SidewalkWidth / res);
+            for (int j = 0; j < nz; j++)
+                for (int i = 0; i < nx; i++)
+                {
+                    int k = j * nx + i;
+                    if (road[k])
+                    {
+                        // a kerb where the road now meets the pavement (the freed strip or the old raised edge)
+                        bool kerb = false;
+                        for (int dj = -1; dj <= 1 && !kerb; dj++)
+                            for (int di = -1; di <= 1; di++)
+                            {
+                                int ii = i + di, jj = j + dj;
+                                if (ii < 0 || jj < 0 || ii >= nx || jj >= nz) continue;
+                                int q = jj * nx + ii;
+                                if (!road[q] && (freed[q] || edge[q])) { kerb = true; break; }
+                            }
+                        outp[k] = kerb ? Kerb : Road; if (kerb) kerbs++;
+                        continue;
+                    }
+                    if (!freed[k] && old[k] != Pave) continue;
+                    // Chebyshev distance (cells) to the new road
+                    int d = 0;
+                    while (d <= reach && !Any(roadSum, i - d, j - d, i + d, j + d)) d++;
+                    if (d > reach) { if (freed[k]) outp[k] = Pave; continue; }
+                    if (d <= widthCells) { outp[k] = Pave; paved++; continue; }
+                    if (old[k] != Pave) { outp[k] = Pave; continue; }
+                    // which way the road is, and how far the pavement in front of this cell moved
+                    // the ring of cells at that distance: the side holding more than its corner cell faces the road (a cell
+                    // diagonal to a street corner only meets the road at a corner of the ring)
+                    int left = Count(roadSum, i - d, j - d, i - d, j + d), right = Count(roadSum, i + d, j - d, i + d, j + d);
+                    int down = Count(roadSum, i - d, j - d, i + d, j - d), up = Count(roadSum, i - d, j + d, i + d, j + d);
+                    int sx = left > 1 && left >= right ? -1 : right > 1 ? 1 : 0, sz = down > 1 && down >= up ? -1 : up > 1 ? 1 : 0;
+                    if (sx == 0 && sz == 0) { sx = left > 0 ? -1 : right > 0 ? 1 : 0; sz = down > 0 ? -1 : up > 0 ? 1 : 0; }
+                    int moved = Math.Max(sx != 0 ? InsetX(i, j) : 0, sz != 0 ? InsetZ(i, j) : 0);
+                    if (d > widthCells + moved) continue;               // pavement beyond the band (a plaza): unchanged
+                    // the strip left behind: grass where a garden lies behind it, paved where paving goes on
+                    bool grass = false, decided = false;
+                    for (int s = 1; s <= moved + 2 && !decided; s++)
+                    {
+                        int ii = i - sx * s, jj = j - sz * s;
+                        byte c = Old(ii, jj);
+                        if (c == Pave || c == Road || c == Kerb || c == Round) continue;
+                        decided = true;
+                        grass = !(hardOk && ii >= 0 && jj >= 0 && ii < nx && jj < nz && hard[jj * nx + ii]);
+                    }
+                    if (grass) { outp[k] = Verge; verge++; } else { outp[k] = Pave; kept++; }
+                }
+            // a lone unclassified cell left between the old kerb and the paving (the scan's seams) is paved with the pavement
+            // round it, so no hole shows where a pavement moved
+            int holes = 0;
+            for (int pass = 0; pass < 2; pass++)
+                for (int j = 1; j < nz - 1; j++)
+                    for (int i = 1; i < nx - 1; i++)
+                    {
+                        int k = j * nx + i;
+                        if (outp[k] != None || !edge[k]) continue;
+                        byte l = outp[k - 1], r = outp[k + 1], dn = outp[k - nx], up = outp[k + nx];
+                        if (l == None || r == None || dn == None || up == None) continue;
+                        if (l == Pave || r == Pave || dn == Pave || up == Pave) { outp[k] = Pave; holes++; }
+                    }
+            NarrowSummary = "road cells " + roadBefore + " -> " + roadAfter + ", kerb cells " + kerbs + ", pavement band cells " + paved +
+                ", verge cells " + verge + ", strip cells kept paved (path, driveway or plaza behind) " + kept + ", seam cells paved " + holes + (hardOk ? "" : " (frontage plan missing)");
+            return outp;
+        }
+
+        /// <summary>Summed-area table of a mask: (nx + 1) x (nz + 1).</summary>
+        static int[] Sums(bool[] m)
+        {
+            var s = new int[(nx + 1) * (nz + 1)]; int w = nx + 1;
+            for (int j = 0; j < nz; j++)
+            {
+                int row = 0;
+                for (int i = 0; i < nx; i++) { row += m[j * nx + i] ? 1 : 0; s[(j + 1) * w + i + 1] = s[j * w + i + 1] + row; }
+            }
+            return s;
+        }
+        /// <summary>Any cell of the mask in the box [i0..i1] x [j0..j1] (clipped to the plan).</summary>
+        static bool Any(int[] s, int i0, int j0, int i1, int j1) => Count(s, i0, j0, i1, j1) > 0;
+        /// <summary>Cells of the mask in the box [i0..i1] x [j0..j1] (clipped to the plan).</summary>
+        static int Count(int[] s, int i0, int j0, int i1, int j1)
+        {
+            i0 = Math.Max(i0, 0); j0 = Math.Max(j0, 0); i1 = Math.Min(i1, nx - 1); j1 = Math.Min(j1, nz - 1);
+            if (i0 > i1 || j0 > j1) return 0;
+            int w = nx + 1;
+            return s[(j1 + 1) * w + i1 + 1] - s[j0 * w + i1 + 1] - s[(j1 + 1) * w + i0] + s[j0 * w + i0];
+        }
+        static bool LoadFrontage(out bool[] hard)
+        {
+            hard = null;
+            if (!File.Exists(FrontagePath)) { Log.Add("frontage plan missing: the verge is grass everywhere"); return false; }
+            byte[] b;
+            using (var gz = new System.IO.Compression.GZipStream(File.OpenRead(FrontagePath), System.IO.Compression.CompressionMode.Decompress))
+            using (var ms = new MemoryStream()) { gz.CopyTo(ms); b = ms.ToArray(); }
+            if (b.Length != 24 + nx * nz || b[0] != 'F' || BitConverter.ToInt32(b, 16) != nx || BitConverter.ToInt32(b, 20) != nz) { Log.Add("frontage plan does not match the surface plan"); return false; }
+            hard = new bool[nx * nz];
+            for (int k = 0; k < hard.Length; k++) hard[k] = b[24 + k] != 0;
             return true;
         }
 
@@ -56,7 +253,7 @@ namespace SidneyHarbor.EditorTools
         /// <summary>Top of the new surface at a point, or NaN where the old ground shows.</summary>
         public static float Top(Vector3 p)
         {
-            switch (ClassAt(p)) { case Road: return RoadY; case Kerb: return InIsland(p) ? float.NaN : KerbY; case Pave: return PaveY; default: return float.NaN; }
+            switch (ClassAt(p)) { case Road: return RoadY; case Kerb: return InIsland(p) ? float.NaN : KerbY; case Pave: return PaveY; case Verge: return VergeY; default: return float.NaN; }
         }
         static bool OutsideIsRoad(float a)
         {
@@ -93,7 +290,7 @@ namespace SidneyHarbor.EditorTools
             }
         }
 
-        static float Height(byte c) => c == Road ? RoadY : c == Kerb ? KerbY : c == Pave ? PaveY : -0.06f;
+        static float Height(byte c) => c == Road ? RoadY : c == Kerb ? KerbY : c == Pave ? PaveY : c == Verge ? VergeY : -0.06f;
 
         public static void Build(Transform root)
         {
@@ -102,12 +299,12 @@ namespace SidneyHarbor.EditorTools
             var parent = new GameObject("Street surface").transform; parent.SetParent(root);
             Directory.CreateDirectory("Assets/Sidney/Town/Generated/Surface");
             foreach (var f in Directory.GetFiles("Assets/Sidney/Town/Generated/Surface", "*.asset")) AssetDatabase.DeleteAsset(f.Replace('\\', '/'));
-            var mats = new Dictionary<byte, Material> { [Road] = Mat("M_StreetRoad"), [Kerb] = Mat("M_StreetKerb"), [Pave] = Mat("M_StreetPave") };
+            var mats = new Dictionary<byte, Material> { [Road] = Mat("M_StreetRoad"), [Kerb] = Mat("M_StreetKerb"), [Pave] = Mat("M_StreetPave"), [Verge] = SidneyCozyTown.Mat("M_Grass") };
             const int Tile = 256;          // 64 m tiles: culling + one collider each
             int meshes = 0, quads = 0;
             for (int tj = 0; tj < nz; tj += Tile)
                 for (int ti = 0; ti < nx; ti += Tile)
-                    foreach (var cls in new[] { Road, Kerb, Pave })
+                    foreach (var cls in new[] { Road, Kerb, Pave, Verge })
                     {
                         var b = new Builder();
                         quads += Greedy(b, cls, ti, tj, Math.Min(ti + Tile, nx), Math.Min(tj + Tile, nz));
@@ -120,6 +317,7 @@ namespace SidneyHarbor.EditorTools
             Roundabout(parent, mats);
             LaneLines(parent);
             Log.Add("surface meshes " + meshes + " quads " + quads);
+            Log.Add("narrower streets: " + NarrowSummary);
         }
 
         static Material Mat(string name)
