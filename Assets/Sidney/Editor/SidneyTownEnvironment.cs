@@ -79,6 +79,21 @@ namespace SidneyHarbor.EditorTools
                     !c.GetComponentInParent<SidNPC>() && c.bounds.max.y > p.y - half.y + .12f);
         }
 
+        /// <summary>The town's residential boundary fences are baked into the Ground_* chunk meshes in M_Wood, so
+        /// every rebuild produces them at their original height in their original brown wood.  Until now only the
+        /// post-build SidneyTownOverhaul.Environment pass converted them to the low white boundaries, and because
+        /// that pass is not part of the build (RC6, B20), each rebuild brought the brown fences back.  BuildScene
+        /// now calls this, so the saved scene carries the white boundaries without a post-build step.  Idempotent:
+        /// ResidentialBoundaries returns at once when the scene already holds "White residential boundaries".</summary>
+        public static void ApplyResidentialBoundaries(Transform townRoot = null)
+        {
+            Directory.CreateDirectory(Folder);
+            town = townRoot ? townRoot : GameObject.Find("Sidney (town)")?.transform;
+            if (!town) throw new InvalidOperationException("The Sidney town root is missing; the residential boundaries cannot be converted.");
+            Physics.SyncTransforms();
+            ResidentialBoundaries();
+        }
+
         static void ResidentialBoundaries()
         {
             // The legacy fences are merged into the ground, not separate props. Restrict the correction to

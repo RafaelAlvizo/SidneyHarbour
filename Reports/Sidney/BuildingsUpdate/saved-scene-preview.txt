@@ -1,0 +1,37 @@
+SidneyRebuild.PreviewBuildingsUpdate 2026-11-26 09:50 - preview: nothing is changed or saved
+lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
+lot at (-1.0, 9.0, 100.0) kept as it is: it runs 8.0 m into the old building at (7.0, 7.4, 112.0), which stays
+the data: 5 "shopKit" lots, 4 "open" lots (120 lots in the whole plan)
+storefront cozy_shop_1 on the lot at (-330.5, 7.2, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_0 (Storybook buildings, scale (0.964, 0.979, 0.994)) at (-330.50, 0.18, -12.50)
+  would remove the apartment block Tulista Terrace (flats_5): street door, lobby, roof garden and lift, 2 residents
+storefront cozy_shoprow_1 on the lot at (-285.8, 8.8, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_1 (Storybook buildings, scale (0.809, 0.894, 0.969)) at (-285.80, 0.18, -12.50)
+  would remove the apartment block Roberts Bay Rooms (flats_6): street door, lobby, roof garden and lift, 2 residents
+storefront cozy_shop_11 on the lot at (-211.8, 5.6, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_2 (Storybook buildings, scale (0.923, 0.946, 0.969)) at (-211.80, 0.18, -12.50)
+  would remove the apartment block Lochside Lofts (flats_7): street door, lobby, roof garden and lift, 2 residents
+storefront cozy_shop_7 on the lot at (-143.8, 7.2, 24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_1 (Storybook buildings, scale (0.893, 0.941, 0.969)) at (-143.80, 0.18, 12.50)
+  would remove the apartment block Iroquois Court (flats_12): street door, lobby, roof garden and lift, 2 residents
+  NOTE the home door of cedar ((-150.0, 0.2, 12.0)) is on this lot: they keep walking to it
+storefront cozy_shop_6 on the lot at (-136.8, 7.2, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_0 (Storybook buildings, scale (0.875, 0.946, 0.994)) at (-136.80, 0.18, -12.50)
+  would remove the apartment block Saanich View (flats_8): street door, lobby, roof garden and lift, 2 residents
+open ground on the lot at (-42.9, 2.5, 140.9): 0 kit building(s) on it, 2 layout collision box(es); ground under the old footprint 25/25
+  would remove Collider solid at (-42.9, 2.5, 140.9)
+  would remove Collider step at (-42.9, 0.5, 147.0)
+open ground on the lot at (-41.0, 4.2, 150.0): 0 kit building(s) on it, 2 layout collision box(es); ground under the old footprint 25/25
+  would remove Collider step at (-42.9, 0.5, 147.0)
+  would remove Collider solid at (-41.0, 4.2, 150.0)
+open ground on the lot at (-37.0, 7.2, -178.0): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_2 (Storybook buildings, scale (0.973, 0.932, 0.891)) at (-26.00, 0.06, -178.00)
+  would remove the apartment block Harbour Lofts (flats_1): street door, lobby, roof garden and lift, 2 residents
+open ground on the lot at (-37.0, 7.2, -214.0): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  would remove cozy_apartment_2 (Storybook buildings, scale (0.973, 0.932, 0.891)) at (-26.00, -0.03, -214.00)
+  would remove the apartment block Seaview Apartments (flats_0): street door, lobby, roof garden and lift, 2 residents
+would cut 3309 triangles from Buildings_-1_1 (Buildings_-1_1_cut) and clip 1007 at the lot edges
+would cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_venues) and clip 29 at the lot edges
+would cut 57 triangles from Buildings_-2_-1 (Buildings_-2_-1_venues) and clip 29 at the lot edges
+summary: 9 lots to do, 0 held for review; would cut 3366 triangles
+scene: 0 decorative storefronts; 14 apartment blocks; 141 housing plots; white residential boundaries present
