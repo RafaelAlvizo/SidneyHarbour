@@ -334,6 +334,14 @@ namespace SidneyHarbor.EditorTools
             log.AddRange(SidneyPolish.Log.Select(l => "polish " + l));
             SidneyScenePolish.Run(gameRoot.transform);
             log.AddRange(SidneyScenePolish.Log);
+            // The residential boundary fences are baked into the Ground_* chunks in brown M_Wood (RC1).  Converting
+            // them to the town's low white boundaries used to happen only in the post-build SidneyTownOverhaul.Environment
+            // pass, so every rebuild shipped the brown fences until someone re-ran that pass by hand (RC6, B20).  Do it
+            // here, after the ground meshes are final (SidneyRoundaboutPolish) and before the lamps and the navmesh bake,
+            // so the lamp free-spot test and the collision both see the finished boundaries.
+            Physics.SyncTransforms();
+            SidneyTownEnvironment.ApplyResidentialBoundaries(SidneyTownBuilder.Root);
+            log.AddRange(SidneyTownEnvironment.Log.Select(l => "environment " + l));
             var flowers = SidneyTownBuilder.PropsRoot.Cast<Transform>().Where(t => t.name.StartsWith("flowerbed") || t.name.StartsWith("planter")).Select(t => t.position).ToList();
             var trees = SidneyTownBuilder.PropsRoot.Cast<Transform>().Where(t => t.name.StartsWith("park_tree") || t.name.StartsWith("garden_tree")).Select(t => t.position).ToList();
             var shuffle = new System.Random(9);
