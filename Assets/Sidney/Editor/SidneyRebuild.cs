@@ -311,28 +311,39 @@ namespace SidneyHarbor.EditorTools
                 // a named design (House 1) stands only on the lot whose layout entry names it, at its own size
                 var named = l.kit != null ? metas.FirstOrDefault(m => m.id == l.kit) : null;
                 if (l.kit != null && named == null) Log.Add("REVIEW lot at " + l.c.ToString("F1") + " names kit " + l.kit + ", which has no model or meta: best fit used instead");
-                var pool = metas.Where(m => !m.named && (l.want == "house" ? m.kind == "house" || m.kind == "cottage" : l.want == "apartment" ? m.kind == "apartment" : m.kind == "shoprow" || m.kind == "shop")).ToList();
-                if (pool.Count == 0) pool = metas.Where(m => !m.named && m.kind != "far").ToList();
-                if (named != null) pool = new List<Meta> { named };
-                if (pool.Count == 0) continue;
                 float W = l.s.x, D = l.s.z;
-                bool tall = l.s.y > 6.5f;
-                float gapL = Gap(l, -1), gapR = Gap(l, 1), gapB = Gap(l, 0);
-                Meta best = null; float bestScore = float.MaxValue, bestSx = 1, bestSz = 1;
-                foreach (var m in pool)
+                Meta best = null; float bestSx = 1, bestSz = 1;
+                if (named != null)
                 {
-                    // the walls fill the lot, but the eaves / balconies may only reach half the free ground beside it
-                    float sx = Mathf.Min(Mathf.Clamp(W / m.w, 0.82f, 1.18f), (W / 2 + gapL / 2) / Mathf.Max(0.5f, -m.ext.min.x), (W / 2 + gapR / 2) / Mathf.Max(0.5f, m.ext.max.x));
-                    float sz = Mathf.Min(Mathf.Clamp(D / m.d, 0.82f, 1.18f), (D + gapB / 2) / Mathf.Max(0.5f, -m.ext.min.z));
-                    float squash = Mathf.Max(0, 0.82f - sx) + Mathf.Max(0, 0.82f - sz);      // does not fit even at the smallest scale
-                    sx = Mathf.Max(sx, 0.82f); sz = Mathf.Max(sz, 0.82f);
-                    // a design close to the lot's size (little stretching) whose walls still fill it once it is sized to fit
-                    float fit = Mathf.Abs(m.w - W) / W + Mathf.Abs(m.w * sx - W) / W * 0.5f + (Mathf.Abs(m.d - D) / D + Mathf.Abs(m.d * sz - D) / D * 0.5f) * 0.7f;
-                    float score = fit + squash * 4 + (recent.Contains(m.id) ? 0.6f : 0) + (l.want == "house" && tall != (m.floors >= 2) ? 0.35f : 0) + (float)rng.NextDouble() * 0.15f;
-                    if (score < bestScore) { bestScore = score; best = m; bestSx = sx; bestSz = sz; }
+                    // A design the data names (House 1-3's "kit", a decorative storefront's "shopKit") stands at its own
+                    // size and takes no part in the chooser: it draws no random number and never enters `recent`.  So
+                    // naming a kit on one lot can never change which kit its neighbours are given — without this, fixing
+                    // one lot shifted the random stream and reshuffled designs all along the street.
+                    best = named;                                                // never stretched
+                    RemapToShared(CozyDir + best.id + ".fbx");
                 }
-                if (named != null) { best = named; bestSx = bestSz = 1; }        // the approved design is never stretched
-                if (named != null) RemapToShared(CozyDir + best.id + ".fbx");
+                else
+                {
+                    var pool = metas.Where(m => !m.named && (l.want == "house" ? m.kind == "house" || m.kind == "cottage" : l.want == "apartment" ? m.kind == "apartment" : m.kind == "shoprow" || m.kind == "shop")).ToList();
+                    if (pool.Count == 0) pool = metas.Where(m => !m.named && m.kind != "far").ToList();
+                    if (pool.Count == 0) continue;
+                    bool tall = l.s.y > 6.5f;
+                    float gapL = Gap(l, -1), gapR = Gap(l, 1), gapB = Gap(l, 0);
+                    float bestScore = float.MaxValue;
+                    foreach (var m in pool)
+                    {
+                        // the walls fill the lot, but the eaves / balconies may only reach half the free ground beside it
+                        float sx = Mathf.Min(Mathf.Clamp(W / m.w, 0.82f, 1.18f), (W / 2 + gapL / 2) / Mathf.Max(0.5f, -m.ext.min.x), (W / 2 + gapR / 2) / Mathf.Max(0.5f, m.ext.max.x));
+                        float sz = Mathf.Min(Mathf.Clamp(D / m.d, 0.82f, 1.18f), (D + gapB / 2) / Mathf.Max(0.5f, -m.ext.min.z));
+                        float squash = Mathf.Max(0, 0.82f - sx) + Mathf.Max(0, 0.82f - sz);      // does not fit even at the smallest scale
+                        sx = Mathf.Max(sx, 0.82f); sz = Mathf.Max(sz, 0.82f);
+                        // a design close to the lot's size (little stretching) whose walls still fill it once it is sized to fit
+                        float fit = Mathf.Abs(m.w - W) / W + Mathf.Abs(m.w * sx - W) / W * 0.5f + (Mathf.Abs(m.d - D) / D + Mathf.Abs(m.d * sz - D) / D * 0.5f) * 0.7f;
+                        float score = fit + squash * 4 + (recent.Contains(m.id) ? 0.6f : 0) + (l.want == "house" && tall != (m.floors >= 2) ? 0.35f : 0) + (float)rng.NextDouble() * 0.15f;
+                        if (score < bestScore) { bestScore = score; best = m; bestSx = sx; bestSz = sz; }
+                    }
+                    if (best == null) continue;
+                }
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CozyDir + best.id + ".fbx");
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent); go.name = best.id;
                 if (named == null && bestSx < Mathf.Clamp(W / best.w, 0.82f, 1.18f) - 0.005f) squeezed++;
@@ -365,7 +376,9 @@ namespace SidneyHarbor.EditorTools
                 else if (named != null) Approach(go.transform, best);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                     GameObjectUtility.SetStaticEditorFlags(t.gameObject, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.OccluderStatic);
-                recent.Enqueue(best.id); if (recent.Count > 3) recent.Dequeue();
+                // only a design the chooser picked counts towards "never the same twice in a row"; a kit the data
+                // names is fixed, so it must not steer its neighbours' choices either
+                if (named == null) { recent.Enqueue(best.id); if (recent.Count > 3) recent.Dequeue(); }
                 placed++;
                 // the strips of the old footprint the new walls no longer cover must have ground under them
                 int bare = 0;

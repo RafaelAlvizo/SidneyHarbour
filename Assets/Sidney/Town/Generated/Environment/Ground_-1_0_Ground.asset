@@ -6,7 +6,7 @@ Mesh:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Ground_-1_0_Ground
+  m_Name: Ground_-1_0_roundabout_clear_low_boundaries
   serializedVersion: 12
   m_SubMeshes:
   - serializedVersion: 2

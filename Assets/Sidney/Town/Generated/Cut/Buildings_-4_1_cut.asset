@@ -61,6 +61,16 @@ Mesh:
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
     firstByte: 0
+    indexCount: 24
+    topology: 0
+    baseVertex: 0
+    firstVertex: 3428
+    vertexCount: 930
+    localAABB:
+      m_Center: {x: -362.11667, y: 5.0227075, z: 180.7651}
+      m_Extent: {x: 6.491577, y: 1.4640083, z: 6.181923}
+  - serializedVersion: 2
+    firstByte: 48
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -70,7 +80,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 0
+    firstByte: 48
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -80,27 +90,17 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 0
-    indexCount: 0
-    topology: 0
-    baseVertex: 0
-    firstVertex: 0
-    vertexCount: 0
-    localAABB:
-      m_Center: {x: 0, y: 0, z: 0}
-      m_Extent: {x: 0, y: 0, z: 0}
-  - serializedVersion: 2
-    firstByte: 0
-    indexCount: 30
+    firstByte: 48
+    indexCount: 60
     topology: 0
     baseVertex: 0
     firstVertex: 4290
     vertexCount: 98
     localAABB:
-      m_Center: {x: -362.26688, y: 6.155319, z: 186.7969}
-      m_Extent: {x: 6.3413696, y: 0.03237486, z: 0.15011597}
+      m_Center: {x: -362.11667, y: 4.8731966, z: 180.76498}
+      m_Extent: {x: 6.491577, y: 1.3144975, z: 6.1820297}
   - serializedVersion: 2
-    firstByte: 60
+    firstByte: 168
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -110,15 +110,15 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 60
-    indexCount: 30
+    firstByte: 168
+    indexCount: 60
     topology: 0
     baseVertex: 0
-    firstVertex: 4329
-    vertexCount: 89
+    firstVertex: 4320
+    vertexCount: 98
     localAABB:
-      m_Center: {x: -361.9668, y: 6.454341, z: 186.79712}
-      m_Extent: {x: 6.3417053, y: 0.03237486, z: 0.15011597}
+      m_Center: {x: -362.11667, y: 5.1722183, z: 180.7652}
+      m_Extent: {x: 6.491577, y: 1.3144975, z: 6.1820297}
   m_Shapes:
     vertices: []
     shapes: []
@@ -135,7 +135,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: c210c310c410061107110811cb10cc10cd100f1110111111ce10cf10d010121113111411d110d210d310151116111711dd10de10df10211122112311e910ea10eb102d112e112f11f210f310f410361137113811f510f610f71039113a113b11f810f910fa103c113d113e11fb10fc10fd103f1140114111y
+  m_IndexBuffer: 640d650d660dfe10ff100011640d660d670dfe100111ff10680d690d6a0d021103110411680d6a0d6b0d021105110311c210c310c410061107110811c510c610c71009110a110b11c810c910ca100c110d110e11cb10cc10cd100f1110111111ce10cf10d010121113111411d110d210d310151116111711d410d510d610181119111a11d710d810d9101b111c111d11da10db10dc101e111f112011dd10de10df10211122112311e010e110e210241125112611e310e410e510271128112911e610e710e8102a112b112c11e910ea10eb102d112e112f11ec10ed10ee10301131113211ef10f010f110331134113511f210f310f410361137113811f510f610f71039113a113b11f810f910fa103c113d113e11fb10fc10fd103f1140114111y
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 4418

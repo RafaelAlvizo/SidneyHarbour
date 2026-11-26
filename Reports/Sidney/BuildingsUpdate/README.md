@@ -4,19 +4,23 @@ Implementation of the `town-plan` town-planner proposal (9 removals): the oversi
 smaller **decorative** storefronts take their place on Beacon Avenue, and four sites are left as open
 ground.
 
-> **Status: implemented in the data and the producers, compiled, and checked offline. NOT yet rebuilt or
-> tested in Unity.** Unity batch mode cannot run in this environment (see *What is not done*). The town
-> will not change until somebody runs the rebuild in §9.2 below.
+> **Status: implemented, rebuilt and verified in the saved scene.** `Sidney.unity` now holds the five
+> storefronts and the four cleared sites. **The rest of the §9.2 pipeline could not run**: step 2 is
+> blocked by a stale Beacon tripwire that predates this ticket (B24). No screenshots, navmesh or player
+> build. See *Where it stands*.
 
 ```
 Rules: BLD-1, BLD-3, BLD-4, BLD-7 (new), BLD-8 (new), WIN-2, §6.8
 Root cause: RC1 (old buildings baked into Buildings_*; a removal needs the lot to drive the cut)
-Producer changed: SidneyRebuild.Buildings (new "open" / "shopKit" collider directives);
-                  SidneyPolish.NewShops and SidneyRestaurant now skip SidDecorativeFacade
+Producer changed: SidneyRebuild.Buildings (new "open" / "shopKit" collider directives; a data-named
+                  kit now takes no part in the chooser); SidneyPolish.NewShops and
+                  SidneyRestaurant skip SidDecorativeFacade
 Town-wide check: BLD-4 overlaps 0/5 · BLD-1 no new Road/Kerb cells · footprints -82% to -86%
+Rebuild: SceneOnly exit 0 — 5 decorative storefronts, 4 lots left as open ground, 0 REVIEW lines,
+         5 SidDecorativeFacade references in the saved scene
 Idempotent: yes by construction (pure data -> producer; no saved-scene edit, no spot patch)
-Regression: full Roslyn compile of all 456 project scripts, 0 errors
-Debt added: none. B8 confirmed and 2 of 3 fixed; B22 addressed, pending verification
+Regression: full Roslyn compile of all 456 project scripts, 0 errors; Unity import 0 errors
+Debt added: none. B8 confirmed and 2 of 3 fixed; B22 addressed. B24 and B25 raised (both pre-existing)
 ```
 
 ## Baseline
@@ -126,6 +130,13 @@ Done, with results:
 | **BLD-4** overlap | **0.000 m** worst across the five, limit 0.05 m — **PASS** |
 | **BLD-1** surface plan | no new Road, Kerb or Round cells under any storefront |
 | Shop dependencies | no shop POI door or interior on any of the nine footprints |
+| Unity import | **0 errors**, `SidDecorativeFacade` in `Assembly-CSharp.dll` and referenced from the editor assembly |
+| **Rebuild** (`SceneOnly`) | exit **0** — `replaced old buildings: 110/120 … 4 lots left as open ground, 5 decorative storefronts` |
+| Producer `REVIEW` lines | **none**; the placement checker reports `review 0` of 1,049 |
+| Saved scene | **5** `SidDecorativeFacade` references in `Sidney.unity`, one per storefront |
+
+Each storefront was placed at its own size on the lot's front line, e.g.
+`cozy_shoprow_1 … 7.5 x 12.0 x 9.7 m in place of 22.0 x 24.0 x 17.2 m`.
 
 **On the `Pave` reading.** Sampled against `surface_plan.bytes`, all five storefront footprints read 100 %
 `Pave` — but so do the blocks they replace, and so does every untouched Beacon Avenue building measured
@@ -141,26 +152,71 @@ are now `"open"`, so both are gone. The third, (-36.1, -142), is untouched and s
 pavement at (-37, -178). That collider is gone. Needs `SidneyStreetLights.Install` and the LGT-1 line of
 `Reports/Sidney/NightLighting/install.txt` to confirm it reaches 0.
 
-### What is not done
+## The chooser no longer perturbs its neighbours
 
-**Unity batch mode cannot run in this environment.** `Unity.exe -batchmode` exits 1 immediately after
-"Successfully changed project path", before any import or compile; the same happens on a brand-new empty
-project, so it is the toolchain here, not this change (log: `compile-check.log` beside this file). The
-compile above was therefore run with Unity's own Roslyn directly, which proves the code builds but not that
-the town does.
+The first rebuild showed 26 of the 52 Beacon transforms different from the baseline, not 5. Part of that is
+B24 (below), but part was this ticket's doing: in `SidneyRebuild.Buildings` a lot with a data-named kit still
+drew from the shared `System.Random(717)` and still entered the `recent` queue that stops a design repeating.
+Fixing a kit on one lot therefore shifted the random stream and changed which kit later lots were given.
 
-So these acceptance criteria are **not yet met** and need somebody with a working editor:
+A named lot now skips the scoring loop entirely — no random draw, no `recent` entry:
 
-- the town rebuilt through the §9.2 pipeline;
-- placement, navigation and rendering seen in Unity;
+```csharp
+if (named != null) { best = named; RemapToShared(...); }   // own size, takes no part in the chooser
+else { ...the usual best-fit scoring... }
+...
+if (named == null) { recent.Enqueue(best.id); ... }        // only a chosen design counts
+```
+
+This also fixes the same latent defect for Houses 1–3, which perturb their neighbours today.
+
+**Not measured.** An A/B rebuild would have said exactly how many lots the old behaviour reshuffled. It was
+dropped to avoid two more rebuilds' worth of the damage in B25, so the figure is reasoned, not measured: the
+fix removes the coupling by construction, but nobody has counted what it was.
+
+## Where it stands
+
+**Done:** the data, the producers, the docs, a clean compile, the offline rule checks, and a scene rebuild
+verified line by line.
+
+**Not done — §9.2 steps 2 to 8.** Step 2 (`SidneyTownOverhaul.Environment`) throws
+`Beacon building transforms changed; scene has not been saved` and the pipeline stops there. This is **B24**,
+not this ticket: the tripwire's baseline is from 20 Oct and knows none of the seven venues added in November,
+so it has been failing for everyone since then. Unblocking it means deliberately re-baselining the §6.8
+protection file, which is a decision for the project lead, not a side effect of this ticket.
+
+So these acceptance criteria remain open:
+
+- navmesh, traffic, housing, lighting and the player build (§9.2 steps 2–8);
+- placement, navigation and rendering seen in a running game;
 - `dev load` showing every change as *original-changed* at its planned position;
-- before/after screenshots from the same camera (§9.1 step 7).
+- before/after screenshots from the same camera (§9.1 step 7) — blocked anyway by B25, since the renders
+  come out blank without a GPU.
+
+### Two toolchain traps found on the way
+
+- **The portable editor cannot run batch mode.** `../Toolchain/UnityPortable/Editor/Unity.exe` exits 1 right
+  after "Successfully changed project path" with
+  `Code 10 while verifying Licensing Client signature` → `LicensingClient has failed validation`. It fails the
+  same way on an empty project. The Hub editor at `C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe`
+  works. Every project script defaults to the portable one, so pass `-UnityPath` (or set `UNITY_PATH` in
+  `global.local.txt`). `Tools/build_town_overhaul.ps1` has no `-UnityPath` parameter and needs one.
+- **A headless rebuild damages source assets** — see B25. After this rebuild, 157 assets outside
+  `Town/Generated/` had changed, including blanked furniture icons and portraits and 10 lost material
+  remappings on `hero_explorer.fbx.meta`. All were restored with `git restore --source=HEAD`;
+  `git checkout --` restores from the index and does **not** fix the LFS images. Check `git status` after
+  every rebuild until B25 is fixed.
 
 ### To finish it
 
+Step 1 is already done and saved. Clear **B24** first, then run 2–8 with `-UnityPath` pointing at the Hub
+editor (and ideally `-force-d3d11`, so B25 does not blank the icons again):
+
 ```
-1. SidneyHarbor.EditorTools.SidneyGameBuilder.SceneOnly      (or BuildAll)
-2. Tools/build_town_overhaul.ps1 -Step finalize
+1. SidneyGameBuilder.SceneOnly           DONE 25 Nov, verified (see Verification)
+   -- B24: re-baseline Reports/Sidney/TownOverhaul/beacon-buildings-before.txt first,
+      or step 2 throws and saves nothing --
+2. Tools/build_town_overhaul.ps1 -Step finalize   (needs a -UnityPath parameter adding)
 3. SidneyHousing.Install
 4. SidneyCottageLot.Apply, then SidneyTownOverhaul.Navigation
 5. SidneyMailboxCleanup.RemoveAndBuild   (check Builds/Windows afterwards)
@@ -169,10 +225,11 @@ So these acceptance criteria are **not yet met** and need somebody with a workin
 8. PlayerOnly
 ```
 
-Then read `SidneyRebuild.Log`. It should show five `decorative storefront …` lines, four `open ground at …`
-lines, and the summary `… 4 lots left as open ground, 5 decorative storefronts`. Any line starting `REVIEW`
-means a lot did not take — most likely it ran more than 1 m into an old building that stays, in which case
-the producer deliberately leaves it alone and says so.
+After any further rebuild, read `SidneyRebuild.Log`. It should show five `decorative storefront …` lines,
+four `open ground at …` lines, and the summary `… 4 lots left as open ground, 5 decorative storefronts` —
+as it did on 25 Nov. Any line starting `REVIEW` means a lot did not take, most likely because it ran more
+than 1 m into an old building that stays, in which case the producer deliberately leaves it alone and says
+so. Then run `git status` and restore anything outside `Town/Generated/` (B25).
 
 To verify with the planner, save the proposal from the ticket under a **new** name — `dev load town-plan`
 would load the older Department Store plan instead.
@@ -195,11 +252,13 @@ would load the older Department Store plan instead.
 | File | Change |
 |---|---|
 | `Assets/Sidney/Resources/sidney_layout.json` | 9 collider entries: 5 × `"shopKit"`, 4 × `"open": true`. Nothing else |
-| `Assets/Sidney/Editor/SidneyRebuild.cs` | reads both directives; open lots cut but not built; decorative kits marked and given no front path; treated as fixed in `Separate`; logging |
+| `Assets/Sidney/Editor/SidneyRebuild.cs` | reads both directives; open lots cut but not built; decorative kits marked and given no front path; treated as fixed in `Separate`; a data-named kit now takes no part in the chooser (no random draw, no `recent`); logging |
 | `Assets/Sidney/Editor/SidneyPolish.cs` | `NewShops` skips `SidDecorativeFacade` |
 | `Assets/Sidney/Editor/SidneyRestaurant.cs` | venue picker skips `SidDecorativeFacade` |
 | `Assets/Sidney/Scripts/Game/SidDecorativeFacade.cs` | **new** marker component (Unity will generate its `.meta` on next open) |
-| `TOWN_RULES.md` | new BLD-7 and BLD-8; §4 ownership row; B8 and B22 updated |
+| `TOWN_RULES.md` | new BLD-7 and BLD-8; §4 ownership row; B8 and B22 updated; **B24** (stale Beacon tripwire) and **B25** (headless rebuild damages source assets) raised |
+| `Assets/Sidney/Scenes/Sidney.unity` | rebuild output: the five storefronts, the four cleared sites, the recut chunk meshes |
+| `Assets/Sidney/Town/Generated/**` | rebuild output (cut chunk meshes, polish assets) |
 | `Docs/TOWN_PLANNER.md` | *Implementing a proposal*: how to action an approved `storybook` / `old.building` removal |
 | `Reports/Sidney/BuildingsUpdate/README.md` | **new** — this report |
 
