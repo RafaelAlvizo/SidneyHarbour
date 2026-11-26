@@ -63,7 +63,7 @@ namespace SidneyHarbor.EditorTools
             Shops(shopRoot);
             var portals = new GameObject("Rooms behind doors").transform; portals.SetParent(root);
             NewShops(portals);
-            Arcade(portals);                // Harbor Arcade (SidneyArcade.cs): its kit building comes from sidney_cozy.json
+            Arcade(portals);                // Harbor Arcade (SidneyArcade.cs): on Beacon Avenue, from its shop POI's "venue"
             Cafe(portals);                  // Morning Tide Coffee House (SidneyCafe.cs): in place of Beacon Bakery, from its shop POI's "venue"
             Library(portals);               // Sidney Library (SidneyLibrary.cs): next to Morning Tide, from its shop POI's "venue"
             Stitchery(portals);             // The Stitchery (SidneyStitchery.cs): in place of Coastal Threads, from its shop POI's "venue"

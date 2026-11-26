@@ -50,3 +50,16 @@ origin's scene has it.
 +Storybook buildings/cozy_shoprow_4 (-201.8000, 0.1800, 12.5000) (0.0000, 1.0000, 0.0000, 0.0000) (0.9132, 1.0466, 1.1800)
 +Storybook buildings/cozy_shoprow_4 (-347.0000, 0.1800, -12.5000) (0.0000, 0.0000, 0.0000, 1.0000) (0.8371, 1.0086, 1.1800)
 ```
+
+## Third measurement: after merging PR #106 (Harbor Arcade to Beacon Avenue)
+
+The merge of `origin/SidneyHarbourMain` at `be8b61cc` took the scene of PR #106, which already carried the
+relocated Arcade, and `InstallBuildingsUpdate` was replayed on it (same 9 lots, same counts). Re-measured with
+`SidneyTownOverhaul.Inspect`: 51 entries. The diff against the measurement above is exactly PR #106's change and
+nothing else: the Arcade moves from First Street to its Beacon Avenue lot, and the storefront that stood there goes.
+
+```
+< Cozy buildings/cozy_arcade_0 (-103.1000, 0.1800, -49.7500) (0.0000, 0.7071, 0.0000, 0.7071) (1.0000, 1.0000, 1.0000)
+> Cozy buildings/cozy_arcade_0 (-189.8000, 0.1800, 12.5000) (0.0000, 1.0000, 0.0000, 0.0000) (1.0000, 1.0000, 1.0000)
+< Storybook buildings/cozy_shoprow_3 (-189.8000, 0.1800, 12.5000) (0.0000, 1.0000, 0.0000, 0.0000) (1.0267, 1.1033, 1.1800)
+```

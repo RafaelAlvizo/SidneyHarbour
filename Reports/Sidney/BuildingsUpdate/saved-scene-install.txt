@@ -1,4 +1,4 @@
-SidneyRebuild.InstallBuildingsUpdate 2026-11-26 09:13
+SidneyRebuild.InstallBuildingsUpdate 2026-11-26 09:51
 lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
 lot at (-1.0, 9.0, 100.0) kept as it is: it runs 8.0 m into the old building at (7.0, 7.4, 112.0), which stays
 the data: 5 "shopKit" lots, 4 "open" lots (120 lots in the whole plan)

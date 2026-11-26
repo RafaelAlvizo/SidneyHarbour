@@ -1,4 +1,4 @@
-SidneyRebuild.PreviewBuildingsUpdate 2026-11-26 09:10 - preview: nothing is changed or saved
+SidneyRebuild.PreviewBuildingsUpdate 2026-11-26 09:50 - preview: nothing is changed or saved
 lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
 lot at (-1.0, 9.0, 100.0) kept as it is: it runs 8.0 m into the old building at (7.0, 7.4, 112.0), which stays
 the data: 5 "shopKit" lots, 4 "open" lots (120 lots in the whole plan)
@@ -30,10 +30,8 @@ open ground on the lot at (-37.0, 7.2, -178.0): 1 kit building(s) on it, 0 layou
 open ground on the lot at (-37.0, 7.2, -214.0): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
   would remove cozy_apartment_2 (Storybook buildings, scale (0.973, 0.932, 0.891)) at (-26.00, -0.03, -214.00)
   would remove the apartment block Seaview Apartments (flats_0): street door, lobby, roof garden and lift, 2 residents
-REVIEW Buildings_-1_1: 36 triangles reach into a lot past its edge and stay (a full build clips them there)
-would cut 4280 triangles from Buildings_-1_1 (Buildings_-1_1_cut)
-REVIEW Buildings_-2_0: 18 triangles reach into a lot past its edge and stay (a full build clips them there)
-REVIEW Buildings_-2_-1: 18 triangles reach into a lot past its edge and stay (a full build clips them there)
-would cut 57 triangles from Buildings_-2_-1 (Buildings_-2_-1_venues)
-summary: 9 lots to do, 0 held for review; would cut 4337 triangles
+would cut 3309 triangles from Buildings_-1_1 (Buildings_-1_1_cut) and clip 1007 at the lot edges
+would cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_venues) and clip 29 at the lot edges
+would cut 57 triangles from Buildings_-2_-1 (Buildings_-2_-1_venues) and clip 29 at the lot edges
+summary: 9 lots to do, 0 held for review; would cut 3366 triangles
 scene: 0 decorative storefronts; 14 apartment blocks; 141 housing plots; white residential boundaries present

@@ -1,6 +1,6 @@
-VBCSCompilerPreWarmer: watching VBCSCompiler (PID 8952)
-VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 24132)
-VBCSCompiler prewarm took 53.04 ms
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 22900)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 18948)
+VBCSCompiler prewarm took 42.11 ms
 [Licensing::Module] Trying to connect to existing licensing client channel...
 [Licensing::IpcConnector] Channel LicenseClient-Isabella Torres doesn't exist
 Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
@@ -8,8 +8,8 @@ OS: 'Windows 11  (10.0.26300) CoreSingleLanguage' Language: 'es' Physical Memory
 BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
 System  architecture: x64
 Process architecture: x64
-Date: 2026-11-26T16:15:56Z
-[Licensing::Module] Successfully launched the LicensingClient (PId: 6524)
+Date: 2026-11-26T16:53:44Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 16756)
 
 COMMAND LINE ARGUMENTS:
 C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
@@ -68,30 +68,30 @@ C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
     "memorysetup-job-temp-allocator-block-size-background=1048576"
     "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
 Logging is directed to a specific file, skipping project log.
-Player connection [23668]  Target information:
+Player connection [23060]  Target information:
 
-Player connection [23668]  * "[IP] 192.168.1.19 [Port] 55504 [Flags] 2 [Guid] 3893083879 [EditorId] 3893083879 [Version] 1048832 [Id] WindowsEditor(7,Isabella_lap) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+Player connection [23060]  * "[IP] 192.168.1.19 [Port] 55504 [Flags] 2 [Guid] 1348432076 [EditorId] 1348432076 [Version] 1048832 [Id] WindowsEditor(7,Isabella_lap) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
 
-Player connection [23668] Host joined multi-casting on [225.0.0.222:54997]...
-Player connection [23668] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Player connection [23060] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [23060] Host joined alternative multi-casting on [225.0.0.222:34997]...
 JobSystem: Creating JobQueue using job-worker-count value 1
 Input System module state changed to: Initialized.
 [Physics::Module] Initialized fallback backend.
 [Physics::Module] Id: 0xdecafbad
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres" at "2026-11-26T16:15:57.8321719Z"
-[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 6524, path: "C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres" at "2026-11-26T16:53:45.7178485Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 16756, path: "C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
 [Licensing::Module] LicensingClient has failed validation; ignoring
-[Package Manager] Connected to IPC stream "Upm-3816" after 1.0 seconds.
+[Package Manager] Connected to IPC stream "Upm-21796" after 0.7 seconds.
 [Licensing::Module] Licensing is not yet initialized.
 [Licensing::Client] Handshaking with LicensingClient:
   Version:                 1.18.3+d7ffd15
-  Session Id:              ce2c06edd7a2438d919fd03d809175b5
-  Correlation Id:          af92a7b0e2ae1841f762d1d86aa04ac5
-  External correlation Id: 704736002468969368
+  Session Id:              5e7bb4b2af0646588652501e3d0e29db
+  Correlation Id:          2295c32978f8009a0b4571dec32d2048
+  External correlation Id: 4183550659482547489
   Machine Id:              oKc1hyiAOQA/k6nIHbmkpSKFkGg=
-[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Isabella Torres" (connect: 1.34s, validation: 0.37s, handshake: 0.10s)
-[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres-notifications" at "2026-11-26T16:15:58.304215Z"
-[Licensing::Module] Connected to LicensingClient (PId: 6524, launch time: 0.02, total connection time: 1.81s)
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Isabella Torres" (connect: 0.86s, validation: 0.27s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres-notifications" at "2026-11-26T16:53:46.0818553Z"
+[Licensing::Module] Connected to LicensingClient (PId: 16756, launch time: 0.01, total connection time: 1.22s)
 [Licensing::Module] Error: Access token is unavailable; failed to update
 [Licensing::Client] Successfully resolved entitlement details
 [Licensing::Module] License group:
@@ -101,8 +101,8 @@ Input System module state changed to: Initialized.
   Expiration: Unlimited
 [Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
 [Licensing::Client] Successfully resolved entitlement details
-[Licensing::Module] Licensing Background thread has ended after 1.93s
-[Licensing::Module] Licensing is initialized (took 0.30s).
+[Licensing::Module] Licensing Background thread has ended after 1.33s
+[Licensing::Module] Licensing is initialized (took 0.13s).
 [Licensing::Client] Successfully resolved entitlement details
 Library Redirect Path: Library/
 Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Tools/Unity.DataStore.exe 
@@ -130,38 +130,37 @@ Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed
 Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
 Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
 Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/etc'
-Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56816
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56796
 CodeReloadManager initialized
 ImportWorker Server TCP listen port: 0
 AcceleratorClientConnectionCallback - disconnected - :0
 Begin MonoManager ReloadAssembly
 Registering precompiled unity dll's ...
 Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
-Registered in 0.005497 seconds.
+Registered in 0.006762 seconds.
 Native extension for WindowsStandalone target not found
 Package Manager log level set to [2]
 ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  1.766 seconds
-Domain Reload Profiling: 3330ms
-	BeginReloadAssembly (379ms)
-		CreateAndSetChildDomain (4ms)
-	RebuildCommonClasses (16ms)
-	RebuildNativeTypeToScriptingClass (60ms)
-	initialDomainReloadingComplete (178ms)
-	LoadAllAssembliesAndSetupDomain (928ms)
-		LoadAssemblies (365ms)
-		TypeCache.Refresh (685ms)
-			TypeCache.ScanAssembly (645ms)
-		AnalyzeDomain (2ms)
-	FinalizeReload (1769ms)
+- Finished resetting the current domain, in  1.892 seconds
+Domain Reload Profiling: 3502ms
+	BeginReloadAssembly (443ms)
+		CreateAndSetChildDomain (10ms)
+	RebuildCommonClasses (19ms)
+	RebuildNativeTypeToScriptingClass (64ms)
+	initialDomainReloadingComplete (223ms)
+	LoadAllAssembliesAndSetupDomain (859ms)
+		LoadAssemblies (423ms)
+		TypeCache.Refresh (604ms)
+			TypeCache.ScanAssembly (575ms)
+		AnalyzeDomain (1ms)
+	FinalizeReload (1895ms)
 		SetupLoadedEditorAssemblies (0ms)
-			LogAssemblyErrors (3ms)
-			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (226ms)
-			ProcessInitializeOnLoadAttributes (248ms)
-			ProcessInitializeOnLoadMethodAttributes (1115ms)
-			EditorAssembliesLoaded (5ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (5ms)
+			BeforeProcessingInitializeOnLoad (309ms)
+			ProcessInitializeOnLoadAttributes (250ms)
+			ProcessInitializeOnLoadMethodAttributes (1113ms)
 [Licensing::Client] Successfully resolved entitlement details
 Application.AssetDatabase Initial Refresh Start
 [Package Manager] Restoring resolved packages state from cache
@@ -210,103 +209,105 @@ Application.AssetDatabase Initial Refresh Start
 Starting: C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
 WorkingDir: C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
 DisplayProgressbar: Compiling Scripts
-ExitCode: 0 Duration: 0s914ms
+ExitCode: 0 Duration: 0s734ms
 [674/864    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
-*** Tundra build success (0.80 seconds), 1 items updated, 864 evaluated
-AssetDatabase: script compilation time: 1.994820s
+*** Tundra build success (0.65 seconds), 1 items updated, 864 evaluated
+AssetDatabase: script compilation time: 1.656027s
 Begin MonoManager ReloadAssembly
-Refreshing native plugins compatible for Editor in 5.45 ms, found 0 plugins.
+Refreshing native plugins compatible for Editor in 5.26 ms, found 0 plugins.
 Native extension for WindowsStandalone target not found
 ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
 Scripting: successfully reloaded assembly
-- Finished resetting the current domain, in  1.173 seconds
-Domain Reload Profiling: 3783ms
-	BeginReloadAssembly (934ms)
-		DisableScriptedObjects (100ms)
-		CreateAndSetChildDomain (235ms)
-	RebuildCommonClasses (32ms)
-	RebuildNativeTypeToScriptingClass (65ms)
-	initialDomainReloadingComplete (296ms)
-	LoadAllAssembliesAndSetupDomain (1280ms)
-		LoadAssemblies (980ms)
-		TypeCache.Refresh (335ms)
-			TypeCache.ScanAssembly (309ms)
-		AnalyzeDomain (70ms)
-			BuildScriptInfoCaches (64ms)
-			ResolveRequiredComponents (4ms)
-	FinalizeReload (1175ms)
+- Finished resetting the current domain, in  1.633 seconds
+Domain Reload Profiling: 3444ms
+	BeginReloadAssembly (596ms)
+		DisableScriptedObjects (58ms)
+		CreateAndSetChildDomain (184ms)
+	RebuildCommonClasses (15ms)
+	RebuildNativeTypeToScriptingClass (28ms)
+	initialDomainReloadingComplete (133ms)
+	LoadAllAssembliesAndSetupDomain (1035ms)
+		LoadAssemblies (600ms)
+		TypeCache.Refresh (297ms)
+			TypeCache.ScanAssembly (268ms)
+		AnalyzeDomain (74ms)
+			BuildScriptInfoCaches (68ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (1637ms)
 		SetupLoadedEditorAssemblies (0ms)
-			InitializePlatformSupportModulesInManaged (3ms)
-			BeforeProcessingInitializeOnLoad (188ms)
-			ProcessInitializeOnLoadAttributes (126ms)
-			ProcessInitializeOnLoadMethodAttributes (428ms)
-			AfterProcessingInitializeOnLoad (12ms)
-		AwakeInstancesAfterBackupRestoration (49ms)
+			LogAssemblyErrors (3ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (208ms)
+			ProcessInitializeOnLoadAttributes (133ms)
+			ProcessInitializeOnLoadMethodAttributes (659ms)
+			AfterProcessingInitializeOnLoad (26ms)
+			EditorAssembliesLoaded (6ms)
+		AwakeInstancesAfterBackupRestoration (108ms)
 Starting new worker id: 0 with log in C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Logs/AssetImportWorkerHW0.log
 
-Asset Pipeline Refresh (id=aa31dccc289b9ff498b7832df479905a): Total: 7.804 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+Asset Pipeline Refresh (id=1f9ae2cc881526c46944a901849416f7): Total: 7.533 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
 	(Values over 0.05ms)
 	Summary:
 		Imports: total=0 (actual=0, local cache=0, cache server=0)
-		Asset DB Process Time: managed=0 ms, native=2648 ms
-		Asset DB Callback time: managed=216 ms, native=41 ms
-		Scripting: domain reloads=1, domain reload time=2808 ms, compile time=2002 ms, other=87 ms
-		Project Asset Count: scripts=993, non-scripts=5526
+		Asset DB Process Time: managed=0 ms, native=3520 ms
+		Asset DB Callback time: managed=220 ms, native=39 ms
+		Scripting: domain reloads=1, domain reload time=1938 ms, compile time=1667 ms, other=146 ms
+		Project Asset Count: scripts=993, non-scripts=5527
 		Asset File Changes: new=0, changed=0, moved=0, deleted=0
 		Scan Filter Count: 0
-	InvokePackagesCallback: 48.081ms
-	ApplyChangesToAssetFolders: 2.165ms
-	Scan: 751.673ms
-	Collect global state as custom dependencies: 22.786ms
-	CategorizeScriptCompilationAssets: 45.240ms
-	ProcessAssetsWithTransientArtifactChanges: 62.010ms
-	CategorizeAssets: 106.830ms
-	CompileScripts: 2001.585ms
-	ImportOutOfDateAssets: 1224.179ms (1191.672ms without children)
-		UnloadImportedAssets: 3.072ms
-		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.266ms
-		ImportSchedulerStart: 27.159ms
-	PostProcessAllAssets: 216.439ms
-		MonoPostProcessAllAssets: 216.326ms
-			AssetPostprocessorProxy.OnPostprocessAllAssets 58.639ms
-			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 23.698ms
-			SyncVS.PostprocessSyncProject 6.909ms
-			EditModeScopePostprocessor.OnPostprocessAllAssets 4.088ms
-			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.533ms
-			ReferencedClipsPostProcessor.OnPostprocessAllAssets 1.271ms
-			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.506ms
-			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.464ms
-			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.252ms
-	UnloadStreamsBegin: 4.596ms
-	PersistCurrentRevisions: 0.505ms
-	GenerateScriptTypeHashes: 3.362ms
-	GenerateScriptTypeSerializationHashes: 5.938ms
-	Untracked: 3255.012ms
+	InvokePackagesCallback: 55.780ms
+	ApplyChangesToAssetFolders: 2.190ms
+	Scan: 815.511ms
+	Collect global state as custom dependencies: 32.624ms
+	CategorizeScriptCompilationAssets: 75.735ms
+	ProcessAssetsWithTransientArtifactChanges: 84.066ms
+	CategorizeAssets: 125.267ms
+	CompileScripts: 1666.678ms
+	ImportOutOfDateAssets: 1690.537ms (1656.070ms without children)
+		UnloadImportedAssets: 2.942ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.591ms
+		ImportSchedulerStart: 28.922ms
+	PostProcessAllAssets: 220.673ms
+		MonoPostProcessAllAssets: 220.545ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 55.717ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 29.349ms
+			SyncVS.PostprocessSyncProject 10.740ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 4.060ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.972ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.984ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.656ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.516ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.275ms
+	UnloadStreamsBegin: 4.835ms
+	PersistCurrentRevisions: 0.726ms
+	GenerateScriptTypeHashes: 4.709ms
+	GenerateScriptTypeSerializationHashes: 8.971ms
+	Untracked: 2681.362ms
 
 Application.AssetDatabase Initial Refresh End
 Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
-Scanning for USB devices : 5.246ms
+Scanning for USB devices : 6.360ms
 Initializing Unity extensions:
 [MODES] ModeService[none].Initialize
 [MODES] ModeService[none].LoadModes
 [MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
 Unloading 24 Unused Serialized files (Serialized files now loaded: 0)
-Unloading 3722 unused Assets / (4.2 MB). Loaded Objects now: 4474.
-Memory consumption went from 303.0 MB to 298.8 MB.
-Total: 15.275200 ms (FindLiveObjects: 0.888400 ms CreateObjectMapping: 0.475500 ms MarkObjects: 10.873600 ms  DeleteObjects: 2.602000 ms)
+Unloading 3724 unused Assets / (4.9 MB). Loaded Objects now: 4476.
+Memory consumption went from 302.7 MB to 297.8 MB.
+Total: 17.725600 ms (FindLiveObjects: 1.029300 ms CreateObjectMapping: 0.564500 ms MarkObjects: 11.818900 ms  DeleteObjects: 3.551100 ms)
 
 Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
-Worker ready: AssetImportWorkerHW0 0
 Unloading 164 Unused Serialized files (Serialized files now loaded: 0)
+Worker ready: AssetImportWorkerHW0 0
 Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
-	Deserialize:            9007.953 ms
-	Integration:            17481.664 ms
-	Integration of assets:  116.130 ms
-	Thread Wait Time:       -4.598 ms
-	Total Operation Time:   26601.150 ms
-Unloading 359 unused Assets / (0.7 MB). Loaded Objects now: 241270.
+	Deserialize:            8171.795 ms
+	Integration:            20291.670 ms
+	Integration of assets:  94.532 ms
+	Thread Wait Time:       -2.680 ms
+	Total Operation Time:   28555.316 ms
+Unloading 358 unused Assets / (507.0 KB). Loaded Objects now: 241260.
 Memory consumption went from 1.39 GB to 1.39 GB.
-Total: 168.863700 ms (FindLiveObjects: 40.742200 ms CreateObjectMapping: 3.375900 ms MarkObjects: 111.897700 ms  DeleteObjects: 8.935400 ms)
+Total: 194.422200 ms (FindLiveObjects: 47.050400 ms CreateObjectMapping: 3.904300 ms MarkObjects: 132.598800 ms  DeleteObjects: 6.925100 ms)
 
 Batchmode quit successfully invoked - shutting down!
 [Physics::Module] Cleanup current backend.

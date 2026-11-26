@@ -364,22 +364,7 @@ namespace SidneyHarbor.EditorTools
             try
             {
                 var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
-                Log.Clear();
-                layout = SidneyTownBuilder.LoadLayout();
-                SidCozyData.Load();
-                town = GameObject.Find("Sidney (town)")?.transform;
-                if (!town) throw new InvalidOperationException("Sidney (town) not found");
-                var cars = town.GetComponentsInChildren<Transform>(true).Where(Parked).ToList();
-                var before = cars.ToDictionary(c => c, c => (c.gameObject.activeSelf, c.position));
-                Physics.SyncTransforms();
-                Parking();
-                foreach (var c in cars)
-                {
-                    var (on, at) = before[c];
-                    if (on != c.gameObject.activeSelf || (on && (at - c.position).sqrMagnitude > 0.01f))
-                        lines.Add("moved " + c.name + ": " + (on ? at.ToString("F1") : "off") + " -> " + (c.gameObject.activeSelf ? c.position.ToString("F1") : "off"));
-                }
-                lines.AddRange(Log);
+                lines.AddRange(RefreshParkingInScene());
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene); UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
                 lines.Add("OK");
             }
@@ -387,6 +372,30 @@ namespace SidneyHarbor.EditorTools
             Directory.CreateDirectory("Reports/Sidney/CoffeeShop");
             File.WriteAllLines("Reports/Sidney/CoffeeShop/parking.txt", lines);
             if (Application.isBatchMode) EditorApplication.Exit(lines.LastOrDefault() == "OK" ? 0 : 1);
+        }
+
+        /// <summary>The parking pass on the scene that is open (a venue's install runs it before saving): returns which
+        /// cars moved and the pass's own log.  The caller saves the scene.</summary>
+        public static List<string> RefreshParkingInScene()
+        {
+            var lines = new List<string>();
+            Log.Clear();
+            layout = SidneyTownBuilder.LoadLayout();
+            SidCozyData.Load();
+            town = GameObject.Find("Sidney (town)")?.transform;
+            if (!town) throw new InvalidOperationException("Sidney (town) not found");
+            var cars = town.GetComponentsInChildren<Transform>(true).Where(Parked).ToList();
+            var before = cars.ToDictionary(c => c, c => (c.gameObject.activeSelf, c.position));
+            Physics.SyncTransforms();
+            Parking();
+            foreach (var c in cars)
+            {
+                var (on, at) = before[c];
+                if (on != c.gameObject.activeSelf || (on && (at - c.position).sqrMagnitude > 0.01f))
+                    lines.Add("moved " + c.name + ": " + (on ? at.ToString("F1") : "off") + " -> " + (c.gameObject.activeSelf ? c.position.ToString("F1") : "off"));
+            }
+            lines.AddRange(Log);
+            return lines;
         }
 
         static void Marina()
