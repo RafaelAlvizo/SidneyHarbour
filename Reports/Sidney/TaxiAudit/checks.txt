@@ -2,7 +2,7 @@ PASS fresh isolated adventure starts
 INFO populated streets True
 PASS road graph and taxi service available
 PASS request dispatches one real taxi
-PASS taxi spawns on a clear road a short drive away (126m)
+PASS taxi spawns on a clear road a short drive away (110m)
 PASS repeat requests while it is coming add no second taxi
 PASS same taxi arrives at an accessible kerb beside the player
 PASS player boards the taxi to marina
@@ -37,7 +37,7 @@ PASS player is back on their feet and can walk after a teleport mid-ride
 INFO every stop is within 70 m of a street: no-street fallback not exercised
 PASS call/cancel cycles work every time without duplicates (4/4)
 PASS finished taxis don't pile up in town (0 off duty)
-PASS taxi never overlaps another vehicle (1447 samples)
+PASS taxi never overlaps another vehicle (1122 samples)
 PASS taxi stays on paved road
 PASS no runtime errors (0)
 RESULT PASS failures=0

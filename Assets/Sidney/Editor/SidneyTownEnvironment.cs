@@ -256,6 +256,10 @@ namespace SidneyHarbor.EditorTools
             foreach (var car in cars) car.gameObject.SetActive(false);
             Physics.SyncTransforms();
             parkedBounds.Clear();
+            // your car's bay outside home (sidney_cozy.json playerCar) is yours: no parked car takes it (the vehicles
+            // themselves are left out of Occupied, so it is reserved here)
+            foreach (var mine in Object.FindObjectsByType<SidVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(v => v.playerCar))
+                parkedBounds.Add(new Bounds(mine.transform.position + Vector3.up, new Vector3(2.6f, 2, 5.2f)));
             int used = 0, rejected = 0;
             foreach (var edge in SidCozyData.Edges)
             {
@@ -275,9 +279,13 @@ namespace SidneyHarbor.EditorTools
                     foreach (float fraction in new[] { side < 0 ? .36f : .64f, .5f, side < 0 ? .64f : .36f })
                     {
                         float distance = Mathf.Clamp(length * fraction, 18, length - 18);
-                        var p = a + along * distance + right * side * (width - 1.15f);
+                        // the kerb on this side, measured on the street surface (SidneySurface, ST-2): the bay keeps 0.3 m
+                        // from it (CAR-1), and the car beside the lane keeps clear of the traffic driving past it
+                        float kerb = KerbDistance(a + along * distance, right * side, width + 2f);
+                        float offset = kerb - .96f - .3f;
+                        var p = a + along * distance + right * side * offset;
                         p.y = SidneySurface.RoadY + .01f;
-                        if (width - 1.15f - lane < 2.1f) continue;
+                        if (offset - lane < 2.1f) continue;
                         car.SetPositionAndRotation(p, rotation);
                         Physics.SyncTransforms();
                         var bounds = BoundsOf(car);
@@ -297,6 +305,26 @@ namespace SidneyHarbor.EditorTools
             }
             foreach (var car in cars.Skip(used)) car.gameObject.SetActive(false);
             Log.Add("parking: " + used + " validated curb bays; " + (cars.Count - used) + " excess parked cars deactivated; " + rejected + " occupied bay candidates skipped");
+        }
+
+        /// <summary>Distance from a street's centreline to its kerb face on one side: the last road cell of the surface plan.</summary>
+        static float KerbDistance(Vector3 centre, Vector3 outward, float max)
+        {
+            int k = 0;
+            while (k * .05f <= max && SidneySurface.ClassAt(centre + outward * ((k + 1) * .05f)) == SidneySurface.Road) k++;
+            return (k + 1) * .05f;
+        }
+
+        /// <summary>The saved scene (SidneyStreetWidth.Install): re-run the parking producer on an open town.</summary>
+        internal static List<string> ReseatParking(Transform townRoot)
+        {
+            Log.Clear();
+            layout = SidneyTownBuilder.LoadLayout();
+            SidCozyData.Load();
+            town = townRoot;
+            Physics.SyncTransforms();
+            Parking();
+            return new List<string>(Log);
         }
 
         /// <summary>A named venue's front stays clear of parked cars (Morning Tide Coffee House: its door, the bistro sets

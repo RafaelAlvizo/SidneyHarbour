@@ -173,16 +173,16 @@ PASS taxi destination connects: wharf
 PASS taxi destination connects: pier
 PASS taxi destination connects: marina
 PASS taxi destination connects: library
-PASS turnaround footprint on road and clear of solids: -372,160 at (-370.00, 0.00, 160.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -40,160 at (-55.00, 0.00, 160.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -372,80 at (-370.00, 0.00, 80.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -40,80 at (-40.00, 0.00, 80.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,160 at (-370.00, 0.00, 160.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,160 at (-55.00, 0.00, 160.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,80 at (-370.00, 0.00, 80.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,80 at (-40.00, 0.00, 80.00) (59 body samples, 0 unpaved corners, 0 contacts)
 PASS turnaround footprint on road and clear of solids: -372,0 at (-370.00, 0.00, 0.00) (63 body samples, 0 unpaved corners, 0 contacts)
 PASS turnaround footprint on road and clear of solids: -32,0 at (-32.00, 0.00, 0.00) (141 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -372,-80 at (-370.00, 0.00, -80.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -40,-80 at (-48.00, 0.00, -80.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -372,-160 at (-370.00, 0.00, -160.00) (63 body samples, 0 unpaved corners, 0 contacts)
-PASS turnaround footprint on road and clear of solids: -40,-160 at (-40.00, 0.00, -160.00) (63 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,-80 at (-370.00, 0.00, -80.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,-80 at (-48.00, 0.00, -80.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -372,-160 at (-370.00, 0.00, -160.00) (59 body samples, 0 unpaved corners, 0 contacts)
+PASS turnaround footprint on road and clear of solids: -40,-160 at (-40.00, 0.00, -160.00) (59 body samples, 0 unpaved corners, 0 contacts)
 PASS red approach cannot reserve a junction
 PASS blocked follower cannot reserve ahead of its queue leader
 PASS unobstructed queue leader is eligible at stop line
