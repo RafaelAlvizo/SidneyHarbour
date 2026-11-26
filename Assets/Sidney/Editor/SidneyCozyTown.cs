@@ -42,7 +42,7 @@ namespace SidneyHarbor.EditorTools
         {
             return GroundOnly(x, z, fallback);
         }
-        static float GroundOnly(float x, float z, float fallback = 0.1f)
+        internal static float GroundOnly(float x, float z, float fallback = 0.1f)
         {
             // Only terrain and authored paving can support street dressing. A mesh collider
             // also exists on roofs, trees and benches; accepting those stacks props on props.
@@ -78,6 +78,9 @@ namespace SidneyHarbor.EditorTools
             Physics.SyncTransforms(); // Include the generated lawn surfaces when grounding residential buildings.
             Buildings(cozy);
             Props();
+            // the neighbour homes on the lots that held storefronts off Beacon Avenue (sidney_cozy.json "homes")
+            Physics.SyncTransforms();
+            SidneyNeighbourHomes.Build(cozy, cozy.Find("Cozy buildings"));
             Far(cozy);
             Bunting(cozy);
             StringLights(cozy);
@@ -116,7 +119,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         // ------------------------------------------------------------ pocket gardens
-        static void Gardens(Transform cozy)
+        internal static void Gardens(Transform cozy)
         {
             var parent = new GameObject("Pocket gardens").transform; parent.SetParent(cozy);
             var grass = Mat("M_Grass"); var curb = Mat("M_ConcreteSmooth");
@@ -284,7 +287,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         // ------------------------------------------------------------ string lights over the pocket gardens
-        static void StringLights(Transform cozy)
+        internal static void StringLights(Transform cozy)
         {
             var parent = new GameObject("String lights").transform; parent.SetParent(cozy);
             var wood = Mat("M_WoodDark");

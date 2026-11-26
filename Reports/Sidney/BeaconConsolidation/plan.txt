@@ -1,0 +1,21 @@
+shop-houses taken out of sidney_cozy.json: 63
+pocket garden at (-342.0, 47.8) 31.0 x 20.5 -> (-344.0, 46.0) 27.0 x 17.0
+pocket garden at (-269.8, 47.8) 26.5 x 20.5 -> (-270.0, 46.0) 19.0 x 17.0
+pocket garden at (-199.8, 47.8) 26.5 x 20.5 -> (-200.0, 46.0) 19.0 x 17.0
+pocket garden at (-129.8, 47.8) 26.5 x 20.5 -> (-130.0, 46.0) 19.0 x 17.0
+pocket garden at (-60.5, 47.8) 25.0 x 20.5 -> (-58.8, 46.0) 21.5 x 17.0
+pocket garden at (-342.0, -49.0) 31.0 x 19.0 -> (-343.4, -47.0) 25.9 x 15.0
+pocket garden at (-269.8, -49.0) 26.5 x 19.0 -> (-270.0, -47.0) 19.0 x 15.0
+pocket garden at (-199.8, -49.0) 26.5 x 19.0 -> (-200.0, -47.0) 19.0 x 15.0
+pocket garden at (-129.8, -49.0) 26.5 x 19.0 -> (-130.0, -47.0) 19.0 x 15.0
+pocket garden at (-67.5, -49.0) 11.0 x 19.0 -> (-65.8, -47.0) 7.5 x 15.0
+  cozy dressing bench at (-73.5, -52.2) stood in a home lot: taken out
+  cozy dressing bench at (-73.5, -45.8) stood in a home lot: taken out
+pocket garden dressing moved with its garden: 132; cozy dressing taken out: 2
+  layout hedge at (-21.5, -114.0) stood in a home lot: taken out
+  layout hedge at (-21.5, -150.0) stood in a home lot: taken out
+  layout hedge at (-21.5, -186.0) stood in a home lot: taken out
+  layout hedge at (-21.5, -222.0) stood in a home lot: taken out
+layout dressing taken out of home lots: 4
+homes: 64 (Bevan Ave 19, First St 4, Fourth St 4, Second St 4, Sidney Ave 19, Third St 4, Waterfront Walkway 10)
+designs: cozy_npc_0 33, cozy_npc_1 31

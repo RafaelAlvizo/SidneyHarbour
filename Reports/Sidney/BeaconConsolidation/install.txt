@@ -1,0 +1,13 @@
+SidneyNeighbourHomes.Install 2026-11-26 11:12
+waterfront lots (SidneyRebuild.RunBuildingsUpdate, Reports/Sidney/BuildingsUpdate/saved-scene-install.txt): OK
+  summary: 12 lots done, 0 held for review; cut 0 triangles; 0 kit buildings, 0 apartment blocks and 0 collision boxes removed, 0 storefronts placed, 5 already in place
+  scene: 5 decorative storefronts; 4 apartment blocks; 141 housing plots; white residential boundaries present
+shop-houses removed: 0; homes from an earlier run rebuilt: 64
+pocket gardens: 10, string light spans: 30 (drawn again from the data)
+garden dressing moved with its garden: 0, already in place 130, REVIEW not found 2
+town dressing cleared from the homes' lots and paths: 0
+  REVIEW the lot line x -362.40 touches the building Cozy buildings/cozy_cottage_3: hedge kept
+neighbour homes: 64 (Bevan Ave 19, First St 4, Fourth St 4, Second St 4, Sidney Ave 19, Third St 4, Waterfront Walkway 10); 162 lawns, 64 front paths, 183 hedge runs, 0 hedge gaps left round things that stand on a lot line
+navmesh baked again
+map drawn again
+OK

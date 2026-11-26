@@ -1,0 +1,422 @@
+KIT Cozy buildings | cozy_npc_0 | (-27.42, 0.15, -221.38) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-352.50, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-339.50, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-209.00, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-192.50, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-138.00, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-126.00, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-68.50, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-56.00, 0.15, -208.60) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-27.42, 0.15, -206.13) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-293.10, 0.15, -205.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_9 | (-176.40, 0.15, -204.50) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_5 | (-83.10, 0.15, -204.50) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-367.60, 0.15, -204.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-153.10, 0.15, -204.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-106.40, 0.15, -204.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-246.40, 0.15, -197.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_9 | (-316.40, 0.15, -194.50) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-223.10, 0.15, -194.50) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-83.10, 0.48, -191.85) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-27.42, 0.15, -190.88) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-176.40, 0.15, -190.49) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-27.42, 0.15, -175.63) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-27.42, 0.15, -145.60) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-27.42, 0.15, -132.80) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-367.60, 0.48, -130.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-176.40, 0.15, -129.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_4 | (-153.10, 0.15, -128.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-316.40, 0.48, -127.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-106.40, 0.15, -126.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-27.42, 0.15, -120.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-246.40, 0.15, -118.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_4 | (-223.10, 0.15, -118.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-83.10, 0.15, -118.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-367.60, 0.15, -116.52) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_4 | (-293.10, 0.15, -116.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_9 | (-176.40, 0.15, -114.83) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-316.40, 0.15, -111.90) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-27.42, 0.15, -107.20) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-65.50, 0.15, -95.40) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-27.42, 0.15, -94.40) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-364.19, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-349.56, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-334.94, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-320.31, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-290.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-276.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-263.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-249.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-220.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-206.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-193.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-179.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-150.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-136.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-123.25, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-109.75, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-80.50, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-67.50, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-54.50, 0.18, -66.08) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-27.42, 0.18, -63.50) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-318.92, 0.18, -46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-291.08, 0.18, -46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-248.92, 0.18, -46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-221.08, 0.18, -46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-178.92, 0.18, -46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-151.08, 0.18, -46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-108.92, 0.18, -46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-81.08, 0.18, -46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_stitchery_0 | (-35.65, 0.15, -12.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cafe_0 | (-119.80, 0.15, -12.55) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_library_0 | (-108.45, 0.18, -12.55) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_dept_0 | (-259.00, 0.18, -12.50) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_arcade_0 | (-189.80, 0.18, 12.50) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_bank_0 | (-112.00, 0.15, 12.70) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-318.92, 0.18, 46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-291.08, 0.18, 46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-248.92, 0.18, 46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-221.08, 0.18, 46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-178.92, 0.18, 46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-151.08, 0.18, 46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-108.92, 0.18, 46.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-81.08, 0.18, 46.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-370.90, 0.18, 53.50) | yaw 270 | scale (0.95, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-354.17, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-337.70, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-321.23, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-290.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-276.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-263.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-249.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-220.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-206.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-193.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-179.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-150.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-136.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-123.25, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-109.75, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-80.38, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-67.13, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_1 | (-53.88, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_npc_0 | (-40.63, 0.18, 66.08) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-106.40, 0.48, 110.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-293.10, 0.48, 111.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-246.40, 0.48, 111.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-153.10, 0.48, 111.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-316.40, 0.15, 114.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-223.10, 0.15, 121.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-83.10, 0.15, 121.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-367.60, 0.15, 123.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-176.40, 0.15, 123.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-293.10, 0.15, 123.80) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-153.10, 0.15, 124.30) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_9 | (-223.10, 0.48, 189.50) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-153.10, 0.15, 190.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-83.10, 0.48, 191.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-176.40, 0.15, 192.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-316.40, 0.15, 193.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-367.60, 0.15, 193.50) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-293.10, 0.48, 194.00) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-246.40, 0.15, 194.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-106.40, 0.15, 194.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_3 | (-43.90, 0.18, 197.00) | yaw 90 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-153.10, 0.15, 203.07) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_4 | (-83.10, 0.15, 204.47) | yaw 270 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_0 | (-365.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-352.50, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-339.50, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_2 | (-290.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_6 | (-277.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-254.50, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_1 | (-202.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_9 | (-189.50, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-133.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_7 | (-69.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Cozy buildings | cozy_cottage_8 | (-58.00, 0.15, 210.60) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Storybook buildings | cozy_house_4 | (-77.92, 0.32, -175.65) | yaw 0 | scale (0.89, 0.96, 1.02) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-288.20, 0.32, -175.47) | yaw 0 | scale (1.05, 1.07, 1.10) | active True
+KIT Storybook buildings | cozy_house_4 | (-251.80, 0.32, -175.18) | yaw 0 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_house_2 | (-111.80, 0.32, -175.00) | yaw 0 | scale (1.01, 1.10, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_9 | (-181.80, 0.32, -174.54) | yaw 0 | scale (0.99, 1.06, 1.13) | active True
+KIT Storybook buildings | cozy_house_1 | (-342.35, 0.32, -174.48) | yaw 0 | scale (0.96, 0.99, 1.02) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-148.20, 0.32, -174.41) | yaw 0 | scale (1.00, 1.05, 1.11) | active True
+KIT Storybook buildings | cozy_house_2 | (-200.00, 0.32, -174.40) | yaw 0 | scale (0.87, 0.99, 1.12) | active True
+KIT Storybook buildings | cozy_cottage_1 | (-130.00, 0.32, -174.26) | yaw 0 | scale (1.02, 1.09, 1.16) | active True
+KIT Storybook buildings | cozy_house_3 | (-322.58, 0.32, -173.97) | yaw 0 | scale (0.90, 0.91, 0.91) | active True
+KIT Storybook buildings | cozy_house_8 | (-362.12, 0.32, -173.87) | yaw 0 | scale (1.01, 0.95, 0.89) | active True
+KIT Storybook buildings | cozy_cottage_8 | (-218.20, 0.32, -173.60) | yaw 0 | scale (1.10, 1.09, 1.09) | active True
+KIT Storybook buildings | cozy_cottage_5 | (-270.00, 0.32, -173.42) | yaw 0 | scale (0.99, 1.08, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-181.80, 0.32, -146.78) | yaw 180 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_8 | (-148.20, 0.32, -146.73) | yaw 180 | scale (1.07, 1.13, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-362.12, 0.32, -146.36) | yaw 180 | scale (1.05, 1.04, 1.03) | active True
+KIT Storybook buildings | cozy_house_6 | (-342.35, 0.32, -146.32) | yaw 180 | scale (0.95, 0.94, 0.93) | active True
+KIT Storybook buildings | cozy_house_6 | (-218.20, 0.32, -146.02) | yaw 180 | scale (0.95, 1.05, 1.15) | active True
+KIT Storybook buildings | cozy_house_13 | (-261.02, 0.15, -145.76) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Storybook buildings | cozy_house_5 | (-111.80, 0.32, -145.23) | yaw 180 | scale (0.97, 1.03, 1.09) | active True
+KIT Storybook buildings | cozy_house_14 | (-288.20, 0.32, -144.99) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Storybook buildings | cozy_cottage_5 | (-77.92, 0.32, -144.75) | yaw 180 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_house_2 | (-200.00, 0.32, -144.65) | yaw 180 | scale (1.13, 1.14, 1.15) | active True
+KIT Storybook buildings | cozy_house_4 | (-130.00, 0.32, -144.35) | yaw 180 | scale (1.01, 1.07, 1.14) | active True
+KIT Storybook buildings | cozy_cottage_0 | (-322.58, 0.32, -144.33) | yaw 180 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-181.80, 0.32, -95.61) | yaw 0 | scale (1.03, 1.08, 1.12) | active True
+KIT Storybook buildings | cozy_house_2 | (-148.20, 0.32, -95.48) | yaw 0 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_house_7 | (-342.35, 0.32, -95.39) | yaw 0 | scale (0.94, 0.96, 0.98) | active True
+KIT Storybook buildings | cozy_house_12 | (-270.00, 0.32, -95.37) | yaw 0 | scale (1.00, 1.00, 1.00) | active True
+KIT Storybook buildings | cozy_house_8 | (-130.00, 0.32, -95.28) | yaw 0 | scale (0.95, 0.95, 0.95) | active True
+KIT Storybook buildings | cozy_house_2 | (-362.12, 0.32, -95.06) | yaw 0 | scale (1.05, 1.11, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_0 | (-251.80, 0.32, -94.95) | yaw 0 | scale (0.99, 1.08, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_0 | (-77.92, 0.32, -94.91) | yaw 0 | scale (1.03, 1.11, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_9 | (-200.00, 0.32, -94.86) | yaw 0 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-322.58, 0.32, -94.15) | yaw 0 | scale (1.02, 1.01, 1.00) | active True
+KIT Storybook buildings | cozy_house_5 | (-218.20, 0.32, -93.85) | yaw 0 | scale (1.00, 1.08, 1.16) | active True
+KIT Storybook buildings | cozy_cottage_9 | (-288.20, 0.32, -93.78) | yaw 0 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_shop_0 | (-366.00, 0.18, -12.50) | yaw 0 | scale (0.94, 1.06, 1.18) | active True
+KIT Storybook buildings | cozy_shop_7 | (-356.50, 0.18, -12.50) | yaw 0 | scale (0.92, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_4 | (-347.00, 0.18, -12.50) | yaw 0 | scale (0.84, 1.01, 1.18) | active True
+KIT Storybook buildings | cozy_shop_1 | (-330.50, 0.18, -12.50) | yaw 0 | scale (1.00, 1.00, 1.00) | active True | decorative
+KIT Storybook buildings | cozy_shoprow_1 | (-285.80, 0.18, -12.50) | yaw 0 | scale (1.00, 1.00, 1.00) | active True | decorative
+KIT Storybook buildings | cozy_shop_11 | (-211.80, 0.18, -12.50) | yaw 0 | scale (1.00, 1.00, 1.00) | active True | decorative
+KIT Storybook buildings | cozy_shoprow_1 | (-192.80, 0.18, -12.50) | yaw 0 | scale (0.91, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_5 | (-181.00, 0.18, -12.50) | yaw 0 | scale (1.03, 1.10, 1.18) | active True
+KIT Storybook buildings | cozy_shop_6 | (-136.80, 0.18, -12.50) | yaw 0 | scale (1.00, 1.00, 1.00) | active True | decorative
+KIT Storybook buildings | cozy_apartment_1 | (-64.80, 0.18, -12.50) | yaw 0 | scale (0.89, 0.94, 0.97) | active True
+KIT Storybook buildings | cozy_shoprow_2 | (-367.00, 0.18, 12.50) | yaw 180 | scale (0.89, 1.04, 1.18) | active True
+KIT Storybook buildings | cozy_apartment_0 | (-349.50, 0.18, 12.50) | yaw 180 | scale (1.06, 1.03, 0.99) | active True
+KIT Storybook buildings | cozy_shop_3 | (-331.50, 0.18, 12.50) | yaw 180 | scale (0.86, 1.02, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_5 | (-319.85, 0.18, 12.50) | yaw 180 | scale (0.88, 1.03, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_2 | (-292.30, 0.18, 12.50) | yaw 180 | scale (0.89, 1.04, 1.18) | active True
+KIT Storybook buildings | cozy_apartment_0 | (-276.80, 0.18, 12.50) | yaw 180 | scale (0.90, 0.95, 0.99) | active True
+KIT Storybook buildings | cozy_shoprow_1 | (-261.80, 0.18, 12.50) | yaw 180 | scale (0.91, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_5 | (-250.50, 0.18, 12.50) | yaw 180 | scale (0.96, 1.07, 1.18) | active True
+KIT Storybook buildings | cozy_shop_7 | (-222.80, 0.18, 12.50) | yaw 180 | scale (0.92, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shop_0 | (-213.30, 0.18, 12.50) | yaw 180 | scale (0.94, 1.06, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_4 | (-201.80, 0.18, 12.50) | yaw 180 | scale (0.91, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_2 | (-178.50, 0.18, 12.50) | yaw 180 | scale (1.05, 1.12, 1.18) | active True
+KIT Storybook buildings | cozy_shop_7 | (-143.80, 0.18, 12.50) | yaw 180 | scale (1.00, 1.00, 1.00) | active True | decorative
+KIT Storybook buildings | cozy_restaurant_0 | (-82.30, 0.18, 12.50) | yaw 180 | scale (1.00, 1.00, 1.00) | active True
+KIT Storybook buildings | cozy_apartment_0 | (-66.80, 0.18, 12.50) | yaw 180 | scale (0.90, 0.95, 0.99) | active True
+KIT Storybook buildings | cozy_shoprow_4 | (-49.80, 0.18, 12.50) | yaw 180 | scale (0.91, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_shoprow_2 | (-39.15, 0.18, 12.50) | yaw 180 | scale (0.92, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_house_8 | (-218.20, 0.32, 93.30) | yaw 180 | scale (0.92, 0.97, 1.02) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-148.20, 0.32, 93.34) | yaw 180 | scale (1.04, 1.11, 1.17) | active True
+KIT Storybook buildings | cozy_house_2 | (-288.20, 0.32, 93.41) | yaw 180 | scale (0.89, 1.03, 1.18) | active True
+KIT Storybook buildings | cozy_house_3 | (-200.00, 0.32, 93.63) | yaw 180 | scale (1.03, 1.09, 1.16) | active True
+KIT Storybook buildings | cozy_cottage_8 | (-270.00, 0.32, 93.71) | yaw 180 | scale (1.10, 1.12, 1.14) | active True
+KIT Storybook buildings | cozy_cottage_0 | (-111.80, 0.32, 93.80) | yaw 180 | scale (1.08, 1.09, 1.11) | active True
+KIT Storybook buildings | cozy_house_8 | (-78.42, 0.32, 94.02) | yaw 180 | scale (0.96, 0.95, 0.94) | active True
+KIT Storybook buildings | cozy_cottage_0 | (-342.35, 0.32, 94.29) | yaw 180 | scale (0.99, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_house_2 | (-130.00, 0.32, 94.41) | yaw 180 | scale (0.95, 1.07, 1.18) | active True
+KIT Storybook buildings | cozy_house_4 | (-60.65, 0.32, 94.74) | yaw 180 | scale (1.01, 1.07, 1.13) | active True
+KIT Storybook buildings | cozy_house_6 | (-181.80, 0.32, 94.91) | yaw 180 | scale (0.93, 1.03, 1.14) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-251.80, 0.32, 95.10) | yaw 180 | scale (0.97, 0.98, 1.00) | active True
+KIT Storybook buildings | cozy_house_6 | (-322.58, 0.32, 95.23) | yaw 180 | scale (0.96, 1.00, 1.05) | active True
+KIT Storybook buildings | cozy_cottage_9 | (-362.12, 0.32, 95.42) | yaw 180 | scale (0.97, 1.08, 1.18) | active True
+KIT Storybook buildings | cozy_house_2 | (-362.12, 0.32, 144.35) | yaw 0 | scale (1.00, 1.01, 1.02) | active True
+KIT Storybook buildings | cozy_house_4 | (-288.20, 0.32, 144.39) | yaw 0 | scale (0.98, 1.08, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_2 | (-251.80, 0.32, 144.41) | yaw 0 | scale (0.95, 1.06, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_9 | (-322.58, 0.32, 144.65) | yaw 0 | scale (0.98, 1.08, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-181.80, 0.32, 145.02) | yaw 0 | scale (0.94, 1.03, 1.11) | active True
+KIT Storybook buildings | cozy_house_2 | (-270.00, 0.32, 145.16) | yaw 0 | scale (1.10, 1.14, 1.18) | active True
+KIT Storybook buildings | cozy_house_8 | (-218.20, 0.32, 145.28) | yaw 0 | scale (0.93, 0.98, 1.04) | active True
+KIT Storybook buildings | cozy_house_3 | (-200.00, 0.32, 145.43) | yaw 0 | scale (0.98, 1.06, 1.14) | active True
+KIT Storybook buildings | cozy_house_6 | (-111.80, 0.32, 145.69) | yaw 0 | scale (0.96, 0.94, 0.92) | active True
+KIT Storybook buildings | cozy_house_1 | (-130.00, 0.32, 145.92) | yaw 0 | scale (0.97, 1.07, 1.18) | active True
+KIT Storybook buildings | cozy_house_5 | (-78.42, 0.32, 146.23) | yaw 0 | scale (1.03, 0.99, 0.95) | active True
+KIT Storybook buildings | cozy_cottage_8 | (-60.65, 0.32, 146.32) | yaw 0 | scale (1.11, 1.06, 1.02) | active True
+KIT Storybook buildings | cozy_house_2 | (-148.20, 0.32, 146.48) | yaw 0 | scale (0.93, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-342.35, 0.32, 146.68) | yaw 0 | scale (0.92, 1.05, 1.18) | active True
+KIT Storybook buildings | cozy_house_5 | (-148.20, 0.32, 173.97) | yaw 180 | scale (1.02, 0.96, 0.89) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-218.20, 0.32, 174.01) | yaw 180 | scale (0.94, 0.96, 0.98) | active True
+KIT Storybook buildings | cozy_house_1 | (-342.35, 0.32, 174.25) | yaw 180 | scale (0.98, 0.99, 1.00) | active True
+KIT Storybook buildings | cozy_house_2 | (-200.00, 0.32, 174.52) | yaw 180 | scale (1.05, 1.07, 1.09) | active True
+KIT Storybook buildings | cozy_house_8 | (-60.83, 0.32, 174.54) | yaw 180 | scale (0.96, 0.97, 0.97) | active True
+KIT Storybook buildings | cozy_house_2 | (-288.20, 0.32, 174.61) | yaw 180 | scale (0.97, 1.07, 1.18) | active True
+KIT Storybook buildings | cozy_house_4 | (-78.48, 0.32, 174.66) | yaw 180 | scale (1.02, 1.07, 1.12) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-130.00, 0.32, 174.74) | yaw 180 | scale (1.01, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_house_1 | (-181.80, 0.32, 174.96) | yaw 180 | scale (0.99, 1.01, 1.02) | active True
+KIT Storybook buildings | cozy_house_8 | (-251.80, 0.32, 175.11) | yaw 180 | scale (0.97, 0.98, 0.99) | active True
+KIT Storybook buildings | cozy_cottage_8 | (-270.00, 0.32, 175.47) | yaw 180 | scale (1.11, 1.10, 1.08) | active True
+KIT Storybook buildings | cozy_house_4 | (-362.12, 0.32, 175.48) | yaw 180 | scale (1.02, 1.08, 1.15) | active True
+KIT Storybook buildings | cozy_cottage_1 | (-111.80, 0.32, 175.49) | yaw 180 | scale (1.00, 1.09, 1.18) | active True
+KIT Storybook buildings | cozy_cottage_6 | (-322.58, 0.32, 175.68) | yaw 180 | scale (0.91, 1.02, 1.13) | active True
+STORE arcade | Harbor Arcade | Shop | door (-189.8, 0.2, 10.7) | Sidney Game/Lived-in pass/Rooms behind doors/Harbor Arcade
+STORE bank | Sidney Harbour Bank | Shop | door (-112.0, 0.2, 10.8) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Harbour Bank
+STORE books | Sidney Booktown | Shop | door (-154.6, 0.2, -10.9) | Sidney Game/Shop interiors/Sidney Booktown
+STORE cafe | Morning Tide Coffee House | Shop | door (-119.8, 0.2, -10.7) | Sidney Game/Lived-in pass/Rooms behind doors/Morning Tide Coffee House
+STORE dealership | Saanich Motors | Shop | door (-175.0, 0.2, 10.7) | Sidney Game/Lived-in pass/Rooms behind doors/Saanich Motors
+STORE dept | Sidney Harbour Department Store | Shop | door (-259.0, 0.2, -10.6) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Harbour Department Store
+STORE fishmarket | Fish Market | Counter | door (62.0, 0.2, 7.2) | Sidney Game/Lived-in pass/Fish Market (marker)
+STORE flats_10 | Gulf Islands House | Apartment | door (-345.4, 0.2, 10.6) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 10
+STORE flats_11 | Shoal Harbour Flats | Apartment | door (-273.4, 0.2, 10.6) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 11
+STORE flats_13 | Resthaven Rooms | Apartment | door (-63.4, 0.2, 10.6) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 13
+STORE flats_9 | Orchard Court | Apartment | door (-66.5, 0.2, -10.6) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 9
+STORE flowers | Seaside Florist | Shop | door (-43.2, 0.2, -10.9) | Sidney Game/Shop interiors/Seaside Florist
+STORE library | Sidney Library | Shop | door (-108.5, 0.2, -10.7) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Library
+STORE market | Fresh Market | Shop | door (-84.6, 0.2, -10.9) | Sidney Game/Shop interiors/Fresh Market
+STORE realestate | Harbour Homes Realty | Shop | door (-54.2, 0.2, 10.7) | Sidney Game/Lived-in pass/Rooms behind doors/Harbour Homes Realty
+STORE restaurant | The Harbour Lights | Shop | door (-82.3, 0.2, 10.7) | Sidney Game/Lived-in pass/Rooms behind doors/The Harbour Lights
+STORE stitchery | The Stitchery | Shop | door (-35.7, 0.2, -10.7) | Sidney Game/Lived-in pass/Rooms behind doors/The Stitchery
+STORE supplies | Needle & Thread | Shop | door (-123.3, 0.2, 10.9) | Sidney Game/Shop interiors/Needle & Thread
+INTER Door | door | Harbor Arcade | Go inside | (-189.8, 1.2, 11.9) | Sidney Game/Lived-in pass/Rooms behind doors/Harbor Arcade/Street front/Door Harbor Arcade
+INTER Door | door | Harbour Homes Realty | Go inside | (-54.2, 1.2, 11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Harbour Homes Realty/Door Harbour Homes Realty
+INTER Door | door | Morning Tide Coffee House | Go inside | (-119.8, 1.2, -11.9) | Sidney Game/Lived-in pass/Rooms behind doors/Morning Tide Coffee House/Street front/Door Morning Tide Coffee House
+INTER Door | door | The Stitchery | Go inside | (-35.7, 1.2, -12.1) | Sidney Game/Lived-in pass/Rooms behind doors/The Stitchery/Street front/Door The Stitchery
+INTER Door | door | Gulf Islands House | Enter the lobby | (-345.4, 1.2, 11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 10/Door Gulf Islands House
+INTER Landmark | cove_shells | Beachcombing | Admire | (-8.0, 0.0, -32.0) | Sidney Game/Interactables/Postcard cove_shells
+INTER Door | door | Sidney Harbour Department Store | Go inside | (-259.0, 1.2, -12.0) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Harbour Department Store/Street front/Door Sidney Harbour Department Store
+INTER Landmark | wharfcafe | The Wharf Cafe | Admire | (84.2, 0.2, -2.0) | Sidney Game/Interactables/Wharf cafe
+INTER Door | door | Seaside Florist | Go inside | (-43.2, 1.2, -12.0) | Sidney Game/Shop interiors/Seaside Florist/Door Seaside Florist
+INTER Landmark | hazel_cottage | Hazel's seaside cottage | Look at | (-175.1, 1.0, -114.8) | Meshy town expansion/Cottage welcome
+INTER Door | door | Orchard Court | Enter the lobby | (-66.5, 1.2, -11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 9/Door Orchard Court
+INTER Landmark | bandshell | The Bandshell | Admire | (-4.0, 0.3, 36.0) | Sidney Game/Interactables/Postcard bandshell
+INTER Door | door | The Harbour Lights | Go inside | (-82.3, 1.2, 11.9) | Sidney Game/Lived-in pass/Rooms behind doors/The Harbour Lights/Street front/Door The Harbour Lights
+INTER Door | door | Lift to the lobby | Go down | (-349.3, 15.5, 20.0) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 10/Door Lift to the lobby
+INTER Door | door | Sidney Harbour Bank | Go inside | (-112.0, 1.2, 12.0) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Harbour Bank/Street front/Door Sidney Harbour Bank
+INTER Door | door | Resthaven Rooms | Enter the lobby | (-63.4, 1.2, 11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 13/Door Resthaven Rooms
+INTER Landmark | roundabout | Beacon Roundabout | Admire | (-26.0, 0.0, 0.0) | Sidney Game/Interactables/Postcard roundabout
+INTER Shop | fishmarket | Fish Market | Shop | (62.0, 0.7, 7.2) | Sidney Game/Interactables/Shop fishmarket
+INTER Door | door | Lift to the lobby | Go down | (-276.4, 14.3, 20.0) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 11/Door Lift to the lobby
+INTER Door | door | Sidney Booktown | Go inside | (-154.6, 1.2, -12.0) | Sidney Game/Shop interiors/Sidney Booktown/Door Sidney Booktown
+INTER Landmark | marina | Port Sidney Marina | Admire | (-14.0, 0.2, 175.0) | Sidney Game/Interactables/Postcard marina
+INTER Door | door | Shoal Harbour Flats | Enter the lobby | (-273.4, 1.2, 11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 11/Door Shoal Harbour Flats
+INTER Landmark | cove | The Cove | Admire | (-10.0, 0.0, -32.0) | Sidney Game/Interactables/Postcard cove
+INTER Door | door | Fresh Market | Go inside | (-84.6, 1.2, -12.0) | Sidney Game/Shop interiors/Fresh Market/Door Fresh Market
+INTER Door | door | Needle & Thread | Go inside | (-123.3, 1.2, 12.0) | Sidney Game/Shop interiors/Needle & Thread/Door Needle & Thread
+INTER Door | door | Lift to the lobby | Go down | (-64.9, 17.3, -20.0) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 9/Door Lift to the lobby
+INTER Door | door | Sidney Library | Go inside | (-108.5, 1.2, -11.9) | Sidney Game/Lived-in pass/Rooms behind doors/Sidney Library/Street front/Door Sidney Library
+INTER Door | door | Lift to the lobby | Go down | (-66.4, 14.3, 20.0) | Sidney Game/Lived-in pass/Rooms behind doors/Apartments 13/Door Lift to the lobby
+INTER Door | door | Saanich Motors | Go inside | (-175.0, 1.2, 11.8) | Sidney Game/Lived-in pass/Rooms behind doors/Saanich Motors/Door Saanich Motors
+HEDGES under Props: 2 (active 2)
+HEDGES under Yard 0: 8 (active 8)
+HEDGES under Yard 10: 1 (active 1)
+HEDGES under Yard 11: 2 (active 2)
+HEDGES under Yard 12: 9 (active 9)
+HEDGES under Yard 13: 1 (active 1)
+HEDGES under Yard 14: 1 (active 1)
+HEDGES under Yard 15: 2 (active 2)
+HEDGES under Yard 16: 8 (active 8)
+HEDGES under Yard 17: 1 (active 1)
+HEDGES under Yard 18: 1 (active 1)
+HEDGES under Yard 19: 4 (active 4)
+HEDGES under Yard 2: 2 (active 2)
+HEDGES under Yard 20: 5 (active 5)
+HEDGES under Yard 21: 2 (active 2)
+HEDGES under Yard 22: 2 (active 2)
+HEDGES under Yard 23: 4 (active 4)
+HEDGES under Yard 24: 5 (active 5)
+HEDGES under Yard 25: 2 (active 2)
+HEDGES under Yard 26: 2 (active 2)
+HEDGES under Yard 27: 4 (active 4)
+HEDGES under Yard 28: 5 (active 5)
+HEDGES under Yard 29: 2 (active 2)
+HEDGES under Yard 3: 2 (active 2)
+HEDGES under Yard 30: 2 (active 2)
+HEDGES under Yard 31: 7 (active 7)
+HEDGES under Yard 32: 1 (active 1)
+HEDGES under Yard 34: 6 (active 6)
+HEDGES under Yard 35: 1 (active 1)
+HEDGES under Yard 36: 1 (active 1)
+HEDGES under Yard 38: 7 (active 7)
+HEDGES under Yard 39: 1 (active 1)
+HEDGES under Yard 4: 9 (active 9)
+HEDGES under Yard 40: 1 (active 1)
+HEDGES under Yard 42: 6 (active 6)
+HEDGES under Yard 43: 1 (active 1)
+HEDGES under Yard 44: 1 (active 1)
+HEDGES under Yard 46: 6 (active 6)
+HEDGES under Yard 47: 1 (active 1)
+HEDGES under Yard 48: 1 (active 1)
+HEDGES under Yard 49: 1 (active 1)
+HEDGES under Yard 5: 1 (active 1)
+HEDGES under Yard 50: 4 (active 4)
+HEDGES under Yard 51: 4 (active 4)
+HEDGES under Yard 52: 2 (active 2)
+HEDGES under Yard 53: 2 (active 2)
+HEDGES under Yard 54: 8 (active 8)
+HEDGES under Yard 55: 1 (active 1)
+HEDGES under Yard 56: 1 (active 1)
+HEDGES under Yard 57: 1 (active 1)
+HEDGES under Yard 58: 9 (active 9)
+HEDGES under Yard 59: 1 (active 1)
+HEDGES under Yard 6: 1 (active 1)
+HEDGES under Yard 60: 1 (active 1)
+HEDGES under Yard 62: 2 (active 2)
+HEDGES under Yard 63: 5 (active 5)
+HEDGES under Yard 7: 2 (active 2)
+HEDGES under Yard 8: 9 (active 9)
+HEDGES under Yard 9: 1 (active 1)
+YARD Yard 0 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 8
+YARD Yard 1 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1
+YARD Yard 10 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 11 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 12 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 9
+YARD Yard 13 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 14 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 15 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 16 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 8
+YARD Yard 17 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 18 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 19 (First St): Lawn 3, Lawn edge 3, Front path 1, hedge 4
+YARD Yard 2 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 20 (First St): Lawn 3, Lawn edge 3, Front path 1, hedge 5
+YARD Yard 21 (First St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 22 (First St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 23 (Fourth St): Lawn 3, Lawn edge 3, Front path 1, hedge 4
+YARD Yard 24 (Fourth St): Lawn 3, Lawn edge 3, Front path 1, hedge 5
+YARD Yard 25 (Fourth St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 26 (Fourth St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 27 (Second St): Lawn 3, Lawn edge 3, Front path 1, hedge 4
+YARD Yard 28 (Second St): Lawn 3, Lawn edge 3, Front path 1, hedge 5
+YARD Yard 29 (Second St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 3 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 30 (Second St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 31 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 7
+YARD Yard 32 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 33 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1
+YARD Yard 34 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 6
+YARD Yard 35 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 36 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 37 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1
+YARD Yard 38 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 7
+YARD Yard 39 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 4 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 9
+YARD Yard 40 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 41 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1
+YARD Yard 42 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 6
+YARD Yard 43 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 44 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 45 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1
+YARD Yard 46 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 6
+YARD Yard 47 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 48 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 49 (Sidney Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 5 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 50 (Third St): Lawn 3, Lawn edge 3, Front path 1, hedge 4
+YARD Yard 51 (Third St): Lawn 3, Lawn edge 3, Front path 1, hedge 4
+YARD Yard 52 (Third St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 53 (Third St): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 54 (Waterfront Walkway): Front path 1, hedge 8
+YARD Yard 55 (Waterfront Walkway): Front path 1, hedge 1
+YARD Yard 56 (Waterfront Walkway): Front path 1, hedge 1
+YARD Yard 57 (Waterfront Walkway): Front path 1, hedge 1
+YARD Yard 58 (Waterfront Walkway): Front path 1, hedge 9
+YARD Yard 59 (Waterfront Walkway): Front path 1, hedge 1
+YARD Yard 6 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+YARD Yard 60 (Waterfront Walkway): Front path 1, hedge 1
+YARD Yard 61 (Waterfront Walkway): Front path 1
+YARD Yard 62 (Waterfront Walkway): Front path 1, hedge 2
+YARD Yard 63 (Waterfront Walkway): Front path 1, hedge 5
+YARD Yard 7 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 2
+YARD Yard 8 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 9
+YARD Yard 9 (Bevan Ave): Lawn 3, Lawn edge 3, Front path 1, hedge 1
+ROOT Sky reflection children 0
+ROOT Update 2.0 Housing children 146
+ROOT Meshy town expansion children 7
+ROOT Sun children 0
+ROOT Sidney Game children 17
+ROOT Main Camera children 0
+ROOT Sidney (town) children 22
+ROOT Post children 0
+ROOT Player children 1

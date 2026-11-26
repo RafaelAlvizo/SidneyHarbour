@@ -397,9 +397,10 @@ namespace SidneyHarbor.EditorTools
                 var parent = town.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == parentName); if (!parent) continue;
                 foreach (Transform b in parent)
                 {
-                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_arcade") || b.name.StartsWith("cozy_restaurant") || b.name.StartsWith("cozy_apartment"))) continue;
+                    if (!(b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_npc") || b.name.StartsWith("cozy_shop") || b.name.StartsWith("cozy_arcade") || b.name.StartsWith("cozy_restaurant") || b.name.StartsWith("cozy_apartment"))) continue;
                     var f = b.forward; f.y = 0; f.Normalize();
-                    bool home = b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage");
+                    // (cozy_npc: the neighbour homes on the old storefront lots off Beacon Avenue, SidneyNeighbourHomes)
+                    bool home = b.name.StartsWith("cozy_house") || b.name.StartsWith("cozy_cottage") || b.name.StartsWith("cozy_npc");
                     lanes.Add(new Lane { a = b.position + f * 0.2f, b = b.position + f * (home ? 7f : 3.5f), half = home ? 1.1f : 1.6f });
                 }
             }
