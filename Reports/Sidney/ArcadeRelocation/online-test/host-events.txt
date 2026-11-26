@@ -1,0 +1,10 @@
+0.00 in session Direct 192.168.100.6:7787 as client 0 (host)
+0.00 arcade door at (-189.80, 0.23, 10.73)
+0.00 players in session: 1 [0]
+2.06 inside the arcade
+3.70 playing in the arcade
+25.16 players in session: 2 [0 1]
+25.16 client 1 joined
+26.64 avatar for client 1 (visitor) wearing hero_explorer
+30.91 host seated True at (-188.14, -68.00, 17.99); visitor avatar at (-191.47, -68.00, 17.99); nearest machine Machine 20 (-191.52, -68.00, 17.99)
+32.12 screenshot host_arcade_playing.png of visitor

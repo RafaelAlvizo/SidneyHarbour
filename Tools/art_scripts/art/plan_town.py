@@ -143,7 +143,12 @@ def place_building(bid, fx, fz, yaw, m, margin=0.4):
 # ---------------------------------------------------------------- downtown lots
 # Named venues: the first building at a block end becomes a dedicated kit with the same footprint (the id
 # changes, the placement and the random sequence do not).  (lot index, end) -> kit id; end 1 is the east end.
-VENUES = {(8, 1): 'cozy_arcade_0'}      # Harbor Arcade: block between Beacon Ave and Bevan Ave, First St end
+VENUES = {}
+# Lots left clear: the first building at these block ends is planned (so the random sequence does not change) and
+# then left out.  (8, 1) is the Harbor Arcade's former lot (block between Beacon Ave and Bevan Ave, First St end):
+# the arcade moved to Beacon Avenue in Nov 2026 (shop POI "arcade" with "venue": "cozy_arcade_0" in
+# sidney_layout.json), and the lot is kept free for its residential replacement.
+CLEARED = {(8, 1)}
 FIRST_AT = {}
 for li, (x0, x1, za, zb, s) in enumerate(LOTS):
     zout = zb if s > 0 else za          # edge along the outer avenue
@@ -335,6 +340,10 @@ for g in grass:
 for key, venue in VENUES.items():
     if key in FIRST_AT and venue in meta:
         buildings[FIRST_AT[key]]['id'] = venue
+for key in CLEARED:
+    if key in FIRST_AT:
+        buildings[FIRST_AT[key]] = None
+buildings = [b for b in buildings if b]
 out = {'buildings': buildings, 'props': props, 'grass': grass, 'remove': removed_props, 'far': far,
        'traffic': traffic, 'places': places, 'playerCar': player_car, 'bunting': bunting, 'lights': lights}
 json.dump(out, open(OUT, 'w'))

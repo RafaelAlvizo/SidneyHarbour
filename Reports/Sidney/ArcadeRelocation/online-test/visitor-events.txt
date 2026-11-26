@@ -1,0 +1,9 @@
+0.00 in session Direct 127.0.0.1:7787 as client 1
+0.00 avatar for client 0 (host) wearing hero_explorer
+0.00 players in session: 2 [0 1]
+0.00 client 0 joined
+0.32 arcade door at (-189.80, 0.23, 10.73)
+1.40 inside the arcade
+3.59 playing at (-191.47, -68.00, 17.99), stool (-191.52, -68.00, 17.99)
+12.81 screenshot visitor_arcade_playing.png of host
+17.57 leaving the town

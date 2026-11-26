@@ -2631,7 +2631,7 @@ def jobs():
         J.append(('cozy_shoprow_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, st=st: shophouse(n, 7000 + i * 11, w, d, fl, kind='shoprow', style=st, lite=lite)))
     for i, (w, d, fl, c) in enumerate(APARTMENTS):
         J.append(('cozy_apartment_%d' % i, lambda n, lite=0, i=i, w=w, d=d, fl=fl, c=c: apartment(n, 9000 + i * 7, w, d, fl, corner=c)))
-    J.append(('cozy_arcade_0', lambda n, lite=0: arcade_house(n, 1104, lite=lite)))     # Harbor Arcade (First Street)
+    J.append(('cozy_arcade_0', lambda n, lite=0: arcade_house(n, 1104, lite=lite)))     # Harbor Arcade (Beacon Avenue)
     J.append(('cozy_restaurant_0', lambda n, lite=0: restaurant_house(n, 1206, lite=lite)))   # Restaurant & Bar (Beacon Avenue)
     J.append(('cozy_cafe_0', lambda n, lite=0: cafe_house(n, 1311, lite=lite)))               # Morning Tide Coffee House (Beacon Avenue)
     J.append(('cozy_house_12', lambda n, lite=0: house_one(n, 1412, lite=lite)))              # House 1 (Design Team; Bevan Avenue 270, buildable)
