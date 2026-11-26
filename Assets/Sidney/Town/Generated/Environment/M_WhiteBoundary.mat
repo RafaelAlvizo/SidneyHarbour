@@ -50,7 +50,6 @@ Material:
     - _Puddles: 0
     - _Rim: 0.1
     - _Sat: 0.95
-    - _SidneyFoliageClip: 0
     - _WetResponse: 1
     - _Wetness: 0
     m_Colors:

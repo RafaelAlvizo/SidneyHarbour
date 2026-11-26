@@ -264,3 +264,49 @@ would load the older Department Store plan instead.
 
 Not touched: `sidney_cozy.json`, `sidney_plots.json`, `sidney_buildings_meta.json`, `Sidney.unity`, every
 other collider, prop, POI and lot, and the existing proposals under `Reports/Sidney/TownPlanner/`.
+
+## Saved-scene install (26 Nov 2026)
+
+The merge of `origin/SidneyHarbourMain` (`dae1ec31`) took origin's scene: the complete town (housing plots, cleared
+yards, white boundaries, street width), built before this update's data. A rebuild would apply the update but strip
+every pass that comes after the build, so the update was applied to the saved scene instead:
+`SidneyRebuild.InstallBuildingsUpdate`, the saved-scene twin of `Buildings` for the `"open"` and `"shopKit"` lots. Both
+read the same lot plan (`PlanLots`, extracted from `Buildings` unchanged), and the cut uses the same `Clipper`, so a
+rebuild and the install treat every lot alike. `PreviewBuildingsUpdate` writes the same report without changing anything.
+
+**What the original rebuild did without saying so: it removed seven enterable apartment blocks.** The oversized
+buildings on these lots were `cozy_apartment` kits, and `SidneyPolish.Apartments` turns every one into an apartment
+block (street door, lobby below the town, roof garden with a lift, two residents). With storefronts and open ground
+there, a rebuild finds no apartment kit and builds none: the branch's rebuilt scene had **7** apartment blocks, origin's
+**14**. The first preview held all seven lots for that reason; removing them was then approved explicitly (26 Nov).
+
+| Lot | Was | Now |
+|---|---|---|
+| (-330.5, -24.5) | `cozy_apartment_0`, **Tulista Terrace** (flats_5) | `cozy_shop_1`, 7.5 x 10.0 x 10.5 m |
+| (-285.8, -24.5) | `cozy_apartment_1`, **Roberts Bay Rooms** (flats_6) | `cozy_shoprow_1`, 7.5 x 12.0 x 9.7 m |
+| (-211.8, -24.5) | `cozy_apartment_2`, **Lochside Lofts** (flats_7) | `cozy_shop_11`, 9.5 x 11.0 x 10.9 m |
+| (-143.8, 24.5) | `cozy_apartment_1`, **Iroquois Court** (flats_12) | `cozy_shop_7`, 7.5 x 12.0 x 10.5 m |
+| (-136.8, -24.5) | `cozy_apartment_0`, **Saanich View** (flats_8) | `cozy_shop_6`, 9.5 x 10.0 x 10.9 m |
+| (-37.0, -178.0) | `cozy_apartment_2`, **Harbour Lofts** (flats_1) | open ground |
+| (-37.0, -214.0) | `cozy_apartment_2`, **Seaview Apartments** (flats_0) | open ground |
+| (-42.9, 140.9) | old building baked in `Buildings_-1_1` | open ground |
+| (-41.0, 150.0) | old building baked in `Buildings_-1_1` | open ground |
+
+Storefront sizes match the branch's rebuild (`rebuild-evidence.txt`) exactly. Removed: 7 kit buildings, 7 apartment
+blocks with 14 residents, 3 layout collision boxes; 3,366 triangles cut and 1,065 clipped at the lot edges
+(`Generated/BuildingsUpdate/`). Then `SidneyTownOverhaul.Navigation` re-baked the navmesh (0 fences removed) and the
+Beacon tripwire was re-baselined (`../TownOverhaul/beacon-rebaseline-2026-11-26-buildings-update.md`).
+
+Checked on the saved scene afterwards: 5 `SidDecorativeFacade`, 7 apartment blocks, 141 housing plots (137 `R_*` ids),
+5 generated garden fences, the 16 white boundary meshes; `SidYardClearCheck` unchanged (583 decorations cleared at
+load, only mailboxes and parked cars left in the blocks); `M_Wood` in the residential chunks 0 (the 4 triangles left
+in `Ground_-1_-1` are the fishing pier's inboard deck); every GUID the scene references resolves (the 5 not under
+`Assets/` are package and built-in resources); 0 exceptions in the three runs; nothing touched outside the scene, its
+navmesh, `Town/Generated/` and `Reports/`.
+
+Left as it is:
+- The townsperson **cedar**'s home door, (-150.0, 12.0), was on Iroquois Court's facade; it is now open ground beside
+  the storefront, and cedar still walks there at home time.
+- The seven blocks' generated lobby meshes stay in `Generated/Polish/`, unreferenced, until the next full build.
+- `sidney_map.png` (the minimap) still shows the old buildings until the next map render (B25: render with graphics).
+- Not seen in game yet: needs `PlayerOnly`.

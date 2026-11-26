@@ -1,61 +1,61 @@
-plots: 142, decorations that would be removed: 595
-  shrub x171
-  flowerbed_long x123
-  street_tree x90
-  garden_tree x54
+plots: 141, decorations that would be removed: 583
+  shrub x168
+  flowerbed_long x120
+  street_tree x88
+  garden_tree x52
   picnic_table x29
-  tree_cherry x23
+  tree_cherry x22
   tree_maple x21
   tree_oak x15
   tree_arbutus x13
   planter x12
   planter_large x10
-  furn_garden_bench x10
   flowerbed_round x9
+  furn_garden_bench x9
   bench x8
   furn_birdbath x4
   tree_fir x3
 sheds beside lots: 33; triangles cut at margin 0 / 1.2 / 3 m: 1882 / 1892 / 1892
-  shed at (-70.7, 1.2, -214.7)
-  shed at (-141.3, 1.2, 120.3)
-  shed at (-244.9, 1.2, 120.3)
-  shed at (-71.7, 1.2, 119.7)
-  shed at (-193.1, 1.2, -214.7)
+  shed at (-314.9, 1.2, -119.7)
+  shed at (-123.1, 1.2, 214.7)
+  shed at (-141.3, 1.2, 119.7)
+  shed at (-54.0, 1.2, 120.3)
+  shed at (-54.0, 1.2, 119.7)
+  shed at (-334.7, 1.2, -214.7)
+  shed at (-263.1, 1.2, -214.7)
+  shed at (-141.3, 1.2, 214.7)
+  shed at (-354.4, 1.2, -214.7)
+  shed at (-174.9, 1.2, 214.7)
+  shed at (-70.7, 1.2, -120.3)
+  shed at (-314.9, 1.2, 214.7)
+  shed at (-281.3, 1.2, -214.7)
+  shed at (-174.9, 1.2, -214.7)
+  shed at (-36.2, 1.2, 120.3)
+  shed at (-141.3, 1.2, -120.3)
   shed at (-211.3, 1.2, 120.3)
   shed at (-141.3, 1.2, -214.7)
-  shed at (-193.1, 1.2, -119.7)
-  shed at (-334.7, 1.2, -214.7)
-  shed at (-36.2, 1.2, 120.3)
-  shed at (-314.9, 1.2, 214.7)
-  shed at (-174.9, 1.2, -214.7)
-  shed at (-354.4, 1.2, -214.7)
-  shed at (-263.1, 1.2, 214.7)
-  shed at (-354.4, 1.2, -120.3)
   shed at (-281.3, 1.2, 120.3)
-  shed at (-123.1, 1.2, 119.7)
-  shed at (-263.1, 1.2, -214.7)
-  shed at (-70.7, 1.2, -120.3)
-  shed at (-314.9, 1.2, -119.7)
+  shed at (-70.7, 1.2, -214.7)
+  shed at (-263.1, 1.2, 214.7)
+  shed at (-193.1, 1.2, -214.7)
+  shed at (-141.3, 1.2, 120.3)
   shed at (-104.9, 1.2, 120.3)
-  shed at (-141.3, 1.2, -120.3)
-  shed at (-141.3, 1.2, 119.7)
-  shed at (-174.9, 1.2, 214.7)
-  shed at (-54.0, 1.2, 120.3)
-  shed at (-104.9, 1.2, 119.7)
   shed at (-36.2, 1.2, 119.7)
+  shed at (-193.1, 1.2, -119.7)
+  shed at (-244.9, 1.2, 120.3)
+  shed at (-123.1, 1.2, 119.7)
   shed at (-281.3, 1.2, 119.7)
-  shed at (-54.0, 1.2, 119.7)
+  shed at (-71.7, 1.2, 119.7)
+  shed at (-104.9, 1.2, 119.7)
   shed at (-211.3, 1.2, 214.7)
-  shed at (-281.3, 1.2, -214.7)
-  shed at (-123.1, 1.2, 214.7)
-  shed at (-141.3, 1.2, 214.7)
+  shed at (-354.4, 1.2, -120.3)
 raised garden beds in the blocks: 87 soil planes, 7710 triangles to cut
 residential block: x -384 .. -27, z 77 .. 227
 residential block: x -384 .. -37, z -225 .. -76
-street trees removed (inside the blocks): 90
+street trees removed (inside the blocks): 88
 still standing in the blocks under the scenery roots:
-  mailbox_post x81
-  parked_car x69
-lots with something to remove: 129
-fences/mailboxes/lamps in the scene (untouched): 289
+  mailbox_post x78
+  parked_car x74
+lots with something to remove: 128
+fences/mailboxes/lamps in the scene (untouched): 285
 yard-list entries referencing removed objects stay valid: True

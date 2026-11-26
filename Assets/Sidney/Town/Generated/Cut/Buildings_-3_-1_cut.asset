@@ -51,16 +51,16 @@ Mesh:
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
     firstByte: 216
-    indexCount: 180
+    indexCount: 42
     topology: 0
     baseVertex: 0
-    firstVertex: 23106
-    vertexCount: 17362
+    firstVertex: 40248
+    vertexCount: 177
     localAABB:
-      m_Center: {x: -260.9355, y: 4.977847, z: -100.74422}
-      m_Extent: {x: 14.475563, y: 1.6600437, z: 6.695362}
+      m_Center: {x: -270.00024, y: 3.4644141, z: -107.32468}
+      m_Extent: {x: 5.410324, y: 0.14661086, z: 0.114910126}
   - serializedVersion: 2
-    firstByte: 576
+    firstByte: 300
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -70,7 +70,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 576
+    firstByte: 300
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -80,27 +80,27 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 576
-    indexCount: 48
+    firstByte: 300
+    indexCount: 18
     topology: 0
     baseVertex: 0
     firstVertex: 40302
-    vertexCount: 190
+    vertexCount: 181
     localAABB:
-      m_Center: {x: -251.79999, y: 4.948784, z: -100.58629}
-      m_Extent: {x: 5.3400803, y: 1.3900847, z: 6.5376396}
+      m_Center: {x: -251.64996, y: 6.2993355, z: -106.94014}
+      m_Extent: {x: 5.1900406, y: 0.039533377, z: 0.18379211}
   - serializedVersion: 2
-    firstByte: 672
-    indexCount: 108
+    firstByte: 336
+    indexCount: 36
     topology: 0
     baseVertex: 0
     firstVertex: 36128
-    vertexCount: 4414
+    vertexCount: 4408
     localAABB:
-      m_Center: {x: -281.45496, y: 4.377059, z: -107.54943}
-      m_Extent: {x: 34.99505, y: 2.260832, z: 13.500572}
+      m_Center: {x: -286.64502, y: 4.377059, z: -113.90329}
+      m_Extent: {x: 29.805008, y: 2.260832, z: 7.146717}
   - serializedVersion: 2
-    firstByte: 888
+    firstByte: 408
     indexCount: 36
     topology: 0
     baseVertex: 0
@@ -110,7 +110,7 @@ Mesh:
       m_Center: {x: -313.95, y: 1.45, z: -118.59}
       m_Extent: {x: 0.25, y: 0.19999999, z: 0.015003204}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -120,7 +120,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -130,7 +130,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -140,7 +140,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -150,7 +150,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -160,7 +160,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -170,7 +170,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -180,7 +180,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -190,7 +190,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -200,7 +200,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -210,7 +210,7 @@ Mesh:
       m_Center: {x: 0, y: 0, z: 0}
       m_Extent: {x: 0, y: 0, z: 0}
   - serializedVersion: 2
-    firstByte: 960
+    firstByte: 480
     indexCount: 0
     topology: 0
     baseVertex: 0
@@ -235,7 +235,7 @@ Mesh:
   m_KeepVertices: 0
   m_KeepIndices: 0
   m_IndexFormat: 0
-  m_IndexBuffer: 520453045404b09db19db29d520454045504b09db39db19d560457045804b49db59db69d560458045904b49db79db59d5a045b045c04b89db99dba9d5a045c045d04b89dbb9db99d5e045f046004bc9dbd9dbe9d5e0460046104bc9dbf9dbd9d620461046004c09dbd9dbf9d630464046504c19dc29dc39d630465046604c19dc49dc29d650467046604c29dc49dc59d680469046a0468046a046b046c046d046e046c046e046f04700471047204700472047304740475047604740476047704780479047a0478047a047b047c047d047e047c047e047f04389d399d3a9dc69dc79dc89d3b9d3c9d3d9dc99dca9dcb9d3e9d3f9d409dcc9dcd9dce9d425a435a445acf9dd09dd19d425a445a455acf9dd29dd09d465a475a485ad39dd49dd59d465a485a495ad39dd69dd49d419d429d439dd79dd89dd99d449d459d469dda9ddb9ddc9d479d489d499ddd9dde9ddf9d4a9d4b9d4c9de09de19de29d4d9d4e9d4f9de39de49de59d509d519d529de69de79de89d539d549d559de99dea9deb9d569d579d589dec9ded9dee9d599d5a9d5b9def9df09df19d5c9d5d9d5e9df29df39df49d5f9d609d619df59df69df79d629d639d649df89df99dfa9d659d669d679dfb9dfc9dfd9d689d699d6a9dfe9dff9d009e6b9d6c9d6d9d019e029e039e5a5a5b5a5c5a049e059e069e5a5a5c5a5d5a049e079e059e5e5a5f5a605a089e099e0a9e5e5a605a615a089e0b9e099eae5eaf5eb05e0c9e0d9e0e9eae5eb05eb15e0c9e0f9e0d9eb25eb35eb45e109e119e129eb25eb45eb55e109e139e119e6e9d6f9d709d149e159e169e719d729d739d179e189e199e749d759d769d1a9e1b9e1c9e779d789d799d1d9e1e9e1f9e7a9d7b9d7c9d209e219e229e7d9d7e9d7f9d239e249e259e809d819d829d269e279e289e839d849d859d299e2a9e2b9e208d218d228d2c9e2d9e2e9e208d228d238d2c9e2f9e2d9e248d258d268d309e319e329e248d268d278d309e339e319e869d879d889d349e359e369e899d8a9d8b9d379e389e399e8c9d8d9d8e9d3a9e3b9e3c9e8f9d909d919d3d9e3e9e3f9e929d939d949d409e419e429e959d969d979d439e449e459e989d999d9a9d469e479e489e9b9d9c9d9d9d499e4a9e4b9e9e9d9f9da09d4c9e4d9e4e9ea19da29da39d4f9e509e519ea49da59da69d529e539e549ea79da89da99d559e569e579eaa9dab9dac9d589e599e5a9ead9dae9daf9d5b9e5c9e5d9ed88dd98dda8dd88dda8ddb8ddc8ddd8dde8ddc8dde8ddf8de08de18de28de08de28de38de48de58de68de48de68de78de88de98dea8de88dea8deb8dec8ded8dee8dec8dee8def8dy
+  m_IndexBuffer: 520453045404b09db19db29d520454045504b09db39db19d560457045804b49db59db69d560458045904b49db79db59d5a045b045c04b89db99dba9d5a045c045d04b89dbb9db99d5e045f046004bc9dbd9dbe9d5e0460046104bc9dbf9dbd9d620461046004c09dbd9dbf9d630464046504c19dc29dc39d630465046604c19dc49dc29d650467046604c29dc49dc59d680469046a0468046a046b046c046d046e046c046e046f04700471047204700472047304740475047604740476047704780479047a0478047a047b047c047d047e047c047e047f04389d399d3a9dc69dc79dc89d419d429d439dd79dd89dd99d449d459d469dda9ddb9ddc9d479d489d499ddd9dde9ddf9d4a9d4b9d4c9de09de19de29d4d9d4e9d4f9de39de49de59d509d519d529de69de79de89d6e9d6f9d709d149e159e169e779d789d799d1d9e1e9e1f9e7a9d7b9d7c9d209e219e229e208d218d228d2c9e2d9e2e9e208d228d238d2c9e2f9e2d9e248d258d268d309e319e329e248d268d278d309e339e319e8f9d909d919d3d9e3e9e3f9ea79da89da99d559e569e579ed88dd98dda8dd88dda8ddb8ddc8ddd8dde8ddc8dde8ddf8de08de18de28de08de28de38de48de58de68de48de68de78de88de98dea8de88dea8deb8dec8ded8dee8dec8dee8def8dy
   m_VertexData:
     serializedVersion: 3
     m_VertexCount: 40542
