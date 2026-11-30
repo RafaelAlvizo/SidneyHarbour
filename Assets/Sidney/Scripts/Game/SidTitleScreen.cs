@@ -108,9 +108,14 @@ namespace SidneyHarbor.Game
             if (introPending) { introPending = false; Intro(); }
         }
 
-        static void Hook(Button b, Action act)
+        void Hook(Button b, Action act)
         {
-            if (b != null) b.clicked += () => { SidAudio.Click(); act?.Invoke(); };
+            // while a town is loading the title stays up (fading to black behind the game's own fade): only Exit still answers
+            if (b != null) b.clicked += () =>
+            {
+                if (SidGame.I && SidGame.I.Starting && act != actions.quit) return;
+                SidAudio.Click(); act?.Invoke();
+            };
         }
 
         // ------------------------------------------------------------ state

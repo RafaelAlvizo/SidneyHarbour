@@ -1150,8 +1150,9 @@ namespace SidneyHarbor.Game
         /// <summary>The session is up: close the lobby and step into town (your own save, or a new life).</summary>
         void Began(bool asHost)
         {
-            // Entering a town is a transition into play, not a return to the title (which leaves the session).
-            if (SidGame.I && !SidGame.I.Started) SidGame.I.SetMode(SidGame.GameMode.Cutscene);
+            // Entering a town is a transition into play, not a return to the title (which leaves the session). The title stays
+            // up (its buttons ignore clicks while the game is starting) until SidGame.Begin has faded the screen to black and
+            // swaps it for the town: changing the mode here would drop the title a moment early and flash the bare 3D scene.
             CloseLobby();
             status = ""; problem = Problem.None;
             hosting = asHost; arrivalPending = !asHost; arrivalDeadline = -1;
