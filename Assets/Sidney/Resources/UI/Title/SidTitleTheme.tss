@@ -1,0 +1,2 @@
+/* Theme for the title's UI Toolkit panel: Unity's default runtime theme (SidTitle.uss restyles everything the title uses). */
+@import url("unity-theme://default");

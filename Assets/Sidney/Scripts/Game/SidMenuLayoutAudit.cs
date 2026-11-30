@@ -74,7 +74,7 @@ namespace SidneyHarbor.Game
                 Screen.SetResolution(resolution.x, resolution.y, false); yield return new WaitForSecondsRealtime(1);
                 if (!SidGame.I.Started)
                 {
-                    Find("Settings").onClick.Invoke(); yield return new WaitForSecondsRealtime(.3f);
+                    SidTitleScreen.Current.Press("settings"); yield return new WaitForSecondsRealtime(.3f);       // the title's buttons are UI Toolkit
                     Canvas.ForceUpdateCanvases();
                     CheckRow(new[] { Find("Gentle"), Find("Balanced"), Find("Beautiful") }, "Title settings graphics");
                     yield return Shot("title-settings"); SidMenu.Back();
