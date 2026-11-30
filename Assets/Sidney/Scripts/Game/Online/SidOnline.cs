@@ -250,10 +250,9 @@ namespace SidneyHarbor.Game
             {
                 const string noRelay = "Online towns need this build linked to a Unity Cloud project with Relay enabled.";
                 I.Say(noRelay, Problem.Offline);
-                SidHUD.I?.Toast(noRelay, SidUI.Coral, 6);
+                I.ShowProblem(noRelay, Problem.Offline);
                 return;
             }
-            SidHUD.I?.Toast("Opening your town…", SidUI.Sea, 3);
             I.HostRelay();
         }
 
@@ -385,6 +384,15 @@ namespace SidneyHarbor.Game
             if (!I.lobby) SidHUD.I?.Toast(message, why != Problem.None ? SidUI.Coral : SidUI.Sea, why != Problem.None ? 6 : 3);
         }
 
+        /// <summary>The title shows no notifications, so a problem there (a failed Single Player, say) is told in the Play window
+        /// instead; in a town it is a toast.</summary>
+        void ShowProblem(string message, Problem why)
+        {
+            if (lobby) return;                                  // its status line already says it
+            if (SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu) { ShowLobby(); SelectLobbyPage(1); Say(message, why); }
+            else SidHUD.I?.Toast(message, SidUI.Coral, 6);
+        }
+
         void CloseLobby()
         {
             if (!lobby) return;
@@ -449,7 +457,7 @@ namespace SidneyHarbor.Game
             var why = SidModeration.PlayRefusal();
             if (why == null) return false;
             Say(why.Replace("\n", " "), Problem.Other);
-            if (!lobby) SidHUD.I?.Toast(why.Replace("\n", " "), SidUI.Coral, 6);
+            ShowProblem(why.Replace("\n", " "), Problem.Other);
             return true;
         }
 
@@ -1097,7 +1105,7 @@ namespace SidneyHarbor.Game
             Debug.LogWarning("SidOnline: " + what + ": " + e);
             var why = Explain(e, typedCode, friend, out var msg);
             Say(what + ". " + msg, why);
-            if (!lobby) SidHUD.I?.Toast(what + ". " + msg, SidUI.Coral, 6);      // started from the friends list
+            ShowProblem(what + ". " + msg, why);                                  // started from the friends list or Single Player
             if (!InSession) { HideBadge(); access = Access.None; }
         }
 

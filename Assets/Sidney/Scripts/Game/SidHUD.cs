@@ -348,7 +348,7 @@ namespace SidneyHarbor.Game
         /// already on screen just has its time renewed, and every message stays up long enough to read.</summary>
         public void Toast(string msg, Color? accent = null, float seconds = 4f)
         {
-            if (string.IsNullOrEmpty(msg)) return;
+            if (string.IsNullOrEmpty(msg) || OnTitle) return;        // the title screen shows no notifications
             seconds = Mathf.Max(seconds, Mathf.Min(10f, 2f + msg.Length * 0.045f));
             foreach (var t in toasts) if (t.go && t.msg == msg) { t.until = Mathf.Max(t.until, Time.unscaledTime + seconds); return; }
             foreach (var q in toastQueue) if (q.msg == msg) return;
@@ -358,6 +358,16 @@ namespace SidneyHarbor.Game
                 toastQueue.Enqueue((msg, accent, seconds)); return;
             }
             ShowToast(msg, accent, seconds);
+        }
+
+        /// <summary>The title screen is up (not a town, not the transition into one).</summary>
+        static bool OnTitle => SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu;
+
+        /// <summary>Drops every notification on screen or waiting (the title is about to show: nothing from the town may follow).</summary>
+        public void ClearToasts()
+        {
+            toastQueue.Clear();
+            foreach (var t in toasts.ToArray()) { if (t.go) { t.go.SetActive(false); Destroy(t.go); } toasts.Remove(t); }
         }
 
         /// <summary>Moves the toast stack down by this many pixels (0 = default), clear of a card at the top of the screen.</summary>

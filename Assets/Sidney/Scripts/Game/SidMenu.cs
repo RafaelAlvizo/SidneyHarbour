@@ -51,6 +51,7 @@ namespace SidneyHarbor.Game
             Ensure(); HideAll();
             gateClosed = false;
             SidGame.I.SetMode(SidGame.GameMode.Menu);
+            if (SidHUD.I) SidHUD.I.ClearToasts();                // nothing from the town follows the player to the title
             if (SidAudio.I) SidAudio.I.forcedTrack = "music_title";
             var stage = SidMenuStage.I;
             if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
