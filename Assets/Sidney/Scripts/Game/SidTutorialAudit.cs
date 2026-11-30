@@ -82,7 +82,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidGame.I && SidPlayer.I && SidUI.RootRT, 60);
             yield return new WaitForSecondsRealtime(2);
             // the title: Play tutorial under Play
-            Check(GameObject.Find("Button Play tutorial"), "the title screen has a Play tutorial button");
+            Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("tutorial"), "the title screen has a Play tutorial link");
             yield return Shot("title");
             // the newcomer's offer (an automated run is never offered it by itself)
             Check(!SidTutorial.IsNewcomer, "automated runs are never offered the tutorial on Play");

@@ -239,6 +239,18 @@ namespace SidneyHarbor.Game
         /// same-network).  The game is online only: there is no solo play.</summary>
         public static void ShowPlay() => ShowLobby();
 
+        /// <summary>The title's Single Player: open a private town straight away, one only people with its code can join.
+        /// The Play window opens on its Private tab behind it, to say what is happening (and why, if it can't be done).</summary>
+        public static void PlayPrivate()
+        {
+            Ensure();
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            ShowLobby();
+            I.SelectLobbyPage(1);
+            if (!RelayAvailable) { I.Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
+            I.HostRelay();
+        }
+
         /// <summary>A query that outlives the lobby must not surface as an unobserved task error.</summary>
         static async Task Observe(Task task) { try { await task; } catch (Exception e) { Log("public list stopped: " + e.Message); } }
 

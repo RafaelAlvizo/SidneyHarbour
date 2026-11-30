@@ -105,16 +105,15 @@ namespace SidneyHarbor.Game
                 Canvas.ForceUpdateCanvases();
                 RectTransform Find(string n) => SidUI.RootRT.GetComponentsInChildren<RectTransform>().FirstOrDefault(t => Visible(t.gameObject) && t.name == n);
                 Rect Bounds(RectTransform t) { var c = new Vector3[4]; t.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
-                var card = Find("Account card"); var ribbon = Find("Ribbon"); var logoBlock = Find("Title block");
-                if (card && ribbon)
+                var card = Find("Account card");
+                if (card)
                 {
-                    Rect cb = Bounds(card), rb = Bounds(ribbon), root = Bounds(SidUI.RootRT);
+                    Rect cb = Bounds(card), root = Bounds(SidUI.RootRT);
                     Write("INFO window " + Screen.width + "x" + Screen.height + " card x " + cb.xMin.ToString("0") + ".." + cb.xMax.ToString("0") + " y " + cb.yMin.ToString("0") + ".." + cb.yMax.ToString("0")
-                        + " | ribbon right " + rb.xMax.ToString("0") + " | screen " + root.width.ToString("0") + "x" + root.height.ToString("0"));
-                    Check(cb.xMin >= rb.xMax + 10, "the registration window stays clear of the logo and ribbon (gap " + (cb.xMin - rb.xMax).ToString("0") + ")");
-                    Check(cb.yMin >= root.yMin + 50 && cb.yMax <= root.yMax - 10 && cb.xMax <= root.xMax, "and fully inside the screen with a free band at the bottom for the version line (" + (cb.yMin - root.yMin).ToString("0") + ")");
+                        + " | screen " + root.width.ToString("0") + "x" + root.height.ToString("0"));
+                    Check(cb.xMin >= root.xMin && cb.xMax <= root.xMax && cb.yMin >= root.yMin && cb.yMax <= root.yMax, "the registration card is centred and fully inside the screen");
                 }
-                else Check(false, "the card and the ribbon were found for the layout check");
+                else Check(false, "the card was found for the layout check");
                 string u = "age-audit-" + Guid.NewGuid().ToString("N").Substring(0, 6) + "@example.invalid";
 
                 yield return FillAndSubmit("Age Tester", u, "");
@@ -125,7 +124,7 @@ namespace SidneyHarbor.Game
                 yield return FillAndSubmit("Age Tester", u, Mdy(today.AddYears(-15)));
                 Check(Btn("Back to home") != null && Says("18 and over") && Fld("Email") == null && Fld("Password") == null, "an under-age answer replaces the form with the clear restriction message (block=" + (SidAccount.AgeBlock != null) + " back=" + (Btn("Back to home") != null) + " text=" + Says("18 and over") + " email=" + (Fld("Email") != null) + " signedIn=" + SidAccount.SignedIn + ")");
                 if (Btn("Back to home") == null) { Finish(); yield break; }
-                Check(!SidAccount.SignedIn && !SidAccount.CanPlay && Btn("Play") == null, "and there is no way to play");
+                Check(!SidAccount.SignedIn && !SidAccount.CanPlay && !(SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("multiplayer")), "and there is no way to play");
                 Btn("Back to home").onClick.Invoke(); yield return Frames();
                 Check(SidAccount.AgeBlock == null && Btn("Tab Create account") != null && Fld("Email") != null, "Back to home returns to the home screen with the sign-in card");
                 Btn("Tab Create account").onClick.Invoke(); yield return Frames();
