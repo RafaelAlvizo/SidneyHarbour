@@ -105,8 +105,7 @@ namespace SidneyHarbor.Game
         /// <summary>Multiplayer: the Play together window, with public towns, private codes and same-network towns.</summary>
         public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlay);
 
-        /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the uGUI sign-in card and friends
-        /// card over the same 3D scene.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
+        /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the uGUI sign-in card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
         static void BuildMain(bool intro = false)
         {
             I.builtFor = AccountKey();
@@ -124,8 +123,6 @@ namespace SidneyHarbor.Game
                 ((RectTransform)shade.transform).Fill();
                 SidAccountUI.Gate(r);
             }
-            // the title audit (automated, no account) lays the friends card out too, in its waiting state
-            if (profile || SidAccount.Automated && SidSave.Arg("-sidneyTitleAudit") != null) SidTitleFriends.Card(r);
             if (profile) SidAccountUI.AskLegacy();
         }
 
