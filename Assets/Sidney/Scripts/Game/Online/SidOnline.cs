@@ -240,14 +240,20 @@ namespace SidneyHarbor.Game
         public static void ShowPlay() => ShowLobby();
 
         /// <summary>The title's Single Player: open a private town straight away, one only people with its code can join.
-        /// The Play window opens on its Private tab behind it, to say what is happening (and why, if it can't be done).</summary>
+        /// No Play window: a toast says what is happening, and failures (no connection, a ban, no Relay) come as toasts too.</summary>
         public static void PlayPrivate()
         {
             Ensure();
             if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
-            ShowLobby();
-            I.SelectLobbyPage(1);
-            if (!RelayAvailable) { I.Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
+            if (I.busy) return;                                  // already opening one: a second click does nothing
+            if (!RelayAvailable)
+            {
+                const string noRelay = "Online towns need this build linked to a Unity Cloud project with Relay enabled.";
+                I.Say(noRelay, Problem.Offline);
+                SidHUD.I?.Toast(noRelay, SidUI.Coral, 6);
+                return;
+            }
+            SidHUD.I?.Toast("Opening your town…", SidUI.Sea, 3);
             I.HostRelay();
         }
 

@@ -20,7 +20,7 @@ sorts below the uGUI canvas, so the sign-in card, Settings and the Play window s
 
 | Button | Does |
 |---|---|
-| Single Player | `SidOnline.PlayPrivate`: opens the Play window on its Private tab and starts a private town only you (and people with its code) are in. A brand-new player is offered the tutorial first, as before. |
+| Single Player | `SidOnline.PlayPrivate`: goes straight into your own private town with no Play window (a "Opening your town…" toast shows progress; failures such as no connection or a ban also come as toasts, and the title stays up). Only you, and people you give its code, can be in it. A brand-new player is offered the tutorial first, as before. |
 | Multiplayer | The Play together window (`SidOnline.ShowPlay`), as the old Play button did. |
 | Settings | The existing Settings window. |
 | Exit | `SidMenu.QuitGame` (`Application.Quit`; in the editor it stops Play Mode). |
