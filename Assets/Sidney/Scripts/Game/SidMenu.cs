@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
         void Awake() { SidAccount.Changed += AccountChanged; }
         void OnDestroy() { SidAccount.Changed -= AccountChanged; }
         static void AccountChanged() { if (SidAccount.CanPlay) gateClosed = false; RefreshMain(); }
-        /// <summary>The sign-in card is up: nobody can play before signing in, so it opens with the title until it is closed.</summary>
+        /// <summary>The login screen / sign-in card is up: nobody can play before signing in, so it opens with the title until it is closed.</summary>
         static bool GateShown => !SidAccount.CanPlay && !gateClosed;
         /// <summary>Shown on the title screen.</summary>
         public const string Version = "Update 2.0";
@@ -106,7 +106,7 @@ namespace SidneyHarbor.Game
         /// <summary>Multiplayer: the Play together window, with public towns, private codes and same-network towns.</summary>
         public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlay);
 
-        /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the uGUI sign-in card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
+        /// <summary>The title: the UI Toolkit buttons and lettering (SidTitleScreen), with the login screen (SidLoginScreen) or the uGUI account card over it.  The design is a 1920x1080 frame; the panel scales with the window.</summary>
         static void BuildMain(bool intro = false)
         {
             I.builtFor = AccountKey();
@@ -117,8 +117,13 @@ namespace SidneyHarbor.Game
                 singlePlayer = PlaySinglePlayer, multiplayer = PlayMultiplayer, settings = () => ShowSettings(null),
                 quit = QuitGame, tutorial = SidTutorial.StartFromTitle, account = AccountButton
             }, intro);
-            // nobody plays without an account: the sign-in card, centred over a soft shade, until it is closed
-            if (GateShown)
+            // nobody plays without an account: until the gate is closed the login screen (UI Toolkit, full screen, with Back to the
+            // title) is shown; the other account forms (Create account, Forgot password, nametag...) are the uGUI card over a shade
+            if (GateShown && SidLoginScreen.Wanted)
+            {
+                SidLoginScreen.Create(r, new SidLoginScreen.Actions { back = CloseGate, signUp = SidAccountUI.ShowRegister, forgot = SidAccountUI.ShowForgot });
+            }
+            else if (GateShown)
             {
                 var shade = SidUI.Panel(r, new Color(0.1f, 0.12f, 0.2f, 0.38f), null, "Sign-in shade"); shade.sprite = null;
                 ((RectTransform)shade.transform).Fill();
