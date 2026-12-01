@@ -1,0 +1,30 @@
+SidneyPolish.InstallGraceHouse 2026-12-01 13:38
+step 1: 0 house(s) removed from the lot
+step 2: housing plots measured again (Reports/Sidney/Update2/housing-house-types.txt)
+  open ground on the lot at (-60.7, 2.5, 141.7): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-42.9, 2.5, 140.9): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  REVIEW open ground on the lot at (-41.0, 4.2, 150.0): NOT changed - the store Grace's House (grace_house) has its door at (-41.2, 0.3, 150.5); a Door point (Door Grace's House) at (-41.2, 1.5, 148.9)
+  open ground on the lot at (-37.0, 7.2, -70.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-37.0, 7.2, -106.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-37.0, 7.2, -142.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-37.0, 7.2, -178.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-37.0, 7.2, -214.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+  open ground on the lot at (-1.0, 9.0, 100.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 6/25  REVIEW 19 samples found no ground
+  open ground on the lot at (7.0, 7.4, 112.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 0/25  REVIEW 25 samples found no ground
+  summary: 14 lots done, 1 held for review; cut 0 triangles; 0 kit buildings, 0 apartment blocks and 0 collision boxes removed, 0 storefronts placed, 5 already in place
+step 3: the data's open lots done
+  sea areas port-sidney-marina, pier-hotel-platform: 0 triangles cut from 0 meshes (0 wholly in open water and removed); 353 sea wall edges (176.3 m)
+  postcard point 'marina' now 'Harbour Promenade' at (-18.5, 1.2, 136.0)
+scene clean-up: 0 props, 0 moored boats, 0 gangway and deck colliders removed; 0 props of the lot added
+ground under the house: 0.180, 0.180, 0.180, 0.180, 0.180, 0.180 -> pivot y 0.180
+lot cleared: 0 old divider triangles in 0 meshes, 0 two-lot dividers
+window views: 24 windows rendered from where they stand (day, golden hour, night) with a water and sky mask
+resident grace: home door (-41.20, 0.26, 150.50), at home in the studio (-52.3, -152.0, 136.7)
+estate cozy_grace_0 at (-45.200, 0.180, 146.000) yaw 0; doors 6 (front in/out, terrace in/out, stairs up/down); seats 28; points 12; lights 29; rooms 16
+  street lights: no free kerb-side spot on avenue z=-160 at (-42.0, -160.0) (Sidney (town)/Props/street_tree)
+  street lights: no free spot beside promenade_park at 9 m
+  street lights: no free spot beside promenade_park at 95 m
+  street lights: street lighting: 145 lamps placed (33 slid off a taken spot), 25 spots already lit by an existing lamp, 3 spots with no free place
+navmesh baked again
+map drawn again
+OK

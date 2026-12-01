@@ -197,6 +197,8 @@ namespace SidneyHarbor.EditorTools
                 string shopKit = c.Has("shopKit") ? c.S("shopKit") : null;
                 if (open && shopKit != null) { Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives both \"open\" and \"shopKit\": \"open\" wins, no storefront built"); shopKit = null; }
                 if ((open || shopKit != null) && want == null && s.y >= 2.5f) { want = open ? "open" : "shoprow"; front = 2.4f; }
+                // "frontPad": how far in front of the box the lot's cut reaches (the Pier Hotel's entrance canopy, ticket 14J)
+                if (c.Has("frontPad")) front = c.F("frontPad");
                 if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, joins = Joins(c),
                     kit = shopKit ?? (c.Has("kit") ? c.S("kit") : null), open = open, decorative = shopKit != null,
                     eave = c.Has("eaveCut") ? c.F("eaveCut") : 0 });

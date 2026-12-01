@@ -152,7 +152,7 @@ namespace SidneyHarbor.Game
             {
                 var stand = pl; map.AddPin(SidMapMarkers.Badge(fr, Cat.Taxi, "taxi", 20), pl.stand, pl.label + " taxi stand", 20, 6, layer: Cat.Taxi, onClick: () => Head(stand.stand, stand.label + " taxi stand"));
             }
-            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Apartment))
+            foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Apartment || x.kind == SidStore.Kind.Residence))      // (a neighbour's home you may visit: Grace's House)
             {
                 var flat = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Apartment, null, 20), st.DoorPosition, st.label, 20, 50, layer: Cat.Apartment, onClick: () => Head(flat.DoorPosition, flat.label));
             }

@@ -1,0 +1,7 @@
+estate site (world): x -69.50..-34.05, z 121.40..152.25
+collider (-1.00, 100.00): "frontPad": 5.0 (the hotel entrance canopy)
+prop kept in the open water: boulder at (-14.98, 99.86, y -2.39) (riprap along the shore)
+prop kept in the open water: boulder at (-12.47, 133.46, y -0.88) (riprap along the shore)
+prop kept in the open water: boulder at (-11.75, 143.42, y -1.80) (riprap along the shore)
+wrote .\Assets/Sidney/Resources/sidney_layout.json
+sidney_cozy.json unchanged

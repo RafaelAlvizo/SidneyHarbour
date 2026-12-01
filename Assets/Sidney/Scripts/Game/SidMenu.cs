@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
             (new Vector3(55, 18, -55), new Vector3(-15, 2, 25), 13.5f),        // the harbour, wharf and park from the water
             (new Vector3(-118, 3, -70), new Vector3(-100, 2, -96), 10.0f),     // cottages on Bevan Avenue
             (new Vector3(-150, 22, 30), new Vector3(-120, 0, 55), 15.0f),      // a pocket garden behind the shops
-            (new Vector3(20, 6, 140), new Vector3(60, 2, 185), 17.6f),         // marina in the late afternoon
+            (new Vector3(-20, 7, 166), new Vector3(-47, 3, 141), 17.6f),       // Grace's House from the harbour promenade, late afternoon
             (new Vector3(-60, 3.5f, -10), new Vector3(-26, 3, 0), 19.4f) };    // golden hour at the roundabout
 
         static void Ensure() { if (!I) I = new GameObject("Menus").AddComponent<SidMenu>(); }

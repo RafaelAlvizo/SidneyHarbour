@@ -17,6 +17,7 @@ Writes Assets/Sidney/Town/Cozy/<id>.fbx and Assets/Sidney/Resources/sidney_build
 import sys, os, math, random, json
 sys.path.insert(0, os.path.dirname(__file__))
 from bldkit import *
+from grace_house import grace_house
 
 ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 OUT = ARGS[0] if ARGS and not ARGS[0].startswith('cozy') else '.'
@@ -2639,6 +2640,7 @@ def jobs():
     J.append(('cozy_house_14', lambda n, lite=0: house_three(n, 1614, lite=lite)))            # House 3 (Design Team; two lots, Bevan Avenue 288 corner, buildable)
     J.append(('cozy_npc_0', lambda n, lite=0: npc_garden_cottage(n, 1715, lite=lite)))          # NPC House Model 1, Garden Cottage (placeholder on free lots)
     J.append(('cozy_npc_1', lambda n, lite=0: npc_harbour_townhouse(n, 1816, lite=lite)))       # NPC House Model 2, Harbour Townhouse (placeholder on free lots)
+    J.append(('cozy_grace_0', lambda n, lite=0: grace_house(n, 1917, lite=lite)))               # Grace's House (Design Team, ticket 14J; Mount Baker Avenue, an NPC's home)
     return J
 
 
@@ -2659,7 +2661,7 @@ def build_budgeted(name, fn):
         bpy.data.meshes.remove(me)
 
 
-BUDGET = {'shop': 10000, 'shoprow': 10000, 'cottage': 8000, 'house': 8000, 'apartment': 20000, 'far': 1500, 'venue': 22000}
+BUDGET = {'shop': 10000, 'shoprow': 10000, 'cottage': 8000, 'house': 8000, 'apartment': 20000, 'far': 1500, 'venue': 22000, 'estate': 60000}
 
 if __name__ == '__main__':
     reset()

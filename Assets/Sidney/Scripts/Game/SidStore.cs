@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>A place you can go into (v0.10): every shop, the apartment lobbies and your cottage.
+    /// <summary>A place you can go into (v0.10): every shop, the apartment lobbies, your cottage and a neighbour's home you may visit.
     /// Used by the map and minimap pins, the floating door markers and the shopkeepers' commute.</summary>
     public class SidStore : MonoBehaviour
     {
-        public enum Kind { Shop, Apartment, Home, Counter }
+        public enum Kind { Shop, Apartment, Home, Counter, Residence }     // Residence: a townsperson's home you may visit (Grace's House)
         public static readonly List<SidStore> All = new List<SidStore>();
         public string id, label;
         public Kind kind;

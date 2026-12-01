@@ -33,7 +33,7 @@ namespace SidneyHarbor.Game
 
         void CheckBeaconTown()
         {
-            var stores = SidStore.All.Where(s => s && s.kind != SidStore.Kind.Home).ToList();
+            var stores = SidStore.All.Where(s => s && s.kind != SidStore.Kind.Home && s.kind != SidStore.Kind.Residence).ToList();
             var off = stores.Where(s => !OnBeaconOrWharf(s.DoorPosition)).Select(s => s.label).ToList();
             Check(stores.Count >= 18 && off.Count == 0, "every store in this town opens onto Beacon Avenue or Beacon Wharf (" + stores.Count + ")" + (off.Count > 0 ? "; off it: " + string.Join(", ", off) : ""));
             var homes = Object.FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude).ToList();
