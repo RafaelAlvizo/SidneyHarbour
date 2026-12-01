@@ -101,7 +101,7 @@ namespace SidneyHarbor.Game
                 // walk up to the foot of the stairs first (after the fade of coming in), then E
                 yield return new WaitForSecondsRealtime(1.0f);
                 var room = Grace.room.transform;
-                SidGame.I.PlaceAt(new SidSpawn { pos = up.transform.position - Vector3.up * 0.95f + room.TransformDirection(Vector3.right) * 1.0f, yaw = room.eulerAngles.y + 270, room = Grace.room, interior = true });
+                SidGame.I.PlaceAt(new SidSpawn { pos = up.transform.position - Vector3.up * 0.95f + room.TransformDirection(new Vector3(0.5f, 0, -0.35f)), yaw = room.eulerAngles.y + 300, room = Grace.room, interior = true });
                 yield return new WaitForSecondsRealtime(0.6f);
                 SidGame.I.Interact(up);
                 yield return Until(() => Vector3.Distance(p.transform.position, up.target.position) < 1.5f, 5);

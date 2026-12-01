@@ -1,0 +1,57 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Login screen, authored for the approved 1920 x 1080 frame "New" (see Docs/LOGIN_SCREEN.md).
+         Left half: the cream form panel (a 500 px column, centred).  Right half: the painted harbour (one full-screen
+         picture; the cream panel covers its left half) with the two neighbours' portraits standing on it.
+         SidLoginScreen binds the named elements and drives them from the account system. -->
+    <Style src="SidLogin.uss" />
+    <ui:VisualElement name="login-root" class="login-root">
+
+        <!-- the painted backdrop (Resources/UI/Title/background.png, shared with the title) -->
+        <ui:VisualElement name="login-background" picking-mode="Ignore" class="login-background" />
+        <ui:VisualElement name="avatar-grandma" picking-mode="Ignore" class="login-avatar login-avatar--grandma" />
+        <ui:VisualElement name="avatar-grandpa" picking-mode="Ignore" class="login-avatar login-avatar--grandpa" />
+
+        <ui:VisualElement name="login-panel" class="login-panel">
+            <ui:VisualElement name="login-column" class="login-column">
+
+                <ui:Button name="back-button" focusable="true" class="login-back">
+                    <ui:VisualElement name="back-icon" picking-mode="Ignore" class="login-back__icon" />
+                    <ui:Label name="back-text" text="Back" picking-mode="Ignore" class="login-back__text" />
+                </ui:Button>
+
+                <ui:Label name="login-title-1" text="Welcome Back," picking-mode="Ignore" class="login-title login-title--first" />
+                <ui:Label name="login-title-2" text="Neighbor!" picking-mode="Ignore" class="login-title" />
+
+                <ui:Label name="email-label" text="Username or Email Address" picking-mode="Ignore" class="login-label login-label--first" />
+                <ui:VisualElement name="email-field" class="login-field">
+                    <ui:VisualElement name="email-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="email-input" class="login-field__input" />
+                    <ui:Label name="email-placeholder" text="you@example.com" picking-mode="Ignore" class="login-field__placeholder" />
+                </ui:VisualElement>
+
+                <ui:Label name="password-label" text="Password" picking-mode="Ignore" class="login-label login-label--second" />
+                <ui:VisualElement name="password-field" class="login-field">
+                    <ui:VisualElement name="password-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="password-input" class="login-field__input login-field__input--with-eye" />
+                    <ui:Label name="password-placeholder" text="Enter your password" picking-mode="Ignore" class="login-field__placeholder" />
+                    <ui:Button name="eye-button" focusable="true" tooltip="Show password" class="login-eye" />
+                </ui:VisualElement>
+
+                <ui:Button name="forgot-button" text="Forgot your password?" focusable="true" class="login-forgot" />
+
+                <ui:Button name="login-button" focusable="true" class="login-primary">
+                    <ui:VisualElement name="login-shade" picking-mode="Ignore" class="login-primary__shade" />
+                    <ui:Label name="login-text" text="Log In" picking-mode="Ignore" class="login-primary__text" />
+                </ui:Button>
+
+                <ui:Label name="login-message" text="" picking-mode="Ignore" class="login-message" />
+
+                <ui:Label name="signup-prompt" text="Don&#8217;t have an Account?" picking-mode="Ignore" class="login-prompt" />
+                <ui:Button name="signup-button" focusable="true" class="login-secondary">
+                    <ui:VisualElement name="signup-shade" picking-mode="Ignore" class="login-secondary__shade" />
+                    <ui:Label name="signup-text" text="Sign Up" picking-mode="Ignore" class="login-secondary__text" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

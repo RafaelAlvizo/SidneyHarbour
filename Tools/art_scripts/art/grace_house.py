@@ -51,7 +51,11 @@ PIER = '#9A8F80'
 
 def grace_house(name, seed, lite=0):
     rng = random.Random(seed)
-    kb = KB()
+    # two meshes: the house's body (its walls, roofs and windows: Unity hides it from the camera that looks out of the windows
+    # of the rooms below the town, SidGraceHouse) and everything else (porch, terrace, garage, garden, fences)
+    kb_site, kb_body = KB(), KB()
+    kb_site.cheap = kb_body.cheap = lite >= 1
+    kb = kb_site
     kb.cheap = lite >= 1
     course = 0.5 if kb.cheap else 0.4
     siding = through('M_Siding', SHINGLE)
@@ -76,6 +80,8 @@ def grace_house(name, seed, lite=0):
     LZ = 0.05                                                     # lawn top
 
     # =========================================================== the house
+    kb = kb_body
+
     def walls(xa, xb, ya, yb, za, zb, col=siding):
         kb.rbox(((xa + xb) / 2, (ya + yb) / 2, (za + zb) / 2), (xb - xa, yb - ya, zb - za), 'M_Siding', col, r=0.05, segs=1)
 
@@ -221,6 +227,7 @@ def grace_house(name, seed, lite=0):
         win(U('back', 4.3), Z1 + 0.85, 1.1, 1.35)
         win(U('back', (WX + HX1) / 2 + 0.1), ZW + 0.45, 1.3, 0.95, mull=(3, 1), head=False)
 
+    kb = kb_site
     # ---- the front porch: stone deck, steps, tapered columns on stone piers, its own gable roof (01)
     px0, px1, pdep = PORCH
     pcx = (px0 + px1) / 2
@@ -614,9 +621,10 @@ def grace_house(name, seed, lite=0):
     kb.rcyl((vx1 - 1.1, gate_at + 0.9, LZ), 0.16, 0.26, 'M_PaintedMetal', hexc('#8FB3A0'), n=10)           # watering can
     kb.rod((vx1 - 1.1, gate_at + 0.9, LZ + 0.2), (vx1 - 1.45, gate_at + 0.9, LZ + 0.4), 0.025, 'M_PaintedMetal', hexc('#8FB3A0'))
 
-    o = kb.obj(name)
+    o = kb_site.obj(name)
+    body = kb_body.obj(name + '_body', parent=o)
     meta = dict(w=round(HX1 - HX0, 2), d=round(HD, 2), h=round(zr + 1.0, 2), eave=round(ZT, 2), porch=round(PORCH[2] + 0.96, 2),
-                kind='estate', floors=2, tris=kb_tris_count(o), doors=[[DOOR_X, 0.08]], named=True, venue=True, estate=True, design="Grace's House",
+                kind='estate', floors=2, tris=kb_tris_count(o) + kb_tris_count(body), doors=[[DOOR_X, 0.08]], named=True, venue=True, estate=True, design="Grace's House",
                 site=[round(v, 2) for v in SITE], floor=FB, garage=[G[0], G[1], G[2], G[3]], drive=[DRIVE[0], DRIVE[1], round(G[3], 2)],
                 back=round(HD + 4.6, 2), gate=[GATE[0], GATE[1]], terrace=[PATIO[0], PATIO[1], PATIO[2]], veg=list(VEG))
     return o, meta

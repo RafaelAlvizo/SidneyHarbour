@@ -197,6 +197,16 @@ namespace SidneyHarbor.EditorTools
                     GhLog.Add("  removed " + t.name + " at " + t.position.ToString("F2") + " (" + (site ? "the estate's lot" : "open water") + "; no longer in sidney_layout.json)");
                     Object.DestroyImmediate(t.gameObject); props++;
                 }
+            // MBX-3: one mailbox for the lot. The old lots' posts were moved out onto the plaza by earlier passes (their data entries
+            // are gone): any unlisted post on the lot or its frontage, out to 6 m in front of it, goes
+            if (propRoot)
+                foreach (var t in propRoot.Cast<Transform>().Where(t => t.name == "mailbox_post" && !Listed(t)).ToList())
+                {
+                    var l = Quaternion.Inverse(g.Rot) * (t.position - new Vector3(g.pivot.x, 0, g.pivot.y));
+                    if (l.x < g.x0 || l.x > g.x1 || l.z < g.y0 || l.z > g.y1 + 6f) continue;
+                    GhLog.Add("  removed the old lot's mailbox at " + t.position.ToString("F2") + " (no longer in sidney_layout.json; the estate's own stands by its gate)");
+                    Object.DestroyImmediate(t.gameObject); props++;
+                }
             foreach (var f in Object.FindObjectsByType<HarborFloat>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(f => f && SidneySeaAreas.InSea(areas, f.transform.position) && f.transform.position.z > 60).ToList())
             {
                 if (!f) continue;
@@ -275,6 +285,7 @@ namespace SidneyHarbor.EditorTools
                 // the rooms below the town, their doors and the way in and out
                 var F = Matrix4x4.TRS(new Vector3(g.pivot.x, GhRoomY, g.pivot.y), g.Rot, Vector3.one);
                 var rooms = GhRooms(root, F, out var roomRoot, out var spots);
+                GhBakeViews(g, ground);
                 var house = root.gameObject.AddComponent<SidGraceHouse>();
                 // the front door: on the porch; out onto the front walk, facing the street
                 var outside = Spot(root, "Outside " + g.label, g.W(g.door.x, 0.08f, 4.5f, ground), g.yaw);
@@ -288,8 +299,18 @@ namespace SidneyHarbor.EditorTools
                 var st = root.gameObject.AddComponent<SidStore>(); st.id = SidGraceHouse.StoreId; st.label = g.label; st.kind = SidStore.Kind.Residence;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();
                 house.store = st; house.building = building.transform; house.terrace = terrace;
+                // the see-through windows: a point in the rooms (ground floor, or the upper floor 40 m east of it) and the same point in the house
+                house.roomFrame = roomRoot; house.upperFloorX = GhUpperX;
+                house.groundFloorDelta = new Vector3(0, ground + g.floor - GhRoomY, 0);
+                house.upperFloorDelta = new Vector3(0, ground + g.floor + 3.0f - GhRoomY, 0) - g.Rot * new Vector3(GhUpperX, 0, 0);
                 house.views = roomRoot.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Window view").ToArray();
                 house.viewDay = ghViewDay; house.viewDusk = ghViewDusk;
+                house.baked = house.views.Any(r => r.sharedMaterial && r.sharedMaterial.shader && r.sharedMaterial.shader.name == "Sidney/WindowView");
+                // the daylight: each window's floor patch and the way out of it (the sun shines in when it stands on that side)
+                house.patches = ghWindows.Select(w => w.patch).ToArray();
+                house.outward = ghWindows.Select(w => g.Rot * (w.side.alongX ? new Vector3(0, 0, -w.side.n) : new Vector3(-w.side.n, 0, 0))).ToArray();
+                house.daylights = roomRoot.GetComponentsInChildren<Light>(true).Where(l => l.name.StartsWith("Window daylight", StringComparison.Ordinal)).ToArray();
+                house.pendants = roomRoot.GetComponentsInChildren<Light>(true).Where(l => l.name == "Pendant light").ToArray();
                 // Grace: her home door is her front walk; at home she is in her studio
                 int folk = 0;
                 foreach (var npc in Object.FindObjectsByType<SidNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(n => n.castId == g.owner))
@@ -339,6 +360,9 @@ namespace SidneyHarbor.EditorTools
             SidneyScenePolish.RepairKit(go.transform);
             foreach (var mf in go.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh))
                 mf.gameObject.AddComponent<MeshCollider>().sharedMesh = SidneyMeshRepair.CollisionMesh(mf);
+            // the house's body (walls, roofs, windows) on a layer of its own: the window camera of the rooms below looks out through it
+            foreach (var t in go.GetComponentsInChildren<Transform>(true).Where(t => t.name.EndsWith("_body", StringComparison.Ordinal)))
+                foreach (var c in t.GetComponentsInChildren<Transform>(true)) c.gameObject.layer = SidGraceHouse.ExteriorLayer;
             return go;
         }
 

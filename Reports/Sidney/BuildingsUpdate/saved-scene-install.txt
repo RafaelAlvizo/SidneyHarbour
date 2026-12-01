@@ -1,4 +1,4 @@
-SidneyRebuild.InstallBuildingsUpdate 2026-12-01 12:08
+SidneyRebuild.InstallBuildingsUpdate 2026-12-01 13:40
 lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
 the data: 5 "shopKit" lots, 10 "open" lots (122 lots in the whole plan)
 storefront cozy_shop_1 on the lot at (-330.5, 7.2, -24.5): the storefront already stands at (-330.50, 7.18, -12.50), 0 layout collision box(es); ground under the old footprint 25/25
@@ -17,7 +17,7 @@ open ground on the lot at (-37.0, 7.2, -178.0): 0 kit building(s) on it, 0 layou
 open ground on the lot at (-37.0, 7.2, -214.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
 open ground on the lot at (-1.0, 9.0, 100.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 6/25  REVIEW 19 samples found no ground
 open ground on the lot at (7.0, 7.4, 112.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 0/25  REVIEW 25 samples found no ground
-cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_update) and clip 65 at the lot edges
-cut 0 triangles from Buildings_-2_-1 (Buildings_-2_-1_update) and clip 65 at the lot edges
+cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_update) and clip 71 at the lot edges
+cut 0 triangles from Buildings_-2_-1 (Buildings_-2_-1_update) and clip 71 at the lot edges
 summary: 14 lots done, 1 held for review; cut 0 triangles; 0 kit buildings, 0 apartment blocks and 0 collision boxes removed, 0 storefronts placed, 5 already in place
 scene: 5 decorative storefronts; 4 apartment blocks; 140 housing plots; white residential boundaries present

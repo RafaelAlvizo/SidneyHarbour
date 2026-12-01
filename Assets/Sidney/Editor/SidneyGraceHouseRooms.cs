@@ -26,6 +26,7 @@ namespace SidneyHarbor.EditorTools
     public static partial class SidneyPolish
     {
         static Material ghViewDay, ghViewDusk;
+        static readonly Rect GhStairHole = Rect.MinMaxRect(1.92f, -4.4f + GhPartInset, 2.97f, -2.75f);
         const float GhUpperX = 40f;
         const float GhExtInset = 0.16f, GhPartInset = 0.07f;
         static readonly Color GhWall = H("#F2E7D3"), GhSage = H("#A9BDA0"), GhSageDk = H("#8EA585"), GhTrim = H("#FBF6EC"), GhCeil = H("#FAF2E4"),
@@ -127,6 +128,7 @@ namespace SidneyHarbor.EditorTools
             roomRoot = new GameObject("Room").transform; roomRoot.SetParent(root); roomRoot.gameObject.AddComponent<SidRoom>();
             roomRoot.position = F.GetColumn(3); roomRoot.rotation = F.rotation;
             spots = new Dictionary<string, Transform>();
+            ghWindows.Clear();
             GhViews();
             var plan = GhPlan(); var opens = GhOpenings();
             var frames = new[] { F, F * Matrix4x4.Translate(new Vector3(GhUpperX, 0, 0)) };
@@ -145,7 +147,18 @@ namespace SidneyHarbor.EditorTools
                 {
                     GhFloor(shell, room, cell, well, rnd);
                     if (room.vault) GhVault(shell, trim, room, cell);
-                    else LR(shell, cell.xMin - 0.05f, cell.xMax + 0.05f, room.h, room.h + 0.08f, cell.yMin - 0.05f, cell.yMax + 0.05f, GhCeil);
+                    else
+                    {
+                        // (the vestibule's ceiling is open over the top of the stairs: GhStairs draws the shaft above)
+                        var c = Rect.MinMaxRect(cell.xMin - 0.05f, cell.yMin - 0.05f, cell.xMax + 0.05f, cell.yMax + 0.05f);
+                        var hole = f == 0 && room.name == "Vestibule" ? GhStairHole : Rect.zero;
+                        if (hole.width <= 0) LR(shell, c.xMin, c.xMax, room.h, room.h + 0.08f, c.yMin, c.yMax, GhCeil);
+                        else
+                        {
+                            LR(shell, c.xMin, hole.xMin, room.h, room.h + 0.08f, c.yMin, c.yMax, GhCeil); LR(shell, hole.xMax, c.xMax, room.h, room.h + 0.08f, c.yMin, c.yMax, GhCeil);
+                            LR(shell, hole.xMin, hole.xMax, room.h, room.h + 0.08f, c.yMin, hole.yMin, GhCeil); LR(shell, hole.xMin, hole.xMax, room.h, room.h + 0.08f, hole.yMax, c.yMax, GhCeil);
+                        }
+                    }
                     float ch = room.vault ? 5.2f : room.h;
                     Wall(roomRoot, Ff, new Vector3(cell.center.x, ch + 0.06f, cell.center.y), new Vector3(cell.width, 0.12f, cell.height), "Ceiling");
                 }
@@ -203,7 +216,7 @@ namespace SidneyHarbor.EditorTools
                 {
                     var host = cells.FirstOrDefault(c => GhSides(c.cell).Any(s => s.alongX == o.alongX && Mathf.Abs(s.at - o.at) < 0.01f && s.s0 <= o.s0 + 0.01f && s.s1 >= o.s1 - 0.01f));
                     var side = GhSides(host.cell).First(s => s.alongX == o.alongX && Mathf.Abs(s.at - o.at) < 0.01f);
-                    GhWindow(roomRoot, Ff, side, o);
+                    GhWindow(roomRoot, Ff, side, o, f, host.room.tile);      // (a bathroom's glass is frosted)
                 }
             }
             // stairs, fittings, furniture, lights and the points
@@ -378,7 +391,7 @@ namespace SidneyHarbor.EditorTools
         }
 
         /// <summary>A window or a glazed door on a wall: the painted harbour behind the glass, a cream frame, sashes and a sill.</summary>
-        static void GhWindow(Transform parent, Matrix4x4 F, GhSide side, GhOpen o)
+        static void GhWindow(Transform parent, Matrix4x4 F, GhSide side, GhOpen o, int floor, bool frosted = false)
         {
             var fr = new MB();
             float face = side.at + side.n * GhExtInset;              // the room's face of the outside wall
@@ -402,6 +415,7 @@ namespace SidneyHarbor.EditorTools
             var normal = F.rotation * (side.alongX ? new Vector3(0, 0, side.n) : new Vector3(side.n, 0, 0));
             var view = Card(parent, "Window view", centre, normal, Vector3.up, w, hgt, ghViewDay);
             view.shadowCastingMode = ShadowCastingMode.Off;
+            ghWindows.Add((floor, side, o, view, GhSunPatch(parent, F, side, o), frosted));
         }
 
         /// <summary>The painted view through the windows (01, 07, 08): the harbour with sailboats, the green islands, Mount Baker's
@@ -474,26 +488,37 @@ namespace SidneyHarbor.EditorTools
             Vector3 W0(float x, float y, float z) => F[0].MultiplyPoint3x4(new Vector3(x, y, z));
             Vector3 W1(float x, float y, float z) => F[1].MultiplyPoint3x4(new Vector3(x, y, z));
             float yaw = F[0].rotation.eulerAngles.y;
-            // downstairs: a straight flight along the vestibule's west wall, rising from its back towards the street (into the ceiling)
-            int n = 13; float rise = 3.25f / n, run = 0.28f, x0 = 1.92f, x1 = 2.62f, zFoot = -4.15f;
+            // downstairs (05): a flight along the vestibule's west wall, from a wide turned bottom step beside the front door up to the
+            // back, through an opening in the ceiling; the banister on its open side with a newel at the foot
+            int n = 12; float rise = 0.25f, run = 0.25f, x0 = 1.92f, x1 = 2.87f, zLand = -1.25f, hLand = 0.23f;
+            LR(mb, x0, 3.05f, 0, hLand, zLand, -0.3f, GhTrim * 0.97f);                                            // the turned bottom step
+            LR(mb, x0, 3.08f, hLand - 0.03f, hLand + 0.01f, zLand, -0.27f, GhWoodLt);
+            mb.Cyl(new Vector3(3.05f, 0, -0.78f), 0.47f, hLand + 0.01f, GhWoodLt, 16);                            // its rounded end
             for (int k = 0; k < n; k++)
             {
-                float z = zFoot + k * run, top = rise * (k + 1);
+                float z = zLand - (k + 1) * run, top = hLand + rise * (k + 1);
                 LR(mb, x0, x1, 0, top, z, z + run + 0.01f, k % 2 == 0 ? GhTrim : GhTrim * 0.97f);
-                LR(mb, x0, x1 + 0.02f, top - 0.03f, top + 0.01f, z - 0.02f, z + run, GhWoodLt);
+                LR(mb, x0, x1 + 0.02f, top - 0.03f, top + 0.01f, z, z + run + 0.02f, GhWoodLt);
             }
-            // the banister: a newel, a rail rising with the flight, balusters
-            LR(mb, x1 - 0.02f, x1 + 0.12f, 0, 1.15f, zFoot - 0.12f, zFoot + 0.02f, GhWood);
-            for (int k = 0; k < n; k += 1)
+            LR(mb, x1 - 0.02f, x1 + 0.12f, 0, 1.2f, zLand - 0.12f, zLand + 0.02f, GhWood);                        // newel
+            mb.Box(new Vector3(x1 + 0.05f, 1.26f, zLand - 0.05f), new Vector3(0.18f, 0.08f, 0.18f), GhWood);
+            for (int k = 0; k < n - 1; k++)
             {
-                float z = zFoot + k * run + run / 2, yb = rise * (k + 1);
+                float z = zLand - (k + 0.5f) * run, yb = hLand + rise * (k + 1);
                 LR(mb, x1 + 0.02f, x1 + 0.06f, yb, yb + 0.85f, z - 0.02f, z + 0.02f, GhTrim);
             }
-            float len = Mathf.Sqrt(n * run * n * run + 3.25f * 3.25f);
-            mb.Box(new Vector3(x1 + 0.04f, (rise + 3.25f) / 2 + 0.9f, zFoot + n * run / 2), new Vector3(0.07f, 0.07f, len), GhWood, Quaternion.Euler(-Mathf.Atan2(3.25f, n * run) * Mathf.Rad2Deg, 0, 0));
+            float rl = (n - 1) * run, rh = (n - 1) * rise, len = Mathf.Sqrt(rl * rl + rh * rh);
+            mb.Box(new Vector3(x1 + 0.04f, hLand + rise + 0.9f + rh / 2, zLand - rl / 2), new Vector3(0.07f, 0.07f, len), GhWood, Quaternion.Euler(Mathf.Atan2(rh, rl) * Mathf.Rad2Deg, 0, 0));
+            // the opening in the ceiling over the top steps: a short shaft going up to the floor above
+            float zt0 = -4.4f + GhPartInset, zt1 = zLand - 6 * run;
+            LR(mb, x0, x1 + 0.1f, 3.2f, 4.9f, zt0 - 0.06f, zt0, GhWall * 0.86f); LR(mb, x0, x1 + 0.1f, 3.2f, 4.9f, zt1, zt1 + 0.06f, GhWall * 0.9f);
+            LR(mb, x1 + 0.04f, x1 + 0.1f, 3.2f, 4.9f, zt0, zt1, GhWall * 0.82f); LR(mb, x0 - 0.06f, x0, 3.2f, 4.9f, zt0, zt1, GhWall * 0.88f);
+            LR(mb, x0, x1 + 0.1f, 4.9f, 4.95f, zt0, zt1, GhCeil * 0.75f);
+            LR(mb, x0, x1 + 0.1f, 3.08f, 3.2f, zt1 - 0.02f, zt1 + 0.08f, GhTrim);                                // the opening's nosing
             Emit(mb, "Stairs", room, F[0]);
-            Wall(room, F[0], new Vector3((x0 + x1) / 2 + 0.05f, 1.6f, zFoot + n * run / 2 - 0.1f), new Vector3(x1 - x0 + 0.12f, 3.2f, n * run + 0.1f), "Stairs");
+            Wall(room, F[0], new Vector3((x0 + x1) / 2 + 0.03f, 1.6f, (zLand + zt0) / 2), new Vector3(x1 - x0 + 0.1f, 3.2f, zLand - zt0), "Stairs");
             // upstairs: the flight going down at the front of the hall, a dark well under it, a banister round its open sides
+            // (the head, at the back end, is open: you step onto the top stair there; E takes you down)
             float ux0 = -1.5f, ux1 = -0.55f, uz0 = -8.7f, uz1 = -5.0f;
             for (int k = 0; k < 10; k++)
             {
@@ -505,23 +530,25 @@ namespace SidneyHarbor.EditorTools
             LR(up, ux0 - 0.06f, ux0, -3.3f, 0f, uz0, uz1, GhWall); LR(up, ux1, ux1 + 0.06f, -3.3f, 0f, uz0, uz1, GhWall);
             LR(up, ux0, ux1, -3.3f, 0f, uz0 - 0.06f, uz0, GhWall);
             for (float z = uz0 + 0.15f; z < uz1; z += 0.2f) LR(up, ux1 + 0.01f, ux1 + 0.05f, 0, 0.9f, z - 0.02f, z + 0.02f, GhTrim);
-            for (float x = ux0 + 0.1f; x < ux1; x += 0.2f) { LR(up, x - 0.02f, x + 0.02f, 0, 0.9f, uz0 - 0.03f, uz0 + 0.01f, GhTrim); LR(up, x - 0.02f, x + 0.02f, 0, 0.9f, uz1 - 0.01f, uz1 + 0.03f, GhTrim); }
+            for (float x = ux0 + 0.1f; x < ux1; x += 0.2f) LR(up, x - 0.02f, x + 0.02f, 0, 0.9f, uz1 - 0.01f, uz1 + 0.03f, GhTrim);
             LR(up, ux0, ux1 + 0.07f, 0.9f, 0.97f, uz1 - 0.03f, uz1 + 0.05f, GhWood);
-            LR(up, ux1 - 0.01f, ux1 + 0.07f, 0.9f, 0.97f, uz0, uz1, GhWood); LR(up, ux0, ux1 + 0.07f, 0.9f, 0.97f, uz0 - 0.05f, uz0 + 0.03f, GhWood);
-            LR(up, ux1 - 0.02f, ux1 + 0.1f, 0, 1.1f, uz0 - 0.08f, uz0 + 0.04f, GhWood);
+            LR(up, ux1 - 0.01f, ux1 + 0.07f, 0.9f, 0.97f, uz0, uz1, GhWood);
+            LR(up, ux1 - 0.02f, ux1 + 0.1f, 0, 1.15f, uz0 - 0.08f, uz0 + 0.04f, GhWood);                          // newel at the head
+            up.Box(new Vector3(ux1 + 0.04f, 1.2f, uz0 - 0.02f), new Vector3(0.18f, 0.08f, 0.18f), GhWood);
+            LR(up, ux0, ux1, -0.02f, 0.015f, uz0 - 0.08f, uz0 + 0.02f, GhWoodLt);                                    // the nosing at the head
             Emit(up, "Stairwell", room, F[1]);
             Wall(room, F[1], new Vector3(ux1 + 0.03f, 0.5f, (uz0 + uz1) / 2), new Vector3(0.1f, 1.0f, uz1 - uz0), "Banister");
-            Wall(room, F[1], new Vector3((ux0 + ux1) / 2, 0.5f, uz0 - 0.01f), new Vector3(ux1 - ux0 + 0.1f, 1.0f, 0.1f), "Banister");
+            Wall(room, F[1], new Vector3((ux0 + ux1) / 2, 0.5f, uz0 + 0.35f), new Vector3(ux1 - ux0, 1.0f, 0.1f), "Stair head");   // (E takes you down)
             Wall(room, F[1], new Vector3((ux0 + ux1) / 2, 0.5f, uz1 + 0.01f), new Vector3(ux1 - ux0 + 0.1f, 1.0f, 0.1f), "Banister");
             // the ways in and out, and the stairs' E points
             spots["arrive"] = Spot(room, "Arrive", W0(4.0f, 0.05f, -1.4f), yaw + 180f);
             spots["exitDoor"] = Spot(room, "Exit door point", W0(4.0f, 1.0f, -0.5f), yaw);
             spots["backArrive"] = Spot(room, "Arrive from the terrace", W0(7.6f, 0.05f, -12.2f), yaw);
             spots["backExitDoor"] = Spot(room, "Terrace door point", W0(7.6f, 1.0f, -12.75f), yaw + 180f);
-            var downArrive = Spot(room, "Arrive downstairs", W0(3.5f, 0.05f, -3.5f), yaw + 90f);
+            var downArrive = Spot(room, "Arrive downstairs", W0(3.7f, 0.05f, -1.0f), yaw + 90f);
             var upArrive = Spot(room, "Arrive upstairs", W1(0.2f, 0.05f, -9.3f), yaw + 180f);
-            var a = Door(room, W0(2.27f, 1.0f, -4.45f), "Stairs", "Go upstairs", upArrive, true, 1.5f);
-            var b = Door(room, W1(-1.0f, 1.0f, -9.15f), "Stairs", "Go downstairs", downArrive, true, 1.5f);
+            var a = Door(room, W0(3.15f, 1.0f, -0.85f), "Stairs", "Go upstairs", upArrive, true, 1.3f);
+            var b = Door(room, W1(-1.0f, 1.0f, -9.05f), "Stairs", "Go downstairs", downArrive, true, 1.5f);
             a.id = b.id = "grace_stairs";
         }
 
@@ -630,6 +657,7 @@ namespace SidneyHarbor.EditorTools
             void Nightstand(int f, float x, float z, float ry, Color lampBase)
             {
                 var mb = M(f); var q = Quaternion.Euler(0, ry, 0);
+                Wall(room, F[f], new Vector3(x, 0.45f, z), new Vector3(0.52f, 0.9f, 0.52f), "Nightstand");
                 mb.Box(new Vector3(x, 0.3f, z), new Vector3(0.5f, 0.6f, 0.45f), GhCream, q);
                 mb.Box(new Vector3(x, 0.38f, z) + q * new Vector3(0, 0, 0.23f), new Vector3(0.4f, 0.14f, 0.01f), GhCream * 0.92f, q);
                 mb.Cyl(new Vector3(x, 0.6f, z), 0.09f, 0.3f, lampBase, 10, null, 0.07f);
@@ -647,6 +675,7 @@ namespace SidneyHarbor.EditorTools
             Rug(0, 4.3f, -2.3f, 1.9f, 2.7f, GhRugA, GhRugSage);
             Lamp(0, 4.2f, -2.2f, 3.2f, 0.85f, 6f, 0.9f, true);
             LR(g0, 5.7f, 6.05f, 0.75f, 0.8f, -1.45f, -0.35f, GhWood); LR(g0, 5.72f, 6.03f, 0f, 0.75f, -1.43f, -0.37f, GhWoodDk);
+            Wall(room, F[0], new Vector3(5.88f, 0.5f, -0.9f), new Vector3(0.36f, 1.0f, 1.1f), "Console");
             Hydrangea(0, 5.88f, 0.8f, -1.15f, H("#A99BE0"));
             g0.Cyl(new Vector3(5.88f, 0.8f, -0.6f), 0.08f, 0.28f, GhCream, 10); glow0.Cyl(new Vector3(5.88f, 1.08f, -0.6f), 0.17f, 0.22f, H("#FFF0CF"), 12, null, 0.11f);
             Picture(0, 6.11f, 1.75f, -0.9f, 270f, 0.9f, 0.7f, H("#4F9BC6"));
@@ -668,6 +697,7 @@ namespace SidneyHarbor.EditorTools
             LR(g0, fx, fx + 0.6f, 0f, 5.2f, fz - 1.0f, fz + 1.0f, GhStone);
             for (int k = 0; k < 18; k++) { float y = 0.15f + k * 0.29f, off = (k % 2) * 0.25f; for (float zz = fz - 0.95f + off; zz < fz + 0.9f; zz += 0.5f) LR(g0, fx + 0.58f, fx + 0.62f, y, y + 0.24f, zz, Mathf.Min(zz + 0.45f, fz + 0.98f), GhStone * (0.9f + 0.1f * ((k + (int)(zz * 3)) % 3) / 2f)); }
             LR(g0, fx + 0.6f, fx + 1.2f, 0f, 0.18f, fz - 1.1f, fz + 1.1f, GhStoneDk);                         // hearth
+            Wall(room, F[0], new Vector3(fx + 0.4f, 2.6f, fz), new Vector3(0.8f, 5.2f, 2.0f), "Fireplace");
             LR(g0, fx + 0.6f, fx + 0.66f, 0.18f, 1.0f, fz - 0.45f, fz + 0.45f, H("#2E2622"));                 // firebox
             LR(glow0, fx + 0.64f, fx + 0.68f, 0.22f, 0.62f, fz - 0.32f, fz + 0.32f, H("#FFB252"));
             g0.Box(new Vector3(fx + 0.75f, 0.28f, fz), new Vector3(0.18f, 0.12f, 0.6f), GhWoodDk);             // logs
@@ -689,9 +719,11 @@ namespace SidneyHarbor.EditorTools
             Hydrangea(0, -0.4f, 0.45f, -7.0f, H("#8FA9E2"), 0.9f);
             LR(g0, -0.8f, -0.5f, 0.45f, 0.49f, -7.35f, -7.1f, H("#5E8E5A")); LR(g0, -0.15f, 0.15f, 0.45f, 0.48f, -6.8f, -6.6f, H("#C9774E"));
             g0.Cyl(new Vector3(-0.3f, 0f, -8.6f), 0.32f, 0.42f, GhNavy, 14); g0.Cyl(new Vector3(-0.3f, 0.2f, -8.6f), 0.33f, 0.03f, GhCream, 14);   // ottoman
+            Wall(room, F[0], new Vector3(-0.3f, 0.21f, -8.6f), new Vector3(0.62f, 0.42f, 0.62f), "Ottoman");
             foreach (var sz in new[] { -5.45f, -8.55f })
             {
                 LR(g0, 1.55f, 2.05f, 0f, 0.6f, sz - 0.25f, sz + 0.25f, GhWood);
+                Wall(room, F[0], new Vector3(1.8f, 0.45f, sz), new Vector3(0.5f, 0.9f, 0.5f), "Side table");
                 g0.Cyl(new Vector3(1.8f, 0.6f, sz), 0.1f, 0.3f, H("#7FA0D8"), 10, null, 0.08f); glow0.Cyl(new Vector3(1.8f, 0.9f, sz), 0.2f, 0.25f, H("#FFF0CF"), 12, null, 0.13f);
             }
             PutL(0, "furn_clock", -3.8f, -4.85f, 180f);
@@ -704,6 +736,7 @@ namespace SidneyHarbor.EditorTools
             // fridge beside the garden door, the island with three stools, two pendants
             float kb = -13.2f + GhExtInset;
             Cabinet(g0, -4.2f, 3.6f, kb, kb + 0.65f, H("#9DB596"));
+            Wall(room, F[0], new Vector3(-0.3f, 0.47f, kb + 0.33f), new Vector3(7.8f, 0.94f, 0.66f), "Kitchen counter");
             LR(g0, -0.5f, 0.5f, 0.86f, 0.9f, kb + 0.12f, kb + 0.5f, H("#C9D4D6"));                            // the sink
             g0.Cyl(new Vector3(0, 0.9f, kb + 0.08f), 0.02f, 0.3f, GhBrass, 8);
             LR(g0, -3.0f, -2.2f, 0.9f, 0.95f, kb + 0.05f, kb + 0.6f, H("#3B3B3B"));                           // the range top
@@ -720,6 +753,7 @@ namespace SidneyHarbor.EditorTools
             foreach (var sx in new[] { -0.8f, 0f, 0.8f })
             {
                 g0.Cyl(new Vector3(sx, 0f, -9.95f), 0.03f, 0.66f, GhWoodDk, 6); g0.Cyl(new Vector3(sx, 0.66f, -9.95f), 0.19f, 0.06f, GhWood, 12);
+                Wall(room, F[0], new Vector3(sx, 0.36f, -9.95f), new Vector3(0.36f, 0.72f, 0.36f), "Stool");
                 SeatL(0, sx, -9.85f, 180f, "Kitchen stool", 0.7f);
             }
             Lamp(0, -0.7f, -10.85f, 5.0f, 2.0f, 5f, 0.75f); Lamp(0, 0.7f, -10.85f, 5.0f, 2.0f, 5f, 0.75f);
@@ -734,6 +768,7 @@ namespace SidneyHarbor.EditorTools
             // the den: TV on a console, the navy sofa, an armchair, a bookshelf, a floor lamp
             Rug(0, 8.0f, -6.6f, 2.8f, 2.4f, GhRugA, GhRugB);
             LR(g0, 7.1f, 8.9f, 0f, 0.55f, -8.8f + GhPartInset, -8.8f + GhPartInset + 0.45f, GhWood);
+            Wall(room, F[0], new Vector3(8.0f, 0.7f, -8.8f + GhPartInset + 0.25f), new Vector3(1.8f, 1.4f, 0.5f), "TV console");
             LR(g0, 7.3f, 8.7f, 0.6f, 1.4f, -8.8f + GhPartInset + 0.15f, -8.8f + GhPartInset + 0.21f, H("#151517"));
             LR(g0, 7.25f, 8.75f, 0.55f, 0.6f, -8.8f + GhPartInset + 0.1f, -8.8f + GhPartInset + 0.3f, H("#2B2B2D"));
             PutL(0, "furn_sofa_navy", 8.0f, -4.95f, 180f);
@@ -776,6 +811,7 @@ namespace SidneyHarbor.EditorTools
             // forms at the front, a thread cart, a basket of fabric rolls, hanging plants and pendants
             float sx0 = -9.8f + GhExtInset, sx1 = -4.4f - GhPartInset;
             LR(g0, sx0 + 0.3f, sx1 - 0.3f, 0f, 0.18f, -2.6f, -0.3f, GhWoodLt);                                 // the stage
+            Wall(room, F[0], new Vector3((sx0 + sx1) / 2, 0.09f, -1.45f), new Vector3(sx1 - sx0 - 0.6f, 0.18f, 2.3f), "Stage");
             LR(g0, sx1 - 0.04f, sx1, 0.95f, 2.35f, -2.97f, -0.53f, GhWood); LR(g0, sx1 - 0.07f, sx1 - 0.04f, 1.0f, 2.3f, -2.9f, -0.6f, H("#2F4A40"));   // chalkboard in its frame
             for (int k = 0; k < 6; k++) LR(g0, sx1 - 0.08f, sx1 - 0.07f, 1.4f + (k % 3) * 0.25f, 1.42f + (k % 3) * 0.25f, -2.5f + k * 0.3f, -2.3f + k * 0.3f, Color.white);
             g0.Cyl(new Vector3(sx1 - 0.07f, 1.75f, -2.2f), 0.12f, 0.015f, Color.white, 12, Quaternion.Euler(0, 0, 90));
@@ -811,7 +847,7 @@ namespace SidneyHarbor.EditorTools
             g0.Cyl(new Vector3(-7.7f, 0.8f, -9.95f), 0.06f, 0.05f, H("#E8556B"), 10);                           // pin cushion
             Point(0, "sewing", "Grace's sewing machine", -7.1f, 1.0f, -9.4f, 1.6f);
             foreach (var sz in new[] { -7.6f, -6.6f })
-            { g0.Cyl(new Vector3(sz, 0f, -9.35f), 0.03f, 0.58f, GhWoodDk, 6); g0.Cyl(new Vector3(sz, 0.58f, -9.35f), 0.2f, 0.08f, GhCream, 12); SeatL(0, sz, -9.25f, 180f, "Stool", 0.66f); }
+            { g0.Cyl(new Vector3(sz, 0f, -9.35f), 0.03f, 0.58f, GhWoodDk, 6); g0.Cyl(new Vector3(sz, 0.58f, -9.35f), 0.2f, 0.08f, GhCream, 12); SeatL(0, sz, -9.25f, 180f, "Stool", 0.66f); Wall(room, F[0], new Vector3(sz, 0.33f, -9.35f), new Vector3(0.38f, 0.66f, 0.38f), "Stool"); }
             // the fabric shelves on the inner wall (the Stitchery's shelving and bolts)
             for (int u = 0; u < 3; u++)
             {
@@ -830,6 +866,8 @@ namespace SidneyHarbor.EditorTools
             }
             Point(0, "fabrics", "The fabric shelves", sx1 - 1.0f, 1.2f, -6.2f, 1.8f);
             LR(g0, -5.4f, -4.9f, 0f, 0.9f, -12.6f, -12.1f, H("#8EA585"));                                    // the thread cart
+            Wall(room, F[0], new Vector3(-5.15f, 0.45f, -12.35f), new Vector3(0.5f, 0.9f, 0.5f), "Thread cart");
+            Wall(room, F[0], new Vector3(-9.2f, 0.3f, -12.4f), new Vector3(0.7f, 0.6f, 0.7f), "Basket");
             for (int k = 0; k < 8; k++) g0.Cyl(new Vector3(-5.35f + (k % 4) * 0.12f, 0.9f, -12.45f + (k / 4) * 0.2f), 0.04f, 0.09f, StHue(k / 8f), 8);
             g0.Cyl(new Vector3(-9.2f, 0f, -12.4f), 0.3f, 0.45f, H("#C9A16A"), 12, null, 0.34f);               // the basket of rolls
             for (int k = 0; k < 4; k++) g0.Cyl(new Vector3(-9.3f + (k % 2) * 0.18f, 0.2f, -12.45f + (k / 2) * 0.15f), 0.06f, 0.75f, new[] { H("#F2E6D6"), H("#B7C9E6"), H("#C9BDE2"), H("#F7F0E3") }[k], 8);
@@ -842,25 +880,27 @@ namespace SidneyHarbor.EditorTools
             // the hall: a runner, a console, a plant, pictures
             Rug(1, 0.2f, -10.9f, 1.1f, 3.6f, GhRugA, GhRugSage); Rug(1, -0.35f, -2.4f, 1.8f, 3.6f, GhRugA, GhRugSage);
             LR(g1, 0.45f, 0.8f, 0.75f, 0.8f, -4.6f, -3.5f, GhWood); LR(g1, 0.47f, 0.78f, 0f, 0.75f, -4.58f, -3.52f, GhWoodDk);
+            Wall(room, F[1], new Vector3(0.62f, 0.5f, -4.05f), new Vector3(0.36f, 1.0f, 1.1f), "Console");
             Hydrangea(1, 0.62f, 0.8f, -4.05f, H("#8FA9E2"), 0.8f);
             Picture(1, 0.82f, 1.6f, -9.2f, 270f, 0.7f, 0.55f, H("#5FA8D0"));
             CafeL(1, "cafe_plant_tall", -1.25f, 0, -12.7f, 0);
             Lamp(1, -0.35f, -3.2f, 2.9f, 0.6f, 6.5f, 0.75f, true); Lamp(1, 0.2f, -10.6f, 2.9f, 0.6f, 5f, 0.5f, true);
             // Grace's bedroom (08): the bed with its blue quilt, nightstands and lamps, the sage dresser, an armchair by the balcony
             // doors with a throw, a floor lamp, sailboat pictures, a blue rug
-            Rug(1, -7.0f, -10.0f, 3.4f, 3.0f, H("#9BB4D6"), H("#F1E8D6"));
-            Bed(1, -8.7f, -10.0f, 90f, 1.7f, H("#9BB4D6"), H("#F7F0E3"));
-            Nightstand(1, -9.35f, -8.55f, 90f, H("#9DB596")); Nightstand(1, -9.35f, -11.45f, 90f, H("#9DB596"));
-            Hydrangea(1, -9.45f, 0.6f, -11.3f, H("#8FA9E2"), 0.65f);
-            for (int k = 0; k < 3; k++) Picture(1, -9.8f + GhExtInset + 0.02f, 1.7f, -9.0f - k * 0.75f, 90f, 0.5f, 0.62f, H("#4E8FC0"));
-            PutL(1, "furn_dresser", -6.4f, -6.85f, 180f);
-            g1.Box(new Vector3(-6.2f, 1.05f, -6.85f), new Vector3(0.12f, 0.14f, 0.12f), H("#F4E7D4"));        // a shell
+            float hb = -6.5f - GhPartInset;                                                                   // the inner wall (to the south bedroom)
+            Rug(1, -7.4f, -8.9f, 3.4f, 3.0f, H("#9BB4D6"), H("#F1E8D6"));
+            Bed(1, -7.4f, hb - 1.1f, 180f, 1.7f, H("#9BB4D6"), H("#F7F0E3"));
+            Nightstand(1, -8.65f, hb - 0.3f, 180f, H("#9DB596")); Nightstand(1, -6.15f, hb - 0.3f, 180f, H("#9DB596"));
+            Hydrangea(1, -8.75f, 0.6f, hb - 0.25f, H("#8FA9E2"), 0.65f);
+            for (int k = 0; k < 3; k++) Picture(1, -8.15f + k * 0.75f, 1.75f, hb - 0.02f, 180f, 0.5f, 0.62f, H("#4E8FC0"));
+            PutL(1, "furn_dresser", -9.8f + GhExtInset + 0.3f, -11.9f, 90f);
+            g1.Box(new Vector3(-9.45f, 1.05f, -11.6f), new Vector3(0.12f, 0.14f, 0.12f), H("#F4E7D4"));        // a shell
             CafeL(1, "cafe_armchair", -5.6f, 0, -12.4f, 200f, 1.15f); SeatL(1, -5.6f, -12.4f, 200f, "Armchair", FurnF("cafe_armchair", "seat_top", 0.47f) * 1.15f);
             PutL(1, "furn_floor_lamp", -4.6f, -12.7f, 0f);
             // curtains either side of the balcony doors
             foreach (var cx in new[] { -7.75f, -5.85f }) LR(g1, cx - 0.2f, cx + 0.2f, 0.05f, 2.6f, -13.2f + GhExtInset + 0.02f, -13.2f + GhExtInset + 0.12f, H("#7FA0C8"));
             LR(g1, -8.2f, -5.4f, 2.6f, 2.64f, -13.2f + GhExtInset + 0.05f, -13.2f + GhExtInset + 0.09f, GhWoodDk);
-            Point(1, "bed", "Grace's bed", -7.5f, 1.0f, -10.0f, 1.8f);
+            Point(1, "bed", "Grace's bed", -7.4f, 1.0f, -8.6f, 1.8f);
             Point(1, "window", "The balcony doors", -6.8f, 1.2f, -12.5f, 1.4f);
             Lamp(1, -6.9f, -10.0f, 3.3f, 0.75f, 7f, 0.85f);
             // the three guest bedrooms: a bed, a nightstand, a dresser, a rug, a lamp each
@@ -868,8 +908,8 @@ namespace SidneyHarbor.EditorTools
             Bed(1, -8.65f, -3.4f, 90f, 1.5f, H("#F2C7C2"), H("#F7F0E3")); Nightstand(1, -9.35f, -1.95f, 90f, H("#E8B9A8"));
             PutL(1, "furn_dresser", -5.0f, -6.0f, 0f);
             Lamp(1, -6.8f, -3.2f, 2.9f, 0.6f, 6f, 0.7f);
-            Rug(1, 3.6f, -2.6f, 1.8f, 2.4f, GhRugA, GhRugSage);
-            Bed(1, 4.0f, -4.5f, 0f, 1.4f, H("#BFD7B4"), H("#F7F0E3")); Nightstand(1, 4.75f, -5.95f, 0f, H("#9DB596"));
+            Rug(1, 3.4f, -2.4f, 1.8f, 2.4f, GhRugA, GhRugSage);
+            Bed(1, 3.9f, -2.2f, 270f, 1.4f, H("#BFD7B4"), H("#F7F0E3")); Nightstand(1, 4.7f, -3.35f, 270f, H("#9DB596"));
             PutL(1, "furn_dresser", 1.6f, -0.4f, 180f);
             Lamp(1, 3.6f, -2.8f, 2.9f, 0.6f, 6f, 0.7f);
             Rug(1, 3.6f, -10.6f, 1.8f, 2.4f, GhRugA, GhLav);
@@ -877,15 +917,28 @@ namespace SidneyHarbor.EditorTools
             PutL(1, "furn_dresser", 1.6f, -12.8f, 0f);
             Lamp(1, 3.6f, -10.6f, 2.9f, 0.6f, 6f, 0.7f);
             Point(1, "guest", "A guest room", 3.6f, 1.0f, -3.0f, 1.6f);
-            // the four bathrooms: a vanity with a mirror, the toilet, a tub or a shower
-            foreach (var (bx0, bz0, bx1, bz1) in new[] { (-4.2f, -6.5f, -1.6f, -3.6f), (-4.2f, -9.6f, -1.6f, -6.5f), (0.9f, -6.5f, 2.9f, -3.8f), (0.9f, -9.4f, 2.9f, -6.5f) })
+            // the four bathrooms: the tub along the end wall, the vanity and the toilet on the wall facing the door (never in the way in)
+            foreach (var (bx0, bz0, bx1, bz1, doorWest) in new[] { (-4.2f, -6.5f, -1.6f, -3.6f, true), (-4.2f, -9.6f, -1.6f, -6.5f, true), (0.9f, -6.5f, 2.9f, -3.8f, false), (0.9f, -9.4f, 2.9f, -6.5f, false) })
             {
                 float i0 = bx0 + GhPartInset, i1 = bx1 - GhPartInset, k0 = bz0 + GhPartInset, k1 = bz1 - GhPartInset;
-                LR(g1, i0, i0 + 0.55f, 0f, 0.85f, k1 - 1.0f, k1 - 0.2f, H("#9DB596")); LR(g1, i0, i0 + 0.58f, 0.85f, 0.9f, k1 - 1.03f, k1 - 0.17f, Color.white);
-                LR(g1, i0, i0 + 0.04f, 1.2f, 1.9f, k1 - 0.95f, k1 - 0.25f, H("#D6E6EE")); LR(g1, i0 - 0.01f, i0 + 0.03f, 1.15f, 1.95f, k1 - 1.0f, k1 - 0.2f, GhWoodLt);
-                g1.Box(new Vector3(i1 - 0.3f, 0.22f, k0 + 1.4f), new Vector3(0.55f, 0.44f, 0.4f), Color.white); g1.Box(new Vector3(i1 - 0.12f, 0.65f, k0 + 1.4f), new Vector3(0.18f, 0.45f, 0.45f), Color.white);
-                LR(g1, i0, i1, 0f, 0.55f, k0, k0 + 0.75f, Color.white); LR(g1, i0 + 0.08f, i1 - 0.08f, 0.45f, 0.56f, k0 + 0.08f, k0 + 0.67f, H("#BFDDE9"));   // the tub
+                float wx = doorWest ? i1 : i0, s = doorWest ? -1f : 1f;                                       // the far wall and the way into the room from it
+                // the vanity near the front, the mirror over it
+                float vz = k1 - 0.55f;
+                LR(g1, Mathf.Min(wx, wx + s * 0.55f), Mathf.Max(wx, wx + s * 0.55f), 0f, 0.85f, vz - 0.45f, vz + 0.45f, H("#9DB596"));
+                LR(g1, Mathf.Min(wx, wx + s * 0.58f), Mathf.Max(wx, wx + s * 0.58f), 0.85f, 0.9f, vz - 0.48f, vz + 0.48f, Color.white);
+                g1.Box(new Vector3(wx + s * 0.28f, 0.9f, vz), new Vector3(0.36f, 0.04f, 0.3f), H("#D6E6EE"));
+                LR(g1, Mathf.Min(wx, wx + s * 0.04f), Mathf.Max(wx, wx + s * 0.04f), 1.2f, 1.9f, vz - 0.35f, vz + 0.35f, H("#D6E6EE"));
+                LR(g1, Mathf.Min(wx, wx + s * 0.03f) - 0.005f, Mathf.Max(wx, wx + s * 0.03f) + 0.005f, 1.15f, 1.95f, vz - 0.4f, vz + 0.4f, GhWoodLt);
+                Wall(room, F[1], new Vector3(wx + s * 0.29f, 0.45f, vz), new Vector3(0.6f, 0.9f, 0.96f), "Vanity");
+                // the toilet between the vanity and the tub, its back to the same wall
+                float tz = k0 + 0.75f + 0.45f;
+                g1.Box(new Vector3(wx + s * 0.38f, 0.22f, tz), new Vector3(0.5f, 0.44f, 0.4f), Color.white);
+                g1.Box(new Vector3(wx + s * 0.1f, 0.65f, tz), new Vector3(0.18f, 0.45f, 0.45f), Color.white);
+                Wall(room, F[1], new Vector3(wx + s * 0.32f, 0.4f, tz), new Vector3(0.62f, 0.8f, 0.48f), "Toilet");
+                // the tub across the end wall
+                LR(g1, i0, i1, 0f, 0.55f, k0, k0 + 0.75f, Color.white); LR(g1, i0 + 0.08f, i1 - 0.08f, 0.45f, 0.56f, k0 + 0.08f, k0 + 0.67f, H("#BFDDE9"));
                 Wall(room, F[1], new Vector3((i0 + i1) / 2, 0.3f, k0 + 0.37f), new Vector3(i1 - i0, 0.6f, 0.75f), "Bath tub");
+                Hydrangea(1, wx + s * 0.28f, 0.9f, vz + 0.3f, H("#F3B5C6"), 0.45f);
                 CLight(room, "Bathroom light", W(1, (bx0 + bx1) / 2, 2.4f, (bz0 + bz1) / 2), new Color(1f, 0.93f, 0.82f), 3.6f, 0.5f);
             }
 
@@ -896,6 +949,9 @@ namespace SidneyHarbor.EditorTools
             // daylight from the big windows
             CLight(room, "Window daylight (great room)", W(0, 0f, 2.6f, -11.8f), new Color(0.95f, 0.96f, 1f), 9f, 0.55f);
             CLight(room, "Window daylight (studio)", W(0, -8.6f, 2.2f, -6.6f), new Color(0.95f, 0.96f, 1f), 7f, 0.45f);
+            CLight(room, "Window daylight (vestibule and office)", W(0, 6.2f, 2.2f, -1.2f), new Color(0.95f, 0.96f, 1f), 6f, 0.35f);
+            CLight(room, "Window daylight (Grace's bedroom)", W(1, -6.8f, 2.0f, -11.6f), new Color(0.95f, 0.96f, 1f), 6f, 0.4f);
+            CLight(room, "Window daylight (upstairs front)", W(1, -2.0f, 2.0f, -1.4f), new Color(0.95f, 0.96f, 1f), 7f, 0.35f);
         }
     }
 }

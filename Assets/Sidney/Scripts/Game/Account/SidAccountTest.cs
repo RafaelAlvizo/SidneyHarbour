@@ -165,19 +165,20 @@ namespace SidneyHarbor.Game
             Check(SidFirebase.Configured, "the build carries the Firebase config (" + (SidFirebase.Cfg != null ? SidFirebase.Cfg.projectId : SidFirebase.ConfigProblem) + ")");
             Check(SidAccount.Current == SidAccount.Status.SignedOut, "a new computer starts signed out (" + SidAccount.Current + ")");
             Check(!SidAccount.CanPlay && !TitleBtn("Play") && !FindButton("New life in Sidney") && !FindButton("Continue"), "there is no way to play before signing in");
-            Check(FindButton("Tab Sign in") && FindField("Email") && FindField("Password") && TitleBtn("Settings") && TitleBtn("Quit"), "the sign-in card is shown (settings and quit still work)");
+            var login = SidLoginScreen.Current;
+            Check(login != null && login.Ready && login.Visible("email-field") && login.Visible("password-field") && login.Visible("login-button") && login.Visible("signup-button"), "the login screen is shown (email, password, Log In, Sign Up)");
             SidGame.I.NewGame("Sneaky", new SidLook());
             yield return new WaitForSecondsRealtime(0.5f);
             Check(!SidGame.I.Started, "starting a game without an account is refused");
             yield return Shot("01-sign-in");
-            Type("Email", emailA); Type("Password", "not-the-password");
-            Click("Button Sign in");
-            yield return Until(() => Named("Status").Contains("match") || Named("Status").Contains("wrong"), 30, "the sign-in answer");
-            Check(Named("Status").Contains("don't match"), "an unknown account can't sign in: \"" + Named("Status") + "\"");
+            login.Email = emailA; login.Password = "not-the-password";
+            login.Press("login-button");
+            yield return Until(() => !login.Busy && login.Message.Length > 0, 30, "the sign-in answer");
+            Check(login.Message.Contains("don't match") && login.Element("password-field").ClassListContains("is-error"), "an unknown account can't sign in: \"" + login.Message + "\"");
 
             // ---- account A through the card
-            Click("Tab Create account");
-            yield return null;
+            login.Press("signup-button");
+            yield return null; yield return null;
             Type("Nametag", tagA); Type("Email", emailA); Type("Password", pwA); Type("Confirm password", pwA); Type("Date of birth (month / day / year)", "03/20/2002");
             yield return Until(() => Named("Nametag hint").Contains("is free"), 20, "the nametag hint");
             Check(Named("Nametag hint").Contains("is free"), "live nametag hint: \"" + Named("Nametag hint") + "\"");
@@ -213,7 +214,7 @@ namespace SidneyHarbor.Game
             Check(a == SidAccount.Availability.Mine, "the same nametag in other letters reads as A's own (" + a + ")");
             SidAccount.SignOut();
             yield return null;
-            Check(SidAccount.Current == SidAccount.Status.SignedOut && !SidAccount.CanPlay && FindField("Email"), "signing out brings the sign-in card back");
+            Check(SidAccount.Current == SidAccount.Status.SignedOut && !SidAccount.CanPlay && SidLoginScreen.Current != null, "signing out brings the login screen back");
             yield return Availability(tagA.ToUpperInvariant(), x => a = x);
             Check(a == SidAccount.Availability.Taken, "\"" + tagA.ToUpperInvariant() + "\" is taken: nametags ignore case (" + a + ")");
             yield return Do(d => SidAccount.Register(tagA.ToUpperInvariant(), emailB, pwB, pwB, "01/01/1990", true, d));
@@ -368,7 +369,7 @@ namespace SidneyHarbor.Game
             Click("Delete my account");
             yield return Until(() => SidAccount.Current == SidAccount.Status.SignedOut && !SidAccount.Busy, 30, "the deletion");
             yield return null;
-            Check(TextVisible("has been deleted") && FindField("Email"), "after deleting, the title asks for a sign-in");
+            Check(TextVisible("has been deleted") && SidLoginScreen.Current != null, "after deleting, the title asks for a sign-in");
             yield return Shot("10-deleted");
             if (SidAccount.Current == SidAccount.Status.SignedOut) made.Remove(emailA);
             yield return Availability(tagA, x => a = x);

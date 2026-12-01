@@ -117,7 +117,7 @@ Full list: `data-plan-first-run.txt`. Install log: `install.txt`.
 - hydrangea beds along the terrace, a bench and a birdbath on the back lawn
 - three garden trees and the mailbox by the gate, from the layout data
 
-**Interior.** `SidneyGraceHouseRooms.cs` builds the rooms below the town at y -152, in the house's own frame, so every window inside matches the facade (WIN-3). The upper floor lies 40 m east in the same room; E at the stairs goes up and down. Each window shows a painted harbour view: sailboats, the islands and Mount Baker, with a separate evening version.
+**Interior.** `SidneyGraceHouseRooms.cs` builds the rooms below the town at y -152, in the house's own frame, so every window inside matches the facade (WIN-3). The upper floor lies 40 m east in the same room; E at the stairs goes up and down. The windows are see-through: each shows the real town outside it, live (see §4a).
 
 **Ground floor (09):**
 
@@ -137,7 +137,7 @@ Full list: `data-plan-first-run.txt`. Install log: `install.txt`.
 
 | Room | Contents |
 |---|---|
-| Hall | Stairwell with banisters, console, runner rugs |
+| Hall | The open stair head (newel post, nosing and banisters on two sides), console, runner rugs |
 | Grace's room (08) | Bed with a blue quilt, nightstands with lamps, sage dresser, armchair, floor lamp, sailboat pictures, blue rug, the balcony doors with blue curtains |
 | Three guest bedrooms | Each with its own bathroom (vanity, mirror, toilet, tub) |
 
@@ -155,13 +155,26 @@ Full list: `data-plan-first-run.txt`. Install log: `install.txt`.
 
 **Multiplayer.** No new protocol. The rooms are ordinary places below the town, everyone sees everyone in them, and seats are shared as in the venues. The online scenario `grace` covers it.
 
+## 4a. Second round (feedback of 1 Dec 2026)
+
+| Feedback | Fix |
+|---|---|
+| Two mailboxes at the gate | The old mailbox of the cleared lot (MBX-3) is removed by the installer; only the estate's mailbox by the gate is left |
+| Furniture you could walk through | Every piece of furniture in both floors now has a collider (sofas, chairs, tables, beds, dressers, shelves, the island, the class tables, dress forms, bathroom fittings, plants). The audit walks routes through every room and every bathroom, and checks each seat can still be reached |
+| The stairs: no proper start, and only a box at the top | The stairs start with a turned bottom step at the foot of the flight, and the 12 steps rise to the back. Upstairs there is now an open stair well with a newel post, a nosing and banisters on two sides, with the flight coming up through the floor, instead of the shaft box. "Go upstairs" is at the foot of the stairs, "Go downstairs" at the stair head |
+| Upstairs bathroom: toilet in the doorway | The upstairs bathrooms lay out their fittings from where the door is: the toilet and the tub go on the walls away from the doorway |
+| Painting hanging in the bedroom window | Grace's bed now stands against the inner wall, with the pictures above the headboard; nothing hangs on a wall with a window. The dresser moved to the west wall |
+| Window views, see-through windows | The windows are see-through. While you are inside, a second camera stands where you would be in the real house on the street, on the floor you are on, looks the way you look, and sees everything except the house's own walls (layer 29, the house's `_body` mesh). Each window shows that picture where it lies on the screen (`Sidney/WindowView`). So the view moves as you move and is the real town: the street and the houses across it from the front, the garden and terrace from the back, the promenade and the open water to the east, with the real sky, clouds, weather, boats, cars, people, the time of day, and the lit windows and street lights at night. The bathrooms have frosted glass (a soft milky blur of the same view) |
+| Fallback views | If the live view cannot run (no room frame, no main camera), each window shows its own view baked from where it is on the facade, at 13:00, golden hour and 22:00. These are blended by the clock, with a slow ripple and glints on open water, drifting light in the sky and now and then a bird. The baked night views get the game's night grade |
+| Natural light | By day, sunlit patches lie on the floor under the windows that face the sun (east in the morning, south at midday, west in the afternoon: warm and low early and late, white at midday). A soft daylight fills the great room, the studio, the vestibule and office, Grace's room and the upstairs front. At dusk the daylight fades and the pendants come up; at night there are no sun patches and the lamps carry the rooms |
+
 ## 5. Verification
 
 | Check | Result |
 |---|---|
-| `-sidneyGraceHouseAudit` (`LocalToolData/GraceHouse/grace-run.ps1`) | **109/109 PASS, 0 runtime errors** on the final build. Covers: <br>• the house on the data's pivot and yaw, facing Mount Baker Avenue, on the ground <br>• no storybook house and no buyable plot left on the lot, one mailbox <br>• the sea areas sampled every 2.5 m: 3,000+ samples, nothing solid above the sea, no moored boat <br>• the sea wall, the promenade still walkable, the Harbour Promenade place, the two map labels gone <br>• a walking route from Beacon Avenue to the gate <br>• the front door in (E prompt) and out, the terrace doors in and out <br>• a camera tour of every room, a walk through the ground floor and the upper floor with the player's own controller <br>• the stairs up and down, one seat of each kind, every look-at point <br>• Grace at 9 pm in her studio, and out again in the morning <br>Screenshots: `LocalToolData/GraceHouseAudit/` |
-| Online, `Tools/test_online_on_d.ps1 -Scenario grace` (host and visitor) | **host PASS, visitor PASS** (`LocalToolData/Online/test/grace-20261201-121540`). The host comes in by the front door and sits on the sofa, and sees the visitor come in by the terrace doors and sit. The visitor goes upstairs and back down, then sits in an armchair by the fire. Each sees the other's seat as busy, both are in the house at once, and both leave by the front door. One remote avatar each, no duplicates, no errors |
-| Regressions on the same build | Beacon Avenue audit (`beacon-run.ps1`) **50/50 PASS** (every store still on Beacon Avenue; Grace's House is a home, not a shop). Boat navigation audit (`test_boats.ps1`) **PASS**. House 3 audit (`house3-run.ps1`) **PASS**, including the two-lot pairs |
+| `-sidneyGraceHouseAudit` (`LocalToolData/GraceHouse/grace-run.ps1`) | **132/132 PASS, 0 runtime errors** on the final build (after the second round). Covers: <br>• the house on the data's pivot and yaw, facing Mount Baker Avenue, on the ground <br>• no storybook house and no buyable plot left on the lot, one mailbox <br>• the sea areas sampled every 2.5 m: 3,000+ samples, nothing solid above the sea, no moored boat <br>• the sea wall, the promenade still walkable, the Harbour Promenade place, the two map labels gone <br>• a walking route from Beacon Avenue to the gate <br>• the front door in (E prompt) and out, the terrace doors in and out <br>• a camera tour of every room, a walk through the ground floor and the upper floor with the player's own controller <br>• the stairs up and down, one seat of each kind, every look-at point <br>• Grace at 9 pm in her studio, and out again in the morning <br>• second round: one mailbox, furniture is solid (walking routes through every room and bathroom), the stairs' foot and head, the windows see-through (`12c`, `18b`), sun patches by day and none at night, the views' time of day <br>Screenshots: `LocalToolData/GraceHouseAudit/` |
+| Online, `Tools/test_online_on_d.ps1 -Scenario grace` (host and visitor) | **host PASS, visitor PASS** (`LocalToolData/Online/test/grace-20261201-135546`, rerun after the second round). The host comes in by the front door and sits on the sofa, and sees the visitor come in by the terrace doors and sit. The visitor goes upstairs and back down, then sits in an armchair by the fire. Each sees the other's seat as busy, both are in the house at once, and both leave by the front door. One remote avatar each, no duplicates, no errors |
+| Regressions (first-round build; the second round only changed the house) | Beacon Avenue audit (`beacon-run.ps1`) **50/50 PASS** (every store still on Beacon Avenue; Grace's House is a home, not a shop). Boat navigation audit (`test_boats.ps1`) **PASS**. House 3 audit (`house3-run.ps1`) **PASS**, including the two-lot pairs |
 | Not run | A full town rebuild from scratch (`BuildScene`, §9.2). The change was applied on the saved scene, as for the venues and Houses 1–3. A rebuild produces the same through `SidneyTownBuilder.Build` (sea areas) and `SidneyPolish.Run` (the estate), but that path is untested. The taxi and car-call audits were not rerun; the `marina` place keeps its id and stand |
 | Install (`InstallGraceHouse`) | OK and idempotent: on a second run nothing is cut (sea 0, lot 0) and the same wall and house are made. Scene backup before the work: `LocalToolData/GraceHouse/Sidney.unity.before` |
 | Review pictures | `shots-before/` and `shots-after/` (`SidneyGraceHouseShots`, same cameras) |
@@ -169,7 +182,7 @@ Full list: `data-plan-first-run.txt`. Install log: `install.txt`.
 ## 6. Missing assets and differences from the design
 
 1. **No 3D files were supplied.** The house, garage and garden are modelled from the concept images in the town's storybook kit. The interior is built in code; the town's furniture models (`furn_*`) and the café's armchairs and plants are reused. Concept props without a model are drawn as simple coloured solids: sewing machine, dress forms, fabric bolts, chalkboard, fireplace, kitchen, bathroom fittings.
-2. **The water.** Concept 02 shows the garden running down to a seawall on the water with kayaks. On the town's site the back garden meets the neighbours' gardens. The water lies 19 m east of the house, beyond the promenade, and the studio and Grace's room look onto the painted harbour view. The garage and the house keep the concept's arrangement as seen from the street, so the studio is on the garage (west) side, as in plan 09.
+2. **The water.** Concept 02 shows the garden running down to a seawall on the water with kayaks. On the town's site the back garden meets the neighbours' gardens. The water lies 19 m east of the house, beyond the promenade, so it shows in the east windows; the back windows look onto the garden, as they would in the real house. The garage and the house keep the concept's arrangement as seen from the street, so the studio is on the garage (west) side, as in plan 09.
 3. **Size.** The house is 19.6 × 13.2 m and the garage 10.2 × 7.2 m, on a 35.5 m lot. The terrace is 4.6 m deep, and the porch is 7.2 m wide and 2.7 m deep. The upper floor covers the two-storey block (14.8 m); the east wing is one and a half storeys, as concept 02 shows.
 4. **Interior heights.** The interior floors are rooms below the town, like every interior in the game, so the great room's vault (5.8 m) and the upper floor are not physically stacked. They sit side by side in one room, and the stairs work with E as in Houses 2 and 3.
 5. **Room details.** Plan 09 draws the guest bathroom and the small bedroom on the front. The exterior concept shows the picture window there, so the small bedroom has the picture window, with a window seat under it.
@@ -200,9 +213,10 @@ Debt added: none (no coordinates in code; the outline, the lot and the pivot are
 |---|---|
 | Model | `Tools/art_scripts/art/grace_house.py`, `Assets/Sidney/Town/Cozy/cozy_grace_0.fbx` |
 | Data plan | `Tools/art_scripts/town/plan_grace_house.py` |
-| Editor | `Assets/Sidney/Editor/SidneyGraceHouse.cs`, `SidneyGraceHouseRooms.cs`, `SidneySeaAreas.cs`, `SidneyGraceHouseShots.cs`, `SidneyGraceHouseInspect.cs` |
+| Editor | `Assets/Sidney/Editor/SidneyGraceHouse.cs`, `SidneyGraceHouseRooms.cs`, `SidneyGraceHouseViews.cs` (window views, sun patches), `SidneySeaAreas.cs`, `SidneyGraceHouseShots.cs`, `SidneyGraceHouseInspect.cs` |
+| Shader | `Assets/Sidney/GraceHouse/Shaders/SidneyWindowView.shader` (live see-through view, frosted glass, baked fallback) |
 | Runtime and tests | `Assets/Sidney/Scripts/Game/SidGraceHouse.cs`, `SidGraceHouseAudit.cs`, `Online/SidOnlineTestGrace.cs` |
-| Generated | `Assets/Sidney/GraceHouse/` (view textures and materials), `Assets/Sidney/Town/Generated/GraceHouse/` (rooms), `GraceHouseSite/` (lot cut), `SeaAreas/` (cut meshes, sea wall) |
+| Generated | `Assets/Sidney/GraceHouse/` (`Views/`: each window's baked views and material; the sun-patch texture and material), `Assets/Sidney/Town/Generated/GraceHouse/` (rooms), `GraceHouseSite/` (lot cut), `SeaAreas/` (cut meshes, sea wall) |
 | Report | this folder |
 
 **Changed**

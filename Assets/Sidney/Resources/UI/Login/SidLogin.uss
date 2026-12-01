@@ -1,0 +1,343 @@
+/* Sidney Harbour login screen: styles for SidLogin.uxml.
+   Reference frame "New", 1920 x 1080 (PanelSettings scales with the screen).  Every number below was measured from that
+   frame: cream panel #F7F4E2, field face #FFFEFB, navy #2D4361, link / button blue #2A75D4, field outline #CDD2D7,
+   placeholder #7E8B9D.  Fonts: Quicksand (Medium / Bold, the body face of the design, cut from the OFL variable font) and
+   Fredoka Bold for the heading.  In the frame the form is a 500 px column centred in the left half. */
+
+.login-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+    background-color: rgb(247, 244, 226);
+}
+
+/* ------------------------------------------------------------ the right half: the painted harbour and its two neighbours */
+.login-background {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(171, 185, 220);                 /* the sky's tone, until the picture is loaded */
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.login-avatar {
+    position: absolute;
+    translate: -50% -50%;
+}
+.login-avatar--grandma {
+    left: 67.4%; top: 62.87%;                             /* centre (1294, 679) in the 1920 x 1080 frame */
+    width: 170px; height: 170px;
+    background-image: url("/Assets/Sidney/Resources/UI/Login/avatar-grandma.png");
+}
+.login-avatar--grandpa {
+    left: 88.75%; top: 53.7%;                             /* centre (1704, 580) */
+    width: 192px; height: 192px;
+    background-image: url("/Assets/Sidney/Resources/UI/Login/avatar-grandpa.png");
+}
+
+/* ------------------------------------------------------------ the left half: the form */
+.login-panel {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 50%;
+    background-color: rgb(247, 244, 226);
+    align-items: center;
+    justify-content: center;
+}
+
+.login-column {
+    width: 500px;
+    margin-top: 12px;                                     /* nudges the centred form so "Back" sits at y 225 in the frame */
+    align-items: stretch;
+}
+.login-column > * { flex-shrink: 0; }
+
+/* ------------------------------------------------------------ Back */
+.login-back {
+    align-self: flex-start;
+    flex-direction: row;
+    align-items: center;
+    height: 24px; min-height: 24px;
+    margin: 0 0 0 24px;
+    padding: 0 4px 2px 2px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(45, 67, 97);
+    border-radius: 0;
+    transition-property: border-bottom-color, background-color;
+    transition-duration: 0.12s;
+}
+.login-back__icon {
+    width: 16px; height: 16px;
+    margin-right: 12px;
+    background-image: url("/Assets/Sidney/Resources/UI/Login/icon-back.png");
+    -unity-background-scale-mode: scale-to-fit;
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.12s;
+}
+.login-back__text {
+    height: 20px;
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    transition-property: color;
+    transition-duration: 0.12s;
+}
+.login-back:hover, .login-back.is-hover { border-bottom-color: rgb(42, 117, 212); }
+.login-back:hover .login-back__text, .login-back.is-hover .login-back__text { color: rgb(42, 117, 212); }
+.login-back:hover .login-back__icon, .login-back.is-hover .login-back__icon { translate: -3px 0; }
+.login-back:active .login-back__text { color: rgb(30, 90, 175); }
+.login-back:focus { background-color: rgba(42, 117, 212, 0.12); border-bottom-color: rgb(42, 117, 212); }
+.login-back:disabled { opacity: 0.5; }
+
+/* ------------------------------------------------------------ heading and labels */
+.login-title {
+    height: 52px;
+    margin: 0; padding: 0;
+    font-size: 41px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.login-title--first { margin-top: 47px; }
+
+.login-label {
+    height: 20px;
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.login-label--first { margin-top: 22px; }
+.login-label--second { margin-top: 24px; }
+
+/* ------------------------------------------------------------ fields: Default / Hover / Focus / Error / Busy */
+.login-field {
+    height: 54px; min-height: 54px;
+    margin: 8px 0 0 0;
+}
+
+.login-field__frame {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(255, 254, 251);
+    border-width: 2px;
+    border-color: rgb(205, 210, 215);
+    border-radius: 20px;
+    transition-property: left, top, right, bottom, border-color, border-radius, background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+.login-field:hover > .login-field__frame { border-color: rgb(170, 179, 190); }
+.login-field.is-focused > .login-field__frame {           /* focus: a blue outline, 2 px bigger all round (504 x 58 in the frame) */
+    left: -2px; top: -2px; right: -2px; bottom: -2px;
+    border-color: rgb(42, 117, 212);
+    border-radius: 22px;
+}
+.login-field.is-focused > .login-field__input, .login-field.is-focused > .login-field__placeholder { left: 16px; }   /* the text moves with the grown outline */
+.login-field.is-error > .login-field__frame { border-color: rgb(205, 74, 58); }
+.login-field.is-busy > .login-field__frame { background-color: rgb(245, 243, 234); border-color: rgb(217, 220, 224); }
+
+.login-field__input {
+    position: absolute;
+    left: 18px; right: 16px; top: 17px; height: 20px;     /* exactly one line (Quicksand 16 px = 20 px), centred in the 54 px field, so the caret sits level with the text */
+    margin: 0; padding: 0;
+    min-height: 0;
+    transition-property: left;
+    transition-duration: 0.12s;
+    flex-grow: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.login-field__input--with-eye { right: 52px; }
+.login-field__input .unity-base-text-field__input,
+.login-field__input .unity-text-field__input {
+    margin: 0; padding: 0;
+    min-height: 0;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    color: rgb(45, 67, 97);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.login-field__input:disabled .unity-base-text-field__input { color: rgb(143, 149, 163); }
+
+.login-field__placeholder {
+    position: absolute;
+    left: 18px; right: 52px; top: 0; bottom: 0;
+    margin: 0; padding: 0;
+    transition-property: left;
+    transition-duration: 0.12s;
+    color: rgb(126, 139, 157);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+
+.login-eye {
+    position: absolute;
+    right: 12px; top: 9px;
+    width: 36px; height: 36px; min-height: 36px;
+    margin: 0; padding: 0;
+    background-color: rgba(45, 67, 97, 0);
+    background-image: url("/Assets/Sidney/Resources/UI/Login/icon-eye.png");
+    -unity-background-scale-mode: scale-to-fit;
+    border-width: 0;
+    border-radius: 18px;
+    transition-property: background-color;
+    transition-duration: 0.12s;
+}
+.login-eye.is-shown { background-image: url("/Assets/Sidney/Resources/UI/Login/icon-eye-off.png"); }
+.login-eye:hover { background-color: rgba(45, 67, 97, 0.09); }
+.login-eye:active { background-color: rgba(45, 67, 97, 0.18); }
+.login-eye:focus { background-color: rgba(42, 117, 212, 0.18); }
+.login-eye:disabled { opacity: 0.4; }
+
+/* ------------------------------------------------------------ Forgot your password? */
+.login-forgot {
+    align-self: flex-end;
+    height: 20px; min-height: 20px;
+    margin: 8px 0 0 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;                             /* the underline */
+    border-bottom-color: rgba(42, 117, 212, 0.75);
+    border-radius: 0;
+    color: rgb(42, 117, 212);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: upper-left;
+    white-space: nowrap;
+    transition-property: color, border-bottom-color;
+    transition-duration: 0.12s;
+}
+.login-forgot:hover, .login-forgot.is-hover { color: rgb(24, 90, 180); border-bottom-color: rgb(24, 90, 180); }
+.login-forgot:active { color: rgb(16, 66, 140); border-bottom-color: rgb(16, 66, 140); }
+.login-forgot:focus { background-color: rgba(42, 117, 212, 0.12); }
+.login-forgot:disabled { opacity: 0.5; }
+
+/* ------------------------------------------------------------ Log In: Default / Hover / Pressed / Focus / Loading */
+.login-primary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    height: 56px; min-height: 56px;
+    margin: 34px 0 0 0;
+    padding: 0;
+    background-color: rgb(42, 117, 212);
+    border-width: 2px;
+    border-bottom-width: 6px;                             /* the thick lower lip */
+    border-color: rgb(46, 69, 99);
+    border-radius: 18px;
+    overflow: hidden;
+    translate: 0 0;
+    transition-property: translate, background-color, border-color, border-bottom-width, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+.login-primary__shade {                                   /* the slightly darker band above the lip */
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background-color: rgba(10, 30, 80, 0.10);
+}
+.login-primary__text {
+    margin: 0; padding: 0;
+    color: rgb(255, 255, 255);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.login-primary:hover, .login-primary.is-hover { background-color: rgb(58, 133, 232); translate: 0 -2px; border-bottom-width: 8px; }
+.login-primary:active, .login-primary.is-pressed { background-color: rgb(30, 100, 192); translate: 0 3px; border-bottom-width: 3px; }
+.login-primary:focus { border-color: rgb(160, 200, 255); border-bottom-color: rgb(46, 69, 99); }
+.login-primary.is-loading, .login-primary:disabled {
+    background-color: rgb(120, 163, 222);
+    border-color: rgb(110, 128, 152);
+    translate: 0 0;
+    border-bottom-width: 6px;
+}
+.login-primary.is-loading .login-primary__text { opacity: 0.9; }
+
+.login-message {
+    position: absolute;
+    left: 0; right: 0; top: 508px;                        /* between Log In and "Don't have an Account?" */
+    height: 40px;
+    margin: 0; padding: 0;
+    font-size: 15px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: upper-center;
+    white-space: normal;
+    overflow: hidden;
+    display: none;
+}
+.login-message.is-visible { display: flex; }
+.login-message.is-error { color: rgb(190, 58, 42); }
+.login-message.is-info { color: rgb(42, 117, 212); }
+
+/* ------------------------------------------------------------ Don't have an Account? / Sign Up */
+.login-prompt {
+    height: 20px;
+    margin: 47px 0 0 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+.login-secondary {
+    align-self: center;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 170px; min-width: 170px;
+    height: 54px; min-height: 54px;
+    margin: 18px 0 0 0;
+    padding: 0;
+    background-color: rgb(248, 246, 231);
+    border-width: 2px;
+    border-bottom-width: 4px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 20px;
+    overflow: hidden;
+    translate: 0 0;
+    transition-property: translate, background-color, border-color, border-bottom-width, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+.login-secondary__shade {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background-color: rgba(45, 67, 97, 0.10);
+}
+.login-secondary__text {
+    margin: 0; padding: 0;
+    color: rgb(45, 67, 97);
+    font-size: 16px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.login-secondary:hover, .login-secondary.is-hover { background-color: rgb(255, 253, 240); translate: 0 -2px; border-bottom-width: 6px; }
+.login-secondary:active, .login-secondary.is-pressed { background-color: rgb(236, 233, 214); translate: 0 3px; border-bottom-width: 2px; }
+.login-secondary:focus { border-color: rgb(42, 117, 212); }
+.login-secondary:disabled { background-color: rgb(238, 237, 226); border-color: rgb(150, 158, 176); opacity: 0.8; translate: 0 0; border-bottom-width: 4px; }
+.login-secondary:disabled .login-secondary__text { color: rgb(143, 149, 163); }

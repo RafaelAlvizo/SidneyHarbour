@@ -211,13 +211,13 @@ namespace SidneyHarbor.Game
                 Check(!T.Press("single-player") && !T.Press("multiplayer"), "signed out: pressing a disabled button does nothing");
                 Check(T.Visible("play-hint") && !T.Visible("tutorial"), "signed out: the hint is shown instead of the tutorial link");
                 Check(T.Enabled("settings") && T.Enabled("exit"), "signed out: Settings and Exit still work");
-                bool card = GameObject.Find("Account card") != null;
-                Check(card, "signed out: the sign-in card opens with the title");
+                bool card = SidLoginScreen.Current != null;
+                Check(card, "signed out: the login screen opens with the title");
                 T.Press("login-button"); yield return new WaitForSecondsRealtime(0.4f);
-                Check(GameObject.Find("Account card") == null, "Log In closes the sign-in card");
+                Check(SidLoginScreen.Current == null, "Log In closes the login screen");
                 yield return Shot("signed-out-card-closed");
                 T.Press("login-button"); yield return new WaitForSecondsRealtime(0.4f);
-                Check(GameObject.Find("Account card") != null, "Log In opens it again");
+                Check(SidLoginScreen.Current != null, "Log In opens it again");
                 yield return Shot("signed-out-card-open");
             }
             else

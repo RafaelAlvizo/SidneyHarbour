@@ -94,9 +94,12 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 120 && !got; i++) yield return null;
             Check(got && !string.IsNullOrEmpty(said) && !SidAccount.SignedIn, "an invalid date is refused with a message (" + said + ")");
 
-            // ---- the real screens: the title's Create account card
+            // ---- the real screens: the login screen's Sign Up, then the title's Create account card
+            for (int i = 0; i < 300 && !(SidLoginScreen.Current != null && SidLoginScreen.Current.Ready); i++) yield return null;
+            Check(SidLoginScreen.Current != null && SidLoginScreen.Current.Ready, "the login screen is on the title (accounts are on)");
+            if (SidLoginScreen.Current != null && SidLoginScreen.Current.Press("signup-button")) yield return Frames();
             for (int i = 0; i < 300 && !Btn("Tab Create account"); i++) yield return null;
-            Check(Btn("Tab Create account") != null, "the sign-in card is on the title (accounts are on)");
+            Check(Btn("Tab Create account") != null, "Sign Up opens the Create account form (accounts are on)");
             if (Btn("Tab Create account") != null)
             {
                 Btn("Tab Create account").onClick.Invoke(); yield return Frames();
@@ -126,8 +129,9 @@ namespace SidneyHarbor.Game
                 if (Btn("Back to home") == null) { Finish(); yield break; }
                 Check(!SidAccount.SignedIn && !SidAccount.CanPlay && !(SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("multiplayer")), "and there is no way to play");
                 Btn("Back to home").onClick.Invoke(); yield return Frames();
-                Check(SidAccount.AgeBlock == null && Btn("Tab Create account") != null && Fld("Email") != null, "Back to home returns to the home screen with the sign-in card");
-                Btn("Tab Create account").onClick.Invoke(); yield return Frames();
+                Check(SidAccount.AgeBlock == null && SidLoginScreen.Current != null && Btn("Tab Create account") == null, "Back to home returns to the home screen with the login screen");
+                if (SidLoginScreen.Current != null) SidLoginScreen.Current.Press("signup-button");
+                yield return Frames();
                 Check(Fld(Dob) != null && Fld(Dob).text == "" && Fld("Email").text == "", "the screening starts over with a clean form");
             }
             Finish();

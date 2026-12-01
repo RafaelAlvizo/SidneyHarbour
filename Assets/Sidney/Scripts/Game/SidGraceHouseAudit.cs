@@ -220,6 +220,39 @@ namespace SidneyHarbor.Game
             CameraAt(G(5.4f, 2.0f, -5.0f), G(-3.0f, 1.3f, -8.0f), 70); yield return Capture("22-great-room-evening", 1.0f);
             SidSave.State.minutes = 13 * 60;
 
+            // ---- the windows are see-through: a camera in the house above, where you would stand, looks out through its walls
+            SidCamera.I.mode = SidCamera.CamMode.Follow;
+            game.PlaceAt(new SidSpawn { pos = G(0.5f, 0.05f, -8.6f), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
+            yield return new WaitForSecondsRealtime(0.8f);
+            var winCam = house.transform.Find("Grace's House window camera");
+            var wc = winCam ? winCam.GetComponent<Camera>() : null;
+            bool above = wc && wc.transform.position.y > ground && Vector3.ProjectOnPlane(wc.transform.position - kit.position, Vector3.up).magnitude < 30f;
+            Check(Shader.GetGlobalFloat("_SidPortalOn") > 0.5f && wc && wc.targetTexture && above && (wc.cullingMask & (1 << SidGraceHouse.ExteriorLayer)) == 0,
+                "the windows are see-through: the window camera looks out from the house above (" + (wc ? wc.transform.position.ToString("F1") : "none") + "), through its own walls");
+            yield return Capture("12c-see-through-great-room", 0.6f);
+            game.PlaceAt(new SidSpawn { pos = G(-1.6f, 0.05f, -2.4f), yaw = room.eulerAngles.y, room = store.room, interior = true });
+            yield return Capture("18b-see-through-picture-window", 0.8f);
+
+            // ---- the windows: each its own view of the town, blended by the clock; sunlight on the floor by day only
+            var cards = house.views.Where(r => r).ToList();
+            var mats = cards.Select(r => r.sharedMaterial).Where(m => m).ToList();
+            Check(house.baked && mats.All(m => m.shader && m.shader.name == "Sidney/WindowView" && m.GetTexture("_DayTex") && m.GetTexture("_NightTex") && m.GetTexture("_MaskTex")),
+                "every window shows its own view of the town (" + cards.Count + " windows, " + mats.Select(m => m.GetTexture("_DayTex")).Distinct().Count() + " different views; day, golden hour and night)");
+            SidSave.State.minutes = 9 * 60; yield return new WaitForSecondsRealtime(0.6f);
+            int morning = house.patches.Count(p => p && p.enabled);
+            float dawnNight = Shader.GetGlobalFloat("_SidViewNight");
+            CameraAt(G(4.0f, 1.65f, -0.5f), G(4.0f, 1.5f, -8f), 68); yield return Capture("11b-vestibule-morning");
+            SidSave.State.minutes = 22 * 60; yield return new WaitForSecondsRealtime(0.6f);
+            int nightPatches = house.patches.Count(p => p && p.enabled);
+            float nightBlend = Shader.GetGlobalFloat("_SidViewNight");
+            CameraAt(G(5.4f, 2.0f, -5.0f), G(-3.0f, 1.3f, -8.0f), 70); yield return Capture("12b-great-room-night", 1.0f);
+            SidSave.State.minutes = 17.5f * 60; yield return new WaitForSecondsRealtime(0.6f);
+            float duskBlend = Shader.GetGlobalFloat("_SidViewDusk");
+            CameraAt(U(-4.5f, 2.1f, -6.9f), U(-6.8f, 1.2f, -13.2f), 66); yield return Capture("19b-graces-bedroom-golden-hour", 1.0f);
+            SidSave.State.minutes = 13 * 60; yield return new WaitForSecondsRealtime(0.6f);
+            Check(morning > 0 && nightPatches == 0 && nightBlend > 0.95f && dawnNight < 0.05f && duskBlend > 0.3f,
+                "daylight follows the clock: " + morning + " sunlit patches at 9 am, " + nightPatches + " at 10 pm; the views show night at 10 pm (" + nightBlend.ToString("F2") + "), golden hour at 5:30 pm (" + duskBlend.ToString("F2") + ")");
+
             // ---- walking through the ground floor with the controller
             SidCamera.I.mode = SidCamera.CamMode.Follow;
             void Inside(Vector3 at, float y) => game.PlaceAt(new SidSpawn { pos = at, yaw = y, room = store.room, interior = true });
@@ -239,14 +272,18 @@ namespace SidneyHarbor.Game
             Check(up && downDoor, "E points at the foot and the head of the stairs");
             if (up)
             {
-                Inside(up.transform.position - Vector3.up * 0.95f + room.TransformDirection(Vector3.right) * 1.0f, room.eulerAngles.y + 270);
+                Inside(up.transform.position - Vector3.up * 0.95f + room.TransformDirection(new Vector3(0.5f, 0, -0.35f)), room.eulerAngles.y + 300);
                 yield return null; yield return null; yield return new WaitForSecondsRealtime(0.1f);
                 Check(player.Target == up && PromptShows("Go upstairs · Stairs"), "E prompt at the foot of the stairs (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 game.Interact(up); yield return new WaitForSecondsRealtime(1.6f);
                 Check(SidRoom.Current == store.room && Vector3.Distance(player.transform.position, up.target.position) < 1.2f, "E at the stairs takes you upstairs");
                 yield return Capture("23-upstairs-arrive", 0.5f);
-                foreach (var wp in new[] { U(0.2f, 0, -11.9f), U(-3.0f, 0, -11.9f), U(-6.8f, 0, -11.0f), U(-3.0f, 0, -11.9f), U(0.2f, 0, -11.9f), U(2.0f, 0, -11.9f), U(2.0f, 0, -10.5f),
-                    U(2.0f, 0, -11.9f), U(0.2f, 0, -11.9f), U(0.2f, 0, -5.3f), U(-0.3f, 0, -4.7f), U(-0.3f, 0, -2.1f), U(-2.8f, 0, -2.1f), U(-6.5f, 0, -2.5f), U(-2.8f, 0, -2.1f), U(-0.3f, 0, -2.1f), U(2.0f, 0, -2.1f), U(3.6f, 0, -2.4f), U(2.0f, 0, -2.1f), U(-0.3f, 0, -2.1f), U(-0.3f, 0, -4.7f), U(0.2f, 0, -5.3f), U(0.2f, 0, -9.6f) })
+                // every bedroom, and into every bathroom through its door (nothing stands in a doorway)
+                foreach (var wp in new[] { U(0.2f, 0, -11.9f), U(-3.0f, 0, -11.9f), U(-6.0f, 0, -11.0f), U(-5.0f, 0, -8.15f), U(-3.4f, 0, -8.15f), U(-5.0f, 0, -8.15f), U(-6.0f, 0, -11.0f), U(-3.0f, 0, -11.9f),
+                    U(0.2f, 0, -11.9f), U(2.0f, 0, -11.9f), U(2.0f, 0, -10.5f), U(3.6f, 0, -9.0f), U(3.6f, 0, -7.95f), U(2.2f, 0, -7.95f), U(3.6f, 0, -7.95f), U(3.6f, 0, -9.0f), U(2.0f, 0, -10.5f),
+                    U(2.0f, 0, -11.9f), U(0.2f, 0, -11.9f), U(0.2f, 0, -5.3f), U(-0.3f, 0, -4.7f), U(-0.3f, 0, -2.1f), U(-2.8f, 0, -2.1f), U(-6.5f, 0, -2.5f), U(-5.0f, 0, -5.15f), U(-3.4f, 0, -5.15f),
+                    U(-5.0f, 0, -5.15f), U(-6.5f, 0, -2.5f), U(-2.8f, 0, -2.1f), U(-0.3f, 0, -2.1f), U(2.0f, 0, -2.1f), U(2.3f, 0, -3.4f), U(3.4f, 0, -3.6f), U(3.6f, 0, -5.15f), U(2.2f, 0, -5.15f),
+                    U(3.6f, 0, -5.15f), U(3.4f, 0, -3.6f), U(2.3f, 0, -3.4f), U(2.0f, 0, -2.1f), U(-0.3f, 0, -2.1f), U(-0.3f, 0, -4.7f), U(0.2f, 0, -5.3f), U(0.2f, 0, -9.6f) })
                 {
                     yield return Walk(player, wp, 12f, r => ok = r);
                     Check(ok, "upstairs: walk to " + (room.InverseTransformPoint(wp) - new Vector3(40, 0, 0)).ToString("F1") + " (clear path)");
