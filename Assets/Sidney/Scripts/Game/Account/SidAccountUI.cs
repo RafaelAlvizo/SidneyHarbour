@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The screens of player accounts: the title's sign-in card (sign in, create account, forgot password,
-    /// choose a nametag), the profile chip, and the profile itself (a window from the title and the pause menu, and the
+    /// <summary>The screens of player accounts: the title's sign-in card (create account, forgot password,
+    /// choose a nametag; signing in itself is the UI Toolkit login screen, SidLoginScreen), the profile chip, and the profile itself (a window from the title and the pause menu, and the
     /// phone's Profile tab) with its dialogs (motto, nametag, password, sign out, delete).</summary>
     public static class SidAccountUI
     {
@@ -25,6 +25,14 @@ namespace SidneyHarbor.Game
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { GateTab = Tab.SignIn; carriedEmail = ""; panels.Clear(); profileRoot = null; panelStatus = null; hooked = askedLegacy = false; }
+
+        // ------------------------------------------------------------ title: the login screen's way into the other forms
+        /// <summary>The email the sign-in form starts with: the one carried over from another form, or the last account's.</summary>
+        public static string GateEmail => carriedEmail.Length > 0 ? carriedEmail : SidAccount.Email;
+        /// <summary>Login screen > Sign Up: the Create account form (the uGUI card).</summary>
+        public static void ShowRegister() { GateTab = Tab.Register; SidMenu.RefreshMain(true); }
+        /// <summary>Login screen > Forgot your password?: the reset form, with the email already typed.</summary>
+        public static void ShowForgot(string email) { carriedEmail = email ?? ""; GateTab = Tab.Forgot; SidMenu.RefreshMain(true); }
 
         // ------------------------------------------------------------ title: the sign-in card
         /// <summary>Built by SidMenu in the middle of the title, over a shade, until the account can play (or it is closed).</summary>
