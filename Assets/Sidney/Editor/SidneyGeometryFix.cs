@@ -446,6 +446,7 @@ namespace SidneyHarbor.EditorTools
         static void RepairMarinaOverwaterSheet()
         {
             if (town.Find("Repaired marina sheet v1")) { Log.Add("marina sheet: already applied"); return; }
+            if (SidneySeaAreas.InSea(SidneySeaAreas.Load(SidneyTownBuilder.LoadLayout()), new Vector3(-7.5f, 0f, 160f))) { Log.Add("marina sheet: skipped, the marina is open water (sidney_layout.json \"sea\")"); return; }
             var wallVerts = new List<Vector3>(); var wallIdx = new List<int>();
             var beachVerts = new List<Vector3>(); var beachIdx = new List<int>();
             int dropped = 0, meshes = 0;
@@ -573,6 +574,7 @@ namespace SidneyHarbor.EditorTools
         {
             if (town.Find("Repaired marina approach v1")) { Log.Add("marina approach: already applied"); return; }
             var centre = new Vector3(-7.5f, -0.55f, 160f);
+            if (SidneySeaAreas.InSea(SidneySeaAreas.Load(SidneyTownBuilder.LoadLayout()), centre)) { Log.Add("marina approach: skipped, the marina is open water (sidney_layout.json \"sea\")"); return; }
             int changed = 0;
             foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true))
             {
@@ -1325,6 +1327,7 @@ namespace SidneyHarbor.EditorTools
         {
             const string name = "Ground breakwater end cap";
             if (town.Find(name)) { Log.Add("breakwater: already applied"); return; }
+            if (SidneySeaAreas.InSea(SidneySeaAreas.Load(SidneyTownBuilder.LoadLayout()), new Vector3(-15.07f, 1.2f, 136f))) { Log.Add("breakwater: skipped, the breakwater is gone (open water, sidney_layout.json \"sea\")"); return; }
             var g = ChunkFilter("Ground_-1_1"); var gr = g ? g.GetComponent<MeshRenderer>() : null;
             if (!gr || !SidneyMeshRepair.CanRead(g.sharedMesh)) { Log.Add("breakwater: skipped, Ground_-1_1 missing"); return; }
             Mesh gm = g.sharedMesh; var gw = WorldVerts(g); var rock = SubsOf(gr, "M_Rock");

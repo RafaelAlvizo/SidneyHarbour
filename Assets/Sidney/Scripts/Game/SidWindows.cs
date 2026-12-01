@@ -443,7 +443,7 @@ namespace SidneyHarbor.Game
             var facts = new Dictionary<string, string> {
                 { "bandshell", "Beacon Park's bandshell hosts free summer concerts. On warm evenings half the town brings lawn chairs." },
                 { "cove", "Sidney's little beach is perfect for beachcombing. Look for sea glass after a storm." },
-                { "marina", "Port Sidney Marina shelters hundreds of boats behind its rock breakwater." },
+                { "marina", "From the Harbour Promenade the open water runs all the way to the islands and Mount Baker." },
                 { "roundabout", "The roundabout at the foot of Beacon Avenue, with its heritage clock, is the heart of downtown." } };
             SidHUD.I.Toast("Postcard spot: " + t.label + ". " + (facts.TryGetValue(t.id, out var f) ? f : ""), SidUI.Sea, 7);
         }

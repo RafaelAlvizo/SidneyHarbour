@@ -103,7 +103,7 @@ namespace SidneyHarbor.Game
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 13 * 60;
 
             // ---- the shops: Beacon Avenue only
-            var stores = SidStore.All.Where(s => s && s.kind != SidStore.Kind.Home).OrderBy(s => s.id).ToList();
+            var stores = SidStore.All.Where(s => s && s.kind != SidStore.Kind.Home && s.kind != SidStore.Kind.Residence).OrderBy(s => s.id).ToList();      // (homes are no shops: ST-6)
             foreach (var s in stores) Info("store " + s.id + " (" + s.label + ", " + s.kind + ") door " + s.DoorPosition.ToString("F1") + " on " + (OnBeacon(s.DoorPosition) ? (s.DoorPosition.x > -18f ? "Beacon Wharf" : "Beacon Ave") : SidMapMarkers.NearestStreet(s.DoorPosition, 30f) ?? "?"));
             var off = stores.Where(s => !OnBeacon(s.DoorPosition)).Select(s => s.label).ToList();
             Check(stores.Count > 0 && off.Count == 0, "every store (" + stores.Count + ": shops, counters, apartment lobbies) opens onto Beacon Avenue or Beacon Wharf" + (off.Count > 0 ? "; off it: " + string.Join(", ", off) : ""));

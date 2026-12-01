@@ -792,9 +792,13 @@ namespace SidneyHarbor.EditorTools
                     previous = height;
                 }
             }
-            Route(new Vector3(-14, 0, 160), new Vector3(98, 0, 160));
+            // the marina's deck and finger piers, while they stand (ticket 14J made the marina open water: sidney_layout.json "sea")
+            var seaAreas = SidneySeaAreas.Load(layout); int inSea = 0;
+            void Walk(Vector3 a, Vector3 b) { if (SidneySeaAreas.InSea(seaAreas, (a + b) / 2)) { inSea++; return; } Route(a, b); }
+            Walk(new Vector3(-14, 0, 160), new Vector3(98, 0, 160));
             for (int x = 8; x <= 92; x += 12)
-                Route(new Vector3(x, 0, x == 80 ? 144.6f : x == 92 ? 146.6f : 143), new Vector3(x, 0, 181));
+                Walk(new Vector3(x, 0, x == 80 ? 144.6f : x == 92 ? 146.6f : 143), new Vector3(x, 0, 181));
+            if (inSea > 0) Log.Add("walking validation: " + inSea + " marina routes skipped: the marina is open water (sidney_layout.json \"sea\")");
             var paths = layout.D("paths");
             if (paths != null && paths.TryGetValue("park_inner", out var raw))
             {

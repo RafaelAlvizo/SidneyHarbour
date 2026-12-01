@@ -70,6 +70,9 @@ namespace SidneyHarbor.EditorTools
             var storybook = new GameObject("Storybook buildings").transform; storybook.SetParent(root.transform);
             SidneyRebuild.Buildings(chunks, storybook);
             foreach (var l in SidneyRebuild.Log) Debug.Log("SIDNEY_REBUILD " + l);
+            // open water by data (sidney_layout.json "sea": the Port Sidney Marina and the Pier Hotel's platform, ticket 14J)
+            SidneySeaAreas.Apply(root.transform);
+            foreach (var l in SidneySeaAreas.Log) Debug.Log("SIDNEY_SEA " + l);
             Boundaries();
             SidneyNavigationCollision.ClearPaths(root.transform, Layout);
             return root;

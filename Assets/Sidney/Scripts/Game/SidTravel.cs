@@ -34,7 +34,7 @@ namespace SidneyHarbor.Game
             ("park", SidUI.Hex("#7FB8E0"), "Lawns, flowers and the bandshell"),
             ("wharf", SidUI.Hex("#5FA7B5"), "Fish market and boats on Beacon Wharf"),
             ("pier", SidUI.Hex("#4F86B0"), "Quiet fishing off the long pier"),
-            ("marina", SidUI.Hex("#9C7BD6"), "Sailboats and the breakwater walk"),
+            ("marina", SidUI.Hex("#9C7BD6"), "The harbour promenade and Grace's House"),
             ("library", SidUI.Hex("#C98F5E"), "Sidney Booktown on Beacon Avenue"),
         };
 

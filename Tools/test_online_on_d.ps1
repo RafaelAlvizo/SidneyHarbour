@@ -40,13 +40,14 @@ param(
     #        the arcade's former lot (each sees the other there, the house's wall stops the visitor), then meet at the arcade's door.
     # bank: host and visitor in the Sidney Harbour Bank together: the host in an armchair sees the visitor come in and sit
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
+    # grace: host and visitor visit Grace's House together (ticket 14J): the host on the sofa sees the visitor come in by the terrace, go upstairs and down, and sit
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
     # boats: four players (host, visitor, third, fourth) each unlock boat driving, moor their own boat at the wharf, climb in
     #        together and drive at once: every screen shows the other three boats at their own berths with their captains at the
     #        helm, gliding where they drive, never on land; everyone climbs out and is back on foot.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','boats')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     # boats: how many copies play (3 or 4; four copies need a strong machine)
     [int]$BoatPlayers = 3,
@@ -104,7 +105,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -182,6 +183,8 @@ if ($Scenario -like 'cars*') {
     if ($BoatPlayers -ge 4) { Start-Sleep -Seconds 25; $procs.fourth = Start-Copy 'fourth' ($join + @('-sidneyOnlineTestScript', 'boats')) }
 } elseif ($Scenario -eq 'stitchery') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'stitchguest'))
+} elseif ($Scenario -eq 'grace') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'graceguest'))
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {

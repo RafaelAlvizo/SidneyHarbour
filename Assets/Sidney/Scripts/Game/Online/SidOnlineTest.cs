@@ -100,6 +100,7 @@ namespace SidneyHarbor.Game
                 : script == "beaconhost" ? BeaconHostRoutine() : script == "beaconguest" ? BeaconGuestRoutine()
                 : script == "bankhost" ? BankHostRoutine() : script == "bankguest" ? BankGuestRoutine()
                 : script == "stitchhost" ? StitcheryHostRoutine() : script == "stitchguest" ? StitcheryGuestRoutine()
+                : script == "gracehost" ? GraceHostRoutine() : script == "graceguest" ? GraceGuestRoutine()
                 : script == "bumphost" ? BumpHostRoutine() : script == "bumpguest" ? BumpGuestRoutine() : script == "bumpthird" ? BumpThirdRoutine()
                 : script == "srvhold" ? HoldRoutine() : script == "srvopen" ? OpenRoutine() : script == "srvpublic" ? PublicGuestRoutine() : WalkerRoutine();
             Finish();
