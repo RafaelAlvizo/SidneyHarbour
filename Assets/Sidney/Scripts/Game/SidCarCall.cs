@@ -413,7 +413,7 @@ namespace SidneyHarbor.Game
             car.SetAutopilot(false);
             Remember(true);
             active = false; car = null; Outcome = "arrived";
-            Say("Your car has arrived! Walk up to it and press E to get in.", SidUI.Sea, 5f);
+            Say(SidPov.Text("Your car has arrived! Click on its door to get in.", "Your car has arrived! Walk up to it and press E to get in."), SidUI.Sea, 5f);
             SidAudio.PlayAt("car_horn", Destination, 0.5f);
         }
 

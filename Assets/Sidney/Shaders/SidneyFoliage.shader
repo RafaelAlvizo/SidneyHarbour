@@ -25,6 +25,9 @@ Shader "Sidney/Foliage"
         sampler2D _MainTex; fixed4 _Color; half _Wind, _Translucency, _Glossiness;
         half _SidneyWind, _SidneyNight;
         float _SidneyFoliageClip, _SidneyStaticFoliage;
+        // Point and click play (SidCamera): the player seen from above.  xyz = the player, w = how wide (m) the leaves
+        // between the lens and the player open up round them; w = 0 (every other view) leaves the foliage whole.
+        float4 _SidneyPovFocus;
         struct Input { float2 uv_MainTex; float4 color : COLOR; float3 worldPos; float facing : VFACE; };
         void vert (inout appdata_full v)
         {
@@ -40,6 +43,16 @@ Shader "Sidney/Foliage"
         {
             #if !defined(UNITY_PASS_SHADOWCASTER)
             if (_SidneyFoliageClip > 0.5) clip(distance(IN.worldPos, _WorldSpaceCameraPos) - 0.35);
+            if (_SidneyPovFocus.w > 0.01)
+            {
+                // a cone from the lens to the player: the hole keeps one size on screen however near the leaves are
+                // (shadows are untouched: the tree still shades the path)
+                float3 axis = _SidneyPovFocus.xyz - _WorldSpaceCameraPos;
+                float len = max(length(axis), 0.001); axis /= len;
+                float3 rel = IN.worldPos - _WorldSpaceCameraPos;
+                float along = dot(rel, axis);
+                if (along > 0 && along < len - 0.3) clip(length(rel - axis * along) - _SidneyPovFocus.w * along / len);
+            }
             #endif
             // Indoor plants use the same atlas and colour treatment, but a small positive mip bias keeps
             // densely overlapping cutout cards from crawling as the interior camera moves.

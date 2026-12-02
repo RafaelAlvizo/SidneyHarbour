@@ -104,9 +104,15 @@ namespace SidneyHarbor.Game
             ((RectTransform)prompt.transform).Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
             prompt.resizeTextForBestFit = true; prompt.resizeTextMinSize = 18; prompt.resizeTextMaxSize = prompt.fontSize;
             prompt.verticalOverflow = VerticalWrapMode.Truncate;
+            // point and click (SidPov): the prompt is a button too, a click on it is the E key
+            var promptButton = promptCard.gameObject.AddComponent<Button>(); promptButton.transition = Selectable.Transition.None;
+            promptButton.onClick.AddListener(SidPov.PressUse);
             // car security, beside your own car (placed next to the prompt in LateUpdate)
             var carChip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Pill, "Car settings chip", true);
             carSettingsChip = ((RectTransform)carChip.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(280, 70));
+            // (both settings chips can be clicked as well; a copy made with Instantiate needs its own listener)
+            var carButton = carChip.gameObject.AddComponent<Button>(); carButton.transition = Selectable.Transition.None;
+            carButton.onClick.AddListener(() => { if (PointerPlay && SidCarSettings.PromptVisible) SidCarSettings.Open(); });
             var carKey = SidUI.Panel(carSettingsChip, SidUI.Sage, SidUI.Round, "Key");
             ((RectTransform)carKey.transform).At(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48));
             SidUI.Label(carKey.transform, "F", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
@@ -120,6 +126,7 @@ namespace SidneyHarbor.Game
             houseSettingsChip.anchoredPosition = new Vector2(0, 235);
             foreach (var text in houseSettingsChip.GetComponentsInChildren<Text>(true))
                 if (text.text == "Car settings") text.text = "Change house settings";
+            houseSettingsChip.GetComponent<Button>().onClick.AddListener(() => { if (PointerPlay && SidHouseSecurity.PromptVisible) SidHouseSecurity.Open(); });
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -132,7 +139,89 @@ namespace SidneyHarbor.Game
             var playerNames = SidUI.New("Player names", root); playerNames.Fill(); playerNames.gameObject.AddComponent<SidPlayerNames>().Init(nameLeaders);
             BuildMinimap();
             BuildTaxiTracker();
+            BuildPointer();
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;
+        }
+
+        // ------------------------------------------------------------ point and click (the pov update; SidPov)
+        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing; float turnHeldAt = -9;
+        /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
+        static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
+
+        /// <summary>What a click would use, named beside the pointer, and a row of buttons at the bottom right for people
+        /// who would rather click than remember keys: the menu, the phone, turning the view and the next camera view.</summary>
+        void BuildPointer()
+        {
+            var tip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Hover tip", true);
+            tip.raycastTarget = false;                       // never between the pointer and the world it points at
+            hoverTip = (RectTransform)tip.transform;
+            hoverTip.anchorMin = hoverTip.anchorMax = new Vector2(0.5f, 0.5f); hoverTip.pivot = new Vector2(0, 0.5f); hoverTip.sizeDelta = new Vector2(240, 46);
+            hoverText = SidUI.Label(hoverTip, "", 22, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
+            hoverText.rectTransform.Fill(6); hoverText.horizontalOverflow = HorizontalWrapMode.Overflow;
+            hoverTip.gameObject.SetActive(false);
+
+            povBar = SidUI.HStack(root, 10, 0, TextAnchor.MiddleRight); povBar.name = "View bar";
+            povBar.At(new Vector2(1, 0), new Vector2(-32, 24), new Vector2(640, 58));
+            SidUI.Button(povBar, "Menu", () => { if (PointerPlay) SidMenu.ShowPause(); }, SidUI.Style.Secondary, 21, 104, 52);
+            SidUI.Button(povBar, "Phone", () =>
+            {
+                if (!PointerPlay) return;
+                if (SidTutorial.Active) SidTutorial.NotHere(); else SidPhone.Open("map");
+            }, SidUI.Style.Secondary, 21, 108, 52);
+            TurnButton(-1);
+            var view = SidUI.Button(povBar, "View", () => { if (PointerPlay) SidPov.CycleView(); }, SidUI.Style.Secondary, 21, 216, 52);
+            viewLabel = view.GetComponentInChildren<Text>();
+            TurnButton(1);
+            povBar.gameObject.SetActive(false);
+        }
+
+        /// <summary>Turn the view: a click turns it an eighth of the way round, holding the button keeps it turning.</summary>
+        void TurnButton(int way)
+        {
+            var arrow = Resources.Load<Sprite>("UI/icon_arrow");
+            var b = SidUI.Button(povBar, arrow ? "" : way < 0 ? "<" : ">", () =>
+            {
+                if (!PointerPlay || Time.unscaledTime - turnHeldAt < 0.25f || !SidCamera.I) return;      // (the end of a hold is not another click)
+                SidCamera.I.Turn(way * 45);
+            }, SidUI.Style.Secondary, 24, 56, 52);
+            b.name = way < 0 ? "Button Turn left" : "Button Turn right";
+            if (arrow)
+            {
+                var icon = SidUI.Icon(b.targetGraphic.transform, arrow, SidUI.Ink, 26);
+                var r = (RectTransform)icon.transform; r.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26, 26));
+                r.localRotation = Quaternion.Euler(0, 0, way < 0 ? 90 : -90);       // the sprite points up
+            }
+            var hold = b.gameObject.AddComponent<SidHoldRepeat>();
+            hold.onHeld = dt => { if (PointerPlay && SidCamera.I) { SidCamera.I.TurnHeld(way * 100 * dt); turnHeldAt = Time.unscaledTime; } };
+        }
+
+        /// <summary>Each frame: the row of buttons while you play with point and click, and the name of what the pointer is on.</summary>
+        void UpdatePointer(SidGame game)
+        {
+            bool pointing = SidPov.Click;
+            if (hintPointing != pointing)
+            {
+                hintPointing = pointing;
+                hint.text = SidControls.HudHintFor(pointing);
+                hint.rectTransform.offsetMax = new Vector2(pointing ? -690 : -34, 60);      // (clear of the row of buttons)
+            }
+            bool bar = pointing && shown && game && game.Mode == SidGame.GameMode.Play;
+            if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
+            if (bar && shownView != SidPov.ViewIndex) { shownView = SidPov.ViewIndex; viewLabel.text = "View: " + SidPov.Current.name; }
+            var pl = SidPlayer.I;
+            // (the automated checks point with SidClickMove.TestPointer instead of the mouse)
+            Vector2? test = pl ? pl.Click.TestPointer : null;
+            var hover = bar && game.CanUseGameplayInput && pl && !pl.InVehicle && !pl.Aboard && !pl.RidingIn && (test.HasValue || !SidPov.PointerOverUI) ? pl.Click.Hover : null;
+            if (hoverTip.gameObject.activeSelf != (bool)hover) hoverTip.gameObject.SetActive(hover);
+            if (!hover) return;
+            hoverText.text = hover.Prompt;
+            float width = Mathf.Clamp(hoverText.preferredWidth + 44, 120, 520);
+            hoverTip.sizeDelta = new Vector2(width, 46);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, test ?? (Vector2)Input.mousePosition, null, out var at);
+            // to the right of the pointer and a little below it, or to its left near the edge of the screen
+            bool flip = at.x + 30 + width > root.rect.width * 0.5f - 12;
+            hoverTip.pivot = new Vector2(flip ? 1 : 0, 0.5f);
+            hoverTip.anchoredPosition = at + new Vector2(flip ? -22 : 30, -30);
         }
 
         string shownKey = "E";
@@ -312,8 +401,8 @@ namespace SidneyHarbor.Game
             float dist = Vector3.Distance(pl.transform.position, car.position);
             taxiText.text = SidTaxi.Coming
                 ? "Your taxi is coming from the " + SidTaxi.Compass(pl.transform.position, car.position) + "  ·  " + Mathf.RoundToInt(dist) + " m  ·  about " + Mathf.CeilToInt(SidTaxi.Eta(pl.transform.position)) + " s"
-                : "Your taxi is here! Press E anywhere near it to hop in  ·  walk away to cancel";
-            taxiMarkText.text = SidTaxi.Waiting ? "E · Hop in" : Mathf.RoundToInt(dist) + " m";
+                : SidPov.Text("Your taxi is here! Walk up to it and click the prompt to hop in  ·  walk away to cancel", "Your taxi is here! Press E anywhere near it to hop in  ·  walk away to cancel");
+            taxiMarkText.text = SidTaxi.Waiting ? SidPov.Text("Hop in", "E · Hop in") : Mathf.RoundToInt(dist) + " m";
             var sp = cam.WorldToScreenPoint(car.position + Vector3.up * (2.9f + Mathf.Sin(Time.unscaledTime * 4f) * 0.15f));
             bool behind = sp.z < 0; if (behind) { sp.x = Screen.width - sp.x; sp.y = Screen.height - sp.y; }
             float m = 90;
@@ -464,6 +553,7 @@ namespace SidneyHarbor.Game
                 goalText.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(24, -26 - titleHeight - textHeight), new Vector2(-20, -26 - titleHeight));
             }
             var tgt = SidPlayer.I ? SidPlayer.I.Target : null;
+            bool pointing = SidPov.Click;
             bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
@@ -486,13 +576,17 @@ namespace SidneyHarbor.Game
             if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);
             if (carSettingsChip.gameObject.activeSelf != carChip) carSettingsChip.gameObject.SetActive(carChip);
             if (carChip) carSettingsChip.anchoredPosition = new Vector2(promptShown ? 260 + 16 + carSettingsChip.sizeDelta.x / 2 : 0, 150);
-            else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = "Stand up · E, G, Space or move";
+            else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming)
             {
                 if (SidPlayerBoat.Boardable(SidPlayer.I)) { prompt.text = "Get in your boat"; keyText = "E"; }
+                else if (pointing) { prompt.text = "Swimming  ·  click on the shore, by a ledge, to climb out"; keyText = ""; }
                 else { prompt.text = "Swimming  ·  press Space near a ledge or boat to climb out"; keyText = "Space"; }
             }
+            // point and click: the prompt itself is the button (E still works)
+            if (pointing && keyText == "E") keyText = "Click";
             SetPromptKey(keyText);
+            UpdatePointer(game);
             hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active);
             if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;

@@ -109,14 +109,27 @@ Nine furniture items can be bought, placed, rotated, moved, and returned to inve
 
 Every list of controls in the game (the hint on your first days, **Esc → Controls**, the phone's **Actions** tab) is generated from one table, `Assets/Sidney/Scripts/Game/SidControls.cs`; this section mirrors it.
 
-| Walking around | |
+**Point and click (the pov update).** The game is played with the mouse by default: click where you want to go and your character walks there, round whatever is in the way; click a person or a thing and you walk up and use it. The camera looks down on you from above, and **C** (or the **View** button at the bottom right) steps through five views to pick from: **Overhead** (the default: from above, not too high), **Bird's eye**, **Low angle**, **Follow** (glides round behind you) and **Storybook** (a flat model-village look). **Settings → Controls → Movement** switches to **Keyboard (classic)**: the W A S D and mouse-look controls from before, with first person. The same setting picks the camera view. `Tools/test_click_move.ps1` plays through it and saves a picture of every view.
+
+| Point and click | |
+| --- | --- |
+| Click | Walk to that spot (a ring shows where you're going) |
+| Click a person or thing | Walk up to it and talk, use, sit, open the door, get in |
+| Hold the button | Keep walking after the pointer |
+| Double click | Hurry there (longer trips are jogged anyway) |
+| Right-drag · Q / R | Turn the view (or the arrows at the bottom right) |
+| Wheel | Zoom the view in and out |
+| C | Next camera view |
+| W A S D · E · Space | The keys still walk, use and jump |
+
+| Walking with the keyboard | |
 | --- | --- |
 | W A S D | Walk |
 | Shift | Jog while held (or always jog, in Settings) |
 | Space | Jump |
 | E / F | Talk, use, sit, open doors, get in your car |
-| Mouse / wheel | Look around / zoom (all the way in for first person) |
-| C | First / third person |
+| Mouse / wheel | Look around / zoom (classic controls: all the way in for first person) |
+| C | First / third person (classic controls) |
 | Q / R | Turn the camera |
 | K | Photo mode: frame a picture and save it |
 

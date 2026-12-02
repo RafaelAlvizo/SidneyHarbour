@@ -238,7 +238,7 @@ namespace SidneyHarbor.Game
             float d = SidPlayer.I ? Vector3.Distance(Flat(SidPlayer.I.transform.position), Flat(car.transform.position)) : 0;
             waitLeash = Mathf.Max(16, d + 12);
             SidAudio.PlayAt("car_horn", car.transform.position, 0.5f);
-            SidHUD.I?.Toast("Your taxi is here! Press E to hop in, or walk away to cancel.", SidUI.Gold, 5);
+            SidHUD.I?.Toast(SidPov.Text("Your taxi is here! Walk up to it and click the prompt to hop in, or walk away to cancel.", "Your taxi is here! Press E to hop in, or walk away to cancel."), SidUI.Gold, 5);
         }
 
         // ------------------------------------------------------------ riding
@@ -448,7 +448,7 @@ namespace SidneyHarbor.Game
                     if (state == St.Riding && play)
                     {
                         bool h = Input.GetKey(KeyCode.Space) || TestHurry; Time.timeScale = h ? 3f : 1f; hurrying = h;
-                        if (timer > 0.5f && Time.frameCount > boardFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F))) { StopEarly(); break; }
+                        if (timer > 0.5f && Time.frameCount > boardFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) { StopEarly(); break; }
                     }
                     if (state == St.Stopping)
                     {

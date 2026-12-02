@@ -50,7 +50,7 @@ namespace SidneyHarbor.Game
             var s = SidSave.State;
             if (s == null || s.boatDriving) return;
             s.boatDriving = true;
-            SidHUD.I?.Toast("Boat Driving Unlocked!\nYour boat is moored beside the wharf. Go up to it, on foot or swimming, and press E.", SidUI.Gold, 6);
+            SidHUD.I?.Toast("Boat Driving Unlocked!\nYour boat is moored beside the wharf. Go up to it, on foot or swimming, and " + SidPov.Text("click on it.", "press E."), SidUI.Gold, 6);
             SidAudio.Play("bell", 0.6f);
             if (SidGame.I && SidGame.I.Started) SidGame.I.SaveNow(false);
         }
@@ -616,7 +616,7 @@ namespace SidneyHarbor.Game
             if (driving && game && game.Mode == SidGame.GameMode.Play)
             {
                 throttle = Input.GetAxisRaw("Vertical"); steerIn = Input.GetAxisRaw("Horizontal"); handbrake = Input.GetKey(KeyCode.Space);
-                if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F)) && Time.time > enteredAt + 0.25f) { Leave(); return; }
+                if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse) && Time.time > enteredAt + 0.25f) { Leave(); return; }
             }
             if (driving && Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
             long t0 = System.Diagnostics.Stopwatch.GetTimestamp();

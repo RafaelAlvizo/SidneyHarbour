@@ -49,7 +49,7 @@ namespace SidneyHarbor.Game
             }
             if (hs.Online)
             {
-                Brochure(hs.Choosing ? "\"Welcome to town! Pick any green lot and press E: bring your own house along, or buy any house on our list for that lot.\""
+                Brochure(hs.Choosing ? "\"Welcome to town! Pick any green lot and " + SidPov.Text("click its prompt", "press E") + ": bring your own house along, or buy any house on our list for that lot.\""
                     : "\"Lovely to see a visitor! Your house came along with you. For a different one, choose it when you pick your lot in the next town you visit, or come and see us in your own town.\"");
                 return;
             }
