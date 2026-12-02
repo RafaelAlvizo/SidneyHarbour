@@ -8,9 +8,10 @@ namespace SidneyHarbor.Game
 {
     /// <summary>Town Overview, part two (Rafa's feedback on the pov update):
     ///
-    /// * The "Camera" mini menu at the bottom right while the overview is open: turn the view an eighth of the way round
-    ///   either way (hold to keep turning), face north, east, south or west, come back over your character ("Me"), and
-    ///   zoom in and out (hold to keep zooming).  The heading it faces is written beside its title.
+    /// * The "Camera" mini menu at the bottom right while the overview is open, built from the interface guide
+    ///   (<see cref="SidDesign"/>): turn the view an eighth of the way round either way (hold to keep turning), a compass
+    ///   whose needle shows where north is (a click faces north), "Back to me" over your character, and a "Facing N" chip
+    ///   beside its title.  Zooming is the mouse wheel's (and + / −): no buttons for it.
     /// * Pointing at a building names it beside the pointer; a click opens a small card pinned to it with what you can
     ///   do there:
     ///   - a shop, a café, the bar, the arcade, the department store (any <see cref="SidStore"/> with a door): Go inside;
@@ -67,55 +68,98 @@ namespace SidneyHarbor.Game
         bool MenuLive => active && !returning && !busy && !SidWindows.HasOpen;
 
         // ---------------------------------------------------------------- the "Camera" mini menu
+        // Built from the interface guide (SidDesign): the title in Sour Gummy, a "Facing N" chip, the two turn buttons
+        // either side of a compass (its needle points to north on the screen; a click faces north), and "Back to me".
+        // Zoom is the mouse wheel's job: no buttons for it.
+        const float MenuWidth = 312f;
+
         void BuildMenu()
         {
             DestroyUI();
             var parent = UiParent; if (!parent) return;
-            var bg = SidUI.Panel(parent, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.RoundLg, "Camera menu", true);
-            menu = (RectTransform)bg.transform;
-            menu.At(new Vector2(1, 0), new Vector2(-32, 96), new Vector2(238, 262));      // above the row of HUD buttons
-            var title = SidUI.Label(menu, "Camera", 22, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, "Title");
-            title.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(18, -50), new Vector2(-18, -10));
-            heading = SidUI.Label(menu, "", 18, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleRight, "Heading");
-            heading.rectTransform.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(18, -50), new Vector2(-18, -10));
-            var grid = SidUI.Grid(menu, new Vector2(62, 56), new Vector2(8, 8), 3);
-            grid.Place(Vector2.zero, Vector2.one, new Vector2(18, 18), new Vector2(-18, -54));
-            TurnKey(grid, -1); Facing(grid, "N", 0); TurnKey(grid, 1);
-            Facing(grid, "W", 270); MenuKey(grid, "Me", () => Recentre()); Facing(grid, "E", 90);
-            ZoomKey(grid, -1); Facing(grid, "S", 180); ZoomKey(grid, 1);
+            menu = SidDesign.Panel(parent, "Camera menu");
+            var inside = menu.Find("Inside");
+            var v = inside.gameObject.AddComponent<VerticalLayoutGroup>();
+            v.padding = new RectOffset(22, 22, 16, 18); v.spacing = 0; v.childAlignment = TextAnchor.UpperCenter;
+            v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
+
+            // Camera ................................................ [Facing N]
+            var top = SidUI.HStack(inside, 8, 0, TextAnchor.MiddleLeft); top.Size(0, 44);
+            SidDesign.Label(top, "Camera", SidDesign.Type.H3, null, TextAnchor.MiddleLeft, "Title").rectTransform.Flex();
+            var chip = SidUI.Panel(top, SidDesign.Background3, SidUI.Pill, "Facing");
+            var cl = chip.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.padding = new RectOffset(12, 12, 0, 0); cl.childForceExpandHeight = true;
+            cl.childControlWidth = cl.childControlHeight = true; cl.childAlignment = TextAnchor.MiddleCenter;
+            ((RectTransform)chip.transform).Size(0, 28);
+            heading = SidDesign.Label(chip.transform, "Facing N", SidDesign.Type.SmallBodyBold, SidDesign.Primary, TextAnchor.MiddleCenter, "Heading");
+            heading.horizontalOverflow = HorizontalWrapMode.Overflow;
+            SidUI.New("Gap", inside).Size(0, 14);
+
+            // [↺]  (compass)  [↻], each with its caption under it
+            var keys = SidUI.HStack(inside, 22, 0, TextAnchor.MiddleCenter);
+            TurnKey(keys, -1);
+            Compass(keys);
+            TurnKey(keys, 1);
+            SidUI.New("Gap", inside).Size(0, 16);
+
+            // Back to me
+            SidDesign.Button(inside, "Back to me", () => { if (MenuLive) Recentre(); }, SidDesign.ButtonKind.Primary, 0, SidDesign.LocateIcon);
+            SidUI.New("Gap", inside).Size(0, 10);
+            SidDesign.Label(inside, "Scroll to zoom · drag to move around", SidDesign.Type.SmallBody, SidDesign.FontSoft, TextAnchor.MiddleCenter, "Hint")
+                .rectTransform.Size(0, 20);
+
+            // above the row of HUD buttons, as tall as what's in it
+            menu.At(new Vector2(1, 0), new Vector2(-32, 100), new Vector2(MenuWidth, 400));
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)inside);
+            menu.sizeDelta = new Vector2(MenuWidth, LayoutUtility.GetPreferredHeight((RectTransform)inside) + 4);
         }
 
-        Button MenuKey(Transform grid, string label, Action act, int size = 22)
-            => SidUI.Button(grid, label, () => { if (MenuLive && Time.unscaledTime - heldAt > 0.25f) act(); }, SidUI.Style.Secondary, size, 0, 56);
-
-        /// <summary>Face north (0°), east (90°), south or west: the shortest way round.</summary>
-        void Facing(Transform grid, string label, float degrees) => MenuKey(grid, label, () => FaceTo(degrees));
-        public static void FaceTo(float degrees) { if (Active && !I.returning) I.wantYaw += Mathf.DeltaAngle(I.wantYaw, degrees); }
-
-        void TurnKey(Transform grid, int way)
+        /// <summary>A key with its caption under it.</summary>
+        RectTransform Captioned(Transform row, string caption, float width)
         {
-            var arrow = Resources.Load<Sprite>("UI/icon_arrow");
-            var b = MenuKey(grid, arrow ? "" : way < 0 ? "<" : ">", () => Turn(way * 45), 24);
-            b.name = way < 0 ? "Button Rotate left" : "Button Rotate right";
-            if (arrow)
-            {
-                var icon = SidUI.Icon(b.targetGraphic.transform, arrow, SidUI.Ink, 26);
-                var r = (RectTransform)icon.transform; r.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26, 26));
-                r.localRotation = Quaternion.Euler(0, 0, way < 0 ? 90 : -90);       // the sprite points up
-            }
+            var col = SidUI.VStack(row, 6, 0, TextAnchor.UpperCenter, true);
+            col.Size(width, 0);
+            var key = SidUI.New("Key", col); key.Size(width, SidDesign.ButtonHeight);
+            SidDesign.Label(col, caption, SidDesign.Type.SmallBodyBold, SidDesign.FontSoft, TextAnchor.MiddleCenter, "Caption").rectTransform.Size(0, 18);
+            return key;
+        }
+
+        void TurnKey(Transform row, int way)
+        {
+            var at = Captioned(row, way < 0 ? "Turn left" : "Turn right", 72);
+            var b = SidDesign.Button(at, "", () => { if (MenuLive && Time.unscaledTime - heldAt > 0.25f) Turn(way * 45); },
+                SidDesign.ButtonKind.Secondary, 72, SidDesign.RotateIcon, way < 0, way < 0 ? "Rotate left" : "Rotate right");
+            ((RectTransform)b.transform).Fill();
             var hold = b.gameObject.AddComponent<SidHoldRepeat>();
             hold.onHeld = dt => { if (MenuLive) { TurnHeld(way * 100 * dt); heldAt = Time.unscaledTime; } };
         }
 
-        void ZoomKey(Transform grid, int way)
+        RectTransform needle;
+        /// <summary>The compass: the needle shows where north is on the screen; a click turns the view to face north.</summary>
+        void Compass(Transform row)
         {
-            var b = MenuKey(grid, way > 0 ? "+" : "−", () => ZoomBy(way * 0.35f), 30);
-            b.name = way > 0 ? "Button Zoom in" : "Button Zoom out";
-            var hold = b.gameObject.AddComponent<SidHoldRepeat>();
-            hold.onHeld = dt => { if (MenuLive) { ZoomBy(way * 1.2f * dt); heldAt = Time.unscaledTime; } };
+            var at = Captioned(row, "North", 64);
+            float d = SidDesign.ButtonHeight;
+            var disc = SidUI.Panel(at, SidDesign.Strokes, SidUI.Circle, "Button North");
+            ((RectTransform)disc.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(d, d));
+            var face = SidUI.Panel(disc.transform, SidDesign.Background3, SidUI.Circle, "Face");
+            ((RectTransform)face.transform).Fill(2);
+            needle = SidUI.New("Needle", face.transform);
+            needle.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(d - 10, d - 10));
+            var n = SidUI.Panel(needle, SidDesign.Error, SidDesign.Needle(true), "North"); n.raycastTarget = false; n.type = Image.Type.Simple;
+            ((RectTransform)n.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(15, 40));
+            var s = SidUI.Panel(needle, SidDesign.Strokes, SidDesign.Needle(false), "South"); s.raycastTarget = false; s.type = Image.Type.Simple;
+            ((RectTransform)s.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(15, 40));
+            var hub = SidUI.Panel(needle, Color.white, SidUI.Circle, "Hub"); hub.raycastTarget = false;
+            ((RectTransform)hub.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6, 6));
+            var b = disc.gameObject.AddComponent<Button>();
+            b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None };
+            var cb = b.colors; cb.highlightedColor = new Color(0.93f, 0.95f, 0.98f); cb.pressedColor = new Color(0.82f, 0.86f, 0.92f); cb.selectedColor = Color.white; b.colors = cb;
+            b.onClick.AddListener(() => { SidAudio.Click(); if (MenuLive) FaceTo(0); });
+            disc.gameObject.AddComponent<SidHover>();
         }
-        /// <summary>Zoom by a factor (0.35: about a third closer; negative: farther), within the overview's limits.</summary>
-        public static void ZoomBy(float amount) { if (Active && !I.returning) I.wantDist = Mathf.Clamp(I.wantDist * Mathf.Exp(-amount), MinDistance, MaxDistance); }
+
+        /// <summary>Face north (0°), east (90°), south or west: the shortest way round.</summary>
+        public static void FaceTo(float degrees) { if (Active && !I.returning) I.wantYaw += Mathf.DeltaAngle(I.wantYaw, degrees); }
 
         static readonly string[] Points = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
         /// <summary>The compass point a heading is nearest (0° north, +z on the town map).</summary>
@@ -125,7 +169,7 @@ namespace SidneyHarbor.Game
         {
             CloseCard();
             if (menu) Destroy(menu.gameObject);
-            menu = null; heading = null; hoverPick = null;
+            menu = null; heading = null; needle = null; hoverPick = null;
         }
 
         /// <summary>Each frame, after the camera is placed: the menu while you look round, the card pinned to its building.</summary>
@@ -135,7 +179,8 @@ namespace SidneyHarbor.Game
             if (menu)
             {
                 if (menu.gameObject.activeSelf != live) menu.gameObject.SetActive(live);
-                if (live && heading) heading.text = "facing " + Heading(yaw);
+                if (live && heading) heading.text = "Facing " + Heading(yaw);
+                if (live && needle) needle.localRotation = Quaternion.Euler(0, 0, yaw);       // north, as the screen shows it
             }
             if (!card) return;
             var sp = c.cam.WorldToScreenPoint(cardPick.anchor);
@@ -324,40 +369,41 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- the card
-        const float CardWidth = 400f;
+        const float CardWidth = 380f;
 
+        /// <summary>The card, from the interface guide: the name in Sour Gummy (H3), the street and kind in Large Body Bold, a line
+        /// in Large Body, then the things to do as the guide's buttons (the first Primary, the rest Secondary).</summary>
         void OpenCard(Pick k)
         {
             CloseCard();
             var parent = UiParent; if (!parent || k == null) return;
             cardPick = k;
-            var dot = SidUI.Panel(parent, SidUI.Coral, SidUI.Circle, "Building pin");
+            var dot = SidUI.Panel(parent, SidDesign.Primary, SidUI.Circle, "Building pin");
             dot.raycastTarget = false;
             pin = (RectTransform)dot.transform;
             pin.anchorMin = pin.anchorMax = pin.pivot = new Vector2(0.5f, 0.5f); pin.sizeDelta = new Vector2(18, 18);
             var ring = dot.gameObject.AddComponent<Outline>(); ring.effectColor = Color.white; ring.effectDistance = new Vector2(2, -2);
 
-            var bg = SidUI.Panel(parent, SidUI.Paper, SidUI.RoundLg, "Building card", true);
-            card = (RectTransform)bg.transform;
+            card = SidDesign.Panel(parent, "Building card");
             card.anchorMin = card.anchorMax = new Vector2(0.5f, 0.5f); card.pivot = new Vector2(0.5f, 0); card.sizeDelta = new Vector2(CardWidth, 120);
-            foreach (Transform ch in card) ch.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;      // (its shadow)
+            foreach (Transform ch in card) ch.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;      // (its shadow and face)
             var v = card.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(24, 18, 16, 22); v.spacing = 6;
+            v.padding = new RectOffset(26, 16, 16, 24); v.spacing = 4;
             v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
             card.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            var top = SidUI.HStack(card, 8, 0, TextAnchor.MiddleLeft);
-            var title = SidUI.Label(top, k.title, 27, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleLeft, "Title");
-            title.rectTransform.Size(CardWidth - 24 - 18 - 48, 0);
-            var close = SidUI.Button(top, "×", CloseCard, SidUI.Style.Ghost, 34, 40, 40);
-            close.name = "Button Close";
-            if (!string.IsNullOrEmpty(k.sub)) SidUI.Label(card, k.sub, 19, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleLeft, "Sub");
-            if (!string.IsNullOrEmpty(k.body)) SidUI.Label(card, k.body, 22, SidUI.Body, SidUI.Ink, TextAnchor.MiddleLeft, "Body");
-            if (k.actions.Count > 0) SidUI.New("Gap", card).Size(0, 4);
+            var top = SidUI.HStack(card, 8, 0, TextAnchor.UpperLeft);
+            var title = SidDesign.Label(top, k.title, SidDesign.Type.H3, null, TextAnchor.MiddleLeft, "Title");
+            title.rectTransform.Size(CardWidth - 26 - 16 - 44 - 8, 0);
+            SidDesign.Button(top, "×", CloseCard, SidDesign.ButtonKind.Alt, 44, null, false, "Close", 44, SidDesign.Type.GeneralBold);
+            if (!string.IsNullOrEmpty(k.sub)) SidDesign.Label(card, k.sub, SidDesign.Type.LargeBodyBold, SidDesign.OnSecondary, TextAnchor.MiddleLeft, "Sub");
+            if (!string.IsNullOrEmpty(k.body)) SidDesign.Label(card, k.body, SidDesign.Type.LargeBody, null, TextAnchor.MiddleLeft, "Body");
+            if (k.actions.Count > 0) SidUI.New("Gap", card).Size(0, 12);
             for (int i = 0; i < k.actions.Count; i++)
             {
                 var label = k.actions[i];
-                SidUI.Button(card, label, () => Act(k, label), i == 0 ? SidUI.Style.Primary : SidUI.Style.Secondary, 22, 0, 54);
+                if (i > 0) SidUI.New("Gap", card).Size(0, 6);
+                SidDesign.Button(card, label, () => Act(k, label), i == 0 ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary);
             }
             LayoutRebuilder.ForceRebuildLayoutImmediate(card);
             card.gameObject.SetActive(false); pin.gameObject.SetActive(false);      // (UpdateUI places and shows them)
@@ -445,10 +491,11 @@ namespace SidneyHarbor.Game
             o.focus = o.wantFocus = f; o.yaw = o.wantYaw = yawDeg;
             o.pitch = o.wantPitch = Mathf.Clamp(pitchDeg, MinPitch, MaxPitch);
             o.dist = o.wantDist = Mathf.Clamp(distance, MinDistance, MaxDistance);
+            o.openT = 1;
         }
         /// <summary>What a pointer at this world spot would pick (through the overview camera as it is now).</summary>
         internal static Pick TestPickAt(Vector3 world) => SidCamera.I ? PickAt(SidCamera.I, SidCamera.I.cam.WorldToScreenPoint(world)) : null;
-        /// <summary>Press a button on the open card ("Go inside") or the Camera menu ("N", "Zoom in", "Rotate left").</summary>
+        /// <summary>Press a button on the open card ("Go inside") or the Camera menu ("North", "Rotate left", "Back to me").</summary>
         internal static bool TestButton(string label)
         {
             if (!I) return false;
@@ -463,5 +510,7 @@ namespace SidneyHarbor.Game
         /// <summary>The Camera menu as it is on screen (null when hidden).</summary>
         internal static RectTransform TestMenu => I && I.menu && I.menu.gameObject.activeInHierarchy ? I.menu : null;
         internal static string TestHeading => I && I.heading ? I.heading.text : null;
+        /// <summary>The compass needle's turn on the screen (degrees anticlockwise; the view's heading when it's right).</summary>
+        internal static float TestNeedle => I && I.needle ? I.needle.localEulerAngles.z : float.NaN;
     }
 }

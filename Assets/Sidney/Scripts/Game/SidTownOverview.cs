@@ -30,9 +30,13 @@ namespace SidneyHarbor.Game
 
         /// <summary>How far the camera stands back from the point it looks at: nearest, farthest, on opening.</summary>
         public const float MinDistance = 14f, MaxDistance = 150f, StartDistance = 75f;      // (farther out the town turns to specks)
-        /// <summary>Degrees it looks down: shallowest, steepest, on opening.</summary>
-        public const float MinPitch = 30f, MaxPitch = 85f, StartPitch = 52f;
+        /// <summary>Degrees it looks down: shallowest, steepest, on opening.  Low and slanted, like a city builder's
+        /// camera (Rafa's reference pictures): the fronts of the buildings show and the town runs off towards the
+        /// horizon, rather than a map seen from straight above.</summary>
+        public const float MinPitch = 24f, MaxPitch = 62f, StartPitch = 36f;
         public const float Fov = 50f;
+        /// <summary>Seconds the opening rise takes: one calm move from the play camera up to the overview.</summary>
+        public const float OpenTime = 2f;
         /// <summary>The lens keeps at least this far above whatever is under it (a roof, a tree, the ground).</summary>
         public const float Clearance = 3f;
         /// <summary>How far past the town map's edges the view may wander.</summary>
@@ -49,6 +53,8 @@ namespace SidneyHarbor.Game
         Vector3 grab;            // the ground point held by a left-drag
         // the glide back down
         float backT, backTime; Vector3 backFocus; float backYaw, backPitch, backDist, backFov, toPitch, toDist;
+        // the rise on opening
+        float openT = 1, openPitch, openDist, openFov;
         // the play camera as it was, for the automated runs' classic camera (point and click glides back to Follow)
         float savedPitch, savedDistance, savedFar = -1, savedShadows = -1;
         /// <summary>Where the character stood when the overview opened (it must still be there: tests).</summary>
@@ -138,6 +144,7 @@ namespace SidneyHarbor.Game
             dist = Mathf.Max(2f, Vector3.Distance(t.position, pivot));
             focus = pivot; groundY = pl.transform.position.y; fov = c.cam.fieldOfView;
             wantFocus = new Vector3(focus.x, groundY, focus.z); wantYaw = yaw; wantPitch = StartPitch; wantDist = StartDistance;
+            openT = 0; openPitch = pitch; openDist = dist; openFov = fov;
             active = true; returning = false; dragPan = dragTurn = pressing = false; busy = false;
             enteredFrame = Time.frameCount;
             // the whole town has to fit in the picture, with its shadows
@@ -291,10 +298,23 @@ namespace SidneyHarbor.Game
             float k = 1 - Mathf.Exp(-6f * dt);
             focus = Vector3.Lerp(focus, wantFocus, dragPan ? 1 : k);
             yaw = Mathf.LerpAngle(yaw, wantYaw, k);
-            float rise = 1 - Mathf.Exp(-3.2f * dt);                   // (opening: a slower, calmer rise)
-            pitch = Mathf.Lerp(pitch, wantPitch, rise);
-            dist = Mathf.Exp(Mathf.Lerp(Mathf.Log(dist), Mathf.Log(wantDist), rise));
-            fov = Mathf.Lerp(fov, Fov, rise);
+            if (openT < 1)
+            {
+                // opening: one rise from the play camera, easing in and out over OpenTime (the distance eased on its
+                // square root, so it neither lurches at the start nor rushes at the end)
+                openT = Mathf.Min(1, openT + dt / OpenTime);
+                float e = Mathf.SmoothStep(0, 1, openT);
+                pitch = Mathf.Lerp(openPitch, wantPitch, e);
+                float s = Mathf.Lerp(Mathf.Sqrt(openDist), Mathf.Sqrt(wantDist), e); dist = s * s;
+                fov = Mathf.Lerp(openFov, Fov, e);
+            }
+            else
+            {
+                float rise = 1 - Mathf.Exp(-3.2f * dt);
+                pitch = Mathf.Lerp(pitch, wantPitch, rise);
+                dist = Mathf.Exp(Mathf.Lerp(Mathf.Log(dist), Mathf.Log(wantDist), rise));
+                fov = Mathf.Lerp(fov, Fov, rise);
+            }
             // the point looked at rests on the ground (or the sea) under it
             groundY = Mathf.Lerp(groundY, GroundY(focus), 1 - Mathf.Exp(-2.5f * dt));
             focus.y = Mathf.Lerp(focus.y, groundY, k); wantFocus.y = groundY;

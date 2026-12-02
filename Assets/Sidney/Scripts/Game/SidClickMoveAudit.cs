@@ -16,8 +16,8 @@ namespace SidneyHarbor.Game
     /// back to the Follow view on the character without a jump; a click walks to the spot and stops there, a wall in the
     /// way is walked round, a click on a bench walks up and sits, a click on the ground stands up again, the camera
     /// looks over the shop fronts instead of losing the player behind them, a shop interior keeps the camera under its
-    /// ceiling (and Town Overview waits until you're outside), Town Overview's Camera menu turns, faces and zooms the view
-    /// and zooming out stops at its limit, a click on a building opens what you can do there (a shop: go inside; your
+    /// ceiling (and Town Overview waits until you're outside), Town Overview looks at a slant and its Camera menu turns the view and faces north,
+    /// the wheel zooms and stops at its limit, a click on a building opens what you can do there (a shop: go inside; your
     /// house: go inside, decorate, the front door; a neighbour's: "Someone lives here." and nothing to press), and
     /// Settings ▸ Controls offers only the two views.  Writes
     /// checks.txt (PASS / FAIL / INFO lines) and the PNGs, and quits with 0 when everything passed.  Run by
@@ -411,7 +411,7 @@ namespace SidneyHarbor.Game
         IEnumerator OpenOverview(string where)
         {
             bool opened = SidPov.SetView(SidPov.ViewMode.TownOverview, false);
-            yield return new WaitForSecondsRealtime(2.2f);
+            yield return new WaitForSecondsRealtime(2.6f);
             Check(opened && SidTownOverview.Active && !SidTownOverview.Returning, "Town Overview opens " + where);
         }
         /// <summary>Point at a spot through the overview camera and click there, as the mouse would.</summary>
@@ -429,48 +429,63 @@ namespace SidneyHarbor.Game
         static Vector3 Top(Vector3 p) => Physics.Raycast(new Vector3(p.x, 120f, p.z), Vector3.down, out var hit, 240f, Mask, QueryTriggerInteraction.Ignore) ? hit.point : p;
         static float YawTo(Vector3 dir) { dir.y = 0; return dir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(dir).eulerAngles.y : 0; }
 
-        /// <summary>The Camera mini menu (bottom right, only in Town Overview): N / E / S / W face the view that way and
-        /// say so, the arrows turn it an eighth of the way round, + and − zoom, Me comes back over the character; the
-        /// wheel zooms out only as far as the limit.</summary>
+        /// <summary>The Camera mini menu (bottom right, only in Town Overview, built from the interface guide): the arrows
+        /// turn the view an eighth of the way round and the chip says which way it faces, the compass needle points north
+        /// on the screen and a click on it faces north, Back to me comes back over the character; there are no zoom
+        /// buttons (the wheel zooms, and only out as far as the limit).  The view looks down at a slant, not from above.</summary>
         IEnumerator OverviewMenu()
         {
             yield return Place(Street, 90);
             Check(SidTownOverview.TestMenu == null, "camera menu: not there in the Follow view");
             yield return OpenOverview("on Beacon Avenue for the Camera menu");
+            Check(SidTownOverview.Pitch > SidTownOverview.MinPitch - 0.5f && SidTownOverview.Pitch < 45f,
+                "Town Overview looks across the town at a slant, not straight down (" + F(SidTownOverview.Pitch) + " degrees down)");
             var menu = SidTownOverview.TestMenu;
-            string[] keys = { "Rotate left", "N", "Rotate right", "W", "Me", "E", "Zoom out", "S", "Zoom in" };
-            var missing = keys.Where(k => !menu || !menu.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.name == "Button " + k)).ToArray();
-            Check(menu && missing.Length == 0, "the Camera menu is up with its nine buttons" + (missing.Length > 0 ? " (missing " + string.Join(", ", missing) + ")" : ""));
+            string[] keys = { "Rotate left", "North", "Rotate right", "Back to me" };
+            var buttons = menu ? menu.GetComponentsInChildren<UnityEngine.UI.Button>() : new UnityEngine.UI.Button[0];
+            var missing = keys.Where(k => !buttons.Any(b => b.name == "Button " + k)).ToArray();
+            Check(menu && missing.Length == 0 && buttons.Length == keys.Length,
+                "the Camera menu is up with its four controls" + (missing.Length > 0 ? " (missing " + string.Join(", ", missing) + ")" : "")
+                + " and nothing else (" + buttons.Length + " buttons)");
+            Check(!buttons.Any(b => b.name.Contains("Zoom")), "no zoom buttons: the wheel zooms");
             if (menu)
             {
                 var corners = new Vector3[4]; menu.GetWorldCorners(corners);
-                Check(corners.All(c => c.x >= 0 && c.y >= 0 && c.x <= Screen.width && c.y <= Screen.height), "and all of it is on the screen");
+                Check(corners.All(c => c.x >= 0 && c.y >= 0 && c.x <= Screen.width && c.y <= Screen.height), "and all of it is on the screen ("
+                    + F(corners[2].x - corners[0].x) + " x " + F(corners[2].y - corners[0].y) + " px)");
             }
-            foreach (var (key, deg) in new[] { ("E", 90f), ("S", 180f), ("W", 270f), ("N", 0f) })
-            {
-                bool pressed = SidTownOverview.TestButton(key);
-                yield return new WaitForSecondsRealtime(1.3f);
-                float off = Mathf.Abs(Mathf.DeltaAngle(SidTownOverview.Yaw, deg));
-                Check(pressed && off < 3f && SidTownOverview.TestHeading == "facing " + key,
-                    "Camera menu " + key + " faces the view " + key + " (" + F(off) + " degrees off, reads \"" + SidTownOverview.TestHeading + "\")");
-                if (key == "E") yield return Shot("overview-camera-menu-east", 0.1f);
-            }
+            // turn right twice: east; the chip and the needle follow
+            SidTownOverview.FaceTo(0);
+            yield return new WaitForSecondsRealtime(1.3f);
             float y0 = SidTownOverview.Yaw;
             SidTownOverview.TestButton("Rotate right");
             yield return new WaitForSecondsRealtime(1.2f);
             float turned = Mathf.DeltaAngle(y0, SidTownOverview.Yaw);
-            Check(Mathf.Abs(turned - 45f) < 3f && SidTownOverview.TestHeading == "facing NE", "the right arrow turns the view an eighth of the way round (" + F(turned) + " degrees, " + SidTownOverview.TestHeading + ")");
-            SidTownOverview.TestButton("Rotate left");
+            Check(Mathf.Abs(turned - 45f) < 3f && SidTownOverview.TestHeading == "Facing NE", "the right arrow turns the view an eighth of the way round (" + F(turned) + " degrees, " + SidTownOverview.TestHeading + ")");
+            SidTownOverview.TestButton("Rotate right");
             yield return new WaitForSecondsRealtime(1.2f);
+            float needleOff = Mathf.Abs(Mathf.DeltaAngle(SidTownOverview.TestNeedle, SidTownOverview.Yaw));
+            Check(Mathf.Abs(Mathf.DeltaAngle(SidTownOverview.Yaw, 90)) < 3f && SidTownOverview.TestHeading == "Facing E" && needleOff < 1f,
+                "twice: facing east, and the compass needle turns with the view (" + SidTownOverview.TestHeading + ", needle " + F(needleOff) + " degrees off)");
+            yield return Shot("overview-camera-menu-east", 0.1f);
+            SidTownOverview.TestButton("Rotate left");
+            SidTownOverview.TestButton("Rotate left");
+            yield return new WaitForSecondsRealtime(1.4f);
             Check(Mathf.Abs(Mathf.DeltaAngle(y0, SidTownOverview.Yaw)) < 3f, "and the left arrow turns it back");
+            // the compass: from facing south-west, a click faces north again
+            SidTownOverview.FaceTo(225);
+            yield return new WaitForSecondsRealtime(1.4f);
+            bool pressed = SidTownOverview.TestButton("North");
+            yield return new WaitForSecondsRealtime(1.5f);
+            float off = Mathf.Abs(Mathf.DeltaAngle(SidTownOverview.Yaw, 0));
+            Check(pressed && off < 3f && SidTownOverview.TestHeading == "Facing N", "a click on the compass faces north (" + F(off) + " degrees off, reads \"" + SidTownOverview.TestHeading + "\")");
+            // the wheel zooms in and out
             float d0 = SidTownOverview.Distance;
-            SidTownOverview.TestButton("Zoom in");
+            for (float t = 0; t < 0.4f; t += Time.unscaledDeltaTime) { SidTownOverview.TestZoom = 1.2f * Time.unscaledDeltaTime; yield return null; }
+            SidTownOverview.TestZoom = 0;
             yield return new WaitForSecondsRealtime(1.5f);
             float d1 = SidTownOverview.Distance;
-            Check(d1 < d0 * 0.8f, "the + button zooms in (" + F(d0) + " to " + F(d1) + " m)");
-            SidTownOverview.TestButton("Zoom out");
-            yield return new WaitForSecondsRealtime(1.5f);
-            Check(SidTownOverview.Distance > d1 * 1.25f, "the − button zooms out (" + F(d1) + " to " + F(SidTownOverview.Distance) + " m)");
+            Check(d1 < d0 * 0.8f, "the wheel zooms in (" + F(d0) + " to " + F(d1) + " m)");
             // the wheel, rolled out a long way, stops at the limit
             for (float t = 0; t < 2f; t += Time.unscaledDeltaTime) { SidTownOverview.TestZoom = -4f * Time.unscaledDeltaTime; yield return null; }
             SidTownOverview.TestZoom = 0;
@@ -483,10 +498,10 @@ namespace SidneyHarbor.Game
             SidTownOverview.TestPan = Vector2.zero;
             yield return new WaitForSecondsRealtime(0.6f);
             float away = Flat(SidTownOverview.Focus - Pl.transform.position).magnitude;
-            SidTownOverview.TestButton("Me");
+            SidTownOverview.TestButton("Back to me");
             yield return new WaitForSecondsRealtime(1.6f);
             float back = Flat(SidTownOverview.Focus - Pl.transform.position).magnitude;
-            Check(away > 30f && back < 3f, "Me brings the view back over the character (" + F(away) + " m away, then " + F(back) + " m)");
+            Check(away > 30f && back < 3f, "Back to me brings the view back over the character (" + F(away) + " m away, then " + F(back) + " m)");
             SidPov.SetView(SidPov.ViewMode.Follow, false);
             yield return Until(() => !SidTownOverview.Active, 4);
             Check(SidTownOverview.TestMenu == null, "the Camera menu goes with Town Overview");

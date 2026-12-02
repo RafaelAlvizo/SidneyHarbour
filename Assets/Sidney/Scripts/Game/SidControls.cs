@@ -43,7 +43,7 @@ namespace SidneyHarbor.Game
             B(Overview, "Right-drag · Q / R", "Turn the view (drag up and down to tilt it)"),
             B(Overview, "Wheel · + / -", "Zoom in and out (only as far out as the town still reads well)"),
             B(Overview, "Click a building", "What you can do there: go into a shop; at your house go in, decorate or go to the front door; a neighbour's house just shows who lives there"),
-            B(Overview, "Camera menu", "The buttons at the bottom right: turn, face N / E / S / W, back over you (Me), zoom"),
+            B(Overview, "Camera menu", "The panel at the bottom right: turn left / right, the compass (click: face north), Back to me"),
             B(Overview, "Space", "Back over your character"),
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
             B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
