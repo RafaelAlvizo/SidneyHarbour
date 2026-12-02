@@ -1,0 +1,254 @@
+PASS the UI Toolkit Settings screen is up
+INFO window 640x480, graphics Direct3D11
+PASS the header reads "Settings"
+PASS tab 1 reads "Audio"
+PASS tab 2 reads "Graphics"
+PASS tab 3 reads "Controls"
+PASS tab 4 reads "Accessibility"
+PASS the footer carries Reset Settings, Close and Apply Changes
+PASS Audio is the section that opens first
+PASS Audio lists exactly the designed rows in order (Music | Effects | Ambience | Harbour Radio (In Town-wide music) | Volume | Microphone | Voice chat mode | Voice chat in online sessions | Microphone Volume | Sensitivity | Players Voices)
+PASS Graphics lists exactly the designed rows in order (Quick Setup | Frame Rate | Graphics Quality | Invert Camera)
+PASS Controls lists exactly the designed rows in order (Mouse Sensitivity | Always Jog)
+PASS Accessibility lists exactly the designed rows in order (Minimap | Font Size | Reduce Motion | Subtitles for Voices)
+PASS Audio has the sections General, Microphone and Voice Chat (General, Microphone, Voice Chat)
+INFO panel 1920x1080 logical px; card at 299,53
+PASS the card is 1323 x 906 at (299, 53) of the 1920 x 1080 frame
+PASS the header sits where the design has it (3,3 1317x84 vs 3,3 1317x84)
+PASS tab 1 sits where the design has it (43,111 270x60 vs 43,111 270x60)
+PASS tab 2 sits where the design has it (43,187 270x60 vs 43,187 270x60)
+PASS tab 3 sits where the design has it (43,263 270x60 vs 43,263 270x60)
+PASS tab 4 sits where the design has it (43,339 270x60 vs 43,339 270x60)
+PASS the vertical dashed divider sits where the design has it (336,111 4x686 vs 336,111 4x686)
+PASS the horizontal dashed divider sits where the design has it (3,795 1317x3 vs 3,795 1317x3)
+PASS Reset Settings sits where the design has it (43,822 178x51 vs 43,822 178x51)
+PASS Close sits where the design has it (778,824 220x55 vs 778,824 220x55)
+PASS Apply Changes sits where the design has it (1020,824 220x55 vs 1020,824 220x55)
+PASS the list sits where the design has it (384,111 898x685 vs 384,111 898x685)
+PASS the General card sits where the design has it (384,166 864x268 vs 384,166 864x268)
+PASS the Microphone card sits where the design has it (384,497 864x268 vs 384,497 864x269)
+PASS the Voice Chat card sits where the design has it (384,828 864x208 vs 384,828 864x209)
+PASS Music: the < button sits where the design has it (848,183 44x47 vs 848,183 44x47)
+PASS Music: the slider sits where the design has it (900,186 280x40 vs 900,186 280x40)
+PASS Music: the > button sits where the design has it (1188,183 44x47 vs 1188,183 44x47)
+PASS Ambience: the slider sits where the design has it (900,314 280x40 vs 900,314 280x40)
+PASS Harbour Radio: the Off switch sits where the design has it (907,374 273x44 vs 907,374 273x44)
+PASS Microphone: the value sits where the design has it (900,579 280x44 vs 900,579 280x44)
+PASS Voice chat mode: the value sits where the design has it (900,643 280x44 vs 900,643 280x44)
+PASS Voice chat in online sessions: the switch sits where the design has it (907,705 273x44 vs 907,705 273x44)
+PASS Players Voices: the slider sits where the design has it (900,976 280x40 vs 900,976 280x40)
+PASS row labels start 16 px inside the card (x 400)
+PASS the Audio list shows its scroll bar
+INFO scroll bar track (card px): (x:1270.00, y:111.00, width:12.00, height:615.00)
+PASS colour of the card outline at (301,300) is 45,67,97 (got 45,67,97)
+PASS colour of the header at (500,100) is 77,188,157 (got 77,188,157)
+PASS colour of the card paper at (500,500) is 247,244,226 (got 247,244,226)
+PASS colour of the selected tab at (360,180) is 39,100,103 (got 38,100,103)
+PASS colour of an unselected tab at (360,255) is 255,255,255 (got 254,254,254)
+PASS colour of a row card at (700,240) is 252,250,237 (got 251,250,237)
+PASS colour of a slider track at (1450,258) is 255,254,251 (got 254,253,251)
+PASS colour of a slider fill at (1240,258) is 39,100,103 (got 38,100,103)
+PASS colour of a step button face at (1170,246) is 248,246,231 (got 248,246,231)
+PASS colour of a step button lip at (1170,280) is 45,67,97 (got 46,69,99)
+PASS colour of the Close face at (1100,890) is 248,246,231 (got 248,246,231)
+PASS colour of the Apply face at (1400,890) is 42,117,212 (got 42,117,212)
+PASS colour of the scroll bar thumb at (1575,300) is 77,188,157 (got 77,188,157)
+PASS colour of the scroll bar track at (1575,720) is 255,255,255 (got 254,254,254)
+PASS colour of the dashed divider at (637,188) is 255,255,255 (got 254,254,254)
+PASS the Audio list is taller than its window and scrolls (264 px to scroll)
+PASS it scrolls vertically only
+INFO audio list scrolled to 264
+PASS scrolled to the end, Players Voices is fully visible inside the list
+PASS ...and the first rows have scrolled out of sight
+PASS the list scrolls to any position (132)
+PASS graphics: fits without a scroll bar
+PASS graphics: its tab is the one selected
+PASS controls: fits without a scroll bar
+PASS controls: its tab is the one selected
+PASS accessibility: fits without a scroll bar
+PASS accessibility: its tab is the one selected
+PASS Graphics: the General card sits where the design has it (384,166 896x268 vs 384,166 896x268)
+PASS Graphics: Quick Setup's < button sits where the design has it (880,183 44x47 vs 880,183 44x47)
+PASS Graphics: Quick Setup's value sits where the design has it (932,184 280x44 vs 932,184 280x44)
+PASS Graphics: the Invert Camera switch sits where the design has it (939,374 273x44 vs 939,374 273x44)
+PASS Controls: the General card sits where the design has it (384,166 896x140 vs 384,166 896x140)
+PASS Controls: the Mouse Sensitivity slider sits where the design has it (932,186 280x40 vs 932,186 280x40)
+PASS Controls: the Always Jog switch sits where the design has it (939,246 273x44 vs 939,246 273x44)
+PASS Accessibility: the General card sits where the design has it (384,166 896x264 vs 384,166 896x264)
+PASS Accessibility: the Minimap value sits where the design has it (932,184 280x44 vs 932,184 280x44)
+PASS Accessibility: the Subtitles switch sits where the design has it (939,370 273x44 vs 939,370 273x44)
+PASS tabs: the selected one is filled green, the others are white
+PASS tabs: every tab has the green outline
+PASS tabs: Focus turns the outline blue
+PASS tab: Hover changes the face (255,255,255 > 238,249,244)
+PASS tab: Pressed changes it again (222,242,233)
+PASS step: Hover changes the face (248,246,231 > 255,254,243)
+PASS step: Pressed changes it again (240,238,222)
+PASS pill: Hover changes the face (255,255,255 > 244,250,247)
+PASS pill: Pressed changes it again (230,243,237)
+PASS switch: Hover changes the face (255,255,255 > 244,250,247)
+PASS switch: Pressed changes it again (230,243,237)
+PASS reset: Hover changes the face (0,0,0 > 255,255,255)
+PASS reset: Pressed changes it again (255,255,255)
+PASS close: Hover changes the face (248,246,231 > 255,254,243)
+PASS close: Pressed changes it again (240,238,222)
+PASS apply: Hover changes the face (42,117,212 > 58,133,226)
+PASS apply: Pressed changes it again (34,102,190)
+PASS slider: Focus turns the outline blue
+PASS step button: Disabled fades it (0.4)
+PASS Apply Changes looks as designed (enabled) even with nothing to apply
+PASS slider at 0 %: the < button is disabled, the > button is not
+PASS slider at 100 %: the > button is disabled, the < button is not
+PASS ...and its fill is full
+PASS Music: > adds 5 % (0.55 -> 0.60)
+PASS Music: the green fill follows (0.60)
+PASS Music: < takes it back (0.55)
+PASS Effects: > adds 5 % (0.80 -> 0.85)
+PASS Effects: the green fill follows (0.85)
+PASS Effects: < takes it back (0.80)
+PASS Ambience: > adds 5 % (0.70 -> 0.75)
+PASS Ambience: the green fill follows (0.75)
+PASS Ambience: < takes it back (0.70)
+PASS Players Voices: > adds 5 % (0.90 -> 0.95)
+PASS Players Voices: the green fill follows (0.95)
+PASS Players Voices: < takes it back (0.90)
+PASS Sensitivity: > adds 5 % (0.50 -> 0.55)
+PASS Sensitivity: the green fill follows (0.55)
+PASS Sensitivity: < takes it back (0.50)
+PASS a change makes the settings dirty (unsaved)
+PASS (and putting it back is a step back)
+PASS Volume and Microphone Volume are the same setting, kept level (1.10)
+PASS ...whichever one is moved
+PASS pressing the slider at 25 % sets 25 % (0.25)
+PASS dragging to 80 % sets 80 % (0.80)
+PASS after letting go, moving the pointer changes nothing
+PASS Harbour Radio shows On
+PASS pressing it flips radioOn and the label
+PASS Voice chat in online sessions flips voiceOn
+PASS Voice chat mode shows Push to talk
+PASS > switches the voice chat mode
+PASS pressing the value goes on to the next option, and wraps round
+PASS Microphone shows Default
+INFO microphones found: 0 (the selector is disabled)
+PASS with no microphone the Microphone selector is disabled
+PASS default graphics: Quick Setup High, 60 FPS, quality High
+PASS Quick Setup > from High goes round to Low and sets 30 FPS, quality Low
+PASS Quick Setup > Medium sets quality Medium and 60 FPS
+PASS Graphics Quality > High (and Quick Setup follows)
+PASS Graphics Quality has no step past High
+PASS Frame Rate 30 FPS with High quality is Custom (as the design shows)
+PASS Quick Setup steps on from Custom to Low
+PASS Low quality is applied to the renderer at once (shadow cascades 2)
+PASS Quick Setup < from Low goes round to High and applies it (cascades 4)
+PASS 60 FPS is applied (vsync 1, target -1)
+PASS Invert Camera flips invertY and its label
+PASS Mouse Sensitivity > adds 5 % of the range (1.00 -> 1.10)
+PASS ...and < takes it back
+PASS the default sensitivity fills the slider half way, as the design shows
+PASS Always Jog flips alwaysRun and its label
+PASS default accessibility: Minimap Turns, Font Size Default
+PASS Minimap > North up
+PASS Minimap > Off
+PASS Minimap > round to Turns
+PASS Font Size > Large sets textScale 1.2 and applies it (SidUI.Scale 1.2)
+PASS Font Size stops at Extra Large
+PASS Font Size < back to Default
+PASS Reduce Motion and Subtitles for Voices flip their settings and labels
+PASS (changes are tracked)
+PASS after saving nothing is pending
+PASS changed settings are pending
+PASS Apply Changes can be pressed
+PASS Apply Changes confirms ("Applied!") and nothing is pending
+PASS Apply Changes saved the settings file
+PASS the saved file holds every changed setting (music 0.3, effects 0.4, mouse 1.5, quality 1, 30 FPS, text 1.2)
+PASS the button's label comes back after a moment
+PASS Close calls the close action once (1)
+PASS after reading the file back the settings are the saved ones
+PASS closing removes the screen
+PASS reopened: Music and Effects show the saved levels (0.30, 0.40)
+PASS reopened: Graphics shows the saved choices (quality Medium, 30 FPS)
+PASS reopened: Frame Rate 30 FPS, quality Medium, Invert Camera Yes
+PASS reopened: Mouse Sensitivity shows the saved value
+PASS reopened: Font Size Large, Subtitles No
+PASS Reset Settings reads as designed
+PASS the first press only asks ("Click to confirm"): nothing is reset yet
+PASS the second press resets and the button goes back to normal
+PASS every setting is back to its default (music 0.55, mouse 1, quality 2, 60 FPS, text 1)
+PASS the section on show redraws with the defaults
+PASS a reset is a change: it is pending until applied
+PASS Reset leaves the player's name alone
+PASS an unconfirmed Reset disarms itself after a few seconds
+PASS 1920x1080 Audio: the card is inside the screen (panel 1920x1080)
+PASS 1920x1080 Audio: the card is centred across
+PASS 1920x1080 Audio: no row spills out of the list sideways
+PASS 1920x1080 Audio: every text fits its box
+PASS 1920x1080 Accessibility: the card is inside the screen (panel 1920x1080)
+PASS 1920x1080 Accessibility: the card is centred across
+PASS 1920x1080 Accessibility: no row spills out of the list sideways
+PASS 1920x1080 Accessibility: every text fits its box
+PASS 1280x720 Audio: the card is inside the screen (panel 1920x1080)
+PASS 1280x720 Audio: the card is centred across
+PASS 1280x720 Audio: no row spills out of the list sideways
+PASS 1280x720 Audio: every text fits its box
+PASS 1280x720 Accessibility: the card is inside the screen (panel 1920x1080)
+PASS 1280x720 Accessibility: the card is centred across
+PASS 1280x720 Accessibility: no row spills out of the list sideways
+PASS 1280x720 Accessibility: every text fits its box
+PASS 1366x768 Audio: the card is inside the screen (panel 1920x1080)
+PASS 1366x768 Audio: the card is centred across
+PASS 1366x768 Audio: no row spills out of the list sideways
+PASS 1366x768 Audio: every text fits its box
+PASS 1366x768 Accessibility: the card is inside the screen (panel 1920x1080)
+PASS 1366x768 Accessibility: the card is centred across
+PASS 1366x768 Accessibility: no row spills out of the list sideways
+PASS 1366x768 Accessibility: every text fits its box
+PASS 2560x1080 Audio: the card is inside the screen (panel 2194x926)
+PASS 2560x1080 Audio: the card is centred across
+PASS 2560x1080 Audio: no row spills out of the list sideways
+PASS 2560x1080 Audio: every text fits its box
+PASS 2560x1080 Accessibility: the card is inside the screen (panel 2194x926)
+PASS 2560x1080 Accessibility: the card is centred across
+PASS 2560x1080 Accessibility: no row spills out of the list sideways
+PASS 2560x1080 Accessibility: every text fits its box
+PASS 1024x768 Audio: the card is inside the screen (panel 1646x1234)
+PASS 1024x768 Audio: the card is centred across
+PASS 1024x768 Audio: no row spills out of the list sideways
+PASS 1024x768 Audio: every text fits its box
+PASS 1024x768 Accessibility: the card is inside the screen (panel 1646x1234)
+PASS 1024x768 Accessibility: the card is centred across
+PASS 1024x768 Accessibility: no row spills out of the list sideways
+PASS 1024x768 Accessibility: every text fits its box
+PASS 1280x1024 Audio: the card is inside the screen (panel 1585x1268)
+PASS 1280x1024 Audio: the card is centred across
+PASS 1280x1024 Audio: no row spills out of the list sideways
+PASS 1280x1024 Audio: every text fits its box
+PASS 1280x1024 Accessibility: the card is inside the screen (panel 1585x1268)
+PASS 1280x1024 Accessibility: the card is centred across
+PASS 1280x1024 Accessibility: no row spills out of the list sideways
+PASS 1280x1024 Accessibility: every text fits its box
+PASS 960x540 Audio: the card is inside the screen (panel 1920x1080)
+PASS 960x540 Audio: the card is centred across
+PASS 960x540 Audio: no row spills out of the list sideways
+PASS 960x540 Audio: every text fits its box
+PASS 960x540 Accessibility: the card is inside the screen (panel 1920x1080)
+PASS 960x540 Accessibility: the card is centred across
+PASS 960x540 Accessibility: no row spills out of the list sideways
+PASS 960x540 Accessibility: every text fits its box
+PASS 800x600 Audio: the card is inside the screen (panel 1646x1234)
+PASS 800x600 Audio: the card is centred across
+PASS 800x600 Audio: no row spills out of the list sideways
+PASS 800x600 Audio: every text fits its box
+PASS 800x600 Accessibility: the card is inside the screen (panel 1646x1234)
+PASS 800x600 Accessibility: the card is centred across
+PASS 800x600 Accessibility: no row spills out of the list sideways
+PASS 800x600 Accessibility: every text fits its box
+PASS 3840x2160 Audio: the card is inside the screen (panel 1920x1080)
+PASS 3840x2160 Audio: the card is centred across
+PASS 3840x2160 Audio: no row spills out of the list sideways
+PASS 3840x2160 Audio: every text fits its box
+PASS 3840x2160 Accessibility: the card is inside the screen (panel 1920x1080)
+PASS 3840x2160 Accessibility: the card is centred across
+PASS 3840x2160 Accessibility: no row spills out of the list sideways
+PASS 3840x2160 Accessibility: every text fits its box
+PASS zero runtime errors
+RESULT PASS failures=0
