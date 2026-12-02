@@ -53,7 +53,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>1920 x 1080 reference, scaled like the uGUI canvas (width and height weighted evenly).  Drawn above the title's
         /// panel (sorting 0) and below the uGUI canvas (10), so toasts, windows and dialogs still cover it.</summary>
-        static PanelSettings Settings()
+        internal static PanelSettings Settings()
         {
             if (panelSettings) return panelSettings;
             panelSettings = ScriptableObject.CreateInstance<PanelSettings>();

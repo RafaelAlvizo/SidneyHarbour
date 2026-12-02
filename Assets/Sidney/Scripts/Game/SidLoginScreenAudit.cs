@@ -302,11 +302,12 @@ namespace SidneyHarbor.Game
             var back = UButton("Back to sign in"); if (back) back.onClick.Invoke(); yield return Settle();
             Check(L != null && L.Ready && L.Email == "carry@example.com", "Back to sign in returns to the login screen with the email still there");
 
-            // Sign Up: the Create account form, and its Sign in tab leads back
+            // Sign Up: the registration screen (UI Toolkit), and its Sign In button leads back
             L.Press("signup-button"); yield return Settle();
-            Check(L == null && UButton("Tab Create account") != null && UField("Nametag") != null, "Sign Up opens the Create account form");
-            var tab = UButton("Tab Sign in"); if (tab) tab.onClick.Invoke(); yield return Settle();
-            Check(L != null && L.Ready, "its Sign in tab returns to the login screen");
+            Check(L == null && SidRegisterScreen.Current != null && SidRegisterScreen.Current.Ready, "Sign Up opens the registration screen");
+            if (SidRegisterScreen.Current != null) SidRegisterScreen.Current.Press("signin-button");
+            yield return Settle();
+            Check(L != null && L.Ready && SidRegisterScreen.Current == null, "its Sign In button returns to the login screen");
 
             // a failed login in the game: the answer shows, the screen stays
             L.Email = "sidney-login-audit-nobody@example.com"; L.Password = "definitely-not-the-password";

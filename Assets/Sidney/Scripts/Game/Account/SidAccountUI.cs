@@ -31,6 +31,8 @@ namespace SidneyHarbor.Game
         public static string GateEmail => carriedEmail.Length > 0 ? carriedEmail : SidAccount.Email;
         /// <summary>Login screen > Sign Up: the Create account form (the uGUI card).</summary>
         public static void ShowRegister() { GateTab = Tab.Register; SidMenu.RefreshMain(true); }
+        /// <summary>Registration screen > Back / Sign In: the login screen again, with the typed email (if any) carried over.</summary>
+        public static void ShowSignIn(string email) { if (!string.IsNullOrWhiteSpace(email)) carriedEmail = email.Trim(); GateTab = Tab.SignIn; SidMenu.RefreshMain(true); }
         /// <summary>Login screen > Forgot your password?: the reset form, with the email already typed.</summary>
         public static void ShowForgot(string email) { carriedEmail = email ?? ""; GateTab = Tab.Forgot; SidMenu.RefreshMain(true); }
 
