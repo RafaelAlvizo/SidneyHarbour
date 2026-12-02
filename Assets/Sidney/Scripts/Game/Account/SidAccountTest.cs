@@ -176,15 +176,18 @@ namespace SidneyHarbor.Game
             yield return Until(() => !login.Busy && login.Message.Length > 0, 30, "the sign-in answer");
             Check(login.Message.Contains("don't match") && login.Element("password-field").ClassListContains("is-error"), "an unknown account can't sign in: \"" + login.Message + "\"");
 
-            // ---- account A through the card
+            // ---- account A through the registration screen
             login.Press("signup-button");
-            yield return null; yield return null;
-            Type("Nametag", tagA); Type("Email", emailA); Type("Password", pwA); Type("Confirm password", pwA); Type("Date of birth (month / day / year)", "03/20/2002");
-            yield return Until(() => Named("Nametag hint").Contains("is free"), 20, "the nametag hint");
-            Check(Named("Nametag hint").Contains("is free"), "live nametag hint: \"" + Named("Nametag hint") + "\"");
+            yield return Until(() => SidRegisterScreen.Current != null && SidRegisterScreen.Current.Ready, 10, "the registration screen");
+            var reg = SidRegisterScreen.Current;
+            reg.Username = tagA; reg.Email = emailA; reg.Password = pwA;
+            yield return Until(() => reg.NoteOf("username").Contains("is available"), 20, "the username hint");
+            Check(reg.NoteOf("username").Contains("is available") && reg.Element("username-field").ClassListContains("is-success"), "live username hint: \"" + reg.NoteOf("username") + "\"");
             yield return Shot("02-create-account");
             made[emailA] = pwA;
-            Click("Button Create my account");
+            reg.Press("create-button");
+            yield return null; yield return null;
+            reg.Birth = "03/20/2002"; reg.Press("age-continue");
             yield return Until(() => SidAccount.Current == SidAccount.Status.Ready && !SidAccount.Busy, 45, "account A");
             string uidA = SidAccount.Uid;
             Check(SidAccount.Nametag == tagA, "account A holds its nametag (\"" + SidAccount.Nametag + "\")");

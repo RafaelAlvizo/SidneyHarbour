@@ -1,0 +1,271 @@
+/* Sidney Harbour registration screen: styles for SidRegister.uxml, on top of the login screen's SidLogin.uss (backdrop, portraits,
+   form column, labels, fields, eye, Log In / Sign Up button look, which the Create Account and Sign In buttons reuse).
+   Reference frame 1920 x 1080 (the Registration frame and "Components and Assets"); numbers measured from them: cream #F7F4E2,
+   field face #FFFEFB, navy #2D4361, blue #2A75D4, error red #D42A2A, success green #479800.  The column is 500 px wide and centred
+   in the left half; its 879 px of content starts at y 100, so Back sits at 254,113 as in the frame. */
+
+.register-column { margin-top: 0; padding-bottom: 1px; }
+
+/* ------------------------------------------------------------ Back: Default / Hover / Pressed / Focus (the components sheet) */
+.register-back {
+    align-self: flex-start;
+    width: 120px; min-width: 120px;
+    height: 50px; min-height: 50px;
+    margin: 0; padding: 11px 22px;                        /* + the 2 px border = the 24 px of the sheet's pill, so the text sits at 254,113 */
+    background-color: rgba(247, 244, 226, 0);
+    border-width: 2px;
+    border-color: rgba(45, 67, 97, 0);
+    border-radius: 20px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+}
+.register-back__shadow {                                  /* the soft drop shadow of Hover, a blurred picture (USS has no box-shadow) */
+    position: absolute;
+    left: -22px; top: -22px; width: 168px; height: 98px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/shadow-soft.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.12s;
+}
+.register-back__content {
+    flex-direction: row;
+    align-items: center;
+    height: 24px; min-height: 24px;
+    padding: 0 4px 2px 2px;
+    border-bottom-width: 2px;
+    border-bottom-color: rgb(45, 67, 97);
+}
+.register-back__icon {
+    width: 16px; height: 16px;
+    margin-right: 12px;
+    background-image: url("/Assets/Sidney/Resources/UI/Login/icon-back.png");
+    -unity-background-scale-mode: scale-to-fit;
+    translate: 0 0;
+    transition-property: translate;
+    transition-duration: 0.12s;
+}
+.register-back__text {
+    height: 20px;
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-back:hover, .register-back.is-hover { background-color: rgb(247, 244, 226); border-color: rgb(45, 67, 97); }
+.register-back:hover .register-back__shadow, .register-back.is-hover .register-back__shadow { opacity: 1; }
+.register-back:hover .register-back__icon, .register-back.is-hover .register-back__icon { translate: -3px 0; }
+.register-back:active, .register-back.is-pressed { background-color: rgb(238, 234, 212); border-color: rgb(45, 67, 97); }
+.register-back:active .register-back__shadow, .register-back.is-pressed .register-back__shadow { opacity: 0; }
+.register-back:focus { border-color: rgb(42, 117, 212); }
+.register-back:disabled { opacity: 0.5; }
+
+/* ------------------------------------------------------------ heading and labels (measured gaps) */
+.register-title--first { margin-top: 34px; }
+.register-label--first { margin-top: 23px; }
+
+/* ------------------------------------------------------------ fields: Success, and the room for the username's tick */
+.login-field__input--with-status { right: 52px; }
+.register-status {                                        /* the green tick of a valid username */
+    position: absolute;
+    right: 16px; top: 17px;
+    width: 20px; height: 20px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-check-green.png");
+    -unity-background-scale-mode: scale-to-fit;
+    display: none;
+}
+.login-field.is-success > .register-status { display: flex; }
+.login-field.is-success > .login-field__frame { background-color: rgb(251, 255, 252); border-color: rgb(71, 152, 0); }
+.login-field.is-success.is-focused > .login-field__frame { border-color: rgb(71, 152, 0); }
+.register-root .login-field.is-error > .login-field__frame { border-color: rgb(212, 42, 42); }
+.register-root .login-field.is-error.is-focused > .login-field__frame { border-color: rgb(212, 42, 42); }
+.register-root .login-field.is-busy > .login-field__frame { background-color: rgb(245, 243, 234); border-color: rgb(217, 220, 224); }
+
+/* ------------------------------------------------------------ the line under a field: supportive text, or an error with its icon */
+.register-note {
+    flex-direction: row;
+    align-items: center;
+    height: 20px; min-height: 20px;
+}
+.register-note--float {                                   /* inside the 24 px gap between two fields: nothing moves when it appears */
+    position: absolute;
+    left: 0; right: 0; top: 57px;
+    display: none;
+}
+.register-note--float.is-visible { display: flex; }
+.register-note--flow { margin: 8px 0 0 0; }
+.register-note__icon {
+    width: 18px; height: 18px;
+    margin-right: 8px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-alert.png");
+    -unity-background-scale-mode: scale-to-fit;
+    display: none;
+}
+.register-note.is-error .register-note__icon { display: flex; }
+.register-note__text {
+    margin: 0; padding: 0;
+    height: 20px;
+    font-size: 15.75px;
+    color: rgb(126, 139, 157);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-note.is-error .register-note__text { color: rgb(212, 42, 42); }
+.register-note.is-ok .register-note__text { color: rgb(71, 120, 20); }
+.register-note__link {                                    /* "Try a suggested username." inside the error */
+    height: 20px; min-height: 20px;
+    margin: 0 0 0 4px; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgb(212, 42, 42);
+    border-radius: 0;
+    color: rgb(212, 42, 42);
+    font-size: 15.75px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: upper-left;
+    white-space: nowrap;
+    display: none;
+}
+.register-note.has-link .register-note__link { display: flex; }
+.register-note__link:hover { color: rgb(160, 24, 24); border-bottom-color: rgb(160, 24, 24); }
+.register-note__link:active { color: rgb(120, 16, 16); border-bottom-color: rgb(120, 16, 16); }
+.register-note__link:focus { background-color: rgba(212, 42, 42, 0.12); }
+
+/* ------------------------------------------------------------ Email Preferences and its checkbox */
+.register-prefs {
+    height: 22px;
+    margin: 24px 0 0 0; padding: 0;
+    font-size: 18px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-check-row {
+    align-self: flex-start;
+    flex-direction: row;
+    align-items: center;
+    height: 24px; min-height: 24px;
+    margin: 15px 0 0 0; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+}
+.register-check {
+    width: 24px; height: 24px;
+    margin-right: 16px;
+    background-color: rgb(255, 254, 251);
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 7px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+.register-check__tick {
+    position: absolute;
+    left: -2px; top: -2px; width: 24px; height: 24px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-check-white.png");
+    -unity-background-scale-mode: scale-to-fit;
+    opacity: 0;
+}
+.register-check__text {
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-check-row:hover > .register-check { border-color: rgb(42, 117, 212); }
+.register-check-row:active > .register-check { background-color: rgb(225, 234, 247); border-color: rgb(30, 90, 175); }
+.register-check-row:focus > .register-check { border-color: rgb(42, 117, 212); background-color: rgb(232, 240, 252); }
+.register-check-row.is-checked > .register-check { background-color: rgb(42, 117, 212); border-color: rgb(42, 117, 212); }
+.register-check-row.is-checked > .register-check > .register-check__tick { opacity: 1; }
+.register-check-row.is-checked:hover > .register-check { background-color: rgb(58, 133, 232); border-color: rgb(58, 133, 232); }
+.register-check-row.is-checked:active > .register-check { background-color: rgb(30, 100, 192); border-color: rgb(30, 100, 192); }
+.register-check-row.is-checked:focus > .register-check { border-color: rgb(160, 200, 255); background-color: rgb(42, 117, 212); }
+.register-check-row:disabled { opacity: 0.55; }
+
+/* ------------------------------------------------------------ Create Account, the terms line, the answer, Already have an Account? */
+.register-create { margin-top: 40px; }
+.register-terms {
+    align-self: center;
+    flex-direction: row;
+    align-items: flex-start;
+    height: 18px; min-height: 18px;
+    margin: 6px 0 0 0;
+}
+.register-terms__text {
+    margin: 0; padding: 0;
+    height: 18px;
+    font-size: 13.8px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-terms__link {
+    height: 18px; min-height: 18px;
+    margin: 0 0 0 4px; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(45, 67, 97, 0.55);
+    border-radius: 0;
+    color: rgb(45, 67, 97);
+    font-size: 14px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-terms__link:hover { color: rgb(42, 117, 212); border-bottom-color: rgb(42, 117, 212); }
+.register-terms__link:active { color: rgb(30, 90, 175); border-bottom-color: rgb(30, 90, 175); }
+.register-terms__link:focus { background-color: rgba(42, 117, 212, 0.12); }
+
+.register-message { top: 846px; height: 36px; }           /* between the terms line and "Already have an Account?" */
+.register-prompt { margin-top: 49px; }
+
+/* ------------------------------------------------------------ the age dialog (not in the frame: the account system needs the date) */
+.register-scrim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(45, 67, 97, 0.42);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+.register-scrim.is-open { display: flex; }
+.register-card {
+    width: 564px;
+    padding: 32px;
+    background-color: rgb(247, 244, 226);
+    border-width: 2px;
+    border-bottom-width: 6px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 28px;
+}
+.register-card > * { flex-shrink: 0; }
+.register-card__title {
+    height: 44px;
+    margin: 0; padding: 0;
+    font-size: 34px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-card__text {
+    margin: 10px 0 0 0; padding: 0;
+    font-size: 16px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: upper-left;
+    white-space: normal;
+}
+.register-card__label { margin-top: 22px; }
+.register-card__primary { margin-top: 36px; }
+.register-card__secondary { margin-top: 14px; align-self: center; }

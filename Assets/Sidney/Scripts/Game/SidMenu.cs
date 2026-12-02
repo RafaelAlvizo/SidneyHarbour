@@ -42,7 +42,11 @@ namespace SidneyHarbor.Game
             if (!I) return false;
             if (I.settings) { CloseSettings(); return true; }
             if (I.pause) { HidePause(); return true; }
-            if (I.main && I.main.activeInHierarchy && GateShown) { SetGate(false); return true; }
+            if (I.main && I.main.activeInHierarchy && GateShown)
+            {
+                if (SidRegisterScreen.Current != null && SidRegisterScreen.Current.CloseDialog()) return true;      // Esc closes the age question first
+                SetGate(false); return true;
+            }
             return false;
         }
 
@@ -122,6 +126,11 @@ namespace SidneyHarbor.Game
             if (GateShown && SidLoginScreen.Wanted)
             {
                 SidLoginScreen.Create(r, new SidLoginScreen.Actions { back = CloseGate, signUp = SidAccountUI.ShowRegister, forgot = SidAccountUI.ShowForgot });
+            }
+            else if (GateShown && SidRegisterScreen.Wanted)
+            {
+                // Sign Up: the registration screen (UI Toolkit); Back and Sign In both lead to the login screen
+                SidRegisterScreen.Create(r, new SidRegisterScreen.Actions { back = () => SidAccountUI.ShowSignIn(null), signIn = SidAccountUI.ShowSignIn });
             }
             else if (GateShown)
             {

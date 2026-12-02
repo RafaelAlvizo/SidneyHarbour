@@ -1,0 +1,423 @@
+PASS the UI Toolkit registration screen is up
+INFO window 640x480, graphics Direct3D11
+PASS the heading reads "A New Face in Sidney Harbour!"
+PASS the labels are the approved ones
+PASS the placeholders are the approved ones
+PASS the supportive text under Username is the approved one
+PASS Back, the checkbox line, Create Account, the terms line, Already have an Account? and Sign In carry the approved wording
+PASS the harbour and both neighbours are shown
+PASS the password starts masked, the box unticked, the age question closed
+INFO 1920x1080: panel 1920x1080 logical px
+PASS 1920x1080: back-button is inside the screen
+PASS 1920x1080: register-title-1 is inside the screen
+PASS 1920x1080: register-title-2 is inside the screen
+PASS 1920x1080: email-label is inside the screen
+PASS 1920x1080: email-field is inside the screen
+PASS 1920x1080: password-label is inside the screen
+PASS 1920x1080: password-field is inside the screen
+PASS 1920x1080: username-label is inside the screen
+PASS 1920x1080: username-field is inside the screen
+PASS 1920x1080: username-note is inside the screen
+PASS 1920x1080: prefs-label is inside the screen
+PASS 1920x1080: marketing-row is inside the screen
+PASS 1920x1080: create-button is inside the screen
+PASS 1920x1080: terms-row is inside the screen
+PASS 1920x1080: signin-prompt is inside the screen
+PASS 1920x1080: signin-button is inside the screen
+PASS 1920x1080: the whole form sits in the left half
+PASS 1920x1080: the neighbours sit on the picture, inside the screen
+PASS 1920x1080: no two elements of the form overlap
+PASS 1920x1080: fields and Create Account are 500 wide (500, 500)
+PASS 1920x1080: the form is centred in the left half, Sign In centred under it
+PASS 1920x1080: the terms line is centred under Create Account (480 vs 480)
+PASS 1920x1080: "Back" fits (38 px)
+PASS 1920x1080: "A New Face in" fits (259 px)
+PASS 1920x1080: "Sidney Harbour!" fits (296 px)
+PASS 1920x1080: "Email Address" fits (109 px)
+PASS 1920x1080: "Create a Password" fits (146 px)
+PASS 1920x1080: "Username" fits (80 px)
+PASS 1920x1080: "Email Preferences" fits (157 px)
+PASS 1920x1080: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 1920x1080: "Create Account" fits (119 px)
+PASS 1920x1080: "By creating an account, you agree to the " fits (270 px)
+PASS 1920x1080: "Terms of Service." fits (118 px)
+PASS 1920x1080: "Already have an Account?" fits (202 px)
+PASS 1920x1080: "Sign In" fits (52 px)
+PASS 1920x1080: "You can use letters and numbers." fits (250 px)
+PASS 1920x1080: back-button sits where the frame has it (230,100 120x50 vs 230,100 120x50)
+PASS 1920x1080: back-content sits where the frame has it (254,113 72x24 vs 254,113 72x24)
+PASS 1920x1080: email-field sits where the frame has it (230,339 500x54 vs 230,339 500x54)
+PASS 1920x1080: password-field sits where the frame has it (230,445 500x54 vs 230,445 500x54)
+PASS 1920x1080: username-field sits where the frame has it (230,551 500x54 vs 230,551 500x54)
+PASS 1920x1080: username-note sits where the frame has it (230,613 500x20 vs 230,613 500x20)
+PASS 1920x1080: prefs-label sits where the frame has it (230,657 500x22 vs 230,657 500x22)
+PASS 1920x1080: marketing-box sits where the frame has it (230,694 24x24 vs 230,694 24x24)
+PASS 1920x1080: create-button sits where the frame has it (230,758 500x56 vs 230,758 500x56)
+PASS 1920x1080: signin-prompt sits where the frame has it (230,887 500x20 vs 230,887 500x20)
+PASS 1920x1080: signin-button sits where the frame has it (395,925 170x54 vs 395,925 170x54)
+PASS 1920x1080: avatar-grandma sits where the frame has it (1209,594 170x170 vs 1209,594 170x170)
+PASS 1920x1080: avatar-grandpa sits where the frame has it (1608,484 192x192 vs 1608,484 192x192)
+INFO terms line x 284..676 y 820 (frame: text 285..675, rows 824..837)
+INFO 1280x720: panel 1920x1080 logical px
+PASS 1280x720: back-button is inside the screen
+PASS 1280x720: register-title-1 is inside the screen
+PASS 1280x720: register-title-2 is inside the screen
+PASS 1280x720: email-label is inside the screen
+PASS 1280x720: email-field is inside the screen
+PASS 1280x720: password-label is inside the screen
+PASS 1280x720: password-field is inside the screen
+PASS 1280x720: username-label is inside the screen
+PASS 1280x720: username-field is inside the screen
+PASS 1280x720: username-note is inside the screen
+PASS 1280x720: prefs-label is inside the screen
+PASS 1280x720: marketing-row is inside the screen
+PASS 1280x720: create-button is inside the screen
+PASS 1280x720: terms-row is inside the screen
+PASS 1280x720: signin-prompt is inside the screen
+PASS 1280x720: signin-button is inside the screen
+PASS 1280x720: the whole form sits in the left half
+PASS 1280x720: the neighbours sit on the picture, inside the screen
+PASS 1280x720: no two elements of the form overlap
+PASS 1280x720: fields and Create Account are 500 wide (501, 501)
+PASS 1280x720: the form is centred in the left half, Sign In centred under it
+PASS 1280x720: the terms line is centred under Create Account (480.8 vs 480)
+PASS 1280x720: "Back" fits (39 px)
+PASS 1280x720: "A New Face in" fits (260 px)
+PASS 1280x720: "Sidney Harbour!" fits (297 px)
+PASS 1280x720: "Email Address" fits (110 px)
+PASS 1280x720: "Create a Password" fits (146 px)
+PASS 1280x720: "Username" fits (80 px)
+PASS 1280x720: "Email Preferences" fits (158 px)
+PASS 1280x720: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 1280x720: "Create Account" fits (120 px)
+PASS 1280x720: "By creating an account, you agree to the " fits (272 px)
+PASS 1280x720: "Terms of Service." fits (119 px)
+PASS 1280x720: "Already have an Account?" fits (203 px)
+PASS 1280x720: "Sign In" fits (53 px)
+PASS 1280x720: "You can use letters and numbers." fits (251 px)
+INFO 1366x768: panel 1920x1080 logical px
+PASS 1366x768: back-button is inside the screen
+PASS 1366x768: register-title-1 is inside the screen
+PASS 1366x768: register-title-2 is inside the screen
+PASS 1366x768: email-label is inside the screen
+PASS 1366x768: email-field is inside the screen
+PASS 1366x768: password-label is inside the screen
+PASS 1366x768: password-field is inside the screen
+PASS 1366x768: username-label is inside the screen
+PASS 1366x768: username-field is inside the screen
+PASS 1366x768: username-note is inside the screen
+PASS 1366x768: prefs-label is inside the screen
+PASS 1366x768: marketing-row is inside the screen
+PASS 1366x768: create-button is inside the screen
+PASS 1366x768: terms-row is inside the screen
+PASS 1366x768: signin-prompt is inside the screen
+PASS 1366x768: signin-button is inside the screen
+PASS 1366x768: the whole form sits in the left half
+PASS 1366x768: the neighbours sit on the picture, inside the screen
+PASS 1366x768: no two elements of the form overlap
+PASS 1366x768: fields and Create Account are 500 wide (499.1, 499.1)
+PASS 1366x768: the form is centred in the left half, Sign In centred under it
+PASS 1366x768: the terms line is centred under Create Account (480.8 vs 480.1)
+PASS 1366x768: "Back" fits (38 px)
+PASS 1366x768: "A New Face in" fits (259 px)
+PASS 1366x768: "Sidney Harbour!" fits (297 px)
+PASS 1366x768: "Email Address" fits (108 px)
+PASS 1366x768: "Create a Password" fits (146 px)
+PASS 1366x768: "Username" fits (80 px)
+PASS 1366x768: "Email Preferences" fits (157 px)
+PASS 1366x768: "Send me news and special offers from Sidney Harbour." fits (419 px)
+PASS 1366x768: "Create Account" fits (120 px)
+PASS 1366x768: "By creating an account, you agree to the " fits (271 px)
+PASS 1366x768: "Terms of Service." fits (118 px)
+PASS 1366x768: "Already have an Account?" fits (202 px)
+PASS 1366x768: "Sign In" fits (52 px)
+PASS 1366x768: "You can use letters and numbers." fits (250 px)
+INFO 2560x1080: panel 2194x926 logical px
+PASS 2560x1080: back-button is inside the screen
+PASS 2560x1080: register-title-1 is inside the screen
+PASS 2560x1080: register-title-2 is inside the screen
+PASS 2560x1080: email-label is inside the screen
+PASS 2560x1080: email-field is inside the screen
+PASS 2560x1080: password-label is inside the screen
+PASS 2560x1080: password-field is inside the screen
+PASS 2560x1080: username-label is inside the screen
+PASS 2560x1080: username-field is inside the screen
+PASS 2560x1080: username-note is inside the screen
+PASS 2560x1080: prefs-label is inside the screen
+PASS 2560x1080: marketing-row is inside the screen
+PASS 2560x1080: create-button is inside the screen
+PASS 2560x1080: terms-row is inside the screen
+PASS 2560x1080: signin-prompt is inside the screen
+PASS 2560x1080: signin-button is inside the screen
+PASS 2560x1080: the whole form sits in the left half
+PASS 2560x1080: the neighbours sit on the picture, inside the screen
+PASS 2560x1080: no two elements of the form overlap
+PASS 2560x1080: fields and Create Account are 500 wide (500.57, 500.57)
+PASS 2560x1080: the form is centred in the left half, Sign In centred under it
+PASS 2560x1080: the terms line is centred under Create Account (549 vs 548.6)
+PASS 2560x1080: "Back" fits (39 px)
+PASS 2560x1080: "A New Face in" fits (259 px)
+PASS 2560x1080: "Sidney Harbour!" fits (297 px)
+PASS 2560x1080: "Email Address" fits (109 px)
+PASS 2560x1080: "Create a Password" fits (146 px)
+PASS 2560x1080: "Username" fits (80 px)
+PASS 2560x1080: "Email Preferences" fits (157 px)
+PASS 2560x1080: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 2560x1080: "Create Account" fits (119 px)
+PASS 2560x1080: "By creating an account, you agree to the " fits (270 px)
+PASS 2560x1080: "Terms of Service." fits (117 px)
+PASS 2560x1080: "Already have an Account?" fits (202 px)
+PASS 2560x1080: "Sign In" fits (52 px)
+PASS 2560x1080: "You can use letters and numbers." fits (249 px)
+INFO 1024x768: panel 1646x1234 logical px
+PASS 1024x768: back-button is inside the screen
+PASS 1024x768: register-title-1 is inside the screen
+PASS 1024x768: register-title-2 is inside the screen
+PASS 1024x768: email-label is inside the screen
+PASS 1024x768: email-field is inside the screen
+PASS 1024x768: password-label is inside the screen
+PASS 1024x768: password-field is inside the screen
+PASS 1024x768: username-label is inside the screen
+PASS 1024x768: username-field is inside the screen
+PASS 1024x768: username-note is inside the screen
+PASS 1024x768: prefs-label is inside the screen
+PASS 1024x768: marketing-row is inside the screen
+PASS 1024x768: create-button is inside the screen
+PASS 1024x768: terms-row is inside the screen
+PASS 1024x768: signin-prompt is inside the screen
+PASS 1024x768: signin-button is inside the screen
+PASS 1024x768: the whole form sits in the left half
+PASS 1024x768: the neighbours sit on the picture, inside the screen
+PASS 1024x768: no two elements of the form overlap
+PASS 1024x768: fields and Create Account are 500 wide (501.43, 501.43)
+PASS 1024x768: the form is centred in the left half, Sign In centred under it
+PASS 1024x768: the terms line is centred under Create Account (412.2 vs 411.4)
+PASS 1024x768: "Back" fits (39 px)
+PASS 1024x768: "A New Face in" fits (259 px)
+PASS 1024x768: "Sidney Harbour!" fits (297 px)
+PASS 1024x768: "Email Address" fits (109 px)
+PASS 1024x768: "Create a Password" fits (146 px)
+PASS 1024x768: "Username" fits (80 px)
+PASS 1024x768: "Email Preferences" fits (158 px)
+PASS 1024x768: "Send me news and special offers from Sidney Harbour." fits (419 px)
+PASS 1024x768: "Create Account" fits (119 px)
+PASS 1024x768: "By creating an account, you agree to the " fits (272 px)
+PASS 1024x768: "Terms of Service." fits (119 px)
+PASS 1024x768: "Already have an Account?" fits (203 px)
+PASS 1024x768: "Sign In" fits (53 px)
+PASS 1024x768: "You can use letters and numbers." fits (249 px)
+INFO 1280x1024: panel 1585x1268 logical px
+PASS 1280x1024: back-button is inside the screen
+PASS 1280x1024: register-title-1 is inside the screen
+PASS 1280x1024: register-title-2 is inside the screen
+PASS 1280x1024: email-label is inside the screen
+PASS 1280x1024: email-field is inside the screen
+PASS 1280x1024: password-label is inside the screen
+PASS 1280x1024: password-field is inside the screen
+PASS 1280x1024: username-label is inside the screen
+PASS 1280x1024: username-field is inside the screen
+PASS 1280x1024: username-note is inside the screen
+PASS 1280x1024: prefs-label is inside the screen
+PASS 1280x1024: marketing-row is inside the screen
+PASS 1280x1024: create-button is inside the screen
+PASS 1280x1024: terms-row is inside the screen
+PASS 1280x1024: signin-prompt is inside the screen
+PASS 1280x1024: signin-button is inside the screen
+PASS 1280x1024: the whole form sits in the left half
+PASS 1280x1024: the neighbours sit on the picture, inside the screen
+PASS 1280x1024: no two elements of the form overlap
+PASS 1280x1024: fields and Create Account are 500 wide (500.37, 500.37)
+PASS 1280x1024: the form is centred in the left half, Sign In centred under it
+PASS 1280x1024: the terms line is centred under Create Account (396.3 vs 396.3)
+PASS 1280x1024: "Back" fits (38 px)
+PASS 1280x1024: "A New Face in" fits (259 px)
+PASS 1280x1024: "Sidney Harbour!" fits (296 px)
+PASS 1280x1024: "Email Address" fits (109 px)
+PASS 1280x1024: "Create a Password" fits (146 px)
+PASS 1280x1024: "Username" fits (79 px)
+PASS 1280x1024: "Email Preferences" fits (157 px)
+PASS 1280x1024: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 1280x1024: "Create Account" fits (119 px)
+PASS 1280x1024: "By creating an account, you agree to the " fits (270 px)
+PASS 1280x1024: "Terms of Service." fits (118 px)
+PASS 1280x1024: "Already have an Account?" fits (202 px)
+PASS 1280x1024: "Sign In" fits (52 px)
+PASS 1280x1024: "You can use letters and numbers." fits (250 px)
+INFO 960x540: panel 1920x1080 logical px
+PASS 960x540: back-button is inside the screen
+PASS 960x540: register-title-1 is inside the screen
+PASS 960x540: register-title-2 is inside the screen
+PASS 960x540: email-label is inside the screen
+PASS 960x540: email-field is inside the screen
+PASS 960x540: password-label is inside the screen
+PASS 960x540: password-field is inside the screen
+PASS 960x540: username-label is inside the screen
+PASS 960x540: username-field is inside the screen
+PASS 960x540: username-note is inside the screen
+PASS 960x540: prefs-label is inside the screen
+PASS 960x540: marketing-row is inside the screen
+PASS 960x540: create-button is inside the screen
+PASS 960x540: terms-row is inside the screen
+PASS 960x540: signin-prompt is inside the screen
+PASS 960x540: signin-button is inside the screen
+PASS 960x540: the whole form sits in the left half
+PASS 960x540: the neighbours sit on the picture, inside the screen
+PASS 960x540: no two elements of the form overlap
+PASS 960x540: fields and Create Account are 500 wide (500, 500)
+PASS 960x540: the form is centred in the left half, Sign In centred under it
+PASS 960x540: the terms line is centred under Create Account (481 vs 480)
+PASS 960x540: "Back" fits (38 px)
+PASS 960x540: "A New Face in" fits (260 px)
+PASS 960x540: "Sidney Harbour!" fits (296 px)
+PASS 960x540: "Email Address" fits (110 px)
+PASS 960x540: "Create a Password" fits (146 px)
+PASS 960x540: "Username" fits (80 px)
+PASS 960x540: "Email Preferences" fits (158 px)
+PASS 960x540: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 960x540: "Create Account" fits (120 px)
+PASS 960x540: "By creating an account, you agree to the " fits (272 px)
+PASS 960x540: "Terms of Service." fits (118 px)
+PASS 960x540: "Already have an Account?" fits (202 px)
+PASS 960x540: "Sign In" fits (52 px)
+PASS 960x540: "You can use letters and numbers." fits (250 px)
+INFO 800x600: panel 1646x1234 logical px
+PASS 800x600: back-button is inside the screen
+PASS 800x600: register-title-1 is inside the screen
+PASS 800x600: register-title-2 is inside the screen
+PASS 800x600: email-label is inside the screen
+PASS 800x600: email-field is inside the screen
+PASS 800x600: password-label is inside the screen
+PASS 800x600: password-field is inside the screen
+PASS 800x600: username-label is inside the screen
+PASS 800x600: username-field is inside the screen
+PASS 800x600: username-note is inside the screen
+PASS 800x600: prefs-label is inside the screen
+PASS 800x600: marketing-row is inside the screen
+PASS 800x600: create-button is inside the screen
+PASS 800x600: terms-row is inside the screen
+PASS 800x600: signin-prompt is inside the screen
+PASS 800x600: signin-button is inside the screen
+PASS 800x600: the whole form sits in the left half
+PASS 800x600: the neighbours sit on the picture, inside the screen
+PASS 800x600: no two elements of the form overlap
+PASS 800x600: fields and Create Account are 500 wide (501.94, 501.94)
+PASS 800x600: the form is centred in the left half, Sign In centred under it
+PASS 800x600: the terms line is centred under Create Account (411.4 vs 411.4)
+PASS 800x600: "Back" fits (39 px)
+PASS 800x600: "A New Face in" fits (259 px)
+PASS 800x600: "Sidney Harbour!" fits (296 px)
+PASS 800x600: "Email Address" fits (109 px)
+PASS 800x600: "Create a Password" fits (146 px)
+PASS 800x600: "Username" fits (80 px)
+PASS 800x600: "Email Preferences" fits (158 px)
+PASS 800x600: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 800x600: "Create Account" fits (119 px)
+PASS 800x600: "By creating an account, you agree to the " fits (272 px)
+PASS 800x600: "Terms of Service." fits (119 px)
+PASS 800x600: "Already have an Account?" fits (202 px)
+PASS 800x600: "Sign In" fits (53 px)
+PASS 800x600: "You can use letters and numbers." fits (251 px)
+INFO 3840x2160: panel 1920x1080 logical px
+PASS 3840x2160: back-button is inside the screen
+PASS 3840x2160: register-title-1 is inside the screen
+PASS 3840x2160: register-title-2 is inside the screen
+PASS 3840x2160: email-label is inside the screen
+PASS 3840x2160: email-field is inside the screen
+PASS 3840x2160: password-label is inside the screen
+PASS 3840x2160: password-field is inside the screen
+PASS 3840x2160: username-label is inside the screen
+PASS 3840x2160: username-field is inside the screen
+PASS 3840x2160: username-note is inside the screen
+PASS 3840x2160: prefs-label is inside the screen
+PASS 3840x2160: marketing-row is inside the screen
+PASS 3840x2160: create-button is inside the screen
+PASS 3840x2160: terms-row is inside the screen
+PASS 3840x2160: signin-prompt is inside the screen
+PASS 3840x2160: signin-button is inside the screen
+PASS 3840x2160: the whole form sits in the left half
+PASS 3840x2160: the neighbours sit on the picture, inside the screen
+PASS 3840x2160: no two elements of the form overlap
+PASS 3840x2160: fields and Create Account are 500 wide (500, 500)
+PASS 3840x2160: the form is centred in the left half, Sign In centred under it
+PASS 3840x2160: the terms line is centred under Create Account (480.3 vs 480)
+PASS 3840x2160: "Back" fits (38 px)
+PASS 3840x2160: "A New Face in" fits (259 px)
+PASS 3840x2160: "Sidney Harbour!" fits (296 px)
+PASS 3840x2160: "Email Address" fits (109 px)
+PASS 3840x2160: "Create a Password" fits (146 px)
+PASS 3840x2160: "Username" fits (80 px)
+PASS 3840x2160: "Email Preferences" fits (157 px)
+PASS 3840x2160: "Send me news and special offers from Sidney Harbour." fits (420 px)
+PASS 3840x2160: "Create Account" fits (119 px)
+PASS 3840x2160: "By creating an account, you agree to the " fits (270 px)
+PASS 3840x2160: "Terms of Service." fits (118 px)
+PASS 3840x2160: "Already have an Account?" fits (202 px)
+PASS 3840x2160: "Sign In" fits (52 px)
+PASS 3840x2160: "You can use letters and numbers." fits (250 px)
+INFO create-button states (translateY, bottom border, border colour, face colour): normal 0, 6, 2E4563, 2A75D4 | hover -1.9, 8, 2E4563, 3984E7 | pressed 2.9, 3, 2E4563, 1F65C1 | focus 0, 6, A0C8FF, 2A75D4 | disabled 0, 6, 9EC5FB, 2D77D4
+PASS create-button: Hover lifts the button and thickens its lip
+PASS create-button: Pressed pushes it down onto the lip
+PASS create-button: Focus changes the outline
+PASS create-button: Disabled changes face and outline
+INFO signin-button states (translateY, bottom border, border colour, face colour): normal 0, 4, 2D4361, F8F6E7 | hover -2, 6, 2D4361, FFFDF0 | pressed 2.9, 2, 2D4361, ECE9D6 | focus 0, 4, 2A75D4, F8F6E7 | disabled 0, 4, 3077D2, F7F5E7
+PASS signin-button: Hover lifts the button and thickens its lip
+PASS signin-button: Pressed pushes it down onto the lip
+PASS signin-button: Focus changes the outline
+PASS signin-button: Disabled changes face and outline
+PASS Back, default: no outline, no shadow
+PASS Back, hover: navy outline and the soft shadow
+PASS Back, pressed: outline stays, the face darkens
+PASS Back's text does not move between states
+PASS email: a focused field gets the blue outline
+PASS email: a focused field grows 2 px all round (500x54 > 504x58)
+PASS email: a field in error gets the sheet's red #D42A2A (CF2C2F)
+PASS username: a focused field gets the blue outline
+PASS username: a focused field grows 2 px all round (500x54 > 504x58)
+PASS username: a field in error gets the sheet's red #D42A2A (D02D2F)
+PASS username: a valid field gets the sheet's green #479800 and the tick (4B9501)
+PASS checkbox, unticked: navy outline, no tick
+PASS checkbox, ticked: the sheet's blue #2A75D4 (2F78D5) with a white tick
+PASS all three fields accept input
+PASS the placeholders step aside once something is typed
+PASS the typed password is masked
+PASS the eye shows the password
+PASS the eye hides it again
+PASS the box ticks on a press
+PASS and unticks on the next
+PASS the placeholders come back when the fields are emptied
+PASS an empty form is refused on the email field: "Type your email address."
+PASS a malformed email is refused: "That doesn’t look like an email address."
+PASS typing again clears the email error
+PASS a short password is refused: "Password should be at least 10 characters."
+PASS nine characters are still too short
+PASS ten characters are accepted and the error clears
+PASS a too-short username is refused in the user's words: "A username needs at least 3 characters."
+PASS forbidden characters are flagged while typing: "Usernames can use letters, numbers, spaces and . - _ only."
+PASS a taken username shows the sheet's message and a suggestion link: "This username is not available, Try a suggested username."
+PASS a taken username stops the form before anything is sent
+PASS the suggestion link fills in a free username, checks it and turns the field green: "Taken-Name Jr." / "“Taken-Name Jr.” is available."
+PASS a valid form opens the age question and locks the form behind it
+PASS an empty date is refused in the dialog: "Please enter your date of birth to continue."
+PASS an impossible date is refused: "Enter it as month / day / year, for example 04 / 27 / 1990."
+PASS Cancel closes it, unlocks the form and keeps everything typed
+PASS Create Account opens it again
+PASS Esc closes the question first
+PASS two presses register once (1)
+PASS while creating, the button says "Creating account…" and the whole form is locked
+PASS the account system receives the typed username, email, password (as its own confirmation) and date
+PASS the ticked newsletter box is recorded
+PASS pressing Create Account while busy does nothing
+PASS the form unlocks when the answer arrives
+PASS an existing email is shown under the email field: "That email already has an account. Try signing in."
+PASS a failed registration forgets the newsletter choice
+PASS a username taken in the meantime is shown with the suggestion link
+PASS a connection problem is shown under the terms line: "Can't reach the Sidney Harbour servers. Check your internet connection and try again."
+PASS typing again clears that message
+PASS a successful answer leaves nothing stuck (the account system rebuilds the title signed in)
+PASS the live check answers for an unused username ("“Audit 048fd8a831” is available.")
+PASS pressing back-button calls its action once (1)
+PASS pressing signin-button calls its action once (1)
+PASS Sign In carries the typed email to the login screen ("carry@example.com")
+PASS the terms link answers (no page is published yet): "The Terms of Service page isn’t available yet."
+PASS zero runtime errors
+RESULT PASS failures=0
