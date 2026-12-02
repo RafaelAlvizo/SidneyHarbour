@@ -1,5 +1,6 @@
 # Plays with the point and click controls of the pov update (SidClickMoveAudit) in a test player with its own save
-# folder, and writes the checks and the pictures (one of every camera view, on Beacon Avenue and on Bevan Avenue) to
+# folder, and writes the checks and the pictures (both camera views, Follow and Town Overview, on Beacon Avenue, Bevan
+# Avenue, the roundabout and the harbour promenade, plus Town Overview panned, zoomed in and out) to
 # LocalToolData/ClickMove/run-<time>.  Your own save and settings are never touched.
 # Build the test player first:
 #   Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory `

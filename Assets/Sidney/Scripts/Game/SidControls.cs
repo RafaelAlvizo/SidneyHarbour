@@ -16,11 +16,11 @@ namespace SidneyHarbor.Game
             public string hudKeys, hudText; // its short wording there ("M", "map")
         }
 
-        // The pov update: point and click is how the game is played by default (SidPov); the keyboard still walks, and
-        // Settings ▸ Controls switches back to the classic keyboard and mouse controls, listed after it.
-        public const string Pointing = "Point and click", Walking = "Walking with the keyboard", Menus = "Phone & menus", Emotes = "Emotes & resting",
+        // The pov update: the game is played with point and click (SidPov) and the keyboard still walks.  There are two
+        // camera views: Follow (the everyday one) and Town Overview (SidTownOverview), each with its own controls here.
+        public const string Pointing = "Point and click · Follow view", Overview = "Town Overview", Walking = "Walking with the keyboard", Menus = "Phone & menus", Emotes = "Emotes & resting",
             Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together", Photo = "Photo mode";
-        public static readonly string[] Groups = { Pointing, Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
+        public static readonly string[] Groups = { Pointing, Overview, Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
 
         /// <summary>The emote slots, in key order (1-5); SidPlayer.PlayEmote(slot) plays them.</summary>
         public static readonly string[] EmoteNames = { "Wave", "Handshake", "Dance", "Groove", "Disco" };
@@ -36,15 +36,17 @@ namespace SidneyHarbor.Game
             B(Pointing, "Double click", "Hurry there (longer trips are jogged anyway)"),
             B(Pointing, "Right-drag · Q / R", "Turn the view (or the arrows at the bottom right)"),
             B(Pointing, "Wheel", "Zoom the view in and out"),
-            B(Pointing, "C", "Next camera view: Overhead, Bird's eye, Low angle, Follow, Storybook"),
+            B(Pointing, "C", "Camera view: Town Overview (C again, or Esc, comes back to Follow)"),
             B(Pointing, "W A S D · E · Space", "The keys still walk, use and jump"),
+            B(Overview, "C · Esc · the View button", "Back to the Follow view, down by your character"),
+            B(Overview, "Drag · W A S D / arrows", "Pan across the town (Shift: faster)"),
+            B(Overview, "Right-drag · Q / R", "Turn the view (drag up and down to tilt it)"),
+            B(Overview, "Wheel · + / -", "Zoom in and out"),
+            B(Overview, "Space", "Back over your character"),
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
             B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
             B(Walking, "Space", "Jump"),
             B(Walking, "E / F", "Talk, use, sit, open doors, get in your car", 3, "E", "interact"),
-            B(Walking, "Mouse", "Look around (classic controls)"),
-            B(Walking, "Wheel", "Zoom (classic controls: all the way in for first person)"),
-            B(Walking, "C", "First / third person (classic controls)", 4, "C", "view"),
             B(Walking, "Q / R", "Turn the camera"),
             B(Walking, "K", "Photo mode: frame a picture and save it"),
             B(Menus, "M", "Phone: town map", 5, "M", "map"),
@@ -104,7 +106,9 @@ namespace SidneyHarbor.Game
         /// <summary>The compact one-line hint the HUD shows on the first two days.</summary>
         public static string HudHint => hud ?? (hud = string.Join(" · ", All.Where(b => b.hudOrder > 0).OrderBy(b => b.hudOrder).Select(b => b.hudKeys + " " + b.hudText)));
         /// <summary>The same hint for point and click play.</summary>
-        public const string HudHintPointing = "Click to walk · Click people and things to use them · Right-drag turns the view · Wheel zoom · C camera view · M map · B actions · Esc menu";
+        public const string HudHintPointing = "Click to walk · Click people and things to use them · Right-drag turns the view · Wheel zoom · C town overview · M map · B actions · Esc menu";
+        /// <summary>The hint shown while looking round in Town Overview.</summary>
+        public const string HudHintOverview = "Town Overview · Drag or W A S D to pan · Right-drag or Q / R to turn · Wheel to zoom · Space: back over you · C or Esc: back to Follow";
         /// <summary>The hint for the controls being played with (SidPov.Click).</summary>
         public static string HudHintFor(bool pointing) => pointing ? HudHintPointing : HudHint;
     }

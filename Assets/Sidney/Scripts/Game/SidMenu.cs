@@ -305,25 +305,12 @@ namespace SidneyHarbor.Game
                 }
                 else if (category == 2)
                 {
-                    // the pov update: point and click (the default), or the keyboard and mouse controls from before it.
-                    // Each has its own few options, so the panel is laid out again when the choice changes.
-                    bool point = SidPov.Click;
-                    SidSettingsUI.Choices(content, "Movement", new[] { "Point and click", "Keyboard (classic)" }, () => SidPov.Click ? 0 : 1,
-                        k => { if ((k == 0) != SidPov.Click) { SidPov.SetClick(k == 0); Select(2); } });
-                    if (point)
-                    {
-                        SidSettingsUI.Choices(content, "Camera view", Array.ConvertAll(SidPov.Views, v => v.name), () => SidPov.ViewIndex, k => SidPov.SetView(k, false));
-                        SidSettingsUI.Slider(content, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(.2f, v * 2f), 330, null, 56);     // (turning the view: right-drag)
-                        SidSettingsUI.Toggle(content, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v, false, 56);
-                        SidSettingsUI.Text(content, "Click where you want to go, and click people and things to use them. C changes the camera view as you play.", 23, SidUI.Sea).rectTransform.Size(0, 44);
-                    }
-                    else
-                    {
-                        SidSettingsUI.Slider(content, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(.2f, v * 2f), 330, null, 56);
-                        SidSettingsUI.Toggle(content, "Invert camera Y", s.invertY, v => s.invertY = v, false, 56);
-                        SidSettingsUI.Toggle(content, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v, false, 56);
-                        SidSettingsUI.Toggle(content, "First-person view (C to switch)", s.firstPerson, v => { s.firstPerson = v; if (SidCamera.I) SidCamera.I.firstPerson = v; }, false, 56);
-                    }
+                    // the pov update: point and click, and exactly two camera views (SidPov.ViewMode): Follow and Town Overview
+                    SidSettingsUI.Choices(content, "Camera view", SidPov.ViewNames, () => SidTownOverview.Active || SidTownOverview.Pending ? 1 : 0,
+                        k => SidTownOverview.Choose(k == (int)SidPov.ViewMode.TownOverview));
+                    SidSettingsUI.Slider(content, "Mouse speed", s.mouse / 2f, v => s.mouse = Mathf.Max(.2f, v * 2f), 330, null, 56);     // (turning the view: right-drag)
+                    SidSettingsUI.Toggle(content, "Always jog (Shift to walk)", s.alwaysRun, v => s.alwaysRun = v, false, 56);
+                    SidSettingsUI.Text(content, "Click where you want to go, and click people and things to use them. C switches between Follow and Town Overview as you play.", 23, SidUI.Sea).rectTransform.Size(0, 44);
                 }
                 else
                 {

@@ -435,6 +435,15 @@ namespace SidneyHarbor.Game
             SidGame.I.Interact(t);
         }
 
+        /// <summary>Town Overview (SidTownOverview) is opening: stop on the spot — a walk under way (by click or by key)
+        /// ends here, with no slide to a halt — and stay there; the overview's own game mode keeps the controls off.</summary>
+        public void HoldStill()
+        {
+            click?.Stop();
+            speedNow = 0; velocity.x = 0; velocity.z = 0;
+            body?.Move(0);
+        }
+
         /// <summary>The same action slots are used by the keyboard and the phone's Actions panel (SidControls.EmoteNames):
         /// 1 waves; 2 holds a hand out for a handshake (2 again, X or moving puts it away); 3, 4 and 5 dance (the same key
         /// again stops, another key changes the dance).</summary>

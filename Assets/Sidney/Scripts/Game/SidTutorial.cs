@@ -759,7 +759,7 @@ namespace SidneyHarbor.Game
             while (!SidMenu.PauseOpen) yield return null;
             card.Tick(0);
             card.SetTitle("This is the game menu");
-            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Save game\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, text size, the camera view, and how you move\n–  Controls: every key, all in one place\n–  Back to title");
+            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Save game\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, text size and the camera view\n–  Controls: every key, all in one place\n–  Back to title");
             card.SetTip("When you've had a look, press Esc again (or click Resume) to come back.");
             while (SidMenu.PauseOpen) yield return null;
             card.Tick(1);
@@ -871,7 +871,7 @@ namespace SidneyHarbor.Game
                     SidTutorialCard.Explain(left, "walk there", "Click");
                     SidTutorialCard.Explain(left, "use, talk, sit: click on it", "Click");
                     SidTutorialCard.Explain(left, "turn the view", "Right-drag");
-                    SidTutorialCard.Explain(left, "next camera view", "C");
+                    SidTutorialCard.Explain(left, "town overview", "C");
                 }
                 else
                 {
