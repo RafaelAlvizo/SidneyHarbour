@@ -1,0 +1,119 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Registration (Sign Up) screen, authored for the approved 1920 x 1080 frame (see Docs/REGISTER_SCREEN.md).
+         Same composition as the login screen: the cream form panel on the left (a 500 px column, centred), the painted harbour
+         with the two neighbours' portraits on the right.  It shares the login screen's styles (SidLogin.uss: fields, eye, buttons,
+         backdrop) and adds SidRegister.uss (Back pill, notes under the fields, checkbox, terms line, age dialog).
+         SidRegisterScreen binds the named elements and drives them from the account system. -->
+    <Style src="/Assets/Sidney/Resources/UI/Login/SidLogin.uss" />
+    <Style src="SidRegister.uss" />
+    <ui:VisualElement name="register-root" class="login-root register-root">
+
+        <ui:VisualElement name="login-background" picking-mode="Ignore" class="login-background" />
+        <ui:VisualElement name="avatar-grandma" picking-mode="Ignore" class="login-avatar login-avatar--grandma" />
+        <ui:VisualElement name="avatar-grandpa" picking-mode="Ignore" class="login-avatar login-avatar--grandpa" />
+
+        <ui:VisualElement name="register-panel" class="login-panel">
+            <ui:VisualElement name="register-column" class="login-column register-column">
+
+                <ui:Button name="back-button" focusable="true" class="register-back">
+                    <ui:VisualElement name="back-shadow" picking-mode="Ignore" class="register-back__shadow" />
+                    <ui:VisualElement name="back-content" picking-mode="Ignore" class="register-back__content">
+                        <ui:VisualElement name="back-icon" picking-mode="Ignore" class="register-back__icon" />
+                        <ui:Label name="back-text" text="Back" picking-mode="Ignore" class="register-back__text" />
+                    </ui:VisualElement>
+                </ui:Button>
+
+                <ui:Label name="register-title-1" text="A New Face in" picking-mode="Ignore" class="login-title register-title--first" />
+                <ui:Label name="register-title-2" text="Sidney Harbour!" picking-mode="Ignore" class="login-title" />
+
+                <ui:Label name="email-label" text="Email Address" picking-mode="Ignore" class="login-label register-label--first" />
+                <ui:VisualElement name="email-field" class="login-field">
+                    <ui:VisualElement name="email-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="email-input" class="login-field__input" />
+                    <ui:Label name="email-placeholder" text="you@example.com" picking-mode="Ignore" class="login-field__placeholder" />
+                    <ui:VisualElement name="email-note" picking-mode="Ignore" class="register-note register-note--float">
+                        <ui:VisualElement name="email-note-icon" picking-mode="Ignore" class="register-note__icon" />
+                        <ui:Label name="email-note-text" text="" picking-mode="Ignore" class="register-note__text" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Label name="password-label" text="Create a Password" picking-mode="Ignore" class="login-label login-label--second" />
+                <ui:VisualElement name="password-field" class="login-field">
+                    <ui:VisualElement name="password-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="password-input" class="login-field__input login-field__input--with-eye" />
+                    <ui:Label name="password-placeholder" text="Password should be at least 10 characters" picking-mode="Ignore" class="login-field__placeholder" />
+                    <ui:Button name="eye-button" focusable="true" tooltip="Show password" class="login-eye" />
+                    <ui:VisualElement name="password-note" picking-mode="Ignore" class="register-note register-note--float">
+                        <ui:VisualElement name="password-note-icon" picking-mode="Ignore" class="register-note__icon" />
+                        <ui:Label name="password-note-text" text="" picking-mode="Ignore" class="register-note__text" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <ui:Label name="username-label" text="Username" picking-mode="Ignore" class="login-label login-label--second" />
+                <ui:VisualElement name="username-field" class="login-field">
+                    <ui:VisualElement name="username-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="username-input" class="login-field__input login-field__input--with-status" />
+                    <ui:Label name="username-placeholder" text="Harbour-Robin" picking-mode="Ignore" class="login-field__placeholder" />
+                    <ui:VisualElement name="username-status" picking-mode="Ignore" class="register-status" />
+                </ui:VisualElement>
+                <ui:VisualElement name="username-note" class="register-note register-note--flow">
+                    <ui:VisualElement name="username-note-icon" picking-mode="Ignore" class="register-note__icon" />
+                    <ui:Label name="username-note-text" text="You can use letters and numbers." picking-mode="Ignore" class="register-note__text" />
+                    <ui:Button name="username-suggest" text="Try a suggested username." focusable="true" class="register-note__link" />
+                </ui:VisualElement>
+
+                <ui:Label name="prefs-label" text="Email Preferences" picking-mode="Ignore" class="register-prefs" />
+                <ui:Button name="marketing-row" focusable="true" class="register-check-row">
+                    <ui:VisualElement name="marketing-box" picking-mode="Ignore" class="register-check">
+                        <ui:VisualElement name="marketing-tick" picking-mode="Ignore" class="register-check__tick" />
+                    </ui:VisualElement>
+                    <ui:Label name="marketing-text" text="Send me news and special offers from Sidney Harbour." picking-mode="Ignore" class="register-check__text" />
+                </ui:Button>
+
+                <ui:Button name="create-button" focusable="true" class="login-primary register-create">
+                    <ui:VisualElement name="create-shade" picking-mode="Ignore" class="login-primary__shade" />
+                    <ui:Label name="create-text" text="Create Account" picking-mode="Ignore" class="login-primary__text" />
+                </ui:Button>
+
+                <ui:VisualElement name="terms-row" picking-mode="Position" class="register-terms">
+                    <ui:Label name="terms-text" text="By creating an account, you agree to the " picking-mode="Ignore" class="register-terms__text" />
+                    <ui:Button name="terms-button" text="Terms of Service." focusable="true" class="register-terms__link" />
+                </ui:VisualElement>
+                <ui:Label name="register-message" text="" picking-mode="Ignore" class="login-message register-message" />
+
+                <ui:Label name="signin-prompt" text="Already have an Account?" picking-mode="Ignore" class="login-prompt register-prompt" />
+                <ui:Button name="signin-button" focusable="true" class="login-secondary">
+                    <ui:VisualElement name="signin-shade" picking-mode="Ignore" class="login-secondary__shade" />
+                    <ui:Label name="signin-text" text="Sign In" picking-mode="Ignore" class="login-secondary__text" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- the age check: the account system needs a date of birth (18+), which the frame has no field for, so it is asked here
+             when Create Account is pressed -->
+        <ui:VisualElement name="age-scrim" class="register-scrim">
+            <ui:VisualElement name="age-card" class="register-card">
+                <ui:Label name="age-title" text="One last thing" picking-mode="Ignore" class="register-card__title" />
+                <ui:Label name="age-text" text="Sidney Harbour is for players aged 18 and over. Please enter your date of birth. We only use it to check your age and don&#8217;t keep it." picking-mode="Ignore" class="register-card__text" />
+                <ui:Label name="age-label" text="Date of Birth" picking-mode="Ignore" class="login-label register-card__label" />
+                <ui:VisualElement name="age-field" class="login-field">
+                    <ui:VisualElement name="age-frame" picking-mode="Ignore" class="login-field__frame" />
+                    <ui:TextField name="age-input" class="login-field__input" />
+                    <ui:Label name="age-placeholder" text="MM / DD / YYYY" picking-mode="Ignore" class="login-field__placeholder" />
+                    <ui:VisualElement name="age-note" picking-mode="Ignore" class="register-note register-note--float">
+                        <ui:VisualElement name="age-note-icon" picking-mode="Ignore" class="register-note__icon" />
+                        <ui:Label name="age-note-text" text="" picking-mode="Ignore" class="register-note__text" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Button name="age-continue" focusable="true" class="login-primary register-card__primary">
+                    <ui:VisualElement name="age-continue-shade" picking-mode="Ignore" class="login-primary__shade" />
+                    <ui:Label name="age-continue-text" text="Continue" picking-mode="Ignore" class="login-primary__text" />
+                </ui:Button>
+                <ui:Button name="age-cancel" focusable="true" class="login-secondary register-card__secondary">
+                    <ui:VisualElement name="age-cancel-shade" picking-mode="Ignore" class="login-secondary__shade" />
+                    <ui:Label name="age-cancel-text" text="Cancel" picking-mode="Ignore" class="login-secondary__text" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
