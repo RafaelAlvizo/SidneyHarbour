@@ -16,7 +16,10 @@ namespace SidneyHarbor.Game
     /// back to the Follow view on the character without a jump; a click walks to the spot and stops there, a wall in the
     /// way is walked round, a click on a bench walks up and sits, a click on the ground stands up again, the camera
     /// looks over the shop fronts instead of losing the player behind them, a shop interior keeps the camera under its
-    /// ceiling (and Town Overview waits until you're outside), and Settings ▸ Controls offers only the two views.  Writes
+    /// ceiling (and Town Overview waits until you're outside), Town Overview's Camera menu turns, faces and zooms the view
+    /// and zooming out stops at its limit, a click on a building opens what you can do there (a shop: go inside; your
+    /// house: go inside, decorate, the front door; a neighbour's: "Someone lives here." and nothing to press), and
+    /// Settings ▸ Controls offers only the two views.  Writes
     /// checks.txt (PASS / FAIL / INFO lines) and the PNGs, and quits with 0 when everything passed.  Run by
     /// Tools/test_click_move.ps1.</summary>
     public sealed class SidClickMoveAudit : MonoBehaviour
@@ -45,7 +48,7 @@ namespace SidneyHarbor.Game
         void Write(string line) { lines.Add(line); File.WriteAllLines(Path.Combine(folder, "checks.txt"), lines); }
         void Check(bool ok, string label) { if (!ok) failures++; Write((ok ? "PASS " : "FAIL ") + label); }
         void Info(string label) => Write("INFO " + label);
-        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(380); if (!finished) { Check(false, "completes within six minutes"); Finish(); } }
+        IEnumerator Watchdog() { yield return new WaitForSecondsRealtime(560); if (!finished) { Check(false, "completes within nine minutes"); Finish(); } }
         void Finish()
         {
             if (finished) return; finished = true;
@@ -162,6 +165,10 @@ namespace SidneyHarbor.Game
                     if (over.Count > 0) blocking = over[0].gameObject.name;
                 }
             Check(blocking == null, "no interface panel covers the middle of the screen while playing" + (blocking != null ? " (" + blocking + ")" : ""));
+
+            // ---- Town Overview: the Camera menu, the zoom-out limit, and a click on a building (Rafa's feedback)
+            yield return OverviewMenu();
+            yield return OverviewPicks();
 
             // ---- Settings ▸ Controls: the two camera views, nothing else
             yield return Place(Street, 90);
@@ -348,7 +355,7 @@ namespace SidneyHarbor.Game
             for (float t = 0; t < 2f; t += Time.unscaledDeltaTime) { SidTownOverview.TestZoom = -3f * Time.unscaledDeltaTime; yield return null; }
             SidTownOverview.TestZoom = 0;
             yield return new WaitForSecondsRealtime(2.0f);
-            Check(SidTownOverview.Distance > 150f && SidTownOverview.Distance <= SidTownOverview.MaxDistance + 0.5f, "zooming out shows the whole town, up to its limit (" + F(SidTownOverview.Distance) + " m)");
+            Check(SidTownOverview.Distance > SidTownOverview.MaxDistance * 0.9f && SidTownOverview.Distance <= SidTownOverview.MaxDistance + 0.5f, "zooming out looks over the town, up to its limit (" + F(SidTownOverview.Distance) + " m)");
             yield return Shot("overview-whole-town", 0.1f);
             // the view stays over the town
             for (float t = 0; t < 1f; t += Time.unscaledDeltaTime) { SidTownOverview.TestPan = new Vector2(0, 1500f * Time.unscaledDeltaTime); yield return null; }
@@ -398,6 +405,244 @@ namespace SidneyHarbor.Game
             SidPlayer.TestInput = Vector3.zero;
             Check(Flat(Pl.transform.position - at).magnitude > 1f, "the keys walk again in the Follow view (" + F(Flat(Pl.transform.position - at).magnitude) + " m)");
             yield return new WaitForSecondsRealtime(0.6f);
+        }
+
+        // ------------------------------------------------------------ Town Overview: the Camera menu and buildings
+        IEnumerator OpenOverview(string where)
+        {
+            bool opened = SidPov.SetView(SidPov.ViewMode.TownOverview, false);
+            yield return new WaitForSecondsRealtime(2.2f);
+            Check(opened && SidTownOverview.Active && !SidTownOverview.Returning, "Town Overview opens " + where);
+        }
+        /// <summary>Point at a spot through the overview camera and click there, as the mouse would.</summary>
+        IEnumerator OverviewClick(Vector3 world)
+        {
+            SidTownOverview.TestPointer = Cam.cam.WorldToScreenPoint(world);
+            yield return null;
+            SidTownOverview.TestPress = true;
+            yield return null; yield return null;
+            SidTownOverview.TestPointer = null;
+            yield return new WaitForSecondsRealtime(0.3f);
+        }
+        static string Describe(SidTownOverview.Pick k) => k == null ? "no card" : k.kind + " \"" + k.title + "\"" + (k.body != null ? " — " + k.body : "") + " [" + string.Join(", ", k.actions) + "]";
+        /// <summary>The top of whatever stands at a spot (a roof): where a click from above lands.</summary>
+        static Vector3 Top(Vector3 p) => Physics.Raycast(new Vector3(p.x, 120f, p.z), Vector3.down, out var hit, 240f, Mask, QueryTriggerInteraction.Ignore) ? hit.point : p;
+        static float YawTo(Vector3 dir) { dir.y = 0; return dir.sqrMagnitude > 0.001f ? Quaternion.LookRotation(dir).eulerAngles.y : 0; }
+
+        /// <summary>The Camera mini menu (bottom right, only in Town Overview): N / E / S / W face the view that way and
+        /// say so, the arrows turn it an eighth of the way round, + and − zoom, Me comes back over the character; the
+        /// wheel zooms out only as far as the limit.</summary>
+        IEnumerator OverviewMenu()
+        {
+            yield return Place(Street, 90);
+            Check(SidTownOverview.TestMenu == null, "camera menu: not there in the Follow view");
+            yield return OpenOverview("on Beacon Avenue for the Camera menu");
+            var menu = SidTownOverview.TestMenu;
+            string[] keys = { "Rotate left", "N", "Rotate right", "W", "Me", "E", "Zoom out", "S", "Zoom in" };
+            var missing = keys.Where(k => !menu || !menu.GetComponentsInChildren<UnityEngine.UI.Button>().Any(b => b.name == "Button " + k)).ToArray();
+            Check(menu && missing.Length == 0, "the Camera menu is up with its nine buttons" + (missing.Length > 0 ? " (missing " + string.Join(", ", missing) + ")" : ""));
+            if (menu)
+            {
+                var corners = new Vector3[4]; menu.GetWorldCorners(corners);
+                Check(corners.All(c => c.x >= 0 && c.y >= 0 && c.x <= Screen.width && c.y <= Screen.height), "and all of it is on the screen");
+            }
+            foreach (var (key, deg) in new[] { ("E", 90f), ("S", 180f), ("W", 270f), ("N", 0f) })
+            {
+                bool pressed = SidTownOverview.TestButton(key);
+                yield return new WaitForSecondsRealtime(1.3f);
+                float off = Mathf.Abs(Mathf.DeltaAngle(SidTownOverview.Yaw, deg));
+                Check(pressed && off < 3f && SidTownOverview.TestHeading == "facing " + key,
+                    "Camera menu " + key + " faces the view " + key + " (" + F(off) + " degrees off, reads \"" + SidTownOverview.TestHeading + "\")");
+                if (key == "E") yield return Shot("overview-camera-menu-east", 0.1f);
+            }
+            float y0 = SidTownOverview.Yaw;
+            SidTownOverview.TestButton("Rotate right");
+            yield return new WaitForSecondsRealtime(1.2f);
+            float turned = Mathf.DeltaAngle(y0, SidTownOverview.Yaw);
+            Check(Mathf.Abs(turned - 45f) < 3f && SidTownOverview.TestHeading == "facing NE", "the right arrow turns the view an eighth of the way round (" + F(turned) + " degrees, " + SidTownOverview.TestHeading + ")");
+            SidTownOverview.TestButton("Rotate left");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Check(Mathf.Abs(Mathf.DeltaAngle(y0, SidTownOverview.Yaw)) < 3f, "and the left arrow turns it back");
+            float d0 = SidTownOverview.Distance;
+            SidTownOverview.TestButton("Zoom in");
+            yield return new WaitForSecondsRealtime(1.5f);
+            float d1 = SidTownOverview.Distance;
+            Check(d1 < d0 * 0.8f, "the + button zooms in (" + F(d0) + " to " + F(d1) + " m)");
+            SidTownOverview.TestButton("Zoom out");
+            yield return new WaitForSecondsRealtime(1.5f);
+            Check(SidTownOverview.Distance > d1 * 1.25f, "the − button zooms out (" + F(d1) + " to " + F(SidTownOverview.Distance) + " m)");
+            // the wheel, rolled out a long way, stops at the limit
+            for (float t = 0; t < 2f; t += Time.unscaledDeltaTime) { SidTownOverview.TestZoom = -4f * Time.unscaledDeltaTime; yield return null; }
+            SidTownOverview.TestZoom = 0;
+            yield return new WaitForSecondsRealtime(2.2f);
+            Check(SidTownOverview.Distance <= SidTownOverview.MaxDistance + 0.5f && SidTownOverview.Distance > SidTownOverview.MaxDistance - 2f,
+                "zooming out stops at " + F(SidTownOverview.MaxDistance) + " m, where the town still reads well (" + F(SidTownOverview.Distance) + " m)");
+            yield return Shot("overview-zoomed-out-limit", 0.1f);
+            // Me: back over the character from across the town
+            for (float t = 0; t < 1.5f; t += Time.unscaledDeltaTime) { SidTownOverview.TestPan = new Vector2(40f * Time.unscaledDeltaTime, 0); yield return null; }
+            SidTownOverview.TestPan = Vector2.zero;
+            yield return new WaitForSecondsRealtime(0.6f);
+            float away = Flat(SidTownOverview.Focus - Pl.transform.position).magnitude;
+            SidTownOverview.TestButton("Me");
+            yield return new WaitForSecondsRealtime(1.6f);
+            float back = Flat(SidTownOverview.Focus - Pl.transform.position).magnitude;
+            Check(away > 30f && back < 3f, "Me brings the view back over the character (" + F(away) + " m away, then " + F(back) + " m)");
+            SidPov.SetView(SidPov.ViewMode.Follow, false);
+            yield return Until(() => !SidTownOverview.Active, 4);
+            Check(SidTownOverview.TestMenu == null, "the Camera menu goes with Town Overview");
+        }
+
+        /// <summary>A click on a building in Town Overview: every place with a door can be picked on its building (its front
+        /// and its roof); a shop's card has Go inside, which walks in through the real door; Esc closes a card first; a
+        /// neighbour's house says someone lives there and has nothing to press; your own house has Go inside, Decorate and
+        /// Teleport to front door, and each does just that.</summary>
+        IEnumerator OverviewPicks()
+        {
+            // ---- every place with a door, picked on its building (the overview camera's rays, cast here directly)
+            var places = SidStore.All.Where(s => s && s.isActiveAndEnabled && s.kind != SidStore.Kind.Home && s.outside).ToList();
+            var missFront = new List<string>(); var missRoof = new List<string>(); int front = 0, roof = 0;
+            foreach (var s in places)
+            {
+                var o = s.outside; var into = -Flat(o.forward).normalized;
+                var from = o.position + Vector3.up * 2.6f - into * 1.5f;
+                bool hitFront = Physics.Raycast(from, into, out var fh, 30f, Mask, QueryTriggerInteraction.Ignore);
+                var kf = hitFront ? SidTownOverview.Resolve(fh) : null;
+                if (kf != null && kf.store == s) front++; else missFront.Add(s.label + " (" + (hitFront ? fh.collider.name : "nothing") + " → " + Describe(kf) + ")");
+                bool hitRoof = Physics.Raycast(new Vector3(0, 120, 0) + Flat(s.DoorPosition + into * 4f), Vector3.down, out var rh, 240f, Mask, QueryTriggerInteraction.Ignore);
+                var kr = hitRoof ? SidTownOverview.Resolve(rh) : null;
+                if (kr != null && kr.store == s) roof++; else missRoof.Add(s.label + " (" + (hitRoof ? rh.collider.name : "nothing") + " → " + Describe(kr) + ")");
+            }
+            Info("places with a door: " + places.Count + "; picked on the front " + front + ", on the roof " + roof);
+            foreach (var m in missFront) Info("not picked on its front: " + m);
+            foreach (var m in missRoof) Info("not picked on its roof: " + m);
+            Check(places.Count > 5 && front >= places.Count * 0.9f, "a click on a place's front picks it (" + front + " of " + places.Count + ")");
+            Check(places.Count > 5 && roof >= places.Count * 0.8f, "a click on a place's roof picks it (" + roof + " of " + places.Count + ")");
+
+            // ---- a shop: its card, Esc, then Go inside through the real door
+            var shop = places.Where(s => s.kind == SidStore.Kind.Shop && SidTownOverview.DoorInto(s)).OrderBy(s => Flat(s.DoorPosition - Street).magnitude).FirstOrDefault();
+            Check(shop, "a shop with a street door to try (" + (shop ? shop.label : "none") + ")");
+            if (shop)
+            {
+                yield return Place(Street, 90);
+                yield return OpenOverview("on Beacon Avenue to pick a shop");
+                var into = -Flat(shop.outside.forward).normalized;
+                SidTownOverview.TestLook(shop.DoorPosition, YawTo(into), 55, 40);
+                yield return new WaitForSecondsRealtime(0.8f);
+                var aim = Top(shop.DoorPosition + into * 4f);
+                SidTownOverview.TestPointer = Cam.cam.WorldToScreenPoint(aim);
+                yield return null; yield return null;
+                Check(SidTownOverview.HoverName == shop.label, "pointing at " + shop.label + " names it beside the pointer (\"" + SidTownOverview.HoverName + "\")");
+                yield return OverviewClick(aim);
+                var card = SidTownOverview.Card;
+                Check(card != null && card.kind == SidTownOverview.PickKind.Place && card.store == shop && card.actions.SequenceEqual(new[] { SidTownOverview.GoInside }),
+                    "a click on " + shop.label + " opens its card with Go inside: " + Describe(card));
+                yield return Shot("overview-shop-card", 0.3f);
+                SidWindows.Escape();
+                yield return null;
+                Check(SidTownOverview.Card == null && SidTownOverview.Active && !SidTownOverview.Returning, "Esc closes the card first; Town Overview stays open");
+                yield return OverviewClick(aim);
+                Check(SidTownOverview.Card != null && SidTownOverview.TestButton(SidTownOverview.GoInside), "the card's Go inside button");
+                yield return Until(() => !SidTownOverview.Busy && SidGame.I.Mode == SidGame.GameMode.Play && Pl.InInterior, 8);
+                yield return new WaitForSecondsRealtime(1.0f);
+                Check(!SidTownOverview.Active && Pl.InInterior && SidRoom.Current == shop.room && Cam.mode == SidCamera.CamMode.Follow,
+                    "Go inside: Town Overview closes and the character is inside " + shop.label + " (room " + (SidRoom.Current ? SidRoom.Current.name : "none") + ")");
+                yield return Shot("overview-went-into-the-shop", 0.2f);
+                yield return Place(Street, 90);
+            }
+
+            // ---- a neighbour's house: someone lives there, nothing to press
+            var hs = SidHousing.I;
+            var home = SidNeighbourHome.All.Where(n => n && n.isActiveAndEnabled).OrderBy(n => Vector2.Distance(n.lotCenter, new Vector2(Street.x, Street.z))).FirstOrDefault();
+            var npcLot = hs ? hs.plots.FirstOrDefault(p => p != null && hs.PlotIds.Contains(p.id) && hs.NpcStanding(p.id) != null) : null;
+            yield return OpenOverview("to pick neighbours' houses");
+            foreach (var (what, centre) in new[] { ("a neighbour's home on Beacon Avenue", home ? new Vector3(home.lotCenter.x, 0, home.lotCenter.y) : (Vector3?)null),
+                                                   ("an NPC house", npcLot != null ? new Vector3(npcLot.center.x, 0, npcLot.center.y) : (Vector3?)null) })
+            {
+                if (!centre.HasValue) { Info("no " + what + " to pick"); continue; }
+                SidTownOverview.TestLook(centre.Value, 0, 60, 40);
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return OverviewClick(Top(centre.Value));
+                var k = SidTownOverview.Card;
+                Check(k != null && k.kind == SidTownOverview.PickKind.Neighbour && k.body == SidTownOverview.SomeoneLivesHere && k.actions.Count == 0,
+                    "a click on " + what + " says someone lives there, with nothing to press: " + Describe(k));
+                yield return Shot("overview-" + (what.Contains("NPC") ? "npc-house" : "neighbour-home") + "-card", 0.3f);
+            }
+            SidPov.SetView(SidPov.ViewMode.Follow, false);
+            yield return Until(() => !SidTownOverview.Active, 4);
+
+            // ---- your own house: Go inside, Decorate, Teleport to front door
+            if (!hs) { Check(false, "housing is there"); yield break; }
+            if (hs.Mine == null)
+            {
+                yield return Until(() => !hs.Building, 20);
+                var start = SidGame.I.TownStart().pos;
+                var lot = hs.PlotIds.Where(hs.IsFree).Select(hs.Plot).OrderBy(p => Vector2.Distance(p.center, new Vector2(start.x, start.z))).FirstOrDefault();
+                Check(lot != null && hs.TestClaim(lot.id, ""), "claimed a house to try (" + lot?.id + ")");
+                yield return Until(() => !hs.Building && hs.Mine != null && !hs.Mine.rising, 30);
+                yield return new WaitForSecondsRealtime(1.5f);
+            }
+            var h = hs.Mine;
+            if (h == null || !h.outside || !h.door) { Check(false, "a house of our own with a front door"); yield break; }
+            var lotCentre = new Vector3(h.plot.center.x, 0, h.plot.center.y);
+            var facing = YawTo(lotCentre - h.outside.position);
+            System.Func<IEnumerator> pickHouse = () => PickHouse(lotCentre, facing);
+
+            // teleport, from all the way over on Beacon Avenue
+            yield return Place(Street, 90);
+            yield return OpenOverview("on Beacon Avenue to pick our house");
+            yield return pickHouse();
+            var card2 = SidTownOverview.Card;
+            Check(card2 != null && card2.kind == SidTownOverview.PickKind.YourHome
+                && card2.actions.SequenceEqual(new[] { SidTownOverview.GoInside, SidTownOverview.Decorate, SidTownOverview.TeleportHome }),
+                "a click on our house opens its card: Go inside, Decorate, Teleport to front door: " + Describe(card2));
+            yield return Shot("overview-your-house-card", 0.3f);
+            float far = Flat(Pl.transform.position - h.outside.position).magnitude;
+            SidTownOverview.TestButton(SidTownOverview.TeleportHome);
+            yield return Until(() => !SidTownOverview.Busy && !SidTownOverview.Active && SidGame.I.Mode == SidGame.GameMode.Play, 6);
+            yield return new WaitForSecondsRealtime(0.8f);
+            float near = Flat(Pl.transform.position - h.outside.position).magnitude;
+            var toDoor = Flat(h.door.transform.position - Pl.transform.position);
+            float faceOff = Vector3.Angle(Flat(Pl.transform.forward), toDoor);
+            Check(far > 40f && near < 1.2f && !Pl.InInterior && Cam.mode == SidCamera.CamMode.Follow,
+                "Teleport to front door: from " + F(far) + " m away to the doorstep (" + F(near) + " m off), back in the Follow view");
+            Check(faceOff < 60f, "facing the house (" + F(faceOff) + " degrees off the door)");
+            yield return Shot("overview-teleported-home", 0.3f);
+
+            // go inside
+            yield return Place(Street, 90);
+            yield return OpenOverview("to go home");
+            yield return pickHouse();
+            Check(SidTownOverview.TestButton(SidTownOverview.GoInside), "our house's Go inside button");
+            yield return Until(() => hs.InsideHouse && SidGame.I.Mode == SidGame.GameMode.Play && !SidTownOverview.Busy, 10);
+            yield return new WaitForSecondsRealtime(1.0f);
+            Check(hs.InsideHouse && !SidTownOverview.Active, "Go inside: the character is in our house");
+            yield return Shot("overview-went-home", 0.2f);
+            hs.TestExit();
+            yield return Until(() => !Pl.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, 8);
+            yield return new WaitForSecondsRealtime(1.0f);
+
+            // decorate
+            yield return Place(Street, 90);
+            yield return OpenOverview("to decorate");
+            yield return pickHouse();
+            Check(SidTownOverview.TestButton(SidTownOverview.Decorate), "our house's Decorate button");
+            yield return Until(() => SidDecor.Active, 12);
+            yield return new WaitForSecondsRealtime(1.0f);
+            Check(SidDecor.Active && hs.InsideHouse && !SidTownOverview.Active, "Decorate: in our house, in decorate mode");
+            yield return Shot("overview-decorating", 0.2f);
+            SidHome.Exit();
+            yield return Until(() => !SidDecor.Active && SidGame.I.Mode == SidGame.GameMode.Play, 6);
+            yield return new WaitForSecondsRealtime(0.6f);
+            hs.TestExit();
+            yield return Until(() => !Pl.InInterior && SidGame.I.Mode == SidGame.GameMode.Play, 8);
+            yield return Place(Street, 90);
+        }
+
+        IEnumerator PickHouse(Vector3 lotCentre, float facing)
+        {
+            SidTownOverview.TestLook(lotCentre, facing, 55, 40);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return OverviewClick(Top(lotCentre));
         }
 
         /// <summary>Click on a spot and watch the walk: it has to arrive, stop there, and get there without jerks.</summary>

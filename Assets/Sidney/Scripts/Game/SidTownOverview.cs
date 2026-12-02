@@ -13,12 +13,14 @@ namespace SidneyHarbor.Game
     ///   standing where you were.  The player's position is never written here.
     /// * The camera (<see cref="SidCamera.CamMode.Overview"/>) looks down at a point on the ground: drag with the left
     ///   mouse button (or W A S D / the arrow keys) to pan, drag with the right button (or Q / R, the HUD's arrows) to
-    ///   turn and tilt, roll the wheel (or + / −) to zoom.  Space brings it back over your character.  It stays inside the
-    ///   town map and keeps above roofs and the ground, so it never clips into buildings.
+    ///   turn and tilt, roll the wheel (or + / −) to zoom; it zooms out only as far as the town still reads well.  Space
+    ///   brings it back over your character.  It stays inside the town map and keeps above roofs and the ground, so it
+    ///   never clips into buildings.  The little "Camera" menu at the bottom right does the same with buttons, and a
+    ///   click on a building opens a card of what you can do there (SidTownOverviewPick.cs).
     /// * Leaving (C, Esc, the View button, Settings) glides the camera back down to your character and hands it to the
     ///   Follow view at the same heading, with the controls back in your hands.  Anything else that takes over (a window,
     ///   the pause menu, the phone, an invitation) closes it straight away and the camera is back on you.</summary>
-    public sealed class SidTownOverview : MonoBehaviour
+    public sealed partial class SidTownOverview : MonoBehaviour
     {
         public static SidTownOverview I;
         /// <summary>Town Overview is on (including the glide back down to the player).</summary>
@@ -27,7 +29,7 @@ namespace SidneyHarbor.Game
         public static bool Returning => I && I.active && I.returning;
 
         /// <summary>How far the camera stands back from the point it looks at: nearest, farthest, on opening.</summary>
-        public const float MinDistance = 14f, MaxDistance = 240f, StartDistance = 75f;
+        public const float MinDistance = 14f, MaxDistance = 150f, StartDistance = 75f;      // (farther out the town turns to specks)
         /// <summary>Degrees it looks down: shallowest, steepest, on opening.</summary>
         public const float MinPitch = 30f, MaxPitch = 85f, StartPitch = 52f;
         public const float Fov = 50f;
@@ -38,7 +40,8 @@ namespace SidneyHarbor.Game
         static readonly int Mask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
 
         // ---------------------------------------------------------------- state
-        bool active, returning, dragPan, dragTurn;
+        bool active, returning, dragPan, dragTurn, pressing, grabbed;
+        Vector2 pressAt;         // where the left button went down: a click if it comes up close by, else a drag
         int enteredFrame;
         Func<bool> escape;
         // where the camera is now, and where pan / turn / zoom are taking it (it glides there)
@@ -135,15 +138,17 @@ namespace SidneyHarbor.Game
             dist = Mathf.Max(2f, Vector3.Distance(t.position, pivot));
             focus = pivot; groundY = pl.transform.position.y; fov = c.cam.fieldOfView;
             wantFocus = new Vector3(focus.x, groundY, focus.z); wantYaw = yaw; wantPitch = StartPitch; wantDist = StartDistance;
-            active = true; returning = false; dragPan = dragTurn = false;
+            active = true; returning = false; dragPan = dragTurn = pressing = false; busy = false;
             enteredFrame = Time.frameCount;
             // the whole town has to fit in the picture, with its shadows
             savedFar = c.cam.farClipPlane; c.cam.farClipPlane = Mathf.Max(savedFar, 900f);
             savedShadows = QualitySettings.shadowDistance;
             SidGame.I.SetMode(SidGame.GameMode.Overview);
             c.mode = SidCamera.CamMode.Overview;
-            escape = () => { if (!active || SidWindows.HasOpen) return false; StartReturn(); return true; };
+            // Esc: closes a building's card first, then glides back down
+            escape = () => { if (!active || SidWindows.HasOpen) return false; if (card) { CloseCard(); return true; } if (!busy) StartReturn(); return true; };
             SidGame.EscapeHandlers.Add(escape);
+            BuildMenu();
             SidPov.RaiseViewChanged();
             Debug.Log("TOWN OVERVIEW on at " + PlayerWasAt.ToString("F2"));
         }
@@ -152,7 +157,8 @@ namespace SidneyHarbor.Game
         void StartReturn()
         {
             if (!active || returning) return;
-            returning = true; dragPan = dragTurn = false; backT = 0;
+            returning = true; dragPan = dragTurn = pressing = false; backT = 0;
+            CloseCard();
             backFocus = focus; backYaw = yaw; backPitch = pitch; backDist = dist; backFov = fov;
             if (SidPov.Click)
             {
@@ -169,8 +175,9 @@ namespace SidneyHarbor.Game
         void End(bool backToPlay)
         {
             if (!active) return;
-            active = false; returning = false; dragPan = dragTurn = false;
+            active = false; returning = false; dragPan = dragTurn = pressing = false;
             SidGame.EscapeHandlers.Remove(escape);
+            DestroyUI();
             var c = SidCamera.I;
             if (c)
             {
@@ -207,7 +214,7 @@ namespace SidneyHarbor.Game
             }
             if (!active) return;
             if (!SidGame.I || SidGame.I.Mode != SidGame.GameMode.Overview) { End(false); return; }
-            if (returning || Time.frameCount == enteredFrame || SidWindows.HasOpen) return;      // (the C that opened it)
+            if (returning || busy || Time.frameCount == enteredFrame || SidWindows.HasOpen) return;      // (the C that opened it)
             if (Input.GetKeyDown(KeyCode.C)) { SidPov.SetView(SidPov.ViewMode.Follow); return; }
             if (Input.GetKeyDown(KeyCode.Space)) Recentre();
         }
@@ -219,7 +226,7 @@ namespace SidneyHarbor.Game
             if (returning) { Glide(c, dt, pl); return; }
             var st = SidSave.Settings;
             bool overUI = SidPov.PointerOverUI;
-            bool input = Time.frameCount != enteredFrame && !SidWindows.HasOpen;
+            bool input = Time.frameCount != enteredFrame && !SidWindows.HasOpen && !busy;
             // ---- turn and tilt: right (or middle) drag, Q / R
             float turn = TestTurn, tilt = TestTilt;
             if (input)
@@ -263,9 +270,17 @@ namespace SidneyHarbor.Game
                 if (TestPan == Vector2.zero && keys.sqrMagnitude > 1) keys.Normalize();
                 wantFocus += level * new Vector3(keys.x, 0, keys.y) * PanSpeed * fast * dt;
             }
-            // ---- pan: the left button holds the ground under the pointer and drags it (a map on a table)
-            if (input && Input.GetMouseButtonDown(0) && !overUI && GroundUnderPointer(c, out grab)) dragPan = true;
-            if (!Input.GetMouseButton(0)) dragPan = false;
+            // ---- the left button: a click picks the building under the pointer (SidTownOverviewPick); moved more than a few
+            // pixels while held, it holds the ground it went down on and drags it instead (a map on a table)
+            if (input && Input.GetMouseButtonDown(0) && !overUI) { pressing = true; pressAt = Input.mousePosition; grabbed = GroundUnderPointer(c, out grab); }
+            if (pressing && !dragPan && grabbed && ((Vector2)Input.mousePosition - pressAt).magnitude > DragPixels) dragPan = true;
+            if (pressing && Input.GetMouseButtonUp(0))
+            {
+                if (!dragPan && input) ClickAt(c, Input.mousePosition);
+                pressing = false;
+            }
+            if (!Input.GetMouseButton(0)) dragPan = pressing = false;
+            if (input && TestPress) { TestPress = false; if (TestPointer.HasValue) ClickAt(c, TestPointer.Value); }
             if (dragPan && GroundUnderPointer(c, out var now))
             {
                 var d = grab - now; d.y = 0;
@@ -287,7 +302,13 @@ namespace SidneyHarbor.Game
             // far out, shadows have to reach the whole picture
             float shade = Mathf.Min(dist * 1.6f + 40f, 320f);
             QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, shade);
+            // what the pointer is on (named beside it by the HUD), and the menu and the card where they belong
+            Hover(c, input && !dragPan && !dragTurn, overUI);
+            UpdateUI(c);
         }
+
+        /// <summary>How far the pointer may move while the left button is held and still count as a click.</summary>
+        static float DragPixels => Mathf.Max(6f, Screen.height * 0.006f);
 
         float PanSpeed => Mathf.Clamp(dist * 0.6f, 10f, 140f);
 
@@ -305,6 +326,7 @@ namespace SidneyHarbor.Game
             yaw = backYaw;
             // the clearance over roofs lets go as it lands, so the hand-over to the Follow view is seamless
             Place(c, focus, yaw, pitch, dist, fov, 1 - Mathf.SmoothStep(0.55f, 1f, backT));
+            UpdateUI(c);
             if (backT >= 1) End(true);
         }
 

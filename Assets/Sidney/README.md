@@ -40,7 +40,10 @@ The game is played with **point and click** (the pov update): click where you wa
 there, click a person or thing to walk up and use it.  There are exactly two camera views, switched with **C**, the
 **View** button or **Settings ▸ Controls ▸ Camera view**: **Follow** (the everyday camera, from behind and above; the
 button reads "View: Follow") and **Town Overview** (`SidTownOverview`: a free camera high over the town that pans,
-turns and zooms while your character stands still; C, Esc or the button glides back down to Follow).
+turns and zooms while your character stands still; C, Esc or the button glides back down to Follow).  In Town
+Overview the **Camera** menu (bottom right) turns the view, faces it N / E / S / W, brings it back over you and zooms;
+a click on a building opens a card of what you can do there (`SidTownOverviewPick`): shops *Go inside*, your house
+*Go inside* / *Decorate* / *Teleport to front door*, a neighbour's house just *Someone lives here.*
 
 | Mouse | Action |
 | --- | --- |

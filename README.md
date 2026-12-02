@@ -112,9 +112,9 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 **Point and click (the pov update).** The game is played with the mouse: click where you want to go and your character walks there, round whatever is in the way; click a person or a thing and you walk up and use it. There are exactly **two camera views**, switched with **C**, the **View** button at the bottom right (it reads *View: Follow* or *View: Town Overview*) or **Settings → Controls → Camera view**:
 
 - **Follow** — the everyday camera: it looks down on you from behind and above and glides round behind you as you walk.
-- **Town Overview** — a free camera high over Sidney Harbour for looking round the whole town. Your character stands perfectly still where you left it (nothing is sent to other players but that you're standing there). Drag or W A S D to pan, right-drag or Q / R to turn (drag up and down to tilt), the wheel to zoom, Space to come back over your character. **C**, **Esc** or the View button glides the camera back down into the Follow view. It opens outdoors and on foot (step out of a car or a building first).
+- **Town Overview** — a free camera high over Sidney Harbour for looking round the whole town. Your character stands perfectly still where you left it (nothing is sent to other players but that you're standing there). Drag or W A S D to pan, right-drag or Q / R to turn (drag up and down to tilt), the wheel to zoom (out to 150 m, where the town still reads well), Space to come back over your character. The **Camera** menu at the bottom right does the same with buttons: turn left / right, face **N / E / S / W**, **Me** (back over your character) and **+ / −**. **Click a building** for what you can do there: a shop, café, bar, arcade or store — *Go inside* (the apartment blocks: *Enter the lobby*; Grace's House: *Visit*); your own house — *Go inside*, *Decorate*, *Teleport to front door*; a neighbour's house — *Someone lives here.* (nothing to press yet); online, another player's house shows their name. Pointing at a building names it; Esc, the card's × or a click on open ground closes the card. **C**, **Esc** or the View button glides the camera back down into the Follow view. It opens outdoors and on foot (step out of a car or a building first).
 
-`Tools/test_click_move.ps1` plays through both views in four places round the town and saves pictures of each; `Tools/test_online_on_d.ps1 -Scenario overview` checks Town Overview with two players online.
+`Tools/test_click_move.ps1` plays through both views in four places round the town and saves pictures of each, and tries the Camera menu, the zoom-out limit and picking buildings (every shop, a neighbour's house, and going into, decorating and teleporting to your own house); `Tools/test_online_on_d.ps1 -Scenario overview` checks Town Overview with two players online.
 
 | Point and click · Follow view | |
 | --- | --- |
@@ -132,7 +132,9 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | C · Esc · the View button | Back to the Follow view, down by your character |
 | Drag · W A S D / arrows | Pan across the town (Shift: faster) |
 | Right-drag · Q / R | Turn the view (drag up and down to tilt it) |
-| Wheel · + / - | Zoom in and out |
+| Wheel · + / - | Zoom in and out (only as far out as the town still reads well) |
+| Click a building | What you can do there: go into a shop; at your house go in, decorate or go to the front door; a neighbour's house just shows who lives there |
+| Camera menu | The buttons at the bottom right: turn, face N / E / S / W, back over you (Me), zoom |
 | Space | Back over your character |
 
 | Walking with the keyboard | |

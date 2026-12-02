@@ -11,6 +11,8 @@ namespace SidneyHarbor.Game
     public class SidHUD : MonoBehaviour
     {
         public static SidHUD I;
+        /// <summary>The HUD's full-screen layer (Town Overview puts its Camera menu and building cards on it).</summary>
+        public RectTransform Root => root;
         RectTransform root, goalCard, clockCard, coinCard, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
@@ -220,12 +222,15 @@ namespace SidneyHarbor.Game
             // (the automated checks point with SidClickMove.TestPointer instead of the mouse)
             Vector2? test = pl ? pl.Click.TestPointer : null;
             var hover = bar && game.CanUseGameplayInput && pl && !pl.InVehicle && !pl.Aboard && !pl.RidingIn && (test.HasValue || !SidPov.PointerOverUI) ? pl.Click.Hover : null;
-            if (hoverTip.gameObject.activeSelf != (bool)hover) hoverTip.gameObject.SetActive(hover);
-            if (!hover) return;
-            hoverText.text = hover.Prompt;
+            // in Town Overview: the building under the pointer (a click opens its card)
+            string building = bar && overview ? SidTownOverview.HoverName : null;
+            bool tip = hover || building != null;
+            if (hoverTip.gameObject.activeSelf != tip) hoverTip.gameObject.SetActive(tip);
+            if (!tip) return;
+            hoverText.text = building ?? hover.Prompt;
             float width = Mathf.Clamp(hoverText.preferredWidth + 44, 120, 520);
             hoverTip.sizeDelta = new Vector2(width, 46);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, test ?? (Vector2)Input.mousePosition, null, out var at);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, building != null ? SidTownOverview.HoverAt : test ?? (Vector2)Input.mousePosition, null, out var at);
             // to the right of the pointer and a little below it, or to its left near the edge of the screen
             bool flip = at.x + 30 + width > root.rect.width * 0.5f - 12;
             hoverTip.pivot = new Vector2(flip ? 1 : 0, 0.5f);

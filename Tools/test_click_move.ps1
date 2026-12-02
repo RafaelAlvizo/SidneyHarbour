@@ -18,7 +18,7 @@ $argsList = @('-force-d3d11','-screen-fullscreen','0','-screen-width','1600','-s
     '-sidneySaveDir',('"'+$save+'"'),'-sidneyClickMoveAudit',('"'+$run+'"'),'-logFile',('"'+(Join-Path $run 'player.log')+'"'))
 # (a visible window: a hidden one presents no frames, and its screenshots come out black)
 $p = Start-Process -FilePath $Exe -ArgumentList $argsList -PassThru
-if (-not $p.WaitForExit(420000)) { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; throw ('Timed out; inspect ' + $run) }
+if (-not $p.WaitForExit(640000)) { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; throw ('Timed out; inspect ' + $run) }
 Write-Output ('Run: ' + $run)
 $checks = Join-Path $run 'checks.txt'
 if (Test-Path -LiteralPath $checks) { Get-Content -LiteralPath $checks }
