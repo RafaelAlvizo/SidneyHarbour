@@ -249,11 +249,12 @@ namespace SidneyHarbor.Game
         {
             Ensure();
             if (I.settings) return;
-            var body = SidSettingsUI.Window("Settings", "gear", out var root, new Vector2(1760, 680), CloseSettings);
-            I.settings = root;
-            SettingsPanel(body);
+            // the UI Toolkit Settings screen (SidSettingsScreen): over the painted harbour on the title, over a shaded town when paused
+            var screen = SidSettingsScreen.Create(SidUI.RootRT, CloseSettings, SidGame.I && SidGame.I.Mode == SidGame.GameMode.Paused);
+            I.settings = screen.gameObject;
             SyncMode(SidGame.I.Mode);
         }
+        internal static void OpenSettingsForAudit() => ShowSettings(null);
         /// <summary>The settings card's cross, and Esc over it (title or pause): keep the choices and close.</summary>
         static void CloseSettings()
         {

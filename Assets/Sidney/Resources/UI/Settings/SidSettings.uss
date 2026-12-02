@@ -1,0 +1,416 @@
+/* Sidney Harbour Settings screen: styles for SidSettings.uxml (Audio, Graphics, Controls, Accessibility).
+   Reference: the approved Settings frames (see Docs/SETTINGS_SCREEN.md).  The card is 1323 x 906 (the 1920 x 1080 frame has it at 299, 53);
+   every number was measured from the reference pictures.  Colours: card paper #F7F4E2, outline navy #2D4361, header #4DBC9D, selected
+   tab / slider fill #276467, row card #FCFAED, field face #FFFEFB, step button face #F8F6E7, switch green #479800, primary blue #2A75D4.
+   Fonts: Quicksand Bold for everything but the title, Fredoka SemiBold for "Settings".
+   Absolute positions inside the card are given as card pixels minus the 3 px outline. */
+
+.settings-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------ backdrop: the painted harbour on the title, a shade over the town in the game */
+.settings-background {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(171, 185, 220);
+    -unity-background-scale-mode: scale-and-crop;
+    display: none;
+}
+.settings-scrim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(20, 30, 48, 0.55);
+    display: none;
+}
+.settings-root.is-title .settings-background { display: flex; }
+.settings-root.is-world .settings-scrim { display: flex; }
+
+/* the card sits where the frame has it (53 px from the top of a 1080 px frame, 121 px from the bottom) and shares the slack in that ratio */
+.settings-stage {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    flex-direction: column;
+    align-items: center;
+}
+.settings-gap { flex-basis: 0; }
+.settings-gap--top { flex-grow: 53; }
+.settings-gap--bottom { flex-grow: 121; }
+
+.settings-card {
+    position: relative;
+    left: 0.5px;                                          /* 1323 is odd: the frame has the card's outline at 299, not 298.5 */
+    width: 1323px; height: 906px;
+    flex-shrink: 0;
+    background-color: rgb(247, 244, 226);
+    border-width: 3px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 40px;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------ header */
+.settings-header {
+    position: absolute;
+    left: 0; top: 0; right: 0;
+    height: 84px;
+    background-color: rgb(77, 188, 157);
+    align-items: center;
+    justify-content: center;
+}
+.settings-title {
+    margin: 0; padding: 0;
+    font-size: 39px;
+    letter-spacing: 6px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ shared button reset: every Button below carries .sr-btn so the default theme's hover / focus colours never show through */
+.sr-btn, .sr-btn:hover, .sr-btn:active, .sr-btn:focus, .sr-btn:disabled {
+    margin: 0; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+.sr-btn:disabled { opacity: 0.4; }
+.sr-text {
+    margin: 0; padding: 0;
+    font-size: 18px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ the four section tabs (270 x 60, 16 px apart) */
+.settings-tab, .settings-tab:hover, .settings-tab:active, .settings-tab:focus, .settings-tab:disabled {
+    position: absolute;
+    left: 40px;
+    width: 270px; height: 60px;
+    border-width: 2px;
+    border-color: rgb(39, 100, 103);
+    border-radius: 19px;
+    background-color: rgb(255, 255, 255);
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+.settings-tab--0 { top: 108px; }
+.settings-tab--1 { top: 184px; }
+.settings-tab--2 { top: 260px; }
+.settings-tab--3 { top: 336px; }
+.settings-tab:hover { background-color: rgb(238, 249, 244); }
+.settings-tab:active { background-color: rgb(222, 242, 233); }
+.settings-tab:focus { border-color: rgb(42, 117, 212); }
+.settings-tab.is-selected, .settings-tab.is-selected:hover, .settings-tab.is-selected:active, .settings-tab.is-selected:focus {
+    background-color: rgb(39, 100, 103);
+    border-color: rgb(39, 100, 103);
+}
+.settings-tab.is-selected:hover { background-color: rgb(45, 112, 116); }
+.settings-tab.is-selected:active { background-color: rgb(33, 86, 89); }
+.settings-tab.is-selected:focus { border-color: rgb(42, 117, 212); }
+
+.settings-tab__icon {
+    position: absolute;
+    left: 23px; top: 16px;
+    width: 24px; height: 24px;
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+}
+.settings-tab__icon--audio { background-image: url("/Assets/Sidney/Resources/UI/Settings/icon-audio.png"); }
+.settings-tab__icon--graphics { background-image: url("/Assets/Sidney/Resources/UI/Settings/icon-graphics.png"); }
+.settings-tab__icon--controls { background-image: url("/Assets/Sidney/Resources/UI/Settings/icon-controls.png"); }
+.settings-tab__icon--accessibility { background-image: url("/Assets/Sidney/Resources/UI/Settings/icon-accessibility.png"); }
+.settings-tab__text {
+    position: absolute;
+    left: 54px; top: 0; right: 8px; bottom: 2px;
+    font-size: 20.4px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+}
+.settings-tab.is-selected .settings-tab__icon { -unity-background-image-tint-color: rgb(255, 255, 255); }
+.settings-tab.is-selected .settings-tab__text { color: rgb(255, 255, 255); }
+
+/* ------------------------------------------------------------ dashed dividers (white, 12 on / 12 off) */
+.settings-divider-v {
+    position: absolute;
+    left: 333px; top: 108px;
+    width: 4px; height: 686px;
+    background-image: url("/Assets/Sidney/Resources/UI/Settings/dash-v.png");
+}
+.settings-divider-h {
+    position: absolute;
+    left: 0; top: 792px;
+    width: 1317px; height: 3px;
+    background-image: url("/Assets/Sidney/Resources/UI/Settings/dash-h.png");
+}
+
+/* ------------------------------------------------------------ the scrolling list: x 384..1281, y 111..796 of the card */
+.settings-scroll {
+    position: absolute;
+    left: 381px; top: 108px;
+    width: 898px; height: 685px;
+}
+.settings-scroll .unity-scroll-view__content-viewport { margin: 0; padding: 0; }
+.settings-scroll .unity-scroll-view__content-container { margin: 0; padding: 0; }
+/* the bar: 12 px wide, 22 px right of the cards, a white track and a green thumb; the design's track stops 70 px short of the list's bottom */
+.settings-scroll .unity-scroll-view__vertical-scroller {
+    width: 12px;
+    margin: 0 0 70px 22px;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.settings-scroll .unity-scroller__low-button,
+.settings-scroll .unity-scroller__high-button { display: none; }
+.settings-scroll .unity-scroller--vertical > .unity-base-slider { margin: 0; padding: 0; width: 12px; }
+.settings-scroll .unity-scroller--vertical > .unity-base-slider > .unity-base-slider__input { margin: 0; padding: 0; width: 12px; }
+.settings-scroll .unity-scroller--vertical .unity-base-slider__drag-container { margin: 0; padding: 0; width: 12px; }
+.settings-scroll .unity-scroller--vertical .unity-base-slider__tracker {
+    width: 12px;
+    margin: 0;
+    background-color: rgb(255, 255, 255);
+    border-width: 0;
+    border-radius: 6px;
+}
+.settings-scroll .unity-scroller--vertical .unity-base-slider__dragger {
+    width: 12px;
+    margin: 0;
+    background-color: rgb(77, 188, 157);
+    border-width: 0;
+    border-radius: 6px;
+    transition-duration: 0s;
+}
+.settings-scroll .unity-scroller--vertical .unity-base-slider__dragger:hover { background-color: rgb(66, 176, 145); }
+.settings-scroll .unity-scroller--vertical .unity-base-slider__dragger:active { background-color: rgb(55, 160, 130); }
+.settings-scroll .unity-scroller--vertical .unity-base-slider__dragger-border { display: none; }
+
+/* ------------------------------------------------------------ list content: section title, then a rounded card of rows */
+.sr-title {
+    height: 24px;
+    margin: 23px 0 16px 0; padding: 0;
+    font-size: 18px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.sr-title--first { margin-bottom: 8px; }
+
+.sr-card {
+    padding: 8px 0;
+    background-color: rgb(252, 250, 237);
+    border-radius: 24px;
+    flex-shrink: 0;
+}
+.settings-scroll.no-scroll .sr-card { margin-right: 2px; }       /* without the bar the design's cards are 896 wide, with it 864 */
+.sr-bottom { height: 24px; flex-shrink: 0; }
+
+.sr-row {
+    height: 64px;
+    padding: 0 16px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+.sr-row--switch { height: 60px; }
+.sr-label {
+    flex-grow: 1; flex-shrink: 1;
+    margin: 0; padding: 0 0 2px 0;
+    font-size: 18px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.sr-ctl {
+    width: 384px;
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* ------------------------------------------------------------ step buttons (44 x 47): cream face, navy outline, a thick navy lip */
+.sr-step, .sr-step:hover, .sr-step:active, .sr-step:focus, .sr-step:disabled {
+    width: 44px; height: 47px;
+    flex-shrink: 0;
+}
+.sr-step__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(248, 246, 231);
+    border-width: 2px 2px 6px 2px;
+    border-color: rgb(46, 69, 99);
+    border-radius: 10px;
+    overflow: hidden;
+    transition-property: top, border-bottom-width, background-color, border-color;
+    transition-duration: 0.07s;
+}
+.sr-step__strip {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 3px;
+    background-color: rgb(218, 218, 208);
+}
+.sr-step__icon {
+    position: absolute;
+    left: 14px; top: 14px;
+    width: 16px; height: 16px;
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.sr-step__icon--left { background-image: url("/Assets/Sidney/Resources/UI/Settings/chevron-left.png"); }
+.sr-step__icon--right { background-image: url("/Assets/Sidney/Resources/UI/Settings/chevron-right.png"); }
+.sr-step:hover > .sr-step__face { background-color: rgb(255, 254, 243); }
+.sr-step:active > .sr-step__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.sr-step:active > .sr-step__icon { translate: 0 3px; }
+.sr-step:focus > .sr-step__face { border-color: rgb(42, 117, 212); }
+
+/* ------------------------------------------------------------ slider: a 280 x 40 outlined track, a white ring, the green fill (square on its right end) */
+.sr-track {
+    width: 280px; height: 40px;
+    margin: 0 8px;
+    padding: 2px;
+    background-color: rgb(255, 254, 251);
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 14px;
+    flex-shrink: 0;
+    transition-property: border-color;
+    transition-duration: 0.1s;
+}
+.sr-track:hover { border-color: rgb(39, 100, 103); }
+.sr-track:focus { border-color: rgb(42, 117, 212); }
+.sr-track:disabled { opacity: 0.4; }
+.sr-track__inner {
+    flex-grow: 1;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.sr-track__fill {
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    background-color: rgb(39, 100, 103);
+}
+.sr-track:hover .sr-track__fill { background-color: rgb(43, 109, 112); }
+
+/* ------------------------------------------------------------ value pill (280 x 44) and the On / Off switch (273 x 44) */
+.sr-pill, .sr-pill:hover, .sr-pill:active, .sr-pill:focus, .sr-pill:disabled,
+.sr-switch, .sr-switch:hover, .sr-switch:active, .sr-switch:focus, .sr-switch:disabled {
+    height: 44px;
+    background-color: rgb(255, 255, 255);
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 14px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+.sr-pill, .sr-pill:hover, .sr-pill:active, .sr-pill:focus, .sr-pill:disabled { width: 280px; margin: 0 8px; }
+.sr-switch, .sr-switch:hover, .sr-switch:active, .sr-switch:focus, .sr-switch:disabled { width: 273px; margin: 0 52px 0 0; }
+.sr-pill:hover, .sr-switch:hover { background-color: rgb(244, 250, 247); border-color: rgb(39, 100, 103); }
+.sr-pill:active, .sr-switch:active { background-color: rgb(230, 243, 237); border-color: rgb(39, 100, 103); }
+.sr-pill:focus, .sr-switch:focus { border-color: rgb(42, 117, 212); }
+.sr-pill:disabled, .sr-switch:disabled { opacity: 0.4; }
+.sr-switch__mark {
+    width: 16px; height: 4px;
+    margin-right: 12px;
+    background-color: rgb(45, 67, 97);
+    border-radius: 2px;
+}
+.sr-switch.is-on .sr-switch__mark {
+    height: 16px;
+    background-color: rgb(71, 152, 0);
+    border-radius: 3px;
+}
+
+/* ------------------------------------------------------------ footer: Reset Settings, Close, Apply Changes */
+.sr-reset, .sr-reset:hover, .sr-reset:active, .sr-reset:focus, .sr-reset:disabled {
+    position: absolute;
+    left: 40px; top: 819px;
+    width: 178px; height: 51px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 20px;
+    background-color: rgba(0, 0, 0, 0);
+    transition-property: background-color, border-color;
+    transition-duration: 0.1s;
+}
+.sr-reset:hover { background-color: rgba(255, 255, 255, 0.55); }
+.sr-reset:active { background-color: rgba(255, 255, 255, 0.85); }
+.sr-reset:focus { border-color: rgb(42, 117, 212); }
+.sr-reset.is-armed, .sr-reset.is-armed:hover { background-color: rgb(255, 255, 255); border-color: rgb(205, 74, 58); }
+
+.sr-foot, .sr-foot:hover, .sr-foot:active, .sr-foot:focus, .sr-foot:disabled {
+    position: absolute;
+    width: 220px;
+}
+.sr-foot--close, .sr-foot--close:hover, .sr-foot--close:active, .sr-foot--close:focus, .sr-foot--close:disabled { left: 775px; top: 821px; height: 55px; }
+.sr-foot--apply, .sr-foot--apply:hover, .sr-foot--apply:active, .sr-foot--apply:focus, .sr-foot--apply:disabled { left: 1017px; top: 821px; height: 55px; }
+.sr-foot__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(248, 246, 231);
+    border-width: 2px 2px 6px 2px;
+    border-color: rgb(46, 69, 99);
+    border-radius: 20px;
+    overflow: hidden;
+    transition-property: top, border-bottom-width, background-color, border-color;
+    transition-duration: 0.07s;
+}
+.sr-foot__strip {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background-color: rgb(218, 218, 208);
+}
+.sr-foot--apply .sr-foot__face { background-color: rgb(42, 117, 212); }
+.sr-foot--apply .sr-foot__strip { background-color: rgb(39, 106, 192); }
+.sr-foot__text {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 6px;
+    font-size: 18.2px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.sr-foot--apply .sr-foot__text { color: rgb(255, 255, 255); }
+.sr-foot:hover > .sr-foot__face { background-color: rgb(255, 254, 243); }
+.sr-foot--apply:hover > .sr-foot__face { background-color: rgb(58, 133, 226); }
+.sr-foot:active > .sr-foot__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.sr-foot--apply:active > .sr-foot__face { background-color: rgb(34, 102, 190); }
+.sr-foot:active > .sr-foot__text { translate: 0 3px; }
+.sr-foot:focus > .sr-foot__face { border-color: rgb(42, 117, 212); }
+.sr-foot--apply:focus > .sr-foot__face { border-color: rgb(255, 255, 255); }
+
+/* Reset Settings: its text is centred in the button */
+.sr-reset .sr-text { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.sr-pill .sr-text, .sr-switch .sr-text { padding-bottom: 2px; }
+.sr-reset .sr-text { font-size: 18.2px; }
+
+/* ------------------------------------------------------------ forced states (.is-hover / .is-pressed): the audit pictures every state without a real pointer */
+.settings-tab.is-hover { background-color: rgb(238, 249, 244); }
+.settings-tab.is-pressed { background-color: rgb(222, 242, 233); }
+.sr-step.is-hover > .sr-step__face { background-color: rgb(255, 254, 243); }
+.sr-step.is-pressed > .sr-step__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.sr-step.is-pressed > .sr-step__icon { translate: 0 3px; }
+.sr-pill.is-hover, .sr-switch.is-hover { background-color: rgb(244, 250, 247); border-color: rgb(39, 100, 103); }
+.sr-pill.is-pressed, .sr-switch.is-pressed { background-color: rgb(230, 243, 237); border-color: rgb(39, 100, 103); }
+.sr-reset.is-hover { background-color: rgba(255, 255, 255, 0.55); }
+.sr-reset.is-pressed { background-color: rgba(255, 255, 255, 0.85); }
+.sr-foot.is-hover > .sr-foot__face { background-color: rgb(255, 254, 243); }
+.sr-foot--apply.is-hover > .sr-foot__face { background-color: rgb(58, 133, 226); }
+.sr-foot.is-pressed > .sr-foot__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.sr-foot--apply.is-pressed > .sr-foot__face { background-color: rgb(34, 102, 190); }
+.sr-foot.is-pressed > .sr-foot__text { translate: 0 3px; }
