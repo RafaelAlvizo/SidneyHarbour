@@ -153,7 +153,7 @@ namespace SidneyHarbor.Game
         static bool BarLive => PointerPlay || (SidPov.Click && SidTownOverview.Active && !SidTownOverview.Returning && !SidWindows.HasOpen);
 
         /// <summary>What a click would use, named beside the pointer, and a row of buttons at the bottom right for people
-        /// who would rather click than remember keys: the menu, the phone, turning the view and the camera view (the
+        /// who would rather click than remember keys: turning the view and the camera view (the
         /// button reads "View: Follow" or "View: Town Overview"; a click switches to the other).</summary>
         void BuildPointer()
         {
@@ -166,13 +166,8 @@ namespace SidneyHarbor.Game
             hoverTip.gameObject.SetActive(false);
 
             povBar = SidUI.HStack(root, 10, 0, TextAnchor.MiddleRight); povBar.name = "View bar";
-            povBar.At(new Vector2(1, 0), new Vector2(-32, 24), new Vector2(640, 58));
-            SidUI.Button(povBar, "Menu", () => { if (BarLive) SidMenu.ShowPause(); }, SidUI.Style.Secondary, 21, 104, 52);
-            SidUI.Button(povBar, "Phone", () =>
-            {
-                if (!BarLive) return;
-                if (SidTutorial.Active) SidTutorial.NotHere(); else SidPhone.Open("map");
-            }, SidUI.Style.Secondary, 21, 108, 52);
+            povBar.At(new Vector2(1, 0), new Vector2(-32, 24), new Vector2(400, 58));
+            // (no Menu or Phone buttons here: Esc opens the menu and the phone has its own keys)
             TurnButton(-1);
             var view = SidUI.Button(povBar, "View", () => { if (BarLive) SidPov.CycleView(); }, SidUI.Style.Secondary, 21, 250, 52);
             viewLabel = view.GetComponentInChildren<Text>();
@@ -213,7 +208,7 @@ namespace SidneyHarbor.Game
             {
                 hintPointing = pointing; hintOverview = overview;
                 hint.text = overview ? SidControls.HudHintOverview : SidControls.HudHintFor(pointing);
-                hint.rectTransform.offsetMax = new Vector2(pointing ? -690 : -34, 60);      // (clear of the row of buttons)
+                hint.rectTransform.offsetMax = new Vector2(pointing ? -450 : -34, 60);      // (clear of the row of buttons)
             }
             bool bar = pointing && shown && game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Overview);
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
