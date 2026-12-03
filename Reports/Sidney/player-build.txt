@@ -1,2 +1,5 @@
-player build: Succeeded size 1823 MB errors 0 time 00:02:35.2113824
-OK
+player build: forcing full content rebuild (-sidneyForceFullPlayer)
+player build: Failed size 64 MB errors 3 time 00:06:08.7122719
+EXCEPTION System.Exception: Windows player build failed: Failed errors=3
+  at SidneyHarbor.EditorTools.SidneyGameBuilder.BuildPlayer (System.Boolean release) [0x002c4] in C:\Users\richa\OneDrive\Desktop\GitHub Codes\SidneyHarbour\Assets\Sidney\Editor\SidneyGameBuilder.cs:555 
+  at SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly () [0x00025] in C:\Users\richa\OneDrive\Desktop\GitHub Codes\SidneyHarbour\Assets\Sidney\Editor\SidneyGameBuilder.cs:49 
