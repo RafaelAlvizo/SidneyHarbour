@@ -85,6 +85,7 @@ namespace SidneyHarbor.Game
         {
             HandshakeDespawned();
             JobsDespawned();
+            MysteryDespawned();
             MotionDespawned();
             HouseDespawned();
             playerName.OnValueChanged -= NameChanged;
@@ -169,6 +170,7 @@ namespace SidneyHarbor.Game
                 if (clockTimer <= 0) SendWeather();
                 CheckBeds();
                 ServerJobsTick();
+                ServerMysteryTick();
             }
         }
 

@@ -89,8 +89,9 @@ namespace SidneyHarbor.Game
                     SidHUD.I?.Toast(string.IsNullOrEmpty(it.label) ? "Rows and rows of books." : it.label + ". Borrowing books is coming soon.", SidUI.Gold, 4);
                     break;
                 case "board":
+                    // the community board is the Mystery Club's board (Mystery/SidMystery.cs): this week's case and the teams
                     SidAudio.Play("paper", 0.4f);
-                    SidHUD.I?.Toast("The community board. Story hours and book clubs will be posted here.", SidUI.Gold, 4);
+                    SidMystery.UseBoard();
                     break;
             }
         }
