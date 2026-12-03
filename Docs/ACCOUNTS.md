@@ -13,9 +13,9 @@ and holds a **nametag**, a unique name that the whole town sees (letters, the on
   time. Without internet a remembered account still plays (the profile chip says *Offline*) and reconnects by itself.
 * **Forgot your password?** sends a reset link by email.
 * **My profile** is on the title screen (the chip in the top-right corner, or the *My profile* button), in the pause
-  menu and on the phone (**Profile** tab). It shows your portrait (the outfit you wear), nametag, motto, when you
+  menu (the My Profile screen, `Docs/PROFILE_SCREEN.md`) and on the phone (**Profile** tab, the older panel). It shows your portrait (the outfit you wear), nametag, motto, when you
   joined, and your life in Sidney (days, coins, friends, best friendship, quilts, fish, time played, home). From there:
-  edit your motto, change your nametag (the old one becomes free), verify your email, change your password or get a
+  edit your motto (bio) and nametag (once every 14 days; the old one becomes free), verify your email, change your password or get a
   reset link, sign out, or delete your account (asks for your password; frees your nametag; your town saved on this PC
   stays).
 * Each account has **its own save** on this computer. A town saved before accounts existed is offered (once) to the
@@ -57,7 +57,7 @@ shared save folder, so all existing tests behave as before. `-sidneyRequireAccou
 * **Realtime Database**, everything under `sidneyHarbor/`:
   * `nametags/<key>` = `{ uid, name, at }`, where key = lower-case nametag with `.` → `,` (`john smith jr,`).
     Anyone can look up one key (the availability hint works before signing in); signed-in players can also list them by prefix, 20 at a time (Find players).
-  * `users/<uid>` = `{ nametag, nametagKey, motto, createdAt, lastSeen, stats: { day, coins, friends, bestHearts, quilts, fish, coffees, flowers, playMinutes, look, home } }`.
+  * `users/<uid>` = `{ nametag, nametagKey, motto, createdAt, lastSeen, stats: { day, coins, friends, bestHearts, quilts, fish, coffees, flowers, playMinutes, look, home, houses, nationality } }`.
     Readable by signed-in players, writable only by its owner. No email is stored here.
   * `social/<uid>/...` and `presence/<uid>`: friends, requests, blocks and online status (see `Docs/SOCIAL.md`).
     Since the friends update, signed-in players can also list nametags by prefix (Find players, 20 at a time).

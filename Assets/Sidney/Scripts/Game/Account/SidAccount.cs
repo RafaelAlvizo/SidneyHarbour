@@ -14,8 +14,10 @@ namespace SidneyHarbor.Game
     [Serializable] public class SidProfileStats
     {
         public int day, coins, friends, bestHearts, quilts, fish, coffees, flowers;
+        public int houses;                        // houses owned (the profile's "Total Houses")
         public float playMinutes;
         public string look = "", home = "";
+        public string nationality = "";           // ISO 3166 country code ("CA"), shown with its flag on the profile; the stats node takes new numbers and short strings
     }
 
     /// <summary>The public side of an account: database sidneyHarbor/users/&lt;uid&gt;.</summary>
@@ -483,6 +485,14 @@ namespace SidneyHarbor.Game
             yield return Fresh(op);
             if (op.error != null) yield break;
             string uid = stored.uid, key = SidNametag.Key(nametag), old = stored.profile.nametagKey;
+            if (Current == Status.Ready && !string.IsNullOrEmpty(old) && old != key)
+            {
+                // a nametag can be changed once every NametagChangeDays: the server's own record of when the current one was taken says when
+                SidFirebase.Reply held = null;
+                yield return SidFirebase.Db("GET", "nametags/" + SidFirebase.Seg(old), null, null, x => held = x);
+                var until = held != null && held.Ok && held.Value is D hd ? CooldownEnd(Ms(hd, "at")) : null;
+                if (until.HasValue) { op.error = NametagWait(until.Value); yield break; }
+            }
             var check = new Check();
             yield return CheckRoutine(nametag, check);
             if (check.result == Availability.Taken) { op.error = Taken(nametag); yield break; }
@@ -672,6 +682,33 @@ namespace SidneyHarbor.Game
             TakeSignIn(r, stored.remember);
         }
 
+        // ------------------------------------------------------------ one nametag change every two weeks
+        /// <summary>The profile's username can be changed once every this many days (the first nametag, taken when the account is made, doesn't count).</summary>
+        public const int NametagChangeDays = 14;
+
+        /// <summary>When the nametag taken at <paramref name="claimedAt"/> (server ms) may be changed, or null when it may be changed now.</summary>
+        static DateTime? CooldownEnd(long claimedAt)
+        {
+            if (claimedAt <= 0 || stored.profile == null || claimedAt <= stored.profile.createdAt + 60000) return null;     // the account's first nametag
+            long end = claimedAt + NametagChangeDays * 24L * 3600 * 1000;
+            return end > NowMs() ? DateTimeOffset.FromUnixTimeMilliseconds(end).LocalDateTime : (DateTime?)null;
+        }
+        public static string NametagWait(DateTime when) => "You can change your username again on " + when.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) + ".";
+
+        /// <summary>When can this account change its nametag?  done(null, null) = now, done(date, null) = not before that day, done(null, why) = couldn't find out.</summary>
+        public static void NametagCooldown(Action<DateTime?, string> done)
+        {
+            if (!I || Current != Status.Ready || Offline || string.IsNullOrEmpty(stored.profile.nametagKey)) { done(null, Offline ? SidFirebase.Friendly(new SidFirebase.Reply { error = "NETWORK" }) : null); return; }
+            I.StartCoroutine(I.CooldownLive(done));
+        }
+        IEnumerator CooldownLive(Action<DateTime?, string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return SidFirebase.Db("GET", "nametags/" + SidFirebase.Seg(stored.profile.nametagKey), null, null, x => r = x);
+            if (!r.Ok) { done(null, SidFirebase.Friendly(r)); yield break; }
+            done(r.Value is D d ? CooldownEnd(Ms(d, "at")) : null, null);
+        }
+
         IEnumerator CheckRoutine(string nametag, Check c)
         {
             SidFirebase.Reply r = null;
@@ -694,7 +731,8 @@ namespace SidneyHarbor.Game
                 {
                     { "stats", new D { { "day", st.day }, { "coins", st.coins }, { "friends", st.friends }, { "bestHearts", st.bestHearts },
                         { "quilts", st.quilts }, { "fish", st.fish }, { "coffees", st.coffees }, { "flowers", st.flowers },
-                        { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" } } },
+                        { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" },
+                        { "houses", st.houses }, { "nationality", st.nationality ?? "" } } },
                     { "lastSeen", SidFirebase.ServerTime },
                 };
                 if (stored.profile.welcomeAt > 0) ((D)body["stats"])["welcomeAt"] = stored.profile.welcomeAt;   // keep the claim mark the stats node may hold
@@ -798,11 +836,13 @@ namespace SidneyHarbor.Game
                     p.stats.day = s.I("day"); p.stats.coins = s.I("coins"); p.stats.friends = s.I("friends"); p.stats.bestHearts = s.I("bestHearts");
                     p.stats.quilts = s.I("quilts"); p.stats.fish = s.I("fish"); p.stats.coffees = s.I("coffees"); p.stats.flowers = s.I("flowers");
                     p.stats.playMinutes = s.F("playMinutes"); p.stats.look = s.S("look"); p.stats.home = s.S("home");
+                    p.stats.houses = s.I("houses"); p.stats.nationality = s.S("nationality");
                     long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
                 }
             }
             // this computer may have counted play time the server hasn't heard about yet
             if (stored.profile != null) p.stats.playMinutes = Mathf.Max(p.stats.playMinutes, stored.profile.stats.playMinutes);
+            if (stored.profile != null && string.IsNullOrEmpty(p.stats.nationality)) p.stats.nationality = stored.profile.stats.nationality ?? "";
             stored.profile = p;
         }
 
@@ -815,6 +855,8 @@ namespace SidneyHarbor.Game
             st.day = s.day; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
+            st.houses = s.houses.Count;
+            if (string.IsNullOrEmpty(st.nationality)) st.nationality = SidNationality.SystemCode();
             st.look = SidAppearance.ProfileLook(SidLooks.ModelId(s.look));
             st.home = s.houses.Count > 0 ? "A house of my own" : SidWorld.I && SidWorld.I.HasCottage ? "The seaside cottage" : "Still looking for a home";
         }

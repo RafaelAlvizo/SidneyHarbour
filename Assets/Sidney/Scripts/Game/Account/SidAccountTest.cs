@@ -198,14 +198,17 @@ namespace SidneyHarbor.Game
             yield return Shot("03-title-signed-in");
             ClickTitle("My profile");
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(SidGame.I.Mode == SidGame.GameMode.Window && TextVisible("Life in Sidney") && Named("Profile nametag") == tagA, "the profile opens from the title");
-            Click("Edit my motto");
-            yield return null;
-            Type("Motto", "  Happiest   by the harbour ");
-            Click("Save motto");
+            yield return Until(() => SidProfileScreen.Current != null && SidProfileScreen.Current.Ready, 10, "the My Profile screen");
+            var profileScreen = SidProfileScreen.Current;
+            Check(SidGame.I.Mode == SidGame.GameMode.Window && profileScreen != null && profileScreen.Ready && profileScreen.TextOf("pp-name") == tagA, "the profile opens from the title");
+            // the bio is the profile's motto: Edit Profile > Apply Changes saves it through the account
+            Check(SidProfileScreen.Press(profileScreen.Element("edit-button")), "Edit Profile can be pressed");
+            yield return new WaitForSecondsRealtime(0.3f);
+            profileScreen.BioValue = "  Happiest   by the harbour ";
+            SidProfileScreen.Press(profileScreen.Element("edit-apply"));
             yield return Until(() => SidAccount.Profile.motto == "Happiest by the harbour" && !SidAccount.Busy, 25, "the motto");
-            yield return null;
-            Check(Named("Profile motto").Contains("Happiest by the harbour") && TextVisible("Motto saved"), "the motto is saved and shown");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(profileScreen.TextOf("pp-bio") == "Happiest by the harbour" && profileScreen.TextOf("pp-toast-text") == "Profile updated.", "the bio is saved and shown");
             yield return Shot("04-profile-title");
             SidWindows.CloseAll();
             yield return null;
@@ -316,7 +319,9 @@ namespace SidneyHarbor.Game
             yield return null;
             Check(Click("My profile · " + tagB2), "the pause menu has My profile");
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(TextVisible("From the town you're playing now") && Named("Profile nametag") == tagB2, "the in-game profile shows the town being played");
+            yield return Until(() => SidProfileScreen.Current != null && SidProfileScreen.Current.Ready, 10, "the My Profile screen");
+            Check(SidProfileScreen.Current != null && SidProfileScreen.Current.TextOf("pp-name") == tagB2
+                && SidProfileScreen.Current.TextOf("pp-coins-text") == SidSave.State.coins.ToString("N0", System.Globalization.CultureInfo.InvariantCulture), "the in-game profile shows the town being played (name and coins)");
             yield return Shot("07-profile-pause");
             SidWindows.CloseAll();
             yield return null;

@@ -1,0 +1,144 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- My Profile ("Sidney Passport"), authored for the approved frames (see Docs/PROFILE_SCREEN.md).  Everything sits in "pp-design", a
+         1920 x 1080 box that SidProfileScreen scales and centres on any window, at the frame's own coordinates (the card at x 370, its top
+         above the screen).  The two modals (Edit Profile, More Options) are in "pp-modal-layer", the same 1920 x 1080 box, above the shade.
+         Other dialogs (sign out, change password, delete account) are built by the controller in the same style. -->
+    <Style src="SidProfile.uss" />
+    <ui:VisualElement name="pp-root" class="pp-root">
+        <ui:VisualElement name="pp-background" picking-mode="Ignore" class="pp-background" />
+
+        <ui:VisualElement name="pp-design" picking-mode="Ignore" class="pp-design">
+            <!-- the card: navy outline, the cream bar with the three buttons, the paper -->
+            <ui:VisualElement name="pp-card" picking-mode="Ignore" class="pp-card">
+                <ui:VisualElement picking-mode="Ignore" class="pp-paper">
+                    <ui:VisualElement name="pp-header" picking-mode="Ignore" class="pp-header" />
+                    <ui:VisualElement name="pp-panel" picking-mode="Ignore" class="pp-panel" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:Button name="back-button" focusable="true" class="pp-btn pp-cbtn pp-cbtn--back">
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__arrow" />
+                <ui:Label name="back-text" text="Back" picking-mode="Ignore" class="pp-cbtn__text pp-cbtn__text--back" />
+            </ui:Button>
+            <ui:Button name="edit-button" focusable="true" class="pp-btn pp-cbtn pp-cbtn--edit">
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                <ui:Label name="edit-text" text="Edit Profile" picking-mode="Ignore" class="pp-cbtn__text" />
+            </ui:Button>
+            <ui:Button name="more-button" focusable="true" class="pp-btn pp-cbtn pp-cbtn--more">
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                <ui:Label name="more-text" text="More" picking-mode="Ignore" class="pp-cbtn__text" />
+            </ui:Button>
+
+            <!-- the passport band -->
+            <ui:VisualElement name="pp-band" picking-mode="Ignore" class="pp-band">
+                <ui:VisualElement picking-mode="Ignore" class="pp-band__art" />
+                <ui:Label name="pp-passport" text="SINDNEY PASSPORT" picking-mode="Ignore" class="pp-band__title" />
+            </ui:VisualElement>
+
+            <!-- the portrait -->
+            <ui:VisualElement name="pp-avatar" picking-mode="Ignore" class="pp-avatar">
+                <ui:VisualElement name="pp-avatar-image" picking-mode="Ignore" class="pp-avatar__image" />
+            </ui:VisualElement>
+
+            <!-- name, about me, the three facts -->
+            <ui:Label name="pp-name" text="" picking-mode="Ignore" class="pp-name" />
+            <ui:VisualElement name="pp-badge" picking-mode="Ignore" class="pp-badge"><ui:VisualElement picking-mode="Ignore" class="pp-badge__star" /></ui:VisualElement>
+            <ui:VisualElement name="pp-dash-1" picking-mode="Ignore" class="pp-dash pp-dash--1" />
+            <ui:Label name="pp-about-label" text="About Me" picking-mode="Ignore" class="pp-label pp-about-label" />
+            <ui:Label name="pp-bio" text="" picking-mode="Ignore" class="pp-bio" />
+            <ui:VisualElement name="pp-dash-2" picking-mode="Ignore" class="pp-dash pp-dash--2" />
+
+            <ui:VisualElement name="pp-facts" picking-mode="Ignore" class="pp-facts">
+                <ui:Label name="pp-since-label" text="In Sidney Since" picking-mode="Ignore" class="pp-label pp-fact pp-fact--since pp-fact--label" />
+                <ui:Label name="pp-since" text="" picking-mode="Ignore" class="pp-value pp-fact pp-fact--since pp-fact--value" />
+                <ui:Label name="pp-friends-label" text="Friends" picking-mode="Ignore" class="pp-label pp-fact pp-fact--friends pp-fact--label" />
+                <ui:Label name="pp-friends" text="" picking-mode="Ignore" class="pp-value pp-fact pp-fact--friends pp-fact--value" />
+                <ui:Label name="pp-nation-label" text="Nationality" picking-mode="Ignore" class="pp-label pp-fact pp-fact--nation pp-fact--label" />
+                <ui:Label name="pp-nation" text="" picking-mode="Ignore" class="pp-value pp-fact pp-fact--nation pp-fact--value" />
+                <ui:VisualElement name="pp-flag" picking-mode="Ignore" class="pp-flag" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="pp-stamp" picking-mode="Ignore" class="pp-stamp" />
+
+            <ui:Label name="pp-joined-label" text="In Sidney Since" picking-mode="Ignore" class="pp-label pp-low pp-low--joined pp-low--label" />
+            <ui:Label name="pp-joined" text="" picking-mode="Ignore" class="pp-value pp-low pp-low--joined pp-low--value" />
+            <ui:Label name="pp-houses-label" text="Total Houses" picking-mode="Ignore" class="pp-label pp-low pp-low--houses pp-low--label" />
+            <ui:Label name="pp-houses" text="" picking-mode="Ignore" class="pp-value pp-low pp-low--houses pp-low--value" />
+
+            <!-- the balance chip -->
+            <ui:VisualElement name="pp-coins" picking-mode="Ignore" class="pp-coins">
+                <ui:VisualElement picking-mode="Ignore" class="pp-coins__icon" />
+                <ui:Label name="pp-coins-text" text="0" picking-mode="Ignore" class="pp-coins__text" />
+            </ui:VisualElement>
+            <ui:Button name="plus-button" focusable="true" class="pp-btn pp-cbtn pp-cbtn--plus">
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__plus" />
+            </ui:Button>
+
+            <!-- a short message (sent, saved, can't): under the card -->
+            <ui:VisualElement name="pp-toast" picking-mode="Ignore" class="pp-toast">
+                <ui:Label name="pp-toast-text" text="" picking-mode="Ignore" class="pp-toast__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pp-scrim" class="pp-scrim" />
+
+        <ui:VisualElement name="pp-modal-layer" picking-mode="Ignore" class="pp-design pp-modal-layer">
+            <!-- Edit Profile -->
+            <ui:VisualElement name="edit-modal" class="pp-modal pp-modal--edit">
+                <ui:Label name="edit-title" text="Edit Profile" picking-mode="Ignore" class="pp-modal__title pp-modal__title--edit" />
+                <ui:Button name="edit-x" focusable="true" class="pp-btn pp-cbtn pp-cbtn--x pp-cbtn--x-edit">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__cross" />
+                </ui:Button>
+                <ui:Label text="Username" picking-mode="Ignore" class="pp-field-label pp-field-label--user" />
+                <ui:VisualElement name="user-box" class="pp-input pp-input--user">
+                    <ui:TextField name="user-input" class="pp-input__field" />
+                </ui:VisualElement>
+                <ui:Label name="user-note" text="You can change your username once every two weeks" picking-mode="Ignore" class="pp-note pp-note--user" />
+                <ui:Label text="Your Bio" picking-mode="Ignore" class="pp-field-label pp-field-label--bio" />
+                <ui:VisualElement name="bio-box" class="pp-input pp-input--bio">
+                    <ui:TextField name="bio-input" multiline="true" class="pp-input__field pp-input__field--bio" />
+                </ui:VisualElement>
+                <ui:Label name="bio-note" text="" picking-mode="Ignore" class="pp-note pp-note--bio" />
+                <ui:Button name="edit-close" focusable="true" class="pp-btn pp-mbtn pp-mbtn--left">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="edit-close-text" text="Close" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+                <ui:Button name="edit-apply" focusable="true" class="pp-btn pp-mbtn pp-mbtn--right pp-mbtn--primary">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="edit-apply-text" text="Apply Changes" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+            </ui:VisualElement>
+
+            <!-- More Options -->
+            <ui:VisualElement name="more-modal" class="pp-modal pp-modal--more">
+                <ui:Label name="more-title" text="More Options" picking-mode="Ignore" class="pp-modal__title pp-modal__title--more" />
+                <ui:Button name="more-x" focusable="true" class="pp-btn pp-cbtn pp-cbtn--x pp-cbtn--x-more">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__cross" />
+                </ui:Button>
+                <ui:Button name="signout-button" focusable="true" class="pp-btn pp-obtn pp-obtn--1">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="signout-text" text="Sign Out" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+                <ui:Button name="reset-button" focusable="true" class="pp-btn pp-obtn pp-obtn--2">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="reset-text" text="Email Me a Reset Link" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+                <ui:Button name="password-button" focusable="true" class="pp-btn pp-obtn pp-obtn--3">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="password-text" text="Change Password" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+                <ui:Button name="delete-button" focusable="true" class="pp-btn pp-obtn pp-obtn--4 pp-obtn--danger">
+                    <ui:VisualElement picking-mode="Ignore" class="pp-cbtn__face"><ui:VisualElement picking-mode="Ignore" class="pp-cbtn__strip" /></ui:VisualElement>
+                    <ui:Label name="delete-text" text="Delete Account" picking-mode="Ignore" class="pp-cbtn__text" />
+                </ui:Button>
+            </ui:VisualElement>
+
+            <!-- sign out / change password / delete account: filled in by SidProfileScreen -->
+            <ui:VisualElement name="dialog-modal" class="pp-modal pp-modal--dialog" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

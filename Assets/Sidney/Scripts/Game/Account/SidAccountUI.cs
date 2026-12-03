@@ -190,15 +190,15 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ the profile
-        /// <summary>The profile as a window (title chip, title menu, pause menu).</summary>
+        /// <summary>The profile as a window (title chip, pause menu): the UI Toolkit My Profile screen (SidProfileScreen), on the windows' stack so
+        /// Esc, Back and closing everything work as for every other window.  (The phone's Profile tab still draws the panel below.)</summary>
         public static void OpenProfile()
         {
             if (!SidAccount.SignedIn || (profileRoot && SidWindows.IsTracked(profileRoot))) return;
-            var body = SidUI.Modal("My profile", out var root, 1240, 770, null, SidWindows.CloseTop);
-            profileRoot = root;
-            SidWindows.Track(root);
+            var screen = SidProfileScreen.Create(SidUI.RootRT, SidWindows.CloseTop);
+            profileRoot = screen.gameObject;
+            SidWindows.Push(profileRoot, null);
             SidAudio.Play("ui_open", 0.5f, true);
-            ProfilePanel(body);
         }
 
         /// <summary>The profile drawn into <paramref name="parent"/> (the window's body, or the phone's Profile tab).
@@ -327,12 +327,15 @@ namespace SidneyHarbor.Game
         static void SignOutAsk()
         {
             bool inGame = SidGame.I && SidGame.I.Started;
-            SidWindows.Confirm("Sign out?", inGame ? "Your game is saved first, then you go back to the title screen." : "You'll need your email and password to sign in again.", "Sign out", () =>
-            {
-                SidWindows.CloseAll();
-                LeaveGame();
-                SidAccount.SignOut("You've signed out. See you soon!");
-            });
+            SidWindows.Confirm("Sign out?", inGame ? "Your game is saved first, then you go back to the title screen." : "You'll need your email and password to sign in again.", "Sign out", SignOutNow);
+        }
+
+        /// <summary>Sign out (the My Profile screen's Sign Out dialog confirms first): close the windows, save and go back to the title, then drop the session.</summary>
+        internal static void SignOutNow()
+        {
+            SidWindows.CloseAll();
+            LeaveGame();
+            SidAccount.SignOut("You've signed out. See you soon!");
         }
 
         static void DeleteAsk()
@@ -357,7 +360,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Signing out or deleting from inside a game: save and go back to the title first.</summary>
-        static void LeaveGame()
+        internal static void LeaveGame()
         {
             if (!SidGame.I || !SidGame.I.Started) return;
             SidMenu.HidePause();
