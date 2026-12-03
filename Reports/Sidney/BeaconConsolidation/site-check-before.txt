@@ -1,0 +1,29 @@
+tag before
+FAIL every storefront building stands on Beacon Avenue: 99 (shop, shop-row, mixed-use apartment and venue kits); off it: 66: cozy_shop_4 at (-365.7, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_7 at (-354.4, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_9 at (-345.9, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_0 at (-335.7, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_1 at (-325.7, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_11 at (-370.9, 0.2, 44.0) on Sidney Ave (36 m); cozy_shop_0 at (-313.1, 0.2, 52.3) on Fourth St (5 m); cozy_shop_2 at (-291.2, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_3 at (-279.5, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_4 at (-267.9, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_6 at (-257.4, 0.2, 71.4) on Sidney Ave (6 m); cozy_shop_7 at (-247.8, 0.2, 71.4) on Sidney Ave (6 m) ...
+INFO storefront buildings by kind: apartment 7, shop 72, shoprow 13, venue 7
+INFO store arcade (Harbor Arcade, Shop): door (-189.8, 0.2, 10.7) on Beacon Ave
+INFO store bank (Sidney Harbour Bank, Shop): door (-112.0, 0.2, 10.8) on Beacon Ave
+INFO store books (Sidney Booktown, Shop): door (-154.6, 0.2, -10.9) on Beacon Ave
+INFO store cafe (Morning Tide Coffee House, Shop): door (-119.8, 0.2, -10.7) on Beacon Ave
+INFO store dealership (Saanich Motors, Shop): door (-175.0, 0.2, 10.7) on Beacon Ave
+INFO store dept (Sidney Harbour Department Store, Shop): door (-259.0, 0.2, -10.6) on Beacon Ave
+INFO store fishmarket (Fish Market, Counter): door (62.0, 0.2, 7.2) on Beacon Wharf
+INFO store flats_10 (Gulf Islands House, Apartment): door (-345.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_11 (Shoal Harbour Flats, Apartment): door (-273.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_13 (Resthaven Rooms, Apartment): door (-63.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_2 (Beacon Flats, Apartment): door (-24.1, 0.2, -139.8) on Oakville Ave (26 m)
+INFO store flats_3 (Marina Court, Apartment): door (-24.1, 0.2, -103.9) on Bevan Ave (34 m)
+INFO store flats_4 (Bevan House, Apartment): door (-24.1, 0.2, -67.8) on Bevan Ave (27 m)
+INFO store flats_9 (Orchard Court, Apartment): door (-66.5, 0.2, -10.6) on Beacon Ave
+INFO store flowers (Seaside Florist, Shop): door (-43.2, 0.2, -10.9) on Beacon Ave
+INFO store library (Sidney Library, Shop): door (-108.5, 0.2, -10.7) on Beacon Ave
+INFO store market (Fresh Market, Shop): door (-84.6, 0.2, -10.9) on Beacon Ave
+INFO store realestate (Harbour Homes Realty, Shop): door (-54.2, 0.2, 10.7) on Beacon Ave
+INFO store restaurant (The Harbour Lights, Shop): door (-82.3, 0.2, 10.7) on Beacon Ave
+INFO store stitchery (The Stitchery, Shop): door (-35.7, 0.2, -10.7) on Beacon Ave
+INFO store supplies (Needle & Thread, Shop): door (-123.3, 0.2, 10.9) on Beacon Ave
+FAIL every store, counter and apartment lobby opens onto Beacon Avenue or Beacon Wharf: 21; off it: Beacon Flats on Oakville Ave (26 m); Marina Court on Bevan Ave (34 m); Bevan House on Bevan Ave (27 m)
+PASS every shop prompt at street level is on Beacon Avenue or Beacon Wharf: 1
+FAIL every shop and lobby street door is on Beacon Avenue: 20; off it: Marina Court at (-25.3, 1.2, -103.9); Beacon Flats at (-25.3, 1.2, -139.8); Bevan House at (-25.3, 1.2, -67.8)
+PASS every shop in the town data (map markers, directions) is on Beacon Avenue or Beacon Wharf: 11
+RESULT FAIL failures=3

@@ -1,0 +1,14 @@
+PASS joined a session (Direct, client 1)
+PASS every store in this town opens onto Beacon Avenue or Beacon Wharf (18)
+PASS 64 neighbour homes stand on the old storefront lots (64)
+PASS no home has a prompt
+PASS the arcade's former lot on First Street holds a home
+PASS the host is at the home on the arcade's former lot
+PASS in through the gate of the home on the arcade's former lot
+PASS up its front path to the porch steps
+PASS the house's front wall stops you (0.42 m)
+PASS the host is at the arcade's door on Beacon Avenue too
+PASS one owned player object, no duplicates, camera on our own player
+PASS saw 1 remote avatar(s)
+PASS no errors or exceptions logged
+RESULT PASS

@@ -1,0 +1,175 @@
+/* Sidney Harbour title screen: styles for SidTitle.uxml.
+   Reference frame 1920 x 1080 (PanelSettings scales with the screen).  Colours were sampled from the approved
+   Figma frame: cream #F8F6E7 faces, navy #1A3355 outlines and lettering.  Fonts: Quicksand (the design's button
+   face) was not supplied, so Nunito stands in for it; the lettering uses Fredoka. */
+
+.title-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+}
+
+.title-background {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+    -unity-background-scale-mode: scale-and-crop;
+}
+.title-background--art { display: flex; }
+
+/* ------------------------------------------------------------ the column (logo + menu) */
+.title-column {
+    position: absolute;
+    left: 0; right: 0;
+    top: 24.2%;                 /* "WELCOME TO" sits at y = 261 of 1080 in the design */
+    align-items: center;
+}
+
+.logo { align-items: center; width: 760px; }
+
+.logo-welcome {
+    height: 34px;
+    font-size: 30px;
+    letter-spacing: 1.5px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-center;
+    text-shadow: 0 2px 6px rgba(84, 56, 98, 0.40);
+    margin: 0; padding: 0;
+}
+
+.logo-arc {
+    width: 760px;
+    height: 141px;
+}
+.logo-arc--art { display: none; }
+
+.logo-letter {
+    position: absolute;
+    margin: 0; padding: 0;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    transform-origin: 50% 100%;
+    text-shadow: 0 4px 10px rgba(84, 56, 98, 0.38);
+}
+
+.logo-image {
+    display: none;
+    width: 760px;
+    height: 175px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+.logo-image--art { display: flex; }
+
+.menu {
+    width: 400px;
+    align-items: stretch;
+}
+
+.menu-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: 38px;
+}
+
+/* ------------------------------------------------------------ buttons: Default / Hover / Pressed / Focus / Disabled */
+.sh-button {
+    height: 52px;
+    min-height: 52px;
+    margin: 0 0 14px 0;
+    padding: 0 16px 3px 16px;
+    background-color: rgb(248, 246, 231);          /* cream  #F8F6E7 */
+    color: rgb(26, 51, 85);                        /* navy   #1A3355 */
+    border-width: 3px;
+    border-bottom-width: 6px;                       /* the thick lower lip of the Figma button */
+    border-color: rgb(26, 51, 85);
+    border-radius: 16px;
+    font-size: 21px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Nunito-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    translate: 0 0;
+    transition-property: translate, background-color, border-color, border-bottom-width, color, opacity;
+    transition-duration: 0.12s;
+    transition-timing-function: ease-out;
+}
+
+.sh-button:hover, .sh-button.is-hover {              /* Hover: lifts a little, a touch brighter */
+    background-color: rgb(255, 253, 240);
+    translate: 0 -2px;
+    border-bottom-width: 8px;
+}
+
+.sh-button:active, .sh-button.is-pressed {           /* Pressed: pushed down onto its lip */
+    background-color: rgb(236, 233, 214);
+    translate: 0 3px;
+    border-bottom-width: 3px;
+}
+
+.sh-button:focus, .sh-button.is-focus {              /* Focus (keyboard): the blue ring */
+    border-color: rgb(46, 100, 214);
+}
+
+.sh-button:disabled {                               /* Disabled: faded, flat */
+    background-color: rgb(238, 237, 226);
+    color: rgb(143, 149, 163);
+    border-color: rgb(150, 158, 176);
+    translate: 0 0;
+    border-bottom-width: 6px;
+}
+
+.sh-button--wide { width: 400px; }
+.sh-button--half { width: 194px; margin-bottom: 0; }
+
+.sh-button--login {
+    position: absolute;
+    left: 204px;
+    top: 50px;
+    min-width: 180px;
+    max-width: 380px;
+    margin: 0;
+}
+
+/* ------------------------------------------------------------ small extras (not in the Figma frame) */
+.sh-link {
+    align-self: center;
+    margin: 22px 0 0 0;
+    padding: 4px 14px;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 10px;
+    color: rgb(255, 255, 255);
+    font-size: 20px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Nunito-ExtraBold.ttf");
+    text-shadow: 0 2px 6px rgba(60, 40, 80, 0.65);
+    transition-property: background-color, color;
+    transition-duration: 0.12s;
+}
+.sh-link:hover { background-color: rgba(26, 51, 85, 0.35); }
+.sh-link:active { background-color: rgba(26, 51, 85, 0.55); }
+.sh-link:focus { border-width: 2px; border-color: rgb(46, 100, 214); }
+
+.play-hint {
+    align-self: center;
+    margin: 22px 0 0 0;
+    padding: 3px 16px 5px 16px;
+    border-radius: 14px;
+    background-color: rgba(26, 51, 85, 0.42);
+    color: rgb(255, 255, 255);
+    font-size: 19px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Nunito-ExtraBold.ttf");
+}
+
+.version {
+    position: absolute;
+    right: 30px; bottom: 20px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 17px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Nunito-Bold.ttf");
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.is-hidden { display: none; }

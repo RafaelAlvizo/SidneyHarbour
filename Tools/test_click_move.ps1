@@ -1,5 +1,6 @@
 # Plays with the point and click controls of the pov update (SidClickMoveAudit) in a test player with its own save
-# folder, and writes the checks and the pictures (one of every camera view, on Beacon Avenue and on Bevan Avenue) to
+# folder, and writes the checks and the pictures (both camera views, Follow and Town Overview, on Beacon Avenue, Bevan
+# Avenue, the roundabout and the harbour promenade, plus Town Overview panned, zoomed in and out) to
 # LocalToolData/ClickMove/run-<time>.  Your own save and settings are never touched.
 # Build the test player first:
 #   Tools/run_unity_on_d.ps1 -Method SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly -LowMemory `
@@ -17,7 +18,7 @@ $argsList = @('-force-d3d11','-screen-fullscreen','0','-screen-width','1600','-s
     '-sidneySaveDir',('"'+$save+'"'),'-sidneyClickMoveAudit',('"'+$run+'"'),'-logFile',('"'+(Join-Path $run 'player.log')+'"'))
 # (a visible window: a hidden one presents no frames, and its screenshots come out black)
 $p = Start-Process -FilePath $Exe -ArgumentList $argsList -PassThru
-if (-not $p.WaitForExit(420000)) { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; throw ('Timed out; inspect ' + $run) }
+if (-not $p.WaitForExit(640000)) { Stop-Process -Id $p.Id -ErrorAction SilentlyContinue; throw ('Timed out; inspect ' + $run) }
 Write-Output ('Run: ' + $run)
 $checks = Join-Path $run 'checks.txt'
 if (Test-Path -LiteralPath $checks) { Get-Content -LiteralPath $checks }

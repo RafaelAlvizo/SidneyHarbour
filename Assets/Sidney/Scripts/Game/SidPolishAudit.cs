@@ -154,7 +154,8 @@ namespace SidneyHarbor.Game
         /// every button stays on screen, and the buttons still open what they open.</summary>
         IEnumerator TitleTour()
         {
-            Text Tagline() => SidUI.RootRT.GetComponentsInChildren<Text>().FirstOrDefault(t => t.isActiveAndEnabled && t.text.StartsWith("A cozy life"));
+            // the title's buttons are UI Toolkit: the text-size check reads the font size of Single Player's label
+            float TitleFont() => SidTitleScreen.Current != null ? SidTitleScreen.Current.Element("single-player").resolvedStyle.fontSize : 0;
             Button Find(string label) => SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.isActiveAndEnabled && b.GetComponentsInChildren<Text>().Any(t => t.text == label));
             foreach (var layout in new[] { (w: 1600, h: 900, scale: 1f), (w: 1600, h: 900, scale: 1.4f), (w: 1280, h: 720, scale: 1.2f), (w: 1024, h: 768, scale: 1.4f),
                 (w: 1280, h: 1024, scale: 1f), (w: 1600, h: 686, scale: 1.4f), (w: 960, h: 540, scale: 0.8f) })
@@ -166,37 +167,35 @@ namespace SidneyHarbor.Game
                 string label = "title-" + layout.w + "x" + layout.h + "-text" + layout.scale.ToString("0.0");
                 yield return Capture(label, 1);
                 CheckText(label);
-                var tag = Tagline();
-                Check(tag && tag.cachedTextGenerator.lineCount == 1, label + " tagline stays on one line");
-                var ribbon = tag ? (RectTransform)tag.transform.parent : null;
-                Check(ribbon && tag.preferredWidth <= ribbon.rect.width, label + " tagline is no wider than its ribbon");
-                var buttons = SidUI.RootRT.GetComponentsInChildren<Button>().Where(b => b.isActiveAndEnabled).ToArray();
-                Check(buttons.Length >= 3, label + " shows the title buttons: Play, Settings, Quit (" + buttons.Length + ")");
-                foreach (var b in buttons)
-                {
-                    var corners = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(corners);
-                    Check(corners.All(p => p.x >= -1 && p.y >= -1 && p.x <= Screen.width + 1 && p.y <= Screen.height + 1), label + " " + b.name + " stays on screen");
-                }
+                var title = SidTitleScreen.Current;
+                Check(title != null && title.Root != null, label + " shows the UI Toolkit title");
+                if (title != null && title.Root != null)
+                    foreach (var element in new[] { "single-player", "multiplayer", "settings", "exit" })
+                    {
+                        var box = title.Element(element).worldBound; var panel = title.Root.worldBound;
+                        Check(box.xMin >= panel.xMin - 1 && box.yMin >= panel.yMin - 1 && box.xMax <= panel.xMax + 1 && box.yMax <= panel.yMax + 1, label + " " + element + " stays on screen");
+                    }
             }
             Screen.SetResolution(1600, 900, false); SidSave.Settings.textScale = 1; SidGame.ApplySettings();
             yield return new WaitForSecondsRealtime(0.6f);
             SidMenu.ShowMain(); yield return null;
-            int before = Tagline() ? Tagline().fontSize : 0;
-            Find("Settings")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            float before = TitleFont();
+            SidTitleScreen.Current?.Press("settings"); yield return new WaitForSecondsRealtime(0.4f);
             Check(Shows("Comfort & accessibility"), "title Settings opens settings");
             SidSave.Settings.textScale = 1.4f;
             SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
-            Check(Tagline() && Tagline().fontSize > before && Tagline().cachedTextGenerator.lineCount == 1, "a larger text size re-lays the title on closing settings, still on one line");
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(TitleFont() > before, "a larger text size re-lays the title on closing settings");
             yield return Capture("title-after-text-size", 0.6f);
             SidSave.Settings.textScale = 1; SidGame.ApplySettings(); SidMenu.RefreshMain(); yield return null;
-            Find("Play")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.4f);
+            SidTitleScreen.Current?.Press("multiplayer"); yield return new WaitForSecondsRealtime(0.4f);
             Check(Shows("Find a town") && Find("New life in Sidney"), "title Play opens the Play window, online first");
             yield return Capture("title-play-window", 0.4f);
             Find("New life in Sidney")?.onClick.Invoke(); yield return new WaitForSecondsRealtime(0.6f);
             Check(Shows("Who's moving to Sidney?"), "title New life opens the creator");
             yield return Capture("title-new-life");
             SidMenu.Back(); yield return new WaitForSecondsRealtime(0.4f);
-            Check(Find("Quit") && Find("Play"), "Back returns to the title with its buttons");
+            Check(SidTitleScreen.Current != null && SidTitleScreen.Current.Visible("exit") && SidTitleScreen.Current.Enabled("multiplayer"), "Back returns to the title with its buttons");
             Check(errors == 0, "no Unity errors during title tour");
             results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
             File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);

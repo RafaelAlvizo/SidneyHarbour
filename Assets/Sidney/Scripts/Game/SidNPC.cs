@@ -11,7 +11,7 @@ namespace SidneyHarbor.Game
         public static readonly Dictionary<string, Vector3> Anchors = new Dictionary<string, Vector3>
         {
             { "park", new Vector3(6, 0.3f, 48) }, { "wharf", new Vector3(40, 0.15f, 0) }, { "plaza", new Vector3(-8, 0.15f, -3) },
-            { "beacon", new Vector3(-110, 0.15f, 7) }, { "cove", new Vector3(-9, 0f, -30) }, { "marina", new Vector3(10, 0.15f, 150) },
+            { "beacon", new Vector3(-110, 0.15f, 7) }, { "cove", new Vector3(-9, 0f, -30) }, { "marina", new Vector3(-22, 0.15f, 150) },     // (the marina is open water since ticket 14J: the harbour promenade beside Grace's House)
             { "pier", new Vector3(150, 0.6f, -80) }, { "bandshell", new Vector3(4, 0.3f, 38) }, { "board", new Vector3(-6, 0.15f, -3.5f) },
             { "promenade", new Vector3(-16, 0.15f, -60) }, { "market", new Vector3(-82, 0.15f, -12) }, { "cafe", new Vector3(-118, 0.15f, -10.5f) },
         };
@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
             if (path != null) foreach (var p in path) pts.Add(SidneyJson.ToV3(p as List<object>));
             if (name == "beacon") for (float x = -290; x < -45; x += 18) { pts.Add(new Vector3(x, 0.15f, 10.2f)); pts.Add(new Vector3(x + 9, 0.15f, -10.2f)); }
             if (name == "wharf") for (float x = 12; x < 80; x += 8) pts.Add(new Vector3(x, 0.15f, Random.Range(-1.5f, 1.5f)));
-            if (name == "marina") for (int i = 0; i < 6; i++) pts.Add(Anchors["marina"] + new Vector3(Random.Range(-12, 12), 0, Random.Range(-10, 10)));
+            if (name == "marina") for (int i = 0; i < 6; i++) pts.Add(Anchors["marina"] + new Vector3(Random.Range(-4f, 4f), 0, Random.Range(-20f, 20f)));     // along the promenade
             if (pts.Count == 0 && Anchors.TryGetValue(name, out var a)) for (int i = 0; i < 6; i++) pts.Add(a + new Vector3(Random.Range(-8f, 8f), 0, Random.Range(-8f, 8f)));
             return pts;
         }
@@ -54,6 +54,9 @@ namespace SidneyHarbor.Game
         /// <summary>This body's walk / jog ground speed at normal playback, measured at build time (see SidStride).</summary>
         public float walkSpeed, jogSpeed;
         public Vector3 homeDoor;
+        /// <summary>A home you can visit (Grace's House, ticket 14J): once home, the neighbour stands here inside it (its rooms below
+        /// the town) instead of vanishing at the door.  Null for everyone else.</summary>
+        public Transform homeInside;
         public bool talking, atHome;
         public bool Knocked { get; private set; }
         public void Knock(Vector3 push)
@@ -107,6 +110,9 @@ namespace SidneyHarbor.Game
             return cur;
         }
 
+        /// <summary>Go where the schedule says at once (audits that move the clock: SidGraceHouseAudit).</summary>
+        public void Replan() => PickSlot(true);
+
         void PickSlot(bool instant)
         {
             var s = CurrentSlot();
@@ -159,7 +165,7 @@ namespace SidneyHarbor.Game
             {
                 Vector3 p = s.act == Act.Home ? homeDoor : dest;
                 if (!SidNavMesh.PlaceAgent(agent, p)) { if (agent) agent.enabled = false; transform.position = p; }
-                if (s.act == Act.Home) SetVisible(false);
+                if (s.act == Act.Home) { if (homeInside) EnterHome(); else SetVisible(false); }
                 if (s.act == Act.Sit && seat) Arrive();
                 if (s.act == Act.Work && workStore) EnterStore();
             }
@@ -185,7 +191,7 @@ namespace SidneyHarbor.Game
         {
             switch (slot.act)
             {
-                case Act.Home: SetVisible(false); break;
+                case Act.Home: if (homeInside) EnterHome(); else SetVisible(false); break;
                 case Act.Sit:
                     if (seat)
                     {
@@ -223,8 +229,29 @@ namespace SidneyHarbor.Game
             if (!SidNavMesh.PlaceAgent(agent, at)) transform.position = at;
         }
 
+        // ------------------------------------------------------------ at home, inside a home you can visit
+        bool insideHome;
+        public bool InsideHome => insideHome;
+        void EnterHome()
+        {
+            if (agent && agent.isOnNavMesh) agent.isStopped = true;
+            if (agent) agent.enabled = false;
+            transform.SetPositionAndRotation(homeInside.position, homeInside.rotation);
+            dest = transform.position; insideHome = true; atHome = true;
+            if (renderers == null) renderers = GetComponentsInChildren<Renderer>();
+            foreach (var r in renderers) if (r) r.enabled = true;
+            if (talkPoint) talkPoint.enabled = true;
+        }
+        void LeaveHome()
+        {
+            if (!insideHome) return;
+            insideHome = false;
+            if (!SidNavMesh.PlaceAgent(agent, homeDoor)) transform.position = homeDoor;
+        }
+
         void LeaveSeat()
         {
+            LeaveHome();
             LeaveStore();
             SidSettle.Cancel(this);
             if (seat) { seat.occupied = false; body.Sit(false); seat = null; }

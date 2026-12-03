@@ -143,7 +143,12 @@ def place_building(bid, fx, fz, yaw, m, margin=0.4):
 # ---------------------------------------------------------------- downtown lots
 # Named venues: the first building at a block end becomes a dedicated kit with the same footprint (the id
 # changes, the placement and the random sequence do not).  (lot index, end) -> kit id; end 1 is the east end.
-VENUES = {(8, 1): 'cozy_arcade_0'}      # Harbor Arcade: block between Beacon Ave and Bevan Ave, First St end
+VENUES = {}
+# Lots left clear: the first building at these block ends is planned (so the random sequence does not change) and
+# then left out.  (8, 1) is the Harbor Arcade's former lot (block between Beacon Ave and Bevan Ave, First St end):
+# the arcade moved to Beacon Avenue in Nov 2026 (shop POI "arcade" with "venue": "cozy_arcade_0" in
+# sidney_layout.json), and the lot is kept free for its residential replacement.
+CLEARED = {(8, 1)}
 FIRST_AT = {}
 for li, (x0, x1, za, zb, s) in enumerate(LOTS):
     zout = zb if s > 0 else za          # edge along the outer avenue
@@ -293,13 +298,17 @@ nodes['-40,-80'] = [-48.0, -80]
 # corners beyond the centre path during a U-turn.
 for z in AVENUES.values():
     nodes['%d,%d' % (round(AV_WEST), round(z))] = [AV_WEST + 2.0, z]
-traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.9, 'beaconLane': 2.6, 'roundabout': [-26.0, 0.0, 7.5]}
+# Narrower streets (Nov 2026): every kerb moves in towards the centreline by kerbInset (Beacon Avenue by beaconKerbInset)
+# and the pavement moves in with it (SidneySurface.Narrow; the scanned surface_plan.bytes keeps the old widths).  The
+# lanes moved in too, so a car parked at the wider kerb of a residential street still leaves the lane clear.
+traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.35, 'beaconLane': 2.6, 'kerbInset': 0.5, 'beaconKerbInset': 1.5,
+           'roundabout': [-26.0, 0.0, 7.5]}
 
 # ---------------------------------------------------------------- taxi stands & places
 home = next(p for p in L['pois'] if p['kind'] == 'home')
 places = [
     {'id': 'home', 'label': 'Bevan Avenue', 'stand': [-121.0, -85.8], 'yaw': 90, 'look': [-114.0, -94.0]},
-    {'id': 'beacon', 'label': 'Beacon Avenue Shops', 'stand': [-100.0, -11.0], 'yaw': 90, 'look': [-100.0, -20.0]},
+    {'id': 'beacon', 'label': 'Beacon Avenue Shops', 'stand': [-101.0, -11.0], 'yaw': 90, 'look': [-100.0, -20.0]},
     {'id': 'plaza', 'label': 'Beacon Plaza & Noticeboard', 'stand': [-42.0, 11.0], 'yaw': 270, 'look': [-10.0, 0.0]},
     {'id': 'park', 'label': 'Beacon Park Bandshell', 'stand': [-31.0, 40.0], 'yaw': 180, 'look': [-5.0, 30.0]},
     {'id': 'wharf', 'label': 'Fish Market & Wharf', 'stand': [-36.0, -11.5], 'yaw': 90, 'look': [10.0, 0.0]},
@@ -307,7 +316,7 @@ places = [
     {'id': 'marina', 'label': 'Port Sidney Marina', 'stand': [-38.0, 160.0], 'yaw': 90, 'look': [-14.0, 175.0]},
     {'id': 'library', 'label': 'Sidney Booktown', 'stand': [-160.0, -11.0], 'yaw': 90, 'look': [-152.0, -20.0]},
 ]
-player_car = {'pos': [-121.5, -84.2], 'yaw': 90}
+player_car = {'pos': [-121.5, -83.7], 'yaw': 90}      # at the kerb of the narrowed Bevan Avenue
 for pl in places + [{'stand': player_car['pos']}]:
     sx, sz = pl['stand']
     for p in L['props']:
@@ -331,8 +340,18 @@ for g in grass:
 for key, venue in VENUES.items():
     if key in FIRST_AT and venue in meta:
         buildings[FIRST_AT[key]]['id'] = venue
+for key in CLEARED:
+    if key in FIRST_AT:
+        buildings[FIRST_AT[key]] = None
+buildings = [b for b in buildings if b]
 out = {'buildings': buildings, 'props': props, 'grass': grass, 'remove': removed_props, 'far': far,
        'traffic': traffic, 'places': places, 'playerCar': player_car, 'bunting': bunting, 'lights': lights}
+# Beacon Avenue consolidation (Nov 2026): the shops stand on Beacon Avenue only.  The shop-houses planned above keep the
+# random sequence and the gardens' ground as they were; the homes planner then takes them out and puts neighbour homes
+# on their ground (Tools/art_scripts/town/plan_neighbour_homes.py, which also trims the pocket gardens and their lights).
+sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'town'))
+import plan_neighbour_homes
+plan_neighbour_homes.plan(out, json.loads(json.dumps(L)), meta, json.load(open(__import__('os').path.join(__import__('os').path.dirname(META), 'sidney_plots.json'))))
 json.dump(out, open(OUT, 'w'))
 print('buildings', len(buildings), 'props', len(props), 'grass', len(grass), 'far', len(far), 'removed', len(removed_props),
       'nodes', len(nodes), 'edges', len(edges), 'bunting', len(bunting))

@@ -57,7 +57,12 @@ namespace SidneyHarbor.Game
             I = null;
         }
 
-        public GameObject Prefab(string id) => id != null && byId.TryGetValue(id, out var p) ? p : SidDeptItems.Prefab(id);      // department store items live in Resources
+        public GameObject Prefab(string id)
+        {
+            if (id != null && byId.TryGetValue(id, out var p)) return p;
+            var dept = SidDeptItems.Prefab(id);                     // department store items live in Resources
+            return dept ? dept : SidHomeGarden.PlanterPrefab(id);   // a garden's planters are built at run time
+        }
 
         // ------------------------------------------------------------ homes and their furniture
         /// <summary>Begin (new game or continue): forget every piece from before and (re)register the cottage, if the
@@ -117,7 +122,7 @@ namespace SidneyHarbor.Game
             Physics.SyncTransforms();
             if (ctx.id == "cottage") EnsureEssentials(ctx);
             ApplyPaint(ctx);
-            Baseline(ctx);
+            if (!ctx.garden) Baseline(ctx);
             SidDecorReach.Invalidate();
             if (refunded > 0) SidHUD.I?.Toast(refunded == 1 ? "A piece of furniture that had wandered outside is back in your bag." : refunded + " pieces of furniture that had wandered outside are back in your bag.", SidUI.Sea, 5);
         }
@@ -286,7 +291,16 @@ namespace SidneyHarbor.Game
         internal static void SyncShared(SidHomeContext ctx, SidHouse source)
         {
             if (!I || ctx == null || source?.items == null) return;
-            var items = source.items.Select(p => JsonUtility.FromJson<SidPlaced>(JsonUtility.ToJson(p))).ToList();
+            SyncItems(ctx, source.items);
+            ctx.setWallTint?.Invoke(source.wallTint); ctx.setFloorTint?.Invoke(source.floorTint);
+            ApplyPaint(ctx); Physics.SyncTransforms();
+        }
+        /// <summary>Make a home's pieces match a list (copied first, so the list may be the home's own): a house's
+        /// furniture, or a garden's ornaments.</summary>
+        internal static void SyncItems(SidHomeContext ctx, List<SidPlaced> source)
+        {
+            if (!I || ctx == null || ctx.items == null || source == null) return;
+            var items = source.Select(p => JsonUtility.FromJson<SidPlaced>(JsonUtility.ToJson(p))).ToList();
             var existing = Pieces.Where(f => f && f.home == ctx).ToArray();
             foreach (var f in existing) if (!items.Exists(p => p.uid == f.placed.uid && p.item == f.item)) Despawn(f);
             ctx.items.Clear(); ctx.items.AddRange(items);
@@ -296,8 +310,7 @@ namespace SidneyHarbor.Game
                 if (!f) I.Spawn(ctx, p);
                 else { f.placed = p; SetPose(f, new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 }); }
             }
-            ctx.setWallTint?.Invoke(source.wallTint); ctx.setFloorTint?.Invoke(source.floorTint);
-            ApplyPaint(ctx); Physics.SyncTransforms();
+            Physics.SyncTransforms();
         }
 
         static string Role(SidFurniture f) { var it = f ? f.Item : null; return it != null ? it.essential : ""; }
@@ -570,14 +583,14 @@ namespace SidneyHarbor.Game
         /// <summary>Cozy points gained in this home beyond its starter set.</summary>
         public static int CozyGain(SidHomeContext ctx)
         {
-            if (ctx == null || ctx.items == null) return 0;
+            if (ctx == null || ctx.items == null || ctx.garden) return 0;      // (a garden has no cozy stars: they are the house's)
             int score = CozyScore(ctx.items, ctx.getWallTint != null ? ctx.getWallTint() : Color.white, ctx.getFloorTint != null ? ctx.getFloorTint() : Color.white);
             return Mathf.Max(0, score - Baseline(ctx));
         }
         /// <summary>Pay out any newly earned stars (coins + a toast).  Returns the stars this home has now.</summary>
         public static int RewardCozy(SidHomeContext ctx)
         {
-            if (ctx == null || ctx.guest || SidHouseSecurity.IsDraft(ctx)) return SidSave.State.cozyStars;
+            if (ctx == null || ctx.guest || ctx.garden || SidHouseSecurity.IsDraft(ctx)) return SidSave.State.cozyStars;
             var s = SidSave.State; int stars = StarsFor(CozyGain(ctx));
             if (stars > s.cozyStars)
             {

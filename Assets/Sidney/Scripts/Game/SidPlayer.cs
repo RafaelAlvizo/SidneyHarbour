@@ -270,7 +270,9 @@ namespace SidneyHarbor.Game
             CarryByBoat();
             bool control = game && game.CanUseGameplayInput && !frozen && !Knocked && !ShakingHands;
             // the cottage, or any registered home (a house on a claimed plot) the player stands in
-            Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (SidHomes.All.Count > 0 && SidHomes.Current != null);
+            // (a house's garden is a home you can decorate, but you walk and run in it as outdoors)
+            var home = SidHomes.All.Count > 0 ? SidHomes.Current : null;
+            Indoors = (SidWorld.I && SidWorld.I.InHome(transform.position)) || (home != null && !home.garden);
             // point and click (SidPov): the mouse says where to go; the keys below still work and take over when pressed
             bool pointing = SidPov.Click;
             if (!pointing) click?.Stop();
@@ -349,7 +351,7 @@ namespace SidneyHarbor.Game
             float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
             // the tutorial's practice meadow lies far outside the town's bounds (it keeps you in with its own fence)
             var area = SidTutorial.Active ? null : SidWorld.I?.NavigationArea;
-            bool outdoors = !InInterior && !Indoors;
+            bool outdoors = !InInterior && !Indoors && !SidHomeGarden.InGarden;     // (a house's garden is its own space, not the town)
             // Validate before entering the swim branch; otherwise the old fall rescue
             // was never reached by someone swimming outside or underneath the town.
             if (outdoors && ((area != null && !area.Contains(transform.position, SidPlayerNavigation.ClearanceRadius))
@@ -431,6 +433,15 @@ namespace SidneyHarbor.Game
             if (!t || !t.isActiveAndEnabled || t.occupied || !t.Available || !SidGame.I) return;
             faceAt = t.transform.position; faceUntil = Time.time + 0.5f;
             SidGame.I.Interact(t);
+        }
+
+        /// <summary>Town Overview (SidTownOverview) is opening: stop on the spot — a walk under way (by click or by key)
+        /// ends here, with no slide to a halt — and stay there; the overview's own game mode keeps the controls off.</summary>
+        public void HoldStill()
+        {
+            click?.Stop();
+            speedNow = 0; velocity.x = 0; velocity.z = 0;
+            body?.Move(0);
         }
 
         /// <summary>The same action slots are used by the keyboard and the phone's Actions panel (SidControls.EmoteNames):

@@ -1,0 +1,955 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 15468)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 17396)
+VBCSCompiler prewarm took 33.81 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-Isabella Torres doesn't exist
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) CoreSingleLanguage' Language: 'es' Physical Memory: 7930 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-26T16:51:21Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 14820)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+-logFile
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Reports\Sidney\BuildingsUpdate\saved-scene-install.log
+-crash-report-folder
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.EditorTools.SidneyRebuild.InstallBuildingsUpdate
+-force-d3d11
+-sidneyLowMemoryBuild
+Successfully changed project path to: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [20864]  Target information:
+
+Player connection [20864]  * "[IP] 192.168.1.19 [Port] 55504 [Flags] 2 [Guid] 1267720335 [EditorId] 1267720335 [Version] 1048832 [Id] WindowsEditor(7,Isabella_lap) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [20864] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [20864] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres" at "2026-11-26T16:51:21.9965494Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 14820, path: "C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-24556" after 0.9 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              9c8098ce6f5840fe98f7195de4989d13
+  Correlation Id:          fd2c4a04543e5eae0cb4ab591e795e17
+  External correlation Id: 8475013065559252935
+  Machine Id:              oKc1hyiAOQA/k6nIHbmkpSKFkGg=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Isabella Torres" (connect: 0.86s, validation: 0.51s, handshake: 0.23s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres-notifications" at "2026-11-26T16:51:22.7390721Z"
+[Licensing::Module] Connected to LicensingClient (PId: 14820, launch time: 0.01, total connection time: 1.60s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674269939386-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.03
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.72s
+[Licensing::Module] Licensing is initialized (took 0.45s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbourUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0x9a49)
+    Vendor:   Intel
+    VRAM:     3965 MB
+    Driver:   32.0.101.7085
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56556
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.004776 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.800 seconds
+Domain Reload Profiling: 3642ms
+	BeginReloadAssembly (281ms)
+		CreateAndSetChildDomain (16ms)
+	RebuildCommonClasses (10ms)
+	RebuildNativeTypeToScriptingClass (36ms)
+	initialDomainReloadingComplete (155ms)
+	LoadAllAssembliesAndSetupDomain (1356ms)
+		LoadAssemblies (257ms)
+		TypeCache.Refresh (974ms)
+			TypeCache.ScanAssembly (857ms)
+		AnalyzeDomain (3ms)
+	FinalizeReload (1804ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (5ms)
+			BeforeProcessingInitializeOnLoad (284ms)
+			ProcessInitializeOnLoadAttributes (250ms)
+			ProcessInitializeOnLoadMethodAttributes (1027ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 36 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.netcode.gameobjects@2.13.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.netcode.gameobjects@277a288a1cea)
+    com.unity.postprocessing@3.5.4 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+    com.unity.services.multiplayer@2.4.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.multiplayer@cf2613f41536)
+    com.unity.services.qos@1.5.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.qos@49c69eeeb35e)
+    com.unity.services.core@1.18.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.core@3464cb68d709)
+    com.unity.services.wire@1.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.wire@0986c357ead1)
+    com.unity.services.deployment@1.7.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment@c07c64f9804b)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.services.authentication@3.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.authentication@6613d5ec6ae8)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.services.deployment.api@1.1.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment.api@9becf6da0f1a)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.transport@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.transport@b08a21757155)
+    com.unity.collections@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.collections@10fff0607388)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.burst@2.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.test-framework@1.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework@80f691d4262b)
+    com.unity.test-framework.performance@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework.performance@b6023decb532)
+    com.unity.mathematics@1.4.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.ext.nunit@2.1.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.03 seconds
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 1s358ms
+[674/864    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (1.26 seconds), 1 items updated, 864 evaluated
+AssetDatabase: script compilation time: 2.975769s
+Begin MonoManager ReloadAssembly
+Refreshing native plugins compatible for Editor in 6.99 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.330 seconds
+Domain Reload Profiling: 3179ms
+	BeginReloadAssembly (809ms)
+		DisableScriptedObjects (91ms)
+		CreateAndSetChildDomain (230ms)
+	RebuildCommonClasses (16ms)
+	RebuildNativeTypeToScriptingClass (43ms)
+	initialDomainReloadingComplete (168ms)
+	LoadAllAssembliesAndSetupDomain (811ms)
+		LoadAssemblies (625ms)
+		TypeCache.Refresh (174ms)
+			TypeCache.ScanAssembly (156ms)
+		AnalyzeDomain (66ms)
+			BuildScriptInfoCaches (61ms)
+			ResolveRequiredComponents (3ms)
+	FinalizeReload (1332ms)
+		SetupLoadedEditorAssemblies (0ms)
+			InitializePlatformSupportModulesInManaged (3ms)
+			BeforeProcessingInitializeOnLoad (239ms)
+			ProcessInitializeOnLoadAttributes (162ms)
+			ProcessInitializeOnLoadMethodAttributes (424ms)
+			AfterProcessingInitializeOnLoad (12ms)
+			EditorAssembliesLoaded (4ms)
+		AwakeInstancesAfterBackupRestoration (74ms)
+Starting new worker id: 0 with log in C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=754403ea96133754e9c6ca0eaf5a45a6): Total: 8.063 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=2754 ms
+		Asset DB Callback time: managed=172 ms, native=41 ms
+		Scripting: domain reloads=1, domain reload time=2002 ms, compile time=2983 ms, other=109 ms
+		Project Asset Count: scripts=993, non-scripts=5527
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 45.818ms
+	ApplyChangesToAssetFolders: 2.345ms
+	Scan: 690.466ms
+	Collect global state as custom dependencies: 18.892ms
+	CategorizeScriptCompilationAssets: 39.527ms
+	ProcessAssetsWithTransientArtifactChanges: 73.753ms
+	CategorizeAssets: 95.939ms
+	CompileScripts: 2982.845ms
+	ImportOutOfDateAssets: 1380.117ms (1347.277ms without children)
+		UnloadImportedAssets: 2.445ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.749ms
+		ImportSchedulerStart: 28.637ms
+	PostProcessAllAssets: 172.173ms
+		MonoPostProcessAllAssets: 172.057ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 37.150ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 18.346ms
+			SyncVS.PostprocessSyncProject 6.006ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 3.191ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.532ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.608ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.548ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.463ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.176ms
+	UnloadStreamsBegin: 4.430ms
+	PersistCurrentRevisions: 0.450ms
+	GenerateScriptTypeHashes: 3.140ms
+	GenerateScriptTypeSerializationHashes: 5.332ms
+	Untracked: 2495.054ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.03 seconds
+Scanning for USB devices : 4.420ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 24 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3724 unused Assets / (4.3 MB). Loaded Objects now: 4476.
+Memory consumption went from 301.8 MB to 297.5 MB.
+Total: 21.468700 ms (FindLiveObjects: 1.636500 ms CreateObjectMapping: 0.636500 ms MarkObjects: 14.806500 ms  DeleteObjects: 3.916100 ms)
+
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 164 Unused Serialized files (Serialized files now loaded: 0)
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            8534.916 ms
+	Integration:            20239.016 ms
+	Integration of assets:  104.615 ms
+	Thread Wait Time:       -3.578 ms
+	Total Operation Time:   28874.969 ms
+Unloading 358 unused Assets / (471.8 KB). Loaded Objects now: 244403.
+Memory consumption went from 1.40 GB to 1.40 GB.
+Total: 142.300300 ms (FindLiveObjects: 52.482600 ms CreateObjectMapping: 10.433300 ms MarkObjects: 64.740800 ms  DeleteObjects: 9.411800 ms)
+
+Refreshing native plugins compatible for Editor in 29.71 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=02d0a9f18b251cf45858db12edfcca0d): Total: 1.255 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=560 ms
+		Asset DB Callback time: managed=597 ms, native=96 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=993, non-scripts=5526
+		Asset File Changes: new=0, changed=0, moved=0, deleted=1
+		Scan Filter Count: 7
+	InvokeCustomDependenciesCallbacks: 0.117ms
+	ApplyChangesToAssetFolders: 3.474ms
+	Scan: 202.777ms
+	Collect global state as custom dependencies: 5.506ms
+	OnSourceAssetsModified: 4.941ms
+	CategorizeScriptCompilationAssets: 0.425ms
+	ProcessAssetsWithTransientArtifactChanges: 3.767ms
+	CategorizeAssets: 40.911ms
+	ImportOutOfDateAssets: 25.127ms (2.322ms without children)
+		ReloadNativeAssets: 15.419ms
+		UnloadImportedAssets: 0.396ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.971ms
+		ImportSchedulerStart: 4.010ms
+	PostProcessAllAssets: 621.476ms
+		XRBuildSystem.XRAssetImported 22.985ms
+		VCAutoAddAssetPostprocess 0.425ms
+		SpriteAtlasDatabase.OnAssetPostprocessCallback 0.296ms
+		ShaderAssetModifiedCallback 0.276ms
+		WindowTitlePostprocess 0.272ms
+		AssemblyValidation.PostprocessAllAssets 0.260ms
+		ObjectImages.AssetImported 0.257ms
+		MonoPostProcessAllAssets: 586.829ms
+			AssetPostprocessor.OnPostprocessAllAssets 268.762ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 123.003ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 71.996ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 42.427ms
+			AssetChangedListener.OnPostprocessAllAssets 31.363ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 13.945ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 4.784ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 3.987ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 2.949ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 2.864ms
+			AssetEvents.OnPostprocessAllAssets 2.192ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 1.825ms
+			ThemePostprocessor.OnPostprocessAllAssets 1.778ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.743ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 1.722ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 1.190ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 1.012ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.907ms
+			SyncVS.PostprocessSyncProject 0.502ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.121ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.097ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.078ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.055ms
+	PostAssetChangesProfiler: 67.265ms
+	GatherAllCurrentPrimaryImportResultRevisions: 19.202ms
+	PersistCurrentRevisions: 3.344ms
+	Untracked: 196.010ms
+
+Refreshing native plugins compatible for Editor in 6.31 ms, found 0 plugins.
+Asset Pipeline Refresh (id=09555907347dd274781c54ea9b1ed74f): Total: 0.230 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 7.87 ms, found 0 plugins.
+Asset Pipeline Refresh (id=34e780efecf07e74ebf1696c18767c62): Total: 0.091 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.62 ms, found 0 plugins.
+Asset Pipeline Refresh (id=af3ad9776665c4b40901c360dc423e5a): Total: 0.137 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.50 ms, found 0 plugins.
+Asset Pipeline Refresh (id=089b78eea81f39448af1e85e16024a3e): Total: 0.098 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.01 ms, found 0 plugins.
+Asset Pipeline Refresh (id=6709d50888fba6b448bdff84ba3ec6af): Total: 0.152 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.56 ms, found 0 plugins.
+Asset Pipeline Refresh (id=e3c859370ab4f0a429b62949afacd98a): Total: 0.086 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 7.23 ms, found 0 plugins.
+Asset Pipeline Refresh (id=6503c7a95910ad1419099b463f0e71bc): Total: 0.141 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.60 ms, found 0 plugins.
+Asset Pipeline Refresh (id=781a21b5d5afcff40bdd5db77df21900): Total: 0.100 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Refreshing native plugins compatible for Editor in 6.98 ms, found 0 plugins.
+Asset Pipeline Refresh (id=596eefef6afce0e4c803eb927d9f0bab): Total: 0.150 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Importing 'GUID: 6ddfc6ac69df6904da26a9edd0a87f3c - Path: Assets/Sidney/Town/Generated/Repaired/M_GlassClear_Kit.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 6ddfc6ac69df6904da26a9edd0a87f3c' -> (Import Result ID: 'f567af4f2a2f7f9fc76e46b944520cb4') in 0.063 seconds [static dependencies only]. Details - ImportResultOutputID=2a2dd078162e921ffa8212d1e9e294ad DependenciesID=27ae2c44fe4b5bdb33daa3ab74b804a4 StaticDependenciesID=1c2adac562a252cae09bbe3c3ef94005 
+Importing 'GUID: 72b907c1f9ed118499a35ccd2f8559c1 - Path: Assets/Sidney/Town/Generated/BuildingsUpdate/Buildings_-2_-1_update.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 72b907c1f9ed118499a35ccd2f8559c1' -> (Import Result ID: 'dc85b70a0191032503f0e5c2ff16cb2c') in 0.051 seconds [static dependencies only]. Details - ImportResultOutputID=746f3db9bc5b3de37e2a3e8547663f63 DependenciesID=c8f7726d6d586e14ff4a04d28eb34e04 StaticDependenciesID=b1573a0f1d3a4e67eb4117393c529c7f 
+Importing 'GUID: 89f8f7aa75ebe9b4d8f49749545e1586 - Path: Assets/Sidney/Town/Generated/BuildingsUpdate/Buildings_-2_0_update.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 89f8f7aa75ebe9b4d8f49749545e1586' -> (Import Result ID: '5c66b96764f5004997868aa663932049') in 0.051 seconds [static dependencies only]. Details - ImportResultOutputID=6336f893a2c27804015f03ca5eec3513 DependenciesID=679b52e6a93e59b45b8e7310671f2bd4 StaticDependenciesID=6282f043a8b68ab25af6edab0b74c7aa 
+Importing 'GUID: 2b85c79e440ad9c46a82359c62c4fdf6 - Path: Assets/Sidney/Town/Generated/BuildingsUpdate/Buildings_-1_1_update.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2b85c79e440ad9c46a82359c62c4fdf6' -> (Import Result ID: '5d13170e1c26726eee27946a3fff836a') in 0.040 seconds [static dependencies only]. Details - ImportResultOutputID=f6ddb257d887c44dfd7d9b9af75fb339 DependenciesID=62688b3d86996a130f92aacc449f40d5 StaticDependenciesID=a0201c246d39b6e42e5cd8e38a2654c1 
+Refreshing native plugins compatible for Editor in 6.95 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=03e46621165ed6842bedb26f13424fe2): Total: 0.337 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=4 (actual=4, local cache=0, cache server=0)
+		Asset DB Process Time: managed=7 ms, native=308 ms
+		Asset DB Callback time: managed=3 ms, native=17 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=993, non-scripts=5527
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 10
+	ApplyChangesToAssetFolders: 0.162ms
+	Scan: 25.084ms
+	Collect global state as custom dependencies: 0.883ms
+	CategorizeScriptCompilationAssets: 0.102ms
+	ProcessAssetsWithTransientArtifactChanges: 0.235ms
+	CategorizeAssets: 7.544ms
+	ImportOutOfDateAssets: 241.187ms (0.627ms without children)
+		ImportManagerImport: 233.920ms (9.601ms without children)
+			UpdateCategorizedAssets: 0.397ms
+		ReloadNativeAssets: 3.351ms
+		UnloadImportedAssets: 0.407ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.299ms
+		ImportSchedulerStart: 0.561ms
+	PostProcessAllAssets: 5.483ms
+		XRBuildSystem.XRAssetImported 1.698ms
+		MonoPostProcessAllAssets: 3.036ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 0.837ms
+			AssetChangedListener.OnPostprocessAllAssets 0.789ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.284ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 0.129ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.070ms
+			SyncVS.PostprocessSyncProject 0.055ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.053ms
+	PostAssetChangesProfiler: 15.516ms
+	GatherAllCurrentPrimaryImportResultRevisions: 2.150ms
+	PersistCurrentRevisions: 0.636ms
+	UnloadStreamsEnd: 0.070ms
+	Untracked: 37.661ms
+
+Importing 'GUID: e1e6ed32d261a174cbbf13dac62e470f - Path: Assets/Sidney/Scenes/Sidney.unity' with importer (DefaultImporter)
+Imported 'GUID: e1e6ed32d261a174cbbf13dac62e470f' -> (Import Result ID: 'ebdfe9e6338bb6e361aee0934d547135') in 0.007 seconds [static dependencies only]. Details - ImportResultOutputID=e217240c9c0c3e32a634a880557a2483 DependenciesID=41215a8dfcba8e6396de47b001517547 StaticDependenciesID=f28a1983b97ddf33169a7e3442c3508a 
+Refreshing native plugins compatible for Editor in 13.23 ms, found 0 plugins.
+Asset Pipeline Refresh (id=e3b08ea07169a57489ac9862fc2d1194): Total: 0.215 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+SIDNEY_BUILDINGS_UPDATE SidneyRebuild.InstallBuildingsUpdate 2026-11-26 09:51
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE lot at (-1.0, 9.0, 100.0) kept as it is: it runs 8.0 m into the old building at (7.0, 7.4, 112.0), which stays
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE the data: 5 "shopKit" lots, 4 "open" lots (120 lots in the whole plan)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE storefront cozy_shop_1 on the lot at (-330.5, 7.2, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_0 (Storybook buildings, scale (0.964, 0.979, 0.994)) at (-330.50, 0.18, -12.50)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Tulista Terrace (flats_5): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   decorative storefront cozy_shop_1 at (-330.50, 0.18, -12.50) yaw 0, 7.5 x 10.0 x 10.5 m in place of 22.0 x 24.0 x 14.1 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE storefront cozy_shoprow_1 on the lot at (-285.8, 8.8, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_1 (Storybook buildings, scale (0.809, 0.894, 0.969)) at (-285.80, 0.18, -12.50)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Roberts Bay Rooms (flats_6): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   decorative storefront cozy_shoprow_1 at (-285.80, 0.18, -12.50) yaw 0, 7.5 x 12.0 x 9.7 m in place of 22.0 x 24.0 x 17.2 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE storefront cozy_shop_11 on the lot at (-211.8, 5.6, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_2 (Storybook buildings, scale (0.923, 0.946, 0.969)) at (-211.80, 0.18, -12.50)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Lochside Lofts (flats_7): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   decorative storefront cozy_shop_11 at (-211.80, 0.18, -12.50) yaw 0, 9.5 x 11.0 x 10.9 m in place of 30.0 x 24.0 x 10.9 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE storefront cozy_shop_7 on the lot at (-143.8, 7.2, 24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_1 (Storybook buildings, scale (0.893, 0.941, 0.969)) at (-143.80, 0.18, 12.50)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Iroquois Court (flats_12): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   NOTE the home door of cedar ((-150.0, 0.2, 12.0)) is on this lot: they keep walking to it
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   decorative storefront cozy_shop_7 at (-143.80, 0.18, 12.50) yaw 180, 7.5 x 12.0 x 10.5 m in place of 26.0 x 24.0 x 14.1 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE storefront cozy_shop_6 on the lot at (-136.8, 7.2, -24.5): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_0 (Storybook buildings, scale (0.875, 0.946, 0.994)) at (-136.80, 0.18, -12.50)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Saanich View (flats_8): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   decorative storefront cozy_shop_6 at (-136.80, 0.18, -12.50) yaw 0, 9.5 x 10.0 x 10.9 m in place of 22.0 x 24.0 x 14.1 m
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE open ground on the lot at (-42.9, 2.5, 140.9): 0 kit building(s) on it, 2 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed Collider solid at (-42.9, 2.5, 140.9)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed Collider step at (-42.9, 0.5, 147.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE open ground on the lot at (-41.0, 4.2, 150.0): 0 kit building(s) on it, 1 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed Collider solid at (-41.0, 4.2, 150.0)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE open ground on the lot at (-37.0, 7.2, -178.0): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_2 (Storybook buildings, scale (0.973, 0.932, 0.891)) at (-26.00, 0.06, -178.00)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Harbour Lofts (flats_1): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE open ground on the lot at (-37.0, 7.2, -214.0): 1 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed cozy_apartment_2 (Storybook buildings, scale (0.973, 0.932, 0.891)) at (-26.00, -0.03, -214.00)
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE   removed the apartment block Seaview Apartments (flats_0): street door, lobby, roof garden and lift, 2 residents
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE cut 3309 triangles from Buildings_-1_1 (Buildings_-1_1_cut) and clip 1007 at the lot edges
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_venues) and clip 29 at the lot edges
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE cut 57 triangles from Buildings_-2_-1 (Buildings_-2_-1_venues) and clip 29 at the lot edges
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE summary: 9 lots done, 0 held for review; cut 3366 triangles; 7 kit buildings, 7 apartment blocks and 3 collision boxes removed, 5 storefronts placed, 0 already in place
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+SIDNEY_BUILDINGS_UPDATE scene: 5 decorative storefronts; 7 apartment blocks; 141 housing plots; white residential boundaries present
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+SidneyHarbor.EditorTools.SidneyRebuild:BuildingsUpdate (bool) (at Assets/Sidney/Editor/SidneyRebuild.cs:922)
+SidneyHarbor.EditorTools.SidneyRebuild:InstallBuildingsUpdate () (at Assets/Sidney/Editor/SidneyRebuild.cs:788)
+
+(Filename: Assets/Sidney/Editor/SidneyRebuild.cs Line: 922)
+
+MonoPathRemapper: Attempts to remap: 7573; Successful remaps: 0
+Serialized file version minimum: 23, current 23
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1795711951071,"processId":24556,"allocatedMemory":20492355,"memoryLabels":[{"Default":209143},{"Permanent":15516},{"NewDelete":73943},{"Thread":4197984},{"Manager":20349},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":841607},{"Material":132},{"GfxDevice":55968},{"Animation":45472},{"Audio":984},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":34368},{"Input":42840},{"JobScheduler":256},{"TextLib":280},{"Mono":310},{"ScriptingNativeRuntime":707732},{"BaseObject":48720},{"Resource":1444},{"Renderer":2504},{"Transform":4685},{"File":7385},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":517632},{"StaticString":3808},{"Utility":2673718},{"Curl":2696},{"PoolAlloc":2264},{"AI":80},{"TypeTree":14869},{"ScriptManager":12656},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"CloudService":7296},{"WebRequest":11695},{"VR":49650},{"SceneManager":608},{"Video":64},{"LazyScriptCache":32},{"Camera":729},{"Secure":2377},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1188},{"UIElements":40},{"CoreStats":14456},{"Identifiers":7152},{"Gui":128},{"EditorUtility":1151428},{"VersionControl":8},{"Undo":931},{"AssetDatabase":9302766},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":40441},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":96},{"DrivenProperties":72},{"LocalIPC":221},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3700},{"Windowing":456},{"Licensing":1264},{"AssetReference":32},{"IPCStream":32}]}

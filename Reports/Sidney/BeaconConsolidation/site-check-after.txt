@@ -1,0 +1,48 @@
+tag after
+PASS every storefront building stands on Beacon Avenue: 33 (shop, shop-row, mixed-use apartment and venue kits)
+INFO storefront buildings by kind: apartment 4, shop 9, shoprow 13, venue 7
+INFO store arcade (Harbor Arcade, Shop): door (-189.8, 0.2, 10.7) on Beacon Ave
+INFO store bank (Sidney Harbour Bank, Shop): door (-112.0, 0.2, 10.8) on Beacon Ave
+INFO store books (Sidney Booktown, Shop): door (-154.6, 0.2, -10.9) on Beacon Ave
+INFO store cafe (Morning Tide Coffee House, Shop): door (-119.8, 0.2, -10.7) on Beacon Ave
+INFO store dealership (Saanich Motors, Shop): door (-175.0, 0.2, 10.7) on Beacon Ave
+INFO store dept (Sidney Harbour Department Store, Shop): door (-259.0, 0.2, -10.6) on Beacon Ave
+INFO store fishmarket (Fish Market, Counter): door (62.0, 0.2, 7.2) on Beacon Wharf
+INFO store flats_10 (Gulf Islands House, Apartment): door (-345.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_11 (Shoal Harbour Flats, Apartment): door (-273.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_13 (Resthaven Rooms, Apartment): door (-63.4, 0.2, 10.6) on Beacon Ave
+INFO store flats_9 (Orchard Court, Apartment): door (-66.5, 0.2, -10.6) on Beacon Ave
+INFO store flowers (Seaside Florist, Shop): door (-43.2, 0.2, -10.9) on Beacon Ave
+INFO store library (Sidney Library, Shop): door (-108.5, 0.2, -10.7) on Beacon Ave
+INFO store market (Fresh Market, Shop): door (-84.6, 0.2, -10.9) on Beacon Ave
+INFO store realestate (Harbour Homes Realty, Shop): door (-54.2, 0.2, 10.7) on Beacon Ave
+INFO store restaurant (The Harbour Lights, Shop): door (-82.3, 0.2, 10.7) on Beacon Ave
+INFO store stitchery (The Stitchery, Shop): door (-35.7, 0.2, -10.7) on Beacon Ave
+INFO store supplies (Needle & Thread, Shop): door (-123.3, 0.2, 10.9) on Beacon Ave
+PASS every store, counter and apartment lobby opens onto Beacon Avenue or Beacon Wharf: 18
+PASS every shop prompt at street level is on Beacon Avenue or Beacon Wharf: 1
+PASS every shop and lobby street door is on Beacon Avenue: 17
+PASS every shop in the town data (map markers, directions) is on Beacon Avenue or Beacon Wharf: 11
+PASS a home on every planned lot: 64 of 64 (Bevan Ave 19, First St 4, Fourth St 4, Second St 4, Sidney Ave 19, Third St 4, Waterfront Walkway 10)
+PASS every home stands (active)
+PASS each home stands where the data puts it (64/64)
+INFO designs: cozy_npc_0 (npc_garden) 33, cozy_npc_1 (npc_harbour) 31
+PASS no home has a shop, store door or prompt (no store door on any home's lot)
+PASS no housing plot overlaps a home's lot (141 plots)
+PASS BLD-4 no home overlaps another building or an old building's box by more than 0.05 m (worst -2.68 m: cozy_npc_0 (-27.4, 0.2, -120.0) / cozy_npc_1 (-27.4, 0.2, -107.2))
+PASS BLD-1 no home stands on road, kerb or roundabout cells
+INFO BLD-1 / B23: 97960 of 115200 footprint samples read 'pavement' in the scanned plan: the downtown blocks were scanned as paving right through (the shop lots they replace read the same)
+PASS every home stands inside its own lot, 0.5 m clear of its lines (64/64)
+PASS BLD-2 every home faces its street (road within 15 m of its steps), or on the waterfront its walkway (64/64)
+PASS BLD-3 porch front 2.5-6 m behind the pavement (64/64)
+PASS every home has its yard, and every yard and hedge is marked as the home's (64 yards, 64 marked; 183 hedges, 183 with their yard)
+INFO hedge runs in the yards: 183 (183 hedge objects)
+PASS GATE-1 every home's gate is open (1.4 m in its front hedge, in line with the door)
+PASS GATE-2 a player fits along every front path from the pavement to the porch steps
+PASS FEN-1 every lot's boundary is closed (hedges and the gate) on all four sides
+PASS FEN-5 no two hedges run along each other (183 hedge runs)
+PASS nothing but its own house, lawn and hedges stands on a home's lot
+PASS no shop-house is left among the cozy buildings
+PASS the Harbor Arcade's former lot on First Street holds a home: cozy_npc_0 (npc_garden) at (-108.9, 0.2, -46.0), facing First St
+PASS nothing of the arcade is left near its former lot
+RESULT PASS failures=0

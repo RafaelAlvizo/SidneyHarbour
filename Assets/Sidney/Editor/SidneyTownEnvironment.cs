@@ -79,6 +79,21 @@ namespace SidneyHarbor.EditorTools
                     !c.GetComponentInParent<SidNPC>() && c.bounds.max.y > p.y - half.y + .12f);
         }
 
+        /// <summary>The town's residential boundary fences are baked into the Ground_* chunk meshes in M_Wood, so
+        /// every rebuild produces them at their original height in their original brown wood.  Until now only the
+        /// post-build SidneyTownOverhaul.Environment pass converted them to the low white boundaries, and because
+        /// that pass is not part of the build (RC6, B20), each rebuild brought the brown fences back.  BuildScene
+        /// now calls this, so the saved scene carries the white boundaries without a post-build step.  Idempotent:
+        /// ResidentialBoundaries returns at once when the scene already holds "White residential boundaries".</summary>
+        public static void ApplyResidentialBoundaries(Transform townRoot = null)
+        {
+            Directory.CreateDirectory(Folder);
+            town = townRoot ? townRoot : GameObject.Find("Sidney (town)")?.transform;
+            if (!town) throw new InvalidOperationException("The Sidney town root is missing; the residential boundaries cannot be converted.");
+            Physics.SyncTransforms();
+            ResidentialBoundaries();
+        }
+
         static void ResidentialBoundaries()
         {
             // The legacy fences are merged into the ground, not separate props. Restrict the correction to
@@ -256,6 +271,10 @@ namespace SidneyHarbor.EditorTools
             foreach (var car in cars) car.gameObject.SetActive(false);
             Physics.SyncTransforms();
             parkedBounds.Clear();
+            // your car's bay outside home (sidney_cozy.json playerCar) is yours: no parked car takes it (the vehicles
+            // themselves are left out of Occupied, so it is reserved here)
+            foreach (var mine in Object.FindObjectsByType<SidVehicle>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(v => v.playerCar))
+                parkedBounds.Add(new Bounds(mine.transform.position + Vector3.up, new Vector3(2.6f, 2, 5.2f)));
             int used = 0, rejected = 0;
             foreach (var edge in SidCozyData.Edges)
             {
@@ -275,9 +294,13 @@ namespace SidneyHarbor.EditorTools
                     foreach (float fraction in new[] { side < 0 ? .36f : .64f, .5f, side < 0 ? .64f : .36f })
                     {
                         float distance = Mathf.Clamp(length * fraction, 18, length - 18);
-                        var p = a + along * distance + right * side * (width - 1.15f);
+                        // the kerb on this side, measured on the street surface (SidneySurface, ST-2): the bay keeps 0.3 m
+                        // from it (CAR-1), and the car beside the lane keeps clear of the traffic driving past it
+                        float kerb = KerbDistance(a + along * distance, right * side, width + 2f);
+                        float offset = kerb - .96f - .3f;
+                        var p = a + along * distance + right * side * offset;
                         p.y = SidneySurface.RoadY + .01f;
-                        if (width - 1.15f - lane < 2.1f) continue;
+                        if (offset - lane < 2.1f) continue;
                         car.SetPositionAndRotation(p, rotation);
                         Physics.SyncTransforms();
                         var bounds = BoundsOf(car);
@@ -297,6 +320,26 @@ namespace SidneyHarbor.EditorTools
             }
             foreach (var car in cars.Skip(used)) car.gameObject.SetActive(false);
             Log.Add("parking: " + used + " validated curb bays; " + (cars.Count - used) + " excess parked cars deactivated; " + rejected + " occupied bay candidates skipped");
+        }
+
+        /// <summary>Distance from a street's centreline to its kerb face on one side: the last road cell of the surface plan.</summary>
+        static float KerbDistance(Vector3 centre, Vector3 outward, float max)
+        {
+            int k = 0;
+            while (k * .05f <= max && SidneySurface.ClassAt(centre + outward * ((k + 1) * .05f)) == SidneySurface.Road) k++;
+            return (k + 1) * .05f;
+        }
+
+        /// <summary>The saved scene (SidneyStreetWidth.Install): re-run the parking producer on an open town.</summary>
+        internal static List<string> ReseatParking(Transform townRoot)
+        {
+            Log.Clear();
+            layout = SidneyTownBuilder.LoadLayout();
+            SidCozyData.Load();
+            town = townRoot;
+            Physics.SyncTransforms();
+            Parking();
+            return new List<string>(Log);
         }
 
         /// <summary>A named venue's front stays clear of parked cars (Morning Tide Coffee House: its door, the bistro sets
@@ -321,22 +364,7 @@ namespace SidneyHarbor.EditorTools
             try
             {
                 var scene = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", UnityEditor.SceneManagement.OpenSceneMode.Single);
-                Log.Clear();
-                layout = SidneyTownBuilder.LoadLayout();
-                SidCozyData.Load();
-                town = GameObject.Find("Sidney (town)")?.transform;
-                if (!town) throw new InvalidOperationException("Sidney (town) not found");
-                var cars = town.GetComponentsInChildren<Transform>(true).Where(Parked).ToList();
-                var before = cars.ToDictionary(c => c, c => (c.gameObject.activeSelf, c.position));
-                Physics.SyncTransforms();
-                Parking();
-                foreach (var c in cars)
-                {
-                    var (on, at) = before[c];
-                    if (on != c.gameObject.activeSelf || (on && (at - c.position).sqrMagnitude > 0.01f))
-                        lines.Add("moved " + c.name + ": " + (on ? at.ToString("F1") : "off") + " -> " + (c.gameObject.activeSelf ? c.position.ToString("F1") : "off"));
-                }
-                lines.AddRange(Log);
+                lines.AddRange(RefreshParkingInScene());
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(scene); UnityEditor.SceneManagement.EditorSceneManager.SaveScene(scene);
                 lines.Add("OK");
             }
@@ -344,6 +372,30 @@ namespace SidneyHarbor.EditorTools
             Directory.CreateDirectory("Reports/Sidney/CoffeeShop");
             File.WriteAllLines("Reports/Sidney/CoffeeShop/parking.txt", lines);
             if (Application.isBatchMode) EditorApplication.Exit(lines.LastOrDefault() == "OK" ? 0 : 1);
+        }
+
+        /// <summary>The parking pass on the scene that is open (a venue's install runs it before saving): returns which
+        /// cars moved and the pass's own log.  The caller saves the scene.</summary>
+        public static List<string> RefreshParkingInScene()
+        {
+            var lines = new List<string>();
+            Log.Clear();
+            layout = SidneyTownBuilder.LoadLayout();
+            SidCozyData.Load();
+            town = GameObject.Find("Sidney (town)")?.transform;
+            if (!town) throw new InvalidOperationException("Sidney (town) not found");
+            var cars = town.GetComponentsInChildren<Transform>(true).Where(Parked).ToList();
+            var before = cars.ToDictionary(c => c, c => (c.gameObject.activeSelf, c.position));
+            Physics.SyncTransforms();
+            Parking();
+            foreach (var c in cars)
+            {
+                var (on, at) = before[c];
+                if (on != c.gameObject.activeSelf || (on && (at - c.position).sqrMagnitude > 0.01f))
+                    lines.Add("moved " + c.name + ": " + (on ? at.ToString("F1") : "off") + " -> " + (c.gameObject.activeSelf ? c.position.ToString("F1") : "off"));
+            }
+            lines.AddRange(Log);
+            return lines;
         }
 
         static void Marina()
@@ -740,9 +792,13 @@ namespace SidneyHarbor.EditorTools
                     previous = height;
                 }
             }
-            Route(new Vector3(-14, 0, 160), new Vector3(98, 0, 160));
+            // the marina's deck and finger piers, while they stand (ticket 14J made the marina open water: sidney_layout.json "sea")
+            var seaAreas = SidneySeaAreas.Load(layout); int inSea = 0;
+            void Walk(Vector3 a, Vector3 b) { if (SidneySeaAreas.InSea(seaAreas, (a + b) / 2)) { inSea++; return; } Route(a, b); }
+            Walk(new Vector3(-14, 0, 160), new Vector3(98, 0, 160));
             for (int x = 8; x <= 92; x += 12)
-                Route(new Vector3(x, 0, x == 80 ? 144.6f : x == 92 ? 146.6f : 143), new Vector3(x, 0, 181));
+                Walk(new Vector3(x, 0, x == 80 ? 144.6f : x == 92 ? 146.6f : 143), new Vector3(x, 0, 181));
+            if (inSea > 0) Log.Add("walking validation: " + inSea + " marina routes skipped: the marina is open water (sidney_layout.json \"sea\")");
             var paths = layout.D("paths");
             if (paths != null && paths.TryGetValue("park_inner", out var raw))
             {

@@ -9,7 +9,7 @@ namespace SidneyHarbor.Game
     /// SidNetPlayerHouse; these local checks improve feedback but never grant a network action themselves.</summary>
     public sealed class SidHouseSecurity : MonoBehaviour
     {
-        sealed class Request { public Action<bool> done; public float until; }
+        sealed class Request { public Action<bool> done; public Action<bool, string> result; public float until; }
         static readonly Dictionary<string, SidSharedHouse> homes = new Dictionary<string, SidSharedHouse>();
         static readonly Dictionary<int, Request> requests = new Dictionary<int, Request>();
         static int serial, authorized;
@@ -18,6 +18,9 @@ namespace SidneyHarbor.Game
         static string draftId;
         static int draftRevision;
         static SidHouse draft;
+        // your own home decorated online before the host had your house (a signed-in player's house is shared once the
+        // account check is done, which can take a while): what you change is kept here and sent to the host on Done
+        static SidHomeContext unshared;
         static readonly Dictionary<string, int> bagChanges = new Dictionary<string, int>();
         static bool cancelDraft, committing, clearing;
         static bool savePending;
@@ -62,8 +65,14 @@ namespace SidneyHarbor.Game
         /// <summary>The type of another player's house standing on this lot, or null.</summary>
         public static string OtherHouseType(string plot) => SidOnline.InSession
             ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.house.type : null;
+        /// <summary>The name of the other player whose house stands on this lot (Town Overview's card), or null.</summary>
+        public static string OtherHouseOwner(string plot) => SidOnline.InSession
+            ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.name : null;
         public static SidSharedHouse Get(string id) => id != null && homes.TryGetValue(id, out var h) ? h : null;
-        public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I && ctx == SidHousing.I.HouseContext;
+        public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I
+            && (ctx == SidHousing.I.HouseContext || ctx.garden && SidHomeGarden.Own != null && SidHomeGarden.Own.ctx == ctx);      // (your garden is yours too)
+        /// <summary>This screen's view of whether you may do this in that shared house (feedback only: the host decides).</summary>
+        public static bool Allows(string houseId, SidHouseAction action) { var h = Get(houseId); return h != null && LocalAllowed(h, action); }
         public static bool PromptVisible
         {
             get
@@ -180,13 +189,21 @@ namespace SidneyHarbor.Game
             requests[id] = new Request { done = done, until = Time.unscaledTime + 10 };
             return id;
         }
+        /// <summary>Like Ask, for a request whose yes carries a result (a gardening action: what it gave you).</summary>
+        internal static int AskResult(Action<bool, string> result)
+        {
+            int id = ++serial;
+            requests[id] = new Request { result = result, until = Time.unscaledTime + 10 };
+            return id;
+        }
         internal static void Answer(int id, bool ok, string why)
         {
             if (!requests.TryGetValue(id, out var r)) return;
             requests.Remove(id);
-            if (!ok) LastRefusal = why;
+            if (!ok) { LastRefusal = why; Debug.Log("house: request " + id + " refused: " + why); }
             if (!ok && !string.IsNullOrEmpty(why)) SidHUD.I?.Toast(why, SidUI.Coral, 5);
             r.done?.Invoke(ok);
+            r.result?.Invoke(ok, ok ? why : null);
         }
 
         /// <summary>Returns true when this call has been handled asynchronously (or refused). Re-entry of the
@@ -219,6 +236,7 @@ namespace SidneyHarbor.Game
         {
             if (!t || authorized > 0 || !SidOnline.InSession) return false;
             var ctx = SidHomes.Current;
+            if (t.kind == SidKind.HomeGarden) return false;     // gardening asks the host itself, per action (SidHomeGarden.Act)
             if (t.kind == SidKind.Door)
             {
                 var mine = SidHousing.I?.Mine;
@@ -290,9 +308,16 @@ namespace SidneyHarbor.Game
 
         internal static void DecorBegin(SidHomeContext ctx)
         {
-            if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return;
-            var h = Get(ctx.sharedId); if (h == null) return;
-            draftId = h.Id; draftRevision = h.revision; draft = h.Copy().house;
+            unshared = null;
+            if (!SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId) || Get(ctx.sharedId) == null)
+            {
+                Debug.Log("decor: decorating " + ctx.id + " locally (" + (!SidOnline.InSession ? "solo" : string.IsNullOrEmpty(ctx.sharedId) ? "not shared yet" : "no host record for " + ctx.sharedId + " yet") + ")");
+                if (SidOnline.InSession && IsOwner(ctx)) { unshared = ctx; bagChanges.Clear(); }
+                return;
+            }
+            var h = Get(ctx.sharedId);
+            Debug.Log("decor: draft of " + ctx.id + " (" + h.Id + ", edits " + h.edits + ", " + ctx.items.Count + " pieces)");
+            draftId = h.Id; draftRevision = h.edits; draft = h.Copy().house;      // (the furniture's own count: watering a bed meanwhile doesn't spoil it)
             bagChanges.Clear();
             cancelDraft = false;
         }
@@ -306,25 +331,41 @@ namespace SidneyHarbor.Game
         }
         internal static bool DecorEnd(SidHomeContext ctx)
         {
+            // decorated before the host had our house, and it has it now (the host's copy is how the house was when it was
+            // shared, halfway through): what we made goes to the host like any decorating, or the host's copy would undo it
+            if (unshared == ctx && draftId == null)
+            {
+                unshared = null;
+                var shared = SidOnline.InSession && !string.IsNullOrEmpty(ctx.sharedId) ? Get(ctx.sharedId) : null;
+                if (shared == null) { bagChanges.Clear(); return false; }      // still ours alone: kept and saved here, the host gets it with the house
+                Debug.Log("decor: " + ctx.id + " was shared while we decorated: sending it to the host");
+                draftId = shared.Id; draftRevision = shared.edits; draft = shared.Copy().house; cancelDraft = false;
+            }
             if (draftId == null || ctx.sharedId != draftId) return false;
             if (cancelDraft || !SidOnline.InSession || !SidNetPlayer.Local) { FinishDecor(false); return true; }
             var proposal = JsonUtility.FromJson<SidHouse>(JsonUtility.ToJson(draft));
-            proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint();
+            if (ctx.garden) { if (proposal.garden == null) proposal.garden = new SidGardenData(); proposal.garden.decor = ctx.items; }     // a garden's ornaments
+            else { proposal.items = ctx.items; proposal.wallTint = ctx.getWallTint(); proposal.floorTint = ctx.getFloorTint(); }
             committing = true;
             SidGame.I.SetMode(SidGame.GameMode.Cutscene);
-            SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal);
+            Debug.Log("decor: sending " + ctx.id + " to the host (" + ctx.items.Count + " pieces, edits " + draftRevision + ")");
+            SidNetPlayer.Local.CommitHouse(Ask(FinishDecor), draftId, draftRevision, proposal, ctx.garden);
             return true;
         }
         static void FinishDecor(bool ok)
         {
             var id = draftId; if (id == null) return;
+            Debug.Log("decor: the host " + (ok ? "kept" : "refused") + " the decorating of " + id + (ok ? "" : " (" + LastRefusal + ")"));
             draftId = null; committing = false;
             if (!ok) foreach (var change in bagChanges) SidSave.State.Add(change.Key, -change.Value);
             bagChanges.Clear();
             var h = Get(id);
             if (h != null) SidHouseSession.Apply(h);
             else if (draft != null && SidHousing.I?.Owned?.plotId == draft.plotId)
+            {
                 SidHome.SyncShared(SidHousing.I.HouseContext, draft);
+                if (draft.garden != null && SidHomeGarden.Own != null) SidHome.SyncItems(SidHomeGarden.Own.ctx, draft.garden.decor);
+            }
             draft = null;
             if (ok && h != null && IsOwner(SidHouseSession.Context(id))) SidHome.RewardCozy(SidHouseSession.Context(id));
             if (SidGame.I && SidGame.I.Started)
@@ -335,9 +376,11 @@ namespace SidneyHarbor.Game
         }
 
         internal static bool IsDraft(SidHomeContext ctx) => ctx != null && draftId != null && ctx.sharedId == draftId;
+        /// <summary>Is this home being decorated on this screen right now (a host snapshot must leave its pieces alone until Done)?</summary>
+        internal static bool Decorating(SidHomeContext ctx) => ctx != null && SidDecor.Active && SidDecor.Ctx == ctx;
         internal static void BagChange(SidHomeContext ctx, string item, int count)
         {
-            if (!IsDraft(ctx)) return;
+            if (!IsDraft(ctx) && (ctx == null || ctx != unshared)) return;
             bagChanges.TryGetValue(item, out var old); bagChanges[item] = old + count;
         }
         internal static string SaveJson(SidState state)
@@ -360,6 +403,83 @@ namespace SidneyHarbor.Game
             return JsonUtility.ToJson(copy, true);
         }
 
+        /// <summary>The placement rules decorate mode used, for every piece that changed, with the home already laid out as
+        /// <paramref name="after"/> (on the host for the check of a decorating, here before Done).  What stands on a piece
+        /// rides with it, as when you move it: a table with a lantern on it doesn't "bump into" its own lantern.</summary>
+        internal static string CheckChanged(SidHomeContext ctx, List<SidPlaced> old, List<SidPlaced> after, out SidPlaced bad)
+        {
+            bad = null;
+            foreach (var p in after)
+            {
+                var previous = old.Find(o => o.uid == p.uid);
+                if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
+                var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
+                if (!f) { bad = p; return "That piece is unavailable."; }
+                var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
+                if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && SidDecorPlacement.IsOn(f, x));
+                if (p.mount == "wall")
+                {
+                    float best = float.MaxValue;
+                    for (int i = 0; i < ctx.layout.walls.Count; i++)
+                    {
+                        var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
+                        var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
+                        float dist = (point - w.a - d * t).sqrMagnitude;
+                        if (dist < best) { best = dist; pose.wall = i; }
+                    }
+                }
+                var riding = SidHome.Pieces.Where(o => o && o != f && o.home == ctx && SidDecorPlacement.IsOn(o, f)).ToList();
+                var error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, riding);
+                if (error != null) { bad = p; return error; }
+            }
+            return null;
+        }
+
+        /// <summary>Done, online: would the host keep this?  The same check it will make, run here first, so a piece that
+        /// can't stay is named while you can still move it, instead of the whole decorating being sent back.</summary>
+        internal static string Precheck(SidHomeContext ctx)
+        {
+            if (ctx == null || !SidOnline.InSession || string.IsNullOrEmpty(ctx.sharedId)) return null;
+            var basis = draftId != null && draftId == ctx.sharedId ? draft : unshared == ctx ? Get(ctx.sharedId)?.house : null;
+            if (basis == null) return null;
+            var old = ctx.garden ? basis.garden?.decor ?? new List<SidPlaced>() : basis.items;
+            string error;
+            SidPlaced bad;
+            SidRoomView.Suspended++;
+            try { Physics.SyncTransforms(); error = CheckChanged(ctx, old, ctx.items, out bad); }
+            finally { SidRoomView.Suspended--; }
+            if (error == null) return null;
+            Debug.Log("decor: Done held back in " + ctx.id + ": " + bad?.item + ": " + error);
+            string name = SidDecorPlacement.Lower(SidCatalog.Get(bad?.item ?? "")?.name ?? "piece");
+            return "The " + name + " can't stay where it is (" + SidDecorPlacement.Lower(error) + "). Move it a little, then click Done.";
+        }
+
+        /// <summary>The host's check of a garden's ornaments after a visitor (or the owner) decorated it: the same placement
+        /// rules as indoors, against the garden's own plan, only pieces that changed are tested, only garden pieces allowed.</summary>
+        internal static string ValidateGardenDecor(SidHomeContext ctx, List<SidPlaced> old, List<SidPlaced> after)
+        {
+            if (ctx == null || !ctx.layout) return "The garden isn't available.";
+            foreach (var p in after)
+            {
+                if (old.Any(o => o.uid == p.uid && o.item != p.item)) return "Furniture types cannot be replaced through a move.";
+                if (!SidGardenRules.Outdoor(SidCatalog.Get(p.item))) return "That belongs indoors.";
+            }
+            string error = null;
+            bool active = ctx.room && ctx.room.gameObject.activeSelf;
+            try
+            {
+                if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
+                SidHome.SyncItems(ctx, after);
+                error = CheckChanged(ctx, old, after, out _);
+            }
+            finally
+            {
+                try { SidHome.SyncItems(ctx, old); }
+                finally { if (ctx.room && !active) ctx.room.gameObject.SetActive(false); }
+            }
+            return error;
+        }
+
         /// <summary>Validate a complete decorating transaction on the host using the existing placement rules.
         /// The trial is synchronous and rolled back before a rejection is sent; no invalid state is broadcast.</summary>
         internal static string ValidateDecor(SidHomeContext ctx, SidHouse before, SidHouse after)
@@ -379,28 +499,7 @@ namespace SidneyHarbor.Game
                 // A visitor may decorate while the host is outdoors. Physics rules still need the room's colliders.
                 if (ctx.room && !active) ctx.room.gameObject.SetActive(true);
                 SidHome.SyncShared(ctx, after);
-                foreach (var p in after.items)
-                {
-                    var previous = old.Find(o => o.uid == p.uid);
-                    if (previous != null && previous.LocalPos == p.LocalPos && previous.lyaw == p.lyaw && previous.mount == p.mount && previous.variant == p.variant) continue;
-                    var f = SidHome.Pieces.FirstOrDefault(x => x && x.home == ctx && x.placed.uid == p.uid);
-                    if (!f) { error = "That furniture is unavailable."; break; }
-                    var pose = new SidPose { pos = p.LocalPos, yaw = p.lyaw, mount = p.mount, wall = -1 };
-                    if (p.mount == "surface") pose.host = SidHome.Pieces.FirstOrDefault(x => x && SidDecorPlacement.IsOn(f, x));
-                    if (p.mount == "wall")
-                    {
-                        float best = float.MaxValue;
-                        for (int i = 0; i < ctx.layout.walls.Count; i++)
-                        {
-                            var w = ctx.layout.walls[i]; var point = new Vector2(p.lx, p.lz);
-                            var d = w.b - w.a; float t = Mathf.Clamp01(Vector2.Dot(point - w.a, d) / Mathf.Max(.001f, d.sqrMagnitude));
-                            float dist = (point - w.a - d * t).sqrMagnitude;
-                            if (dist < best) { best = dist; pose.wall = i; }
-                        }
-                    }
-                    error = SidDecorPlacement.Check(ctx, SidCatalog.Get(p.item), SidHome.ModelBounds(p.item), pose, f, null);
-                    if (error != null) break;
-                }
+                error = CheckChanged(ctx, old, after.items, out _);
             }
             finally
             {

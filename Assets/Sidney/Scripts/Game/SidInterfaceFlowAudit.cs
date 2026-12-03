@@ -81,7 +81,7 @@ namespace SidneyHarbor.Game
                 Screen.SetResolution(resolution.x, resolution.y, false); yield return new WaitForSecondsRealtime(1);
                 SidPhone.Open("map");
                 Check(!SidPhone.IsOpen && Game.Mode == SidGame.GameMode.Menu, "map cannot open over title before a game starts");
-                Find("Settings").onClick.Invoke();
+                SidTitleScreen.Current.Press("settings");          // the title's buttons are UI Toolkit
                 Check(Surface("Modal Settings") && !Surface("Main menu"), "title settings exclusively visible");
                 SidMenu.Back(); Check(Surface("Main menu") && !Surface("Modal Settings"), "settings closes synchronously back to title");
                 SidOnline.ShowPlay();
