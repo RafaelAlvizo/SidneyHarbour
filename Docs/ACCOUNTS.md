@@ -5,8 +5,10 @@ and holds a **nametag**, a unique name that the whole town sees (letters, the on
 
 ## For players
 
-* **Create account**: nametag, email, password (6+ characters). A hint under the nametag field says whether it is
-  free while you type. If it's taken you get a suggestion: *"John Smith" is already taken. How about "John Smith Jr."?*
+* **Create account** (the Registration screen, `Docs/REGISTER_SCREEN.md`; reached from the login screen's *Sign Up*): email,
+  password (10+ characters on the screen, the account system itself accepts 6+), username (the nametag), and an optional
+  newsletter box. The date of birth (18+) is asked in a small dialog when *Create Account* is pressed. A line under the
+  username field says whether it is free while you type; if it's taken, *Try a suggested username.* fills in a variation.
 * **Sign in**: email + password. **Keep me signed in on this computer** (on by default) signs you straight in next
   time. Without internet a remembered account still plays (the profile chip says *Offline*) and reconnects by itself.
 * **Forgot your password?** sends a reset link by email.

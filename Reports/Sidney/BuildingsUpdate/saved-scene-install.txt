@@ -1,0 +1,23 @@
+SidneyRebuild.InstallBuildingsUpdate 2026-12-01 13:40
+lot at (-251.8, 2.5, -140.2) (kit cozy_house_13) takes the lot at (-270.0, 2.5, -140.6) as well
+the data: 5 "shopKit" lots, 10 "open" lots (122 lots in the whole plan)
+storefront cozy_shop_1 on the lot at (-330.5, 7.2, -24.5): the storefront already stands at (-330.50, 7.18, -12.50), 0 layout collision box(es); ground under the old footprint 25/25
+storefront cozy_shoprow_1 on the lot at (-285.8, 8.8, -24.5): the storefront already stands at (-285.80, 8.75, -12.50), 0 layout collision box(es); ground under the old footprint 25/25
+storefront cozy_shop_11 on the lot at (-211.8, 5.6, -24.5): the storefront already stands at (-211.80, 5.60, -12.50), 0 layout collision box(es); ground under the old footprint 25/25
+storefront cozy_shop_7 on the lot at (-143.8, 7.2, 24.5): the storefront already stands at (-143.80, 7.18, 12.50), 0 layout collision box(es); ground under the old footprint 25/25
+  NOTE the home door of cedar ((-150.0, 0.2, 12.0)) is on this lot: they keep walking to it
+storefront cozy_shop_6 on the lot at (-136.8, 7.2, -24.5): the storefront already stands at (-136.80, 7.18, -12.50), 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-60.7, 2.5, 141.7): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-42.9, 2.5, 140.9): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+REVIEW open ground on the lot at (-41.0, 4.2, 150.0): NOT changed - the store Grace's House (grace_house) has its door at (-41.2, 0.3, 150.5); a Door point (Door Grace's House) at (-41.2, 1.5, 148.9)
+open ground on the lot at (-37.0, 7.2, -70.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-37.0, 7.2, -106.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-37.0, 7.2, -142.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-37.0, 7.2, -178.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-37.0, 7.2, -214.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 25/25
+open ground on the lot at (-1.0, 9.0, 100.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 6/25  REVIEW 19 samples found no ground
+open ground on the lot at (7.0, 7.4, 112.0): 0 kit building(s) on it, 0 layout collision box(es); ground under the old footprint 0/25  REVIEW 25 samples found no ground
+cut 0 triangles from Buildings_-2_0 (Buildings_-2_0_update) and clip 71 at the lot edges
+cut 0 triangles from Buildings_-2_-1 (Buildings_-2_-1_update) and clip 71 at the lot edges
+summary: 14 lots done, 1 held for review; cut 0 triangles; 0 kit buildings, 0 apartment blocks and 0 collision boxes removed, 0 storefronts placed, 5 already in place
+scene: 5 decorative storefronts; 4 apartment blocks; 140 housing plots; white residential boundaries present

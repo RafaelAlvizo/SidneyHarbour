@@ -245,7 +245,7 @@ namespace SidneyHarbor.Game
             AddCounter(list, "cafe", "rosa", "Café shift", "cup");
             AddCounter(list, "flowers", "evelyn", "Bouquet workshop", "flower");
             var arcade = SidStore.Get("arcade");
-            if (arcade) list.Add(new Spot { label = "Harbor Arcade · games coming soon", glyph = "joystick", pos = arcade.DoorPosition });
+            if (arcade) list.Add(new Spot { label = "Harbor Arcade · arcade games on Beacon Avenue", glyph = "joystick", pos = arcade.DoorPosition });
             var restaurant = SidStore.Get(SidRestaurant.StoreId);
             if (restaurant) list.Add(new Spot { label = SidRestaurant.VenueName + " · dinner and dancing", glyph = "note", pos = restaurant.DoorPosition });
             var garden = w.Poi("home_spot", "garden");
@@ -324,6 +324,14 @@ namespace SidneyHarbor.Game
         {
             var best = Streets.Select(s => (s, d: DistanceTo(s, p))).OrderBy(x => x.d).FirstOrDefault();
             return best.s.name != null && best.d < 10 ? best.s.name : null;
+        }
+
+        /// <summary>The street whose middle is nearest a point, within <paramref name="within"/> metres (a shop door on a wide
+        /// avenue is further from its middle than StreetAt's 10 m), or null.</summary>
+        public static string NearestStreet(Vector3 p, float within)
+        {
+            var best = Streets.Select(s => (s, d: DistanceTo(s, p))).OrderBy(x => x.d).FirstOrDefault();
+            return best.s.name != null && best.d < within ? best.s.name : null;
         }
 
         /// <summary>A short "where am I": the shop you're in, the street you're on, a named area, or the nearest street.</summary>

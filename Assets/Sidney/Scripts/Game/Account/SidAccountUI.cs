@@ -6,8 +6,8 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The screens of player accounts: the title's sign-in card (sign in, create account, forgot password,
-    /// choose a nametag), the profile chip, and the profile itself (a window from the title and the pause menu, and the
+    /// <summary>The screens of player accounts: the title's sign-in card (create account, forgot password,
+    /// choose a nametag; signing in itself is the UI Toolkit login screen, SidLoginScreen), the profile chip, and the profile itself (a window from the title and the pause menu, and the
     /// phone's Profile tab) with its dialogs (motto, nametag, password, sign out, delete).</summary>
     public static class SidAccountUI
     {
@@ -26,8 +26,18 @@ namespace SidneyHarbor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { GateTab = Tab.SignIn; carriedEmail = ""; panels.Clear(); profileRoot = null; panelStatus = null; hooked = askedLegacy = false; }
 
+        // ------------------------------------------------------------ title: the login screen's way into the other forms
+        /// <summary>The email the sign-in form starts with: the one carried over from another form, or the last account's.</summary>
+        public static string GateEmail => carriedEmail.Length > 0 ? carriedEmail : SidAccount.Email;
+        /// <summary>Login screen > Sign Up: the Create account form (the uGUI card).</summary>
+        public static void ShowRegister() { GateTab = Tab.Register; SidMenu.RefreshMain(true); }
+        /// <summary>Registration screen > Back / Sign In: the login screen again, with the typed email (if any) carried over.</summary>
+        public static void ShowSignIn(string email) { if (!string.IsNullOrWhiteSpace(email)) carriedEmail = email.Trim(); GateTab = Tab.SignIn; SidMenu.RefreshMain(true); }
+        /// <summary>Login screen > Forgot your password?: the reset form, with the email already typed.</summary>
+        public static void ShowForgot(string email) { carriedEmail = email ?? ""; GateTab = Tab.Forgot; SidMenu.RefreshMain(true); }
+
         // ------------------------------------------------------------ title: the sign-in card
-        /// <summary>Built by SidMenu on the right of the title, in place of the play buttons, until the account can play.</summary>
+        /// <summary>Built by SidMenu in the middle of the title, over a shade, until the account can play (or it is closed).</summary>
         public static void Gate(RectTransform menu)
         {
             var col = Card(menu, out var form);
@@ -358,10 +368,12 @@ namespace SidneyHarbor.Game
         static RectTransform Card(RectTransform parent, out SidAccountForm form)
         {
             var card = SidUI.Panel(parent, CardColor, SidUI.RoundLg, "Account card", true);
-            ((RectTransform)card.transform).At(new Vector2(1, 0.5f), new Vector2(-80, -30), new Vector2(CardWidth, 600));
+            ((RectTransform)card.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(CardWidth, 600));       // centred over the title, which keeps its Log In button and menu
             var edge = card.gameObject.AddComponent<Outline>(); edge.effectColor = SidUI.Hex("#E2CDAE"); edge.effectDistance = new Vector2(2, -2);
             form = card.gameObject.AddComponent<SidAccountForm>();
             var col = SidUI.VStack(card.transform, 12); col.Fill(44);
+            var close = SidUI.CloseButton(card.transform, SidMenu.CloseGate, 52);        // the title's Log In button opens it again
+            ((RectTransform)close.transform).At(new Vector2(1, 1), new Vector2(-22, -22), new Vector2(52, 52));
             return col;
         }
         /// <summary>Size the card to what was put in it (and keep it on screen).</summary>
@@ -370,7 +382,7 @@ namespace SidneyHarbor.Game
             var card = (RectTransform)col.parent;
             LayoutRebuilder.ForceRebuildLayoutImmediate(col);
             float h = Mathf.Ceil(LayoutUtility.GetPreferredHeight(col)) + 88;
-            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 260; fit.clearLeft = 682 + 28; fit.blockSize = new Vector2(700, 940); fit.rightGap = 80; fit.Refresh();   // the card shrinks to leave a clear band under it for the version line
+            var fit = card.gameObject.AddComponent<SidScreenFit>(); fit.designSize = new Vector2(CardWidth, h); fit.margin = 120; fit.Refresh();   // shrinks to fit shorter windows
         }
 
         static RectTransform Dialog(string title, string sub, float h, out SidAccountForm form)

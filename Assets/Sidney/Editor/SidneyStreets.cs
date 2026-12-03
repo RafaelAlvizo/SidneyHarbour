@@ -174,12 +174,10 @@ namespace SidneyHarbor.EditorTools
                 var lamps = new List<Renderer>(); var axes = new List<int>();
                 foreach (var nb in adj[node])
                 {
-                    var inDir = (jp - SidCozyData.Nodes[nb]).normalized; var right = Vector3.Cross(Vector3.up, inDir);
-                    float hw = SidTraffic.HalfWidth(node, nb), s = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(node, inDir, adj));
-                    var pos = jp - inDir * (s + SidTraffic.CrosswalkWidth + 0.8f) + right * (hw + 0.9f);
+                    var inDir = (jp - SidCozyData.Nodes[nb]).normalized;
                     var pole = (GameObject)PrefabUtility.InstantiatePrefab(prefab); pole.transform.SetParent(jg.transform);
-                    pole.transform.position = new Vector3(pos.x, Ground(pos.x, pos.z), pos.z);
-                    pole.transform.rotation = Quaternion.LookRotation(-inDir);
+                    var (pos, rot) = SignalPose(node, nb, adj);
+                    pole.transform.SetPositionAndRotation(pos, rot);
                     var cap = pole.AddComponent<CapsuleCollider>(); cap.radius = 0.14f; cap.height = 4.8f; cap.center = new Vector3(0, 2.4f, 0);
                     var rs = pole.GetComponentsInChildren<Renderer>();
                     foreach (var nm in new[] { "Lamp_R", "Lamp_Y", "Lamp_G" }) lamps.Add(rs.FirstOrDefault(r => r.name.StartsWith(nm)));
@@ -190,6 +188,33 @@ namespace SidneyHarbor.EditorTools
                 junctions++;
             }
             Log.Add("traffic lights: junctions " + junctions + " poles " + poles);
+        }
+
+        /// <summary>Where the signal pole of the leg node-nb stands: on the pavement just behind the kerb, past the crossing,
+        /// on the right of the traffic arriving along that leg.</summary>
+        static (Vector3 pos, Quaternion rot) SignalPose(string node, string nb, Dictionary<string, List<string>> adj)
+        {
+            var jp = SidCozyData.Nodes[node];
+            var inDir = (jp - SidCozyData.Nodes[nb]).normalized; var right = Vector3.Cross(Vector3.up, inDir);
+            float hw = SidTraffic.HalfWidth(node, nb), s = SidTraffic.CrosswalkStart(SidTraffic.CrossHalf(node, inDir, adj));
+            var pos = jp - inDir * (s + SidTraffic.CrosswalkWidth + 0.8f) + right * (hw + 0.9f);
+            return (new Vector3(pos.x, Ground(pos.x, pos.z), pos.z), Quaternion.LookRotation(-inDir));
+        }
+
+        /// <summary>The saved scene: stand every junction's existing signal poles where SignalPose puts them now (after the
+        /// streets changed width).  The signals keep their state and lamps; only the poles move.  Returns the poles placed.</summary>
+        public static int PlaceSignals(Transform streets)
+        {
+            var adj = Adj(); int placed = 0;
+            foreach (var sig in streets.GetComponentsInChildren<SidSignal>(true))
+            {
+                if (!adj.TryGetValue(sig.node, out var legs)) { Log.Add("REVIEW signal " + sig.node + ": not a node of the street graph"); continue; }
+                var poles = sig.transform.Cast<Transform>().Where(t => t.name.StartsWith("traffic_light", StringComparison.Ordinal)).ToList();
+                if (poles.Count != legs.Count) { Log.Add("REVIEW signal " + sig.node + ": " + poles.Count + " poles for " + legs.Count + " legs; left as they are"); continue; }
+                for (int k = 0; k < legs.Count; k++) { var (pos, rot) = SignalPose(sig.node, legs[k], adj); poles[k].SetPositionAndRotation(pos, rot); placed++; }
+            }
+            Log.Add("signal poles placed " + placed);
+            return placed;
         }
 
         /// <summary>Anything that ended up standing in the roadway (benches, café chairs, boards, planters,

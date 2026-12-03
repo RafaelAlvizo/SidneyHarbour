@@ -1,0 +1,43 @@
+PASS fresh isolated adventure starts
+INFO populated streets True
+PASS road graph and taxi service available
+PASS request dispatches one real taxi
+PASS taxi spawns on a clear road a short drive away (102m)
+PASS repeat requests while it is coming add no second taxi
+PASS same taxi arrives at an accessible kerb beside the player
+PASS player boards the taxi to marina
+PASS same taxi drops the player at the marina kerb
+PASS ride covers real streets and junctions
+PASS player is back on their feet and can walk after arriving at marina
+PASS after the drop-off the cab drives off and the service is free
+PASS taxi arrives for park (early exit) and waits for the player
+PASS taxi is under way before hopping out (9.1 m/s)
+PASS hop-out request accepted mid-ride
+PASS taxi stops and the trip ends early
+PASS cab stops at the kerb clear of junctions
+PASS player is back on their feet and can walk after hopping out early
+PASS early exit is short of the destination
+PASS a new taxi can be called straight after hopping out
+PASS the new taxi arrives (not sent off with the old one)
+PASS walking away cancels the waiting taxi
+PASS player is back on their feet and can walk after cancelling
+PASS cancelled taxi is off duty
+INFO player moved to beacon while the taxi was coming
+PASS taxi follows the player to their new spot
+PASS player boards the taxi to home
+PASS same taxi drops the player at the home kerb
+PASS player is back on their feet and can walk after arriving at home
+PASS after the drop-off the cab drives off and the service is free
+PASS a taxi blocked on its way is replaced and still picks the player up (1 replaced)
+PASS cancel clears every taxi
+INFO walked 10.3m to the cab for park (teleport)
+PASS taxi arrives for park (teleport) and waits for the player
+PASS a teleport mid-ride ends the trip cleanly
+PASS player is back on their feet and can walk after a teleport mid-ride
+INFO every stop is within 70 m of a street: no-street fallback not exercised
+PASS call/cancel cycles work every time without duplicates (4/4)
+PASS finished taxis don't pile up in town (0 off duty)
+PASS taxi never overlaps another vehicle (1226 samples)
+PASS taxi stays on paved road
+PASS no runtime errors (0)
+RESULT PASS failures=0

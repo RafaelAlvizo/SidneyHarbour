@@ -40,14 +40,7 @@ namespace SidneyHarbor.Game
         static Button Btn(string name) => SidUI.RootRT ? SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => Visible(b.gameObject) && (b.name == name || b.name == "Button " + name)) : null;
         static InputField Fld(string caption) => SidUI.RootRT ? SidUI.RootRT.GetComponentsInChildren<InputField>().FirstOrDefault(f => Visible(f.gameObject) && f.name == "Field " + caption) : null;
         static bool Says(string part) => SidUI.RootRT && SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => Visible(t.gameObject) && t.text.Contains(part));
-        const string Dob = "Date of birth (month / day / year)";
         IEnumerator Frames(int n = 8) { for (int i = 0; i < n; i++) yield return null; }
-        IEnumerator FillAndSubmit(string tag, string email, string dob)
-        {
-            Fld("Nametag").text = tag; Fld("Email").text = email; Fld("Password").text = "secret123"; Fld("Confirm password").text = "secret123"; Fld(Dob).text = dob;
-            Btn("Create my account").onClick.Invoke();
-            yield return Frames(30);
-        }
 
         IEnumerator Run()
         {
@@ -94,42 +87,36 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 120 && !got; i++) yield return null;
             Check(got && !string.IsNullOrEmpty(said) && !SidAccount.SignedIn, "an invalid date is refused with a message (" + said + ")");
 
-            // ---- the real screens: the title's Create account card
-            for (int i = 0; i < 300 && !Btn("Tab Create account"); i++) yield return null;
-            Check(Btn("Tab Create account") != null, "the sign-in card is on the title (accounts are on)");
-            if (Btn("Tab Create account") != null)
+            // ---- the real screens: the login screen's Sign Up opens the registration screen (UI Toolkit)
+            for (int i = 0; i < 300 && !(SidLoginScreen.Current != null && SidLoginScreen.Current.Ready); i++) yield return null;
+            Check(SidLoginScreen.Current != null && SidLoginScreen.Current.Ready, "the login screen is on the title (accounts are on)");
+            if (SidLoginScreen.Current != null && SidLoginScreen.Current.Press("signup-button")) yield return Frames();
+            for (int i = 0; i < 300 && !(SidRegisterScreen.Current != null && SidRegisterScreen.Current.Ready); i++) yield return null;
+            var reg = SidRegisterScreen.Current;
+            Check(reg != null && reg.Ready, "Sign Up opens the registration screen (accounts are on)");
+            if (reg != null && reg.Ready)
             {
-                Btn("Tab Create account").onClick.Invoke(); yield return Frames();
-                Check(Fld(Dob) != null && Says("18 or older") && Says("don't keep your birth date"), "Create account asks for the date of birth and explains it");
-                yield return Frames(4);
-                Canvas.ForceUpdateCanvases();
-                RectTransform Find(string n) => SidUI.RootRT.GetComponentsInChildren<RectTransform>().FirstOrDefault(t => Visible(t.gameObject) && t.name == n);
-                Rect Bounds(RectTransform t) { var c = new Vector3[4]; t.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y); }
-                var card = Find("Account card"); var ribbon = Find("Ribbon"); var logoBlock = Find("Title block");
-                if (card && ribbon)
-                {
-                    Rect cb = Bounds(card), rb = Bounds(ribbon), root = Bounds(SidUI.RootRT);
-                    Write("INFO window " + Screen.width + "x" + Screen.height + " card x " + cb.xMin.ToString("0") + ".." + cb.xMax.ToString("0") + " y " + cb.yMin.ToString("0") + ".." + cb.yMax.ToString("0")
-                        + " | ribbon right " + rb.xMax.ToString("0") + " | screen " + root.width.ToString("0") + "x" + root.height.ToString("0"));
-                    Check(cb.xMin >= rb.xMax + 10, "the registration window stays clear of the logo and ribbon (gap " + (cb.xMin - rb.xMax).ToString("0") + ")");
-                    Check(cb.yMin >= root.yMin + 50 && cb.yMax <= root.yMax - 10 && cb.xMax <= root.xMax, "and fully inside the screen with a free band at the bottom for the version line (" + (cb.yMin - root.yMin).ToString("0") + ")");
-                }
-                else Check(false, "the card and the ribbon were found for the layout check");
                 string u = "age-audit-" + Guid.NewGuid().ToString("N").Substring(0, 6) + "@example.invalid";
+                reg.Email = u; reg.Password = "secret-password-1"; reg.Username = "Age Tester";
+                yield return Frames(4);
+                reg.Press("create-button"); yield return Frames(6);
+                Check(reg.DialogIsOpen && reg.Visible("age-input") && reg.TextOf("age-text").Contains("18") && reg.TextOf("age-text").Contains("don’t keep it"), "Create Account asks for the date of birth and explains it");
 
-                yield return FillAndSubmit("Age Tester", u, "");
-                Check(Fld(Dob) != null && Says("date of birth") && SidAccount.AgeBlock == null && !SidAccount.SignedIn, "an empty date keeps the form and shows a message");
-                yield return FillAndSubmit("Age Tester", u, "99 / 99 / 9999");
-                Check(Fld(Dob) != null && Says("month / day / year") && SidAccount.AgeBlock == null && !SidAccount.SignedIn, "an invalid date keeps the form and shows the format");
+                reg.Birth = ""; reg.Press("age-continue"); yield return Frames(6);
+                Check(reg.DialogIsOpen && reg.NoteOf("age").Contains("date of birth") && SidAccount.AgeBlock == null && !SidAccount.SignedIn, "an empty date keeps the question and shows a message (" + reg.NoteOf("age") + ")");
+                reg.Birth = "99 / 99 / 9999"; reg.Press("age-continue"); yield return Frames(6);
+                Check(reg.DialogIsOpen && reg.NoteOf("age").Contains("month / day / year") && SidAccount.AgeBlock == null && !SidAccount.SignedIn, "an invalid date keeps the question and shows the format (" + reg.NoteOf("age") + ")");
 
-                yield return FillAndSubmit("Age Tester", u, Mdy(today.AddYears(-15)));
-                Check(Btn("Back to home") != null && Says("18 and over") && Fld("Email") == null && Fld("Password") == null, "an under-age answer replaces the form with the clear restriction message (block=" + (SidAccount.AgeBlock != null) + " back=" + (Btn("Back to home") != null) + " text=" + Says("18 and over") + " email=" + (Fld("Email") != null) + " signedIn=" + SidAccount.SignedIn + ")");
+                reg.Birth = Mdy(today.AddYears(-15)); reg.Press("age-continue"); yield return Frames(30);
+                Check(Btn("Back to home") != null && Says("18 and over") && SidRegisterScreen.Current == null && Fld("Email") == null && Fld("Password") == null, "an under-age answer replaces the form with the clear restriction message (block=" + (SidAccount.AgeBlock != null) + " back=" + (Btn("Back to home") != null) + " text=" + Says("18 and over") + " signedIn=" + SidAccount.SignedIn + ")");
                 if (Btn("Back to home") == null) { Finish(); yield break; }
-                Check(!SidAccount.SignedIn && !SidAccount.CanPlay && Btn("Play") == null, "and there is no way to play");
+                Check(!SidAccount.SignedIn && !SidAccount.CanPlay && !(SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("multiplayer")), "and there is no way to play");
                 Btn("Back to home").onClick.Invoke(); yield return Frames();
-                Check(SidAccount.AgeBlock == null && Btn("Tab Create account") != null && Fld("Email") != null, "Back to home returns to the home screen with the sign-in card");
-                Btn("Tab Create account").onClick.Invoke(); yield return Frames();
-                Check(Fld(Dob) != null && Fld(Dob).text == "" && Fld("Email").text == "", "the screening starts over with a clean form");
+                Check(SidAccount.AgeBlock == null && SidLoginScreen.Current != null && SidRegisterScreen.Current == null, "Back to home returns to the home screen with the login screen");
+                if (SidLoginScreen.Current != null) SidLoginScreen.Current.Press("signup-button");
+                for (int i = 0; i < 300 && !(SidRegisterScreen.Current != null && SidRegisterScreen.Current.Ready); i++) yield return null;
+                reg = SidRegisterScreen.Current;
+                Check(reg != null && reg.Email == "" && reg.Username == "" && reg.Password == "" && !reg.DialogIsOpen, "the screening starts over with a clean form");
             }
             Finish();
         }

@@ -1,0 +1,266 @@
+PASS the UI Toolkit login screen is up
+INFO window 640x480, graphics Direct3D11
+PASS the heading reads "Welcome Back, Neighbor!"
+PASS the field labels are the approved ones
+PASS the placeholders are the approved ones
+PASS Back, Forgot your password?, Log In, Don't have an Account? and Sign Up carry the approved wording
+PASS the harbour and both neighbours are shown
+PASS the password starts masked
+INFO 1920x1080: panel 1920x1080 logical px
+PASS 1920x1080: back-button is inside the screen
+PASS 1920x1080: login-title-1 is inside the screen
+PASS 1920x1080: email-field is inside the screen
+PASS 1920x1080: password-field is inside the screen
+PASS 1920x1080: eye-button is inside the screen
+PASS 1920x1080: forgot-button is inside the screen
+PASS 1920x1080: login-button is inside the screen
+PASS 1920x1080: signup-prompt is inside the screen
+PASS 1920x1080: signup-button is inside the screen
+PASS 1920x1080: the whole form sits in the left half
+PASS 1920x1080: the neighbours sit on the picture, inside the screen
+PASS 1920x1080: no two elements of the form overlap
+PASS 1920x1080: the eye icon sits inside the password field
+PASS 1920x1080: fields and Log In are 500 wide (500, 500, 500)
+PASS 1920x1080: the form is centred in the left half, Sign Up centred under it (480, 480 vs 480)
+PASS 1920x1080: "Back" fits (38 px)
+PASS 1920x1080: "Welcome Back," fits (277 px)
+PASS 1920x1080: "Username or Email Address" fits (214 px)
+PASS 1920x1080: "Password" fits (74 px)
+PASS 1920x1080: "Forgot your password?" fits (180 px)
+PASS 1920x1080: "Log In" fits (48 px)
+PASS 1920x1080: "Don’t have an Account?" fits (184 px)
+PASS 1920x1080: "Sign Up" fits (59 px)
+PASS 1920x1080: back-button sits where the frame has it (254,225 72x24 vs 254,225 72x24)
+PASS 1920x1080: email-field sits where the frame has it (230,450 500x54 vs 230,450 500x54)
+PASS 1920x1080: password-field sits where the frame has it (230,556 500x54 vs 230,556 500x54)
+PASS 1920x1080: forgot-button sits where the frame has it (550,618 180x20 vs 550,618 180x20)
+PASS 1920x1080: login-button sits where the frame has it (230,672 500x56 vs 230,672 500x56)
+PASS 1920x1080: signup-button sits where the frame has it (395,813 170x54 vs 395,813 170x54)
+PASS 1920x1080: avatar-grandma sits where the frame has it (1209,594 170x170 vs 1209,594 170x170)
+PASS 1920x1080: avatar-grandpa sits where the frame has it (1608,484 192x192 vs 1608,484 192x192)
+INFO 1280x720: panel 1920x1080 logical px
+PASS 1280x720: back-button is inside the screen
+PASS 1280x720: login-title-1 is inside the screen
+PASS 1280x720: email-field is inside the screen
+PASS 1280x720: password-field is inside the screen
+PASS 1280x720: eye-button is inside the screen
+PASS 1280x720: forgot-button is inside the screen
+PASS 1280x720: login-button is inside the screen
+PASS 1280x720: signup-prompt is inside the screen
+PASS 1280x720: signup-button is inside the screen
+PASS 1280x720: the whole form sits in the left half
+PASS 1280x720: the neighbours sit on the picture, inside the screen
+PASS 1280x720: no two elements of the form overlap
+PASS 1280x720: the eye icon sits inside the password field
+PASS 1280x720: fields and Log In are 500 wide (501, 501, 501)
+PASS 1280x720: the form is centred in the left half, Sign Up centred under it (480, 480 vs 480)
+PASS 1280x720: "Back" fits (39 px)
+PASS 1280x720: "Welcome Back," fits (278 px)
+PASS 1280x720: "Username or Email Address" fits (215 px)
+PASS 1280x720: "Password" fits (75 px)
+PASS 1280x720: "Forgot your password?" fits (180 px)
+PASS 1280x720: "Log In" fits (48 px)
+PASS 1280x720: "Don’t have an Account?" fits (185 px)
+PASS 1280x720: "Sign Up" fits (60 px)
+INFO 1366x768: panel 1920x1080 logical px
+PASS 1366x768: back-button is inside the screen
+PASS 1366x768: login-title-1 is inside the screen
+PASS 1366x768: email-field is inside the screen
+PASS 1366x768: password-field is inside the screen
+PASS 1366x768: eye-button is inside the screen
+PASS 1366x768: forgot-button is inside the screen
+PASS 1366x768: login-button is inside the screen
+PASS 1366x768: signup-prompt is inside the screen
+PASS 1366x768: signup-button is inside the screen
+PASS 1366x768: the whole form sits in the left half
+PASS 1366x768: the neighbours sit on the picture, inside the screen
+PASS 1366x768: no two elements of the form overlap
+PASS 1366x768: the eye icon sits inside the password field
+PASS 1366x768: fields and Log In are 500 wide (499.1, 499.1, 499.1)
+PASS 1366x768: the form is centred in the left half, Sign Up centred under it (480.12, 480.12 vs 480.12)
+PASS 1366x768: "Back" fits (38 px)
+PASS 1366x768: "Welcome Back," fits (277 px)
+PASS 1366x768: "Username or Email Address" fits (214 px)
+PASS 1366x768: "Password" fits (75 px)
+PASS 1366x768: "Forgot your password?" fits (180 px)
+PASS 1366x768: "Log In" fits (48 px)
+PASS 1366x768: "Don’t have an Account?" fits (184 px)
+PASS 1366x768: "Sign Up" fits (59 px)
+INFO 2560x1080: panel 2194x926 logical px
+PASS 2560x1080: back-button is inside the screen
+PASS 2560x1080: login-title-1 is inside the screen
+PASS 2560x1080: email-field is inside the screen
+PASS 2560x1080: password-field is inside the screen
+PASS 2560x1080: eye-button is inside the screen
+PASS 2560x1080: forgot-button is inside the screen
+PASS 2560x1080: login-button is inside the screen
+PASS 2560x1080: signup-prompt is inside the screen
+PASS 2560x1080: signup-button is inside the screen
+PASS 2560x1080: the whole form sits in the left half
+PASS 2560x1080: the neighbours sit on the picture, inside the screen
+PASS 2560x1080: no two elements of the form overlap
+PASS 2560x1080: the eye icon sits inside the password field
+PASS 2560x1080: fields and Log In are 500 wide (500.57, 500.57, 500.57)
+PASS 2560x1080: the form is centred in the left half, Sign Up centred under it (548.57, 548.57 vs 548.57)
+PASS 2560x1080: "Back" fits (39 px)
+PASS 2560x1080: "Welcome Back," fits (278 px)
+PASS 2560x1080: "Username or Email Address" fits (213 px)
+PASS 2560x1080: "Password" fits (75 px)
+PASS 2560x1080: "Forgot your password?" fits (180 px)
+PASS 2560x1080: "Log In" fits (48 px)
+PASS 2560x1080: "Don’t have an Account?" fits (184 px)
+PASS 2560x1080: "Sign Up" fits (59 px)
+INFO 1024x768: panel 1646x1234 logical px
+PASS 1024x768: back-button is inside the screen
+PASS 1024x768: login-title-1 is inside the screen
+PASS 1024x768: email-field is inside the screen
+PASS 1024x768: password-field is inside the screen
+PASS 1024x768: eye-button is inside the screen
+PASS 1024x768: forgot-button is inside the screen
+PASS 1024x768: login-button is inside the screen
+PASS 1024x768: signup-prompt is inside the screen
+PASS 1024x768: signup-button is inside the screen
+PASS 1024x768: the whole form sits in the left half
+PASS 1024x768: the neighbours sit on the picture, inside the screen
+PASS 1024x768: no two elements of the form overlap
+PASS 1024x768: the eye icon sits inside the password field
+PASS 1024x768: fields and Log In are 500 wide (501.43, 501.43, 501.43)
+PASS 1024x768: the form is centred in the left half, Sign Up centred under it (411.43, 411.43 vs 411.43)
+PASS 1024x768: "Back" fits (39 px)
+PASS 1024x768: "Welcome Back," fits (278 px)
+PASS 1024x768: "Username or Email Address" fits (214 px)
+PASS 1024x768: "Password" fits (74 px)
+PASS 1024x768: "Forgot your password?" fits (180 px)
+PASS 1024x768: "Log In" fits (48 px)
+PASS 1024x768: "Don’t have an Account?" fits (185 px)
+PASS 1024x768: "Sign Up" fits (59 px)
+INFO 1280x1024: panel 1585x1268 logical px
+PASS 1280x1024: back-button is inside the screen
+PASS 1280x1024: login-title-1 is inside the screen
+PASS 1280x1024: email-field is inside the screen
+PASS 1280x1024: password-field is inside the screen
+PASS 1280x1024: eye-button is inside the screen
+PASS 1280x1024: forgot-button is inside the screen
+PASS 1280x1024: login-button is inside the screen
+PASS 1280x1024: signup-prompt is inside the screen
+PASS 1280x1024: signup-button is inside the screen
+PASS 1280x1024: the whole form sits in the left half
+PASS 1280x1024: the neighbours sit on the picture, inside the screen
+PASS 1280x1024: no two elements of the form overlap
+PASS 1280x1024: the eye icon sits inside the password field
+PASS 1280x1024: fields and Log In are 500 wide (500.37, 500.37, 500.37)
+PASS 1280x1024: the form is centred in the left half, Sign Up centred under it (396.33, 396.33 vs 396.33)
+PASS 1280x1024: "Back" fits (38 px)
+PASS 1280x1024: "Welcome Back," fits (277 px)
+PASS 1280x1024: "Username or Email Address" fits (214 px)
+PASS 1280x1024: "Password" fits (74 px)
+PASS 1280x1024: "Forgot your password?" fits (180 px)
+PASS 1280x1024: "Log In" fits (48 px)
+PASS 1280x1024: "Don’t have an Account?" fits (185 px)
+PASS 1280x1024: "Sign Up" fits (59 px)
+INFO 960x540: panel 1920x1080 logical px
+PASS 960x540: back-button is inside the screen
+PASS 960x540: login-title-1 is inside the screen
+PASS 960x540: email-field is inside the screen
+PASS 960x540: password-field is inside the screen
+PASS 960x540: eye-button is inside the screen
+PASS 960x540: forgot-button is inside the screen
+PASS 960x540: login-button is inside the screen
+PASS 960x540: signup-prompt is inside the screen
+PASS 960x540: signup-button is inside the screen
+PASS 960x540: the whole form sits in the left half
+PASS 960x540: the neighbours sit on the picture, inside the screen
+PASS 960x540: no two elements of the form overlap
+PASS 960x540: the eye icon sits inside the password field
+PASS 960x540: fields and Log In are 500 wide (500, 500, 500)
+PASS 960x540: the form is centred in the left half, Sign Up centred under it (480, 481 vs 480)
+PASS 960x540: "Back" fits (38 px)
+PASS 960x540: "Welcome Back," fits (278 px)
+PASS 960x540: "Username or Email Address" fits (214 px)
+PASS 960x540: "Password" fits (74 px)
+PASS 960x540: "Forgot your password?" fits (180 px)
+PASS 960x540: "Log In" fits (48 px)
+PASS 960x540: "Don’t have an Account?" fits (184 px)
+PASS 960x540: "Sign Up" fits (60 px)
+INFO 800x600: panel 1646x1234 logical px
+PASS 800x600: back-button is inside the screen
+PASS 800x600: login-title-1 is inside the screen
+PASS 800x600: email-field is inside the screen
+PASS 800x600: password-field is inside the screen
+PASS 800x600: eye-button is inside the screen
+PASS 800x600: forgot-button is inside the screen
+PASS 800x600: login-button is inside the screen
+PASS 800x600: signup-prompt is inside the screen
+PASS 800x600: signup-button is inside the screen
+PASS 800x600: the whole form sits in the left half
+PASS 800x600: the neighbours sit on the picture, inside the screen
+PASS 800x600: no two elements of the form overlap
+PASS 800x600: the eye icon sits inside the password field
+PASS 800x600: fields and Log In are 500 wide (501.94, 501.94, 501.94)
+PASS 800x600: the form is centred in the left half, Sign Up centred under it (411.43, 411.43 vs 411.43)
+PASS 800x600: "Back" fits (39 px)
+PASS 800x600: "Welcome Back," fits (278 px)
+PASS 800x600: "Username or Email Address" fits (214 px)
+PASS 800x600: "Password" fits (74 px)
+PASS 800x600: "Forgot your password?" fits (181 px)
+PASS 800x600: "Log In" fits (49 px)
+PASS 800x600: "Don’t have an Account?" fits (185 px)
+PASS 800x600: "Sign Up" fits (60 px)
+INFO 3840x2160: panel 1920x1080 logical px
+PASS 3840x2160: back-button is inside the screen
+PASS 3840x2160: login-title-1 is inside the screen
+PASS 3840x2160: email-field is inside the screen
+PASS 3840x2160: password-field is inside the screen
+PASS 3840x2160: eye-button is inside the screen
+PASS 3840x2160: forgot-button is inside the screen
+PASS 3840x2160: login-button is inside the screen
+PASS 3840x2160: signup-prompt is inside the screen
+PASS 3840x2160: signup-button is inside the screen
+PASS 3840x2160: the whole form sits in the left half
+PASS 3840x2160: the neighbours sit on the picture, inside the screen
+PASS 3840x2160: no two elements of the form overlap
+PASS 3840x2160: the eye icon sits inside the password field
+PASS 3840x2160: fields and Log In are 500 wide (500, 500, 500)
+PASS 3840x2160: the form is centred in the left half, Sign Up centred under it (480, 480 vs 480)
+PASS 3840x2160: "Back" fits (38 px)
+PASS 3840x2160: "Welcome Back," fits (278 px)
+PASS 3840x2160: "Username or Email Address" fits (214 px)
+PASS 3840x2160: "Password" fits (74 px)
+PASS 3840x2160: "Forgot your password?" fits (180 px)
+PASS 3840x2160: "Log In" fits (48 px)
+PASS 3840x2160: "Don’t have an Account?" fits (184 px)
+PASS 3840x2160: "Sign Up" fits (59 px)
+INFO login-button states (translateY, bottom border, border colour, face colour): normal 0, 6, 2E4563, 2A75D4 | hover -2, 8, 2E4563, 3A85E8 | pressed 2.9, 3, 2E4563, 1E64C1 | focus 0, 6, A0C8FF, 2A75D4 | disabled 0, 6, 9EC5FB, 2D77D4
+PASS login-button: Hover lifts the button and thickens its lip
+PASS login-button: Pressed pushes it down onto the lip
+PASS login-button: Focus changes the outline
+PASS login-button: Disabled changes face and outline
+INFO signup-button states (translateY, bottom border, border colour, face colour): normal 0, 4, 2D4361, F8F6E7 | hover -1.9, 6, 2D4361, FFFDF0 | pressed 2.9, 2, 2D4361, ECE9D6 | focus 0, 4, 2A75D4, F8F6E7 | disabled 0, 4, 3278D1, F7F5E7
+PASS signup-button: Hover lifts the button and thickens its lip
+PASS signup-button: Pressed pushes it down onto the lip
+PASS signup-button: Focus changes the outline
+PASS signup-button: Disabled changes face and outline
+PASS a focused field gets the blue outline
+PASS a focused field grows 2 px all round (500x54 > 504x58)
+PASS a field in error gets the red outline
+PASS both fields accept input
+PASS the placeholders step aside once something is typed
+PASS the typed password is masked
+PASS the eye shows the password
+PASS the eye hides it again
+PASS the placeholders come back when the fields are emptied
+PASS an empty form is refused with a message on the email field: "Type the email you signed up with."
+PASS a nametag instead of an email is refused clearly: "Please log in with the email address you signed up with. Nametags can't be used to log in yet."
+PASS a malformed email is refused: "That doesn't look like an email address."
+PASS a missing password is refused on the password field: "Type your password."
+PASS typing again clears the error
+PASS while signing in the button says "Logging in…" and the form is locked
+PASS the form unlocks when the answer arrives
+PASS the answer is shown under Log In: "That email and password don't match. Check them and try again."
+PASS invalid credentials show "That email and password don't match. Check them and try again." with both fields outlined
+PASS pressing back-button calls its action once (1)
+PASS pressing signup-button calls its action once (1)
+PASS pressing forgot-button calls its action once (1)
+PASS Forgot your password? carries the typed email to the reset form ("sidney-login-audit-nobody@example.com")
+PASS zero runtime errors
+RESULT PASS failures=0

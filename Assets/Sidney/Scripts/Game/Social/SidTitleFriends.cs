@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The title screen's Friends activity card, under the profile chip: friends playing now (with Join when
+    /// <summary>The title screen's Friends activity card, top right: friends playing now (with Join when
     /// their town has room) and the ones seen most recently, redrawn whenever the friends lists change (SidFriends).</summary>
     public sealed class SidTitleFriends : MonoBehaviour
     {
@@ -14,10 +14,10 @@ namespace SidneyHarbor.Game
         float height;
         bool dirty;
 
-        /// <summary>Build the card in the title's root, under the profile chip (SidAccountUI.Chip).</summary>
+        /// <summary>Build the card in the title's root, top right of the title.</summary>
         public static RectTransform Card(RectTransform menu)
         {
-            var r = SidUI.New("Friends activity", menu).At(new Vector2(1, 1), new Vector2(-40, -152), new Vector2(Width, 200));
+            var r = SidUI.New("Friends activity", menu).At(new Vector2(1, 1), new Vector2(-40, -50), new Vector2(Width, 200));
             var view = r.gameObject.AddComponent<SidTitleFriends>(); view.holder = r; view.card = SidTitleEvents.Card(r);
             view.Build();
             return r;

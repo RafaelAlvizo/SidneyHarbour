@@ -1,90 +1,113 @@
-boat position=(27.800, -1.700, 188.000) bounds=Center: (27.80, -0.08, 188.00), Extents: (2.01, 2.28, 3.63) materials=harborboat_3
-boat position=(87.800, -1.700, 174.000) bounds=Center: (87.80, -0.06, 174.00), Extents: (1.89, 2.31, 3.61) materials=harborboat_2
-Details_1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (77.00, 1.14, -80.00), Extents: (81.04, 0.54, 9.04) materials=M_Wood
-Ground_-2_2 position=(0.000, 0.000, 0.000) bounds=Center: (-172.00, -0.03, 250.00), Extents: (60.00, 0.00, 5.00) materials=M_Grass
-boat position=(27.800, -1.700, 174.000) bounds=Center: (27.79, 6.01, 174.13), Extents: (2.36, 8.50, 6.03) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(48.200, -1.700, 188.000) bounds=Center: (48.20, -0.25, 188.00), Extents: (1.66, 2.04, 3.19) materials=harborboat_0
-Details_-1_1 position=(0.000, 0.000, 0.000) bounds=Center: (-7.50, 0.54, 161.60), Extents: (7.54, 0.54, 0.04) materials=M_Metal
-Ground_-2_1 position=(0.000, 0.000, 0.000) bounds=Center: (-212.00, 0.98, 166.75), Extents: (158.00, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers,M_Stone
-WOOD Ground_-2_1 triangles=3384 bounds=Center: (-174.10, 1.07, 167.53), Extents: (53.25, 0.92, 47.48)
+boat_small position=(86.000, -1.700, -25.000) bounds=Center: (86.00, -0.71, -25.00), Extents: (2.27, 1.39, 1.34) materials=harborboat_1
+Ground breakwater end cap position=(0.000, 0.000, 0.000) bounds=Center: (-15.00, -1.90, 138.00), Extents: (0.33, 3.10, 8.99) materials=M_Rock
+Ground marina decks position=(0.000, 0.000, 0.000) bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00) materials=
+boat position=(63.800, -1.700, 174.000) bounds=Center: (63.80, 3.31, 174.08), Extents: (1.43, 5.52, 3.89) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-3_1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-297.47, 0.50, 167.53), Extents: (54.82, 0.35, 47.48) materials=M_WhiteBoundary
+Ground_-3_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-292.00, -0.03, -260.00), Extents: (60.00, 0.00, 25.00) materials=M_Grass
 Ground_-4_0 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, 65.00), Extents: (30.25, 1.01, 60.00) materials=M_Concrete,M_ConcreteSmooth,M_RoadPaint,M_Wood,M_ForestFloor,M_Leaves,M_Grass
-WOOD Ground_-4_0 triangles=372 bounds=Center: (-362.12, 1.07, 111.11), Extents: (9.93, 0.92, 8.90)
+WOOD Ground_-4_0 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-4_1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-362.12, 0.50, 167.53), Extents: (9.93, 0.35, 47.48) materials=M_WhiteBoundary
+Ground_-1_0_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-77.45, 0.50, 109.65), Extents: (43.50, 0.35, 10.36) materials=M_WhiteBoundary
+boat position=(75.800, -1.700, 174.000) bounds=Center: (75.80, 3.46, 174.08), Extents: (1.43, 5.68, 3.98) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+boat position=(3.800, -1.700, 174.000) bounds=Center: (3.80, -0.54, 174.00), Extents: (1.43, 1.63, 2.59) materials=harborboat_1
+boat position=(36.200, -1.700, 174.000) bounds=Center: (36.20, -0.50, 174.00), Extents: (1.43, 1.69, 2.66) materials=harborboat_0
+Ground_-2_1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-174.10, 0.50, 167.53), Extents: (53.25, 0.35, 47.48) materials=M_WhiteBoundary
+boat position=(36.200, -1.700, 150.000) bounds=Center: (36.20, -0.47, 150.00), Extents: (1.43, 1.73, 2.70) materials=harborboat_2
+boat_small position=(78.000, -1.700, -25.000) bounds=Center: (78.00, -0.71, -25.00), Extents: (2.27, 1.39, 1.33) materials=harborboat_1
+Ground_-1_2 position=(0.000, 0.000, 0.000) bounds=Center: (-63.50, -2.10, 246.91), Extents: (48.50, 2.40, 8.09) materials=M_Rock,M_Grass
+boat position=(87.800, -1.700, 150.000) bounds=Center: (87.80, 2.98, 150.08), Extents: (1.43, 5.16, 3.66) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+boat position=(84.200, -1.700, 150.000) bounds=Center: (84.20, -0.46, 150.00), Extents: (1.43, 1.74, 2.72) materials=harborboat_0
+Details_0_-1 position=(0.000, 0.000, 0.000) bounds=Center: (49.53, -0.31, -14.53), Extents: (41.57, 1.54, 8.57) materials=M_Trim,M_Metal,M_Wood,M_ConcreteSmooth
+Ground_0_1 position=(0.000, 0.000, 0.000) bounds=Center: (65.98, -1.90, 179.37), Extents: (62.97, 3.10, 59.37) materials=M_Rock,M_Gravel,M_Pavers
+Ground_-2_0 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.97, 58.50), Extents: (168.00, 1.01, 66.50) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Stone,M_Wood,M_ForestFloor,M_Leaves,M_Trim,M_Pavers
+WOOD Ground_-2_0 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+boat position=(15.800, -1.700, 174.000) bounds=Center: (15.80, -0.47, 174.00), Extents: (1.43, 1.73, 2.71) materials=harborboat_3
+boat position=(96.200, -1.700, 152.000) bounds=Center: (96.20, -0.46, 152.00), Extents: (1.43, 1.74, 2.72) materials=harborboat_2
+Ground_-4_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, -175.00), Extents: (30.25, 1.01, 60.00) materials=M_Concrete,M_ConcreteSmooth,M_Stone,M_Wood,M_Pavers,M_Trim,M_ForestFloor,M_Leaves,M_Grass
+WOOD Ground_-4_-2 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-2_0_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-174.10, 0.50, 109.89), Extents: (53.25, 0.35, 10.12) materials=M_WhiteBoundary
+boat position=(87.800, -1.700, 174.000) bounds=Center: (87.80, -0.46, 174.00), Extents: (1.43, 1.74, 2.72) materials=harborboat_2
+boat position=(39.800, -1.700, 150.000) bounds=Center: (39.80, -0.55, 150.00), Extents: (1.43, 1.61, 2.57) materials=harborboat_3
+boat position=(24.200, -1.700, 174.000) bounds=Center: (24.20, -0.56, 174.00), Extents: (1.43, 1.61, 2.57) materials=harborboat_3
 Ground_-3_0 position=(0.000, 0.000, 0.000) bounds=Center: (-300.96, 0.98, 58.50), Extents: (71.04, 1.01, 66.50) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Wood,M_ForestFloor,M_Leaves,M_Pavers,M_Trim
-WOOD Ground_-3_0 triangles=1908 bounds=Center: (-297.47, 1.07, 109.97), Extents: (54.82, 0.92, 10.04)
-Ground_1_1 position=(0.000, 0.000, 0.000) bounds=Center: (120.75, -1.90, 194.93), Extents: (10.22, 3.10, 25.82) materials=M_Rock,M_Gravel
-Ground_-4_1 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, 182.53), Extents: (30.25, 1.01, 62.48) materials=M_Concrete,M_ConcreteSmooth,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Grass
-WOOD Ground_-4_1 triangles=576 bounds=Center: (-362.12, 1.07, 167.53), Extents: (9.93, 0.92, 47.48)
-boat position=(84.200, -1.700, 188.000) bounds=Center: (84.20, -0.25, 188.00), Extents: (1.67, 2.04, 3.19) materials=harborboat_0
-boat position=(60.200, -1.700, 174.000) bounds=Center: (60.20, -0.25, 174.00), Extents: (1.80, 2.04, 3.25) materials=harborboat_1
-Ground_-3_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-300.96, 0.98, -172.12), Extents: (71.04, 1.01, 62.88) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Wood,M_Stone,M_Trim,M_ForestFloor,M_Leaves
-WOOD Ground_-3_-2 triangles=4056 bounds=Center: (-297.47, 1.07, -167.50), Extents: (54.82, 0.92, 47.51)
-boat position=(3.800, -1.700, 174.000) bounds=Center: (3.80, -0.09, 174.00), Extents: (1.99, 2.27, 3.61) materials=harborboat_1
-Ground_-1_1 position=(0.000, 0.000, 0.000) bounds=Center: (-62.75, -1.51, 166.75), Extents: (67.25, 3.49, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Stone,M_Rock,M_Gravel,M_Pavers
-WOOD Ground_-1_1 triangles=2688 bounds=Center: (-77.49, 1.07, 167.53), Extents: (43.47, 0.92, 47.48)
-boat position=(63.800, -1.700, 188.000) bounds=Center: (63.80, 6.08, 188.13), Extents: (2.28, 8.58, 6.06) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+WOOD Ground_-3_0 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Details_-1_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-4.30, 0.69, -186.00), Extents: (0.04, 0.54, 60.04) materials=M_PaintedMetal
+boat position=(63.800, -1.700, 150.000) bounds=Center: (63.80, 3.17, 150.08), Extents: (1.43, 5.37, 3.79) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Details_-1_1 position=(0.000, 0.000, 0.000) bounds=Center: (-7.50, 0.54, 161.60), Extents: (7.54, 0.54, 0.04) materials=M_Metal
+Ground_-3_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-300.96, 0.98, -73.25), Extents: (71.04, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers
+WOOD Ground_-3_-1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-4_-1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-371.92, 0.50, -110.81), Extents: (0.06, 0.35, 9.14) materials=M_WhiteBoundary
+boat position=(60.200, -1.700, 174.000) bounds=Center: (60.20, -0.55, 174.00), Extents: (1.43, 1.62, 2.58) materials=harborboat_1
 Ground_-3_2 position=(0.000, 0.000, 0.000) bounds=Center: (-292.00, -0.03, 250.00), Extents: (60.00, 0.00, 5.00) materials=M_Grass
-Ground_-1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-57.00, -1.26, -73.25), Extents: (73.00, 3.24, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Rock,M_Sand,M_WetSand,M_Stone
-WOOD Ground_-1_-1 triangles=544 bounds=Center: (-62.44, 1.06, -99.08), Extents: (58.44, 0.92, 20.88)
-boat position=(87.800, -1.700, 188.000) bounds=Center: (87.80, 4.73, 188.11), Extents: (1.96, 7.09, 5.03) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(96.200, -1.700, 188.000) bounds=Center: (96.20, -0.07, 188.00), Extents: (1.88, 2.29, 3.58) materials=harborboat_2
-Details_-1_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-4.30, 0.69, -252.00), Extents: (0.04, 0.54, 6.04) materials=M_PaintedMetal
-boat position=(60.200, -1.700, 188.000) bounds=Center: (60.20, 6.06, 188.13), Extents: (2.12, 8.55, 5.99) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-1_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-67.00, -1.26, -175.62), Extents: (63.00, 3.24, 66.38) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves
+WOOD Ground_-1_-2 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+boat position=(27.800, -1.700, 174.000) bounds=Center: (27.80, 2.96, 174.08), Extents: (1.43, 5.14, 3.65) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+boat position=(24.200, -1.700, 150.000) bounds=Center: (24.20, -0.56, 150.00), Extents: (1.43, 1.61, 2.57) materials=harborboat_3
+Ground_-2_1 position=(0.000, 0.000, 0.000) bounds=Center: (-212.00, 0.98, 166.75), Extents: (158.00, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers,M_Stone
+WOOD Ground_-2_1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-1_-1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-104.02, 0.50, -110.85), Extents: (16.86, 0.35, 9.10) materials=M_WhiteBoundary
+boat position=(27.800, -1.700, 150.000) bounds=Center: (27.80, -0.55, 150.00), Extents: (1.43, 1.62, 2.58) materials=harborboat_3
+Ground_-4_-2_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-362.12, 0.50, -167.50), Extents: (9.93, 0.35, 47.51) materials=M_WhiteBoundary
+boat position=(51.800, -1.700, 150.000) bounds=Center: (51.80, -0.49, 150.00), Extents: (1.43, 1.70, 2.67) materials=harborboat_1
+Details_0_1 position=(0.000, 0.000, 0.000) bounds=Center: (42.55, -1.25, 160.00), Extents: (57.55, 3.75, 22.50) materials=M_Wood,M_ConcreteSmooth,M_WoodDark,M_Metal
+boat position=(12.200, -1.700, 174.000) bounds=Center: (12.20, -0.56, 174.00), Extents: (1.43, 1.61, 2.57) materials=harborboat_2
+boat position=(39.800, -1.700, 174.000) bounds=Center: (39.80, 3.02, 174.08), Extents: (1.43, 5.20, 3.69) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-2_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.97, -73.25), Extents: (168.00, 1.01, 78.25) materials=M_RoadPaint,M_Asphalt,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers
+WOOD Ground_-2_-1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-1_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-58.00, -2.18, -257.96), Extents: (54.00, 2.33, 27.04) materials=M_ConcreteSmooth,M_Pavers,M_Grass
+Ground_-2_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-172.00, -0.03, -260.00), Extents: (60.00, 0.00, 25.00) materials=M_Grass
+boat position=(72.200, -1.700, 174.000) bounds=Center: (72.20, -0.55, 174.00), Extents: (1.43, 1.62, 2.58) materials=harborboat_0
 Ground_0_-1 position=(0.000, 0.000, 0.000) bounds=Center: (54.82, -2.70, -44.77), Extents: (61.18, 3.30, 37.08) materials=M_ConcreteSmooth,M_Rock,M_Wood,M_WoodDark
 WOOD Ground_0_-1 triangles=122 bounds=Center: (56.00, 0.50, -80.00), Extents: (60.00, 0.10, 1.80)
 WOOD Ground_0_-1 triangles=1536 bounds=Center: (54.00, -2.80, -80.00), Extents: (58.15, 3.20, 1.85)
-boat_small position=(86.000, -1.700, -25.000) bounds=Center: (86.00, -0.71, -25.00), Extents: (2.27, 1.39, 1.34) materials=harborboat_1
-Details_0_-1 position=(0.000, 0.000, 0.000) bounds=Center: (49.53, -0.31, -14.53), Extents: (41.57, 1.54, 8.57) materials=M_Trim,M_Metal,M_Wood,M_ConcreteSmooth
-boat position=(51.800, -1.700, 188.000) bounds=Center: (51.80, -0.07, 188.00), Extents: (1.93, 2.29, 3.61) materials=harborboat_1
-boat position=(36.200, -1.700, 188.000) bounds=Center: (36.20, 0.06, 188.00), Extents: (2.04, 2.47, 3.87) materials=harborboat_2
-Ground_-1_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-58.00, -2.18, -257.96), Extents: (54.00, 2.33, 27.04) materials=M_ConcreteSmooth,M_Pavers,M_Grass
-boat position=(12.200, -1.700, 174.000) bounds=Center: (12.20, 0.13, 174.00), Extents: (2.28, 2.57, 4.10) materials=harborboat_2
-Ground_-4_2 position=(0.000, 0.000, 0.000) bounds=Center: (-382.00, -0.03, 250.00), Extents: (30.00, 0.00, 5.00) materials=M_Grass
-boat position=(72.200, -1.700, 188.000) bounds=Center: (72.20, 0.02, 188.00), Extents: (2.14, 2.42, 3.86) materials=harborboat_2
-Ground_-3_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-292.00, -0.03, -260.00), Extents: (60.00, 0.00, 25.00) materials=M_Grass
-boat position=(39.800, -1.700, 188.000) bounds=Center: (39.80, 0.10, 188.00), Extents: (2.24, 2.53, 4.04) materials=harborboat_3
-boat position=(15.800, -1.700, 174.000) bounds=Center: (15.80, -0.18, 174.00), Extents: (1.76, 2.14, 3.34) materials=harborboat_3
-boat position=(72.200, -1.700, 174.000) bounds=Center: (72.20, 0.00, 174.00), Extents: (2.11, 2.40, 3.82) materials=harborboat_0
-Ground_-4_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, -175.00), Extents: (30.25, 1.01, 60.00) materials=M_Concrete,M_ConcreteSmooth,M_Stone,M_Wood,M_Pavers,M_Trim,M_ForestFloor,M_Leaves,M_Grass
-WOOD Ground_-4_-2 triangles=744 bounds=Center: (-362.12, 1.07, -167.50), Extents: (9.93, 0.92, 47.51)
-Ground_-4_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-382.00, -0.03, -260.00), Extents: (30.00, 0.00, 25.00) materials=M_Grass
-Ground_-3_1 position=(0.000, 0.000, 0.000) bounds=Center: (-299.27, 0.98, 166.75), Extents: (72.73, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Stone
-WOOD Ground_-3_1 triangles=3468 bounds=Center: (-297.47, 1.07, 167.53), Extents: (54.82, 0.92, 47.48)
-Details_-1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (72.85, 0.92, -93.00), Extents: (77.19, 0.77, 33.04) materials=M_PaintedMetal,M_Wood
-boat position=(24.200, -1.700, 174.000) bounds=Center: (24.20, -0.22, 174.00), Extents: (1.85, 2.08, 3.32) materials=harborboat_3
-boat position=(63.800, -1.700, 174.000) bounds=Center: (63.80, 5.58, 174.12), Extents: (2.07, 8.02, 5.65) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(12.200, -1.700, 188.000) bounds=Center: (12.20, 4.77, 188.11), Extents: (1.94, 7.13, 5.05) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(15.800, -1.700, 188.000) bounds=Center: (15.80, 6.30, 188.13), Extents: (2.29, 8.82, 6.21) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-Ground_-2_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.98, -172.12), Extents: (168.00, 1.01, 62.88) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Wood,M_ForestFloor,M_Leaves,M_Pavers,M_Stone,M_Trim
-WOOD Ground_-2_-2 triangles=3708 bounds=Center: (-174.10, 1.07, -167.50), Extents: (53.25, 0.92, 47.51)
-boat position=(75.800, -1.700, 174.000) bounds=Center: (75.80, 5.57, 174.12), Extents: (2.01, 8.01, 5.62) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-3_-2_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-297.47, 0.50, -167.50), Extents: (54.82, 0.35, 47.51) materials=M_WhiteBoundary
+Ground_-4_0_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-362.12, 0.50, 111.11), Extents: (9.93, 0.35, 8.90) materials=M_WhiteBoundary
+Ground_-1_1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-77.49, 0.50, 167.53), Extents: (43.47, 0.35, 47.48) materials=M_WhiteBoundary
 Details_0_0 position=(0.000, 0.000, 0.000) bounds=Center: (48.98, -1.88, 0.00), Extents: (41.15, 3.12, 10.17) materials=M_WoodDark,M_Trim
-Ground_-4_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, -57.48), Extents: (30.25, 1.01, 62.48) materials=M_Concrete,M_ConcreteSmooth,M_Pavers,M_Wood,M_RoadPaint,M_Grass
-WOOD Ground_-4_-1 triangles=132 bounds=Center: (-371.92, 1.07, -110.81), Extents: (0.06, 0.92, 9.14)
-Ground_-2_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-172.00, -0.03, -260.00), Extents: (60.00, 0.00, 25.00) materials=M_Grass
+boat position=(12.200, -1.700, 150.000) bounds=Center: (12.20, 3.04, 150.08), Extents: (1.43, 5.23, 3.70) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-2_-2_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-174.10, 0.50, -167.50), Extents: (53.25, 0.35, 47.51) materials=M_WhiteBoundary
+Ground coastal transition position=(0.000, 0.000, 0.000) bounds=Center: (-1.03, -0.84, -169.60), Extents: (3.02, 0.99, 81.60) materials=M_CoastalShingle,M_CoastalWetShingle
+Ground_-2_2 position=(0.000, 0.000, 0.000) bounds=Center: (-172.00, -0.03, 250.00), Extents: (60.00, 0.00, 5.00) materials=M_Grass
+boat position=(72.200, -1.700, 150.000) bounds=Center: (72.20, -0.55, 150.00), Extents: (1.43, 1.62, 2.58) materials=harborboat_2
+boat position=(60.200, -1.700, 150.000) bounds=Center: (60.20, 3.51, 150.09), Extents: (1.43, 5.74, 4.02) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Details_-1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (72.85, 0.92, -93.00), Extents: (77.19, 0.77, 33.04) materials=M_PaintedMetal,M_Wood
+boat_small position=(70.000, -1.700, -25.000) bounds=Center: (70.00, -0.71, -25.00), Extents: (2.22, 1.39, 1.22) materials=harborboat_0
+Ground_-1_1 position=(0.000, 0.000, 0.000) bounds=Center: (-62.75, -1.51, 166.75), Extents: (67.25, 3.49, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Stone,M_Rock,M_Gravel,M_Pavers
+WOOD Ground_-1_1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+boat position=(84.200, -1.700, 174.000) bounds=Center: (84.20, 2.98, 174.08), Extents: (1.43, 5.16, 3.66) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground plaza beach edge position=(0.000, 0.000, 0.000) bounds=Center: (-3.05, -0.72, -10.76), Extents: (10.15, 0.87, 2.54) materials=M_Pavers,M_ConcreteSmooth
+Ground_-1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-57.00, -1.26, -73.25), Extents: (73.00, 3.24, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Rock,M_CoastalShingle,M_CoastalWetShingle,M_Stone
+WOOD Ground_-1_-1 triangles=4 bounds=Center: (-5.50, 0.37, -80.00), Extents: (1.50, 0.23, 1.80)
+Ground_-4_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-382.00, -0.03, -260.00), Extents: (30.00, 0.00, 25.00) materials=M_Grass
+Ground_-2_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.98, -172.12), Extents: (168.00, 1.01, 62.88) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Wood,M_ForestFloor,M_Leaves,M_Pavers,M_Stone,M_Trim
+WOOD Ground_-2_-2 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-3_0_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-297.47, 0.50, 109.97), Extents: (54.82, 0.35, 10.04) materials=M_WhiteBoundary
+Ground_-2_-1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-183.12, 0.50, -110.38), Extents: (44.16, 0.35, 9.57) materials=M_WhiteBoundary
+Ground_1_1 position=(0.000, 0.000, 0.000) bounds=Center: (120.75, -1.90, 194.93), Extents: (10.22, 3.10, 25.82) materials=M_Rock,M_Gravel
+Ground_-4_1 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, 182.53), Extents: (30.25, 1.01, 62.48) materials=M_Concrete,M_ConcreteSmooth,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Grass
+WOOD Ground_-4_1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+boat position=(48.200, -1.700, 150.000) bounds=Center: (48.20, -0.46, 150.00), Extents: (1.43, 1.75, 2.73) materials=harborboat_0
 Ground_1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (137.01, -2.70, -80.00), Extents: (21.16, 3.30, 9.00) materials=M_Wood,M_WoodDark
 WOOD Ground_1_-1 triangles=54 bounds=Center: (137.00, 0.50, -80.00), Extents: (21.00, 0.10, 9.00)
 WOOD Ground_1_-1 triangles=832 bounds=Center: (137.01, -2.80, -80.00), Extents: (21.16, 3.20, 8.17)
-boat position=(36.200, -1.700, 174.000) bounds=Center: (36.20, -0.24, 174.00), Extents: (1.73, 2.05, 3.23) materials=harborboat_0
-boat position=(39.800, -1.700, 174.000) bounds=Center: (39.80, 4.85, 174.11), Extents: (1.97, 7.21, 5.11) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(84.200, -1.700, 174.000) bounds=Center: (84.21, 5.22, 174.11), Extents: (2.10, 7.62, 5.41) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
-boat position=(75.800, -1.700, 188.000) bounds=Center: (75.80, 0.11, 188.00), Extents: (2.24, 2.55, 4.06) materials=harborboat_0
-boat position=(24.200, -1.700, 188.000) bounds=Center: (24.20, 0.02, 188.00), Extents: (2.14, 2.42, 3.86) materials=harborboat_3
-Ground_-1_2 position=(0.000, 0.000, 0.000) bounds=Center: (-63.50, -2.10, 246.91), Extents: (48.50, 2.40, 8.09) materials=M_Rock,M_Grass
-Ground_0_1 position=(0.000, 0.000, 0.000) bounds=Center: (65.98, -1.90, 179.37), Extents: (62.97, 3.10, 59.37) materials=M_Rock,M_Gravel,M_Pavers
-boat_small position=(78.000, -1.700, -25.000) bounds=Center: (78.00, -0.71, -25.00), Extents: (2.27, 1.39, 1.33) materials=harborboat_1
-boat_small position=(70.000, -1.700, -25.000) bounds=Center: (70.00, -0.71, -25.00), Extents: (2.22, 1.39, 1.22) materials=harborboat_0
-Ground_-2_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.97, -73.25), Extents: (168.00, 1.01, 78.25) materials=M_RoadPaint,M_Asphalt,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers
-WOOD Ground_-2_-1 triangles=922 bounds=Center: (-183.12, 1.07, -110.38), Extents: (44.16, 0.92, 9.57)
-Ground_-3_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-300.96, 0.98, -73.25), Extents: (71.04, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Pavers
-WOOD Ground_-3_-1 triangles=1152 bounds=Center: (-297.47, 1.07, -109.76), Extents: (54.75, 0.92, 10.19)
+boat position=(15.800, -1.700, 150.000) bounds=Center: (15.80, 3.29, 150.08), Extents: (1.43, 5.49, 3.87) materials=M_Paint,M_Wood,M_CarGlass,M_PaintedMetal,M_Canvas
+Ground_-4_2 position=(0.000, 0.000, 0.000) bounds=Center: (-382.00, -0.03, 250.00), Extents: (30.00, 0.00, 5.00) materials=M_Grass
+Ground cove south edge position=(0.000, 0.000, 0.000) bounds=Center: (-8.00, -0.90, -53.00), Extents: (8.00, 1.05, 3.00) materials=M_Pavers,M_ConcreteSmooth
+Details_1_-1 position=(0.000, 0.000, 0.000) bounds=Center: (77.00, 1.14, -80.00), Extents: (81.04, 0.54, 9.04) materials=M_Wood
+Details_-1_-3 position=(0.000, 0.000, 0.000) bounds=Center: (-4.30, 0.69, -252.00), Extents: (0.04, 0.54, 6.04) materials=M_PaintedMetal
+Ground_-1_-2_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-94.72, 0.50, -167.50), Extents: (26.23, 0.35, 47.51) materials=M_WhiteBoundary
+Ground_-3_1 position=(0.000, 0.000, 0.000) bounds=Center: (-299.27, 0.98, 166.75), Extents: (72.73, 1.01, 78.25) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves,M_Stone
+WOOD Ground_-3_1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-4_-1 position=(0.000, 0.000, 0.000) bounds=Center: (-381.75, 0.98, -57.48), Extents: (30.25, 1.01, 62.48) materials=M_Concrete,M_ConcreteSmooth,M_Pavers,M_Wood,M_RoadPaint,M_Grass
+WOOD Ground_-4_-1 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground upper shingle margin v2 position=(0.000, 0.000, 0.000) bounds=Center: (-8.12, 0.17, -155.00), Extents: (3.70, 0.00, 95.00) materials=M_CoastalShingle
+boat position=(75.800, -1.700, 150.000) bounds=Center: (75.80, -0.54, 150.00), Extents: (1.43, 1.63, 2.59) materials=harborboat_0
+Ground_-1_0 position=(0.000, 0.000, 0.000) bounds=Center: (-61.00, -1.26, 57.00), Extents: (69.00, 3.24, 71.00) materials=M_Asphalt,M_RoadPaint,M_Cobble,M_ConcreteSmooth,M_Stone,M_ForestFloor,M_Concrete,M_Grass,M_Trim,M_Wood,M_Leaves,M_Rock,M_Pavers
+WOOD Ground_-1_0 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
 Ground_0_0 position=(0.000, 0.000, 0.000) bounds=Center: (36.00, -2.09, 59.00), Extents: (54.00, 2.42, 69.00) materials=M_Rock,M_ConcreteSmooth,M_Wood,M_WoodDark,M_Grass,M_Pavers,M_Stone
 WOOD Ground_0_0 triangles=36 bounds=Center: (49.00, 0.15, 0.00), Extents: (41.00, 0.00, 10.00)
 WOOD Ground_0_0 triangles=36 bounds=Center: (49.00, -0.20, 0.00), Extents: (41.00, 0.00, 10.00)
-Details_0_1 position=(0.000, 0.000, 0.000) bounds=Center: (42.55, -1.25, 160.00), Extents: (57.55, 3.75, 22.50) materials=M_Wood,M_ConcreteSmooth,M_WoodDark,M_Metal
-Ground_-1_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-67.00, -1.26, -175.62), Extents: (63.00, 3.24, 66.38) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Trim,M_Wood,M_ForestFloor,M_Leaves
-WOOD Ground_-1_-2 triangles=1788 bounds=Center: (-94.72, 1.07, -167.50), Extents: (26.23, 0.92, 47.51)
-Ground_-1_0 position=(0.000, 0.000, 0.000) bounds=Center: (-61.00, -1.26, 57.00), Extents: (69.00, 3.24, 71.00) materials=M_Asphalt,M_RoadPaint,M_Cobble,M_ConcreteSmooth,M_Stone,M_ForestFloor,M_Concrete,M_Grass,M_Trim,M_Wood,M_Leaves,M_Rock,M_Pavers
-WOOD Ground_-1_0 triangles=1668 bounds=Center: (-77.45, 1.07, 109.65), Extents: (43.50, 0.92, 10.36)
-Ground_-2_0 position=(0.000, 0.000, 0.000) bounds=Center: (-202.00, 0.97, 58.50), Extents: (168.00, 1.01, 66.50) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Stone,M_Wood,M_ForestFloor,M_Leaves,M_Trim,M_Pavers
-WOOD Ground_-2_0 triangles=1872 bounds=Center: (-174.10, 1.07, 109.89), Extents: (53.25, 0.92, 10.12)
-Details_-1_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-4.30, 0.69, -186.00), Extents: (0.04, 0.54, 60.04) materials=M_PaintedMetal
+Ground continuous shell path position=(0.000, 0.000, 0.000) bounds=Center: (-7.03, 0.34, 46.98), Extents: (10.68, 0.00, 37.88) materials=M_ParkPath
+Ground_-3_-2 position=(0.000, 0.000, 0.000) bounds=Center: (-300.96, 0.98, -172.12), Extents: (71.04, 1.01, 62.88) materials=M_Asphalt,M_RoadPaint,M_Concrete,M_ConcreteSmooth,M_Grass,M_Pavers,M_Wood,M_Stone,M_Trim,M_ForestFloor,M_Leaves
+WOOD Ground_-3_-2 triangles=0 bounds=Center: (0.00, 0.00, 0.00), Extents: (0.00, 0.00, 0.00)
+Ground_-3_-1_WhiteBoundaries position=(0.000, 0.000, 0.000) bounds=Center: (-297.47, 0.50, -109.76), Extents: (54.75, 0.35, 10.19) materials=M_WhiteBoundary

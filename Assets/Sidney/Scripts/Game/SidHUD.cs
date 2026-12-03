@@ -11,6 +11,8 @@ namespace SidneyHarbor.Game
     public class SidHUD : MonoBehaviour
     {
         public static SidHUD I;
+        /// <summary>The HUD's full-screen layer (Town Overview puts its Camera menu and building cards on it).</summary>
+        public RectTransform Root => root;
         RectTransform root, goalCard, clockCard, coinCard, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
@@ -144,12 +146,15 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
-        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing; float turnHeldAt = -9;
+        RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
+        /// <summary>The row of buttons works: in play, or looking round in Town Overview (not while it glides back down).</summary>
+        static bool BarLive => PointerPlay || (SidPov.Click && SidTownOverview.Active && !SidTownOverview.Returning && !SidWindows.HasOpen);
 
         /// <summary>What a click would use, named beside the pointer, and a row of buttons at the bottom right for people
-        /// who would rather click than remember keys: the menu, the phone, turning the view and the next camera view.</summary>
+        /// who would rather click than remember keys: turning the view and the camera view (the
+        /// button reads "View: Follow" or "View: Town Overview"; a click switches to the other).</summary>
         void BuildPointer()
         {
             var tip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.Pill, "Hover tip", true);
@@ -161,15 +166,10 @@ namespace SidneyHarbor.Game
             hoverTip.gameObject.SetActive(false);
 
             povBar = SidUI.HStack(root, 10, 0, TextAnchor.MiddleRight); povBar.name = "View bar";
-            povBar.At(new Vector2(1, 0), new Vector2(-32, 24), new Vector2(640, 58));
-            SidUI.Button(povBar, "Menu", () => { if (PointerPlay) SidMenu.ShowPause(); }, SidUI.Style.Secondary, 21, 104, 52);
-            SidUI.Button(povBar, "Phone", () =>
-            {
-                if (!PointerPlay) return;
-                if (SidTutorial.Active) SidTutorial.NotHere(); else SidPhone.Open("map");
-            }, SidUI.Style.Secondary, 21, 108, 52);
+            povBar.At(new Vector2(1, 0), new Vector2(-32, 24), new Vector2(400, 58));
+            // (no Menu or Phone buttons here: Esc opens the menu and the phone has its own keys)
             TurnButton(-1);
-            var view = SidUI.Button(povBar, "View", () => { if (PointerPlay) SidPov.CycleView(); }, SidUI.Style.Secondary, 21, 216, 52);
+            var view = SidUI.Button(povBar, "View", () => { if (BarLive) SidPov.CycleView(); }, SidUI.Style.Secondary, 21, 250, 52);
             viewLabel = view.GetComponentInChildren<Text>();
             TurnButton(1);
             povBar.gameObject.SetActive(false);
@@ -181,8 +181,8 @@ namespace SidneyHarbor.Game
             var arrow = Resources.Load<Sprite>("UI/icon_arrow");
             var b = SidUI.Button(povBar, arrow ? "" : way < 0 ? "<" : ">", () =>
             {
-                if (!PointerPlay || Time.unscaledTime - turnHeldAt < 0.25f || !SidCamera.I) return;      // (the end of a hold is not another click)
-                SidCamera.I.Turn(way * 45);
+                if (!BarLive || Time.unscaledTime - turnHeldAt < 0.25f || !SidCamera.I) return;      // (the end of a hold is not another click)
+                if (SidTownOverview.Active) SidTownOverview.Turn(way * 45); else SidCamera.I.Turn(way * 45);
             }, SidUI.Style.Secondary, 24, 56, 52);
             b.name = way < 0 ? "Button Turn left" : "Button Turn right";
             if (arrow)
@@ -192,32 +192,40 @@ namespace SidneyHarbor.Game
                 r.localRotation = Quaternion.Euler(0, 0, way < 0 ? 90 : -90);       // the sprite points up
             }
             var hold = b.gameObject.AddComponent<SidHoldRepeat>();
-            hold.onHeld = dt => { if (PointerPlay && SidCamera.I) { SidCamera.I.TurnHeld(way * 100 * dt); turnHeldAt = Time.unscaledTime; } };
+            hold.onHeld = dt =>
+            {
+                if (!BarLive || !SidCamera.I) return;
+                if (SidTownOverview.Active) SidTownOverview.TurnHeld(way * 100 * dt); else SidCamera.I.TurnHeld(way * 100 * dt);
+                turnHeldAt = Time.unscaledTime;
+            };
         }
 
         /// <summary>Each frame: the row of buttons while you play with point and click, and the name of what the pointer is on.</summary>
         void UpdatePointer(SidGame game)
         {
-            bool pointing = SidPov.Click;
-            if (hintPointing != pointing)
+            bool pointing = SidPov.Click, overview = SidTownOverview.Active;
+            if (hintPointing != pointing || hintOverview != overview || hint.text.Length == 0)
             {
-                hintPointing = pointing;
-                hint.text = SidControls.HudHintFor(pointing);
-                hint.rectTransform.offsetMax = new Vector2(pointing ? -690 : -34, 60);      // (clear of the row of buttons)
+                hintPointing = pointing; hintOverview = overview;
+                hint.text = overview ? SidControls.HudHintOverview : SidControls.HudHintFor(pointing);
+                hint.rectTransform.offsetMax = new Vector2(pointing ? -450 : -34, 60);      // (clear of the row of buttons)
             }
-            bool bar = pointing && shown && game && game.Mode == SidGame.GameMode.Play;
+            bool bar = pointing && shown && game && (game.Mode == SidGame.GameMode.Play || game.Mode == SidGame.GameMode.Overview);
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
-            if (bar && shownView != SidPov.ViewIndex) { shownView = SidPov.ViewIndex; viewLabel.text = "View: " + SidPov.Current.name; }
+            if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = "View: " + SidPov.CurrentName; }
             var pl = SidPlayer.I;
             // (the automated checks point with SidClickMove.TestPointer instead of the mouse)
             Vector2? test = pl ? pl.Click.TestPointer : null;
             var hover = bar && game.CanUseGameplayInput && pl && !pl.InVehicle && !pl.Aboard && !pl.RidingIn && (test.HasValue || !SidPov.PointerOverUI) ? pl.Click.Hover : null;
-            if (hoverTip.gameObject.activeSelf != (bool)hover) hoverTip.gameObject.SetActive(hover);
-            if (!hover) return;
-            hoverText.text = hover.Prompt;
+            // in Town Overview: the building under the pointer (a click opens its card)
+            string building = bar && overview ? SidTownOverview.HoverName : null;
+            bool tip = hover || building != null;
+            if (hoverTip.gameObject.activeSelf != tip) hoverTip.gameObject.SetActive(tip);
+            if (!tip) return;
+            hoverText.text = building ?? hover.Prompt;
             float width = Mathf.Clamp(hoverText.preferredWidth + 44, 120, 520);
             hoverTip.sizeDelta = new Vector2(width, 46);
-            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, test ?? (Vector2)Input.mousePosition, null, out var at);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(root, building != null ? SidTownOverview.HoverAt : test ?? (Vector2)Input.mousePosition, null, out var at);
             // to the right of the pointer and a little below it, or to its left near the edge of the screen
             bool flip = at.x + 30 + width > root.rect.width * 0.5f - 12;
             hoverTip.pivot = new Vector2(flip ? 1 : 0, 0.5f);
@@ -437,7 +445,7 @@ namespace SidneyHarbor.Game
         /// already on screen just has its time renewed, and every message stays up long enough to read.</summary>
         public void Toast(string msg, Color? accent = null, float seconds = 4f)
         {
-            if (string.IsNullOrEmpty(msg)) return;
+            if (string.IsNullOrEmpty(msg) || OnTitle) return;        // the title screen shows no notifications
             seconds = Mathf.Max(seconds, Mathf.Min(10f, 2f + msg.Length * 0.045f));
             foreach (var t in toasts) if (t.go && t.msg == msg) { t.until = Mathf.Max(t.until, Time.unscaledTime + seconds); return; }
             foreach (var q in toastQueue) if (q.msg == msg) return;
@@ -447,6 +455,16 @@ namespace SidneyHarbor.Game
                 toastQueue.Enqueue((msg, accent, seconds)); return;
             }
             ShowToast(msg, accent, seconds);
+        }
+
+        /// <summary>The title screen is up (not a town, not the transition into one).</summary>
+        static bool OnTitle => SidGame.I && SidGame.I.Mode == SidGame.GameMode.Menu;
+
+        /// <summary>Drops every notification on screen or waiting (the title is about to show: nothing from the town may follow).</summary>
+        public void ClearToasts()
+        {
+            toastQueue.Clear();
+            foreach (var t in toasts.ToArray()) { if (t.go) { t.go.SetActive(false); Destroy(t.go); } toasts.Remove(t); }
         }
 
         /// <summary>Moves the toast stack down by this many pixels (0 = default), clear of a card at the top of the screen.</summary>
@@ -577,7 +595,8 @@ namespace SidneyHarbor.Game
             if (pointing && keyText == "E") keyText = "Click";
             SetPromptKey(keyText);
             UpdatePointer(game);
-            hint.gameObject.SetActive(s.day <= 2 && game && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active);
+            // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
+            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active) || game.Mode == SidGame.GameMode.Overview));
             if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);

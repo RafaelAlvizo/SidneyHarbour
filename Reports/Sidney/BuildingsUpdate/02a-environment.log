@@ -1,0 +1,658 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 2176)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 27444)
+VBCSCompiler prewarm took 28.89 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+[Licensing::IpcConnector] Channel LicenseClient-Isabella Torres doesn't exist
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) CoreSingleLanguage' Language: 'es' Physical Memory: 7930 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-25T21:42:14Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 26920)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
+-batchmode
+-quit
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+-logFile
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Reports\Sidney\BuildingsUpdate\02a-environment.log
+-crash-report-folder
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.EditorTools.SidneyTownOverhaul.Environment
+-nographics
+-sidneyLowMemoryBuild
+Successfully changed project path to: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [24616]  Target information:
+
+Player connection [24616]  * "[IP] 192.168.1.19 [Port] 55504 [Flags] 2 [Guid] 3200386738 [EditorId] 3200386738 [Version] 1048832 [Id] WindowsEditor(7,Isabella_lap) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [24616] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [24616] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres" at "2026-11-25T21:42:15.2659552Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 26920, path: "C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-14052" after 0.7 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              59496a5a58744fa191b8e01fecaa0fe1
+  Correlation Id:          ec207ffbf253e69fc7795fa1aea6f4d2
+  External correlation Id: 4002073424668360465
+  Machine Id:              oKc1hyiAOQA/k6nIHbmkpSKFkGg=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Isabella Torres" (connect: 0.86s, validation: 0.23s, handshake: 0.08s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres-notifications" at "2026-11-25T21:42:15.5747173Z"
+[Licensing::Module] Connected to LicensingClient (PId: 26920, launch time: 0.01, total connection time: 1.17s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674269939386-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.27s
+[Licensing::Module] Licensing is initialized (took 0.11s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbourUnity Data Store running and initialised
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Assets
+Forcing GfxDevice: Null
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+NullGfxDevice:
+    Version:  NULL 1.0 [1.0]
+    Renderer: Null Device
+    Vendor:   Unity Technologies
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56052
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.005721 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  2.031 seconds
+Domain Reload Profiling: 3645ms
+	BeginReloadAssembly (344ms)
+		CreateAndSetChildDomain (15ms)
+	RebuildCommonClasses (14ms)
+	RebuildNativeTypeToScriptingClass (59ms)
+	initialDomainReloadingComplete (192ms)
+	LoadAllAssembliesAndSetupDomain (1000ms)
+		LoadAssemblies (320ms)
+		TypeCache.Refresh (722ms)
+			TypeCache.ScanAssembly (680ms)
+		AnalyzeDomain (2ms)
+	FinalizeReload (2035ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (4ms)
+			InitializePlatformSupportModulesInManaged (5ms)
+			BeforeProcessingInitializeOnLoad (278ms)
+			ProcessInitializeOnLoadAttributes (268ms)
+			ProcessInitializeOnLoadMethodAttributes (1240ms)
+			EditorAssembliesLoaded (3ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 36 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.netcode.gameobjects@2.13.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.netcode.gameobjects@277a288a1cea)
+    com.unity.postprocessing@3.5.4 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+    com.unity.services.multiplayer@2.4.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.multiplayer@cf2613f41536)
+    com.unity.services.qos@1.5.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.qos@49c69eeeb35e)
+    com.unity.services.core@1.18.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.core@3464cb68d709)
+    com.unity.services.wire@1.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.wire@0986c357ead1)
+    com.unity.services.deployment@1.7.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment@c07c64f9804b)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.services.authentication@3.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.authentication@6613d5ec6ae8)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.services.deployment.api@1.1.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment.api@9becf6da0f1a)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.transport@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.transport@b08a21757155)
+    com.unity.collections@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.collections@10fff0607388)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.burst@2.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.test-framework@1.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework@80f691d4262b)
+    com.unity.test-framework.performance@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework.performance@b6023decb532)
+    com.unity.mathematics@1.4.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.ext.nunit@2.1.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.07 seconds
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 1s262ms
+[674/864    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (1.17 seconds), 1 items updated, 864 evaluated
+AssetDatabase: script compilation time: 4.049843s
+Begin MonoManager ReloadAssembly
+Refreshing native plugins compatible for Editor in 13.17 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.668 seconds
+Domain Reload Profiling: 3877ms
+	BeginReloadAssembly (743ms)
+		DisableScriptedObjects (117ms)
+		CreateAndSetChildDomain (237ms)
+	RebuildCommonClasses (19ms)
+	RebuildNativeTypeToScriptingClass (33ms)
+	initialDomainReloadingComplete (243ms)
+	LoadAllAssembliesAndSetupDomain (1170ms)
+		LoadAssemblies (723ms)
+		TypeCache.Refresh (221ms)
+			TypeCache.ScanAssembly (197ms)
+		AnalyzeDomain (108ms)
+			BuildScriptInfoCaches (98ms)
+			ResolveRequiredComponents (7ms)
+	FinalizeReload (1669ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (5ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (361ms)
+			ProcessInitializeOnLoadAttributes (204ms)
+			ProcessInitializeOnLoadMethodAttributes (498ms)
+			AfterProcessingInitializeOnLoad (11ms)
+			EditorAssembliesLoaded (3ms)
+		AwakeInstancesAfterBackupRestoration (51ms)
+Starting new worker id: 0 with log in C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Logs/AssetImportWorkerHW0.log
+
+Asset Pipeline Refresh (id=a302ec0420f8fc145919d424f6d010bf): Total: 10.549 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3607 ms
+		Asset DB Callback time: managed=185 ms, native=82 ms
+		Scripting: domain reloads=1, domain reload time=2467 ms, compile time=4054 ms, other=151 ms
+		Project Asset Count: scripts=991, non-scripts=5283
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 87.734ms
+	ApplyChangesToAssetFolders: 2.181ms
+	Scan: 819.020ms
+	Collect global state as custom dependencies: 37.417ms
+	CategorizeScriptCompilationAssets: 64.348ms
+	ProcessAssetsWithTransientArtifactChanges: 109.734ms
+	CategorizeAssets: 230.019ms
+	CompileScripts: 4054.344ms
+	ImportOutOfDateAssets: 1731.679ms (1701.185ms without children)
+		UnloadImportedAssets: 2.564ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.439ms
+		ImportSchedulerStart: 25.481ms
+	PostProcessAllAssets: 185.780ms
+		MonoPostProcessAllAssets: 185.669ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 42.614ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 25.089ms
+			SyncVS.PostprocessSyncProject 5.998ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 3.836ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 1.344ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.717ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.589ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.369ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.168ms
+	UnloadStreamsBegin: 6.192ms
+	PersistCurrentRevisions: 0.490ms
+	GenerateScriptTypeHashes: 2.706ms
+	GenerateScriptTypeSerializationHashes: 4.782ms
+	Untracked: 3139.661ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 6.481ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 24 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3721 unused Assets / (3.2 MB). Loaded Objects now: 4473.
+Memory consumption went from 296.3 MB to 293.2 MB.
+Total: 16.976400 ms (FindLiveObjects: 1.021200 ms CreateObjectMapping: 0.688700 ms MarkObjects: 10.964800 ms  DeleteObjects: 3.637700 ms)
+
+Opening scene 'Assets/Sidney/Scenes/Sidney.unity'
+Unloading 162 Unused Serialized files (Serialized files now loaded: 0)
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Assets/Sidney/Scenes/Sidney.unity'
+	Deserialize:            1892.259 ms
+	Integration:            15085.863 ms
+	Integration of assets:  96.040 ms
+	Thread Wait Time:       -0.543 ms
+	Total Operation Time:   17073.619 ms
+Unloading 373 unused Assets / (57.0 KB). Loaded Objects now: 75712.
+Memory consumption went from 1.17 GB to 1.17 GB.
+Total: 80.452100 ms (FindLiveObjects: 14.322600 ms CreateObjectMapping: 2.547500 ms MarkObjects: 58.906700 ms  DeleteObjects: 2.002500 ms)
+
+Refreshing native plugins compatible for Editor in 8.10 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=77aea0ec143be95478bab7f023fdc933): Total: 0.577 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=258 ms
+		Asset DB Callback time: managed=284 ms, native=33 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=991, non-scripts=5282
+		Asset File Changes: new=0, changed=0, moved=0, deleted=1
+		Scan Filter Count: 5
+	InvokeCustomDependenciesCallbacks: 0.059ms
+	ApplyChangesToAssetFolders: 0.573ms
+	Scan: 84.318ms
+	Collect global state as custom dependencies: 3.990ms
+	OnSourceAssetsModified: 5.240ms
+	CategorizeScriptCompilationAssets: 0.133ms
+	ProcessAssetsWithTransientArtifactChanges: 1.485ms
+	CategorizeAssets: 26.368ms
+	ImportOutOfDateAssets: 6.909ms (0.769ms without children)
+		ReloadNativeAssets: 2.126ms
+		UnloadImportedAssets: 0.312ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.231ms
+		ImportSchedulerStart: 1.463ms
+	PostProcessAllAssets: 296.439ms
+		XRBuildSystem.XRAssetImported 14.296ms
+		VCAutoAddAssetPostprocess 0.406ms
+		WindowTitlePostprocess 0.296ms
+		MonoPostProcessAllAssets: 277.090ms
+			AssetPostprocessor.OnPostprocessAllAssets 108.828ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 52.507ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 51.850ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 22.607ms
+			AssetChangedListener.OnPostprocessAllAssets 13.017ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 6.508ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 2.799ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 2.156ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 1.922ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 1.577ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.346ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 1.190ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 1.067ms
+			ThemePostprocessor.OnPostprocessAllAssets 1.041ms
+			AssetEvents.OnPostprocessAllAssets 0.904ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.740ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.705ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.458ms
+			SyncVS.PostprocessSyncProject 0.123ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.073ms
+	PostAssetChangesProfiler: 16.603ms
+	GatherAllCurrentPrimaryImportResultRevisions: 7.980ms
+	PersistCurrentRevisions: 3.179ms
+	Untracked: 45.629ms
+
+Refreshing native plugins compatible for Editor in 9.84 ms, found 0 plugins.
+Asset Pipeline Refresh (id=3fb435264a422a94ca8d25c14b056e42): Total: 0.117 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.04 seconds
+Importing 'GUID: b0bfec2076e86c347b613d39caaf088f - Path: Assets/Sidney/Town/Generated/M_Zebra.mat' with importer (NativeFormatImporter)
+Imported 'GUID: b0bfec2076e86c347b613d39caaf088f' -> (Import Result ID: '4cabd7e86645f3c582c3161aacbe3545') in 0.016 seconds [static dependencies only]. Details - ImportResultOutputID=ca815290b7d0d7823813a8cbd88d1221 DependenciesID=28f930e6fa4f50aac3a48962370267e6 StaticDependenciesID=8fefcc966578096c220d305661f7219c 
+Importing 'GUID: 0296a37cfa82ebb40bea7d89686fcd6f - Path: Assets/Sidney/Town/Generated/Environment/M_CoastalWetShingle.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 0296a37cfa82ebb40bea7d89686fcd6f' -> (Import Result ID: 'e9757ea019170d4060876e79381ea6f2') in 0.029 seconds [static dependencies only]. Details - ImportResultOutputID=9a0715dda64441cd43b35916889b3215 DependenciesID=c2b066f8b12a845e49f087250b860493 StaticDependenciesID=4c58f5a35f53dfcbdc4c8a61c9bbf787 
+Importing 'GUID: a6190edc60596c44899e50bb04b62fb1 - Path: Assets/Sidney/Town/Generated/Environment/M_ParkPath.mat' with importer (NativeFormatImporter)
+Imported 'GUID: a6190edc60596c44899e50bb04b62fb1' -> (Import Result ID: '022f17ce75aaa8b62532ed040fd747e7') in 0.015 seconds [static dependencies only]. Details - ImportResultOutputID=1c66d607d501d8d7e4b8ed400b4be7c9 DependenciesID=8beb2b5359b4b85c0bb734f6dd35f82a StaticDependenciesID=99e00348e8223f21c8d2afce943cc38f 
+Importing 'GUID: 89dd9d29c088ac543ab9b9a674bec0b8 - Path: Assets/Sidney/Town/Generated/Environment/M_CoastalWater.mat' with importer (NativeFormatImporter)
+Imported 'GUID: 89dd9d29c088ac543ab9b9a674bec0b8' -> (Import Result ID: '5eb45ebdcad71089591d27cf704c1a8a') in 0.017 seconds [static dependencies only]. Details - ImportResultOutputID=020ba9d168f414d4fe53e68d5b4f5ea8 DependenciesID=b6cfcec34c7c577219fada015e424e80 StaticDependenciesID=5da922bd0aff5677c383520f9dea1027 
+Importing 'GUID: ad5c30388d2a2744db90aaf229b7c54d - Path: Assets/Sidney/Town/Generated/Environment/M_CoastalShingle.mat' with importer (NativeFormatImporter)
+Imported 'GUID: ad5c30388d2a2744db90aaf229b7c54d' -> (Import Result ID: 'b12157f93302d887636d45225a4edda7') in 0.015 seconds [static dependencies only]. Details - ImportResultOutputID=c881cae4708f0bbcd1443193f0274f9e DependenciesID=25118ff67be28690ff4f9e25501f1863 StaticDependenciesID=0c087b68f067b7b54583fce6e4e5ffcb 
+Importing 'GUID: be91b7779fd3f234a8dab76058f252ff - Path: Assets/Sidney/Town/Generated/Environment/M_WhiteBoundary.mat' with importer (NativeFormatImporter)
+Imported 'GUID: be91b7779fd3f234a8dab76058f252ff' -> (Import Result ID: '0e124e72ed68b8067ea197a344d3feee') in 0.015 seconds [static dependencies only]. Details - ImportResultOutputID=52f21a959dc75d6bc8a81e857f6429a0 DependenciesID=aaae5c396d3ae2b9ec220067dc15af0b StaticDependenciesID=e910e7f070d2eaf6f654628ff69eba8d 
+Importing 'GUID: 00237a47f31d95b4aba2f6ca35926b7c - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_-1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 00237a47f31d95b4aba2f6ca35926b7c' -> (Import Result ID: '412be241df2e06a028a471c17337450d') in 0.014 seconds [static dependencies only]. Details - ImportResultOutputID=1d6f76181791b87ebb21a6eff40ab7f9 DependenciesID=bb7ab568af57e46aa78d3cc3dff4b7f9 StaticDependenciesID=63002ab02e3069df35a110dc89166788 
+Importing 'GUID: 2061d641dd2411b48ae90c348242bc18 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_0_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2061d641dd2411b48ae90c348242bc18' -> (Import Result ID: '6aef8cf350cc9afddea21f087d6dcf5b') in 0.025 seconds [static dependencies only]. Details - ImportResultOutputID=081502ac896b136d779465a8671bc715 DependenciesID=d2626eafe5c2268d023d7c9f6e85c68d StaticDependenciesID=59658dcdd3363f93fbcc12a1358d1e50 
+Importing 'GUID: a0ad72269466f24478b329f56b078448 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_-2_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-2_-2_low_boundaries' does not match filename 'Ground_-2_-2_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: a0ad72269466f24478b329f56b078448' -> (Import Result ID: '3de1a219a5c58212a4b3910841e5a82e') in 0.033 seconds [static dependencies only]. Details - ImportResultOutputID=81f1008b71fd370ad9baad4d4f7ace49 DependenciesID=d41a318b445d0a2e065890e5b5e38348 StaticDependenciesID=f39090c70c8ced7dbf8a310b9123ebfc 
+Importing 'GUID: e03a3306bf95c564ba02f9e8aad6e786 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_0_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: e03a3306bf95c564ba02f9e8aad6e786' -> (Import Result ID: 'dbe20d22e63ccb6431a45fdc3476fdbd') in 0.023 seconds [static dependencies only]. Details - ImportResultOutputID=41416b17ffb359ce4711a4ba3b98be30 DependenciesID=94f46af418f1372e66cd0f4af1d70101 StaticDependenciesID=0c521739a9c20b7d8bab0e1c44c28395 
+Importing 'GUID: 61ba808c2ff6be445892d10da40d235d - Path: Assets/Sidney/Town/Generated/Environment/MarinaClearOfBreakwater.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 61ba808c2ff6be445892d10da40d235d' -> (Import Result ID: '7909998db2cce60bfaa75cc66afbb592') in 0.018 seconds [static dependencies only]. Details - ImportResultOutputID=6ad0f31f5e898d244a5dd2d2ff9a149f DependenciesID=fecae74193cb735431d668dce96459c1 StaticDependenciesID=5f2455b10a3548f4fe38683aac8dee77 
+Importing 'GUID: 2293a7a03611d8846b9aba5a4ea7fcae - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_-1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 2293a7a03611d8846b9aba5a4ea7fcae' -> (Import Result ID: '119d2755c46c59f40f5d7b456f3aa8eb') in 0.018 seconds [static dependencies only]. Details - ImportResultOutputID=a5b42449d422c684ee11a244a6a47da8 DependenciesID=683fba6ef2d0eee2fa6db5973bbb79a8 StaticDependenciesID=afe829a903da0c81cda68e7e3debd6e6 
+Importing 'GUID: 7243a9f2063f4064d9fdbae509ce1618 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7243a9f2063f4064d9fdbae509ce1618' -> (Import Result ID: '51b175a86da508fc7de998b785c1d0f6') in 0.016 seconds [static dependencies only]. Details - ImportResultOutputID=70d4519045b9bb8683290c3f021643d3 DependenciesID=fb9118639b5c7489258364d401349927 StaticDependenciesID=fddce20fd1ac285f6dd21bfecbe47487 
+Importing 'GUID: 92b4e7498012ecc4da095c3b67e15c56 - Path: Assets/Sidney/Town/Generated/Environment/CoastalShingleTransition.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 92b4e7498012ecc4da095c3b67e15c56' -> (Import Result ID: '89f644d9bd3ffb6c9925e2e88e173616') in 0.019 seconds [static dependencies only]. Details - ImportResultOutputID=d6482822d776b28b85c868ebeb0cc4fb DependenciesID=54457ccb0b250769fb1bc646cb24d93c StaticDependenciesID=85b5d73de069c29a57e1e0a3b3ecd8db 
+Importing 'GUID: 923c00531f7f2bf47b453ea791b05b9c - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 923c00531f7f2bf47b453ea791b05b9c' -> (Import Result ID: 'a71d753d28ae972586ecd8fd74c846ab') in 0.025 seconds [static dependencies only]. Details - ImportResultOutputID=920fbd103724bef674e3f3631516c1f6 DependenciesID=1ce13e71ab7130589f55abf919208893 StaticDependenciesID=7f0dad154320c2969c1ae19bc2331aa2 
+Importing 'GUID: f2f3443a9acd7d44186465cb4de31bb2 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-1_1_low_boundaries' does not match filename 'Ground_-1_1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: f2f3443a9acd7d44186465cb4de31bb2' -> (Import Result ID: '804ec26adb7541bc43e04d26aa5b3076') in 0.024 seconds [static dependencies only]. Details - ImportResultOutputID=ad984a0db0b918f127163cc8559623cc DependenciesID=975548a8a7e3b766707205444b6bbc5f StaticDependenciesID=d3bce8ab14f84c2048edb9f17ee9f909 
+Importing 'GUID: a3685865b27f9164dbf8845d5e0af2ac - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-4_1_low_boundaries' does not match filename 'Ground_-4_1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: a3685865b27f9164dbf8845d5e0af2ac' -> (Import Result ID: '796844490aef452c326c4990c84a0458') in 0.020 seconds [static dependencies only]. Details - ImportResultOutputID=875610d4d50669bb73f9a97b4d009328 DependenciesID=cbf6d92170b4a5dc3b6395cad7f18e17 StaticDependenciesID=c93111247a51c19281c7618f1c23fd05 
+Importing 'GUID: f3bef447cd6b15c4dbc2881ed2bb8886 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_-1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-1_-1_roundabout_clear_low_boundaries' does not match filename 'Ground_-1_-1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: f3bef447cd6b15c4dbc2881ed2bb8886' -> (Import Result ID: '90ca20f651120f2cf1f5c55c4ea097c6') in 0.038 seconds [static dependencies only]. Details - ImportResultOutputID=03183d87eb4760b0158b840326b47202 DependenciesID=41c1c5accbb1141c7ed2e8b2126f587a StaticDependenciesID=ee84fd0a021d730aa48e971a73836091 
+Importing 'GUID: 0440d257f7a28464bbb72647e8a87bcc - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_-1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 0440d257f7a28464bbb72647e8a87bcc' -> (Import Result ID: 'dce0a9cd87aade5370f370ecb6ce8bf7') in 0.023 seconds [static dependencies only]. Details - ImportResultOutputID=eb4c96f03d5f21ec2731d9afd232ef83 DependenciesID=0ca33597d685c4405c8f317b2b947e5e StaticDependenciesID=44b6930bdf1f097bbd13759e63af1f4b 
+Importing 'GUID: 25911d82a4b28fb4cbf6d5e57786345d - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_-1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-4_-1_low_boundaries' does not match filename 'Ground_-4_-1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 25911d82a4b28fb4cbf6d5e57786345d' -> (Import Result ID: '79e60c17f750a6d5b6d4209c63e856d7') in 0.015 seconds [static dependencies only]. Details - ImportResultOutputID=519bef0f318fa51b51b04c984a00db13 DependenciesID=667c1e12a1b90e4588334112bd09cea5 StaticDependenciesID=352451928cc2bf79006a92b51ad909dc 
+Importing 'GUID: a5716f43b67c7b146a5ee88f0f26e120 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_-2_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: a5716f43b67c7b146a5ee88f0f26e120' -> (Import Result ID: '0a70223b0eaf7ce1defee55902617d8e') in 0.018 seconds [static dependencies only]. Details - ImportResultOutputID=c5859f7ebb0c7a9566c469bbc75cb5f0 DependenciesID=5308f139f82c566bd05883def60343b6 StaticDependenciesID=a407adf2e30f325eeee0c14f6c3fbac1 
+Importing 'GUID: 877023d6317c59546b97a2d8f0a462bd - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_-2_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 877023d6317c59546b97a2d8f0a462bd' -> (Import Result ID: '3b396a7d3504c8416c66162a3c69a736') in 0.021 seconds [static dependencies only]. Details - ImportResultOutputID=b74adc84e5d353a1943aa5b3b8503f96 DependenciesID=14e4348d0cc53a8d2c677c9d4507fce1 StaticDependenciesID=9678a9fd8e94b099b19327c2f48412d4 
+Importing 'GUID: f8b0805a533aa58459caef8251f9a0f5 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_-2_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-3_-2_low_boundaries' does not match filename 'Ground_-3_-2_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: f8b0805a533aa58459caef8251f9a0f5' -> (Import Result ID: 'dbea51cc43939ba0358c87a88bee027a') in 0.029 seconds [static dependencies only]. Details - ImportResultOutputID=b281b0ede7291c8101713addd09fad9a DependenciesID=969b64ee723805c0f97120e99199d64d StaticDependenciesID=f6895dd0a15fdf2ba384478ea1fd1665 
+Importing 'GUID: 49c607b6634b07f4e82cab32a8690228 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 49c607b6634b07f4e82cab32a8690228' -> (Import Result ID: '3c54f220011193e0edadae44c74b0788') in 0.030 seconds [static dependencies only]. Details - ImportResultOutputID=6a6b687c9b6d536bc65da3832ee2732b DependenciesID=e963f0b57fc1e9be4c23cd7d530eccc4 StaticDependenciesID=9df829692be4eeb26be50c3072b42c7f 
+Importing 'GUID: 493969388c3e4314f982806488ee00ea - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_-2_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-4_-2_low_boundaries' does not match filename 'Ground_-4_-2_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 493969388c3e4314f982806488ee00ea' -> (Import Result ID: '248eb03997454dc8086fab7dbc8f6a46') in 0.020 seconds [static dependencies only]. Details - ImportResultOutputID=a5302745fc25680faa6cf7b0b40dbafc DependenciesID=c00d6aa8efb4db8d26fe6cdfdd15f04e StaticDependenciesID=89047b9d249d670ff2143909f7c44f98 
+Importing 'GUID: 49ec4e32fac08b74d8041ab2ecd00843 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-2_1_low_boundaries' does not match filename 'Ground_-2_1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 49ec4e32fac08b74d8041ab2ecd00843' -> (Import Result ID: 'be4a546ebd84663af440c5bf87d209b9') in 0.037 seconds [static dependencies only]. Details - ImportResultOutputID=8d96146f358bc8b90637dc683c8ffe8e DependenciesID=bab93e960598494b33d99f51801b7b4d StaticDependenciesID=227f628e49ea8f78bf8099eb41ef8377 
+Importing 'GUID: e9861eb381243494b89b8fe03dd440ef - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_0_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-2_0_roundabout_clear_low_boundaries' does not match filename 'Ground_-2_0_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: e9861eb381243494b89b8fe03dd440ef' -> (Import Result ID: '9d9c57393aad71c96f04833f33be91a8') in 0.048 seconds [static dependencies only]. Details - ImportResultOutputID=163696a3dd8e61439bfe930f0d8b1bcb DependenciesID=903ab9b47a0155ea345bdc37efbdece0 StaticDependenciesID=8d28275c917ae3ca6016db455bbfda16 
+Importing 'GUID: f90815ec014c6734087a4d1e691ad130 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: f90815ec014c6734087a4d1e691ad130' -> (Import Result ID: '051bedb95e73ea93f2b0b4ae0397116d') in 0.021 seconds [static dependencies only]. Details - ImportResultOutputID=bb6e983904f2b79394403ffea4103141 DependenciesID=72329e86f4c8bf16958c130a4c0c3370 StaticDependenciesID=d6773f9fb8b7d9cbdf13492cfa8f6bb9 
+Importing 'GUID: 7a9238eda96c03645a0b5a5232c87fee - Path: Assets/Sidney/Town/Generated/Environment/UpperShingleMargin.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 7a9238eda96c03645a0b5a5232c87fee' -> (Import Result ID: 'de4faa33c7121a0660ead52ce96a95ac') in 0.017 seconds [static dependencies only]. Details - ImportResultOutputID=ce0fd6ece4a8de06d82a5d656b1950ba DependenciesID=0e181d27fac977ff2c26c3a631914ab1 StaticDependenciesID=faa0be3608b6b5f4cd98d0fe42120a79 
+Importing 'GUID: 8a169146226a2e044a21205497de696d - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_0_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 8a169146226a2e044a21205497de696d' -> (Import Result ID: 'd0e984aa78fa8b1f276a448a308539ef') in 0.021 seconds [static dependencies only]. Details - ImportResultOutputID=b5b24bfbe0b55f3c4ea0fc2891f28641 DependenciesID=74c22fee642eb95180b4fdc442dc88a9 StaticDependenciesID=c2dc88e09a4a80b86339916c19affcfb 
+Importing 'GUID: ea300a8610964fb48a1ae26c4e6eb818 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-3_1_low_boundaries' does not match filename 'Ground_-3_1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: ea300a8610964fb48a1ae26c4e6eb818' -> (Import Result ID: '5ca0dabb12ce437b2480267384ad7e40') in 0.031 seconds [static dependencies only]. Details - ImportResultOutputID=d23faf6f2f15b70feed05b612dc63688 DependenciesID=0c8a2e1bf5a745e1eac483fac42a8290 StaticDependenciesID=5cdf5c49a5c628e566b8f81932e44244 
+Importing 'GUID: 1ba083afb0ef58f46bce1fe8093c9f74 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_-2_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-1_-2_low_boundaries' does not match filename 'Ground_-1_-2_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 1ba083afb0ef58f46bce1fe8093c9f74' -> (Import Result ID: '0d4c2d3acdd182c44646938680b0368f') in 0.022 seconds [static dependencies only]. Details - ImportResultOutputID=2ca023d32f395f0ecc83906a19ff1c69 DependenciesID=f794417494bdffd9e323cc87c28376c4 StaticDependenciesID=d77f3efdb23a6b1e23d8a708f9640968 
+Importing 'GUID: 5b355bec6922bdd4e9601a16fdd58588 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_-2_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 5b355bec6922bdd4e9601a16fdd58588' -> (Import Result ID: '41daefcb8b1ed1b82fef688ac84a86ae') in 0.026 seconds [static dependencies only]. Details - ImportResultOutputID=2b4a42a5a97eab74e7cda57701933a9e DependenciesID=cbb85f6580bd7bd92a44037506afd471 StaticDependenciesID=2689fd1b545663421e8420ea27b94b1f 
+Importing 'GUID: fb5711ba3b2139d4e863fa4abe8fd49a - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_0_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: fb5711ba3b2139d4e863fa4abe8fd49a' -> (Import Result ID: '2f72808d0c9e8fe22c591f72f25deaf6') in 0.013 seconds [static dependencies only]. Details - ImportResultOutputID=9159b14908b6eea82f0d220bedb5cc26 DependenciesID=08f556e42834b26ed3af42ec5c622194 StaticDependenciesID=0869658da6a522f9d0786639f7095b77 
+Importing 'GUID: bdd014bf4f47f3b409b615bd5095d46c - Path: Assets/Sidney/Town/Generated/Environment/MarinaDeckCollision.asset' with importer (NativeFormatImporter)
+Imported 'GUID: bdd014bf4f47f3b409b615bd5095d46c' -> (Import Result ID: '3eb6253eff9c47f734ae0a0d1eb71c21') in 0.012 seconds [static dependencies only]. Details - ImportResultOutputID=3ce07dfddfdb4d419a67c610f12c827a DependenciesID=65e2296a029a20fd833294ef7c800450 StaticDependenciesID=a77a0e6c3256433b305c1ab67d31e098 
+Importing 'GUID: fd95bf613459dab4baaa1caf0b14240a - Path: Assets/Sidney/Town/Generated/Environment/ContinuousShellPath.asset' with importer (NativeFormatImporter)
+Imported 'GUID: fd95bf613459dab4baaa1caf0b14240a' -> (Import Result ID: '5c391e2d85a7c3d573b2611dc6f30d67') in 0.011 seconds [static dependencies only]. Details - ImportResultOutputID=9fde4a0731eac184fafbb98c64e7f55f DependenciesID=00381a1459c5f374d74c6ddcd190e198 StaticDependenciesID=f147b319c26513682df7342c4c7d28db 
+Importing 'GUID: 1e4b1b7376a78f844a2d9a2065f2bddf - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_-2_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 1e4b1b7376a78f844a2d9a2065f2bddf' -> (Import Result ID: '1b9477453f960d5ddfdb42d879714277') in 0.019 seconds [static dependencies only]. Details - ImportResultOutputID=e38d9fdfddadd8b30ecd8d8c3ccb2b23 DependenciesID=f6f8f0921baa0e1b27e7c79730dd9332 StaticDependenciesID=c1fe167dad8bb719b97fed4eeaa2530e 
+Importing 'GUID: 2f453f0221554964d970f00e722d798e - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_-1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-2_-1_roundabout_clear_low_boundaries' does not match filename 'Ground_-2_-1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 2f453f0221554964d970f00e722d798e' -> (Import Result ID: '40bf2d27465fcff4d2079b665c9db509') in 0.031 seconds [static dependencies only]. Details - ImportResultOutputID=b30198cb29edcfeba853c42616e0cdd9 DependenciesID=6b10221c3a108fac640f4ce3aba528c5 StaticDependenciesID=112f76379271131dc83e664eefc9082e 
+Importing 'GUID: 4fa6eb33efb970949af5739995f8cd5b - Path: Assets/Sidney/Town/Generated/Environment/Ground_-2_-1_WhiteBoundaries.asset' with importer (NativeFormatImporter)
+Imported 'GUID: 4fa6eb33efb970949af5739995f8cd5b' -> (Import Result ID: '794bfcb9a5d1256763c2b0ef97525365') in 0.016 seconds [static dependencies only]. Details - ImportResultOutputID=9f0713931e94a497b7a64130fbb00645 DependenciesID=9099c5fb22f6c0ce6a36b718012af02a StaticDependenciesID=8f5dcb0639706eebbcdab088545ef02e 
+Importing 'GUID: 7f1879ead628167418b7d8ecd12c19e7 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-1_0_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-1_0_roundabout_clear_low_boundaries' does not match filename 'Ground_-1_0_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: 7f1879ead628167418b7d8ecd12c19e7' -> (Import Result ID: '2ee80a47a3eafd790aafb7c3cb16aa31') in 0.031 seconds [static dependencies only]. Details - ImportResultOutputID=cebf41ffb53b236760070a9aca2534ad DependenciesID=98fb07b3c88a5ed0867ea387e0df4426 StaticDependenciesID=b2c1b179dd1f7f47ca72d4197f7ca6b8 
+Importing 'GUID: dfb1ffec3503dc9439934b5534af799c - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_-1_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-3_-1_low_boundaries' does not match filename 'Ground_-3_-1_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: dfb1ffec3503dc9439934b5534af799c' -> (Import Result ID: '779a789b689bb647f5ca92dab9664e5c') in 0.017 seconds [static dependencies only]. Details - ImportResultOutputID=a0a1dcc8ae837d6b5930a8815103b04d DependenciesID=95ce09ee52939fa35fc48402fa243060 StaticDependenciesID=670594939d4384d7a8b261ae2839c0b2 
+Importing 'GUID: df4b4c157c8ae994fb74f0df02c349f5 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-3_0_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-3_0_low_boundaries' does not match filename 'Ground_-3_0_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: df4b4c157c8ae994fb74f0df02c349f5' -> (Import Result ID: '37e8ba30443f025827ade2b254b8a5e0') in 0.031 seconds [static dependencies only]. Details - ImportResultOutputID=3a6dd8ea3440d6a5170e3f580a6f75a4 DependenciesID=dfe12e3739dbe031274189401f213c20 StaticDependenciesID=7fc633a0f0c9d18f7144add1ba3eaa08 
+Importing 'GUID: ef19e838289a551439ef2eeebc720693 - Path: Assets/Sidney/Town/Generated/Environment/Ground_-4_0_Ground.asset' with importer (NativeFormatImporter)
+Main Object Name 'Ground_-4_0_low_boundaries' does not match filename 'Ground_-4_0_Ground'
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+SidneyHarbor.EditorTools.SidneyTownEnvironment:Apply () (at Assets/Sidney/Editor/SidneyTownEnvironment.cs:48)
+SidneyHarbor.EditorTools.SidneyTownOverhaul:Environment () (at Assets/Sidney/Editor/SidneyTownOverhaul.cs:37)
+
+[Assets/Sidney/Editor/SidneyTownEnvironment.cs line 48]
+
+Imported 'GUID: ef19e838289a551439ef2eeebc720693' -> (Import Result ID: '08f5e0bbac3dfc05aba4c168c44d3813') in 0.019 seconds [static dependencies only]. Details - ImportResultOutputID=b7de0dfd847d172b5dc4d0925d61bfc4 DependenciesID=1f55f9c594bf85eac1dc8aac640bc602 StaticDependenciesID=1c90210de687b477b8725942e8e5ced7 
+Refreshing native plugins compatible for Editor in 5.04 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=759de3801a6f0cb4e96e0a0efa678ba4): Total: 1.241 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=43 (actual=43, local cache=0, cache server=0)
+		Asset DB Process Time: managed=8 ms, native=1172 ms
+		Asset DB Callback time: managed=3 ms, native=56 ms
+		Scripting: domain reloads=0, domain reload time=0 ms, compile time=0 ms, other=0 ms
+		Project Asset Count: scripts=991, non-scripts=5283
+		Asset File Changes: new=0, changed=42, moved=0, deleted=0
+		Scan Filter Count: 48
+	ApplyChangesToAssetFolders: 0.137ms
+	Scan: 47.783ms
+	Collect global state as custom dependencies: 0.974ms
+	OnSourceAssetsModified: 0.401ms
+	CategorizeScriptCompilationAssets: 1.558ms
+	ProcessAssetsWithTransientArtifactChanges: 0.419ms
+	CategorizeAssets: 13.762ms
+	ImportOutOfDateAssets: 1100.826ms (0.534ms without children)
+		ImportManagerImport: 1095.631ms (8.580ms without children)
+			UpdateCategorizedAssets: 0.513ms
+		ReloadNativeAssets: 1.713ms
+		UnloadImportedAssets: 0.389ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 1.859ms
+		ImportSchedulerStart: 0.682ms
+	PostProcessAllAssets: 7.268ms
+		XRBuildSystem.XRAssetImported 1.225ms
+		PostProcessCallbackCreateDeferredMaterials 0.177ms
+		ShaderAssetModifiedCallback 0.139ms
+		RaytracingShaderImportPostprocess 0.072ms
+		ComputeShaderImportPostprocess 0.070ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 0.061ms
+		SpeedTreeImporter.PostprocessAllAssets 0.057ms
+		BlockShaderImporter.PostprocessAllAssets 0.056ms
+		MonoPostProcessAllAssets: 3.484ms
+			AssetChangedListener.OnPostprocessAllAssets 0.865ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 0.498ms
+			AssetPostprocessor.OnPostprocessAllAssets 0.419ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 0.220ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 0.197ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 0.123ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 0.082ms
+	PostAssetChangesProfiler: 52.837ms
+	GatherAllCurrentPrimaryImportResultRevisions: 1.462ms
+	UnloadStreamsBegin: 0.308ms
+	PersistCurrentRevisions: 2.059ms
+	UnloadStreamsEnd: 0.117ms
+	Untracked: 10.868ms
+
+InvalidOperationException: Beacon building transforms changed; scene has not been saved.
+  at SidneyHarbor.EditorTools.SidneyTownOverhaul.Environment () [0x00073] in C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Assets\Sidney\Editor\SidneyTownOverhaul.cs:44 
+UnityEngine.StackTraceUtility:ExtractStringFromExceptionInternal(Object, String&, String&)
+
+(Filename: Assets/Sidney/Editor/SidneyTownOverhaul.cs Line: 44)
+
+executeMethod method SidneyHarbor.EditorTools.SidneyTownOverhaul.Environment threw exception.
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 1
+MonoPathRemapper: Attempts to remap: 4876; Successful remaps: 0
+Serialized file version minimum: 23, current 23
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1795642985484,"processId":14052,"allocatedMemory":19374174,"memoryLabels":[{"Default":209143},{"Permanent":15516},{"NewDelete":80575},{"Thread":4198688},{"Manager":20317},{"VertexData":8},{"Geometry":816},{"Texture":24},{"Shader":841607},{"Material":132},{"GfxDevice":88288},{"Animation":39272},{"Audio":984},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":34368},{"Input":42840},{"JobScheduler":256},{"TextLib":280},{"Mono":310},{"ScriptingNativeRuntime":707732},{"BaseObject":48720},{"Resource":1444},{"Renderer":2536},{"Transform":4685},{"File":7385},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":737336},{"StaticString":3808},{"Utility":2673718},{"Curl":2696},{"PoolAlloc":2264},{"AI":80},{"TypeTree":14869},{"ScriptManager":12656},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"CloudService":7296},{"WebRequest":9214},{"VR":49650},{"SceneManager":608},{"Video":64},{"LazyScriptCache":32},{"Camera":729},{"Secure":2377},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1188},{"UIElements":40},{"CoreStats":14456},{"Identifiers":7152},{"Gui":128},{"EditorUtility":364932},{"VersionControl":8},{"Undo":931},{"AssetDatabase":8714182},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":40441},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":96},{"DrivenProperties":72},{"LocalIPC":221},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3720},{"Windowing":456},{"Licensing":1264},{"AssetReference":32},{"IPCStream":32}]}

@@ -66,8 +66,16 @@ namespace SidneyHarbor.Game
         static bool PromptShows(string text) =>
             FindObjectsByType<Text>(FindObjectsInactive.Exclude).Any(t => t && t.isActiveAndEnabled && t.text == text);
 
+        /// <summary>The arcade's former lot on First Street (its building's front-wall middle, facing and size until Nov 2026;
+        /// SidneyArcadeRelocation.FormerPivot in the editor).  Since the Beacon Avenue consolidation (Nov 2026) a neighbour's
+        /// home stands there (SidNeighbourHome): nothing of the arcade, and nothing but the home and its yard.</summary>
+        static readonly Vector3 FormerPivot = new Vector3(-103.1f, 0f, -49.75f);
+        const float FormerYaw = 90f, FormerW = 10.5f, FormerD = 10f;
+
+        static bool IsGround(Collider c) => c.name.StartsWith("Ground") || c.name.StartsWith("Surface") || c.name.StartsWith("Land") || c.name.StartsWith("Terrain");
+
         /// <summary>Walk the player (its own controller and collision) towards a point; true when it gets there.</summary>
-        static IEnumerator Walk(SidPlayer p, Vector3 to, float seconds, Action<bool> done)
+        static IEnumerator Walk(SidPlayer p, Vector3 to, float seconds, Action<bool> done, float speed = 2.3f)
         {
             float t = 0;
             while (t < seconds)
@@ -75,7 +83,7 @@ namespace SidneyHarbor.Game
                 var d = Vector3.ProjectOnPlane(to - p.transform.position, Vector3.up);
                 if (d.magnitude < 0.35f) { done(true); yield break; }
                 p.transform.rotation = Quaternion.LookRotation(d.normalized);
-                p.Navigation.Move(d.normalized, 2.3f, -2f, Time.deltaTime, true);
+                p.Navigation.Move(d.normalized, speed, -2f, Time.deltaTime, true);
                 t += Time.deltaTime;
                 yield return null;
             }
@@ -94,8 +102,60 @@ namespace SidneyHarbor.Game
             Check(store && store.outside && store.room, "Harbor Arcade store exists with a street door and a room");
             if (!store) { Finish(); yield break; }
             Check(SidStore.All.Count(s => s && s.id == "cafe") == 1, "the town's coffee shop (" + SidCoffeeShop.VenueName + ") is still there");
-            Check(SidMapMarkers.Activities().Any(a => a.label.StartsWith("Harbor Arcade")), "map lists Harbor Arcade under activities");
             Check(SidGame.Handlers.ContainsKey(SidKind.Arcade), "arcade interaction handler registered");
+
+            // ---- where it is: Beacon Avenue (moved from First Street, Nov 2026), the map and the directions lead there
+            var poi = SidWorld.I.Poi("shop", "arcade");
+            var doorAt = store.DoorPosition;
+            Check(SidStore.All.Count(s => s && s.id == "arcade") == 1, "exactly one Harbor Arcade in the town");
+            Check(SidMapMarkers.NearestStreet(doorAt, 15f) == "Beacon Ave", "the arcade's door is on Beacon Avenue (" + (SidMapMarkers.NearestStreet(doorAt, 15f) ?? "no street") + ", door spot " + doorAt.ToString("F1") + ")");
+            Check(poi != null && Vector3.ProjectOnPlane(poi.V3("door") - doorAt, Vector3.up).magnitude < 3f, "the door matches the arcade's lot in the town data (" + (poi != null ? poi.V3("door").ToString("F1") : "no POI") + ")");
+            var activity = SidMapMarkers.Activities().Where(a => a.label.StartsWith("Harbor Arcade")).ToList();
+            Check(activity.Count == 1 && Vector3.Distance(activity[0].pos, doorAt) < 0.01f, "the map's Harbor Arcade activity marker is at the new door (" + string.Join(", ", activity.Select(a => a.label + " " + a.pos.ToString("F1"))) + ")");
+            Check(activity.Count == 1 && !activity[0].label.Contains("coming soon"), "the map label is current (" + (activity.Count > 0 ? activity[0].label : "none") + ")");
+            // the old lot on First Street: nothing of the arcade (or anything else) stands there any more
+            {
+                var fr = Quaternion.Euler(0, FormerYaw, 0); var fc = FormerPivot + fr * new Vector3(0, 0, -FormerD / 2);
+                float fy = SidCozyData.Ground(fc, 0.15f);
+                var left = Physics.OverlapBox(new Vector3(fc.x, fy + 0.45f + 7f, fc.z), new Vector3(FormerW / 2 + 0.3f, 7f, FormerD / 2 + 0.3f), fr, ~0, QueryTriggerInteraction.Collide)
+                    .Where(c => !IsGround(c) && !c.GetComponentInParent<Animator>() && !c.GetComponentInParent<SidPlayer>() && !c.GetComponentInParent<SidNPC>() && !c.GetComponentInParent<SidNetPlayer>())     // townsfolk walking across it are not on it
+                    .Where(c => !c.GetComponentInParent<SidNeighbourHome>() && !c.GetComponentInParent<SidNeighbourYard>() && c.name != "Lawn").ToList();          // the home that stands there now
+                var home = FindObjectsByType<SidNeighbourHome>(FindObjectsInactive.Exclude).FirstOrDefault(h => h.Contains(fc));
+                Check(home, "the former arcade lot on First Street holds a neighbour's home" + (home ? " (" + home.design + ", facing " + home.street + ")" : ""));
+                Check(left.Count == 0, "nothing else stands on the former arcade lot" + (left.Count > 0 ? ": " + string.Join(", ", left.Take(8).Select(c => c.name + " " + c.transform.position.ToString("F1"))) : ""));
+                Check(!FindObjectsByType<SidInteractable>(FindObjectsInactive.Exclude).Any(i => i && (i.kind == SidKind.Arcade || i.kind == SidKind.Door) && i.transform.position.y > -5f
+                    && Vector3.ProjectOnPlane(i.transform.position - fc, Vector3.up).magnitude < 12f), "no arcade prompt or door is left at the former lot");
+                Check(SidStore.All.All(s => !s || Vector3.ProjectOnPlane(s.DoorPosition - FormerPivot, Vector3.up).magnitude > 12f), "no shop door is left at the former lot");
+                if (!Environment.GetCommandLineArgs().Contains("-arcadeQuick"))
+                {
+                    var ff = fr * Vector3.forward;
+                    CameraAt(FormerPivot + ff * 16f + Vector3.up * 4.5f, FormerPivot - ff * 5f + Vector3.up * 1.5f, 58); yield return Capture("00-former-lot-first-street-home", 1.2f);
+                }
+            }
+            // directions: the phone map's route goes to the arcade's door, and you can walk it from the Beacon Avenue shops
+            var from = SidCozyData.Get("beacon")?.stand ?? new Vector3(-101f, 0, -11f);
+            from.y = SidCozyData.Ground(from, 0.2f) + 0.1f;
+            player.Teleport(from, 270);
+            yield return new WaitForSecondsRealtime(0.5f);
+            SidRoute.Start(doorAt, store.label);
+            var plan = SidRoute.Make(player.transform.position, doorAt, SidRoute.Mode.Walk);
+            Check(SidRoute.Active && SidRoute.Destination.HasValue && Vector3.Distance(SidRoute.Destination.Value, doorAt) < 0.01f && SidRoute.Label == store.label, "directions to the Harbor Arcade lead to its Beacon Avenue door");
+            Check(plan != null && plan.points.Count >= 2 && Vector3.ProjectOnPlane(plan.points[plan.points.Count - 1] - doorAt, Vector3.up).magnitude < 3f, "the walking route ends at the door (" + (plan != null ? plan.points.Count + " points, " + plan.Length.ToString("F0") + " m" : "none") + ")");
+            if (plan != null)
+            {
+                bool walked = true;
+                foreach (var pt in plan.points.Skip(1))
+                {
+                    bool leg = false;
+                    yield return Walk(player, pt, Mathf.Max(8f, Vector3.Distance(player.transform.position, pt) / 4f + 6f), r => leg = r, 5f);
+                    if (!leg) { walked = false; results.Add("INFO route leg to " + pt.ToString("F1") + " not reached, stopped at " + player.transform.position.ToString("F1")); break; }
+                }
+                Check(walked && Vector3.ProjectOnPlane(player.transform.position - doorAt, Vector3.up).magnitude < 2.5f, "walked the route from the Beacon Avenue shops to the arcade door (" + player.transform.position.ToString("F1") + ")");
+                yield return new WaitForSecondsRealtime(0.3f);
+                var t0 = player.Target;
+                Check(t0 && t0.kind == SidKind.Door && t0.target && SidRoom.Of(t0.target) == store.room, "arriving on foot, the E prompt is the arcade's door (" + (t0 ? t0.Prompt : "none") + ")");
+            }
+            SidRoute.End();
 
             bool quick = Environment.GetCommandLineArgs().Contains("-arcadeQuick");
             // ---- the street front
@@ -229,7 +289,10 @@ namespace SidneyHarbor.Game
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the room has a door back to the street");
             if (exit) { game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on First Street");
+            Check(exit && exit.label.Contains("Beacon Avenue"), "the way out says where it goes (" + (exit ? exit.label : "none") + ")");
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f && SidMapMarkers.NearestStreet(player.transform.position, 15f) == "Beacon Ave",
+                "leaving puts you back at the arcade's door on Beacon Avenue (" + player.transform.position.ToString("F1") + ", " + (SidMapMarkers.NearestStreet(player.transform.position, 15f) ?? "no street") + ")");
+            if (!quick) { CameraAt(store.outside.position + store.outside.forward * 6f + Vector3.up * 2.4f, store.outside.position + Vector3.up * 1.2f, 55); yield return Capture("50-back-on-beacon-avenue", 0.8f); SidCamera.I.mode = SidCamera.CamMode.Follow; }
             Finish();
         }
 

@@ -6,15 +6,16 @@ namespace SidneyHarbor.Game
     /// <summary>Orbit camera: mouse look, wheel zoom, shoulder offset, collision, a two-shot
     /// framing for conversations, a dollhouse cut-away inside the cottage (roof and the walls
     /// between camera and player are hidden) and scripted shots for menus / cutscenes.
-    /// In point and click play (SidPov, the default) the same orbit looks down from above, at the angle
-    /// and distance of the view the player picked (ClickView below).</summary>
+    /// In point and click play (SidPov) the same orbit is the Follow view: it looks down from behind and above and
+    /// comes round behind you as you walk (ClickView below).  The other camera view, Town Overview, flies the camera
+    /// itself (SidTownOverview, CamMode.Overview) and hands it back here (HandBack).</summary>
     public class SidCamera : MonoBehaviour
     {
         public static SidCamera I;
         public Transform target;
         public float yaw, pitch = 12, distance = 4.2f;
         float curDist = 4.2f; Vector3 pivot; bool snapped;
-        public enum CamMode { Follow, Dialogue, Cutaway, Shot, Decorate, Photo }
+        public enum CamMode { Follow, Dialogue, Cutaway, Shot, Decorate, Photo, Overview }
         public CamMode mode = CamMode.Follow;
         public Transform talkPartner;
         Vector3 shotPos, shotLook; float shotFov = 50;
@@ -152,6 +153,15 @@ namespace SidneyHarbor.Game
                 ApplyCutaway(SidPlayer.I && SidPlayer.I.Indoors);     // in a cut-away home the walls toward the camera stay open
                 return;
             }
+            if (mode == CamMode.Overview)
+            {
+                // Town Overview (SidTownOverview) flies the camera high over the town; the character stands still below
+                HideBody(null);
+                cam.nearClipPlane = defaultNear > 0 ? defaultNear : cam.nearClipPlane;
+                SidTownOverview.Drive(this);
+                ApplyCutaway(false);
+                return;
+            }
             if (mode == CamMode.Shot)
             {
                 HideBody(null);         // a scripted shot always shows the player, even straight out of first person
@@ -205,7 +215,7 @@ namespace SidneyHarbor.Game
             float minP = Mathf.Lerp(-30, 35, cutawayBlend), maxP = click ? 82 : Mathf.Lerp(70, 75, cutawayBlend);
             pitch = Mathf.Clamp(pitch, minP, maxP);
             // Update 2.0: rooms behind doors are 3.5 m high; looking steeply down from above the ceiling only shows its top
-            if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f) pitch = Mathf.Min(pitch, InteriorMaxPitch);
+            if (SidPlayer.I && SidPlayer.I.InInterior && cutawayBlend < 0.5f && !SidHomeGarden.InGarden) pitch = Mathf.Min(pitch, InteriorMaxPitch);
             float dist = Mathf.Lerp(distance, Mathf.Max(distance, 6.5f), cutawayBlend);
             Vector3 targetPivot = target.position + Vector3.up * (SidVehicle.Inside ? 1.9f : Mathf.Lerp(1.4f, 1.0f, cutawayBlend));
             // a house shown room by room (SidRoomView): frame the room you are in so it fills the screen
@@ -366,13 +376,26 @@ namespace SidneyHarbor.Game
         /// <summary>How much steeper than its view the overhead camera is looking right now, to see over something (tests).</summary>
         public float OverheadLift => liftNow;
 
+        /// <summary>Town Overview has glided back down to the player: the Follow view carries on from exactly where it
+        /// landed (this heading, angle, distance and lens), so the hand-over shows no jump.</summary>
+        internal void HandBack(float toYaw, float toPitch, float toDistance, float lens)
+        {
+            mode = CamMode.Follow;
+            yaw = toYaw; pitch = toPitch; distance = toDistance; curDist = toDistance;
+            turnLeft = 0; turnedAt = Time.time; dragTurn = false; liftNow = 0; clickFov = lens;
+            if (cam) cam.fieldOfView = lens;
+            if (target) { pivot = target.position + Vector3.up * 1.4f; trailFrom = target.position; }
+            if (SidPov.Click && target) snapped = true;          // (the glide already put the lens here)
+            else Snap();
+        }
+
         void ClickView(SidGame game, bool inside)
         {
-            var view = SidPov.Current; var st = SidSave.Settings; float dt = Time.deltaTime;
+            var view = SidPov.Follow; var st = SidSave.Settings; float dt = Time.deltaTime;
             var pl = SidPlayer.I;
             if (game && game.Mode == SidGame.GameMode.Play)
             {
-                if (Input.GetKeyDown(KeyCode.C)) { SidPov.CycleView(); view = SidPov.Current; }
+                if (Input.GetKeyDown(KeyCode.C)) { SidPov.CycleView(); if (SidTownOverview.Active) return; }     // C: Town Overview
                 bool overUI = SidPov.PointerOverUI;
                 if ((Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2)) && !overUI) dragTurn = true;
                 if (!Input.GetMouseButton(1) && !Input.GetMouseButton(2)) dragTurn = false;
@@ -422,7 +445,7 @@ namespace SidneyHarbor.Game
             }
             else
             {
-                wantPitch = view.pitch; wantDist = view.distance * zoom; trail = view.follow; clickFov = view.fov;
+                wantPitch = view.pitch; wantDist = view.distance * zoom; trail = true; clickFov = view.fov;
                 overheadCast = true;         // (posts, people and parked cars never push this camera about)
                 // something tall between the lens and you (the shop fronts you walk along): look over it rather than zoom in
                 float lift = Lift(wantPitch, wantDist, 80, 14);
@@ -546,7 +569,7 @@ namespace SidneyHarbor.Game
             }
             if (rescued) RescuedFrames++;
             // rooms behind doors: stay under the ceiling (works without ceiling colliders too)
-            if (SidPlayer.I && SidPlayer.I.InInterior && dir.y > 0.02f)
+            if (SidPlayer.I && SidPlayer.I.InInterior && dir.y > 0.02f && !SidHomeGarden.InGarden)
             {
                 float top = CeilingAbove(origin, mask);
                 if (!float.IsNaN(top)) d = Mathf.Max(MinDist, Mathf.Min(d, (top - 0.3f - origin.y) / dir.y));

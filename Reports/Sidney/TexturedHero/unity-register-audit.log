@@ -1,0 +1,494 @@
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 20956)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 11688)
+VBCSCompiler prewarm took 304.00 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.4f1 (12bfff696524) revision 1228799'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26300) CoreSingleLanguage' Language: 'es' Physical Memory: 7930 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+[Licensing::IpcConnector] Channel LicenseClient-Isabella Torres doesn't exist
+Process architecture: x64
+Date: 2026-12-02T16:13:08Z
+[Licensing::Module] Successfully launched the LicensingClient (PId: 14528)
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Unity.exe
+-batchmode
+--burst-disable-compilation
+-job-worker-count
+1
+-projectPath
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+-logFile
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Reports\Sidney\TexturedHero\unity-register-audit.log
+-crash-report-folder
+C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\LocalToolData\Crashes
+-executeMethod
+SidneyHarbor.Editor.SidTitleScreenRunner.Run
+-force-d3d11
+-sidneyRegisterScreenAudit
+C:\sidreg\audit
+-sidneySaveDir
+C:\sidreg\save
+-sidneyRegisterStandalone
+Successfully changed project path to: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour
+C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gfx=262144"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-main-allocator-mimalloc-enabled=1"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+Logging is directed to a specific file, skipping project log.
+Player connection [22428]  Target information:
+
+Player connection [22428]  * "[IP] 192.168.1.32 [Port] 55504 [Flags] 2 [Guid] 2073985515 [EditorId] 2073985515 [Version] 1048832 [Id] WindowsEditor(7,Isabella_lap) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [22428] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [22428] Host joined alternative multi-casting on [225.0.0.222:34997]...
+JobSystem: Creating JobQueue using job-worker-count value 1
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres" at "2026-12-02T16:13:11.3187904Z"
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 14528, path: "C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Package Manager] Connected to IPC stream "Upm-10252" after 1.8 seconds.
+[Licensing::Module] Licensing is not yet initialized.
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              9c950ea7ca9f4c3c811c4a6cba84d7bb
+  Correlation Id:          1c1934d890d7dac7bdbbf0af73bd69c3
+  External correlation Id: 316748880617144349
+  Machine Id:              oKc1hyiAOQA/k6nIHbmkpSKFkGg=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Isabella Torres" (connect: 2.96s, validation: 1.32s, handshake: 0.36s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Isabella Torres-notifications" at "2026-12-02T16:13:13.0035111Z"
+[Licensing::Module] Connected to LicensingClient (PId: 14528, launch time: 0.03, total connection time: 4.64s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 4674269939386-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.05
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 4.95s
+[Licensing::Module] Licensing is initialized (took 1.07s).
+[Licensing::Client] Successfully resolved entitlement details
+Library Redirect Path: Library/
+Launching Unity Data Store - C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Tools/Unity.DataStore.exe 
+Unity Data Store artifact dir = Library/DataStore, working dir = C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbourUnity Data Store running and initialised
+Refreshing native plugins compatible for Editor in 4.47 ms, found 0 plugins.
+[Physics::Module] Selected backend (deferred post-plugins).
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Initialize engine version: 6000.6.4f1 (12bfff696524)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Assets
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0x9a49)
+    Vendor:   Intel
+    VRAM:     3965 MB
+    Driver:   32.0.101.7085
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/BCLExtensions/runtime/netstandard2.1'
+Mono path[2] = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56252
+CodeReloadManager initialized
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.6.4f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.010744 seconds.
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+ScheduleIndexationOnStartup MainProcess:False IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  2.749 seconds
+Domain Reload Profiling: 5118ms
+	BeginReloadAssembly (647ms)
+		CreateAndSetChildDomain (21ms)
+	RebuildCommonClasses (20ms)
+	RebuildNativeTypeToScriptingClass (79ms)
+	initialDomainReloadingComplete (348ms)
+	LoadAllAssembliesAndSetupDomain (1271ms)
+		LoadAssemblies (603ms)
+		TypeCache.Refresh (876ms)
+			TypeCache.ScanAssembly (826ms)
+		AnalyzeDomain (2ms)
+	FinalizeReload (2754ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (9ms)
+			InitializePlatformSupportModulesInManaged (9ms)
+			BeforeProcessingInitializeOnLoad (485ms)
+			ProcessInitializeOnLoadAttributes (396ms)
+			ProcessInitializeOnLoadMethodAttributes (1495ms)
+			EditorAssembliesLoaded (3ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 36 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.netcode.gameobjects@2.13.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.netcode.gameobjects@277a288a1cea)
+    com.unity.postprocessing@3.5.4 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.postprocessing@141166b789e3)
+    com.unity.services.multiplayer@2.4.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.multiplayer@cf2613f41536)
+    com.unity.services.qos@1.5.1 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.qos@49c69eeeb35e)
+    com.unity.services.core@1.18.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.core@3464cb68d709)
+    com.unity.services.wire@1.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.wire@0986c357ead1)
+    com.unity.services.deployment@1.7.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment@c07c64f9804b)
+    com.unity.nuget.newtonsoft-json@3.2.2 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.newtonsoft-json@4dfd81071c64)
+    com.unity.services.authentication@3.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.authentication@6613d5ec6ae8)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.services.deployment.api@1.1.3 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.services.deployment.api@9becf6da0f1a)
+  Built-in packages:
+    com.unity.modules.animation@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.animation)
+    com.unity.ugui@2.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ugui@0727b404f3a0)
+    com.unity.modules.audio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.imgui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.physics@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.ui@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.screencapture@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.ai@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.modules.physics2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.transport@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.transport@b08a21757155)
+    com.unity.collections@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.collections@10fff0607388)
+    com.unity.modules.physicscore2d@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.physicscore2d)
+    com.unity.modules.androidjni@1.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.burst@2.0.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.burst@626e66ab421b)
+    com.unity.test-framework@1.8.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework@80f691d4262b)
+    com.unity.test-framework.performance@6.6.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.test-framework.performance@b6023decb532)
+    com.unity.mathematics@1.4.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.mathematics@8306a64d0cd6)
+    com.unity.ext.nunit@2.1.0 (location: C:\Users\Isabella Torres\OneDrive\Escritorio\CODE2\SidneyHarbour\Library\PackageCache\com.unity.ext.nunit@0198eae3b53e)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.06 seconds
+Starting: C:\Program Files\Unity\Hub\Editor\6000.6.4f1\Editor\Data\Tools\BuildPipeline\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour
+DisplayProgressbar: Compiling Scripts
+ExitCode: 0 Duration: 3s680ms
+[674/864    2s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra build success (3.53 seconds), 1 items updated, 864 evaluated
+AssetDatabase: script compilation time: 7.404173s
+Begin MonoManager ReloadAssembly
+Refreshing native plugins compatible for Editor in 19.00 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  1.994 seconds
+Domain Reload Profiling: 4773ms
+	BeginReloadAssembly (1036ms)
+		DisableScriptedObjects (154ms)
+		CreateAndSetChildDomain (286ms)
+	RebuildCommonClasses (29ms)
+	RebuildNativeTypeToScriptingClass (40ms)
+	initialDomainReloadingComplete (233ms)
+	LoadAllAssembliesAndSetupDomain (1437ms)
+		LoadAssemblies (977ms)
+		TypeCache.Refresh (270ms)
+			TypeCache.ScanAssembly (238ms)
+		AnalyzeDomain (122ms)
+			BuildScriptInfoCaches (110ms)
+			ResolveRequiredComponents (7ms)
+	FinalizeReload (1998ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (9ms)
+			InitializePlatformSupportModulesInManaged (7ms)
+			BeforeProcessingInitializeOnLoad (303ms)
+			ProcessInitializeOnLoadAttributes (189ms)
+			ProcessInitializeOnLoadMethodAttributes (765ms)
+			AfterProcessingInitializeOnLoad (24ms)
+			EditorAssembliesLoaded (7ms)
+		AwakeInstancesAfterBackupRestoration (101ms)
+Starting new worker id: 0 with log in C:/Users/Isabella Torres/OneDrive/Escritorio/CODE2/SidneyHarbour/Logs/AssetImportWorkerHW0.log
+Importing 'GUID: a647f8d9098d89c42825bf964078667c - Path: Assets/Sidney/Resources/UI/Register/SidRegister.uss' with importer (ScriptedImporter : UnityEditor.CoreModule:UnityEditor.UIElements.StyleSheets:StyleSheetImporter)
+Imported 'GUID: a647f8d9098d89c42825bf964078667c' -> (Import Result ID: '4c21b1f8bb57c9d6836d3e9597aea7c1') in 0.357 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=9dca8d8d6f72c6ae6ff7eae9682ffe02 DependenciesID=da276fe852144417e2ddbb7cc3fcd42c StaticDependenciesID=6864f706e5d1631b3c872d258e51746a 
+Importing 'GUID: 7b81726ecbb229f458e41c35f3094f43 - Path: Assets/Sidney/Resources/UI/Register/SidRegister.uxml' with importer (ScriptedImporter : UnityEditor.UIElementsModule:UnityEditor.UIElements:UIElementsViewImporter)
+Imported 'GUID: 7b81726ecbb229f458e41c35f3094f43' -> (Import Result ID: '4fd6a1a036b2c49382fb88dfbdfe9590') in 0.224 seconds [static and dynamic dependencies]. Details - ImportResultOutputID=5ed725c74137715e9dee5ef5c862e184 DependenciesID=9b98fbcf30872b67ff90f559d933d1f1 StaticDependenciesID=ecc27d3ad9a6eb2d81cfbd324b5c104a 
+Refreshing native plugins compatible for Editor in 13.89 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=80dc6d1071fd4234eb341187f12f08a3): Total: 19.117 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=2 (actual=2, local cache=0, cache server=0)
+		Asset DB Process Time: managed=4 ms, native=7500 ms
+		Asset DB Callback time: managed=880 ms, native=151 ms
+		Scripting: domain reloads=1, domain reload time=2997 ms, compile time=7414 ms, other=167 ms
+		Project Asset Count: scripts=1004, non-scripts=5726
+		Asset File Changes: new=0, changed=1, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokePackagesCallback: 121.948ms
+	ApplyChangesToAssetFolders: 2.433ms
+	Scan: 1472.058ms
+	Collect global state as custom dependencies: 66.550ms
+	OnSourceAssetsModified: 3.580ms
+	CategorizeScriptCompilationAssets: 164.956ms
+	ProcessAssetsWithTransientArtifactChanges: 261.568ms
+	CategorizeAssets: 466.176ms
+	CompileScripts: 7413.735ms
+	ImportOutOfDateAssets: 4110.193ms (2039.031ms without children)
+		ImportManagerImport: 2026.691ms (1432.498ms without children)
+			UpdateCategorizedAssets: 0.141ms
+		UnloadImportedAssets: 3.284ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 3.383ms
+		InitializingProgressBar: 0.284ms
+		ImportSchedulerStart: 37.508ms
+	PostProcessAllAssets: 893.472ms
+		VCAutoAddAssetPostprocess 5.240ms
+		XRBuildSystem.XRAssetImported 1.394ms
+		Canvas.OnAllAssetImport 0.349ms
+		SpeedTreeImporter.PostprocessAllAssets 0.277ms
+		WindowTitlePostprocess 0.269ms
+		PostProcessCallbackCreateDeferredMaterials 0.066ms
+		MonoPostProcessAllAssets: 878.801ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 284.650ms
+			AssetPostprocessor.OnPostprocessAllAssets 92.625ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 72.770ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 60.542ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 57.190ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 28.943ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 23.469ms
+			SyncVS.PostprocessSyncProject 21.144ms
+			AssetChangedListener.OnPostprocessAllAssets 14.629ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 4.731ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 4.130ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 3.277ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 1.970ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 1.923ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 1.529ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 1.148ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.974ms
+			AssetEvents.OnPostprocessAllAssets 0.781ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.738ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.703ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.648ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.572ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.489ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.391ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.358ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.236ms
+	PostAssetChangesProfiler: 20.807ms
+	GatherAllCurrentPrimaryImportResultRevisions: 0.325ms
+	UnloadStreamsBegin: 5.498ms
+	PersistCurrentRevisions: 2.641ms
+	GenerateScriptTypeHashes: 3.477ms
+	GenerateScriptTypeSerializationHashes: 6.007ms
+	Untracked: 4013.878ms
+
+Application.AssetDatabase Initial Refresh End
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.05 seconds
+Scanning for USB devices : 14.848ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-Sidney Harbour
+Unloading 42 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3754 unused Assets / (3.1 MB). Loaded Objects now: 4523.
+Memory consumption went from 319.5 MB to 316.4 MB.
+Total: 35.853000 ms (FindLiveObjects: 1.250500 ms CreateObjectMapping: 1.362000 ms MarkObjects: 23.985800 ms  DeleteObjects: 8.251200 ms)
+
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (Unknown). Loaded Objects now: 4523.
+Memory consumption went from 314.2 MB to 314.2 MB.
+Total: 18.092300 ms (FindLiveObjects: 0.862900 ms CreateObjectMapping: 0.245500 ms MarkObjects: 16.442200 ms  DeleteObjects: 0.030600 ms)
+
+[Project] Loading completed in 37.607 seconds
+	Project init time: 				33.949 seconds
+		Template init time: 		0.000 seconds
+		Package Manager init time: 		2.932 seconds
+		Asset Database init time: 		2.259 seconds
+		Global illumination init time: 	0.019 seconds
+		Assemblies load time: 			5.439 seconds
+		Unity extensions init time: 	0.160 seconds
+		Asset Database refresh time: 	19.119 seconds
+	Scene opening time: 			1.420 seconds
+##utp:{"type":"ProjectInfo","version":2,"phase":"Immediate","time":1796228025091,"processId":10252,"projectLoad":37.6074325,"projectInit":33.9489256,"templateInit":0.0,"packageManagerInit":2.9321609,"assetDatabaseInit":2.2591163,"globalIlluminationInit":0.0191107,"assembliesLoad":5.4390105,"unityExtensionsInit":0.1599357,"assetDatabaseRefresh":19.1192368,"sceneOpening":1.4196948}
+##utp:{"type":"EditorInfo","version":2,"phase":"Immediate","time":1796228025091,"processId":10252,"editorVersion":"6000.6.4f1 (12bfff696524)","branch":"6000.6/staging","buildType":"Release","platform":"Windows"}
+Reloading assemblies for play mode.
+Reloading assemblies after forced synchronous recompile.
+Begin MonoManager ReloadAssembly
+Refreshing native plugins compatible for Editor in 26.27 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+ScheduleIndexationOnStartup MainProcess:True IndexOnStartup:True
+Scripting: successfully reloaded assembly
+- Finished resetting the current domain, in  2.357 seconds
+Domain Reload Profiling: 4937ms
+	BeginReloadAssembly (1071ms)
+		DisableScriptedObjects (90ms)
+		CreateAndSetChildDomain (302ms)
+	RebuildCommonClasses (49ms)
+	RebuildNativeTypeToScriptingClass (124ms)
+	initialDomainReloadingComplete (565ms)
+	LoadAllAssembliesAndSetupDomain (769ms)
+		LoadAssemblies (676ms)
+		TypeCache.Refresh (22ms)
+		AnalyzeDomain (19ms)
+			ResolveRequiredComponents (6ms)
+	FinalizeReload (2360ms)
+		SetupLoadedEditorAssemblies (0ms)
+			LogAssemblyErrors (5ms)
+			InitializePlatformSupportModulesInManaged (4ms)
+			BeforeProcessingInitializeOnLoad (349ms)
+			ProcessInitializeOnLoadAttributes (266ms)
+			ProcessInitializeOnLoadMethodAttributes (664ms)
+			AfterProcessingInitializeOnLoad (18ms)
+			EditorAssembliesLoaded (4ms)
+		AwakeInstancesAfterBackupRestoration (86ms)
+No restricted APIs configured; Validation skipped.
+Checking 8 assemblies for restricted APIs found 0 usage(s) in 18 ms
+Refreshing native plugins compatible for Editor in 11.22 ms, found 0 plugins.
+
+Asset Pipeline Refresh (id=b92b59d7e72662b47a046a0a975f0458): Total: 9.066 seconds - Initiated by StopAssetImportingV2(ForceSynchronousImport | ForceDomainReload)
+	(Values over 0.05ms)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=3472 ms
+		Asset DB Callback time: managed=421 ms, native=2200 ms
+		Scripting: domain reloads=1, domain reload time=2966 ms, compile time=6 ms, other=0 ms
+		Project Asset Count: scripts=1004, non-scripts=5726
+		Asset File Changes: new=0, changed=0, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.066ms
+	InvokePackagesCallback: 8.182ms
+	ApplyChangesToAssetFolders: 0.575ms
+	Collect global state as custom dependencies: 6.171ms
+	CategorizeScriptCompilationAssets: 0.296ms
+	ProcessAssetsWithTransientArtifactChanges: 374.370ms
+	CategorizeAssets: 389.788ms
+	CompileScripts: 5.811ms
+	ImportOutOfDateAssets: 2415.260ms (2406.923ms without children)
+		CollectScriptTypesHashes: 0.178ms
+		ReloadNativeAssets: 0.198ms
+		UnloadImportedAssets: 3.159ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 2.426ms
+		ImportSchedulerStart: 2.490ms
+	PostProcessAllAssets: 2603.472ms
+		AssemblyValidation.PostprocessAllAssets 45.060ms
+		PostProcessCallbackCreateDeferredMaterials 17.291ms
+		ShaderAssetModifiedCallback 11.446ms
+		SpeedTreeImporter.PostprocessAllAssets 8.376ms
+		ComputeShaderImportPostprocess 7.782ms
+		RaytracingShaderImportPostprocess 6.879ms
+		BlockShaderImporter.PostprocessAllAssets 4.581ms
+		LocalizationDatabase.AssetDatabasePostprocessCallback 2.791ms
+		XRBuildSystem.XRAssetImported 1.061ms
+		VCAutoAddAssetPostprocess 0.346ms
+		MonoPostProcessAllAssets: 419.447ms
+			AssetPostprocessor.OnPostprocessAllAssets 46.829ms
+			AssetPostprocessorProxy.OnPostprocessAllAssets 46.097ms
+			NetworkPrefabProcessor.OnPostprocessAllAssets 37.090ms
+			StyleCatalogPostProcessor.OnPostprocessAllAssets 35.278ms
+			WindowAssetPostprocessingWatcher.OnPostprocessAllAssets 35.041ms
+			TextAssetPostProcessor.OnPostprocessAllAssets 24.299ms
+			AssetChangedListener.OnPostprocessAllAssets 24.167ms
+			CubeLutAssetImporter.OnPostprocessAllAssets 19.344ms
+			BuilderAssetPostprocessor.OnPostprocessAllAssets 14.834ms
+			SyncVS.PostprocessSyncProject 6.700ms
+			SpeedTree9Postprocessor.OnPostprocessAllAssets 5.196ms
+			RetainedModeAssetPostprocessor.OnPostprocessAllAssets 4.226ms
+			TMPro_TexturePostProcessor.OnPostprocessAllAssets 0.942ms
+			ArtifactBrowserPostProcessor.OnPostprocessAllAssets 0.876ms
+			AssetDatabaseCallbacks.OnPostprocessAllAssets 0.774ms
+			EditModeScopePostprocessor.OnPostprocessAllAssets 0.757ms
+			ReferencedClipsPostProcessor.OnPostprocessAllAssets 0.645ms
+			ThemePostprocessor.OnPostprocessAllAssets 0.615ms
+			SpeedTreePostProcessor.OnPostprocessAllAssets 0.510ms
+			AssetEvents.OnPostprocessAllAssets 0.496ms
+			ScenarioDriftAssetsTracker.OnPostprocessAllAssets 0.482ms
+			ConfigAssetsTracker.OnPostprocessAllAssets 0.468ms
+			AudioMixerPostprocessor.OnPostprocessAllAssets 0.467ms
+			TerrainToolbarOverlayPostProcessor.OnPostprocessAllAssets 0.356ms
+			RenderPipelineGlobalSettingsPostprocessor.OnPostprocessAllAssets 0.265ms
+			AudioContainerPostProcessor.OnPostprocessAllAssets 0.123ms
+	PostAssetChangesProfiler: 14.107ms
+	GatherAllCurrentPrimaryImportResultRevisions: 2.640ms
+	UnloadStreamsBegin: 0.094ms
+	PersistCurrentRevisions: 0.495ms
+	GenerateScriptTypeHashes: 3.646ms
+	GenerateScriptTypeSerializationHashes: 6.850ms
+	Untracked: 3139.820ms
+
+Worker ready: AssetImportWorkerHW0 0
+Loaded scene 'Temp/__Backupscenes/0.backup'
+	Deserialize:            3.513 ms
+	Integration:            1037.814 ms
+	Integration of assets:  0.443 ms
+	Thread Wait Time:       -0.420 ms
+	Total Operation Time:   1041.349 ms
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+There are no audio listeners in the scene. Please ensure there is always one audio listener in the scene
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+Start Indexing on Editor startup
+[Indexing] Starting Initial Indexing for Assets
+Created GICache directory at C:/Users/Isabella Torres/AppData/LocalLow/Unity/Caches/GiCache. Took: 0.254s, timestamps: [50.431 - 50.685]
+[Licensing::Client] Successfully resolved entitlement details
+TrimDiskCacheJob: Current cache size 0mb
+MonoPathRemapper: Attempts to remap: 15194; Successful remaps: 1420
+Serialized file version minimum: 23, current 23
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Isabella Torres channel disconnected successfully.
+Lingering sessions upon destruction of worker manager
+Unity Data Store service was successfully shut down
+UDS shutting down local client system
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+CodeReloadManager destroyed
+VBCSCompilerPreWarmer: requested VBCSCompiler shutdown
+Checking for leaked weakptr:
+  Found no leaked weakptrs.
+[Package Manager] Server process was shutdown
+##utp:{"type":"MemoryLeaks","version":2,"phase":"Immediate","time":1796228091505,"processId":10252,"allocatedMemory":19377601,"memoryLabels":[{"Default":207326},{"Permanent":15516},{"NewDelete":75831},{"Thread":4197984},{"Manager":20381},{"VertexData":104},{"Geometry":816},{"Texture":24},{"Shader":841607},{"Material":132},{"GfxDevice":56040},{"Animation":952},{"FreeType":8},{"FontEngine":736},{"Physics":1970},{"Physics2D":16},{"Serialization":16832},{"Input":42840},{"JobScheduler":256},{"TextLib":10978},{"Mono":310},{"ScriptingNativeRuntime":707732},{"BaseObject":49936},{"Resource":1444},{"Renderer":2504},{"Transform":4685},{"File":4416},{"WebCam":616},{"Culling":32},{"Terrain":11442},{"Wind":24},{"STL":40},{"String":451639},{"StaticString":3808},{"Utility":2673718},{"Curl":2696},{"PoolAlloc":2264},{"AI":80},{"TypeTree":14869},{"ScriptManager":18984},{"CodeReload":448},{"RuntimeInitializeOnLoadManager":64},{"Sprites":102},{"SpriteAtlas":120},{"GI":7816},{"Director":8296},{"CloudService":7440},{"WebRequest":6790},{"VR":49650},{"SceneManager":608},{"Video":208},{"LazyScriptCache":32},{"Camera":729},{"Secure":2377},{"SerializationCache":9256},{"APIUpdating":10320},{"Subsystems":336},{"VirtualTexturing":57888},{"StaticSafetyDebugInfo":278528},{"Analytics":592},{"Hierarchy":1188},{"UIElements":40},{"CoreStats":14456},{"Identifiers":7152},{"Gui":128},{"EditorUtility":104100},{"VersionControl":8},{"Undo":931},{"AssetDatabase":9308358},{"AssetImporter":40},{"EditorGi":328},{"UnityConnect":40465},{"Upm":1912},{"UpmDiagnostics":8},{"AssetCompliance":96},{"DrivenProperties":72},{"LocalIPC":221},{"ProfilerEditor":9746},{"CoreBusinessMetrics":3700},{"Windowing":456},{"Licensing":1264},{"AssetReference":32},{"IPCStream":32}]}

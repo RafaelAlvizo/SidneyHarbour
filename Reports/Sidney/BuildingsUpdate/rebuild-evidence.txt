@@ -1,0 +1,28 @@
+Buildings Update 1.0 - rebuild evidence
+SidneyGameBuilder.SceneOnly, 25 Nov 2026, Unity 6000.6.4f1 (Hub editor), exit 0
+Full log: Reports/Sidney/BuildingsUpdate/C-sceneonly.log (2.8 MB, not committed)
+
+--- decorative storefronts (BLD-7) ---
+decorative storefront cozy_shop_1 on the lot at (-330.5, 7.2, -24.5) (front (-330.50, 7.18, -12.50), yaw 0), 7.5 x 10.0 x 10.5 m in place of 22.0 x 24.0 x 14.1 m
+decorative storefront cozy_shoprow_1 on the lot at (-285.8, 8.8, -24.5) (front (-285.80, 8.75, -12.50), yaw 0), 7.5 x 12.0 x 9.7 m in place of 22.0 x 24.0 x 17.2 m
+decorative storefront cozy_shop_11 on the lot at (-211.8, 5.6, -24.5) (front (-211.80, 5.60, -12.50), yaw 0), 9.5 x 11.0 x 10.9 m in place of 30.0 x 24.0 x 10.9 m
+decorative storefront cozy_shop_6 on the lot at (-136.8, 7.2, -24.5) (front (-136.80, 7.18, -12.50), yaw 0), 9.5 x 10.0 x 10.9 m in place of 22.0 x 24.0 x 14.1 m
+decorative storefront cozy_shop_7 on the lot at (-143.8, 7.2, 24.5) (front (-143.80, 7.18, 12.50), yaw 180), 7.5 x 12.0 x 10.5 m in place of 26.0 x 24.0 x 14.1 m
+
+--- open ground (BLD-8) ---
+open ground at (-42.9, 2.5, 140.9): the old building is cut out and nothing is built ("open" in the layout)
+open ground at (-41.0, 4.2, 150.0): the old building is cut out and nothing is built ("open" in the layout)
+open ground at (-37.0, 7.2, -178.0): the old building is cut out and nothing is built ("open" in the layout)
+open ground at (-37.0, 7.2, -214.0): the old building is cut out and nothing is built ("open" in the layout)
+
+--- producer summary ---
+replaced old buildings: 110/120 (cut 194611 tris, clipped 8119 at lot edges, kept 27265, protected 839, colliders removed 196); 26 sized down so their eaves stay clear of their neighbours; 4 lots left as open ground, 5 decorative storefronts
+
+--- placement check ---
+Placement checked 847; grounded 242; moved clear of roads/doors/solids 124; review 0.
+
+--- REVIEW lines from the producer ---
+(none)
+
+--- marker in the saved scene ---
+SidDecorativeFacade guid 5cb1b30963e6fe74d83b5cf592dcc8e5 in Sidney.unity: 5 references (expected 5)

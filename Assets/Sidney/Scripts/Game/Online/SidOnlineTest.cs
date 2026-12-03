@@ -88,6 +88,8 @@ namespace SidneyHarbor.Game
             yield return script == "host" ? HostRoutine() : script == "boats" ? BoatRoutine() : script == "carhost" ? CarHostRoutine() : script == "carguest" ? CarGuestRoutine() : script == "carthird" ? CarThirdRoutine() : script == "callhost" ? CallHostRoutine() : script == "callguest" ? CallGuestRoutine()
                 : script == "lighthost" ? LightHostRoutine() : script == "lightguest" ? LightGuestRoutine()
                 : script == "photohost" ? PhotoHostRoutine() : script == "photoguest" ? PhotoGuestRoutine()
+                : script == "overviewhost" ? OverviewHostRoutine() : script == "overviewguest" ? OverviewGuestRoutine()
+                : script == "gardenhost" ? GardenHostRoutine() : script == "gardenguest" ? GardenGuestRoutine() : script == "gardenrepro" ? GardenReproRoutine() : script == "gardenmine" ? GardenMineRoutine() : script == "gardenmouse" ? GardenMouseRoutine() : script == "gardenlate" ? GardenLateRoutine()
                 : script == "sleephost" ? SleepHostRoutine() : script == "sleepguest" ? SleepGuestRoutine() : script == "sleepstay" ? SleepStayRoutine() : script == "sleepthird" ? SleepThirdRoutine()
                 : script == "nighthost" ? NightHostRoutine() : script == "nightguest" ? NightGuestRoutine()
                 : script == "homehost" ? HomeHostRoutine() : script == "homeguest" ? HomeGuestRoutine()
@@ -95,8 +97,11 @@ namespace SidneyHarbor.Game
                 : script == "restohost" ? RestaurantHostRoutine() : script == "restoguest" ? RestaurantGuestRoutine()
                 : script == "cafehost" ? CafeHostRoutine() : script == "cafeguest" ? CafeGuestRoutine()
                 : script == "libhost" ? LibraryHostRoutine() : script == "libguest" ? LibraryGuestRoutine()
+                : script == "arcadehost" ? ArcadeHostRoutine() : script == "arcadeguest" ? ArcadeGuestRoutine()
+                : script == "beaconhost" ? BeaconHostRoutine() : script == "beaconguest" ? BeaconGuestRoutine()
                 : script == "bankhost" ? BankHostRoutine() : script == "bankguest" ? BankGuestRoutine()
                 : script == "stitchhost" ? StitcheryHostRoutine() : script == "stitchguest" ? StitcheryGuestRoutine()
+                : script == "gracehost" ? GraceHostRoutine() : script == "graceguest" ? GraceGuestRoutine()
                 : script == "bumphost" ? BumpHostRoutine() : script == "bumpguest" ? BumpGuestRoutine() : script == "bumpthird" ? BumpThirdRoutine()
                 : script == "srvhold" ? HoldRoutine() : script == "srvopen" ? OpenRoutine() : script == "srvpublic" ? PublicGuestRoutine() : WalkerRoutine();
             Finish();

@@ -19,6 +19,13 @@ param(
     #        when the host gets out; then the visitor drives its own car with its lights on and the host sees them.
     # photo: the host takes photos in photo mode (and dances for one) while the visitor walks round it, then the visitor
     #        takes photos while the host walks: each side keeps seeing the other move, the session and clock carry on.
+    # overview: the camera view update (point and click, as players play): the host opens Town Overview and pans, turns and
+    #        zooms over the town while the visitor walks round it, then the other way round: each side's character stands
+    #        perfectly still (here and as the others see it), the session and clock carry on, Follow brings the camera back.
+    # garden: the host builds a private house and plants lettuce in its garden; the visitor sees the host's yard garden but
+    #        not its full garden, is refused from the street and at the closed door; the host opens the house (decorate and
+    #        chores); the visitor walks in through the garden door, sees the same lettuce, plants tulips, waters, is refused
+    #        picking and expanding, places a bench; the host sees all of it in its own garden; a host night grows it for both.
     # carcall: the host calls its own car (Actions, Call car) to where it stands: the visitor sees it drive, arrive and park, as one car.
     # carbump: three players with a car each; the host drives into the visitor (knocked over, seen by all), then creeps
     #        into them (shoved along); the third watches, then leaves and its car goes with it.
@@ -28,15 +35,22 @@ param(
     #        at a table (that armchair is busy for the host); the host's place on the sofa is busy for the visitor; both go out.
     # library: host and visitor in the Sidney Library together: the host in an armchair sees the visitor come in and sit
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
+    # arcade: host and visitor at the Harbor Arcade on Beacon Avenue: both find its door on Beacon Avenue, the host plays at a
+    #        machine and sees the visitor come in and play at another (that machine is busy for the host); the host's
+    #        machine is busy for the visitor; both go back out to the arcade's door on Beacon Avenue.
+    # beacon: host and visitor in a town whose shops stand on Beacon Avenue only (Nov 2026): each checks every store opens onto
+    #        Beacon Avenue and the 64 neighbour homes stand where the data puts them; both walk up the front path of the home on
+    #        the arcade's former lot (each sees the other there, the house's wall stops the visitor), then meet at the arcade's door.
     # bank: host and visitor in the Sidney Harbour Bank together: the host in an armchair sees the visitor come in and sit
     #        (that armchair is busy for the host); the host's armchair is busy for the visitor; both go out.
+    # grace: host and visitor visit Grace's House together (ticket 14J): the host on the sofa sees the visitor come in by the terrace, go upstairs and down, and sit
     # stitchery: host and visitor in The Stitchery together: the host on a workshop chair sees the visitor come in and sit
     #        (that chair is busy for the host); the host's chair is busy for the visitor; both go out.
     # boats: four players (host, visitor, third, fourth) each unlock boat driving, moor their own boat at the wharf, climb in
     #        together and drive at once: every screen shows the other three boats at their own berths with their captains at the
     #        helm, gliding where they drive, never on land; everyone climbs out and is back on foot.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','restaurant','cafe','library','bank','stitchery','boats')] [string]$Scenario = 'basic',
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','overview','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     # boats: how many copies play (3 or 4; four copies need a strong machine)
     [int]$BoatPlayers = 3,
@@ -75,6 +89,7 @@ function Start-Copy([string]$role, [string[]]$extra) {
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
     if ($Scenario -eq 'homes3') { $argList += @('-sidneyOnlineTwoLot', '-sidneyOnlineTwoLotType', 'house3') }      # House 3: the same
+    if ($Scenario -eq 'overview') { $argList += @('-sidneyClickMove') }      # the camera views as players have them (point and click)
     $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)      # Write-Output would become part of the return value
     return $p
@@ -94,7 +109,7 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'overview') { 'overviewhost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
 $guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
@@ -121,6 +136,10 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'lightguest'))
 } elseif ($Scenario -eq 'photo') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'photoguest'))
+} elseif ($Scenario -eq 'overview') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'overviewguest'))
+} elseif ($Scenario -eq 'garden') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'gardenguest'))
 } elseif ($Scenario -eq 'carcall') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'callguest'))
 } elseif ($Scenario -eq 'carbump') {
@@ -157,6 +176,10 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'cafeguest'))
 } elseif ($Scenario -eq 'library') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'libguest'))
+} elseif ($Scenario -eq 'arcade') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'arcadeguest'))
+} elseif ($Scenario -eq 'beacon') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'beaconguest'))
 } elseif ($Scenario -eq 'bank') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'bankguest'))
 } elseif ($Scenario -eq 'boats') {
@@ -166,6 +189,8 @@ if ($Scenario -like 'cars*') {
     if ($BoatPlayers -ge 4) { Start-Sleep -Seconds 25; $procs.fourth = Start-Copy 'fourth' ($join + @('-sidneyOnlineTestScript', 'boats')) }
 } elseif ($Scenario -eq 'stitchery') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'stitchguest'))
+} elseif ($Scenario -eq 'grace') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'graceguest'))
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {

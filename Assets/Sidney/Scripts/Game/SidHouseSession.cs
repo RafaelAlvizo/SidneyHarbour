@@ -113,18 +113,13 @@ namespace SidneyHarbor.Game
                     at = SidHousing.SafeSpot(at, p.Forward, p.groundY);
                     outside.SetPositionAndRotation(at, p.Rotation);
                     v.exit.target = outside; v.exit.interior = false; v.exit.verb = "Exit house"; v.exit.label = ""; v.exit.key = "E";
-                    // the back door (House 2): out to the garden behind their house
+                    // the back door (House 2 and 3): out into their garden (SidHomeGarden.AddGuest points it there)
+                    Transform copyArrive = null;
                     if (houseType.hasBackDoor && plan != null && plan.backExit)
                     {
                         var copyBack = room.transform.Find(Path(p.room.transform, plan.backExit.transform));
                         v.backExit = copyBack ? copyBack.GetComponent<SidInteractable>() : null;
-                        if (v.backExit)
-                        {
-                            var behind = new GameObject("Behind " + data.name + "'s house").transform;
-                            var back = site.HousePosition(houseType, baseY) + p.Rotation * new Vector3(houseType.backDoor.x, 0, houseType.backDoor.y - 1.3f);
-                            behind.SetPositionAndRotation(SidHousing.SafeSpot(back, -p.Forward, p.groundY), Quaternion.Euler(0, p.yaw + 180, 0));
-                            v.backExit.target = behind; v.backExit.interior = false; v.backExit.verb = "Go out the back"; v.backExit.label = ""; v.backExit.key = "E";
-                        }
+                        if (plan.backArrive) copyArrive = room.transform.Find(Path(p.room.transform, plan.backArrive));
                     }
                     v.ctx = new SidHomeContext { id = "online:" + data.Id, sharedId = data.Id, guest = true,
                         label = data.name + "'s house", room = v.copy, frame = frame,
@@ -135,15 +130,19 @@ namespace SidneyHarbor.Game
                         outside = new SidSpawn { pos = outside.position, yaw = p.yaw } };
                     // Register without invoking the local-save furniture migration/refund handler.
                     SidHomes.All.Add(v.ctx);
+                    // their garden, behind this copy's back door
+                    try { SidHomeGarden.AddGuest(data, v.ctx, v.backing, p, houseType, v.backExit, copyArrive); } catch (System.Exception e) { Debug.LogException(e); }
                 }
                 v.ctx.sharedId = data.Id;
                 views[data.Id] = v;
             }
             v.data = data;
             v.backing.security = data.house.security;
-            SidHome.SyncShared(v.ctx, data.house);
-            v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint;
-            SidHome.ApplyPaint(v.ctx);
+            // the rooms being decorated here right now keep what you're doing to them until Done sends it to the host
+            bool arranging = SidHouseSecurity.Decorating(v.ctx);
+            if (!arranging) SidHome.SyncShared(v.ctx, data.house);
+            SidHomeGarden.Sync(data, own);              // the same garden record, both of its views
+            if (!arranging) { v.backing.wallTint = data.house.wallTint; v.backing.floorTint = data.house.floorTint; SidHome.ApplyPaint(v.ctx); }
             RebuildFront(p.id);
         }
 
@@ -161,6 +160,7 @@ namespace SidneyHarbor.Game
             var at = Original(p) - Vector3.up * (slot * RoomSpacing);
             var delta = at - p.room.transform.position;
             p.room.transform.position = at;
+            SidHomeGarden.MoveOwn(slot);                // the garden takes the same online slot
             if (ctx != null) ctx.entrance = new SidSpawn { pos = p.arrive.position, yaw = p.arrive.eulerAngles.y, room = p.room, interior = true };
             if (inside && delta.sqrMagnitude > .001f && SidPlayer.I && SidGame.I && SidGame.I.Started)
             {
@@ -223,9 +223,11 @@ namespace SidneyHarbor.Game
         {
             if (!views.TryGetValue(id, out var v)) return;
             var p = SidHousing.I ? SidHousing.I.Plot(v.data.house.plotId) : null;
-            if (SidHomes.Current == v.ctx) SidHouseSecurity.Evict("This home is no longer available.");
+            var here = SidHomes.Current;
+            if (here != null && (here == v.ctx || here == SidHomeGarden.Context(id))) SidHouseSecurity.Evict("This home is no longer available.");
             if (v.copy)
             {
+                SidHomeGarden.RemoveGuest(id);
                 if (v.exit && v.exit.target) Object.Destroy(v.exit.target.gameObject);
                 if (v.backExit && v.backExit.target) Object.Destroy(v.backExit.target.gameObject);
                 SidHome.ClearShared(v.ctx); SidHomes.All.Remove(v.ctx);
@@ -235,6 +237,7 @@ namespace SidneyHarbor.Game
             {
                 if (p != null) MoveOwnRoom(p, 0);
                 if (v.ctx != null) v.ctx.sharedId = null;
+                SidHomeGarden.Unshare();
             }
             views.Remove(id);
             if (fronts.TryGetValue(v.data.house.plotId, out var front))

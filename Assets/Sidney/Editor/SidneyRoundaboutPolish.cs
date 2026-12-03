@@ -115,7 +115,7 @@ namespace SidneyHarbor.EditorTools
             Debug.Log("SIDNEY_ROUNDABOUT cleared " + pieces + " old raised ground triangles beneath the circular overlay in " + repaired + " meshes.");
         }
 
-        static void RepairApproachSeam(Transform town)
+        internal static void RepairApproachSeam(Transform town)
         {
             // Three unclassified 25 cm cells remain between the western approach and radial sector 57.
             // Infill only that join, with a short capped curb bevel; existing walkable paving stays intact.
@@ -137,7 +137,8 @@ namespace SidneyHarbor.EditorTools
             for (int j = Mathf.FloorToInt((-8.5f - z0) / cell); j < Mathf.CeilToInt((-7.0f - z0) / cell); j++)
                 for (int i = Mathf.FloorToInt((-37.0f - x0) / cell); i < Mathf.CeilToInt((-35.5f - x0) / cell); i++)
                 {
-                    if (bytes[24 + j * columns + i] != SidneySurface.None) continue;
+                    // the narrowed plan (SidneySurface.Narrow), not the scanned one
+                    if (SidneySurface.ClassAt(new Vector3(x0 + (i + .5f) * cell, 0, z0 + (j + .5f) * cell)) != SidneySurface.None) continue;
                     // flush with the road and exactly one cell: the 2.5 cm overhang 2 mm up overlapped the
                     // neighbouring road cells and flickered from a distance
                     float xa = x0 + i * cell, xb = xa + cell, za = z0 + j * cell, zb = za + cell;
@@ -145,17 +146,23 @@ namespace SidneyHarbor.EditorTools
                     Quad(new Vector3(xa, y, za), new Vector3(xa, y, zb), new Vector3(xb, y, zb), new Vector3(xb, y, za), Vector3.up, road);
                     filled++;
                 }
-            // Join the straight kerb to the end of the radial paving, covering its previously open side.
+            // Join the straight kerb to the end of the radial paving, covering its previously open side: only while the
+            // approach's kerb still ends there (the narrower streets of Nov 2026 moved Beacon Avenue's kerb in, and paving now
+            // fills that corner of the plan)
             var a0 = new Vector3(-36.5f, SidneySurface.KerbY, -8.0f);
-            float angle = 58 * Mathf.PI * 2 / 96;
-            var a1 = SidneySurface.RbCenter + new Vector3(Mathf.Cos(angle) * SidneySurface.RbOuter, SidneySurface.KerbY, Mathf.Sin(angle) * SidneySurface.RbOuter);
-            var a2 = a1 + new Vector3(0.155f, 0, -0.205f);
-            var a3 = new Vector3(-36.5f, SidneySurface.KerbY, -8.25f);
-            Quad(a0, a1, a2, a3, Vector3.up, kerb);
-            var lower0 = a0; lower0.y = SidneySurface.RoadY;
-            var lower1 = a1; lower1.y = SidneySurface.RoadY;
-            var facing = Vector3.Cross(a1 - a0, Vector3.up).normalized;
-            Quad(a0, lower0, lower1, a1, facing, kerb);
+            var under = SidneySurface.ClassAt(a0 + new Vector3(0.05f, 0, 0.1f));
+            if (under == SidneySurface.Kerb || under == SidneySurface.None)
+            {
+                float angle = 58 * Mathf.PI * 2 / 96;
+                var a1 = SidneySurface.RbCenter + new Vector3(Mathf.Cos(angle) * SidneySurface.RbOuter, SidneySurface.KerbY, Mathf.Sin(angle) * SidneySurface.RbOuter);
+                var a2 = a1 + new Vector3(0.155f, 0, -0.205f);
+                var a3 = new Vector3(-36.5f, SidneySurface.KerbY, -8.25f);
+                Quad(a0, a1, a2, a3, Vector3.up, kerb);
+                var lower0 = a0; lower0.y = SidneySurface.RoadY;
+                var lower1 = a1; lower1.y = SidneySurface.RoadY;
+                var facing = Vector3.Cross(a1 - a0, Vector3.up).normalized;
+                Quad(a0, lower0, lower1, a1, facing, kerb);
+            }
             var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices); mesh.SetNormals(normals); mesh.SetUVs(0, uv); mesh.SetColors(Enumerable.Repeat(Color.white, vertices.Count).ToList());
             mesh.subMeshCount = 2; mesh.SetTriangles(road, 0); mesh.SetTriangles(kerb, 1); mesh.RecalculateTangents(); mesh.RecalculateBounds();

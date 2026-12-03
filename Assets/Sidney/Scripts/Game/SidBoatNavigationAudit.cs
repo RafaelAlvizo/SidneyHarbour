@@ -52,7 +52,8 @@ namespace SidneyHarbor.Game
             var imported = boats.FirstOrDefault(b => b.GetComponent<HarborFloat>() && b.GetComponentsInChildren<MeshFilter>().Any(m => m.name.StartsWith("harborboat")));
             var mooredSail = boats.FirstOrDefault(b => b.GetComponent<HarborFloat>() && !b.GetComponentsInChildren<MeshFilter>().Any(m => m.name.StartsWith("harborboat")));
             var movingSail = boats.FirstOrDefault(b => b.GetComponent<SidSailing>() && b.name.StartsWith("boat_sail"));
-            Check(imported && mooredSail && movingSail, "fishing boats, moored sailboats and sailing boats are available");
+            // (the moored sailboats lay in the Port Sidney Marina, which is open water since ticket 14J: tested where any are left)
+            Check(imported && movingSail, "fishing boats and sailing boats are available" + (mooredSail ? ", and moored sailboats" : " (no moored sailboats: the marina is gone)"));
             foreach (var source in new[] { imported, mooredSail, movingSail })
                 if (source) TestBoat(source);
             Finish();

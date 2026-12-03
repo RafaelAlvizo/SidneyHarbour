@@ -1,0 +1,55 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Settings screen, authored for the approved frames (see Docs/SETTINGS_SCREEN.md): a 1323 x 906 card with the green header, the four
+         section tabs on the left, the dashed dividers, the scrolling list of settings and the footer buttons.  The rows of the list (sections,
+         sliders, selectors, switches) are built by SidSettingsScreen from the game's settings, in the styles of SidSettings.uss. -->
+    <Style src="SidSettings.uss" />
+    <ui:VisualElement name="settings-root" class="settings-root">
+        <ui:VisualElement name="settings-background" picking-mode="Ignore" class="settings-background" />
+        <ui:VisualElement name="settings-scrim" picking-mode="Ignore" class="settings-scrim" />
+
+        <ui:VisualElement name="settings-stage" picking-mode="Ignore" class="settings-stage">
+            <ui:VisualElement picking-mode="Ignore" class="settings-gap settings-gap--top" />
+            <ui:VisualElement name="settings-card" class="settings-card">
+
+                <ui:VisualElement name="settings-header" picking-mode="Ignore" class="settings-header">
+                    <ui:Label name="settings-title" text="Settings" picking-mode="Ignore" class="settings-title" />
+                </ui:VisualElement>
+
+                <ui:Button name="tab-audio" focusable="true" class="sr-btn settings-tab settings-tab--0">
+                    <ui:VisualElement picking-mode="Ignore" class="settings-tab__icon settings-tab__icon--audio" />
+                    <ui:Label text="Audio" picking-mode="Ignore" class="settings-tab__text" />
+                </ui:Button>
+                <ui:Button name="tab-graphics" focusable="true" class="sr-btn settings-tab settings-tab--1">
+                    <ui:VisualElement picking-mode="Ignore" class="settings-tab__icon settings-tab__icon--graphics" />
+                    <ui:Label text="Graphics" picking-mode="Ignore" class="settings-tab__text" />
+                </ui:Button>
+                <ui:Button name="tab-controls" focusable="true" class="sr-btn settings-tab settings-tab--2">
+                    <ui:VisualElement picking-mode="Ignore" class="settings-tab__icon settings-tab__icon--controls" />
+                    <ui:Label text="Controls" picking-mode="Ignore" class="settings-tab__text" />
+                </ui:Button>
+                <ui:Button name="tab-accessibility" focusable="true" class="sr-btn settings-tab settings-tab--3">
+                    <ui:VisualElement picking-mode="Ignore" class="settings-tab__icon settings-tab__icon--accessibility" />
+                    <ui:Label text="Accessibility" picking-mode="Ignore" class="settings-tab__text" />
+                </ui:Button>
+
+                <ui:VisualElement name="divider-v" picking-mode="Ignore" class="settings-divider-v" />
+                <ui:ScrollView name="settings-scroll" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Auto" mouse-wheel-scroll-size="60" class="settings-scroll" />
+                <ui:VisualElement name="divider-h" picking-mode="Ignore" class="settings-divider-h" />
+
+                <ui:Button name="reset-button" focusable="true" class="sr-btn sr-reset">
+                    <ui:Label name="reset-text" text="Reset Settings" picking-mode="Ignore" class="sr-text" />
+                </ui:Button>
+                <ui:Button name="close-button" focusable="true" class="sr-btn sr-foot sr-foot--close">
+                    <ui:VisualElement picking-mode="Ignore" class="sr-foot__face"><ui:VisualElement picking-mode="Ignore" class="sr-foot__strip" /></ui:VisualElement>
+                    <ui:Label name="close-text" text="Close" picking-mode="Ignore" class="sr-text sr-foot__text" />
+                </ui:Button>
+                <ui:Button name="apply-button" focusable="true" class="sr-btn sr-foot sr-foot--apply">
+                    <ui:VisualElement picking-mode="Ignore" class="sr-foot__face"><ui:VisualElement picking-mode="Ignore" class="sr-foot__strip" /></ui:VisualElement>
+                    <ui:Label name="apply-text" text="Apply Changes" picking-mode="Ignore" class="sr-text sr-foot__text" />
+                </ui:Button>
+
+            </ui:VisualElement>
+            <ui:VisualElement picking-mode="Ignore" class="settings-gap settings-gap--bottom" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

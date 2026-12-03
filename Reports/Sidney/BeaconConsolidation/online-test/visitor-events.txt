@@ -1,0 +1,10 @@
+0.00 in session Direct 127.0.0.1:7787 as client 1
+0.00 homes signature 64-da46937f
+0.00 avatar for client 0 (host) wearing hero_explorer
+0.00 players in session: 2 [0 1]
+0.00 client 0 joined
+4.03 at the gate of cozy_npc_0: (-101.6, 0.2, -46.0)
+5.65 at the porch of cozy_npc_0 (-108.9, 0.2, -46.0)
+16.88 screenshot visitor_beacon_home.png of host
+24.52 screenshot visitor_beacon_arcade.png of host
+24.93 leaving the town

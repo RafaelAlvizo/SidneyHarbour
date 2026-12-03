@@ -1,0 +1,245 @@
+PASS Harbor Arcade store exists with a street door and a room
+PASS the town's coffee shop (Morning Tide Coffee House) is still there
+PASS arcade interaction handler registered
+PASS exactly one Harbor Arcade in the town
+PASS the arcade's door is on Beacon Avenue (Beacon Ave, door spot (-189.8, 0.2, 10.7))
+PASS the door matches the arcade's lot in the town data ((-189.8, 0.2, 12.4))
+PASS the map's Harbor Arcade activity marker is at the new door (Harbor Arcade · arcade games on Beacon Avenue (-189.8, 0.2, 10.7))
+PASS the map label is current (Harbor Arcade · arcade games on Beacon Avenue)
+PASS the former arcade lot on First Street holds a neighbour's home (npc_garden, facing First St)
+PASS nothing else stands on the former arcade lot
+PASS no arcade prompt or door is left at the former lot
+PASS no shop door is left at the former lot
+PASS directions to the Harbor Arcade lead to its Beacon Avenue door
+PASS the walking route ends at the door (7 points, 100 m)
+PASS walked the route from the Beacon Avenue shops to the arcade door ((-189.6, 0.2, 10.7))
+PASS arriving on foot, the E prompt is the arcade's door (Go inside · Harbor Arcade)
+PASS E prompt at the street door leads into the arcade (Go inside · Harbor Arcade)
+PASS entering puts you inside the arcade room
+PASS walk to (0.0, 0.0, -4.4) (aisle is clear)
+PASS walk to (5.9, 0.0, -4.2) (aisle is clear)
+PASS walk to (5.9, 0.0, 1.6) (aisle is clear)
+PASS walk to (-5.9, 0.0, 1.6) (aisle is clear)
+PASS walk to (-5.9, 0.0, -4.2) (aisle is clear)
+PASS walk to (0.0, 0.0, -4.4) (aisle is clear)
+PASS walk to (0.0, 0.0, 3.0) (aisle is clear)
+PASS 20 arcade machines with stools (20)
+PASS the collection holds the 11 StitchingGame minigames, all playable (11)
+PASS machine 1: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 1: sits the player on the stool, facing the cabinet
+PASS machine 1: the full-screen selection menu is open with all 11 games (11)
+PASS machine 1: the Part 1 'Coming soon' placeholder is gone
+PASS machine 1: the Exit button is on screen
+PASS Find the Differences: launches from the menu
+PASS Find the Differences: All games and Exit are on screen
+PASS Find the Differences: plays without errors (found all 5 differences in The Cozy Stitching Room)
+PASS Find the Differences: no stray dragged pieces left on screen
+INFO Find the Differences completed=False cleared=0
+PASS Find the Differences: back on the selection menu, still seated
+PASS The Vanished Sampler Case: launches from the menu
+PASS The Vanished Sampler Case: All games and Exit are on screen
+PASS The Vanished Sampler Case: plays without errors (collected all 6 clues)
+PASS The Vanished Sampler Case: no stray dragged pieces left on screen
+INFO The Vanished Sampler Case completed=False cleared=0
+PASS The Vanished Sampler Case: back on the selection menu, still seated
+PASS Complete the Stitch: launches from the menu
+PASS Complete the Stitch: All games and Exit are on screen
+PASS Complete the Stitch: plays without errors (answered floral-checker)
+PASS Complete the Stitch: no stray dragged pieces left on screen
+INFO Complete the Stitch completed=False cleared=0
+PASS Complete the Stitch: back on the selection menu, still seated
+PASS Where I See It: launches from the menu
+PASS Where I See It: All games and Exit are on screen
+PASS Where I See It: plays without errors (found all 5 notions on level 1)
+PASS Where I See It: no stray dragged pieces left on screen
+INFO Where I See It completed=False cleared=0
+PASS Where I See It: back on the selection menu, still seated
+PASS Discover the Code: launches from the menu
+PASS Discover the Code: All games and Exit are on screen
+PASS Discover the Code: plays without errors (spelled HOOP)
+PASS Discover the Code: no stray dragged pieces left on screen
+INFO Discover the Code completed=True cleared=1
+PASS Discover the Code: back on the selection menu, still seated
+PASS Thread Rush: launches from the menu
+PASS Thread Rush: All games and Exit are on screen
+PASS Thread Rush: plays without errors (matched 5 pairs and ran the clock out)
+PASS Thread Rush: no stray dragged pieces left on screen
+INFO Thread Rush completed=True cleared=1
+PASS Thread Rush: back on the selection menu, still seated
+PASS Patchwork Assembly: launches from the menu
+PASS Patchwork Assembly: All games and Exit are on screen
+PASS Patchwork Assembly: plays without errors (drag showed the piece, sewed it, ghosts left 0; sewed the whole quilt (easy-1))
+PASS Patchwork Assembly: no stray dragged pieces left on screen
+PASS Patchwork Assembly: dragging a piece from the basket onto the quilt sews it and leaves no ghost behind
+INFO Patchwork Assembly completed=True cleared=1
+PASS Patchwork Assembly: back on the selection menu, still seated
+PASS Cozy Quilt Studio: launches from the menu
+PASS Cozy Quilt Studio: All games and Exit are on screen
+PASS Cozy Quilt Studio: plays without errors (designed and finished a quilt)
+PASS Cozy Quilt Studio: no stray dragged pieces left on screen
+INFO Cozy Quilt Studio completed=True cleared=1
+PASS Cozy Quilt Studio: back on the selection menu, still seated
+PASS The Missing Thimble: launches from the menu
+PASS The Missing Thimble: All games and Exit are on screen
+PASS The Missing Thimble: plays without errors (closed case easy-4)
+PASS The Missing Thimble: no stray dragged pieces left on screen
+INFO The Missing Thimble completed=True cleared=1
+PASS The Missing Thimble: back on the selection menu, still seated
+PASS The Tidy Sewing Room: launches from the menu
+PASS The Tidy Sewing Room: All games and Exit are on screen
+PASS The Tidy Sewing Room: plays without errors (level 1 won with 10 caught)
+PASS The Tidy Sewing Room: no stray dragged pieces left on screen
+INFO The Tidy Sewing Room completed=False cleared=0
+PASS The Tidy Sewing Room: back on the selection menu, still seated
+PASS The Notions Cabinet: launches from the menu
+PASS The Notions Cabinet: All games and Exit are on screen
+PASS The Notions Cabinet: plays without errors (drag showed the item, moved it, ghosts left 0; sorted easy-1 in 6 moves (target 6))
+PASS The Notions Cabinet: no stray dragged pieces left on screen
+PASS The Notions Cabinet: dragging an item onto a drawer moves it and leaves no ghost behind
+INFO The Notions Cabinet completed=True cleared=1
+PASS The Notions Cabinet: back on the selection menu, still seated
+PASS an unavailable game is marked and can't be launched
+PASS Esc in a game returns to the selection menu
+PASS machine 1: Exit closes the screen, stands up and gives the controls back
+PASS machine 1: can walk away after standing up
+PASS machine 2: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 2: sits the player on the stool, facing the cabinet
+PASS machine 2: the full-screen selection menu is open with all 11 games (11)
+PASS machine 2: the Part 1 'Coming soon' placeholder is gone
+PASS machine 2: the Exit button is on screen
+PASS machine 2: launching a game works on a second cabinet too
+PASS machine 2: inside a game, All games and Exit are both on screen
+PASS machine 2: Exit inside a game closes the screen, stands up and gives the controls back
+PASS machine 2: can walk away after leaving from inside a game
+PASS machine 3: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 3: sits the player on the stool, facing the cabinet
+PASS machine 3: the full-screen selection menu is open with all 11 games (11)
+PASS machine 3: the Part 1 'Coming soon' placeholder is gone
+PASS machine 3: the Exit button is on screen
+PASS machine 3: Esc closes the screen, stands up and gives the controls back
+PASS machine 3: can walk away after standing up
+PASS machine 4: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 4: sits the player on the stool, facing the cabinet
+PASS machine 4: the full-screen selection menu is open with all 11 games (11)
+PASS machine 4: the Part 1 'Coming soon' placeholder is gone
+PASS machine 4: the Exit button is on screen
+PASS machine 4: Exit closes the screen, stands up and gives the controls back
+PASS machine 4: can walk away after standing up
+PASS machine 5: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 5: sits the player on the stool, facing the cabinet
+PASS machine 5: the full-screen selection menu is open with all 11 games (11)
+PASS machine 5: the Part 1 'Coming soon' placeholder is gone
+PASS machine 5: the Exit button is on screen
+PASS machine 5: Exit closes the screen, stands up and gives the controls back
+PASS machine 5: can walk away after standing up
+PASS machine 6: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 6: sits the player on the stool, facing the cabinet
+PASS machine 6: the full-screen selection menu is open with all 11 games (11)
+PASS machine 6: the Part 1 'Coming soon' placeholder is gone
+PASS machine 6: the Exit button is on screen
+PASS machine 6: Exit closes the screen, stands up and gives the controls back
+PASS machine 6: can walk away after standing up
+PASS machine 7: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 7: sits the player on the stool, facing the cabinet
+PASS machine 7: the full-screen selection menu is open with all 11 games (11)
+PASS machine 7: the Part 1 'Coming soon' placeholder is gone
+PASS machine 7: the Exit button is on screen
+PASS machine 7: Exit closes the screen, stands up and gives the controls back
+PASS machine 7: can walk away after standing up
+PASS machine 8: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 8: sits the player on the stool, facing the cabinet
+PASS machine 8: the full-screen selection menu is open with all 11 games (11)
+PASS machine 8: the Part 1 'Coming soon' placeholder is gone
+PASS machine 8: the Exit button is on screen
+PASS machine 8: Exit closes the screen, stands up and gives the controls back
+PASS machine 8: can walk away after standing up
+PASS machine 9: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 9: sits the player on the stool, facing the cabinet
+PASS machine 9: the full-screen selection menu is open with all 11 games (11)
+PASS machine 9: the Part 1 'Coming soon' placeholder is gone
+PASS machine 9: the Exit button is on screen
+PASS machine 9: Exit closes the screen, stands up and gives the controls back
+PASS machine 9: can walk away after standing up
+PASS machine 10: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 10: sits the player on the stool, facing the cabinet
+PASS machine 10: the full-screen selection menu is open with all 11 games (11)
+PASS machine 10: the Part 1 'Coming soon' placeholder is gone
+PASS machine 10: the Exit button is on screen
+PASS machine 10: Exit closes the screen, stands up and gives the controls back
+PASS machine 10: can walk away after standing up
+PASS machine 11: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 11: sits the player on the stool, facing the cabinet
+PASS machine 11: the full-screen selection menu is open with all 11 games (11)
+PASS machine 11: the Part 1 'Coming soon' placeholder is gone
+PASS machine 11: the Exit button is on screen
+PASS machine 11: Exit closes the screen, stands up and gives the controls back
+PASS machine 11: can walk away after standing up
+PASS machine 12: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 12: sits the player on the stool, facing the cabinet
+PASS machine 12: the full-screen selection menu is open with all 11 games (11)
+PASS machine 12: the Part 1 'Coming soon' placeholder is gone
+PASS machine 12: the Exit button is on screen
+PASS machine 12: Exit closes the screen, stands up and gives the controls back
+PASS machine 12: can walk away after standing up
+PASS machine 13: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 13: sits the player on the stool, facing the cabinet
+PASS machine 13: the full-screen selection menu is open with all 11 games (11)
+PASS machine 13: the Part 1 'Coming soon' placeholder is gone
+PASS machine 13: the Exit button is on screen
+PASS machine 13: Exit closes the screen, stands up and gives the controls back
+PASS machine 13: can walk away after standing up
+PASS machine 14: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 14: sits the player on the stool, facing the cabinet
+PASS machine 14: the full-screen selection menu is open with all 11 games (11)
+PASS machine 14: the Part 1 'Coming soon' placeholder is gone
+PASS machine 14: the Exit button is on screen
+PASS machine 14: Exit closes the screen, stands up and gives the controls back
+PASS machine 14: can walk away after standing up
+PASS machine 15: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 15: sits the player on the stool, facing the cabinet
+PASS machine 15: the full-screen selection menu is open with all 11 games (11)
+PASS machine 15: the Part 1 'Coming soon' placeholder is gone
+PASS machine 15: the Exit button is on screen
+PASS machine 15: Exit closes the screen, stands up and gives the controls back
+PASS machine 15: can walk away after standing up
+PASS machine 16: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 16: sits the player on the stool, facing the cabinet
+PASS machine 16: the full-screen selection menu is open with all 11 games (11)
+PASS machine 16: the Part 1 'Coming soon' placeholder is gone
+PASS machine 16: the Exit button is on screen
+PASS machine 16: Exit closes the screen, stands up and gives the controls back
+PASS machine 16: can walk away after standing up
+PASS machine 17: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 17: sits the player on the stool, facing the cabinet
+PASS machine 17: the full-screen selection menu is open with all 11 games (11)
+PASS machine 17: the Part 1 'Coming soon' placeholder is gone
+PASS machine 17: the Exit button is on screen
+PASS machine 17: Exit closes the screen, stands up and gives the controls back
+PASS machine 17: can walk away after standing up
+PASS machine 18: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 18: sits the player on the stool, facing the cabinet
+PASS machine 18: the full-screen selection menu is open with all 11 games (11)
+PASS machine 18: the Part 1 'Coming soon' placeholder is gone
+PASS machine 18: the Exit button is on screen
+PASS machine 18: Exit closes the screen, stands up and gives the controls back
+PASS machine 18: can walk away after standing up
+PASS machine 19: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 19: sits the player on the stool, facing the cabinet
+PASS machine 19: the full-screen selection menu is open with all 11 games (11)
+PASS machine 19: the Part 1 'Coming soon' placeholder is gone
+PASS machine 19: the Exit button is on screen
+PASS machine 19: Exit closes the screen, stands up and gives the controls back
+PASS machine 19: can walk away after standing up
+PASS machine 20: E prompt shows near the stool (Play · Arcade machine)
+PASS machine 20: sits the player on the stool, facing the cabinet
+PASS machine 20: the full-screen selection menu is open with all 11 games (11)
+PASS machine 20: the Part 1 'Coming soon' placeholder is gone
+PASS machine 20: the Exit button is on screen
+PASS machine 20: Exit closes the screen, stands up and gives the controls back
+PASS machine 20: can walk away after standing up
+PASS a machine that is already taken doesn't seat you
+PASS the room has a door back to the street
+PASS the way out says where it goes (Back out to Beacon Avenue)
+PASS leaving puts you back at the arcade's door on Beacon Avenue ((-189.8, 0.2, 10.7), Beacon Ave)
+PASS runtime has no errors (0)
+RESULT PASS failures=0 errors=0

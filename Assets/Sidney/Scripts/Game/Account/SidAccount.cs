@@ -43,6 +43,7 @@ namespace SidneyHarbor.Game
         {
             public string uid = "", email = "", refreshToken = "";
             public bool remember = true, emailVerified;
+            public bool marketing;                            // "Send me news and special offers" on the Registration screen (kept on this computer only)
             public long accountCreated;                       // Firebase Auth createdAt (ms)
             public bool welcomeUnpaid;                        // the server paid out the welcome gift but the coins aren't in a save yet
             public SidProfile profile = new SidProfile();
@@ -75,6 +76,9 @@ namespace SidneyHarbor.Game
         public static string Email => stored.email;
         public static bool EmailVerified => stored.emailVerified;
         public static bool Remember => stored.remember;
+        /// <summary>The Registration screen's "Send me news and special offers from Sidney Harbour." box.  Recorded on this computer
+        /// only: the database rules accept no extra field on a profile (users/$uid/$other is refused), so nothing is sent yet.</summary>
+        public static bool MarketingOptIn { get => stored.marketing; set => stored.marketing = value; }
         public static SidProfile Profile => stored.profile;
         /// <summary>The profile's numbers: from the running game when there is one, otherwise as last saved.</summary>
         public static SidProfileStats Stats { get { CaptureStats(); return stored.profile.stats; } }
@@ -837,7 +841,7 @@ namespace SidneyHarbor.Game
             try
             {
                 // "keep me signed in" off: only the email (to fill in next time) and the answered questions stay
-                var keep = stored.remember ? stored : new Stored { email = stored.email, remember = false, legacyAsked = stored.legacyAsked };
+                var keep = stored.remember ? stored : new Stored { email = stored.email, remember = false, marketing = stored.marketing, legacyAsked = stored.legacyAsked };
                 keep.refreshToken = stored.remember ? refreshToken ?? "" : "";
                 File.WriteAllText(StoredPath, JsonUtility.ToJson(keep, true));
             }

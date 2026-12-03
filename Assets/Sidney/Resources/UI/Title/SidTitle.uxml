@@ -1,0 +1,37 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- Title screen, authored for the approved 1920 x 1080 Figma frame (see Docs/TITLE_SCREEN.md).
+         Everything is laid out with flex and percentages so it holds on other window shapes; SidTitleScreen
+         binds the named elements and draws the arched "SIDNEY HARBOUR" lettering into "logo-arc". -->
+    <Style src="SidTitle.uss" />
+    <ui:VisualElement name="title-root" picking-mode="Ignore" class="title-root">
+
+        <!-- optional painted backdrop: shown only when Resources/UI/Title/background.png exists -->
+        <ui:VisualElement name="title-background" picking-mode="Ignore" class="title-background" />
+
+        <!-- top-left: "Log In", or the signed-in player's nametag (opens the profile) -->
+        <ui:Button name="login-button" text="Log In" focusable="true" class="sh-button sh-button--login" />
+
+        <!-- logo and menu, centred as one column -->
+        <ui:VisualElement name="title-column" picking-mode="Ignore" class="title-column">
+            <ui:VisualElement name="logo" picking-mode="Ignore" class="logo">
+                <ui:Label name="logo-welcome" text="WELCOME TO" picking-mode="Ignore" class="logo-welcome" />
+                <ui:VisualElement name="logo-arc" picking-mode="Ignore" class="logo-arc" />
+                <ui:VisualElement name="logo-image" picking-mode="Ignore" class="logo-image" />
+            </ui:VisualElement>
+
+            <ui:VisualElement name="menu" picking-mode="Ignore" class="menu">
+                <ui:Button name="single-player" text="Single Player" focusable="true" class="sh-button sh-button--wide" />
+                <ui:Button name="multiplayer" text="Multiplayer" focusable="true" class="sh-button sh-button--wide" />
+                <ui:VisualElement name="menu-row" picking-mode="Ignore" class="menu-row">
+                    <ui:Button name="settings" text="Settings" focusable="true" class="sh-button sh-button--half" />
+                    <ui:Button name="exit" text="Exit" focusable="true" class="sh-button sh-button--half" />
+                </ui:VisualElement>
+                <!-- not in the Figma frame: keeps the existing "Play tutorial" and sign-in hint reachable -->
+                <ui:Button name="tutorial" text="Play tutorial" focusable="true" class="sh-link" />
+                <ui:Label name="play-hint" text="Log in to start playing" picking-mode="Ignore" class="play-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:Label name="version" text="" picking-mode="Ignore" class="version" />
+    </ui:VisualElement>
+</ui:UXML>
