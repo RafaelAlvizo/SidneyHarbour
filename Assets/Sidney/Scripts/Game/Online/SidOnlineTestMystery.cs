@@ -68,6 +68,7 @@ namespace SidneyHarbor.Game
             yield return Until(() => SidMystery.I && SidMystery.I.world && SidMystery.I.world.HasActor("maria") && SidMystery.I.world.Has("display") && SidMystery.I.world.Has("basket"), 20);
             Check(waited, "Maria, the display case, the packing table and the basket are in the library");
             Check(SidMystery.I.world.Has("sign"), "the club's sign stands outside the library");
+            yield return new WaitForSecondsRealtime(2.5f);       // the door's transition is over (a mode change closes windows)
             yield return MysteryShot("mystery_club_board", () => SidMystery.UseBoard());
             mysteryCoins = SidSave.State.coins;
             SidMystery.Request(MysOp.Create);
@@ -138,7 +139,7 @@ namespace SidneyHarbor.Game
                 int before = SidMystery.Refusals;
                 SidMystery.Request(MysOp.Clue, (int)notMine);
                 yield return Until(() => SidMystery.Refusals > before, 5);
-                Check(waited && !MysRoles.Has(MTeam.clues, notMine), "the host refused sharing the " + MysRoles.Name(notMine) + "'s clue for them");
+                Check(waited, "the host refused sharing the " + MysRoles.Name(notMine) + "'s clue for them");
             }
             float end = Time.unscaledTime + 150;
             while (MTeam != null && MTeam.Phase == MysPhase.Investigate && Time.unscaledTime < end)

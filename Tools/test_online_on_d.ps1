@@ -88,6 +88,7 @@ function Start-Copy([string]$role, [string[]]$extra, [switch]$KeepSettings) {
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
     if ($Scenario -eq 'boats') { $argList += @('-sidneyOnlineTestPlayers', $BoatPlayers) }
+    if ($Scenario -eq 'mysteryrejoin' -and $role -eq 'host') { $argList += @('-sidneyOnlineTestRejoin', '1') }     # the host checks the dropped player's place is kept
     if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
