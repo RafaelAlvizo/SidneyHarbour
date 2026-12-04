@@ -1,0 +1,207 @@
+PASS the UI Toolkit My Profile screen is up
+INFO window 640x480, graphics Direct3D11
+INFO frames written: profile, edit, more (1920x1080)
+PASS the username is shown ("JHON-SCOTT")
+PASS the bio is shown
+PASS member since, in the frame's two formats (NOV 19 2026, November 19 2026)
+PASS friends and total houses
+PASS nationality: the word and the flag
+PASS the coin balance has its thousands separator (67,231)
+PASS the band reads as in the frame
+PASS the labels read as in the frame
+PASS the portrait picture is left blank (the frame stays) even though the player has an avatar
+PASS ...inside the cream frame with its peach outline
+PASS no gold badge while the email isn't verified
+PASS the gold badge shows for a verified email
+PASS an empty bio says so, in the label colour
+PASS zero friends and houses show as 0
+PASS a code with no flag picture shows the word only ("Not set")
+PASS no nationality shows "Not set"
+PASS every one of the 199 countries has a flag picture (199; missing: none)
+INFO flag shapes run from 0.82 to 2.54 (width / height)
+PASS MX (Mexican): flag 42 x 24 in its own shape, 12 px after the word, level with it
+PASS CA (Canadian): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS CH (Swiss): flag 28 x 28 in its own shape, 12 px after the word, level with it
+PASS JP (Japanese): flag 42 x 28 in its own shape, 12 px after the word, level with it
+PASS NP (Nepal): flag 23 x 28 in its own shape, 12 px after the word, level with it
+PASS GB (British): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS BA (Bosnia and Herzegovina): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS NZ (New Zealander): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS QA (Qatar): flag 42 x 17 in its own shape, 12 px after the word, level with it
+PASS at 1920 x 1080 the design box is shown 1:1
+PASS the card sits where the frame has it (370,-1200 1180x2156 vs 370,-1200 1180x2156)
+PASS Back sits where the frame has it (400,70 164x55 vs 400,70 164x55)
+PASS Edit Profile sits where the frame has it (1144,70 188x55 vs 1144,70 188x55)
+PASS More sits where the frame has it (1356,70 164x55 vs 1356,70 164x55)
+PASS the passport band sits where the frame has it (398,173 1124x109 vs 398,173 1124x109)
+PASS the portrait frame sits where the frame has it (448,312 340x340 vs 448,312 340x340)
+PASS the first dashed rule sits where the frame has it (826,404 636x5 vs 826,404 636x5)
+PASS the second dashed rule sits where the frame has it (826,543 636x5 vs 826,543 636x5)
+PASS the stamp sits where the frame has it (1244,671 264x264 vs 1244,671 264x264)
+PASS the balance chip sits where the frame has it (1597,73 269x76 vs 1597,73 269x76)
+PASS the + button sits where the frame has it (1798,86 48x51 vs 1798,86 48x51)
+PASS the two-line bio is 61 px high (the frame has room for 64)
+PASS every text fits its box
+PASS the three facts and the flag sit side by side without touching
+PASS the flag follows the word 12 px after it, level with it, and is 42 x 21 (text is 24 px)
+PASS the paper is #F7F4E3 (247,244,227)
+PASS the card outline is navy #2E4362 (46,67,98)
+PASS the backdrop is #85C2F9 (133,194,249)
+PASS a button face is #F8F6E7 (248,246,231)
+PASS the paper's lip is grey #A5A5A5 (165,165,165)
+PASS the balance chip is white (254,254,254)
+PASS the + button is blue #2A74D3 (42,116,211)
+PASS the portrait outline is peach #F2C98B (242,201,139)
+PASS back-button: default / hover / pressed faces are 248,246,231 / 255,254,243 / 240,238,222
+PASS back-button: pressed sinks onto the lip (face 3 px lower)
+PASS back-button: disabled fades (opacity 0.40)
+PASS edit-button: default / hover / pressed faces are 248,246,231 / 255,254,243 / 240,238,222
+PASS edit-button: pressed sinks onto the lip (face 3 px lower)
+PASS edit-button: disabled fades (opacity 0.40)
+PASS more-button: default / hover / pressed faces are 248,246,231 / 255,254,243 / 240,238,222
+PASS more-button: pressed sinks onto the lip (face 3 px lower)
+PASS more-button: disabled fades (opacity 0.40)
+PASS plus: default / hover / pressed are blue / lighter / darker
+PASS Back asks the window stack to close the profile
+PASS + says plainly that buying coins isn't available ("Buying coins isn't available yet.")
+PASS Edit Profile opens the modal over a shade
+PASS the Edit Profile modal sits where the frame has it (678,205 564x529 vs 678,205 564x529)
+PASS the username field sits where the frame has it (710,357 500x54 vs 710,357 500x54)
+PASS the bio field sits where the frame has it (710,491 500x114 vs 710,491 500x114)
+PASS Close sits where the frame has it (710,647 239x55 vs 710,647 239x55)
+PASS Apply Changes sits where the frame has it (971,647 239x55 vs 971,647 239x55)
+PASS the cross sits where the frame has it (1162,238 48x51 vs 1162,238 48x51)
+PASS the fields start with the current username and bio
+PASS the username hint reads as in the frame
+PASS the shade darkens the page like the design's 30% black (54.4% in linear colour space)
+PASS nothing behind the modal takes the keyboard
+PASS edit-close: default / hover / pressed differ (248,246,231 / 255,254,243 / 240,238,222)
+PASS edit-apply: default / hover / pressed differ (42,116,211 / 58,133,226 / 34,102,190)
+PASS edit-x: default / hover / pressed differ (248,246,231 / 255,254,243 / 240,238,222)
+PASS Apply Changes with nothing changed closes without saving
+PASS Close discards what was typed
+PASS the cross closes it
+PASS Esc closes the modal first (and says it used the key)
+PASS ...with no modal open Esc is left for the window stack
+PASS the screen takes the keyboard back
+PASS a new bio is saved tidied ("Happiest by the harbour") and the username is not touched
+PASS the modal closes, the bio is shown and "Profile updated." is said
+PASS a too-short username is refused as the player types: "A nametag needs at least 3 characters."
+PASS Apply Changes does not send it, and the modal stays open
+PASS the live check says a held username is taken: "“Taken Name” is already taken. How about “Taken Name 2”?"
+PASS ...and a free one is available (green): "“Free Name” is available."
+PASS a refusal from the account is shown under the username; the modal stays open and Apply works again
+PASS ...and the profile still shows the old username
+PASS a new username and bio are both saved (Free Name / Back at the harbour)
+PASS the profile shows both new values
+PASS a bio that can't be saved is said under the bio: "The profile couldn't be saved. Check your connection."
+PASS typing again clears the message
+PASS inside the two weeks the username field is locked
+PASS ...and says when: "You can change your username again on December 17, 2026."
+PASS the bio still saves while the username waits
+PASS while saving the form is locked and says "Saving…"
+PASS pressing Apply again while saving sends nothing more
+PASS when the answer comes the modal closes
+PASS More opens More Options
+PASS the More Options modal sits where the frame has it (686,249 570x440 vs 686,249 570x440)
+PASS the cross sits where the frame has it (1176,282 48x51 vs 1176,282 48x51)
+PASS Sign Out sits where the frame has it (770,367 402x55 vs 770,367 402x55)
+PASS Email Me a Reset Link sits where the frame has it (770,440 402x55 vs 770,440 402x55)
+PASS Change Password sits where the frame has it (770,513 402x55 vs 770,513 402x55)
+PASS Delete Account sits where the frame has it (770,602 402x55 vs 770,602 402x55)
+PASS the labels read as in the frame
+PASS Delete Account is outlined and written in red #851501
+PASS signout-button: default / hover / pressed differ
+PASS reset-button: default / hover / pressed differ
+PASS password-button: default / hover / pressed differ
+PASS delete-button: default / hover / pressed differ
+PASS the reset link is requested and the profile says so ("A password reset link is on its way to .")
+PASS a failure is said in red: "No connection. Check your internet and try again."
+PASS Sign Out asks "Sign Out?" first
+PASS Cancel leaves you signed in
+PASS confirming signs out
+PASS Change Password asks for the current, new and confirmed password
+PASS the passwords are masked
+PASS a wrong current password is said under the fields: "That password isn't right."
+PASS mismatched passwords are said: "The two passwords don't match."
+PASS a good change goes to the account and says "Password changed."
+PASS Delete Account warns that it can't be undone
+PASS a wrong password does not delete: "That password isn't right."
+PASS Cancel deletes nothing
+PASS a 20-letter username's box ends before the gold badge (1406 < 1418)
+INFO 20 x W is 724 px wide in a 580 px box
+PASS an 80-letter bio with no spaces stays in its column (826..1466)
+PASS ...and above the second rule (bio ends 553, rule at 570)
+PASS a taller bio pushes the rule and the facts down (570)
+PASS a long nationality ("New Zealander") stays clear of its flag and inside the column (1156..1387)
+PASS a ten-digit balance stays left of the + button
+PASS an eight-digit friend count stays clear of Nationality (12345678)
+PASS the card is in place
+PASS the username field takes at most 20 characters (20)
+PASS the bio field takes at most 80 characters (80)
+PASS a long email in a message stays on screen (416..1504)
+PASS 1920x1080: the whole 1920 x 1080 design is inside the screen (panel 1920x1080, scale 1.00)
+PASS 1920x1080: it is centred
+PASS 1920x1080: every control and fact is on screen
+PASS 1920x1080: the balance chip does not run onto the card
+PASS 1920x1080: the card runs off the top as in the frame
+PASS 1920x1080: every text fits its box
+PASS 1920x1080: the Edit Profile modal is inside the screen
+PASS 1280x720: the whole 1920 x 1080 design is inside the screen (panel 1920x1080, scale 1.00)
+PASS 1280x720: it is centred
+PASS 1280x720: every control and fact is on screen
+PASS 1280x720: the balance chip does not run onto the card
+PASS 1280x720: the card runs off the top as in the frame
+PASS 1280x720: every text fits its box
+PASS 1280x720: the Edit Profile modal is inside the screen
+PASS 1366x768: the whole 1920 x 1080 design is inside the screen (panel 1920x1080, scale 1.00)
+PASS 1366x768: it is centred
+PASS 1366x768: every control and fact is on screen
+PASS 1366x768: the balance chip does not run onto the card
+PASS 1366x768: the card runs off the top as in the frame
+PASS 1366x768: every text fits its box
+PASS 1366x768: the Edit Profile modal is inside the screen
+PASS 2560x1080: the whole 1920 x 1080 design is inside the screen (panel 2194x926, scale 0.86)
+PASS 2560x1080: it is centred
+PASS 2560x1080: every control and fact is on screen
+PASS 2560x1080: the balance chip does not run onto the card
+PASS 2560x1080: the card runs off the top as in the frame
+PASS 2560x1080: every text fits its box
+PASS 2560x1080: the Edit Profile modal is inside the screen
+PASS 1024x768: the whole 1920 x 1080 design is inside the screen (panel 1646x1234, scale 0.86)
+PASS 1024x768: it is centred
+PASS 1024x768: every control and fact is on screen
+PASS 1024x768: the balance chip does not run onto the card
+PASS 1024x768: the card runs off the top as in the frame
+PASS 1024x768: every text fits its box
+PASS 1024x768: the Edit Profile modal is inside the screen
+PASS 1280x1024: the whole 1920 x 1080 design is inside the screen (panel 1585x1268, scale 0.83)
+PASS 1280x1024: it is centred
+PASS 1280x1024: every control and fact is on screen
+PASS 1280x1024: the balance chip does not run onto the card
+PASS 1280x1024: the card runs off the top as in the frame
+PASS 1280x1024: every text fits its box
+PASS 1280x1024: the Edit Profile modal is inside the screen
+PASS 960x540: the whole 1920 x 1080 design is inside the screen (panel 1920x1080, scale 1.00)
+PASS 960x540: it is centred
+PASS 960x540: every control and fact is on screen
+PASS 960x540: the balance chip does not run onto the card
+PASS 960x540: the card runs off the top as in the frame
+PASS 960x540: every text fits its box
+PASS 960x540: the Edit Profile modal is inside the screen
+PASS 800x600: the whole 1920 x 1080 design is inside the screen (panel 1646x1234, scale 0.86)
+PASS 800x600: it is centred
+PASS 800x600: every control and fact is on screen
+PASS 800x600: the balance chip does not run onto the card
+PASS 800x600: the card runs off the top as in the frame
+PASS 800x600: every text fits its box
+PASS 800x600: the Edit Profile modal is inside the screen
+PASS 3840x2160: the whole 1920 x 1080 design is inside the screen (panel 1920x1080, scale 1.00)
+PASS 3840x2160: it is centred
+PASS 3840x2160: every control and fact is on screen
+PASS 3840x2160: the balance chip does not run onto the card
+PASS 3840x2160: the card runs off the top as in the frame
+PASS 3840x2160: every text fits its box
+PASS 3840x2160: the Edit Profile modal is inside the screen
+PASS zero runtime errors
+RESULT PASS failures=0

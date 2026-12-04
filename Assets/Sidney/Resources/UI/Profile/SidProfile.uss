@@ -1,0 +1,571 @@
+/* Sidney Harbour My Profile screen ("Sidney Passport"): styles for SidProfile.uxml, Edit Profile and More Options.
+   Reference: the three approved 1920 x 1080 frames (Docs/profile-screen/reference/, see Docs/PROFILE_SCREEN.md).  Everything inside .pp-design is
+   placed at the frame's own coordinates (the numbers were measured from the pictures).  Colours: navy #2E4362, paper #F7F4E3, button face #F8F6E7,
+   button lip strip #DADAD0, text #092C44, labels #697D83, blue #2A74D3, red #851501, background blue #85C2F9.  Fonts: Fredoka Bold for the
+   name and the modal titles, Fredoka SemiBold for the band, Quicksand for everything else. */
+
+.pp-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------ backdrop: flat blue with the repeating motif (100 x 300 px tile) */
+.pp-background {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(133, 194, 249);
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/bg-pattern.png");
+    background-repeat: repeat repeat;
+    background-size: 100px 300px;
+    background-position: left top;
+}
+
+/* the 1920 x 1080 design box (the controller scales it to the window and centres it) */
+.pp-design {
+    position: absolute;
+    left: 0; top: 0;
+    width: 1920px; height: 1080px;
+    overflow: visible;
+}
+.pp-modal-layer { }
+
+/* ------------------------------------------------------------ the card: navy outline, cream bar, paper (its top is above the screen) */
+.pp-card {
+    position: absolute;
+    left: 370px; top: -1200px;
+    width: 1180px; height: 2156px;
+    background-color: rgb(46, 67, 98);
+    border-bottom-left-radius: 60px;
+    border-bottom-right-radius: 60px;
+    overflow: hidden;
+}
+.pp-paper {
+    position: absolute;
+    left: 12px; right: 12px; top: 0; bottom: 12px;
+}
+.pp-header {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 1357px;
+    background-color: rgb(245, 242, 225);
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/header-gradient.png");
+    background-repeat: no-repeat;
+    background-size: 100% 154px;
+    background-position: left bottom;
+    border-width: 0 0 3px 0;
+    border-color: rgb(165, 165, 165);
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+}
+.pp-panel {
+    position: absolute;
+    left: 0; right: 0; top: 1357px; bottom: 0;
+    background-color: rgb(247, 244, 227);
+    border-width: 0 0 6px 0;
+    border-color: rgb(165, 165, 165);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    border-bottom-left-radius: 44px;
+    border-bottom-right-radius: 44px;
+}
+
+/* ------------------------------------------------------------ buttons: a cream face with a navy outline and a thick navy lip */
+.pp-btn, .pp-btn:hover, .pp-btn:active, .pp-btn:focus, .pp-btn:disabled {
+    margin: 0; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: rgb(46, 67, 98);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+.pp-btn:disabled { opacity: 0.4; }
+
+.pp-cbtn { position: absolute; height: 55px; }
+.pp-cbtn--back { left: 400px; top: 70px; width: 164px; }
+.pp-cbtn--edit { left: 1144px; top: 70px; width: 188px; }
+.pp-cbtn--more { left: 1356px; top: 70px; width: 164px; }
+
+.pp-cbtn__face {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(248, 246, 231);
+    border-width: 2px 2px 6px 2px;
+    border-color: rgb(46, 67, 98);
+    border-radius: 16px;
+    overflow: hidden;
+    transition-property: top, border-bottom-width, background-color, border-color;
+    transition-duration: 0.07s;
+}
+.pp-cbtn__strip {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 2px;
+    background-color: rgb(218, 218, 208);
+}
+.pp-cbtn__text {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 6px;
+    margin: 0; padding: 0;
+    font-size: 17.8px;
+    color: rgb(46, 67, 98);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.pp-cbtn__text--back { left: 79px; right: 0; -unity-text-align: middle-left; }
+.pp-cbtn__arrow {
+    position: absolute;
+    left: 47px; top: 18px;
+    width: 17px; height: 15px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/icon-back.png");
+    -unity-background-image-tint-color: rgb(46, 67, 98);
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.pp-cbtn--back:hover > .pp-cbtn__arrow { translate: -3px 0; }
+
+/* states: hover lifts the face a shade, pressed sinks it onto the lip, focus (keyboard) turns the outline blue, disabled fades */
+.pp-cbtn:hover > .pp-cbtn__face, .pp-mbtn:hover > .pp-cbtn__face, .pp-obtn:hover > .pp-cbtn__face { background-color: rgb(255, 254, 243); }
+.pp-cbtn:active > .pp-cbtn__face, .pp-mbtn:active > .pp-cbtn__face, .pp-obtn:active > .pp-cbtn__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.pp-cbtn:active > .pp-cbtn__text, .pp-mbtn:active > .pp-cbtn__text, .pp-obtn:active > .pp-cbtn__text,
+.pp-cbtn:active > .pp-cbtn__arrow, .pp-cbtn:active > .pp-cbtn__plus, .pp-cbtn:active > .pp-cbtn__cross { translate: 0 3px; }
+.pp-cbtn:focus > .pp-cbtn__face, .pp-mbtn:focus > .pp-cbtn__face, .pp-obtn:focus > .pp-cbtn__face { border-color: rgb(42, 117, 212); }
+
+/* the balance chip and its + button */
+.pp-coins {
+    position: absolute;
+    left: 1597px; top: 73px;
+    width: 269px; height: 76px;
+    background-color: rgb(255, 255, 255);
+    border-width: 4px;
+    border-color: rgb(46, 67, 98);
+    border-radius: 18px;
+}
+.pp-coins__icon {
+    position: absolute;
+    left: 21px; top: 17px;
+    width: 34px; height: 34px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/icon-coins.png");
+}
+.pp-coins__text {
+    position: absolute;
+    left: 66px; top: 6px; width: 120px; height: 56px;
+    margin: 0; padding: 0;
+    font-size: 37px;
+    color: rgb(9, 44, 67);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-cbtn--plus { left: 1798px; top: 86px; width: 48px; height: 51px; }
+.pp-cbtn--plus .pp-cbtn__face { background-color: rgb(42, 116, 211); border-width: 2px 2px 5px 2px; border-radius: 14px; }
+.pp-cbtn--plus .pp-cbtn__strip { height: 3px; background-color: rgb(39, 105, 192); }
+.pp-cbtn__plus {
+    position: absolute;
+    left: 13px; top: 13px;
+    width: 22px; height: 22px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/icon-plus.png");
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.pp-cbtn--plus:hover > .pp-cbtn__face { background-color: rgb(58, 133, 226); }
+.pp-cbtn--plus:active > .pp-cbtn__face { top: 3px; border-bottom-width: 2px; background-color: rgb(34, 102, 190); }
+
+/* ------------------------------------------------------------ the passport band (guilloche art, 1124 x 109) */
+.pp-band {
+    position: absolute;
+    left: 398px; top: 173px;
+    width: 1124px; height: 109px;
+    background-color: rgb(249, 225, 189);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.pp-band__art {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/guilloche.png");
+    -unity-background-scale-mode: scale-and-crop;
+}
+.pp-band__title {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    margin: 0; padding: 0;
+    font-size: 28.2px;
+    color: rgb(85, 59, 29);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+
+/* ------------------------------------------------------------ the portrait: a 340 x 340 frame, peach outline, cream inside */
+.pp-avatar {
+    position: absolute;
+    left: 448px; top: 312px;
+    width: 340px; height: 340px;
+    background-color: rgb(255, 253, 244);
+    border-width: 10px;
+    border-color: rgb(242, 201, 139);
+    border-radius: 56px;
+    overflow: hidden;
+}
+.pp-avatar__image {
+    position: absolute;
+    left: -6px; top: -1px; width: 337px; height: 337px;       /* the design crops the picture a little: bigger than the frame, the hand and the shoulder run to its edge */
+    -unity-background-scale-mode: scale-to-fit;
+}
+.pp-badge {
+    position: absolute;
+    left: 1418px; top: 335px;
+    width: 44px; height: 45px;
+    background-color: rgb(240, 171, 77);
+    border-radius: 12px;
+    display: none;
+}
+.pp-badge.is-shown { display: flex; }
+.pp-badge__star {
+    position: absolute;
+    left: 11px; top: 11px;
+    width: 22px; height: 22px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/icon-star.png");
+}
+
+/* ------------------------------------------------------------ name, about me, facts */
+.pp-name {
+    position: absolute;
+    left: 826px; top: 336px; width: 580px; height: 46px;
+    margin: 0; padding: 0;
+    font-size: 38.2px;
+    color: rgb(9, 44, 68);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-dash {
+    position: absolute;
+    left: 826px; width: 636px; height: 5px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/dash-h.png");
+}
+.pp-dash--1 { top: 404px; }
+.pp-dash--2 { top: 543px; }
+
+.pp-label {
+    margin: 0; padding: 0;
+    font-size: 18px;
+    color: rgb(105, 125, 131);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.pp-value {
+    margin: 0; padding: 0;
+    font-size: 24.2px;
+    color: rgb(9, 44, 68);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-about-label { position: absolute; left: 826px; top: 432px; width: 300px; height: 22px; }
+.pp-bio {
+    position: absolute;
+    left: 826px; top: 461px; width: 640px;
+    margin: 0; padding: 0;
+    font-size: 24.4px;
+    line-height: 32px;
+    color: rgb(9, 44, 68);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: upper-left;
+    white-space: normal;
+}
+.pp-bio.is-empty { color: rgb(105, 125, 131); }
+
+.pp-facts { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+.pp-fact { position: absolute; }
+.pp-fact--label { top: 572px; height: 22px; }
+.pp-fact--value { top: 600px; height: 30px; }
+.pp-fact--since { left: 826px; width: 200px; }
+.pp-fact--friends { left: 1037px; width: 110px; }
+.pp-fact--nation { left: 1156px; width: 230px; }
+.pp-nation-row {                                          /* the word and its flag, side by side, level with the other values */
+    position: absolute;
+    left: 1156px; top: 600px; width: 310px; height: 30px;
+    flex-direction: row;
+    align-items: center;
+}
+.pp-nation-text { flex-shrink: 1; max-width: 250px; height: 30px; }
+.pp-flag {                                                /* a 42 x 28 box the picture is fitted into (SidProfileScreen sizes it to the flag's shape) */
+    flex-shrink: 0;
+    width: 42px; height: 28px;
+    margin: 0 0 0 12px;
+    border-width: 1px;
+    border-color: rgba(9, 44, 68, 0.25);                  /* keeps white flags (Japan, Finland...) readable on the cream paper */
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.pp-low { position: absolute; }
+.pp-low--label { top: 822px; height: 22px; }
+.pp-low--value { top: 850px; height: 30px; }
+.pp-low--joined { left: 478px; width: 250px; }
+.pp-low--houses { left: 748px; width: 140px; }
+
+.pp-stamp {
+    position: absolute;
+    left: 1244px; top: 671px; width: 264px; height: 264px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/stamp.png");     /* turned 29 degrees and printed pale in the picture itself */
+}
+
+/* ------------------------------------------------------------ the short message under the card */
+.pp-toast {
+    position: absolute;
+    left: 0; right: 0; top: 980px; height: 62px;
+    align-items: center;
+    display: none;
+}
+.pp-toast.is-shown { display: flex; }
+.pp-toast__text {
+    margin: 0; padding: 0 28px;
+    height: 54px;
+    max-width: 1100px;
+    background-color: rgb(255, 255, 255);
+    border-width: 3px;
+    border-color: rgb(46, 67, 98);
+    border-radius: 18px;
+    font-size: 18px;
+    color: rgb(46, 67, 98);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-toast.is-error .pp-toast__text { border-color: rgb(133, 21, 1); color: rgb(133, 21, 1); }
+
+/* ------------------------------------------------------------ modals: the shade, then cream cards */
+.pp-scrim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    /* the design's shade is 30% black in gamma space; the game blends in linear space, where the same look needs 54.4% */
+    background-color: rgba(0, 0, 0, 0.544);
+    display: none;
+}
+.pp-scrim.is-open { display: flex; }
+.pp-modal {
+    position: absolute;
+    background-color: rgb(247, 244, 227);
+    border-radius: 48px;
+    display: none;
+}
+.pp-modal.is-open { display: flex; }
+.pp-modal--edit { left: 678px; top: 205px; width: 564px; height: 529px; }
+.pp-modal--more { left: 686px; top: 249px; width: 570px; height: 440px; }
+.pp-modal--dialog { left: 678px; top: 205px; width: 564px; height: 400px; }
+
+.pp-modal__title {
+    position: absolute;
+    left: 0; right: 0;
+    margin: 0; padding: 0;
+    color: rgb(46, 67, 98);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-modal__title--edit { top: 32px; height: 52px; font-size: 38.2px; }
+.pp-modal__title--more { top: 32px; height: 56px; font-size: 40.7px; }
+
+/* the round-cornered cross button of a modal */
+.pp-cbtn--x { width: 48px; height: 51px; top: 33px; }
+.pp-cbtn--x-edit { left: 484px; }
+.pp-cbtn--x-more { left: 490px; }
+.pp-cbtn--x .pp-cbtn__face { border-width: 2px 2px 5px 2px; border-radius: 16px; }
+.pp-cbtn--x .pp-cbtn__strip { height: 3px; }
+.pp-cbtn__cross {
+    position: absolute;
+    left: 14px; top: 14px;
+    width: 20px; height: 20px;
+    background-image: url("/Assets/Sidney/Resources/UI/Profile/icon-close.png");
+    -unity-background-image-tint-color: rgb(11, 45, 69);
+    transition-property: translate;
+    transition-duration: 0.07s;
+}
+.pp-cbtn--x:active > .pp-cbtn__face { border-bottom-width: 2px; }
+
+/* the Close / Apply pair of the Edit Profile modal (and of the small dialogs) */
+.pp-mbtn { position: absolute; width: 239px; height: 55px; top: 442px; }
+.pp-mbtn--left { left: 32px; }
+.pp-mbtn--right { left: 293px; }
+.pp-mbtn .pp-cbtn__face { border-radius: 16px; }
+.pp-mbtn--primary > .pp-cbtn__face { background-color: rgb(42, 116, 211); border-color: rgb(46, 69, 100); }
+.pp-mbtn--primary > .pp-cbtn__strip, .pp-mbtn--primary > .pp-cbtn__face > .pp-cbtn__strip { background-color: rgb(40, 106, 192); }
+.pp-mbtn--primary .pp-cbtn__text { color: rgb(255, 255, 255); }
+.pp-mbtn--primary:hover > .pp-cbtn__face { background-color: rgb(58, 133, 226); }
+.pp-mbtn--primary:active > .pp-cbtn__face { background-color: rgb(34, 102, 190); }
+.pp-mbtn--primary:focus > .pp-cbtn__face { border-color: rgb(255, 255, 255); }
+.pp-mbtn--danger > .pp-cbtn__face { background-color: rgb(133, 21, 1); border-color: rgb(133, 21, 1); }
+.pp-mbtn--danger .pp-cbtn__text { color: rgb(255, 255, 255); }
+.pp-mbtn--danger:hover > .pp-cbtn__face { background-color: rgb(155, 34, 12); }
+.pp-mbtn--danger:active > .pp-cbtn__face { background-color: rgb(112, 16, 1); }
+.pp-mbtn--danger:focus > .pp-cbtn__face { border-color: rgb(42, 117, 212); }
+
+/* the four More Options buttons (402 x 55) */
+.pp-obtn { position: absolute; left: 84px; width: 402px; height: 55px; }
+.pp-obtn--1 { top: 118px; }
+.pp-obtn--2 { top: 191px; }
+.pp-obtn--3 { top: 264px; }
+.pp-obtn--4 { top: 353px; }
+.pp-obtn .pp-cbtn__face { border-radius: 16px; }
+.pp-obtn--danger > .pp-cbtn__face { border-color: rgb(133, 21, 1); }
+.pp-obtn--danger .pp-cbtn__text { color: rgb(133, 21, 1); }
+.pp-obtn--danger:hover > .pp-cbtn__face { background-color: rgb(255, 247, 243); }
+.pp-obtn--danger:active > .pp-cbtn__face { background-color: rgb(244, 230, 222); }
+
+/* ------------------------------------------------------------ the fields of the modals */
+.pp-field-label {
+    position: absolute;
+    left: 32px; width: 400px; height: 20px;
+    margin: 0; padding: 0;
+    font-size: 15.8px;
+    color: rgb(45, 68, 99);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.pp-field-label--user { top: 124px; }
+.pp-field-label--bio { top: 257px; }
+.pp-note {
+    position: absolute;
+    left: 32px; width: 500px;
+    margin: 0; padding: 0;
+    font-size: 15.7px;
+    color: rgb(108, 124, 138);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: upper-left;
+    white-space: normal;
+}
+.pp-note--user { top: 214px; height: 40px; }
+.pp-note--bio { top: 405px; height: 36px; }
+.pp-note.is-error { color: rgb(212, 42, 42); }
+.pp-note.is-good { color: rgb(71, 152, 0); }
+
+.pp-input {
+    position: absolute;
+    left: 32px; width: 500px;
+    background-color: rgb(255, 254, 250);
+    border-width: 2px;
+    border-color: rgb(205, 210, 214);
+    border-radius: 16px;
+    transition-property: border-color, background-color;
+    transition-duration: 0.1s;
+}
+.pp-input--user { top: 152px; height: 54px; }
+.pp-input--bio { top: 286px; height: 114px; }
+.pp-input:hover, .pp-input.is-hover { border-color: rgb(165, 176, 186); }
+.pp-input.is-focused { border-color: rgb(42, 117, 212); }
+.pp-input.is-error { border-color: rgb(212, 42, 42); }
+.pp-input.is-good { border-color: rgb(71, 152, 0); }
+.pp-input.is-locked { background-color: rgb(244, 242, 232); }
+.pp-input__field {
+    position: absolute;
+    left: 15px; right: 12px; top: 0; bottom: 0;
+    margin: 0; padding: 0;
+    min-height: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+}
+.pp-input__field--bio { top: 15px; bottom: 8px; }
+.pp-input__field .unity-base-text-field__input,
+.pp-input__field .unity-text-field__input {
+    margin: 0; padding: 0;
+    min-height: 0;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-radius: 0;
+    color: rgb(9, 44, 69);
+    font-size: 15.7px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+}
+.pp-input__field--bio .unity-base-text-field__input,
+.pp-input__field--bio .unity-text-field__input {
+    -unity-text-align: upper-left;
+    white-space: normal;
+    padding-right: 44px;      /* the design wraps the bio a little before the box's edge */
+}
+.pp-input__field:disabled .unity-base-text-field__input { color: rgb(143, 149, 163); }
+.pp-input__field .unity-base-text-field__input--placeholder { color: rgb(143, 154, 166); }
+
+/* ------------------------------------------------------------ the small dialogs (sign out, change password, delete account): the same cream card, laid out top to bottom */
+.pp-modal--dialog {
+    left: 678px; top: 43.4%; width: 564px;
+    translate: 0 -50%;
+    flex-direction: column;
+    padding: 32px 32px 32px 32px;
+}
+.pp-dlg__title {
+    height: 52px;
+    margin: 0 56px 0 56px; padding: 0;
+    font-size: 36px;
+    color: rgb(46, 67, 98);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.pp-modal--dialog .pp-cbtn--x { left: 484px; top: 33px; }
+.pp-dlg__body {
+    margin: 22px 0 0 0; padding: 0;
+    font-size: 17px;
+    color: rgb(9, 44, 69);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: upper-left;
+    white-space: normal;
+}
+.pp-dlg__label {
+    height: 20px;
+    margin: 20px 0 0 0; padding: 0;
+    font-size: 15.8px;
+    color: rgb(45, 68, 99);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.pp-dlg__note {
+    margin: 8px 0 0 0; padding: 0;
+    font-size: 15.7px;
+    color: rgb(212, 42, 42);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: upper-left;
+    white-space: normal;
+    min-height: 20px;
+}
+.pp-dlg__note.is-good { color: rgb(71, 152, 0); }
+.pp-input--flow { position: relative; left: 0; top: 0; width: auto; height: 54px; margin: 6px 0 0 0; flex-shrink: 0; }
+.pp-dlg__footer { flex-direction: row; justify-content: space-between; margin: 18px 0 0 0; height: 55px; flex-shrink: 0; }
+.pp-mbtn--flow { position: relative; left: 0; top: 0; width: 239px; height: 55px; }
+
+/* ------------------------------------------------------------ forced states (.is-hover / .is-pressed): the audit pictures every state without a real pointer */
+.pp-cbtn.is-hover > .pp-cbtn__face, .pp-mbtn.is-hover > .pp-cbtn__face, .pp-obtn.is-hover > .pp-cbtn__face { background-color: rgb(255, 254, 243); }
+.pp-cbtn--plus.is-hover > .pp-cbtn__face { background-color: rgb(58, 133, 226); }
+.pp-mbtn--primary.is-hover > .pp-cbtn__face { background-color: rgb(58, 133, 226); }
+.pp-obtn--danger.is-hover > .pp-cbtn__face { background-color: rgb(255, 247, 243); }
+.pp-cbtn.is-pressed > .pp-cbtn__face, .pp-mbtn.is-pressed > .pp-cbtn__face, .pp-obtn.is-pressed > .pp-cbtn__face { top: 3px; border-bottom-width: 3px; background-color: rgb(240, 238, 222); }
+.pp-cbtn--plus.is-pressed > .pp-cbtn__face { border-bottom-width: 2px; background-color: rgb(34, 102, 190); }
+.pp-mbtn--primary.is-pressed > .pp-cbtn__face { background-color: rgb(34, 102, 190); }
+.pp-cbtn.is-pressed > .pp-cbtn__text, .pp-mbtn.is-pressed > .pp-cbtn__text, .pp-obtn.is-pressed > .pp-cbtn__text,
+.pp-cbtn.is-pressed > .pp-cbtn__arrow, .pp-cbtn.is-pressed > .pp-cbtn__plus, .pp-cbtn.is-pressed > .pp-cbtn__cross { translate: 0 3px; }

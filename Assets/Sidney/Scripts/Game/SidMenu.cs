@@ -44,7 +44,7 @@ namespace SidneyHarbor.Game
             if (I.pause) { HidePause(); return true; }
             if (I.main && I.main.activeInHierarchy && GateShown)
             {
-                if (SidRegisterScreen.Current != null && SidRegisterScreen.Current.CloseDialog()) return true;      // Esc closes the age question first
+                if (SidRegisterScreen.Current != null && SidRegisterScreen.Current.CloseOverlay()) return true;      // Esc closes the open Country list first
                 SetGate(false); return true;
             }
             return false;
@@ -75,7 +75,7 @@ namespace SidneyHarbor.Game
             if (SidGame.I) SyncMode(SidGame.I.Mode);
         }
         // the text size setting is in the key too: the title's labels are sized when it is built
-        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.AgeBlock != null) + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale + "|" + GateShown;
+        static string AccountKey() => SidAccount.Current + "|" + SidAccount.Offline + "|" + SidAccount.Nametag + "|" + SidAccountUI.GateTab + "|" + (SidAccount.CanPlay && SidSave.HasSave) + "|" + SidUI.Scale + "|" + GateShown;
 
         /// <summary>Show or hide the sign-in card (the title's Log In button, its cross, Esc).</summary>
         static void SetGate(bool open)

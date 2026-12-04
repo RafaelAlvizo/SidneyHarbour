@@ -41,7 +41,6 @@ namespace SidneyHarbor.Game
         public static void Gate(RectTransform menu)
         {
             var col = Card(menu, out var form);
-            if (SidAccount.AgeBlock != null) { RestrictedCard(col); Finish(col); return; }
             switch (SidAccount.Current)
             {
                 case SidAccount.Status.Unconfigured:
@@ -94,8 +93,8 @@ namespace SidneyHarbor.Game
             var email = Field(col, "Email", "you@example.com", Kind.Email, 120, carriedEmail);
             var pass = Field(col, "Password", "At least 6 characters", Kind.Password, 128);
             var again = Field(col, "Confirm password", "Type it again", Kind.Password, 128);
-            var birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
-            Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
+            bool adult = false;
+            Toggle(col, "I am at least " + SidAccount.MinAge + " years old.", adult, v => adult = v);
             bool remember = SidAccount.Remember;
             Toggle(col, "Keep me signed in on this computer", remember, v => remember = v);
             var status = Status(col);
@@ -103,21 +102,11 @@ namespace SidneyHarbor.Game
             go = SidUI.Button(col, "Create my account", () =>
             {
                 Working(go, status, "Creating your account...");
-                SidAccount.Register(tag.text, email.text, pass.text, again.text, birth.text, remember, Finished(go, status));
+                SidAccount.Register(tag.text, email.text, pass.text, again.text, adult, "", remember, Finished(go, status));
             }, SidUI.Style.Primary, 28, 0, 66);
-            form.Setup(() => go.onClick.Invoke(), go, tag, email, pass, again, birth);
+            form.Setup(() => go.onClick.Invoke(), go, tag, email, pass, again);
             ShowNotice(status);
             SidAccountForm.Focus(tag);
-        }
-
-        /// <summary>Shown when someone under the minimum age tried to join: a clear message, and the way back to the home screen,
-        /// where creating an account starts the screening again.</summary>
-        static void RestrictedCard(RectTransform col)
-        {
-            Heading(col, "You can't join yet", null);
-            Para(col, SidAccount.AgeMessage, 22, SidUI.Body, SidUI.Coral, CardInner);
-            Para(col, "If you entered your date of birth by mistake, you can go back and try again.", 20, SidUI.Body, SidUI.InkSoft, CardInner);
-            SidUI.Button(col, "Back to home", () => { SidAccount.AgeBlock = null; GateTab = Tab.SignIn; SidMenu.RefreshMain(true); }, SidUI.Style.Primary, 26, 0, 64).name = "Button Back to home";
         }
 
         static void ForgotCard(RectTransform col, SidAccountForm form)
@@ -142,22 +131,18 @@ namespace SidneyHarbor.Game
             var tag = Field(col, "Nametag", "e.g. John Smith", Kind.Text, SidNametag.Max, SidAccount.PendingNametag ?? "");
             var hint = Hint(col, NametagRules);
             form.WatchNametag(tag, hint, NametagRules);
-            InputField birth = null;
-            if (SidAccount.AgeNeeded)
-            {
-                birth = Field(col, "Date of birth (month / day / year)", "MM / DD / YYYY", Kind.Text, 14);
-                Hint(col, "You must be " + SidAccount.MinAge + " or older to play. We only use this to check your age and don't keep your birth date.");
-            }
+            bool askAge = SidAccount.AgeNeeded, adult = false;
+            if (askAge) Toggle(col, "I am at least " + SidAccount.MinAge + " years old.", adult, v => adult = v);
             var status = Status(col);
             Button go = null;
             go = SidUI.Button(col, "Claim this nametag", () =>
             {
                 Working(go, status, "Saving your nametag...");
-                if (birth != null) SidAccount.ClaimFirstNametag(tag.text, birth.text, Finished(go, status));
+                if (askAge) SidAccount.ClaimFirstNametag(tag.text, adult, Finished(go, status));
                 else SidAccount.ClaimNametag(tag.text, Finished(go, status));
             }, SidUI.Style.Primary, 26, 0, 64);
             SidUI.Button(col, "Sign out", () => SidAccount.SignOut(), SidUI.Style.Ghost, 20, 0, 44);
-            if (birth != null) form.Setup(() => go.onClick.Invoke(), go, tag, birth); else form.Setup(() => go.onClick.Invoke(), go, tag);
+            form.Setup(() => go.onClick.Invoke(), go, tag);
             ShowNotice(status);
             SidAccountForm.Focus(tag);
         }
@@ -190,15 +175,15 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ the profile
-        /// <summary>The profile as a window (title chip, title menu, pause menu).</summary>
+        /// <summary>The profile as a window (title chip, pause menu): the UI Toolkit My Profile screen (SidProfileScreen), on the windows' stack so
+        /// Esc, Back and closing everything work as for every other window.  (The phone's Profile tab still draws the panel below.)</summary>
         public static void OpenProfile()
         {
             if (!SidAccount.SignedIn || (profileRoot && SidWindows.IsTracked(profileRoot))) return;
-            var body = SidUI.Modal("My profile", out var root, 1240, 770, null, SidWindows.CloseTop);
-            profileRoot = root;
-            SidWindows.Track(root);
+            var screen = SidProfileScreen.Create(SidUI.RootRT, SidWindows.CloseTop);
+            profileRoot = screen.gameObject;
+            SidWindows.Push(profileRoot, null);
             SidAudio.Play("ui_open", 0.5f, true);
-            ProfilePanel(body);
         }
 
         /// <summary>The profile drawn into <paramref name="parent"/> (the window's body, or the phone's Profile tab).
@@ -327,12 +312,15 @@ namespace SidneyHarbor.Game
         static void SignOutAsk()
         {
             bool inGame = SidGame.I && SidGame.I.Started;
-            SidWindows.Confirm("Sign out?", inGame ? "Your game is saved first, then you go back to the title screen." : "You'll need your email and password to sign in again.", "Sign out", () =>
-            {
-                SidWindows.CloseAll();
-                LeaveGame();
-                SidAccount.SignOut("You've signed out. See you soon!");
-            });
+            SidWindows.Confirm("Sign out?", inGame ? "Your game is saved first, then you go back to the title screen." : "You'll need your email and password to sign in again.", "Sign out", SignOutNow);
+        }
+
+        /// <summary>Sign out (the My Profile screen's Sign Out dialog confirms first): close the windows, save and go back to the title, then drop the session.</summary>
+        internal static void SignOutNow()
+        {
+            SidWindows.CloseAll();
+            LeaveGame();
+            SidAccount.SignOut("You've signed out. See you soon!");
         }
 
         static void DeleteAsk()
@@ -357,7 +345,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Signing out or deleting from inside a game: save and go back to the title first.</summary>
-        static void LeaveGame()
+        internal static void LeaveGame()
         {
             if (!SidGame.I || !SidGame.I.Started) return;
             SidMenu.HidePause();
