@@ -110,8 +110,10 @@ echo          Does not pull or switch branch. Deletes PlayerDataCache first,
 echo          then writes only this folder's Builds\Windows.
 echo.
 echo %ESC%[96m    B%ESC%[0m   Build a branch
-echo          Pick a branch, build it into this folder's Builds\Windows, then open it.
-echo          Switching branch stops if you have uncommitted files. Nothing is uploaded.
+echo          Updates from origin first, then lists every branch on the server
+echo          now, including branches from the rest of the team.
+echo          Pick one. Global builds it into this folder's Builds\Windows, then opens it.
+echo          Uncommitted files stop that switch. Nothing is uploaded.
 echo.
 echo %ESC%[96m    5%ESC%[0m   Play local build
 echo          Starts Builds\Windows\SidneyHarbor.exe from this folder.
