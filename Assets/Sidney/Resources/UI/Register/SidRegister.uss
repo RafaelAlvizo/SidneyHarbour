@@ -4,7 +4,8 @@
    field face #FFFEFB, navy #2D4361, blue #2A75D4, error red #D42A2A, success green #479800.  The column is 500 px wide and centred
    in the left half; its 879 px of content starts at y 100, so Back sits at 254,113 as in the frame. */
 
-.register-column { margin-top: 0; padding-bottom: 1px; }
+.register-column { margin-top: 3px; padding-bottom: 1px; flex-shrink: 0; }     /* never squeezed: a short screen shrinks it instead (SidRegisterScreen.FitColumn) */
+.register-create .login-primary__text { font-size: 18px; margin-bottom: 4px; }     /* the frame's button label is larger than the login screen's */
 
 /* ------------------------------------------------------------ Back: Default / Hover / Pressed / Focus (the components sheet) */
 .register-back {
@@ -63,8 +64,9 @@
 .register-back:disabled { opacity: 0.5; }
 
 /* ------------------------------------------------------------ heading and labels (measured gaps) */
-.register-title--first { margin-top: 34px; }
+.register-title--first { margin-top: 18px; }
 .register-label--first { margin-top: 23px; }
+.register-label--tight { margin-top: 16px; }              /* the fields sit 8 px closer than on the login screen */
 
 /* ------------------------------------------------------------ fields: Success, and the room for the username's tick */
 .login-field__input--with-status { right: 52px; }
@@ -135,16 +137,31 @@
 .register-note__link:active { color: rgb(120, 16, 16); border-bottom-color: rgb(120, 16, 16); }
 .register-note__link:focus { background-color: rgba(212, 42, 42, 0.12); }
 
-/* ------------------------------------------------------------ Email Preferences and its checkbox */
-.register-prefs {
-    height: 22px;
-    margin: 24px 0 0 0; padding: 0;
-    font-size: 18px;
+/* ------------------------------------------------------------ the age notice and the two checkboxes */
+.register-info {
+    flex-direction: row;
+    align-items: flex-start;
+    margin: 24px 0 0 0; padding: 0 0 0 2px;
+}
+.register-info__icon {                                    /* the (i) of the frame, tinted navy */
+    width: 20px; height: 20px;
+    margin: 4px 10px 0 0;                                 /* the frame's (i) sits 4 px under the top of the first line */
+    flex-shrink: 0;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-info.png");
+    -unity-background-image-tint-color: rgb(45, 67, 97);
+}
+.register-info__text {
+    flex-grow: 1; flex-shrink: 1;
+    margin: 0; padding: 0;
+    font-size: 16px;
     color: rgb(45, 67, 97);
     -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
-    -unity-text-align: middle-left;
-    white-space: nowrap;
+    -unity-text-align: upper-left;
+    white-space: normal;
 }
+.register-info.is-error .register-info__icon { background-image: url("/Assets/Sidney/Resources/UI/Register/icon-alert.png"); -unity-background-image-tint-color: rgb(255, 255, 255); }
+.register-info.is-error .register-info__text { color: rgb(212, 42, 42); }
+
 .register-check-row {
     align-self: flex-start;
     flex-direction: row;
@@ -155,6 +172,8 @@
     border-width: 0;
     border-radius: 0;
 }
+.register-check-row--adult { margin-top: 14px; }
+.register-check-row--marketing { margin-top: 20px; }
 .register-check {
     width: 24px; height: 24px;
     margin-right: 16px;
@@ -188,9 +207,111 @@
 .register-check-row.is-checked:hover > .register-check { background-color: rgb(58, 133, 232); border-color: rgb(58, 133, 232); }
 .register-check-row.is-checked:active > .register-check { background-color: rgb(30, 100, 192); border-color: rgb(30, 100, 192); }
 .register-check-row.is-checked:focus > .register-check { border-color: rgb(160, 200, 255); background-color: rgb(42, 117, 212); }
+.register-check-row.is-error > .register-check { border-color: rgb(212, 42, 42); }
 .register-check-row:disabled { opacity: 0.55; }
 
-/* ------------------------------------------------------------ Create Account, the terms line, the answer, Already have an Account? */
+/* ------------------------------------------------------------ Country: the Dropdown component (Default / Hover / Open / Selected / Open - Selected) */
+.register-label--country { margin-top: 16px; }
+.register-dropdown {
+    height: 54px; min-height: 54px;
+    margin: 8px 0 0 0;
+    background-color: rgb(255, 254, 251);
+    border-width: 2px;
+    border-color: rgb(157, 170, 179);
+    border-radius: 20px;
+    transition-property: border-color;
+    transition-duration: 0.12s;
+}
+.register-dropdown:hover, .register-dropdown.is-hover { border-color: rgb(110, 130, 141); }
+.register-dropdown:focus, .register-dropdown.is-open { border-color: rgb(42, 116, 211); }
+.register-dropdown:disabled { opacity: 0.55; }
+.register-dropdown__text {
+    position: absolute;
+    left: 17px; right: 52px; top: 0; bottom: 0;
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(126, 139, 157);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.register-dropdown.has-value .register-dropdown__text { color: rgb(9, 44, 68); }
+.register-dropdown__chevron {
+    position: absolute;
+    left: 454px; top: 19px; width: 20px; height: 12px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-chevron-down.png");
+    -unity-background-image-tint-color: rgb(9, 44, 68);
+}
+.register-dropdown__chevron.is-up { top: 18px; background-image: url("/Assets/Sidney/Resources/UI/Register/icon-chevron-up.png"); }
+
+.register-list {                                          /* opens 8 px under the field; SidDropdown sets left / top / width */
+    position: absolute;
+    left: 0; top: 0; width: 500px; height: 319px;
+    display: none;
+}
+.register-list.is-open { display: flex; }
+.register-list__shadow {
+    position: absolute;
+    left: -24px; right: -24px; top: -24px; bottom: -24px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/shadow-panel.png");
+    -unity-slice-left: 44; -unity-slice-right: 44; -unity-slice-top: 44; -unity-slice-bottom: 44;
+}
+.register-list__panel {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(255, 254, 250);
+    border-radius: 20px;
+}
+.register-list__scroll { flex-grow: 1; }
+.register-list__scroll .unity-scroll-view__content-container { padding: 8px 0 4px 0; }
+.register-list__scroll > .unity-scroll-view__vertical-scroller {      /* the slim scroll bar, 7 px wide, floating over the rows' right end */
+    position: absolute;
+    right: 10px; top: 14px; bottom: 14px; width: 7px;
+    margin: 0; border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+.register-list__scroll .unity-scroller__low-button, .register-list__scroll .unity-scroller__high-button { display: none; }
+.register-list__scroll .unity-scroller__slider { margin: 0; width: 7px; flex-grow: 1; }
+.register-list__scroll .unity-base-slider__drag-container { margin: 0; width: 7px; }
+.register-list__scroll .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.register-list__scroll .unity-base-slider__dragger-border { display: none; }
+.register-list__scroll .unity-base-slider__dragger {
+    width: 7px; min-height: 48px; margin: 0;
+    background-color: rgb(209, 226, 246);
+    border-width: 0;
+    border-radius: 3.5px;
+}
+
+.register-option {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+    height: 40px;
+    margin: 0 7px 4px 0; padding: 0 0 0 16px;
+}
+.register-option__text {
+    margin: 0; padding: 0;
+    font-size: 16px;
+    color: rgb(9, 44, 68);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}
+.register-option__check {
+    display: none;
+    width: 12px; height: 8px;
+    margin-left: 12px;
+    background-image: url("/Assets/Sidney/Resources/UI/Register/icon-check-small.png");
+    -unity-background-image-tint-color: rgb(9, 44, 68);
+}
+.register-option.is-highlight .register-option__text { color: rgb(42, 116, 211); }
+.register-option.is-selected { background-color: rgb(233, 241, 252); }
+.register-option.is-selected .register-option__text { -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf"); color: rgb(9, 44, 68); }
+.register-option.is-selected .register-option__check { display: flex; }
+
+/* ------------------------------------------------------------ Create Account, the terms line, the answer, Already have an Account? Sign In */
 .register-create { margin-top: 40px; }
 .register-terms {
     align-self: center;
@@ -226,46 +347,26 @@
 .register-terms__link:active { color: rgb(30, 90, 175); border-bottom-color: rgb(30, 90, 175); }
 .register-terms__link:focus { background-color: rgba(42, 117, 212, 0.12); }
 
-.register-message { top: 846px; height: 36px; }           /* between the terms line and "Already have an Account?" */
-.register-prompt { margin-top: 49px; }
+.register-message { top: 934px; height: 34px; }           /* between the terms line and "Already have an Account?" */
 
-/* ------------------------------------------------------------ the age dialog (not in the frame: the account system needs the date) */
-.register-scrim {
-    position: absolute;
-    left: 0; top: 0; right: 0; bottom: 0;
-    background-color: rgba(45, 67, 97, 0.42);
+.register-signin {                                        /* "Already have an Account?" and Sign In on one line, centred */
+    flex-direction: row;
     align-items: center;
     justify-content: center;
-    display: none;
+    height: 46px; min-height: 46px;
+    margin: 43px 0 0 0;                                   /* 3 px lower than the 40 px rhythm, as in the frame (the column's 3 px top margin keeps it centred) */
 }
-.register-scrim.is-open { display: flex; }
-.register-card {
-    width: 564px;
-    padding: 32px;
-    background-color: rgb(247, 244, 226);
-    border-width: 2px;
-    border-bottom-width: 6px;
-    border-color: rgb(45, 67, 97);
-    border-radius: 28px;
-}
-.register-card > * { flex-shrink: 0; }
-.register-card__title {
-    height: 44px;
-    margin: 0; padding: 0;
-    font-size: 34px;
+.register-signin__prompt {
+    height: 20px;
+    margin: 0 16px 4px 0; padding: 0;
+    font-size: 16px;
     color: rgb(45, 67, 97);
-    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Fredoka-SemiBold.ttf");
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
     -unity-text-align: middle-left;
     white-space: nowrap;
 }
-.register-card__text {
-    margin: 10px 0 0 0; padding: 0;
-    font-size: 16px;
-    color: rgb(45, 67, 97);
-    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Medium.ttf");
-    -unity-text-align: upper-left;
-    white-space: normal;
+.register-signin__button {
+    width: 140px; min-width: 140px;
+    height: 46px; min-height: 46px;
+    margin: 0;
 }
-.register-card__label { margin-top: 22px; }
-.register-card__primary { margin-top: 36px; }
-.register-card__secondary { margin-top: 14px; align-self: center; }

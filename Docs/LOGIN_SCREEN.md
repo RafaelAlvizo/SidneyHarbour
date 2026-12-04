@@ -28,7 +28,7 @@ the title (1) and below the uGUI canvas (10), so toasts, windows and dialogs sti
 | Password field | Masked with `•`; the eye reveals / hides it (icon switches to eye-off) |
 | Log In | `SidAccount.SignIn(email, password, SidAccount.Remember, …)`. While waiting: "Logging in…", form locked. Success: the account system raises `Changed` and the title is rebuilt (signed in). Failure: message under the button, fields outlined red for wrong credentials |
 | Forgot your password? | The existing reset form (uGUI card), with the typed email carried over |
-| Sign Up | The existing Create account form (uGUI card) |
+| Sign Up | The Registration screen (`Docs/REGISTER_SCREEN.md`) |
 | Back | Closes the gate: returns to the title (same as Esc, which `SidMenu.Back` already handles) |
 
 Validation before anything is sent: empty email, no `@` (see deviations), malformed email, empty password. Server errors are the
@@ -48,7 +48,7 @@ half, as in the frame) and the two portraits are positioned as percentages of th
 
 ## What stays as before
 
-Create account, Forgot password, Choose a nametag, "Accounts aren't set up", "Signing you in…" and the under-age screen are still the
+Forgot password, Choose a nametag, "Accounts aren't set up" and "Signing you in…" are still the
 uGUI card (`SidAccountUI.Gate`); only the sign-in form is replaced. Account logic (`SidAccount`, `SidFirebase`) is untouched.
 `SidAccountUI.SignInCard` is now only a fallback and is no longer reached from the title.
 
@@ -117,14 +117,14 @@ Forgot your password? (email carried over) and Back to sign in, Sign Up (Create 
 - Real mouse hover and clicks and real keystrokes in a window (the audit drives the same events from code: navigation submit, class mirrors of
   :hover / :active, values set directly). Please click through it once in the editor.
 - Look of the screen over the live title (batch mode has no Game view); it is a separate full-screen panel above the title, so it does not depend on it.
-- `SidTitleScreenAudit` and `SidAgeAudit` were updated for the new screen but not re-run (the title audit's screenshot step waits on a Game view).
+- `SidTitleScreenAudit` was updated for the new screen but not re-run (the title audit's screenshot step waits on a Game view). (`SidAgeAudit` has since been removed with the date-of-birth window; see `Docs/REGISTER_SCREEN.md`.)
 
 ## Modified and new files
 
 Modified:
 - `Assets/Sidney/Scripts/Game/SidMenu.cs`: builds the login screen instead of the sign-in card
 - `Assets/Sidney/Scripts/Game/Account/SidAccountUI.cs`: `GateEmail`, `ShowRegister`, `ShowForgot` hand-offs
-- `Assets/Sidney/Scripts/Game/Account/SidAccountTest.cs`, `SidAgeAudit.cs`, `SidTitleScreenAudit.cs`: drive the login screen instead of the old card
+- `Assets/Sidney/Scripts/Game/Account/SidAccountTest.cs`, `SidTitleScreenAudit.cs` (and `SidAgeAudit.cs`, later deleted): drive the login screen instead of the old card
 - `Assets/Sidney/Editor/SidTitleScreenRunner.cs`: `RunInGame` (town scene in Play Mode)
 
 New:

@@ -7,7 +7,7 @@ and holds a **nametag**, a unique name that the whole town sees (letters, the on
 
 * **Create account** (the Registration screen, `Docs/REGISTER_SCREEN.md`; reached from the login screen's *Sign Up*): email,
   password (10+ characters on the screen, the account system itself accepts 6+), username (the nametag), and an optional
-  newsletter box. The date of birth (18+) is asked in a small dialog when *Create Account* is pressed. A line under the
+  newsletter box, plus an optional Country and a required "I Am at least 18 years old" box (there is no date of birth any more). A line under the
   username field says whether it is free while you type; if it's taken, *Try a suggested username.* fills in a variation.
 * **Sign in**: email + password. **Keep me signed in on this computer** (on by default) signs you straight in next
   time. Without internet a remembered account still plays (the profile chip says *Offline*) and reconnects by itself.
