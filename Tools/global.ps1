@@ -1,6 +1,7 @@
 # Actions for Global.cmd.
 # Read-only git, plus the existing fast-forward update. No stash, reset, merge,
 # rebase, clean, commit, or push. Windows builds stay in this clone's Builds\Windows.
+# Branch builds refresh origin first and list only branches that exist there now.
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Automatic', 'Status', 'CloseUnity', 'Update', 'BuildLocal', 'BuildBranch', 'Play', 'OpenUnity', 'Paths', 'Note')]
@@ -724,22 +725,69 @@ function Invoke-TrackedPlayerBuild {
     return 0
 }
 
-function Get-BranchNames {
+function Get-OriginBranchNames {
+    # Only names that exist on origin after fetch --prune. Leftover local branches stay on disk and are not listed.
     $names = New-Object System.Collections.Generic.List[string]
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    function Add-BranchName([string]$Name) {
-        if ([string]::IsNullOrWhiteSpace($Name)) { return }
-        $Name = $Name.Trim()
-        if ($Name -eq 'HEAD' -or $Name -eq 'origin/HEAD') { return }
-        if ($Name.StartsWith('origin/')) { $Name = $Name.Substring(7) }
-        if ($seen.Add($Name)) { [void]$names.Add($Name) }
+    $remote = Invoke-GitRead -GitArgs @('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin')
+    if (-not $remote.Ok) { return @() }
+    foreach ($line in $remote.Lines) {
+        $name = "$line".Trim()
+        if ([string]::IsNullOrWhiteSpace($name)) { continue }
+        if ($name -eq 'origin/HEAD' -or $name -eq 'HEAD') { continue }
+        if ($name.StartsWith('origin/')) { $name = $name.Substring(7) }
+        if ([string]::IsNullOrWhiteSpace($name) -or $name -eq 'HEAD') { continue }
+        [void]$names.Add($name)
     }
-    $local = Invoke-GitRead -GitArgs @('branch', '--format=%(refname:short)')
-    if ($local.Ok) { foreach ($line in $local.Lines) { Add-BranchName $line } }
-    $remote = Invoke-GitRead -GitArgs @('branch', '-r', '--format=%(refname:short)')
-    if ($remote.Ok) { foreach ($line in $remote.Lines) { Add-BranchName $line } }
     $names.Sort([StringComparer]::OrdinalIgnoreCase)
     return @($names)
+}
+
+function Test-GitRef([string]$Ref) {
+    $check = Invoke-GitRead -GitArgs @('show-ref', '--verify', '--quiet', $Ref)
+    return [bool]$check.Ok
+}
+
+function Switch-ToOriginBranch([string]$Name) {
+    if (-not (Test-GitRef "refs/remotes/origin/$Name")) {
+        Write-Trouble @("origin/$Name is not on the updated list. Nothing was switched or built.")
+        return $false
+    }
+    if (Test-GitRef "refs/heads/$Name") {
+        Write-Host "  Checking out $Name..."
+        $checkout = Invoke-GitRead -GitArgs @('checkout', $Name)
+    } else {
+        Write-Host "  Checking out $Name from origin..."
+        $checkout = Invoke-GitRead -GitArgs @('checkout', '--track', "origin/$Name")
+    }
+    foreach ($line in $checkout.Lines) {
+        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
+    }
+    if (-not $checkout.Ok) {
+        Write-Trouble @('Checkout stopped. Global did not stash, reset, or merge.', 'This branch was not built.')
+        return $false
+    }
+    Write-Host "  Fast-forwarding $Name from origin..."
+    $pull = Invoke-GitRead -GitArgs @('pull', '--ff-only', 'origin', $Name)
+    foreach ($line in $pull.Lines) {
+        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
+    }
+    if (-not $pull.Ok) {
+        Write-Trouble @(
+            "Could not fast-forward $Name. Global did not merge or reset, and it was not built.",
+            'This PC and origin have diverged, or the pull could not finish.',
+            'If checkout already moved onto that branch, Global will not switch it back.',
+            'Set local commits aside yourself, then press B again.'
+        )
+        return $false
+    }
+    $head = Invoke-GitRead -GitArgs @('rev-parse', 'HEAD')
+    $tip = Invoke-GitRead -GitArgs @('rev-parse', "origin/$Name")
+    $headText = if ($head.Ok) { ($head.Lines -join '').Trim() } else { '' }
+    $tipText = if ($tip.Ok) { ($tip.Lines -join '').Trim() } else { '' }
+    if ($headText -and $tipText -and $headText -ne $tipText) {
+        Write-Host "  This PC is ahead of origin/$Name. The build includes those local commits. Global did not reset." -ForegroundColor Yellow
+    }
+    return $true
 }
 
 function Test-LocalBuildMatches($Git) {
@@ -758,10 +806,12 @@ function Test-LocalBuildMatches($Git) {
 
 function Invoke-BuildBranch {
     Write-Head 'BUILD A BRANCH'
-    Write-Host '  Pick a branch. Global builds it into this folder''s Builds\Windows, then opens it.'
-    Write-Host '  That replaces the previous local exe on this PC. Nothing is uploaded.'
-    Write-Host '  Enter builds the files you have now, including uncommitted work.'
-    Write-Host '  Choosing another branch stops if those files are still uncommitted.'
+    Write-Host '  Global updates origin first, then lists only branches that exist there now.'
+    Write-Host '  Pick any teammate''s current branch. It is checked out, fast-forwarded,'
+    Write-Host '  built into this folder''s Builds\Windows, and opened. Nothing is uploaded.'
+    Write-Host '  Enter builds the files on disk now, including uncommitted work, and does not switch.'
+    Write-Host '  Another branch stops if those files are still uncommitted.'
+    Write-Host '  Branches saved only on this PC stay hidden. They are not deleted.'
     $unity = Resolve-UnityEditor
     Show-UnityChoice $unity
     if (-not $unity.Found) {
@@ -780,14 +830,25 @@ function Invoke-BuildBranch {
     }
 
     Write-Host ''
-    Write-Host '  Fetching branch names...'
-    $fetch = Invoke-GitRead -GitArgs @('fetch', 'origin', '--prune')
-    if (-not $fetch.Ok) {
-        Write-Host '  Fetch failed. Showing branches already on this PC.' -ForegroundColor Yellow
+    Write-Host '  Updating from origin before the list. Deleted branches will not be shown.'
+    # Command-line refspec so a single-branch clone still receives every teammate's branch.
+    # --prune drops remote-tracking names origin has deleted. Local branches are left in place.
+    $fetch = Invoke-GitRead -GitArgs @('fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*')
+    foreach ($line in $fetch.Lines) {
+        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
     }
-    $names = @(Get-BranchNames)
+    if (-not $fetch.Ok) {
+        Write-Trouble @(
+            'The branch list was not shown, because origin could not be updated.',
+            'Global will not offer branches saved only on this PC.',
+            'Check the network or git login, then press B again.',
+            'Manual option 4 can still build the files already on disk.'
+        )
+        return 1
+    }
+    $names = @(Get-OriginBranchNames)
     if ($names.Count -eq 0) {
-        Write-Trouble @('Git did not return any branch names.')
+        Write-Trouble @('Origin has no branches after the update. Nothing was switched or built.')
         return 1
     }
     Write-Host ''
@@ -797,18 +858,24 @@ function Invoke-BuildBranch {
     } else {
         Write-Host '  Working tree is clean.'
     }
+    $listed = $false
+    foreach ($name in $names) {
+        if ($name -eq $git.Branch) { $listed = $true }
+    }
+    if (-not $listed -and $git.Branch -and $git.Branch -ne '(detached HEAD)') {
+        Write-Host "  $($git.Branch) is not on origin, so it is not listed. Enter still builds the files on disk."
+    }
     Write-Host ''
-    Write-Host '  [Enter]  Build this working tree (no branch switch)'
+    Write-Host '  [Enter]  Build this working tree (no branch switch, no pull)'
     for ($i = 0; $i -lt $names.Count; $i++) {
         $mark = if ($names[$i] -eq $git.Branch) { '  (current)' } else { '' }
         Write-Host ("  {0,2}) {1}{2}" -f ($i + 1), $names[$i], $mark)
     }
     Write-Host ''
     $choice = Read-Host '  Branch number, or Enter for this working tree'
-    $wantCurrent = $false
+    $buildAsIs = $false
     if ([string]::IsNullOrWhiteSpace($choice)) {
-        $wantCurrent = $true
-        $target = $git.Branch
+        $buildAsIs = $true
     } else {
         $n = 0
         if (-not [int]::TryParse($choice.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt $names.Count) {
@@ -816,29 +883,18 @@ function Invoke-BuildBranch {
             return 1
         }
         $target = $names[$n - 1]
-        $wantCurrent = ($target -eq $git.Branch)
-    }
-
-    if (-not $wantCurrent) {
-        if ($git.Dirty) {
+        $alreadyHere = ($target -eq $git.Branch)
+        if (-not $alreadyHere -and $git.Dirty) {
             Show-DirtyHelp $git
             Write-Host '  Enter at this list builds this working tree without switching.'
             return 1
         }
-        Write-Host "  Checking out $target..."
-        $checkout = Invoke-GitRead -GitArgs @('checkout', $target)
-        $checkout.Lines | ForEach-Object { Write-Host "  $_" }
-        if (-not $checkout.Ok) {
-            Write-Trouble @('Checkout stopped. Global did not stash, reset, or merge.')
-            return 1
+        if ($alreadyHere -and $git.Dirty) {
+            $buildAsIs = $true
+        } else {
+            if (-not (Switch-ToOriginBranch $target)) { return 1 }
+            $git = Get-GitSnapshot
         }
-        Write-Host "  Fast-forwarding $target from origin..."
-        $pull = Invoke-GitRead -GitArgs @('pull', '--ff-only', 'origin', $target)
-        $pull.Lines | ForEach-Object { Write-Host "  $_" }
-        if (-not $pull.Ok) {
-            Write-Host '  Could not fast-forward. Global did not merge. Building the commit already on this PC.' -ForegroundColor Yellow
-        }
-        $git = Get-GitSnapshot
     }
 
     if (Test-LocalBuildMatches $git) {
@@ -846,7 +902,7 @@ function Invoke-BuildBranch {
         Write-Host '  Opening that exe. Delete Builds\Windows\build-info.txt and run B again to rebuild.'
         return [int](Start-LocalGame)
     }
-    if ($wantCurrent) {
+    if ($buildAsIs) {
         Write-Host "  Building the files on disk now ($($git.Branch)). No branch switch."
     }
 
