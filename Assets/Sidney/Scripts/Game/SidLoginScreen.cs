@@ -21,7 +21,7 @@ namespace SidneyHarbor.Game
 
         /// <summary>Is the signed-out sign-in form what the title should show now?  (Every other account state, and the
         /// Create account and Forgot password forms, are still the uGUI card.)</summary>
-        public static bool Wanted => SidAccount.AgeBlock == null && SidAccount.Current == SidAccount.Status.SignedOut && SidAccountUI.GateTab == SidAccountUI.Tab.SignIn;
+        public static bool Wanted => SidAccount.Current == SidAccount.Status.SignedOut && SidAccountUI.GateTab == SidAccountUI.Tab.SignIn;
 
         static PanelSettings panelSettings;
         UIDocument doc;

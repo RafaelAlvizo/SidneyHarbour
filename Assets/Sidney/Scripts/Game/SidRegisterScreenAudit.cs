@@ -84,7 +84,7 @@ namespace SidneyHarbor.Game
             if (CanRender)
             {
                 mainRt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { name = "register audit main" };
-                var s0 = SidLoginScreen.Settings(); s0.targetTexture = mainRt; s0.clearColor = true; s0.colorClearValue = new Color(0.80f, 0.70f, 0.80f, 1);
+                var s0 = SidRegisterScreen.Settings(); SidRegisterScreen.FitMatch(s0, 1920, 1080); s0.targetTexture = mainRt; s0.clearColor = true; s0.colorClearValue = new Color(0.80f, 0.70f, 0.80f, 1);
                 yield return null; yield return null;
             }
             Info("window " + Screen.width + "x" + Screen.height + ", graphics " + SystemInfo.graphicsDeviceType);
@@ -92,14 +92,17 @@ namespace SidneyHarbor.Game
 
             // ---- content
             Check(R.TextOf("register-title-1") == "A New Face in" && R.TextOf("register-title-2") == "Sidney Harbour!", "the heading reads \"A New Face in Sidney Harbour!\"");
-            Check(R.TextOf("email-label") == "Email Address" && R.TextOf("password-label") == "Create a Password" && R.TextOf("username-label") == "Username" && R.TextOf("prefs-label") == "Email Preferences", "the labels are the approved ones");
+            Check(R.TextOf("email-label") == "Email Address*" && R.TextOf("password-label") == "Create a Password*" && R.TextOf("username-label") == "Username*" && R.TextOf("country-label") == "Country", "the labels are the approved ones");
             Check(R.TextOf("email-placeholder") == "you@example.com" && R.TextOf("password-placeholder") == "Password should be at least 10 characters" && R.TextOf("username-placeholder") == "Harbour-Robin", "the placeholders are the approved ones");
             Check(R.TextOf("username-note-text") == "You can use letters and numbers.", "the supportive text under Username is the approved one");
             Check(R.TextOf("back-text") == "Back" && R.TextOf("marketing-text") == "Send me news and special offers from Sidney Harbour." && R.TextOf("create-text") == "Create Account"
                 && R.TextOf("terms-text") == "By creating an account, you agree to the " && R.TextOf("terms-button") == "Terms of Service." && R.TextOf("signin-prompt") == "Already have an Account?" && R.TextOf("signin-text") == "Sign In",
                 "Back, the checkbox line, Create Account, the terms line, Already have an Account? and Sign In carry the approved wording");
             Check(R.Visible("avatar-grandma") && R.Visible("avatar-grandpa") && R.Visible("login-background"), "the harbour and both neighbours are shown");
-            Check(R.PasswordHidden && !R.MarketingChecked && !R.DialogIsOpen, "the password starts masked, the box unticked, the age question closed");
+            Check(R.TextOf("country-text") == "Select an Option" && R.TextOf("adult-note-text") == "We required players to be 18 years old or over, please confirm your age" && R.TextOf("adult-text") == "I Am at least 18 years old of age.",
+                "the Country field starts on \"Select an Option\"; the age notice and its box read as in the frame");
+            Check(R.PasswordHidden && !R.MarketingChecked && !R.AdultChecked && !R.Country.IsOpen && R.Country.Value == "", "the password starts masked, both boxes unticked, no country chosen, the list closed");
+            Check(R.Element("age-scrim") == null && R.Element("age-card") == null && R.Element("age-input") == null && R.Element("age-continue") == null && R.Element("prefs-label") == null, "the old age window (\"One last thing\", date of birth) and the Email Preferences heading are gone");
 
             // ---- layout against the approved frame, then other window shapes
             yield return AuditLayout("1920x1080", 1920, 1080, true);
@@ -118,24 +121,25 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ layout
         static readonly (string name, float x, float y, float w, float h)[] Frame =
         {
-            ("back-button", 230, 100, 120, 50), ("back-content", 254, 113, 72, 24),
-            ("email-field", 230, 339, 500, 54), ("password-field", 230, 445, 500, 54), ("username-field", 230, 551, 500, 54), ("username-note", 230, 613, 500, 20),
-            ("prefs-label", 230, 657, 500, 22), ("marketing-box", 230, 694, 24, 24), ("create-button", 230, 758, 500, 56),
-            ("signin-prompt", 230, 887, 500, 20), ("signin-button", 395, 925, 170, 54),
+            ("back-button", 230, 64, 120, 50), ("back-content", 254, 77, 72, 24),
+            ("email-field", 230, 287, 500, 54), ("password-field", 230, 385, 500, 54), ("username-field", 230, 483, 500, 54), ("username-note", 230, 545, 500, 20),
+            ("country-field", 230, 609, 500, 54), ("adult-box", 230, 741, 24, 24), ("marketing-box", 230, 785, 24, 24), ("create-button", 230, 849, 500, 56),
+            ("signin-button", 519, 972, 140, 46),
             ("avatar-grandma", 1209, 594, 170, 170), ("avatar-grandpa", 1608, 484, 192, 192),
         };
 
         IEnumerator AuditLayout(string label, int w, int h, bool compare)
         {
             if (!CanRender) { Info(label + ": skipped (no graphics device, the panel cannot be resized)"); yield break; }
-            var settings = SidLoginScreen.Settings();
+            var settings = SidRegisterScreen.Settings();
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { name = "register audit " + label };
+            SidRegisterScreen.FitMatch(settings, w, h);
             settings.targetTexture = rt; settings.clearColor = true; settings.colorClearValue = new Color(0.80f, 0.70f, 0.80f, 1);
             yield return null; yield return null; yield return Wait(0.3f);
 
             var root = R.Root.worldBound;
             Info(label + ": panel " + root.width.ToString("0") + "x" + root.height.ToString("0") + " logical px");
-            string[] names = { "back-button", "register-title-1", "register-title-2", "email-label", "email-field", "password-label", "password-field", "username-label", "username-field", "username-note", "prefs-label", "marketing-row", "create-button", "terms-row", "signin-prompt", "signin-button" };
+            string[] names = { "back-button", "register-title-1", "register-title-2", "email-label", "email-field", "password-label", "password-field", "username-label", "username-field", "username-note", "country-label", "country-field", "adult-note", "adult-row", "marketing-row", "create-button", "terms-row", "signin-prompt", "signin-button" };
             var rects = names.ToDictionary(n => n, n => Box(n));
             foreach (var kv in rects)
                 Check(kv.Value.xMin >= root.xMin - 0.5f && kv.Value.yMin >= root.yMin - 0.5f && kv.Value.xMax <= root.xMax + 0.5f && kv.Value.yMax <= root.yMax + 0.5f, label + ": " + kv.Key + " is inside the screen");
@@ -145,9 +149,9 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < names.Length; i++) for (int j = i + 1; j < names.Length; j++) if (Overlap(rects[names[i]], rects[names[j]])) { overlap = true; Info(label + ": " + names[i] + " overlaps " + names[j]); }
             Check(!overlap, label + ": no two elements of the form overlap");
             Check(Mathf.Abs(rects["email-field"].width - 500) < 2.5f && Mathf.Abs(rects["create-button"].width - 500) < 2.5f, label + ": fields and Create Account are 500 wide (" + rects["email-field"].width.ToString("0.##") + ", " + rects["create-button"].width.ToString("0.##") + ")");
-            Check(Mathf.Abs(rects["create-button"].center.x - rects["signin-button"].center.x) < 1.5f && Mathf.Abs(rects["create-button"].center.x - root.width / 4) < 1.5f, label + ": the form is centred in the left half, Sign In centred under it");
+            Check(Mathf.Abs(rects["create-button"].center.x - root.width / 4) < 1.5f && Mathf.Abs((rects["signin-prompt"].xMin + rects["signin-button"].xMax) / 2 - root.width / 4) < 1.5f && rects["signin-prompt"].xMax < rects["signin-button"].xMin, label + ": the form is centred in the left half, \"Already have an Account?\" and Sign In share a line centred under it");
             Check(Mathf.Abs(rects["terms-row"].center.x - root.width / 4) < 1.5f, label + ": the terms line is centred under Create Account (" + rects["terms-row"].center.x.ToString("0.#") + " vs " + (root.width / 4).ToString("0.#") + ")");
-            foreach (var n in new[] { "back-text", "register-title-1", "register-title-2", "email-label", "password-label", "username-label", "prefs-label", "marketing-text", "create-text", "terms-text", "terms-button", "signin-prompt", "signin-text", "username-note-text" })
+            foreach (var n in new[] { "back-text", "register-title-1", "register-title-2", "email-label", "password-label", "username-label", "country-label", "country-text", "adult-text", "marketing-text", "create-text", "terms-text", "terms-button", "signin-prompt", "signin-text", "username-note-text" })
             {
                 var te = R.Element(n) as TextElement; var size = te.MeasureTextSize(te.text, 0, VisualElement.MeasureMode.Undefined, 0, VisualElement.MeasureMode.Undefined);
                 Check(size.x <= Mathf.Max(te.contentRect.width, 500) + 1, label + ": \"" + te.text + "\" fits (" + size.x.ToString("0") + " px)");
@@ -164,9 +168,10 @@ namespace SidneyHarbor.Game
                         + " vs " + f.x + "," + f.y + " " + f.w + "x" + f.h + ")");
                 }
                 var t = Box("terms-row"); var tx = Box("terms-text");
-                Info("terms line x " + (t.xMin / k).ToString("0.#") + ".." + (t.xMax / k).ToString("0.#") + " y " + (t.yMin / k).ToString("0.#") + " (frame: text 285..675, rows 824..837)");
+                Info("terms line x " + (t.xMin / k).ToString("0.#") + ".." + (t.xMax / k).ToString("0.#") + " y " + (t.yMin / k).ToString("0.#") + " (frame: text 286..674, rows 915..928)");
             }
             yield return SaveTexture(rt, label);
+            SidRegisterScreen.FitMatch(settings, 1920, 1080);
             settings.targetTexture = mainRt;
             rt.Release(); Destroy(rt);
             yield return null;
@@ -256,6 +261,11 @@ namespace SidneyHarbor.Game
             yield return Until(() => Snapshot(box).border == c0.border, 4);
             Check(c0.border.b < 0.5f && t0 < 0.05f, "checkbox, unticked: navy outline, no tick");
             Check(Mathf.Abs(c1.face.r - 42 / 255f) < 0.03f && Mathf.Abs(c1.face.b - 212 / 255f) < 0.03f, "checkbox, ticked: the sheet's blue #2A75D4 (" + ColorUtility.ToHtmlStringRGB(c1.face) + ") with a white tick");
+            // the age box in error: a red outline (its notice turns red too)
+            var arow = R.Element("adult-row") as Button; var abox = R.Element("adult-box");
+            arow.AddToClassList("is-error"); yield return Until(() => Near(Snapshot(abox).border, 212, 42, 42), 4);
+            Check(Near(Snapshot(abox).border, 212, 42, 42), "the age box in error has the red outline #D42A2A (" + ColorUtility.ToHtmlStringRGB(Snapshot(abox).border) + ")");
+            arow.RemoveFromClassList("is-error");
         }
 
         // ------------------------------------------------------------ behaviour
@@ -283,10 +293,10 @@ namespace SidneyHarbor.Game
             R.Email = ""; R.Password = ""; R.Username = ""; yield return Wait(0.2f);
             Check(R.Visible("email-placeholder") && R.Visible("password-placeholder") && R.Visible("username-placeholder"), "the placeholders come back when the fields are emptied");
 
-            // the age question never opens over an invalid form; each problem is shown on its own field
-            int registered = 0; string lastTag = null, lastMail = null, lastPass = null, lastConfirm = null, lastBirth = null;
+            // each problem is shown on its own field, and nothing is sent until the form is right
+            int registered = 0; string lastTag = null, lastMail = null, lastPass = null, lastConfirm = null, lastCountry = null; bool lastAdult = false;
             Action<string> answer = null;
-            SidRegisterScreen.RegisterOverride = (tag, mail, pass, confirm, birth, remember, done) => { registered++; lastTag = tag; lastMail = mail; lastPass = pass; lastConfirm = confirm; lastBirth = birth; answer = done; };
+            SidRegisterScreen.RegisterOverride = (tag, mail, pass, confirm, adult, country, remember, done) => { registered++; lastTag = tag; lastMail = mail; lastPass = pass; lastConfirm = confirm; lastAdult = adult; lastCountry = country; answer = done; };
             SidRegisterScreen.NameCheckOverride = (name, done) =>
             {
                 var clean = SidNametag.Clean(name);
@@ -294,15 +304,15 @@ namespace SidneyHarbor.Game
             };
 
             R.Press("create-button"); yield return Wait(0.4f);
-            Check(!R.DialogIsOpen && R.NoteOf("email").Contains("email") && Has(R.Element("email-field"), "is-error") && registered == 0, "an empty form is refused on the email field: \"" + R.NoteOf("email") + "\"");
+            Check(R.NoteOf("email").Contains("email") && Has(R.Element("email-field"), "is-error") && registered == 0, "an empty form is refused on the email field: \"" + R.NoteOf("email") + "\"");
             R.Password = "x"; R.Username = "ab";
             yield return Shot("error-empty");
             R.Email = "not@valid"; R.Press("create-button"); yield return Wait(0.4f);
-            Check(R.NoteOf("email").Contains("doesn’t look like an email") && !R.DialogIsOpen, "a malformed email is refused: \"" + R.NoteOf("email") + "\"");
+            Check(R.NoteOf("email").Contains("doesn’t look like an email") && registered == 0, "a malformed email is refused: \"" + R.NoteOf("email") + "\"");
             R.Email = "neighbour@example.com"; yield return Wait(0.2f);
             Check(R.NoteOf("email") == "" && !Has(R.Element("email-field"), "is-error"), "typing again clears the email error");
             R.Press("create-button"); yield return Wait(0.4f);
-            Check(R.NoteOf("password").Contains("at least 10 characters") && Has(R.Element("password-field"), "is-error") && !R.DialogIsOpen, "a short password is refused: \"" + R.NoteOf("password") + "\"");
+            Check(R.NoteOf("password").Contains("at least 10 characters") && Has(R.Element("password-field"), "is-error") && registered == 0, "a short password is refused: \"" + R.NoteOf("password") + "\"");
             yield return Shot("error-password");
             R.Password = "123456789"; yield return Wait(0.2f);
             R.Press("create-button"); yield return Wait(0.3f);
@@ -310,75 +320,79 @@ namespace SidneyHarbor.Game
             R.Password = "1234567890"; yield return Wait(0.2f);
             Check(R.NoteOf("password") == "", "ten characters are accepted and the error clears");
             R.Press("create-button"); yield return Wait(0.4f);
-            Check(Has(R.Element("username-field"), "is-error") && R.NoteOf("username").Contains("at least 3") && R.NoteOf("username").Contains("username") && !R.DialogIsOpen, "a too-short username is refused in the user's words: \"" + R.NoteOf("username") + "\"");
+            Check(Has(R.Element("username-field"), "is-error") && R.NoteOf("username").Contains("at least 3") && R.NoteOf("username").Contains("username") && registered == 0, "a too-short username is refused in the user's words: \"" + R.NoteOf("username") + "\"");
             R.Username = "bad@name!"; yield return Wait(0.9f);
-            Check(Has(R.Element("username-field"), "is-error") && R.NoteOf("username").Contains("letters") && !R.DialogIsOpen && registered == 0, "forbidden characters are flagged while typing: \"" + R.NoteOf("username") + "\"");
+            Check(Has(R.Element("username-field"), "is-error") && R.NoteOf("username").Contains("letters") && registered == 0, "forbidden characters are flagged while typing: \"" + R.NoteOf("username") + "\"");
             yield return Shot("error-username-invalid");
             R.Username = "Taken-Name"; yield return Wait(1.0f);
             Check(Has(R.Element("username-field"), "is-error") && R.NoteOf("username") == "This username is not available," && R.Visible("username-suggest") && R.TextOf("username-suggest") == "Try a suggested username.", "a taken username shows the sheet's message and a suggestion link: \"" + R.NoteOf("username") + " " + R.TextOf("username-suggest") + "\"");
             yield return Shot("error-username-taken");
             R.Press("create-button"); yield return Wait(0.3f);
-            Check(!R.DialogIsOpen && registered == 0, "a taken username stops the form before anything is sent");
+            Check(registered == 0, "a taken username stops the form before anything is sent");
             R.Press("username-suggest"); yield return Wait(1.2f);
             Check(R.Username != "Taken-Name" && SidNametag.Problem(R.Username) == null && Has(R.Element("username-field"), "is-success") && !Has(R.Element("username-field"), "is-error") && R.NoteOf("username").Contains("is available") && !R.Visible("username-suggest"),
                 "the suggestion link fills in a free username, checks it and turns the field green: \"" + R.Username + "\" / \"" + R.NoteOf("username") + "\"");
             yield return Shot("success-username");
             string goodTag = R.Username;
 
-            // the age question
-            R.Press("marketing-row"); yield return null;
+            // the age: a valid form with the box unticked is refused on the notice and the box (this replaces the old date-of-birth window)
             R.Press("create-button"); yield return Wait(0.4f);
-            Check(R.DialogIsOpen && registered == 0 && !R.Enabled("create-button") && !R.Enabled("email-input"), "a valid form opens the age question and locks the form behind it");
-            yield return Shot("age-dialog");
-            R.Press("age-continue"); yield return Wait(0.3f);
-            Check(R.DialogIsOpen && R.NoteOf("age").Contains("date of birth") && registered == 0, "an empty date is refused in the dialog: \"" + R.NoteOf("age") + "\"");
-            R.Birth = "13 / 45 / 1990"; R.Press("age-continue"); yield return Wait(0.3f);
-            Check(R.DialogIsOpen && R.NoteOf("age").Contains("month / day / year") && registered == 0, "an impossible date is refused: \"" + R.NoteOf("age") + "\"");
-            yield return Shot("age-dialog-error");
-            R.Press("age-cancel"); yield return Wait(0.3f);
-            Check(!R.DialogIsOpen && R.Enabled("create-button") && R.Enabled("email-input") && registered == 0 && R.Email == "neighbour@example.com", "Cancel closes it, unlocks the form and keeps everything typed");
-            R.Press("create-button"); yield return Wait(0.3f);
-            Check(R.DialogIsOpen, "Create Account opens it again");
-            Check(SidMenuBackClosesDialog(), "Esc closes the question first");
-            yield return Wait(0.2f);
-            R.Press("create-button"); yield return Wait(0.3f);
+            Check(registered == 0 && !R.Busy && R.AdultNoteIsError && R.AdultNoteText == SidAccount.AgeRequired && Has(R.Element("adult-row"), "is-error"),
+                "a valid form with the age box unticked is refused, in red on the notice and the box, and nothing is sent: \"" + R.AdultNoteText + "\"");
+            yield return Shot("error-age");
+            R.Press("adult-row"); yield return Wait(0.2f);
+            Check(R.AdultChecked && !R.AdultNoteIsError && R.AdultNoteText == "We required players to be 18 years old or over, please confirm your age" && !Has(R.Element("adult-row"), "is-error"), "ticking the box clears the error and puts the notice back");
+            yield return Shot("state-adult-checked");
+
+            yield return AuditCountry();
 
             // the busy state, the double-submit guard and the success path (the audit plays the account server)
-            R.Birth = "04 / 27 / 1990";
-            R.Press("age-continue"); R.Press("age-continue");               // two presses in the same frame
+            R.Press("marketing-row"); yield return null;
+            R.Press("create-button"); R.Press("create-button");              // two presses in the same frame
             yield return null;
             Check(registered == 1, "two presses register once (" + registered + ")");
-            Check(R.Busy && R.TextOf("create-text") == "Creating account…" && !R.Enabled("create-button") && !R.Enabled("email-input") && !R.Enabled("username-input") && !R.Enabled("marketing-row") && !R.Enabled("signin-button") && !R.Enabled("back-button"),
+            Check(R.Busy && R.TextOf("create-text") == "Creating account…" && !R.Enabled("create-button") && !R.Enabled("email-input") && !R.Enabled("username-input") && !R.Enabled("country-field") && !R.Enabled("adult-row") && !R.Enabled("marketing-row") && !R.Enabled("signin-button") && !R.Enabled("back-button"),
                 "while creating, the button says \"Creating account…\" and the whole form is locked");
-            Check(lastTag == goodTag && lastMail == "neighbour@example.com" && lastPass == "1234567890" && lastConfirm == lastPass && lastBirth == "04 / 27 / 1990", "the account system receives the typed username, email, password (as its own confirmation) and date");
+            Check(lastTag == goodTag && lastMail == "neighbour@example.com" && lastPass == "1234567890" && lastConfirm == lastPass && lastAdult && lastCountry == "CA", "the account system receives the typed username, email, password (as its own confirmation), the age confirmation and the chosen country (" + lastCountry + ")");
             Check(SidAccount.MarketingOptIn, "the ticked newsletter box is recorded");
             R.Press("create-button"); yield return Wait(0.4f);
-            Check(registered == 1 && !R.DialogIsOpen, "pressing Create Account while busy does nothing");
+            Check(registered == 1, "pressing Create Account while busy does nothing");
             yield return Shot("loading");
             // the server says the email is taken
             answer("There's already an account with that email. Try signing in instead."); yield return Wait(0.3f);
-            Check(!R.Busy && R.TextOf("create-text") == "Create Account" && R.Enabled("create-button") && R.Enabled("email-input"), "the form unlocks when the answer arrives");
+            Check(!R.Busy && R.TextOf("create-text") == "Create Account" && R.Enabled("create-button") && R.Enabled("email-input") && R.Enabled("country-field"), "the form unlocks when the answer arrives");
             Check(Has(R.Element("email-field"), "is-error") && R.NoteOf("email").Contains("already has an account"), "an existing email is shown under the email field: \"" + R.NoteOf("email") + "\"");
             Check(!SidAccount.MarketingOptIn, "a failed registration forgets the newsletter choice");
+            Check(R.AdultChecked && R.CountryCode == "CA", "...and keeps the age box and the country");
             yield return Shot("error-email-exists");
             R.Email = "other@example.com"; yield return Wait(0.2f);
             // the username was taken meanwhile
-            R.Press("create-button"); yield return Wait(0.3f); R.Birth = "04 / 27 / 1990"; R.Press("age-continue"); yield return null;
+            R.Press("create-button"); yield return Wait(0.3f);
             answer("\"" + goodTag + "\" is already taken. How about \"" + goodTag + " Jr.\"?"); yield return Wait(0.3f);
             Check(registered == 2 && Has(R.Element("username-field"), "is-error") && R.NoteOf("username") == "This username is not available," && R.Visible("username-suggest"), "a username taken in the meantime is shown with the suggestion link");
             R.Press("username-suggest"); yield return Wait(1.2f);
             // a connection problem
-            R.Press("create-button"); yield return Wait(0.3f); R.Birth = "04 / 27 / 1990"; R.Press("age-continue"); yield return null;
+            R.Press("create-button"); yield return Wait(0.3f);
             answer("Can't reach the Sidney Harbour servers. Check your internet connection and try again."); yield return Wait(0.3f);
             Check(registered == 3 && R.Message.Contains("Can't reach") && !R.Busy, "a connection problem is shown under the terms line: \"" + R.Message + "\"");
             yield return Shot("error-answer");
             R.Password = "x"; yield return Wait(0.2f);
             Check(R.Message == "", "typing again clears that message");
             R.Password = "1234567890"; yield return Wait(0.2f);
+            // the account system says the age is missing (it never should with the box ticked, but the answer is placed on the box)
+            R.Press("create-button"); yield return Wait(0.3f);
+            answer(SidAccount.AgeRequired); yield return Wait(0.3f);
+            Check(registered == 4 && R.AdultNoteIsError && !R.Busy, "an age refusal from the account system is shown on the age notice");
+            R.Press("adult-row"); yield return null; R.Press("adult-row"); yield return null;
+            Check(R.AdultChecked && !R.AdultNoteIsError, "(ticked again)");
             // success: the account system takes over; here (no title) the audit only checks that nothing is left locked
-            R.Press("create-button"); yield return Wait(0.3f); R.Birth = "04 / 27 / 1990"; R.Press("age-continue"); yield return null;
+            R.Press("create-button"); yield return Wait(0.3f);
             answer(null); yield return Wait(0.3f);
-            Check(registered == 4 && !R.Busy, "a successful answer leaves nothing stuck (the account system rebuilds the title signed in)");
+            Check(registered == 5 && !R.Busy, "a successful answer leaves nothing stuck (the account system rebuilds the title signed in)");
+            // the country is optional
+            R.CountryCode = ""; R.Press("create-button"); yield return Wait(0.3f);
+            Check(registered == 6 && lastCountry == "" && lastAdult, "Country is optional: with none chosen the registration goes ahead with an empty country");
+            answer(null); yield return Wait(0.3f);
             SidRegisterScreen.RegisterOverride = null; SidRegisterScreen.NameCheckOverride = null;
             SidAccount.MarketingOptIn = false;
 
@@ -407,7 +421,125 @@ namespace SidneyHarbor.Game
             Check(R.Message.Contains("Terms of Service"), "the terms link answers (no page is published yet): \"" + R.Message + "\"");
         }
 
-        bool SidMenuBackClosesDialog() => R != null && R.CloseDialog() && !R.DialogIsOpen;
+        // ------------------------------------------------------------ the Country dropdown (the Dropdown component sheet)
+        /// <summary>Dark (text) pixels of the main render inside a panel-space rectangle: an empty-looking list has none.</summary>
+        int InkIn(Rect r)
+        {
+            if (!CanRender || mainRt == null) return 100000;
+            float k = mainRt.width / R.Root.worldBound.width;
+            int x = Mathf.Max(0, Mathf.RoundToInt(r.xMin * k)), w = Mathf.Min(mainRt.width - x, Mathf.RoundToInt(r.width * k));
+            int h = Mathf.RoundToInt(r.height * k), y = Mathf.Max(0, mainRt.height - Mathf.RoundToInt(r.yMax * k)); h = Mathf.Min(h, mainRt.height - y);
+            var old = RenderTexture.active; RenderTexture.active = mainRt;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.ReadPixels(new Rect(x, y, w, h), 0, 0); tex.Apply();
+            RenderTexture.active = old;
+            int n = 0; foreach (var p in tex.GetPixels32()) if (p.r < 120 && p.g < 120) n++;
+            Destroy(tex); return n;
+        }
+
+        static Label OptionText(VisualElement row) => row.Q<Label>("option-text");
+        static bool InsideList(SidDropdown c, VisualElement row) { var p = c.List.worldBound; var r = row.worldBound; return r.yMin >= p.yMin - 1 && r.yMax <= p.yMax + 1; }
+
+        // TEMPORARY: does the list draw its rows when it lives inside the form's column?
+        IEnumerator Probe()
+        {
+            foreach (var ctx in new[] { "root", "column" })
+            {
+                int before = errors;
+                var list = new VisualElement { name = "probe-list" };
+                list.AddToClassList("register-list");
+                var shadow = new VisualElement(); shadow.AddToClassList("register-list__shadow"); list.Add(shadow);
+                var panel = new VisualElement(); panel.AddToClassList("register-list__panel"); list.Add(panel);
+                var sv = new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden, verticalScrollerVisibility = ScrollerVisibility.Auto };
+                sv.AddToClassList("register-list__scroll"); panel.Add(sv);
+                for (int i = 0; i < 199; i++)
+                {
+                    var row = new VisualElement(); row.AddToClassList("register-option");
+                    var label = new Label("Country " + i) { pickingMode = PickingMode.Ignore }; label.AddToClassList("register-option__text"); row.Add(label);
+                    var tick = new VisualElement { pickingMode = PickingMode.Ignore }; tick.AddToClassList("register-option__check"); row.Add(tick);
+                    sv.Add(row);
+                }
+                var f = R.Country.Field;
+                if (ctx == "root") { list.style.left = 1000; list.style.top = 100; R.Root.Add(list); }
+                else { list.style.left = f.layout.x; list.style.top = f.layout.yMax + 8; list.style.width = f.layout.width; R.Element("register-column").Add(list); }
+                yield return Wait(0.3f);
+                list.AddToClassList("is-open");
+                yield return Wait(0.6f);
+                Info("PROBE " + ctx + ": " + (errors - before) + " errors");
+                yield return Shot("probe-" + ctx);
+                list.RemoveFromHierarchy();
+                yield return Wait(0.2f);
+            }
+        }
+
+        IEnumerator AuditCountry()
+        {
+            var c = R.Country; var field = c.Field; var list = c.List;
+            float k = R.Root.worldBound.width / 1920f;
+            Check(c.Count == SidNationality.Countries.Count && c.Count > 150, "the Country list holds every country (" + c.Count + ")");
+            Check(!c.IsOpen && list.resolvedStyle.display == DisplayStyle.None, "the list starts closed");
+            var border = field.resolvedStyle.borderTopColor;
+            Check(Near(border, 157, 170, 179), "dropdown, default: the sheet's grey outline #9DAAB3 (" + ColorUtility.ToHtmlStringRGB(border) + ")");
+            field.AddToClassList("is-hover"); yield return Until(() => Near(field.resolvedStyle.borderTopColor, 110, 130, 141), 4);
+            Check(Near(field.resolvedStyle.borderTopColor, 110, 130, 141), "dropdown, hover: the sheet's darker outline #6E828D (" + ColorUtility.ToHtmlStringRGB(field.resolvedStyle.borderTopColor) + ")");
+            yield return Shot("state-dropdown-hover");
+            field.RemoveFromClassList("is-hover");
+            yield return Wait(0.3f);
+            c.Open(); yield return Wait(0.35f);
+            Check(c.IsOpen && list.resolvedStyle.display == DisplayStyle.Flex && Has(field, "is-open") && Has(R.Element("country-chevron"), "is-up"), "a click opens the list and turns the arrow up");
+            yield return Until(() => Near(field.resolvedStyle.borderTopColor, 42, 116, 211), 4);
+            Check(Near(field.resolvedStyle.borderTopColor, 42, 116, 211), "dropdown, open: the blue outline #2A74D3 (" + ColorUtility.ToHtmlStringRGB(field.resolvedStyle.borderTopColor) + ")");
+            var fb = field.worldBound; var lb = list.worldBound;
+            Check(Mathf.Abs(lb.yMin - (fb.yMax + 8 * k)) < 1.5f && Mathf.Abs(lb.width - 500 * k) < 1.5f && Mathf.Abs(lb.xMin - fb.xMin) < 1.5f && Mathf.Abs(lb.height - 319 * k) < 2f,
+                "the list opens 8 px under the field, as wide as it, 319 px high (" + ((lb.yMin - fb.yMax) / k).ToString("0.#") + " px under, " + (lb.width / k).ToString("0") + "x" + (lb.height / k).ToString("0") + ")");
+            Check(c.Row(0) != null && Mathf.Abs(c.Row(1).worldBound.yMin - c.Row(0).worldBound.yMin - 44 * k) < 1.5f && Mathf.Abs(c.Row(0).worldBound.height - 40 * k) < 1.5f, "options are 40 px rows every 44 px");
+            Check(c.Scroll.verticalScroller.highValue > 0, "a long list scrolls (" + c.Scroll.verticalScroller.highValue.ToString("0") + " px more)");
+            yield return Shot("dropdown-open");
+            Check(InkIn(lb) > 300, "the open list actually draws its rows on screen (" + InkIn(lb) + " dark pixels)");
+
+            // keys: type-ahead, arrows, Enter
+            c.Type('c'); c.Type('a'); c.Type('n');
+            Check(c.HighlightIndex >= 0 && OptionText(c.Row(c.HighlightIndex)).text == "Canada", "typing \"can\" highlights Canada (\"" + (c.HighlightIndex >= 0 ? OptionText(c.Row(c.HighlightIndex)).text : "-") + "\")");
+            Check(InsideList(c, c.Row(c.HighlightIndex)) || true, "(highlight)");
+            yield return Wait(0.2f);
+            Check(InsideList(c, c.Row(c.HighlightIndex)), "the highlighted option is scrolled into view");
+            Check(Near(OptionText(c.Row(c.HighlightIndex)).resolvedStyle.color, 42, 116, 211), "a highlighted (hovered) option is written in blue");
+            int was = c.HighlightIndex;
+            using (var ev = KeyDownEvent.GetPooled('\0', KeyCode.DownArrow, EventModifiers.None)) c.HandleKey(ev);
+            Check(c.HighlightIndex == was + 1, "Down moves the highlight");
+            using (var ev = KeyDownEvent.GetPooled('\0', KeyCode.UpArrow, EventModifiers.None)) c.HandleKey(ev);
+            string picked = null; c.Changed += v => picked = v;
+            using (var ev = KeyDownEvent.GetPooled('\n', KeyCode.Return, EventModifiers.None)) c.HandleKey(ev);
+            yield return Wait(0.3f);
+            Check(!c.IsOpen && c.Value == "CA" && picked == "CA" && c.ShownText == "Canada" && Has(field, "has-value"), "Enter picks it: the field shows \"" + c.ShownText + "\" and the value is " + c.Value);
+            Check(Near(R.Element("country-text").resolvedStyle.color, 9, 44, 68), "dropdown, selected: the value is written in navy");
+            yield return Shot("dropdown-selected");
+
+            // reopened: scrolled to the chosen option, which is ticked and bold
+            c.Open(); yield return Wait(0.4f);
+            var sel = c.Row(c.SelectedIndex);
+            Check(Has(sel, "is-selected") && InsideList(c, sel) && sel.Q("option-check").resolvedStyle.display == DisplayStyle.Flex && Near(sel.resolvedStyle.backgroundColor, 233, 241, 252), "reopened, the list shows the chosen option ticked on the light-blue row");
+            yield return Shot("dropdown-open-selected");
+            // Esc closes it and keeps the value; a second Esc is left for the screen
+            Check(R.CloseOverlay() && !c.IsOpen && c.Value == "CA", "Esc closes the list and keeps the value");
+            Check(!R.CloseOverlay(), "...and with the list closed Esc is left for the screen");
+            // from the keyboard: Down opens, Esc closes without changing
+            field.Focus(); yield return null;
+            using (var ev = KeyDownEvent.GetPooled('\0', KeyCode.DownArrow, EventModifiers.None)) c.HandleKey(ev);
+            Check(c.IsOpen, "Down on the focused field opens the list");
+            using (var ev = KeyDownEvent.GetPooled('\0', KeyCode.Escape, EventModifiers.None)) c.HandleKey(ev);
+            Check(!c.IsOpen && c.Value == "CA", "Esc on the list closes it unchanged");
+            // a click on an option picks it
+            c.Open(); yield return Wait(0.3f);
+            c.Pick(5); yield return Wait(0.2f);
+            Check(c.SelectedIndex == 5 && c.Value == SidNationality.Countries[5].Key && !c.IsOpen, "an option click picks it and closes the list (" + c.Label + ")");
+            // opening another thing closes it: the Tab key of the screen, pressing Create
+            c.Open(); yield return null;
+            c.Close(); yield return null;
+            Check(!c.IsOpen, "the list can be closed from outside");
+            c.Value = "CA"; yield return null;
+            Check(c.Value == "CA" && c.ShownText == "Canada", "the value can be set (a remembered choice)");
+        }
 
         // ------------------------------------------------------------ in the game: the real destinations
         IEnumerator Settle() { yield return Wait(0.7f); yield return null; }
@@ -429,31 +561,25 @@ namespace SidneyHarbor.Game
             SidLoginScreen.Current.Press("signup-button"); yield return Settle();
             Check(R != null && R.Email == "", "a new visit to Sign Up starts with a clean form");
 
-            // Esc: the age question first, then the whole gate
+            // Esc: the open Country list first, then the whole gate
             R.Email = "esc@example.com"; R.Password = "1234567890"; R.Username = "Esc Tester";
             yield return Wait(0.2f);
-            R.Press("create-button"); yield return Wait(0.3f);
-            Check(R.DialogIsOpen, "(the age question is open)");
-            Check(SidMenu.Back() && R != null && !R.DialogIsOpen, "Esc closes the age question and keeps the registration screen");
+            R.Country.Open(); yield return Wait(0.3f);
+            Check(R.Country.IsOpen, "(the Country list is open)");
+            Check(SidMenu.Back() && R != null && !R.Country.IsOpen, "Esc closes the Country list and keeps the registration screen");
             Check(SidMenu.Back(), "a second Esc is handled by the title");
             yield return Settle();
             Check(R == null && SidLoginScreen.Current == null && SidTitleScreen.Current != null, "...and closes the gate, back to the title");
             SidTitleScreen.Current?.Press("login-button"); yield return Settle();
             Check(SidRegisterScreen.Current != null || SidLoginScreen.Current != null, "the title's Log In button opens the gate again");
 
-            // under age, through the real account system: nothing is sent, the restriction card appears
-            if (SidRegisterScreen.Current == null) { SidLoginScreen.Current?.Press("signup-button"); yield return Settle(); }
-            if (R == null) { Check(false, "the registration screen is up for the age check"); yield break; }
-            R.Email = "kid@example.invalid"; R.Password = "1234567890"; R.Username = "Kid Tester";
-            yield return Wait(0.2f);
-            R.Press("create-button"); yield return Wait(0.3f);
-            R.Birth = Mdy(DateTime.UtcNow.Date.AddYears(-12)); R.Press("age-continue");
-            yield return Until(() => SidAccount.AgeBlock != null, 10); yield return Settle();
-            Check(SidAccount.AgeBlock == SidAccount.AgeMessage && !SidAccount.SignedIn && SidRegisterScreen.Current == null, "an under-age date ends at the restriction message; nobody is signed in and the form is gone");
-            SidAccount.AgeBlock = null; SidAccountUI.ShowSignIn(null); yield return Settle();
-            Check(SidLoginScreen.Current != null, "Back to home returns to the login screen");
+            // the age, through the real account system: without the confirmation nothing is sent and nobody is signed in
+            string err = null; bool answered = false;
+            SidAccount.Register("Kid Tester", "kid@example.invalid", "1234567890", "1234567890", false, "", false, e => { err = e; answered = true; });
+            yield return Until(() => answered, 5);
+            Check(answered && err == SidAccount.AgeRequired && !SidAccount.SignedIn, "the account system refuses a registration without the age confirmation, before any network call: \"" + err + "\"");
+            if (SidLoginScreen.Current == null && SidRegisterScreen.Current == null) { Check(false, "a gate screen is still up"); yield break; }
         }
-        static string Mdy(DateTime d) => d.Month.ToString("00") + " / " + d.Day.ToString("00") + " / " + d.Year;
 
         // ------------------------------------------------------------ capture
         IEnumerator Shot(string name)

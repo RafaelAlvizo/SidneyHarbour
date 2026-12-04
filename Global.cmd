@@ -29,7 +29,7 @@ if not exist "%~dp0Tools\global.ps1" (
 REM ANSI colour. The rest of the file is plain ASCII so any PC can read it.
 set "ESC="
 for /F "delims=" %%A in ('powershell -NoProfile -Command "[char]27"') do set "ESC=%%A"
-mode con: cols=100 lines=56 >nul 2>&1
+mode con: cols=100 lines=64 >nul 2>&1
 
 :main
 cls
@@ -110,10 +110,11 @@ echo          Does not pull or switch branch. Deletes PlayerDataCache first,
 echo          then writes only this folder's Builds\Windows.
 echo.
 echo %ESC%[96m    B%ESC%[0m   Build a branch
-echo          Updates from origin first, then lists every branch on the server
-echo          now, including branches from the rest of the team.
-echo          Pick one. Global builds it into this folder's Builds\Windows, then opens it.
-echo          Uncommitted files stop that switch. Nothing is uploaded.
+echo          Updates from origin, then lists only branches that exist there now.
+echo          Pick any teammate's current branch. Global checks it out, fast-forwards,
+echo          builds it into this folder's Builds\Windows, then opens it.
+echo          Old branches kept only on this PC stay hidden and are not deleted.
+echo          Switching stops if you have uncommitted files. Nothing is uploaded.
 echo.
 echo %ESC%[96m    5%ESC%[0m   Play local build
 echo          Starts Builds\Windows\SidneyHarbor.exe from this folder.
