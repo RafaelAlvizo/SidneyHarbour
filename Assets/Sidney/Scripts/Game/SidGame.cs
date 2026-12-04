@@ -482,6 +482,8 @@ namespace SidneyHarbor.Game
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);
+            // Closing a title-screen lobby also restores Menu mode while entering a town. Only an actual exit leaves it.
+            SidOnline.Leave();
             SidMenu.ShowMain();
         }
     }

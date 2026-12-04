@@ -120,6 +120,35 @@
               ".validate": "newData.hasChildren(['name', 'at']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('at').isNumber()"
             }
           },
+          "invites": {
+            "$from": {
+              ".write": "auth != null && $from !== $uid && ((auth.uid === $from && (!newData.exists() || (root.child('sidneyHarbor/social/' + $uid + '/friends/' + $from).exists() && root.child('sidneyHarbor/social/' + $from + '/friends/' + $uid).exists() && !root.child('sidneyHarbor/social/' + $uid + '/blocked/' + $from).exists()))) || (auth.uid === $uid && !newData.exists())) && (!newData.exists() || !root.child('sidneyHarbor/control/' + auth.uid + '/restriction').exists() || (root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').isNumber() && root.child('sidneyHarbor/control/' + auth.uid + '/restriction/until').val() <= now))",
+              ".validate": "newData.hasChildren(['name', 'code', 'access', 'players', 'capacity', 'id', 'at'])",
+              "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "code": { ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 16" },
+              "access": { ".validate": "newData.isString() && newData.val().matches(/^(public|private)$/)" },
+              "players": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16" },
+              "capacity": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 16" },
+              "id": { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32" },
+              "at": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          },
+          "invited": {
+            "$to": {
+              ".write": "auth != null && $to !== $uid && (auth.uid === $uid || (auth.uid === $to && !newData.exists()))",
+              ".validate": "newData.hasChildren(['name', 'code', 'id', 'at'])",
+              "name": { ".validate": "newData.isString() && newData.val().length <= 20" },
+              "code": { ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 16" },
+              "id": { ".validate": "newData.isString() && newData.val().length >= 8 && newData.val().length <= 32" },
+              "at": { ".validate": "newData.isNumber()" },
+              "answer": {
+                ".write": "auth != null && auth.uid === $to && data.parent().exists()",
+                ".validate": "newData.isString() && newData.val().matches(/^(accepted|declined)$/)"
+              },
+              "$other": { ".validate": false }
+            }
+          },
           "$other": { ".validate": false }
         }
       },
@@ -135,6 +164,9 @@
           "at": { ".validate": "newData.isNumber()" },
           "where": { ".validate": "newData.isString() && newData.val().length <= 60" },
           "code": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "town": { ".validate": "newData.isString() && newData.val().length <= 16" },
+          "players": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16" },
+          "capacity": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16" },
           "$other": { ".validate": false }
         }
       },
