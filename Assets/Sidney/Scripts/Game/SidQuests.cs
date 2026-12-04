@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
             if (housing && (housing.Neighborhood || !(SidWorld.I && SidWorld.I.HasCottage)) && housing.Ready && housing.Owned == null)
             {
                 var p = housing.NearestFreePlot(SidPlayer.I ? SidPlayer.I.transform.position : Vector3.zero);
-                if (p != null) return new Goal { title = "A place to call home", text = "Press E on a green lot to preview. Use the arrows to browse every free plot, then Select house. M opens the map.", where = p.World(0, p.size.y / 2) };
+                if (p != null) return new Goal { title = "A place to call home", text = SidPov.Text("Click on a green lot to walk onto it, then click the prompt to preview.", "Press E on a green lot to preview.") + " Use the arrows to browse every free plot, then Select house. M opens the map.", where = p.World(0, p.size.y / 2) };
             }
             // a Mystery Club case in progress leads the way (Mystery/SidMystery.cs), then a job's next step
             var mystery = SidMystery.Goal();

@@ -14,6 +14,9 @@ namespace SidneyHarbor.Game
     ///  flower arches), 4 walk to the next stop (a green spot by the hedge), 5 jump with Space (over a log),
     ///  6 use things with E (a neighbour, a bench, a mailbox, a flower box), 7 the chat (T, a practice box),
     ///  8 the game menu (Esc), 9 the emotes (1 to 5, on a little stage), 10 driving (at a parked car).
+    /// With point and click controls (SidPov, the default) the first six steps teach those instead: turning the view,
+    /// clicking where to walk, clicking things to use them (the same places, the same checks; only the words and the
+    /// little pictures differ, and the log is hopped by clicking past it).
     ///
     /// How it starts: a brand-new player is asked on the title's Play (<see cref="BeforePlay"/>); the title's
     /// "Play tutorial" and the pause menu's "Play tutorial" start it any time.  It is played on your own: from an
@@ -88,7 +91,8 @@ namespace SidneyHarbor.Game
             var body = SidUI.Modal("Welcome to Sidney Harbour!", out var root, 1040, 760, "Would you like a short, gentle tutorial first?");
             var col = SidUI.VStack(body, 14); col.Place(Vector2.zero, Vector2.one, new Vector2(0, 108), Vector2.zero);
             SidTutorialCard.Para(col, "In a quiet practice meadow, we'll show you how to play, one small step at a time:", 27);
-            foreach (var line in new[] { "Look around and walk", "Jump, and use things with the E key", "Chat with others and open the game menu", "Wave, dance, and drive" })
+            foreach (var line in Pointing ? new[] { "Walk by clicking, and look around", "Use things by clicking on them", "Chat with others and open the game menu", "Wave, dance, and drive" }
+                : new[] { "Look around and walk", "Jump, and use things with the E key", "Chat with others and open the game menu", "Wave, dance, and drive" })
             {
                 var row = SidUI.HStack(col, 14, 0, TextAnchor.MiddleLeft); row.Size(0, 44);
                 var dot = SidUI.Panel(row, SidUI.Sage, SidUI.Circle, "Dot"); ((RectTransform)dot.transform).Size(34, 34);
@@ -286,6 +290,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I; var cam = SidCamera.I;
             if (g && SidPlayer.I) g.PlaceAt(back);          // (still "active": the meadow's rules hold until you've left it)
             active = false;
+            if (SidPlayer.I) SidPlayer.I.Click.HopOver = null;
             world?.Destroy(); world = null;
             card?.Destroy(); card = null;
             if (cam)
@@ -330,6 +335,8 @@ namespace SidneyHarbor.Game
         }
 
         bool Playing => SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && !moving;
+        /// <summary>Playing with point and click (the default) rather than the classic keyboard and mouse controls.</summary>
+        static bool Pointing => SidPov.Click;
         static Vector3 Local => SidPlayer.I ? SidTutorialWorld.Local(SidPlayer.I.transform.position) : Vector3.zero;
         static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
         static bool On(Vector3 centre, float half) { var p = Local; return Mathf.Abs(p.x - centre.x) < half && Mathf.Abs(p.z - centre.z) < half; }
@@ -414,9 +421,20 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ 1. look around
         IEnumerator LookAround()
         {
-            Show("Look around", "Slide your mouse to turn the camera, just like turning your head. It's how you see where you're going, and spot people and things to do.",
-                "Tip: no need to click. Slide the mouse slowly to the left or right.");
-            SidTutorialCard.Mouse(card.Visual, "slide to look around"); card.ShowVisual();
+            bool pointing = Pointing;
+            if (pointing)
+            {
+                Show("Look around", "You see yourself from above, with the meadow all around you. To turn the view, hold down the right mouse button and slide the mouse to the left or right, like turning a map on a table.",
+                    "Tip: the two arrow buttons at the bottom right of the screen turn the view too. So do the Q and R keys.");
+                SidTutorialCard.Mouse(card.Visual, "hold the right button and slide");
+            }
+            else
+            {
+                Show("Look around", "Slide your mouse to turn the camera, just like turning your head. It's how you see where you're going, and spot people and things to do.",
+                    "Tip: no need to click. Slide the mouse slowly to the left or right.");
+                SidTutorialCard.Mouse(card.Visual, "slide to look around");
+            }
+            card.ShowVisual();
             card.Tasks("Find the red balloon", "Find the yellow balloon", "Find the blue balloon");
             var found = new bool[world.Balloons.Count];
             float started = Time.unscaledTime; bool hinted = false;
@@ -428,14 +446,16 @@ namespace SidneyHarbor.Game
                     {
                         var b = world.Balloons[i];
                         if (found[i] || !b) continue;
-                        var to = b.position - cam.position;
+                        // (seen from above, a balloon is found when the view is turned towards it from where you stand)
+                        var to = b.position - (pointing && SidPlayer.I ? SidPlayer.I.transform.position : cam.position);
                         if (Vector3.Angle(Flat(cam.forward), Flat(to)) < 20 && to.magnitude < 30)
                         { found[i] = true; card.Tick(i); StartCoroutine(Pop(b)); }
                     }
                 if (!hinted && Time.unscaledTime - started > 40)
                 {
                     hinted = true;
-                    card.SetTip("Tip: the red balloon is to your left, the blue one to your right and the yellow one behind you. The Q and R keys turn the camera too.");
+                    card.SetTip(pointing ? "Tip: keep the right mouse button down and slide slowly all the way round. The arrow buttons at the bottom right, and the Q and R keys, turn the view too."
+                        : "Tip: the red balloon is to your left, the blue one to your right and the yellow one behind you. The Q and R keys turn the camera too.");
                 }
                 yield return null;
             }
@@ -455,6 +475,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ 2. walk
         IEnumerator Walk()
         {
+            if (Pointing) { yield return WalkByClicking(); yield break; }
             Show("Walk with W, A, S and D", "These four letter keys walk you around. W walks forward, S walks back, A goes to the left and D to the right. Press each one to try it.",
                 "Tip: the arrow keys work too. Holding Shift as well makes you jog.");
             var keys = SidTutorialCard.Wasd(card.Visual); card.ShowVisual();
@@ -479,20 +500,60 @@ namespace SidneyHarbor.Game
             yield return Complete("Lovely walking!");
         }
 
+        /// <summary>Step 2 with point and click: click on the ground, three times, and walk a little way.</summary>
+        IEnumerator WalkByClicking()
+        {
+            Show("Walk by clicking", "To walk somewhere, point at the ground there with the mouse and click the left button. A ring shows where you're going, and you walk there by yourself, round anything in the way.",
+                "Tip: keep the button held down and you keep walking after the pointer. A double click hurries.");
+            SidTutorialCard.Mouse(card.Visual, "click where you want to go"); card.ShowVisual();
+            card.Tasks("Click on the grass to walk there", "Click somewhere else", "And once more", "Walk a few steps");
+            int trips = 0; float walked = 0; var last = Local; Vector3 lastGoal = Vector3.one * 9999; bool was = false;
+            while (!(trips >= 3 && walked >= 6))
+            {
+                var now = Local; var mover = SidPlayer.I.Click;
+                if (Playing)
+                {
+                    // a new place to go, a step or more from the last one (holding the button down counts as it leads you on)
+                    if (mover.Active && (!was || Flat(mover.Goal - lastGoal).magnitude > 1.5f))
+                    {
+                        lastGoal = mover.Goal;
+                        if (trips < 3) card.Tick(trips);
+                        trips++;
+                    }
+                    was = mover.Active;
+                    walked += Flat(now - last).magnitude;
+                }
+                last = now;
+                if (walked >= 6) card.Tick(3);
+                yield return null;
+            }
+            yield return Complete("Lovely walking!");
+        }
+
         // ------------------------------------------------------------ 3. walk and steer
         IEnumerator Steer()
         {
-            Show("Walk and look together", "Now both at once: hold W to walk, and slide the mouse to steer, like turning a steering wheel. Walk through the three flower arches, in order: 1, 2, then 3.",
-                "Tip: the arch to walk through next has a green glow under it.");
-            SidTutorialCard.KeyRow(card.Visual, "hold to walk", "W");
-            SidTutorialCard.Mouse(card.Visual, "slide to steer");
+            if (Pointing)
+            {
+                Show("Walk through the arches", "Now a little walk. Click on the green glow under a flower arch and you walk through it. Go through all three, in order: 1, 2, then 3.",
+                    "Tip: the arch to walk through next has a green glow under it. Can't see it? Turn the view with the right mouse button.");
+                SidTutorialCard.Mouse(card.Visual, "click on the green glow");
+            }
+            else
+            {
+                Show("Walk and look together", "Now both at once: hold W to walk, and slide the mouse to steer, like turning a steering wheel. Walk through the three flower arches, in order: 1, 2, then 3.",
+                    "Tip: the arch to walk through next has a green glow under it.");
+                SidTutorialCard.KeyRow(card.Visual, "hold to walk", "W");
+                SidTutorialCard.Mouse(card.Visual, "slide to steer");
+            }
             card.ShowVisual();
             card.Tasks("Walk through arch 1", "Walk through arch 2", "Walk through arch 3");
             for (int i = 0; i < SidTutorialWorld.ArchSpots.Length; i++)
             {
                 var spot = SidTutorialWorld.ArchSpots[i];
                 var pad = world.Pad("Arch glow", spot, 1.0f); stepObjects.Add(pad);
-                while (!(Playing && Distance(spot) < 1.0f)) yield return null;
+                // (point and click: a click anywhere on the glow walks onto it, so the whole of it counts)
+                while (!(Playing && (Distance(spot) < 1.0f || (Pointing && On(spot, 1.1f))))) yield return null;
                 card.Tick(i);
                 Destroy(pad);
             }
@@ -502,8 +563,12 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ 4. walk to the next stop
         IEnumerator GoToHedge()
         {
-            Show("Walk to the next stop", "In Sidney you'll often walk from one place to another. Follow the stepping stones to the glowing green square by the hedge, under the big green arrow.",
-                "Tip: hold W and steer with the mouse. Lost the arrow? Slide the mouse to look around for it.");
+            if (Pointing)
+                Show("Walk to the next stop", "In Sidney you'll often walk from one place to another. Follow the stepping stones to the glowing green square by the hedge, under the big green arrow: click on it, or on the path along the way.",
+                    "Tip: lost the arrow? Turn the view with the right mouse button, or roll the mouse wheel towards you to see more of the meadow.");
+            else
+                Show("Walk to the next stop", "In Sidney you'll often walk from one place to another. Follow the stepping stones to the glowing green square by the hedge, under the big green arrow.",
+                    "Tip: hold W and steer with the mouse. Lost the arrow? Slide the mouse to look around for it.");
             stepObjects.Add(world.Beacon("Hedge spot", SidTutorialWorld.GatePad, 1.4f));
             card.Tasks("Walk to the green square");
             while (!(Playing && On(SidTutorialWorld.GatePad, 1.4f)))
@@ -519,12 +584,21 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ 5. jump
         IEnumerator Jump()
         {
-            Show("Jump with the Space bar", "The long key at the bottom of your keyboard is the Space bar. Press it to jump. Try a little jump first, then hop over the log in the hedge.",
-                "Tip: walk towards the log, and press Space just before you reach it.");
-            SidTutorialCard.KeyRow(card.Visual, "jump", "Space"); card.ShowVisual();
-            card.Tasks("Press Space to jump", "Hop over the log");
-            bool jumped = false; float started = Time.unscaledTime; bool hinted = false;
+            bool pointing = Pointing;
             var pl = SidPlayer.I;
+            if (pointing)
+            {
+                // nothing in town needs a jump when you walk by clicking; here the log is hopped by clicking past it
+                Show("Jump with the Space bar", "The long key at the bottom of your keyboard is the Space bar. Press it to jump, just for fun. Then click on the grass on the far side of the log: you hop over it by yourself.",
+                    "Tip: the log lies in the gap in the hedge. Click a few steps beyond it.");
+                pl.Click.HopOver = world.Log;
+            }
+            else
+                Show("Jump with the Space bar", "The long key at the bottom of your keyboard is the Space bar. Press it to jump. Try a little jump first, then hop over the log in the hedge.",
+                    "Tip: walk towards the log, and press Space just before you reach it.");
+            SidTutorialCard.KeyRow(card.Visual, "jump", "Space"); card.ShowVisual();
+            card.Tasks("Press Space to jump", pointing ? "Click beyond the log to hop over it" : "Hop over the log");
+            bool jumped = false; float started = Time.unscaledTime; bool hinted = false;
             while (true)
             {
                 if (!jumped && pl.Airborne) { jumped = true; card.Tick(0); }
@@ -537,19 +611,32 @@ namespace SidneyHarbor.Game
                 if (!hinted && Time.unscaledTime - started > 45)
                 {
                     hinted = true;
-                    card.SetTip("Tip: hold W to walk straight at the log, and tap Space when you're right in front of it. Esc, then Skip this step, carries you over too.");
+                    card.SetTip(pointing ? "Tip: click on the grass a few steps past the log, and you walk up to it and hop over. Esc, then Skip this step, carries you over too."
+                        : "Tip: hold W to walk straight at the log, and tap Space when you're right in front of it. Esc, then Skip this step, carries you over too.");
                 }
                 yield return null;
             }
+            pl.Click.HopOver = null;
             yield return Complete("Hop! Well jumped.");
         }
 
         // ------------------------------------------------------------ 6. use things with E
         IEnumerator UseThings()
         {
-            Show("Press E to use things", "All over Sidney you use things with the E key: talk to neighbours, sit on benches, open your mailbox, shop at counters and more. When you're close to something, a little bubble at the bottom of the screen shows what E will do.",
-                "Tip: walk up to each green E and press the E key.");
-            SidTutorialCard.KeyRow(card.Visual, "talk, sit, open, use", "E"); card.ShowVisual();
+            bool pointing = Pointing;
+            if (pointing)
+            {
+                Show("Click things to use them", "All over Sidney you use things by clicking on them: talk to neighbours, sit on benches, open your mailbox, shop at counters and more. Point at something and a little label says what a click will do. Click, and you walk over and do it.",
+                    "Tip: click on each thing with a green E over it. Close to one, the bubble at the bottom of the screen can be clicked too (or press the E key).");
+                SidTutorialCard.Mouse(card.Visual, "click on a person or a thing");
+            }
+            else
+            {
+                Show("Press E to use things", "All over Sidney you use things with the E key: talk to neighbours, sit on benches, open your mailbox, shop at counters and more. When you're close to something, a little bubble at the bottom of the screen shows what E will do.",
+                    "Tip: walk up to each green E and press the E key.");
+                SidTutorialCard.KeyRow(card.Visual, "talk, sit, open, use", "E");
+            }
+            card.ShowVisual();
             card.Tasks("Say hello to " + world.NeighbourName, "Sit on the bench", "Open the mailbox", "Water the flowers");
             if (world.Neighbour) { world.Neighbour.Do(SidCharacter.Action.Wave); SidHUD.I?.Bark(world.Neighbour.transform, "Hello there! Come and say hi!", 4); }
             bool sat = false;
@@ -559,13 +646,13 @@ namespace SidneyHarbor.Game
                 if (!sat && SidPlayer.I.SeatedOn && SidPlayer.I.SeatedOn == world.BenchSeat)
                 {
                     sat = true; card.Tick(1); world.Done(world.BenchSeat);
-                    SidHUD.I?.Toast("To stand up again, press E, or just start walking.", SidUI.Sage, 5);
+                    SidHUD.I?.Toast(pointing ? "To stand up again, click where you'd like to go." : "To stand up again, press E, or just start walking.", SidUI.Sage, 5);
                 }
                 if (letterRead && card.Tick(2)) world.Done(world.Mailbox);
                 if (watered && card.Tick(3)) world.Done(world.FlowerBox);
                 yield return null;
             }
-            yield return Complete("Wonderful! E is the key you'll use the most.");
+            yield return Complete(pointing ? "Wonderful! A click is all it takes." : "Wonderful! E is the key you'll use the most.");
         }
 
         void Use(SidInteractable t)
@@ -589,7 +676,7 @@ namespace SidneyHarbor.Game
             string me = SidSave.Settings.playerName;
             string[] lines =
             {
-                "Hello, " + me + "! I'm " + world.NeighbourName + ". In Sidney, you press E to chat with neighbours like me.",
+                "Hello, " + me + "! I'm " + world.NeighbourName + (Pointing ? ". In Sidney, you click on neighbours like me to have a chat." : ". In Sidney, you press E to chat with neighbours like me."),
                 "Neighbours love a chat. The more you talk, the better friends you become!",
                 "Have a lovely time in Sidney, " + me + "!",
             };
@@ -613,7 +700,7 @@ namespace SidneyHarbor.Game
             {
                 var paper = SidUI.Panel(c, SidUI.Hex("#FFFBF1"), SidUI.RoundLg, "Letter"); ((RectTransform)paper.transform).Size(0, 330);
                 var o = paper.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.72f, 0.6f, 0.45f, 0.4f); o.effectDistance = new Vector2(2, -2);
-                var t = SidUI.Label(paper.transform, "Dear " + me + ",\n\nWelcome to Sidney! In town, your very own mailbox is where letters, news and little surprises arrive. Walk up to it and press E, just like this.\n\nWith love,\nyour neighbours by the sea", 31, SidUI.Hand, SidUI.Hex("#5A3E2E"), TextAnchor.UpperLeft);
+                var t = SidUI.Label(paper.transform, "Dear " + me + ",\n\nWelcome to Sidney! In town, your very own mailbox is where letters, news and little surprises arrive. " + (Pointing ? "Click on it, just like this." : "Walk up to it and press E, just like this.") + "\n\nWith love,\nyour neighbours by the sea", 31, SidUI.Hand, SidUI.Hex("#5A3E2E"), TextAnchor.UpperLeft);
                 t.rectTransform.Fill(28);
                 SidTutorialCard.Para(c, "To close a window like this one, click the green button, or press Esc.", 23, SidUI.InkSoft);
             }, "Close the letter", () => { letterRead = true; info = null; }, 1000, 760);
@@ -672,7 +759,7 @@ namespace SidneyHarbor.Game
             while (!SidMenu.PauseOpen) yield return null;
             card.Tick(0);
             card.SetTitle("This is the game menu");
-            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Save game\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, text size, mouse speed\n–  Controls: every key, all in one place\n–  Back to title");
+            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Save game\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, text size and the camera view\n–  Controls: every key, all in one place\n–  Back to title");
             card.SetTip("When you've had a look, press Esc again (or click Resume) to come back.");
             while (SidMenu.PauseOpen) yield return null;
             card.Tick(1);
@@ -713,9 +800,18 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ 10. driving
         IEnumerator Driving()
         {
-            Show("Driving in Sidney", "In Sidney you have your own car to drive around town. Walk over to the car, then press E at the driver's door, where the green E is.");
-            SidTutorialCard.KeyRow(card.Visual, "at the door: get in", "E"); card.ShowVisual();
-            card.Tasks("Walk to the car", "Press E at the driver's door");
+            if (Pointing)
+            {
+                Show("Driving in Sidney", "In Sidney you have your own car to drive around town. Click on the driver's door, where the green E is: you walk over and open it.");
+                SidTutorialCard.Mouse(card.Visual, "click on the driver's door"); card.ShowVisual();
+                card.Tasks("Walk to the car", "Click on the driver's door");
+            }
+            else
+            {
+                Show("Driving in Sidney", "In Sidney you have your own car to drive around town. Walk over to the car, then press E at the driver's door, where the green E is.");
+                SidTutorialCard.KeyRow(card.Visual, "at the door: get in", "E"); card.ShowVisual();
+                card.Tasks("Walk to the car", "Press E at the driver's door");
+            }
             var door = SidTutorialWorld.Local(world.CarDoor); door.y = 0;
             var pad = world.Pad("Car door spot", door, 0.9f); stepObjects.Add(pad);
             carUsed = carInfoClosed = false;
@@ -734,14 +830,14 @@ namespace SidneyHarbor.Game
             SidAudio.Play("car_door", 0.6f, true);
             info = SidTutorialCard.Info("Driving your car", "Your own car waits outside your home in Sidney", c =>
             {
-                SidTutorialCard.Para(c, "Walk up to the driver's door and press E to get in. Then:", 26);
+                SidTutorialCard.Para(c, Pointing ? "Click on the driver's door to get in. Driving is done with the keyboard:" : "Walk up to the driver's door and press E to get in. Then:", 26);
                 SidTutorialCard.Explain(c, "drive forward", "W");
                 SidTutorialCard.Explain(c, "slow down, and reverse", "S");
                 SidTutorialCard.Explain(c, "steer left and right", "A", "D");
                 SidTutorialCard.Explain(c, "brake", "Space");
                 SidTutorialCard.Explain(c, "sound the horn", "H");
                 SidTutorialCard.Explain(c, "get out, once the car has stopped", "E");
-                SidTutorialCard.Para(c, "No car nearby? Walk to a taxi stand in town and press E: a taxi takes you wherever you choose. (This practice car stays parked, so you can try the real one in town.)", 23, SidUI.InkSoft);
+                SidTutorialCard.Para(c, (Pointing ? "No car nearby? Click on a taxi stand in town: a taxi takes you wherever you choose." : "No car nearby? Walk to a taxi stand in town and press E: a taxi takes you wherever you choose.") + " (This practice car stays parked, so you can try the real one in town.)", 23, SidUI.InkSoft);
             }, "Got it!", () => { carInfoClosed = true; info = null; }, 1080, 890);
         }
 
@@ -770,10 +866,20 @@ namespace SidneyHarbor.Game
                 var cols = SidUI.HStack(c, 30, 0, TextAnchor.UpperLeft); cols.Size(0, 330);
                 var left = SidUI.VStack(cols, 12); left.Flex(1);
                 var right = SidUI.VStack(cols, 12); right.Flex(1);
-                SidTutorialCard.Explain(left, "look around", "Mouse");
-                SidTutorialCard.Explain(left, "walk", "W A S D");
-                SidTutorialCard.Explain(left, "jump", "Space");
-                SidTutorialCard.Explain(left, "use, talk, sit", "E");
+                if (Pointing)
+                {
+                    SidTutorialCard.Explain(left, "walk there", "Click");
+                    SidTutorialCard.Explain(left, "use, talk, sit: click on it", "Click");
+                    SidTutorialCard.Explain(left, "turn the view", "Right-drag");
+                    SidTutorialCard.Explain(left, "town overview", "C");
+                }
+                else
+                {
+                    SidTutorialCard.Explain(left, "look around", "Mouse");
+                    SidTutorialCard.Explain(left, "walk", "W A S D");
+                    SidTutorialCard.Explain(left, "jump", "Space");
+                    SidTutorialCard.Explain(left, "use, talk, sit", "E");
+                }
                 SidTutorialCard.Explain(right, "chat", "T");
                 SidTutorialCard.Explain(right, "the menu, or back", "Esc");
                 SidTutorialCard.Explain(right, "wave and dance", "1 – 5");

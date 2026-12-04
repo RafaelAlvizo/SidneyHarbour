@@ -16,9 +16,11 @@ namespace SidneyHarbor.Game
             public string hudKeys, hudText; // its short wording there ("M", "map")
         }
 
-        public const string Walking = "Walking around", Menus = "Phone & menus", Emotes = "Emotes & resting",
+        // The pov update: the game is played with point and click (SidPov) and the keyboard still walks.  There are two
+        // camera views: Follow (the everyday one) and Town Overview (SidTownOverview), each with its own controls here.
+        public const string Pointing = "Point and click · Follow view", Overview = "Town Overview", Walking = "Walking with the keyboard", Menus = "Phone & menus", Emotes = "Emotes & resting",
             Home = "At home", Driving = "Driving & taxis", Sea = "In the sea", Together = "Playing together", Photo = "Photo mode";
-        public static readonly string[] Groups = { Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
+        public static readonly string[] Groups = { Pointing, Overview, Walking, Menus, Emotes, Home, Driving, Sea, Together, Photo };
 
         /// <summary>The emote slots, in key order (1-5); SidPlayer.PlayEmote(slot) plays them.</summary>
         public static readonly string[] EmoteNames = { "Wave", "Handshake", "Dance", "Groove", "Disco" };
@@ -28,13 +30,23 @@ namespace SidneyHarbor.Game
 
         public static readonly Binding[] All =
         {
+            B(Pointing, "Click", "Walk to that spot (a ring shows where you're going)"),
+            B(Pointing, "Click a person or thing", "Walk up to it and talk, use, sit, open the door, get in"),
+            B(Pointing, "Hold the button", "Keep walking after the pointer"),
+            B(Pointing, "Double click", "Hurry there (longer trips are jogged anyway)"),
+            B(Pointing, "Right-drag · Q / R", "Turn the view (or the side arrows)"),
+            B(Pointing, "Wheel", "Zoom the view in and out"),
+            B(Pointing, "C", "Camera view: Town Overview (C again, or Esc, comes back to Follow)"),
+            B(Pointing, "W A S D · E · Space", "The keys still walk, use and jump"),
+            B(Overview, "Back to me · C · Esc", "Return to your character"),
+            B(Overview, "Left-drag", "Pan across town"),
+            B(Overview, "Side arrows", "Turn the view left or right"),
+            B(Overview, "Wheel", "Zoom in and out"),
+            B(Overview, "Click a pin or building", "See what you can do there"),
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
             B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
             B(Walking, "Space", "Jump"),
             B(Walking, "E / F", "Talk, use, sit, open doors, get in your car", 3, "E", "interact"),
-            B(Walking, "Mouse", "Look around"),
-            B(Walking, "Wheel", "Zoom (all the way in for first person)"),
-            B(Walking, "C", "First / third person", 4, "C", "view"),
             B(Walking, "Q / R", "Turn the camera"),
             B(Walking, "K", "Photo mode: frame a picture and save it"),
             B(Menus, "M", "Phone: town map", 5, "M", "map"),
@@ -93,5 +105,11 @@ namespace SidneyHarbor.Game
         static string hud;
         /// <summary>The compact one-line hint the HUD shows on the first two days.</summary>
         public static string HudHint => hud ?? (hud = string.Join(" · ", All.Where(b => b.hudOrder > 0).OrderBy(b => b.hudOrder).Select(b => b.hudKeys + " " + b.hudText)));
+        /// <summary>The same hint for point and click play.</summary>
+        public const string HudHintPointing = "Click to walk · Click people and things to use them · Right-drag turns the view · Wheel zoom · C town overview · M map · B actions · Esc menu";
+        /// <summary>The hint shown while looking round in Town Overview.</summary>
+        public const string HudHintOverview = "Click a pin to explore · Left-drag to pan · Side arrows to turn · Wheel to zoom";
+        /// <summary>The hint for the controls being played with (SidPov.Click).</summary>
+        public static string HudHintFor(bool pointing) => pointing ? HudHintPointing : HudHint;
     }
 }

@@ -728,15 +728,17 @@ function Invoke-TrackedPlayerBuild {
 function Get-OriginBranchNames {
     # Only names that exist on origin after fetch --prune. Leftover local branches stay on disk and are not listed.
     $names = New-Object System.Collections.Generic.List[string]
+    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
     $remote = Invoke-GitRead -GitArgs @('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin')
     if (-not $remote.Ok) { return @() }
     foreach ($line in $remote.Lines) {
         $name = "$line".Trim()
         if ([string]::IsNullOrWhiteSpace($name)) { continue }
-        if ($name -eq 'origin/HEAD' -or $name -eq 'HEAD') { continue }
-        if ($name.StartsWith('origin/')) { $name = $name.Substring(7) }
+        if ($name -eq 'origin' -or $name -eq 'origin/HEAD' -or $name -eq 'HEAD') { continue }
+        if (-not $name.StartsWith('origin/')) { continue }
+        $name = $name.Substring(7)
         if ([string]::IsNullOrWhiteSpace($name) -or $name -eq 'HEAD') { continue }
-        [void]$names.Add($name)
+        if ($seen.Add($name)) { [void]$names.Add($name) }
     }
     $names.Sort([StringComparer]::OrdinalIgnoreCase)
     return @($names)
@@ -854,7 +856,7 @@ function Invoke-BuildBranch {
     Write-Host ''
     Write-Host "  You are on: $($git.Branch)  $($git.Commit)"
     if ($git.Dirty) {
-        Write-Host "  Uncommitted files: $($git.Files.Count). Enter keeps them. Another branch will stop."
+        Write-Host "  Uncommitted files: $($git.Files.Count). Enter builds them here. A branch number stops."
     } else {
         Write-Host '  Working tree is clean.'
     }

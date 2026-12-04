@@ -23,7 +23,7 @@ namespace SidneyHarbor.Game
             var pl = SidPlayer.I;
             var to = cam.transform.position - basePos;
             float d = to.magnitude;
-            bool hide = d > showWithin || (pl && pl.InInterior) || (SidGame.I && (SidGame.I.Mode == SidGame.GameMode.Decorate || SidGame.I.Mode == SidGame.GameMode.Photo));
+            bool hide = d > showWithin || (pl && pl.InInterior) || (SidGame.I && (SidGame.I.Mode == SidGame.GameMode.Decorate || SidGame.I.Mode == SidGame.GameMode.Photo || SidGame.I.Mode == SidGame.GameMode.Overview));
             if (hide) { if (rend.enabled) rend.enabled = false; return; }
             float near = pl ? Vector3.ProjectOnPlane(pl.transform.position - basePos, Vector3.up).magnitude : d;
             float alpha = Mathf.Clamp01((near - 1.8f) / 2.5f) * Mathf.Clamp01((showWithin - d) / 15f);

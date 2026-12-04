@@ -36,11 +36,31 @@ text/popups adapt to the larger-text setting.
 
 ## Controls
 
+The game is played with **point and click** (the pov update): click where you want to go and your character walks
+there, click a person or thing to walk up and use it.  There are exactly two camera views, switched with **C**, the
+**View** button or **Settings ▸ Controls ▸ Camera view**: **Follow** (the everyday camera, from behind and above; the
+button reads "View: Follow") and **Town Overview** (`SidTownOverview`: a free camera that looks across the town at a
+slant, like a city builder's, and pans, turns and zooms with the wheel while your character stands still; C, Esc or
+the button glides back down to Follow).  In Town Overview the **Camera** panel (bottom right, built from the interface
+guide in `SidDesign`: Sour Gummy / Quicksand, the guide's colours and buttons) turns the view left or right, has a
+compass whose needle shows north (click it to face north) and *Back to me*;
+a click on a building opens a card of what you can do there (`SidTownOverviewPick`): shops *Go inside*, your house
+*Go inside* / *Decorate* / *Teleport to front door*, a neighbour's house just *Someone lives here.*
+
+| Mouse | Action |
+| --- | --- |
+| Click | walk to that spot |
+| Click a person or thing | walk up to it and use it |
+| Hold the button | keep walking after the pointer |
+| Double click | hurry there |
+| Right-drag | turn the view |
+| Wheel | zoom the view |
+| C | Town Overview / back to Follow |
+
 | Key | Action |
 | --- | --- |
 | WASD | walk |
 | Shift | jog |
-| Mouse | look |
 | Wheel | zoom |
 | Q / R | turn the camera |
 | E | interact / sit / stand |

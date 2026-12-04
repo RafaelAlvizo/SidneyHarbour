@@ -18,6 +18,8 @@ namespace SidneyHarbor.Game
         public int Recoveries { get; private set; }
         public bool PlayerSupport { get; private set; }
         public float MaxContactCorrection { get; private set; }
+        /// <summary>The step the player climbs outdoors (kerbs, stairs); indoors only 12 cm (Move).</summary>
+        public float OutdoorStep => outdoorStep;
 
         public SidPlayerNavigation(CharacterController controller)
         {

@@ -10,6 +10,7 @@ namespace SidneyHarbor.Game
     {
         public enum Kind { Shop, Apartment, Home, Counter, Residence }     // Residence: a townsperson's home you may visit (Grace's House)
         public static readonly List<SidStore> All = new List<SidStore>();
+        public static int Revision { get; private set; }
         public string id, label;
         public Kind kind;
         /// <summary>The spot on the pavement in front of the door, facing the street.</summary>
@@ -20,8 +21,8 @@ namespace SidneyHarbor.Game
         public SidRoom room;
         public Vector3 DoorPosition => outside ? outside.position : transform.position;
 
-        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() { All.Remove(this); }
+        void OnEnable() { if (!All.Contains(this)) { All.Add(this); Revision++; } }
+        void OnDisable() { if (All.Remove(this)) Revision++; }
 
         public static SidStore Get(string id) => All.FirstOrDefault(s => s.id == id);
         public static Color ColorOf(Kind k) => k == Kind.Shop || k == Kind.Counter ? SidUI.Hex("#E9A931") : k == Kind.Apartment ? SidUI.Hex("#4F8FA0") : SidUI.Coral;

@@ -8,15 +8,16 @@ namespace SidneyHarbor.Game
     public class SidGame : MonoBehaviour
     {
         public static SidGame I;
-        /// <summary>Photo: photo mode (SidPhotoMode) — the camera is free, the player stands still, the world carries on.</summary>
-        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene, Photo }
+        /// <summary>Photo: photo mode (SidPhotoMode) — the camera is free, the player stands still, the world carries on.
+        /// Overview: the Town Overview camera view (SidTownOverview) — the same, with the HUD still up.</summary>
+        public enum GameMode { Menu, Play, Dialogue, Window, Phone, Minigame, Decorate, Paused, Cutscene, Photo, Overview }
         public GameMode Mode { get; private set; } = GameMode.Menu;
         public GameObject easelPrefab;
         public SidPlayer player;
         // Solo time stands still while decorating and reading windows; it runs on while you take photos (the light changes
         // as it would in play).  Online the town clock (SidNetPlayerClock) runs whatever you are doing, and this is only
         // used while it isn't there.  The tutorial's practice meadow is outside town time: the clock waits until you're back.
-        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || inBed) && !SidTutorial.Active;
+        public bool ClockShouldRun => (Mode == GameMode.Play || Mode == GameMode.Phone || Mode == GameMode.Photo || Mode == GameMode.Overview || inBed) && !SidTutorial.Active;
         /// <summary>Online: the local player is in bed, waiting for everyone else in town to fall asleep too.</summary>
         public bool InBed => inBed;
         bool inBed, wakeUp, morningCame; int morningDay; float morningMinutes; GameObject bedCard;
@@ -71,10 +72,9 @@ namespace SidneyHarbor.Game
             SidMenu.SyncMode(m);
             SidPhone.SyncMode(m);
             SidDialogue.SyncMode(m);
-            bool locked = m == GameMode.Play;
-            Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
-            Cursor.visible = !locked;
-            if (SidHUD.I) SidHUD.I.SetVisible(m == GameMode.Play || m == GameMode.Decorate);
+            // the cursor is locked away only while playing with the classic controls; point and click keeps it (SidPov)
+            SidPov.ApplyCursor(m);
+            if (SidHUD.I) SidHUD.I.SetVisible(m == GameMode.Play || m == GameMode.Decorate || m == GameMode.Overview);
             if (SidCamera.I && m == GameMode.Play) SidCamera.I.mode = SidCamera.CamMode.Follow;
             if (old != m) OnModeChanged?.Invoke(old, m);
         }
@@ -129,7 +129,7 @@ namespace SidneyHarbor.Game
             AudioListener.volume = 1;
             SidAudio.ApplySettings();
             SidVoiceSpeaker.ApplySettings();
-            if (SidCamera.I) SidCamera.I.firstPerson = s.firstPerson;
+            if (SidCamera.I) SidCamera.I.firstPerson = s.firstPerson && !SidPov.Click;      // (players have no first person: SidPov)
         }
 
         // ------------------------------------------------------------ start
@@ -200,7 +200,7 @@ namespace SidneyHarbor.Game
             bool tutorial = SidTutorial.TakePending();
             yield return SidHUD.I.Fade(0, 1.2f);
             if (tutorial) SidTutorial.BeginAfterArrival(fresh);
-            else if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? ". Press E on a green lot and browse homes with the arrows!" : ". Check your mailbox!"), SidUI.Coral, 6);
+            else if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());
         }
 

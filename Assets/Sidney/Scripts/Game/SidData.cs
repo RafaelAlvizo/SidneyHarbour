@@ -69,6 +69,10 @@ namespace SidneyHarbor.Game
         public float music = 0.55f, sfx = 0.8f, ambience = 0.7f, voice = 0.9f, mouse = 1.0f, textScale = 1.0f;
         public bool invertY, reduceMotion, highContrast, subtitles = true, alwaysRun, showMinimap = true, cameraBob, firstPerson;
         public bool minimapNorthUp;       // false: the minimap turns with the camera; true: north stays at the top
+        // ---- the pov update (additive; SidPov) ----
+        // (Older saves also carry clickMove and cameraView, from when there were classic controls and five views: they are
+        // ignored now.  Town Overview is never saved: the game always opens in the Follow view.)
+        public float viewZoom = 1f;       // the wheel's zoom on the Follow view (SidPov.MinZoom .. MaxZoom)
         public int quality = 2;
         public int fps = 60;              // frame-rate cap (30 / 60); v-sync on: no more running the GPU flat out
         public string playerName = "Alex";
@@ -393,6 +397,7 @@ namespace SidneyHarbor.Game
             Settings.socialMutes.RemoveAll(m => m == null || string.IsNullOrEmpty(m.id));
             if (Settings.micDevice == null) Settings.micDevice = "";
             Settings.voiceRange = Mathf.Clamp(Settings.voiceRange <= 0 ? 24f : Settings.voiceRange, SidVoice.MinRange, SidVoice.MaxRange);
+            Settings.viewZoom = Mathf.Clamp(Settings.viewZoom <= 0 ? 1f : Settings.viewZoom, SidPov.MinZoom, SidPov.MaxZoom);
         }
         public static void SaveSettings()
         {

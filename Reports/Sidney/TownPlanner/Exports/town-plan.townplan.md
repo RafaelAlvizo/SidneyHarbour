@@ -2,7 +2,7 @@
 
 > Made with the Sidney Harbour Town Planner (`dev.cmd`). The JSON file with the same name is the exact, machine-readable version of this summary. This file describes intended changes as data; it contains no code.
 
-**Summary.** Proposal: remove 3 objects (3 buildings). 3 protected Beacon Avenue object(s) are affected.
+**Summary.** Proposal: remove 9 objects (9 buildings). 5 protected Beacon Avenue object(s) are affected.
 
 ## Baseline
 
@@ -11,31 +11,40 @@
 | Map / scene | sidney-harbour / `Assets/Sidney/Scenes/Sidney.unity` |
 | Town state | `settled:P1` |
 | Town phase | none: the project has no town phase or development-stage system |
-| Data hash | `b893418b0ecc8027` (sidney_layout.json 7703c1928d53c1f4, sidney_cozy.json 4b94c1c806676f0c, sidney_plots.json befbf0e10189d37d, sidney_buildings_meta.json 1588d0535a5d6b7f) |
-| Scene hash | `c8fb1f40d3e938ca` over 2544 catalogued objects |
-| Captured | 2026-11-16T14:18:46.8732226Z (Unity 6000.6.4f1) |
+| Data hash | `bd641ba20811ada2` (sidney_layout.json 440e20976c650a03, sidney_cozy.json d2391d986f255490, sidney_plots.json ce20b4e8b6936227, sidney_buildings_meta.json bc9e27a856c906d1) |
+| Scene hash | `06e8a0d89d4b7075` over 2661 catalogued objects |
+| Captured | 2026-11-25T16:47:29.8320446Z (Unity 6000.6.4f1) |
 
 Coordinates: metres; Unity world space: +x east (right on the town map), +y up, +z north (up on the map); left-handed. Positions: world position of the object's pivot (kit buildings: centre of the front wall at ground level; props: their base). Yaw: degrees about +y, clockwise seen from above; 0 faces +z, 90 faces +x, normalised to [0, 360). y is reported for context; the planner only moves objects horizontally. Note: shop POIs in sidney_layout.json use the opposite yaw convention (TOWN_RULES §7); kit buildings face +z out of the front door.
 
-## Removals (3)
+## Removals (9)
 
 | id | object | category | source | at |
 |---|---|---|---|---|
-| `storybook/collider@-249.00,-21.50` | cozy_shoprow_4 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[72] (old building box centred at -249.00,-21.50) | (-249.00, -12.50) yaw 0° |
-| `storybook/collider@-259.80,-21.50` | cozy_shoprow_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[71] (old building box centred at -259.80,-21.50) | (-259.80, -12.50) yaw 0° |
-| `storybook/collider@-269.80,-21.50` | cozy_shop_3 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[70] (old building box centred at -269.80,-21.50) | (-269.80, -12.50) yaw 0° |
+| `old.building/collider@-41.00,150.00` | Old building 12 x 10 m (merged into the town mesh) | Buildings | `old.building` sidney_layout.json colliders[339] (old building box centred at -41.00,150.00) | (-41.00, 150.00) yaw 90° |
+| `old.building/collider@-42.88,140.88` | Old building 10 x 10 m (merged into the town mesh) | Buildings | `old.building` sidney_layout.json colliders[257] (old building box centred at -42.88,140.88) | (-42.88, 140.88) yaw 0° |
+| `storybook/collider@-136.80,-24.50` | cozy_apartment_0 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[185] (old building box centred at -136.80,-24.50) | (-136.80, -12.50) yaw 0° |
+| `storybook/collider@-143.80,24.50` | cozy_apartment_1 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[186] (old building box centred at -143.80,24.50) | (-143.80, 12.50) yaw 180° |
+| `storybook/collider@-211.80,-24.50` | cozy_apartment_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[117] (old building box centred at -211.80,-24.50) | (-211.80, -12.50) yaw 0° |
+| `storybook/collider@-285.80,-24.50` | cozy_apartment_1 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[69] (old building box centred at -285.80,-24.50) | (-285.80, -12.50) yaw 0° |
+| `storybook/collider@-330.50,-24.50` | cozy_apartment_0 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[25] (old building box centred at -330.50,-24.50) | (-330.50, -12.50) yaw 0° |
+| `storybook/collider@-37.00,-178.00` | cozy_apartment_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[343] (old building box centred at -37.00,-178.00) | (-26.00, -178.00) yaw 90° |
+| `storybook/collider@-37.00,-214.00` | cozy_apartment_2 (storybook kit on an old building) | Buildings | `storybook` sidney_layout.json colliders[344] (old building box centred at -37.00,-214.00) | (-26.00, -214.00) yaw 90° |
 
 ## Notes on specific objects
 
-- `storybook/collider@-249.00,-21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
-- `storybook/collider@-259.80,-21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
-- `storybook/collider@-269.80,-21.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `storybook/collider@-136.80,-24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `storybook/collider@-143.80,24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `storybook/collider@-211.80,-24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `storybook/collider@-285.80,-24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
+- `storybook/collider@-330.50,-24.50`: **Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.**
 
 ## Limitations
 
 - Old fences, low walls and trims baked into the merged ground meshes (Ground_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects. Old buildings baked into Buildings_* are selectable (old.building/...), cut out of the chunk mesh in memory by their collision box.
 - The planner moves objects horizontally only; terrain height, collisions, navmesh and NPC routes were not re-evaluated for the proposed layout.
 - Positions are the scene pivots. Where a post-build pass moved an object away from its data entry, matchDistance and sourcePose say by how much.
+- Some changes touch old buildings baked into the merged Buildings_X_Y chunk meshes (old.building/...). They have no object of their own: export them as separate objects first (TOWN_RULES BLD-5) or replace them by rule like SidneyRebuild.Buildings; move or delete their collision box (sidney_layout.json colliders[]) with them. Never edit chunk triangles by coordinates.
 - Storybook buildings are a rule applied to old merged buildings: moving or removing one also involves the old building's collider box and cut triangles. Ask the user before a structural change.
 - Protected Beacon Avenue transforms are affected: implement only with the user's explicit approval (TOWN_RULES §6.8).
 

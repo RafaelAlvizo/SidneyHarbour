@@ -65,6 +65,9 @@ namespace SidneyHarbor.Game
         /// <summary>The type of another player's house standing on this lot, or null.</summary>
         public static string OtherHouseType(string plot) => SidOnline.InSession
             ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.house.type : null;
+        /// <summary>The name of the other player whose house stands on this lot (Town Overview's card), or null.</summary>
+        public static string OtherHouseOwner(string plot) => SidOnline.InSession
+            ? homes.Values.FirstOrDefault(h => h.house.plotId == plot && (!SidNetPlayer.Local || h.client != SidNetPlayer.Local.OwnerClientId))?.name : null;
         public static SidSharedHouse Get(string id) => id != null && homes.TryGetValue(id, out var h) ? h : null;
         public static bool IsOwner(SidHomeContext ctx) => ctx != null && !ctx.guest && SidHousing.I
             && (ctx == SidHousing.I.HouseContext || ctx.garden && SidHomeGarden.Own != null && SidHomeGarden.Own.ctx == ctx);      // (your garden is yours too)

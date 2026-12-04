@@ -4,41 +4,41 @@
     "name": "town-plan",
     "notes": "",
     "tool": "Sidney Harbour Town Planner (dev.cmd)",
-    "createdUtc": "2026-11-16T14:14:52.2529656Z",
-    "savedUtc": "2026-11-16T14:18:45.6044883Z",
+    "createdUtc": "2026-11-25T16:43:39.5481325Z",
+    "savedUtc": "2026-11-25T16:47:23.4199623Z",
     "baseline": {
         "mapId": "sidney-harbour",
         "scene": "Assets/Sidney/Scenes/Sidney.unity",
         "townState": "settled:P1",
         "townPhase": "none: the project has no town phase or development-stage system",
-        "dataHash": "b893418b0ecc8027",
-        "sceneHash": "c8fb1f40d3e938ca",
-        "objectCount": 2544,
+        "dataHash": "bd641ba20811ada2",
+        "sceneHash": "06e8a0d89d4b7075",
+        "objectCount": 2661,
         "dataFiles": [
             {
                 "file": "Assets/Sidney/Resources/sidney_layout.json",
-                "hash": "7703c1928d53c1f4",
-                "bytes": 260378
+                "hash": "440e20976c650a03",
+                "bytes": 259606
             },
             {
                 "file": "Assets/Sidney/Resources/sidney_cozy.json",
-                "hash": "4b94c1c806676f0c",
-                "bytes": 69486
+                "hash": "d2391d986f255490",
+                "bytes": 69975
             },
             {
                 "file": "Assets/Sidney/Resources/sidney_plots.json",
-                "hash": "befbf0e10189d37d",
-                "bytes": 16665
+                "hash": "ce20b4e8b6936227",
+                "bytes": 19021
             },
             {
                 "file": "Assets/Sidney/Resources/sidney_buildings_meta.json",
-                "hash": "1588d0535a5d6b7f",
-                "bytes": 14056
+                "hash": "bc9e27a856c906d1",
+                "bytes": 15996
             }
         ],
         "unityVersion": "6000.6.4f1",
-        "gameVersion": "0.3.0",
-        "capturedUtc": "2026-11-16T14:18:45.6044883Z"
+        "gameVersion": "0.3.2",
+        "capturedUtc": "2026-11-25T16:47:23.4199623Z"
     },
     "conventions": {
         "units": "metres",
@@ -51,41 +51,123 @@
     "summary": {
         "moved": 0,
         "rotated": 0,
-        "removed": 3,
+        "removed": 9,
         "groupsChanged": 0,
         "reservedAreas": 0,
         "unresolved": 0,
-        "protectedTouched": 3,
-        "text": "Proposal: remove 3 objects (3 buildings). 3 protected Beacon Avenue object(s) are affected."
+        "protectedTouched": 5,
+        "text": "Proposal: remove 9 objects (9 buildings). 5 protected Beacon Avenue object(s) are affected."
     },
     "changes": [
         {
-            "id": "storybook/collider@-249.00,-21.50",
-            "name": "cozy_shoprow_4 (storybook kit on an old building)",
+            "id": "old.building/collider@-41.00,150.00",
+            "name": "Old building 12 x 10 m (merged into the town mesh)",
             "category": "Buildings",
-            "prefab": "cozy_shoprow_4",
+            "prefab": "old building",
+            "groupId": "",
+            "sourceKind": "old.building",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ the merged Buildings_X_Y chunk mesh)",
+            "sourceRef": "colliders[339] (old building box centred at -41.00,150.00)",
+            "sourceIndex": 339,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -41.0,
+                "y": 0.15000000596046448,
+                "z": 150.0,
+                "yaw": 90.0
+            },
+            "proposed": {
+                "x": -41.0,
+                "y": 0.15000000596046448,
+                "z": 150.0,
+                "yaw": 90.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -41.0,
+                "y": 0.15000000596046448,
+                "z": 150.0,
+                "yaw": 90.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "Baked into the merged chunk mesh Buildings_X_Y (TOWN_RULES RC1): it has no object of its own, only this collision box. The planner draws it from an in-memory copy. To implement a move or removal, first export it as its own object (TOWN_RULES BLD-5) or replace it the way SidneyRebuild.Buildings replaces old buildings with the storybook kit; never edit the chunk's triangles by coordinates (§6).",
+            "note": ""
+        },
+        {
+            "id": "old.building/collider@-42.88,140.88",
+            "name": "Old building 10 x 10 m (merged into the town mesh)",
+            "category": "Buildings",
+            "prefab": "old building",
+            "groupId": "",
+            "sourceKind": "old.building",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ the merged Buildings_X_Y chunk mesh)",
+            "sourceRef": "colliders[257] (old building box centred at -42.88,140.88)",
+            "sourceIndex": 257,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -42.882999420166016,
+                "y": 0.15000000596046448,
+                "z": 140.87600708007813,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -42.882999420166016,
+                "y": 0.15000000596046448,
+                "z": 140.87600708007813,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -42.882999420166016,
+                "y": 0.15000000596046448,
+                "z": 140.87600708007813,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "Baked into the merged chunk mesh Buildings_X_Y (TOWN_RULES RC1): it has no object of its own, only this collision box. The planner draws it from an in-memory copy. To implement a move or removal, first export it as its own object (TOWN_RULES BLD-5) or replace it the way SidneyRebuild.Buildings replaces old buildings with the storybook kit; never edit the chunk's triangles by coordinates (§6).",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-136.80,-24.50",
+            "name": "cozy_apartment_0 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_apartment_0",
             "groupId": "",
             "sourceKind": "storybook",
             "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
-            "sourceRef": "colliders[72] (old building box centred at -249.00,-21.50)",
-            "sourceIndex": 72,
+            "sourceRef": "colliders[185] (old building box centred at -136.80,-24.50)",
+            "sourceIndex": 185,
             "matchDistance": 0.0,
             "original": {
-                "x": -249.0,
+                "x": -136.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "proposed": {
-                "x": -249.0,
+                "x": -136.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "hasSourcePose": true,
             "sourcePose": {
-                "x": -249.0,
-                "y": 3.9000000953674316,
+                "x": -136.8000030517578,
+                "y": 7.175000190734863,
                 "z": -12.5,
                 "yaw": 0.0
             },
@@ -101,32 +183,73 @@
             "note": ""
         },
         {
-            "id": "storybook/collider@-259.80,-21.50",
-            "name": "cozy_shoprow_2 (storybook kit on an old building)",
+            "id": "storybook/collider@-143.80,24.50",
+            "name": "cozy_apartment_1 (storybook kit on an old building)",
             "category": "Buildings",
-            "prefab": "cozy_shoprow_2",
+            "prefab": "cozy_apartment_1",
             "groupId": "",
             "sourceKind": "storybook",
             "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
-            "sourceRef": "colliders[71] (old building box centred at -259.80,-21.50)",
-            "sourceIndex": 71,
+            "sourceRef": "colliders[186] (old building box centred at -143.80,24.50)",
+            "sourceIndex": 186,
             "matchDistance": 0.0,
             "original": {
-                "x": -259.79998779296875,
+                "x": -143.8000030517578,
+                "y": 0.18000000715255737,
+                "z": 12.5,
+                "yaw": 180.0
+            },
+            "proposed": {
+                "x": -143.8000030517578,
+                "y": 0.18000000715255737,
+                "z": 12.5,
+                "yaw": 180.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -143.8000030517578,
+                "y": 7.175000190734863,
+                "z": 12.5,
+                "yaw": 180.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-211.80,-24.50",
+            "name": "cozy_apartment_2 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_apartment_2",
+            "groupId": "",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[117] (old building box centred at -211.80,-24.50)",
+            "sourceIndex": 117,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -211.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "proposed": {
-                "x": -259.79998779296875,
+                "x": -211.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "hasSourcePose": true,
             "sourcePose": {
-                "x": -259.79998779296875,
-                "y": 2.75,
+                "x": -211.8000030517578,
+                "y": 5.599999904632568,
                 "z": -12.5,
                 "yaw": 0.0
             },
@@ -142,32 +265,32 @@
             "note": ""
         },
         {
-            "id": "storybook/collider@-269.80,-21.50",
-            "name": "cozy_shop_3 (storybook kit on an old building)",
+            "id": "storybook/collider@-285.80,-24.50",
+            "name": "cozy_apartment_1 (storybook kit on an old building)",
             "category": "Buildings",
-            "prefab": "cozy_shop_3",
+            "prefab": "cozy_apartment_1",
             "groupId": "",
             "sourceKind": "storybook",
             "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
-            "sourceRef": "colliders[70] (old building box centred at -269.80,-21.50)",
-            "sourceIndex": 70,
+            "sourceRef": "colliders[69] (old building box centred at -285.80,-24.50)",
+            "sourceIndex": 69,
             "matchDistance": 0.0,
             "original": {
-                "x": -269.79998779296875,
+                "x": -285.79998779296875,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "proposed": {
-                "x": -269.79998779296875,
+                "x": -285.79998779296875,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "hasSourcePose": true,
             "sourcePose": {
-                "x": -269.79998779296875,
-                "y": 3.9000000953674316,
+                "x": -285.79998779296875,
+                "y": 8.75,
                 "z": -12.5,
                 "yaw": 0.0
             },
@@ -179,6 +302,129 @@
             "dz": 0.0,
             "dyaw": 0.0,
             "protectedNote": "Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-330.50,-24.50",
+            "name": "cozy_apartment_0 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_apartment_0",
+            "groupId": "",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[25] (old building box centred at -330.50,-24.50)",
+            "sourceIndex": 25,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -330.5,
+                "y": 0.18000000715255737,
+                "z": -12.5,
+                "yaw": 0.0
+            },
+            "proposed": {
+                "x": -330.5,
+                "y": 0.18000000715255737,
+                "z": -12.5,
+                "yaw": 0.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -330.5,
+                "y": 7.175000190734863,
+                "z": -12.5,
+                "yaw": 0.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "Beacon Avenue building: its transform is one of the protected facades (TOWN_RULES §6.8). Change only with the user's explicit approval.",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-37.00,-178.00",
+            "name": "cozy_apartment_2 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_apartment_2",
+            "groupId": "",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[343] (old building box centred at -37.00,-178.00)",
+            "sourceIndex": 343,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -26.0,
+                "y": 0.05999999865889549,
+                "z": -178.0,
+                "yaw": 90.0
+            },
+            "proposed": {
+                "x": -26.0,
+                "y": 0.05999999865889549,
+                "z": -178.0,
+                "yaw": 90.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -26.0,
+                "y": 7.150000095367432,
+                "z": -178.0,
+                "yaw": 90.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
+            "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
+            "note": ""
+        },
+        {
+            "id": "storybook/collider@-37.00,-214.00",
+            "name": "cozy_apartment_2 (storybook kit on an old building)",
+            "category": "Buildings",
+            "prefab": "cozy_apartment_2",
+            "groupId": "",
+            "sourceKind": "storybook",
+            "sourceFile": "Assets/Sidney/Resources/sidney_layout.json (+ SidneyRebuild.Buildings)",
+            "sourceRef": "colliders[344] (old building box centred at -37.00,-214.00)",
+            "sourceIndex": 344,
+            "matchDistance": 0.0,
+            "original": {
+                "x": -26.0,
+                "y": -0.029999999329447746,
+                "z": -214.0,
+                "yaw": 90.0
+            },
+            "proposed": {
+                "x": -26.0,
+                "y": -0.029999999329447746,
+                "z": -214.0,
+                "yaw": 90.0
+            },
+            "hasSourcePose": true,
+            "sourcePose": {
+                "x": -26.0,
+                "y": 7.150000095367432,
+                "z": -214.0,
+                "yaw": 90.0
+            },
+            "removed": true,
+            "ops": [
+                "remove"
+            ],
+            "dx": 0.0,
+            "dz": 0.0,
+            "dyaw": 0.0,
+            "protectedNote": "",
             "sceneNote": "Placed by the rule in SidneyRebuild.Buildings on the old merged building whose collider box is the source; the old building's triangles were cut out of Buildings_* (TOWN_RULES RC1).",
             "note": ""
         }
@@ -187,19 +433,59 @@
     "operations": [
         {
             "op": "remove",
-            "id": "storybook/collider@-249.00,-21.50",
+            "id": "old.building/collider@-41.00,150.00",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "old.building",
+            "sourceRef": "colliders[339] (old building box centred at -41.00,150.00)",
+            "from": {
+                "x": -41.0,
+                "y": 0.15000000596046448,
+                "z": 150.0,
+                "yaw": 90.0
+            },
+            "to": {
+                "x": -41.0,
+                "y": 0.15000000596046448,
+                "z": 150.0,
+                "yaw": 90.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "old.building/collider@-42.88,140.88",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "old.building",
+            "sourceRef": "colliders[257] (old building box centred at -42.88,140.88)",
+            "from": {
+                "x": -42.882999420166016,
+                "y": 0.15000000596046448,
+                "z": 140.87600708007813,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -42.882999420166016,
+                "y": 0.15000000596046448,
+                "z": 140.87600708007813,
+                "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-136.80,-24.50",
             "groupId": "",
             "category": "Buildings",
             "sourceKind": "storybook",
-            "sourceRef": "colliders[72] (old building box centred at -249.00,-21.50)",
+            "sourceRef": "colliders[185] (old building box centred at -136.80,-24.50)",
             "from": {
-                "x": -249.0,
+                "x": -136.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "to": {
-                "x": -249.0,
+                "x": -136.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
@@ -207,19 +493,39 @@
         },
         {
             "op": "remove",
-            "id": "storybook/collider@-259.80,-21.50",
+            "id": "storybook/collider@-143.80,24.50",
             "groupId": "",
             "category": "Buildings",
             "sourceKind": "storybook",
-            "sourceRef": "colliders[71] (old building box centred at -259.80,-21.50)",
+            "sourceRef": "colliders[186] (old building box centred at -143.80,24.50)",
             "from": {
-                "x": -259.79998779296875,
+                "x": -143.8000030517578,
+                "y": 0.18000000715255737,
+                "z": 12.5,
+                "yaw": 180.0
+            },
+            "to": {
+                "x": -143.8000030517578,
+                "y": 0.18000000715255737,
+                "z": 12.5,
+                "yaw": 180.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-211.80,-24.50",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[117] (old building box centred at -211.80,-24.50)",
+            "from": {
+                "x": -211.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "to": {
-                "x": -259.79998779296875,
+                "x": -211.8000030517578,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
@@ -227,22 +533,82 @@
         },
         {
             "op": "remove",
-            "id": "storybook/collider@-269.80,-21.50",
+            "id": "storybook/collider@-285.80,-24.50",
             "groupId": "",
             "category": "Buildings",
             "sourceKind": "storybook",
-            "sourceRef": "colliders[70] (old building box centred at -269.80,-21.50)",
+            "sourceRef": "colliders[69] (old building box centred at -285.80,-24.50)",
             "from": {
-                "x": -269.79998779296875,
+                "x": -285.79998779296875,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
             },
             "to": {
-                "x": -269.79998779296875,
+                "x": -285.79998779296875,
                 "y": 0.18000000715255737,
                 "z": -12.5,
                 "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-330.50,-24.50",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[25] (old building box centred at -330.50,-24.50)",
+            "from": {
+                "x": -330.5,
+                "y": 0.18000000715255737,
+                "z": -12.5,
+                "yaw": 0.0
+            },
+            "to": {
+                "x": -330.5,
+                "y": 0.18000000715255737,
+                "z": -12.5,
+                "yaw": 0.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-37.00,-178.00",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[343] (old building box centred at -37.00,-178.00)",
+            "from": {
+                "x": -26.0,
+                "y": 0.05999999865889549,
+                "z": -178.0,
+                "yaw": 90.0
+            },
+            "to": {
+                "x": -26.0,
+                "y": 0.05999999865889549,
+                "z": -178.0,
+                "yaw": 90.0
+            }
+        },
+        {
+            "op": "remove",
+            "id": "storybook/collider@-37.00,-214.00",
+            "groupId": "",
+            "category": "Buildings",
+            "sourceKind": "storybook",
+            "sourceRef": "colliders[344] (old building box centred at -37.00,-214.00)",
+            "from": {
+                "x": -26.0,
+                "y": -0.029999999329447746,
+                "z": -214.0,
+                "yaw": 90.0
+            },
+            "to": {
+                "x": -26.0,
+                "y": -0.029999999329447746,
+                "z": -214.0,
+                "yaw": 90.0
             }
         }
     ],
@@ -254,6 +620,7 @@
         "Old fences, low walls and trims baked into the merged ground meshes (Ground_*) are not selectable objects (TOWN_RULES RC1); reserved areas list only catalogued objects. Old buildings baked into Buildings_* are selectable (old.building/...), cut out of the chunk mesh in memory by their collision box.",
         "The planner moves objects horizontally only; terrain height, collisions, navmesh and NPC routes were not re-evaluated for the proposed layout.",
         "Positions are the scene pivots. Where a post-build pass moved an object away from its data entry, matchDistance and sourcePose say by how much.",
+        "Some changes touch old buildings baked into the merged Buildings_X_Y chunk meshes (old.building/...). They have no object of their own: export them as separate objects first (TOWN_RULES BLD-5) or replace them by rule like SidneyRebuild.Buildings; move or delete their collision box (sidney_layout.json colliders[]) with them. Never edit chunk triangles by coordinates.",
         "Storybook buildings are a rule applied to old merged buildings: moving or removing one also involves the old building's collider box and cut triangles. Ask the user before a structural change.",
         "Protected Beacon Avenue transforms are affected: implement only with the user's explicit approval (TOWN_RULES §6.8)."
     ],

@@ -121,14 +121,40 @@ Nine furniture items can be bought, placed, rotated, moved, and returned to inve
 
 Every list of controls in the game (the hint on your first days, **Esc → Controls**, the phone's **Actions** tab) is generated from one table, `Assets/Sidney/Scripts/Game/SidControls.cs`; this section mirrors it.
 
-| Walking around | |
+**Point and click (the pov update).** The game is played with the mouse: click where you want to go and your character walks there, round whatever is in the way; click a person or a thing and you walk up and use it. There are exactly **two camera views**, switched with **C**, the **View** button at the bottom right (it reads *View: Follow* or *View: Town Overview*) or **Settings → Controls → Camera view**:
+
+- **Follow** — the everyday camera: it looks down on you from behind and above and glides round behind you as you walk.
+- **Town Overview** — a free camera that looks across Sidney Harbour at a slant (about 36° down, like a city builder's camera, rather than a map from straight above) for looking round the whole town. Your character stands perfectly still where you left it (nothing is sent to other players but that you're standing there). Drag or W A S D to pan, right-drag or Q / R to turn (drag up and down to tilt), the wheel to zoom (out to 150 m, where the town still reads well), Space to come back over your character. The **Camera** panel at the bottom right does the same with buttons: **turn left / right**, a **compass** whose needle shows where north is (click it to face north) and **Back to me**; zooming is the wheel's job. It is built from the interface guide (`SidDesign`: Sour Gummy headings, Quicksand text, the guide's colours and its 57-high Primary / Secondary buttons), and so are the building cards. **Click a building** for what you can do there: a shop, café, bar, arcade or store — *Go inside* (the apartment blocks: *Enter the lobby*; Grace's House: *Visit*); your own house — *Go inside*, *Decorate*, *Teleport to front door*; a neighbour's house — *Someone lives here.* (nothing to press yet); online, another player's house shows their name. Pointing at a building names it; Esc, the card's × or a click on open ground closes the card. **C**, **Esc** or the View button glides the camera back down into the Follow view. It opens outdoors and on foot (step out of a car or a building first).
+
+`Tools/test_click_move.ps1` plays through both views in four places round the town and saves pictures of each, and tries the Camera menu, the zoom-out limit and picking buildings (every shop, a neighbour's house, and going into, decorating and teleporting to your own house); `Tools/test_online_on_d.ps1 -Scenario overview` checks Town Overview with two players online.
+
+| Point and click · Follow view | |
+| --- | --- |
+| Click | Walk to that spot (a ring shows where you're going) |
+| Click a person or thing | Walk up to it and talk, use, sit, open the door, get in |
+| Hold the button | Keep walking after the pointer |
+| Double click | Hurry there (longer trips are jogged anyway) |
+| Right-drag · Q / R | Turn the view (or the arrows at the bottom right) |
+| Wheel | Zoom the view in and out |
+| C | Camera view: Town Overview (C again, or Esc, comes back to Follow) |
+| W A S D · E · Space | The keys still walk, use and jump |
+
+| Town Overview | |
+| --- | --- |
+| C · Esc · the View button | Back to the Follow view, down by your character |
+| Drag · W A S D / arrows | Pan across the town (Shift: faster) |
+| Right-drag · Q / R | Turn the view (drag up and down to tilt it) |
+| Wheel · + / - | Zoom in and out (only as far out as the town still reads well) |
+| Click a building | What you can do there: go into a shop; at your house go in, decorate or go to the front door; a neighbour's house just shows who lives there |
+| Camera menu | The panel at the bottom right: turn left / right, the compass (click: face north), Back to me |
+| Space | Back over your character |
+
+| Walking with the keyboard | |
 | --- | --- |
 | W A S D | Walk |
 | Shift | Jog while held (or always jog, in Settings) |
 | Space | Jump |
 | E / F | Talk, use, sit, open doors, get in your car |
-| Mouse / wheel | Look around / zoom (all the way in for first person) |
-| C | First / third person |
 | Q / R | Turn the camera |
 | K | Photo mode: frame a picture and save it |
 
