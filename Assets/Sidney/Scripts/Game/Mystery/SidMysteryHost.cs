@@ -14,6 +14,11 @@ namespace SidneyHarbor.Game
     public static class SidMysteryHost
     {
         public const int MaxMembers = 3, MinMembers = 2;
+        /// <summary>Review mode (-sidneyMysterySolo on the host, and the audit): one player may start a case alone and
+        /// holds all three roles, to look at every screen without company.  Never on in a normal game: the club's rule
+        /// is that nobody solves a case alone.</summary>
+        public static bool Solo;
+        public static int MinTeam => Solo ? 1 : MinMembers;
         /// <summary>A team nobody is connected to is kept this long for its players to come back.</summary>
         const long KeepEmptySeconds = 20 * 60;
 
@@ -121,7 +126,7 @@ namespace SidneyHarbor.Game
                     if (phase != MysPhase.Lobby) return null;
                     if (team.leader != key) return "The team leader starts the case.";
                     var here = team.members.Where(m => m.connected).ToList();
-                    if (here.Count < MinMembers) return "A case needs at least two investigators.";
+                    if (here.Count < MinTeam) return "A case needs at least two investigators.";
                     if (here.Any(m => !m.ready)) return "Everyone needs to be ready first.";
                     team.members.RemoveAll(m => !m.connected);
                     AssignRoles(team);
@@ -294,6 +299,7 @@ namespace SidneyHarbor.Game
                 order[0].roles = MysRoles.Bit(MysRole.Observer) | MysRoles.Bit(MysRole.Analyst);
                 order[1].roles = MysRoles.Bit(MysRole.Interviewer) | MysRoles.Bit(MysRole.Analyst);
             }
+            else if (order.Count == 1 && Solo) order[0].roles = MysRoles.All;
             // keep the members listed in role order (the board and the tracker read better that way)
             t.members = t.members.OrderBy(m => m.roles == 0 ? 9 : (int)MysRoles.Order.First(r => MysRoles.Has(m.roles, r))).ToList();
             t.orphanRoles = 0;

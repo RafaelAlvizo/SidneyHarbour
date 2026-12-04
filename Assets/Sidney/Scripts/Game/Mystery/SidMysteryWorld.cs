@@ -15,8 +15,9 @@ namespace SidneyHarbor.Game
     /// on Beacon Wharf.</item>
     /// </list>
     /// Outdoor spots are searched around the place for clear, level ground (no walls, benches or lamps in the way).
-    /// The props are low-poly, vertex-coloured shapes in the town's toy look (SidGardenMesh), placeholders that a modelled
-    /// set can replace (Docs/MYSTERY_CLUB.md).</summary>
+    /// The props are the club's own modelled set (Tools/art_scripts/art/make_mystery_club.py; one FBX each under
+    /// Resources/MysteryClub/Models, vertex-coloured, in the town's toy look); what they say (the signs, the crates'
+    /// labels) is written on them here.</summary>
     public class SidMysteryWorld : MonoBehaviour
     {
         public static SidStore Library => SidStore.Get(SidLibrary.StoreId);
@@ -25,15 +26,15 @@ namespace SidneyHarbor.Game
         /// <summary>The old Harbour Noticeboard in Beacon Plaza (now the town's dispatch board).</summary>
         public static Transform Noticeboard => SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Board)?.transform;
 
-        static readonly Color WoodDark = SidUI.Hex("#6B4630"), Wood = SidUI.Hex("#9C6B44"), WoodLight = SidUI.Hex("#C08F5E"), Velvet = SidUI.Hex("#8E2F3A"),
-            Brass = SidUI.Hex("#C9973A"), Card = SidUI.Hex("#C99D68"), CardDark = SidUI.Hex("#A87D4C"), Paper = SidUI.Hex("#FBF3E2"), Navy = SidUI.Hex("#2F4A6B"),
-            Stamp = SidUI.Hex("#3E6FA8"), Chalk = SidUI.Hex("#2F4A3E"), Straw = SidUI.Hex("#E8C66A"), Truck = SidUI.Hex("#C8544B");
+        static readonly Color WoodDark = SidUI.Hex("#6B4630"), Navy = SidUI.Hex("#2F4A6B"), Straw = SidUI.Hex("#E8C66A"), Truck = SidUI.Hex("#C8544B"),
+            Teal = SidUI.Hex("#2E6F7E"), Chalk = SidUI.Hex("#FFF8E8"), ChalkGold = SidUI.Hex("#FFE7A6"), Ink = SidUI.Hex("#14233B"), StampRed = SidUI.Hex("#A8261F");
 
         readonly Dictionary<string, SidInteractable> points = new Dictionary<string, SidInteractable>();
         readonly Dictionary<string, SidJobActor> actors = new Dictionary<string, SidJobActor>();
         readonly List<MysMarker> markers = new List<MysMarker>();
-        GameObject libraryRoot, signRoot, investigateRoot, recoverRoot, compassInCase, compassInCrate, crateLid, strawRoot;
-        bool libraryBuilt, signBuilt; float retry;
+        GameObject libraryRoot, signRoot, investigateRoot, recoverRoot, compassInCase, parcelInCrate;
+        Transform crateLid, straw;
+        bool libraryBuilt, signBuilt, lidOff; float retry;
         Vector3 crateLidHome;
 
         void Update()
@@ -64,6 +65,13 @@ namespace SidneyHarbor.Game
             return null;
         }
 
+        /// <summary>Hide (or bring back) the club's people and markers: the audit's clean pictures of the places.</summary>
+        internal void ShowPeople(bool on)
+        {
+            foreach (var a in actors.Values) if (a) a.gameObject.SetActive(on);
+            foreach (var m in markers) if (m) m.gameObject.SetActive(on);
+        }
+
         public void Bark(string actor, string text) { if (actors.TryGetValue(actor, out var a) && a) a.Say(text, 4f); }
         /// <summary>The club point is set up in this town (tests and audits).</summary>
         public bool Has(string id) => points.TryGetValue(id, out var it) && it;
@@ -78,13 +86,13 @@ namespace SidneyHarbor.Game
             libraryRoot = new GameObject("Mystery Club (library)");
             libraryRoot.transform.SetParent(room, false);
             // room space: x across (the desk is west), z towards the street door (z = +5), floor at y = 0
-            var display = Prop("Display case", room, new Vector3(6.85f, 0, 3.0f), 255f, DisplayCase);
-            compassInCase = Prop("Compass on show", display.transform, new Vector3(0, 0.99f, 0), 0, m => Compass(m, 1f));
+            var display = Model("mys_display_case", "Display case", room, new Vector3(6.85f, 0, 3.0f), 255f, solid: true);
+            compassInCase = Compass(Kid(display.transform, "Anchor_Compass") ?? display.transform, 1.7f, 18f);
             compassInCase.SetActive(false);
             Point("display", "Look", "Empty display case", display.transform, display.transform.position + Vector3.up * 0.9f, 1.3f);
-            var table = Prop("Packing table", room, new Vector3(-6.75f, 0, 0.45f), 90f, PackingTable);
+            var table = Model("mys_packing_table", "Packing table", room, new Vector3(-6.75f, 0, 0.45f), 90f, solid: true);
             Point("table", "Inspect", "Packing table", table.transform, table.transform.position + Vector3.up * 0.9f, 1.4f);
-            var basket = Prop("Recycling basket", room, new Vector3(-5.35f, 0, 1.25f), 0, Basket);
+            var basket = Model("mys_recycling_basket", "Recycling basket", room, new Vector3(-5.35f, 0, 1.25f), 20f, solid: true);
             Point("basket", "Search", "Recycling basket", basket.transform, basket.transform.position + Vector3.up * 0.5f, 1.2f);
             // Maria beside the club board, looking out over the room
             var mariaAt = room.TransformPoint(new Vector3(4.85f, 0.02f, 3.65f));
@@ -98,9 +106,15 @@ namespace SidneyHarbor.Game
             // the community board is the club's board now
             foreach (var b in lib.room.GetComponentsInChildren<SidInteractable>(true))
                 if (b && b.kind == SidKind.Library && b.id == "board") { b.label = "Mystery Club board"; b.verb = "Open"; }
-            // a little club pennant on the board's wall
+            // the club's name over its board
             // (a TextMesh reads from behind its forward: forward points from the reader to the words)
-            Text3D(libraryRoot.transform, "MYSTERY CLUB", room.TransformPoint(new Vector3(6.0f, 2.32f, 4.93f)), Quaternion.Euler(0, room.eulerAngles.y, 0), 0.09f, SidUI.Hex("#2E6F7E"));
+            var plaque = Bit("Club plaque", libraryRoot.transform, room.TransformPoint(new Vector3(6.0f, 2.32f, 4.955f)), m =>
+            {
+                m.Box(Vector3.zero, new Vector3(1.62f, 0.36f, 0.04f), SidUI.Hex("#F3E4CC"));
+                m.Box(new Vector3(0, 0, -0.012f), new Vector3(1.54f, 0.28f, 0.04f), Teal);
+            });
+            plaque.transform.rotation = room.rotation;
+            Text3D(libraryRoot.transform, "MYSTERY CLUB", room.TransformPoint(new Vector3(6.0f, 2.325f, 4.918f)), Quaternion.Euler(0, room.eulerAngles.y, 0), 0.2f, Chalk, 1.38f);
             libraryBuilt = true;
             Debug.Log("mystery: the club's corner is set up in the library");
         }
@@ -112,10 +126,15 @@ namespace SidneyHarbor.Game
             var o = lib.outside;
             var spot = FindSpot(o.position, new[] { o.right * 1.9f, -o.right * 1.9f, o.right * 2.6f + o.forward * 0.4f, -o.right * 2.6f + o.forward * 0.4f, o.forward * 1.2f + o.right * 1.2f }, new Vector3(0.8f, 1.2f, 0.7f), o.rotation);
             if (!spot.HasValue) { signBuilt = true; Debug.LogWarning("mystery: no clear spot for the club sign outside the library"); return; }
-            signRoot = Prop("Mystery Club sign", null, spot.Value, o.eulerAngles.y, ASign, true);
+            signRoot = Model("mys_club_sign", "Mystery Club sign", null, spot.Value, o.eulerAngles.y, true, true);
             var f = signRoot.transform;
-            Text3D(f, "MYSTERY\nCLUB", f.TransformPoint(new Vector3(0, 0.78f, 0.14f)), Quaternion.Euler(12, f.eulerAngles.y + 180, 0), 0.055f, Color.white);
-            Text3D(f, "New case open!\nAsk Maria inside", f.TransformPoint(new Vector3(0, 0.42f, 0.215f)), Quaternion.Euler(12, f.eulerAngles.y + 180, 0), 0.03f, SidUI.Hex("#FFE7A6"));
+            // chalked on the front board, which leans back about 11 degrees
+            var face = f.rotation * Quaternion.Euler(11.3f, 180, 0);
+            var mid = (Kid(f, "Anchor_Sign") ?? f).position - face * Vector3.forward * 0.004f;
+            if (!Kid(f, "Anchor_Sign")) mid = f.TransformPoint(new Vector3(0, 0.54f, 0.12f));
+            Text3D(f, "MYSTERY\nCLUB", mid + face * Vector3.up * 0.15f, face, 0.115f, Chalk, 0.46f);
+            Text3D(f, "New case open!", mid - face * Vector3.up * 0.09f, face, 0.052f, ChalkGold, 0.46f);
+            Text3D(f, "Ask Maria inside", mid - face * Vector3.up * 0.17f, face, 0.045f, Chalk, 0.46f, SidUI.Bold);
             Point("sign", "Read", "Mystery Club sign", f, spot.Value + Vector3.up * 0.8f, 1.5f);
             signBuilt = true;
         }
@@ -133,12 +152,12 @@ namespace SidneyHarbor.Game
             if (!investigating && investigateRoot) { Drop("worker"); Drop("clerk"); Destroy(investigateRoot); investigateRoot = null; points.Remove("worker"); points.Remove("clerk"); points.Remove("dispatch"); }
             bool fresh = false;
             if (recovering && !recoverRoot) { BuildRecovery(cs); fresh = true; }
-            if (!recovering && recoverRoot) { Drop("attendant"); Destroy(recoverRoot); recoverRoot = null; points.Remove("attendant"); points.Remove("crates"); crateLid = null; compassInCrate = null; strawRoot = null; }
+            if (!recovering && recoverRoot) { Drop("attendant"); Destroy(recoverRoot); recoverRoot = null; points.Remove("attendant"); points.Remove("crates"); crateLid = null; parcelInCrate = null; straw = null; lidOff = false; }
             if (recoverRoot && t != null)
             {
                 // opened while we watch: the lid lifts off with a puff of straw; a crate set out already open just shows it open
-                if (t.opened && crateLid && crateLid.transform.localPosition == crateLidHome) LidOff(!fresh);
-                if (compassInCrate) compassInCrate.SetActive(t.opened && !t.wave);
+                if (t.opened && crateLid && !lidOff) LidOff(!fresh);
+                if (parcelInCrate) parcelInCrate.SetActive(t.opened && !t.wave);
             }
             var current = SidMysteryCases.Current;
             bool solved = (t != null && t.Phase == MysPhase.Complete) || (!onCase && SidSave.State != null && current != null && SidSave.State.Flag("mystery:" + current.id));
@@ -159,7 +178,7 @@ namespace SidneyHarbor.Game
                 var spot = FindSpot(o.position, new[] { o.right * 2.6f, -o.right * 2.6f, o.right * 3.6f, -o.right * 3.6f, o.right * 2.4f + o.forward * 1.2f, -o.right * 2.4f + o.forward * 1.2f }, new Vector3(1.6f, 1.6f, 1.1f), o.rotation);
                 if (spot.HasValue)
                 {
-                    var truck = Prop("Hand truck", investigateRoot.transform, spot.Value + o.right * 0.7f, o.eulerAngles.y + 20, HandTruck, true);
+                    Model("mys_hand_truck", "Hand truck", investigateRoot.transform, spot.Value + o.right * 0.75f, o.eulerAngles.y + 24, true, true);
                     var a = SidJobActor.SpawnAs(cs?.interviewer?.npcModel ?? "folk_12", cs?.interviewer?.npc ?? "Delivery worker", spot.Value - o.right * 0.15f, o.eulerAngles.y - 20, investigateRoot.transform);
                     if (a) { actors["worker"] = a; Point("worker", "Talk", (cs?.interviewer?.npc ?? "Worker") + " · " + (cs?.interviewer?.npcRole ?? "delivery worker"), a.transform, spot.Value + Vector3.up, 1.8f); }
                 }
@@ -171,14 +190,15 @@ namespace SidneyHarbor.Game
             {
                 var f = Flat(nb.forward).sqrMagnitude > 0.01f ? Flat(nb.forward).normalized : Vector3.forward;
                 var r = Vector3.Cross(Vector3.up, f);
-                var spot = FindSpot(nb.position, new[] { r * 2.0f + f * 0.6f, -r * 2.0f + f * 0.6f, f * 2.0f, -f * 2.0f, r * 2.8f, -r * 2.8f, f * 2.2f + r * 1.6f, -f * 2.2f - r * 1.6f }, new Vector3(1.8f, 1.6f, 1.2f), Quaternion.LookRotation(f));
+                var spot = FindSpot(nb.position, new[] { r * 2.0f + f * 0.6f, -r * 2.0f + f * 0.6f, f * 2.0f, -f * 2.0f, r * 2.8f, -r * 2.8f, f * 2.2f + r * 1.6f, -f * 2.2f - r * 1.6f }, new Vector3(1.9f, 1.8f, 1.3f), Quaternion.LookRotation(f));
                 if (spot.HasValue)
                 {
                     var toBoard = Flat(nb.position - spot.Value); float yaw = toBoard.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toBoard).eulerAngles.y : 0;
-                    // the desk's front (+z) faces away from the board: the clerk stands between them, players come to the front
-                    var desk = Prop("Dispatch desk", investigateRoot.transform, spot.Value, yaw + 180, DispatchDesk, true);
-                    Text3D(desk.transform, "DISPATCH", desk.transform.TransformPoint(new Vector3(0, 1.62f, -0.17f)), Quaternion.Euler(0, desk.transform.eulerAngles.y + 180, 0), 0.04f, Color.white);
-                    var clerkAt = desk.transform.TransformPoint(new Vector3(0, 0, -0.75f));
+                    // the stand's front (+z) faces away from the board: the clerk stands between them, players come to the front
+                    var desk = Model("mys_dispatch_stand", "Dispatch stand", investigateRoot.transform, spot.Value, yaw + 180, true, true);
+                    var dt = desk.transform; var sign = Kid(dt, "Anchor_Sign");
+                    Text3D(dt, "DISPATCH", (sign ? sign.position : dt.TransformPoint(new Vector3(0, 1.63f, -0.11f))) + dt.forward * 0.004f, dt.rotation * Quaternion.Euler(0, 180, 0), 0.19f, Chalk, 0.95f);
+                    var clerkAt = dt.TransformPoint(new Vector3(0, 0, -0.8f));
                     var a = SidJobActor.SpawnAs(cs?.analyst?.npcModel ?? "folk_6", cs?.analyst?.npc ?? "Dispatch clerk", clerkAt, desk.transform.eulerAngles.y, investigateRoot.transform);
                     if (a) actors["clerk"] = a;
                     Point("clerk", "Sort slips", (cs?.analyst?.npc ?? "Clerk") + " · " + (cs?.analyst?.npcRole ?? "dispatch clerk"), desk.transform, spot.Value + Vector3.up, 2.0f);
@@ -195,31 +215,37 @@ namespace SidneyHarbor.Game
             var o = w.outside ? w.outside : w.transform;
             var f = Flat(o.forward).sqrMagnitude > 0.01f ? Flat(o.forward).normalized : Vector3.forward; var r = Vector3.Cross(Vector3.up, f);
             int n = Mathf.Min(cs.crates.Length, 5);
-            float width = n * 1.05f + 1.6f;
+            const float Step = 1.14f;
+            float width = n * Step + 1.6f;
             var spot = FindSpot(o.position, new[] { r * 4f, -r * 4f, f * 3f, r * 5.5f + f * 1.5f, -r * 5.5f + f * 1.5f, r * 7f, -r * 7f, f * 4.5f }, new Vector3(width, 1.4f, 1.6f), Quaternion.LookRotation(f));
             if (!spot.HasValue) { Debug.LogWarning("mystery: no clear spot for the crates on the wharf"); spot = o.position + f * 2f; }
             var row = new GameObject("Crates"); row.transform.SetParent(recoverRoot.transform, false);
             var face = Flat(o.position - spot.Value);         // the labelled fronts face the way players come from
             row.transform.SetPositionAndRotation(spot.Value, Quaternion.LookRotation(face.sqrMagnitude > 0.25f ? face.normalized : -f));
             int right = cs.RightCrate;
+            lidOff = false;
             for (int i = 0; i < n; i++)
             {
                 var c = cs.crates[i];
-                var local = new Vector3((i - (n - 1) / 2f) * 1.05f, 0, 0);
-                var crate = Prop("Crate " + c.number, row.transform, Vector3.zero, 0, m => CrateBody(m), true);
-                crate.transform.localPosition = local; crate.transform.localRotation = Quaternion.Euler(0, (i % 2 == 0 ? 3 : -4), 0);
+                var crate = Model("mys_crate", "Crate " + c.number, row.transform, Vector3.zero, 0, false, true);
                 var ct = crate.transform;
-                Text3D(ct, c.bird.ToUpperInvariant(), ct.TransformPoint(new Vector3(0, 0.42f, 0.31f)), Quaternion.Euler(0, ct.eulerAngles.y + 180, 0), 0.032f, Navy);
-                Text3D(ct, c.time, ct.TransformPoint(new Vector3(-0.22f, 0.18f, 0.31f)), Quaternion.Euler(0, ct.eulerAngles.y + 180, 0), 0.026f, Truck);
-                Text3D(ct, "No. " + c.number, ct.TransformPoint(new Vector3(0.22f, 0.18f, 0.31f)), Quaternion.Euler(0, ct.eulerAngles.y + 180, 0), 0.026f, WoodDark);
-                var lid = Prop("Lid", ct, new Vector3(0, 0.63f, 0), 0, m => m.Box(Vector3.zero, new Vector3(0.84f, 0.06f, 0.64f), WoodLight), false);
-                lid.transform.localPosition = new Vector3(0, 0.63f, 0);
+                ct.localPosition = new Vector3((i - (n - 1) / 2f) * Step, 0, 0); ct.localRotation = Quaternion.Euler(0, i % 2 == 0 ? 3 : -4, 0);
+                // the label plate (0.50 x 0.22): the bird's stamp, the dispatch time and the crate's number
+                var plate = Kid(ct, "Anchor_Label"); var at = (plate ? plate.position : ct.TransformPoint(new Vector3(0, 0.31f, 0.302f))) + ct.forward * 0.003f;
+                var q = ct.rotation * Quaternion.Euler(0, 180, 0); var vr = q * Vector3.right;      // the reader's right
+                Stamp(ct, SidMysteryArt.Bird(c.bird, Ink), at - vr * 0.15f, q, 0.17f);
+                Text3D(ct, SidMysteryArt.BirdName(c.bird), at + vr * 0.085f + ct.up * 0.058f, q, 0.066f, Ink, 0.28f);
+                Text3D(ct, c.time, at + vr * 0.085f - ct.up * 0.008f, q, 0.082f, StampRed, 0.28f);
+                Text3D(ct, "No. " + c.number, at + vr * 0.085f - ct.up * 0.074f, q, 0.054f, Ink, 0.28f);
                 if (i == right)
                 {
-                    crateLid = lid; crateLidHome = lid.transform.localPosition;
-                    strawRoot = Prop("Straw", ct, new Vector3(0, 0.55f, 0), 0, m => { for (int k = 0; k < 9; k++) m.Blob(new Vector3((k % 3 - 1) * 0.22f, 0.02f, (k / 3 - 1) * 0.16f), new Vector3(0.14f, 0.05f, 0.1f), Straw); });
-                    compassInCrate = Prop("Compass in straw", ct, new Vector3(0, 0.61f, 0), 0, m => Compass(m, 1.2f));
-                    compassInCrate.SetActive(false);
+                    crateLid = Kid(ct, "Lid"); straw = Kid(ct, "Straw");
+                    if (crateLid) crateLidHome = crateLid.localPosition;
+                    // the wave-marked parcel, nestled in the straw
+                    var item = Kid(ct, "Anchor_Item") ?? ct;
+                    parcelInCrate = Model("mys_parcel", "Parcel in the straw", item, new Vector3(0.04f, -0.03f, 0), 14f);
+                    parcelInCrate.transform.localScale = Vector3.one * 1.5f;
+                    parcelInCrate.SetActive(false);
                 }
             }
             var attendantAt = row.transform.TransformPoint(new Vector3(width / 2f + 0.2f, 0, 0.4f));
@@ -229,28 +255,40 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>The right crate's lid comes off (everyone on the team sees it), with a puff of straw.</summary>
-        public void OpenCrate() { if (crateLid && crateLid.transform.localPosition == crateLidHome) LidOff(true); }
+        public void OpenCrate() { if (crateLid && !lidOff) LidOff(true); }
+
+        // the lid leaning against the back of its crate (the pose of the crate's "open" picture)
+        static readonly Vector3 LidAside = new Vector3(-0.06f, 0.36f, -0.42f);
+        static readonly Quaternion LidLean = Quaternion.Euler(-68, -4, 0);
 
         void LidOff(bool animate)
         {
             if (!crateLid) return;
-            if (animate && isActiveAndEnabled) StartCoroutine(Lift(crateLid.transform));
-            else { crateLid.transform.localPosition = crateLidHome + new Vector3(0.55f, -0.35f, 0.35f); crateLid.transform.localRotation = Quaternion.Euler(0, 25, 70); }
+            lidOff = true;
+            if (animate && isActiveAndEnabled) StartCoroutine(Lift(crateLid));
+            else { crateLid.localPosition = LidAside; crateLid.localRotation = LidLean; }
         }
 
         IEnumerator Lift(Transform lid)
         {
-            var from = lid.localPosition; var to = crateLidHome + new Vector3(0.55f, -0.35f, 0.35f);
-            var q0 = lid.localRotation; var q1 = Quaternion.Euler(0, 25, 70);
-            for (float t = 0; t < 1 && lid; t += Time.deltaTime / 0.8f)
+            var from = lid.localPosition; var q0 = lid.localRotation;
+            // a wiggle (it sticks), then up and over to the back
+            for (float t = 0; t < 1 && lid; t += Time.deltaTime / 0.35f)
             {
-                float e = 1 - (1 - t) * (1 - t);
-                lid.localPosition = Vector3.Lerp(from, to, e) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.4f;
-                lid.localRotation = Quaternion.Slerp(q0, q1, e);
+                lid.localRotation = q0 * Quaternion.Euler(Mathf.Sin(t * Mathf.PI * 4) * 4f, 0, Mathf.Sin(t * Mathf.PI * 3) * 3f);
+                lid.localPosition = from + Vector3.up * 0.03f * t;
                 yield return null;
             }
-            if (lid) { lid.localPosition = to; lid.localRotation = q1; }
-            if (strawRoot) StartCoroutine(StrawPuff(strawRoot.transform.position));
+            if (straw) StartCoroutine(StrawPuff(straw.position + Vector3.up * 0.1f));
+            var mid = lid ? lid.localPosition : from;
+            for (float t = 0; t < 1 && lid; t += Time.deltaTime / 0.75f)
+            {
+                float e = 1 - (1 - t) * (1 - t);
+                lid.localPosition = Vector3.Lerp(mid, LidAside, e) + Vector3.up * Mathf.Sin(t * Mathf.PI) * 0.45f;
+                lid.localRotation = Quaternion.Slerp(q0, LidLean, e);
+                yield return null;
+            }
+            if (lid) { lid.localPosition = LidAside; lid.localRotation = LidLean; }
         }
 
         IEnumerator StrawPuff(Vector3 at)
@@ -259,7 +297,7 @@ namespace SidneyHarbor.Game
             var rnd = new System.Random();
             for (int i = 0; i < 18; i++)
             {
-                var b = Prop("Straw bit", recoverRoot ? recoverRoot.transform : null, at, 0, m => m.Box(Vector3.zero, new Vector3(0.12f, 0.012f, 0.02f), Straw), true);
+                var b = Bit("Straw bit", recoverRoot ? recoverRoot.transform : null, at, m => m.Box(Vector3.zero, new Vector3(0.12f, 0.012f, 0.02f), Straw));
                 b.transform.rotation = Random.rotation;
                 bits.Add((b.transform, new Vector3((float)rnd.NextDouble() - 0.5f, 1.4f + (float)rnd.NextDouble(), (float)rnd.NextDouble() - 0.5f) * 1.6f));
             }
@@ -377,11 +415,46 @@ namespace SidneyHarbor.Game
             return null;
         }
 
-        /// <summary>A toy-look prop built by <paramref name="build"/>, at a room-space point (parent = a room) or a world point.</summary>
-        static GameObject Prop(string name, Transform parent, Vector3 at, float yaw, System.Action<SidGardenMesh> build, bool world = false)
+        /// <summary>A child of a model by name, at any depth (its lid, its anchors).</summary>
+        internal static Transform Kid(Transform root, string name)
         {
-            var m = new SidGardenMesh(); build(m);
-            var go = new GameObject("Mystery " + name);
+            if (!root) return null;
+            foreach (var t in root.GetComponentsInChildren<Transform>(true)) if (t != root && t.name == name) return t;
+            return null;
+        }
+
+        static Material glass;
+        /// <summary>Clear glass for the display case and the magnifiers (the town's glass shader; null when it is missing).</summary>
+        internal static Material Glass
+        {
+            get
+            {
+                if (glass) return glass;
+                var sh = Shader.Find("Sidney/Glass"); if (!sh) return null;
+                glass = new Material(sh) { name = "Mystery glass" };
+                glass.SetColor("_Color", new Color(0.78f, 0.92f, 0.96f, 0.2f));
+                if (glass.HasProperty("_Cull")) glass.SetFloat("_Cull", 0);
+                return glass;
+            }
+        }
+
+        /// <summary>One of the club's modelled props (Resources/MysteryClub/Models/<paramref name="id"/>) in the toy look:
+        /// vertex colour on every painted face, clear glass on its panes.  At a local point of <paramref name="parent"/>,
+        /// or a world point (<paramref name="world"/>).  <paramref name="solid"/>: players walk round it, and later
+        /// spot searches avoid it.</summary>
+        internal static GameObject Model(string id, string name, Transform parent, Vector3 at, float yaw, bool world = false, bool solid = false)
+        {
+            var prefab = Resources.Load<GameObject>("MysteryClub/Models/" + id);
+            GameObject go;
+            if (prefab) { go = Instantiate(prefab); go.name = "Mystery " + name; }
+            else
+            {
+                // (a build without the model: a plain box keeps the place and the point)
+                Debug.LogWarning("mystery: model " + id + " is missing");
+                go = new GameObject("Mystery " + name);
+                var m = new SidGardenMesh(); m.Box(new Vector3(0, 0.3f, 0), new Vector3(0.6f, 0.6f, 0.6f), WoodDark);
+                SidGardenMesh.Show(go.transform, "Mesh", m.Build(name), SidGardenMesh.Toy);
+            }
             if (parent && !world)
             {
                 go.transform.SetParent(parent, false);
@@ -392,180 +465,180 @@ namespace SidneyHarbor.Game
                 if (parent) go.transform.SetParent(parent, true);
                 go.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             }
-            var mesh = m.Build(name);
-            SidGardenMesh.Show(go.transform, "Mesh", mesh, SidGardenMesh.Toy);
-            // the furniture-sized props are solid (players walk round them; later spot searches avoid them)
-            if (Solid.Contains(name) || name.StartsWith("Crate ", System.StringComparison.Ordinal))
+            Dress(go);
+            if (solid)
             {
-                var bc = go.AddComponent<BoxCollider>();
-                var b = mesh.bounds; bc.center = b.center; bc.size = Vector3.Max(b.size, new Vector3(0.1f, 0.1f, 0.1f));
+                var b = LocalBounds(go.transform);
+                var bc = go.AddComponent<BoxCollider>(); bc.center = b.center; bc.size = Vector3.Max(b.size, new Vector3(0.1f, 0.1f, 0.1f));
             }
             return go;
         }
-        static readonly HashSet<string> Solid = new HashSet<string> { "Display case", "Packing table", "Recycling basket", "Mystery Club sign", "Hand truck", "Dispatch desk" };
 
-        static void Text3D(Transform parent, string text, Vector3 at, Quaternion rot, float size, Color color)
+        static void Dress(GameObject go)
+        {
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool pane = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    bool g = mats[i] && mats[i].name.StartsWith("M_Glass", System.StringComparison.Ordinal);
+                    if (g) pane = true;
+                    mats[i] = g ? Glass : SidGardenMesh.Toy;
+                }
+                if (pane && !Glass) { r.enabled = false; continue; }
+                r.sharedMaterials = mats;
+                if (pane) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
+            }
+        }
+
+        /// <summary>The model's box in its root's space (every mesh of it).</summary>
+        static Bounds LocalBounds(Transform root)
+        {
+            bool any = false; var b = new Bounds();
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.sharedMesh) continue;
+                var mb = mf.sharedMesh.bounds; var toRoot = root.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                for (int k = 0; k < 8; k++)
+                {
+                    var p = toRoot.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents, new Vector3((k & 1) == 0 ? -1 : 1, (k & 2) == 0 ? -1 : 1, (k & 4) == 0 ? -1 : 1)));
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            return b;
+        }
+
+        /// <summary>The Harbour Compass, lid open, its needle never quite still.</summary>
+        static GameObject Compass(Transform parent, float scale, float yaw)
+        {
+            var go = Model("mys_compass", "Harbour Compass", parent, Vector3.zero, yaw);
+            go.transform.localScale = Vector3.one * scale;
+            var lid = Kid(go.transform, "Lid"); if (lid) lid.localRotation = Quaternion.Euler(108, 0, 0);
+            var needle = Kid(go.transform, "Needle"); if (needle) needle.gameObject.AddComponent<MysNeedle>();
+            return go;
+        }
+
+        /// <summary>A little drawn bit in the toy look (the straw that flies when the crate opens).</summary>
+        static GameObject Bit(string name, Transform parent, Vector3 at, System.Action<SidGardenMesh> build)
+        {
+            var m = new SidGardenMesh(); build(m);
+            var go = new GameObject("Mystery " + name);
+            if (parent) go.transform.SetParent(parent, true);
+            go.transform.position = at;
+            SidGardenMesh.Show(go.transform, "Mesh", m.Build(name), SidGardenMesh.Toy);
+            return go;
+        }
+
+        /// <summary>Words on a prop: one line is <paramref name="line"/> metres high, the whole no wider than
+        /// <paramref name="maxWidth"/> (it shrinks to fit).  Depth-tested (SidSignText), so they stay on their face.</summary>
+        static TextMesh Text3D(Transform parent, string text, Vector3 at, Quaternion rot, float line, Color color, float maxWidth = 0, Font font = null)
         {
             var go = new GameObject("Text " + text.Replace('\n', ' '));
             go.transform.SetParent(parent, true);
-            go.transform.SetPositionAndRotation(at, rot);
+            go.transform.SetPositionAndRotation(at, Quaternion.identity);
             var tm = go.AddComponent<TextMesh>();
-            tm.font = SidUI.Heavy; tm.text = text; tm.fontSize = 64; tm.characterSize = size; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = color;
+            // (a TextMesh line is about characterSize x fontSize / 10 units high)
+            tm.font = font ? font : SidUI.Heavy; tm.text = text; tm.fontSize = 96; tm.characterSize = line / 9.6f / Mathf.Max(0.01f, go.transform.lossyScale.y);
+            tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center; tm.color = color; tm.lineSpacing = 0.86f;
             var mr = go.GetComponent<MeshRenderer>(); if (tm.font) mr.sharedMaterial = tm.font.material;
-            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
+            if (maxWidth > 0) { float w = mr.bounds.size.x; if (w > maxWidth) tm.characterSize *= maxWidth / w; }
+            go.transform.rotation = rot;
             go.AddComponent<SidSignText>();
+            return tm;
         }
 
-        // ------------------------------------------------------------------------------------------------ the props
-        static void DisplayCase(SidGardenMesh m)
+        /// <summary>A stamped picture on a prop (a bird on a crate's label), <paramref name="size"/> metres high.</summary>
+        static void Stamp(Transform parent, Sprite picture, Vector3 at, Quaternion rot, float size)
         {
-            m.Box(new Vector3(0, 0.45f, 0), new Vector3(0.62f, 0.9f, 0.62f), WoodDark);
-            m.Box(new Vector3(0, 0.05f, 0), new Vector3(0.7f, 0.1f, 0.7f), Wood);
-            m.Box(new Vector3(0, 0.92f, 0), new Vector3(0.7f, 0.05f, 0.7f), WoodLight);
-            m.Box(new Vector3(0, 0.97f, 0), new Vector3(0.38f, 0.05f, 0.38f), Velvet);
-            foreach (var (x, z) in new[] { (-0.32f, -0.32f), (0.32f, -0.32f), (-0.32f, 0.32f), (0.32f, 0.32f) }) m.Box(new Vector3(x, 1.17f, z), new Vector3(0.03f, 0.46f, 0.03f), Brass);
-            m.Box(new Vector3(0, 1.4f, -0.32f), new Vector3(0.67f, 0.03f, 0.03f), Brass); m.Box(new Vector3(0, 1.4f, 0.32f), new Vector3(0.67f, 0.03f, 0.03f), Brass);
-            m.Box(new Vector3(-0.32f, 1.4f, 0), new Vector3(0.03f, 0.03f, 0.67f), Brass); m.Box(new Vector3(0.32f, 1.4f, 0), new Vector3(0.03f, 0.03f, 0.67f), Brass);
-            m.Box(new Vector3(0, 0.62f, 0.315f), new Vector3(0.34f, 0.14f, 0.02f), Paper);           // the placard
-            m.Box(new Vector3(0, 0.66f, 0.327f), new Vector3(0.24f, 0.02f, 0.005f), Navy);
-            m.Box(new Vector3(0, 0.6f, 0.327f), new Vector3(0.18f, 0.015f, 0.005f), Navy);
-            m.Box(new Vector3(0.1f, 1.06f, 0.08f), new Vector3(0.16f, 0.12f, 0.01f), Paper, Quaternion.Euler(-20, 10, 0));   // "coming soon" card
-        }
-
-        static void Compass(SidGardenMesh m, float s)
-        {
-            m.Disc(new Vector3(0, 0.012f, 0) * s, 0.075f * s, Brass, Vector3.up, 16);
-            m.Box(new Vector3(0, 0.006f, 0) * s, new Vector3(0.13f, 0.012f, 0.13f) * s, SidUI.Hex("#A87A2C"), Quaternion.Euler(0, 22.5f, 0));
-            m.Disc(new Vector3(0, 0.014f, 0) * s, 0.058f * s, SidUI.Hex("#FFF5E0"), Vector3.up, 16);
-            m.Box(new Vector3(0, 0.016f, 0.02f) * s, new Vector3(0.012f, 0.004f, 0.045f) * s, SidUI.Hex("#C8544B"));
-            m.Box(new Vector3(0, 0.016f, -0.02f) * s, new Vector3(0.012f, 0.004f, 0.045f) * s, Navy);
-            m.Box(new Vector3(0, 0.05f, -0.075f) * s, new Vector3(0.13f, 0.09f, 0.012f) * s, Brass, Quaternion.Euler(-15, 0, 0));   // the open lid
-            m.Box(new Vector3(0, 0.05f, -0.068f) * s, new Vector3(0.08f, 0.012f, 0.004f) * s, SidUI.Hex("#8E6420"), Quaternion.Euler(-15, 0, 0)); // its wave
-            m.Box(new Vector3(0, 0.012f, 0.088f) * s, new Vector3(0.025f, 0.02f, 0.02f) * s, Brass);
-        }
-
-        static void PackingTable(SidGardenMesh m)
-        {
-            m.Box(new Vector3(0, 0.76f, 0), new Vector3(1.4f, 0.05f, 0.72f), WoodLight);
-            foreach (var (x, z) in new[] { (-0.64f, -0.3f), (0.64f, -0.3f), (-0.64f, 0.3f), (0.64f, 0.3f) }) m.Box(new Vector3(x, 0.37f, z), new Vector3(0.06f, 0.74f, 0.06f), Wood);
-            m.Box(new Vector3(0, 0.2f, 0), new Vector3(1.26f, 0.03f, 0.6f), Wood);                     // the low shelf
-            m.Box(new Vector3(-0.35f, 0.89f, 0), new Vector3(0.34f, 0.22f, 0.28f), Card);              // an open parcel box
-            m.Box(new Vector3(-0.35f, 0.9f, 0.142f), new Vector3(0.34f, 0.05f, 0.005f), Stamp);       // its wave band
-            m.Box(new Vector3(0.15f, 0.79f, 0.05f), new Vector3(0.36f, 0.006f, 0.26f), Paper, Quaternion.Euler(0, 12, 0));
-            m.Box(new Vector3(0.18f, 0.795f, 0.1f), new Vector3(0.3f, 0.006f, 0.2f), SidUI.Hex("#F3E7D3"), Quaternion.Euler(0, -8, 0));
-            m.Box(new Vector3(0.48f, 0.8f, -0.18f), new Vector3(0.12f, 0.03f, 0.08f), Navy);           // the stamp pad
-            m.Box(new Vector3(0.48f, 0.84f, -0.05f), new Vector3(0.04f, 0.08f, 0.04f), WoodDark);       // a stamp
-            m.Blob(new Vector3(0.46f, 0.82f, 0.18f), 0.05f, SidUI.Hex("#D9C29A"));                     // string
-            m.Disc(new Vector3(0.2f, 0.82f, -0.22f), 0.06f, SidUI.Hex("#B7B1A8"), Vector3.forward, 10);    // tape
-            m.Box(new Vector3(-0.45f, 0.1f, 0), new Vector3(0.3f, 0.16f, 0.24f), CardDark);
-            m.Box(new Vector3(0.2f, 0.08f, 0.05f), new Vector3(0.4f, 0.12f, 0.3f), Card);
-        }
-
-        static void Basket(SidGardenMesh m)
-        {
-            const int N = 12; const float R = 0.24f;
-            for (int i = 0; i < N; i++)
-            {
-                float a = i * Mathf.PI * 2 / N;
-                var p = new Vector3(Mathf.Cos(a) * R, 0.24f, Mathf.Sin(a) * R);
-                m.Box(p, new Vector3(0.13f, 0.46f, 0.025f), i % 2 == 0 ? SidUI.Hex("#4F8FA0") : SidUI.Hex("#5B9DAF"), Quaternion.Euler(0, -a * Mathf.Rad2Deg + 90, 0));
-            }
-            m.Disc(new Vector3(0, 0.02f, 0), R, SidUI.Hex("#3E7686"), Vector3.up, 12);
-            var rnd = new System.Random(3);
-            for (int i = 0; i < 9; i++)
-            {
-                var p = new Vector3(((float)rnd.NextDouble() - 0.5f) * 0.3f, 0.42f + (float)rnd.NextDouble() * 0.08f, ((float)rnd.NextDouble() - 0.5f) * 0.3f);
-                if (i % 3 == 0) m.Blob(p, 0.06f, Paper);
-                else m.Box(p, new Vector3(0.14f, 0.006f, 0.1f), i % 2 == 0 ? Paper : SidUI.Hex("#F3E7D3"), Quaternion.Euler((float)rnd.NextDouble() * 40 - 20, (float)rnd.NextDouble() * 180, (float)rnd.NextDouble() * 40 - 20));
-            }
-        }
-
-        static void ASign(SidGardenMesh m)
-        {
-            m.Box(new Vector3(0, 0.55f, 0.12f), new Vector3(0.66f, 1.0f, 0.04f), Chalk, Quaternion.Euler(-12, 0, 0));
-            m.Box(new Vector3(0, 0.55f, -0.12f), new Vector3(0.66f, 1.0f, 0.04f), Chalk, Quaternion.Euler(12, 0, 0));
-            m.Box(new Vector3(0, 0.55f, 0.15f), new Vector3(0.72f, 1.06f, 0.02f), WoodLight, Quaternion.Euler(-12, 0, 0));
-            m.Box(new Vector3(0, 0.55f, 0.16f), new Vector3(0.64f, 0.98f, 0.02f), Chalk, Quaternion.Euler(-12, 0, 0));
-            m.Box(new Vector3(0, 1.07f, 0), new Vector3(0.7f, 0.05f, 0.08f), WoodDark);
-        }
-
-        static void HandTruck(SidGardenMesh m)
-        {
-            m.Stem(new Vector3(-0.18f, 0.05f, 0), new Vector3(-0.18f, 1.25f, -0.16f), 0.04f, Truck);
-            m.Stem(new Vector3(0.18f, 0.05f, 0), new Vector3(0.18f, 1.25f, -0.16f), 0.04f, Truck);
-            m.Box(new Vector3(0, 1.22f, -0.15f), new Vector3(0.4f, 0.04f, 0.04f), Truck);
-            m.Box(new Vector3(0, 0.6f, -0.07f), new Vector3(0.36f, 0.03f, 0.03f), Truck);
-            m.Box(new Vector3(0, 0.025f, 0.12f), new Vector3(0.42f, 0.03f, 0.26f), SidUI.Hex("#8C8F94"));
-            foreach (var x in new[] { -0.25f, 0.25f }) m.Disc(new Vector3(x, 0.13f, -0.06f), 0.13f, SidUI.Hex("#2E3138"), Vector3.right, 12);
-            m.Box(new Vector3(0, 0.2f, 0.12f), new Vector3(0.4f, 0.3f, 0.3f), Card);
-            m.Box(new Vector3(0.02f, 0.48f, 0.1f), new Vector3(0.34f, 0.26f, 0.26f), CardDark);
-            m.Box(new Vector3(-0.02f, 0.69f, 0.1f), new Vector3(0.22f, 0.16f, 0.18f), Card);
-            m.Box(new Vector3(-0.02f, 0.69f, 0.191f), new Vector3(0.22f, 0.03f, 0.005f), Stamp);       // the little wave-marked parcel's twins
-            m.Box(new Vector3(0.45f, 0.15f, 0.25f), new Vector3(0.3f, 0.3f, 0.3f), CardDark, Quaternion.Euler(0, 15, 0));
-        }
-
-        static void DispatchDesk(SidGardenMesh m)
-        {
-            m.Box(new Vector3(0, 0.74f, 0), new Vector3(1.1f, 0.05f, 0.55f), WoodLight);
-            foreach (var (x, z) in new[] { (-0.5f, -0.22f), (0.5f, -0.22f), (-0.5f, 0.22f), (0.5f, 0.22f) }) m.Box(new Vector3(x, 0.36f, z), new Vector3(0.05f, 0.72f, 0.05f), Wood);
-            m.Box(new Vector3(-0.25f, 0.8f, 0), new Vector3(0.34f, 0.07f, 0.26f), WoodDark);          // the slip tray
-            for (int i = 0; i < 4; i++) m.Box(new Vector3(-0.25f + (i - 1.5f) * 0.02f, 0.84f + i * 0.004f, (i - 1.5f) * 0.02f), new Vector3(0.24f, 0.004f, 0.16f), i % 2 == 0 ? Paper : SidUI.Hex("#FDEFC9"), Quaternion.Euler(0, i * 9 - 12, 0));
-            m.Box(new Vector3(0.25f, 0.86f, 0.05f), new Vector3(0.26f, 0.2f, 0.2f), Card);               // a parcel waiting
-            m.Box(new Vector3(0.25f, 0.86f, 0.151f), new Vector3(0.26f, 0.03f, 0.005f), Truck);
-            m.Stem(new Vector3(0.5f, 0.76f, -0.2f), new Vector3(0.5f, 1.5f, -0.2f), 0.04f, WoodDark);    // the sign post, at the back
-            m.Box(new Vector3(0, 1.62f, -0.2f), new Vector3(1.0f, 0.24f, 0.04f), SidUI.Hex("#2E6F7E"));
-        }
-
-        static void CrateBody(SidGardenMesh m)
-        {
-            m.Box(new Vector3(0, 0.3f, 0), new Vector3(0.8f, 0.6f, 0.6f), Wood);
-            foreach (var y in new[] { 0.06f, 0.3f, 0.54f }) { m.Box(new Vector3(0, y, 0.302f), new Vector3(0.8f, 0.07f, 0.01f), WoodDark); m.Box(new Vector3(0, y, -0.302f), new Vector3(0.8f, 0.07f, 0.01f), WoodDark); }
-            foreach (var x in new[] { -0.38f, 0.38f }) foreach (var z in new[] { -0.28f, 0.28f }) m.Box(new Vector3(x, 0.3f, z), new Vector3(0.06f, 0.6f, 0.06f), WoodDark);
-            m.Box(new Vector3(0, 0.42f, 0.309f), new Vector3(0.5f, 0.14f, 0.005f), SidUI.Hex("#E9D9BC"));     // the label
+            if (!picture) return;
+            var go = new GameObject("Stamp");
+            go.transform.SetParent(parent, true);
+            go.transform.SetPositionAndRotation(at, rot);
+            var sr = go.AddComponent<SpriteRenderer>(); sr.sprite = picture;
+            sr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; sr.receiveShadows = false;
+            float h = Mathf.Max(0.001f, picture.bounds.size.y);
+            go.transform.localScale = Vector3.one * (size / h) / Mathf.Max(0.01f, parent ? parent.lossyScale.y : 1f);
         }
     }
 
-    /// <summary>A floating magnifier over the next step of the case: it bobs, faces the camera, shows only in the room
-    /// (or outdoors) where it stands and fades as you arrive.</summary>
+    /// <summary>The compass needle: it settles towards north and trembles a little, as a real one does.</summary>
+    public class MysNeedle : MonoBehaviour
+    {
+        float seed;
+        void Awake() { seed = Random.value * 10f; }
+        void Update()
+        {
+            float t = Time.time + seed;
+            transform.localRotation = Quaternion.Euler(0, 28f + Mathf.Sin(t * 1.7f) * 7f + Mathf.Sin(t * 5.3f) * 2.5f, 0);
+        }
+    }
+
+    /// <summary>A floating magnifying glass over the next step of the case: it bobs and sways towards the camera, shows
+    /// only in the room (or outdoors) where it stands, grows with distance and shrinks away as you arrive.  The club's
+    /// modelled magnifier; without it, the picture of one.</summary>
     public class MysMarker : MonoBehaviour
     {
         static Material shared;
-        Renderer rend; MaterialPropertyBlock block; Vector3 basePos; SidRoom room; float phase;
+        Renderer[] rends; Vector3 basePos; SidRoom room; float phase; bool model;
 
         public static MysMarker Make(Transform parent, Vector3 at)
         {
-            if (!shared)
+            GameObject q;
+            bool has = Resources.Load<GameObject>("MysteryClub/Models/mys_magnifier");
+            if (has)
             {
-                var src = Resources.Load<Material>("Fx/M_Marker_Shop");
-                var tex = SidArcadeArt.Emoji("magnifier")?.texture;
-                if (!src || !tex) return null;
-                shared = new Material(src) { name = "Mystery marker", mainTexture = tex };
+                q = SidMysteryWorld.Model("mys_magnifier", "marker", parent, at, 0, true);
+                foreach (var r in q.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false; }
             }
-            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Mystery marker";
-            Destroy(q.GetComponent<Collider>());
-            q.transform.SetParent(parent, true);
-            q.transform.position = at;
-            var r = q.GetComponent<Renderer>(); r.sharedMaterial = shared; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            else
+            {
+                if (!shared)
+                {
+                    var src = Resources.Load<Material>("Fx/M_Marker_Shop");
+                    var tex = SidArcadeArt.Emoji("magnifier")?.texture;
+                    if (!src || !tex) return null;
+                    shared = new Material(src) { name = "Mystery marker", mainTexture = tex };
+                }
+                q = GameObject.CreatePrimitive(PrimitiveType.Quad); q.name = "Mystery marker";
+                Destroy(q.GetComponent<Collider>());
+                q.transform.SetParent(parent, true);
+                q.transform.position = at;
+                var r = q.GetComponent<Renderer>(); r.sharedMaterial = shared; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+            }
             var m = q.AddComponent<MysMarker>();
-            m.rend = r; m.block = new MaterialPropertyBlock(); m.basePos = at; m.room = SidRoom.Of(parent); m.phase = at.x * 0.3f;
-            q.transform.localScale = Vector3.one * 0.6f;
+            m.rends = q.GetComponentsInChildren<Renderer>(true); m.basePos = at; m.room = SidRoom.Of(parent); m.phase = at.x * 0.3f; m.model = has;
             return m;
         }
+
+        void Show(bool on) { foreach (var r in rends) if (r && r.enabled != on) r.enabled = on; }
 
         public void Tick()
         {
             var cam = Camera.main; var pl = SidPlayer.I;
-            if (!cam || !rend || !pl) return;
+            if (!cam || rends == null || !pl) return;
             bool here = room ? SidRoom.Current == room : !pl.InInterior;
             float d = Vector3.Distance(cam.transform.position, basePos);
-            if (!here || d > 80) { rend.enabled = false; return; }
-            rend.enabled = true;
             float near = Vector3.ProjectOnPlane(pl.transform.position - basePos, Vector3.up).magnitude;
-            float alpha = Mathf.Clamp01((near - 1.2f) / 2f);
+            float show = Mathf.Clamp01((near - 1.2f) / 1.6f);
+            if (!here || d > 80 || show <= 0.01f) { Show(false); return; }
+            Show(true);
             transform.position = basePos + Vector3.up * Mathf.Sin(Time.time * 2.4f + phase) * 0.1f;
-            transform.rotation = Quaternion.LookRotation(transform.position - cam.transform.position, Vector3.up);
-            transform.localScale = Vector3.one * 0.55f * Mathf.Lerp(1f, 2.6f, Mathf.Clamp01((d - 8f) / 50f)) / Mathf.Max(0.01f, transform.parent ? transform.parent.lossyScale.x : 1f);
-            rend.GetPropertyBlock(block); block.SetColor("_Color", new Color(1, 1, 1, alpha)); rend.SetPropertyBlock(block);
+            var to = cam.transform.position - transform.position;
+            float far = Mathf.Lerp(1f, 2.6f, Mathf.Clamp01((d - 8f) / 50f)) / Mathf.Max(0.01f, transform.parent ? transform.parent.lossyScale.x : 1f);
+            if (model)
+            {
+                // the glass's front (+z) towards the camera, swaying from side to side
+                to.y = 0;
+                if (to.sqrMagnitude > 0.001f) transform.rotation = Quaternion.LookRotation(to) * Quaternion.Euler(0, Mathf.Sin(Time.time * 1.6f + phase) * 32f, 0);
+                transform.localScale = Vector3.one * 1.7f * far * show;
+            }
+            else
+            {
+                transform.rotation = Quaternion.LookRotation(-to, Vector3.up);
+                transform.localScale = Vector3.one * 0.55f * far * show;
+            }
         }
     }
 }

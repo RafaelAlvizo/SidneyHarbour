@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     /// shares their clue and places their two dispatch slips; a clue for someone else's role and someone else's slip are
     /// refused; one wrong answer on the case board (no penalty) then the right one; a wrong crate check is refused, the
     /// right crate opens with all three checks; a wrong engraving is refused; the compass goes back to Maria; both get
-    /// 60 coins and the Harbour Helpers badge, then leave the team.</item>
+    /// 50 coins and the Harbour Helpers badge, then leave the team.</item>
     /// <item>mystery3: three players; once the case is open the third leaves, its lead waits (orphaned) until the host
     /// takes it over from the phone's Mystery tab, and the two finish the case.</item>
     /// <item>mysteryrejoin: the visitor's game is killed mid-case (Tools script); the host keeps its place; the visitor

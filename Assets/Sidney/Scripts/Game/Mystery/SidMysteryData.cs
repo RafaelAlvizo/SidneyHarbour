@@ -105,10 +105,14 @@ namespace SidneyHarbor.Game
         public string placeName;       // as players read it
         public string npc, npcModel, npcRole;
         public string goal;            // the goal card while this lead is open
+        public string task;            // the same in a few words, for the role card ("Interview the delivery worker")
+        public string Task => string.IsNullOrEmpty(task) ? goal : task;
         public string evidence, evidenceNote;
         public string hint;            // Maria's nudge
     }
     [Serializable] public class MysQuestion { public string ask, reply; }
+    /// <summary>Something the Observer notices in a close look: its name and what it tells us.</summary>
+    [Serializable] public class MysFind { public string label, note; }
     [Serializable] public class MysCell { public string place, placeName; public int crate; }
     [Serializable] public class MysCrate { public string bird, time; public int number; }
 
@@ -116,13 +120,14 @@ namespace SidneyHarbor.Game
     public class MysCase
     {
         public string id, number, title, tagline, item, itemNote, theory;
-        public int coins = 60;
+        public int coins = 50;
         public string badge, badgeNote, nextTeaser;
         public string[] briefing, boardIntro, solved, wrongHint, finale;
         public MysLead observer, interviewer, analyst;
         // observer: the torn label
         public string[] birds; public int rightBird; public string labelHint;
         public string displayNote, tableNote;
+        public MysFind[] displayFinds, tableFinds;      // three things to notice at the display case and the packing table
         // interviewer: three questions, one right
         public string interviewIntro; public MysQuestion[] questions; public int rightQuestion; public string slipText;
         // analyst: the dispatch grid (rows = times, columns = birds, row-major cells)

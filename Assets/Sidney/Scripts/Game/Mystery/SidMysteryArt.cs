@@ -3,11 +3,12 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The Mystery Club's placeholder art, drawn in code (SidVector paths) so nothing has to be imported:
-    /// the birds on the packing labels, the wave mark, the brass compass and its engravings, torn label pieces, paper
-    /// scraps, the corkboard and the library backdrop; and Maria herself (a recoloured Bea until her own model arrives,
-    /// Docs/MYSTERY_CLUB.md) with a portrait rendered from that model.  Replace any of these with supplied art by
-    /// dropping a PNG of the same name into Resources/MysteryClub/Art: <see cref="Art"/> prefers it.</summary>
+    /// <summary>The Mystery Club's pictures.  The approved concept deck's own art (Maria, the three investigators), the
+    /// scene backdrops (taken in the town itself) and the renders of the modelled props (the compass, the crates) are PNGs
+    /// in Resources/MysteryClub/Art (Tools/art_scripts/art/make_mystery_art.py, make_mystery_club.py); the small marks
+    /// (bird stamps, the wave mark, engravings, torn label pieces, paper scraps, cork, wood) are drawn in code with
+    /// SidVector.  Everything goes through <see cref="Art"/>: a PNG of the right name replaces a drawn picture, and a
+    /// missing PNG falls back to a drawn one, so the game never shows a hole.</summary>
     public static class SidMysteryArt
     {
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
@@ -20,15 +21,19 @@ namespace SidneyHarbor.Game
             CorkTone = SidUI.Hex("#C89B6A"), Wood = SidUI.Hex("#8A5E3B"), WoodLight = SidUI.Hex("#B68457"), Stamp = SidUI.Hex("#3E6FA8"), Red = SidUI.Hex("#C8544B");
 
         /// <summary>Supplied art when there is some (Resources/MysteryClub/Art/name.png), else the drawn placeholder.</summary>
-        public static Sprite Art(string name, System.Func<Sprite> drawn)
+        public static Sprite Art(string name, System.Func<Sprite> drawn = null)
         {
             if (!supplied.TryGetValue(name, out var s))
             {
-                var t = Resources.Load<Texture2D>("MysteryClub/Art/" + name);
-                s = t ? Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100) : null;
+                s = Resources.Load<Sprite>("MysteryClub/Art/" + name);
+                if (!s)
+                {
+                    var t = Resources.Load<Texture2D>("MysteryClub/Art/" + name);
+                    if (t) s = Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(0.5f, 0.5f), 100);
+                }
                 supplied[name] = s;
             }
-            return s ? s : drawn();           // the drawn placeholders cache themselves (per colour)
+            return s ? s : drawn?.Invoke();           // the drawn pictures cache themselves (per colour)
         }
         static readonly Dictionary<string, Sprite> supplied = new Dictionary<string, Sprite>();
 
@@ -257,6 +262,59 @@ namespace SidneyHarbor.Game
             for (int i = 0; i < 12; i++) v.Circle(40 + i * 26, 40 + (i % 3) * 12, 9, SidUI.Hex("#9CC98A"));
             for (int i = 0; i < 10; i++) v.Circle(30 + i * 30, 210 - (i % 2) * 10, 10, SidUI.Hex("#9CC98A"));
         }));
+
+        /// <summary>Planks of a table top (tiled): the packing table, the dispatch stand.</summary>
+        public static Sprite Planks() => Make("wood", 256, 256, 128, 128, v =>
+        {
+            v.Rect(0, 0, 128, 128, SidUI.Hex("#C39262"));
+            var rnd = new System.Random(11);
+            for (int i = 0; i < 4; i++)
+            {
+                float y = i * 32;
+                v.Rect(0, y, 128, 30.5f, SidUI.Hex(i % 2 == 0 ? "#C99A69" : "#BF8D5D"));
+                v.Rect(0, y + 30.5f, 128, 1.5f, SidUI.Hex("#9E7045"));
+                for (int k = 0; k < 3; k++) { float x = (float)rnd.NextDouble() * 90, w = 20 + (float)rnd.NextDouble() * 30; v.Rect(x, y + 6 + k * 8, w, 1.2f, SidUI.Hex("#B4835A")); }
+                v.Rect((i * 47) % 128, y, 1.5f, 30.5f, SidUI.Hex("#A67850"));
+            }
+        });
+
+        /// <summary>The scene behind a club screen: library, market, plaza or wharf (pictures taken in the town; a soft
+        /// drawn stand-in when one is missing).</summary>
+        public static Sprite Backdrop(string kind)
+        {
+            switch (kind)
+            {
+                case "library": return LibraryScene();
+                case "market": return Art("market_scene", () => Sky("market", "#F9E4C4", "#F3C98F"));
+                case "plaza": return Art("plaza_scene", () => Sky("plaza", "#CFE9F5", "#F5E2BF"));
+                case "wharf": return Art("wharf_scene", () => Sky("wharf", "#BFE3F2", "#7FBBD6"));
+                default: return LibraryScene();
+            }
+        }
+        static Sprite Sky(string key, string top, string bottom) => SidArcadeArt.Gradient(SidUI.Hex(top), SidUI.Hex(bottom), "mystery:" + key);
+
+        /// <summary>The crate as the wharf's storeroom has it (a render of the modelled crate; else a drawn box).</summary>
+        public static Sprite Crate(bool open) => Art(open ? "crate_open" : "crate", () => Make(open ? "crate:open" : "crate", 256, 100, v =>
+        {
+            v.Rect(8, 22, 84, 70, SidUI.Hex("#9C6B44"));
+            foreach (var y in new[] { 24f, 52f, 80f }) v.Rect(8, y, 84, 9, SidUI.Hex("#6B4630"));
+            foreach (var x in new[] { 8f, 84f }) v.Rect(x, 22, 8, 70, SidUI.Hex("#6B4630"));
+            if (open) v.Fill("M10 22C22 8 40 16 50 12C62 6 78 14 90 22Z", SidUI.Hex("#E8C66A"));
+            else v.Rect(4, 14, 92, 10, SidUI.Hex("#C08F5E"));
+        }));
+
+        /// <summary>The small wave-marked parcel (a render; else the arcade's drawn parcel).</summary>
+        public static Sprite Parcel() => Art("parcel", () => SidArcadeArt.Parcel());
+
+        /// <summary>The deck's picture of a role's investigator (null when the art is not there: the role's emoji shows).</summary>
+        public static Sprite Role(MysRole r) => Art(r == MysRole.Observer ? "role_observer" : r == MysRole.Interviewer ? "role_interviewer" : "role_analyst");
+
+        /// <summary>The library's display case (a render of the modelled one), empty or with the compass home again.
+        /// Null when the art is not there: the screens draw a simple case.</summary>
+        public static Sprite DisplayCase(bool full) => Art(full ? "display_case_full" : "display_case");
+
+        /// <summary>Maria from the deck's cover, cut out (null when the art is not there: her round portrait shows).</summary>
+        public static Sprite MariaFull => Art("maria_full");
 
         // ------------------------------------------------------------------------------------------------ Maria
         public const string MariaModel = "bea";

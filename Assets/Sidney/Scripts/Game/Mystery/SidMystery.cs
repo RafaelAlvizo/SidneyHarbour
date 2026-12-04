@@ -32,12 +32,13 @@ namespace SidneyHarbor.Game
         RectTransform tracker; string trackerKey;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; Town = null; Team = null; Case = null; Changed = null; Noted = null; lookedDisplay = lookedTable = false; }
+        static void ResetStatics() { I = null; Town = null; Team = null; Case = null; Changed = null; Noted = null; lookedDisplay = lookedTable = false; soloQueue.Clear(); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
             if (I || !SidGame.I) return;           // only in the town scene
+            if (Environment.GetCommandLineArgs().Any(a => string.Equals(a, "-sidneyMysterySolo", StringComparison.OrdinalIgnoreCase))) SidMysteryHost.Solo = true;
             new GameObject("Sidney Mystery Club").AddComponent<SidMystery>();
         }
 
@@ -81,10 +82,38 @@ namespace SidneyHarbor.Game
         public static bool OnCase => Team != null && Team.Phase > MysPhase.Lobby && Team.Phase < MysPhase.Complete;
         public static MysCase Showing => Case ?? SidMysteryCases.Current;
 
+        /// <summary>Review mode outside an online town (the audit, -sidneyMysterySolo in a local game): this game is its
+        /// own host, and one player holds all three roles.</summary>
+        public static bool SoloLocal => SidMysteryHost.Solo && !SidOnline.InSession;
+        /// <summary>The club can be played here: an online town, or the review mode.</summary>
+        public static bool Available => Online || SoloLocal;
+
         public static bool Request(MysOp op, int a = 0, string s = "")
         {
+            if (SoloLocal) { soloQueue.Enqueue((op, a, s ?? "")); return true; }
             if (!Online) { SidHUD.I?.Toast("The Mystery Club meets in online towns. Choose Play on the title screen to play with friends.", SidUI.Sea, 5); return false; }
             return SidNetPlayer.MysteryRequest(op, a, s);
+        }
+
+        static readonly Queue<(MysOp op, int a, string s)> soloQueue = new Queue<(MysOp, int, string)>();
+
+        /// <summary>Review mode: apply the queued requests with the host's own rules (a frame later, like an answer from a
+        /// host would arrive), then show the result the way the network would have delivered it.</summary>
+        void LocalHost()
+        {
+            int n = soloQueue.Count;
+            while (n-- > 0 && soloQueue.Count > 0)
+            {
+                var (op, a, s) = soloQueue.Dequeue();
+                var notes = new List<SidMysteryHost.Note>();
+                string why; bool changed;
+                string name = SidSave.Settings != null && !string.IsNullOrEmpty(SidSave.Settings.playerName) ? SidSave.Settings.playerName : "Investigator";
+                try { why = SidMysteryHost.Apply(op, 0, MyKey, name, a, s, notes, out changed); }
+                catch (Exception e) { Debug.LogException(e); continue; }
+                if (why != null) Refused(why);
+                if (changed) Receive(SidMysteryHost.Json());
+                foreach (var note in notes) Notice(note.team, note.kind, note.who, note.key ?? "", note.text, note.arg, Vector3.zero);
+            }
         }
 
         void Forget()
@@ -262,6 +291,7 @@ namespace SidneyHarbor.Game
                 helloAt = -1;
                 SidNetPlayer.MysteryRequest(MysOp.Hello, 0, SidSave.State != null ? SidSave.State.mysteryTeam ?? "" : "");
             }
+            if (soloQueue.Count > 0) { if (SoloLocal) LocalHost(); else soloQueue.Clear(); }
             Guide();
             UpdateTracker();
         }
