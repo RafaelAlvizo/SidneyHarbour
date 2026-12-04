@@ -194,8 +194,7 @@ namespace SidneyHarbor.Game
         // ---------------------------------------------------------------- turning from the HUD
         /// <summary>The HUD's turn buttons: a click turns an eighth of the way round (it glides there).</summary>
         public static void Turn(float degrees) { if (Active && !I.returning) I.wantYaw += degrees; }
-        /// <summary>A turn button kept pressed: this many degrees, this frame.</summary>
-        public static void TurnHeld(float degrees) { if (Active && !I.returning) { I.wantYaw += degrees; I.yaw += degrees; } }
+
         // ---------------------------------------------------------------- the camera (SidCamera.LateUpdate hands it over)
         internal static void Drive(SidCamera c) { if (I && I.active) I.DriveCamera(c); }
 
@@ -240,7 +239,8 @@ namespace SidneyHarbor.Game
             if (input && dragPan && GroundUnderPointer(c, out var now))
             {
                 var d = grab - now; d.y = 0;
-                wantFocus = focus + d; focus = wantFocus; openFocus = focus;                         // (no glide: the ground stays under the pointer)
+                wantFocus = ClampToTown(focus + d);
+                openFocus = wantFocus;     // keep the new pan position if the opening glide is still in progress
             }
             wantFocus = ClampToTown(wantFocus);
             // ---- glide towards where the view is going
@@ -273,7 +273,7 @@ namespace SidneyHarbor.Game
             // far out, shadows have to reach the whole picture
             float shade = Mathf.Min(dist * 1.6f + 40f, 320f);
             QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, shade);
-            // what the pointer is on (named beside it by the HUD), and the menu and the card where they belong
+            // Project the pins before hit-testing the pointer against them.
             UpdateUI(c);
             Hover(c, input && !dragPan, overUI);
         }

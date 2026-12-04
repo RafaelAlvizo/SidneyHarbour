@@ -175,31 +175,27 @@ namespace SidneyHarbor.Game
             povBar.gameObject.SetActive(false);
         }
 
-        /// <summary>Turn the view: a click turns it an eighth of the way round, holding the button keeps it turning.</summary>
+        /// <summary>Both views turn in 45-degree steps. Follow also supports holding an arrow to orbit.</summary>
         void TurnButton(int way)
         {
-            var arrow = Resources.Load<Sprite>("UI/icon_arrow");
-            var b = SidUI.Button(povBar, arrow ? "" : way < 0 ? "<" : ">", () =>
+            var b = SidUI.Button(povBar, "", () =>
             {
-                if (!BarLive || Time.unscaledTime - turnHeldAt < 0.25f || !SidCamera.I) return;      // (the end of a hold is not another click)
+                if (!BarLive || !SidCamera.I || (!SidTownOverview.Active && Time.unscaledTime - turnHeldAt < 0.25f)) return;      // (the end of a hold is not another click)
                 if (SidTownOverview.Active) SidTownOverview.Turn(way * 45); else SidCamera.I.Turn(way * 45);
-            }, SidUI.Style.Secondary, 24, 56, 52);
+            }, SidUI.Style.Secondary, 24, 48, 48);
             b.name = way < 0 ? "Button Turn left" : "Button Turn right";
             ((RectTransform)b.transform).At(new Vector2(way < 0 ? 0 : 1, 0.5f),
                 new Vector2(-way * 18, 0), new Vector2(48, 48));
             b.navigation = new Navigation { mode = Navigation.Mode.None };
             b.gameObject.AddComponent<CanvasGroup>().alpha = 0.83f;
-            if (arrow)
-            {
-                var icon = SidUI.Icon(b.targetGraphic.transform, arrow, SidUI.Ink, 26);
-                var r = (RectTransform)icon.transform; r.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(26, 26));
-                r.localRotation = Quaternion.Euler(0, 0, way < 0 ? 90 : -90);       // the sprite points up
-            }
+            var chevron = SidSettingsUI.Icon(b.targetGraphic.transform, "arrow", SidUI.Ink);
+            chevron.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(28, 28));
+            if (way < 0) chevron.localRotation = Quaternion.Euler(0, 0, 180);
             var hold = b.gameObject.AddComponent<SidHoldRepeat>();
             hold.onHeld = dt =>
             {
-                if (!BarLive || !SidCamera.I || !Input.GetMouseButton(0)) return;
-                if (SidTownOverview.Active) SidTownOverview.TurnHeld(way * 100 * dt); else SidCamera.I.TurnHeld(way * 100 * dt);
+                if (!PointerPlay || !SidCamera.I || !Input.GetMouseButton(0)) return;
+                SidCamera.I.TurnHeld(way * 100 * dt);
                 turnHeldAt = Time.unscaledTime;
             };
         }
