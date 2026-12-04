@@ -227,15 +227,29 @@ namespace SidneyHarbor.Game
             root.Q<Label>("pp-houses").text = d.houses.ToString(CultureInfo.InvariantCulture);
             string word = SidNationality.Word(d.nationality);
             root.Q<Label>("pp-nation").text = string.IsNullOrEmpty(word) ? "Not set" : word;
-            var flag = string.IsNullOrEmpty(d.nationality) ? null : Resources.Load<Texture2D>("UI/Profile/flag-" + d.nationality.ToLowerInvariant());
-            var flagBox = root.Q("pp-flag");
-            flagBox.style.backgroundImage = flag ? new StyleBackground(flag) : new StyleBackground(StyleKeyword.None);
-            flagBox.style.display = flag ? DisplayStyle.Flex : DisplayStyle.None;
+            ShowFlag(root.Q("pp-flag"), d.nationality);
             root.Q<Label>("pp-coins-text").text = d.coins.ToString("N0", CultureInfo.InvariantCulture);
-            var face = d.avatar ? d.avatar : Resources.Load<Texture2D>("UI/Profile/avatar-grandpa");
+            var face = ShowPortrait ? (d.avatar ? d.avatar : Resources.Load<Texture2D>("UI/Profile/avatar-grandpa")) : null;
             root.Q("pp-avatar-image").style.backgroundImage = face ? new StyleBackground(face) : new StyleBackground(StyleKeyword.None);
             root.Q("pp-badge").EnableInClassList("is-shown", d.verified);
             MoveFacts();
+        }
+
+        /// <summary>The portrait frame stays, but its picture is left blank for every player for now (new profile pictures are coming).
+        /// Set this to true to show the player's outfit portrait again.</summary>
+        public const bool ShowPortrait = false;
+
+        /// <summary>The nationality's flag (Resources/UI/Flags/&lt;code&gt;.png, one per country of <see cref="SidNationality.Countries"/>), fitted into a
+        /// 42 x 28 box keeping its shape, so it reads at the text's size whether it is 3:2, 2:1 or square.  Hidden when there is none.</summary>
+        public const float FlagBoxWidth = 42f, FlagBoxHeight = 28f;
+        static void ShowFlag(VisualElement box, string code)
+        {
+            var flag = string.IsNullOrWhiteSpace(code) ? null : Resources.Load<Texture2D>("UI/Flags/" + code.Trim().ToLowerInvariant());
+            box.style.backgroundImage = flag ? new StyleBackground(flag) : new StyleBackground(StyleKeyword.None);
+            box.style.display = flag ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!flag) return;
+            float k = Mathf.Min(FlagBoxWidth / flag.width, FlagBoxHeight / flag.height);
+            box.style.width = Mathf.Round(flag.width * k); box.style.height = Mathf.Round(flag.height * k);
         }
 
         const float BioRoom = 64f;                                              // the two lines the frame has room for

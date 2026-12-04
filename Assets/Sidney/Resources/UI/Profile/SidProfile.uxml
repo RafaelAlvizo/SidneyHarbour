@@ -55,8 +55,11 @@
                 <ui:Label name="pp-friends-label" text="Friends" picking-mode="Ignore" class="pp-label pp-fact pp-fact--friends pp-fact--label" />
                 <ui:Label name="pp-friends" text="" picking-mode="Ignore" class="pp-value pp-fact pp-fact--friends pp-fact--value" />
                 <ui:Label name="pp-nation-label" text="Nationality" picking-mode="Ignore" class="pp-label pp-fact pp-fact--nation pp-fact--label" />
-                <ui:Label name="pp-nation" text="" picking-mode="Ignore" class="pp-value pp-fact pp-fact--nation pp-fact--value" />
-                <ui:VisualElement name="pp-flag" picking-mode="Ignore" class="pp-flag" />
+                <!-- the nationality: the word, and its flag right after it -->
+                <ui:VisualElement name="pp-nation-row" picking-mode="Ignore" class="pp-nation-row">
+                    <ui:Label name="pp-nation" text="" picking-mode="Ignore" class="pp-value pp-nation-text" />
+                    <ui:VisualElement name="pp-flag" picking-mode="Ignore" class="pp-flag" />
+                </ui:VisualElement>
             </ui:VisualElement>
 
             <ui:VisualElement name="pp-stamp" picking-mode="Ignore" class="pp-stamp" />

@@ -9,13 +9,25 @@ PASS nationality: the word and the flag
 PASS the coin balance has its thousands separator (67,231)
 PASS the band reads as in the frame
 PASS the labels read as in the frame
-PASS the portrait is shown
+PASS the portrait picture is left blank (the frame stays) even though the player has an avatar
+PASS ...inside the cream frame with its peach outline
 PASS no gold badge while the email isn't verified
 PASS the gold badge shows for a verified email
 PASS an empty bio says so, in the label colour
 PASS zero friends and houses show as 0
-PASS a country with no flag picture shows the word only ("Not set")
+PASS a code with no flag picture shows the word only ("Not set")
 PASS no nationality shows "Not set"
+PASS every one of the 199 countries has a flag picture (199; missing: none)
+INFO flag shapes run from 0.82 to 2.54 (width / height)
+PASS MX (Mexican): flag 42 x 24 in its own shape, 12 px after the word, level with it
+PASS CA (Canadian): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS CH (Swiss): flag 28 x 28 in its own shape, 12 px after the word, level with it
+PASS JP (Japanese): flag 42 x 28 in its own shape, 12 px after the word, level with it
+PASS NP (Nepal): flag 23 x 28 in its own shape, 12 px after the word, level with it
+PASS GB (British): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS BA (Bosnia and Herzegovina): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS NZ (New Zealander): flag 42 x 21 in its own shape, 12 px after the word, level with it
+PASS QA (Qatar): flag 42 x 17 in its own shape, 12 px after the word, level with it
 PASS at 1920 x 1080 the design box is shown 1:1
 PASS the card sits where the frame has it (370,-1200 1180x2156 vs 370,-1200 1180x2156)
 PASS Back sits where the frame has it (400,70 164x55 vs 400,70 164x55)
@@ -25,13 +37,13 @@ PASS the passport band sits where the frame has it (398,173 1124x109 vs 398,173 
 PASS the portrait frame sits where the frame has it (448,312 340x340 vs 448,312 340x340)
 PASS the first dashed rule sits where the frame has it (826,404 636x5 vs 826,404 636x5)
 PASS the second dashed rule sits where the frame has it (826,543 636x5 vs 826,543 636x5)
-PASS the flag sits where the frame has it (1398,591 64x41 vs 1398,591 64x41)
 PASS the stamp sits where the frame has it (1244,671 264x264 vs 1244,671 264x264)
 PASS the balance chip sits where the frame has it (1597,73 269x76 vs 1597,73 269x76)
 PASS the + button sits where the frame has it (1798,86 48x51 vs 1798,86 48x51)
 PASS the two-line bio is 61 px high (the frame has room for 64)
 PASS every text fits its box
 PASS the three facts and the flag sit side by side without touching
+PASS the flag follows the word 12 px after it, level with it, and is 42 x 21 (text is 24 px)
 PASS the paper is #F7F4E3 (247,244,227)
 PASS the card outline is navy #2E4362 (46,67,98)
 PASS the backdrop is #85C2F9 (133,194,249)
@@ -121,7 +133,7 @@ INFO 20 x W is 724 px wide in a 580 px box
 PASS an 80-letter bio with no spaces stays in its column (826..1466)
 PASS ...and above the second rule (bio ends 553, rule at 570)
 PASS a taller bio pushes the rule and the facts down (570)
-PASS a long nationality ("New Zealander") ends before where the flag would be
+PASS a long nationality ("New Zealander") stays clear of its flag and inside the column (1156..1387)
 PASS a ten-digit balance stays left of the + button
 PASS an eight-digit friend count stays clear of Nationality (12345678)
 PASS the card is in place

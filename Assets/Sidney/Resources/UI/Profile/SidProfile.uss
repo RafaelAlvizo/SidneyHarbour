@@ -297,9 +297,19 @@
 .pp-fact--since { left: 826px; width: 200px; }
 .pp-fact--friends { left: 1037px; width: 110px; }
 .pp-fact--nation { left: 1156px; width: 230px; }
-.pp-flag {
+.pp-nation-row {                                          /* the word and its flag, side by side, level with the other values */
     position: absolute;
-    left: 1398px; top: 591px; width: 64px; height: 41px;
+    left: 1156px; top: 600px; width: 310px; height: 30px;
+    flex-direction: row;
+    align-items: center;
+}
+.pp-nation-text { flex-shrink: 1; max-width: 250px; height: 30px; }
+.pp-flag {                                                /* a 42 x 28 box the picture is fitted into (SidProfileScreen sizes it to the flag's shape) */
+    flex-shrink: 0;
+    width: 42px; height: 28px;
+    margin: 0 0 0 12px;
+    border-width: 1px;
+    border-color: rgba(9, 44, 68, 0.25);                  /* keeps white flags (Japan, Finland...) readable on the cream paper */
     -unity-background-scale-mode: scale-to-fit;
 }
 

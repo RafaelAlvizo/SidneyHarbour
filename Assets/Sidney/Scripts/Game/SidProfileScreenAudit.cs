@@ -151,6 +151,7 @@ namespace SidneyHarbor.Game
             yield return AuditFrames();
             if (Environment.GetCommandLineArgs().Contains("-sidneyProfileRenderOnly")) { Finish(); yield break; }
             yield return AuditContent();
+            yield return AuditFlags();
             yield return AuditLayout();
             yield return AuditColours();
             yield return AuditStates();
@@ -190,7 +191,8 @@ namespace SidneyHarbor.Game
             Check(Text("pp-passport") == "SINDNEY PASSPORT", "the band reads as in the frame");
             Check(Text("pp-about-label") == "About Me" && Text("pp-since-label") == "In Sidney Since" && Text("pp-friends-label") == "Friends" && Text("pp-nation-label") == "Nationality"
                 && Text("pp-joined-label") == "In Sidney Since" && Text("pp-houses-label") == "Total Houses", "the labels read as in the frame");
-            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture != null, "the portrait is shown");
+            Check(!SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null, "the portrait picture is left blank (the frame stays) even though the player has an avatar");
+            Check(S.Element("pp-avatar").resolvedStyle.display != DisplayStyle.None && Near(S.Element("pp-avatar").resolvedStyle.backgroundColor, 255, 253, 244) && Near(S.Element("pp-avatar").resolvedStyle.borderTopColor, 242, 201, 139), "...inside the cream frame with its peach outline");
             Check(!Shown("pp-badge"), "no gold badge while the email isn't verified");
             player.verified = true; S.Refresh(); yield return null;
             Check(Shown("pp-badge"), "the gold badge shows for a verified email");
@@ -199,13 +201,41 @@ namespace SidneyHarbor.Game
             player.bio = ""; player.nation = "ZZ"; player.friends = 0; player.houses = 0; S.Refresh(); yield return Wait(0.2f);
             Check(Text("pp-bio").StartsWith("No bio yet") && S.Element("pp-bio").ClassListContains("is-empty"), "an empty bio says so, in the label colour");
             Check(Text("pp-friends") == "0" && Text("pp-houses") == "0", "zero friends and houses show as 0");
-            Check(!Shown("pp-flag"), "a country with no flag picture shows the word only (\"" + Text("pp-nation") + "\")");
+            Check(!Shown("pp-flag"), "a code with no flag picture shows the word only (\"" + Text("pp-nation") + "\")");
             player.nation = ""; S.Refresh(); yield return null;
             Check(Text("pp-nation") == "Not set" && !Shown("pp-flag"), "no nationality shows \"Not set\"");
             player = new Player(); S.Refresh(); yield return Wait(0.2f);
         }
 
         // ------------------------------------------------------------ where things are (the frame's numbers)
+        const float FlagW = SidProfileScreen.FlagBoxWidth, FlagH = SidProfileScreen.FlagBoxHeight;
+
+        /// <summary>Every country has a flag picture, and the flag sits properly next to the word for flags of every shape.</summary>
+        IEnumerator AuditFlags()
+        {
+            int have = 0; var lacking = new List<string>(); float widest = 0, narrowest = 99;
+            foreach (var c in SidNationality.Countries)
+            {
+                var tex = Resources.Load<Texture2D>("UI/Flags/" + c.Key.ToLowerInvariant());
+                if (tex) { have++; float r = (float)tex.width / tex.height; widest = Mathf.Max(widest, r); narrowest = Mathf.Min(narrowest, r); } else lacking.Add(c.Key);
+            }
+            Check(lacking.Count == 0, "every one of the " + SidNationality.Countries.Count + " countries has a flag picture (" + have + "; missing: " + (lacking.Count == 0 ? "none" : string.Join(",", lacking)) + ")");
+            Info("flag shapes run from " + narrowest.ToString("0.00") + " to " + widest.ToString("0.00") + " (width / height)");
+            // a flag of each shape, next to its word: 3:2 (Mexico), 2:1 (Canada), square (Switzerland), white with a disc (Japan), long name (Bosnia)
+            foreach (var code in new[] { "MX", "CA", "CH", "JP", "NP", "GB", "BA", "NZ", "QA" })
+            {
+                player.nation = code; S.Refresh(); yield return Wait(0.3f);
+                var word = Text("pp-nation"); var nation = InDesign(S.Element("pp-nation")); var flag = InDesign(S.Element("pp-flag")); var tex = S.Element("pp-flag").resolvedStyle.backgroundImage.texture;
+                float shape = tex ? (float)tex.width / tex.height : 0;
+                bool ok = Shown("pp-flag") && tex != null && Mathf.Abs(flag.width / flag.height - shape) < 0.08f
+                    && flag.xMin - nation.xMax >= 9f && flag.xMin - nation.xMax <= 15f && Mathf.Abs(flag.center.y - nation.center.y) <= 2.5f
+                    && flag.width <= FlagW + 0.5f && flag.height <= FlagH + 0.5f && Mathf.Max(flag.width, flag.height) >= 26f && flag.xMax <= 1466.5f;
+                Check(ok, code + " (" + word + "): flag " + flag.width.ToString("0") + " x " + flag.height.ToString("0") + " in its own shape, " + (flag.xMin - nation.xMax).ToString("0") + " px after the word, level with it");
+                if (code == "MX" || code == "CH" || code == "JP" || code == "BA" || code == "GB") if (CanRender) yield return Shot("flag-" + code.ToLowerInvariant());
+            }
+            player = new Player(); S.Refresh(); yield return Wait(0.2f);
+        }
+
         IEnumerator AuditLayout()
         {
             Check(Mathf.Abs(Scale - 1f) < 0.001f, "at 1920 x 1080 the design box is shown 1:1");
@@ -217,7 +247,6 @@ namespace SidneyHarbor.Game
             Expect("pp-avatar", "the portrait frame", 448, 312, 340, 340);
             Expect("pp-dash-1", "the first dashed rule", 826, 404, 636, 5);
             Expect("pp-dash-2", "the second dashed rule", 826, 543, 636, 5);
-            Expect("pp-flag", "the flag", 1398, 591, 64, 41);
             Expect("pp-stamp", "the stamp", 1244, 671, 264, 264);
             Expect("pp-coins", "the balance chip", 1597, 73, 269, 76);
             Expect("plus-button", "the + button", 1798, 86, 48, 51);
@@ -237,6 +266,8 @@ namespace SidneyHarbor.Game
             // the facts row does not run into the flag, nor the rows into each other
             var since = InDesign(S.Element("pp-since")); var friends = InDesign(S.Element("pp-friends")); var nation = InDesign(S.Element("pp-nation")); var flag = InDesign(S.Element("pp-flag"));
             Check(since.xMax < friends.xMin && friends.xMax < nation.xMin && nation.xMax < flag.xMin, "the three facts and the flag sit side by side without touching");
+            Check(flag.xMin - nation.xMax >= 9f && flag.xMin - nation.xMax <= 15f && Mathf.Abs(flag.center.y - nation.center.y) <= 2.5f && flag.width <= FlagW + 0.5f && flag.height <= FlagH + 0.5f && flag.height >= 18f,
+                "the flag follows the word 12 px after it, level with it, and is " + flag.width.ToString("0") + " x " + flag.height.ToString("0") + " (text is 24 px)");
         }
 
         // ------------------------------------------------------------ colours (sampled from the render, against the frame)
@@ -493,7 +524,7 @@ namespace SidneyHarbor.Game
             Check(bio.yMax <= dash2.yMin + 1f, "...and above the second rule (bio ends " + bio.yMax.ToString("0") + ", rule at " + dash2.yMin.ToString("0") + ")");
             Check(dash2.yMin > 543f - 0.5f, "a taller bio pushes the rule and the facts down (" + dash2.yMin.ToString("0") + ")");
             var nation = InDesign(S.Element("pp-nation")); var flag = InDesign(S.Element("pp-flag"));
-            Check(nation.xMax <= 1398f, "a long nationality (\"" + Text("pp-nation") + "\") ends before where the flag would be");
+            Check(nation.xMax <= flag.xMin - 8f && flag.xMax <= 1466.5f && nation.width <= 250.5f, "a long nationality (\"" + Text("pp-nation") + "\") stays clear of its flag and inside the column (" + nation.xMin.ToString("0") + ".." + flag.xMax.ToString("0") + ")");
             var coins = InDesign(S.Element("pp-coins-text")); var plus = InDesign(S.Element("plus-button"));
             Check(coins.xMax <= plus.xMin, "a ten-digit balance stays left of the + button");
             var friendsV = InDesign(S.Element("pp-friends"));

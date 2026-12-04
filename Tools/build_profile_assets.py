@@ -140,12 +140,7 @@ while True:
     n += 1
 save(big.resize((w, h), Image.LANCZOS), "dash-h.png")
 
-# ---- the flag: Canada, 64 x 41 with rounded corners
-flag = f7.crop((1398, 591, 1462, 632)).convert("RGBA")
-mask = Image.new("L", (flag.width * S, flag.height * S), 0)
-ImageDraw.Draw(mask).rounded_rectangle((0, 0, flag.width * S - 1, flag.height * S - 1), radius=5 * S, fill=255)
-flag.putalpha(mask.resize(flag.size, Image.LANCZOS))
-save(flag, "flag-ca.png")
+# ---- the flags are no longer cut from the frame: Tools/build_flags.py fetches one per country into Resources/UI/Flags/
 
 # ---- the coins in the balance chip: 34 x 34, grey-blue on white in the frame
 CHIP_WHITE, COIN = (255, 255, 255), (109, 131, 144)
