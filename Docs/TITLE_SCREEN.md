@@ -58,7 +58,7 @@ Text size (Settings > Graphics) scales the labels up to 1.2x.
 `SidTitleScreenAudit` (`-sidneyTitleScreenAudit <folder> -sidneySaveDir <dir>`, optional `-sidneyRequireAccount` for the signed-out title,
 `-sidneyTitleStandalone` to audit the panel alone in an empty scene, run with `SidneyHarbor.Editor.SidTitleScreenRunner.Run`) checks content, layout
 against the frame, layout at other window shapes (render textures), the five button states and what each button does. Older audits
-(`SidPolishAudit`, `SidInterfaceFlowAudit`, `SidMenuLayoutAudit`, `SidAgeAudit`, `SidTutorialAudit`, `SidAccountTest`) were updated to find the
+(`SidPolishAudit`, `SidInterfaceFlowAudit`, `SidMenuLayoutAudit`, `SidTutorialAudit`, `SidAccountTest`) were updated to find the
 new buttons.
 
 See "Verification status" below for what has actually been run.
