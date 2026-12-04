@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
     ///
     /// There are exactly two camera views (<see cref="ViewMode"/>), switched with C, the HUD's View button or
     /// Settings ▸ Controls ▸ Camera view:
-    /// * <b>Follow</b> (the HUD shows "View: Follow"): the everyday camera.  It looks down on you from behind and above
+    /// * <b>Follow</b> (the HUD offers "Town view"): the everyday camera.  It looks down on you from behind and above
     ///   and glides round behind the way you walk (SidCamera.ClickView).
     /// * <b>Town Overview</b>: a free camera high over the town (SidTownOverview).  Pan, turn and zoom to look round
     ///   Sidney Harbour while your character stands still where you left it; going back to Follow brings the camera

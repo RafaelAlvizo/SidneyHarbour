@@ -34,17 +34,15 @@ namespace SidneyHarbor.Game
             B(Pointing, "Click a person or thing", "Walk up to it and talk, use, sit, open the door, get in"),
             B(Pointing, "Hold the button", "Keep walking after the pointer"),
             B(Pointing, "Double click", "Hurry there (longer trips are jogged anyway)"),
-            B(Pointing, "Right-drag · Q / R", "Turn the view (or the arrows at the bottom right)"),
+            B(Pointing, "Right-drag · Q / R", "Turn the view (or the side arrows)"),
             B(Pointing, "Wheel", "Zoom the view in and out"),
             B(Pointing, "C", "Camera view: Town Overview (C again, or Esc, comes back to Follow)"),
             B(Pointing, "W A S D · E · Space", "The keys still walk, use and jump"),
-            B(Overview, "C · Esc · the View button", "Back to the Follow view, down by your character"),
-            B(Overview, "Drag · W A S D / arrows", "Pan across the town (Shift: faster)"),
-            B(Overview, "Right-drag · Q / R", "Turn the view (drag up and down to tilt it)"),
-            B(Overview, "Wheel · + / -", "Zoom in and out (only as far out as the town still reads well)"),
-            B(Overview, "Click a building", "What you can do there: go into a shop; at your house go in, decorate or go to the front door; a neighbour's house just shows who lives there"),
-            B(Overview, "Camera menu", "The panel at the bottom right: turn left / right, the compass (click: face north), Back to me"),
-            B(Overview, "Space", "Back over your character"),
+            B(Overview, "Back to me · C · Esc", "Return to your character"),
+            B(Overview, "Left-drag", "Pan across town"),
+            B(Overview, "Side arrows", "Turn the view left or right"),
+            B(Overview, "Wheel", "Zoom in and out"),
+            B(Overview, "Click a pin or building", "See what you can do there"),
             B(Walking, "W A S D", "Walk", 1, "WASD", "walk"),
             B(Walking, "Shift", "Jog while held (or always jog, in settings)", 2, "Shift", "jog"),
             B(Walking, "Space", "Jump"),
@@ -110,7 +108,7 @@ namespace SidneyHarbor.Game
         /// <summary>The same hint for point and click play.</summary>
         public const string HudHintPointing = "Click to walk · Click people and things to use them · Right-drag turns the view · Wheel zoom · C town overview · M map · B actions · Esc menu";
         /// <summary>The hint shown while looking round in Town Overview.</summary>
-        public const string HudHintOverview = "Town Overview · Click a building to see what you can do there · Drag or W A S D to pan · Right-drag or Q / R to turn · Wheel to zoom · C or Esc: back to Follow";
+        public const string HudHintOverview = "Click a pin to explore · Left-drag to pan · Side arrows to turn · Wheel to zoom";
         /// <summary>The hint for the controls being played with (SidPov.Click).</summary>
         public static string HudHintFor(bool pointing) => pointing ? HudHintPointing : HudHint;
     }

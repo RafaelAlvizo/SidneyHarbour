@@ -6,22 +6,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Town Overview, part two (Rafa's feedback on the pov update):
-    ///
-    /// * The "Camera" mini menu at the bottom right while the overview is open, built from the interface guide
-    ///   (<see cref="SidDesign"/>): turn the view an eighth of the way round either way (hold to keep turning), a compass
-    ///   whose needle shows where north is (a click faces north), "Back to me" over your character, and a "Facing N" chip
-    ///   beside its title.  Zooming is the mouse wheel's (and + / −): no buttons for it.
-    /// * Pointing at a building names it beside the pointer; a click opens a small card pinned to it with what you can
-    ///   do there:
-    ///   - a shop, a café, the bar, the arcade, the department store (any <see cref="SidStore"/> with a door): Go inside;
-    ///     the apartment blocks: Enter the lobby; Grace's House: Visit; an open-air counter: Go there;
-    ///   - your own house: Go inside, Decorate (in, then decorate mode), Teleport to front door;
-    ///   - a neighbour's house (the NPC houses, the neighbourhood's homes): "Someone lives here.", nothing to press yet;
-    ///   - online, another player's house: their name, nothing to press.
-    ///   An action fades the screen out, closes the overview (the camera is back on your character) and does it there:
-    ///   the shop door is the real door (the same walk-in as clicking it on the street), the teleport puts you on your
-    ///   doorstep facing the house.  A click on open ground, the card's ×, or Esc closes the card.</summary>
+    /// <summary>Town overview location pins, building hit testing, and action cards.</summary>
     public sealed partial class SidTownOverview
     {
         public const string GoInside = "Go inside", EnterLobby = "Enter the lobby", Visit = "Visit", GoThere = "Go there",
@@ -45,12 +30,14 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- state
-        RectTransform menu, card, pin;
-        Text heading;
+        RectTransform markers, card, pin;
+        readonly List<(RectTransform badge, Pick place)> locations = new List<(RectTransform, Pick)>();
+        int storeRevision = -1;
+        SidHousing.House markedHome;
+        bool markedRising;
         Pick cardPick, hoverPick;
         Vector2 hoverAt;
         bool busy;
-        float heldAt = -9;
 
         /// <summary>Tests: a pointer position (screen pixels) used instead of the mouse, and a click there.</summary>
         internal static Vector2? TestPointer; internal static bool TestPress;
@@ -65,123 +52,75 @@ namespace SidneyHarbor.Game
         Pick OpenPick => card ? cardPick : null;
 
         static RectTransform UiParent => SidHUD.I && SidHUD.I.Root ? SidHUD.I.Root : SidUI.RootRT;
-        bool MenuLive => active && !returning && !busy && !SidWindows.HasOpen;
+        bool LocationsLive => active && !returning && !busy && !SidWindows.HasOpen;
 
-        // ---------------------------------------------------------------- the "Camera" mini menu
-        // Built from the interface guide (SidDesign): the title in Sour Gummy, a "Facing N" chip, the two turn buttons
-        // either side of a compass (its needle points to north on the screen; a click faces north), and "Back to me".
-        // Zoom is the mouse wheel's job: no buttons for it.
-        const float MenuWidth = 312f;
-
-        void BuildMenu()
+        void BuildMarkers()
         {
             DestroyUI();
-            var parent = UiParent; if (!parent) return;
-            menu = SidDesign.Panel(parent, "Camera menu");
-            var inside = menu.Find("Inside");
-            var v = inside.gameObject.AddComponent<VerticalLayoutGroup>();
-            v.padding = new RectOffset(22, 22, 16, 18); v.spacing = 0; v.childAlignment = TextAnchor.UpperCenter;
-            v.childControlWidth = v.childControlHeight = true; v.childForceExpandWidth = true; v.childForceExpandHeight = false;
-
-            // Camera ................................................ [Facing N]
-            var top = SidUI.HStack(inside, 8, 0, TextAnchor.MiddleLeft); top.Size(0, 44);
-            SidDesign.Label(top, "Camera", SidDesign.Type.H3, null, TextAnchor.MiddleLeft, "Title").rectTransform.Flex();
-            var chip = SidUI.Panel(top, SidDesign.Background3, SidUI.Pill, "Facing");
-            var cl = chip.gameObject.AddComponent<HorizontalLayoutGroup>(); cl.padding = new RectOffset(12, 12, 0, 0); cl.childForceExpandHeight = true;
-            cl.childControlWidth = cl.childControlHeight = true; cl.childAlignment = TextAnchor.MiddleCenter;
-            ((RectTransform)chip.transform).Size(0, 28);
-            heading = SidDesign.Label(chip.transform, "Facing N", SidDesign.Type.SmallBodyBold, SidDesign.Primary, TextAnchor.MiddleCenter, "Heading");
-            heading.horizontalOverflow = HorizontalWrapMode.Overflow;
-            SidUI.New("Gap", inside).Size(0, 14);
-
-            // [↺]  (compass)  [↻], each with its caption under it
-            var keys = SidUI.HStack(inside, 22, 0, TextAnchor.MiddleCenter);
-            TurnKey(keys, -1);
-            Compass(keys);
-            TurnKey(keys, 1);
-            SidUI.New("Gap", inside).Size(0, 16);
-
-            // Back to me
-            SidDesign.Button(inside, "Back to me", () => { if (MenuLive) Recentre(); }, SidDesign.ButtonKind.Primary, 0, SidDesign.LocateIcon);
-            SidUI.New("Gap", inside).Size(0, 10);
-            SidDesign.Label(inside, "Scroll to zoom · drag to move around", SidDesign.Type.SmallBody, SidDesign.FontSoft, TextAnchor.MiddleCenter, "Hint")
-                .rectTransform.Size(0, 20);
-
-            // above the row of HUD buttons, as tall as what's in it
-            menu.At(new Vector2(1, 0), new Vector2(-32, 100), new Vector2(MenuWidth, 400));
-            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)inside);
-            menu.sizeDelta = new Vector2(MenuWidth, LayoutUtility.GetPreferredHeight((RectTransform)inside) + 4);
+            var parent = UiParent;
+            if (!parent) return;
+            markers = SidUI.New("Town locations", parent).Fill();
+            markers.SetAsFirstSibling();     // pins sit beneath the HUD and the building card
+            storeRevision = -1;
         }
 
-        /// <summary>A key with its caption under it.</summary>
-        RectTransform Captioned(Transform row, string caption, float width)
+        void RefreshMarkers(SidHousing.House mine)
         {
-            var col = SidUI.VStack(row, 6, 0, TextAnchor.UpperCenter, true);
-            col.Size(width, 0);
-            var key = SidUI.New("Key", col); key.Size(width, SidDesign.ButtonHeight);
-            SidDesign.Label(col, caption, SidDesign.Type.SmallBodyBold, SidDesign.FontSoft, TextAnchor.MiddleCenter, "Caption").rectTransform.Size(0, 18);
-            return key;
+            foreach (var entry in locations)
+            {
+                entry.badge.gameObject.SetActive(false);
+                Destroy(entry.badge.gameObject);
+            }
+            locations.Clear();
+            storeRevision = SidStore.Revision;
+            markedHome = mine;
+            markedRising = mine != null && mine.rising;
+            foreach (var store in SidStore.All)
+            {
+                if (!store || store.kind == SidStore.Kind.Residence) continue;
+                var place = FromStore(store, store.DoorPosition + Vector3.up * 3f, mine);
+                if (place.actions.Count == 0) continue;
+                var category = place.kind == PickKind.YourHome ? SidMapMarkers.Cat.Home
+                    : store.kind == SidStore.Kind.Apartment ? SidMapMarkers.Cat.Apartment : SidMapMarkers.Cat.Shop;
+                var badge = SidMapMarkers.Badge(markers, category, null, 28);
+                badge.name = place.title;
+                badge.At(new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.one * 28);
+                locations.Add((badge, place));
+            }
         }
 
-        void TurnKey(Transform row, int way)
+        void UpdateMarkers(Camera camera, bool live)
         {
-            var at = Captioned(row, way < 0 ? "Turn left" : "Turn right", 72);
-            var b = SidDesign.Button(at, "", () => { if (MenuLive && Time.unscaledTime - heldAt > 0.25f) Turn(way * 45); },
-                SidDesign.ButtonKind.Secondary, 72, SidDesign.RotateIcon, way < 0, way < 0 ? "Rotate left" : "Rotate right");
-            ((RectTransform)b.transform).Fill();
-            var hold = b.gameObject.AddComponent<SidHoldRepeat>();
-            hold.onHeld = dt => { if (MenuLive) { TurnHeld(way * 100 * dt); heldAt = Time.unscaledTime; } };
+            if (!markers) return;
+            if (markers.gameObject.activeSelf != live) markers.gameObject.SetActive(live);
+            if (!live) return;
+            var mine = SidHousing.I ? SidHousing.I.Mine : null;
+            if (storeRevision != SidStore.Revision || mine != markedHome || markedRising != (mine != null && mine.rising))
+                RefreshMarkers(mine);
+            foreach (var entry in locations)
+            {
+                var screen = camera.WorldToScreenPoint(entry.place.anchor);
+                bool visible = screen.z > camera.nearClipPlane && camera.pixelRect.Contains(screen);
+                var badge = entry.badge;
+                if (badge.gameObject.activeSelf != visible) badge.gameObject.SetActive(visible);
+                if (!visible) continue;
+                RectTransformUtility.ScreenPointToLocalPointInRectangle(markers, screen, null, out var at);
+                badge.anchoredPosition = at;
+                badge.localScale = Vector3.one * Mathf.Lerp(1f, 0.64f, Mathf.InverseLerp(65f, 280f, screen.z));
+            }
         }
-
-        RectTransform needle;
-        /// <summary>The compass: the needle shows where north is on the screen; a click turns the view to face north.</summary>
-        void Compass(Transform row)
-        {
-            var at = Captioned(row, "North", 64);
-            float d = SidDesign.ButtonHeight;
-            var disc = SidUI.Panel(at, SidDesign.Strokes, SidUI.Circle, "Button North");
-            ((RectTransform)disc.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(d, d));
-            var face = SidUI.Panel(disc.transform, SidDesign.Background3, SidUI.Circle, "Face");
-            ((RectTransform)face.transform).Fill(2);
-            needle = SidUI.New("Needle", face.transform);
-            needle.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(d - 10, d - 10));
-            var n = SidUI.Panel(needle, SidDesign.Error, SidDesign.Needle(true), "North"); n.raycastTarget = false; n.type = Image.Type.Simple;
-            ((RectTransform)n.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(15, 40));
-            var s = SidUI.Panel(needle, SidDesign.Strokes, SidDesign.Needle(false), "South"); s.raycastTarget = false; s.type = Image.Type.Simple;
-            ((RectTransform)s.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(15, 40));
-            var hub = SidUI.Panel(needle, Color.white, SidUI.Circle, "Hub"); hub.raycastTarget = false;
-            ((RectTransform)hub.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(6, 6));
-            var b = disc.gameObject.AddComponent<Button>();
-            b.targetGraphic = face; b.navigation = new Navigation { mode = Navigation.Mode.None };
-            var cb = b.colors; cb.highlightedColor = new Color(0.93f, 0.95f, 0.98f); cb.pressedColor = new Color(0.82f, 0.86f, 0.92f); cb.selectedColor = Color.white; b.colors = cb;
-            b.onClick.AddListener(() => { SidAudio.Click(); if (MenuLive) FaceTo(0); });
-            disc.gameObject.AddComponent<SidHover>();
-        }
-
-        /// <summary>Face north (0°), east (90°), south or west: the shortest way round.</summary>
-        public static void FaceTo(float degrees) { if (Active && !I.returning) I.wantYaw += Mathf.DeltaAngle(I.wantYaw, degrees); }
-
-        static readonly string[] Points = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" };
-        /// <summary>The compass point a heading is nearest (0° north, +z on the town map).</summary>
-        public static string Heading(float yawDegrees) => Points[Mathf.RoundToInt(Mathf.Repeat(yawDegrees, 360f) / 45f) % 8];
 
         void DestroyUI()
         {
             CloseCard();
-            if (menu) Destroy(menu.gameObject);
-            menu = null; heading = null; needle = null; hoverPick = null;
+            if (markers) Destroy(markers.gameObject);
+            markers = null; locations.Clear(); markedHome = null; hoverPick = null;
         }
 
-        /// <summary>Each frame, after the camera is placed: the menu while you look round, the card pinned to its building.</summary>
         void UpdateUI(SidCamera c)
         {
-            bool live = MenuLive;
-            if (menu)
-            {
-                if (menu.gameObject.activeSelf != live) menu.gameObject.SetActive(live);
-                if (live && heading) heading.text = "Facing " + Heading(yaw);
-                if (live && needle) needle.localRotation = Quaternion.Euler(0, 0, yaw);       // north, as the screen shows it
-            }
+            bool live = LocationsLive;
+            UpdateMarkers(c.cam, live);
             if (!card) return;
             var sp = c.cam.WorldToScreenPoint(cardPick.anchor);
             bool show = live && sp.z > 0;
@@ -208,8 +147,16 @@ namespace SidneyHarbor.Game
             hoverPick = PickAt(c, at.Value);
         }
 
-        static Pick PickAt(SidCamera c, Vector2 screen)
+        Pick PickAt(SidCamera c, Vector2 screen)
         {
+            // The badges pass pointer events through so a drag can start on a pin just like on the ground.
+            for (int i = locations.Count - 1; i >= 0; i--)
+            {
+                var entry = locations[i];
+                if (entry.place.store && entry.badge.gameObject.activeInHierarchy &&
+                    RectTransformUtility.RectangleContainsScreenPoint(entry.badge, screen, null))
+                    return entry.place;
+            }
             var ray = c.cam.ScreenPointToRay(screen);
             return Physics.Raycast(ray, out var hit, 4000f, Mask, QueryTriggerInteraction.Ignore) ? Resolve(hit) : null;
         }
@@ -295,8 +242,8 @@ namespace SidneyHarbor.Game
         {
             if (s.kind == SidStore.Kind.Home)
             {
-                if (mine != null && (s == mine.store || s.id == "house")) return YourHouse(mine, p);
-                if (s.id == "home" && SidWorld.I && SidWorld.I.HasCottage) return YourCottage(s, p);
+                if (mine != null && s == mine.store) return YourHouse(mine, p);
+                if (s.id == "home" && mine == null && (!SidHousing.I || !SidHousing.I.Neighborhood) && SidWorld.I && SidWorld.I.HasCottage) return YourCottage(s, p);
                 return Lives(PickKind.Neighbour, "A neighbour's house", null, SomeoneLivesHere, p);
             }
             var k = new Pick { kind = PickKind.Place, title = s.label, store = s, anchor = p, outside = s.outside };
@@ -493,24 +440,13 @@ namespace SidneyHarbor.Game
             o.dist = o.wantDist = Mathf.Clamp(distance, MinDistance, MaxDistance);
             o.openT = 1;
         }
-        /// <summary>What a pointer at this world spot would pick (through the overview camera as it is now).</summary>
-        internal static Pick TestPickAt(Vector3 world) => SidCamera.I ? PickAt(SidCamera.I, SidCamera.I.cam.WorldToScreenPoint(world)) : null;
-        /// <summary>Press a button on the open card ("Go inside") or the Camera menu ("North", "Rotate left", "Back to me").</summary>
+        /// <summary>Press a button on the open building card.</summary>
         internal static bool TestButton(string label)
         {
-            if (!I) return false;
-            foreach (var root in new[] { I.card, I.menu })
-            {
-                if (!root) continue;
-                foreach (var b in root.GetComponentsInChildren<Button>(true))
-                    if (b.name == "Button " + label && b.gameObject.activeInHierarchy && b.interactable) { b.onClick.Invoke(); return true; }
-            }
+            if (!I || !I.card) return false;
+            foreach (var b in I.card.GetComponentsInChildren<Button>())
+                if (b.name == "Button " + label && b.interactable) { b.onClick.Invoke(); return true; }
             return false;
         }
-        /// <summary>The Camera menu as it is on screen (null when hidden).</summary>
-        internal static RectTransform TestMenu => I && I.menu && I.menu.gameObject.activeInHierarchy ? I.menu : null;
-        internal static string TestHeading => I && I.heading ? I.heading.text : null;
-        /// <summary>The compass needle's turn on the screen (degrees anticlockwise; the view's heading when it's right).</summary>
-        internal static float TestNeedle => I && I.needle ? I.needle.localEulerAngles.z : float.NaN;
     }
 }

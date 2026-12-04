@@ -3,23 +3,8 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Town Overview: the second of the two camera views (SidPov.ViewMode).  C, the HUD's View button or
-    /// Settings ▸ Controls ▸ Camera view lift the camera high over Sidney Harbour so you can look round the whole town,
-    /// while your character stays exactly where you left it.
-    ///
-    /// * Its own game mode (<see cref="SidGame.GameMode.Overview"/>), the way photo mode has one: every gameplay control
-    ///   (walking, clicking to walk, E, the car, the phone keys) is off, so the character cannot move.  The HUD, the town
-    ///   clock, voice chat and the online session carry on; nothing is sent to other players, who simply see you
-    ///   standing where you were.  The player's position is never written here.
-    /// * The camera (<see cref="SidCamera.CamMode.Overview"/>) looks down at a point on the ground: drag with the left
-    ///   mouse button (or W A S D / the arrow keys) to pan, drag with the right button (or Q / R, the HUD's arrows) to
-    ///   turn and tilt, roll the wheel (or + / −) to zoom; it zooms out only as far as the town still reads well.  Space
-    ///   brings it back over your character.  It stays inside the town map and keeps above roofs and the ground, so it
-    ///   never clips into buildings.  The little "Camera" menu at the bottom right does the same with buttons, and a
-    ///   click on a building opens a card of what you can do there (SidTownOverviewPick.cs).
-    /// * Leaving (C, Esc, the View button, Settings) glides the camera back down to your character and hands it to the
-    ///   Follow view at the same heading, with the controls back in your hands.  Anything else that takes over (a window,
-    ///   the pause menu, the phone, an invitation) closes it straight away and the camera is back on you.</summary>
+    /// <summary>A southwest view over Beacon Avenue. The player stays in place while the left mouse
+    /// button pans or selects a building, the side arrows turn, and the wheel zooms.</summary>
     public sealed partial class SidTownOverview : MonoBehaviour
     {
         public static SidTownOverview I;
@@ -29,12 +14,13 @@ namespace SidneyHarbor.Game
         public static bool Returning => I && I.active && I.returning;
 
         /// <summary>How far the camera stands back from the point it looks at: nearest, farthest, on opening.</summary>
-        public const float MinDistance = 14f, MaxDistance = 150f, StartDistance = 75f;      // (farther out the town turns to specks)
+        public const float MinDistance = 14f, MaxDistance = 150f, StartDistance = 150f;      // (farther out the town turns to specks)
         /// <summary>Degrees it looks down: shallowest, steepest, on opening.  Low and slanted, like a city builder's
         /// camera (Rafa's reference pictures): the fronts of the buildings show and the town runs off towards the
         /// horizon, rather than a map seen from straight above.</summary>
         public const float MinPitch = 24f, MaxPitch = 62f, StartPitch = 36f;
         public const float Fov = 50f;
+        const float StartYaw = 225f;
         /// <summary>Seconds the opening rise takes: one calm move from the play camera up to the overview.</summary>
         public const float OpenTime = 2f;
         /// <summary>The lens keeps at least this far above whatever is under it (a roof, a tree, the ground).</summary>
@@ -44,7 +30,7 @@ namespace SidneyHarbor.Game
         static readonly int Mask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
 
         // ---------------------------------------------------------------- state
-        bool active, returning, dragPan, dragTurn, pressing, grabbed;
+        bool active, returning, dragPan, pressing, grabbed;
         Vector2 pressAt;         // where the left button went down: a click if it comes up close by, else a drag
         int enteredFrame;
         Func<bool> escape;
@@ -54,15 +40,16 @@ namespace SidneyHarbor.Game
         // the glide back down
         float backT, backTime; Vector3 backFocus; float backYaw, backPitch, backDist, backFov, toPitch, toDist;
         // the rise on opening
-        float openT = 1, openPitch, openDist, openFov;
+        float openT = 1, openPitch, openDist, openFov, openYaw;
+        Vector3 openFocus;
         // the play camera as it was, for the automated runs' classic camera (point and click glides back to Follow)
         float savedPitch, savedDistance, savedFar = -1, savedShadows = -1;
         /// <summary>Where the character stood when the overview opened (it must still be there: tests).</summary>
         public static Vector3 PlayerWasAt { get; private set; }
 
-        /// <summary>Tests: input added each frame — pan (x right, y forward, metres), turn and tilt (degrees), zoom (a
+        /// <summary>Tests: input added each frame — pan (x right, y forward, metres), turn (degrees), zoom (a
         /// factor: 0.1 is ten percent closer).</summary>
-        internal static Vector2 TestPan; internal static float TestTurn, TestTilt, TestZoom;
+        internal static Vector2 TestPan; internal static float TestTurn, TestZoom;
 
         public static Vector3 Focus => I ? I.focus : Vector3.zero;
         public static float Distance => I ? I.dist : 0;
@@ -143,9 +130,13 @@ namespace SidneyHarbor.Game
             yaw = c.yaw; pitch = Mathf.Clamp(t.eulerAngles.x > 180 ? t.eulerAngles.x - 360 : t.eulerAngles.x, 5, MaxPitch);
             dist = Mathf.Max(2f, Vector3.Distance(t.position, pivot));
             focus = pivot; groundY = pl.transform.position.y; fov = c.cam.fieldOfView;
-            wantFocus = new Vector3(focus.x, groundY, focus.z); wantYaw = yaw; wantPitch = StartPitch; wantDist = StartDistance;
+            // Leave the roundabout in the lower left with the waterfront in front and the town beyond.
+            SidCozyData.Load();
+            wantFocus = SidCozyData.Roundabout + new Vector3(-32f, 0, 18f);
+            wantYaw = StartYaw; wantPitch = StartPitch; wantDist = StartDistance;
+            openFocus = focus; openYaw = yaw;
             openT = 0; openPitch = pitch; openDist = dist; openFov = fov;
-            active = true; returning = false; dragPan = dragTurn = pressing = false; busy = false;
+            active = true; returning = false; dragPan = pressing = false; busy = false;
             enteredFrame = Time.frameCount;
             // the whole town has to fit in the picture, with its shadows
             savedFar = c.cam.farClipPlane; c.cam.farClipPlane = Mathf.Max(savedFar, 900f);
@@ -155,7 +146,7 @@ namespace SidneyHarbor.Game
             // Esc: closes a building's card first, then glides back down
             escape = () => { if (!active || SidWindows.HasOpen) return false; if (card) { CloseCard(); return true; } if (!busy) StartReturn(); return true; };
             SidGame.EscapeHandlers.Add(escape);
-            BuildMenu();
+            BuildMarkers();
             SidPov.RaiseViewChanged();
             Debug.Log("TOWN OVERVIEW on at " + PlayerWasAt.ToString("F2"));
         }
@@ -164,7 +155,7 @@ namespace SidneyHarbor.Game
         void StartReturn()
         {
             if (!active || returning) return;
-            returning = true; dragPan = dragTurn = pressing = false; backT = 0;
+            returning = true; dragPan = pressing = false; backT = 0;
             CloseCard();
             backFocus = focus; backYaw = yaw; backPitch = pitch; backDist = dist; backFov = fov;
             if (SidPov.Click)
@@ -182,7 +173,7 @@ namespace SidneyHarbor.Game
         void End(bool backToPlay)
         {
             if (!active) return;
-            active = false; returning = false; dragPan = dragTurn = pressing = false;
+            active = false; returning = false; dragPan = pressing = false;
             SidGame.EscapeHandlers.Remove(escape);
             DestroyUI();
             var c = SidCamera.I;
@@ -205,9 +196,6 @@ namespace SidneyHarbor.Game
         public static void Turn(float degrees) { if (Active && !I.returning) I.wantYaw += degrees; }
         /// <summary>A turn button kept pressed: this many degrees, this frame.</summary>
         public static void TurnHeld(float degrees) { if (Active && !I.returning) { I.wantYaw += degrees; I.yaw += degrees; } }
-        /// <summary>Space: back over the player's character (still in the overview).</summary>
-        public static void Recentre() { if (Active && !I.returning && SidPlayer.I) { var p = SidPlayer.I.transform.position; I.wantFocus = new Vector3(p.x, p.y, p.z); } }
-
         // ---------------------------------------------------------------- the camera (SidCamera.LateUpdate hands it over)
         internal static void Drive(SidCamera c) { if (I && I.active) I.DriveCamera(c); }
 
@@ -223,7 +211,6 @@ namespace SidneyHarbor.Game
             if (!SidGame.I || SidGame.I.Mode != SidGame.GameMode.Overview) { End(false); return; }
             if (returning || busy || Time.frameCount == enteredFrame || SidWindows.HasOpen) return;      // (the C that opened it)
             if (Input.GetKeyDown(KeyCode.C)) { SidPov.SetView(SidPov.ViewMode.Follow); return; }
-            if (Input.GetKeyDown(KeyCode.Space)) Recentre();
         }
 
         void DriveCamera(SidCamera c)
@@ -231,85 +218,49 @@ namespace SidneyHarbor.Game
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             var pl = SidPlayer.I;
             if (returning) { Glide(c, dt, pl); return; }
-            var st = SidSave.Settings;
             bool overUI = SidPov.PointerOverUI;
             bool input = Time.frameCount != enteredFrame && !SidWindows.HasOpen && !busy;
-            // ---- turn and tilt: right (or middle) drag, Q / R
-            float turn = TestTurn, tilt = TestTilt;
-            if (input)
-            {
-                if ((Input.GetMouseButtonDown(1) || Input.GetMouseButtonDown(2)) && !overUI) dragTurn = true;
-                if (!Input.GetMouseButton(1) && !Input.GetMouseButton(2)) dragTurn = false;
-                if (dragTurn)
-                {
-                    turn += Input.GetAxis("Mouse X") * 2.2f * st.mouse;
-                    tilt += -Input.GetAxis("Mouse Y") * 1.6f * st.mouse;
-                }
-                if (Input.GetKey(KeyCode.Q)) turn -= 90 * dt;
-                if (Input.GetKey(KeyCode.R)) turn += 90 * dt;
-                if (Input.GetKey(KeyCode.PageUp)) tilt -= 40 * dt;
-                if (Input.GetKey(KeyCode.PageDown)) tilt += 40 * dt;
-            }
-            if (turn != 0) { wantYaw += turn; if (dragTurn) yaw += turn; }          // (a drag turns at once; keys glide)
-            wantPitch = Mathf.Clamp(wantPitch + tilt, MinPitch, MaxPitch);
-            // ---- zoom: the wheel, + / −
+            wantYaw += TestTurn;
             float zoom = TestZoom;
-            if (input)
-            {
-                if (!overUI) zoom += Input.GetAxis("Mouse ScrollWheel") * 2.5f;
-                if (Input.GetKey(KeyCode.Equals) || Input.GetKey(KeyCode.KeypadPlus)) zoom += 1.2f * dt;
-                if (Input.GetKey(KeyCode.Minus) || Input.GetKey(KeyCode.KeypadMinus)) zoom -= 1.2f * dt;
-            }
+            if (input && !overUI) zoom += Input.GetAxis("Mouse ScrollWheel") * 2.5f;
             if (zoom != 0) wantDist = Mathf.Clamp(wantDist * Mathf.Exp(-zoom), MinDistance, MaxDistance);
-            // ---- pan: the keys move the view along the ground, faster the further out it is
-            var level = Quaternion.Euler(0, yaw, 0);
-            Vector2 keys = TestPan / Mathf.Max(dt, 1e-4f) / PanSpeed;
-            if (input)
-            {
-                if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) keys.y += 1;
-                if (Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow)) keys.y -= 1;
-                if (Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow)) keys.x += 1;
-                if (Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow)) keys.x -= 1;
-            }
-            if (keys.sqrMagnitude > 0)
-            {
-                float fast = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) ? 2.5f : 1f;
-                if (TestPan == Vector2.zero && keys.sqrMagnitude > 1) keys.Normalize();
-                wantFocus += level * new Vector3(keys.x, 0, keys.y) * PanSpeed * fast * dt;
-            }
+            if (TestPan != Vector2.zero)
+                wantFocus += Quaternion.Euler(0, yaw, 0) * new Vector3(TestPan.x, 0, TestPan.y);
             // ---- the left button: a click picks the building under the pointer (SidTownOverviewPick); moved more than a few
             // pixels while held, it holds the ground it went down on and drags it instead (a map on a table)
             if (input && Input.GetMouseButtonDown(0) && !overUI) { pressing = true; pressAt = Input.mousePosition; grabbed = GroundUnderPointer(c, out grab); }
             if (pressing && !dragPan && grabbed && ((Vector2)Input.mousePosition - pressAt).magnitude > DragPixels) dragPan = true;
             if (pressing && Input.GetMouseButtonUp(0))
             {
-                if (!dragPan && input) ClickAt(c, Input.mousePosition);
+                if (!dragPan && input && !overUI) ClickAt(c, Input.mousePosition);
                 pressing = false;
             }
             if (!Input.GetMouseButton(0)) dragPan = pressing = false;
             if (input && TestPress) { TestPress = false; if (TestPointer.HasValue) ClickAt(c, TestPointer.Value); }
-            if (dragPan && GroundUnderPointer(c, out var now))
+            if (input && dragPan && GroundUnderPointer(c, out var now))
             {
                 var d = grab - now; d.y = 0;
-                wantFocus += d; focus += d;                         // (no glide: the ground stays under the pointer)
+                wantFocus = focus + d; focus = wantFocus; openFocus = focus;                         // (no glide: the ground stays under the pointer)
             }
             wantFocus = ClampToTown(wantFocus);
             // ---- glide towards where the view is going
             float k = 1 - Mathf.Exp(-6f * dt);
-            focus = Vector3.Lerp(focus, wantFocus, dragPan ? 1 : k);
-            yaw = Mathf.LerpAngle(yaw, wantYaw, k);
             if (openT < 1)
             {
                 // opening: one rise from the play camera, easing in and out over OpenTime (the distance eased on its
                 // square root, so it neither lurches at the start nor rushes at the end)
                 openT = Mathf.Min(1, openT + dt / OpenTime);
                 float e = Mathf.SmoothStep(0, 1, openT);
+                focus = dragPan ? wantFocus : Vector3.Lerp(openFocus, wantFocus, e);
+                yaw = Mathf.LerpAngle(openYaw, wantYaw, e);
                 pitch = Mathf.Lerp(openPitch, wantPitch, e);
                 float s = Mathf.Lerp(Mathf.Sqrt(openDist), Mathf.Sqrt(wantDist), e); dist = s * s;
                 fov = Mathf.Lerp(openFov, Fov, e);
             }
             else
             {
+                focus = Vector3.Lerp(focus, wantFocus, dragPan ? 1 : k);
+                yaw = Mathf.LerpAngle(yaw, wantYaw, k);
                 float rise = 1 - Mathf.Exp(-3.2f * dt);
                 pitch = Mathf.Lerp(pitch, wantPitch, rise);
                 dist = Mathf.Exp(Mathf.Lerp(Mathf.Log(dist), Mathf.Log(wantDist), rise));
@@ -323,14 +274,12 @@ namespace SidneyHarbor.Game
             float shade = Mathf.Min(dist * 1.6f + 40f, 320f);
             QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, shade);
             // what the pointer is on (named beside it by the HUD), and the menu and the card where they belong
-            Hover(c, input && !dragPan && !dragTurn, overUI);
             UpdateUI(c);
+            Hover(c, input && !dragPan, overUI);
         }
 
         /// <summary>How far the pointer may move while the left button is held and still count as a click.</summary>
         static float DragPixels => Mathf.Max(6f, Screen.height * 0.006f);
-
-        float PanSpeed => Mathf.Clamp(dist * 0.6f, 10f, 140f);
 
         /// <summary>Back down to the player: travel first (staying high), then come down to the Follow view's height.</summary>
         void Glide(SidCamera c, float dt, SidPlayer pl)
