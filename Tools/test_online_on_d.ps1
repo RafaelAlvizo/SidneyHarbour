@@ -47,7 +47,12 @@ param(
     #        together and drive at once: every screen shows the other three boats at their own berths with their captains at the
     #        helm, gliding where they drive, never on land; everyone climbs out and is back on foot.
     # nightsolo: one offline player stays outside through midnight, 2 am and dawn, then plays and sleeps voluntarily.
-    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats')] [string]$Scenario = 'basic',
+    # mystery: host + visitor play a whole Mystery Club case as a team of two (roles at random, a shared dispatch grid, a
+    #        wrong answer and a wrong check turned down, the compass back to Maria, the coins and the badge once).
+    # mystery3: three players; the third leaves once the case is open, the host takes over its lead and the two finish it.
+    # mysteryrejoin: the visitor's game is killed mid-case; the host keeps its place; it comes back with the same save and
+    #        settings (the same player id) and the team finishes the case.
+    [ValidateSet('basic','three','cars','cars3','sleep','sleep3','night','nightsolo','homes','homes2','homes3','npchomes','carbump','carcall','carlights','photo','garden','restaurant','cafe','library','arcade','beacon','bank','stitchery','grace','boats','mystery','mystery3','mysteryrejoin')] [string]$Scenario = 'basic',
     [int]$Port = 7787,
     # boats: how many copies play (3 or 4; four copies need a strong machine)
     [int]$BoatPlayers = 3,
@@ -72,16 +77,18 @@ $out = Join-Path $root ('LocalToolData/Online/test/' + $Scenario + $(if ($Relay)
 New-Item -ItemType Directory -Force -Path $out | Out-Null
 $env:TEMP = $env:TMP = Join-Path $root 'LocalToolData/Temp'
 
-function Start-Copy([string]$role, [string[]]$extra) {
+function Start-Copy([string]$role, [string[]]$extra, [switch]$KeepSettings) {
     $save = Join-Path $out ('save-' + $role)
     New-Item -ItemType Directory -Force -Path $save | Out-Null
-    # light settings so several copies fit on one machine (the save folder is this copy's own)
-    Set-Content -LiteralPath (Join-Path $save 'sidney_settings.json') -Value ('{"quality":0,"fps":30,"playerName":"' + $role + '"}') -Encoding ascii
+    # light settings so several copies fit on one machine (the save folder is this copy's own); a copy started again
+    # (-KeepSettings) keeps its settings, and with them its player id
+    if (-not $KeepSettings) { Set-Content -LiteralPath (Join-Path $save 'sidney_settings.json') -Value ('{"quality":0,"fps":30,"playerName":"' + $role + '"}') -Encoding ascii }
     $argList = @('-screen-width', $Width, '-screen-height', $Height, '-screen-fullscreen', '0', '-force-d3d11',
         '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
     if ($Scenario -eq 'boats') { $argList += @('-sidneyOnlineTestPlayers', $BoatPlayers) }
+    if ($Scenario -eq 'mysteryrejoin' -and $role -eq 'host') { $argList += @('-sidneyOnlineTestRejoin', '1') }     # the host checks the dropped player's place is kept
     if ($MailboxPlots) { $argList += @('-sidneyMailboxPlots', $MailboxPlots) }
     if ($ElevationPlots) { $argList += @('-sidneyHouseElevationPlots', $ElevationPlots) }
     if ($Scenario -eq 'homes2') { $argList += @('-sidneyOnlineTwoLot') }      # House 2: both players' houses take two lots
@@ -105,8 +112,8 @@ if ($Scenario -eq 'nightsolo') {
 }
 
 $procs = @{}
-$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } else { 'host' }
-$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
+$hostScript = if ($Scenario -like 'cars*') { 'carhost' } elseif ($Scenario -eq 'carbump') { 'bumphost' } elseif ($Scenario -eq 'carcall') { 'callhost' } elseif ($Scenario -eq 'carlights') { 'lighthost' } elseif ($Scenario -eq 'photo') { 'photohost' } elseif ($Scenario -eq 'garden') { 'gardenhost' } elseif ($Scenario -like 'sleep*') { 'sleephost' } elseif ($Scenario -eq 'night') { 'nighthost' } elseif ($Scenario -like 'homes*') { 'homehost' } elseif ($Scenario -eq 'npchomes') { 'npchost' } elseif ($Scenario -eq 'restaurant') { 'restohost' } elseif ($Scenario -eq 'cafe') { 'cafehost' } elseif ($Scenario -eq 'library') { 'libhost' } elseif ($Scenario -eq 'arcade') { 'arcadehost' } elseif ($Scenario -eq 'beacon') { 'beaconhost' } elseif ($Scenario -eq 'bank') { 'bankhost' } elseif ($Scenario -eq 'stitchery') { 'stitchhost' } elseif ($Scenario -eq 'grace') { 'gracehost' } elseif ($Scenario -eq 'boats') { 'boats' } elseif ($Scenario -like 'mystery*') { 'mysteryhost' } else { 'host' }
+$guests = if ($Scenario -eq 'cars3' -or $Scenario -eq 'sleep3' -or $Scenario -eq 'carbump' -or $Scenario -eq 'npchomes' -or $Scenario -eq 'mystery3') { '2' } elseif ($Scenario -eq 'boats') { [string]($BoatPlayers - 1) } else { '1' }
 if ($Relay) {
     # the host's session code only exists once its session is up: SidOnlineTest writes it to host-code.txt
     $procs.host = Start-Copy 'host' @('-sidneyOnlineHost', '-sidneyOnlineTestScript', $hostScript, '-sidneyOnlineTestGuests', $guests)
@@ -185,6 +192,26 @@ if ($Scenario -like 'cars*') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'stitchguest'))
 } elseif ($Scenario -eq 'grace') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'graceguest'))
+} elseif ($Scenario -eq 'mystery') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'mysteryguest'))
+} elseif ($Scenario -eq 'mystery3') {
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'mysteryguest'))
+    Start-Sleep -Seconds 6
+    $procs.third = Start-Copy 'third' ($join + @('-sidneyOnlineTestScript', 'mysterythird'))
+} elseif ($Scenario -eq 'mysteryrejoin') {
+    # the visitor is killed once the case is open (it says so in visitor-mystery-drop.txt), then comes back with the same
+    # save folder and settings (so the same player id), as a player whose connection dropped would
+    $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'mysteryguest', '-sidneyOnlineTestRejoin', '1'))
+    $drop = Join-Path $out 'visitor-mystery-drop.txt'; $wait = (Get-Date).AddSeconds(240)
+    while (-not (Test-Path $drop) -and (Get-Date) -lt $wait -and -not $procs.visitor.HasExited) { Start-Sleep -Seconds 1 }
+    if (Test-Path $drop) {
+        Write-Output 'killing the visitor mid-case (dropped connection)'
+        Stop-Process -Id $procs.visitor.Id -Force
+        Start-Sleep -Seconds 8
+        Rename-Item -LiteralPath (Join-Path $out 'visitor-player.log') -NewName 'visitor-first-player.log' -ErrorAction SilentlyContinue
+        foreach ($f in 'visitor-checks.txt', 'visitor-events.txt', 'visitor-samples.csv') { Rename-Item -LiteralPath (Join-Path $out $f) -NewName ('first-' + $f) -ErrorAction SilentlyContinue }
+        $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestScript', 'mysteryback')) -KeepSettings
+    } else { Write-Output 'the visitor never reached the case (see visitor-player.log)' }
 } elseif ($Scenario -eq 'basic') {
     $procs.visitor = Start-Copy 'visitor' ($join + @('-sidneyOnlineTestQuitAt', '52'))
 } else {
@@ -196,7 +223,7 @@ if ($Scenario -like 'cars*') {
     Stop-Process -Id $procs.late.Id -Force
 }
 # host quits on its own once the visitors are gone (or after its QuitAt); wait for everyone
-$deadline = (Get-Date).AddMinutes($(if ($Scenario -eq 'boats') { 14 } else { 4 }))
+$deadline = (Get-Date).AddMinutes($(if ($Scenario -eq 'boats') { 14 } elseif ($Scenario -like 'mystery*') { 8 } else { 4 }))
 while ((Get-Date) -lt $deadline -and ($procs.Values | Where-Object { -not $_.HasExited })) { Start-Sleep -Seconds 2 }
 foreach ($p in $procs.Values) { if (-not $p.HasExited) { Write-Output ("still running after 4 min, stopping pid {0}" -f $p.Id); Stop-Process -Id $p.Id -Force } }
 Write-Output "results: $out"

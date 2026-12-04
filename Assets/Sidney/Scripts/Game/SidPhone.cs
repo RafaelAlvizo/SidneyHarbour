@@ -28,7 +28,7 @@ namespace SidneyHarbor.Game
             var screen = SidUI.Panel(br, SidUI.Paper, SidUI.RoundLg, "Screen"); var sr = ((RectTransform)screen.transform).Fill(16);
             var tabs = SidUI.HStack(sr, 10, 0, TextAnchor.MiddleLeft); tabs.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(24, -86), new Vector2(-90, -16));
             tabsById.Clear();
-            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("friends", "Friends"), ("bag", "Bag"), ("jobs", "Jobs"), ("actions", "Actions") })
+            foreach (var (id, label) in new[] { ("map", "Map"), ("journal", "Journal"), ("friends", "Friends"), ("bag", "Bag"), ("jobs", "Jobs"), ("mystery", "Mystery"), ("actions", "Actions") })
             {
                 // Profile and Settings live in the pause menu, so the phone no longer duplicates them as tabs.
                 var k = id;
@@ -80,6 +80,7 @@ namespace SidneyHarbor.Game
                 case "friends": Friends(); break;
                 case "bag": Bag(); break;
                 case "jobs": SidJobs.PhonePage(content); break;
+                case "mystery": SidMysteryPhone.Page(content); break;
                 case "actions": Actions(); break;
                 case "profile": SidAccountUI.ProfilePanel(content); break;
                 default: SidMenu.SettingsPanel(content); break;

@@ -120,6 +120,8 @@ namespace SidneyHarbor.Game
             if (SidGame.I) SidGame.I.SetMode(SidGame.GameMode.Window);
         }
         public static bool IsTracked(GameObject root) => root && stack.Contains(root);
+        /// <summary>Is this window the one on top (the one Esc and CloseTop would close)?</summary>
+        public static bool IsTop(GameObject root) => root && stack.Peek() == root;
         public static void CloseAll()
         {
             if (stack.Count == 0)

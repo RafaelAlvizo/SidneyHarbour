@@ -75,6 +75,15 @@ namespace SidneyHarbor.EditorTools
                 t.maxTextureSize = 2048; t.npotScale = TextureImporterNPOTScale.None;
                 t.textureCompression = assetPath.EndsWith(".jpg") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
             }
+            // Mystery Club: Maria and the role pictures (the concept deck's art), the backdrops and the prop renders,
+            // shown as UI pictures at their own size (SidMysteryArt.Art)
+            if (assetPath.Contains("/Resources/MysteryClub/Art/"))
+            {
+                t.textureType = TextureImporterType.Sprite; t.spriteImportMode = SpriteImportMode.Single; t.mipmapEnabled = false;
+                t.alphaIsTransparency = true; t.wrapMode = TextureWrapMode.Clamp; t.filterMode = FilterMode.Bilinear; t.anisoLevel = 1;
+                t.maxTextureSize = 2048; t.npotScale = TextureImporterNPOTScale.None;
+                t.textureCompression = assetPath.EndsWith(".jpg") ? TextureImporterCompression.Compressed : TextureImporterCompression.CompressedHQ;
+            }
         }
 
         void OnPreprocessModel()

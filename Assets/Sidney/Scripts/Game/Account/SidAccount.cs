@@ -97,7 +97,7 @@ namespace SidneyHarbor.Game
             }
         }
 
-        static readonly string[] ManualFlags = { "-sidneySaveDir", "-sidneyAccountTest", "-sidneyAccountOut", "-sidneyRequireAccount", "-sidneyFirebaseConfig", "-sidneyAdminTest", "-sidneyAdminOut", "-sidneyOnlinePool" };
+        static readonly string[] ManualFlags = { "-sidneySaveDir", "-sidneyAccountTest", "-sidneyAccountOut", "-sidneyRequireAccount", "-sidneyFirebaseConfig", "-sidneyAdminTest", "-sidneyAdminOut", "-sidneyOnlinePool", "-sidneyMysterySolo" };
         /// <summary>Automated runs (tours, audits, online tests: any other -sidney... flag) skip the account gate and keep the
         /// shared save folder exactly as before.  -sidneyRequireAccount puts the gate back.</summary>
         public static bool Automated
