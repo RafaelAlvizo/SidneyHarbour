@@ -14,8 +14,10 @@ namespace SidneyHarbor.Game
     [Serializable] public class SidProfileStats
     {
         public int day, coins, friends, bestHearts, quilts, fish, coffees, flowers;
+        public int houses;                        // houses owned (the profile's "Total Houses")
         public float playMinutes;
         public string look = "", home = "";
+        public string nationality = "";           // ISO 3166 country code ("CA"), shown with its flag on the profile; the stats node takes new numbers and short strings
     }
 
     /// <summary>The public side of an account: database sidneyHarbor/users/&lt;uid&gt;.</summary>
@@ -95,7 +97,7 @@ namespace SidneyHarbor.Game
             }
         }
 
-        static readonly string[] ManualFlags = { "-sidneySaveDir", "-sidneyAccountTest", "-sidneyAccountOut", "-sidneyRequireAccount", "-sidneyFirebaseConfig", "-sidneyAdminTest", "-sidneyAdminOut", "-sidneyOnlinePool" };
+        static readonly string[] ManualFlags = { "-sidneySaveDir", "-sidneyAccountTest", "-sidneyAccountOut", "-sidneyRequireAccount", "-sidneyFirebaseConfig", "-sidneyAdminTest", "-sidneyAdminOut", "-sidneyOnlinePool", "-sidneyMysterySolo" };
         /// <summary>Automated runs (tours, audits, online tests: any other -sidney... flag) skip the account gate and keep the
         /// shared save folder exactly as before.  -sidneyRequireAccount puts the gate back.</summary>
         public static bool Automated
@@ -151,48 +153,27 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ operations
         public static void SignIn(string email, string password, bool remember, Action<string> done)
             => Launch(op => I.SignInRoutine(op, (email ?? "").Trim(), password ?? "", remember), done);
-        public static void Register(string nametag, string email, string password, string confirm, string birth, bool remember, Action<string> done)
-            => Launch(op => I.RegisterRoutine(op, nametag, (email ?? "").Trim(), password ?? "", confirm ?? "", birth, remember), done);
+        public static void Register(string nametag, string email, string password, string confirm, bool adult, string country, bool remember, Action<string> done)
+            => Launch(op => I.RegisterRoutine(op, nametag, (email ?? "").Trim(), password ?? "", confirm ?? "", adult, country, remember), done);
         /// <summary>Take a nametag (the first one, or a new one: the old one is released in the same write).</summary>
         public static void ClaimNametag(string nametag, Action<string> done) => Launch(op => I.ClaimRoutine(op, nametag), done);
-        /// <summary>The first nametag of an account that has no profile yet: it also needs the date of birth (age screening).</summary>
-        public static void ClaimFirstNametag(string nametag, string birth, Action<string> done) => Launch(op => I.FirstClaimRoutine(op, nametag, birth), done);
+        /// <summary>The first nametag of an account that has no profile yet: it also needs the confirmation that the player is of age.</summary>
+        public static void ClaimFirstNametag(string nametag, bool adult, Action<string> done) => Launch(op => I.FirstClaimRoutine(op, nametag, adult), done);
 
-        // ------------------------------------------------------------ age screening
-        /// <summary>The youngest age that may play.  A profile can only be created together with an ageGate/&lt;uid&gt; record, which the
-        /// database rules accept only when it is written by the account itself and its date is not in the future (server clock).</summary>
+        // ------------------------------------------------------------ age confirmation
+        /// <summary>The youngest age that may play.  Registration asks the player to confirm that they are this old (the box on the
+        /// Registration screen).  A profile can only be created together with an ageGate/&lt;uid&gt; record, which the database rules accept
+        /// only when it is written by the account itself and its date is not in the future (server clock): it holds the moment the
+        /// player confirmed their age, taken from the server's clock.  No date of birth is asked, kept or sent.</summary>
         public const int MinAge = 18;
-        public enum AgeResult { Adult, Invalid, Minor }
-        /// <summary>Set when someone under the minimum age tried to join; the title shows the restriction card until they go back home.</summary>
-        public static string AgeBlock;
-        public const string AgeMessage = "Sidney Harbour is for players aged 18 and over, so we can't create your account. Thank you for your interest!";
-        /// <summary>This account is signed in but has no profile yet: its first nametag also asks for the date of birth.</summary>
+        public const string AgeRequired = "Please confirm that you are 18 or older to continue.";
+        /// <summary>This account is signed in but has no profile yet: its first nametag also needs the age confirmation.</summary>
         public static bool AgeNeeded => Current == Status.NeedsNametag && stored.profile != null && stored.profile.createdAt == 0 && ageOkUid != stored.uid;
-        // the age was already screened for this account in this session (the claim failed afterwards): it is not asked twice
-        static string ageOkUid; static long ageOkSince;
+        // the age was already confirmed for this account in this session (the claim failed afterwards): it is not asked twice
+        static string ageOkUid;
         /// <summary>The nametag typed while registering, kept if saving it failed so it need not be typed again.</summary>
         public static string PendingNametag;
 
-        /// <summary>Screen a typed date of birth (month / day / year).  Only the month in which the player turns 18 is kept
-        /// (adultSince, as ms since 1970); the birth date itself is never stored or sent.</summary>
-        public static AgeResult AgeCheck(string text, out long adultSince, out string problem)
-        {
-            adultSince = 0; problem = null;
-            var parts = System.Text.RegularExpressions.Regex.Split((text ?? "").Trim(), @"\D+").Where(p => p.Length > 0).ToArray();
-            const string format = "Enter your date of birth as month / day / year, for example 04 / 27 / 1990.";
-            int m = 0, d = 0, y = 0;
-            if (parts.Length != 3 || parts[0].Length > 2 || parts[1].Length > 2 || parts[2].Length != 4
-                || !int.TryParse(parts[0], out m) || !int.TryParse(parts[1], out d) || !int.TryParse(parts[2], out y))
-            { problem = string.IsNullOrWhiteSpace(text) ? "Please enter your date of birth to continue." : format; return AgeResult.Invalid; }
-            var today = DateTime.UtcNow.Date;
-            if (y < 1900 || y > today.Year || m < 1 || m > 12 || d < 1 || d > DateTime.DaysInMonth(y, m)) { problem = format; return AgeResult.Invalid; }
-            var born = new DateTime(y, m, d);
-            if (born > today) { problem = "That date is in the future. " + format; return AgeResult.Invalid; }
-            var eighteenth = born.AddYears(MinAge);
-            if (eighteenth > today) return AgeResult.Minor;
-            adultSince = new DateTimeOffset(new DateTime(eighteenth.Year, eighteenth.Month, 1, 0, 0, 0, DateTimeKind.Utc)).ToUnixTimeMilliseconds();
-            return AgeResult.Adult;
-        }
         public static void SaveMotto(string motto, Action<string> done) => Launch(op => I.MottoRoutine(op, motto), done);
         public static void SendPasswordReset(string email, Action<string> done) => Launch(op => I.ResetRoutine(op, (email ?? "").Trim()), done);
         public static void SendVerification(Action<string> done) => Launch(op => I.VerifyRoutine(op), done);
@@ -439,21 +420,17 @@ namespace SidneyHarbor.Game
             op.changed = true;
         }
 
-        IEnumerator FirstClaimRoutine(Op op, string nametag, string birth)
+        IEnumerator FirstClaimRoutine(Op op, string nametag, bool adult)
         {
-            var age = AgeCheck(birth, out long adultSince, out string problem);
-            if (age == AgeResult.Invalid) { op.error = problem; yield break; }
-            if (age == AgeResult.Minor) { AgeBlock = AgeMessage; SignOut(); yield break; }       // back to the title; the screening starts over
-            ageOkUid = stored.uid; ageOkSince = adultSince;
-            yield return ClaimRoutine(op, nametag, adultSince);
+            if (!adult) { op.error = AgeRequired; yield break; }
+            ageOkUid = stored.uid;
+            yield return ClaimRoutine(op, nametag, true);
         }
 
-        IEnumerator RegisterRoutine(Op op, string nametag, string email, string password, string confirm, string birth, bool remember)
+        IEnumerator RegisterRoutine(Op op, string nametag, string email, string password, string confirm, bool adult, string country, bool remember)
         {
-            // the age screening comes first: nothing is sent to the server (no account, no nametag) for someone under age
-            var age = AgeCheck(birth, out long adultSince, out string ageProblem);
-            if (age == AgeResult.Invalid) { op.error = ageProblem; yield break; }
-            if (age == AgeResult.Minor) { AgeBlock = AgeMessage; op.changed = true; yield break; }
+            // the age confirmation comes first: nothing is sent to the server (no account, no nametag) without it
+            if (!adult) { op.error = AgeRequired; yield break; }
             nametag = SidNametag.Clean(nametag);
             op.error = SidNametag.Problem(nametag) ?? EmailProblem(email) ?? PasswordProblem(password, confirm);
             if (op.error != null) yield break;
@@ -466,16 +443,17 @@ namespace SidneyHarbor.Game
             yield return SidFirebase.Auth("signUp", new D { { "email", email }, { "password", password }, { "returnSecureToken", true } }, x => r = x);
             if (!r.Ok) { op.error = SidFirebase.Friendly(r); yield break; }
             TakeSignIn(r, remember);
-            ageOkUid = stored.uid; ageOkSince = adultSince; PendingNametag = nametag;
+            ageOkUid = stored.uid; PendingNametag = nametag;
             stored.profile = new SidProfile(); stored.accountCreated = NowMs(); stored.emailVerified = false;
+            if (!string.IsNullOrEmpty(country)) stored.profile.stats.nationality = country.Trim().ToUpperInvariant();      // the Registration screen's Country; synced with the other stats
             Current = Status.NeedsNametag; Offline = false; op.changed = true;     // if the claim fails, the title asks for another nametag
             SaveStored();
-            yield return ClaimRoutine(op, nametag, adultSince);
+            yield return ClaimRoutine(op, nametag, true);
             if (op.error != null) { Notice = "Your account was created, but the nametag couldn't be saved: " + op.error; yield break; }
             if (SendVerifyOnRegister) StartCoroutine(Quietly(VerifyRoutine));
         }
 
-        IEnumerator ClaimRoutine(Op op, string nametag, long adultSince = 0)
+        IEnumerator ClaimRoutine(Op op, string nametag, bool adult = false)
         {
             nametag = SidNametag.Clean(nametag);
             if ((op.error = SidNametag.Problem(nametag)) != null) yield break;
@@ -483,6 +461,14 @@ namespace SidneyHarbor.Game
             yield return Fresh(op);
             if (op.error != null) yield break;
             string uid = stored.uid, key = SidNametag.Key(nametag), old = stored.profile.nametagKey;
+            if (Current == Status.Ready && !string.IsNullOrEmpty(old) && old != key)
+            {
+                // a nametag can be changed once every NametagChangeDays: the server's own record of when the current one was taken says when
+                SidFirebase.Reply held = null;
+                yield return SidFirebase.Db("GET", "nametags/" + SidFirebase.Seg(old), null, null, x => held = x);
+                var until = held != null && held.Ok && held.Value is D hd ? CooldownEnd(Ms(hd, "at")) : null;
+                if (until.HasValue) { op.error = NametagWait(until.Value); yield break; }
+            }
             var check = new Check();
             yield return CheckRoutine(nametag, check);
             if (check.result == Availability.Taken) { op.error = Taken(nametag); yield break; }
@@ -499,10 +485,10 @@ namespace SidneyHarbor.Game
             bool first = stored.profile.createdAt == 0;
             if (first)
             {
-                if (adultSince <= 0 && ageOkUid == uid) adultSince = ageOkSince;         // screened a moment ago: not asked again
-                if (adultSince <= 0) { op.error = "Please enter your date of birth to continue."; yield break; }
+                if (!adult && ageOkUid == uid) adult = true;                              // confirmed a moment ago: not asked again
+                if (!adult) { op.error = AgeRequired; yield break; }
                 // the profile can only be created together with the age record (the rules refuse it otherwise)
-                patch["ageGate/" + uid] = new D { { "adultSince", adultSince }, { "at", SidFirebase.ServerTime } };
+                patch["ageGate/" + uid] = new D { { "adultSince", SidFirebase.ServerTime }, { "at", SidFirebase.ServerTime } };
                 patch["users/" + uid + "/createdAt"] = SidFirebase.ServerTime;
             }
             SidFirebase.Reply r = null;
@@ -672,6 +658,33 @@ namespace SidneyHarbor.Game
             TakeSignIn(r, stored.remember);
         }
 
+        // ------------------------------------------------------------ one nametag change every two weeks
+        /// <summary>The profile's username can be changed once every this many days (the first nametag, taken when the account is made, doesn't count).</summary>
+        public const int NametagChangeDays = 14;
+
+        /// <summary>When the nametag taken at <paramref name="claimedAt"/> (server ms) may be changed, or null when it may be changed now.</summary>
+        static DateTime? CooldownEnd(long claimedAt)
+        {
+            if (claimedAt <= 0 || stored.profile == null || claimedAt <= stored.profile.createdAt + 60000) return null;     // the account's first nametag
+            long end = claimedAt + NametagChangeDays * 24L * 3600 * 1000;
+            return end > NowMs() ? DateTimeOffset.FromUnixTimeMilliseconds(end).LocalDateTime : (DateTime?)null;
+        }
+        public static string NametagWait(DateTime when) => "You can change your username again on " + when.ToString("MMMM d, yyyy", CultureInfo.InvariantCulture) + ".";
+
+        /// <summary>When can this account change its nametag?  done(null, null) = now, done(date, null) = not before that day, done(null, why) = couldn't find out.</summary>
+        public static void NametagCooldown(Action<DateTime?, string> done)
+        {
+            if (!I || Current != Status.Ready || Offline || string.IsNullOrEmpty(stored.profile.nametagKey)) { done(null, Offline ? SidFirebase.Friendly(new SidFirebase.Reply { error = "NETWORK" }) : null); return; }
+            I.StartCoroutine(I.CooldownLive(done));
+        }
+        IEnumerator CooldownLive(Action<DateTime?, string> done)
+        {
+            SidFirebase.Reply r = null;
+            yield return SidFirebase.Db("GET", "nametags/" + SidFirebase.Seg(stored.profile.nametagKey), null, null, x => r = x);
+            if (!r.Ok) { done(null, SidFirebase.Friendly(r)); yield break; }
+            done(r.Value is D d ? CooldownEnd(Ms(d, "at")) : null, null);
+        }
+
         IEnumerator CheckRoutine(string nametag, Check c)
         {
             SidFirebase.Reply r = null;
@@ -694,7 +707,8 @@ namespace SidneyHarbor.Game
                 {
                     { "stats", new D { { "day", st.day }, { "coins", st.coins }, { "friends", st.friends }, { "bestHearts", st.bestHearts },
                         { "quilts", st.quilts }, { "fish", st.fish }, { "coffees", st.coffees }, { "flowers", st.flowers },
-                        { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" } } },
+                        { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" },
+                        { "houses", st.houses }, { "nationality", st.nationality ?? "" } } },
                     { "lastSeen", SidFirebase.ServerTime },
                 };
                 if (stored.profile.welcomeAt > 0) ((D)body["stats"])["welcomeAt"] = stored.profile.welcomeAt;   // keep the claim mark the stats node may hold
@@ -798,11 +812,13 @@ namespace SidneyHarbor.Game
                     p.stats.day = s.I("day"); p.stats.coins = s.I("coins"); p.stats.friends = s.I("friends"); p.stats.bestHearts = s.I("bestHearts");
                     p.stats.quilts = s.I("quilts"); p.stats.fish = s.I("fish"); p.stats.coffees = s.I("coffees"); p.stats.flowers = s.I("flowers");
                     p.stats.playMinutes = s.F("playMinutes"); p.stats.look = s.S("look"); p.stats.home = s.S("home");
+                    p.stats.houses = s.I("houses"); p.stats.nationality = s.S("nationality");
                     long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
                 }
             }
             // this computer may have counted play time the server hasn't heard about yet
             if (stored.profile != null) p.stats.playMinutes = Mathf.Max(p.stats.playMinutes, stored.profile.stats.playMinutes);
+            if (stored.profile != null && string.IsNullOrEmpty(p.stats.nationality)) p.stats.nationality = stored.profile.stats.nationality ?? "";
             stored.profile = p;
         }
 
@@ -815,6 +831,8 @@ namespace SidneyHarbor.Game
             st.day = s.day; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
+            st.houses = s.houses.Count;
+            if (string.IsNullOrEmpty(st.nationality)) st.nationality = SidNationality.SystemCode();
             st.look = SidAppearance.ProfileLook(SidLooks.ModelId(s.look));
             st.home = s.houses.Count > 0 ? "A house of my own" : SidWorld.I && SidWorld.I.HasCottage ? "The seaside cottage" : "Still looking for a home";
         }

@@ -50,6 +50,24 @@ namespace SidneyHarbor.Game
                 if (!ch) Debug.LogWarning("jobs: townsperson body " + id + ": " + why);
             }
             if (!ch) { Destroy(root); return null; }
+            return Wrap(root, ch, name, at);
+        }
+
+        /// <summary>A body wearing one model of the catalog (a cast member or a townsperson: "bea", "folk_12"), for the
+        /// people a scripted activity needs (the Mystery Club's Maria, the delivery worker...).  Null when it can't be worn.</summary>
+        public static SidJobActor SpawnAs(string modelId, string name, Vector3 at, float yaw, Transform parent = null)
+        {
+            var root = new GameObject("Townsperson " + name);
+            if (parent) root.transform.SetParent(parent, true);
+            root.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            var pl = SidPlayer.I;
+            var ch = SidCharacterCatalog.Spawn(modelId, root.transform, pl ? pl.PlayerController : null, out var why);
+            if (!ch) { Debug.LogWarning("townsperson " + name + " (" + modelId + "): " + why); Destroy(root); return null; }
+            return Wrap(root, ch, name, at);
+        }
+
+        static SidJobActor Wrap(GameObject root, SidCharacter ch, string name, Vector3 at)
+        {
             ch.gameObject.SetActive(true);
             var a = root.AddComponent<SidJobActor>();
             a.body = ch; a.displayName = name; a.target = at;

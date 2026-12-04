@@ -6,6 +6,17 @@ An offline 3D adaptation of the user's StitchingGame, inspired by Sidney, Britis
 
 To play the latest `SidneyHarbourMain` after a teammate pushes, double-click **Global.cmd**. Automatic closes nothing by itself: close Unity from the menu first if this project is open, then update and play. **Branch.cmd** still builds a branch you pick. The shared steps are in [UPDATE.md](UPDATE.md).
 
+### The Mystery Club (December 3, 2026)
+
+Maria runs the **Sidney Harbour Mystery Club** from the Sidney Library: cooperative cases for **2 or 3 players** in an online town. Make or join a team at the **Mystery Club board** in the library (or **phone → Mystery**), get ready, and the leader starts the case. Maria briefs the team and hands out the roles at random:
+- The **Observer** searches the library's packing area and rebuilds a torn label.
+- The **Interviewer** questions Rory, the delivery worker at Fresh Market.
+- The **Analyst** sorts dispatch slips at the noticeboard in Beacon Plaza. Two players share this grid.
+
+Back at the case board, everyone pins their clue and agrees on where to look. The team then checks the crates on Beacon Wharf together and returns the item to Maria for the **Harbour Helpers** badge, plus 60 coins the first time.
+
+There's no timer and no penalty. Hints and retries are always there. A player who drops out keeps their place, and a teammate can take over a lead. Case 01 is *The Missing Harbour Compass*; a new case is a new file in `Resources/MysteryClub/Cases`. Details, the changes from the approved script, the art the club is still waiting for and the tests: [Docs/MYSTERY_CLUB.md](Docs/MYSTERY_CLUB.md).
+
 ### Online only (November 20, 2026)
 
 Sidney Harbour is now played online only: there is no solo game. **Play** on the title screen opens the Play together window, where you join a public town, open or join a private town with a code, or play with people on the same Wi-Fi or LAN. Your save (character, house, coins and progress) still lives on your computer and comes with you into every town; a brand-new player makes their character on arriving in their first town. If the town closes or the connection drops, the game saves and goes back to the title with the Play window open, saying what happened. The Play window's **Continue** and **New life in Sidney** buttons, the new-life name screen and the classic co-op lobby for older builds are gone.
@@ -100,6 +111,7 @@ Choose your playable character during creation or at the wardrobe. **C** switche
 | Complete the Stitch | Social club / bookshop | Complete five repeating motif patterns. |
 | The Notions Cabinet | Social club / bookshop | Find eight matching pairs in sixteen drawers. |
 | Thread Rush | Social club / bookshop | Sort falling notions into four baskets with 1–4 or the mouse before time runs out. |
+| Mystery Club (2–3 players, online) | Sidney Library club board, then around town | Follow your role's lead, share your clue, agree on the answer together, recover the item and return it to Maria. |
 
 Each activity displays its instructions before it starts. The first three successful completions of each additional activity pay coins each day; later attempts remain available as practice. Leaving an unfinished game has no fee. Rest in your own bed to advance the day and refresh chores, friendship opportunities, gifts, and activity rewards. The clock continues through the entire night: stay outside, explore, and play available activities at any hour. The next town day begins at 7 am without sending you home. Sleeping in a bed remains optional.
 

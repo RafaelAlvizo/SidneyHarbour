@@ -171,6 +171,12 @@ namespace SidneyHarbor.Game
         public List<SidBankPending> bankPending = new List<SidBankPending>();
         // Jobs (additive): completed tasks and the coins they earned, for the phone's Jobs page (SidJobs).
         public int jobRides, jobDeliveries, jobCheckouts, jobEarned;
+        // Mystery Club (additive, SidMystery): this player's copy of the team on a case (JSON, so a dropped or restarted town
+        // can carry on), the cases solved and the badges earned (ids; the case files name them).
+        public string mysteryTeam;
+        public int mysteriesSolved;
+        public List<string> badges = new List<string>();
+        public List<string> mysteryRewarded = new List<string>();
 
         public int Count(string id) => inventory.Find(s => s.id == id)?.count ?? 0;
         public void Add(string id, int n)
@@ -461,6 +467,8 @@ namespace SidneyHarbor.Game
             if (s.carDrivers == null) s.carDrivers = new List<SidPlayerRef>();
             s.carDrivers.RemoveAll(d => d == null || string.IsNullOrEmpty(d.id));
             if (s.look == null) s.look = new SidLook();
+            if (s.badges == null) s.badges = new List<string>();
+            if (s.mysteryRewarded == null) s.mysteryRewarded = new List<string>();
             if (string.IsNullOrEmpty(s.activeHome)) s.activeHome = "cottage";
             // furniture: drop duplicate uids (a crash between two writes could have doubled a piece)
             var seen = new HashSet<string>();

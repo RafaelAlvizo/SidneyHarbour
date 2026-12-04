@@ -1,0 +1,2 @@
+/* Theme for the My Profile screen's UI Toolkit panel: Unity's default runtime theme (SidProfile.uss restyles everything the screen uses). */
+@import url("unity-theme://default");
