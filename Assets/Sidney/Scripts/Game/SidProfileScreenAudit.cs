@@ -147,7 +147,15 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null;
             }
             Info("window " + Screen.width + "x" + Screen.height + ", graphics " + SystemInfo.graphicsDeviceType);
-            yield return Wait(0.6f);
+            // Pin two intermediate poses: batch-mode asset loading can otherwise skip the short animation.
+            S.PreviewMotionForAudit(0.45f, 0f);
+            yield return null; yield return null;
+            if (CanRender) Save(mainRt, "transition-wipe-1920x1080", false);
+            S.PreviewMotionForAudit(1f, 0.78f);
+            yield return null; yield return null;
+            if (CanRender) Save(mainRt, "transition-card-1920x1080", false);
+            S.ReplayEntranceForAudit();
+            yield return Wait(1.1f); // finish the entrance before static frame comparisons
 
             yield return AuditFrames();
             if (Environment.GetCommandLineArgs().Contains("-sidneyProfileRenderOnly")) { Finish(); yield break; }
@@ -160,6 +168,7 @@ namespace SidneyHarbor.Game
             yield return AuditMore();
             yield return AuditLongValues();
             yield return AuditResolutions();
+            yield return AuditScreenExit();
             Check(errors == 0, "zero runtime errors");
             Finish();
         }
@@ -339,10 +348,7 @@ namespace SidneyHarbor.Game
                 }
                 foreach (var n in all) { var b = Btn(n); b.RemoveFromClassList("is-hover"); b.RemoveFromClassList("is-pressed"); }
             }
-            // Back and the + really do what they say
-            int closes = Calls("close");
-            Press("back-button"); yield return null;
-            Check(Calls("close") == closes + 1, "Back asks the window stack to close the profile");
+            // The + works without leaving this screen; Back is checked after the other routes.
             Press("plus-button"); yield return null;
             Check(Shown("pp-toast") && Text("pp-toast-text").StartsWith("Buying coins"), "+ says plainly that buying coins isn't available (\"" + Text("pp-toast-text") + "\")");
         }
@@ -389,7 +395,6 @@ namespace SidneyHarbor.Game
             bool used = SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]();
             yield return Wait(0.2f);
             Check(used && S.OpenModal == SidProfileScreen.Modal.None, "Esc closes the modal first (and says it used the key)");
-            Check(!(SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]()), "...with no modal open Esc is left for the window stack");
             Check(Btn("back-button").focusable, "the screen takes the keyboard back");
 
             // the bio alone
@@ -612,6 +617,22 @@ namespace SidneyHarbor.Game
                 rt.Release(); Destroy(rt);
                 yield return null;
             }
+        }
+
+        IEnumerator AuditScreenExit()
+        {
+            int before = Calls("close");
+            Press("back-button");
+            yield return Wait(1.1f);
+            Check(Calls("close") == before + 1, "Back closes the profile after the return animation");
+
+            var next = SidProfileScreen.Create(new GameObject("Profile Esc audit host").transform, () => Count("close"));
+            yield return Until(() => next && next.Ready, 5f);
+            yield return Wait(1.1f);
+            before = Calls("close");
+            bool used = SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]();
+            yield return Wait(1.1f);
+            Check(used && Calls("close") == before + 1, "Esc closes the profile after the return animation");
         }
 
         // ------------------------------------------------------------ capture
