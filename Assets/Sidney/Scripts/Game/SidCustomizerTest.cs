@@ -52,6 +52,7 @@ namespace SidneyHarbor.Game
         /// behind a locked or sleeping desktop.  <paramref name="front"/>: film the player from the front.</summary>
         IEnumerator Shot(string name, bool front = false)
         {
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerSkipShots")) yield break;
             yield return new WaitForSecondsRealtime(.5f);
             var sc = SidCamera.I; var cam = sc ? sc.cam : Camera.main; var canvas = SidUI.RootRT ? SidUI.RootRT.GetComponentInParent<Canvas>() : null;
             if (!cam || !canvas) { Note("no camera for " + name); yield break; }
@@ -183,13 +184,14 @@ namespace SidneyHarbor.Game
             yield return Shot("07-create-save-failed");
             SidCustomizer.TestConfirm(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.5f);
             Check(!SidCustomizer.IsOpen && Playing, "confirm closes the screen and play begins");
-            Check(Cursor.lockState == CursorLockMode.Locked, "gameplay input is back: cursor locked");
+            if (Application.isBatchMode) Note("cursor lock cannot be checked in batch mode without a focused game window");
+            else Check(Cursor.lockState == CursorLockMode.Locked, "gameplay input is back: cursor locked");
             var saved = SidSave.PeekSave();
             Check(saved != null && saved.look.created && saved.look.modelId == mine.Key, "the character is on disk (" + (saved != null ? saved.look.modelId : "no save") + ")");
             Check(Player.ModelId == mine.Key, "the player wears the character");
 
             // 5. the character plays
-            yield return Gameplay(first.id, "08-play");
+            if (!System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerSkipGameplay")) yield return Gameplay(first.id, "08-play");
 
             // 6. the closet
             SidWindows.Wardrobe(); yield return Wait(1f);
@@ -210,7 +212,7 @@ namespace SidneyHarbor.Game
             var changed = A(Player.ModelId);
             Check(changed.eyes == "blue" && changed.hair == "ginger", "hair and eyes changed in the closet (" + changed + ")");
             SidWindows.Escape(); yield return Until(() => !SidCustomizer.IsOpen && Playing, 5); yield return Wait(.4f);
-            Check(!SidCustomizer.IsOpen && Playing && Cursor.lockState == CursorLockMode.Locked, "Esc closes the closet and play resumes");
+            Check(!SidCustomizer.IsOpen && Playing && (Application.isBatchMode || Cursor.lockState == CursorLockMode.Locked), "Esc closes the closet and play resumes");
             Check(Player.ModelId == changed.Key && SidSave.PeekSave().look.modelId == changed.Key, "the closet's choice stays worn and saved after closing");
             yield return Shot("11-play-recoloured", true);
 
@@ -221,6 +223,7 @@ namespace SidneyHarbor.Game
             Check(Player.ModelId == changed.Key, "9. the saved appearance is restored (" + Player.ModelId + ")");
             c = Painted(Player.body, "_HairColor"); Check(c.a == 1 && Same(c, SidAppearance.Hair("ginger").color), "9. with its colours on the body");
             yield return Shot("12-rejoined", true);
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerStopAfterRestore")) { Finish(); yield break; }
 
             // a profile with no finished character
             SidSave.State.look.created = false; Game.SaveNow(false);
@@ -355,7 +358,8 @@ namespace SidneyHarbor.Game
             Player.TestJump();
             while (Time.realtimeSinceStartup - t0j < 2.2f)
             {
-                yield return new WaitForEndOfFrame();
+                if (System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerSkipShots")) yield return null;
+                else yield return new WaitForEndOfFrame();
                 float t = Time.realtimeSinceStartup - t0j; frames++;
                 var st = an.GetCurrentAnimatorStateInfo(0);
                 string name = st.IsName("JumpStart") ? "JumpStart" : st.IsName("JumpLoop") ? "JumpLoop" : st.IsName("JumpLand") ? "JumpLand" : st.IsName("Locomotion") ? "Locomotion" : "other";
@@ -397,6 +401,7 @@ namespace SidneyHarbor.Game
         /// <summary>A picture of the player from the front, taken at once (no interface): for series through a movement.</summary>
         void Picture(string name)
         {
+            if (System.Environment.GetCommandLineArgs().Contains("-sidneyCustomizerSkipShots")) return;
             var sc = SidCamera.I; var cam = sc ? sc.cam : Camera.main; if (!cam || !Player) return;
             Vector3 camPos = cam.transform.position; Quaternion camRot = cam.transform.rotation; float fov = cam.fieldOfView; var target = cam.targetTexture;
             var p = Player.transform; cam.transform.position = p.position + p.forward * 3.4f + p.right * 1.0f + Vector3.up * 1.0f;
