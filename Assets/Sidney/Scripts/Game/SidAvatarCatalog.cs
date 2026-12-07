@@ -17,6 +17,7 @@ namespace SidneyHarbor.Game
             public string id, name;
             public string resource;        // Resources path of the character's prefab
             public string thumb;           // Resources path of the tile picture
+            public string passportPortrait; // Resources path of this character's passport portrait
             // the texture's own skin, iris and hair colour (sRGB): what "natural" shows, and what a chosen colour is measured against
             public Color skinRef = Color.white, eyeRef = Color.gray, hairRef = Color.gray, beardRef = Color.gray;
             public bool hasSkin = true;    // false: this character's skin could not be mapped (it keeps its own)
