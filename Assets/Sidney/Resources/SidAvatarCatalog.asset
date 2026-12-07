@@ -17,7 +17,7 @@ MonoBehaviour:
     name: Woodland Wanderer
     resource: Avatars/Characters/woodland_wanderer
     thumb: Avatars/Thumbs/woodland_wanderer
-    passportPortrait: UI/Profile/Avatars/woodland_wanderer
+    passportPortrait:
     skinRef: {r: 0.9961, g: 0.8314, b: 0.7059, a: 1}
     eyeRef: {r: 0.3059, g: 0.1686, b: 0.0627, a: 1}
     hairRef: {r: 0.3412, g: 0.2039, b: 0.102, a: 1}

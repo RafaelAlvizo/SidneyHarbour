@@ -208,9 +208,8 @@ namespace SidneyHarbor.Game
         {
             SidAvatarCatalog.CharacterEntry character = SidAppearance.Pictured(lookId);
             if (character == null && !string.IsNullOrEmpty(lookId)) character = SidAvatarCatalog.Character(lookId);
-            var portrait = character != null && !string.IsNullOrEmpty(character.passportPortrait)
-                ? Resources.Load<Texture2D>(character.passportPortrait) : null;
-            if (portrait) return portrait;
+            if (character != null) return string.IsNullOrEmpty(character.passportPortrait)
+                ? null : Resources.Load<Texture2D>(character.passportPortrait);
             var sprite = SidUI.Portrait(lookId);
             return sprite ? sprite.texture : null;
         }
@@ -238,7 +237,7 @@ namespace SidneyHarbor.Game
             root.Q<Label>("pp-nation").text = string.IsNullOrEmpty(word) ? "Not set" : word;
             ShowFlag(root.Q("pp-flag"), d.nationality);
             root.Q<Label>("pp-coins-text").text = d.coins.ToString("N0", CultureInfo.InvariantCulture);
-            var face = ShowPortrait ? (d.avatar ? d.avatar : Resources.Load<Texture2D>("UI/Profile/avatar-grandpa")) : null;
+            var face = ShowPortrait ? d.avatar : null;
             root.Q("pp-avatar-image").style.backgroundImage = face ? new StyleBackground(face) : new StyleBackground(StyleKeyword.None);
             root.Q("pp-badge").EnableInClassList("is-shown", d.verified);
             MoveFacts();

@@ -195,12 +195,16 @@ namespace SidneyHarbor.Game
             Check(SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar), "the passport shows the selected character portrait");
             foreach (var character in SidAvatarCatalog.Characters)
             {
-                var expected = Resources.Load<Texture2D>(character.passportPortrait);
-                Check(expected && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
+                var expected = string.IsNullOrEmpty(character.passportPortrait) ? null : Resources.Load<Texture2D>(character.passportPortrait);
+                Check((expected || character.id == "woodland_wanderer") && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
                     "passport portrait maps to " + character.name + " from its account profile id");
                 Check(SidProfileScreen.PassportPortrait(SidAppearance.Of(character.id).Key) == expected,
                     "passport portrait maps to " + character.name + " from its saved appearance key");
             }
+            player.avatar = "avatar:woodland_wanderer"; S.Refresh(); yield return null;
+            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null,
+                "Woodland Wanderer leaves the passport picture blank");
+            player.avatar = "avatar:adventure_buddy"; S.Refresh(); yield return null;
             var firstPortrait = S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture;
             player.avatar = "avatar:" + (SidAvatarCatalog.Characters.Count > 1 ? SidAvatarCatalog.Characters[1].id : "");
             S.Refresh(); yield return null;
