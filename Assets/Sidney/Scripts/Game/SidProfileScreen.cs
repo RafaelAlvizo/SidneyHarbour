@@ -38,8 +38,8 @@ namespace SidneyHarbor.Game
         internal static Action SignOutOverride;
 
         const string UserNote = "You can change your username once every two weeks";
-        // The supplied prototype recording: the blue page wipes down first, then the passport rises and straightens.
-        const float WipeSeconds = 0.52f, CardDelay = 0.43f, CardSeconds = 0.55f;
+        // The recording: the blue page wipes down, then the passport descends from above and straightens.
+        const float WipeSeconds = 0.62f, CardDelay = 0.9f, CardSeconds = 0.86f;
         const float ModalSeconds = 0.18f;
         static PanelSettings panelSettings;
         UIDocument doc;
@@ -193,9 +193,8 @@ namespace SidneyHarbor.Game
         {
             float height = Mathf.Max(1080f, root.layout.height);
             background.style.translate = new StyleTranslate(new Translate(0, -height * (1f - wipe)));
-            // The card's art starts 1200 px above its design box, so move the whole box far enough
-            // that no part of the passport can ghost through the blue wipe.
-            design.style.translate = new StyleTranslate(new Translate(0, (height + 1200f) * (1f - card)));
+            // The passport's visible bottom edge starts just above the viewport, as in the recording.
+            design.style.translate = new StyleTranslate(new Translate(0, -height * 0.92f * (1f - card)));
             design.style.rotate = new StyleRotate(new Rotate(new Angle(-7f * (1f - card), AngleUnit.Degree)));
             design.style.opacity = card;
         }

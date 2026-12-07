@@ -155,7 +155,7 @@ namespace SidneyHarbor.Game
             yield return null; yield return null;
             if (CanRender) Save(mainRt, "transition-card-1920x1080", false);
             S.ReplayEntranceForAudit();
-            yield return Wait(1.1f); // finish the entrance before static frame comparisons
+            yield return Wait(2f); // finish the entrance before static frame comparisons
 
             yield return AuditFrames();
             if (Environment.GetCommandLineArgs().Contains("-sidneyProfileRenderOnly")) { Finish(); yield break; }
@@ -623,15 +623,15 @@ namespace SidneyHarbor.Game
         {
             int before = Calls("close");
             Press("back-button");
-            yield return Wait(1.1f);
+            yield return Wait(1.4f);
             Check(Calls("close") == before + 1, "Back closes the profile after the return animation");
 
             var next = SidProfileScreen.Create(new GameObject("Profile Esc audit host").transform, () => Count("close"));
             yield return Until(() => next && next.Ready, 5f);
-            yield return Wait(1.1f);
+            yield return Wait(2f);
             before = Calls("close");
             bool used = SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]();
-            yield return Wait(1.1f);
+            yield return Wait(1.4f);
             Check(used && Calls("close") == before + 1, "Esc closes the profile after the return animation");
         }
 

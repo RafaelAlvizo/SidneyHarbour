@@ -2,7 +2,7 @@
 
 ## Motion from the supplied recording
 
-The 17-second `My profile transition.mp4` shows the title-to-passport entrance. The patterned blue page wipes down over the title, then the passport rises from below with a slight counterclockwise tilt and fades to its resting position. `SidProfileScreen` reproduces this with a 0.52-second page wipe, followed by a 0.55-second card movement beginning at 0.43 seconds. Back and Esc reverse the motion. Edit Profile, More Options, and their dialogs use a short 0.18-second fade and vertical movement; those windows do not appear in the supplied recording, so their movement is a consistent extension rather than a measured Figma match. All motion uses unscaled time so it also runs while game time is paused.
+The 17-second `My profile transition.mp4` shows the title-to-passport entrance. The patterned blue page wipes down over the title, then the passport descends from above with a slight counterclockwise tilt and fades to its resting position. `SidProfileScreen` reproduces this with a 0.62-second page wipe, followed by a short pause and a 0.86-second card movement beginning at 0.9 seconds. Back and Esc reverse the motion. Edit Profile, More Options, and their dialogs use a short 0.18-second fade and vertical movement; those windows do not appear in the supplied recording, so their movement is a consistent extension rather than a measured Figma match. All motion uses unscaled time so it also runs while game time is paused.
 
 Verified in Unity 6000.6.4f1 Play Mode with Direct3D 11: 214 audit checks passed, no failures or runtime errors. The audit writes `transition-wipe-1920x1080.png` and `transition-card-1920x1080.png` as reproducible intermediate poses alongside the three settled Profile frames.
 
