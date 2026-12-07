@@ -171,13 +171,13 @@ namespace SidneyHarbor.Game
             }
         }
 
-        /// <summary>The windows by day, or at dusk and after dark (from 7 pm to 6 am): the painted views only (baked views blend by
+        /// <summary>The windows by day, or at dusk and after dark (from 6 pm to 6 am): the painted views only (baked views blend by
         /// the clock in their shader).</summary>
         void UpdateWindows()
         {
             if (baked) return;
             float h = SidSave.State != null ? SidSave.State.Hours % 24f : 12f;
-            bool dusk = h >= 19f || h < 6f;
+            bool dusk = SidneyDayCycle.IsNight(h);
             var m = dusk ? viewDusk : viewDay; if (!m) return;
             foreach (var r in views) if (r && r.sharedMaterial != m) r.sharedMaterial = m;
         }

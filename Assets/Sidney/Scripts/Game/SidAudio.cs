@@ -110,7 +110,7 @@ namespace SidneyHarbor.Game
             float now = Time.unscaledTime;
             tickDt = lastTick < 0 ? 0.1f : Mathf.Clamp(now - lastTick, 0f, 0.25f); lastTick = now;
             var st = SidSave.Settings;
-            float day = Mathf.Clamp01(Mathf.InverseLerp(5.5f, 7f, hours)) * (1 - Mathf.Clamp01(Mathf.InverseLerp(19.5f, 21f, hours)));
+            float day = SidneyDayCycle.IsNight(hours) ? 0f : 1f;
             float muffle = room ? 0.12f : indoors ? 0.35f : 1f;
             Set("amb_sea", (0.15f + 0.6f * seaProximity) * muffle * st.ambience);
             Set("amb_birds", day * (1 - rain) * 0.45f * muffle * st.ambience);
@@ -127,7 +127,7 @@ namespace SidneyHarbor.Game
                 rainMuffle.enabled = f < 20000f;
             }
             // music: pick a playlist for the time of day
-            string want2 = forcedTrack ?? (SidVehicle.Inside ? "music_drive" : hours < 11 ? "music_morning" : hours < 18 ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
+            string want2 = forcedTrack ?? (SidVehicle.Inside ? "music_drive" : hours < SidneyDayCycle.Sunrise ? "music_night" : hours < 11 ? "music_morning" : hours < SidneyDayCycle.Sunset ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
             if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var b = useA ? musicB : musicA;

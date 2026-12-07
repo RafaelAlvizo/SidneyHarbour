@@ -546,9 +546,9 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State; var game = SidGame.I;
             clock.text = s.Clock;
-            dayLine.text = s.DayName + " · " + s.Season.ToLowerInvariant() + " " + s.DayOfSeason;
+            dayLine.text = s.TownDate;
             coins.text = s.coins.ToString("N0");
-            float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : (hh >= 20.5f || hh < 6) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
+            float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : SidneyDayCycle.IsNight(hh) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
             if (hasGoal != q.Has) { hasGoal = q.Has; DecorPanels(); }
             if (q.Has && (lastGoalTitle != q.title || lastGoalText != q.text))

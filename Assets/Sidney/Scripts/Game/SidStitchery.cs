@@ -50,11 +50,11 @@ namespace SidneyHarbor.Game
             if (inside && Time.frameCount % 120 == 0) UpdateWindows();
         }
 
-        /// <summary>The windows by day, or at dusk and after dark (from 7 pm to 6 am).</summary>
+        /// <summary>The windows by day, or at dusk and after dark (from 6 pm to 6 am).</summary>
         void UpdateWindows()
         {
             float h = SidSave.State != null ? SidSave.State.Hours % 24f : 12f;
-            bool dusk = h >= 19f || h < 6f;
+            bool dusk = SidneyDayCycle.IsNight(h);
             var m = dusk ? streetDusk : streetDay; if (!m) return;
             foreach (var r in streetViews) if (r && r.sharedMaterial != m) r.sharedMaterial = m;
         }

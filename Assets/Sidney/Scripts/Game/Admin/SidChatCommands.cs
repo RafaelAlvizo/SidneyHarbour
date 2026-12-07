@@ -89,7 +89,8 @@ namespace SidneyHarbor.Game
         static void Help()
         {
             Reply("/weather sunny · rain · rain low · rain high · storm · auto (add now for an instant change, 30m / 2h / 1d for how long). Changes the weather for every player.");
-            Reply("/timeset morning · noon · afternoon · evening · sunset · night · midnight · sunrise, or a time like 21:30 or 7pm. Changes the time in your town.");
+            if (!SidWorld.UsesSidneyTime || (SidWorld.I && !SidWorld.I.clockRunning))
+                Reply("/timeset morning · noon · afternoon · evening · sunset · night · midnight · sunrise, or a time like 21:30 or 7pm. Changes the time in your town.");
             Reply("/time shows the day and time. Commands are only seen by you.");
         }
 
@@ -193,8 +194,8 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ /timeset
         static readonly Dictionary<string, float> Named = new Dictionary<string, float>
         {
-            { "sunrise", 6.5f }, { "dawn", 6.5f }, { "morning", 8 }, { "day", 12 }, { "noon", 12 }, { "midday", 12 }, { "afternoon", 15 },
-            { "evening", 18 }, { "sunset", 20 }, { "dusk", 20.5f }, { "night", 22 }, { "midnight", 0 },
+            { "sunrise", SidneyDayCycle.Sunrise }, { "dawn", SidneyDayCycle.Sunrise }, { "morning", 8 }, { "day", 12 }, { "noon", 12 }, { "midday", 12 }, { "afternoon", 15 },
+            { "evening", 18 }, { "sunset", SidneyDayCycle.Sunset }, { "dusk", SidneyDayCycle.Sunset }, { "night", 22 }, { "midnight", 0 },
         };
 
         /// <summary>Clock minutes for a /timeset argument ("night", "21:30", "7pm", "7:15 am", "19"), as the town day
@@ -225,6 +226,7 @@ namespace SidneyHarbor.Game
         {
             var g = SidGame.I; var w = SidWorld.I;
             if (!(g && g.Started && w)) { Reply("Start playing first: the time belongs to your town."); return; }
+            if (SidWorld.UsesSidneyTime && w.clockRunning) { Reply(TimeNow() + " This town follows Sidney's real-time clock."); return; }
             if (args.Count == 0) { Reply(TimeNow() + " Try /timeset night or /timeset 7:30am."); return; }
             if ((SidOnline.InSession || SidOnline.Migrating) && !SidOnline.IsHost) { Reply("Only the town's host can change the time: everyone here follows their clock."); return; }
             float minutes = ParseTime(args);
@@ -238,7 +240,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I;
             if (!(g && g.Started)) return "The clock runs once you're in town.";
             var s = SidSave.State;
-            return "It's " + s.DayName + " (day " + s.day + "), " + s.Clock + ".";
+            return "It's " + s.TownDate + ", " + s.Clock + ".";
         }
     }
 }

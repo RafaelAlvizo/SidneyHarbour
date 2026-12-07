@@ -828,7 +828,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I;
             if (!g || !g.Started || stored.profile == null) return;
             var s = SidSave.State; var st = stored.profile.stats;
-            st.day = s.day; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
+            st.day = s.DaysInSidney; st.coins = s.coins; st.quilts = s.quiltsMade; st.fish = s.fishCaught; st.coffees = s.coffeesServed; st.flowers = s.flowersArranged;
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
             st.houses = s.houses.Count;

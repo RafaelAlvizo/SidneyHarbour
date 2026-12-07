@@ -7,9 +7,8 @@ namespace SidneyHarbor.Game
     /// stood at a moment of Netcode server time (<see cref="TownClock"/>), and every game, the host's too, reads the time
     /// from that mark and the shared server time.  So the clocks can't drift apart, and they keep running whatever each
     /// player is doing (a conversation, a shop window, fishing, decorating, the pause menu, a hurried taxi: the town
-    /// doesn't wait).  The host marks the clock again only when something moves it: the session starts, the morning comes
-    /// (SidNetPlayerSleep), a test sets the time, or the town passes to a new host. It runs through the entire night,
-    /// rolling into a new day at 7 am. A visitor's own day and time wait in the save (SidState.homeDay) and come back when they
+    /// doesn't wait). In normal play the host marks Sidney time on entry, at midnight and after a wall-clock
+    /// correction. A visitor's own day and time wait in the save (SidState.homeDay) and come back when they
     /// leave the town, or when a save written during a visit is loaded.</summary>
     public partial class SidNetPlayer
     {
@@ -24,7 +23,8 @@ namespace SidneyHarbor.Game
         static float aheadSince = -1;                                   // our morning came before the host's new mark
 
         static float MinutesAt(TownClock c, double now) =>
-            c.minutes + Mathf.Max(0, (float)(now - c.at)) * (SidWorld.I ? SidWorld.I.minutesPerSecond : 1);
+            c.minutes + Mathf.Max(0, (float)(now - c.at)) *
+            (SidWorld.UsesSidneyTime ? SidWorld.RealMinutesPerSecond : SidWorld.I ? SidWorld.I.minutesPerSecond : 1);
 
         /// <summary>Host: the town's clock stands at this day and time now.</summary>
         void MarkClock(int day, float minutes)
@@ -44,8 +44,17 @@ namespace SidneyHarbor.Game
             if (!me || !host || !game || !game.Started) return false;
             double now = me.NetworkManager.ServerTime.Time;
             var c = host.townClock.Value;
+            bool realTime = SidWorld.UsesSidneyTime;
             if (me.IsServer)
             {
+                if (realTime)
+                {
+                    // SidWorld has already sampled Sidney time. Visitors extrapolate between marks.
+                    if (s.day != c.day || Mathf.Abs(s.minutes - MinutesAt(c, now)) > 2 * SidWorld.RealMinutesPerSecond)
+                        me.MarkClock(s.day, s.minutes);
+                    synced = true;
+                    return true;
+                }
                 // something else moved the clock (a new town, a test, the town passing to us): it stands there now
                 bool moved = s.day != wroteDay || s.minutes != wroteMinutes;
                 if (c.day <= 0 || (moved && (s.day != c.day || Mathf.Abs(s.minutes - MinutesAt(c, now)) > 0.5f)))
@@ -57,7 +66,9 @@ namespace SidneyHarbor.Game
             else if (c.day <= 0) return false;                       // the host's mark is still on its way
             float minutes = MinutesAt(c, now);
             int day = c.day;
-            SidWorld.NormalizeClock(ref day, ref minutes);
+            // Wait for the host's new date at midnight so daily changes happen once.
+            if (realTime) minutes = Mathf.Min(minutes, SidWorld.LastMinuteOfDay);
+            else SidWorld.NormalizeClock(ref day, ref minutes);
             if (!synced)
             {
                 synced = true;
@@ -65,12 +76,15 @@ namespace SidneyHarbor.Game
                 if (!me.IsServer && s.homeDay <= 0) { s.homeDay = s.day; s.homeMinutes = s.minutes; s.homeWeather = s.weather; }
                 s.day = day;
             }
-            if (day > s.day) { aheadSince = -1; game.MorningTogether(day, minutes, c.day > s.day); }    // in bed, or where we stand
+            if (day > s.day) { aheadSince = -1; game.MorningTogether(day, minutes, !realTime && c.day > s.day); }
             if (day < s.day)
             {
                 // MorningRpc arrived before the host's new mark: keep the new day for a moment
-                if (aheadSince < 0) aheadSince = Time.unscaledTime;
-                if (Time.unscaledTime - aheadSince < 5) return true;
+                if (!realTime)
+                {
+                    if (aheadSince < 0) aheadSince = Time.unscaledTime;
+                    if (Time.unscaledTime - aheadSince < 5) return true;
+                }
                 s.day = day;
             }
             aheadSince = -1;

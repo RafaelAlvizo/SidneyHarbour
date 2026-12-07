@@ -92,7 +92,7 @@ namespace SidneyHarbor.Game
             ArcUI.Emoji(head, "round_pushpin", 470, 4, 58).name = "Pin";
             bool all = SidChores.AllDone;
             ArcUI.Txt(head, all ? "All done for today!" : "Today's chores", 58, ArcUI.Display, ArcUI.Ink, TextAnchor.MiddleCenter, 20, 22, 900, 70, "Title");
-            ArcUI.Txt(head, s.DayName + ", day " + s.day + "  ·  a new list every morning", 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
+            ArcUI.Txt(head, s.TownDate + "  ·  a new list each day", 24, ArcUI.Bold, ArcUI.InkSoft, TextAnchor.MiddleCenter, 20, 88, 900, 34, "Day");
             var bar = ArcUI.Bar(head, 250, 130, 300, 18, ArcUI.Good, total == 0 ? 0 : done / (float)total, SidUI.Hex("#EEE2D2"));
             ArcUI.Txt(head, done + " / " + total + " done", 24, ArcUI.Heavy, ArcUI.SageDark, TextAnchor.MiddleLeft, 570, 120, 200, 38, "Count");
             if (all) { ArcUI.Emoji(head, "party", 80, 70, 84); ArcUI.Emoji(head, "sparkles", 860, 70, 74); }
