@@ -165,9 +165,13 @@ namespace SidneyHarbor.Game
             SidMenu.HideAll();
             if (SidAudio.I) SidAudio.I.forcedTrack = null;
             var w = SidWorld.I; var s = SidSave.State;
+            // spread heavy startup across frames so the fade doesn't hitch on one blocked frame
             SidHome.LoadFurniture();
+            yield return null;
             SidGarden.Spawn();
+            yield return null;
             try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
+            yield return null;
             // the persistent Player root wears the saved look (Alex for new lives and pre-wardrobe saves)
             if (!player.SetModel(SidLooks.ModelId(s.look), false))
             {
@@ -179,6 +183,7 @@ namespace SidneyHarbor.Game
             if (SidAppearance.IsKey(player.ModelId)) s.look.modelId = player.ModelId;      // (a repaired key is the one that is kept)
             SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
             SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
+            yield return null;
             if (fresh || !s.hasPosition)
             {
                 var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f);
@@ -191,16 +196,31 @@ namespace SidneyHarbor.Game
             if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
             if (SidMenuStage.I) SidMenuStage.I.Hide();
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
-            SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
+            SidCamera.I.target = player.transform;
             started = true; beginning = false;
-            SetMode(GameMode.Play);
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
-            if (SidCustomizer.NeedsCreation(s)) SidCustomizer.OpenCreate();
+            bool creation = SidCustomizer.NeedsCreation(s);
             // "Play tutorial" (title, or a new player's yes): the practice meadow follows once the character is made
             bool tutorial = SidTutorial.TakePending();
-            yield return SidHUD.I.Fade(0, 1.2f);
-            if (tutorial) SidTutorial.BeginAfterArrival(fresh);
-            else if (fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
+            // join intro: town overview → glide into Follow, HUD only after landing (skip for creation / tutorial / Reduce motion)
+            bool arrival = !creation && !tutorial && SidTownOverview.BeginArrival();
+            if (arrival)
+            {
+                yield return SidHUD.I.Fade(0, 0.85f);
+                float until = Time.unscaledTime + 10f;
+                while (SidTownOverview.Active && Time.unscaledTime < until) yield return null;
+                // failsafe: if the glide never finished, drop straight into play (ModeChanged closes the overview)
+                if (SidTownOverview.Active) SetMode(GameMode.Play);
+            }
+            else
+            {
+                SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
+                SetMode(GameMode.Play);
+                if (creation) SidCustomizer.OpenCreate();
+                yield return SidHUD.I.Fade(0, 1.2f);
+                if (tutorial) SidTutorial.BeginAfterArrival(fresh);
+            }
+            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
             StartCoroutine(Autosave());
         }
 
