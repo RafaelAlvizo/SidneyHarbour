@@ -74,6 +74,7 @@ namespace SidneyHarbor.Game
         sealed class Player
         {
             public string name = "JHON-SCOTT", bio = "I love oranges and sunny days, live laugh, love!, I love oranges and sunny days, live laugh, love!";
+            public string avatar = "avatar:adventure_buddy";
             public int friends = 32, houses = 2, coins = 67231;
             public string nation = "CA";
             public bool verified;
@@ -88,7 +89,7 @@ namespace SidneyHarbor.Game
             SidProfileScreen.DataOverride = () => new SidProfileScreen.Data
             {
                 name = player.name, bio = player.bio, since = player.since, friends = player.friends, houses = player.houses, coins = player.coins,
-                nationality = player.nation, verified = player.verified, avatar = Resources.Load<Texture2D>("UI/Profile/avatar-grandpa"),
+                nationality = player.nation, verified = player.verified, avatar = SidProfileScreen.PassportPortrait(player.avatar),
             };
             SidProfileScreen.ClaimOverride = (name, done) => { lastClaim = name; Count("claim"); if (claimFails) done("“" + name + "” is already taken. How about “" + name + " 2”?"); else { player.name = name; done(null); } };
             SidProfileScreen.MottoOverride = (bio, done) => { lastMotto = bio; Count("motto"); if (mottoFails) done("The profile couldn't be saved. Check your connection."); else { player.bio = bio; done(null); } };
@@ -191,7 +192,21 @@ namespace SidneyHarbor.Game
             Check(Text("pp-passport") == "SINDNEY PASSPORT", "the band reads as in the frame");
             Check(Text("pp-about-label") == "About Me" && Text("pp-since-label") == "In Sidney Since" && Text("pp-friends-label") == "Friends" && Text("pp-nation-label") == "Nationality"
                 && Text("pp-joined-label") == "In Sidney Since" && Text("pp-houses-label") == "Total Houses", "the labels read as in the frame");
-            Check(!SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null, "the portrait picture is left blank (the frame stays) even though the player has an avatar");
+            Check(SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar), "the passport shows the selected character portrait");
+            foreach (var character in SidAvatarCatalog.Characters)
+            {
+                var expected = Resources.Load<Texture2D>(character.passportPortrait);
+                Check(expected && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
+                    "passport portrait maps to " + character.name + " from its account profile id");
+                Check(SidProfileScreen.PassportPortrait(SidAppearance.Of(character.id).Key) == expected,
+                    "passport portrait maps to " + character.name + " from its saved appearance key");
+            }
+            var firstPortrait = S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture;
+            player.avatar = "avatar:" + (SidAvatarCatalog.Characters.Count > 1 ? SidAvatarCatalog.Characters[1].id : "");
+            S.Refresh(); yield return null;
+            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar)
+                && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture != firstPortrait, "changing the selected avatar refreshes the passport portrait");
+            player.avatar = "avatar:adventure_buddy"; S.Refresh();
             Check(S.Element("pp-avatar").resolvedStyle.display != DisplayStyle.None && Near(S.Element("pp-avatar").resolvedStyle.backgroundColor, 255, 253, 244) && Near(S.Element("pp-avatar").resolvedStyle.borderTopColor, 242, 201, 139), "...inside the cream frame with its peach outline");
             Check(!Shown("pp-badge"), "no gold badge while the email isn't verified");
             player.verified = true; S.Refresh(); yield return null;

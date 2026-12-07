@@ -201,9 +201,18 @@ namespace SidneyHarbor.Game
                 friends = st.friends, houses = st.houses, coins = st.coins, verified = SidAccount.EmailVerified,
                 nationality = string.IsNullOrEmpty(st.nationality) ? SidNationality.SystemCode() : st.nationality,
             };
-            var sprite = SidUI.Portrait(LookId());
-            d.avatar = sprite ? sprite.texture : null;
+            d.avatar = PassportPortrait(LookId());
             return d;
+        }
+        internal static Texture2D PassportPortrait(string lookId)
+        {
+            SidAvatarCatalog.CharacterEntry character = SidAppearance.Pictured(lookId);
+            if (character == null && !string.IsNullOrEmpty(lookId)) character = SidAvatarCatalog.Character(lookId);
+            var portrait = character != null && !string.IsNullOrEmpty(character.passportPortrait)
+                ? Resources.Load<Texture2D>(character.passportPortrait) : null;
+            if (portrait) return portrait;
+            var sprite = SidUI.Portrait(lookId);
+            return sprite ? sprite.texture : null;
         }
         static string LookId()
         {
@@ -235,9 +244,8 @@ namespace SidneyHarbor.Game
             MoveFacts();
         }
 
-        /// <summary>The portrait frame stays, but its picture is left blank for every player for now (new profile pictures are coming).
-        /// Set this to true to show the player's outfit portrait again.</summary>
-        public const bool ShowPortrait = false;
+        /// <summary>Show the saved character's portrait on the passport.</summary>
+        public const bool ShowPortrait = true;
 
         /// <summary>The nationality's flag (Resources/UI/Flags/&lt;code&gt;.png, one per country of <see cref="SidNationality.Countries"/>), fitted into a
         /// 42 x 28 box keeping its shape, so it reads at the text's size whether it is 3:2, 2:1 or square.  Hidden when there is none.</summary>
