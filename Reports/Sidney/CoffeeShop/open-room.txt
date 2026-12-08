@@ -1,0 +1,4 @@
+room mesh cafe_room: 15434 vertices, bounds (-6.04, -0.09, -5.04) .. (6.04, 4.02, 5.04)
+triangles: kept 6232, ceiling 1684, front wall 1192; submeshes 5
+saved Assets/Sidney/Resources/CoffeeShop/cafe_room_open.asset
+OK

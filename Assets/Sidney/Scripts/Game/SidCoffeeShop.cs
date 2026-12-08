@@ -36,6 +36,8 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.CoffeeShop] = Use;
+            // the room is seen from one fixed camera, its things clicked on themselves, with an Exit button (SidCoffeeShopView)
+            if (!GetComponent<SidCoffeeShopView>()) gameObject.AddComponent<SidCoffeeShopView>();
         }
 
         void OnDisable()

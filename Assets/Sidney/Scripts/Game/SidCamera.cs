@@ -132,6 +132,11 @@ namespace SidneyHarbor.Game
 
         void OnDisable() { HideBody(null); SidDecorCutaway.Restore(); }
 
+        /// <summary>A place seen from a camera of its own that the player cannot turn, zoom or move (Morning Tide Coffee
+        /// House: SidCoffeeShopView).  Asked every frame the Follow or conversation camera would run; it returns true once
+        /// it has placed the camera itself.  Null everywhere else, so every other place keeps the orbit.</summary>
+        public static System.Func<SidCamera, bool> FixedView;
+
         public void Snap() { snapped = false; }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }
 
@@ -173,6 +178,17 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!target) return;
+            // a place with a view of its own that nobody can move (Morning Tide's fixed view): it places the camera, and
+            // the orbit waits untouched (no turning, no zoom, no first person), so leaving finds it as it was
+            if ((mode == CamMode.Follow || mode == CamMode.Dialogue) && FixedView != null && FixedView(this))
+            {
+                HideBody(null);
+                if (defaultNear > 0) cam.nearClipPlane = defaultNear;
+                dragTurn = false; turnLeft = 0; liftNow = 0; dialogueSide = 0; cutawayBlend = 0;
+                snapped = false;        // (the orbit starts afresh behind the player when the place lets go)
+                ApplyCutaway(false);
+                return;
+            }
             bool inside =SidPlayer.I && SidPlayer.I.Indoors && mode != CamMode.Dialogue;
             if (look)
             {
