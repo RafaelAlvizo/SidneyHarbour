@@ -38,12 +38,20 @@ namespace SidneyHarbor.Game
         internal static Action SignOutOverride;
 
         const string UserNote = "You can change your username once every two weeks";
+        // The recording: the blue page wipes down, then the passport descends from above and straightens.
+        const float WipeSeconds = 0.62f, CardDelay = 0.9f, CardSeconds = 0.86f;
+        const float ModalSeconds = 0.18f;
         static PanelSettings panelSettings;
         UIDocument doc;
         Action closeAction;
         bool bound;
         Modal open;
-        VisualElement root, design, modalLayer, scrim, toast, editModal, moreModal, dialog;
+        VisualElement root, background, design, modalLayer, scrim, toast, editModal, moreModal, dialog;
+        enum Motion { Entering, Idle, Leaving }
+        Motion motion = Motion.Entering;
+        float motionStart, modalStart, modalFrom, exitWipeFrom = 1f, exitCardFrom = 1f;
+        VisualElement animatedModal;
+        bool modalClosing, closeRequested;
         VisualElement userBox, bioBox;
         TextField userInput, bioInput;
         Label userNote, bioNote, toastText, nameLabel, bioLabel;
@@ -102,7 +110,12 @@ namespace SidneyHarbor.Game
         {
             Current = this; bound = false;
             SidAccount.Changed += AccountChanged;
-            escape = () => { if (open == Modal.None) return false; HideModal(); return true; };      // Esc closes a modal before the screen
+            escape = () =>
+            {
+                if (SidWindows.IsTracked(gameObject) && !SidWindows.IsTop(gameObject)) return false;
+                if (open != Modal.None) { HideModal(); return true; }
+                RequestClose(); return true;
+            };      // Esc closes a modal first, then animates the screen away
             SidGame.EscapeHandlers.Add(escape);
             TryBind();
         }
@@ -113,7 +126,13 @@ namespace SidneyHarbor.Game
             if (escape != null) SidGame.EscapeHandlers.Remove(escape);
             bound = false; checkSerial++; cooldownSerial++;
         }
-        void Update() { if (!bound) TryBind(); }
+        void Update()
+        {
+            if (!bound) TryBind();
+            if (!bound) return;
+            TickScreenMotion();
+            TickModalMotion();
+        }
 
         void TryBind()
         {
@@ -122,14 +141,14 @@ namespace SidneyHarbor.Game
             if (root == null) return;
             bound = true;
 
-            design = root.Q("pp-design"); modalLayer = root.Q("pp-modal-layer"); scrim = root.Q("pp-scrim"); toast = root.Q("pp-toast");
+            background = root.Q("pp-background"); design = root.Q("pp-design"); modalLayer = root.Q("pp-modal-layer"); scrim = root.Q("pp-scrim"); toast = root.Q("pp-toast");
             toastText = root.Q<Label>("pp-toast-text"); nameLabel = root.Q<Label>("pp-name"); bioLabel = root.Q<Label>("pp-bio");
             editModal = root.Q("edit-modal"); moreModal = root.Q("more-modal"); dialog = root.Q("dialog-modal");
             backBtn = root.Q<Button>("back-button"); editBtn = root.Q<Button>("edit-button"); moreBtn = root.Q<Button>("more-button"); plusBtn = root.Q<Button>("plus-button");
             root.RegisterCallback<GeometryChangedEvent>(_ => Fit());
             bioLabel.RegisterCallback<GeometryChangedEvent>(_ => MoveFacts());          // a longer bio pushes the dashed rule and the facts down
 
-            backBtn.clicked += () => { SidAudio.Click(); closeAction?.Invoke(); };
+            backBtn.clicked += () => { SidAudio.Click(); RequestClose(); };
             editBtn.clicked += () => { SidAudio.Click(); OpenEdit(); };
             moreBtn.clicked += () => { SidAudio.Click(); OpenMore(); };
             plusBtn.clicked += () => { SidAudio.Click(); Toast("Buying coins isn't available yet."); };
@@ -158,6 +177,67 @@ namespace SidneyHarbor.Game
 
             Refresh();
             Fit();
+            motionStart = Time.unscaledTime;
+            SetScreenMotion(0f, 0f);
+            design.style.overflow = Overflow.Hidden;
+            root.style.opacity = 1f;
+        }
+
+        static float Ease(float t)
+        {
+            t = Mathf.Clamp01(t);
+            return t * t * (3f - 2f * t);
+        }
+
+        void SetScreenMotion(float wipe, float card)
+        {
+            float height = Mathf.Max(1080f, root.layout.height);
+            background.style.translate = new StyleTranslate(new Translate(0, -height * (1f - wipe)));
+            // The passport's visible bottom edge starts just above the viewport, as in the recording.
+            design.style.translate = new StyleTranslate(new Translate(0, -height * 0.92f * (1f - card)));
+            design.style.rotate = new StyleRotate(new Rotate(new Angle(-7f * (1f - card), AngleUnit.Degree)));
+            design.style.opacity = card;
+        }
+
+        void TickScreenMotion()
+        {
+            if (motion == Motion.Idle) return;
+            float elapsed = Time.unscaledTime - motionStart;
+            if (motion == Motion.Entering)
+            {
+                SetScreenMotion(Ease(elapsed / WipeSeconds), Ease((elapsed - CardDelay) / CardSeconds));
+                if (elapsed >= CardDelay + CardSeconds)
+                {
+                    SetScreenMotion(1f, 1f);
+                    design.style.overflow = Overflow.Visible;
+                    motion = Motion.Idle;
+                }
+            }
+            else
+            {
+                // Return along the same path, so the screen beneath is uncovered without a jump.
+                float card = exitCardFrom * (1f - Ease(elapsed / CardSeconds));
+                float wipe = exitWipeFrom * (1f - Ease((elapsed - CardSeconds * 0.7f) / WipeSeconds));
+                SetScreenMotion(wipe, card);
+                if (elapsed >= CardSeconds * 0.7f + WipeSeconds) { motion = Motion.Idle; closeAction?.Invoke(); }
+            }
+        }
+
+        void RequestClose()
+        {
+            if (closeRequested) return;
+            if (open != Modal.None) { HideModal(); return; }
+            closeRequested = true;
+            if (motion == Motion.Entering)
+            {
+                float elapsed = Time.unscaledTime - motionStart;
+                exitWipeFrom = Ease(elapsed / WipeSeconds);
+                exitCardFrom = Ease((elapsed - CardDelay) / CardSeconds);
+            }
+            motion = Motion.Leaving;
+            motionStart = Time.unscaledTime;
+            design.style.overflow = Overflow.Hidden;
+            foreach (var b in design.Query<Button>().ToList()) b.focusable = false;
         }
 
         static void SetupField(TextField field, VisualElement box, int maxLength)
@@ -283,12 +363,19 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ modals
         void ShowModal(Modal which)
         {
+            FinishModalMotion();
             open = which;
             foreach (var b in design.Query<Button>().ToList()) b.focusable = false;       // nothing behind the shade takes the keyboard
             scrim.AddToClassList("is-open");
             editModal.EnableInClassList("is-open", which == Modal.Edit);
             moreModal.EnableInClassList("is-open", which == Modal.More);
             dialog.EnableInClassList("is-open", which == Modal.Dialog);
+            animatedModal = which == Modal.Edit ? editModal : which == Modal.More ? moreModal : dialog;
+            animatedModal.SetEnabled(true);
+            modalClosing = false; modalStart = Time.unscaledTime;
+            animatedModal.style.opacity = 0.04f;
+            animatedModal.style.translate = new StyleTranslate(new Translate(0, 18));
+            scrim.style.opacity = 0.04f;
         }
 
         /// <summary>Close whichever modal is up (Close, the cross, Esc).</summary>
@@ -297,11 +384,42 @@ namespace SidneyHarbor.Game
             if (open == Modal.None) return;
             open = Modal.None; checkSerial++; cooldownSerial++;
             nameCheck?.Pause();
-            scrim.RemoveFromClassList("is-open");
-            editModal.RemoveFromClassList("is-open"); moreModal.RemoveFromClassList("is-open"); dialog.RemoveFromClassList("is-open");
+            modalClosing = true; modalStart = Time.unscaledTime;
+            modalFrom = animatedModal == null ? 1f : Mathf.Clamp01(animatedModal.resolvedStyle.opacity);
+            animatedModal?.SetEnabled(false);
             foreach (var b in design.Query<Button>().ToList()) b.focusable = true;
             editBusy = dialogBusy = false;
             editBtn.Focus();
+        }
+
+        void TickModalMotion()
+        {
+            if (animatedModal == null) return;
+            float eased = Ease((Time.unscaledTime - modalStart) / ModalSeconds);
+            if (modalClosing)
+            {
+                animatedModal.style.opacity = modalFrom * (1f - eased);
+                animatedModal.style.translate = new StyleTranslate(new Translate(0, 18f * eased));
+                scrim.style.opacity = modalFrom * (1f - eased);
+                if (eased >= 1f) FinishModalMotion();
+            }
+            else
+            {
+                animatedModal.style.opacity = Mathf.Lerp(0.04f, 1f, eased);
+                animatedModal.style.translate = new StyleTranslate(new Translate(0, 18f * (1f - eased)));
+                scrim.style.opacity = Mathf.Lerp(0.04f, 1f, eased);
+            }
+        }
+
+        void FinishModalMotion()
+        {
+            if (animatedModal == null) return;
+            animatedModal.RemoveFromClassList("is-open");
+            animatedModal.style.opacity = 1f;
+            animatedModal.style.translate = new StyleTranslate(new Translate(0, 0));
+            animatedModal = null;
+            scrim.RemoveFromClassList("is-open");
+            scrim.style.opacity = 1f;
         }
 
         // ------------------------------------------------------------ Edit Profile
@@ -583,6 +701,24 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ for the audits and tests
+        internal void PreviewMotionForAudit(float wipe, float card)
+        {
+            if (!bound) return;
+            motion = Motion.Idle;
+            SetScreenMotion(wipe, card);
+            design.style.overflow = Overflow.Hidden;
+        }
+
+        internal void ReplayEntranceForAudit()
+        {
+            if (!bound) return;
+            closeRequested = false;
+            motion = Motion.Entering;
+            motionStart = Time.unscaledTime;
+            SetScreenMotion(0f, 0f);
+            design.style.overflow = Overflow.Hidden;
+        }
+
         public bool Ready => bound;
         public Modal OpenModal => open;
         public VisualElement Root => root;

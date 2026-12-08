@@ -8,6 +8,7 @@
     position: absolute;
     left: 0; top: 0; right: 0; bottom: 0;
     overflow: hidden;
+    opacity: 0; /* revealed after SidProfileScreen places the first transition frame */
 }
 
 /* ------------------------------------------------------------ backdrop: flat blue with the repeating motif (100 x 300 px tile) */
