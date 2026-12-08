@@ -12,8 +12,8 @@ namespace SidneyHarbor.Game
     /// The shop stands at Harbour Lane on the north side of Beacon Avenue, beside the restaurant; the old shop is gone;
     /// the neighbouring shops are still there and work; the sign is in view from across the street; the door in; a camera tour of
     /// the room; walking the aisles with the player's own controller and collision; every seat (the E prompt, sitting, standing up and
-    /// walking away, the taken one refusing); the thread wall, fabric shelves, hoop display, display tables, checkout and workshop
-    /// answering with a note only; the zones; the windows by day and by evening; the townsperson still seated after going out and
+    /// walking away, the taken one refusing); the thread wall, fabric shelves, hoop display, display tables and workshop
+    /// answering with a note, the checkout selling sewing supplies; the zones; the windows by day and by evening; the townsperson still seated after going out and
     /// back in; the door out.  -stitcheryQuick skips the screenshots.  checks.txt and the screenshots go to the folder given
     /// (default LocalToolData/StitcheryAudit next to the build).</summary>
     public sealed class SidStitcheryAudit : MonoBehaviour
@@ -113,6 +113,13 @@ namespace SidneyHarbor.Game
             Check(SidStitchery.I && SidGame.Handlers.ContainsKey(SidKind.Stitchery), "Stitchery interaction handler registered");
             Check(!SidStore.All.Any(s => s && s.id == "wardrobe"), "Coastal Threads (the old clothes shop) is gone");
             var shopPoi = SidWorld.I.layout.L("pois").OfType<Dictionary<string, object>>().Single(p => p.S("id") == SidStitchery.StoreId);
+            var street = SidWorld.I.layout.L("infillStreets").OfType<Dictionary<string, object>>().Single(p => p.S("name") == "Harbour Lane");
+            var junctions = SidCozyData.Nodes.Where(n => Mathf.Abs(n.Value.x - street.F("x")) < .01f)
+                .OrderBy(n => n.Value.z).Select(n => n.Key).ToList();
+            var traffic = SidTraffic.I;
+            Check(traffic && traffic.enabled && traffic.Cars.Count > 0 && junctions.Count == 3
+                && traffic.ValidEdge(junctions[0], junctions[1]) && traffic.ValidEdge(junctions[1], junctions[2])
+                && traffic.Adj[junctions[1]].Count == 4, "ambient traffic runs and can use both blocks of Harbour Lane");
             var frontage = shopPoi.V3("front");
             Check(frontage.z > 0 && Vector3.Distance(frontage, store.outside.position) < 2.5f,
                 "the street door opens onto Beacon Avenue at Harbour Lane (" + store.outside.position.ToString("F1") + ")");
@@ -181,7 +188,7 @@ namespace SidneyHarbor.Game
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);
             var door = player.Target;
-            Check(door && door.kind == SidKind.Door && door.target && SidRoom.Of(door.target) == store.room && PromptShows("Go inside Â· " + SidStitchery.VenueName), "E prompt at the street door leads into the shop (" + (door ? door.Prompt : "none") + ")");
+            Check(door && door.kind == SidKind.Door && door.target && SidRoom.Of(door.target) == store.room && PromptShows("Go inside · " + SidStitchery.VenueName), "E prompt at the street door leads into the shop (" + (door ? door.Prompt : "none") + ")");
             if (door) game.Interact(door);
             yield return new WaitForSecondsRealtime(1.6f);
             Check(player.InInterior && SidRoom.Current == store.room && SidStitchery.I.PlayerInside, "entering puts you inside the shop");
@@ -231,7 +238,7 @@ namespace SidneyHarbor.Game
                 Inside(s.seat.position + back * 0.6f + Vector3.up * 0.05f, Quaternion.LookRotation(s.seat.forward).eulerAngles.y);
                 yield return null; yield return null; yield return new WaitForSecondsRealtime(0.05f);
                 bool target = player.Target == s;
-                Check(target && PromptShows("Sit Â· " + s.label), s.label + " " + n + ": E prompt shows (" + (player.Target ? player.Target.Prompt : "none") + ")");
+                Check(target && PromptShows("Sit · " + s.label), s.label + " " + n + ": E prompt shows (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 if (!target) continue;
                 game.Interact(player.Target);
                 yield return null;
@@ -257,7 +264,7 @@ namespace SidneyHarbor.Game
                 Check(!player.IsSeated && ok && player.GetComponent<CharacterController>().enabled, s.label + " " + n + ": stands up and walks away");
             }
 
-            // ---- the thread wall, fabrics, hoops, display tables, checkout and workshop answer with a note only
+            // ---- the thread wall, fabrics, hoops, display tables and workshop answer with a note only
             var points = SidInteractable.All.Where(i => i && i.kind == SidKind.Stitchery && i.id != "seat" && SidRoom.Of(i.transform) == store.room).ToList();
             Check(points.Count(p => p.id == "counter") == 1 && points.Count(p => p.id == "thread") == 1 && points.Count(p => p.id == "fabric") == 1 && points.Count(p => p.id == "hoops") == 1
                 && points.Count(p => p.id == "display") == 1 && points.Count(p => p.id == "craft") == 1,
@@ -269,9 +276,15 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null; yield return new WaitForSecondsRealtime(0.05f);
                 bool tgt = player.Target == pt;
                 if (!tgt) results.Add("INFO " + pt.label + ": the prompt picked " + (player.Target ? player.Target.Prompt : "nothing") + " from " + at.ToString("F1"));
-                Check(tgt && PromptShows(pt.verb + " Â· " + pt.label), pt.id + " \"" + pt.label + "\": E prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
+                Check(tgt && PromptShows(pt.verb + " · " + pt.label), pt.id + " \"" + pt.label + "\": E prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
                 int before = errors; SidStitchery.Use(pt); yield return null;
-                Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.id + " \"" + pt.label + "\": answers with a note, no shopping or embroidery gameplay");
+                if (pt.id == "counter")
+                {
+                    Check(errors == before && SidWindows.HasOpen && game.Mode == SidGame.GameMode.Window, "the checkout opens the sewing supplies shop");
+                    SidWindows.CloseTop();
+                    yield return null;
+                }
+                else Check(errors == before && !player.IsSeated && !SidWindows.HasOpen, pt.label + " shows its display note");
             }
 
             // ---- zones for the gameplay to come; the windows
