@@ -21,7 +21,7 @@ namespace SidneyHarbor.EditorTools
     ///
     /// The producer, <see cref="GraceHouse"/>, run by SidneyPolish.Run on every town build and by <see cref="InstallGraceHouse"/> on
     /// the saved scene (idempotent; the root is made again):
-    /// · the house, garage, garden, fences and drive (one model, make_buildings.py / grace_house.py) at its own size, on the ground,
+    /// · the house, garden, fences and front walk (one model, make_buildings.py / grace_house.py) at its own size, on the ground,
     ///   with its collision (SidneyMeshRepair.CollisionMesh: no plants, no lantern glass);
     /// · the lot cleared of what the old lots left in it: the old garden dividers (the town's white boundaries and the chunks' baked
     ///   fences) inside the site, keeping the lines it shares with its neighbours (west and back), and the two-lot dividers;

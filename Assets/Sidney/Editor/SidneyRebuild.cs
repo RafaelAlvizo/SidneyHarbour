@@ -201,7 +201,7 @@ namespace SidneyHarbor.EditorTools
                 if (c.Has("frontPad")) front = c.F("frontPad");
                 if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, joins = Joins(c),
                     kit = shopKit ?? (c.Has("kit") ? c.S("kit") : null), open = open, decorative = shopKit != null,
-                    eave = c.Has("eaveCut") ? c.F("eaveCut") : 0 });
+                    eave = c.Has("eaveCut") ? c.F("eaveCut") : 0, airY = c.F("eaveMinY") });
                 else
                 {
                     if (open || shopKit != null) Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives \"" + (open ? "open" : "shopKit") + "\" but is not a rebuilt lot (it is a shop interior, or under 2.5 m tall): nothing changed");

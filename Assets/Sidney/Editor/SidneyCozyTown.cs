@@ -123,7 +123,9 @@ namespace SidneyHarbor.EditorTools
         {
             var parent = new GameObject("Pocket gardens").transform; parent.SetParent(cozy);
             var grass = Mat("M_Grass"); var curb = Mat("M_ConcreteSmooth");
-            foreach (var o in Data.L("grass"))
+            var parks = SidneyTownBuilder.Layout.L("parks") ?? new List<object>();
+            var lawns = Data.L("grass").Concat(parks.OfType<Dictionary<string, object>>().SelectMany(park => park.L("lawns")));
+            foreach (var o in lawns)
             {
                 var g = (Dictionary<string, object>)o;
                 var c = SidneyJson.ToV2(g.L("c")); var s = SidneyJson.ToV2(g.L("s"));
@@ -407,6 +409,32 @@ namespace SidneyHarbor.EditorTools
             // boats sailing lazy loops out on the strait
             SidneyStreets.Boats(gameRoot, SidneyTownBuilder.Layout.F("seaY", -1.7f));
             // ambient townsfolk strolling between pleasant spots
+            var spots = WalkerSpots();
+            var streets = SidneyInfillStreets.Footprints(SidneyTownBuilder.Layout);
+            var spotGo = new GameObject("Walker spots"); spotGo.transform.SetParent(gameRoot);
+            spotGo.AddComponent<SidWalkerSpots>().spots = spots.ToArray();
+            var walkRoot = new GameObject("Townsfolk").transform; walkRoot.SetParent(gameRoot);
+            int nw = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                var prefab = SidneyCharacters.Prefab("folk_" + (i % 20)); if (!prefab) continue;
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(walkRoot);
+                var sp = spots[rng.Next(spots.Count)] + new Vector3((float)rng.NextDouble() * 4 - 2, 0, (float)rng.NextDouble() * 4 - 2);
+                sp = SidneyInfillStreets.Pavement(sp, streets);
+                go.transform.position = new Vector3(sp.x, GroundOnly(sp.x, sp.z), sp.z);
+                go.transform.rotation = Quaternion.Euler(0, rng.Next(360), 0);
+                var agent = go.AddComponent<NavMeshAgent>(); agent.radius = 0.28f; agent.height = 1.5f; agent.speed = 1.1f; agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; agent.enabled = false;
+                var w = go.AddComponent<SidWalker>(); w.body = go.GetComponent<SidCharacter>(); w.agent = agent; w.jogger = i % 7 == 3;
+                (w.walkSpeed, w.jogSpeed) = SidneyStride.For(go);
+                w.nightOwl = i % 3 == 1;          // about a third stay out for an evening stroll
+                var cap = go.AddComponent<CapsuleCollider>(); cap.height = 1.5f; cap.radius = 0.25f; cap.center = new Vector3(0, 0.75f, 0);
+                nw++;
+            }
+            Log.Add("townsfolk " + nw + " spots " + spots.Count);
+        }
+    
+        internal static List<Vector3> WalkerSpots()
+        {
             var spots = new List<Vector3>();
             var lay = SidneyTownBuilder.Layout;
             foreach (var o in lay.L("pois")) { var p = (Dictionary<string, object>)o; if (p.S("kind") == "shop" && p.Has("door")) spots.Add(p.V3("door") + Vector3.up * 0.1f); if (p.S("kind") == "npc_spot" || p.S("kind") == "postcard") spots.Add(p.V3("pos")); }
@@ -421,27 +449,10 @@ namespace SidneyHarbor.EditorTools
                 float hw = SidTraffic.HalfWidth(ea, eb) + 1.6f, L = Vector3.Distance(pa, pb);
                 for (float d = 14; d < L - 14; d += 22) { spots.Add(pa + dir * d + side * hw + Vector3.up * 0.2f); spots.Add(pa + dir * (d + 11) - side * hw + Vector3.up * 0.2f); }
             }
-            var spotGo = new GameObject("Walker spots"); spotGo.transform.SetParent(gameRoot);
-            spotGo.AddComponent<SidWalkerSpots>().spots = spots.ToArray();
-            var walkRoot = new GameObject("Townsfolk").transform; walkRoot.SetParent(gameRoot);
-            int nw = 0;
-            for (int i = 0; i < 100; i++)
-            {
-                var prefab = SidneyCharacters.Prefab("folk_" + (i % 20)); if (!prefab) continue;
-                var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(walkRoot);
-                var sp = spots[rng.Next(spots.Count)] + new Vector3((float)rng.NextDouble() * 4 - 2, 0, (float)rng.NextDouble() * 4 - 2);
-                go.transform.position = new Vector3(sp.x, GroundOnly(sp.x, sp.z), sp.z);
-                go.transform.rotation = Quaternion.Euler(0, rng.Next(360), 0);
-                var agent = go.AddComponent<NavMeshAgent>(); agent.radius = 0.28f; agent.height = 1.5f; agent.speed = 1.1f; agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance; agent.enabled = false;
-                var w = go.AddComponent<SidWalker>(); w.body = go.GetComponent<SidCharacter>(); w.agent = agent; w.jogger = i % 7 == 3;
-                (w.walkSpeed, w.jogSpeed) = SidneyStride.For(go);
-                w.nightOwl = i % 3 == 1;          // about a third stay out for an evening stroll
-                var cap = go.AddComponent<CapsuleCollider>(); cap.height = 1.5f; cap.radius = 0.25f; cap.center = new Vector3(0, 0.75f, 0);
-                nw++;
-            }
-            Log.Add("townsfolk " + nw + " spots " + spots.Count);
+            var streets = SidneyInfillStreets.Footprints(lay);
+            return spots.Select(p => SidneyInfillStreets.Pavement(p, streets)).Distinct().ToList();
         }
-    
+
         public static Material StdMat(string name, Color c, Color emission)
         {
             string path = "Assets/Sidney/Town/Generated/" + name + ".mat";

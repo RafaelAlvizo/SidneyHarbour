@@ -45,12 +45,11 @@ SEA = [
 LAND_EDGES = [((PROMENADE_X, 98.5), (PROMENADE_X, 262.0)), ((PROMENADE_X, 98.5), (6.6, 92.0)), ((6.6, 92.0), (23.2, 80.0))]
 SEA_PROPS = {'boat', 'boat_small', 'boulder', 'beacon_light', 'driftwood', 'buoy'}
 
-# the estate's own dressing (layout props): two garden trees, a blossom tree at the west corner, its mailbox by the gate
+# the estate's own dressing (layout props): two garden trees, its mailbox by the gate
 def estate_props():
     px, pz = PIVOT
     return [
         {'id': 'garden_tree', 'pos': [round(px + 9.6, 3), 0.15, round(pz + 4.4, 3)], 'yaw': 30, 'scale': 1.15, 'species': 'oak'},
-        {'id': 'garden_tree', 'pos': [round(px - 23.2, 3), 0.15, round(pz + 4.2, 3)], 'yaw': 200, 'scale': 1.0, 'species': 'cherry'},
         {'id': 'garden_tree', 'pos': [round(px + 7.0, 3), 0.15, round(pz - 20.5, 3)], 'yaw': 80, 'scale': 1.2, 'species': 'maple'},
         {'id': 'mailbox_post', 'pos': [round(px + 5.6, 3), 0.15, round(pz + 5.7, 3)], 'yaw': 0, 'scale': 1.0},
     ]

@@ -122,7 +122,7 @@ namespace SidneyHarbor.Game
             Check(kit && ground > 0.0f && ground < 0.35f, "the house stands on the ground (pivot y " + ground.ToString("F3") + ")");
             // the old storybook house and its buyable lot are gone from the site
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-            bool OnSite(Vector3 p) { var l = Quaternion.Euler(0, -yaw, 0) * (p - pivot); return l.x > -24.3f && l.x < 11.15f && l.z > -24.6f && l.z < 6.25f; }
+            bool OnSite(Vector3 p) { var l = Quaternion.Euler(0, -yaw, 0) * (p - pivot); return l.x > -10.2f && l.x < 11.15f && l.z > -24.6f && l.z < 6.25f; }
             var leftovers = all.Where(t => t && t.name.StartsWith("cozy_") && t != kit && t.parent && t.parent.name.EndsWith("buildings") && OnSite(t.position)).Select(t => t.name).ToList();
             Check(leftovers.Count == 0, "no storybook or town house is left on the lot" + (leftovers.Count > 0 ? ": " + string.Join(", ", leftovers) : ""));
             var plots = SidHousing.I ? SidHousing.I.plots.Where(p => p != null && OnSite(new Vector3(p.center.x, 0, p.center.y))).Select(p => p.id).ToList() : new List<string>();
@@ -174,9 +174,9 @@ namespace SidneyHarbor.Game
             var front = pivot + Vector3.up * ground;
             CameraAt(front + fwd * 22f + Vector3.up * 6f - right * 4f, front + Vector3.up * 3f - right * 4f - fwd * 4f, 55); yield return Capture("01-from-mount-baker-ave");
             CameraAt(front + fwd * 11f + right * 2f + Vector3.up * 1.7f, front + Vector3.up * 2.6f + right * 4f, 58); yield return Capture("02-front-porch");
-            CameraAt(front + fwd * 12f - right * 21f + Vector3.up * 2.2f, front - right * 17f + Vector3.up * 2.8f - fwd * 5f, 56); yield return Capture("03-garage-and-flat");
+            CameraAt(front + fwd * 12f - right * 21f + Vector3.up * 2.2f, front - right * 17f + Vector3.up * 2.8f - fwd * 5f, 56); yield return Capture("03-harbour-lane");
             CameraAt(front - fwd * 32f + right * 2f + Vector3.up * 5f, front - fwd * 10f + Vector3.up * 3f, 58); yield return Capture("04-back-garden-and-terrace");
-            CameraAt(front - fwd * 20f - right * 20f + Vector3.up * 4f, front - fwd * 17f - right * 17f + Vector3.up * 1f, 58); yield return Capture("05-kitchen-garden");
+            CameraAt(front - fwd * 20f - right * 20f + Vector3.up * 4f, front - fwd * 21.5f - right * 6.5f + Vector3.up * 1f, 58); yield return Capture("05-kitchen-garden");
             CameraAt(front + fwd * 30f + right * 55f + Vector3.up * 26f, front + right * 25f - fwd * 10f, 58); yield return Capture("06-with-the-open-water");
             CameraAt(new Vector3(-25, 80, 120), new Vector3(10, 0, 160), 60); yield return Capture("07-where-the-marina-was");
             CameraAt(new Vector3(-40, 35, 70), new Vector3(5, 0, 105), 60); yield return Capture("08-where-the-hotel-was");

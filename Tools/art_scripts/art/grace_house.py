@@ -1,20 +1,17 @@
 """Grace's House (ticket 14J, Dec 2026): Grace Mitchell's craftsman home on Mount Baker Avenue, from the Design Team's
-approved images (GraceHome-Implementation: 01 front, 02 back, 03 garage with Maria's flat, 04 kitchen garden, 09/10 plans).
+approved images (GraceHome-Implementation: 01 front, 02 back, 04 kitchen garden, 09/10 plans).
 
 One model for the whole estate, built with the storybook kit (bldkit) like every other house:
-  * the house: cedar-shingle walls (warm brown), charcoal roofs, cream trim, a big front cross gable over a covered porch
+  * the house: harbour-blue shingle walls, charcoal roofs, cream trim, a big front cross gable over a covered porch
     on tapered columns and stone piers, the navy front door with a glazed side light, lanterns and hanging baskets, the
     picture window, the stone chimneys; behind, the two-storey glass gable of the great room, the balcony on stone-pier
     columns, French doors to the stone terrace (dining table under a parasol, sofas round a fire pit);
-  * the detached three-car garage (navy carriage doors with lites, carriage lamps) with Maria's flat above it in slate-blue
-    shingles: two windows with flower boxes, the side deck and the outside stair;
-  * the garden: lawn over the whole site, the curved driveway and the paver walks, a cream picket fence with square posts
+  * the garden: lawn over the whole site, the paved front walk, a cream picket fence with square posts
     along the street and the promenade side, flower borders (hydrangeas, roses, lavender), boulders, and the kitchen
-    garden behind the garage (raised beds, sunflowers, a rose arbour gate) as in 04.
+    garden behind the terrace (raised beds, sunflowers, a rose arbour gate) as in 04.
 
 Frame (as every kit): origin = the middle of the house's front wall at ground level, the front faces +Y (Unity +Z, north
-on Mount Baker Avenue), x to the east (towards the water).  The garage stands west of the house (01: on the right as you
-look at the house from the street).  SITE gives the whole lot in this frame; the producer (SidneyGraceHouse.cs) reads it
+on Mount Baker Avenue), x to the east (towards the water).  SITE gives the whole lot in this frame; the producer (SidneyGraceHouse.cs) reads it
 from the meta.
 """
 import math, random
@@ -22,7 +19,7 @@ from bldkit import *
 from bldkit import _facet
 
 # ---- the plan (metres, model frame)
-SITE = (-24.3, 11.15, -24.6, 6.25)          # x0, x1, y0 (back), y1 (front = lot front line, back of the pavement)
+SITE = (-10.2, 11.15, -24.6, 6.25)          # x0, x1, y0 (back), y1 (front = lot front line, back of the pavement)
 HX0, HX1, HD = -9.8, 9.8, 13.2               # house walls: x, depth
 WX = 5.0                                     # the east wing (office, den) starts here; the two-storey block is west of it
 FB = 0.55                                    # ground floor level
@@ -31,20 +28,16 @@ ZT = Z1 + 2.8                                # eave of the two-storey block
 ZW = FB + 3.35                               # eave of the east wing
 PORCH = (0.4, 7.6, 2.7)                      # porch deck x0, x1, depth
 DOOR_X = 4.0                                 # the front door (the vestibule's middle)
-G = (-22.0, -11.8, -9.8, -2.6)               # garage walls x0, x1, y0 (back), y1 (front)
-GZ = 3.2                                     # garage ground storey
 LOT_FRONT = SITE[3]
-DRIVE = (-19.7, -14.6)                       # driveway at the lot front
 GATE = (3.2, 4.8)                            # the front gate (on the door's line)
-VEG = (-23.9, -12.4, -23.9, -10.6)          # kitchen garden fence x0, x1, y0, y1
-PATIO = (-10.6, 10.2, -17.8)                 # terrace x0, x1, back edge (front edge = the back wall)
+VEG = (-9.85, -3.0, -24.0, -19.1)          # kitchen garden fence x0, x1, y0, y1
+PATIO = (-10.0, 10.2, -17.8)                 # terrace x0, x1, back edge (front edge = the back wall)
 
-SHINGLE = '#B4794C'
-SHINGLE_DK = '#9C6640'
+SHINGLE = '#6593B5'
+SHINGLE_DK = '#4E789F'
 TRIM = '#F3E8D2'
 ROOF = '#3F434F'
 NAVY = '#2E4468'
-SLATE = '#61728F'
 STONE_C = '#A69C8E'
 PIER = '#9A8F80'
 
@@ -52,7 +45,7 @@ PIER = '#9A8F80'
 def grace_house(name, seed, lite=0):
     rng = random.Random(seed)
     # two meshes: the house's body (its walls, roofs and windows: Unity hides it from the camera that looks out of the windows
-    # of the rooms below the town, SidGraceHouse) and everything else (porch, terrace, garage, garden, fences)
+    # of the rooms below the town, SidGraceHouse) and everything else (porch, terrace, garden, fences)
     kb_site, kb_body = KB(), KB()
     kb_site.cheap = kb_body.cheap = lite >= 1
     kb = kb_site
@@ -64,12 +57,10 @@ def grace_house(name, seed, lite=0):
     trim_p = hexc(TRIM)
     roof = hexc(ROOF)
     navy = hexc(NAVY)
-    slate = through('M_Siding', SLATE)
     stone = through('M_Stone', STONE_C)
     pier = through('M_Stone', PIER)
     found = through('M_Stone', '#B9AE9E')
     pavers = through('M_Pavers', '#D9D2C6')
-    drive_c = through('M_Pavers', '#BEB8AF')
     border = through('M_Pavers', '#A79C8D')
     timber = wood('#B5834F')
     t = 0.14
@@ -342,68 +333,7 @@ def grace_house(name, seed, lite=0):
         kb.rcyl((px, py, TZ), 0.32, 0.5, 'M_Paint', hexc('#C9805C'), n=10, r2=0.38)
         npc_like_hydrangea(kb, px, py - 0.05, TZ + 0.35, rng, blues if px < 0 else pinks, r=0.4)
 
-    # =========================================================== the garage with Maria's flat above it (03)
-    gx0, gx1, gy0, gy1 = G
-    gcx, gw = (gx0 + gx1) / 2, gx1 - gx0
-    gcy, gd = (gy0 + gy1) / 2, gy1 - gy0
-    cream = through('M_Siding', '#EFE6D4')
-    kb.rbox((gcx, gcy, 0.12), (gw + 0.12, gd + 0.12, 0.24), 'M_Stone', found, r=0.03, segs=1)
-    walls(gx0, gx1, gy0, gy1, 0.1, GZ, cream)
-    doors = [gx0 + gw * (k + 0.5) / 3 for k in range(3)]
-    for x in doors:                                                     # carriage doors: panels, a row of lites, trim
-        kb.rbox((x, gy1 + 0.02, 0.1 + 1.15), (2.55, 0.08, 2.3), 'M_Paint', navy, r=0.02, segs=1)
-        for k in range(4):
-            kb.glass(x - 1.2 + k * 0.6 + 0.06, x - 1.2 + (k + 1) * 0.6 - 0.06, 1.85, 2.2, gy1 + 0.07, 'M_ShopWindow')
-        for zz in (0.55, 1.15):
-            for k in range(2):
-                kb.rbox((x - 0.62 + k * 1.24, gy1 + 0.07, zz), (1.1, 0.03, 0.42), 'M_Paint', shade(navy, 0.07), r=0.01, segs=1)
-        for s in (-1, 1):
-            kb.fbox((x + s * 1.35, gy1 + 0.06, 1.3), (0.16, 0.12, 2.55), 'M_Trim', trim, skip=('-y',))
-        kb.fbox((x, gy1 + 0.06, 2.5), (2.86, 0.12, 0.16), 'M_Trim', trim, skip=('-y',))
-    for lx in [gx0 + 0.3] + [(doors[k] + doors[k + 1]) / 2 for k in range(2)] + [gx1 - 0.3]:
-        lantern(kb, lx, 2.25, gy1)
-    # a pent roof over the doors, the flat's slate-blue upper storey, its front gable with two flower-box windows
-    _facet(kb, (gx0 - 0.3, gy1 + 0.75, GZ - 0.05), (gx1 + 0.3, gy1 + 0.75, GZ - 0.05), (gx1 + 0.3, gy1 - 0.2, GZ + 0.45), (gx0 - 0.3, gy1 - 0.2, GZ + 0.45),
-           roof, 0.14, 0.4, rng, rows=not kb.cheap)
-    ux0, ux1, uy0, uy1 = gx0 + 0.6, gx1 - 0.6, gy0 + 0.3, gy1 - 0.45
-    walls(ux0, ux1, uy0, uy1, GZ - 0.1, GZ + 2.1, slate)
-    zg = gable_roof(kb, (ux0 + ux1) / 2, (uy0 + uy1) / 2, uy1 - uy0, ux1 - ux0, GZ + 2.1, 0.72, roof, rng, rot=math.pi / 2, oe=0.6, og=0.6,
-                    course=course, fill=slate, fill_mat='M_Siding', barge=trim, barge_mat='M_Trim')
-    ucx = (ux0 + ux1) / 2
-    for s in (-1, 1):
-        kb.prism([(ucx + s * ((ux1 - ux0) / 2 - 0.05), uy1 + 0.1, GZ + 1.5), (ucx + s * ((ux1 - ux0) / 2 - 0.05), uy1 + 0.1, GZ + 1.66),
-                  (ucx + s * ((ux1 - ux0) / 2 + 0.45), uy1 + 0.1, GZ + 2.05), (ucx + s * ((ux1 - ux0) / 2 + 0.3), uy1 + 0.1, GZ + 2.05)], (0, 0.14, 0), 'M_Trim', trim)
-    kb.rbox((ucx, uy1 + 0.4, GZ + 2.6), (0.16, 0.8, 0.16), 'M_Trim', trim, r=0.03, segs=1)
-    with kb.at(T(0, uy1, 0)):
-        for wx in (ucx - 1.9, ucx + 1.9):
-            win(wx, GZ + 0.55, 1.35, 1.35, box=wood('#8F5C3A'))
-    # the side deck (west, upstairs) and the outside stair up to it from the driveway (03: on the right)
-    dx0, dx1, dy0, dy1 = gx0 - 1.6, ux0, uy0, uy0 + 3.0
-    kb.rbox(((dx0 + dx1) / 2, (dy0 + dy1) / 2, GZ - 0.08), (dx1 - dx0, dy1 - dy0, 0.16), 'M_Wood', wood('#C69A6A'), r=0.02, segs=1)
-    for (xx, yy) in ((dx0 + 0.1, dy0 + 0.1), (dx0 + 0.1, dy1 - 0.1)):
-        kb.rbox((xx, yy, GZ / 2), (0.16, 0.16, GZ), 'M_Trim', trim, r=0.02, segs=1)
-    railing(kb, (dx0 + 0.05, dy0 + 0.05), (dx0 + 0.05, dy1 - 0.05), GZ, 1.0, trim, mat='M_Trim', spacing=0.22)
-    railing(kb, (dx0 + 0.05, dy0 + 0.05), (gx0 - 0.05, dy0 + 0.05), GZ, 1.0, trim, mat='M_Trim', spacing=0.22)
-    kb.rbox((ux0 - 0.02, dy0 + 1.6, GZ + 1.05), (0.08, 0.95, 2.1), 'M_Paint', navy, r=0.02, segs=1)          # the flat's door
-    with kb.at(T(ux0, 0, 0) @ Rz(math.pi / 2)):
-        kb.glass((dy0 + 1.6) - 0.3, (dy0 + 1.6) + 0.3, GZ + 1.3, GZ + 1.9, 0.06, 'M_ShopWindow')
-    nst = 16
-    sx0, sx1 = gx0 - 1.55, gx0 - 0.4
-    for k in range(nst):
-        z = GZ * (k + 1) / nst
-        yy = gy1 - 0.4 - k * 0.3
-        kb.rbox(((sx0 + sx1) / 2, yy, z - 0.04), (sx1 - sx0, 0.32, 0.08), 'M_Wood', wood('#B88A5A'), r=0.01, segs=1)
-    for xs in (sx0 + 0.04, sx1 - 0.04):
-        kb.prism([(xs - 0.04, gy1 - 0.1, 0.0), (xs + 0.04, gy1 - 0.1, 0.0), (xs + 0.04, dy1, GZ - 0.1), (xs - 0.04, dy1, GZ - 0.1)], (0, 0, 0.3), 'M_Trim', trim)
-    for k in range(0, nst + 1, 2):                                                                      # outer handrail posts
-        yy = gy1 - 0.4 - k * 0.3
-        z = GZ * k / nst
-        kb.fbox((sx0 + 0.04, yy, z + 0.5), (0.06, 0.06, 1.0), 'M_Trim', trim)
-    kb.rod((sx0 + 0.04, gy1 - 0.4, 1.0), (sx0 + 0.04, gy1 - 0.4 - nst * 0.3, GZ + 1.0), 0.04, 'M_Trim', trim)
-    potted_plant(kb, dx0 + 0.5, dy1 - 0.5, GZ, rng, h=0.9, kind='flowers')
-
-    # =========================================================== the garden
-    # the driveway: from the three doors, narrowing in a curve to the lot front (01); pavers edge it
+    # The gate and porch share a paved approach.
     def ribbon(left, right, z, mat, col, w_border=None, bcol=None):
         """A paved strip from cross sections [(xl, y)], [(xr, y)] (front to back), with an optional border band."""
         for i in range(len(left) - 1):
@@ -414,29 +344,7 @@ def grace_house(name, seed, lite=0):
                 for (p, q, sgn) in ((a, b, -1), (d, c, 1)):
                     kb.face([(p[0], p[1], z + 0.005), (p[0] + sgn * w_border, p[1], z + 0.005), (q[0] + sgn * w_border, q[1], z + 0.005), (q[0], q[1], z + 0.005)],
                             mat, bcol, out=(0, 0, 1))
-    n = 8
-    left, right = [], []
-    for i in range(n + 1):
-        f = i / n                                       # 0 at the lot front, 1 at the garage
-        y = LOT_FRONT - f * (LOT_FRONT - gy1)
-        e = f * f * (3 - 2 * f)
-        left.append((DRIVE[0] + (gx0 + 0.1 - DRIVE[0]) * e, y))
-        right.append((DRIVE[1] + (gx1 - 0.1 - DRIVE[1]) * e, y))
-    ribbon(left, right, LZ + 0.02, 'M_Pavers', drive_c, w_border=0.35, bcol=border)
-    kb.face([(gx0, gy1, LZ + 0.02), (gx1, gy1, LZ + 0.02), (gx1, gy1 - 0.1, LZ + 0.02), (gx0, gy1 - 0.1, LZ + 0.02)], 'M_Pavers', drive_c, out=(0, 0, 1))
-    # the front walk: gate -> porch steps, and a curved walk from the porch to the driveway (01)
     ribbon([(GATE[0], LOT_FRONT), (GATE[0] + 0.1, PORCH[2] + 0.95)], [(GATE[1], LOT_FRONT), (GATE[1] - 0.1, PORCH[2] + 0.95)], LZ + 0.025, 'M_Pavers', pavers, 0.2, border)
-    walk = []
-    for i in range(9):
-        f = i / 8
-        x = DOOR_X - 1.4 - f * (DOOR_X - 1.4 - (DRIVE[1] + 0.8))
-        y = PORCH[2] + 0.55 + 1.3 * math.sin(f * math.pi) * 0.6
-        walk.append((x, y))
-    ribbon([(p[0], p[1] + 0.6) for p in walk], [(p[0], p[1] - 0.6) for p in walk], LZ + 0.024, 'M_Pavers', pavers)
-    # stepping stones: past the west end of the house to the terrace, and in the kitchen garden
-    for k in range(10):
-        kb.rcyl((-10.9 + rng.uniform(-0.15, 0.15), -2.5 - k * 1.45, LZ), 0.36, 0.04, 'M_Stone', shade(through('M_Stone', '#CFC5B5'), rng.uniform(-0.05, 0.05)), n=8)
-
     # the picket fence: cream pickets, square posts with caps (01), along the street and the promenade side
     def fence(a, b, h=1.0, post_every=2.4, gaps=()):
         a = Vector((a[0], a[1], 0)); b = Vector((b[0], b[1], 0))
@@ -482,7 +390,8 @@ def grace_house(name, seed, lite=0):
                 kb.prism([(q.x - pw / 2, q.y - pw / 2, LZ + h + 0.15), (q.x + pw / 2, q.y - pw / 2, LZ + h + 0.15), (q.x + pw / 2, q.y + pw / 2, LZ + h + 0.15),
                           (q.x - pw / 2, q.y + pw / 2, LZ + h + 0.15)], (0, 0, 0.1), 'M_Trim', trim)
     fy = LOT_FRONT - 0.25
-    fence((x0 + 0.1, fy), (x1 - 0.1, fy), gaps=((DRIVE[0] - x0 - 0.1, DRIVE[1] - x0 - 0.1), (GATE[0] - x0 - 0.1, GATE[1] - x0 - 0.1)))
+    fence((x0 + 0.1, fy), (x1 - 0.1, fy), gaps=((GATE[0] - x0 - 0.1, GATE[1] - x0 - 0.1),))
+    fence((x0 + 0.1, fy), (x0 + 0.1, y0 + 0.4))
     fence((x1 - 0.1, fy), (x1 - 0.1, y0 + 0.4))
     # the open gate leaf, swung in against the fence
     kb.fbox((GATE[1] + 0.08, fy - 0.75, LZ + 0.5), (0.04, 1.5, 0.85), 'M_Trim', trim)
@@ -528,8 +437,8 @@ def grace_house(name, seed, lite=0):
     lavender(px0 + 0.3, PORCH[2] + 0.7)
     for (bx, by, r) in ((px1 + 0.5, 2.3, 0.45), (px0 - 0.6, 2.2, 0.4), (-9.0, 2.0, 0.5)):
         kb.sphere((bx, by, LZ + r * 0.4), r, 'M_Stone', shade(through('M_Stone', '#B7AFA3'), rng.uniform(-0.05, 0.05)), subdiv=1, scale=(1.3, 1.0, 0.75))
-    # along the front fence inside: flower borders either side of the gate and of the drive
-    for (xa, xb) in ((DRIVE[1] + 0.6, GATE[0] - 0.4), (GATE[1] + 1.2, x1 - 0.6), (x0 + 0.6, DRIVE[0] - 0.6)):      # (the mailbox stands at GATE[1] + 0.8)
+    # along the front fence inside: flower borders either side of the gate
+    for (xa, xb) in ((x0 + 0.6, GATE[0] - 0.4), (GATE[1] + 1.2, x1 - 0.6)):      # (the mailbox stands at GATE[1] + 0.8)
         bed(xa, xb, fy - 1.0, fy - 0.15)
         xx = xa + 0.35
         while xx < xb - 0.3:
@@ -543,12 +452,9 @@ def grace_house(name, seed, lite=0):
             else:
                 npc_like_shrub(kb, xx, fy - 0.55, LZ, 0.32, rng, g='#6DB55A', flowers=whites)
             xx += rng.uniform(0.6, 0.8)
-    # a little evergreen cone beside the porch (01), boulders by the drive
+    # a little evergreen cone beside the porch
     for (cx, cy) in ((px1 + 1.2, 2.4),):
         kb.rcyl((cx, cy, LZ), 0.45, 2.2, 'M_LeafBlob', hexc('#4F8E4A'), n=8, r2=0.05)
-    for (bx, by, r) in ((DRIVE[1] + 0.6, 4.5, 0.5), (DRIVE[0] - 0.5, 3.8, 0.45), (gx1 + 0.6, gy1 + 1.2, 0.4)):
-        kb.sphere((bx, by, LZ + r * 0.4), r, 'M_Stone', shade(through('M_Stone', '#B7AFA3'), rng.uniform(-0.05, 0.05)), subdiv=1, scale=(1.3, 1.0, 0.75))
-
     # the back garden: hydrangea beds along the terrace, boulders (02), a bench and a birdbath on the lawn
     bed(tx0, -2.0, ty0 - 1.0, ty0 - 0.1)
     bed(2.0, tx1, ty0 - 1.0, ty0 - 0.1)
@@ -569,7 +475,7 @@ def grace_house(name, seed, lite=0):
     kb.rcyl((-1.8, -20.5, LZ + 0.7), 0.42, 0.1, 'M_Stone', through('M_Stone', '#CFC6B8'), n=12)
     kb.rcyl((-1.8, -20.5, LZ + 0.79), 0.34, 0.02, 'M_Paint', hexc('#9CC6DE'), n=12)
 
-    # the kitchen garden behind the garage (04): a picket fence with a rose arbour gate, raised beds, sunflowers
+    # the kitchen garden behind the terrace (04): a picket fence with a rose arbour gate, raised beds, sunflowers
     vx0, vx1, vy0, vy1 = VEG
     gate_at = (vy1 + vy0) / 2
     fence((vx1, vy1), (vx0, vy1), h=0.9)
@@ -590,12 +496,12 @@ def grace_house(name, seed, lite=0):
     for s in (-1, 1):
         vine(kb, vx1 + 0.35, gate_at + s * 0.75, LZ + 0.2, LZ + 2.3, rng, flower_cols=('#F59AB5', '#FF6F91', '#FFFFFF'), wiggle=0.1, step=0.4, r=0.2, axis=(0, 1, 0), out=(1, 0, 0))
     vine(kb, vx1 + 0.35, gate_at, LZ + 2.45, LZ + 2.75, rng, flower_cols=('#F59AB5', '#FF6F91'), wiggle=0.6, step=0.12, r=0.22, axis=(0, 1, 0), out=(0, 0, 1))
-    # gravel paths and six raised beds
+    # gravel paths and four raised beds
     kb.rbox(((vx0 + vx1) / 2, gate_at, LZ + 0.01), (vx1 - vx0 - 0.4, 1.1, 0.03), 'M_Gravel', through('M_Gravel', '#CDBFA8'), r=0.01, segs=1)
-    for i in range(3):
+    for i in range(2):
         for j in (-1, 1):
             cx = vx0 + 1.6 + i * 3.3
-            cy = gate_at + j * 2.6
+            cy = gate_at + j * 1.35
             kb.rbox((cx, cy, LZ + 0.22), (2.6, 1.3, 0.44), 'M_Wood', wood('#A9743F'), r=0.03, segs=1)
             kb.rbox((cx, cy, LZ + 0.42), (2.45, 1.15, 0.06), 'M_Paint', hexc('#5C3F2C'), r=0.02, segs=1)
             crop = (i + (j > 0)) % 3
@@ -612,7 +518,7 @@ def grace_house(name, seed, lite=0):
                 else:                                                 # beans up a cane wigwam
                     kb.blob((px, cy, LZ + 0.7), 0.24, hexc('#4F9A46'), scale=(0.9, 0.9, 1.6))
     for k in range(6):                                                # sunflowers along the back fence
-        sx = vx0 + 0.8 + k * 1.8
+        sx = vx0 + 0.7 + k * 1.1
         sy = vy0 + 0.5
         kb.rod((sx, sy, LZ), (sx, sy, LZ + 1.9), 0.035, 'M_LeafBlob', hexc('#5E9E48'), n=4)
         kb.rcyl((sx, sy + 0.05, LZ + 1.95), 0.26, 0.06, 'M_LeafBlob', hexc('#F4C21E'), n=10, axis='y')
@@ -625,7 +531,7 @@ def grace_house(name, seed, lite=0):
     body = kb_body.obj(name + '_body', parent=o)
     meta = dict(w=round(HX1 - HX0, 2), d=round(HD, 2), h=round(zr + 1.0, 2), eave=round(ZT, 2), porch=round(PORCH[2] + 0.96, 2),
                 kind='estate', floors=2, tris=kb_tris_count(o) + kb_tris_count(body), doors=[[DOOR_X, 0.08]], named=True, venue=True, estate=True, design="Grace's House",
-                site=[round(v, 2) for v in SITE], floor=FB, garage=[G[0], G[1], G[2], G[3]], drive=[DRIVE[0], DRIVE[1], round(G[3], 2)],
+                site=[round(v, 2) for v in SITE], floor=FB,
                 back=round(HD + 4.6, 2), gate=[GATE[0], GATE[1]], terrace=[PATIO[0], PATIO[1], PATIO[2]], veg=list(VEG))
     return o, meta
 

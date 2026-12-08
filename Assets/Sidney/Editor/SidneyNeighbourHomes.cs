@@ -78,14 +78,15 @@ namespace SidneyHarbor.EditorTools
 
         // ================================================================================================ producer
         /// <summary>The homes, their yards and hedges, from sidney_cozy.json "homes".  buildings: the "Cozy buildings" parent.</summary>
-        public static List<SidNeighbourHome> Build(Transform cozy, Transform buildings)
+        public static List<SidNeighbourHome> Build(Transform cozy, Transform buildings, List<Home> selected = null)
         {
             Log.Clear(); metaCache = null;
             var made = new List<SidNeighbourHome>();
             if (SidneyCozyTown.Data == null || !buildings) { Log.Add("no cozy data or no Cozy buildings: no homes"); return made; }
-            var homes = ReadHomes(SidneyCozyTown.Data);
+            var homes = selected ?? ReadHomes(SidneyCozyTown.Data);
             if (homes.Count == 0) { Log.Add("no homes in sidney_cozy.json"); return made; }
-            var yards = new GameObject(YardsRoot).transform; yards.SetParent(cozy, false);
+            var yards = cozy.Find(YardsRoot);
+            if (!yards) { yards = new GameObject(YardsRoot).transform; yards.SetParent(cozy, false); }
             var grass = SidneyCozyTown.Mat("M_Grass"); var curb = SidneyCozyTown.Mat("M_ConcreteSmooth"); var paving = SidneyCozyTown.Mat("M_Pavers");
             foreach (var id in homes.Select(h => h.id).Distinct()) SidneyRebuild.RemapToShared(CozyDir + id + ".fbx");
             var hedgeLines = new List<(Vector3 a, Vector3 b, SidNeighbourYard yard)>();
