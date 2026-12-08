@@ -287,8 +287,8 @@ namespace SidneyHarbor.Game
                 groundY = Mathf.Lerp(groundY, GroundY(focus), 1 - Mathf.Exp(-2.5f * dt));
                 focus.y = Mathf.Lerp(focus.y, groundY, 1 - Mathf.Exp(-6f * dt));
                 Place(c, focus, yaw, pitch, dist, fov, 1);
-                float shade = Mathf.Min(dist * 1.6f + 40f, 320f);
-                QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, shade);
+                float arrivalShadowDistance = Mathf.Min(dist * 1.6f + 40f, 320f);
+                QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, arrivalShadowDistance);
                 if (arriveHold <= 0) StartReturn();
                 return;
             }
