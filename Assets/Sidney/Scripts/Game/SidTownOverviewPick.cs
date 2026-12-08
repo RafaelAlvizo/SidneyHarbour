@@ -256,8 +256,9 @@ namespace SidneyHarbor.Game
                 case SidStore.Kind.Residence: k.sub = "A townsperson's home"; k.body = "You're welcome to visit."; break;
                 default: k.sub = "Counter"; break;
             }
-            if (k.door) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
-            else if (s.outside) k.actions.Add(GoThere);
+            // Town view teleports to the pavement in front of the place — not inside (SH-26).
+            if (s.outside) k.actions.Add(GoThere);
+            else if (k.door) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
             return k;
         }
 
