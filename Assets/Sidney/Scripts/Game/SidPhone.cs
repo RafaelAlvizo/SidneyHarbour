@@ -275,7 +275,7 @@ namespace SidneyHarbor.Game
             };
             var s = SidSave.State;
             var today = InfoCard(side, "Today", SidUI.Cream);
-            SidUI.Label(today, s.DayName + ", " + s.Season.ToLowerInvariant() + " " + s.DayOfSeason + " · " + s.Clock, 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
+            SidUI.Label(today, s.TownDate + " · " + s.Clock, 20, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft);
             string weather = w && w.rain > 0.6f ? "Heavy rain" : w && w.rain > 0.12f ? "Light rain" : s.weather == 0 ? "Sunny, the odd shower" : s.weather == 1 ? "Cloudy with showers" : "Showery, some heavy";
             SidUI.Label(today, weather, 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft);
             // the legend: the same markers as the map; click a row to show or hide that kind of place
@@ -404,7 +404,7 @@ namespace SidneyHarbor.Game
             StackLayout(col, 16, 4); SidUI.Fit(col);
             var g = SidQuests.Current();
             if (g.Has) Card(col, g.title, g.text, SidUI.Hex("#FFF4C9"));
-            Card(col, "Your Sidney so far", "Quilts made: " + s.quiltsMade + " · Fish caught: " + s.fishCaught + " · Coffees served: " + s.coffeesServed + " · Bouquets: " + s.flowersArranged + " · Days in Sidney: " + s.day, SidUI.Cream);
+            Card(col, "Your Sidney so far", "Quilts made: " + s.quiltsMade + " · Fish caught: " + s.fishCaught + " · Coffees served: " + s.coffeesServed + " · Bouquets: " + s.flowersArranged + " · Days in Sidney: " + s.DaysInSidney, SidUI.Cream);
         }
         static void Card(Transform parent, string title, string text, Color c)
         {

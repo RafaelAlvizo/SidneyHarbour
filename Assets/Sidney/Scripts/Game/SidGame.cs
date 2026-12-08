@@ -165,6 +165,7 @@ namespace SidneyHarbor.Game
             SidMenu.HideAll();
             if (SidAudio.I) SidAudio.I.forcedTrack = null;
             var w = SidWorld.I; var s = SidSave.State;
+            if (SidWorld.UsesSidneyTime) s.daysInSidney = s.DaysInSidney;
             SidHome.LoadFurniture();
             SidGarden.Spawn();
             try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
@@ -193,6 +194,7 @@ namespace SidneyHarbor.Game
             foreach (var n in SidNPC.All) n.SendMessage("Start", SendMessageOptions.DontRequireReceiver);
             SidCamera.I.target = player.transform; SidCamera.I.mode = SidCamera.CamMode.Follow; SidCamera.I.Snap();
             started = true; beginning = false;
+            w.SyncSidneyClock();
             SetMode(GameMode.Play);
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
             if (SidCustomizer.NeedsCreation(s)) SidCustomizer.OpenCreate();
@@ -296,8 +298,13 @@ namespace SidneyHarbor.Game
                     SidWindows.Shop(t.id, keeper);
                     break;
                 }
-                case SidKind.Bed: SidWindows.Confirm("Go to bed?", (s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.")
-                    + (SidOnline.InSession ? "\nThe night ends once most of the town chooses to sleep." : ""), "Sleep", () => SidHouseSecurity.Run(SidHouseAction.Other, () => StartCoroutine(SleepRoutine()))); break;
+                case SidKind.Bed:
+                    string bedMessage = SidWorld.UsesSidneyTime ? "Take a short rest. The town keeps Sidney time."
+                        : (s.Hours < 18 ? "It's still early. You can take a nap and wake up tomorrow morning." : "Sleep well. Your garden will grow overnight.")
+                            + (SidOnline.InSession ? "\nThe night ends once most of the town chooses to sleep." : "");
+                    SidWindows.Confirm("Go to bed?", bedMessage, SidWorld.UsesSidneyTime ? "Rest" : "Sleep",
+                        () => SidHouseSecurity.Run(SidHouseAction.Other, () => StartCoroutine(SleepRoutine())));
+                    break;
                 case SidKind.Sewing: SidQuilt.Open(); break;
                 case SidKind.Sink: SidDishes.Open(); break;
                 case SidKind.Kitchen: SidWindows.Kitchen(); break;
@@ -350,7 +357,8 @@ namespace SidneyHarbor.Game
             if (player.IsSeated) player.Stand();
             int night = SidSave.State.day;
             yield return SidHUD.I.Fade(1, 1.2f);
-            if (SidOnline.InSession)
+            bool realTime = SidWorld.UsesSidneyTime;
+            if (!realTime && SidOnline.InSession)
             {
                 // online the night ends once enough of the town is in bed (SidNetPlayerSleep): the host starts the morning
                 // for all.  If it came during the fade, the new day has already begun where we stood: just look up again.
@@ -365,7 +373,10 @@ namespace SidneyHarbor.Game
                 }
             }
             // (the session ending while you lie there leaves you on your own: you simply sleep through)
-            if (morningCame) SidWorld.I.Sleep(morningDay, morningMinutes); else SidWorld.I.Sleep();
+            if (!realTime)
+            {
+                if (morningCame) SidWorld.I.Sleep(morningDay, morningMinutes); else SidWorld.I.Sleep();
+            }
             morningCame = false;
             var w = SidWorld.I;
             // the active house's room (and its furniture colliders) must exist before a free spot beside the bed is chosen
@@ -386,6 +397,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.8f);
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 1.4f);
+            if (realTime) yield break;
             var s = SidSave.State;
             string weather = s.weather == 0 ? "Clear skies today." : s.weather == 1 ? "A soft, cloudy day." : "Rain is on the way — perfect for sewing.";
             SidHUD.I.Toast(s.DayName + ", " + s.Season + " " + s.DayOfSeason + ". " + weather, SidUI.Sea, 6);
