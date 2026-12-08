@@ -13,7 +13,17 @@ Clone this project. Unity **6000.6.4f1** is expected at `../Toolchain/UnityPorta
 3. **Automatic** fast-forwards `SidneyHarbourMain` when your files are committed or set aside, rebuilds `Builds\Windows\SidneyHarbor.exe` in this folder when the game is behind, then opens that local exe. A build often takes several minutes.
 4. **Manual** does one step at a time: status, close Unity, update, build this working tree, or play. **B** builds a branch you pick into this folder's `Builds\Windows`, then opens that local exe.
 
-**Branch.cmd** still does that branch build on its own, if you prefer it to the menu.
+**Branch.cmd** also supports local-only branches and asks whether to open the result.
+
+### Building a branch
+
+Choose **Manual > B** in Global, or open **Branch.cmd**. Pick a branch number to include its latest fetched commits. A clean local branch can fast-forward when you confirm. Press Enter to build the files currently on disk, including uncommitted work.
+
+Before checkout or build, the script shows the latest commit on origin, the exact commit selected, its local date and time, and the number of commits ahead of and behind `origin/SidneyHarbourMain`. A branch behind main can still be built. With uncommitted work on the selected branch, the preview identifies the local version you would build.
+
+Choose **Y** to reuse a matching player or let Unity rebuild incrementally, **F** to repack everything, or **N** (also Enter) to cancel. A change to the generated timing report alone still allows reuse. The menu shows elapsed time after a build.
+
+The first build with this tool, a replaced player, or changes to editor scripts, packages, or project settings trigger a scene repack. This picks up changes made by scene-processing callbacks. Older branches that use the original Unity builder may also repack the town when the Performance Test Framework regenerates its test data.
 
 ## What stays on each machine
 

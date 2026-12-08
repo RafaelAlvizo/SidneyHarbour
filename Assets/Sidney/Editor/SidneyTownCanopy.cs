@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
+using UnityEditor.SceneManagement;
 using SidneyHarbor.Game;
 using Unity.Collections;
 using UnityEditor;
@@ -13,15 +15,58 @@ using UnityEngine.Rendering;
 namespace SidneyHarbor.EditorTools
 {
     // Process the existing scene before SidneyBuildInstancing, including when building the player only.
-    [BuildCallbackVersion(2)]
+    [BuildCallbackVersion(3)]
     public sealed class SidneyTownCanopy : IProcessSceneWithReport
     {
         const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
         const string PropsPath = "Assets/Sidney/Props/";
 
+        const string PlanPath = "Assets/Sidney/Town/Generated/canopy_planting.bytes";
+        [System.Serializable]
+        sealed class Site
+        {
+            public Vector3 position;
+            public string from, to;
+            public float crownRadius;
+            public bool garden;
+        }
+        [System.Serializable]
+        sealed class Plan
+        {
+            public List<Site> sites = new List<Site>();
+        }
+
+        [MenuItem("Sidney Harbor/Town/Recalculate canopy planting")]
+        public static void Recalculate()
+        {
+            // Work on the saved town without saving the transient trees or the review camera.
+            if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            var scene = EditorSceneManager.OpenScene(ScenePath);
+            try
+            {
+                Survey(scene);
+            }
+            finally { EditorSceneManager.OpenScene(ScenePath); }
+        }
+
+        internal static void Survey(Scene scene)
+        {
+            var plan = new Plan();
+            Apply(scene, plan);
+            if (!plan.sites.Any(s => !string.IsNullOrEmpty(s.from)) || !plan.sites.Any(s => string.IsNullOrEmpty(s.from)))
+                throw new System.InvalidOperationException("No valid street or grove planting sites found.");
+            File.WriteAllText(PlanPath, JsonUtility.ToJson(plan));
+            AssetDatabase.ImportAsset(PlanPath);
+        }
+
         const string PlantingRoot = "SH-23 Avenue Planting";
         const float CornerClearance = 12f;
         const float TreeSpacing = 6.5f;
+        const float StreetCrownRadius = 4.5f, GroveCrownRadius = 7f, GardenCrownRadius = 2.7f;
+        static readonly float[] GardenDepths = { .35f, -.34f, .16f, -.13f };
+        static readonly float[] Setbacks = { 3.8f, 5f, 7.5f, 10f, 13f };
+        static readonly Vector3[] SoilProbes = { Vector3.right, Vector3.left, Vector3.forward, Vector3.back,
+            new Vector3(1, 0, 1), new Vector3(1, 0, -1), new Vector3(-1, 0, 1), new Vector3(-1, 0, -1) };
 
         public int callbackOrder => -200;
 
@@ -29,6 +74,11 @@ namespace SidneyHarbor.EditorTools
         {
             if (scene.path != ScenePath || (report != null && !BuildPipeline.isBuildingPlayer)) return;
 
+            Apply(scene, null);
+        }
+
+        static void Apply(Scene scene, Plan survey)
+        {
             var roots = scene.GetRootGameObjects();
             if (roots.Any(root => root.name == PlantingRoot)) return;
 
@@ -43,9 +93,12 @@ namespace SidneyHarbor.EditorTools
             if (SidCozyData.Load())
             {
                 foreach (var (a, b) in SidCozyData.Edges)
-                    if (a != b && !SidTraffic.IsBeacon(a, b))
+                    if (a != b)
                         streets.Add(new Street(a, b));
             }
+
+            foreach (var t in transforms)
+                if (t.name == "wild_tree" && t.TryGetComponent<LODGroup>(out var forestLod)) forestLod.RecalculateBounds();
 
             foreach (var tree in trees)
             {
@@ -56,15 +109,97 @@ namespace SidneyHarbor.EditorTools
                     street.ArchedTrees.Add(tree.position);
             }
 
-            int added = 0;
-            if (SidneySurface.Load())
+            int streetCount = 0, groveCount = 0, gardenCount = 0;
+            var savedPlan = survey == null ? AssetDatabase.LoadAssetAtPath<TextAsset>(PlanPath) : null;
+            if (savedPlan)
+            {
+                // Player-build scene copies need no active physics world. Replay the surveyed
+                // sites and rebuild their shared visuals, trunk obstacles and drifting leaves.
+                var edges = streets.ToDictionary(edge => (edge.From, edge.To));
+                foreach (var site in JsonUtility.FromJson<Plan>(savedPlan.text).sites)
+                {
+                    Street street = null;
+                    if (!string.IsNullOrEmpty(site.from)) street = edges[(site.from, site.to)];
+                    if (!AddTree(street, planting.transform, site.position, site.crownRadius, site.garden, models, arches))
+                        throw new System.InvalidOperationException("Missing tree model at " + site.position);
+                    if (street != null) streetCount++; else if (site.garden) gardenCount++; else groveCount++;
+                }
+            }
+            else if (SidneySurface.Load())
             {
                 var housing = roots.Select(root => root.GetComponentInChildren<SidHousing>(true)).FirstOrDefault(h => h);
-                var occupied = transforms.Where(t => t.name.Contains("_tree") || t.name.StartsWith("tree_"))
-                    .Select(t => t.position).ToList();
+                var layout = SidneyTownBuilder.LoadLayout();
+                var sites = new PlantingSites(scene, housing, transforms, layout.F("seaY"));
                 Physics.SyncTransforms();
+                bool Plant(ref Vector3 p, Street street, float spacing, float preferredRadius, bool garden = false)
+                {
+                    if (!sites.TrySite(ref p, spacing, preferredRadius, out float radius) ||
+                        !AddTree(street, planting.transform, p, radius, garden, models, arches)) return false;
+                    survey?.sites.Add(new Site { position = p, from = street?.From, to = street?.To, crownRadius = radius, garden = garden });
+                    sites.Occupy(p);
+                    return true;
+                }
                 foreach (var street in streets)
-                    added += FillStreet(street, planting.transform, housing, occupied, models, arches);
+                {
+                    float step = street.Arch ? 7f : Mathf.Lerp(13.5f, 7.2f, Density(street.Start + street.Along * street.Length * .5f));
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        for (float along = CornerClearance + (side == 1 ? .45f * step : 0f);
+                             along <= street.Length - CornerClearance; along += step)
+                        {
+                            var kerb = street.Start + street.Along * along + street.Side * (side * street.HalfWidth);
+                            foreach (float setback in Setbacks)
+                            {
+                                var p = kerb + street.Side * (side * setback);
+                                if (!Plant(ref p, street, TreeSpacing, StreetCrownRadius)) continue;
+                                streetCount++;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                // Sample both sides of the front and back garden. Mature blocks can support
+                // several neighbours sharing a canopy, while other blocks retain open lawns.
+                void Garden(Vector2 centre, Vector2 size, Quaternion rotation, float groundY)
+                {
+                    var middle = new Vector3(centre.x, groundY, centre.y);
+                    var random = TreeRandom(middle);
+                    float density = Density(middle);
+                    if (random.NextDouble() > .20f + density * .80f) return;
+                    int remaining = density > .64f ? 2 : 1;
+                    float firstSide = random.Next(2) == 0 ? -1f : 1f;
+                    foreach (float depth in GardenDepths)
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            var p = middle + rotation * new Vector3(side * firstSide * (size.x * .5f - 2.2f), 0, depth * size.y);
+                            if (!Plant(ref p, null, TreeSpacing, StreetCrownRadius, true)) continue;
+                            gardenCount++;
+                            if (--remaining == 0) return;
+                        }
+                }
+                if (housing)
+                    foreach (var lot in housing.plots) Garden(lot.center, lot.size, lot.Rotation, lot.groundY);
+                foreach (var home in sites.Neighbours)
+                    Garden(home.lotCenter, home.lotSize, home.LotRotation, home.gate.y);
+
+                // Across the playable land, including the park, outskirts and waterfront lawns.
+                // One jittered candidate per cell, thinned in openings and tighter in groves.
+                var limits = layout.L("bounds");
+                var town = Rect.MinMaxRect((float)(double)limits[0], (float)(double)limits[1],
+                    (float)(double)limits[2], (float)(double)limits[3]);
+                var rng = new System.Random(2307);
+                const float cell = 8.5f;
+                for (float x = town.xMin; x < town.xMax; x += cell)
+                    for (float z = town.yMin; z < town.yMax; z += cell)
+                    {
+                        var p = new Vector3(x + (float)rng.NextDouble() * cell, 0, z + (float)rng.NextDouble() * cell);
+                        float density = Density(p);
+                        if (p.x >= town.xMax || p.z >= town.yMax ||
+                            rng.NextDouble() > Mathf.Lerp(.20f, .96f, density)) continue;
+                        if (!Plant(ref p, null, Mathf.Lerp(12.5f, 7.5f, density), GroveCrownRadius)) continue;
+                        groveCount++;
+                    }
             }
 
             var leafMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/M_LeafBlob.mat");
@@ -78,11 +213,12 @@ namespace SidneyHarbor.EditorTools
                     AddLeaves(street, planting.transform, leaf, material);
             }
 
-            Debug.Log($"SH-23 canopy: {added} infill trees and {streets.Sum(street => street.ArchedTrees.Count)} avenue trees with roadward crowns.");
+            Debug.Log($"SH-23 canopy: {streetCount} street trees, {gardenCount} garden trees, {groveCount} grove trees and {streets.Sum(street => street.ArchedTrees.Count)} avenue trees with roadward crowns.");
         }
 
         sealed class Street
         {
+            public readonly string From, To;
             public readonly Vector3 Start, Along, Side;
             public readonly float Length, HalfWidth;
             public readonly bool Arch;
@@ -91,6 +227,8 @@ namespace SidneyHarbor.EditorTools
 
             public Street(string a, string b)
             {
+                From = a;
+                To = b;
                 Start = SidCozyData.Nodes[a];
                 var end = SidCozyData.Nodes[b];
                 Length = Vector3.Distance(Start, end);
@@ -130,144 +268,219 @@ namespace SidneyHarbor.EditorTools
         static bool DressTree(Transform tree, Dictionary<string, MeshFilter> models,
             Dictionary<(Mesh, int), Mesh> arches, Street street)
         {
-            var meshes = tree.GetComponentsInChildren<MeshFilter>(true);
-            if (meshes.Length != 1 || !meshes[0].sharedMesh ||
-                !meshes[0].TryGetComponent<MeshRenderer>(out var renderer)) return false;
+            var filter = tree.GetComponentInChildren<MeshFilter>(true);
+            if (!filter || !filter.sharedMesh || !filter.TryGetComponent<MeshRenderer>(out var renderer)) return false;
+            var position = tree.position;
+            var rng = TreeRandom(position);
 
-            // Keep the baked trunk obstacle in place while changing the canopy above it.
-            var colliders = tree.GetComponentsInChildren<Collider>(true);
-            var trunk = tree.GetComponent<CapsuleCollider>();
-            if (colliders.Length != (trunk ? 1 : 0) || (trunk && trunk.direction != 1)) return false;
-
-            Vector3 position = tree.position;
-            var rng = new System.Random(Mathf.RoundToInt(position.x * 100) * 397 ^ Mathf.RoundToInt(position.z * 100));
-            float height = Mathf.Lerp(1.18f, 1.36f, (float)rng.NextDouble());
-            if (street != null || (tree.name != "park_tree" && position.x < -30f && Mathf.Abs(position.z) > 16f))
+            // Authored trees already have metre-scale trunks and age-specific crowns. Swap only
+            // the visual mesh: housing ownership, collision, scene references and navigation stay intact.
+            if (tree.name != "park_tree")
             {
-                // Give adjacent residential blocks a repeated oak or maple canopy with occasional accents.
-                int block = Mathf.FloorToInt(position.x / 75f) + Mathf.FloorToInt(position.z / 75f);
-                int choice = rng.Next(10);
-                string species = street?.Species ?? (choice < 6 ? (block % 2 == 0 ? "oak" : "maple")
-                    : choice < 8 ? "cherry" : choice == 8 ? "arbutus" : "fir");
-                int variants = species == "oak" || species == "arbutus" ? 2 : 3;
-                var model = Model(species, rng.Next(variants), models);
-
-                if (model && model.sharedMesh && model.TryGetComponent<MeshRenderer>(out var source) &&
-                    model.sharedMesh.bounds.size.y > 0f)
+                var species = street?.Species ?? SpeciesAt(position, rng, tree.name == "garden_tree");
+                var model = Model(species, rng.Next(VariantCount(species)), models);
+                if (model && model.TryGetComponent<MeshRenderer>(out var source))
                 {
-                    // Measure the gain against the original tree, including when the replacement is a fir.
-                    height *= meshes[0].sharedMesh.bounds.size.y / model.sharedMesh.bounds.size.y;
-                    meshes[0].sharedMesh = model.sharedMesh;
+                    filter.sharedMesh = model.sharedMesh;
                     renderer.sharedMaterials = source.sharedMaterials;
                 }
             }
-
-            var scale = tree.localScale;
-            scale.y *= height;
-            tree.localScale = scale;
-            if (trunk)
-            {
-                var center = trunk.center;
-                center.y /= height;
-                trunk.center = center;
-                trunk.height /= height;
-            }
             bool arched = street != null && street.TowardRoad(position, out var roadward)
-                && ArchMesh(meshes[0], roadward, arches);
+                && ArchMesh(filter, roadward, arches);
             if (tree.TryGetComponent<LODGroup>(out var lod)) lod.RecalculateBounds();
             return arched;
         }
 
-        static int FillStreet(Street street, Transform parent, SidHousing housing, List<Vector3> occupied,
-            Dictionary<string, MeshFilter> models, Dictionary<(Mesh, int), Mesh> arches)
+        static System.Random TreeRandom(Vector3 p) =>
+            new System.Random(Mathf.RoundToInt(p.x * 100) * 397 ^ Mathf.RoundToInt(p.z * 100));
+
+        // Coherent patches keep one or two species recurring across neighbouring gardens.
+        static float Density(Vector3 p) => Mathf.SmoothStep(0, 1,
+            Mathf.InverseLerp(.32f, .69f, Mathf.PerlinNoise(32.1f + p.x / 91f, 71.4f + p.z / 91f)));
+
+        static string SpeciesAt(Vector3 p, System.Random rng, bool garden)
         {
-            if (!housing) return 0;
-
-            // Use both frontages, with a stagger so opposing trunks do not read as a grid.
-            int added = 0;
-            for (int side = -1; side <= 1; side += 2)
+            int pick = rng.Next(100);
+            if (garden && pick < 30) return pick < 17 ? "cherry" : "plum";
+            if (pick < 64)
             {
-                for (float along = CornerClearance + (side == 1 ? 5f : 0f); along <= street.Length - CornerClearance; along += 10f)
-                {
-                    Vector3 edge = street.Start + street.Along * along;
-                    for (float setback = 3.6f; setback <= 5.2f; setback += .4f)
-                    {
-                        Vector3 p = edge + street.Side * (side * (street.HalfWidth + setback));
-                        if (occupied.Any(t => (new Vector2(t.x - p.x, t.z - p.z)).sqrMagnitude < TreeSpacing * TreeSpacing)
-                            || housing.plots.Any(plot => plot.Contains(p, .85f))
-                            || !TryPlantingGround(parent.gameObject.scene, ref p)) continue;
-
-                        if (AddTree(street, parent, p, models, arches))
-                        {
-                            occupied.Add(p);
-                            added++;
-                        }
-                        break;
-                    }
-                }
+                float band = Mathf.PerlinNoise(17.2f + p.x / 78f, 46.7f + p.z / 78f);
+                if (band < .36f) return "fir";
+                if (band < .49f) return "oak";
+                if (band < .63f) return "maple";
+                return garden ? "plum" : "arbutus";
             }
-            return added;
+            if (pick < 76) return "cherry";
+            if (pick < 85) return "plum";
+            if (pick < 94) return "arbutus";
+            if (pick == 99) return "autumn";
+            return "fir";
+        }
+
+        static int VariantCount(string species) =>
+            species == "cherry" || species == "maple" || species == "fir" ? 3 : species == "autumn" ? 1 : 2;
+
+        sealed class PlantingSites
+        {
+            readonly Scene scene;
+            readonly float seaLevel;
+            readonly SidHousing housing;
+            public readonly SidNeighbourHome[] Neighbours;
+            readonly List<(SidHousePlot lot, Rect body, float doorX, float steps)> futureHomes =
+                new List<(SidHousePlot, Rect, float, float)>();
+            readonly Dictionary<Vector2Int, List<Vector3>> occupied = new Dictionary<Vector2Int, List<Vector3>>();
+            readonly Collider[] hits = new Collider[32];
+            const float Bin = 16f;
+
+            public PlantingSites(Scene scene, SidHousing housing, Transform[] transforms, float seaLevel)
+            {
+                this.scene = scene;
+                this.seaLevel = seaLevel;
+                this.housing = housing;
+                Neighbours = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<SidNeighbourHome>(true)).ToArray();
+                if (housing)
+                    foreach (var plot in housing.plots)
+                        foreach (string id in plot.types.Concat(plot.npcTypes).Distinct())
+                        {
+                            var type = housing.Type(id);
+                            if (type == null) continue;
+                            var lot = plot.Site(type);
+                            float front = lot.FrontZ(type), x = -type.BodyCentreX;
+                            futureHomes.Add((lot, Rect.MinMaxRect(x + type.boundsMin.x, front + type.boundsMin.z,
+                                x + type.boundsMax.x, front + type.boundsMax.z), x + type.StepsCentreX, front + type.stepsFront));
+                        }
+                foreach (var t in transforms)
+                    if (t.name.Contains("_tree") || t.name.StartsWith("tree_")) Occupy(t.position);
+            }
+
+            static Vector2Int BinAt(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / Bin), Mathf.FloorToInt(p.z / Bin));
+
+            public void Occupy(Vector3 p)
+            {
+                var key = BinAt(p);
+                if (!occupied.TryGetValue(key, out var points)) occupied[key] = points = new List<Vector3>();
+                points.Add(p);
+            }
+
+            public bool TrySite(ref Vector3 p, float spacing, float preferredRadius, out float crownRadius)
+            {
+                crownRadius = preferredRadius;
+                var key = BinAt(p);
+                for (int x = -1; x <= 1; x++)
+                    for (int z = -1; z <= 1; z++)
+                        if (occupied.TryGetValue(key + new Vector2Int(x, z), out var points))
+                            foreach (var q in points)
+                                if ((q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z) < spacing * spacing) return false;
+                foreach (var node in SidCozyData.Nodes.Values)
+                    if ((node - p).sqrMagnitude < CornerClearance * CornerClearance) return false;
+                if (!housing) return false;
+                foreach (var home in Neighbours)
+                {
+                    if (!home.Contains(p, 2f)) continue;
+                    var local = home.Local(p);
+                    var gate = home.Local(home.gate);
+                    if (Mathf.Abs(local.x - gate.x) <= home.gateWidth / 2 + 1f &&
+                        local.z >= home.Local(home.steps).z - 1f && local.z <= gate.z + 1f) return false;
+                }
+                foreach (var home in futureHomes)
+                {
+                    if (!home.lot.Contains(p, crownRadius + 1f)) continue;
+                    var local = home.lot.Local(p);
+                    if (Mathf.Abs(local.x - home.doorX) < 1.7f && local.y >= home.steps - 1f &&
+                        local.y <= home.lot.size.y / 2 + 1f) return false;
+                    float dx = Mathf.Max(0, Mathf.Max(home.body.xMin - local.x, local.x - home.body.xMax));
+                    float dz = Mathf.Max(0, Mathf.Max(home.body.yMin - local.y, local.y - home.body.yMax));
+                    crownRadius = Mathf.Min(crownRadius, Mathf.Sqrt(dx * dx + dz * dz) - .25f);
+                    if (crownRadius < GardenCrownRadius) return false;
+                }
+                return TryPlantingGround(scene, ref p, hits, ref crownRadius) && p.y > seaLevel;
+            }
         }
 
         const int PlantingMask = ~((1 << 2) | (1 << 4) | (1 << 8));
 
-        static bool TryPlantingGround(Scene scene, ref Vector3 p)
+        static bool TryPlantingGround(Scene scene, ref Vector3 p, Collider[] hits, ref float crownRadius)
         {
-            // Check continuous lawn around the trunk at the mapped surface's resolution.
+            var physics = scene.GetPhysicsScene();
+            if (!GrassAt(physics, scene, p, out float height, out _)) return false;
+            // The surface plan predates raised garden lawns. On mapped paving require
+            // actual continuous lawn over every cell, including the trunk's soil margin.
             for (int x = -4; x <= 4; x++)
                 for (int z = -4; z <= 4; z++)
                 {
-                    var surface = SidneySurface.ClassAt(p + new Vector3(x * .25f, 0, z * .25f));
-                    if (surface != SidneySurface.None && surface != SidneySurface.Verge) return false;
+                    var q = p + new Vector3(x * .25f, 0, z * .25f);
+                    byte surface = SidneySurface.ClassAt(q);
+                    if (surface == SidneySurface.Road || surface == SidneySurface.Kerb || surface == SidneySurface.Round) return false;
+                    if (surface == SidneySurface.Pave && (!GrassAt(physics, scene, q, out float h, out bool lawn) ||
+                        !lawn || Mathf.Abs(h - height) > .15f)) return false;
                 }
-
-            var physics = scene.GetPhysicsScene();
-            if (!GrassAt(physics, scene, p, out float height)) return false;
-            foreach (var direction in new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back })
-                if (!GrassAt(physics, scene, p + direction * .85f, out float edge) || Mathf.Abs(edge - height) > .15f)
+            foreach (var direction in SoilProbes)
+                if (!GrassAt(physics, scene, p + direction * 1.05f, out float edge, out _) || Mathf.Abs(edge - height) > .15f)
                     return false;
 
             p.y = height;
             // Clear fences, street furniture and buildings above the planting position.
-            var hits = new Collider[16];
-            int count = physics.OverlapBox(p + Vector3.up * 2.65f, new Vector3(.9f, 2.5f, .9f), hits,
+
+            int count = physics.OverlapBox(p + Vector3.up * 2.65f, new Vector3(1.45f, 2.5f, 1.45f), hits,
                 Quaternion.identity, PlantingMask, QueryTriggerInteraction.Ignore);
             if (count == hits.Length) return false;
             for (int i = 0; i < count; i++)
-                if (hits[i].gameObject.scene == scene && !SidneyScenePolish.IsGround(hits[i])) return false;
-            return true;
+                if (hits[i].gameObject.scene == scene && !Ground(hits[i])) return false;
+            // The crown also needs room beside upper storeys, not just beside the trunk.
+            if (CrownFits(physics, scene, p, hits, crownRadius)) return true;
+            crownRadius = GardenCrownRadius;
+            return CrownFits(physics, scene, p, hits, crownRadius);
         }
 
-        static bool GrassAt(PhysicsScene physics, Scene scene, Vector3 p, out float height)
+        static bool CrownFits(PhysicsScene physics, Scene scene, Vector3 p, Collider[] hits, float radius)
         {
-            height = 0f;
-            if (!physics.Raycast(p + Vector3.up * .9f, Vector3.down, out var hit, 1.4f,
-                    PlantingMask, QueryTriggerInteraction.Ignore)
-                || hit.collider.gameObject.scene != scene || hit.normal.y < .9f
-                || !SidneyScenePolish.IsGround(hit.collider) || !SidneyLandscaping.Grass(hit)) return false;
-            height = hit.point.y;
+            int count = physics.OverlapBox(p + Vector3.up * 10.5f, new Vector3(radius, 8f, radius), hits,
+                Quaternion.identity, PlantingMask, QueryTriggerInteraction.Ignore);
+            if (count == hits.Length) return false;
+            for (int i = 0; i < count; i++)
+                if (hits[i].gameObject.scene == scene && !Ground(hits[i]) && !hits[i].GetComponentInParent<SidFoliage>())
+                    return false;
             return true;
         }
 
-        static bool AddTree(Street street, Transform parent, Vector3 p, Dictionary<string, MeshFilter> models,
+        static bool Ground(Collider c) => SidneyScenePolish.IsGround(c) || c.name == "Lawn";
+
+        static bool GrassAt(PhysicsScene physics, Scene scene, Vector3 p, out float height, out bool lawn)
+        {
+            height = 0f; lawn = false;
+            if (!physics.Raycast(p + Vector3.up * 18f, Vector3.down, out var hit, 24f, PlantingMask, QueryTriggerInteraction.Ignore)
+                || hit.collider.gameObject.scene != scene || hit.normal.y < .9f || !Ground(hit.collider)
+                || !SidneyLandscaping.Grass(hit)) return false;
+            height = hit.point.y;
+            lawn = hit.collider.name == "Lawn";
+            return true;
+        }
+
+        static bool AddTree(Street street, Transform parent, Vector3 p, float clearance, bool garden, Dictionary<string, MeshFilter> models,
             Dictionary<(Mesh, int), Mesh> arches)
         {
-            int seed = Mathf.RoundToInt(p.x * 100) * 397 ^ Mathf.RoundToInt(p.z * 100);
-            var rng = new System.Random(seed);
-            bool arch = street.Arch && street.TowardRoad(p, out _);
-            bool oakBlock = (Mathf.FloorToInt(p.x / 75f) + Mathf.FloorToInt(p.z / 75f)) % 2 == 0;
-            string species = arch ? street.Species : rng.Next(5) == 0 ? "arbutus" : oakBlock ? "oak" : "maple";
-            var model = Model(species, rng.Next(species == "maple" ? 3 : 2), models);
+            var rng = TreeRandom(p);
+            bool arch = street != null && street.Arch && street.TowardRoad(p, out _);
+            string species = arch ? street.Species : SpeciesAt(p, rng, garden || street != null);
+            if (!arch && clearance < 3.5f)
+                species = rng.Next(3) == 0 ? "plum" : "cherry";
+            var model = Model(species, rng.Next(VariantCount(species)), models);
             if (!model || !model.sharedMesh || !model.TryGetComponent<MeshRenderer>(out var source)) return false;
 
-            var tree = new GameObject("street_tree (infill)");
+            var tree = new GameObject(street != null ? "street_tree (infill)" : garden ? "garden_tree (infill)" : "grove_tree (infill)");
             tree.transform.SetParent(parent, false);
             tree.transform.position = p;
             tree.transform.rotation = Quaternion.Euler(0, rng.Next(16) * 22.5f, 0);
             var visual = new GameObject(species);
             visual.transform.SetParent(tree.transform, false);
-            float size = Mathf.Lerp(.85f, 1.05f, (float)rng.NextDouble());
-            visual.transform.localScale = new Vector3(size, size * 1.26f, size);
+            float size = Mathf.Lerp(.86f, 1.12f, (float)rng.NextDouble());
+            // Keep the crown inside the surveyed upper-storey clearance. The avenue
+            // deformation then carries its upper branches out over the carriageway.
+            Bounds bounds = model.sharedMesh.bounds;
+            float radius = new Vector2(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)),
+                Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z))).magnitude;
+            float spread = Mathf.Min(size, clearance / Mathf.Max(radius, .01f));
+            visual.transform.localScale = new Vector3(spread, size, spread);
             var filter = visual.AddComponent<MeshFilter>();
             filter.sharedMesh = model.sharedMesh;
             var renderer = visual.AddComponent<MeshRenderer>();
