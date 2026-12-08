@@ -30,7 +30,7 @@ namespace SidneyHarbor.Game
         static readonly int Mask = ~(1 << 4) & ~(1 << 2) & ~(1 << 8);
 
         // ---------------------------------------------------------------- state
-        bool active, returning, dragPan, pressing, grabbed;
+        bool active, returning, dragPan, pressing, grabbed, arriving;
         Vector2 pressAt;         // where the left button went down: a click if it comes up close by, else a drag
         int enteredFrame;
         Func<bool> escape;
@@ -42,10 +42,14 @@ namespace SidneyHarbor.Game
         // the rise on opening
         float openT = 1, openPitch, openDist, openFov, openYaw;
         Vector3 openFocus;
+        // join intro: hold over the town, then glide into Follow (no pins / HUD while arriving)
+        float arriveHold;
         // the play camera as it was, for the automated runs' classic camera (point and click glides back to Follow)
         float savedPitch, savedDistance, savedFar = -1, savedShadows = -1;
         /// <summary>Where the character stood when the overview opened (it must still be there: tests).</summary>
         public static Vector3 PlayerWasAt { get; private set; }
+        /// <summary>Join intro: high over the town, about to glide into Follow (no overview UI).</summary>
+        public static bool Arriving => I && I.active && I.arriving;
 
         /// <summary>Tests: input added each frame — pan (x right, y forward, metres), turn (degrees), zoom (a
         /// factor: 0.1 is ten percent closer).</summary>
@@ -119,6 +123,22 @@ namespace SidneyHarbor.Game
             return true;
         }
 
+        /// <summary>Join intro for singleplayer and multiplayer: start already looking over the town (no pins), hold
+        /// briefly, then glide into Follow.  False when the player is indoors/in a vehicle, Reduce motion is on, or the
+        /// camera isn't ready — the caller then fades straight into play.</summary>
+        public static bool BeginArrival()
+        {
+            var g = SidGame.I; var pl = SidPlayer.I;
+            if (!g || !SidCamera.I || !pl) return false;
+            if (SidAccount.Automated || SidTutorial.Active) return false;
+            if (pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) return false;
+            if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return false;
+            if (SidSave.Settings != null && SidSave.Settings.reduceMotion) return false;
+            Ensure();
+            I.StartArrival();
+            return true;
+        }
+
         void Begin()
         {
             var c = SidCamera.I; var t = c.transform; var pl = SidPlayer.I;
@@ -136,7 +156,7 @@ namespace SidneyHarbor.Game
             wantYaw = StartYaw; wantPitch = StartPitch; wantDist = StartDistance;
             openFocus = focus; openYaw = yaw;
             openT = 0; openPitch = pitch; openDist = dist; openFov = fov;
-            active = true; returning = false; dragPan = pressing = false; busy = false;
+            active = true; returning = false; arriving = false; dragPan = pressing = false; busy = false;
             enteredFrame = Time.frameCount;
             // the whole town has to fit in the picture, with its shadows
             savedFar = c.cam.farClipPlane; c.cam.farClipPlane = Mathf.Max(savedFar, 900f);
@@ -151,11 +171,54 @@ namespace SidneyHarbor.Game
             Debug.Log("TOWN OVERVIEW on at " + PlayerWasAt.ToString("F2"));
         }
 
+        /// <summary>Open already at the overview pose (no rise, no location pins), hide the HUD, then glide to Follow.</summary>
+        void StartArrival()
+        {
+            var c = SidCamera.I; var pl = SidPlayer.I;
+            pl.HoldStill();
+            PlayerWasAt = pl.transform.position;
+            if (SidPov.Click)
+            {
+                float zoom = Mathf.Clamp(SidSave.Settings.viewZoom <= 0 ? 1 : SidSave.Settings.viewZoom, SidPov.MinZoom, SidPov.MaxZoom);
+                savedPitch = SidPov.Follow.pitch; savedDistance = SidPov.Follow.distance * zoom;
+            }
+            else { savedPitch = c.pitch; savedDistance = c.distance; }
+            SidCozyData.Load();
+            wantFocus = SidCozyData.Roundabout + new Vector3(-32f, 0, 18f);
+            wantYaw = StartYaw; wantPitch = StartPitch; wantDist = StartDistance;
+            focus = wantFocus; yaw = wantYaw; pitch = wantPitch; dist = wantDist; fov = Fov;
+            groundY = GroundY(focus); focus.y = groundY; wantFocus.y = groundY;
+            openT = 1; openFocus = focus; openYaw = yaw; openPitch = pitch; openDist = dist; openFov = fov;
+            active = true; returning = false; arriving = true; dragPan = pressing = false; busy = true;
+            enteredFrame = Time.frameCount;
+            arriveHold = 0.9f;
+            savedFar = c.cam.farClipPlane; c.cam.farClipPlane = Mathf.Max(savedFar, 900f);
+            savedShadows = QualitySettings.shadowDistance;
+            SidGame.I.SetMode(SidGame.GameMode.Overview);
+            c.mode = SidCamera.CamMode.Overview;
+            Place(c, focus, yaw, pitch, dist, fov, 1);
+            // Esc skips the hold and starts the glide; no building cards during the join intro
+            escape = () =>
+            {
+                if (!active || SidWindows.HasOpen) return false;
+                if (arriving && !returning) { arriveHold = 0; StartReturn(); return true; }
+                if (!busy) StartReturn();
+                return true;
+            };
+            SidGame.EscapeHandlers.Add(escape);
+            // no BuildMarkers: the join intro shows the town only
+            if (SidHUD.I) SidHUD.I.SetVisible(false);
+            SidPov.RaiseViewChanged();
+            Debug.Log("TOWN OVERVIEW arrival at " + PlayerWasAt.ToString("F2"));
+        }
+
         /// <summary>The glide back down to the player: high over the town it first travels, then comes down.</summary>
         void StartReturn()
         {
             if (!active || returning) return;
-            returning = true; dragPan = pressing = false; backT = 0;
+            returning = true; arriving = false; dragPan = pressing = false; backT = 0;
+            // join intro kept busy to block pins/input; clear it so the hand-over matches a normal Exit
+            busy = false;
             CloseCard();
             backFocus = focus; backYaw = yaw; backPitch = pitch; backDist = dist; backFov = fov;
             if (SidPov.Click)
@@ -173,7 +236,7 @@ namespace SidneyHarbor.Game
         void End(bool backToPlay)
         {
             if (!active) return;
-            active = false; returning = false; dragPan = pressing = false;
+            active = false; returning = false; arriving = false; dragPan = pressing = false; busy = false;
             SidGame.EscapeHandlers.Remove(escape);
             DestroyUI();
             var c = SidCamera.I;
@@ -217,6 +280,18 @@ namespace SidneyHarbor.Game
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             var pl = SidPlayer.I;
             if (returning) { Glide(c, dt, pl); return; }
+            if (arriving)
+            {
+                // hold over the town with no UI, then glide into Follow
+                arriveHold -= dt;
+                groundY = Mathf.Lerp(groundY, GroundY(focus), 1 - Mathf.Exp(-2.5f * dt));
+                focus.y = Mathf.Lerp(focus.y, groundY, 1 - Mathf.Exp(-6f * dt));
+                Place(c, focus, yaw, pitch, dist, fov, 1);
+                float shade = Mathf.Min(dist * 1.6f + 40f, 320f);
+                QualitySettings.shadowDistance = Mathf.Max(savedShadows > 0 ? savedShadows : 0, shade);
+                if (arriveHold <= 0) StartReturn();
+                return;
+            }
             bool overUI = SidPov.PointerOverUI;
             bool input = Time.frameCount != enteredFrame && !SidWindows.HasOpen && !busy;
             wantYaw += TestTurn;
