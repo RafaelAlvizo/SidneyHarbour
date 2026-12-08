@@ -95,7 +95,7 @@ namespace SidneyHarbor.EditorTools
             store.transform.SetPositionAndRotation(front + turn * (store.transform.position - facade.position), turn * store.transform.rotation);
             facade.SetPositionAndRotation(front, facing);
 
-            UpdateHomes(cozy, buildings);
+            InstallHomes(town, cozy, buildings, layout);
             foreach (var name in new[] { "Pocket gardens", "String lights" })
             {
                 var old = cozy.Find(name); if (old) Object.DestroyImmediate(old.gameObject);
@@ -142,6 +142,61 @@ namespace SidneyHarbor.EditorTools
             Debug.Log("Harbour Lane installed");
         }
 
+        internal static Rect? EastResidentialBlock(Dictionary<string, object> layout)
+        {
+            var street = layout.L("infillStreets")?.OfType<Dictionary<string, object>>().FirstOrDefault(s => s.Has("eastHomes"));
+            if (street == null) return null;
+            var row = street.D("eastHomes");
+            var interval = SidneyJson.ToV2(row.L("frontage"));
+            float front = street.F("x") + street.F("roadHalf") + street.F("sidewalk");
+            return Rect.MinMaxRect(front, interval.x, front + row.F("depth"), interval.y);
+        }
+
+        static void InstallHomes(Transform town, Transform cozy, Transform buildings, Dictionary<string, object> layout)
+        {
+            var block = EastResidentialBlock(layout);
+            var grace = Object.FindAnyObjectByType<SidGraceHouse>(FindObjectsInactive.Include);
+            if (block.HasValue)
+            {
+                SidneyRebuild.ClearOpenLots(town, block.Value);
+                var props = town.Find("Props");
+                var listed = layout.L("props").Concat(SidneyCozyTown.Data.L("props")).OfType<Dictionary<string, object>>().ToLookup(p => p.S("id"));
+                foreach (var root in new[] { props, GameObject.Find("Garden dressing")?.transform }.Where(t => t))
+                    foreach (Transform t in root.Cast<Transform>().Where(t => block.Value.Contains(XZ(t.position)) &&
+                        listed.Contains(t.name) && !listed[t.name].Any(p => Vector2.Distance(XZ(p.V3("pos")), XZ(t.position)) < 0.6f)).ToArray())
+                        Object.DestroyImmediate(t.gameObject);
+                SidneyPolish.UpdateGraceFrontage(town, grace, layout);
+            }
+            Physics.SyncTransforms();
+            UpdateHomes(cozy, buildings);
+            Physics.SyncTransforms();
+            if (block.HasValue) SidneyPolish.GhRefreshViews(grace);
+        }
+
+        [MenuItem("Sidney Harbor/Install Harbour Lane waterfront homes")]
+        public static void InstallWaterfrontHomes()
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity");
+            var town = GameObject.Find("Sidney (town)").transform;
+            SidneyTownBuilder.Root = town;
+            var layout = SidneyTownBuilder.LoadLayout();
+            SidneyCozyTown.LoadData(); SidCozyData.Load(); SidneySurface.Reload();
+            var buildings = town.GetComponentsInChildren<Transform>(true).First(t => t.name == "Cozy buildings");
+            InstallHomes(town, buildings.parent, buildings, layout);
+            Physics.SyncTransforms();
+            var nav = Object.FindAnyObjectByType<SidNavMesh>();
+            var hidden = SidneyHousing.PrepareNavBake();
+            try { nav.data = SidneyGameBuilder.BakeNavMesh(); }
+            finally { SidneyHousing.RestoreNavBake(hidden); }
+            EditorUtility.SetDirty(nav);
+            EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+            if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
+            {
+                EditorSceneManager.OpenScene(scene.path);
+                SidneyGameBuilder.RenderMap(null);
+            }
+        }
+
         static Vector2 XZ(Vector3 p) => new Vector2(p.x, p.z);
         static bool OnRoad(List<Rect> roads, Vector3 p) => roads.Any(r => r.Contains(XZ(p)));
 
@@ -151,13 +206,14 @@ namespace SidneyHarbor.EditorTools
             var yards = cozy.GetComponentsInChildren<SidNeighbourYard>(true);
             foreach (var existing in buildings.GetComponentsInChildren<SidNeighbourHome>(true))
             {
-                int i = homes.FindIndex(h => h.id == existing.name && h.lotC == existing.lotCenter && h.lotS == existing.lotSize && h.lotYaw == existing.lotYaw);
+                int i = homes.FindIndex(h => h.id == existing.name && h.lotC == existing.lotCenter && h.lotS == existing.lotSize && h.lotYaw == existing.lotYaw &&
+                    Vector2.Distance(XZ(h.pos), XZ(existing.transform.position)) < 0.01f && Mathf.Abs(Mathf.DeltaAngle(h.yaw, existing.transform.eulerAngles.y)) < 0.01f);
                 if (i >= 0) { homes.RemoveAt(i); continue; }
                 foreach (var yard in yards.Where(y => y && y.home == existing)) Object.DestroyImmediate(yard.gameObject);
                 Object.DestroyImmediate(existing.gameObject);
             }
             Physics.SyncTransforms();
-            if (homes.Count > 0) SidneyNeighbourHomes.Build(cozy, buildings, homes);
+            if (homes.Count > 0) SidneyNeighbourHomes.FinishCollision(SidneyNeighbourHomes.Build(cozy, buildings, homes));
         }
     }
 }

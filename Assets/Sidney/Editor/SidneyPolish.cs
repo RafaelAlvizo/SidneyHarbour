@@ -69,7 +69,7 @@ namespace SidneyHarbor.EditorTools
             Stitchery(portals);             // The Stitchery (SidneyStitchery.cs): in place of Coastal Threads, from its shop POI's "venue"
             DeptStore(portals);             // Sidney Harbour Department Store (SidneyDeptStore.cs): on the three lots the town-plan proposal cleared, from its shop POI's "venue"
             Bank(portals);                  // Sidney Harbour Bank (SidneyBank.cs): in place of Woods & Co. and the house beside it, from its shop POI's "venue"
-            GraceHouse(portals);            // Grace's House (SidneyGraceHouse.cs): Grace Mitchell's home on Mount Baker Avenue, from the layout's "estate" POI
+            GraceHouse(portals);            // Grace's House (SidneyGraceHouse.cs): Grace Mitchell's home on Harbour Lane, from the layout's "estate" POI
             Apartments(portals);
             HomeAndCounterMarkers(root, homeDoor);
             Physics.SyncTransforms();

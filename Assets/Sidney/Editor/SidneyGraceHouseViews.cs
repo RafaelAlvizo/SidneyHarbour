@@ -13,9 +13,8 @@ namespace SidneyHarbor.EditorTools
     /// <summary>Grace's House (ticket 14J): what you see through each window, and the daylight that comes in.
     ///
     /// Views: every window is rendered from where it really is on the house's facade, looking out the way it faces, over the town
-    /// as it stands: the front windows onto Mount Baker Avenue and the houses across it, the east ones over the promenade and the
-    /// open water to the islands and Mount Baker, the back ones over the terrace and the garden, the studio's past the garage and
-    /// the kitchen garden.  Three times of day (13:00, golden hour 18:30, night 22:00) and a mask (R = open water, G = sky) per
+    /// as it stands. Front windows face Harbour Lane, and rear windows overlook the garden and sea.
+    /// Three times of day (13:00, golden hour 18:30, night 22:00) and a mask (R = open water, G = sky) per
     /// window, made by rays from the same camera: the shader Sidney/WindowView blends the three by the clock and gives the water a
     /// slow ripple and glints, the sky soft drifting light and now and then a bird.  The views need a graphics device: without one
     /// (a -nographics run) the painted view stays and the log says so.
@@ -74,13 +73,26 @@ namespace SidneyHarbor.EditorTools
         }
 
         /// <summary>Render every window's view of the town and give it its own material.  ground = the house's pivot height.</summary>
+        internal static void GhRefreshViews(SidGraceHouse house)
+        {
+            var g = GhLoad();
+            ghWindows.Clear();
+            var rooms = GhPlan();
+            for (int floor = 0; floor <= 1; floor++)
+                foreach (var (side, opening, frosted) in GhFacadeWindows(floor, rooms.Where(r => r.floor == floor).ToList()))
+                {
+                    int i = ghWindows.Count;
+                    ghWindows.Add((floor, side, opening, house.views[i], house.patches[i], frosted));
+                }
+            GhBakeViews(g, house.building.position.y);
+        }
+
         static void GhBakeViews(GhData g, float ground)
         {
             if (ghWindows.Count == 0) return;
             if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) { GhLog.Add("REVIEW window views NOT rendered (no graphics device): the painted view stays; run the install with -Graphics"); return; }
             var shader = Shader.Find("Sidney/WindowView");
             if (!shader) { GhLog.Add("REVIEW window views: shader Sidney/WindowView missing"); return; }
-            if (AssetDatabase.IsValidFolder(GhViewDir)) AssetDatabase.DeleteAsset(GhViewDir);
             Directory.CreateDirectory(GhViewDir); AssetDatabase.Refresh();
             var camGo = new GameObject("Grace view camera"); var cam = camGo.AddComponent<Camera>();
             cam.nearClipPlane = 0.3f; cam.farClipPlane = 1200f; cam.clearFlags = CameraClearFlags.Skybox; cam.allowHDR = false; cam.renderingPath = RenderingPath.DeferredShading;
@@ -120,10 +132,12 @@ namespace SidneyHarbor.EditorTools
                         texs[k] = GhRender(cam, W, H, GhViewDir + "/" + name + "_" + times[k].Item1 + ".png", k == 2);
                     }
                     var mask = GhMask(cam, Mathf.Max(32, W / 4), Mathf.Max(32, H / 4), seaY, GhViewDir + "/" + name + "_mask.png");
-                    var mat = new Material(shader) { name = "M_GraceView_" + name };
+                    string path = GhViewDir + "/M_GraceView_" + name + ".mat";
+                    var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+                    if (!mat) { mat = new Material(shader); AssetDatabase.CreateAsset(mat, path); }
                     mat.SetTexture("_DayTex", texs[0]); mat.SetTexture("_DuskTex", texs[1]); mat.SetTexture("_NightTex", texs[2]); mat.SetTexture("_MaskTex", mask);
                     mat.SetFloat("_Seed", (i * 1.618f) % 6.28f); mat.SetFloat("_Bright", floor == 0 ? 1.02f : 1.05f); mat.SetFloat("_Frost", frosted ? 1f : 0f);
-                    AssetDatabase.CreateAsset(mat, GhViewDir + "/" + mat.name + ".mat");
+                    EditorUtility.SetDirty(mat);
                     card.sharedMaterial = mat;
                     made++;
                 }

@@ -154,6 +154,28 @@
   "top": 12.35,
   "venue": true
  },
+ "cozy_bungalow_0": {
+  "w": 9.324,
+  "d": 10.204,
+  "h": 4.6,
+  "porch": 2.95,
+  "stepsX": 2.052,
+  "back": 10.204,
+  "kind": "house",
+  "floors": 1,
+  "tris": 1356,
+  "doors": [
+   [
+    2.052,
+    0.04
+   ]
+  ],
+  "named": true,
+  "npc": true,
+  "design": "Harbour Lane bungalow",
+  "lite": 0,
+  "top": 8.13
+ },
  "cozy_cafe_0": {
   "w": 12.5,
   "d": 17.6,

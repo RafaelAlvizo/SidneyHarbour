@@ -27,8 +27,8 @@ COZY = os.path.join(ROOT, 'Assets/Sidney/Resources/sidney_cozy.json')
 META = os.path.join(ROOT, 'Assets/Sidney/Resources/sidney_buildings_meta.json')
 REPORT = os.path.join(ROOT, 'Reports/Sidney/GraceHouse/data-plan.txt')
 
-PIVOT = (-45.2, 146.0)            # the middle of the house's front wall (model origin), facing +z (Mount Baker Avenue)
-YAW = 0
+PIVOT = (-48.75, 141.1)           # front gate on the east sidewalk of Harbour Lane
+YAW = 270
 KIT = 'cozy_grace_0'
 LOT_BOX = (-60.65, 141.679)       # colliders[] of the storybook lot (cozy_cottage_8) the estate replaces
 HOTEL = [(-1.0, 100.0), (7.0, 112.0)]
@@ -46,13 +46,24 @@ LAND_EDGES = [((PROMENADE_X, 98.5), (PROMENADE_X, 262.0)), ((PROMENADE_X, 98.5),
 SEA_PROPS = {'boat', 'boat_small', 'boulder', 'beacon_light', 'driftwood', 'buoy'}
 
 # the estate's own dressing (layout props): two garden trees, its mailbox by the gate
-def estate_props():
-    px, pz = PIVOT
-    return [
-        {'id': 'garden_tree', 'pos': [round(px + 9.6, 3), 0.15, round(pz + 4.4, 3)], 'yaw': 30, 'scale': 1.15, 'species': 'oak'},
-        {'id': 'garden_tree', 'pos': [round(px + 7.0, 3), 0.15, round(pz - 20.5, 3)], 'yaw': 80, 'scale': 1.2, 'species': 'maple'},
-        {'id': 'mailbox_post', 'pos': [round(px + 5.6, 3), 0.15, round(pz + 5.7, 3)], 'yaw': 0, 'scale': 1.0},
-    ]
+def world_point(x, z, pivot, yaw):
+    angle = math.radians(yaw)
+    sn, cs = math.sin(angle), math.cos(angle)
+    return round(pivot[0] + cs*x + sn*z, 3), round(pivot[1] - sn*x + cs*z, 3)
+
+
+def estate_props(pivot=PIVOT, yaw=YAW):
+    props = []
+    for kind, x, z, turn, size, species in [
+        ('garden_tree', 9.6, 4.4, 30, 1.15, 'oak'), ('garden_tree', 7.0, -20.5, 80, 1.2, 'maple'),
+        ('mailbox_post', 5.6, 5.7, 0, 1.0, None)
+    ]:
+        wx, wz = world_point(x, z, pivot, yaw)
+        prop = {'id': kind, 'pos': [wx, 0.15, wz], 'yaw': (turn + yaw) % 360, 'scale': size}
+        if species:
+            prop['species'] = species
+        props.append(prop)
+    return props
 
 
 def inside_convex(p, poly):
@@ -87,7 +98,9 @@ def main():
     meta = json.load(open(META, encoding='utf-8'))
     site = meta[KIT]['site']                       # model frame x0, x1, y0 (back), y1 (front)
     px, pz = PIVOT
-    sx0, sx1, sz0, sz1 = px + site[0], px + site[1], pz + site[2], pz + site[3]
+    corners = [world_point(x, z, PIVOT, YAW) for x in site[:2] for z in site[2:]]
+    xs, zs = zip(*corners)
+    sx0, sx1, sz0, sz1 = min(xs), max(xs), min(zs), max(zs)
     log.append('estate site (world): x %.2f..%.2f, z %.2f..%.2f' % (sx0, sx1, sz0, sz1))
 
     def in_site(x, z, m=0.0):
@@ -120,11 +133,13 @@ def main():
     # ---- props: the estate's lot, and the sea areas
     kept, gone = [], []
     own = estate_props()
-    def is_own(p):
-        return any(q['id'] == p['id'] and abs(q['pos'][0] - p['pos'][0]) < 0.05 and abs(q['pos'][2] - p['pos'][2]) < 0.05 for q in own)
+    previous = next((p for p in L['pois'] if p.get('id') == 'grace' and p.get('kind') == 'estate'), None)
+    old_props = estate_props((previous['pos'][0], previous['pos'][2]), previous['yaw']) if previous else []
+    def matches(p, props):
+        return any(q['id'] == p['id'] and abs(q['pos'][0] - p['pos'][0]) < 0.05 and abs(q['pos'][2] - p['pos'][2]) < 0.05 for q in props)
     for p in L['props']:
         x, _, z = p['pos']
-        if in_site(x, z) and not is_own(p):
+        if (in_site(x, z) or matches(p, old_props)) and not matches(p, own):
             gone.append(('estate lot', p)); continue
         if in_sea(x, z) and p['id'] in SEA_PROPS and not (p['id'] == 'boulder' and near_land(x, z)):
             gone.append(('open water', p)); continue
@@ -142,7 +157,7 @@ def main():
     # ---- POIs: the estate, and the marina postcard on the promenade
     est = [p for p in L['pois'] if p.get('kind') == 'estate' and p.get('id') == 'grace']
     poi = {'kind': 'estate', 'id': 'grace', 'label': "Grace's House", 'owner': 'grace', 'kit': KIT, 'pos': [px, 0, pz], 'yaw': YAW,
-           'street': 'Mount Baker Avenue'}
+           'street': 'Harbour Lane'}
     if not est:
         L['pois'].append(poi); log.append("POI added: estate grace (Grace's House) at (%.2f, %.2f) yaw %d" % (px, pz, YAW))
     elif est[0] != poi:

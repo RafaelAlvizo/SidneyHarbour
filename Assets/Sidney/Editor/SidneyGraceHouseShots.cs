@@ -46,11 +46,13 @@ namespace SidneyHarbor.EditorTools
             Shot(cam, dir, "08-site-from-promenade", new Vector3(-18, 6, 150), new Vector3(-55, 3, 140), 60);
             Shot(cam, dir, "09-top-wide", new Vector3(-20, 260, 150), new Vector3(-20, 0, 150), 55, true);
             Shot(cam, dir, "10-park-corner", new Vector3(-4, 14, 72), new Vector3(-4, 0, 94), 60);
-            Shot(cam, dir, "11-front-close", new Vector3(-40, 4.5f, 160), new Vector3(-46, 2.5f, 146), 60);
-            Shot(cam, dir, "12-back-garden", new Vector3(-48, 9, 112), new Vector3(-48, 2, 134), 60);
+            var estate = SidneyPolish.GhLoad();
+            Vector3 E(float x, float y, float z) => estate.W(x, y, z, 0.15f);
+            Shot(cam, dir, "11-front-close", E(2, 4.5f, 19), E(2, 2.5f, 0), 60);
+            Shot(cam, dir, "12-back-garden", E(0, 9, -32), E(0, 2, -13), 60);
             if (tag != "before")
             {
-                var F = Matrix4x4.TRS(new Vector3(-45.2f, -152f, 146f), Quaternion.identity, Vector3.one);
+                var F = Matrix4x4.TRS(estate.W(0, -152f, 0, 0), estate.Rot, Vector3.one);
                 Vector3 G(float x, float y, float z) => F.MultiplyPoint3x4(new Vector3(x, y, z));
                 Vector3 U(float x, float y, float z) => F.MultiplyPoint3x4(new Vector3(x + 40, y, z));
                 RenderSettings.ambientLight = new Color(0.75f, 0.7f, 0.65f); RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;

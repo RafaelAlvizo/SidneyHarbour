@@ -229,6 +229,22 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
                 log.append('REVIEW lot at %s does not fit %s' % (lot['c'], t['prefab']))
             out.append({'id': t['prefab'], 'type': t['id'], 'pos': [round(px, 3), 0, round(pz, 3)], 'yaw': yaw,
                         'street': h['street'], 'lot': lot, 'was': h['was']})
+    # Surveyed east-side frontages. The porch, including a retained house's original steps,
+    # sits the same distance behind the sidewalk as the homes elsewhere in town.
+    for street in layout.get('infillStreets', []):
+        row = street.get('eastHomes')
+        if not row:
+            continue
+        start, end = row['frontage']
+        depth = row['depth']
+        width = (end - start) / len(row['designs'])
+        sidewalk = street_bounds(street)[2]
+        for index, kit in enumerate(row['designs']):
+            z = round(start + (index + 0.5) * width, 3)
+            lot = {'c': [round(sidewalk + depth / 2, 3), z], 's': [round(width, 3), depth], 'yaw': 270}
+            out.append({'id': kit, 'type': b0[kit]['id'] if kit in b0 else kit,
+                        'pos': [round(sidewalk + SETBACK + meta[kit]['porch'], 3), 0, z], 'yaw': 270,
+                        'street': street['name'], 'lot': lot, 'was': 'waterfront residential lot'})
     homes = out
 
     # ---- 5. the pocket gardens give way, their dressing keeps its distance from the edges it stood by

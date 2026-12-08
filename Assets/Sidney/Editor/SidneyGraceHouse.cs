@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace SidneyHarbor.EditorTools
 {
     /// <summary>Grace's House (ticket 14J, Dec 2026; Reports/Sidney/GraceHouse/README.md): the home of Grace Mitchell, the town's
-    /// dressmaker, on the south side of Mount Baker Avenue at its east end, where the storybook cottage (cozy_cottage_8) and the two
+    /// dressmaker, on the waterfront side of Harbour Lane, where the storybook cottage (cozy_cottage_8) and the two
     /// old buildings Buildings Update 1.0 cleared stood.  A visitable home: nobody can buy it, everyone can go in (alone or online),
     /// and Grace is in, in her studio, in the evening.
     ///
@@ -256,6 +256,30 @@ namespace SidneyHarbor.EditorTools
             GhLog.Add("scene clean-up: " + props + " props, " + boats + " moored boats, " + cols + " gangway and deck colliders removed; " + added + " props of the lot added");
         }
 
+        internal static void UpdateGraceFrontage(Transform town, SidGraceHouse house, Dictionary<string, object> layout)
+        {
+            var g = GhLoad();
+            var old = house.building.position;
+            var turn = g.Rot * Quaternion.Inverse(house.building.rotation);
+            var target = g.W(0, old.y, 0, 0);
+            GhClearScene(town, layout, g);
+            // Doors, destinations, map pin and both furnished floors belong to this root.
+            // Keep their references intact while moving their shared frame.
+            foreach (Transform part in house.transform)
+                part.SetPositionAndRotation(target + turn * (part.position - old), turn * part.rotation);
+            house.upperFloorDelta = turn * house.upperFloorDelta;
+            house.groundFloorDelta = turn * house.groundFloorDelta;
+            for (int i = 0; i < house.outward.Length; i++) house.outward[i] = turn * house.outward[i];
+            var exit = house.GetComponentsInChildren<SidInteractable>(true).Single(i => i.kind == SidKind.Door && i.target == house.store.outside);
+            exit.label = "Back out to " + g.poi.S("street");
+            foreach (var npc in Object.FindObjectsByType<SidNPC>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(n => n.castId == g.owner))
+                npc.homeDoor = house.store.outside.position;
+            Physics.SyncTransforms();
+            GhClearSite(town, g);
+            GhSettleProps(town, g);
+            Physics.SyncTransforms();
+        }
+
         // ------------------------------------------------------------------ the producer
         internal static void GraceHouse(Transform portals)
         {
@@ -290,7 +314,7 @@ namespace SidneyHarbor.EditorTools
                 // the front door: on the porch; out onto the front walk, facing the street
                 var outside = Spot(root, "Outside " + g.label, g.W(g.door.x, 0.08f, 4.5f, ground), g.yaw);
                 Door(root, g.W(g.door.x, g.floor + 0.8f, 2.9f, ground), g.label, "Visit", spots["arrive"], true, 2.4f);
-                Door(roomRoot, spots["exitDoor"].position, "Back out to Mount Baker Avenue", "Leave", outside, false, 1.8f);
+                Door(roomRoot, spots["exitDoor"].position, "Back out to " + g.poi.S("street"), "Leave", outside, false, 1.8f);
                 // the French doors to the terrace: in from the terrace, out onto it
                 var terrace = Spot(root, "Terrace " + g.label, g.W(7.6f, 0.32f, -14.6f, ground), g.yaw + 180f);
                 Door(root, g.W(7.6f, 1.3f, -13.9f, ground), g.label + " (the terrace doors)", "Visit", spots["backArrive"], true, 2.0f);
@@ -375,22 +399,33 @@ namespace SidneyHarbor.EditorTools
         {
             if (!town) return;
             int tris = 0, meshes = 0, dividers = 0;
+            var yards = SidneyInfillStreets.EastResidentialBlock(SidneyTownBuilder.Layout);
+            var bounds = new Bounds(g.W(g.x0, 0, g.y0, 0), Vector3.zero);
+            foreach (float x in new[] { g.x0, g.x1 }) foreach (float z in new[] { g.y0, g.y1 })
+                bounds.Encapsulate(g.W(x, 0, z, 0));
+            if (yards.HasValue)
+            {
+                var r = yards.Value;
+                bounds.Encapsulate(new Vector3(r.xMin, 0, r.yMin));
+                bounds.Encapsulate(new Vector3(r.xMax, 0, r.yMax));
+            }
+            bool InYard(Vector3 p) => yards.HasValue && yards.Value.Contains(new Vector2(p.x, p.z));
             bool Inner(Vector3 w)
             {
                 var l = Quaternion.Inverse(g.Rot) * (w - new Vector3(g.pivot.x, 0, g.pivot.y));
-                return l.x > g.x0 + 0.4f && l.x < g.x1 + 0.6f && l.z > g.y0 + 0.4f && l.z < g.y1 + 0.6f && w.y > 0.05f && w.y < 2.6f;
+                return (InYard(w) || l.x > g.x0 + 0.4f && l.x < g.x1 + 0.6f && l.z > g.y0 + 0.4f && l.z < g.y1 + 0.6f) && w.y > 0.05f && w.y < 2.6f;
             }
             foreach (var mf in town.GetComponentsInChildren<MeshFilter>(true).ToList())
             {
                 if (!mf || !mf.sharedMesh) continue;
-                if (mf.name.StartsWith("Two-lot divider ", StringComparison.Ordinal) && g.OnSite(mf.GetComponent<Renderer>() ? mf.GetComponent<Renderer>().bounds.center : mf.transform.position))
+                if (mf.name.StartsWith("Two-lot divider ", StringComparison.Ordinal) && (InYard(mf.transform.position) || g.OnSite(mf.GetComponent<Renderer>() ? mf.GetComponent<Renderer>().bounds.center : mf.transform.position)))
                 { GhLog.Add("removed the two-lot divider " + mf.name + " on the lot"); Object.DestroyImmediate(mf.gameObject); dividers++; continue; }
                 bool boundary = mf.name.Contains("WhiteBoundar") || mf.transform.parent && mf.transform.parent.name == "White residential boundaries";
                 bool chunk = mf.name.StartsWith("Ground_", StringComparison.Ordinal);
                 if (!boundary && !chunk) continue;
                 var mr = mf.GetComponent<MeshRenderer>(); if (!mr) continue;
-                var b = mr.bounds; var c = new Vector3(g.pivot.x, 0, g.pivot.y);
-                if (b.max.x < c.x + Mathf.Min(g.x0, g.x1) - 2 || b.min.x > c.x + Mathf.Max(g.x0, g.x1) + 2 || b.max.z < c.z + g.y0 - 2 || b.min.z > c.z + g.y1 + 2) continue;
+                var b = mr.bounds;
+                if (b.max.x < bounds.min.x - 2 || b.min.x > bounds.max.x + 2 || b.max.z < bounds.min.z - 2 || b.min.z > bounds.max.z + 2) continue;
                 var src = mf.sharedMesh; if (!src.isReadable) continue;
                 var mats = mr.sharedMaterials; var v = src.vertices; var M = mf.transform.localToWorldMatrix;
                 int removed = 0; var subs = new List<int[]>();

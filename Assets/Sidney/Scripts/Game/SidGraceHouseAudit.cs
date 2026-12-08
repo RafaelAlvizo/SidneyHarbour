@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in Grace's House check (-sidneyGraceHouseAudit [dir], ticket 14J): the acceptance criteria in the real game.
-    /// The house stands where the data puts it (the layout's estate POI) facing Mount Baker Avenue; the storybook house and its
+    /// The house stands where the data puts it (the layout's estate POI) facing Harbour Lane; the storybook house and its
     /// buyable lot are gone from the site; the Pier Hotel and its land and the Port Sidney Marina are open water (every sample of the
     /// data's sea areas finds the sea, no moored boat is left, the new sea wall stands); the promenade beside them is still walkable;
     /// the marina's references now name the Harbour Promenade; the front door and the terrace doors lead in and out; a camera tour of
@@ -114,10 +114,15 @@ namespace SidneyHarbor.Game
             if (!store || !house) { Finish(); yield break; }
             var kit = house.building;
             Check(kit && kit.name == poi.S("kit") && Vector3.ProjectOnPlane(kit.position - pivot, Vector3.up).magnitude < 0.05f && Mathf.Abs(Mathf.DeltaAngle(kit.eulerAngles.y, yaw)) < 0.5f,
-                "the house (" + (kit ? kit.name : "none") + ") stands on the data's pivot " + pivot.ToString("F2") + " facing yaw " + yaw + " (Mount Baker Avenue)");
+                "the house (" + (kit ? kit.name : "none") + ") stands on the data's pivot " + pivot.ToString("F2") + " facing yaw " + yaw + " (" + poi.S("street") + ")");
             var fwd = Quaternion.Euler(0, yaw, 0) * Vector3.forward; var right = Quaternion.Euler(0, yaw, 0) * Vector3.right;
             var street = SidMapMarkers.NearestStreet(pivot + fwd * 8f, 20f);
-            Check(street != null && street.IndexOf("Mount Baker", StringComparison.OrdinalIgnoreCase) >= 0, "the house faces Mount Baker Avenue (" + (street ?? "no street") + ")");
+            Check(string.Equals(street, poi.S("street"), StringComparison.OrdinalIgnoreCase), "the house faces its street (" + (street ?? "no street") + ")");
+            var neighbors = FindObjectsByType<SidNeighbourHome>(FindObjectsSortMode.None).Where(h => h.street == poi.S("street")).ToArray();
+            Check(neighbors.Length >= 3 && neighbors.All(h => Vector3.Dot(h.transform.forward, fwd) > 0.99f &&
+                Vector3.Dot(h.gate - h.steps, fwd) > 2f), "three neighboring homes have gates and front steps facing Harbour Lane");
+            Check(Vector3.Dot(fwd, Vector3.left) > 0.99f && Vector3.Dot(house.terrace.position - kit.position, Vector3.right) > 10f,
+                "the front walk faces inland and the rear terrace faces the ocean");
             float ground = kit ? kit.position.y : 0.15f;
             Check(kit && ground > 0.0f && ground < 0.35f, "the house stands on the ground (pivot y " + ground.ToString("F3") + ")");
             // the old storybook house and its buyable lot are gone from the site
@@ -172,7 +177,7 @@ namespace SidneyHarbor.Game
             // ---- outside
             var outside = store.outside;
             var front = pivot + Vector3.up * ground;
-            CameraAt(front + fwd * 22f + Vector3.up * 6f - right * 4f, front + Vector3.up * 3f - right * 4f - fwd * 4f, 55); yield return Capture("01-from-mount-baker-ave");
+            CameraAt(front + fwd * 22f + Vector3.up * 6f - right * 4f, front + Vector3.up * 3f - right * 4f - fwd * 4f, 55); yield return Capture("01-from-harbour-lane");
             CameraAt(front + fwd * 11f + right * 2f + Vector3.up * 1.7f, front + Vector3.up * 2.6f + right * 4f, 58); yield return Capture("02-front-porch");
             CameraAt(front + fwd * 12f - right * 21f + Vector3.up * 2.2f, front - right * 17f + Vector3.up * 2.8f - fwd * 5f, 56); yield return Capture("03-harbour-lane");
             CameraAt(front - fwd * 32f + right * 2f + Vector3.up * 5f, front - fwd * 10f + Vector3.up * 3f, 58); yield return Capture("04-back-garden-and-terrace");
@@ -329,8 +334,8 @@ namespace SidneyHarbor.Game
             // ---- out by the front door, in and out by the terrace doors
             var exit = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Door && i.target == store.outside && SidRoom.Of(i.transform) == store.room);
             Check(exit, "the front door from inside");
-            if (exit) { Inside(G(4.0f, 0.05f, -1.4f), room.eulerAngles.y); yield return null; yield return null; Check(player.Target == exit && PromptShows("Leave · Back out to Mount Baker Avenue"), "E prompt at the front door inside (" + (player.Target ? player.Target.Prompt : "none") + ")"); game.Interact(exit); yield return new WaitForSecondsRealtime(1.8f); }
-            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you on the front walk to Mount Baker Avenue");
+            if (exit) { Inside(G(4.0f, 0.05f, -1.4f), room.eulerAngles.y); yield return null; yield return null; Check(player.Target == exit && PromptShows("Leave · Back out to " + poi.S("street")), "E prompt at the front door inside (" + (player.Target ? player.Target.Prompt : "none") + ")"); game.Interact(exit); yield return new WaitForSecondsRealtime(1.8f); }
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you on the front walk to " + poi.S("street"));
             yield return Capture("25-back-outside", 0.4f);
             ok = false; yield return Walk(player, outside.position + fwd * 2.2f, 8f, r => ok = r);
             Check(ok, "walk from the front walk out through the gate");
