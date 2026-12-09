@@ -52,8 +52,95 @@ namespace SidneyHarbor.Game
         {
             int block = Mathf.FloorToInt(lot.lotCenter.x / 70) + Mathf.FloorToInt(lot.lotCenter.y / 80);
             bool close = (block & 1) == 0;
-            if (lot.street.Contains("Waterfront") || lot.lotSize.x < 12 || (close ? seed % 5 == 0 : seed % 3 != 0)) return 0;
-            return Mathf.Min(close ? 14.2f : 11.6f, lot.lotSize.x - (close ? 1.0f : 2.4f));
+            if (lot.lotSize.x < 10f || lot.lotSize.y < 10f) return 0;
+            return Mathf.Min(close ? 14.8f : 12.7f, lot.lotSize.x - (close ? .85f : 1.5f));
+        }
+
+        internal static bool CanInfill(SidHousePlot site) =>
+            site.size.x >= 11.6f && site.size.y >= 14 && Hash(site.id) % 5 < 3;
+
+        internal static Transform Infill(Transform owner, SidHousePlot site)
+        {
+            var house = new GameObject("Coastal neighbour").AddComponent<SidNeighbourHome>();
+            house.transform.SetParent(owner, false);
+            house.transform.SetPositionAndRotation(site.World(0, site.size.y / 2 - 4.4f), site.Rotation);
+            house.street = site.street; house.lotCenter = site.center; house.lotSize = site.size; house.lotYaw = site.yaw;
+            house.gate = site.World(0, site.size.y / 2); house.steps = house.transform.position;
+            var obstacle = house.gameObject.AddComponent<NavMeshObstacle>(); obstacle.carving = true;
+            return house.transform;
+        }
+
+        internal static void DressBackdrop(GameObject home)
+        {
+            if (!home || home.transform.Find("Residential garden") || home.GetComponentInChildren<SidNeighbourHome>(true)) return;
+            var root = home.transform; var bounds = SidVehiclePlacement.Measure(root);
+            var middle = root.TransformPoint(bounds.center); var size = Vector3.Scale(bounds.size, root.lossyScale);
+            var frontage = root.forward; frontage.y = 0; frontage.Normalize();
+            float facade = Mathf.Abs(size.z) * .5f;
+            float yard = 2.4f;
+            foreach (var edge in SidCozyData.Edges)
+            {
+                var a = SidCozyData.Nodes[edge.a]; var d = SidCozyData.Nodes[edge.b] - a;
+                var curb = a + d * Mathf.Clamp01(Vector3.Dot(middle - a, d) / Mathf.Max(.01f, d.sqrMagnitude)) - middle; curb.y = 0;
+                if (Vector3.Dot(curb.normalized, frontage) < .88f) continue;
+                float gap = Vector3.Dot(curb, frontage) - SidTraffic.HalfWidth(edge.a,edge.b) - 2.3f - facade;
+                yard = Mathf.Min(yard, Mathf.Max(0,gap));
+            }
+            var centre = middle + frontage * yard * .5f;
+            DressPlot(root, new SidHousePlot { id = home.name + "/" + Mathf.RoundToInt(centre.x) + "/" + Mathf.RoundToInt(centre.z),
+                center = new Vector2(centre.x,centre.z), size = new Vector2(Mathf.Abs(size.x) + 2.3f, facade * 2 + yard),
+                yaw = root.eulerAngles.y, groundY = SidCozyData.Ground(root.position) }, null, true);
+        }
+
+        // Plot-space dressing also follows a house when its plot is claimed, rebuilt or restored.
+        internal static void DressPlot(Transform owner, SidHousePlot site, SidHouseType type, bool resident)
+        {
+            if (!owner || owner.Find("Residential garden") || owner.GetComponentInChildren<SidNeighbourHome>(true)) return;
+            uint seed = Hash(site.id); float half = site.size.x / 2, depth = site.size.y / 2;
+            if (half < 2 || depth < 3) return;
+            var yard = new GameObject("Residential garden").transform;
+            yard.SetParent(owner, false); yard.SetPositionAndRotation(site.World(0, 0), site.Rotation);
+            float side = (seed & 1) == 0 ? 1 : -1;
+            if (type != null && type.HasDrive) side = type.drive.x + type.drive.y < 0 ? 1 : -1;
+            float edge = side * (half - .82f), front = depth - 1.24f;
+            bool Clear(Vector3 local, float radius)
+            {
+                var point = yard.TransformPoint(local);
+                return !SidVehiclePlacement.RoadAt(point) && !Physics.CheckCapsule(point + Vector3.up * .5f,
+                    point + Vector3.up * 2, radius, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore);
+            }
+            Vector3 At(float x, float z) => new Vector3(x, .04f, z);
+            var bin = At(edge, front - 1);
+            if (!Clear(bin, .35f)) bin = At(edge, front);
+            if (Clear(bin, .35f))
+            {
+                Pave(yard, bin - Vector3.up * .032f, new Vector3(1.22f, .035f, 1.45f),
+                    Surface(ref pavers, new Color(.57f, .55f, .51f)));
+                Prop("WheelieBin", yard, bin);
+            }
+            var boxes = At(edge - side * .93f, front - .23f);
+            if (seed % 4 != 0 && Clear(boxes, .36f)) Prop("Parcels", yard, boxes);
+            if (resident && type != null && !type.HasDrive)
+            {
+                float width = Mathf.Min(3.25f, half - .9f);
+                float apronDepth = Mathf.Clamp(depth - site.FrontZ(type) - .5f, 1f, 4.5f);
+                var apron = At(-side * (half - .45f - width / 2), depth - apronDepth / 2);
+                Pave(yard, apron - Vector3.up * .025f, new Vector3(width, .033f, apronDepth), Surface(ref concrete, new Color(.66f,.65f,.61f)));
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float bank = i == 1 ? -side : side;
+                var local = At(bank * (half - 1.42f), i == 0 ? -depth + 1.9f : i == 1 ? front - 1.8f : -depth * .27f);
+                if (i == 2 && (site.size.y < 17 || seed % 3 == 0)) continue;
+                if (Clear(local, .7f))
+                    SidGardenTrees.Plant(yard, yard.TransformPoint(local), seed + (uint)(719 * i), Mathf.Clamp(half - (type?.Width ?? 7) * .5f + .8f, 1.7f, 4.3f));
+            }
+            if (resident && seed % 4 != 0)
+            {
+                var spot = At(edge - side * 1.25f, front - 1.7f);
+                if (!Clear(spot, .38f)) spot = At(-edge + side * 1.2f, front);
+                SidNeighbourLife.Home(yard, yard.TransformPoint(spot), yard.TransformPoint(bin), seed, site);
+            }
         }
 
         internal static void Dress(SidNeighbourHome lot)
@@ -122,14 +209,26 @@ namespace SidneyHarbor.Game
                         SidTownCar.Attach(go, number, model);
                     }
                 }
-                if (seed % 3 != 0) Prop("WheelieBin", layout, new Vector3(-5.25f, .13f, .67f));
-                if (seed % 4 == 1) Prop("Parcels", layout, new Vector3(-1.65f, .04f, .54f));
+                Prop("WheelieBin", layout, new Vector3(-5.05f, .13f, Mathf.Clamp(curb - 1.3f, .8f, 2.4f)));
+                if (seed % 3 != 2) Prop("Parcels", layout, new Vector3(-3.6f, .13f, 1.05f));
             }
             else
             {
-                if (seed % 3 == 0) Prop("WheelieBin", layout, new Vector3(lot.lotSize.x * .36f, .04f, .48f));
-                if (seed % 5 == 0) Prop("Parcels", layout, new Vector3(-1.72f, .04f, .58f));
+                if (seed % 6 != 1) Prop("WheelieBin", layout, new Vector3(lot.lotSize.x * .36f, .04f, .48f));
+                if (seed % 3 != 1) Prop("Parcels", layout, new Vector3(-1.72f, .04f, .58f));
             }
+            var site = new SidHousePlot { id = lot.street, street = lot.street, center = lot.lotCenter, size = lot.lotSize,
+                yaw = lot.lotYaw, groundY = root.position.y + .14f };
+            for (int i = 0; i < 2; i++)
+            {
+                var tree = site.World((i == 0 ? -1 : 1) * (site.size.x * .5f - 1.3f),
+                    i == 0 ? site.size.y * .5f - 1.75f : -site.size.y * .5f + 1.65f);
+                if (lot.UsesFrontageAt(tree) || Physics.CheckSphere(tree + Vector3.up * 1.3f, .62f, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                SidGardenTrees.Plant(root, tree, seed + (uint)(i * 829), i == 0 ? 3.25f : 4.3f);
+            }
+            var curbPoint = layout.InverseTransformPoint(lot.gate);
+            var host = layout.TransformPoint(new Vector3(-2.8f, .14f, Mathf.Max(1.25f, curbPoint.z - 1.65f)));
+            if (seed % 4 != 2) SidNeighbourLife.Home(root, host, layout.TransformPoint(new Vector3(-4.7f, .14f, 1f)), seed, site);
         }
     }
 }

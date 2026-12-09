@@ -12,25 +12,22 @@ namespace SidneyHarbor.Game
             if (!SidCozyData.Load()) return;
             var root = new GameObject("Residential streets and shore").transform;
             root.SetParent(world.transform, false);
+            // The lane graph ends at each court. A raised paved walking link makes the two ends readable.
+            Material paving = null;
             foreach (var court in SidCozyData.Courts)
             {
-                Vector3 a = SidCozyData.Nodes[court.a], b = SidCozyData.Nodes[court.b];
-                var along = (b - a).normalized;
-                var cross = Vector3.Cross(Vector3.up, along);
-                var rotation = Quaternion.LookRotation(along);
-                float half = SidTraffic.HalfWidth(court.a, court.b);
-                for (int side = -1; side <= 1; side += 2)
-                {
-                    // A walking gap through the middle, facing gardens at both street ends.
-                    var p = (a + b) * .5f + cross * side * Mathf.Min(half * .48f, 2.12f);
-                    p.y = SidCozyData.Ground(p);
-                    var planter = SidStreetFrontage.Prop("Planter", root, Vector3.zero);
-                    planter.transform.SetPositionAndRotation(p, rotation);
-                    var box = planter.AddComponent<BoxCollider>(); box.center = Vector3.up * .35f; box.size = new Vector3(2.98f, .7f, 1.54f);
-                    var obstacle = planter.AddComponent<NavMeshObstacle>(); obstacle.shape = NavMeshObstacleShape.Box;
-                    obstacle.center = box.center; obstacle.size = box.size; obstacle.carving = true;
-                }
+                var a = SidCozyData.Nodes[court.a]; var b = SidCozyData.Nodes[court.b];
+                var p = (a + b) * .5f; p.y = SidCozyData.Ground(p) + .07f;
+                var walk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                walk.name = "Surface_CourtFootway"; walk.transform.SetParent(root, false);
+                walk.transform.SetPositionAndRotation(p, Quaternion.LookRotation(b - a));
+                walk.transform.localScale = new Vector3(2 * SidTraffic.HalfWidth(court.a, court.b), .14f, Mathf.Min(5.5f, Vector3.Distance(a,b)));
+                walk.GetComponent<Renderer>().sharedMaterial = SidStreetFrontage.Surface(ref paving, new Color(.72f,.69f,.63f));
             }
+            var crowns = Object.FindObjectsByType<SidFoliage>(FindObjectsSortMode.None)
+                .Where(f => f.name.IndexOf("tree", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
+                    !f.GetComponentsInChildren<MeshFilter>().Any(m => m.name.Contains("fir") || m.sharedMesh && m.sharedMesh.name.Contains("fir")))
+                .Select(f => f.transform.position).ToArray();
             var lamps = Object.FindObjectsByType<SidneyLamp>(FindObjectsSortMode.None);
             var rows = new Dictionary<(int street, int side), List<Transform>>();
             foreach (var (a,b) in SidCozyData.Edges)
@@ -40,12 +37,19 @@ namespace SidneyHarbor.Game
                 float half = SidTraffic.HalfWidth(a, b), length = Vector3.Distance(left,right);
                 if (Mathf.Min(Mathf.Abs(left.z), Mathf.Abs(right.z)) < 50) continue;
                 uint seed = SidStreetFrontage.Hash(a + "/" + b);
-                if (seed % 3 != 0 && length >= 40)
+                if (seed % 3 == 0 && length >= 40)
                 {
                     float t = .32f + (seed % 32) * .01f;
                     var p = Vector3.Lerp(left, right, t) + cross * ((seed & 1) == 1 ? 1 : -1) * (half - .24f);
-                    p.y = SidCozyData.Ground(p);
-                    SidLeafPile.Place(root, p, Quaternion.LookRotation(along));
+                    // Pick a real deciduous verge tree and set the pile below its outer crown.
+                    foreach (var tree in crowns.OrderBy(c => (c - p).sqrMagnitude))
+                    {
+                        float at = Vector3.Dot(tree - left, along), offset = Vector3.Dot(tree - left, cross);
+                        if (at < 14 || at > length - 14 || Mathf.Abs(offset) < half || Mathf.Abs(offset) > half + 3.6f) continue;
+                        p = left + along * at + cross * Mathf.Sign(offset) * (half - .30f);
+                        p.y = SidCozyData.Ground(p);
+                        SidLeafPile.Place(root, p, Quaternion.LookRotation(along)); break;
+                    }
                 }
                 if (Mathf.Abs(along.x) < .99f) continue;
                 int street = Mathf.RoundToInt(left.z);
@@ -60,6 +64,7 @@ namespace SidneyHarbor.Game
                     row.Add(lamp.transform);
                 }
             }
+            var built = new List<Vector3>();
             foreach (var row in rows.Values)
             {
                 var poles = row.Distinct().OrderBy(t => t.position.x).ToList();
@@ -67,8 +72,15 @@ namespace SidneyHarbor.Game
                 Transform last = null;
                 foreach (var lamp in poles)
                 {
+                    var p = lamp.position + Vector3.right * 7.4f;
+                    if (lamps.Any(l => (l.transform.position - p).sqrMagnitude < 25) || built.Any(b => (b-p).sqrMagnitude < 28 * 28)) continue;
+                    if (SidCozyData.Nodes.Values.Any(n => (n - p).sqrMagnitude < 13 * 13) || SidVehiclePlacement.RoadAt(p)) continue;
+                    if (Physics.CheckCapsule(p + Vector3.up * .45f, p + Vector3.up * 2.6f, .32f, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore)) continue;
+                    p.y = SidCozyData.Ground(p); built.Add(p);
                     var pole = SidStreetFrontage.Prop("CedarCrossarm", root, Vector3.zero).transform;
-                    pole.position = lamp.position + Vector3.right * .30f;
+                    pole.position = p;
+                    var trunk = pole.gameObject.AddComponent<CapsuleCollider>();
+                    trunk.radius = .15f; trunk.height = 7.4f; trunk.center = Vector3.up * 3.7f;
                     pole.rotation = Quaternion.Euler(0, 90, 0);
                     if (last && Vector3.Distance(last.position, pole.position) <= 74)
                         for (int i = -1; i <= 1; i += 2)
@@ -79,6 +91,7 @@ namespace SidneyHarbor.Game
                     last = pole;
                 }
             }
+            SidNeighbourLife.PublicSpaces(world);
             SidBeachCrab.Populate(world, root);
         }
 

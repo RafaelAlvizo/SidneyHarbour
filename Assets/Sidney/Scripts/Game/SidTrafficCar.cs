@@ -28,6 +28,8 @@ namespace SidneyHarbor.Game
         public string To => to;
         public float Speed => speed;
         public float cruiseOverride = -1;
+        float acceleration = 3f;
+        internal void SportHandling() { cruise = SidTownCar.SportsTopSpeed; acceleration = 5.7f; }
         BoxCollider body;
         Bounds footprint;
         readonly RaycastHit[] sweepHits = new RaycastHit[24];
@@ -47,7 +49,7 @@ namespace SidneyHarbor.Game
         {
             string owner = "none";
             if (net && net.Reserved.TryGetValue(to, out var holder) && holder)
-                owner = holder.From + " -> " + holder.To + " at " + holder.transform.position.ToString("F2") + " held=" + holder.HeldJunction + " blocker=" + holder.BlockedBy;
+                owner = holder is SidTrafficCar traffic ? traffic.From + " -> " + traffic.To + " held=" + traffic.HeldJunction + " blocker=" + traffic.BlockedBy : "player driving route";
             int light = SidSignal.At.TryGetValue(to, out var lamp) ? lamp.State(SidSignal.Axis(SidCozyData.Nodes[to] - SidCozyData.Nodes[from])) : -1;
             return from + " -> " + to + " at " + transform.position.ToString("F2") + " path=" + idx + "/" + path.Count +
                 " turnEnds=" + turnEnds + " reserved=" + reserved + " held=" + heldNode + " next=" + upcoming +
@@ -256,6 +258,31 @@ namespace SidneyHarbor.Game
             return opts[rng.Next(opts.Count)];
         }
 
+        internal static void TurningLoop(SidTraffic net, string nodeId, Vector3 inDir, Vector3 inRight, float inLane, Action<Vector3> add)
+        {
+            var node = SidCozyData.Nodes[nodeId];
+            // dead end or a planned U-turn: the Beacon roundabout gets a full lap; elsewhere a gentle U-turn
+            var rb = SidCozyData.Roundabout;
+            if ((node - rb).sqrMagnitude < 20 * 20 && net.Adj[nodeId].Count <= 1)
+            {
+                float r = SidCozyData.RoundaboutR;
+                for (int i = 0; i <= 14; i++)
+                {
+                    float a = (200f + 320f * i / 14f) * Mathf.Deg2Rad;
+                    add(rb + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r);
+                }
+            }
+            else
+            {
+                var c = node - inDir * (net.approach - 1.5f);
+                for (int i = 0; i <= 10; i++)
+                {
+                    float a = Mathf.PI * i / 10f;
+                    add(c + inRight * inLane * Mathf.Cos(a) + inDir * 4.2f * Mathf.Sin(a));
+                }
+            }
+        }
+
         /// <summary>At the end of an edge: take the planned turn (or choose one) and add it.</summary>
         void PlanNext()
         {
@@ -272,26 +299,7 @@ namespace SidneyHarbor.Game
             path.Clear(); idx = 0;
             if (next == from)
             {
-                // dead end or a planned U-turn: the Beacon roundabout gets a full lap; elsewhere a gentle U-turn
-                var rb = SidCozyData.Roundabout;
-                if ((node - rb).sqrMagnitude < 20 * 20 && net.Adj[to].Count <= 1)
-                {
-                    float r = SidCozyData.RoundaboutR;
-                    for (int i = 0; i <= 14; i++)
-                    {
-                        float a = (200f + 320f * i / 14f) * Mathf.Deg2Rad;
-                        Add(rb + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r);
-                    }
-                }
-                else
-                {
-                    var c = node - inDir * (net.approach - 1.5f);
-                    for (int i = 0; i <= 10; i++)
-                    {
-                        float a = Mathf.PI * i / 10f;
-                        Add(c + inRight * inLane * Mathf.Cos(a) + inDir * 4.2f * Mathf.Sin(a));
-                    }
-                }
+                TurningLoop(net, to, inDir, inRight, inLane, p => Add(p));
             }
             else
             {
@@ -397,7 +405,7 @@ namespace SidneyHarbor.Game
             var pos = transform.position;
             var to3 = target - pos; to3.y = 0;
             // slow down for turns: compare heading with the segment after the target
-            float want = cruiseOverride > 0 ? cruiseOverride : cruise;
+            float want = cruiseOverride > 0 ? cruiseOverride : Mathf.Min(cruise, SidTraffic.SpeedLimit(from, to));
             if (idx + 1 < path.Count)
             {
                 var seg = Flat(path[idx + 1] - target).normalized;
@@ -450,7 +458,7 @@ namespace SidneyHarbor.Game
                 }
             }
             bool braking = want < speed - 0.25f || speed < 0.4f;
-            speed = Mathf.MoveTowards(speed, want, (want < speed ? 9f : 3f) * dt);
+            speed = Mathf.MoveTowards(speed, want, (want < speed ? 9f : acceleration) * dt);
             // stuck behind someone standing in the road: a friendly toot now and then
             stuckFor = speed < 0.3f && !junctionWait && clear < 1f ? stuckFor + dt : 0;
             if (stuckFor > 7f) { stuckFor = 0; SidAudio.PlayAt("car_horn", transform.position, 0.35f); }

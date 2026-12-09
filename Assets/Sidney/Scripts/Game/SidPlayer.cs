@@ -401,8 +401,8 @@ namespace SidneyHarbor.Game
             body?.Move(Knocked ? 0 : v / AnimRate);
             if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate * gaitScale, Mathf.Clamp01(v / 1.2f));
             // footsteps
-            stepDist += hv.magnitude * Time.deltaTime;
-            float stride = speedNow > 3.6f ? 1.7f : 0.95f;
+            if (cc.isGrounded && !airborne && !Knocked) stepDist += v * Time.deltaTime;
+            float stride = speedNow > 3.6f ? 2.05f : 1.35f;
             if (stepDist > stride && cc.isGrounded) { stepDist = 0; Footstep(); }
             // interaction target
             Target = FindTarget();
@@ -787,7 +787,7 @@ namespace SidneyHarbor.Game
                 else if (hit.collider is MeshCollider mc && mc.sharedMesh && SurfaceAt(mc, hit) is string sub) surf = sub;
             }
             if (transform.position.x > 8 && Mathf.Abs(transform.position.z) < 12) surf = "step_wood";   // the wharf
-            SidAudio.Step(surf, speedNow > 3.6f ? 0.34f : 0.26f);
+            SidAudio.Step(surf, speedNow > 3.6f ? 0.14f : 0.095f);
         }
 
         static Texture2D groundMap;

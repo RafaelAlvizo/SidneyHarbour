@@ -13,14 +13,14 @@ namespace SidneyHarbor.Game
         public static SidTraffic I;
         public GameObject[] carPrefabs;
         public Material brakeMat, signalMat;
-        public int count = 18;
+        public int count = AmbientLimit;
         public float approach = 6.5f;
         public readonly List<SidTrafficCar> Cars = new List<SidTrafficCar>();
         public readonly Dictionary<string, List<string>> Adj = new Dictionary<string, List<string>>();
-        public readonly Dictionary<string, SidTrafficCar> Reserved = new Dictionary<string, SidTrafficCar>();
-        readonly Dictionary<string, List<SidTrafficCar>> queues = new Dictionary<string, List<SidTrafficCar>>();
+        public readonly Dictionary<string, MonoBehaviour> Reserved = new Dictionary<string, MonoBehaviour>();
+        readonly Dictionary<string, List<MonoBehaviour>> queues = new Dictionary<string, List<MonoBehaviour>>();
         public int Recoveries { get; private set; }
-        public const int AmbientLimit = 18;
+        public const int AmbientLimit = 40;
         public const int WorldMask = ~((1 << 2) | (1 << 4));
         float recoveryAt;
 
@@ -30,14 +30,14 @@ namespace SidneyHarbor.Game
         {
             if (!BuildGraph() || carPrefabs == null || carPrefabs.Length == 0) { enabled = false; return; }
             var rng = new System.Random(77);
-            var edges = SidCozyData.Edges.ToList();
+            var edges = SidCozyData.Edges.OrderBy(_ => rng.Next()).ToList();
             Physics.SyncTransforms();
             float usable = edges.Sum(e => Mathf.Max(0, Vector3.Distance(SidCozyData.Nodes[e.a], SidCozyData.Nodes[e.b]) - 32));
-            int target = Mathf.Min(count, AmbientLimit, Mathf.Max(1, Mathf.FloorToInt(usable / 70)));
+            int target = Mathf.Min(count, AmbientLimit, Mathf.Max(1, Mathf.FloorToInt(usable / 36)));
             int tries = 0;
             while (Cars.Count < target && tries++ < 600)
             {
-                var (a, b) = edges[rng.Next(edges.Count)];
+                var (a, b) = edges[(tries - 1) % edges.Count];
                 if (rng.Next(2) == 0) (a, b) = (b, a);
                 float t = 0.2f + (float)rng.NextDouble() * 0.6f;
                 int index = Cars.Count;
@@ -113,11 +113,11 @@ namespace SidneyHarbor.Game
             obstacleClearance > Mathf.Max(0, distanceToLine) + .1f;
 
         /// <summary>FIFO admission for all junctions, including lights. Ownership is never stolen on a timer.</summary>
-        public bool RequestJunction(string node, SidTrafficCar car, bool eligible)
+        public bool RequestJunction(string node, MonoBehaviour car, bool eligible)
         {
-            if (!queues.TryGetValue(node, out var q)) queues[node] = q = new List<SidTrafficCar>();
+            if (!queues.TryGetValue(node, out var q)) queues[node] = q = new List<MonoBehaviour>();
             for (int i = q.Count - 1; i >= 0; i--)
-                if (!q[i] || !q[i].isActiveAndEnabled || q[i].Parked || q[i].To != node) q.RemoveAt(i);
+                if (!q[i] || !q[i].isActiveAndEnabled || q[i] is SidTrafficCar npc && (npc.Parked || npc.To != node)) q.RemoveAt(i);
             if (!eligible) { q.Remove(car); return false; }
             if (!q.Contains(car)) q.Add(car);
             if (Reserved.TryGetValue(node, out var holder))
@@ -129,7 +129,7 @@ namespace SidneyHarbor.Game
             Reserved[node] = car; q.RemoveAt(0); return true;
         }
 
-        public void ReleaseJunction(string node, SidTrafficCar car)
+        public void ReleaseJunction(string node, MonoBehaviour car)
         {
             if (node != null && Reserved.TryGetValue(node, out var owner) && owner == car) Reserved.Remove(node);
             if (node != null && queues.TryGetValue(node, out var q)) q.Remove(car);
@@ -142,19 +142,22 @@ namespace SidneyHarbor.Game
             foreach (var q in queues.Values) q.Remove(car);
         }
 
-        public bool ExitClear(string node, string next, SidTrafficCar car)
+        public bool ExitClear(string node, string next, SidTrafficCar car) =>
+            ExitClear(node, next, car.HalfLength, car.HalfWidth, car);
+
+        internal bool ExitClear(string node, string next, float halfLength, float halfWidth, SidTrafficCar car = null)
         {
             if (!ValidEdge(node, next)) return false;
             var dir = (SidCozyData.Nodes[next] - SidCozyData.Nodes[node]).normalized;
             var side = Vector3.Cross(Vector3.up, dir);
             var lane = SidCozyData.Nodes[node] + side * LaneFor(node, next);
-            float required = CrossHalf(node, dir, Adj) + CrosswalkWidth + car.HalfLength * 2 + 2;
+            float required = CrossHalf(node, dir, Adj) + CrosswalkWidth + halfLength * 2 + 2;
             foreach (var other in Cars)
             {
                 if (!other || other == car) continue;
                 var d = other.transform.position - lane;
                 float ahead = Vector3.Dot(d, dir);
-                if (ahead > 0 && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < car.HalfWidth + other.ProjectedRadius(side) + .25f) return false;
+                if (ahead > 0 && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < halfWidth + other.ProjectedRadius(side) + .25f) return false;
             }
             return true;
         }
@@ -204,6 +207,11 @@ namespace SidneyHarbor.Game
         /// beaconKerbInset; SidneySurface.Narrow moves the kerbs and pavements by the same amount).</summary>
         public static float KerbInset(string a, string b) => IsBeacon(a, b) ? SidCozyData.BeaconKerbInset : SidCozyData.KerbInset;
         /// <summary>Half-width of the paved road along edge a-b (Beacon Avenue is wider).</summary>
+        internal static float SpeedLimit(string from, string to)
+        {
+            return (IsBeacon(from, to) ? 40f : 30f) / 3.6f;
+        }
+
         public static float HalfWidth(string a, string b) => (IsBeacon(a, b) ? ScanBeaconHalfWidth : ScanHalfWidth) - KerbInset(a, b);
         /// <summary>Half-width of the road crossing the junction at 'node' for traffic arriving along inDir
         /// (0 if nothing crosses there, at a dead end).</summary>

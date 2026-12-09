@@ -398,7 +398,7 @@ namespace SidneyHarbor.EditorTools
             for (int i = 0; i < 12; i++) { var c = Load(PropDir + "car_" + i + ".fbx"); if (c) cars.Add(c); }
             var taxi = Load(PropDir + "vehicle_taxi.fbx"); if (taxi) { cars.Add(taxi); cars.Add(taxi); }
             var van = Load(PropDir + "vehicle_delivery.fbx"); if (van) cars.Add(van);
-            traffic.carPrefabs = cars.ToArray(); traffic.count = 24;
+            traffic.carPrefabs = cars.ToArray(); traffic.count = SidTraffic.AmbientLimit;
             traffic.brakeMat = StdMat("M_BrakeLight", SidUI.Hex("#FF3B30"), new Color(3.2f, 0.35f, 0.25f));
             traffic.signalMat = StdMat("M_Indicator", SidUI.Hex("#FFB02E"), new Color(3.0f, 1.5f, 0.2f));
             // taxis on call

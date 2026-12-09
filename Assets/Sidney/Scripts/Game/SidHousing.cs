@@ -163,6 +163,7 @@ namespace SidneyHarbor.Game
             var npc = NpcType(p);
             bool town = on && npc == null && p.existingHouse;
             if (p.existingHouse && p.existingHouse.activeSelf != town) { p.existingHouse.SetActive(town); changed = true; }
+            if (town) SidStreetFrontage.DressPlot(p.existingHouse.transform, p, null, true);
             foreach (var yard in p.existingYard) if (yard && yard.activeSelf != town) yard.SetActive(town);
             SidHouseType want = null;
             if (on && !town)
@@ -179,6 +180,19 @@ namespace SidneyHarbor.Game
             if (want != null && h == null && Spawn(new SidHouse { plotId = p.id, type = want.id, seeded = true }, false, true) != null) changed = true;
             return changed;
         }
+        internal bool InDriveway(Vector3 at)
+        {
+            foreach (var house in houses.Values)
+            {
+                if (!house.root || !house.type.HasDrive || house.root.transform.Find("Coastal neighbour")) continue;
+                var local = house.root.transform.InverseTransformPoint(at); var drive = house.type.drive;
+                var site = house.site ?? house.plot;
+                if (Mathf.Abs(local.y) < 1.2f && local.x >= drive.x && local.x <= drive.y && local.z >= drive.z
+                    && site.Local(at).y <= site.size.y * .5f + .25f) return true;
+            }
+            return false;
+        }
+
         public int StandingHouseCount => houses.Count + plots.Count(p => p.existingHouse && p.existingHouse.activeSelf && Neighborhood);
         public int OrdinaryHomesVisible => plots.Count(p => p.existingHouse && p.existingHouse.activeSelf) + neighborhoodBackdropHomes.Count(go => go && go.activeSelf);
         static readonly int FadeId = Shader.PropertyToID("_Fade");
@@ -605,7 +619,11 @@ namespace SidneyHarbor.Game
         void RestoreNeighborhood()
         {
             var s = SidSave.State;
-            foreach (var go in neighborhoodBackdropHomes) if (go) go.SetActive(!Neighborhood || s.neighborhoodPopulated);
+            foreach (var go in neighborhoodBackdropHomes) if (go)
+            {
+                go.SetActive(!Neighborhood || s.neighborhoodPopulated);
+                if (go.activeSelf) SidStreetFrontage.DressBackdrop(go);
+            }
             foreach (var p in plots)
             {
                 // a resident lives here: a neighbour of a populated neighbourhood, or (an older save without one) every lot
@@ -685,7 +703,7 @@ namespace SidneyHarbor.Game
         {
             if (!session) return;
             bool changed = false;
-            foreach (var go in neighborhoodBackdropHomes) if (go && !go.activeSelf) { go.SetActive(true); changed = true; }
+            foreach (var go in neighborhoodBackdropHomes) if (go && !go.activeSelf) { go.SetActive(true); SidStreetFrontage.DressBackdrop(go); changed = true; }
             foreach (var p in plots)
             {
                 // a player's house: ours is in houses, another player's is drawn by SidHouseSession (the lot's NPC house goes:
@@ -1006,6 +1024,11 @@ namespace SidneyHarbor.Game
             h.root = new GameObject((!resident ? "Your house (" : NpcDesign(type.id) != null ? NpcHousePrefix + type.label + ", " : "Neighbour's house (") + plot.label + ")");
             h.root.transform.SetParent(runtime, false);
             h.root.transform.SetPositionAndRotation(pos, plot.Rotation);
+            if (resident && SidStreetFrontage.CanInfill(site))
+            {
+                h.model = SidStreetFrontage.Infill(h.root.transform, site);
+                houses[plot.id] = h; return h;
+            }
             var model = Instantiate(type.prefab, h.root.transform, false);
             model.name = type.prefab.name;
             model.transform.localPosition = Vector3.zero; model.transform.localRotation = Quaternion.identity;
@@ -1025,6 +1048,7 @@ namespace SidneyHarbor.Game
             if (type.HasGarage) h.garage = SidGarageDoor.Add(h.root.transform, h.model, type, !resident);
             Physics.SyncTransforms();
             Path(h, support.extraDepth);
+            SidStreetFrontage.DressPlot(h.root.transform, site, type, resident);
             if (resident) { houses[plot.id] = h; return h; }
             h.outside = OutsideSpot(h);
             var authoredMailbox = AuthoredMailbox(plot);

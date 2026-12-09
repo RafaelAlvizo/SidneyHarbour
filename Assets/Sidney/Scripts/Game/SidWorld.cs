@@ -177,15 +177,19 @@ namespace SidneyHarbor.Game
             plannedDay = s.day; showers.Clear();
             baseCloud = s.weather == 0 ? 0.25f : s.weather == 1 ? 0.6f : 0.75f;
             var r = new System.Random(s.day * 7349 + 11);
-            int n = s.weather == 0 ? (r.NextDouble() < 0.4 ? 1 : 0) : s.weather == 1 ? 1 + (r.NextDouble() < 0.4 ? 1 : 0) : 2 + r.Next(3);
-            for (int i = 0; i < n; i++)
+            // Real Sidney time advances minute for minute. Alternate short fronts and clear spells
+            // across the full day, including the evening. Every peer uses the same seeded forecast.
+            bool realClock = UsesSidneyTime;
+            float from = -(float)r.NextDouble() * .25f;
+            while (from < 24)
             {
-                bool heavy = s.weather == 0 ? false : r.NextDouble() < (s.weather == 2 ? 0.55 : 0.25);
-                float from = 8.5f + (float)r.NextDouble() * 12f;
-                float len = heavy ? 0.7f + (float)r.NextDouble() * 0.8f : 0.7f + (float)r.NextDouble() * 1.1f;
-                float strength = heavy ? 0.85f + (float)r.NextDouble() * 0.15f : 0.28f + (float)r.NextDouble() * 0.17f;
-                if (showers.Any(x => from < x.to + 0.9f && from + len > x.from - 0.9f)) continue;
+                float gap = s.weather == 0 ? 7f : s.weather == 1 ? 4.5f : 3f;
+                from += (gap + (float)r.NextDouble() * gap) / (realClock ? 60f : 12f);
+                bool heavy = s.weather != 0 && r.NextDouble() < (s.weather == 2 ? .53 : .19);
+                float len = (3.5f + (float)r.NextDouble() * (heavy ? 6f : 4f)) / (realClock ? 60f : 12f);
+                float strength = heavy ? .86f + (float)r.NextDouble() * .14f : .27f + (float)r.NextDouble() * .19f;
                 showers.Add((from, from + len, strength));
+                from += len;
             }
         }
 
@@ -198,11 +202,12 @@ namespace SidneyHarbor.Game
             soon = 0; coming = 0; float best = 0;
             foreach (var (from, to, strength) in showers)
             {
-                float edge = Mathf.Clamp01((h - from) / 0.15f) * Mathf.Clamp01((to - h) / 0.15f);
+                float ramp = Mathf.Min(.12f, (to - from) * .22f);
+                float edge = Mathf.Clamp01((h - from) / ramp) * Mathf.Clamp01((to - h) / ramp);
                 float gust = 0.85f + 0.15f * Mathf.PerlinNoise(h * 3f, from);
                 best = Mathf.Max(best, strength * edge * gust);
                 // (this used to drop to 0 once the shower began, so the clouds thinned just as the rain started)
-                float near = h < from ? Mathf.Clamp01(1 - (from - h) / 0.5f) : h <= to ? 1 : 0;
+                float near = h < from ? Mathf.Clamp01(1 - (from - h) / (UsesSidneyTime ? .065f : .32f)) : h <= to ? 1 : 0;
                 if (near > soon) { soon = near; coming = strength; }
             }
             return best;

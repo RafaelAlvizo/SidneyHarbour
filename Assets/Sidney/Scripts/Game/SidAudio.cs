@@ -16,6 +16,10 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, float> ambienceLevels = new Dictionary<string, float>();
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
+        internal static bool TownMusic => SidTownOverview.Active || (SidGame.I && SidGame.I.Started
+            && SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && !SidCamera.I.FirstPersonActive
+            && !SidTutorial.Active && SidPlayer.I && !SidPlayer.I.InInterior);
+        int previousStep = -1;
         public bool MusicPlaying => musicA.isPlaying || musicB.isPlaying;
         readonly Calls birds = new Calls(13, 27, 2, 5);
         readonly Calls crickets = new Calls(18, 34, 3, 7);
@@ -62,7 +66,12 @@ namespace SidneyHarbor.Game
             if (I) return;
             var go = new GameObject("Sidney Audio"); DontDestroyOnLoad(go);
             I = go.AddComponent<SidAudio>();
-            I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false); I.steps = I.Src(false);
+            I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false);
+            var feet = new GameObject("Footsteps");
+            feet.transform.SetParent(go.transform, false);
+            I.steps = feet.AddComponent<AudioSource>(); I.steps.playOnAwake = false;
+            var softness = feet.AddComponent<AudioLowPassFilter>();
+            softness.cutoffFrequency = 1900; softness.lowpassResonanceQ = 1;
             foreach (var n in new[] { "amb_sea", "amb_birds", "amb_night", "amb_rain", "amb_town", "amb_wind" })
             {
                 var s = n == "amb_rain" ? I.RainSrc() : I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s; I.ambienceLevels[n] = 0;
@@ -90,8 +99,10 @@ namespace SidneyHarbor.Game
         public static void Step(string surface, float vol = 0.3f)
         {
             if (!I) return;
-            var c = Clip(surface + "_" + Random.Range(0, 4)) ?? Clip(surface); if (!c) return;
-            I.steps.pitch = Random.Range(0.92f, 1.08f);
+            int index = (I.previousStep + Random.Range(1, 4)) % 4;
+            I.previousStep = index;
+            var c = Clip(surface + "_" + index) ?? Clip(surface); if (!c) return;
+            I.steps.pitch = Random.Range(.84f, .96f);
             I.steps.PlayOneShot(c, vol * Random.Range(0.85f, 1f));
         }
         public static void PlayAt(string name, Vector3 pos, float vol = 1)
@@ -114,7 +125,7 @@ namespace SidneyHarbor.Game
             I.sfx.volume = I.ui.volume = I.steps.volume = st.sfx;
             foreach (var pair in I.amb)
                 pair.Value.volume = I.ambienceLevels.TryGetValue(pair.Key, out var level) ? level * st.ambience : 0;
-            I.ApplyMusicVolume(SidTownOverview.Active ? st.music : 0);
+            I.ApplyMusicVolume(TownMusic ? st.music : 0);
         }
 
         void ApplyMusicVolume(float volume)
@@ -150,7 +161,7 @@ namespace SidneyHarbor.Game
                 rainMuffle.cutoffFrequency = f;
                 rainMuffle.enabled = f < 20000f;
             }
-            if (!SidTownOverview.Active)
+            if (!TownMusic)
             {
                 if (currentTrack != null) { musicA.Stop(); musicB.Stop(); currentTrack = null; }
                 return;

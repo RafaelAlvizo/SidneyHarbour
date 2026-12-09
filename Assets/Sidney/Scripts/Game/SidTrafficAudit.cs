@@ -200,7 +200,7 @@ namespace SidneyHarbor.Game
                     if (cars[j] && Touching(car, cars[j])) { overlaps++; Problem("overlap " + car.From + " -> " + car.To + " and " + cars[j].From + " -> " + cars[j].To); }
             }
             foreach (var pair in net.Reserved)
-                if (!pair.Value || !pair.Value.isActiveAndEnabled || pair.Value.HeldJunction != pair.Key) staleReservations++;
+                if (!pair.Value || !pair.Value.isActiveAndEnabled || (pair.Value is SidTrafficCar npc ? npc.HeldJunction : SidCarCall.HeldJunction) != pair.Key) staleReservations++;
         }
         void InspectScenery(SidTrafficCar car)
         {

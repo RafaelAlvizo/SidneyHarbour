@@ -127,7 +127,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ content: the rows of the four sections
         static readonly (SidSettingsScreen.Section section, string[] rows)[] Rows =
         {
-            (SidSettingsScreen.Section.Audio, new[] { "Music", "Effects", "Ambience", "Harbour Radio in Town Overview", "Volume", "Microphone", "Voice chat mode", "Voice chat in online sessions", "Microphone Volume", "Sensitivity", "Players Voices" }),
+            (SidSettingsScreen.Section.Audio, new[] { "Music", "Effects", "Ambience", "Harbour Radio in Town", "Volume", "Microphone", "Voice chat mode", "Voice chat in online sessions", "Microphone Volume", "Sensitivity", "Players Voices" }),
             (SidSettingsScreen.Section.Graphics, new[] { "Quick Setup", "Frame Rate", "Graphics Quality", "Invert Camera", "Display Mode" }),
             (SidSettingsScreen.Section.Controls, new[] { "Mouse Sensitivity", "Always Jog" }),
             (SidSettingsScreen.Section.Accessibility, new[] { "Minimap", "Font Size", "Reduce Motion", "Subtitles for Voices" }),
@@ -176,7 +176,7 @@ namespace SidneyHarbor.Game
             Expect(Track("Music"), "Music: the slider", 900, 186, 280, 40);
             Expect(StepOf("Music", false), "Music: the > button", 1188, 183, 44, 47);
             Expect(Track("Ambience"), "Ambience: the slider", 900, 314, 280, 40);
-            Expect(Switch("Harbour Radio in Town Overview"), "Harbour Radio: the Off switch", 907, 374, 273, 44);
+            Expect(Switch("Harbour Radio in Town"), "Harbour Radio: the Off switch", 907, 374, 273, 44);
             Expect(Pill("Microphone"), "Microphone: the value", 900, 579, 280, 44);
             Expect(Pill("Voice chat mode"), "Voice chat mode: the value", 900, 643, 280, 44);
             Expect(Switch("Voice chat in online sessions"), "Voice chat in online sessions: the switch", 907, 705, 273, 44, 4);
@@ -328,10 +328,10 @@ namespace SidneyHarbor.Game
             s.music = 0.55f; S.ShowSection(SidSettingsScreen.Section.Graphics); S.ShowSection(SidSettingsScreen.Section.Audio); yield return null;
 
             // Harbour Radio, voice chat in sessions
-            bool radio = s.radioOn; var radioSwitch = Switch("Harbour Radio in Town Overview");
-            Check(SwitchText("Harbour Radio in Town Overview") == (radio ? "On" : "Off"), "Harbour Radio shows " + (radio ? "On" : "Off"));
+            bool radio = s.radioOn; var radioSwitch = Switch("Harbour Radio in Town");
+            Check(SwitchText("Harbour Radio in Town") == (radio ? "On" : "Off"), "Harbour Radio shows " + (radio ? "On" : "Off"));
             Press(radioSwitch); yield return null;
-            Check(s.radioOn == !radio && SwitchText("Harbour Radio in Town Overview") == (!radio ? "On" : "Off") && radioSwitch.ClassListContains("is-on") == !radio, "pressing it flips radioOn and the label");
+            Check(s.radioOn == !radio && SwitchText("Harbour Radio in Town") == (!radio ? "On" : "Off") && radioSwitch.ClassListContains("is-on") == !radio, "pressing it flips radioOn and the label");
             Press(radioSwitch); yield return null;
             bool voiceOn = s.voiceOn; Press(Switch("Voice chat in online sessions")); yield return null;
             Check(s.voiceOn == !voiceOn, "Voice chat in online sessions flips voiceOn"); Press(Switch("Voice chat in online sessions")); yield return null;

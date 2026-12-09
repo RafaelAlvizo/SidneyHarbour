@@ -48,6 +48,7 @@ namespace SidneyHarbor.Game
         Vector3 groundNormal = Vector3.up;
         BoxCollider box;
         Bounds footprint;
+        internal Bounds Footprint => footprint;
         bool placementRequested;
         // driven on another machine: the driver's pose, received through SidNetCars
         Vector3 lastFollowPos;
@@ -57,6 +58,7 @@ namespace SidneyHarbor.Game
         void Awake()
         {
             Town = GetComponent<SidTownCar>();
+            if (Town && Town.Model == -2) { maxSpeed = SidTownCar.SportsTopSpeed; accel = 6.5f; }
             if (Town) { door = Town.Door; placementRequested = true; }
             if (playerCar) Player = this;
             SidCarLights.Strip(transform);              // a copy (SidNetCars) brings the original's lamps: not part of its footprint
@@ -215,7 +217,7 @@ namespace SidneyHarbor.Game
             if (door) door.enabled = false;
             CameraIn();
             SidAudio.Play("car_door", 0.6f);
-            SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · L lights · E to get out", SidUI.Sea, 5);
+            SidHUD.I?.Toast("Click a destination to drive there · Use the door to get out", SidUI.Sea, 5);
         }
 
         /// <summary>Online: sit in passenger seat <paramref name="seat"/> (the host gave it to us).  No controls.</summary>
@@ -265,6 +267,13 @@ namespace SidneyHarbor.Game
         {
             if (Driving != this) return;
             if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Slow down to get out", SidUI.Coral, 2); return; }
+            SidCarCall.Manual(this);
+            if (!SidVehiclePlacement.InDriveway(transform, footprint))
+            {
+                if (!SidVehiclePlacement.Find(transform, footprint, transform.position, transform.eulerAngles.y, out var bay, out var facing, true, 36))
+                { SidHUD.I?.Toast("No free curb space here. Drive a little farther.", SidUI.Coral, 2); return; }
+                transform.SetPositionAndRotation(bay, facing); Physics.SyncTransforms();
+            }
             var spot = ExitSpot(false);
             Driving = null; speed = 0; ExitFrame = Time.frameCount;
             SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
@@ -422,10 +431,24 @@ namespace SidneyHarbor.Game
                 // the same E press that got us in must not get us straight back out
                 if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
                 if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
+                if (Mathf.Abs(throttle) > .05f || Mathf.Abs(steerIn) > .05f || handbrake) SidCarCall.Manual(this);
+                else if (SidPov.Click && Time.frameCount > enteredFrame + 2 && Input.GetMouseButtonDown(0) && !SidPov.PointerOverUI && !Input.GetMouseButton(1))
+                {
+                    var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;
+                    if (cam)
+                    {
+                        var ray = cam.ScreenPointToRay(Input.mousePosition);
+                        float distance = float.PositiveInfinity; Vector3 point = default;
+                        foreach (var hit in Physics.RaycastAll(ray, 850f, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore))
+                            if (hit.distance < distance && !hit.transform.IsChildOf(transform) && SidVehiclePlacement.IsGround(hit.collider))
+                            { distance = hit.distance; point = hit.point; }
+                        if (distance < float.PositiveInfinity) SidCarCall.DriveTo(this, point);
+                    }
+                }
                 if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
                 if (Input.GetKeyDown(KeyCode.L)) ToggleHeadlights();
             }
-            if (Autopilot && !driving) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
+            if (Autopilot && (!driving || SidCarCall.DrivingRoute(this))) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
             UpdateLights(driving || Autopilot, throttle, handbrake);
             float dt = Time.deltaTime;
             // longitudinal

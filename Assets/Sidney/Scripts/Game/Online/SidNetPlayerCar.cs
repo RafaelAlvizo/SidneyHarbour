@@ -67,7 +67,12 @@ namespace SidneyHarbor.Game
         /// may have it, otherwise the first free passenger seat.</summary>
         public void RequestSeat(ulong carOwner, bool wantDrive) { if (IsOwner) RequestSeatRpc(carOwner, wantDrive); }
         /// <summary>Tell the host we got out.</summary>
-        public void LeaveSeat() { if (IsOwner) LeaveSeatRpc(); }
+        public void LeaveSeat(SidVehicle parked = null)
+        {
+            if (!IsOwner) return;
+            bool final = parked && parked.Town && InSeat && seat.Value.seat == 0 && seat.Value.car == parked.Town.Id;
+            LeaveSeatRpc(final, final ? parked.transform.position : default, final ? parked.transform.eulerAngles.y : 0);
+        }
 
         [Rpc(SendTo.Server)]
         void RequestSeatRpc(ulong carOwner, bool wantDrive, RpcParams rpc = default)
@@ -121,9 +126,16 @@ namespace SidneyHarbor.Game
         }
 
         [Rpc(SendTo.Server)]
-        void LeaveSeatRpc(RpcParams rpc = default)
+        void LeaveSeatRpc(bool parked, Vector3 position, float yaw, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId != OwnerClientId || !InSeat) return;
+            var town = SidTownCar.Find(seat.Value.car);
+            if (parked && seat.Value.seat == 0 && town && town.Vehicle && !float.IsNaN(yaw) && !float.IsInfinity(yaw)
+                && (town.transform.position - position).sqrMagnitude <= 54 * 54)
+            {
+                var v = town.Vehicle;
+                v.StopFollowing(); v.HoldStill(); v.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            }
             SidOnline.Log("client " + OwnerClientId + " left seat " + seat.Value.seat + " in client " + seat.Value.car + "'s car");
             seat.Value = new SeatState { seat = NoSeat };
         }

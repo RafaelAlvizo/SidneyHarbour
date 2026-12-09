@@ -11,17 +11,18 @@ namespace SidneyHarbor.Game
     [DefaultExecutionOrder(-900)]
     public sealed class SidVehiclePlacement : MonoBehaviour
     {
-        const float Gap = .18f;
+        const float Gap = .18f, PassingClearance = .12f;
         static readonly Dictionary<Transform, Bounds> vehicles = new Dictionary<Transform, Bounds>();
         struct Request { public Vector3 position; public float yaw; public bool street; public float maxDistance; }
         static readonly Dictionary<Transform, Request> pending = new Dictionary<Transform, Request>();
+        static readonly Queue<Transform> retryOrder = new Queue<Transform>();
         static RaycastHit[] groundHits = new RaycastHit[64];
         static SidVehiclePlacement instance;
         BoxCollider probe;
         float retryAt;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { vehicles.Clear(); pending.Clear(); instance = null; }
+        static void ResetStatics() { vehicles.Clear(); pending.Clear(); retryOrder.Clear(); fleetHalf = default; instance = null; }
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot() { Ensure(); }
         static void Ensure()
@@ -66,10 +67,13 @@ namespace SidneyHarbor.Game
         {
             if (pending.Count == 0 || Time.unscaledTime < retryAt) return;
             retryAt = Time.unscaledTime + 1;
-            foreach (var pair in pending.ToArray())
+            while (retryOrder.Count > 0)
             {
-                if (!pair.Key) { pending.Remove(pair.Key); vehicles.Remove(pair.Key); continue; }
-                Place(pair.Key, pair.Value.position, pair.Value.yaw, pair.Value.street, pair.Value.maxDistance);
+                var root = retryOrder.Dequeue();
+                if (!pending.TryGetValue(root, out var request)) continue;
+                if (!root) { pending.Remove(root); vehicles.Remove(root); continue; }
+                if (!Place(root, request.position, request.yaw, request.street, request.maxDistance)) retryOrder.Enqueue(root);
+                break;
             }
         }
         public static void Register(Transform root, Bounds bounds) { vehicles[root] = bounds; }
@@ -192,18 +196,21 @@ namespace SidneyHarbor.Game
         static bool PersonTouches(Bounds shape, Vector3 p, Quaternion q, Vector3 at) =>
             Mathf.Abs(at.y - p.y) < 3 && Touching(shape, p, q,
                 new Bounds(Vector3.up * .8f, new Vector3(.8f, 1.6f, .8f)), at, Quaternion.identity, Gap);
+        static Vector2 fleetHalf;
         static Vector2 TrafficExtents()
         {
+            if (fleetHalf.x > 0) return fleetHalf;
             var half = Vector2.zero;
             var traffic = SidTraffic.I;
             if (traffic && traffic.carPrefabs != null)
-                foreach (var prefab in traffic.carPrefabs)
+                foreach (var prefab in traffic.carPrefabs.Concat(new[] { SidTownCar.Prefab(-1), SidTownCar.Prefab(-2) }))
                 {
                     if (!prefab) continue;
                     var b = Scaled(Measure(prefab.transform), prefab.transform);
                     half.x = Mathf.Max(half.x, Mathf.Abs(b.center.x) + b.extents.x);
                     half.y = Mathf.Max(half.y, Mathf.Abs(b.center.z) + b.extents.z);
                 }
+            if (half.x > 0) fleetHalf = half;
             return half.x > 0 ? half : new Vector2(1.1f, 2);
         }
         public static bool ParkingClear(Transform self, Bounds shape, Vector3 p, Quaternion q) =>
@@ -220,7 +227,7 @@ namespace SidneyHarbor.Game
                 if (delta.sqrMagnitude < .01f) continue;
                 float lane = Mathf.Abs(a.z) < .5f && Mathf.Abs(end.z) < .5f ? SidCozyData.BeaconLane : SidCozyData.Lane;
                 var corridor = new Bounds(Vector3.zero, new Vector3(2 * (lane + trafficHalf.x), 2, delta.magnitude + 2 * trafficHalf.y));
-                if (Touching(b, p, q, corridor, (a + end) / 2, Quaternion.LookRotation(delta), Gap)) return false;
+                if (Touching(b, p, q, corridor, (a + end) / 2, Quaternion.LookRotation(delta), PassingClearance)) return false;
             }
             var local = Quaternion.Inverse(q) * (SidCozyData.Roundabout - p) - b.center;
             float x = Mathf.Max(0, Mathf.Abs(local.x) - b.extents.x), z = Mathf.Max(0, Mathf.Abs(local.z) - b.extents.z);
@@ -283,8 +290,70 @@ namespace SidneyHarbor.Game
             }
             return true;
         }
+        internal struct Bay { public Vector3 pos; public float yaw, s; public string u, v; }
+
+        // Use the tangent and right-hand verge of the actual street for every body style.
+        internal static List<Bay> Bays(Transform root, Bounds shape, Vector3 near, float reach, HashSet<(string, string)> skip = null)
+        {
+            var result = new List<Bay>();
+            if (!SidCozyData.Load()) return result;
+            var body = Scaled(shape, root);
+            foreach (var edge in SidCozyData.Edges)
+            for (int side = 0; side < 2; side++)
+            {
+                string u = side == 0 ? edge.a : edge.b, v = side == 0 ? edge.b : edge.a;
+                if (skip != null && skip.Contains((u, v))) continue;
+                var a = SidCozyData.Nodes[u]; var delta = SidCozyData.Nodes[v] - a;
+                float length = delta.magnitude, margin = length < 40 ? 10 : 16;
+                if (length < 2 * margin + 4) continue;
+                var dir = delta / length; var right = Vector3.Cross(Vector3.up, dir);
+                float closest = Mathf.Clamp(Vector3.Dot(near - a, dir), margin, length - margin);
+                var q = Quaternion.LookRotation(dir); var offset = q * body.center; offset.y = 0;
+                float outer = SidTraffic.HalfWidth(u, v) - body.extents.x - .05f;
+                float lane = Mathf.Abs(a.z) < .5f && Mathf.Abs((a + delta).z) < .5f ? SidCozyData.BeaconLane : SidCozyData.Lane;
+                float inner = lane + TrafficExtents().x + body.extents.x + PassingClearance + .025f;
+                if (outer < inner || (a + dir * closest - near).sqrMagnitude > (reach + 7) * (reach + 7)) continue;
+                int steps = Mathf.CeilToInt(Mathf.Min(length, reach + 6) / 2.4f);
+                for (int step = -steps; step <= steps; step++)
+                {
+                    float distance = closest + step * 2.4f;
+                    if (distance < margin || distance > length - margin) continue;
+                    for (int band = 0; band < 3; band++)
+                    {
+                        var p = a + dir * distance + right * Mathf.Lerp(outer, inner, band * .5f) - offset;
+                        p.y = near.y;
+                        if ((p - near).sqrMagnitude <= reach * reach)
+                            result.Add(new Bay { pos = p, yaw = q.eulerAngles.y, u = u, v = v, s = distance });
+                    }
+                }
+            }
+            result.Sort((a, b) => (a.pos - near).sqrMagnitude.CompareTo((b.pos - near).sqrMagnitude));
+            return result;
+        }
+
+        internal static bool InDriveway(Transform root, Bounds shape) => InDriveway(root, shape, root.position, root.rotation);
+
+        static bool InDriveway(Transform root, Bounds shape, Vector3 position, Quaternion rotation)
+        {
+            foreach (var door in FindObjectsByType<SidGarageDoor>(FindObjectsSortMode.None))
+                if (door.InGarage(position)) return true;
+            var b = Scaled(shape, root);
+            foreach (int x in new[] { -1, 1 })
+            foreach (int z in new[] { -1, 1 })
+            {
+                var p = position + rotation * (b.center + new Vector3(x * b.extents.x, -b.extents.y, z * b.extents.z) * .90f);
+                bool onDrive = Ground(p, out _, out var hit) && hit.collider.name.IndexOf("Driveway", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (!onDrive && SidHousing.I && SidHousing.I.InDriveway(p)) onDrive = true;
+                if (!onDrive) return false;
+            }
+            return true;
+        }
+
+        internal static bool RoadAt(Vector3 at) => Ground(at, out _, out var support) && Road(support);
+
         public static bool Find(Transform self, Bounds shape, Vector3 desired, float yaw, out Vector3 position, out Quaternion rotation, bool street = true, float maxDistance = float.PositiveInfinity)
         {
+            position = desired; rotation = Quaternion.identity;
             var b = Scaled(shape, self); var trafficHalf = TrafficExtents();
             bool Candidate(Vector3 at, out Vector3 posePosition, out Quaternion poseRotation)
             {
@@ -292,46 +361,28 @@ namespace SidneyHarbor.Game
                     && (posePosition - desired).sqrMagnitude <= maxDistance * maxDistance
                     && ParkingClear(b, posePosition, poseRotation, trafficHalf);
             }
-            if (Candidate(desired, out position, out rotation)) return true;
             if (float.IsNaN(yaw) || float.IsInfinity(yaw) || float.IsNaN(desired.sqrMagnitude) || float.IsInfinity(desired.sqrMagnitude)) return false;
-            var q = Quaternion.Euler(0, yaw, 0);
-            if (street && SidCozyData.Load())
+            if (street)
             {
-                // Search along actual curbside road bays, rather than stepping laterally
-                // from one narrow bay straight onto the sidewalk or into a traffic lane.
-                float reach = Mathf.Min(maxDistance, Mathf.Max(b.size.x, b.size.z) * 12 + 8);
-                var bays = new List<Vector3>();
-                foreach (var edge in SidCozyData.Edges)
+                var facing = Quaternion.Euler(0, yaw, 0);
+                if (!RoadAt(desired) && InDriveway(self, shape, desired, facing) && ParkingClear(b, desired, facing, trafficHalf)
+                    && TryPose(self, shape, desired, yaw, out position, out rotation, false)) return true;
+                // A previously saved or manually parked car keeps its exact pose when it already occupies a legal bay.
+                foreach (var bay in Bays(self, shape, desired, 2.2f))
                 {
-                    var a = SidCozyData.Nodes[edge.a]; var delta = SidCozyData.Nodes[edge.b] - a;
-                    float length = delta.magnitude;
-                    if (length < 36) continue;
-                    var along = delta / length; var right = Vector3.Cross(Vector3.up, along);
-                    float closest = Mathf.Clamp(Vector3.Dot(desired - a, along), 18, length - 18);
-                    float bodyRadius = Radius(right, q, b.extents);
-                    float lane = Mathf.Abs(a.z) < .5f && Mathf.Abs((a + delta).z) < .5f ? SidCozyData.BeaconLane : SidCozyData.Lane;
-                    float inner = lane + trafficHalf.x + bodyRadius + Gap + .04f;
-                    float outer = SidTraffic.HalfWidth(edge.a, edge.b) - bodyRadius - .04f;
-                    if (outer < inner || Vector3.Distance(a + along * closest, new Vector3(desired.x, 0, desired.z)) > reach) continue;
-                    var centerOffset = q * b.center; centerOffset.y = 0;
-                    for (int step = 0; step <= Mathf.CeilToInt(reach); step++)
-                        foreach (int direction in step == 0 ? new[] { 1 } : new[] { -1, 1 })
-                        {
-                            float distance = closest + step * direction;
-                            if (distance < 18 || distance > length - 18) continue;
-                            // Surface-plan edges are quantized to cells. Sample the usable bay
-                            // width too, then let actual asphalt support determine its boundary.
-                            for (float side = inner; side <= outer; side += .1f)
-                                foreach (int bank in new[] { -1, 1 })
-                                {
-                                    var at = a + along * distance + right * (bank * side) - centerOffset; at.y = desired.y;
-                                    if ((at - desired).sqrMagnitude <= reach * reach) bays.Add(at);
-                                }
-                        }
+                    var right = Quaternion.Euler(0, bay.yaw, 0) * Vector3.right;
+                    if (Mathf.Abs(Mathf.DeltaAngle(bay.yaw, yaw)) > 4 || Mathf.Abs(Vector3.Dot(desired - bay.pos, right)) > .34f) continue;
+                    if (Candidate(desired, out position, out rotation)) return true;
+                    break;
                 }
-                foreach (var bay in bays.OrderBy(at => (at - desired).sqrMagnitude))
-                    if (Candidate(bay, out position, out rotation)) return true;
+                float reach = Mathf.Min(maxDistance, 95f);
+                foreach (var bay in Bays(self, shape, desired, reach))
+                    if (ParkingClear(b, bay.pos, Quaternion.Euler(0, bay.yaw, 0), trafficHalf)
+                        && TryPose(self, shape, bay.pos, bay.yaw, out position, out rotation)) return true;
+                return false;
             }
+            if (Candidate(desired, out position, out rotation)) return true;
+            var q = Quaternion.Euler(0, yaw, 0);
             for (int ring = 1; ring <= 12; ring++)
                 foreach (var offset in new[] { Vector3.forward, Vector3.back, Vector3.right, Vector3.left,
                     new Vector3(1, 0, 1), new Vector3(-1, 0, 1), new Vector3(1, 0, -1), new Vector3(-1, 0, -1) })
@@ -349,7 +400,11 @@ namespace SidneyHarbor.Game
             if (!vehicles.TryGetValue(root, out var shape)) Register(root, shape = Measure(root));
             if (!Find(root, shape, desired, yaw, out var p, out var q, street, maxDistance))
             {
-                if (!pending.ContainsKey(root)) Debug.LogWarning("Vehicle placement deferred: " + root.name + " near " + desired);
+                if (!pending.ContainsKey(root))
+                {
+                    retryOrder.Enqueue(root);
+                    Debug.LogWarning("Vehicle placement deferred: " + root.name + " near " + desired);
+                }
                 pending[root] = new Request { position = desired, yaw = yaw, street = street, maxDistance = maxDistance };
                 root.gameObject.SetActive(false); return false;
             }

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 64e459614bbc43d18e74c19fba2c0b7e, type: 3}
+  m_Name: SidneyGardenTrees
+  m_EditorClassIdentifier:
+  species:
+  - {fileID: 919132149155446097, guid: 352f46b4190803e479c4521a213c3614, type: 3}
+  - {fileID: 919132149155446097, guid: 3b265407e0fc5524d8f8c2ebf22237fe, type: 3}
+  - {fileID: 919132149155446097, guid: b1ff2bff46b1d6d4f99a58960bb01ceb, type: 3}
+  - {fileID: 919132149155446097, guid: d0f7827ea7fb0834b8058bc9be8f07a0, type: 3}
+  - {fileID: 919132149155446097, guid: 627b1df60ce8c744ca53b0f4923c02bd, type: 3}
+  - {fileID: 919132149155446097, guid: d27aca98fbbf9254290f24f836045651, type: 3}
+  - {fileID: 919132149155446097, guid: 46a74a54dd8c4ba4a864a147be79bbda, type: 3}
+  - {fileID: 919132149155446097, guid: 5e4294e51a11bce4297363f396b26d6e, type: 3}
+  - {fileID: 919132149155446097, guid: 1f1b34868273e7447a5384243ee44aaf, type: 3}
+  - {fileID: 919132149155446097, guid: cac1a85415212874796e530936094034, type: 3}
+  - {fileID: 919132149155446097, guid: ccf306f18823e214b963fd89b2de44fc, type: 3}
+  - {fileID: 919132149155446097, guid: bea421f4061507d4b94968245ce9cd48, type: 3}
+  - {fileID: 919132149155446097, guid: 474312b0351d6de4ba68f6701c97f911, type: 3}
+  - {fileID: 919132149155446097, guid: e6d15975669c17944a106f6887dd7a29, type: 3}
+  - {fileID: 919132149155446097, guid: 757964358724448c9637ffcb7378c031, type: 3}
+  - {fileID: 919132149155446097, guid: d9d32bf7345b496cae4c82e4096a682d, type: 3}

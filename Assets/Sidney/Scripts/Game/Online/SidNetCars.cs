@@ -79,7 +79,7 @@ namespace SidneyHarbor.Game
         {
             var me = SidNetPlayer.Local;
             if (!SidOnline.InSession || !me || !me.InSeat) return;
-            me.LeaveSeat(); leaving = true; leftAt = Time.unscaledTime;
+            me.LeaveSeat(v); leaving = true; leftAt = Time.unscaledTime;
         }
 
         /// <summary>The host's reply (SidNetPlayer.SeatAnswerRpc): the seat itself arrives in our seat variable.</summary>

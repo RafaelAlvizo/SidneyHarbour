@@ -1,3 +1,4 @@
+using Bay = SidneyHarbor.Game.SidVehiclePlacement.Bay;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -13,18 +14,55 @@ namespace SidneyHarbor.Game
     public sealed class SidCarCall : MonoBehaviour
     {
         static SidCarCall I;
-        const float Cruise = 10f, ReachBay = 45f, Merge = 12f, Pull = 12f, NodeMargin = 7f;
+        const float ReachBay = 45f, Merge = 12f, Pull = 12f, NodeMargin = 7f;
         const float StuckAfter = 20f, TripLimit = 600f;
 
         // path being followed
         readonly List<Vector3> path = new List<Vector3>();
         readonly List<float> along = new List<float>();
         SidVehicle car;
-        bool active;
+        bool active, occupied;
+        struct Crossing { public string node, next; public Vector3 dir; public float stop, release, limit; }
+        readonly List<Crossing> crossings = new List<Crossing>();
+        int crossing;
+        string held, queued;
+        float halfLength, halfWidth, finalLimit;
+        public static string HeldJunction => I ? I.held : null;
+        public static bool DrivingRoute(SidVehicle vehicle) => I && I.active && I.occupied && I.car == vehicle;
+
+        void Release()
+        {
+            if (SidTraffic.I) { SidTraffic.I.ReleaseJunction(held, this); SidTraffic.I.ReleaseJunction(queued, this); }
+            held = queued = null;
+        }
+
+        public static bool DriveTo(SidVehicle vehicle, Vector3 destination)
+        {
+            if (!vehicle || SidVehicle.Driving != vehicle) return false;
+            if (!I) Boot();
+            if (I.active) I.Stop("cancelled", null, false);
+            if (!I.Plan(vehicle, destination, out var reason))
+            { Debug = reason + " " + Debug; Say("There is no free curb space near that destination.", SidUI.Coral, 2); return false; }
+            I.Begin(vehicle, true);
+            return true;
+        }
+
+        public static void Manual(SidVehicle vehicle)
+        {
+            if (DrivingRoute(vehicle)) I.Stop("cancelled", null, false);
+        }
+
+        void Begin(SidVehicle vehicle, bool rider)
+        {
+            car = vehicle; active = true; occupied = rider; finishing = false;
+            car.SetAutopilot(true);
+            stuckFor = trip = waitedFor = 0; bestRemaining = total; replanAt = Time.time + 2f; hops = 0;
+            Outcome = "started";
+        }
         int seg; float total, stuckFor, bestRemaining, trip, saveAt, replanAt, waitedFor;
         Vector3 bayPos; float bayYaw;
-        bool finishing; float finishT; Quaternion finishFrom;
-        int hops; Vector3 lastPos;
+        bool finishing; float finishT;
+        int hops;
 
         /// <summary>The call is in progress: the car is driving itself.</summary>
         public static bool Active => I && I.active;
@@ -72,17 +110,13 @@ namespace SidneyHarbor.Game
             {
                 Outcome = "unreachable"; Say(reason, SidUI.Coral, 5f); return;
             }
-            car = vehicle; active = true; finishing = false;
-            car.SetAutopilot(true);
-            stuckFor = trip = waitedFor = 0; bestRemaining = total; replanAt = Time.time + 2f; hops = 0; lastPos = Flat(car.transform.position);
-            Outcome = "started";
+            Begin(vehicle, false);
             int seconds = Mathf.Max(5, Mathf.RoundToInt(total / 8f / 5f) * 5);
             Say("Your car is on its way: about " + seconds + " seconds. Wait for it near the kerb.", SidUI.Gold, 5f);
             SidAudio.Play("phone", 0.35f, true);
         }
 
         // ------------------------------------------------------------ planning
-        struct Bay { public Vector3 pos; public float yaw; public string u, v; public float s; }
 
         /// <summary>Choose a parking bay near <paramref name="player"/> and a street route to it from the car; fills the path.</summary>
         bool Plan(SidVehicle vehicle, Vector3 player, out string reason)
@@ -159,6 +193,15 @@ namespace SidneyHarbor.Game
                 else
                 {
                     var entry = Lane(NodeMargin);
+                    if (i > 0 && edges[i - 1].u == v)
+                    {
+                        var incoming = -dir;
+                        SidTrafficCar.TurningLoop(net, u, incoming, Vector3.Cross(Vector3.up, incoming), net.LaneFor(v,u), p =>
+                        {
+                            p = Flat(p);
+                            if ((p - curPt).sqrMagnitude > .05f) { curDir = (p - curPt).normalized; pts.Add(p); curPt = p; }
+                        });
+                    }
                     Connect(pts, curPt, curDir, entry, dir); curPt = entry; curDir = dir;
                 }
                 if (last)
@@ -173,10 +216,34 @@ namespace SidneyHarbor.Game
                     var exit = Lane(len - NodeMargin); Connect(pts, curPt, curDir, exit, dir); curPt = exit; curDir = dir;
                 }
             }
+            Release(); crossing = 0; crossings.Clear();
+            var footprint = vehicle.Footprint;
+            halfLength = Mathf.Abs(vehicle.transform.lossyScale.z) * footprint.extents.z;
+            halfWidth = Mathf.Abs(vehicle.transform.lossyScale.x) * footprint.extents.x;
             path.Clear(); path.AddRange(pts);
             along.Clear(); along.Add(0);
             for (int i = 1; i < path.Count; i++) along.Add(along[i - 1] + Vector3.Distance(path[i - 1], path[i]));
             total = along[along.Count - 1]; seg = 0;
+            int firstPoint = 0;
+            for (int i = 0; i + 1 < edges.Count; i++)
+            {
+                var e = edges[i]; var next = edges[i + 1];
+                var dir = (nodes[e.v] - nodes[e.u]).normalized;
+                float stopBack = SidTraffic.CrossHalf(e.v, dir, net.Adj) + SidTraffic.CrosswalkWidth + halfLength + .7f;
+                var line = nodes[e.v] - dir * stopBack + Vector3.Cross(Vector3.up, dir) * net.LaneFor(e.u, e.v);
+                float best = float.PositiveInfinity, at = 0; int closest = firstPoint;
+                for (int j = firstPoint; j < path.Count - 1; j++)
+                {
+                    var d = path[j + 1] - path[j];
+                    float f = Mathf.Clamp01(Vector3.Dot(line - path[j], d) / Mathf.Max(.001f, d.sqrMagnitude));
+                    float error = (path[j] + d * f - line).sqrMagnitude;
+                    if (error < best) { best = error; at = Mathf.Lerp(along[j], along[j + 1], f); closest = j; }
+                    if (best < .3f && error > best + 4) break;
+                }
+                crossings.Add(new Crossing { node = e.v, next = next.v, dir = dir, limit = SidTraffic.SpeedLimit(e.u,e.v), stop = at, release = at + stopBack * 2 + 1 });
+                firstPoint = Mathf.Min(closest + 1, path.Count - 2);
+            }
+            finalLimit = SidTraffic.SpeedLimit(bay.u,bay.v);
             bayPos = bay.pos; bayYaw = bay.yaw;
             return total > 1f && total < 8000f;
         }
@@ -216,48 +283,22 @@ namespace SidneyHarbor.Game
         bool FindBay(SidVehicle vehicle, Vector3 player, HashSet<(string, string)> skip, out Bay best)
         {
             best = default;
-            var shape = SidVehiclePlacement.Measure(vehicle.transform);
-            var nodes = SidCozyData.Nodes; var net = SidTraffic.I;
-            // the nearest street always wins: look close first, then wider and wider, and in the end accept a stop in the lane itself
-            float[] radii = { ReachBay, 90f, 160f, 300f, 700f, 5000f };
-            // at each distance: the normal parking rules first, then (as a last resort) a stop in the lane itself, before looking any farther:
-            // the street nearest the player always wins
-            for (int stage = 0; stage < radii.Length * 2; stage++)
+            var shape = vehicle.Footprint;
+            int considered = 0, aligned = 0, supported = 0;
+            foreach (float reach in new[] { ReachBay, 88f, 155f })
             {
-                float reach = radii[stage / 2]; bool lastResort = stage % 2 == 1;
-                var candidates = new List<Bay>();
-                foreach (var (x, y) in SidCozyData.Edges)
-                    foreach (var (u, v) in new[] { (x, y), (y, x) })
-                    {
-                        if (skip.Contains((u, v))) continue;
-                        var pa = nodes[u]; var pb = nodes[v]; var delta = Flat(pb - pa); float len = delta.magnitude;
-                        float margin = len >= 40 ? 18f : 10f;
-                        if (len < 24) continue;
-                        var dir = delta / len; var right = Vector3.Cross(Vector3.up, dir);
-                        float closest = Mathf.Clamp(Vector3.Dot(Flat(player) - pa, dir), margin, len - margin);
-                        if (Vector3.Distance(Flat(player), pa + dir * closest) > reach + 12) continue;
-                        float hw = SidTraffic.HalfWidth(u, v); float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
-                        var insets = lastResort ? new[] { 1.15f, 1.6f, hw * 0.5f } : new[] { 1.15f, 1.6f };
-                        for (float s = margin; s <= len - margin; s += 3f)
-                            foreach (float inset in insets)
-                            {
-                                var at = pa + dir * s + right * (hw - inset);
-                                float d = Vector3.Distance(Flat(at), Flat(player));
-                                if (d <= reach) candidates.Add(new Bay { pos = at, yaw = yaw, u = u, v = v, s = s });
-                            }
-                    }
-                candidates.Sort((p, q) => Vector3.Distance(Flat(p.pos), Flat(player)).CompareTo(Vector3.Distance(Flat(q.pos), Flat(player))));
-                int tried = 0; int poseOk = 0;
-                foreach (var c in candidates)
+                foreach (var bay in SidVehiclePlacement.Bays(vehicle.transform, shape, player, reach, skip))
                 {
-                    if (tried++ >= 220) break;
-                    if (!SidVehiclePlacement.TryPose(vehicle.transform, shape, c.pos, c.yaw, out var pos, out var rot, true)) continue;
-                    poseOk++;
-                    if (lastResort || (SidVehiclePlacement.ParkingClear(vehicle.transform, shape, pos, rot) && PullInClear(vehicle, shape, net, c, pos)))
-                    { best = c; best.pos = pos; Debug = "bay found (stage " + stage + ") after " + tried + " of " + candidates.Count; return true; }
+                    considered++;
+                    if (!SidVehiclePlacement.ParkingClear(vehicle.transform, shape, bay.pos, Quaternion.Euler(0, bay.yaw, 0))) continue;
+                    aligned++;
+                    if (!SidVehiclePlacement.TryPose(vehicle.transform, shape, bay.pos, bay.yaw, out var pos, out _, true)) continue;
+                    supported++;
+                    if (!PullInClear(vehicle, shape, SidTraffic.I, bay, pos)) continue;
+                    best = bay; best.pos = pos; return true;
                 }
-                Debug = "no bay: stage " + stage + ", " + candidates.Count + " candidates, " + tried + " tried, " + poseOk + " on asphalt and clear";
             }
+            Debug = $"Curb search: {considered} poses, {aligned} outside traffic, {supported} supported and free.";
             return false;
         }
 
@@ -286,7 +327,7 @@ namespace SidneyHarbor.Game
         void Update()
         {
             if (!active) return;
-            if (!car || !SidVehicle.Available || SidVehicle.Driving == car || SidVehicle.Riding == car || car.Following || SidNetCars.Occupied(car))
+            if (!car || (occupied ? SidVehicle.Driving != car : !SidVehicle.Available || SidVehicle.Driving == car || SidVehicle.Riding == car || car.Following || SidNetCars.Occupied(car)))
             { Stop("cancelled", car && SidNetCars.Occupied(car) ? "Your car stopped: someone got in." : null); return; }
             float dt = Time.deltaTime;
             if (dt <= 0) return;
@@ -308,7 +349,7 @@ namespace SidneyHarbor.Game
             float s0 = along[seg] + (along[seg + 1] - along[seg]) * bestU, remaining = Mathf.Max(0, total - s0);
 
             // somebody stands where the car is going to stop: pick another bay
-            if (Time.time >= replanAt)
+            if (!occupied && Time.time >= replanAt)
             {
                 replanAt = Time.time + 1.5f;
                 var pl = SidPlayer.I;
@@ -329,9 +370,10 @@ namespace SidneyHarbor.Game
             float steerIn = steerDeg / Mathf.Max(5f, car.SteerLimit);
 
             // speed: slower round bends, gently into the stop, still for anything in the way
-            float v = Mathf.Lerp(Cruise, 3.5f, Mathf.InverseLerp(12f, 50f, Mathf.Abs(alpha * Mathf.Rad2Deg)));
+            float cruise = Mathf.Min(car.maxSpeed, crossing < crossings.Count ? crossings[crossing].limit : finalLimit);
+            float v = Mathf.Lerp(cruise, 3.5f, Mathf.InverseLerp(12f, 50f, Mathf.Abs(alpha * Mathf.Rad2Deg)));
             float bend = Vector3.Angle(PointAt(s0 + 4f) - PointAt(s0 + 1f), PointAt(s0 + 18f) - PointAt(s0 + 12f));
-            v = Mathf.Min(v, bend > 70f ? 3.2f : bend > 35f ? 4.5f : bend > 15f ? 7f : Cruise);
+            v = Mathf.Min(v, bend > 70f ? 3.2f : bend > 35f ? 4.5f : bend > 15f ? 7f : cruise);
             if (remaining < 40f) v = Mathf.Min(v, Mathf.Sqrt(2f * 3.5f * Mathf.Max(0, remaining - 0.4f)) + 0.8f);
             // only what stands between the car and its stop matters: a parked car beyond the bay is none of its business
             float lookAhead = Mathf.Max(3.2f, speed * 1.2f + 2.4f);
@@ -339,22 +381,45 @@ namespace SidneyHarbor.Game
             bool blocked = car.ObstacleAhead(lookAhead);
             bool solid = blocked && car.ObstacleStatic;
             if (blocked) { v = 0; waitedFor += dt; } else waitedFor = 0;
+            bool yielding = false;
+            if (crossing < crossings.Count)
+            {
+                var junction = crossings[crossing]; float toLine = junction.stop - s0;
+                if (held == junction.node)
+                {
+                    if (s0 >= junction.release) { Release(); crossing++; }
+                }
+                else if (toLine < 20)
+                {
+                    var net = SidTraffic.I;
+                    bool red = SidSignal.MustStop(junction.node, junction.dir, toLine, speed);
+                    bool clear = !blocked && net.ExitClear(junction.node, junction.next, halfLength, halfWidth);
+                    queued = junction.node;
+                    if (net.RequestJunction(junction.node, this, !red && clear && toLine < 7)) held = junction.node;
+                    else
+                    {
+                        yielding = true;
+                        v = Mathf.Min(v, Mathf.Sqrt(2 * 3.8f * Mathf.Max(0, toLine - .35f)));
+                    }
+                }
+            }
             float throttle = Mathf.Clamp((v - speed) * 0.9f, -1f, 1f);
             bool hold = v <= 0.01f && speed < 1.5f;
 
             // boxed in at the kerb by something solid (parked cars nose to tail, a lamp post) right after setting off: the car
             // eases out onto the street lane of its route (the one place it may be set down), then drives on normally
             // (the same for someone or something that has stood in the lane for a long time: a pedestrian who won't budge)
-            if (blocked && speed < 0.4f && hops < 4 && remaining > 8f && ((solid && waitedFor > 1.2f && seg < 8) || waitedFor > 8f))
+            if (!occupied && !yielding && blocked && speed < 0.4f && hops < 4 && remaining > 8f && ((solid && waitedFor > 1.2f && seg < 8) || waitedFor > 8f))
             {
                 hops++;
-                if (HopOut(s0)) { waitedFor = 0; stuckFor = 0; lastPos = Flat(car.transform.position); return; }
+                if (HopOut(s0)) { waitedFor = 0; stuckFor = 0; return; }
             }
             car.AutoControl(throttle, steerIn, hold);
             Debug = "seg " + seg + "/" + (path.Count - 2) + " rem " + remaining.ToString("F1") + " off " + bestD.ToString("F1") + " v " + speed.ToString("F1") + "->" + v.ToString("F1") + " steer " + steerIn.ToString("F2") + " alpha " + (alpha * Mathf.Rad2Deg).ToString("F0") + (blocked ? " BLOCKED by " + car.ObstacleName : "") + " pos " + pos.ToString("F1");
 
             // progress, for the stuck test
-            if (remaining < bestRemaining - 0.5f) { bestRemaining = remaining; stuckFor = 0; } else stuckFor += dt;
+            if (yielding || occupied && blocked) stuckFor = 0;
+            else if (remaining < bestRemaining - 0.5f) { bestRemaining = remaining; stuckFor = 0; } else stuckFor += dt;
             if (stuckFor > StuckAfter)
             {
                 Stop("blocked", "Your car got blocked on the way and stopped near " + SidMapMarkers.WhereIs(car.transform.position) + ". Walk over to it, or call it again.");
@@ -363,7 +428,7 @@ namespace SidneyHarbor.Game
             // arrived
             if (remaining < 0.9f || (seg >= path.Count - 2 && bestU > 0.97f && remaining < 2f) || (remaining < 3f && stuckFor > 2f && speed < 0.2f))
             {
-                if (speed < 1.2f || remaining < 0.4f) { finishing = true; finishT = 0; finishFrom = car.transform.rotation; car.AutoControl(0, 0, true); }
+                if (speed < 1.2f || remaining < 0.4f) { finishing = true; finishT = 0; car.AutoControl(0, 0, true); }
             }
             if (Time.time >= saveAt) { saveAt = Time.time + 1f; Remember(); }
         }
@@ -372,7 +437,7 @@ namespace SidneyHarbor.Game
         /// people and solids), facing along the route.</summary>
         bool HopOut(float s0)
         {
-            var shape = SidVehiclePlacement.Measure(car.transform);
+            var shape = car.Footprint;
             for (float s = s0 + 5f; s <= Mathf.Min(total - 2f, s0 + 45f); s += 2.5f)
             {
                 var at = PointAt(s); var ahead = PointAt(s + 2f) - at;
@@ -400,7 +465,6 @@ namespace SidneyHarbor.Game
         {
             car.AutoControl(0, 0, true);
             finishT += dt;
-            var want = Quaternion.Euler(0, bayYaw, 0);
             var e = car.transform.eulerAngles;
             car.transform.rotation = Quaternion.Euler(e.x, Mathf.MoveTowardsAngle(e.y, bayYaw, 40f * dt), e.z);
             if (finishT < 0.6f && car.Speed > 0.05f) return;
@@ -410,23 +474,41 @@ namespace SidneyHarbor.Game
         void Arrived()
         {
             car.AutoControl(0, 0, true); car.HoldStill();
+            var shape = car.Footprint;
+            if (!SidVehiclePlacement.TryPose(car.transform, shape, bayPos, bayYaw, out var parked, out var rotation)
+                || !SidVehiclePlacement.ParkingClear(car.transform, shape, parked, rotation))
+            {
+                if (Plan(car, bayPos, out _)) { finishing = false; stuckFor = 0; bestRemaining = total; return; }
+                Stop("blocked", "The parking space was taken. Choose another curb."); return;
+            }
+            car.transform.SetPositionAndRotation(parked, rotation); Physics.SyncTransforms();
             car.SetAutopilot(false);
             Remember(true);
-            active = false; car = null; Outcome = "arrived";
+            Release(); active = false; car = null; Outcome = "arrived";
+            if (occupied) { occupied = false; Say("Parked at the curb.", SidUI.Sea, 2); return; }
             Say(SidPov.Text("Your car has arrived! Click on its door to get in.", "Your car has arrived! Walk up to it and press E to get in."), SidUI.Sea, 5f);
             SidAudio.PlayAt("car_horn", Destination, 0.5f);
         }
 
         void Remember(bool force = false)
         {
-            var s = SidSave.State; if (s == null || !car) return;
+            var s = SidSave.State; if (s == null || !car || car != SidVehicle.Player) return;
             s.carPos = car.transform.position; s.carYaw = car.transform.eulerAngles.y; s.hasCar = true;
         }
 
-        void Stop(string outcome, string why)
+        void Stop(string outcome, string why, bool brake = true)
         {
-            var c = car; active = false; car = null; finishing = false;
-            if (c) { c.AutoControl(0, 0, true); c.HoldStill(); c.SetAutopilot(false); if (SidSave.State != null) { SidSave.State.carPos = c.transform.position; SidSave.State.carYaw = c.transform.eulerAngles.y; } }
+            Release();
+            var c = car; bool empty = !occupied;
+            active = occupied = false; car = null; finishing = false;
+            if (c)
+            {
+                c.AutoControl(0, 0, true); if (brake) c.HoldStill(); c.SetAutopilot(false);
+                if (empty && !SidNetCars.Occupied(c) && SidVehicle.Driving != c && SidVehiclePlacement.RoadAt(c.transform.position))
+                    SidVehiclePlacement.Place(c.transform, c.transform.position, c.transform.eulerAngles.y);
+                if (c == SidVehicle.Player && SidSave.State != null)
+                { SidSave.State.carPos = c.transform.position; SidSave.State.carYaw = c.transform.eulerAngles.y; }
+            }
             Outcome = outcome;
             if (why != null) Say(why, SidUI.Coral, 5f);
         }

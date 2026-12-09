@@ -32,6 +32,8 @@ namespace SidneyHarbor.Game
 
         public static SidTownCar Find(ulong id) => All.TryGetValue(id, out var car) && car ? car : null;
 
+        internal const float SportsTopSpeed = 55f * .44704f;
+
         internal static int ModelFor(int index, int ordinaryCount)
         {
             if (index % 16 == 7) return -2;
@@ -52,6 +54,7 @@ namespace SidneyHarbor.Game
             var car = go.AddComponent<SidTownCar>();
             car.Id = TownBit | number; car.Model = model; car.traffic = traffic;
             All[car.Id] = car;
+            if (traffic && model == -2) traffic.SportHandling();
             var b = SidVehiclePlacement.Measure(go.transform);
             if (!go.TryGetComponent<BoxCollider>(out var box)) box = go.AddComponent<BoxCollider>();
             box.center = b.center; box.size = b.size;
