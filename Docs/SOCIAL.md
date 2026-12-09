@@ -158,10 +158,8 @@ Everything under `sidneyHarbor/`:
   "Find players". Nametags were already public one at a time; the list can now be read page by page by a signed-in
   player. No emails are stored anywhere in the database.
 
-**The updated rules must be published** (Firebase console → Realtime Database → Rules → paste the file → Publish).
-Until then, friends show "Friends need the updated Sidney Harbour server rules" and everything else works. With rules
-from before town invitations, friends and presence keep working (the game notices the refused `town` field and leaves
-it out), but invitations can't be sent until the new rules are published.
+**The invitation rules must be published to the game's Realtime Database.** Merge `social/$uid/invites`, `social/$uid/invited` and the `town`, `players` and `capacity` fields under `presence/$uid` from `Docs/firebase/database.rules.json` into the deployed rules under `sidneyHarbor`. Keep the deployment copy in `SidneyAdmin/database.rules.json` in sync.
+With the older friends rules, accounts can still add friends and share basic presence. The database rejects direct invitations until the invitation rules are published.
 
 ## Testing
 
@@ -192,6 +190,9 @@ and the invitation window on the title screen, with a sample invitation (nothing
 
 `Tools/test_social_on_d.ps1 -Mic` checks this computer's real microphone through the Voice chat window on the title
 screen (listed, records, switching device, let go when the window closes); nothing is sent or saved.
+
+Run `Tools/test_servers_on_d.ps1 -Town 2 -Lobby` to start two players through the Multiplayer window, join by public listing and by code, and check the code on the Tab panel.
+Run `Tools/test_servers_on_d.ps1 -Invites -FirebaseConfig <emulator-config.json>` to send a direct invitation between two temporary friends and accept it while the guest is already browsing. This uses Unity Relay and the Firebase Auth and Realtime Database emulators configured in [Harbour Office](HARBOUR_OFFICE.md#development-against-the-emulators). Load `Docs/firebase/database.rules.json` into the database emulator before running it.
 
 ### Results (Oct 26, 2026, one PC)
 
