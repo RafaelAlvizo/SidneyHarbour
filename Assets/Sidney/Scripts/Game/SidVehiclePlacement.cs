@@ -44,10 +44,22 @@ namespace SidneyHarbor.Game
             bool Authored(Transform t) => t.name == "parked_car" || t.name.StartsWith("car_", StringComparison.Ordinal) && int.TryParse(t.name.Substring(4), out _);
             bool Nested(Transform t) { for (var p = t.parent; p; p = p.parent) if (Authored(p)) return true; return false; }
             var parked = FindObjectsByType<Transform>().Where(Authored).Where(t => !Nested(t))
-                .Where(t => !t.GetComponentInParent<SidVehicle>() && !t.GetComponentInParent<SidTrafficCar>()
+                .Where(t => !t.GetComponentInParent<SidVehicle>() && !t.GetComponentInParent<SidTrafficCar>() && !t.GetComponentInParent<SidTownCar>()
                     && t.GetComponentInChildren<Renderer>())
                 .OrderBy(t => t.position.x).ThenBy(t => t.position.z).ThenBy(t => t.GetSiblingIndex()).ToArray();
-            foreach (var t in parked) Register(t, Measure(t));
+            for (int i = 0; i < parked.Length; i++)
+            {
+                var source = parked[i];
+                if (!SidTraffic.I || SidTraffic.I.carPrefabs.Length == 0) { Register(source, Measure(source)); continue; }
+                int model = SidTownCar.ModelFor(i, SidTraffic.I.carPrefabs.Length);
+                var prefab = SidTownCar.Prefab(model);
+                if (!prefab) { Register(source, Measure(source)); continue; }
+                var go = Instantiate(prefab, source.position, source.rotation, SidTraffic.I.transform);
+                go.name = "Parked " + prefab.name;
+                source.gameObject.SetActive(false);
+                parked[i] = go.transform;
+                SidTownCar.Attach(go, (ulong)(1000 + i), model);
+            }
             foreach (var t in parked) Place(t, t.position, t.eulerAngles.y);
         }
         void Update()

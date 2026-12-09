@@ -340,8 +340,34 @@ namespace SidneyHarbor.Game
 
         public void TootBack() { if (tootAt < 0) tootAt = Time.time + 0.4f + UnityEngine.Random.value * 0.8f; }
 
+        bool mirroring;
+        Vector3 mirrorPosition;
+        Quaternion mirrorRotation;
+        internal void MirrorPose(Vector3 position, Quaternion rotation)
+        {
+            if (!mirroring || (position - transform.position).sqrMagnitude > 36) transform.SetPositionAndRotation(position, rotation);
+            mirroring = true; mirrorPosition = position; mirrorRotation = rotation;
+        }
+        internal void YieldToDriver()
+        {
+            enabled = false;
+            net.Forget(this);
+            SetLamps(false, 0, 0);
+            if (engine) engine.volume = 0;
+        }
         void Update()
         {
+            if (mirroring && SidOnline.InSession && !SidOnline.IsHost)
+            {
+                float delta = 1 - Mathf.Exp(-Time.deltaTime * 15);
+                var position = Vector3.Lerp(transform.position, mirrorPosition, delta);
+                spin += Vector3.Distance(position, transform.position) * Mathf.Rad2Deg / .35f;
+                foreach (var wheel in wheels) wheel.localRotation = Quaternion.Euler(spin, 0, 0);
+                transform.SetPositionAndRotation(position, Quaternion.Slerp(transform.rotation, mirrorRotation, delta));
+                return;
+            }
+            if (mirroring) { mirroring = false; BuildEdge(from, to, Mathf.Clamp01(EdgeT())); }
+
             if (!net) return;
             if (engine) engine.volume = 0.22f * SidSave.Settings.sfx;
             float dt = Time.deltaTime;

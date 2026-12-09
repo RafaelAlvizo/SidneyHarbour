@@ -61,7 +61,7 @@ namespace SidneyHarbor.EditorTools
 
         const string PlantingRoot = "SH-23 Avenue Planting";
         const float CornerClearance = 12f;
-        const float TreeSpacing = 6.5f;
+        const float TreeSpacing = 5.6f;
         const float StreetCrownRadius = 4.5f, GroveCrownRadius = 7f, GardenCrownRadius = 2.7f;
         static readonly float[] GardenDepths = { .35f, -.34f, .16f, -.13f };
         static readonly float[] Setbacks = { 3.8f, 5f, 7.5f, 10f, 13f };
@@ -119,7 +119,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var site in JsonUtility.FromJson<Plan>(savedPlan.text).sites)
                 {
                     Street street = null;
-                    if (!string.IsNullOrEmpty(site.from)) street = edges[(site.from, site.to)];
+                    if (!string.IsNullOrEmpty(site.from) && !edges.TryGetValue((site.from, site.to), out street)) continue;
                     if (!AddTree(street, planting.transform, site.position, site.crownRadius, site.garden, models, arches))
                         throw new System.InvalidOperationException("Missing tree model at " + site.position);
                     if (street != null) streetCount++; else if (site.garden) gardenCount++; else groveCount++;
@@ -166,8 +166,8 @@ namespace SidneyHarbor.EditorTools
                     var middle = new Vector3(centre.x, groundY, centre.y);
                     var random = TreeRandom(middle);
                     float density = Density(middle);
-                    if (random.NextDouble() > .20f + density * .80f) return;
-                    int remaining = density > .64f ? 2 : 1;
+                    if (random.NextDouble() > .46f + density * .54f) return;
+                    int remaining = density > .64f ? 3 : 2;
                     float firstSide = random.Next(2) == 0 ? -1f : 1f;
                     foreach (float depth in GardenDepths)
                         for (int side = -1; side <= 1; side += 2)
@@ -189,15 +189,15 @@ namespace SidneyHarbor.EditorTools
                 var town = Rect.MinMaxRect((float)(double)limits[0], (float)(double)limits[1],
                     (float)(double)limits[2], (float)(double)limits[3]);
                 var rng = new System.Random(2307);
-                const float cell = 8.5f;
+                const float cell = 7.25f;
                 for (float x = town.xMin; x < town.xMax; x += cell)
                     for (float z = town.yMin; z < town.yMax; z += cell)
                     {
                         var p = new Vector3(x + (float)rng.NextDouble() * cell, 0, z + (float)rng.NextDouble() * cell);
                         float density = Density(p);
                         if (p.x >= town.xMax || p.z >= town.yMax ||
-                            rng.NextDouble() > Mathf.Lerp(.20f, .96f, density)) continue;
-                        if (!Plant(ref p, null, Mathf.Lerp(12.5f, 7.5f, density), GroveCrownRadius)) continue;
+                            rng.NextDouble() > Mathf.Lerp(.28f, .98f, density)) continue;
+                        if (!Plant(ref p, null, Mathf.Lerp(9.5f, 6.15f, density), GroveCrownRadius)) continue;
                         groveCount++;
                     }
             }
@@ -236,7 +236,9 @@ namespace SidneyHarbor.EditorTools
                 Side = Vector3.Cross(Along, Vector3.up);
                 HalfWidth = SidTraffic.HalfWidth(a, b);
                 // Mount Baker and Oakville use repeated broadleaf rows, with open junctions.
-                Arch = Mathf.Approximately(Start.z, end.z) && Mathf.Abs(Start.z) == 160f;
+                bool avenue = Mathf.Approximately(Start.z, end.z);
+                Arch = avenue ? Mathf.Abs(Start.z) == 160f || Mathf.Abs(Start.z) == 80f && Mathf.Min(Start.x, end.x) < -160
+                    : Mathf.Approximately(Start.x, end.x) && Mathf.Abs((Start.z + end.z) * .5f) > 80;
                 Species = Arch ? (Start.z > 0 ? "oak" : "maple") : null;
             }
 
@@ -377,6 +379,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var home in Neighbours)
                 {
                     if (!home.Contains(p, 2f)) continue;
+                    if (home.UsesFrontageAt(p)) return false;
                     var local = home.Local(p);
                     var gate = home.Local(home.gate);
                     if (Mathf.Abs(local.x - gate.x) <= home.gateWidth / 2 + 1f &&

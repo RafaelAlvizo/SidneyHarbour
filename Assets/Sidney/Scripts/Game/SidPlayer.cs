@@ -411,11 +411,8 @@ namespace SidneyHarbor.Game
             var taxiDoor = SidTaxi.DoorNear(transform.position);      // anywhere near a waiting taxi, E hops in
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
-            // beside your own car, F is "Car settings"; everywhere else it is a second E
             bool houseSettingsKey = control && Input.GetKeyDown(KeyCode.F) && SidHouseSecurity.PromptVisible;
-            bool settingsKey = control && Input.GetKeyDown(KeyCode.F) && SidCarSettings.PromptVisible;
             if (houseSettingsKey) SidHouseSecurity.Open();
-            else if (settingsKey) SidCarSettings.Open();
             else if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
             else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)

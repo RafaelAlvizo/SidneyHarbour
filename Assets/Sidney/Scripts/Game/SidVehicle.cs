@@ -25,6 +25,7 @@ namespace SidneyHarbor.Game
         public Vector3 halfExtents = new Vector3(0.9f, 0.6f, 1.7f);
         public SidInteractable door;
         public bool playerCar;
+        public SidTownCar Town { get; private set; }
         public AudioSource engine;
         /// <summary>Seat centres at cushion-floor level (forward = facing); [0] is the driver's.  The road-trip car seats four,
         /// set low enough that the big-headed townsfolk clear its roof.</summary>
@@ -55,11 +56,20 @@ namespace SidneyHarbor.Game
 
         void Awake()
         {
+            Town = GetComponent<SidTownCar>();
+            if (Town) { door = Town.Door; placementRequested = true; }
             if (playerCar) Player = this;
             SidCarLights.Strip(transform);              // a copy (SidNetCars) brings the original's lamps: not part of its footprint
             box = GetComponent<BoxCollider>();
             footprint = SidVehiclePlacement.Measure(transform);
             SidVehiclePlacement.Register(transform, footprint);
+            if (Town)
+            {
+                halfExtents = footprint.extents;
+                engine = GetComponent<AudioSource>();
+                if (Town.Model == -1 || Town.Model == -2)
+                    seatSpots = new[] { new Vector3(-.35f, .24f, .12f), new Vector3(.35f, .24f, .12f) };
+            }
             if (wheels == null || wheels.Length < 4)
             {
                 var list = new List<Transform>();
@@ -197,7 +207,7 @@ namespace SidneyHarbor.Game
 
         public void Enter()
         {
-            if (playerCar && !Available) return;
+            if (Remote || (playerCar && !Available)) return;
             if (Autopilot) return;
             var p = SidPlayer.I; if (!p || Driving || p.InVehicle || Time.frameCount <= ExitFrame + 2) return;
             Driving = this; enteredFrame = Time.frameCount; headMode = HeadMode.Auto;

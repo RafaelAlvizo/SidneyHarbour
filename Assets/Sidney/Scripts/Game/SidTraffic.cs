@@ -40,7 +40,10 @@ namespace SidneyHarbor.Game
                 var (a, b) = edges[rng.Next(edges.Count)];
                 if (rng.Next(2) == 0) (a, b) = (b, a);
                 float t = 0.2f + (float)rng.NextDouble() * 0.6f;
-                Spawn(carPrefabs[Cars.Count % carPrefabs.Length], a, b, t, rng.Next());
+                int index = Cars.Count;
+                int model = SidTownCar.ModelFor(index, carPrefabs.Length);
+                var car = Spawn(SidTownCar.Prefab(model), a, b, t, rng.Next());
+                if (car) SidTownCar.Attach(car.gameObject, (ulong)(1 + index), model, car);
             }
         }
 
@@ -73,7 +76,7 @@ namespace SidneyHarbor.Game
             if (!SidVehiclePlacement.TryPose(prefab.transform, shape, p, Quaternion.LookRotation(dir).eulerAngles.y, out p, out var rotation)) return null;
             var go = Instantiate(prefab, p, rotation, transform);
             go.name = "Traffic " + prefab.name;
-            var car = go.GetComponent<SidTrafficCar>() ?? go.AddComponent<SidTrafficCar>();
+            if (!go.TryGetComponent<SidTrafficCar>(out var car)) car = go.AddComponent<SidTrafficCar>();
             car.Init(this, a, b, t, seed, p);
             Cars.Add(car);
             Physics.SyncTransforms();
@@ -158,7 +161,7 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
-            if (Time.time < recoveryAt) return;
+            if (Time.time < recoveryAt || SidOnline.InSession && !SidOnline.IsHost) return;
             recoveryAt = Time.time + 5;
             // Last resort: never remove taxis or visible cars. Reduce density after a
             // persistent obstruction instead of spawning another car into its queue.

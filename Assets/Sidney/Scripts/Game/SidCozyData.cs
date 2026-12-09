@@ -13,6 +13,7 @@ namespace SidneyHarbor.Game
         public static List<Place> Places = new List<Place>();
         public static Dictionary<string, Vector3> Nodes = new Dictionary<string, Vector3>();
         public static List<(string a, string b)> Edges = new List<(string, string)>();
+        public static readonly List<(string a, string b)> Courts = new List<(string, string)>();
         public static float Lane = 1.9f, BeaconLane = 2.6f;
         /// <summary>How far every kerb sits in from the scanned street surface (Nov 2026 narrower streets): residential and
         /// cross streets, and Beacon Avenue.  SidTraffic.HalfWidth and SidneySurface.Narrow both read these.</summary>
@@ -33,6 +34,8 @@ namespace SidneyHarbor.Game
                 Nodes[kv.Key] = new Vector3(F(l[0]), 0, F(l[1]));
             }
             foreach (var e in (List<object>)tr["edges"]) { var l = (List<object>)e; Edges.Add(((string)l[0], (string)l[1])); }
+            if (tr.TryGetValue("courts", out var courts))
+                foreach (List<object> pair in (List<object>)courts) Courts.Add(((string)pair[0], (string)pair[1]));
             Lane = F(tr["lane"]); BeaconLane = F(tr["beaconLane"]);
             KerbInset = tr.ContainsKey("kerbInset") ? F(tr["kerbInset"]) : 0; BeaconKerbInset = tr.ContainsKey("beaconKerbInset") ? F(tr["beaconKerbInset"]) : 0;
             var rb = (List<object>)tr["roundabout"]; Roundabout = new Vector3(F(rb[0]), 0, F(rb[1])); RoundaboutR = F(rb[2]);

@@ -163,7 +163,6 @@ namespace SidneyHarbor.Game
             SidHUD.Create();
             yield return SidHUD.I.Fade(1, 0.6f);
             SidMenu.HideAll();
-            if (SidAudio.I) SidAudio.I.forcedTrack = null;
             var w = SidWorld.I; var s = SidSave.State;
             if (SidWorld.UsesSidneyTime) s.daysInSidney = s.DaysInSidney;
             // spread heavy startup across frames so the fade doesn't hitch on one blocked frame
@@ -171,6 +170,7 @@ namespace SidneyHarbor.Game
             yield return null;
             SidGarden.Spawn();
             yield return null;
+            if (!SidOnline.InSession) SidBeachCrab.Refresh(false, 0, true);
             try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
             yield return null;
             // the persistent Player root wears the saved look (Alex for new lives and pre-wardrobe saves)
@@ -332,7 +332,14 @@ namespace SidneyHarbor.Game
                 case SidKind.Garden: SidGarden.Use(t); break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
-                case SidKind.Vehicle: { var boat = t.GetComponentInParent<SidPlayerBoat>(); if (boat) { boat.Use(); break; } var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
+                case SidKind.Crab: t.GetComponent<SidBeachCrab>()?.Grab(); break;
+                case SidKind.Vehicle:
+                    var boat = t.GetComponentInParent<SidPlayerBoat>();
+                    if (boat) { boat.Use(); break; }
+                    var vehicle = t.GetComponentInParent<SidVehicle>();
+                    if (vehicle) vehicle.Use(t);
+                    else t.GetComponentInParent<SidTownCar>()?.Use();
+                    break;
                 case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;

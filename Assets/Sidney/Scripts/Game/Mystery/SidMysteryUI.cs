@@ -33,7 +33,6 @@ namespace SidneyHarbor.Game
             // club screen was opened from, the phone say, is the one the last one goes back to)
             SidWindows.Push(s.Root, s.Closed);
             if (before != null && before.Alive) before.Discard();
-            if (music && SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             SidAudio.Play("ui_open", 0.5f, true);
             return s;
         }
@@ -44,7 +43,6 @@ namespace SidneyHarbor.Game
         {
             if (closing) return;
             closing = true;
-            if (music && SidAudio.I && (Top == null || Top == this || !Top.music)) SidAudio.I.forcedTrack = null;
             if (Top == this) { Top = null; MysAuto.Step = null; }
             try { closed?.Invoke(); } catch (Exception e) { Debug.LogException(e); }
         }

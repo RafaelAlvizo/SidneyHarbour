@@ -73,7 +73,7 @@ namespace SidneyHarbor.Game
             B(Driving, "Space", "Brake"),
             B(Driving, "H", "Horn"),
             B(Driving, "E", "Get out"),
-            B(Driving, "F (by your car)", "Car security: choose who can drive it"),
+            B(Driving, "E (driver’s door)", "Drive your car or a town vehicle"),
             B(Driving, "Space (hold)", "Hurry a taxi ride along"),
             B(Driving, "E (in a taxi)", "Hop out early: the driver pulls over"),
             B(Sea, "W A S D", "Swim"),
@@ -83,7 +83,7 @@ namespace SidneyHarbor.Game
             B(Together, "N", "Mute or unmute your microphone"),
             B(Together, "P", "People & friends: mute, block, friend requests, join friends"),
             B(Together, "Y", "Answer a friend's town invitation"),
-            B(Together, "E (friend's car)", "Drive it if they let you, or ride along as a passenger"),
+            B(Together, "E (friend's car)", "Ride along as a passenger"),
             B(Together, "E (friend's held-out hand)", "Shake hands"),
             // SidPhotoMode: its help card lists this group too
             B(Photo, "K", "Photo mode on / off (also in the pause menu and B Actions)"),

@@ -547,6 +547,13 @@ namespace SidneyHarbor.Game
             if (!Ready) { Debug.LogError("housing: no plot data on the Sidney Game root (run SidneyHarbor.EditorTools.SidneyHousing.Install); saved houses are kept but not shown"); return; }
             if (views.Count == 0) foreach (var p in plots) views.Add(SidHousePlotView.Create(runtime, p, highlight));
             var s = SidSave.State;
+            var deed = SidAccount.Profile?.stats;
+            if (s.houses.Count == 0 && SidAccount.SignedIn && SidSave.AccountId == SidAccount.Uid && deed != null
+                && Plot(deed.homePlot) is SidHousePlot site && site.types.Contains(deed.homeType) && Type(deed.homeType) != null)
+            {
+                s.houses.Add(new SidHouse { plotId = site.id, type = deed.homeType, claimedDay = s.day });
+                s.activeHome = site.id;
+            }
             Migrate(s);                 // loaded saves were already checked by SidSave.Load; this is cheap and idempotent
             RestoreNeighborhood();
             foreach (var h in s.houses) if (Spawn(h, false) == null) Debug.LogWarning("housing: could not rebuild the house on '" + h.plotId + "'");
@@ -899,6 +906,7 @@ namespace SidneyHarbor.Game
             g.SetMode(SidGame.GameMode.Play);
             s.SetFlag("house_built");
             g.SaveNow(false);
+            if (!session) SidAccount.SyncStats(true);
             if (SidHUD.I)
             {
                 yield return SidHUD.I.Fade(0, 0.45f);

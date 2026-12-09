@@ -94,9 +94,11 @@ The playable town spans approximately 360 × 224 metres, with coastal terraces, 
 
 Forty-one named residents include walkers, social pairs, seated neighbours, and shopkeepers. Talk with **E**, type a message, or choose a conversation topic. Replies are written locally for the game and keyed to topics; this is offline NPC conversation. Different topics build friendship up to three times per day. Bread, bouquets, and packed picnics make gifts, once per neighbour per day. Nearby neighbours greet you and respond to gestures.
 
-Your car waits on Bevan Avenue. Approach its driver's side and press E. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Town traffic follows the streets; taxis can be called from taxi stands.
+Your personal car parks near your home. Press **E** at the driver’s door of your car or a town vehicle. W/S accelerate and reverse, A/D steer, Space brakes, H sounds the horn, and E gets out when stopped. Pickups share the streets with ordinary cars and occasional roadsters. Taking over a moving town car puts its driver back on foot. Calling your car still brings your personal vehicle.
 
-**Shared cars online.** When friends visit, everyone's car is in town and seats four. Beside your own car, **F – Car settings** opens **Car security**: choose who can drive it (**Everyone**, **Friends only**, **Selected players** or **Owner only**, the default) and pick friends or allowed drivers from the players who have visited. Your choice is saved with your game, and your friends list is kept with your settings. Anyone can press E at a friend's car to ride along: the driver's door gives you the wheel when the seat is free and you're allowed, otherwise a passenger seat. Passengers have no controls, are seen sitting in the car by everyone, and get out with E when the car stops. When the driver gets out, the passengers stay in their seats. Your car arrives at the lot you choose in town and leaves with you. Cars stop for friends on foot just as for the townsfolk: drive into a friend and they take the same cartoon tumble (everyone sees it, and they're back up in about three seconds); creep into them and you only nudge them along.
+**Shared cars online.** Only the owner drives a personal car. Friends can press **E** to take a passenger seat and get out when the car stops. Passengers stay seated when the driver gets out. Public cars are available to any player, and the host assigns each seat. Your personal car arrives at the lot you choose in town and leaves with you. Cars stop for friends on foot. A moving car can knock a friend over, and a slow car nudges them along.
+
+Red crabs scuttle along the beach. Walk up and press **E** to pick one up. Surf follows the shoreline, birds and evening crickets favour leafy neighbourhoods, and the soundtrack plays in Town Overview.
 
 Choose your playable character during creation or at the wardrobe. **C** switches camera views; **B** opens actions and gestures. Unoccupied waterfront benches can be used with E; move or press E to stand. **J** opens the journal.
 
@@ -189,7 +191,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | Space | Brake (hold during a taxi ride to hurry it along) |
 | H | Horn |
 | E | Get out |
-| F (by your car) | Car security: choose who can drive it |
+| E (driver’s door) | Drive your car or a town vehicle |
 
 | In the sea · playing together | |
 | --- | --- |
@@ -198,7 +200,7 @@ Every list of controls in the game (the hint on your first days, **Esc → Contr
 | V (hold) · N | Talk to players near you · mute your microphone |
 | P | People & friends: mute, block, friend requests, join friends (see `Docs/SOCIAL.md`) |
 | Y | Answer a friend's town invitation |
-| E (friend's car) | Drive it if they let you, or ride along as a passenger |
+| E (friend's car) | Ride along as a passenger |
 | E (friend's held-out hand) | Shake hands |
 
 | Photo mode | |

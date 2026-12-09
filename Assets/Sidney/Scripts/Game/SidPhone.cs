@@ -429,8 +429,8 @@ namespace SidneyHarbor.Game
                 var b = SidUI.Button(card.transform, "People · P", () => SidPeople.Open(), SidUI.Style.Primary, 21, 200, 54);
                 ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(200, 54));
             }
-            // players first: friends online (who "Friends only" lets drive your car) and anyone visiting now
-            foreach (var e in SidCarSettings.Roster(SidSave.Settings.playerFriends))
+            // players first: friends online and anyone visiting now
+            foreach (var e in SidPhoneFriends.Roster(SidSave.Settings.playerFriends))
             {
                 var here = SidNetPlayer.All.FirstOrDefault(p => p && p.IsSpawned && !p.IsOwner && p.Key == e.id);
                 bool account = here && SidFriends.Available && !string.IsNullOrEmpty(here.AccountId);
@@ -443,7 +443,7 @@ namespace SidneyHarbor.Game
                 var id = e.id; var name = e.name;
                 var b = account
                     ? SidUI.Button(card.transform, friend ? "Friend ♥" : SidFriends.RelationTo(here.AccountId) == SidFriends.Relation.Sent ? "Request sent" : "More...", () => SidSocial.ShowCard(here), SidUI.Style.Secondary, 21, 190, 54)
-                    : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidCarSettings.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
+                    : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidPhoneFriends.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
                 ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(190, 54));
                 SidUI.SetChoice(b, friend);
             }
