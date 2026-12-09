@@ -1,3 +1,5 @@
+PASS calendar weekday and month stay English on a Spanish system
+PASS simulated days keep their own display
 PASS night remains continuous at minute 1439.9
 PASS night remains continuous at minute 1440
 PASS night remains continuous at minute 1530
@@ -23,4 +25,4 @@ PASS new voluntary sleep mark resumes without a duplicate morning
 PASS late joiner receives normalized day and time
 PASS host migration resumes the normalized clock
 PASS host voluntary sleep re-marks a clock after natural dawn
-RESULT PASS (25 checks)
+RESULT PASS (27 checks)

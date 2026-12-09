@@ -304,9 +304,12 @@ namespace SidneyHarbor.Game
             Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "fullscreen fills the display (" + Now() + ")");
             yield return Capture("fullscreen", 0.2f);
             SidGame.SetFullscreen(false); yield return new WaitForSecondsRealtime(2);
-            Check(Screen.fullScreenMode == FullScreenMode.Windowed && Screen.width < d.width, "the toggle goes windowed (" + Now() + ")");
+            bool DesktopWindow() => Screen.fullScreenMode == FullScreenMode.Windowed || Screen.fullScreenMode == FullScreenMode.MaximizedWindow;
+            Check(DesktopWindow() && Screen.width <= d.workArea.width && Screen.height < d.workArea.height, "the toggle goes windowed within the work area (" + Now() + ")");
             SidGame.SetFullscreen(true); yield return new WaitForSecondsRealtime(2);
             Check(Screen.width == d.width && Screen.height == d.height && Screen.fullScreenMode == FullScreenMode.FullScreenWindow, "and back to fullscreen filling the display (" + Now() + ")");
+            SidGame.SetFullscreen(false); yield return new WaitForSecondsRealtime(2);
+            Check(DesktopWindow(), "returns to the desktop window a second time (" + Now() + ")");
             Check(errors == 0, "no Unity errors during fullscreen check");
             results.Add("RESULT " + (failures == 0 && errors == 0 ? "PASS" : "FAIL") + " failures=" + failures + " errors=" + errors);
             File.WriteAllLines(Path.Combine(folder, "checks.txt"), results);
