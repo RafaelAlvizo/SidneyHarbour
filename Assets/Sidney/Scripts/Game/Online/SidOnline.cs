@@ -237,7 +237,7 @@ namespace SidneyHarbor.Game
         public static void ShowPlay() => ShowLobby();
 
         /// <summary>The title's Single Player: open a private town straight away, one only people with its code can join.
-        /// No Play window: a toast says what is happening, and failures (no connection, a ban, no Relay) come as toasts too.</summary>
+        /// The loading screen covers the connection attempt. ShowProblem handles connection and access failures.</summary>
         public static void PlayPrivate()
         {
             Ensure();
@@ -250,10 +250,6 @@ namespace SidneyHarbor.Game
                 I.ShowProblem(noRelay, Problem.Offline);
                 return;
             }
-            // instant feedback on the title: the HUD toast and disabled play buttons, before any network wait
-            SidHUD.Create();
-            SidHUD.I?.Toast("Opening your private town…", SidUI.Sea, 5);
-            SidTitleScreen.Current?.Refresh();
             I.HostRelay();
         }
 

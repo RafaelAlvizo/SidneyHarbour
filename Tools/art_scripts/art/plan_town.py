@@ -1,6 +1,6 @@
 """Plans the 'cozy' additions to the Sidney layout: fills the empty downtown parking lots
 with shop-houses and pocket gardens, adds cottages along empty residential frontages,
-backyard life, a background skyline outside the playable area, the traffic network,
+backyard life, woodland outside the playable area, the traffic network,
 taxi stands, bunting and string lights.  Writes Resources/sidney_cozy.json and a
 debug top-down image."""
 import json, math, random, sys
@@ -247,27 +247,22 @@ for (za, zb) in RES_ROWS:
                     e['scale'] = round(rng.uniform(0.75, 1.0), 2)
                 props.append(e)
 
-# ---------------------------------------------------------------- background skyline (outside the bounds)
+# ---------------------------------------------------------------- woodland (outside the bounds)
 far = []
-FARS = sorted([k for k in meta if k.startswith('cozy_far')])
+# Keep the original stand widths so existing border trees keep their positions.
+grove_widths = [meta[k]['w'] for k in sorted(meta) if k.startswith('cozy_far')]
 def far_row(x0, z0, x1, z1, yaw, rows=3, gap=14):
-    n = 0
     for r in range(rows):
         t = 0.0
         ln = math.hypot(x1 - x0, z1 - z0)
         dx, dz = (x1 - x0) / ln, (z1 - z0) / ln
         nx, nz = -math.sin(math.radians(yaw)), -math.cos(math.radians(yaw))
         while t < ln:
-            bid = rng.choice(FARS); m = meta[bid]
-            fx = x0 + dx * t + nx * r * gap; fz = z0 + dz * t + nz * r * gap
-            far.append({'id': bid, 'pos': [round(fx, 1), 0, round(fz, 1)], 'yaw': yaw, 'row': r})
-            # trees between rows
+            width = rng.choice(grove_widths)
             for k in range(3):
-                tt = t + rng.uniform(0, m['w'])
+                tt = t + rng.uniform(0, width)
                 far.append({'id': 'tree', 'species': rng.choice(['maple', 'oak', 'fir', 'fir', 'cherry']), 'pos': [round(x0 + dx * tt + nx * (r * gap + 9), 1), 0, round(z0 + dz * tt + nz * (r * gap + 9), 1)], 'yaw': rng.randint(0, 359)})
-            t += m['w'] + rng.uniform(4, 10)
-            n += 1
-    return n
+            t += width + rng.uniform(4, 10)
 
 # west edge of town (beyond the meadow), facing east (+X): the street runs north-south
 far_row(-430, -290, -430, 280, 90, rows=4)

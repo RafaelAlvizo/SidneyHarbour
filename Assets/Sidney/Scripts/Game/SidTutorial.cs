@@ -78,14 +78,14 @@ namespace SidneyHarbor.Game
 
         /// <summary>The title's Play: a brand-new player is first asked whether they'd like the tutorial (once a
         /// session); everyone else goes straight on to <paramref name="play"/>.</summary>
-        public static void BeforePlay(Action play)
+        public static void BeforePlay(Action play, Action tutorial = null)
         {
-            if (!offeredThisRun && IsNewcomer) { offeredThisRun = true; Offer(play); return; }
+            if (!offeredThisRun && IsNewcomer) { offeredThisRun = true; Offer(play, tutorial ?? StartFromTitle); return; }
             play?.Invoke();
         }
 
         /// <summary>"Would you like a short tutorial?"  Yes starts it; No (or Esc) carries on to <paramref name="skip"/>.</summary>
-        static void Offer(Action skip)
+        static void Offer(Action skip, Action tutorial)
         {
             bool chosen = false;
             var body = SidUI.Modal("Welcome to Sidney Harbour!", out var root, 1040, 760, "Would you like a short, gentle tutorial first?");
@@ -102,7 +102,7 @@ namespace SidneyHarbor.Game
             SidTutorialCard.Para(col, "It takes about 10 minutes, and you can leave whenever you like. You can also play it again later from the menu.", 23, SidUI.InkSoft);
             var buttons = SidUI.HStack(body, 18, 0, TextAnchor.MiddleRight); buttons.Place(Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, 80));
             SidUI.Button(buttons, "No thanks, skip it", SidWindows.CloseTop, SidUI.Style.Secondary, 25, 300, 74);
-            SidUI.Button(buttons, "Yes, show me how", () => { chosen = true; SidWindows.CloseTop(); StartFromTitle(); }, SidUI.Style.Primary, 29, 380, 76);
+            SidUI.Button(buttons, "Yes, show me how", () => { chosen = true; SidWindows.CloseTop(); tutorial(); }, SidUI.Style.Primary, 29, 380, 76);
             SidWindows.Push(root, () => { if (!chosen) skip?.Invoke(); });
             SidAudio.Play("ui_open", 0.5f, true);
         }
@@ -178,7 +178,7 @@ namespace SidneyHarbor.Game
         // ------------------------------------------------------------ automated checks (SidTutorialAudit)
         internal SidTutorialWorld TestWorld => world;
         internal int TestStep => step;
-        internal static void TestOffer(Action skip) => Offer(skip);
+        internal static void TestOffer(Action skip) => Offer(skip, StartFromTitle);
 
         /// <summary>Keys that open things belonging to the town (map, journal, bag...) wait until you're back there.</summary>
         public static void NotHere()
