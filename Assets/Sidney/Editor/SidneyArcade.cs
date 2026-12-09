@@ -593,17 +593,19 @@ namespace SidneyHarbor.EditorTools
         }
 
         /// <summary>The arcade's fixed view (SH-034, SidLocationView): the room box and frame for the camera, the door wall
-        /// and ceiling it takes away, the diorama frame it shows, and the bar's name, hint and action.  The way out is
-        /// filled in by Arcade once the door exists.</summary>
+        /// and ceiling it takes away, the diorama frame it shows, and its name and hint (shown as you come in).  No action
+        /// buttons: the cabinets are clicked themselves (a "Play" bubble over the one under the pointer), and the room
+        /// fills the screen.  The way out is filled in by Arcade once the door exists.</summary>
         static void ArcadeView(Transform roomRoot, Room r)
         {
             var v = roomRoot.gameObject.AddComponent<SidLocationView>();
             v.title = ArcadeRootName; v.hint = "Click any machine to play"; v.emoji = "joystick"; v.accent = H("#7A4FD0");
-            v.actions = new[] { SidArcade.PlayAction };
+            v.actions = new string[0];
             v.halfWidth = r.hw; v.halfDepth = r.hd; v.height = r.height;
             var (ec, es) = DioramaEntrance(r); v.entranceCentre = ec; v.entranceSize = es;
             v.framePoints = DioramaCorners(r);
-            v.pitch = 36; v.fov = 30;
+            // (a long lens from a little lower: the room reads almost square-on and fills a wide screen edge to edge)
+            v.pitch = 34; v.fov = 20;
             v.backdrop = H("#130F17");
             Renderer R(string name) { var t = roomRoot.Find(name); return t ? t.GetComponent<Renderer>() : null; }
             v.cutaway = new[] { R("Shell front wall"), R("Shell ceiling") }.Where(x => x).ToArray();

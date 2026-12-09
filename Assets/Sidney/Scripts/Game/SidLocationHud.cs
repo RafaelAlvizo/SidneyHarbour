@@ -5,10 +5,12 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>The interface of a location's fixed view (SidLocationView), on the HUD (so it hides with it while a
-    /// window, a dialogue or an arcade screen is up):
-    /// * the location bar, bottom centre: the place's badge and name, a one-line hint of what to do, its action
-    ///   buttons and Exit (back out to the street);
-    /// * a speech bubble over the thing the pointer is on (a machine: "Play"), in place of the pointer's name tag.
+    /// window, a dialogue or an arcade screen is up).  It stays out of the room's way, which fills the screen:
+    /// * a small, quiet Exit button in the bottom right corner, over the room (back out to the street), with the
+    ///   location's action buttons beside it when it has any (the arcade has none: its machines are clicked);
+    /// * a speech bubble over the thing the pointer is on (a machine: "Play"; the entrance planks: "Leave"), in place
+    ///   of the pointer's name tag;
+    /// * the place's name and what to do there, once, as a note when you come in.
     /// Built from SidDesign (the Sidney Harbour interface guide).</summary>
     public sealed class SidLocationHud : MonoBehaviour
     {
@@ -21,7 +23,7 @@ namespace SidneyHarbor.Game
         float bubbleAlpha, bubbleAt;
         internal Button ExitButton { get; private set; }
         internal readonly List<(Button button, SidLocationView.LocationAction action)> Actions = new List<(Button, SidLocationView.LocationAction)>();
-        /// <summary>The bar and the bubble as they are on screen (tests).</summary>
+        /// <summary>The corner buttons and the bubble as they are on screen (tests).</summary>
         internal RectTransform Dock => dock;
         internal bool BubbleShown => bubble && bubble.gameObject.activeSelf && bubbleAlpha > 0.5f;
         internal string BubbleText => bubbleText ? bubbleText.text : "";
@@ -38,62 +40,42 @@ namespace SidneyHarbor.Game
 
         void OnDestroy() { if (I == this) I = null; }
 
-        // ---------------------------------------------------------------- the bar
+        // ---------------------------------------------------------------- the corner buttons
+        /// <summary>How much the corner buttons show while the pointer is elsewhere (1 over them).</summary>
+        const float QuietAlpha = 0.9f;
+        CanvasGroup dockGroup;
+
         void Build(SidLocationView v)
         {
             if (dock) Destroy(dock.gameObject);
-            dock = null; ExitButton = null; Actions.Clear();
+            dock = null; dockGroup = null; ExitButton = null; Actions.Clear();
             built = v;
             if (!v) return;
-            var edge = SidUI.Panel(root, SidDesign.Strokes, SidUI.RoundLg, "Location bar", true);
-            dock = (RectTransform)edge.transform;
-            dock.anchorMin = dock.anchorMax = new Vector2(0.5f, 0); dock.pivot = new Vector2(0.5f, 0); dock.anchoredPosition = new Vector2(0, 22);
-            foreach (Transform c in dock) c.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;      // (its shadow)
-            var fill = SidUI.Panel(dock, SidDesign.Background1, SidUI.RoundLg, "Inside");
-            ((RectTransform)fill.transform).Fill(2);
-            fill.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            dock = SidUI.New("Location buttons", root);
+            dock.anchorMin = dock.anchorMax = dock.pivot = new Vector2(1, 0); dock.anchoredPosition = new Vector2(-22, 20);
+            dockGroup = dock.gameObject.AddComponent<CanvasGroup>(); dockGroup.alpha = QuietAlpha;
             var row = dock.gameObject.AddComponent<HorizontalLayoutGroup>();
-            row.padding = new RectOffset(16, 18, 14, 16); row.spacing = 14; row.childAlignment = TextAnchor.MiddleLeft;
+            row.spacing = 10; row.childAlignment = TextAnchor.LowerRight;
             row.childControlWidth = row.childControlHeight = true; row.childForceExpandWidth = row.childForceExpandHeight = false;
             var fit = dock.gameObject.AddComponent<ContentSizeFitter>();
             fit.horizontalFit = fit.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-            // the badge and the name, with what to do here
-            var badge = SidUI.Panel(dock, v.accent, SidUI.Circle, "Badge");
-            ((RectTransform)badge.transform).Size(62, 62);
-            var em = string.IsNullOrEmpty(v.emoji) ? null : SidArcadeArt.Emoji(v.emoji);
-            if (em)
-            {
-                var icon = SidUI.Icon(badge.transform, em, Color.white, 40);
-                icon.rectTransform.anchorMin = icon.rectTransform.anchorMax = new Vector2(0.5f, 0.5f); icon.rectTransform.anchoredPosition = Vector2.zero;
-            }
-            var words = SidUI.VStack(dock, 0, 0, TextAnchor.MiddleLeft, false);
-            words.name = "Name";
-            var title = SidDesign.Label(words, v.title, SidDesign.Type.H3, SidDesign.FontColor, TextAnchor.MiddleLeft, "Title");
-            title.horizontalOverflow = HorizontalWrapMode.Overflow; title.fontSize = 30;
-            if (!string.IsNullOrEmpty(v.hint))
-            {
-                var hint = SidDesign.Label(words, v.hint, SidDesign.Type.LargeBody, SidDesign.FontSoft, TextAnchor.MiddleLeft, "Hint");
-                hint.horizontalOverflow = HorizontalWrapMode.Overflow;
-            }
-            // a hairline between the name and the buttons
-            var rule = SidUI.Panel(dock, new Color(SidDesign.Strokes.r, SidDesign.Strokes.g, SidDesign.Strokes.b, 0.22f), null, "Rule");
-            rule.sprite = null; rule.raycastTarget = false; ((RectTransform)rule.transform).Size(2, 52);
-            ((RectTransform)rule.transform).GetComponent<LayoutElement>().flexibleHeight = 0;
-
+            const float h = 50;
             foreach (var id in v.actions)
             {
                 var a = SidLocationView.Find(id);
                 if (a == null) { Debug.LogWarning("location view: no handler for the action '" + id + "' (" + v.title + ")"); continue; }
-                float w = Mathf.Clamp(96 + a.label.Length * 10.5f, 170, 300);
-                var b = SidDesign.Button(dock, a.label, () => SidLocationView.Run(a), a.primary ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary, w, a.icon?.Invoke());
+                float w = Mathf.Clamp(70 + a.label.Length * 9f, 120, 240);
+                var b = SidDesign.Button(dock, a.label, () => SidLocationView.Run(a), a.primary ? SidDesign.ButtonKind.Primary : SidDesign.ButtonKind.Secondary, w, a.icon?.Invoke(), height: h);
                 Actions.Add((b, a));
             }
-            ExitButton = SidDesign.Button(dock, "Exit", () => SidLocationView.Leave(), SidDesign.ButtonKind.Secondary, 136, SidDesign.LeaveIcon);
-            ExitButton.name = "Button Exit location";
-            // (the emoji keep their own colours on a blue button: its ink is white)
+            ExitButton = SidDesign.Button(dock, "Exit", () => SidLocationView.Leave(), SidDesign.ButtonKind.Secondary, 118, SidDesign.LeaveIcon, name: "Exit location", height: h, type: SidDesign.Type.LargeBodyBold);
             LayoutRebuilder.ForceRebuildLayoutImmediate(dock);
             dock.SetAsLastSibling();
+
+            // the place and what to do here, as you come in
+            if (!string.IsNullOrEmpty(v.title) && SidHUD.I)
+                SidHUD.I.Toast(string.IsNullOrEmpty(v.hint) ? v.title : v.title + "  \u00b7  " + v.hint, v.accent, 3.5f);
         }
 
         // ---------------------------------------------------------------- the bubble
@@ -167,6 +149,12 @@ namespace SidneyHarbor.Game
             bool playing = v && g && g.Mode == SidGame.GameMode.Play;
             if (dock && dock.gameObject.activeSelf != playing) dock.gameObject.SetActive(playing);
             if (ExitButton) ExitButton.interactable = v && v.exit;
+            if (dockGroup && playing)
+            {
+                // quiet until the pointer comes near it
+                bool near = RectTransformUtility.RectangleContainsScreenPoint(dock, Input.mousePosition, null);
+                dockGroup.alpha = Mathf.MoveTowards(dockGroup.alpha, near ? 1f : QuietAlpha, Time.unscaledDeltaTime * 6f);
+            }
 
             // the bubble over what the pointer is on
             var pl = SidPlayer.I; var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;

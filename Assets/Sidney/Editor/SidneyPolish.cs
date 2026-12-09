@@ -928,16 +928,19 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>Where a cutaway room's entrance planks lie (room frame: centre, size), in front of its door.</summary>
         internal static (Vector3 centre, Vector3 size) DioramaEntrance(Room r) => (new Vector3(r.doorX, -0.04f, r.hd + 0.12f + 0.62f), new Vector3(1.7f, 0.16f, 1.24f));
-        /// <summary>The outer corners of a cutaway room's frame (room frame): what its fixed view keeps in the picture.</summary>
+        /// <summary>The points of a cutaway room's frame (room frame) its fixed view keeps in the picture, besides the room
+        /// box: the outer edge of the corner posts and of the wall caps, and the front of the entrance planks.  The
+        /// plinth under the floor and the planks' joists are left out on purpose: they may run off the bottom of the
+        /// screen, so the room itself can be as big as the screen allows.</summary>
         internal static Vector3[] DioramaCorners(Room r)
         {
-            float ox = r.hw + 0.12f + 0.11f, oz = r.hd + 0.12f + 0.11f, top = r.height + 0.16f, foot = -0.46f;
+            float ox = r.hw + 0.12f + 0.11f, oz = r.hd + 0.12f + 0.11f, top = r.height + 0.16f;
             var e = DioramaEntrance(r);
             return new[]
             {
-                new Vector3(-ox, foot, oz), new Vector3(ox, foot, oz), new Vector3(-ox, top, oz), new Vector3(ox, top, oz),
-                new Vector3(-ox, top, -oz), new Vector3(ox, top, -oz), new Vector3(-ox, foot, -oz), new Vector3(ox, foot, -oz),
-                e.centre + new Vector3(-e.size.x / 2, -0.4f, e.size.z / 2), e.centre + new Vector3(e.size.x / 2, -0.4f, e.size.z / 2),
+                new Vector3(-ox, 0, oz), new Vector3(ox, 0, oz), new Vector3(-ox, top, oz), new Vector3(ox, top, oz),
+                new Vector3(-ox, top, -oz), new Vector3(ox, top, -oz),
+                e.centre + new Vector3(-e.size.x / 2, 0, e.size.z / 2), e.centre + new Vector3(e.size.x / 2, 0, e.size.z / 2),
             };
         }
 

@@ -13,8 +13,8 @@ namespace SidneyHarbor.Game
     /// The producer that builds the room fills this in: the room box (local: floor centre, +Z towards the door),
     /// the renderers the view takes away (front wall, ceiling: they keep casting shadows, so the room's light does
     /// not change), the trim shown only in this view (the wooden frame round the cut walls), the way out, and the
-    /// location's actions.  <see cref="SidLocationHud"/> draws its bar (name, actions, Exit) and the bubble over what
-    /// the pointer is on.  An action is an id here and a handler registered by the venue's own runtime code
+    /// location's actions.  <see cref="SidLocationHud"/> draws its quiet corner buttons (Exit, and actions if it has any)
+    /// and the bubble over what the pointer is on; the room itself gets the whole screen.  An action is an id here and a handler registered by the venue's own runtime code
     /// (<see cref="Register"/>), so the producer never needs to know about game code.
     ///
     /// The Harbor Arcade is the first location with this view.</summary>
@@ -25,7 +25,8 @@ namespace SidneyHarbor.Game
         /// <summary>The badge beside the name: an emoji from Resources/ArcadeGames/Emoji, on the accent colour.</summary>
         public string emoji = "";
         public Color accent = new Color(0.48f, 0.31f, 0.82f);
-        /// <summary>Ids of the actions offered in the bar (handlers: <see cref="Register"/>), in order.</summary>
+        /// <summary>Ids of the actions offered beside Exit (handlers: <see cref="Register"/>), in order; none when the
+        /// things in the room are clicked instead.</summary>
         public string[] actions = new string[0];
         /// <summary>The door back out (the Exit button goes through it).</summary>
         public SidInteractable exit;
@@ -171,8 +172,9 @@ namespace SidneyHarbor.Game
         }
 
         // ---------------------------------------------------------------- framing
-        /// <summary>The part of the screen the room fills (viewport): clear of the location bar at the bottom.</summary>
-        public static readonly Rect Safe = Rect.MinMaxRect(0.025f, 0.12f, 0.975f, 0.955f);
+        /// <summary>The part of the screen the room fills (viewport): all of it, bar a hair at the edges.  The HUD's
+        /// corner pieces (clock, coins, Exit) sit over the room, as in a doll's-house picture.</summary>
+        public static readonly Rect Safe = Rect.MinMaxRect(0.004f, 0.012f, 0.996f, 0.99f);
 
         /// <summary>The corners the picture holds: the room box at floor and wall-top height, and the producer's extra
         /// points (the frame's outer edge, the entrance).</summary>
@@ -299,7 +301,7 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        /// <summary>Runs one of this location's actions (the bar's buttons).</summary>
+        /// <summary>Runs one of this location's actions (the buttons beside Exit).</summary>
         public static void Run(LocationAction a)
         {
             var v = Active; var g = SidGame.I;

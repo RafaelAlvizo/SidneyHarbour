@@ -572,7 +572,7 @@ namespace SidneyHarbor.Game
             if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
             bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown);
-            ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, SidLocationView.On ? 182 : 150);      // (over a location's bar)
+            ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, 150);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }

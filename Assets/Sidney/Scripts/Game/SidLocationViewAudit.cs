@@ -12,11 +12,10 @@ namespace SidneyHarbor.Game
     /// (-sidneyLocationViewAudit [dir] -sidneyClickMove): the ticket's acceptance criteria for the Harbor Arcade, and no
     /// change in every other place you can go into.
     /// * Arcade: entering switches to the fixed view; the camera stays put whatever you do (walk, the turn API, Town
-    ///   Overview); the whole room is in the picture, clear of the bar; the front wall and ceiling are away and the frame
-    ///   is on; no turn arrows, View button or minimap; the bar with its name, Play a game and Exit; a machine under the
-    ///   pointer is named by a bubble and clicking it walks you there and opens it; a taken machine can't be clicked
-    ///   (and nothing next to it is picked instead); Play a game seats you at the nearest free machine; the entrance
-    ///   planks lead out; Exit returns you to Beacon Avenue in the Follow view with the town camera as it was.
+    ///   Overview); the whole room is in the picture and fills the screen; the front wall and ceiling are away and the
+    ///   frame is on; no turn arrows, View button or minimap; no bar, only a small Exit in the bottom right corner; a
+    ///   machine under the pointer is named by a bubble and clicking it walks you there and opens it; a taken machine
+    ///   can't be clicked (and nothing next to it is picked instead); the entrance planks lead out; Exit returns you to Beacon Avenue in the Follow view with the town camera as it was.
     /// * Every other place behind a door: the usual Follow camera and HUD, unchanged.
     /// Screenshots and checks.txt go to the folder given (default LocalToolData/LocationView next to the build).</summary>
     public sealed class SidLocationViewAudit : MonoBehaviour
@@ -129,7 +128,7 @@ namespace SidneyHarbor.Game
             if (!view) yield break;
             Check(view.exit && view.exit.kind == SidKind.Door && view.exit.target == store.outside, "its way out is the door back to Beacon Avenue");
             Check(view.cutaway.Length == 2 && view.cutaway.All(r => r) && view.frame.Length == 1 && view.frame[0], "it knows its door wall, ceiling and diorama frame (" + view.cutaway.Length + ", " + view.frame.Length + ")");
-            Check(view.actions.Contains(SidArcade.PlayAction) && SidLocationView.Find(SidArcade.PlayAction) != null, "its bar offers Play a game, and the arcade's code handles it");
+            Check(view.actions.Length == 0, "no action buttons: the machines themselves are clicked (" + view.actions.Length + ")");
             var machines = room.GetComponentsInChildren<SidInteractable>(true).Where(i => i && i.kind == SidKind.Arcade).ToList();      // (the room is off until you go in)
             int proxies = room.GetComponentsInChildren<SidClickProxy>(true).Count(p => p.use && p.use.kind == SidKind.Arcade);
             Check(machines.Count == 20 && proxies == 40, "every cabinet and stool is clickable itself (" + machines.Count + " machines, " + proxies + " clickable objects)");
@@ -155,31 +154,29 @@ namespace SidneyHarbor.Game
             Check(view.cutaway.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) && view.frame.All(r => r.enabled),
                 "the door wall and ceiling are taken away (shadows only) and the diorama frame is on");
             Check(cam.cam.clearFlags == CameraClearFlags.SolidColor, "behind the room: the view's dark backdrop");
-            // the whole room in the picture, clear of the bar, and filling it
+            // the whole room in the picture, filling the screen
             var corners = view.FrameCorners().Select(p => cam.cam.WorldToViewportPoint(p)).ToList();
             float x0 = corners.Min(p => p.x), x1 = corners.Max(p => p.x), y0 = corners.Min(p => p.y), y1 = corners.Max(p => p.y);
             var safe = SidLocationView.Safe;
             Check(corners.All(p => p.z > 0) && x0 >= safe.xMin - 0.005f && x1 <= safe.xMax + 0.005f && y0 >= safe.yMin - 0.005f && y1 <= safe.yMax + 0.005f,
-                "every corner of the room and its frame is in the picture, above the bar (x " + x0.ToString("F3") + ".." + x1.ToString("F3") + ", y " + y0.ToString("F3") + ".." + y1.ToString("F3") + ")");
+                "every corner of the room and its frame is in the picture (x " + x0.ToString("F3") + ".." + x1.ToString("F3") + ", y " + y0.ToString("F3") + ".." + y1.ToString("F3") + ")");
             Check((x1 - x0) / safe.width > 0.96f || (y1 - y0) / safe.height > 0.96f, "the room fills the picture (" + ((x1 - x0) / safe.width).ToString("P0") + " of its width, " + ((y1 - y0) / safe.height).ToString("P0") + " of its height)");
             var pv = cam.cam.WorldToViewportPoint(player.transform.position + Vector3.up);
             Check(pv.z > 0 && pv.x > 0.05f && pv.x < 0.95f && pv.y > 0.12f && pv.y < 0.95f, "you are in the picture, standing inside the door (" + pv.ToString("F2") + ")");
             // the interface
             var hud = SidLocationHud.I;
-            Check(hud && hud.Dock && hud.Dock.gameObject.activeInHierarchy, "the location bar is on screen");
             Check(hud && Visible(hud.ExitButton), "its Exit button is on screen");
-            var play = hud ? hud.Actions.FirstOrDefault(a => a.action.id == SidArcade.PlayAction).button : null;
-            Check(Visible(play), "its Play a game button is on screen");
-            var names = hud && hud.Dock ? hud.Dock.GetComponentsInChildren<Text>().Select(t => t.text).ToList() : new List<string>();
-            Check(names.Contains("Harbor Arcade") && names.Contains("Click any machine to play"), "the bar names the place and what to do (" + string.Join(" | ", names) + ")");
-            Check(!HudShows("View controls"), "no turn arrows or View button (the view can't be turned or swapped)");
-            Check(!HudShows("Minimap"), "the minimap is put away (the room fills the screen)");
-            Check(HudShows("Clock") && HudShows("Coins"), "the clock and coins stay");
+            Check(hud && hud.Actions.Count == 0, "and nothing else: no bar, no action buttons (" + (hud ? hud.Actions.Count : -1) + ")");
             if (hud && hud.Dock)
             {
                 var c = new Vector3[4]; hud.Dock.GetWorldCorners(c);
-                Check(c[2].y / Screen.height <= safe.yMin + 0.002f, "the bar stays under the room (its top at " + (c[2].y / Screen.height).ToString("F3") + " of the screen height)");
+                float w = (c[2].x - c[0].x) / Screen.width, ht = (c[2].y - c[0].y) / Screen.height;
+                Check(c[0].x / Screen.width > 0.8f && c[2].y / Screen.height < 0.12f && w < 0.12f && ht < 0.08f,
+                    "Exit is small and tucked in the bottom right corner, over the room (" + (w * 100).ToString("F0") + "% x " + (ht * 100).ToString("F0") + "% of the screen, from x " + (c[0].x / Screen.width).ToString("F2") + ")");
             }
+            Check(!HudShows("View controls"), "no turn arrows or View button (the view can't be turned or swapped)");
+            Check(!HudShows("Minimap"), "the minimap is put away (the room fills the screen)");
+            Check(HudShows("Clock") && HudShows("Coins"), "the clock and coins stay");
             yield return Capture("01-arcade-fixed-view", 0.8f);
 
             // ---------------------------------------------------------------- the camera stays put
@@ -209,14 +206,14 @@ namespace SidneyHarbor.Game
             PointAt(player, ColliderTop(cab), true);
             yield return WaitFor(() => SidArcadeMachine.IsOpen, 12);
             Check(SidArcadeMachine.IsOpen && player.SeatedOn == m, "clicking the cabinet walks you to it, sits you down and opens its screen");
-            Check(hud && !hud.Dock.gameObject.activeInHierarchy, "the bar steps aside while the machine's screen is up");
+            Check(hud && !hud.Dock.gameObject.activeInHierarchy, "Exit steps aside while the machine's screen is up");
             yield return Capture("04-machine-open", 0.4f);
             if (SidArcadeMachine.Current) SidArcadeMachine.Current.TestExit();
             player.Click.TestPointer = null;
             yield return new WaitForSecondsRealtime(0.5f);
             Check(!player.IsSeated && game.Mode == SidGame.GameMode.Play && SidLocationView.Active == view, "Exit on the machine stands you up, back in the fixed view");
             Check(Vector3.Distance(cam.transform.position, pose.Item1) < 0.001f, "the camera is exactly where it was");
-            Check(hud && hud.Dock.gameObject.activeInHierarchy, "the bar is back");
+            Check(hud && hud.Dock.gameObject.activeInHierarchy, "Exit is back");
 
             // ---------------------------------------------------------------- a machine somebody is on
             var taken = machines.First(x => x != m && Vector3.Distance(x.transform.position, m.transform.position) > 1.5f);
@@ -227,14 +224,6 @@ namespace SidneyHarbor.Game
             Check(player.Click.Hover == null, "a machine somebody is playing can't be picked, and nothing next to it is picked instead (" + (player.Click.Hover ? player.Click.Hover.name : "nothing") + ")");
             taken.occupied = false;
             player.Click.TestPointer = null;
-
-            // ---------------------------------------------------------------- Play a game
-            var nearest = SidArcade.NearestFree(room, player.transform.position);
-            if (play) play.onClick.Invoke();
-            yield return WaitFor(() => SidArcadeMachine.IsOpen, 12);
-            Check(SidArcadeMachine.IsOpen && player.SeatedOn == nearest, "Play a game takes you to the nearest free machine and opens it (" + (player.SeatedOn ? player.SeatedOn.name : "none") + ", nearest " + (nearest ? nearest.name : "none") + ")");
-            if (SidArcadeMachine.Current) SidArcadeMachine.Current.TestExit();
-            yield return new WaitForSecondsRealtime(0.5f);
 
             // ---------------------------------------------------------------- the entrance planks lead out
             var entrance = view.transform.TransformPoint(view.entranceCentre);
@@ -257,7 +246,7 @@ namespace SidneyHarbor.Game
             Check(!SidLocationView.On && cam.mode == SidCamera.CamMode.Follow && Vector3.Distance(cam.transform.position, player.transform.position) < 16f, "back outside, the Follow camera is with you again (" + Vector3.Distance(cam.transform.position, player.transform.position).ToString("F1") + " m)");
             Check(cam.cam.clearFlags == clearBefore && cam.cam.backgroundColor == bgBefore, "the town camera's sky is back as it was");
             Check(view.cutaway.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.On) && view.frame.All(r => !r.enabled), "the room is put back as built (walls and ceiling drawn, frame off)");
-            Check(HudShows("View controls") && HudShows("Minimap") && !(hud && hud.Dock && hud.Dock.gameObject.activeInHierarchy), "the turn arrows, View button and minimap are back; the location bar is gone");
+            Check(HudShows("View controls") && HudShows("Minimap") && !(hud && hud.Dock && hud.Dock.gameObject.activeInHierarchy), "the turn arrows, View button and minimap are back; Exit is gone");
             yield return Capture("06-back-on-beacon-avenue", 0.6f);
 
             // in again, and out over the entrance planks

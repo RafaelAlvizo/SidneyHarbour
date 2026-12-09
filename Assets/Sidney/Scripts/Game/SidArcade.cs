@@ -8,38 +8,17 @@ namespace SidneyHarbor.Game
     /// its stool and opens the machine (<see cref="SidArcadeMachine"/>: the shared minigame selection menu, the same
     /// collection on every cabinet).  A machine with someone on its stool, a townsperson here or a friend online, is busy.
     /// Inside, the room is seen from its fixed view (SidLocationView, built by SidneyArcade): the cabinets themselves
-    /// are clickable (SidClickProxy), and the bar offers "Play a game" (<see cref="PlayAction"/>: the nearest free machine).</summary>
+    /// are clickable (SidClickProxy): a "Play" bubble floats over the one under the pointer, and a click walks you to it.</summary>
     public class SidArcade : MonoBehaviour
     {
         public static SidArcade I;
         public const string MachineId = "arcade_machine";
-        /// <summary>The location bar's action: walk to the nearest free machine and sit down at it.</summary>
-        public const string PlayAction = "arcade_play";
         public SidStore store;
 
         void OnEnable()
         {
             I = this;
             SidGame.Handlers[SidKind.Arcade] = Use;
-            SidLocationView.Register(new SidLocationView.LocationAction { id = PlayAction, label = "Play a game", primary = true, icon = () => SidArcadeArt.Emoji("joystick"), run = PlayNearest });
-        }
-
-        /// <summary>The nearest machine in this room nobody is on (null when they are all taken).</summary>
-        public static SidInteractable NearestFree(SidRoom room, Vector3 from) =>
-            SidInteractable.All.Where(i => i && i.isActiveAndEnabled && i.kind == SidKind.Arcade && i.seat && SidRoom.Of(i.transform) == room && i.Available && !Busy(i))
-                .OrderBy(i => (i.transform.position - from).sqrMagnitude).FirstOrDefault();
-
-        /// <summary>"Play a game": off to the nearest free machine, and onto its stool (point and click walks there; the
-        /// classic controls of the automated runs sit straight down).</summary>
-        static void PlayNearest(SidLocationView view)
-        {
-            var player = SidPlayer.I;
-            if (!player || !view) return;
-            var free = NearestFree(view.Room, player.transform.position);
-            if (!free) { SidHUD.I?.Toast("Every machine is taken right now. Try again in a moment!", SidUI.Coral, 3); return; }
-            if (player.IsSeated) player.Stand();
-            if (SidPov.Click) player.Click.GoUse(free);
-            else Use(free);
         }
 
         void OnDisable()
