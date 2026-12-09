@@ -12,7 +12,7 @@ namespace SidneyHarbor.EditorTools
 {
     /// <summary>The cozy town pass (Resources/sidney_cozy.json, planned by art/plan_town.py):
     /// fills the empty lots with pastel shop-houses and cottages, pocket gardens, backyard
-    /// life, bunting and string lights, a background skyline and hills beyond the edges,
+    /// life, bunting and string lights, woodland and hills beyond the edges,
     /// taxi stands, the player's own car and the traffic manager.</summary>
     public static class SidneyCozyTown
     {
@@ -160,7 +160,7 @@ namespace SidneyHarbor.EditorTools
             Log.Add("props " + n);
         }
 
-        // ------------------------------------------------------------ the town beyond: skyline rows, trees, meadows and hills
+        // ------------------------------------------------------------ the town beyond: trees, meadows and hills
         static void Far(Transform cozy)
         {
             var parent = new GameObject("Beyond the edge").transform; parent.SetParent(cozy);
@@ -182,8 +182,12 @@ namespace SidneyHarbor.EditorTools
             int n = 0;
             foreach (var o in Data.L("far"))
             {
-                var f = (Dictionary<string, object>)o; string id = f.S("id"); var p = f.V3("pos");
-                GameObject prefab = id == "tree" ? Load(PropDir + "tree_" + f.S("species", "maple") + "_" + rng.Next(f.S("species") == "oak" || f.S("species") == "arbutus" ? 2 : f.S("species") == "autumn" ? 1 : 3) + ".fbx") : Load(CozyDir + id + ".fbx");
+                var f = (Dictionary<string, object>)o;
+                if (f.S("id") != "tree") continue;
+                var p = f.V3("pos");
+                string species = f.S("species", "maple");
+                int variants = species == "oak" || species == "arbutus" ? 2 : species == "autumn" ? 1 : 3;
+                var prefab = Load(PropDir + "tree_" + species + "_" + rng.Next(variants) + ".fbx");
                 if (!prefab) continue;
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab); go.transform.SetParent(parent);
                 go.transform.position = new Vector3(p.x, Mathf.Max(-0.06f, Ground(p.x, p.z, -0.06f)), p.z);
