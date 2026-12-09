@@ -133,7 +133,7 @@ namespace SidneyHarbor.Game
             game.Interact(streetDoor);
             yield return Until(() => Pl.InInterior && game.Mode == SidGame.GameMode.Play, 6);
             yield return new WaitForSecondsRealtime(1.0f);
-            Check(Pl.InInterior && !view.Active && SidCamera.FixedView == null && Vector3.Distance(Cam.transform.position, Pl.transform.position) < 8f, "with the view switched off the coffee shop has the Follow camera, as before");
+            Check(Pl.InInterior && !view.Active && Vector3.Distance(Cam.transform.position, Pl.transform.position) < 8f, "with the view switched off the coffee shop has the Follow camera, as before");
             game.Interact(view.ExitDoor);
             yield return Until(() => !Pl.InInterior && game.Mode == SidGame.GameMode.Play, 6);
             yield return new WaitForSecondsRealtime(2.5f);

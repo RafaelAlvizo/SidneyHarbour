@@ -132,10 +132,16 @@ namespace SidneyHarbor.Game
 
         void OnDisable() { HideBody(null); SidDecorCutaway.Restore(); }
 
-        /// <summary>A place seen from a camera of its own that the player cannot turn, zoom or move (Morning Tide Coffee
-        /// House: SidCoffeeShopView).  Asked every frame the Follow or conversation camera would run; it returns true once
-        /// it has placed the camera itself.  Null everywhere else, so every other place keeps the orbit.</summary>
-        public static System.Func<SidCamera, bool> FixedView;
+        /// <summary>Places seen from a camera of their own that the player cannot turn, zoom or move (Morning Tide Coffee
+        /// House: SidCoffeeShopView; Saanich Motors: SidSaanichMotorsView).  Each is asked every frame the Follow or
+        /// conversation camera would run and returns true once it has placed the camera itself (the player is in that
+        /// place).  Every other place keeps the orbit.</summary>
+        public static readonly List<System.Func<SidCamera, bool>> FixedViews = new List<System.Func<SidCamera, bool>>();
+        bool PlacedByFixedView()
+        {
+            for (int i = 0; i < FixedViews.Count; i++) if (FixedViews[i](this)) return true;
+            return false;
+        }
 
         public void Snap() { snapped = false; }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }
@@ -178,9 +184,9 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!target) return;
-            // a place with a view of its own that nobody can move (Morning Tide's fixed view): it places the camera, and
-            // the orbit waits untouched (no turning, no zoom, no first person), so leaving finds it as it was
-            if ((mode == CamMode.Follow || mode == CamMode.Dialogue) && FixedView != null && FixedView(this))
+            // a place with a view of its own that nobody can move (FixedViews): it places the camera, and the orbit
+            // waits untouched (no turning, no zoom, no first person), so leaving finds it as it was
+            if ((mode == CamMode.Follow || mode == CamMode.Dialogue) && FixedViews.Count > 0 && PlacedByFixedView())
             {
                 HideBody(null);
                 if (defaultNear > 0) cam.nearClipPlane = defaultNear;

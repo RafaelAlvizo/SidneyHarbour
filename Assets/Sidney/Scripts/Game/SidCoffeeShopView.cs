@@ -59,13 +59,15 @@ namespace SidneyHarbor.Game
         void OnEnable()
         {
             I = this; shop = GetComponent<SidCoffeeShop>();
-            SidCamera.FixedView = Drive;
+            drive = Drive;
+            if (!SidCamera.FixedViews.Contains(drive)) SidCamera.FixedViews.Add(drive);
         }
+        System.Func<SidCamera, bool> drive;
 
         void OnDisable()
         {
             Present(false);
-            if (SidCamera.FixedView == (System.Func<SidCamera, bool>)Drive) SidCamera.FixedView = null;
+            if (drive != null) SidCamera.FixedViews.Remove(drive);
             if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
             if (exitHolder) Destroy(exitHolder.gameObject);
             if (I == this) I = null;
