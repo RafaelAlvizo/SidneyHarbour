@@ -207,6 +207,8 @@ namespace SidneyHarbor.Game
             Selector(general, "Graphics Quality", () => QualityNames, () => Mathf.Clamp(s.quality, 0, 2), i => { s.quality = i; SidGame.ApplySettings(); },
                 (at, dir) => Mathf.Clamp(at + dir, 0, 2));
             Switch(general, "Invert Camera", "No", "Yes", () => s.invertY, v => s.invertY = v);
+            Selector(general, "Display Mode", () => new[] { "Windowed", "Full screen" }, () => s.fullscreen ? 1 : 0,
+                i => SidGame.SetFullscreen(i == 1));
         }
 
         void BuildControls(VisualElement list, SidSettings s)
@@ -376,6 +378,7 @@ namespace SidneyHarbor.Game
 
         void RefreshAll() { foreach (var r in refreshers) r(); }
         void Touched() { RefreshAll(); UpdateApply(); }
+        internal void DisplayModeChanged() { if (bound && section == Section.Graphics) Touched(); }
         void UpdateApply() { }                       // Apply Changes always looks as designed (enabled); Dirty tells whether anything is unsaved
 
         // ------------------------------------------------------------ footer
@@ -423,6 +426,7 @@ namespace SidneyHarbor.Game
             s.music = d.music; s.sfx = d.sfx; s.ambience = d.ambience; s.voice = d.voice; s.mouse = d.mouse; s.textScale = d.textScale;
             s.invertY = d.invertY; s.reduceMotion = d.reduceMotion; s.subtitles = d.subtitles; s.alwaysRun = d.alwaysRun;
             s.showMinimap = d.showMinimap; s.minimapNorthUp = d.minimapNorthUp; s.quality = d.quality; s.fps = d.fps;
+            if (s.fullscreen != d.fullscreen) SidGame.SetFullscreen(d.fullscreen);
             s.voiceOn = d.voiceOn; s.openMic = d.openMic; s.micGain = d.micGain; s.micSensitivity = d.micSensitivity; s.radioOn = d.radioOn;
             if (!string.IsNullOrEmpty(s.micDevice)) SidVoice.UseDevice("");
             SidGame.ApplySettings(); SidRadio.SettingsChanged(); SidVoiceSpeaker.ApplySettings();

@@ -105,7 +105,12 @@ namespace SidneyHarbor.Game
 
         /// <summary>Single Player: a private town of your own, which only people with its code can join.  (The game is
         /// online only, so there is no offline solo mode; a brand-new player is first offered the tutorial.)</summary>
-        public static void PlaySinglePlayer() => SidTutorial.BeforePlay(SidOnline.PlayPrivate);
+        public static void PlaySinglePlayer()
+        {
+            if (SidTownLoading.Visible || !SidAccount.CanPlay || !SidGame.I || SidGame.I.Starting) return;
+            var loading = SidTownLoading.Show();
+            SidTutorial.BeforePlay(() => loading.Begin(SidOnline.PlayPrivate), () => loading.Begin(SidTutorial.StartFromTitle));
+        }
         /// <summary>Multiplayer: the Play together window, with public towns, private codes and same-network towns.</summary>
         public static void PlayMultiplayer() => SidTutorial.BeforePlay(SidOnline.ShowPlay);
 
@@ -308,7 +313,7 @@ namespace SidneyHarbor.Game
                     SidSettingsUI.Choices(content, "Quality", names, () => s.quality, k => { s.quality = k; SidGame.ApplySettings(); SidHUD.I?.Toast("Graphics: " + names[k], SidUI.Sea, 2); });
                     SidSettingsUI.Choices(content, "Frame rate", new[] { "30 FPS", "60 FPS" }, () => s.fps == 30 ? 0 : 1,
                         k => { s.fps = k == 0 ? 30 : 60; SidGame.ApplySettings(); SidHUD.I?.Toast("Frame rate capped at " + s.fps + " FPS", SidUI.Sea, 2); });
-                    SidSettingsUI.Toggle(content, "Fullscreen", Screen.fullScreen, SidGame.SetFullscreen, true);
+                    SidSettingsUI.Toggle(content, "Full screen", s.fullscreen, SidGame.SetFullscreen, true);
                     SidSettingsUI.Slider(content, "Text size", (s.textScale - .8f) / .6f, v => s.textScale = .8f + v * .6f);
                     SidSettingsUI.Text(content, "Text size changes apply to newly opened windows.", 23, SidUI.Sea).rectTransform.Size(0, 44);
                 }

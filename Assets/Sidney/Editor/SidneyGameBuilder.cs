@@ -523,8 +523,10 @@ namespace SidneyHarbor.EditorTools
             PlayerSettings.productName = "Sidney Harbour";
             PlayerSettings.companyName = "Sidney Harbour";
             PlayerSettings.runInBackground = true;
-            PlayerSettings.defaultScreenWidth = 1920; PlayerSettings.defaultScreenHeight = 1080;
-            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;
+            PlayerSettings.defaultScreenWidth = 1280; PlayerSettings.defaultScreenHeight = 720;
+            PlayerSettings.defaultIsNativeResolution = false;
+            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.resizableWindow = true;
             PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.bakeCollisionMeshes = true;
             var args = Environment.GetCommandLineArgs();

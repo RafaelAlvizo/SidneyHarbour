@@ -65,7 +65,10 @@ namespace SidneyHarbor.Game
         IEnumerator Run()
         {
             if (script == "lobby") { yield return LobbyShots(); yield break; }
+            if (script == "friendvisit") { yield return FriendVisit(); yield break; }
             if (script == "srvprobe") { yield return ProbeRoutine(); yield break; }      // starts on the title screen (SidOnlineTestServers.cs)
+            var lobbyAction = Arg("-sidneyOnlineTestLobby");
+            if (lobbyAction != null) yield return EnterFromLobby(lobbyAction);
             if (script == "nightsolo")
             {
                 float deadline = Time.unscaledTime + 90;

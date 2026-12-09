@@ -48,6 +48,8 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidSave.LoadSettings();
+            if (!Application.isEditor && !Application.isBatchMode)
+                display.Initialize(System.Environment.GetCommandLineArgs().Contains("-screen-fullscreen"));
             SidUI.Init();
             SidAudio.Ensure();
             ApplySettings();
@@ -161,7 +163,8 @@ namespace SidneyHarbor.Game
         {
             beginning = true;
             SidHUD.Create();
-            yield return SidHUD.I.Fade(1, 0.6f);
+            if (SidTownLoading.Visible) yield return null;
+            else yield return SidHUD.I.Fade(1, 0.6f);
             SidMenu.HideAll();
             var w = SidWorld.I; var s = SidSave.State;
             if (SidWorld.UsesSidneyTime) s.daysInSidney = s.DaysInSidney;
@@ -247,24 +250,16 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ frame
-        /// <summary>Fullscreen fills the monitor.  Unity switches at the window's current size, so a maximised window went
-        /// fullscreen at 1920x991 and showed black bars above and below; windowed, it comes back at a comfortable size.</summary>
+        readonly SidDisplayMode display = new SidDisplayMode();
         public static void SetFullscreen(bool on)
         {
-            var d = Screen.mainWindowDisplayInfo;
-            if (on) { Screen.SetResolution(d.width, d.height, FullScreenMode.FullScreenWindow); return; }
-            int w = Mathf.Min(1600, Mathf.RoundToInt(d.width * 0.85f)), h = Mathf.Min(w * 9 / 16, Mathf.RoundToInt(d.height * 0.85f));
-            Screen.SetResolution(w, h, FullScreenMode.Windowed);
+            SidSave.Settings.fullscreen = on;
+            if (I && !Application.isEditor && !Application.isBatchMode) I.display.Switch(on);
         }
 
         void Update()
         {
-            // fullscreen at less than the monitor's size (Alt+Enter from a window, or a size remembered from before): fill it
-            if (!Application.isEditor && Time.frameCount % 30 == 0 && Screen.fullScreenMode == FullScreenMode.FullScreenWindow)
-            {
-                var d = Screen.mainWindowDisplayInfo;
-                if (d.width > 0 && (Screen.width != d.width || Screen.height != d.height)) SetFullscreen(true);
-            }
+            if (!Application.isEditor && !Application.isBatchMode) display.Update();
             // one route for Esc on every surface, the title screen included (hooks, dialogue, the top window, then the mode)
             if (Input.GetKeyDown(KeyCode.Escape) && !beginning) { SidWindows.Escape(); return; }
             if (!started || Time.frameCount == modeChangedFrame) return;
@@ -521,6 +516,8 @@ namespace SidneyHarbor.Game
             // leave any room (shop, house): rooms below the town would light the title screen as an interior
             if (SidRoom.Current || player.InInterior) PlaceAt((HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f));
             if (SidHUD.I) SidHUD.I.SetVisible(false);
+            // Closing a title-screen lobby also restores Menu mode while entering a town. Only an actual exit leaves it.
+            SidOnline.Leave();
             SidMenu.ShowMain();
         }
     }

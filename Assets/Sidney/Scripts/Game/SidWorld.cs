@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using System.Collections.Generic;
 using UnityEngine;
@@ -27,7 +28,7 @@ namespace SidneyHarbor.Game
 
         static bool IsCalendarDay(int day) => day >= CalendarDayOne && day - CalendarDayOne <= (DateTime.MaxValue - CalendarEpoch).Days;
         internal static string CalendarDate(int day) => IsCalendarDay(day)
-            ? CalendarEpoch.AddDays(day - CalendarDayOne).ToString("dddd, MMMM d")
+            ? CalendarEpoch.AddDays(day - CalendarDayOne).ToString("dddd, MMMM d", CultureInfo.InvariantCulture)
             : null;
 
         internal void SyncSidneyClock()
