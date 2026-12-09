@@ -165,16 +165,12 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ the Play window's row
-        /// <summary>The height the Play window keeps for <see cref="PlayRow"/> (only while there are invitations).</summary>
-        internal static float PlayRowHeight => SidInvites.IncomingCount > 0 ? 64 + 14 : 0;
-
         /// <summary>In the Play window: the newest invitation with Join, kept up to date while the window is open.</summary>
         internal static void PlayRow(RectTransform col)
         {
-            if (SidInvites.IncomingCount == 0) return;
             var card = SidUI.Panel(col, SidUI.Hex("#E7F5EE"), SidUI.RoundLg, "Invitation row");
             ((RectTransform)card.transform).Size(0, 64);
-            card.gameObject.AddComponent<PlayInvite>().Build((RectTransform)card.transform);
+            col.gameObject.AddComponent<PlayInvite>().Build((RectTransform)card.transform);
         }
 
         sealed class PlayInvite : MonoBehaviour
@@ -186,11 +182,11 @@ namespace SidneyHarbor.Game
             void Draw()
             {
                 var inv = SidInvites.Incoming.FirstOrDefault();
-                string sig = inv == null ? "" : inv.id + SidInvites.AcceptingFrom + SidInvites.ExpiresIn(inv) + SidInvites.IncomingCount;
+                string sig = inv == null ? "" : inv.id + SidInvites.AcceptingFrom + SidInvites.ExpiresIn(inv) + SidInvites.IncomingCount + SidOnline.Busy;
                 if (sig == shown) return;
                 shown = sig;
                 SidUI.Clear(row);
-                gameObject.SetActive(inv != null);
+                row.gameObject.SetActive(inv != null);
                 if (inv == null) return;
                 string friend = SidInvites.SenderName(inv);
                 var line = SidUI.HStack(row, 14, 0, TextAnchor.MiddleLeft); line.Fill(6);

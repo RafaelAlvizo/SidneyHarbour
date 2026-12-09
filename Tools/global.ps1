@@ -1,13 +1,15 @@
 # Actions for Global.cmd.
-# Read-only git, plus the existing fast-forward update. No stash, reset, merge,
-# rebase, clean, commit, or push. Windows builds stay in this clone's Builds\Windows.
-# Branch builds refresh origin first and list only branches that exist there now.
+# Branch builds fetch origin, preview the selected commit, and only fast-forward
+# after confirmation. Windows builds stay in this clone's Builds\Windows.
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('Automatic', 'Status', 'CloseUnity', 'Update', 'BuildLocal', 'BuildBranch', 'Play', 'OpenUnity', 'Paths', 'Note')]
     [string]$Action,
 
-    [switch]$Confirm
+    [switch]$Confirm,
+    [switch]$StandaloneBranch,
+    [string]$Branch = '',
+    [string]$UnityPath = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -233,6 +235,7 @@ function Get-GitSnapshot {
         Commit       = ''
         StatusLine   = ''
         Dirty        = $false
+        BuildDirty   = $false
         Files        = @()
     }
     if (-not $snap.GitInstalled) { return [pscustomobject]$snap }
@@ -249,15 +252,16 @@ function Get-GitSnapshot {
     $commit = Invoke-GitRead -GitArgs @('rev-parse', '--short', 'HEAD')
     if ($commit.Ok) { $snap.Commit = ($commit.Lines -join '').Trim() }
 
-    $sb = Invoke-GitRead -GitArgs @('status', '-sb')
-    if ($sb.Ok -and $sb.Lines.Count -gt 0) { $snap.StatusLine = $sb.Lines[0] }
-
-    $por = Invoke-GitRead -GitArgs @('status', '--porcelain')
+    $por = Invoke-GitRead -GitArgs @('status', '--porcelain', '--branch')
     if ($por.Ok) {
-        $snap.Files = @($por.Lines | Where-Object { -not [string]::IsNullOrWhiteSpace($_) })
+        $snap.StatusLine = $por.Lines[0]
+        $snap.Files = @($por.Lines | Select-Object -Skip 1)
         $snap.Dirty = ($snap.Files.Count -gt 0)
+        # Older builders write their timing report into the working tree.
+        $snap.BuildDirty = @($snap.Files -cne ' M Reports/Sidney/player-build.txt').Count -gt 0
     } else {
         $snap.Dirty = $true
+        $snap.BuildDirty = $true
         $snap.Files = @('git status failed. Treat the tree as not safe to update.')
     }
     [pscustomobject]$snap
@@ -539,7 +543,7 @@ function Invoke-UpdateAction {
     return 0
 }
 
-function Write-BuildStamp($Git) {
+function Write-BuildStamp($Git, [string]$PlayerSignature, [string]$EditorInputs) {
     $dir = Join-Path $ProjectRoot 'Builds\Windows'
     if (-not (Test-UnderProject $dir)) { return }
     New-Item -ItemType Directory -Force -Path $dir | Out-Null
@@ -549,16 +553,18 @@ function Write-BuildStamp($Git) {
     if ($Git.IsRepo) {
         if ($Git.Branch) { $branch = $Git.Branch }
         if ($Git.Commit) { $commit = $Git.Commit }
-        if ($Git.Dirty) { $dirty = '1' }
+        if ($Git.BuildDirty) { $dirty = '1' }
     }
     @(
         "branch=$branch"
         "commit=$commit"
         "dirty=$dirty"
         "built=$((Get-Date).ToString('o'))"
+        "player=$PlayerSignature"
+        "editorInputs=$EditorInputs"
         'local=1'
         'output=Builds/Windows/SidneyHarbor.exe'
-    ) | Set-Content -LiteralPath (Join-Path $dir 'build-info.txt') -Encoding ascii
+    ) | Set-Content -LiteralPath (Join-Path $dir 'build-info.txt') -Encoding utf8
 }
 
 function Clear-PlayerDataCache {
@@ -628,14 +634,16 @@ function Invoke-TrackedPlayerBuild {
     param(
         $Git,
         [string]$UnityPath,
-        [string]$NextStep
+        [string]$NextStep,
+        [switch]$Incremental,
+        [switch]$BranchBuild
     )
     $dest = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor.exe'
     if (-not (Test-UnderProject $dest)) {
         Write-Host '  Refusing to build: the output path is outside this project.' -ForegroundColor Red
         return 1
     }
-    $runner = Join-Path $PSScriptRoot 'run_unity_on_d.ps1'
+    $runner = Join-Path $ProjectRoot 'Tools\run_unity_on_d.ps1'
     if (-not (Test-Path -LiteralPath $runner)) {
         Write-Host '  Tools\run_unity_on_d.ps1 is missing, so Global cannot build.' -ForegroundColor Red
         return 1
@@ -659,29 +667,59 @@ function Invoke-TrackedPlayerBuild {
     }
 
     Write-Host ''
-    if (-not (Clear-PlayerDataCache)) { return 1 }
-    Write-Host '  Unity runs hidden. A full player build often takes several minutes.'
+    $buildArgs = @()
+    $mustPackScene = -not $Incremental
+    $editorInputs = if ($Git.IsRepo) { Get-EditorBuildSignature }
+    if ($Incremental) {
+        Write-Host '  Incremental build. Unity will reuse cached scripts and player data when possible.'
+        # Scene-processing callbacks can change the packed town even if the .unity file is identical.
+        $previous = Read-BuildStamp
+        if (-not $editorInputs -or $previous['editorInputs'] -cne $editorInputs -or
+            -not $previous['player'] -or $previous['player'] -cne (Get-PlayerSignature)) {
+            $mustPackScene = $true
+            Write-Host '  Repacking scene data to establish a baseline for these editor scripts and this player.'
+            if (-not (Clear-PlayerDataCache)) { return 1 }
+        }
+    } else {
+        if (-not (Clear-PlayerDataCache)) { return 1 }
+        $buildArgs += '-ForceFullPlayer'
+        Write-Host '  Full rebuild. Unity will repack all player content.'
+    }
     Write-Host '  The next line is the build phase. It is not a percent of time remaining.'
-    Write-Host '  Unity may rewrite Reports\Sidney\player-build.txt. Global will not revert it.'
     $log = Join-Path $ProjectRoot 'LocalToolData\Global\player.log'
+    $reportPath = Join-Path $ProjectRoot 'Reports\Sidney\player-build.txt'
+    $branchReport = Join-Path $ProjectRoot 'LocalToolData\Global\player-build.txt'
+    if ($BranchBuild) {
+        $buildArgs += @('-ExtraArgs', '-sidneyBranchBuild')
+        $previousReport = if (Test-Path -LiteralPath $reportPath) { ,([IO.File]::ReadAllBytes($reportPath)) }
+        if (Test-Path -LiteralPath $branchReport) { Remove-Item -LiteralPath $branchReport }
+    }
+    $stampPath = Join-Path $ProjectRoot 'Builds\Windows\build-info.txt'
+    if (Test-Path -LiteralPath $stampPath) { Remove-Item -LiteralPath $stampPath }
     $started = Get-Date
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $runner `
         -Method 'SidneyHarbor.EditorTools.SidneyGameBuilder.PlayerOnly' `
-        -LowMemory -ForceFullPlayer `
+        -LowMemory `
         -LogDir 'LocalToolData/Global' -LogName 'player.log' `
-        -UnityPath $UnityPath -ShowProgress | Out-Host
+        -UnityPath $UnityPath -ShowProgress @buildArgs | Out-Host
     if ($null -eq $LASTEXITCODE) { $code = 1 } else { $code = [int]$LASTEXITCODE }
 
-    $reportPath = Join-Path $ProjectRoot 'Reports\Sidney\player-build.txt'
+    # Branches with the older Unity builder still write the tracked report.
+    if ($BranchBuild -and (Test-Path -LiteralPath $branchReport)) { $reportPath = $branchReport }
     $reportText = ''
     if (Test-Path -LiteralPath $reportPath) {
         $reportText = Get-Content -LiteralPath $reportPath -Raw
     }
-    $reportFresh = (Test-Path -LiteralPath $reportPath) -and ((Get-Item -LiteralPath $reportPath).LastWriteTime -ge $started.AddSeconds(-30))
+    $reportFresh = (Test-Path -LiteralPath $reportPath) -and ((Get-Item -LiteralPath $reportPath).LastWriteTimeUtc -ge $started.ToUniversalTime())
+    if ($BranchBuild -and $reportPath -ne $branchReport -and $reportFresh -and $reportText -match '(?m)^(player build:|EXCEPTION )') {
+        Copy-Item -LiteralPath $reportPath -Destination $branchReport
+        if ($null -ne $previousReport) { [IO.File]::WriteAllBytes($reportPath, $previousReport) }
+        else { Remove-Item -LiteralPath $reportPath }
+    }
     $built = ($code -eq 0) -and $reportFresh -and ($reportText -match 'player build: Succeeded') -and ($reportText -match '(?m)^OK\s*$')
-    $exeReady = (Test-Path -LiteralPath $dest) -and (Test-UnderProject $dest)
+    $playerSignature = if ($built) { Get-PlayerSignature }
 
-    if (-not $built -or -not $exeReady) {
+    if (-not $built -or -not $playerSignature) {
         Write-Host ''
         Write-Host "  Build failed (Unity exit $code)." -ForegroundColor Red
         if ($reportText -and $reportFresh) {
@@ -705,16 +743,24 @@ function Invoke-TrackedPlayerBuild {
         return 1
     }
 
-    Write-BuildStamp $Git
+    $after = Get-GitSnapshot
+    if ($Git.IsRepo -and ($after.Branch -cne $Git.Branch -or $after.Commit -ne $Git.Commit)) {
+        Write-Trouble @('The checked-out commit changed while Unity was building. Select the branch again to build its current files.')
+        return 1
+    }
+    $unityLog = Get-Item -LiteralPath $log -ErrorAction SilentlyContinue
+    if ($mustPackScene -and $unityLog -and $unityLog.LastWriteTimeUtc -ge $started.ToUniversalTime() -and
+        (Select-String -LiteralPath $log -Pattern 'Run script only build' -Quiet)) {
+        Write-Warning 'Unity only rebuilt scripts when a scene repack was required. Check the packed scene in SidneyHarbor_Data.'
+        if ($BranchBuild) { return 1 }
+    }
+    if ($after.BuildDirty) { $Git.BuildDirty = $true }
+    Write-BuildStamp $Git $playerSignature $editorInputs
     Write-Host ''
-    Write-Host '  Local build is ready.' -ForegroundColor Green
+    Write-Host ('  Local build is ready. Elapsed {0:mm\:ss}.' -f ((Get-Date) - $started)) -ForegroundColor Green
     Write-Host "  $dest"
     Write-Host '  If the exe date looks old, open SidneyHarbor_Data. That folder holds the packed town.'
-    if ((Test-Path -LiteralPath $log) -and (Select-String -LiteralPath $log -Pattern 'Run script only build' -Quiet)) {
-        Write-Host '  Unity still reported a scripts-only player. The packed town may be the previous one.' -ForegroundColor Yellow
-    }
     Write-Host "  $(Get-BuildIgnoreText $Git)" -ForegroundColor Green
-    $after = Get-GitSnapshot
     if ($after.IsRepo -and $after.Dirty) {
         Write-Host ''
         Write-Host '  Git now shows changes. Global left them alone:' -ForegroundColor Yellow
@@ -726,190 +772,226 @@ function Invoke-TrackedPlayerBuild {
 }
 
 function Get-OriginBranchNames {
-    # Only names that exist on origin after fetch --prune. Leftover local branches stay on disk and are not listed.
-    $names = New-Object System.Collections.Generic.List[string]
-    $seen = New-Object 'System.Collections.Generic.HashSet[string]' ([StringComparer]::OrdinalIgnoreCase)
-    $remote = Invoke-GitRead -GitArgs @('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin')
-    if (-not $remote.Ok) { return @() }
-    foreach ($line in $remote.Lines) {
-        $name = "$line".Trim()
-        if ([string]::IsNullOrWhiteSpace($name)) { continue }
-        if ($name -eq 'origin' -or $name -eq 'origin/HEAD' -or $name -eq 'HEAD') { continue }
-        if (-not $name.StartsWith('origin/')) { continue }
-        $name = $name.Substring(7)
-        if ([string]::IsNullOrWhiteSpace($name) -or $name -eq 'HEAD') { continue }
-        if ($seen.Add($name)) { [void]$names.Add($name) }
-    }
-    $names.Sort([StringComparer]::OrdinalIgnoreCase)
-    return @($names)
+    $remote = Invoke-GitRead -GitArgs @('for-each-ref', '--format=%(refname:lstrip=3)', 'refs/remotes/origin/')
+    if (-not $remote.Ok) { throw 'Could not read the fetched branches.' }
+    $remote.Lines | Where-Object { $_ -cne 'HEAD' } | Sort-Object
 }
 
-function Test-GitRef([string]$Ref) {
-    $check = Invoke-GitRead -GitArgs @('show-ref', '--verify', '--quiet', $Ref)
-    return [bool]$check.Ok
+function Get-BranchTip([string]$Ref) {
+    $tip = Invoke-GitRead -GitArgs @('rev-parse', '--verify', '--quiet', "$Ref^{commit}")
+    if ($tip.Ok) { return $tip.Lines[0] }
 }
 
-function Switch-ToOriginBranch([string]$Name) {
-    if (-not (Test-GitRef "refs/remotes/origin/$Name")) {
-        Write-Trouble @("origin/$Name is not on the updated list. Nothing was switched or built.")
-        return $false
-    }
-    if (Test-GitRef "refs/heads/$Name") {
-        Write-Host "  Checking out $Name..."
-        $checkout = Invoke-GitRead -GitArgs @('checkout', $Name)
-    } else {
-        Write-Host "  Checking out $Name from origin..."
-        $checkout = Invoke-GitRead -GitArgs @('checkout', '--track', "origin/$Name")
-    }
-    foreach ($line in $checkout.Lines) {
-        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
-    }
-    if (-not $checkout.Ok) {
-        Write-Trouble @('Checkout stopped. Global did not stash, reset, or merge.', 'This branch was not built.')
-        return $false
-    }
-    Write-Host "  Fast-forwarding $Name from origin..."
-    $pull = Invoke-GitRead -GitArgs @('pull', '--ff-only', 'origin', $Name)
-    foreach ($line in $pull.Lines) {
-        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
-    }
-    if (-not $pull.Ok) {
-        Write-Trouble @(
-            "Could not fast-forward $Name. Global did not merge or reset, and it was not built.",
-            'This PC and origin have diverged, or the pull could not finish.',
-            'If checkout already moved onto that branch, Global will not switch it back.',
-            'Set local commits aside yourself, then press B again.'
-        )
-        return $false
-    }
-    $head = Invoke-GitRead -GitArgs @('rev-parse', 'HEAD')
-    $tip = Invoke-GitRead -GitArgs @('rev-parse', "origin/$Name")
-    $headText = if ($head.Ok) { ($head.Lines -join '').Trim() } else { '' }
-    $tipText = if ($tip.Ok) { ($tip.Lines -join '').Trim() } else { '' }
-    if ($headText -and $tipText -and $headText -ne $tipText) {
-        Write-Host "  This PC is ahead of origin/$Name. The build includes those local commits. Global did not reset." -ForegroundColor Yellow
-    }
-    return $true
+function Get-CommitDistance([string]$Left, [string]$Right) {
+    $count = Invoke-GitRead -GitArgs @('rev-list', '--left-right', '--count', "$Left...$Right")
+    if (-not $count.Ok) { throw "Could not compare $Left and $Right." }
+    $parts = $count.Lines[0] -split '\s+'
+    [pscustomobject]@{ Ahead = [int]$parts[0]; Behind = [int]$parts[1] }
 }
 
-function Test-LocalBuildMatches($Git) {
-    if (-not $Git.IsRepo -or $Git.Dirty -or -not $Git.Commit) { return $false }
+function Show-BranchCommit([string]$Label, [string]$Commit) {
+    $item = Invoke-GitRead -GitArgs @('show', '-s', '--date=iso-local', '--format=%h  %cd  %s', $Commit)
+    if (-not $item.Ok) { throw "Could not read commit $Commit." }
+    Write-Host "  $Label  $($item.Lines[0])"
+}
+
+function Get-EditorBuildSignature {
+    # Git already knows the content IDs of indexed files. Only files that differ
+    # from the index (including new editor scripts) need to be read from disk.
+    $paths = @(':(glob)Assets/**/Editor/**', 'Packages', 'ProjectSettings')
+    $index = Invoke-GitRead -GitArgs (@('ls-files', '--stage', '--') + $paths)
+    $changes = Invoke-GitRead -GitArgs (@('-c', 'core.quotepath=false', 'ls-files', '--modified', '--others', '--exclude-standard', '--') + $paths)
+    if (-not $index.Ok -or -not $changes.Ok) { return }
+    $records = @($index.Lines)
+    foreach ($name in $changes.Lines) {
+        $hash = Invoke-GitRead -GitArgs @('hash-object', '--no-filters', '--', $name)
+        if (-not $hash.Ok) { return }
+        $records += "$name|$($hash.Lines[0])"
+    }
+    return Get-RecordSignature $records
+}
+
+function Get-RecordSignature([string[]]$Records) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try { return [Convert]::ToBase64String($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes(($Records -join "|")))) }
+    finally { $sha.Dispose() }
+}
+
+function Get-PlayerSignature {
+    $dir = Join-Path $ProjectRoot 'Builds\Windows'
+    $exe = Join-Path $dir 'SidneyHarbor.exe'
+    $data = Join-Path $dir 'SidneyHarbor_Data'
+    foreach ($path in @($exe, "$data\globalgamemanagers", "$data\level0", "$dir\UnityPlayer.dll")) {
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return }
+    }
+    # Other build tools write to this same folder. Check the packed files without
+    # reading gigabytes of scene data each time the branch menu opens.
+    $files = @(Get-Item -LiteralPath $exe, "$dir\UnityPlayer.dll") + @(Get-ChildItem -LiteralPath $data -Recurse -File)
+    $records = foreach ($file in ($files | Sort-Object FullName)) {
+        '{0}|{1}|{2}' -f $file.FullName.Substring($dir.Length), $file.Length, $file.LastWriteTimeUtc.Ticks
+    }
+    return Get-RecordSignature $records
+}
+
+function Read-BuildStamp {
     $info = Join-Path $ProjectRoot 'Builds\Windows\build-info.txt'
-    $exe = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor.exe'
-    $data = Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor_Data'
-    if (-not (Test-Path -LiteralPath $info) -or -not (Test-Path -LiteralPath $exe) -or -not (Test-Path -LiteralPath $data)) { return $false }
     $stamp = @{}
+    if (-not (Test-Path -LiteralPath $info)) { return $stamp }
     Get-Content -LiteralPath $info | ForEach-Object {
         $pair = $_.Split('=', 2)
         if ($pair.Length -eq 2) { $stamp[$pair[0]] = $pair[1] }
     }
-    return ($stamp['branch'] -eq $Git.Branch -and $stamp['commit'] -eq $Git.Commit -and $stamp['dirty'] -eq '0')
+    return $stamp
+}
+
+function Test-LocalBuildMatches($Git) {
+    if ($Git.BuildDirty -or -not $Git.Commit) { return $false }
+    $stamp = Read-BuildStamp
+    return ($stamp['branch'] -ceq $Git.Branch -and $stamp['commit'] -eq $Git.Commit -and
+        $stamp['dirty'] -eq '0' -and $stamp['player'] -and $stamp['player'] -ceq (Get-PlayerSignature))
 }
 
 function Invoke-BuildBranch {
     Write-Head 'BUILD A BRANCH'
-    Write-Host '  Global updates origin first, then lists only branches that exist there now.'
-    Write-Host '  Pick any teammate''s current branch. It is checked out, fast-forwarded,'
-    Write-Host '  built into this folder''s Builds\Windows, and opened. Nothing is uploaded.'
-    Write-Host '  Enter builds the files on disk now, including uncommitted work, and does not switch.'
-    Write-Host '  Another branch stops if those files are still uncommitted.'
-    Write-Host '  Branches saved only on this PC stay hidden. They are not deleted.'
-    $unity = Resolve-UnityEditor
-    Show-UnityChoice $unity
-    if (-not $unity.Found) {
-        Show-UnityMissingHelp $unity
-        return 1
-    }
-    $lock = Get-EditorLockState
-    if ($lock.Blocking) {
-        Show-UnityOpenHelp $lock
-        return 1
+    if ($UnityPath) {
+        if (-not (Test-Path -LiteralPath $UnityPath -PathType Leaf)) { throw "Unity editor missing: $UnityPath" }
+        $editor = (Resolve-Path -LiteralPath $UnityPath).Path
+    } else {
+        $unity = Resolve-UnityEditor
+        Show-UnityChoice $unity
+        if (-not $unity.Found) { Show-UnityMissingHelp $unity; return 1 }
+        $editor = $unity.Path
     }
     $git = Get-GitSnapshot
-    if (-not $git.GitInstalled -or -not $git.IsRepo) {
-        Write-Trouble @('This folder is not a git working tree, so there is no branch list.', 'Manual option 4 can still build the project that is here.')
-        return 1
-    }
+    if (-not $git.IsRepo) { throw 'Branch builds require a Git working tree.' }
 
-    Write-Host ''
-    Write-Host '  Updating from origin before the list. Deleted branches will not be shown.'
-    # Command-line refspec so a single-branch clone still receives every teammate's branch.
-    # --prune drops remote-tracking names origin has deleted. Local branches are left in place.
+    Write-Host '  Fetching branches from origin...'
     $fetch = Invoke-GitRead -GitArgs @('fetch', '--prune', 'origin', '+refs/heads/*:refs/remotes/origin/*')
-    foreach ($line in $fetch.Lines) {
-        if (-not [string]::IsNullOrWhiteSpace($line)) { Write-Host "  $line" }
-    }
     if (-not $fetch.Ok) {
-        Write-Trouble @(
-            'The branch list was not shown, because origin could not be updated.',
-            'Global will not offer branches saved only on this PC.',
-            'Check the network or git login, then press B again.',
-            'Manual option 4 can still build the files already on disk.'
-        )
-        return 1
-    }
-    $names = @(Get-OriginBranchNames)
-    if ($names.Count -eq 0) {
-        Write-Trouble @('Origin has no branches after the update. Nothing was switched or built.')
-        return 1
-    }
-    Write-Host ''
-    Write-Host "  You are on: $($git.Branch)  $($git.Commit)"
-    if ($git.Dirty) {
-        Write-Host "  Uncommitted files: $($git.Files.Count). Enter builds them here. A branch number stops."
+        Write-Host ($fetch.Lines -join [Environment]::NewLine)
+        if (-not $StandaloneBranch) { throw 'Fetch failed. Retry or use Manual option 4 for the files on disk.' }
+        Write-Warning 'Fetch failed. Remote commits and main status are unknown. Only local branches are available.'
     } else {
-        Write-Host '  Working tree is clean.'
+        Write-Host ('  Origin checked at {0:yyyy-MM-dd HH:mm:ss zzz}.' -f (Get-Date))
     }
-    $listed = $false
-    foreach ($name in $names) {
-        if ($name -eq $git.Branch) { $listed = $true }
+    $names = @()
+    if ($fetch.Ok) { $names = @(Get-OriginBranchNames) }
+    if ($StandaloneBranch) {
+        $local = Invoke-GitRead -GitArgs @('for-each-ref', '--format=%(refname:lstrip=2)', 'refs/heads')
+        if (-not $local.Ok) { throw 'Could not read local branches.' }
+        $names = @(($names + $local.Lines) | Sort-Object -Unique -CaseSensitive)
     }
-    if (-not $listed -and $git.Branch -and $git.Branch -ne '(detached HEAD)') {
-        Write-Host "  $($git.Branch) is not on origin, so it is not listed. Enter still builds the files on disk."
-    }
-    Write-Host ''
-    Write-Host '  [Enter]  Build this working tree (no branch switch, no pull)'
-    for ($i = 0; $i -lt $names.Count; $i++) {
-        $mark = if ($names[$i] -eq $git.Branch) { '  (current)' } else { '' }
-        Write-Host ("  {0,2}) {1}{2}" -f ($i + 1), $names[$i], $mark)
-    }
-    Write-Host ''
-    $choice = Read-Host '  Branch number, or Enter for this working tree'
-    $buildAsIs = $false
-    if ([string]::IsNullOrWhiteSpace($choice)) {
-        $buildAsIs = $true
-    } else {
-        $n = 0
-        if (-not [int]::TryParse($choice.Trim(), [ref]$n) -or $n -lt 1 -or $n -gt $names.Count) {
-            Write-Trouble @('That was not a number from the list. Nothing was switched or built.')
-            return 1
+    $target = $Branch.Trim()
+    $workingTree = $target -in @('.', 'current')
+    if (-not $target) {
+        Write-Host "  Current working tree: $($git.Branch)  $($git.Commit)"
+        if ($git.Dirty) { Show-FileList $git.Files }
+        Write-Host '  [Enter]  Use the files on disk, including uncommitted changes.'
+        for ($i = 0; $i -lt $names.Count; $i++) {
+            $mark = if ($names[$i] -ceq $git.Branch) { '  (current)' } else { '' }
+            Write-Host ('  {0,2}) {1}{2}' -f ($i + 1), $names[$i], $mark)
         }
-        $target = $names[$n - 1]
-        $alreadyHere = ($target -eq $git.Branch)
-        if (-not $alreadyHere -and $git.Dirty) {
-            Show-DirtyHelp $git
-            Write-Host '  Enter at this list builds this working tree without switching.'
-            return 1
+        $choice = Read-Host '  Branch number, or Enter for this working tree'
+        $workingTree = [string]::IsNullOrWhiteSpace($choice)
+        if (-not $workingTree) {
+            $n = 0
+            if (-not [int]::TryParse($choice, [ref]$n) -or $n -lt 1 -or $n -gt $names.Count) {
+                throw 'Choose a branch number from the list.'
+            }
+            $target = $names[$n - 1]
         }
-        if ($alreadyHere -and $git.Dirty) {
-            $buildAsIs = $true
+    }
+    if ($workingTree) { $target = $git.Branch }
+    elseif ($names -cnotcontains $target) { throw "Branch '$target' is not available." }
+
+    $here = $target -ceq $git.Branch
+    if ($here -and $git.BuildDirty) { $workingTree = $true }
+    $localTip = if ($here) { Get-BranchTip 'HEAD' } else { Get-BranchTip "refs/heads/$target" }
+    $remoteTip = if ($fetch.Ok) { Get-BranchTip "refs/remotes/origin/$target" }
+    $buildTip = $localTip
+    Write-Head "BUILD SOURCE   $target"
+    if ($remoteTip) {
+        Show-BranchCommit "Latest origin/$target" $remoteTip
+        if ($localTip) {
+            $distance = Get-CommitDistance $localTip $remoteTip
+            Write-Host "  Local vs origin/$target   $($distance.Ahead) ahead, $($distance.Behind) behind."
+            if (-not $workingTree -and $distance.Behind -gt 0) {
+                if ($distance.Ahead -gt 0) {
+                    if (-not $StandaloneBranch) { throw 'The branches have diverged. Select the working tree to build local commits, or reconcile them in Git.' }
+                    Write-Warning 'The branches have diverged. Continuing uses the local commit.'
+                } else {
+                    $buildTip = $remoteTip
+                    Write-Host '  Continuing will fast-forward the local branch to the fetched commit.'
+                }
+            }
+        } else { $buildTip = $remoteTip }
+    } elseif ($fetch.Ok) { Write-Warning "There is no origin/$target. Using the local commit." }
+
+    if (-not $buildTip) { throw "Could not resolve the commit to build for $target." }
+    Show-BranchCommit 'Commit to build' $buildTip
+    $onDisk = Read-BuildStamp
+    if ($onDisk['commit'] -and (Test-Path -LiteralPath (Join-Path $ProjectRoot 'Builds\Windows\SidneyHarbor.exe'))) {
+        $edits = if ($onDisk['dirty'] -eq '1') { ' (included local edits)' } else { '' }
+        Write-Host "  Last recorded player  $($onDisk['branch'])  $($onDisk['commit'])$edits"
+    }
+    if ($workingTree -and $remoteTip -and $buildTip -ne $remoteTip) {
+        Write-Warning 'The working tree uses the local commit shown above. Check the ahead/behind counts before continuing.'
+    }
+    if ($git.Dirty -and $here) {
+        Write-Host '  Local changes present:'
+        Show-FileList $git.Files
+    }
+    $mainTip = if ($fetch.Ok) { Get-BranchTip 'refs/remotes/origin/SidneyHarbourMain' }
+    if ($mainTip) {
+        $main = Get-CommitDistance $buildTip $mainTip
+        if ($main.Behind -gt 0) {
+            Show-BranchCommit 'Latest origin/SidneyHarbourMain' $mainTip
+            Write-Warning "Behind origin/SidneyHarbourMain by $($main.Behind) commit(s); $($main.Ahead) ahead. You can still build."
         } else {
-            if (-not (Switch-ToOriginBranch $target)) { return 1 }
-            $git = Get-GitSnapshot
+            Write-Host "  Up to date with origin/SidneyHarbourMain ($($main.Ahead) ahead)." -ForegroundColor Green
+        }
+    } else { Write-Warning 'Status vs origin/SidneyHarbourMain is unknown.' }
+
+    if (-not $here -and $git.BuildDirty) { Show-DirtyHelp $git; return 1 }
+    $answer = Read-Host '  Continue? [Y] Reuse matching build or build incrementally / [F] Full rebuild / [N] Cancel (default)'
+    if ($answer -notin @('y','yes','s','si','f')) { Write-Host '  Build cancelled.'; return 0 }
+    $full = $answer -eq 'f'
+    $lock = Get-EditorLockState
+    if ($lock.Blocking) { Show-UnityOpenHelp $lock; return 1 }
+    $beforeCheckout = Get-GitSnapshot
+    if ($beforeCheckout.Branch -cne $git.Branch -or $beforeCheckout.Commit -ne $git.Commit -or
+        ($beforeCheckout.Files -join "`n") -cne ($git.Files -join "`n")) {
+        throw 'The working tree changed during branch selection. Review it again.'
+    }
+    if (-not $workingTree) {
+        if ((Get-BranchTip "refs/heads/$target") -ne $localTip) {
+            throw 'The selected local branch changed during confirmation. Review it again.'
+        }
+        if (-not $here) {
+            $argsGit = if ($localTip) { @('checkout', $target) } else { @('checkout','-b',$target,'--track',"origin/$target") }
+            $switch = Invoke-GitRead -GitArgs $argsGit
+            if (-not $switch.Ok) { throw ($switch.Lines -join [Environment]::NewLine) }
+        }
+        if ($localTip -and $buildTip -ne $localTip) {
+            $advance = Invoke-GitRead -GitArgs @('merge','--ff-only',$buildTip)
+            if (-not $advance.Ok) { throw ($advance.Lines -join [Environment]::NewLine) }
         }
     }
-
-    if (Test-LocalBuildMatches $git) {
-        Write-Host "  This PC already has a local build of $($git.Branch) at $($git.Commit)." -ForegroundColor Green
-        Write-Host '  Opening that exe. Delete Builds\Windows\build-info.txt and run B again to rebuild.'
-        return [int](Start-LocalGame)
+    $verified = Get-GitSnapshot
+    if ($verified.Branch -cne $target -or (Get-BranchTip 'HEAD') -ne $buildTip) {
+        throw 'The checked-out commit changed. Run the branch selection again.'
     }
-    if ($buildAsIs) {
-        Write-Host "  Building the files on disk now ($($git.Branch)). No branch switch."
+    if (-not $workingTree -and $verified.BuildDirty) { Show-DirtyHelp $verified; return 1 }
+    if (-not $full -and (Test-LocalBuildMatches $verified)) {
+        Write-Host "  Matching player for $target $($verified.Commit). Skipping Unity." -ForegroundColor Green
+    } else {
+        $code = Invoke-TrackedPlayerBuild -Git $verified -UnityPath $editor -BranchBuild -Incremental:(-not $full)
+        if ($code -ne 0) { return $code }
     }
-
-    $code = [int](Invoke-TrackedPlayerBuild -Git $git -UnityPath $unity.Path -NextStep 'Opening this local build.')
-    if ($code -ne 0) { return $code }
+    if ($StandaloneBranch) {
+        $open = Read-Host '  Open this game now? [1] Yes / [2] No'
+        if ($open -ne '1') { return 0 }
+    }
     return [int](Start-LocalGame)
 }
 

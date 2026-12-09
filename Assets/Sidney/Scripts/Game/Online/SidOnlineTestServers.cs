@@ -2,6 +2,7 @@ using System.Collections;
 using System.IO;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
@@ -32,6 +33,122 @@ namespace SidneyHarbor.Game
         /// <summary>Wait for the end of the last attempt to play online: in a town, or a problem reported.</summary>
         IEnumerator Outcome(float seconds) => WaitFor(() => SidOnline.InSession || SidOnline.LastProblem != SidOnline.Problem.None, seconds);
 
+        // Drive the same modal and buttons players use. Direct command-line starts skip the window-to-title transition.
+        IEnumerator EnterFromLobby(string action)
+        {
+            yield return WaitFor(() => SidTitleScreen.Current != null && SidTitleScreen.Current.Enabled("multiplayer"), 45);
+            if (SidTitleScreen.Current == null || !SidTitleScreen.Current.Press("multiplayer"))
+            {
+                Check(false, "opened Multiplayer from the title");
+                yield break;
+            }
+            yield return WaitFor(() => GameObject.Find("Modal Play together"), 5);
+            var lobby = GameObject.Find("Modal Play together");
+            if (!lobby) { Check(false, "Play together window is open"); yield break; }
+            Button Find(string label) => lobby.GetComponentsInChildren<Button>().FirstOrDefault(b => b.name == "Button " + label && b.IsInteractable());
+            if (action == "code" || action == "private")
+            {
+                var tab = Find("Private town");
+                if (!tab) { Check(false, "private town tab is available"); yield break; }
+                tab.onClick.Invoke();
+            }
+            if (action == "code")
+            {
+                var field = lobby.GetComponentInChildren<InputField>();
+                if (!field) { Check(false, "town code field is available"); yield break; }
+                field.text = Arg("-sidneyOnlineTestCode");
+            }
+            string button = action == "code" ? "Join with code" : action == "private" ? "Create a private town"
+                : action == "public" ? "Create public town" : "Join";
+            yield return WaitFor(() => Find(button), 60);
+            var enter = Find(button);
+            Check(enter, "found " + button + " in the lobby");
+            if (enter) enter.onClick.Invoke();
+        }
+
+        // Two isolated accounts, each in its own running player. The guest waits in an already open lobby.
+        IEnumerator FriendVisit()
+        {
+            yield return WaitFor(() => SidGame.I && SidAccount.Current == SidAccount.Status.SignedOut, 30);
+            if (SidAccount.Automated || SidAccount.Current != SidAccount.Status.SignedOut || string.IsNullOrEmpty(Arg("-sidneySaveDir")))
+            {
+                Check(false, "this test requires a fresh isolated account folder");
+                Write(true); Application.Quit(); yield break;
+            }
+            string tag = "Visit" + System.Guid.NewGuid().ToString("N").Substring(0, 8);
+            string password = System.Guid.NewGuid().ToString("N") + "aA2";
+            SidAccount.SendVerifyOnRegister = false;
+            yield return FriendOperation("create test account", done => SidAccount.Register(tag, tag + "@example.com", password, password, true, "", false, done));
+            if (fails == 0) yield return VisitPeer();
+            if (SidGame.I.Started) SidGame.I.QuitToMenu();
+            if (SidAccount.SignedIn) yield return FriendOperation("remove test account", done => SidAccount.DeleteAccount(password, done));
+            Write(true); Application.Quit();
+        }
+
+        IEnumerator FriendOperation(string label, System.Action<System.Action<string>> run)
+        {
+            string error = "timed out"; bool answered = false;
+            run(e => { error = e; answered = true; });
+            yield return WaitFor(() => answered, 60);
+            Check(answered && error == null, label + (error == null ? "" : " (" + error + ")"));
+        }
+
+        IEnumerator VisitPeer()
+        {
+            bool host = role == "host";
+            string peerRole = host ? "guest" : "host";
+            Mark(role + "-name.txt", SidAccount.Nametag);
+            Mark(role + "-uid.txt", SidAccount.Uid);
+            yield return WaitFor(() => SidFriends.Loaded && !string.IsNullOrEmpty(FileText(peerRole + "-uid.txt")), 60);
+            string peer = FileText(peerRole + "-uid.txt");
+            Check(SidFriends.Loaded && !string.IsNullOrEmpty(peer), "both test accounts are ready");
+            if (fails > 0) yield break;
+
+            if (host)
+            {
+                yield return WaitFor(() => SidFriends.Incoming.Any(f => f.uid == peer), 90);
+                yield return FriendOperation("accept guest as a friend", done => SidFriends.Accept(peer, done));
+                if (fails > 0) yield break;
+                SidOnline.PlayPrivate();
+                yield return WaitFor(() => SidOnline.InSession && SidGame.I.Started, 90);
+                Check(SidOnline.IsHost && !string.IsNullOrEmpty(SidOnline.Code), "host has a live private town");
+                if (fails > 0) yield break;
+                if (SidCustomizer.Creating) SidCustomizer.TestConfirm();
+                Mark("town-code.txt", SidOnline.Code);
+                yield return WaitFor(() => FileText("browsing.txt") != null && SidFriends.Friends.Any(f => f.uid == peer && f.online), 90);
+                var friend = SidFriends.Friends.FirstOrDefault(f => f.uid == peer && f.online);
+                Check(friend != null && FileText("browsing.txt") != null, "guest is online in the lobby before the invitation");
+                if (fails > 0) yield break;
+                SidTownPanel.Open();
+                // Only the test peer is in this fresh account's friends list.
+                foreach (var buttonName in new[] { "Button Invite friends", "Button Choose", "Button Send invitations" })
+                {
+                    var button = GameObject.Find(buttonName)?.GetComponent<Button>();
+                    Check(button && button.IsInteractable(), buttonName + " is available");
+                    if (fails > 0) yield break;
+                    button.onClick.Invoke();
+                }
+            }
+            else
+            {
+                yield return FriendOperation("request friendship", done => SidFriends.SendRequest(peer, FileText(peerRole + "-name.txt"), done));
+                if (fails > 0) yield break;
+                yield return WaitFor(() => SidFriends.IsFriend(peer) && FileText("town-code.txt") != null, 150);
+                SidOnline.ShowPlay();
+                Mark("browsing.txt", "ready");
+                yield return WaitFor(() => GameObject.Find("Button Join invitation"), 90);
+                var join = GameObject.Find("Button Join invitation")?.GetComponent<Button>();
+                Check(join && join.IsInteractable(), "a new invitation appears in the open lobby");
+                if (fails > 0) yield break;
+                join.onClick.Invoke();
+            }
+            if (fails > 0) yield break;
+            yield return WaitFor(() => SidOnline.PlayerCount == 2 && SidGame.I.Started && SidInvites.InTown(peer), 120);
+            Check(SidOnline.PlayerCount == 2 && SidInvites.InTown(peer) && SidOnline.Code == FileText("town-code.txt"), "both friends are in the invited town");
+            Mark(role + "-visited.txt", "done");
+            yield return WaitFor(() => FileText(peerRole + "-visited.txt") != null, 30);
+        }
+
         IEnumerator HoldRoutine()
         {
             int expect = Expect;
@@ -41,6 +158,13 @@ namespace SidneyHarbor.Game
             var town = Arg("-sidneyOnlineTestTown");
             if (town != null) Check(SidOnline.Town.ToString().ToLowerInvariant() == town, "the town is " + town + " (" + SidOnline.Town + ")");
             if (int.TryParse(Arg("-sidneyOnlineTestCap"), out var cap)) Check(SidOnline.MaxPlayers == cap, "the town holds " + cap + " players (" + SidOnline.MaxPlayers + ")");
+            if (Arg("-sidneyOnlineTestLobby") != null)
+            {
+                SidTownPanel.Open();
+                Check(!string.IsNullOrEmpty(SidOnline.Code) && SidUI.RootRT.GetComponentsInChildren<Text>().Any(t => t.text == "Town code  " + SidOnline.Code), "Tab displays the live town code");
+                Check(GameObject.Find("Button Invite friends"), "Tab offers direct friend invitations");
+                SidWindows.CloseTop();
+            }
             yield return new WaitForSecondsRealtime(2);
             yield return Shoot("town");
             Mark(role + "-ready.txt", SidOnline.Code ?? "");
@@ -48,7 +172,8 @@ namespace SidneyHarbor.Game
             yield return WaitFor(() => Told() || !SidOnline.InSession, 900);
             Check(SidOnline.InSession || Told(), "stayed in the town until told to leave");     // the host may go first at the end
             Event("leaving");
-            SidOnline.Leave();
+            SidGame.I.QuitToMenu();
+            Check(!SidOnline.InSession && SidGame.I.Mode == SidGame.GameMode.Menu, "Back to title leaves the town");
             yield return new WaitForSecondsRealtime(2);
         }
 
@@ -74,7 +199,9 @@ namespace SidneyHarbor.Game
                 Event("full town " + full + ": " + SidOnline.LastProblem + " / " + SidOnline.Status);
                 Check(!SidOnline.InSession && SidOnline.LastProblem == SidOnline.Problem.Full && SidOnline.Status.Contains("full"), "a full town turns us away as full: \"" + SidOnline.Status + "\"");
             }
-            Check(!SidOnline.InSession && SidGame.I.Mode == SidGame.GameMode.Menu, "still on the title screen, offline, after both refusals");
+            Check(!SidOnline.InSession && !SidGame.I.Starting && GameObject.Find("Modal Play together"), "still in the title's Play window after both refusals");
+            SidWindows.CloseTop();
+            Check(SidGame.I.Mode == SidGame.GameMode.Menu, "closing the refusal returns to the title");
             Check(!events.Any(e => e.Contains(" ERR ")), "no errors or exceptions logged");
             Write(true);
             Application.Quit();

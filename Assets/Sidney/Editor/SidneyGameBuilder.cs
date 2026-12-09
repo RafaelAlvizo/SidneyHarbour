@@ -6,6 +6,8 @@ using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
 using SidneyHarbor.Game;
 
@@ -38,6 +40,8 @@ namespace SidneyHarbor.EditorTools
         public static void PlayerOnly()
         {
             log.Clear();
+            bool branchPlayer = Application.isBatchMode && Environment.GetCommandLineArgs().Contains("-sidneyBranchBuild");
+            if (branchPlayer) BranchPlayerTestResources.RememberMissingFiles();
             if (Application.isBatchMode)
             {
                 // Release any restored editor scene before the build loads its own copy.
@@ -48,7 +52,10 @@ namespace SidneyHarbor.EditorTools
             bool ok = false;
             try { BuildPlayer(); log.Add("OK"); ok = true; }
             catch (Exception e) { log.Add("EXCEPTION " + e); Debug.LogException(e); }
-            File.WriteAllLines("Reports/Sidney/player-build.txt", log);
+            string report = branchPlayer
+                ? "LocalToolData/Global/player-build.txt" : "Reports/Sidney/player-build.txt";
+            Directory.CreateDirectory(Path.GetDirectoryName(report));
+            File.WriteAllLines(report, log);
             if (Application.isBatchMode && !ok) EditorApplication.Exit(1);
         }
 
@@ -552,6 +559,36 @@ namespace SidneyHarbor.EditorTools
             log.Add("player build: " + report.summary.result + " size " + (report.summary.totalSize / 1048576) + " MB errors " + report.summary.totalErrors + " time " + report.summary.totalTime);
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded || report.summary.totalErrors != 0)
                 throw new Exception("Windows player build failed: " + report.summary.result + " errors=" + report.summary.totalErrors);
+        }
+    }
+
+    // In 6000.6.4f1 the Performance Test Framework generates new resource GUIDs
+    // even for ordinary players. These test-only files invalidate the packed town.
+    internal sealed class BranchPlayerTestResources : IPreprocessBuildWithReport
+    {
+        static string[] generatedCandidates = Array.Empty<string>();
+        public int callbackOrder => 1; // The framework writes its JSON at order 0.
+
+        internal static void RememberMissingFiles()
+        {
+            generatedCandidates = new[] {
+                "Assets/Resources/PerformanceTestRunInfo.json",
+                "Assets/Resources/PerformanceTestRunSettings.json"
+            }.Where(path => !File.Exists(path) && !File.Exists(path + ".meta")).ToArray();
+        }
+
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if ((report.summary.options & BuildOptions.IncludeTestAssemblies) != 0) return;
+            string[] generated = generatedCandidates.Where(File.Exists).ToArray();
+            generatedCandidates = Array.Empty<string>();
+            if (generated.Length == 0) return;
+            foreach (string path in generated)
+            {
+                File.Delete(path);
+                File.Delete(path + ".meta");
+            }
+            AssetDatabase.Refresh();
         }
     }
 }

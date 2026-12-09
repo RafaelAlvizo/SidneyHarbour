@@ -457,7 +457,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A click on a building in Town Overview: every place with a door can be picked on its building (its front
-        /// and its roof); a shop's card has Go inside, which walks in through the real door; Esc closes a card first; a
+        /// and its roof); a shop's card has Go there, which teleports to the pavement in front; Esc closes a card first; a
         /// neighbour's house says someone lives there and has nothing to press; your own house has Go inside, Decorate and
         /// Teleport to front door, and each does just that.</summary>
         IEnumerator OverviewPicks()
@@ -482,8 +482,8 @@ namespace SidneyHarbor.Game
             Check(places.Count > 5 && front >= places.Count * 0.9f, "a click on a place's front picks it (" + front + " of " + places.Count + ")");
             Check(places.Count > 5 && roof >= places.Count * 0.8f, "a click on a place's roof picks it (" + roof + " of " + places.Count + ")");
 
-            // ---- a shop: its card, Esc, then Go inside through the real door
-            var shop = places.Where(s => s.kind == SidStore.Kind.Shop && SidTownOverview.DoorInto(s)).OrderBy(s => Flat(s.DoorPosition - Street).magnitude).FirstOrDefault();
+            // ---- a shop: its card, Esc, then Go there to the pavement in front
+            var shop = places.Where(s => s.kind == SidStore.Kind.Shop && s.outside && SidTownOverview.DoorInto(s)).OrderBy(s => Flat(s.DoorPosition - Street).magnitude).FirstOrDefault();
             Check(shop, "a shop with a street door to try (" + (shop ? shop.label : "none") + ")");
             if (shop)
             {
@@ -498,19 +498,20 @@ namespace SidneyHarbor.Game
                 Check(SidTownOverview.HoverName == shop.label, "pointing at " + shop.label + " names it beside the pointer (\"" + SidTownOverview.HoverName + "\")");
                 yield return OverviewClick(aim);
                 var card = SidTownOverview.Card;
-                Check(card != null && card.kind == SidTownOverview.PickKind.Place && card.store == shop && card.actions.SequenceEqual(new[] { SidTownOverview.GoInside }),
-                    "a click on " + shop.label + " opens its card with Go inside: " + Describe(card));
+                Check(card != null && card.kind == SidTownOverview.PickKind.Place && card.store == shop && card.actions.SequenceEqual(new[] { SidTownOverview.GoThere }),
+                    "a click on " + shop.label + " opens its card with Go there: " + Describe(card));
                 yield return Shot("overview-shop-card", 0.3f);
                 SidWindows.Escape();
                 yield return null;
                 Check(SidTownOverview.Card == null && SidTownOverview.Active && !SidTownOverview.Returning, "Esc closes the card first; Town Overview stays open");
                 yield return OverviewClick(aim);
-                Check(SidTownOverview.Card != null && SidTownOverview.TestButton(SidTownOverview.GoInside), "the card's Go inside button");
-                yield return Until(() => !SidTownOverview.Busy && SidGame.I.Mode == SidGame.GameMode.Play && Pl.InInterior, 8);
-                yield return new WaitForSecondsRealtime(1.0f);
-                Check(!SidTownOverview.Active && Pl.InInterior && SidRoom.Current == shop.room && Cam.mode == SidCamera.CamMode.Follow,
-                    "Go inside: Town Overview closes and the character is inside " + shop.label + " (room " + (SidRoom.Current ? SidRoom.Current.name : "none") + ")");
-                yield return Shot("overview-went-into-the-shop", 0.2f);
+                Check(SidTownOverview.Card != null && SidTownOverview.TestButton(SidTownOverview.GoThere), "the card's Go there button");
+                yield return Until(() => !SidTownOverview.Busy && !SidTownOverview.Active && SidGame.I.Mode == SidGame.GameMode.Play, 6);
+                yield return new WaitForSecondsRealtime(0.8f);
+                float atDoor = Flat(Pl.transform.position - shop.outside.position).magnitude;
+                Check(!SidTownOverview.Active && !Pl.InInterior && SidRoom.Current == null && atDoor < 1.2f && Cam.mode == SidCamera.CamMode.Follow,
+                    "Go there: Town Overview closes and the character is in front of " + shop.label + " (" + F(atDoor) + " m off the doorstep)");
+                yield return Shot("overview-went-to-the-shop", 0.2f);
                 yield return Place(Street, 90);
             }
 

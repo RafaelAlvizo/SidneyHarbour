@@ -74,7 +74,7 @@ namespace SidneyHarbor.Game
         {
             if (!dayView || !duskView) return;
             float h = SidSave.State != null ? SidSave.State.Hours % 24f : 12f;
-            var m = h >= 19f || h < 6f ? duskView : dayView;
+            var m = SidneyDayCycle.IsNight(h) ? duskView : dayView;
             foreach (var r in windowViews) if (r && r.sharedMaterial != m) r.sharedMaterial = m;
         }
 

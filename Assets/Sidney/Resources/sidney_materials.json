@@ -482,6 +482,19 @@
    "kind": "foliage"
   },
   {
+   "name": "M_LeafSprays",
+   "texture": "T_TreeSprays",
+   "normal": "",
+   "color": [
+    1,
+    1,
+    1
+   ],
+   "smoothness": 0.27,
+   "metallic": 0,
+   "kind": "foliage"
+  },
+  {
    "name": "M_Emissive",
    "texture": "",
    "normal": "",

@@ -83,7 +83,7 @@ namespace SidneyHarbor.EditorTools
             }
             return sub < mats.Length && mats[sub] ? mats[sub].name : "";
         }
-        static bool Grass(RaycastHit h) => MaterialAt(h).StartsWith("M_Grass") || MaterialAt(h).StartsWith("M_ForestFloor");
+        internal static bool Grass(RaycastHit h) => MaterialAt(h).StartsWith("M_Grass") || MaterialAt(h).StartsWith("M_ForestFloor");
         static bool GroundMaterial(RaycastHit h)
         {
             string m = MaterialAt(h);

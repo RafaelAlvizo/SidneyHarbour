@@ -115,17 +115,9 @@ namespace SidneyHarbor.Game
             var arc = SidUI.Icon(refresh.targetGraphic.transform, Shape("refresh"), LinkBlue, 34); arc.name = "Icon";
             ((RectTransform)arc.transform).At(new Vector2(0.5f, 0.5f), new Vector2(0, 2), new Vector2(34, 34));
 
-            float listTop = 106, listH = 446;
-            if (SidInvites.IncomingCount > 0)
-            {
-                var host = Box(SidUI.New("Invites", left), 18, 106, 828, 64);
-                var invites = host.gameObject.AddComponent<VerticalLayoutGroup>();
-                invites.childControlWidth = invites.childControlHeight = true;
-                invites.childForceExpandWidth = true; invites.childForceExpandHeight = false;
-                SidInviteView.PlayRow(host);
-                listTop = 180; listH = 372;
-            }
-            var view = SidUI.Scroll(left, out var towns); Box(view, 12, listTop, 840, listH);
+            var results = Box(SidUI.VStack(left, 10), 12, 106, 840, 446);
+            SidInviteView.PlayRow(results);
+            SidUI.Scroll(results, out var towns).Flex(0, 1);
             var layout = towns.gameObject.AddComponent<VerticalLayoutGroup>();
             layout.spacing = 14; layout.padding = new RectOffset(4, 4, 2, 6);
             layout.childControlWidth = layout.childControlHeight = true; layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
@@ -148,8 +140,8 @@ namespace SidneyHarbor.Game
             var ticket = SidUI.Icon(invite, Shape("ticket"), SidUI.Hex("#8E6A4C"), 56);
             var tr = Box(ticket.transform, 30, 24, 58, 52); tr.localRotation = Quaternion.Euler(0, 0, 25);
             Txt(invite, "Have an invite code?", 25, Heading, Brown, 112, 10, 310, 32);
-            Txt(invite, "Join a private town instead.", 19, SidUI.Bold, BrownSoft, 112, 40, 310, 26);
-            TextLink(invite, "Join a private town", () => SelectLobbyPage(1), 112, 66);
+            Txt(invite, "Enter a public or private town code.", 19, SidUI.Bold, BrownSoft, 112, 40, 310, 26);
+            TextLink(invite, "Join with code", () => SelectLobbyPage(1), 112, 66);
             return page.gameObject;
         }
 
