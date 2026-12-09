@@ -3,7 +3,12 @@ param(
     # SidOnline.PrivateCapacity = 8; this PC can't run 8 copies at once)
     [ValidateRange(2, 8)] [int]$Town = 4,
     [int]$Width = 800, [int]$Height = 450,
-    [string]$Exe = ''
+    [string]$Exe = '',
+    # Drive the actual Multiplayer window to create and join towns, including by the displayed public row.
+    [switch]$Lobby,
+    # Send and accept a real friend invitation using two temporary accounts and a private Relay town.
+    [switch]$Invites,
+    [string]$FirebaseConfig = ''
 )
 # Public and private towns through Unity Relay (needs the Unity Cloud project link), several copies of the built game on
 # this machine, each with its own save folder and the SidOnlineTest routines in SidOnlineTestServers.cs. At most $Town
@@ -32,7 +37,8 @@ function Start-Copy([string]$role, [string[]]$extra) {
         '-logFile', ('"' + (Join-Path $out ($role + '-player.log')) + '"'),
         '-sidneySaveDir', ('"' + $save + '"'), '-sidneyOnlineName', $role, '-sidneyOnlinePool', $pool,
         '-sidneyOnlineTest', $role, '-sidneyOnlineTestOut', ('"' + $out + '"')) + $extra
-    $p = Start-Process -FilePath $Exe -ArgumentList $argList -PassThru
+    if ($FirebaseConfig) { $argList += @('-sidneyFirebaseConfig', ('"' + (Resolve-Path -LiteralPath $FirebaseConfig).Path + '"')) }
+    $p = Start-Process -FilePath $Exe -ArgumentList $argList -WindowStyle Hidden -PassThru
     Write-Host ("{0} started (pid {1})" -f $role, $p.Id)
     return $p
 }
@@ -54,35 +60,55 @@ function Wait-Exit($procs, [int]$seconds) {
 }
 $all = @()
 
+if ($Invites) {
+    $visit = @('-sidneyRequireAccount', '-sidneyOnlineTestScript', 'friendvisit')
+    $all += Start-Copy 'host' $visit
+    $all += Start-Copy 'guest' $visit
+    Wait-Exit $all 600
+    foreach ($role in 'host', 'guest') {
+        $checks = Join-Path $out ($role + '-checks.txt')
+        if (-not (Test-Path -LiteralPath $checks)) { throw "Missing $role result in $out" }
+        Get-Content -LiteralPath $checks
+        if (-not (Select-String -LiteralPath $checks -Pattern '^RESULT PASS$' -Quiet)) { throw "Friend visit failed in $out" }
+    }
+    Write-Output "results: $out"
+    exit 0
+}
+
 # ---- 1. a full private town and a bad code
 Write-Output '== 1. full town and bad code'
 $hold = @('-sidneyOnlineTestScript', 'srvhold', '-sidneyOnlineTestTown', 'private')
 $fhost = Start-Copy 'fhost' (@('-sidneyOnlineHost', '-sidneyOnlineCapacity', '2', '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestCap', '2') + $hold)
-$probe = Start-Copy 'probe' @('-sidneyOnlineTestScript', 'srvprobe')
-$all += $fhost, $probe
+$all += $fhost
 $fcode = Wait-File 'fhost-code.txt' 150 @($fhost)
 if ($fcode) {
     Write-Output "full-town code: $fcode"
     $fguest = Start-Copy 'fguest' (@('-sidneyOnlineJoin', $fcode, '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestCap', '2') + $hold)
     $all += $fguest
-    $null = Wait-File 'fhost-ready.txt' 180 @($fhost, $fguest)
-    $null = Wait-File 'fguest-ready.txt' 60 @($fhost, $fguest)
-    Mark 'full-code.txt' $fcode
-    Wait-Exit @($probe) 240
+    $hostReady = Wait-File 'fhost-ready.txt' 180 @($fhost, $fguest)
+    $guestReady = Wait-File 'fguest-ready.txt' 60 @($fhost, $fguest)
+    if ($hostReady -eq $fcode -and $guestReady -eq $fcode) {
+        Mark 'full-code.txt' $fcode
+        $probe = Start-Copy 'probe' @('-sidneyOnlineTestScript', 'srvprobe')
+        $all += $probe
+        Wait-Exit @($probe) 240
+    }
     Mark 'fguest-leave.txt'; Wait-Exit @($fguest) 60
     Mark 'fhost-leave.txt'; Wait-Exit @($fhost) 60
-} else { Wait-Exit @($fhost, $probe) 5 }
+} else { Wait-Exit @($fhost) 5 }
 
 # ---- 2. a big private town, joined with its code
 Write-Output "== 2. private town of $Town players"
-$phost = Start-Copy 'phost' (@('-sidneyOnlineHost', '-sidneyOnlineTestExpect', $Town, '-sidneyOnlineTestCap', '8') + $hold)
+$privateStart = if ($Lobby) { '-sidneyOnlineTestLobby', 'private' } else { '-sidneyOnlineHost' }
+$phost = Start-Copy 'phost' (@($privateStart) + @('-sidneyOnlineTestExpect', $Town, '-sidneyOnlineTestCap', '8') + $hold)
 $all += $phost
 $pcode = Wait-File 'phost-code.txt' 150 @($phost)
 $guests = @()
 if ($pcode) {
     Write-Output "private town code: $pcode"
     for ($i = 1; $i -lt $Town; $i++) {
-        $guests += Start-Copy ('pg' + $i) (@('-sidneyOnlineJoin', $pcode, '-sidneyOnlineTestExpect', $Town, '-sidneyOnlineTestCap', '8') + $hold)
+        $join = if ($Lobby) { '-sidneyOnlineTestLobby', 'code', '-sidneyOnlineTestCode', $pcode } else { '-sidneyOnlineJoin', $pcode }
+        $guests += Start-Copy ('pg' + $i) (@($join) + @('-sidneyOnlineTestExpect', $Town, '-sidneyOnlineTestCap', '8') + $hold)
         Start-Sleep -Seconds 6           # session joins are rate limited per player, but spread them anyway
     }
     $all += $guests
@@ -95,13 +121,15 @@ if ($pcode) {
 # ---- 3. public play while the private town is open
 Write-Output '== 3. public towns'
 if ($pcode -and -not $phost.HasExited) {
-    $opener = Start-Copy 'opener' @('-sidneyOnlinePublic', '-sidneyOnlineTestScript', 'srvopen', '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestTown', 'public', '-sidneyOnlineTestCap', '8')
+    $open = if ($Lobby) { '-sidneyOnlineTestLobby', 'public' } else { '-sidneyOnlinePublic' }
+    $opener = Start-Copy 'opener' (@($open) + @('-sidneyOnlineTestScript', 'srvopen', '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestTown', 'public', '-sidneyOnlineTestCap', '8'))
     $all += $opener
     $ocode = Wait-File 'opener-code.txt' 150 @($opener)
     if ($ocode) {
         Write-Output "public town code (never typed by anyone): $ocode"
         Start-Sleep -Seconds 4           # let the session search index the new town
-        $pub = Start-Copy 'pub' @('-sidneyOnlinePublic', '-sidneyOnlineTestScript', 'srvpublic', '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestTown', 'public', '-sidneyOnlineTestCap', '8')
+        $browse = if ($Lobby) { '-sidneyOnlineTestLobby', 'listed' } else { '-sidneyOnlinePublic' }
+        $pub = Start-Copy 'pub' (@($browse) + @('-sidneyOnlineTestScript', 'srvpublic', '-sidneyOnlineTestExpect', '2', '-sidneyOnlineTestTown', 'public', '-sidneyOnlineTestCap', '8'))
         $all += $pub
         $null = Wait-File 'pub-ready.txt' 200 @($opener, $pub)
         $null = Wait-File 'opener-ready.txt' 30 @($opener, $pub)
