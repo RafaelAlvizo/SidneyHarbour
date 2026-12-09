@@ -130,6 +130,7 @@ namespace SidneyHarbor.Game
     {
         public int version = 2;
         public int coins = 150, day = 1;
+        public int daysInSidney;
         public float minutes = 8 * 60 + 30;
         public Vector3 position; public float yaw; public bool hasPosition;
         public Vector3 carPos; public float carYaw; public bool hasCar; public bool inCar;
@@ -227,12 +228,15 @@ namespace SidneyHarbor.Game
             get
             {
                 int m = Mathf.FloorToInt(minutes) % (24 * 60); int h = m / 60, mm = m % 60;
-                return string.Format("{0}:{1:00} {2}", h % 12 == 0 ? 12 : h % 12, mm - mm % 10, h < 12 ? "am" : "pm");
+                if (!SidWorld.UsesSidneyTime) mm -= mm % 10;
+                return string.Format("{0}:{1:00} {2}", h % 12 == 0 ? 12 : h % 12, mm, h < 12 ? "am" : "pm");
             }
         }
         public string DayName => new[] { "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday" }[(day - 1) % 7];
         public string Season => new[] { "Spring", "Summer", "Autumn", "Winter" }[((day - 1) / 28) % 4];
         public int DayOfSeason => (day - 1) % 28 + 1;
+        public string TownDate => SidWorld.CalendarDate(day) ?? (DayName + " · " + Season.ToLowerInvariant() + " " + DayOfSeason);
+        public int DaysInSidney => daysInSidney > 0 ? daysInSidney : day;
     }
 
     public static class SidSave

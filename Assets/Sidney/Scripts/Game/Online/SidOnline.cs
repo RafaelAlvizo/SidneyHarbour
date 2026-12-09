@@ -250,6 +250,10 @@ namespace SidneyHarbor.Game
                 I.ShowProblem(noRelay, Problem.Offline);
                 return;
             }
+            // instant feedback on the title: the HUD toast and disabled play buttons, before any network wait
+            SidHUD.Create();
+            SidHUD.I?.Toast("Opening your private town…", SidUI.Sea, 5);
+            SidTitleScreen.Current?.Refresh();
             I.HostRelay();
         }
 
@@ -759,18 +763,26 @@ namespace SidneyHarbor.Game
         {
             if (busy || InSession || Refused()) return;
             busy = true;
+            SidTitleScreen.Current?.Refresh();
             try
             {
-                Say("Signing in to Unity Gaming Services…");
+                Progress("Signing in to Unity Gaming Services…");
                 await SignIn();
                 Prepare(RouteCode);
-                Say("Opening your private town…");
+                Progress("Opening your private town…");
                 var s = await MultiplayerService.Instance.CreateSessionAsync(Options(false));
                 Attach(s);
                 Began(true);
             }
             catch (Exception e) { Failed("Couldn't open a private town", e, null); }
-            finally { busy = false; }
+            finally { busy = false; SidTitleScreen.Current?.Refresh(); }
+        }
+
+        /// <summary>Lobby status line; on the title (no lobby) the hint under the play buttons follows via Refresh.</summary>
+        void Progress(string s)
+        {
+            Say(s);
+            if (!lobby) SidTitleScreen.Current?.Refresh();
         }
 
         /// <summary>Open a new public town without joining one that already has room. It shows up in other players' lists.</summary>

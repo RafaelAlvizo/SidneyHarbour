@@ -74,6 +74,7 @@ namespace SidneyHarbor.Game
         sealed class Player
         {
             public string name = "JHON-SCOTT", bio = "I love oranges and sunny days, live laugh, love!, I love oranges and sunny days, live laugh, love!";
+            public string avatar = "avatar:adventure_buddy";
             public int friends = 32, houses = 2, coins = 67231;
             public string nation = "CA";
             public bool verified;
@@ -88,7 +89,7 @@ namespace SidneyHarbor.Game
             SidProfileScreen.DataOverride = () => new SidProfileScreen.Data
             {
                 name = player.name, bio = player.bio, since = player.since, friends = player.friends, houses = player.houses, coins = player.coins,
-                nationality = player.nation, verified = player.verified, avatar = Resources.Load<Texture2D>("UI/Profile/avatar-grandpa"),
+                nationality = player.nation, verified = player.verified, avatar = SidProfileScreen.PassportPortrait(player.avatar),
             };
             SidProfileScreen.ClaimOverride = (name, done) => { lastClaim = name; Count("claim"); if (claimFails) done("“" + name + "” is already taken. How about “" + name + " 2”?"); else { player.name = name; done(null); } };
             SidProfileScreen.MottoOverride = (bio, done) => { lastMotto = bio; Count("motto"); if (mottoFails) done("The profile couldn't be saved. Check your connection."); else { player.bio = bio; done(null); } };
@@ -146,7 +147,15 @@ namespace SidneyHarbor.Game
                 yield return null; yield return null;
             }
             Info("window " + Screen.width + "x" + Screen.height + ", graphics " + SystemInfo.graphicsDeviceType);
-            yield return Wait(0.6f);
+            // Pin two intermediate poses: batch-mode asset loading can otherwise skip the short animation.
+            S.PreviewMotionForAudit(0.45f, 0f);
+            yield return null; yield return null;
+            if (CanRender) Save(mainRt, "transition-wipe-1920x1080", false);
+            S.PreviewMotionForAudit(1f, 0.78f);
+            yield return null; yield return null;
+            if (CanRender) Save(mainRt, "transition-card-1920x1080", false);
+            S.ReplayEntranceForAudit();
+            yield return Wait(2f); // finish the entrance before static frame comparisons
 
             yield return AuditFrames();
             if (Environment.GetCommandLineArgs().Contains("-sidneyProfileRenderOnly")) { Finish(); yield break; }
@@ -159,6 +168,7 @@ namespace SidneyHarbor.Game
             yield return AuditMore();
             yield return AuditLongValues();
             yield return AuditResolutions();
+            yield return AuditScreenExit();
             Check(errors == 0, "zero runtime errors");
             Finish();
         }
@@ -191,7 +201,25 @@ namespace SidneyHarbor.Game
             Check(Text("pp-passport") == "SINDNEY PASSPORT", "the band reads as in the frame");
             Check(Text("pp-about-label") == "About Me" && Text("pp-since-label") == "In Sidney Since" && Text("pp-friends-label") == "Friends" && Text("pp-nation-label") == "Nationality"
                 && Text("pp-joined-label") == "In Sidney Since" && Text("pp-houses-label") == "Total Houses", "the labels read as in the frame");
-            Check(!SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null, "the portrait picture is left blank (the frame stays) even though the player has an avatar");
+            Check(SidProfileScreen.ShowPortrait && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar), "the passport shows the selected character portrait");
+            foreach (var character in SidAvatarCatalog.Characters)
+            {
+                var expected = string.IsNullOrEmpty(character.passportPortrait) ? null : Resources.Load<Texture2D>(character.passportPortrait);
+                Check((expected || character.id == "woodland_wanderer") && SidProfileScreen.PassportPortrait("avatar:" + character.id) == expected,
+                    "passport portrait maps to " + character.name + " from its account profile id");
+                Check(SidProfileScreen.PassportPortrait(SidAppearance.Of(character.id).Key) == expected,
+                    "passport portrait maps to " + character.name + " from its saved appearance key");
+            }
+            player.avatar = "avatar:woodland_wanderer"; S.Refresh(); yield return null;
+            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == null,
+                "Woodland Wanderer leaves the passport picture blank");
+            player.avatar = "avatar:adventure_buddy"; S.Refresh(); yield return null;
+            var firstPortrait = S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture;
+            player.avatar = "avatar:" + (SidAvatarCatalog.Characters.Count > 1 ? SidAvatarCatalog.Characters[1].id : "");
+            S.Refresh(); yield return null;
+            Check(S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture == SidProfileScreen.PassportPortrait(player.avatar)
+                && S.Element("pp-avatar-image").resolvedStyle.backgroundImage.texture != firstPortrait, "changing the selected avatar refreshes the passport portrait");
+            player.avatar = "avatar:adventure_buddy"; S.Refresh();
             Check(S.Element("pp-avatar").resolvedStyle.display != DisplayStyle.None && Near(S.Element("pp-avatar").resolvedStyle.backgroundColor, 255, 253, 244) && Near(S.Element("pp-avatar").resolvedStyle.borderTopColor, 242, 201, 139), "...inside the cream frame with its peach outline");
             Check(!Shown("pp-badge"), "no gold badge while the email isn't verified");
             player.verified = true; S.Refresh(); yield return null;
@@ -320,10 +348,7 @@ namespace SidneyHarbor.Game
                 }
                 foreach (var n in all) { var b = Btn(n); b.RemoveFromClassList("is-hover"); b.RemoveFromClassList("is-pressed"); }
             }
-            // Back and the + really do what they say
-            int closes = Calls("close");
-            Press("back-button"); yield return null;
-            Check(Calls("close") == closes + 1, "Back asks the window stack to close the profile");
+            // The + works without leaving this screen; Back is checked after the other routes.
             Press("plus-button"); yield return null;
             Check(Shown("pp-toast") && Text("pp-toast-text").StartsWith("Buying coins"), "+ says plainly that buying coins isn't available (\"" + Text("pp-toast-text") + "\")");
         }
@@ -370,7 +395,6 @@ namespace SidneyHarbor.Game
             bool used = SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]();
             yield return Wait(0.2f);
             Check(used && S.OpenModal == SidProfileScreen.Modal.None, "Esc closes the modal first (and says it used the key)");
-            Check(!(SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]()), "...with no modal open Esc is left for the window stack");
             Check(Btn("back-button").focusable, "the screen takes the keyboard back");
 
             // the bio alone
@@ -593,6 +617,22 @@ namespace SidneyHarbor.Game
                 rt.Release(); Destroy(rt);
                 yield return null;
             }
+        }
+
+        IEnumerator AuditScreenExit()
+        {
+            int before = Calls("close");
+            Press("back-button");
+            yield return Wait(1.4f);
+            Check(Calls("close") == before + 1, "Back closes the profile after the return animation");
+
+            var next = SidProfileScreen.Create(new GameObject("Profile Esc audit host").transform, () => Count("close"));
+            yield return Until(() => next && next.Ready, 5f);
+            yield return Wait(2f);
+            before = Calls("close");
+            bool used = SidGame.EscapeHandlers.Count > 0 && SidGame.EscapeHandlers[SidGame.EscapeHandlers.Count - 1]();
+            yield return Wait(1.4f);
+            Check(used && Calls("close") == before + 1, "Esc closes the profile after the return animation");
         }
 
         // ------------------------------------------------------------ capture

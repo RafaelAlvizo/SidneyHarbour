@@ -111,10 +111,8 @@ echo          then writes only this folder's Builds\Windows.
 echo.
 echo %ESC%[96m    B%ESC%[0m   Build a branch
 echo          Updates from origin, then lists only branches that exist there now.
-echo          Pick any teammate's current branch. Global checks it out, fast-forwards,
-echo          builds it into this folder's Builds\Windows, then opens it.
-echo          Old branches kept only on this PC stay hidden and are not deleted.
-echo          Switching stops if you have uncommitted files. Nothing is uploaded.
+echo          Shows the commit, its time and whether it includes SidneyHarbourMain.
+echo          Confirm to build and play. Choose F for a full rebuild or N to cancel.
 echo.
 echo %ESC%[96m    5%ESC%[0m   Play local build
 echo          Starts Builds\Windows\SidneyHarbor.exe from this folder.

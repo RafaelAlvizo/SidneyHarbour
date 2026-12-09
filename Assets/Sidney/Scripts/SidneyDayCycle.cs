@@ -9,6 +9,9 @@ namespace SidneyHarbor
     /// the Saanich hills (west).</summary>
     public class SidneyDayCycle : MonoBehaviour
     {
+        public const float Sunrise = 6f, Sunset = 18f;
+        public static bool IsNight(float hours) => hours < Sunrise || hours >= Sunset;
+
         public static SidneyDayCycle Instance { get; private set; }
         public Light sun;
         [Range(0, 24)] public float hours = 10;
@@ -96,39 +99,36 @@ namespace SidneyHarbor
         /// <summary>Overcast implied by plain cloud/rain numbers (editor renders and old callers): none on a normal day.</summary>
         static float Legacy(float cloud, float rain) => Mathf.Max(Mathf.InverseLerp(.6f, 1f, cloud), rain);
 
-        /// <summary>Returns night factor 0..1.  (Kept for editor renders and old callers; same look as before on a
-        /// clear day.)</summary>
+        /// <summary>Returns the night factor for editor renders and callers with simple weather inputs.</summary>
         public static float Apply(float hours, Light sun, float cloud, float rain = 0)
             => Apply(hours, sun, new Sky { cloud = cloud, rain = rain, overcast = Legacy(cloud, rain), wet = rain });
 
-        /// <summary>Returns night factor 0..1.  Every overcast / interior term fades to the clear-day value at 0,
-        /// so a sunny day looks exactly as it always has.</summary>
+        /// <summary>Applies town lighting and returns 1 during night hours and 0 during daylight.</summary>
         public static float Apply(float hours, Light sun, Sky w)
         {
-            const float rise = 6.4f, set = 20.1f, maxElev = 54f;
+            const float maxElev = 54f;
             float oc = Mathf.Clamp01(w.overcast), inside = Mathf.Clamp01(w.interior);
-            float dayT = (hours - rise) / (set - rise);
+            float dayT = (hours - Sunrise) / (Sunset - Sunrise);
             float elev = Mathf.Sin(Mathf.Clamp(dayT, -0.25f, 1.25f) * Mathf.PI) * maxElev;
-            if (dayT < 0 || dayT > 1) elev = -Mathf.Min(18, Mathf.Abs(dayT < 0 ? dayT : dayT - 1) * 120);
             float azimuth = Mathf.Lerp(70, 290, Mathf.Clamp01(dayT)); // degrees from north, clockwise
             var dir = Quaternion.Euler(-elev, azimuth, 0) * Vector3.forward; // direction towards the sun
-            float night = Mathf.Clamp01(1 - (elev + 6) / 10f);
+            bool isNight = IsNight(hours);
+            float night = isNight ? 1f : 0f;
             // a long, warm golden hour (the storybook look of the references); muted under a full deck
             float golden = Mathf.Clamp01(1 - Mathf.Abs(elev - 7) / 26f) * (1 - night) * (1 - .7f * oc);
             if (sun)
             {
-                bool moon = elev < -2;
-                var lightDir = moon ? Quaternion.Euler(38, azimuth + 160, 0) * Vector3.forward : dir;
+                var lightDir = isNight ? Quaternion.Euler(38, azimuth + 160, 0) * Vector3.forward : dir;
                 sun.transform.rotation = Quaternion.LookRotation(-lightDir);
                 Color day = new Color(1f, .92f, .78f), gold = new Color(1f, .7f, .45f), moonC = new Color(.58f, .73f, 1f);   // night lighting pass: a cooler, silvery moon
-                sun.color = Color.Lerp(moon ? moonC : Color.Lerp(day, gold, golden), new Color(.86f, .88f, .93f), oc * .7f);
+                sun.color = Color.Lerp(isNight ? moonC : Color.Lerp(day, gold, golden), new Color(.86f, .88f, .93f), oc * .7f);
                 float clear = 1 - w.cloud * .4f - w.rain * .25f;
                 // quality pass: a little less peak sun and firmer (still soft) shadows, so sunlit walls
                 // stop clipping to white and buildings, trees and people read with real depth.
                 // Update 2.0: under the deck the sun becomes a soft top light (the old 0.62 -> 0.50 shadow
                 // strength left crisp sunny shadows in heavy rain); the brighter grey ambient carries the scene.
-                sun.intensity = moon ? .62f * (1 - .6f * oc) : Mathf.Lerp(.6f, 1.5f, Mathf.Clamp01(elev / 20f)) * Mathf.Lerp(clear, .36f, oc);
-                sun.shadowStrength = moon ? .5f * (1 - .6f * oc) : Mathf.Lerp(Mathf.Lerp(.42f, .64f, clear), .14f, oc);
+                sun.intensity = isNight ? .62f * (1 - .6f * oc) : Mathf.Lerp(.6f, 1.5f, Mathf.Clamp01(elev / 20f)) * Mathf.Lerp(clear, .36f, oc);
+                sun.shadowStrength = isNight ? .5f * (1 - .6f * oc) : Mathf.Lerp(Mathf.Lerp(.42f, .64f, clear), .14f, oc);
                 // a closed room (all of them sit below the town) never sees the sky: with partial shadow strength the
                 // sun used to leak 35-65 % through the shells, so rooms changed with the hour and the weather
                 sun.intensity *= 1 - inside;

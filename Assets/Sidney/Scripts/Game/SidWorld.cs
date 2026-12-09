@@ -15,8 +15,45 @@ namespace SidneyHarbor.Game
     {
         public static SidWorld I;
         public Light sun;
-        public float minutesPerSecond = 1.0f;     // 24 game hours = 24 real minutes
+        public float minutesPerSecond = 1.0f;     // accelerated clock for existing automated runs
         public bool clockRunning = true;
+        public static bool UsesSidneyTime => !SidAccount.Automated;
+        // B.C. has used UTC-7 year-round since March 2026. Keep the Monday-based day numbers
+        // used by NPC schedules, with a range separate from the old save's simulated days.
+        static readonly DateTime CalendarEpoch = new DateTime(1970, 1, 5);
+        const int CalendarDayOne = 100003;
+        internal const float RealMinutesPerSecond = 1f / 60f;
+        internal const float LastMinuteOfDay = 1439.9999f;
+
+        static bool IsCalendarDay(int day) => day >= CalendarDayOne && day - CalendarDayOne <= (DateTime.MaxValue - CalendarEpoch).Days;
+        internal static string CalendarDate(int day) => IsCalendarDay(day)
+            ? CalendarEpoch.AddDays(day - CalendarDayOne).ToString("dddd, MMMM d")
+            : null;
+
+        internal void SyncSidneyClock()
+        {
+            if (!UsesSidneyTime || !clockRunning || SidTutorial.Active ||
+                ((SidOnline.InSession || SidOnline.Migrating) && !SidOnline.IsHost)) return;
+            var now = DateTime.UtcNow.AddHours(-7);
+            int day = CalendarDayOne + (now.Date - CalendarEpoch).Days;
+            // Keep the date and the fractional minute on the same side of midnight.
+            float minutes = Mathf.Min((float)now.TimeOfDay.TotalMinutes, LastMinuteOfDay);
+            var s = SidSave.State;
+            bool hadCalendar = IsCalendarDay(s.day);
+            if (!hadCalendar || day < s.day)
+            {
+                // Keep this day's watering when a simulated save first takes on a calendar date.
+                if (!hadCalendar)
+                {
+                    foreach (var plot in s.garden)
+                        if (plot.watered == s.day) plot.watered = day;
+                }
+                s.day = day; s.minutes = minutes;
+                StartDay(false);
+            }
+            else if (day > s.day) SidGame.I.MorningTogether(day, minutes, false);
+            else s.minutes = minutes;
+        }
         public Dictionary<string, object> layout;
         public List<Dictionary<string, object>> pois = new List<Dictionary<string, object>>();
         public Vector3 homeCenter, homeDoor, homeInside; public Vector2 homeSize; public float homeYaw, homeFloor;
@@ -127,8 +164,8 @@ namespace SidneyHarbor.Game
 
         // ------------------------------------------------------------ rain showers
         /// <summary>Plan today's showers from the day number: sunny days now and then get a light shower,
-        /// cloudy days one or two (sometimes heavy), rainy days several, often heavy.  Update 2.0: longer showers
-        /// (a game hour is a real minute) with room between them for the sky to clear.</summary>
+        /// cloudy days one or two (sometimes heavy), rainy days several, often heavy. Leave room between showers
+        /// for the sky to clear.</summary>
         void PlanShowers()
         {
             var s = SidSave.State; if (s == null) return;
@@ -212,7 +249,7 @@ namespace SidneyHarbor.Game
         public void SetClock(float minutes)
         {
             var s = SidSave.State;
-            s.minutes = Mathf.Clamp(minutes, 7 * 60, 31 * 60 - 1);
+            s.minutes = UsesSidneyTime ? Mathf.Repeat(minutes, 24 * 60) : Mathf.Clamp(minutes, 7 * 60, 31 * 60 - 1);
             if (weather) weather.ApplyLight(s.Hours % 24f);
             cycleTimer = 0; lampTimer = 0; lampsSettled = true;
         }
@@ -234,6 +271,7 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             int was = s.day;
+            if (UsesSidneyTime && IsCalendarDay(day) && day > was) s.daysInSidney = s.DaysInSidney + 1;
             s.day = day; s.minutes = minutes;
             SidGarden.GrowAll();
             SidHomeGarden.Nights(day - was, s.weather == 2);      // (s.weather is still the night's day: StartDay picks the new one)
@@ -244,7 +282,8 @@ namespace SidneyHarbor.Game
         void Update()
         {
             var s = SidSave.State;
-            if (!SidNetPlayer.FollowTownClock() && clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
+            if (SidGame.I && SidGame.I.Started) SyncSidneyClock();
+            if (!SidNetPlayer.FollowTownClock() && !UsesSidneyTime && clockRunning && SidGame.I && SidGame.I.ClockShouldRun)
             {
                 int day = s.day;
                 float minutes = s.minutes + Time.deltaTime * minutesPerSecond;

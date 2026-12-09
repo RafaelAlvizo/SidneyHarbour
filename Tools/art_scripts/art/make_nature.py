@@ -1,8 +1,8 @@
-"""Storybook nature props (v0.7): cloud-puff trees, toy firs, round shrubs, hedges, flower beds,
+"""Storybook nature props (v0.7): coastal broadleaves, Douglas-firs, round shrubs, hedges, flower beds,
 planters, boulders and new scatter props (grass tufts, flower clumps, round seawall rocks).
 
-Crowns are unions of smooth overlapping puffs (cozynature.puff_mass) with a baked top-light ->
-deep-shade gradient in vertex colour 'Col' and dark creases (alpha = AO).  Foliage uses M_LeafBlob
+Tree crowns use individual forked branches and textured sprays. Shrubs and hedges use
+smooth puffs with a baked lighting gradient. Shrub foliage uses M_LeafBlob
 (the game's foliage fade looks for 'Leaf' in the material name), trunks M_Bark / M_ArbutusBark.
 
     python make_nature.py -- <out dir> [id prefixes...]"""
@@ -15,153 +15,126 @@ OUT = sys.argv[sys.argv.index('--') + 1] if '--' in sys.argv else os.path.join(o
 PROPS = OUT + '/Assets/Sidney/Props/'
 LEAF = 'M_LeafBlob'
 
-# lo (shade) / mid / hi (sunlit) foliage colours - fresh, saturated, yellow-green on top
-PAL = {
-    'maple':   [('#2E6844', '#5CA84C', '#ADD472'), ('#306C43', '#66B050', '#B8DA7A'), ('#2C6444', '#55A24A', '#A3CF6C')],
-    'oak':     [('#2A5E41', '#4F9647', '#96C566'), ('#2B6040', '#559A46', '#9ECA68')],
-    'cherry':  [('#C9668F', '#F2A0C0', '#FFE2EC'), ('#C76A96', '#F5AECB', '#FFE8F0'), ('#C25E88', '#EE96B8', '#FFD9E6')],
-    'arbutus': [('#3B6639', '#74A44B', '#BAD47E'), ('#3E6A3B', '#7CAA4E', '#C2D984')],
-    'autumn':  [('#B9502C', '#EE9440', '#FFD86E')],
-    'fir':     [('#1C5446', '#2E855C', '#7BC678'), ('#1D5747', '#348C5E', '#86CC7C'), ('#1A5043', '#2B8058', '#72C072')],
+# Nominal height, crown radius, fork height, trunk radius, foliage tile.
+TREE_FORM = {
+    'maple': (12.5, 4.7, 3.2, .37, 0), 'oak': (11.8, 5.4, 3.4, .44, 1),
+    'cherry': (7.3, 3.1, 2.5, .22, 2), 'plum': (8.7, 3.7, 2.8, .28, 3),
+    'arbutus': (10.4, 4.2, 3.1, .35, 4), 'fir': (17.5, 4.1, 3.0, .47, 5),
+    'autumn': (11.6, 4.5, 3.2, .35, 6),
 }
-#                H    R    crown squash  trunk r  lean  puffs
-SPEC = {'maple':   (7.0, 2.9, 0.90, 0.36, 0.18, 10),
-        'oak':     (7.8, 3.5, 0.80, 0.44, 0.15, 12),
-        'cherry':  (5.8, 2.8, 0.78, 0.33, 0.30, 10),
-        'arbutus': (6.5, 2.6, 0.85, 0.32, 0.65, 9),
-        'autumn':  (6.9, 2.9, 0.90, 0.36, 0.18, 10)}
-BARK = {'arbutus': ('M_ArbutusBark', hexc('#C0674C')), 'cherry': ('M_Bark', tint('M_Bark', '#5E4038'))}
 FLOWERS = ['#FF8FB1', '#FFFFFF', '#FFD45E', '#C9A8F5', '#FF9A7A', '#8EC5FF', '#FF6F91']
+UP = Vector((0, 0, 1))
 
 
-def bark_col(base, z0, z1):
-    b = C(base)
-
-    def f(co, n):
-        t = clamp((co.z - z0) / max(0.1, z1 - z0))
-        side = n.x * 0.35 + n.y * 0.2 + 0.5           # a soft painted light side
-        c = mix(shade(b, -0.25), shade(b, 0.1), clamp(0.25 + 0.5 * side))
-        c = mix(c, shade(b, -0.4), smooth(0.75, 1.0, t) * 0.7)     # shade under the crown
-        return with_a(c, 0.55 + 0.45 * clamp(t * 4))
-    return f
+def direction(angle):
+    return Vector((math.cos(angle), math.sin(angle), 0))
 
 
-def trunk(mb, rng, top, r, mat, col, lean, crown_ctr, R, branches=3):
-    """Short chunky trunk with a flared, rooty base that forks into 2-3 stubby branches inside the crown."""
-    dx, dy = rng.uniform(-lean, lean), rng.uniform(-lean, lean)
-    pts = [Vector((dx * t * t * 0.6, dy * t * t * 0.6, top * t)) for t in (0, 0.08, 0.35, 0.7, 1.0)]
-    radii = [r * 1.55, r * 1.18, r * 1.0, r * 0.9, r * 0.8]
-    ph = rng.uniform(0, 6.28)
-
-    def rfn(i, a):
-        if i == 0:
-            return 1 + 0.22 * max(0.0, math.cos(4 * a + ph)) ** 3
-        if i == 1:
-            return 1 + 0.08 * max(0.0, math.cos(4 * a + ph)) ** 3
-        return 1.0
-    zc = crown_ctr.z
-    loft(mb, pts + [Vector((crown_ctr.x, crown_ctr.y, zc))], radii + [r * 0.65], mat, col, n=10, rfn=rfn,
-         colfn=bark_col(col, 0, top + 0.6))
-    base = pts[-1]
-    a0 = rng.uniform(0, 6.28)
-    for k in range(branches):
-        a = a0 + k / branches * math.tau + rng.uniform(-0.3, 0.3)
-        d = Vector((math.cos(a), math.sin(a), 0))
-        mid = base + d * R * 0.25 + Vector((0, 0, R * 0.22))
-        end = base + d * R * 0.5 + Vector((0, 0, R * 0.5))
-        loft(mb, [base - Vector((0, 0, r * 0.4)), mid, end], [r * 0.6, r * 0.45, r * 0.3], mat, col, n=7,
-             colfn=bark_col(col, 0, top + 0.6))
+def spray(mb, start, axis, width, roll, tile, tone):
+    """A creased, tapered spray. The midrib and both wings occupy one padded alpha tile."""
+    side = axis.cross(UP).normalized()
+    normal = side.cross(axis).normalized()
+    wing = (side * math.cos(roll) + normal * math.sin(roll)) * width * .5
+    mid = start + axis * .52
+    ends = [start, mid - wing, mid + normal * width * .13, mid + wing, start + axis]
+    coords = [(.50, .006), (.006, .50), (.50, .50), (.994, .50), (.50, .994)]
+    # Use the full rectangular texture, retaining the lobes of the lateral shoots.
+    for sign, outer in ((-1, 1), (1, 3)):
+        edge_u = .006 if sign < 0 else .994
+        for i, j, v in ((0, 2, .006), (4, 2, .994)):
+            points = [ends[i], ends[i] + sign * wing, ends[outer], ends[j]]
+            uvs = [coords[i], (edge_u, v), coords[outer], coords[j]]
+            if (outer == 1) == (i == 0):
+                points.reverse()
+                uvs.reverse()
+            uvs = [((tile % 4 + u) / 4, (1 - tile // 4 + vv) / 2) for u, vv in uvs]
+            mb.face(points, 'M_LeafSprays', (tone, tone, tone, .8), uvs, out=normal)
 
 
-def crown_puffs(rng, ctr, R, sz, n, sub=(16, 10), flat=0.0):
-    """Cloud crown: a core + n puffs spread over the upper ~3/4 of an ellipsoid (golden-angle spiral)."""
-    puffs = [Puff(ctr + Vector((0, 0, -R * 0.05)), R * 0.74, sz=sz, bottom=0.8, sub=sub)]
-    ga = math.pi * (3 - math.sqrt(5))
-    for i in range(n):
-        y = 1 - (i + 0.5) / n * 1.62          # 1 .. -0.62 : skip the very bottom
-        rad = math.sqrt(max(0.0, 1 - y * y))
-        a = i * ga + rng.uniform(-0.25, 0.25)
-        d = Vector((math.cos(a) * rad, math.sin(a) * rad, y))
-        r = R * rng.uniform(0.44, 0.54) * (0.88 if y < -0.2 else 1.0)
-        p = ctr + Vector((d.x * R * 0.66, d.y * R * 0.66, d.z * R * 0.6 * sz))
-        puffs.append(Puff(p, r, sz=0.88, bottom=0.6, sub=sub, tone=rng.uniform(-0.06, 0.06)))
-    # a crowning puff so the silhouette is a soft dome
-    puffs.append(Puff(ctr + Vector((rng.uniform(-0.2, 0.2), rng.uniform(-0.2, 0.2), R * 0.62 * sz)), R * 0.46, sz=0.9, bottom=0.8, sub=sub, tone=0.05))
-    return puffs
-
-
-def blob_tree(name, species, seed, variant=0):
+def coastal_tree(name, species, seed, variant=0):
     rng = random.Random(seed)
     mb = MB()
-    if species == 'fir':
-        return fir_tree(name, rng, variant)
-    H, R, sz, tr, lean, n = SPEC[species]
-    H *= rng.uniform(0.94, 1.06); R *= rng.uniform(0.93, 1.07)
-    lo, mid, hi = PAL[species][variant % len(PAL[species])]
-    bmat, bcol = BARK.get(species, ('M_Bark', tint('M_Bark', '#6B4A36')))
-    ctr = Vector((rng.uniform(-0.15, 0.15), rng.uniform(-0.15, 0.15), H - R * sz * 1.05))
-    if species == 'arbutus':
-        ctr.x += rng.choice((-1, 1)) * 0.5
-    trunk_top = ctr.z - R * sz * 0.55
-    trunk(mb, rng, trunk_top, tr, bmat, bcol, lean, ctr, R, branches=3 if species != 'cherry' else 4)
-    puffs = crown_puffs(rng, ctr, R, sz, n)
-    if species == 'cherry':
-        # a few fresh green leaf puffs peeking out underneath the blossom
-        for pf in puffs[1:]:
-            if pf.c.z < ctr.z - R * 0.2 and rng.random() < 0.35:
-                pf.col = ('#3E7A44', '#6DB352', '#B5DA78')
-    z0 = ctr.z - R * sz * 1.0; z1 = ctr.z + R * sz * 1.05
-    puff_mass(mb, puffs, LEAF, leafy(lo, mid, hi, z0, z1), rng=rng, wobble=0.035)
-    if species == 'cherry':
-        # little white blossom sparkles on the sunny side of the crown
-        for i in range(14):
-            a = rng.uniform(0, math.tau); el = rng.uniform(-0.1, 1.2)
-            d = Vector((math.cos(a) * math.cos(el), math.sin(a) * math.cos(el), math.sin(el)))
-            p = ctr + Vector((d.x * R * 1.02, d.y * R * 1.02, d.z * R * sz * 1.0))
-            daisy(mb, p, d, 0.2, '#FFFFFF', '#FFB3CC', mat=LEAF, spin=rng.uniform(0, 6))
-    if species == 'autumn':
-        for i in range(8):
-            a = rng.uniform(0, math.tau)
-            blossom_ball(mb, (math.cos(a) * R * 0.6, math.sin(a) * R * 0.6, 0.05), 0.22, rng.choice(['#F2A24B', '#E8783F', '#F6C455']), sub=1, squash=0.25)
-    return mb.obj(name)
+    h, radius, fork, trunk, tile = TREE_FORM[species]
+    h *= rng.uniform(.92, 1.08)
+    radius *= rng.uniform(.89, 1.08)
+    fir = species == 'fir'
+    if species == 'cherry' and variant == 2:
+        tile = 7                         # a pale ornamental cherry among the summer-green cultivars
+    mat = 'M_ArbutusBark' if species == 'arbutus' else 'M_Bark'
+    bark = hexc('#B87854' if species == 'arbutus' else '#96816E' if species == 'cherry' else '#806E5E')
 
+    def wood(points, widths, sides=6):
+        loft(mb, points, widths, mat, bark, n=sides)
 
-def fir_tree(name, rng, variant):
-    """Toy Christmas tree: stacked, puffy, scallop-rimmed tiers on a stubby trunk."""
-    mb = MB()
-    lo, mid, hi = PAL['fir'][variant % 3]
-    H = rng.uniform(9.0, 11.0)
-    tiers = 5 if variant != 1 else 4
-    bcol = tint('M_Bark', '#6B4A36')
-    loft(mb, [(0, 0, 0), (0, 0, 0.5), (0, 0, H * 0.4)], [0.55, 0.4, 0.28], 'M_Bark', bcol, n=9,
-         rfn=lambda i, a: 1 + (0.18 * max(0.0, math.cos(4 * a)) ** 3 if i == 0 else 0), colfn=bark_col(bcol, 0, 1.6))
-    lo, mid, hi = C(lo), C(mid), C(hi)
-    z = H * 0.12
-    R0 = H * 0.29
-    for i in range(tiers):
-        t = i / (tiers - 1)
-        R = R0 * (1 - 0.66 * t)
-        h = H * (0.33 - 0.1 * t)
-        lobes = 6 if i < 2 else 5
-        ph = rng.uniform(0, 6.28)
-        last = i == tiers - 1
-        prof = [(R * 0.3, h * 0.1), (R * 0.72, -h * 0.02), (R * 0.97, h * 0.05), (R * 1.03, h * 0.16), (R * 0.93, h * 0.3),
-                (R * 0.72, h * 0.5), (R * 0.45, h * 0.72)]
-        prof += [(R * 0.22, h * 0.9), (R * 0.08, h * 1.0), (0.0, h * 1.02)] if last else [(R * 0.2, h * 0.9)]
-        tz = z
+    lean = direction(rng.uniform(0, math.tau)) * (1.35 if species == 'arbutus' else .42)
+    crook = direction(rng.uniform(0, math.tau)) * {'arbutus': .88, 'oak': .52, 'plum': .34}.get(species, .16)
+    base = Vector((0, 0, 0))
+    def leader(z):
+        return UP * z + lean * (z / h) ** 1.6 + crook * math.sin(z / h * math.tau)
+    top = h if fir else h * .86
+    wood([base, leader(.45), leader(fork), leader(h * .55), leader(h * .76), leader(top)],
+         [trunk * 1.35, trunk, trunk * .83, trunk * .58, trunk * .33, .04], 10)
 
-        def rfn(r, zz, a, R=R, ph=ph, lobes=lobes, h=h):
-            w = clamp(1 - abs(zz - h * 0.1) / (h * 0.45))
-            return r * (1 + 0.1 * math.cos(lobes * a + ph) * w)
-
-        def colfn(co, n, tz=tz, h=h, i=i):
-            tt = clamp((co.z - tz) / h)
-            up = n.z * 0.5 + 0.5
-            L = clamp(-0.12 + 0.3 * tt + 0.8 * up * up + 0.04 * i)
-            c = grad([lo, mid, hi], L)
-            return with_a(c, clamp(0.5 + 0.5 * up))
-        lathe(mb, prof, LEAF, mid, n=24, at=(0, 0, z), rfn=rfn, colfn=colfn, close_bottom=True, close_top=not last, rot=ph)
-        z += h * 0.5
+    phase = rng.uniform(0, math.tau)
+    if fir:
+        # Offset tiers with open sky between the lower boughs and a fine, single leader.
+        for level in range(19):
+            t = level / 19
+            z = fork + t * (h - fork)
+            count = max(3, round(6 - 3 * t))
+            phase += 2.40
+            for i in range(count):
+                angle = phase + math.tau * i / count + rng.uniform(-.19, .19)
+                outward = direction(angle)
+                length = radius * (1 - t) ** .72 * rng.uniform(.70, 1.20)
+                root = leader(z + rng.uniform(-.43, .43))
+                elbow = root + outward * length * .55 - UP * length * .17
+                tip = root + outward * length + UP * length * .04
+                wood([root, elbow, tip], [.07 * (1 - t) + .025, .043, .014], 4)
+                for side in (-1, 1):
+                    for j in range(3):
+                        start = root.lerp(elbow, .22 + .33 * j)
+                        axis = direction(angle + side * (.65 - j * .12)) * length * (.80 - j * .10)
+                        axis.z = length * (rng.uniform(-.38, .11) + .11 * j)
+                        spray(mb, start, axis, length * .52, side * rng.uniform(.25, .93), tile, rng.uniform(.74, 1))
+                spray(mb, elbow, tip - elbow + outward * length * .19, length * .32, 0, tile, 1)
+        for i in range(5):
+            axis = direction(i * 2.40) * .26 + UP * .80
+            spray(mb, leader(h - .82), axis, .37, rng.uniform(-.9, .9), tile, 1)
+    else:
+        # Spreading oaks, upright maples and vase-shaped garden trees carry their leaves
+        # on branching scaffolds. A biased side and uneven limb lengths break radial symmetry.
+        for i in range(17):
+            t = (i + .4) / 17
+            angle = phase + i * 2.40 + rng.uniform(-.23, .23)
+            reach = radius * (.72 + .32 * math.sin(t * math.pi)) * (1 - .65 * t ** 2)
+            reach *= rng.uniform(.82, 1.12) * (1 + .11 * math.cos(angle - phase))
+            root = leader(fork + t * (top - fork) * .97)
+            # A Garry oak carries spreading elbows and a flatter crown; the maple's
+            # ascending scaffold has a deeper crown. Plum and cherry fork into a vase.
+            rise_ratio = {'oak': .22, 'maple': .39, 'arbutus': .32, 'plum': .31}.get(species, .36)
+            rise = (h - fork) * rise_ratio * (1 - .52 * t) * rng.uniform(.80, 1.19)
+            if species == 'oak':
+                reach *= (1.08 - .28 * t)
+            elif species in ('cherry', 'plum'):
+                reach *= .80 + .29 * math.sin(math.pi * t)
+            elbow = root + direction(angle - .28) * reach * .37 + UP * rise * .47
+            end = root + direction(angle) * reach * .83 + UP * rise
+            wood([root, elbow, end], [trunk * (.50 - .26 * t), trunk * .24, .045])
+            for j, side in enumerate((-1, 0, 1)):
+                start = elbow.lerp(end, .13 + .25 * j)
+                twig_angle = angle + side * rng.uniform(.60, 1.13)
+                axis = direction(twig_angle) * radius * rng.uniform(.29, .45) + UP * rise * .33
+                twig = start + axis
+                wood([start, twig], [.069, .018], 4)
+                for k in range(5):
+                    a = twig_angle + (k - 2) * .77
+                    stem = start.lerp(twig, .22 + .15 * k)
+                    length = radius * rng.uniform(.47, .70)
+                    pitch = rng.uniform(-.23, .92) + .32 * t
+                    spray(mb, stem, (direction(a) + UP * pitch).normalized() * length,
+                          length * rng.uniform(.76, 1.05), rng.uniform(-1.15, 1.15),
+                          tile, rng.uniform(.77, 1))
     return mb.obj(name)
 
 
@@ -516,9 +489,9 @@ def flower_clump(name, seed):
 if __name__ == '__main__':
     reset()
     jobs = []
-    for sp, cnt in [('maple', 3), ('cherry', 3), ('fir', 3), ('oak', 2), ('arbutus', 2), ('autumn', 1)]:
+    for sp, cnt in [('maple', 3), ('cherry', 3), ('fir', 3), ('oak', 2), ('arbutus', 2), ('plum', 2), ('autumn', 1)]:
         for i in range(cnt):
-            jobs.append(('tree_%s_%d' % (sp, i), lambda n, sp=sp, i=i: blob_tree(n, sp, sum(map(ord, sp)) * 31 + i * 977, i)))
+            jobs.append(('tree_%s_%d' % (sp, i), lambda n, sp=sp, i=i: coastal_tree(n, sp, sum(map(ord, sp)) * 31 + i * 977, i)))
     for i in range(3):
         jobs.append(('shrub_%d' % i, lambda n, i=i: shrub(n, 40 + i, flowers=(i != 1), tone=i)))
     for i in range(4):

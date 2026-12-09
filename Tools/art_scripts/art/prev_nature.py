@@ -54,6 +54,14 @@ def ground(c, size, col=(0.47, 0.72, 0.33, 1)):
 def shoot(path, objs, w=1800, h=800, view=(0.35, -1.0, 0.42), lens=50, dist=1.0, samples=48, sun=(50, 0, 35), target=None, gnd=True, fit=0.9, ortho=False):
     sc = bpy.context.scene
     preview_materials()
+    leaf = bpy.data.materials.get('M_LeafSprays')
+    if leaf:
+        nodes = leaf.node_tree.nodes
+        texture = nodes.new('ShaderNodeTexImage')
+        texture.image = bpy.data.images.load(os.path.join(ROOT, 'Assets/Sidney/Textures/T_TreeSprays.png'), check_existing=True)
+        shader = nodes.get('Principled BSDF')
+        leaf.node_tree.links.new(texture.outputs['Color'], shader.inputs['Base Color'])
+        leaf.node_tree.links.new(texture.outputs['Alpha'], shader.inputs['Alpha'])
     mn, mx = bounds(objs)
     ctr = (mn + mx) / 2 if target is None else Vector(target)
     size = (mx - mn).length
@@ -94,9 +102,9 @@ def report(objs):
 def sheet_trees():
     reset()
     objs = []
-    for sp, cnt in [('maple', 3), ('oak', 2), ('cherry', 3), ('arbutus', 2), ('autumn', 1), ('fir', 3)]:
+    for sp, cnt in [('maple', 3), ('oak', 2), ('cherry', 3), ('arbutus', 2), ('plum', 2), ('autumn', 1), ('fir', 3)]:
         for i in range(cnt):
-            objs.append(N.blob_tree('tree_%s_%d' % (sp, i), sp, sum(map(ord, sp)) * 31 + i * 977, i))
+            objs.append(N.coastal_tree('tree_%s_%d' % (sp, i), sp, sum(map(ord, sp)) * 31 + i * 977, i))
     report(objs)
     row(objs, gap=0.4)
     shoot(os.path.join(OUTD, 'trees.png'), objs, w=2400, h=800, view=(0.0, -1.0, 0.22), ortho=True)
@@ -104,8 +112,8 @@ def sheet_trees():
 
 def sheet_trees_close():
     reset()
-    objs = [N.blob_tree('m', 'maple', sum(map(ord, 'maple')) * 31, 0), N.blob_tree('c', 'cherry', sum(map(ord, 'cherry')) * 31, 0),
-            N.blob_tree('f', 'fir', sum(map(ord, 'fir')) * 31, 0)]
+    objs = [N.coastal_tree('m', 'maple', sum(map(ord, 'maple')) * 31, 0), N.coastal_tree('c', 'cherry', sum(map(ord, 'cherry')) * 31, 0),
+            N.coastal_tree('f', 'fir', sum(map(ord, 'fir')) * 31, 0)]
     row(objs, gap=0.6)
     shoot(os.path.join(OUTD, 'trees_close.png'), objs, w=1800, h=900, view=(0.0, -1.0, 0.3), ortho=True)
 
@@ -158,12 +166,12 @@ def sheet_scene():
     # path
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -1.5, 0.01)); p = bpy.context.object; p.scale = (40, 3.2, 1)
     m = bpy.data.materials.new('path'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.82, 0.62, 0.5, 1); p.data.materials.append(m)
-    put(N.blob_tree('t1', 'maple', 1, 0), -9, 5)
-    put(N.blob_tree('t2', 'cherry', 2, 1), -2.5, 7)
-    put(N.blob_tree('t3', 'oak', 3, 0), 6, 8)
-    put(N.blob_tree('t4', 'fir', 4, 0), 13, 10)
-    put(N.blob_tree('t5', 'maple', 5, 2), 15, 4)
-    put(N.blob_tree('t6', 'autumn', 6, 0), -15, 9)
+    put(N.coastal_tree('t1', 'maple', 1, 0), -9, 5)
+    put(N.coastal_tree('t2', 'cherry', 2, 1), -2.5, 7)
+    put(N.coastal_tree('t3', 'oak', 3, 0), 6, 8)
+    put(N.coastal_tree('t4', 'fir', 4, 0), 13, 10)
+    put(N.coastal_tree('t5', 'maple', 5, 2), 15, 4)
+    put(N.coastal_tree('t6', 'autumn', 6, 0), -15, 9)
     put(N.hedge('h1'), -9.5, 1.2, 0, 8)
     put(N.hedge('h2'), 9.5, 1.2, 0, 8)
     put(S.bench(), 0.3, 1.0, math.pi)
