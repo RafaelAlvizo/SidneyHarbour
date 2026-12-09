@@ -112,7 +112,7 @@ namespace SidneyHarbor.Game
                 if (Time.time >= nextReport)
                 {
                     nextReport += 30;
-                    lines.Add("SAMPLE remaining=" + (end - Time.time).ToString("F0") + " cars=" + net.Cars.Count + " moving=" + net.Cars.Count(c => c && c.Speed > .3f) + " worstWait=" + maxWait.ToString("F1") + " visitedDirectedEdges=" + visited.Count + " recoveries=" + net.Recoveries);
+                    lines.Add("SAMPLE remaining=" + (end - Time.time).ToString("F0") + " cars=" + net.Cars.Count + " moving=" + net.Cars.Count(c => c && c.Speed > .3f) + " worstWait=" + maxWait.ToString("F1") + " visitedDirectedEdges=" + visited.Count);
                     Flush();
                 }
                 yield return new WaitForSeconds(.25f);
@@ -123,7 +123,7 @@ namespace SidneyHarbor.Game
             Check(invalidRoutes == 0, "every car stays on a connected directed route");
             Check(offRoad == 0, "all sampled vehicles remain within paved road corridors/roundabout");
             Check(staleReservations == 0, "junction owners remain live and match their held junction");
-            Check(net.Recoveries == 0, "normal soak needs no fallback despawns (" + net.Recoveries + ")");
+            Check(original.All(c => c && net.Cars.Contains(c)), "the original fleet is still on the road");
             Check(maxWait < 90, "no permanent stationary queue (maximum " + maxWait.ToString("F1") + "s)");
             foreach (var car in original)
                 Check(car && car.DistanceTravelled - distance[car] > seconds * .35f, "car makes sustained progress: " + (car ? car.name + " " + (car.DistanceTravelled - distance[car]).ToString("F0") + "m, " + car.JunctionsPassed + " junctions" : "despawned"));
@@ -145,7 +145,7 @@ namespace SidneyHarbor.Game
             net.Kerb(destination.stand, out var a, out var b, out var t, out _);
             var expected = net.LanePosition(a, b, t);
             int priorOverlaps = overlaps, priorContacts = sceneryContacts, priorOffRoad = offRoad;
-            int priorRecoveries = net.Recoveries;
+            var ambient = net.Cars.Where(c => c).ToArray();
             Time.timeScale = 3;
             SidTaxi.Request("marina");
             yield return null;
@@ -179,7 +179,7 @@ namespace SidneyHarbor.Game
             Check(cab && cab.DistanceTravelled - rideDistance > 75 && cab.JunctionsPassed > rideJunctions,
                 "taxi ride covers real streets and junctions (" + (cab ? (cab.DistanceTravelled - rideDistance).ToString("F0") : "0") + "m)");
             if (!dropped && cab) Problem("taxi dropoff timeout " + cab.Describe());
-            Check(overlaps == priorOverlaps && sceneryContacts == priorContacts && offRoad == priorOffRoad && net.Recoveries == priorRecoveries,
+            Check(overlaps == priorOverlaps && sceneryContacts == priorContacts && offRoad == priorOffRoad && ambient.All(c => c && net.Cars.Contains(c)),
                 "pickup and ride retain collision-free road travel without traffic recovery");
             SidTaxi.TestHurry = false; SidTaxi.Cancel(); Time.timeScale = 1;
         }

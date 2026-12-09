@@ -124,7 +124,12 @@ mesh.sphere((.05, .06, 3.32), 1, mat, hexc("8e6771"), scale=(1.06,.99,.77), jitt
 finish("OrnamentalPlum")
 
 # Wider, street-facing Sidney ranch and Craftsman homes. The front steps stay on the lot's gate axis.
-for name,upper,paint,roof in [("AmherstRanch",False,"c5cec0","525c61"),("FifthCraftsman",True,"a2b5be","485763")]:
+for name,upper,paint,roof in [
+    ("AmherstRanch", False, "c5cec0", "525c61"), ("FifthCraftsman", True, "a2b5be", "485763"),
+    ("CedarRanch", False, "bb805e", "624e46"), ("SalalRanch", False, "799b78", "48564e"),
+    ("ButtercupRanch", False, "deba76", "665952"), ("HarbourCraftsman", True, "668fa4", "414e62"),
+    ("RoseCraftsman", True, "bd837d", "584b53"), ("SpruceCraftsman", True, "57918a", "455551"),
+]:
     mesh=MB()
     trim="f5eee0"; glass="718d98"; warm="d6b783"
     def gable(x,y,w,d,eave,rise):

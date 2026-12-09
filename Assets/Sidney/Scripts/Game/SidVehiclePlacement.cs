@@ -119,7 +119,7 @@ namespace SidneyHarbor.Game
             // These classes are authored by SidneySurface. Pavement and kerb meshes are
             // deliberately different supports even though all three are walkable ground.
             var c = hit.collider;
-            if (c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road") return true;
+            if (c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road" || c.name == "Surface_ResidentialCourt" || c.name == "Surface_ResidentialAlley") return true;
             // The repaired roundabout seam has separate road/kerb submeshes.
             if (c.name != "Surface_Roundabout_Approach_Seam" || !(c is MeshCollider mesh) || hit.triangleIndex < 0) return false;
             int index = hit.triangleIndex * 3;
@@ -234,6 +234,43 @@ namespace SidneyHarbor.Game
             float radius = SidCozyData.RoundaboutR + trafficHalf.x + Gap;
             return x * x + z * z >= radius * radius;
         }
+        internal struct RoadUser
+        {
+            public Bounds body;
+            public Vector3 position;
+            public Quaternion rotation;
+            public string label;
+        }
+
+        internal static void RoadUsersNear(Transform self, float reach, List<RoadUser> result)
+        {
+            result.Clear();
+            var centre = self.position;
+            float range = reach * reach;
+            foreach (var entry in vehicles)
+            {
+                var other = entry.Key;
+                if (!other || other == self || !other.gameObject.activeInHierarchy || pending.ContainsKey(other)) continue;
+                var point = other.position;
+                if ((point - centre).sqrMagnitude > range) continue;
+                result.Add(new RoadUser { body = Scaled(entry.Value, other), position = point, rotation = other.rotation, label = other.name });
+            }
+            void Person(Vector3 p)
+            {
+                if ((p - centre).sqrMagnitude <= range && Mathf.Abs(p.y - centre.y)<2.5f)
+                    result.Add(new RoadUser { body = new Bounds(Vector3.up*.8f,new Vector3(.65f,1.6f,.65f)),
+                        position = p, rotation = Quaternion.identity, label = "pedestrian" });
+            }
+            var player = SidPlayer.I;
+            if (player && !player.InVehicle && !player.RidingIn) Person(player.transform.position);
+            foreach (var npc in SidNPC.All) if (npc && npc.isActiveAndEnabled && !npc.atHome) Person(npc.transform.position);
+            foreach (var walker in SidWalker.All) if (walker && walker.isActiveAndEnabled && walker.Visible) Person(walker.transform.position);
+            if (SidNet.I) foreach (var p in SidNet.RemotePositions) Person(p);
+        }
+
+        internal static bool Intersects(Bounds car, Vector3 position, Quaternion rotation, RoadUser other) =>
+            Mathf.Abs(position.y-other.position.y)<2.5f && Touching(car,position,rotation,other.body,other.position,other.rotation,.035f);
+
         // Spawns need room to settle; existing traffic can pass through smaller, still positive gaps.
         public static bool VehiclesClear(Transform self, Bounds shape, Vector3 p, Quaternion q, float gap = Gap)
         {
@@ -242,7 +279,10 @@ namespace SidneyHarbor.Game
             {
                 var other = entry.Key;
                 if (!other || other == self || !other.gameObject.activeInHierarchy || pending.ContainsKey(other)) continue;
-                if (Touching(shape, p, q, Scaled(entry.Value, other), other.position, other.rotation, gap)) return false;
+                var at = other.position;
+                if ((at - p).sqrMagnitude > 256 && shape.size.sqrMagnitude < 100 && entry.Value.size.sqrMagnitude < 100 &&
+                    other.lossyScale.sqrMagnitude < 4) continue;
+                if (Touching(shape, p, q, Scaled(entry.Value, other), at, other.rotation, gap)) return false;
             }
             // Player/visitor bodies can be on Ignore Raycast or have no physical collider.
             var player = SidPlayer.I;

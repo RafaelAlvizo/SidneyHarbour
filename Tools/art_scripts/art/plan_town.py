@@ -347,6 +347,10 @@ import infill_streets
 for street in L.get('infillStreets', []):
     infill_streets.connect(traffic, street)
 plan_neighbour_homes.plan(out, json.loads(json.dumps(L)), meta, json.load(open(__import__('os').path.join(__import__('os').path.dirname(META), 'sidney_plots.json'))))
+import residential_streets
+from pathlib import Path
+resources = Path(META).resolve().parent
+residential_streets.layout(out, L, json.loads((resources/'sidney_plots.json').read_text()), (resources.parent/'Town/Generated/surface_plan.bytes').read_bytes())
 json.dump(out, open(OUT, 'w'))
 print('buildings', len(buildings), 'props', len(props), 'grass', len(grass), 'far', len(far), 'removed', len(removed_props),
       'nodes', len(nodes), 'edges', len(edges), 'bunting', len(bunting))

@@ -19,11 +19,9 @@ namespace SidneyHarbor.Game
         public readonly Dictionary<string, List<string>> Adj = new Dictionary<string, List<string>>();
         public readonly Dictionary<string, MonoBehaviour> Reserved = new Dictionary<string, MonoBehaviour>();
         readonly Dictionary<string, List<MonoBehaviour>> queues = new Dictionary<string, List<MonoBehaviour>>();
-        public int Recoveries { get; private set; }
         public const int AmbientLimit = 40;
         const float SpawnClearance = 16f;
         public const int WorldMask = ~((1 << 2) | (1 << 4));
-        float recoveryAt;
 
         void Awake() { I = this; }
 
@@ -124,27 +122,66 @@ namespace SidneyHarbor.Game
         public static bool StopLineReachable(float distanceToLine, float obstacleClearance) =>
             obstacleClearance > Mathf.Max(0, distanceToLine) + .1f;
 
-        /// <summary>FIFO admission for all junctions, including lights. Ownership is never stolen on a timer.</summary>
-        public bool RequestJunction(string node, MonoBehaviour car, bool eligible)
+        struct Passage { public MonoBehaviour driver; public string from, next; }
+        readonly Dictionary<string,List<Passage>> crossings = new Dictionary<string,List<Passage>>();
+
+        bool Compatible(string node, Passage a, Passage b)
+        {
+            if (a.from == null || a.next == null || b.from == null || b.next == null) return false;
+            if (a.from == b.from) return a.next == b.next;
+            if (a.next == b.next || a.next == a.from || b.next == b.from) return false;
+            var centre = SidCozyData.Nodes[node];
+            var da = (centre - SidCozyData.Nodes[a.from]).normalized; var db = (centre - SidCozyData.Nodes[b.from]).normalized;
+            var ea = (SidCozyData.Nodes[a.next] - centre).normalized; var eb = (SidCozyData.Nodes[b.next] - centre).normalized;
+            bool rightA = Vector3.Cross(da,ea).y > .5f, rightB = Vector3.Cross(db,eb).y > .5f;
+            if (rightA && rightB) return true;
+            return Vector3.Dot(da,db)<-.9f && (rightA || Vector3.Dot(da,ea)>.9f) && (rightB || Vector3.Dot(db,eb)>.9f);
+        }
+
+        // Keep FIFO priority between conflicting turns. Vehicles following the same stream and
+        // opposing through traffic can clear a green together, each maintaining its own headway.
+        public bool RequestJunction(string node, MonoBehaviour car, bool eligible, string from = null, string next = null)
         {
             if (!queues.TryGetValue(node, out var q)) queues[node] = q = new List<MonoBehaviour>();
+            if (!crossings.TryGetValue(node, out var inside)) crossings[node] = inside = new List<Passage>();
+            for (int i = inside.Count-1; i>=0; i--)
+                if (!inside[i].driver || !inside[i].driver.isActiveAndEnabled) inside.RemoveAt(i);
+            if (inside.Count == 0) Reserved.Remove(node); else Reserved[node] = inside[0].driver;
             for (int i = q.Count - 1; i >= 0; i--)
                 if (!q[i] || !q[i].isActiveAndEnabled || q[i] is SidTrafficCar npc && (npc.Parked || npc.To != node)) q.RemoveAt(i);
             if (!eligible) { q.Remove(car); return false; }
             if (!q.Contains(car)) q.Add(car);
-            if (Reserved.TryGetValue(node, out var holder))
+            var move = new Passage { driver = car, from = from, next = next };
+            foreach (var old in inside)
             {
-                if (holder && holder.isActiveAndEnabled) return holder == car;
-                Reserved.Remove(node);
+                if (old.driver == car) return true;
+                if (!Compatible(node,old,move)) return false;
             }
-            if (q.Count == 0 || q[0] != car) return false;
-            Reserved[node] = car; q.RemoveAt(0); return true;
+            foreach (var ahead in q)
+            {
+                if (ahead == car) break;
+                if (!(ahead is SidTrafficCar waiting) || !Compatible(node, new Passage { from = waiting.From, next = waiting.NextNode }, move)) return false;
+            }
+            inside.Add(move); Reserved[node] = inside[0].driver; q.Remove(car); return true;
         }
 
         public void ReleaseJunction(string node, MonoBehaviour car)
         {
-            if (node != null && Reserved.TryGetValue(node, out var owner) && owner == car) Reserved.Remove(node);
-            if (node != null && queues.TryGetValue(node, out var q)) q.Remove(car);
+            if (node == null) return;
+            if (crossings.TryGetValue(node,out var inside))
+            {
+                for (int i=inside.Count-1;i>=0;i--) if (inside[i].driver == car || !inside[i].driver) inside.RemoveAt(i);
+                if (inside.Count == 0) Reserved.Remove(node); else Reserved[node] = inside[0].driver;
+            }
+            if (queues.TryGetValue(node, out var q)) q.Remove(car);
+        }
+
+        internal int LaneLoad(string from, string to)
+        {
+            int load = 0;
+            foreach (var car in Cars) if (car && car.From == from && car.To == to && !car.Parked)
+                load += car.NoProgressFor > 6 ? 3 : 1;
+            return load;
         }
 
         public void Forget(SidTrafficCar car)
@@ -167,36 +204,16 @@ namespace SidneyHarbor.Game
             foreach (var other in Cars)
             {
                 if (!other || other == car) continue;
+                // Opposing queues wait on their own side of the centreline. Only the chosen departure lane
+                // needs space beyond the crossing; moving conflicts inside the crossing are reserved separately.
+                if (other.To == node && other.HeldJunction != node) continue;
                 var d = other.transform.position - lane;
                 float ahead = Vector3.Dot(d, dir);
-                if (ahead > 0 && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < halfWidth + other.ProjectedRadius(side) + .25f) return false;
+                if (ahead > CrossHalf(node, dir, Adj) - other.HalfLength && ahead < required && Mathf.Abs(Vector3.Dot(d, side)) < halfWidth + other.ProjectedRadius(side) + .25f) return false;
             }
             return true;
         }
 
-        void Update()
-        {
-            if (Time.time < recoveryAt || SidOnline.InSession && !SidOnline.IsHost) return;
-            recoveryAt = Time.time + 5;
-            // Last resort: never remove taxis or visible cars. Reduce density after a
-            // persistent obstruction instead of spawning another car into its queue.
-            foreach (var car in Cars.ToArray())
-            {
-                if (!car || car.HasRoute || car.Parked || car.NoProgressFor < 120 || !SidPlayer.I) continue;
-                if (Vector3.Distance(car.transform.position, SidPlayer.I.transform.position) < 90) continue;
-                var camera = Camera.main;
-                if (camera)
-                {
-                    var v = camera.WorldToViewportPoint(car.transform.position);
-                    if (v.z > 0 && v.x > -.1f && v.x < 1.1f && v.y > -.1f && v.y < 1.1f) continue;
-                }
-                Recoveries++;
-                Debug.LogWarning("Traffic recovery after " + car.NoProgressFor.ToString("F0") + "s: " + car.Describe() + ", blocker " + car.BlockedBy);
-                Forget(car); Destroy(car.gameObject); break;
-            }
-        }
-
-        /// <summary>The player tooted: nearby drivers toot back after a moment.</summary>
         public static void Honk(Vector3 at)
         {
             if (!I) return;

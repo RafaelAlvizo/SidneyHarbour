@@ -22,7 +22,7 @@ namespace SidneyHarbor.Game
         readonly List<float> along = new List<float>();
         SidVehicle car;
         bool active, occupied;
-        struct Crossing { public string node, next; public Vector3 dir; public float stop, release, limit; }
+        struct Crossing { public string node, from, next; public Vector3 dir; public float stop, release, limit; }
         readonly List<Crossing> crossings = new List<Crossing>();
         int crossing;
         string held, queued;
@@ -240,7 +240,7 @@ namespace SidneyHarbor.Game
                     if (error < best) { best = error; at = Mathf.Lerp(along[j], along[j + 1], f); closest = j; }
                     if (best < .3f && error > best + 4) break;
                 }
-                crossings.Add(new Crossing { node = e.v, next = next.v, dir = dir, limit = SidTraffic.SpeedLimit(e.u,e.v), stop = at, release = at + stopBack * 2 + 1 });
+                crossings.Add(new Crossing { node = e.v, from = e.u, next = next.v, dir = dir, limit = SidTraffic.SpeedLimit(e.u,e.v), stop = at, release = at + stopBack * 2 + 1 });
                 firstPoint = Mathf.Min(closest + 1, path.Count - 2);
             }
             finalLimit = SidTraffic.SpeedLimit(bay.u,bay.v);
@@ -395,7 +395,7 @@ namespace SidneyHarbor.Game
                     bool red = SidSignal.MustStop(junction.node, junction.dir, toLine, speed);
                     bool clear = !blocked && net.ExitClear(junction.node, junction.next, halfLength, halfWidth);
                     queued = junction.node;
-                    if (net.RequestJunction(junction.node, this, !red && clear && toLine < 7)) held = junction.node;
+                    if (net.RequestJunction(junction.node, this, !red && clear && toLine < 7, junction.from, junction.next)) held = junction.node;
                     else
                     {
                         yielding = true;

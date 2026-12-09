@@ -32,7 +32,7 @@ namespace SidneyHarbor.Game
 
         public static SidTownCar Find(ulong id) => All.TryGetValue(id, out var car) && car ? car : null;
 
-        internal const float SportsTopSpeed = 55f * .44704f;
+        internal const float SportsTopSpeed = 50f * .44704f;
 
         internal static int ModelFor(int index, int ordinaryCount)
         {

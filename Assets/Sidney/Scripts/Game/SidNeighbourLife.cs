@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace SidneyHarbor.Game
 {
@@ -15,6 +16,11 @@ namespace SidneyHarbor.Game
             public uint seed;
             public float distance, gestureAt;
             public SidJobActor actor;
+            public bool publicPark, away;
+            public float leaveAt;
+            public Vector3 destination;
+            public Vector3[] route;
+            public int corner, visits;
         }
         static SidNeighbourLife instance;
         static GameObject workbench;
@@ -81,7 +87,7 @@ namespace SidneyHarbor.Game
                 var at = point + offset;
                 if (UnityEngine.AI.NavMesh.SamplePosition(at, out var ground, 1.5f, UnityEngine.AI.NavMesh.AllAreas)) at = ground.position;
                 bool occupied = nearbyPublic.Exists(p => (at - p).sqrMagnitude < 1.1f);
-                if (!occupied && Add(parent, at, look, activity, seed)) { nearbyPublic.Add(at); return; }
+                if (!occupied && Add(parent, at, look, activity, seed)) { nearbyPublic.Add(at); spots[spots.Count-1].publicPark = true; return; }
             }
         }
         readonly List<Vector3> nearbyPublic = new List<Vector3>();
@@ -115,6 +121,12 @@ namespace SidneyHarbor.Game
             foreach (var id in new[] { "promenade_park", "park_inner" })
             {
                 var path = paths.L(id); if (path == null || path.Count < 5) continue;
+                for (int j = 0; j < path.Count; j += Mathf.Max(1, path.Count / 9))
+                {
+                    var point = SidneyJson.ToV3((List<object>)path[j]);
+                    if ((point - centre).sqrMagnitude < Range * Range && NavMesh.SamplePosition(point, out var stop, 2f, NavMesh.AllAreas))
+                        life.nearbyPublic.Add(stop.position);
+                }
                 int index = path.Count / 2;
                 var a = SidneyJson.ToV3((List<object>)path[index]); var b = SidneyJson.ToV3((List<object>)path[index + 1]);
                 var right = Vector3.Cross(Vector3.up,(b-a).normalized);
@@ -143,7 +155,7 @@ namespace SidneyHarbor.Game
                 {
                     var s = spots[i];
                     if (!s.yard) { Sleep(s); spots.RemoveAt(i); continue; }
-                    s.distance = (eye - s.point).sqrMagnitude;
+                    s.distance = (eye - (s.actor ? s.actor.transform.position : s.point)).sqrMagnitude;
                     if (!player.InInterior && s.yard.gameObject.activeInHierarchy && s.distance < Range * Range) nearby.Add(s);
                     else Sleep(s);
                 }
@@ -172,8 +184,10 @@ namespace SidneyHarbor.Game
                     var d = s.look - s.point; d.y = 0;
                     s.actor.Place(s.point, d.sqrMagnitude > .001f ? Quaternion.LookRotation(d).eulerAngles.y : 0);
                     s.actor.Face(s.look); s.gestureAt = now + s.seed % 9 * .23f;
+                    s.leaveAt = Time.time + (s.seed % 5) * .65f;
                     VisibleCount++;
                 }
+                if (s.publicPark && MoveVisitor(s)) continue;
                 if (now < s.gestureAt) continue;
                 s.gestureAt = now + Random.Range(3.4f, 9.3f);
                 var gesture = s.action == Activity.Repair ? (Random.value < .57f ? SidCharacter.Action.Interact : SidCharacter.Action.PickUp)
@@ -183,10 +197,48 @@ namespace SidneyHarbor.Game
             }
         }
 
+        // Reuse the light actor's walking animation along real NavMesh corners. Audience members
+        // stop at the shell for a while, then mix with visitors on the lawn and promenade.
+        bool MoveVisitor(Spot s)
+        {
+            if (s.actor.Walking) return true;
+            if (s.route != null)
+            {
+                if (s.corner < s.route.Length)
+                {
+                    s.actor.WalkTo(s.route[s.corner++], null, 1.05f+(s.seed%7)*.075f);
+                    return true;
+                }
+                s.route=null;
+                s.actor.Face(s.away ? s.destination + (s.look-s.point).normalized : s.look);
+                s.leaveAt=Time.time+(s.away ? 2.5f : s.action==Activity.Audience ? 6 : 3)+(s.seed+s.visits)%5;
+            }
+            if (Time.time < s.leaveAt || nearbyPublic.Count < 2) return false;
+            var start = s.actor.transform.position;
+            s.leaveAt=Time.time+1.4f;
+            if (!NavMesh.SamplePosition(start,out var onPath,2,NavMesh.AllAreas)) return false;
+            var path = new NavMeshPath();
+            for (int i=0;i<nearbyPublic.Count;i++)
+            {
+                int index=(int)((s.seed + (uint)(s.visits*13+i))%(uint)nearbyPublic.Count);
+                var goal=s.away ? s.point : nearbyPublic[index];
+                if ((goal-start).sqrMagnitude < 3*3) continue;
+                if (!s.away && spots.Exists(other=>other!=s && other.actor && (other.actor.transform.position-goal).sqrMagnitude<.75f*.75f)) continue;
+                if (!NavMesh.SamplePosition(goal,out var end,1.6f,NavMesh.AllAreas) ||
+                    !NavMesh.CalculatePath(onPath.position,end.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete) continue;
+                var corners=path.corners;
+                if (corners.Length<2) continue;
+                s.route=corners; s.corner=1; s.destination=end.position; s.visits++; s.away=!s.away;
+                s.actor.WalkTo(s.route[s.corner++],null,1.05f+(s.seed%7)*.075f);
+                return true;
+            }
+            return false;
+        }
+
         void Sleep(Spot s)
         {
             if (!s.actor) return;
-            s.actor.gameObject.SetActive(false); free.Push(s.actor); s.actor = null; VisibleCount--;
+            s.route=null; s.away=false; s.actor.gameObject.SetActive(false); free.Push(s.actor); s.actor = null; VisibleCount--;
         }
     }
 }

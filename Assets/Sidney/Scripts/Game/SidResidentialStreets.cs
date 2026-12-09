@@ -12,18 +12,7 @@ namespace SidneyHarbor.Game
             if (!SidCozyData.Load()) return;
             var root = new GameObject("Residential streets and shore").transform;
             root.SetParent(world.transform, false);
-            // The lane graph ends at each court. A raised paved walking link makes the two ends readable.
-            Material paving = null;
-            foreach (var court in SidCozyData.Courts)
-            {
-                var a = SidCozyData.Nodes[court.a]; var b = SidCozyData.Nodes[court.b];
-                var p = (a + b) * .5f; p.y = SidCozyData.Ground(p) + .07f;
-                var walk = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                walk.name = "Surface_CourtFootway"; walk.transform.SetParent(root, false);
-                walk.transform.SetPositionAndRotation(p, Quaternion.LookRotation(b - a));
-                walk.transform.localScale = new Vector3(2 * SidTraffic.HalfWidth(court.a, court.b), .14f, Mathf.Min(5.5f, Vector3.Distance(a,b)));
-                walk.GetComponent<Renderer>().sharedMaterial = SidStreetFrontage.Surface(ref paving, new Color(.72f,.69f,.63f));
-            }
+            SidResidentialBlocks.Build(root);
             var crowns = Object.FindObjectsByType<SidFoliage>(FindObjectsSortMode.None)
                 .Where(f => f.name.IndexOf("tree", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
                     !f.GetComponentsInChildren<MeshFilter>().Any(m => m.name.Contains("fir") || m.sharedMesh && m.sharedMesh.name.Contains("fir")))
