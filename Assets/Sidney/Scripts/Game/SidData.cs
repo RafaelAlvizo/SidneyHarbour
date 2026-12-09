@@ -74,6 +74,7 @@ namespace SidneyHarbor.Game
         // ignored now.  Town Overview is never saved: the game always opens in the Follow view.)
         public float viewZoom = 1f;       // the wheel's zoom on the Follow view (SidPov.MinZoom .. MaxZoom)
         public int quality = 2;
+        public bool fullscreen;
         public int fps = 60;              // frame-rate cap (30 / 60); v-sync on: no more running the GPU flat out
         public string playerName = "Alex";
         public int hero = 2;              // legacy index of the last chosen hero (2 = Alex); see modelId

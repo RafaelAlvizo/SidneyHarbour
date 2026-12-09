@@ -128,7 +128,7 @@ namespace SidneyHarbor.Game
         static readonly (SidSettingsScreen.Section section, string[] rows)[] Rows =
         {
             (SidSettingsScreen.Section.Audio, new[] { "Music", "Effects", "Ambience", "Harbour Radio (In Town-wide music)", "Volume", "Microphone", "Voice chat mode", "Voice chat in online sessions", "Microphone Volume", "Sensitivity", "Players Voices" }),
-            (SidSettingsScreen.Section.Graphics, new[] { "Quick Setup", "Frame Rate", "Graphics Quality", "Invert Camera" }),
+            (SidSettingsScreen.Section.Graphics, new[] { "Quick Setup", "Frame Rate", "Graphics Quality", "Invert Camera", "Display Mode" }),
             (SidSettingsScreen.Section.Controls, new[] { "Mouse Sensitivity", "Always Jog" }),
             (SidSettingsScreen.Section.Accessibility, new[] { "Minimap", "Font Size", "Reduce Motion", "Subtitles for Voices" }),
         };
@@ -236,9 +236,9 @@ namespace SidneyHarbor.Game
                 Check(S.Element("tab-" + name).ClassListContains("is-selected") && Enumerable.Range(0, 4).Count(i => S.Element("tab-" + new[] { "audio", "graphics", "controls", "accessibility" }[i]).ClassListContains("is-selected")) == 1, name + ": its tab is the one selected");
                 yield return Shot(name);
             }
-            // card sizes of the other three (design pictures): Graphics 896 x 268, Controls 896 x 140, Accessibility 896 x 264
+            // Graphics includes the extra Display Mode row below the original four controls.
             S.ShowSection(SidSettingsScreen.Section.Graphics); yield return Wait(0.3f);
-            Expect(S.Element("card-general"), "Graphics: the General card", 384, 166, 896, 268);
+            Expect(S.Element("card-general"), "Graphics: the General card", 384, 166, 896, 332);
             Expect(StepOf("Quick Setup", true), "Graphics: Quick Setup's < button", 880, 183, 44, 47);
             Expect(Pill("Quick Setup"), "Graphics: Quick Setup's value", 932, 184, 280, 44);
             Expect(Switch("Invert Camera"), "Graphics: the Invert Camera switch", 939, 374, 273, 44);
@@ -369,6 +369,10 @@ namespace SidneyHarbor.Game
             Check(s.invertY == !invert && SwitchText("Invert Camera") == (!invert ? "Yes" : "No"), "Invert Camera flips invertY and its label");
             Press(Switch("Invert Camera")); yield return null;
 
+            Check(!s.fullscreen && ValueText("Display Mode") == "Windowed", "Display Mode defaults to Windowed");
+            Press(Pill("Display Mode")); yield return null;
+            Check(s.fullscreen && ValueText("Display Mode") == "Full screen", "Display Mode switches to Full screen");
+
             // Controls
             S.ShowSection(SidSettingsScreen.Section.Controls); yield return Wait(0.2f);
             float mouse = s.mouse; Press(StepOf("Mouse Sensitivity", false)); yield return null;
@@ -452,6 +456,7 @@ namespace SidneyHarbor.Game
             S.ShowSection(SidSettingsScreen.Section.Graphics); yield return Wait(0.2f);
             Check(ValueText("Quick Setup") == "Medium" || ValueText("Quick Setup") == "Custom", "reopened: Graphics shows the saved choices (quality " + ValueText("Graphics Quality") + ", " + ValueText("Frame Rate") + ")");
             Check(ValueText("Frame Rate") == "30 FPS" && ValueText("Graphics Quality") == "Medium" && SwitchText("Invert Camera") == "Yes", "reopened: Frame Rate 30 FPS, quality Medium, Invert Camera Yes");
+            Check(Set.fullscreen && ValueText("Display Mode") == "Full screen", "reopened: Full screen was saved");
             S.ShowSection(SidSettingsScreen.Section.Controls); yield return Wait(0.2f);
             Check(Mathf.Abs(Fill("Mouse Sensitivity") - 0.75f) < 0.01f, "reopened: Mouse Sensitivity shows the saved value");
             S.ShowSection(SidSettingsScreen.Section.Accessibility); yield return Wait(0.2f);
@@ -466,6 +471,7 @@ namespace SidneyHarbor.Game
             Press(reset); yield return Wait(0.3f);
             var d = new SidSettings();
             Check(!S.ResetArmed && S.TextOf("reset-text") == "Reset Settings", "the second press resets and the button goes back to normal");
+            Check(!Set.fullscreen, "Reset Settings restores Windowed");
             Check(Mathf.Abs(Set.music - d.music) < 0.001f && Mathf.Abs(Set.sfx - d.sfx) < 0.001f && Mathf.Abs(Set.mouse - d.mouse) < 0.001f && !Set.invertY && Set.quality == d.quality && Set.fps == d.fps && Mathf.Abs(Set.textScale - d.textScale) < 0.001f && Set.subtitles == d.subtitles,
                 "every setting is back to its default (music " + Set.music + ", mouse " + Set.mouse + ", quality " + Set.quality + ", " + Set.fps + " FPS, text " + Set.textScale + ")");
             Check(ValueText("Font Size") == "Default" && SwitchText("Subtitles for Voices") == "Yes", "the section on show redraws with the defaults");

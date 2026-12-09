@@ -119,6 +119,7 @@ namespace SidneyHarbor.Game
             // while a town is loading the title stays up (fading to black behind the game's own fade): only Exit still answers
             if (b != null) b.clicked += () =>
             {
+                if (SidTownLoading.Visible) return;
                 if (SidGame.I && SidGame.I.Starting && act != actions.quit) return;
                 SidAudio.Click(); act?.Invoke();
             };
