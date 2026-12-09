@@ -1,0 +1,310 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>Static POV in a location (ticket SH-034).  Lives on a room's root (beside its SidRoom) and gives that room a
+    /// fixed, locked camera: the whole room seen from in front and a little above, like a doll's house with its front
+    /// wall and ceiling taken off.  Entering the room switches to it; the camera can't be turned, zoomed or moved
+    /// while you're inside (the turn arrows and the View button go away, and the wheel, Q / R, C and dragging do
+    /// nothing).  You walk and use things with point and click, as everywhere else.
+    ///
+    /// The producer that builds the room fills this in: the room box (local: floor centre, +Z towards the door),
+    /// the renderers the view takes away (front wall, ceiling: they keep casting shadows, so the room's light does
+    /// not change), the trim shown only in this view (the wooden frame round the cut walls), the way out, and the
+    /// location's actions.  <see cref="SidLocationHud"/> draws its bar (name, actions, Exit) and the bubble over what
+    /// the pointer is on.  An action is an id here and a handler registered by the venue's own runtime code
+    /// (<see cref="Register"/>), so the producer never needs to know about game code.
+    ///
+    /// The Harbor Arcade is the first location with this view.</summary>
+    public class SidLocationView : MonoBehaviour
+    {
+        // ---------------------------------------------------------------- authored by the producer
+        public string title = "", hint = "";
+        /// <summary>The badge beside the name: an emoji from Resources/ArcadeGames/Emoji, on the accent colour.</summary>
+        public string emoji = "";
+        public Color accent = new Color(0.48f, 0.31f, 0.82f);
+        /// <summary>Ids of the actions offered in the bar (handlers: <see cref="Register"/>), in order.</summary>
+        public string[] actions = new string[0];
+        /// <summary>The door back out (the Exit button goes through it).</summary>
+        public SidInteractable exit;
+        /// <summary>The room's inside, local to this transform: half width (x), wall height, half depth (z).</summary>
+        public float halfWidth = 5, height = 3.5f, halfDepth = 5;
+        /// <summary>The planks in front of the door, local (centre, size): clicking them takes you out.</summary>
+        public Vector3 entranceCentre, entranceSize;
+        /// <summary>Points the picture must hold besides the room box (the frame's outer corners, the entrance), local.</summary>
+        public Vector3[] framePoints = new Vector3[0];
+        /// <summary>Degrees the camera looks down, and its vertical lens.</summary>
+        public float pitch = 40, fov = 30;
+        public Color backdrop = new Color(0.075f, 0.06f, 0.085f);
+        /// <summary>Taken away in this view (shadows only): the front wall, the ceiling, whatever hangs from them.</summary>
+        public Renderer[] cutaway = new Renderer[0];
+        /// <summary>Shown only in this view: the wooden frame round the cut walls, the plinth, the entrance planks.</summary>
+        public Renderer[] frame = new Renderer[0];
+
+        // ---------------------------------------------------------------- the actions (ids -> runtime handlers)
+        public sealed class LocationAction
+        {
+            public string id, label;
+            public Func<Sprite> icon;
+            /// <summary>Primary (blue) or Secondary (cream) button.</summary>
+            public bool primary = true;
+            public Action<SidLocationView> run;
+        }
+        static readonly Dictionary<string, LocationAction> registry = new Dictionary<string, LocationAction>();
+        public static void Register(LocationAction a) { if (a != null && !string.IsNullOrEmpty(a.id)) registry[a.id] = a; }
+        public static LocationAction Find(string id) => id != null && registry.TryGetValue(id, out var a) ? a : null;
+
+        // ---------------------------------------------------------------- state
+        /// <summary>The location whose view is on screen now (null: the usual cameras).</summary>
+        public static SidLocationView Active { get; private set; }
+        public static bool On => Active;
+        /// <summary>Raised when a location's view comes on or goes off (the new one, or null).</summary>
+        public static event Action<SidLocationView> Changed;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() { Active = null; Changed = null; saved = false; }
+
+        public SidRoom Room => room ? room : room = GetComponent<SidRoom>();
+        SidRoom room;
+        readonly Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode> hiddenModes = new Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode>();
+        float fitAspect = -1, fitFov, fitPitch; Vector3 fitPos; Quaternion fitRot;
+        // the camera as it was before the view took it
+        static bool saved; static CameraClearFlags savedClear; static Color savedBg; static float savedNear, savedFar;
+
+        void OnEnable() { SetFrame(Active == this); }
+        void OnDisable() { if (Active == this) Switch(null, SidCamera.I); }
+
+        public Quaternion ViewRotation => transform.rotation * Quaternion.Euler(pitch, 180, 0);
+        /// <summary>The view's compass heading (where the camera looks): into the room, from the door.</summary>
+        public float ViewYaw => ViewRotation.eulerAngles.y;
+        public Vector3 CameraPosition => fitPos;
+
+        /// <summary>A world point inside the room box (with a margin, metres).</summary>
+        public bool Contains(Vector3 world, float margin)
+        {
+            var l = transform.InverseTransformPoint(world);
+            return Mathf.Abs(l.x) <= halfWidth + margin && Mathf.Abs(l.z) <= halfDepth + margin && l.y >= -2f - margin && l.y <= height + margin;
+        }
+
+        // ---------------------------------------------------------------- the camera (SidCamera.LateUpdate asks every frame)
+        /// <summary>Which location's view should be on now: you're inside a room that has one, on foot, playing or
+        /// talking (a photo, a scripted shot or the decorate camera fly the camera themselves).</summary>
+        static SidLocationView Wanted(SidCamera c)
+        {
+            var g = SidGame.I; var pl = SidPlayer.I;
+            if (!c || !g || !g.Started || !pl || c.target != pl.transform) return null;
+            if (c.mode != SidCamera.CamMode.Follow && c.mode != SidCamera.CamMode.Dialogue) return null;
+            if (!pl.InInterior || SidTutorial.Active || pl.InVehicle || pl.Aboard) return null;
+            var r = SidRoom.Current;
+            var v = r ? r.GetComponent<SidLocationView>() : null;
+            return v && v.isActiveAndEnabled && v.Contains(pl.transform.position, 1.5f) ? v : null;
+        }
+
+        /// <summary>Called by the camera every frame: switches the view on or off as needed, and when it is on, puts
+        /// the camera in its place.  True while the view has the camera.</summary>
+        internal static bool Drive(SidCamera c)
+        {
+            var want = Wanted(c);
+            if (want != Active) Switch(want, c);
+            if (!Active || !c || !c.cam) return false;
+            Active.Place(c);
+            return true;
+        }
+
+        static void Switch(SidLocationView to, SidCamera c)
+        {
+            var from = Active;
+            if (from) from.Show(false);
+            Active = to;
+            var cam = c ? c.cam : null;
+            if (to)
+            {
+                if (cam && !saved) { saved = true; savedClear = cam.clearFlags; savedBg = cam.backgroundColor; savedNear = cam.nearClipPlane; savedFar = cam.farClipPlane; }
+                to.Show(true);
+                to.fitAspect = -1;
+                if (SidPlayer.I) SidPlayer.I.Click.Stop();          // (a walk planned in the old view's picture)
+            }
+            else if (cam && saved)
+            {
+                saved = false;
+                cam.clearFlags = savedClear; cam.backgroundColor = savedBg; cam.nearClipPlane = savedNear; cam.farClipPlane = savedFar;
+            }
+            try { Changed?.Invoke(to); } catch (Exception e) { Debug.LogException(e); }
+        }
+
+        /// <summary>Front wall and ceiling away (shadows only), the frame on; or everything back as built.</summary>
+        void Show(bool on)
+        {
+            if (on)
+            {
+                foreach (var r in cutaway)
+                {
+                    if (!r || hiddenModes.ContainsKey(r)) continue;
+                    hiddenModes[r] = r.shadowCastingMode;
+                    r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                }
+            }
+            else
+            {
+                foreach (var pair in hiddenModes) if (pair.Key) pair.Key.shadowCastingMode = pair.Value;
+                hiddenModes.Clear();
+            }
+            SetFrame(on);
+        }
+
+        void SetFrame(bool on) { foreach (var r in frame) if (r) r.enabled = on; }
+
+        void Place(SidCamera c)
+        {
+            var cam = c.cam;
+            float aspect = cam.aspect;
+            if (Mathf.Abs(aspect - fitAspect) > 0.001f || fitFov != fov || fitPitch != pitch) Fit(aspect);
+            c.transform.SetPositionAndRotation(fitPos, fitRot);
+            cam.fieldOfView = fov;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = backdrop;
+            float reach = Vector3.Distance(fitPos, transform.position) + Mathf.Max(halfWidth, halfDepth) * 2f + 10f;
+            cam.nearClipPlane = 0.3f; cam.farClipPlane = Mathf.Max(60f, reach);
+            // (the orbit keeps this heading, so leaving through another way than the door starts from it)
+            c.yaw = ViewYaw; c.pitch = pitch;
+        }
+
+        // ---------------------------------------------------------------- framing
+        /// <summary>The part of the screen the room fills (viewport): clear of the location bar at the bottom.</summary>
+        public static readonly Rect Safe = Rect.MinMaxRect(0.025f, 0.12f, 0.975f, 0.955f);
+
+        /// <summary>The corners the picture holds: the room box at floor and wall-top height, and the producer's extra
+        /// points (the frame's outer edge, the entrance).</summary>
+        public List<Vector3> FrameCorners()
+        {
+            var pts = new List<Vector3>();
+            foreach (var sx in new[] { -1f, 1f })
+                foreach (var sz in new[] { -1f, 1f })
+                    foreach (var y in new[] { 0f, height })
+                        pts.Add(transform.TransformPoint(new Vector3(sx * halfWidth, y, sz * halfDepth)));
+            foreach (var p in framePoints) pts.Add(transform.TransformPoint(p));
+            return pts;
+        }
+
+        /// <summary>Finds the camera spot for this lens and screen shape: looking into the room from the door side at
+        /// <see cref="pitch"/>, as close as it can be while every frame corner stays inside <see cref="Safe"/>, the
+        /// picture centred in it.</summary>
+        void Fit(float aspect)
+        {
+            fitAspect = aspect; fitFov = fov; fitPitch = pitch;
+            var rot = ViewRotation; fitRot = rot;
+            var fwd = rot * Vector3.forward; var right = rot * Vector3.right; var up = rot * Vector3.up;
+            var pts = FrameCorners();
+            float tv = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), th = tv * aspect;
+            var centre = transform.TransformPoint(new Vector3(0, height * 0.4f, 0));
+
+            Vector3 Centred(float d, out bool fits)
+            {
+                var t = centre; var pos = t - fwd * d; fits = false;
+                for (int k = 0; k < 12; k++)
+                {
+                    pos = t - fwd * d;
+                    if (!Bounds(pos, out var b)) return pos;
+                    float dx = b.center.x - Safe.center.x, dy = b.center.y - Safe.center.y;
+                    fits = b.xMin >= Safe.xMin - 1e-4f && b.xMax <= Safe.xMax + 1e-4f && b.yMin >= Safe.yMin - 1e-4f && b.yMax <= Safe.yMax + 1e-4f;
+                    if (Mathf.Abs(dx) < 0.0005f && Mathf.Abs(dy) < 0.0005f) break;
+                    t += right * (dx * 2f * d * th) + up * (dy * 2f * d * tv);
+                }
+                return pos;
+            }
+            bool Bounds(Vector3 pos, out Rect b)
+            {
+                float x0 = 1e9f, x1 = -1e9f, y0 = 1e9f, y1 = -1e9f;
+                foreach (var p in pts)
+                {
+                    var q = p - pos;
+                    float z = Vector3.Dot(q, fwd);
+                    if (z < 0.2f) { b = default; return false; }
+                    float vx = 0.5f + 0.5f * Vector3.Dot(q, right) / (z * th), vy = 0.5f + 0.5f * Vector3.Dot(q, up) / (z * tv);
+                    x0 = Mathf.Min(x0, vx); x1 = Mathf.Max(x1, vx); y0 = Mathf.Min(y0, vy); y1 = Mathf.Max(y1, vy);
+                }
+                b = Rect.MinMaxRect(x0, y0, x1, y1);
+                return true;
+            }
+
+            float lo = 2f, hi = 250f; Vector3 best = Centred(hi, out _);
+            for (int it = 0; it < 30; it++)
+            {
+                float d = (lo + hi) * 0.5f;
+                var pos = Centred(d, out bool fits);
+                if (fits) { best = pos; hi = d; } else lo = d;
+            }
+            fitPos = best;
+        }
+
+        /// <summary>Where on the screen (viewport) a world point of this room lies in the view (tests).</summary>
+        public Vector3 Viewport(Vector3 world)
+        {
+            var q = world - fitPos; var rot = fitRot;
+            float tv = Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad), th = tv * fitAspect;
+            float z = Vector3.Dot(q, rot * Vector3.forward);
+            return new Vector3(0.5f + 0.5f * Vector3.Dot(q, rot * Vector3.right) / (z * th), 0.5f + 0.5f * Vector3.Dot(q, rot * Vector3.up) / (z * tv), z);
+        }
+
+        // ---------------------------------------------------------------- the pointer
+        /// <summary>The view looks in from outside the room, through where its front wall and ceiling are: a pointer
+        /// ray starts where it enters the room (the hidden wall's and ceiling's colliders are behind it).  False when
+        /// the ray misses the room; <paramref name="direct"/> is the way out when it is on the entrance planks.</summary>
+        public static bool ClipRay(ref Ray ray, out SidInteractable direct)
+        {
+            direct = null;
+            var v = Active; if (!v) return true;
+            var t = v.transform;
+            var o = t.InverseTransformPoint(ray.origin); var d = t.InverseTransformDirection(ray.direction);
+            const float m = 0.02f;
+            bool inRoom = Slab(o, d, new Vector3(-v.halfWidth + m, -0.5f, -v.halfDepth + m), new Vector3(v.halfWidth - m, v.height - m, v.halfDepth - m), out float tIn);
+            if (v.entranceSize.sqrMagnitude > 0.0001f && v.exit
+                && Slab(o, d, v.entranceCentre - v.entranceSize * 0.5f, v.entranceCentre + v.entranceSize * 0.5f, out float tDoor) && (!inRoom || tDoor < tIn))
+            {
+                direct = v.exit;
+                return false;
+            }
+            if (!inRoom) return false;
+            if (tIn > 0) ray.origin += ray.direction * (tIn + 0.01f);
+            return true;
+        }
+
+        /// <summary>Where a ray (local) enters a box (0 when it starts inside); false when it misses it.</summary>
+        static bool Slab(Vector3 o, Vector3 d, Vector3 min, Vector3 max, out float tIn)
+        {
+            float t0 = 0, t1 = float.MaxValue; tIn = 0;
+            for (int i = 0; i < 3; i++)
+            {
+                if (Mathf.Abs(d[i]) < 1e-6f) { if (o[i] < min[i] || o[i] > max[i]) return false; continue; }
+                float a = (min[i] - o[i]) / d[i], b = (max[i] - o[i]) / d[i];
+                if (a > b) { var s = a; a = b; b = s; }
+                t0 = Mathf.Max(t0, a); t1 = Mathf.Min(t1, b);
+                if (t0 > t1) return false;
+            }
+            tIn = t0;
+            return true;
+        }
+
+        // ---------------------------------------------------------------- leaving
+        /// <summary>The Exit button: out through the location's door to the street, where the usual camera takes over
+        /// again.  False when it can't be used right now.</summary>
+        public static bool Leave()
+        {
+            var v = Active; var g = SidGame.I; var pl = SidPlayer.I;
+            if (!v || !v.exit || !g || !pl || g.Mode != SidGame.GameMode.Play) return false;
+            pl.Click.Stop();
+            if (pl.IsSeated) pl.Stand();
+            g.Interact(v.exit);
+            return true;
+        }
+
+        /// <summary>Runs one of this location's actions (the bar's buttons).</summary>
+        public static void Run(LocationAction a)
+        {
+            var v = Active; var g = SidGame.I;
+            if (a == null || !v || !g || !g.CanUseGameplayInput) return;
+            try { a.run?.Invoke(v); } catch (Exception e) { Debug.LogException(e); }
+        }
+    }
+}

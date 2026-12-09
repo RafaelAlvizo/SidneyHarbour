@@ -374,6 +374,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var room in Object.FindObjectsByType<SidRoom>(FindObjectsInactive.Include).OrderBy(x => x.GetComponentInParent<SidStore>(true) ? x.GetComponentInParent<SidStore>(true).id : x.name, StringComparer.Ordinal))
                 {
                     if (room.GetComponentInChildren<SidInteriorLayout>(true)) continue;        // houses: their own template and audits
+                    if (room.GetComponent<SidLocationView>()) { log.Add("SKIP " + room.transform.parent.name + ": a fixed-view location, built whole by its own producer (cutaway shell)"); continue; }
                     var shell = room.transform.Find("Shell"); var store = room.GetComponentInParent<SidStore>(true);
                     if (!shell || !store) continue;
                     var exit = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Door && i.target == store.outside);

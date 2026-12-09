@@ -37,6 +37,7 @@ namespace SidneyHarbor.EditorTools
         const float ArcadeRoomY = -68f;                    // below every shop (-32..-53) and house (-38..-58) room
         const float CabW = 0.87f, CabD = 1.125f, StoolGap = 0.40f, SeatTop = 0.64f;
         static readonly List<string> ArcadeLog = new List<string>();
+        static bool arcadeKeepBuilding;
 
         // ------------------------------------------------------------------ entry points
         [MenuItem("Sidney Harbor/Install Harbor Arcade (saved scene)")]
@@ -91,6 +92,47 @@ namespace SidneyHarbor.EditorTools
             }
             catch (Exception e) { ArcadeLog.Add("EXCEPTION " + e); Debug.LogException(e); }
             File.WriteAllLines("Reports/Sidney/Arcade/install.txt", ArcadeLog);
+            foreach (var l in ArcadeLog) Debug.Log("SIDNEY_ARCADE " + l);
+            if (Application.isBatchMode) EditorApplication.Exit(ArcadeLog.LastOrDefault() == "OK" ? 0 : 1);
+        }
+
+        /// <summary>The arcade's venue only, in the saved scene (its room, street front, cabinets and fixed view), without the
+        /// whole-lot steps of InstallArcade (cutting the lot, parking, the navmesh, the map): for changes inside the
+        /// venue, such as the fixed view of SH-034.  The building, its lot and its footprint stay exactly as they are.</summary>
+        [MenuItem("Sidney Harbor/Rebuild Harbor Arcade venue only (saved scene)")]
+        public static void InstallArcadeVenue()
+        {
+            ArcadeLog.Clear();
+            Directory.CreateDirectory("Reports/Sidney/Arcade");
+            try
+            {
+                var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
+                var town = GameObject.Find("Sidney (town)");
+                if (!town) throw new Exception("Sidney (town) not found in the saved scene");
+                SidneyTownBuilder.Root = town.transform;
+                SidneyTownBuilder.LoadLayout();
+                SidneyCozyTown.LoadData();
+                toy = SidneyCozyTown.ToyMat("M_InteriorToy", Color.white);
+                glow = SidneyCozyTown.StdMat("M_InteriorGlow", SidUI.Hex("#FFF3D6"), new Color(2.4f, 1.9f, 1.2f));
+                glass = SidneyCozyTown.StdMat("M_DisplayGlass", SidUI.Hex("#DDEFF4"), new Color(0.12f, 0.16f, 0.18f));
+                signFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Sidney/Resources/Fonts/Nunito-ExtraBold.ttf");
+                if (rng == null) rng = new System.Random(909);
+                MarkerArt();
+                var game = GameObject.Find("Sidney Game");
+                var lived = game ? game.transform.Find("Lived-in pass/Rooms behind doors") : null;
+                if (!lived) throw new Exception("Sidney Game/Lived-in pass/Rooms behind doors not found");
+                var before = lived.Cast<Transform>().FirstOrDefault(t => t.name == ArcadeRootName);
+                var kitBefore = before ? GameObject.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(t => t.name.StartsWith(ArcadeKitPrefix)) : null;
+                ArcadeLog.Add("venue before: " + (before ? before.position.ToString("F2") : "none") + ", kit " + (kitBefore ? kitBefore.name + " at " + kitBefore.position.ToString("F2") : "none"));
+                Physics.SyncTransforms();
+                arcadeKeepBuilding = true;
+                try { Arcade(lived); } finally { arcadeKeepBuilding = false; }
+                Physics.SyncTransforms();
+                EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+                ArcadeLog.Add("OK");
+            }
+            catch (Exception e) { ArcadeLog.Add("EXCEPTION " + e); Debug.LogException(e); }
+            File.WriteAllLines("Reports/Sidney/Arcade/install-venue.txt", ArcadeLog);
             foreach (var l in ArcadeLog) Debug.Log("SIDNEY_ARCADE " + l);
             if (Application.isBatchMode) EditorApplication.Exit(ArcadeLog.LastOrDefault() == "OK" ? 0 : 1);
         }
@@ -191,14 +233,18 @@ namespace SidneyHarbor.EditorTools
             try
             {
                 ArcadeAssets();
-                var building = ArcadeBuilding(poi.S("venue"), CafeFrontFrame(poi));
+                // (the venue-only rebuild keeps the kit building on its lot as it is)
+                var kept = arcadeKeepBuilding ? SidneyTownBuilder.Root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == poi.S("venue") && t.parent && t.parent.name == "Cozy buildings") : null;
+                if (kept) ArcadeLog.Add("kept the venue building " + kept.name + " at " + kept.position.ToString("F2"));
+                var building = kept ? kept : ArcadeBuilding(poi.S("venue"), CafeFrontFrame(poi));
                 var meta = BuildingMeta(building.name);
                 var root = new GameObject(ArcadeRootName).transform; root.SetParent(parent);
                 var f = building.forward; f.y = 0; f.Normalize();
                 // the room under the building, then the street front that leads into it
                 var room = ArcadeRoom(root, building.position - f * 5f, Quaternion.LookRotation(f).eulerAngles.y, out var arrive, out var roomRoot);
                 Front(root, building, meta, arrive, out var outside);
-                Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + ArcadeStreet, "Leave", outside, false, 1.8f);
+                var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to " + ArcadeStreet, "Leave", outside, false, 1.8f);
+                roomRoot.GetComponent<SidLocationView>().exit = exit;
                 var st = root.gameObject.AddComponent<SidStore>(); st.id = ArcadeStoreId; st.label = ArcadeRootName; st.kind = SidStore.Kind.Shop;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();
                 var arcade = root.gameObject.AddComponent<SidArcade>(); arcade.store = st;
@@ -396,6 +442,10 @@ namespace SidneyHarbor.EditorTools
             var g = new GameObject("Machine " + (index + 1)); g.transform.SetParent(parent, true); g.transform.position = stoolPos + Vector3.up * 0.9f;
             var it = g.AddComponent<SidInteractable>(); it.kind = SidKind.Arcade; it.id = SidArcade.MachineId; it.label = "Arcade machine"; it.verb = "Play";
             it.key = "E"; it.radius = 1.25f; it.seat = sp; it.seatTop = SeatTop;
+            // the cabinet and its stool are clickable themselves (from the fixed view the prompt point is a stool's
+            // width from the screen you click on); the bubble floats over the cabinet
+            var cp = cab.AddComponent<SidClickProxy>(); cp.use = it; cp.anchor = true;
+            if (st) { var spx = st.AddComponent<SidClickProxy>(); spx.use = it; spx.anchor = false; }
             return cab;
         }
 
@@ -535,10 +585,31 @@ namespace SidneyHarbor.EditorTools
             roomRoot = new GameObject("Room").transform; roomRoot.SetParent(root); roomRoot.gameObject.AddComponent<SidRoom>();
             var r = new Room { frame = Matrix4x4.TRS(new Vector3(above.x, ArcadeRoomY, above.z), Quaternion.Euler(0, yaw, 0), Vector3.one), hw = 8.6f, hd = 6.5f, height = 4.2f, doorX = 0 };
             roomRoot.position = r.frame.GetColumn(3); roomRoot.rotation = r.frame.rotation;
-            Shell(roomRoot, r, "arcade", open: false);
+            Shell(roomRoot, r, "arcade", open: false, cutaway: true);
             arrive = Spot(roomRoot, "Arrive", r.L(0, 0.05f, r.hd - 3.4f), r.Yaw(180));
             FurnishArcade(roomRoot, r);
+            ArcadeView(roomRoot, r);
             return r;
+        }
+
+        /// <summary>The arcade's fixed view (SH-034, SidLocationView): the room box and frame for the camera, the door wall
+        /// and ceiling it takes away, the diorama frame it shows, and the bar's name, hint and action.  The way out is
+        /// filled in by Arcade once the door exists.</summary>
+        static void ArcadeView(Transform roomRoot, Room r)
+        {
+            var v = roomRoot.gameObject.AddComponent<SidLocationView>();
+            v.title = ArcadeRootName; v.hint = "Click any machine to play"; v.emoji = "joystick"; v.accent = H("#7A4FD0");
+            v.actions = new[] { SidArcade.PlayAction };
+            v.halfWidth = r.hw; v.halfDepth = r.hd; v.height = r.height;
+            var (ec, es) = DioramaEntrance(r); v.entranceCentre = ec; v.entranceSize = es;
+            v.framePoints = DioramaCorners(r);
+            v.pitch = 36; v.fov = 30;
+            v.backdrop = H("#130F17");
+            Renderer R(string name) { var t = roomRoot.Find(name); return t ? t.GetComponent<Renderer>() : null; }
+            v.cutaway = new[] { R("Shell front wall"), R("Shell ceiling") }.Where(x => x).ToArray();
+            v.frame = new[] { R("Diorama frame") }.Where(x => x).ToArray();
+            ArcadeLog.Add("fixed view: cutaway " + v.cutaway.Length + " (front wall, ceiling), frame " + v.frame.Length + ", pitch " + v.pitch + ", lens " + v.fov);
+            if (v.cutaway.Length != 2 || v.frame.Length != 1) throw new Exception("the arcade's cutaway shell pieces are missing");
         }
 
         static void FurnishArcade(Transform parent, Room r)
@@ -678,8 +749,14 @@ namespace SidneyHarbor.EditorTools
             var giftGo = Emit(gift, "Neon gift", parent, F, neonPink, false); if (giftGo) neon.Add(giftGo.GetComponent<Renderer>());
             neon.Add(Card(parent, "Gift glow", Wd(gx, gy, -hd + 0.015f), Dir(Vector3.forward), Dir(Vector3.up), 2.0f, 1.5f, glowPink));
             // bunting in two swags across the back wall
-            Bunting(parent, r, new Vector3(-hw + 0.3f, h - 0.35f, -hd + 0.08f), new Vector3(-0.2f, h - 0.35f, -hd + 0.08f));
-            Bunting(parent, r, new Vector3(0.2f, h - 0.35f, -hd + 0.08f), new Vector3(hw - 0.3f, h - 0.35f, -hd + 0.08f));
+            // (they leave the middle to the arcade's sign over the staff door)
+            Bunting(parent, r, new Vector3(-hw + 0.3f, h - 0.35f, -hd + 0.08f), new Vector3(-1.55f, h - 0.35f, -hd + 0.08f));
+            Bunting(parent, r, new Vector3(1.55f, h - 0.35f, -hd + 0.08f), new Vector3(hw - 0.3f, h - 0.35f, -hd + 0.08f));
+            // the stacked "Harbor Arcade" sign over the staff door, facing the room and the fixed view (SH-034: the door wall
+            // it used to hang on is taken away in that view), a cyan glow behind it
+            var stacked = Model("arcade_sign_stacked", parent, Wd(0, 2.56f, -hd + 0.02f), rot, arcSignStacked, 0.82f, false);
+            if (stacked) neon.Add(stacked.GetComponentInChildren<Renderer>());
+            neon.Add(Card(parent, "Sign glow", Wd(0, 3.13f, -hd + 0.012f), Dir(Vector3.forward), Dir(Vector3.up), 2.8f, 1.7f, glowCyan));
 
             // --- neon along the top of the side walls and up the front corners, with glow on the walls behind
             var pinkTube = new MB(); var purpleTube = new MB();
@@ -717,10 +794,7 @@ namespace SidneyHarbor.EditorTools
                     mb.Cyl(c + new Vector3(-sx * 0.24f, 0.0f, 0), 0.13f, 0.1f, H("#2B2B33"), 12, null, 0.05f);
                 }
             }
-            // --- the front wall: the stacked sign over the door, plants in the corners, a hanging plant
-            var stacked = Model("arcade_sign_stacked", parent, Wd(0, 2.68f, hd - 0.02f), rot * Quaternion.Euler(0, 180, 0), arcSignStacked, 0.82f, false);
-            if (stacked) neon.Add(stacked.GetComponentInChildren<Renderer>());
-            neon.Add(Card(parent, "Sign glow", Wd(0, 3.25f, hd - 0.012f), Dir(Vector3.back), Dir(Vector3.up), 2.8f, 1.7f, glowCyan));
+            // --- by the door: plants in the corners and either side of it; a hanging plant
             foreach (var ex in new[] { -1f, 1f })
             {
                 PottedPlant(mb, new Vector3(ex * (hw - 0.6f), 0, hd - 0.6f), 1.15f, ex > 0 ? 5 : 6);

@@ -58,12 +58,17 @@ namespace SidneyHarbor.Game
             // over a button, or dragging the view round with the other button: not a click on the world
             bool busy = !testing && (SidPov.PointerOverUI || Input.GetMouseButton(1) || Input.GetMouseButton(2));
             var ray = cam.ScreenPointToRay(mouse);
+            // a location's fixed view looks in from outside the room: the ray starts where it enters the room (past the
+            // hidden front wall and ceiling); off the room it is on nothing, or on the entrance planks (the way out)
+            SidInteractable direct = null;
+            bool inRoom = SidLocationView.ClipRay(ref ray, out direct);
             bool ground = false, water = false; Vector3 point = default, normal = Vector3.up; float distance = MaxRay;
-            if (!busy)
+            if (!busy && inRoom)
             {
                 ground = Ground(ray, out point, out normal, out water, out distance);
-                if (!steering) Hover = PickUse(ray, distance);
+                if (!steering) Hover = Proxy(ray, distance, out bool taken) ?? (taken ? null : PickUse(ray, distance));
             }
+            else if (!busy && !steering && Usable(direct)) Hover = direct;
             if (pressed && !busy)
             {
                 bool twice = Time.unscaledTime - lastClickAt < 0.35f;
@@ -147,6 +152,27 @@ namespace SidneyHarbor.Game
         /// <summary>Too slim to be what a click on the ground was aimed at (less than a pace across both ways).</summary>
         static bool Slim(Collider c) { var s = c.bounds.size; return s.x < 0.9f && s.z < 0.9f; }
 
+        static readonly RaycastHit[] proxyHits = new RaycastHit[16];
+        /// <summary>A thing that is clickable itself (SidClickProxy: an arcade cabinet, its stool) under the pointer,
+        /// in front of anything else.  <paramref name="taken"/>: the pointer is on one that can't be used just now
+        /// (somebody is on it), so nothing near it is picked instead.</summary>
+        SidInteractable Proxy(Ray ray, float groundDistance, out bool taken)
+        {
+            taken = false;
+            int n = Physics.RaycastNonAlloc(ray, proxyHits, Mathf.Min(MaxRay, groundDistance + 0.6f), SidClickPath.Mask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue; SidClickProxy found = null;
+            for (int i = 0; i < n; i++)
+            {
+                var h = proxyHits[i];
+                if (h.distance >= best || h.collider.transform.IsChildOf(pl.transform) || SidClickPath.Person(h.collider)) continue;
+                best = h.distance; found = h.collider.GetComponentInParent<SidClickProxy>();
+            }
+            if (!found || !found.use) return null;
+            if (Usable(found.use)) return found.use;
+            taken = true;
+            return null;
+        }
+
         /// <summary>The person or thing the pointer is on (or right beside): whatever it could use that the ray passes
         /// closest to, as long as nothing solid stands in front of it.</summary>
         SidInteractable PickUse(Ray ray, float groundDistance)
@@ -154,10 +180,14 @@ namespace SidneyHarbor.Game
             SidInteractable best = null; float bestScore = float.MaxValue;
             var at = pl.transform.position;
             var all = SidInteractable.All;
+            bool fixedView = SidLocationView.On;
             for (int i = 0; i < all.Count; i++)
             {
                 var it = all[i];
                 if (!Usable(it)) continue;
+                // (from a location's fixed view the door's tall reach covers the floor in front of it: the way out is
+                // the Exit button and the entrance planks instead, so the floor there can be walked on)
+                if (fixedView && it.kind == SidKind.Door) continue;
                 var p = it.transform.position;
                 if ((p - at).sqrMagnitude > PickRange * PickRange) continue;
                 // (as tall as the thing looks on screen; a door also by the badge floating over it.  Many prompts are

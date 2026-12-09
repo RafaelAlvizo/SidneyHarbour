@@ -144,6 +144,15 @@ namespace SidneyHarbor.Game
             bool click = SidPov.Click;
             Shader.SetGlobalVector(PovFocusId, Vector4.zero);     // (set again below while the overhead view follows you on foot)
             if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = false; liftNow = 0; }
+            // a location with a fixed view (SidLocationView, the Harbor Arcade first): the whole room from in front and
+            // above, its front wall and ceiling taken away.  It can't be turned, zoomed or moved, so no mouse look, wheel,
+            // Q / R or C here; on the way out the orbit starts afresh where the door leaves you.
+            if (SidLocationView.Drive(this))
+            {
+                HideBody(null); ApplyCutaway(false);
+                dragTurn = false; turnLeft = 0; liftNow = 0; cutawayBlend = 0; garageBlend = 0; snapped = false;
+                return;
+            }
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Photo)
             {
