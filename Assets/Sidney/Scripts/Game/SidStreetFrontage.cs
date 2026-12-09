@@ -76,7 +76,9 @@ namespace SidneyHarbor.Game
                     if (Mathf.Abs(delta.y) < (site.size.y+Mathf.Max(other.size.x,other.size.y))*.5f)
                         spare=Mathf.Min(spare,Mathf.Max(0,(Mathf.Abs(delta.x)-halfX-span*.5f)*.48f));
                 }
-                span+=spare*2;
+                float wider = span + spare * 2;
+                if (SidResidentialBlocks.ClearOfStreets(site.World(0,0), new Vector2(wider,site.size.y), site.Rotation))
+                    span = wider;
             }
             var house = new GameObject("Coastal neighbour").AddComponent<SidNeighbourHome>();
             house.transform.SetParent(owner, false);

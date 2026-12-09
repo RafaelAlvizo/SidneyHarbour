@@ -85,6 +85,38 @@ namespace SidneyHarbor.Game
             }
         }
 
+        void CheckStreets()
+        {
+            Physics.SyncTransforms();
+            var conflicts=new System.Collections.Generic.List<string>();
+            int sections=0;
+            bool OnRoad(Vector3 at,Vector3 half,Quaternion facing)
+            {
+                at.y=.14f;half.y=.45f;
+                return Physics.OverlapBox(at,half,facing,~0,QueryTriggerInteraction.Ignore).Any(c=>
+                    c.name.StartsWith("Surface_1_") || c.name.StartsWith("Surface_ResidentialCourt") ||
+                    c.name=="Surface_ResidentialAlley" || c.name=="Roundabout_road" || c.name=="Surface_Roundabout_Approach_Seam");
+            }
+            bool roadDetected=SidCozyData.Edges.Any(e=>OnRoad((SidCozyData.Nodes[e.a]+SidCozyData.Nodes[e.b])*.5f,
+                new Vector3(.3f,.4f,.3f),Quaternion.identity));
+            Note(roadDetected,"street probe detects the centre of an open traffic lane");
+            foreach(var h in SidNeighbourHome.All)
+            {
+                var front=h.transform.Find("Residential frontage"); if(!front)continue;
+                var model=front.childCount>0 ? front.GetChild(0) : null;
+                if(!model)continue;
+                foreach(var part in new[]{model,front.Find("OpenGarage"),front.Find("ClosedGarage")})
+                {
+                    if(!part)continue;
+                    var bounds=SidVehiclePlacement.Measure(part);
+                    var half=Vector3.Scale(bounds.extents,part.lossyScale);sections++;
+                    if(OnRoad(part.TransformPoint(bounds.center),half,part.rotation))
+                        conflicts.Add(h.street+" "+h.lotCenter+" "+part.name+" under "+h.transform.parent.name);
+                }
+            }
+            Note(sections>100 && conflicts.Count==0,$"{sections} house and garage footprints checked against street meshes, {conflicts.Count} overlaps "+string.Join(" | ",conflicts));
+        }
+
         IEnumerator Visit()
         {
             yield return null;
@@ -95,6 +127,7 @@ namespace SidneyHarbor.Game
             if(!SidGame.I.Started) yield break;
             var housing=SidHousing.I; housing.TestClaim(housing.PlotIds.First(housing.IsFree),"");
             for(int i=0;i<6;i++) yield return null;
+            CheckStreets();
             SidWorld.I.SetClock(12*60);
             var player=SidPlayer.I; var block=new Vector3(-270,.2f,120);
             player.Teleport(block+Vector3.right*33,0);yield return new WaitForSeconds(1.6f);
@@ -149,7 +182,15 @@ namespace SidneyHarbor.Game
             Note(!SidCarCall.Active && Vector3.Distance(parked,car.transform.position)<.2f,"drive around waits for input");
             SidDriveMenu.Open(car);yield return null;var destinations=Choice("Choose a destination");
             if(destinations) destinations.onClick.Invoke();yield return null;
-            var place=SidDriveMenu.Places().First(p=>p.label!="My home" && Vector3.Distance(parked,p.position)>24);
+            var stops=SidDriveMenu.Places().ToList();
+            Note(stops.Any(p=>p.label=="My home") && stops.Any(p=>p.label=="Grace's House") &&
+                stops.All(p=>p.Available && p.door.target && SidRoom.Of(p.door.target) && !SidRoom.Of(p.door.transform)),
+                stops.Count+" driving destinations have usable exterior doors to interiors: "+string.Join(", ",stops.Select(p=>p.label)));
+            var nextPage=Choice("Next");
+            if(nextPage) { nextPage.onClick.Invoke();yield return null; }
+            var previousPage=Choice("Previous");
+            Note(previousPage,"destination pages can be browsed"); if(previousPage) { previousPage.onClick.Invoke();yield return null; }
+            var place=stops.First(p=>p.label!="My home" && Vector3.Distance(parked,p.position)>24);
             MenuPicture("destinations");
             var button=Choice(place.label);
             bool pressed=button!=null;

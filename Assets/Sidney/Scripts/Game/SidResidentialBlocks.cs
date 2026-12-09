@@ -60,15 +60,6 @@ namespace SidneyHarbor.Game
             foreach (Dictionary<string,object> court in plan.L("courts"))
                 tips.Add(Point(court,"tip"));
 
-            // Original woodland gives way to the surveyed house footprints and lane beds.
-            // Keep the trees between homes and around the court as a green street edge.
-            foreach (var plant in Object.FindObjectsByType<SidFoliage>(FindObjectsSortMode.None))
-            {
-                var p=plant.transform.position; p.y=0;
-                if (plots.Exists(s=>s.Contains(p,.4f)) || tips.Exists(t=>(t-p).sqrMagnitude<6.8f*6.8f)
-                    || lanes.Exists(l=>Along(l.a,l.b,p)<2.08f)) plant.gameObject.SetActive(false);
-            }
-
             // Share the street and footway textures and their world-space UVs with the town.
             foreach (var renderer in Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
             {
@@ -125,6 +116,17 @@ namespace SidneyHarbor.Game
                 Strip(root,"Surface_AlleyEdging",a+side,b+side,.17f,.199f,walk);
                 Strip(root,"Surface_AlleyEdging",a-side,b-side,.17f,.199f,walk);
             }
+            Physics.SyncTransforms();
+            plots.RemoveAll(plot => !ClearOfStreets(plot.World(0,0), plot.size, plot.Rotation));
+            // Original woodland gives way to the surveyed house footprints and lane beds.
+            // Keep the trees between homes and around the court as a green street edge.
+            foreach (var plant in Object.FindObjectsByType<SidFoliage>(FindObjectsSortMode.None))
+            {
+                var p=plant.transform.position; p.y=0;
+                if (plots.Exists(s=>s.Contains(p,.4f)) || tips.Exists(t=>(t-p).sqrMagnitude<6.8f*6.8f)
+                    || lanes.Exists(l=>Along(l.a,l.b,p)<2.08f)) plant.gameObject.SetActive(false);
+            }
+
             additions.Clear(); additions.AddRange(plots);
             foreach(var plot in plots) SidStreetFrontage.Infill(root,plot);
             BuildGardenLanes(root, walk);
@@ -189,15 +191,23 @@ namespace SidneyHarbor.Game
                             {
                                 var point=mouth+normal*offset;
                                 if (Blocked(envelopes,(mouth+point)*.5f,along,normal,1.65f,offset)) break;
-                                if (!Passable(mouth,point,.79f)) break;
+                                var walkEnd = point + normal * 3;
+                                // The apron meets the pavement. Its continuation must stay inside the block.
+                                var walkStart = mouth + normal * 1.8f;
+                                if (!ClearOfStreets((walkStart + walkEnd) * .5f,
+                                        new Vector2(1.94f, Vector3.Distance(walkStart, walkEnd)), Quaternion.LookRotation(normal))
+                                    || !Passable(mouth,walkEnd,.97f)) break;
                                 foreach(int side in BothSides)
                                 {
                                     var at=point+along*(side*7.05f);
-                                    if(!bounds.Contains(new Vector2(at.x,at.z))) continue;
                                     var face=-side*along; float yaw=Quaternion.LookRotation(face).eulerAngles.y;
                                     const float width=10.55f, depth=11.85f;
                                     if (Blocked(envelopes,at,normal,face,width+.35f,depth+.28f)) continue;
-                                    if (!FreeBuilding(at,new Vector3(width,.01f,depth),yaw)) continue;
+                                    var footprint = Envelope(at, normal, face, width, depth);
+                                    if (footprint.xMin < bounds.xMin || footprint.xMax > bounds.xMax ||
+                                        footprint.yMin < bounds.yMin || footprint.yMax > bounds.yMax) continue;
+                                    if (!ClearOfStreets(at, new Vector2(width,depth), Quaternion.Euler(0,yaw,0)) ||
+                                        !FreeBuilding(at,new Vector3(width,.01f,depth),yaw)) continue;
                                     found.Add(new SidHousePlot {id="garden/"+Mathf.RoundToInt(at.x*10)+"/"+Mathf.RoundToInt(at.z*10),
                                         street="Garden Walk",center=new Vector2(at.x,at.z),size=new Vector2(width,depth),yaw=yaw,groundY=.15f});
                                     far=offset;
@@ -234,6 +244,35 @@ namespace SidneyHarbor.Game
             foreach(var lot in lots) if(test.Overlaps(lot)) return true;
             return false;
         }
+        // Street and footway mesh colliders are thin and sit below building walls.
+        // Check the whole oriented lot at grade, including garages and frontage.
+        static readonly Collider[] groundHits = new Collider[64];
+        internal static bool ClearOfStreets(Vector3 centre, Vector2 size, Quaternion rotation)
+        {
+            centre.y = .14f;
+            var half = new Vector3(size.x * .5f, .50f, size.y * .5f);
+            int count = Physics.OverlapBoxNonAlloc(centre, half, groundHits, rotation, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore);
+            var hits = groundHits;
+            if (count == groundHits.Length)
+            {
+                hits = Physics.OverlapBox(centre, half, rotation, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore);
+                count = hits.Length;
+            }
+            for (int i = 0; i < count; i++)
+            {
+                var name = hits[i].name;
+                if (name.StartsWith("Surface_1_", System.StringComparison.Ordinal) ||
+                    name.StartsWith("Surface_2_", System.StringComparison.Ordinal) ||
+                    name.StartsWith("Surface_3_", System.StringComparison.Ordinal) ||
+                    name.StartsWith("Surface_ResidentialCourt", System.StringComparison.Ordinal) ||
+                    name.StartsWith("Roundabout_", System.StringComparison.Ordinal) ||
+                    name == "Surface_Roundabout_Approach_Seam" || name == "Surface_CourtFootpath" ||
+                    name == "Surface_ResidentialAlley" || name == "Surface_AlleyEdging" ||
+                    name == "Surface_GardenWalk") return false;
+            }
+            return true;
+        }
+
         static bool FreeBuilding(Vector3 at,Vector3 size,float yaw)
         {
             foreach(var col in Physics.OverlapBox(at+Vector3.up*1.8f,new Vector3(size.x*.5f,1.3f,size.z*.5f),
