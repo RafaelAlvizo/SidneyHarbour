@@ -26,9 +26,11 @@ def method(source, signature):
 
 STUBS = r'''
 using System;
+using System.Globalization;
 namespace UnityEngine {
     public class Object { public static implicit operator bool(Object o) => o != null; }
     public static class Mathf {
+        public static float Min(float a,float b) => Math.Min(a,b);
         public static float Max(float a,float b) => Math.Max(a,b);
         public static int Max(int a,int b) => Math.Max(a,b);
         public static int FloorToInt(float a) => (int)Math.Floor(a);
@@ -60,6 +62,8 @@ namespace SidneyHarbor.Game {
     }
     public class SidWorld : UnityEngine.Object {
         public static SidWorld I=new SidWorld(); public float minutesPerSecond=1;
+        public static bool UsesSidneyTime => false;
+        CALENDAR_MEMBERS
         public void ReplanShowers() {}
         NORMALIZE_METHOD
     }
@@ -96,6 +100,10 @@ class Program {
 '''
 
 CHECKS = r'''
+        CultureInfo.CurrentCulture = new CultureInfo("es-MX");
+        int december8 = 100003 + (new DateTime(2026,12,8) - new DateTime(1970,1,5)).Days;
+        Check(SidWorld.CalendarDate(december8) == "Tuesday, December 8", "calendar weekday and month stay English on a Spanish system");
+        Check(SidWorld.CalendarDate(1) == null, "simulated days keep their own display");
         foreach (float minutes in new[] { 1439.9f,1440f,1530f,1560f,1800f,1859.9f }) {
             int day=4; float m=minutes;
             SidWorld.NormalizeClock(ref day,ref m);
@@ -148,6 +156,8 @@ def main():
     version = refs.parent.parent.name
     world = (ROOT / "Assets/Sidney/Scripts/Game/SidWorld.cs").read_text(encoding="utf-8")
     source = STUBS.replace("NORMALIZE_METHOD", method(world, "public static void NormalizeClock"))
+    calendar = world[world.index("static readonly DateTime CalendarEpoch"):world.index("internal void SyncSidneyClock")]
+    source = source.replace("CALENDAR_MEMBERS", calendar)
     source = source.replace("using_alias_placeholder", CHECKS)
     source = "using SidneyHarbor.Game;\nusing UnityEngine;\n" + source
     (OUT / "Program.cs").write_text(source, encoding="utf-8")

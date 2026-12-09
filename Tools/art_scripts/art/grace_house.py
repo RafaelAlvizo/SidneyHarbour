@@ -2,7 +2,7 @@
 approved images (GraceHome-Implementation: 01 front, 02 back, 03 garage with Maria's flat, 04 kitchen garden, 09/10 plans).
 
 One model for the whole estate, built with the storybook kit (bldkit) like every other house:
-  * the house: cedar-shingle walls (warm brown), charcoal roofs, cream trim, a big front cross gable over a covered porch
+  * the house: harbour-blue shingle walls, charcoal roofs, cream trim, a big front cross gable over a covered porch
     on tapered columns and stone piers, the navy front door with a glazed side light, lanterns and hanging baskets, the
     picture window, the stone chimneys; behind, the two-storey glass gable of the great room, the balcony on stone-pier
     columns, French doors to the stone terrace (dining table under a parasol, sofas round a fire pit);
@@ -39,8 +39,8 @@ GATE = (3.2, 4.8)                            # the front gate (on the door's lin
 VEG = (-23.9, -12.4, -23.9, -10.6)          # kitchen garden fence x0, x1, y0, y1
 PATIO = (-10.6, 10.2, -17.8)                 # terrace x0, x1, back edge (front edge = the back wall)
 
-SHINGLE = '#B4794C'
-SHINGLE_DK = '#9C6640'
+SHINGLE = '#6593B5'
+SHINGLE_DK = '#4E789F'
 TRIM = '#F3E8D2'
 ROOF = '#3F434F'
 NAVY = '#2E4468'
