@@ -21,6 +21,7 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, List<MonoBehaviour>> queues = new Dictionary<string, List<MonoBehaviour>>();
         public int Recoveries { get; private set; }
         public const int AmbientLimit = 40;
+        const float SpawnClearance = 16f;
         public const int WorldMask = ~((1 << 2) | (1 << 4));
         float recoveryAt;
 
@@ -32,7 +33,7 @@ namespace SidneyHarbor.Game
             var rng = new System.Random(77);
             var edges = SidCozyData.Edges.OrderBy(_ => rng.Next()).ToList();
             Physics.SyncTransforms();
-            float usable = edges.Sum(e => Mathf.Max(0, Vector3.Distance(SidCozyData.Nodes[e.a], SidCozyData.Nodes[e.b]) - 32));
+            float usable = edges.Sum(e => Mathf.Max(0, Vector3.Distance(SidCozyData.Nodes[e.a], SidCozyData.Nodes[e.b]) - 2 * SpawnClearance));
             int target = Mathf.Min(count, AmbientLimit, Mathf.Max(1, Mathf.FloorToInt(usable / 36)));
             int tries = 0;
             while (Cars.Count < target && tries++ < 600)
@@ -53,13 +54,23 @@ namespace SidneyHarbor.Game
             if (!SidCozyData.Load()) return false;
             foreach (var (a, b) in SidCozyData.Edges)
             {
-                if (a == b || !SidCozyData.Nodes.ContainsKey(a) || !SidCozyData.Nodes.ContainsKey(b) ||
-                    Vector3.Distance(SidCozyData.Nodes[a], SidCozyData.Nodes[b]) < 32)
+                if (a == b || !SidCozyData.Nodes.ContainsKey(a) || !SidCozyData.Nodes.ContainsKey(b))
                 { Debug.LogError("Invalid traffic edge: " + a + " -> " + b); Adj.Clear(); return false; }
                 if (!Adj.ContainsKey(a)) Adj[a] = new List<string>();
                 if (!Adj.ContainsKey(b)) Adj[b] = new List<string>();
                 if (!Adj[a].Contains(b)) Adj[a].Add(b);
                 if (!Adj[b].Contains(a)) Adj[b].Add(a);
+            }
+            foreach (var (a, b) in SidCozyData.Edges)
+            {
+                // A terminal spur needs room for its approaches and turnaround. A through block
+                // must also provide the full clearance used to place a car between junctions.
+                bool terminal = Adj[a].Count == 1 || Adj[b].Count == 1;
+                float minimum = terminal ? 2 * (approach + CrosswalkWidth) : 2 * SpawnClearance;
+                if (Vector3.Distance(SidCozyData.Nodes[a], SidCozyData.Nodes[b]) >= minimum) continue;
+                Debug.LogError("Traffic edge too short: " + a + " -> " + b);
+                Adj.Clear();
+                return false;
             }
             return true;
         }
@@ -68,7 +79,8 @@ namespace SidneyHarbor.Game
         {
             if (!prefab || !BuildGraph() || !ValidEdge(a, b)) return null;
             float len = Vector3.Distance(SidCozyData.Nodes[a], SidCozyData.Nodes[b]);
-            t = Mathf.Clamp(t, 16 / len, 1 - 16 / len);
+            if (len < 2 * SpawnClearance) return null;
+            t = Mathf.Clamp(t, SpawnClearance / len, 1 - SpawnClearance / len);
             var p = LanePosition(a, b, t);
             var dir = (SidCozyData.Nodes[b] - SidCozyData.Nodes[a]).normalized;
             if (!SpawnClear(p, dir)) return null;

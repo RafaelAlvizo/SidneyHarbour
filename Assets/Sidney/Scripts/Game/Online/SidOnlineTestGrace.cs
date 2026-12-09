@@ -43,7 +43,7 @@ namespace SidneyHarbor.Game
             Check(exit, "the front door back out");
             if (exit) SidGame.I.Interact(exit);
             yield return Until(() => !SidRoom.Current && !p.InInterior, 6);
-            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out on Mount Baker Avenue");
+            Check(waited && Vector3.Distance(p.transform.position, v.outside.position) < 2f, "back out on Harbour Lane");
         }
 
         IEnumerator SitInGrace(SidInteractable seat)

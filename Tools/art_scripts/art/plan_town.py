@@ -293,21 +293,7 @@ nodes['-40,-80'] = [-48.0, -80]
 # corners beyond the centre path during a U-turn.
 for z in AVENUES.values():
     nodes['%d,%d' % (round(AV_WEST), round(z))] = [AV_WEST + 2.0, z]
-# Residential streets filtered at the middle of the block. The two ends keep a turning head;
-# walking and cycling can continue between the planters.
-courts = []
-for a, b in [('-305,-160','-305,-80'), ('-165,80','-165,160')]:
-    edges.remove([a, b])
-    ax, az = nodes[a]; bx, bz = nodes[b]
-    head_a = nid(ax, az + 34)
-    head_b = nid(bx, bz - 34)
-    edges.extend([[a, head_a], [head_b, b]])
-    courts.append([head_a, head_b])
-
-# Narrower streets (Nov 2026): every kerb moves in towards the centreline by kerbInset (Beacon Avenue by beaconKerbInset)
-# and the pavement moves in with it (SidneySurface.Narrow; the scanned surface_plan.bytes keeps the old widths).  The
-# lanes moved in too, so a car parked at the wider kerb of a residential street still leaves the lane clear.
-traffic = {'courts': courts, 'nodes': nodes, 'edges': edges, 'lane': 1.35, 'beaconLane': 2.6, 'kerbInset': 0.5, 'beaconKerbInset': 1.5,
+traffic = {'nodes': nodes, 'edges': edges, 'lane': 1.18, 'beaconLane': 2.35, 'kerbInset': 0.5, 'beaconKerbInset': 1.5,
            'roundabout': [-26.0, 0.0, 7.5]}
 
 # ---------------------------------------------------------------- taxi stands & places
@@ -357,6 +343,9 @@ out = {'buildings': buildings, 'props': props, 'grass': grass, 'remove': removed
 # on their ground (Tools/art_scripts/town/plan_neighbour_homes.py, which also trims the pocket gardens and their lights).
 sys.path.insert(0, __import__('os').path.join(__import__('os').path.dirname(__file__), '..', 'town'))
 import plan_neighbour_homes
+import infill_streets
+for street in L.get('infillStreets', []):
+    infill_streets.connect(traffic, street)
 plan_neighbour_homes.plan(out, json.loads(json.dumps(L)), meta, json.load(open(__import__('os').path.join(__import__('os').path.dirname(META), 'sidney_plots.json'))))
 json.dump(out, open(OUT, 'w'))
 print('buildings', len(buildings), 'props', len(props), 'grass', len(grass), 'far', len(far), 'removed', len(removed_props),
