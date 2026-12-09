@@ -313,8 +313,8 @@ namespace SidneyHarbor.Game
             if (fade) exitHolder.SetSiblingIndex(fade.GetSiblingIndex());
             exitButton = SidUI.Button(exitHolder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
             exitButton.name = "Button Exit";
-            // bottom right, above the HUD's own view button
-            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 90), new Vector2(166, 56));
+            // in the bottom right corner, where the HUD's own view button stands in town (it steps aside in here)
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(166, 56));
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
         }
 
@@ -347,11 +347,15 @@ namespace SidneyHarbor.Game
         public const string Hint = "Click to walk · Click the register, the pastry case or the menu board to use them · Exit to leave · M map · B actions · Esc menu";
         Text hint;
 
-        /// <summary>The HUD's two turn arrows turn the Follow camera; here there is nothing to turn, so they step aside,
-        /// and the hint line says what this room has instead.  Leaving hands both back to the HUD.</summary>
+        /// <summary>The HUD's two turn arrows turn the Follow camera and its "Town view" button opens Town Overview; here
+        /// there is nothing to turn and no town to look over, so they step aside, and the hint line says what this room
+        /// has instead.  Leaving hands them all back to the HUD.</summary>
         void TurnButtons(bool shown)
         {
             if (!SidHUD.I) return;
+            // "Town view" opens Town Overview, which only opens outdoors: in here it has nothing to do, and Exit takes its corner
+            var townView = SidHUD.I.transform.Find("View controls/Button View");
+            if (townView && townView.gameObject.activeSelf != shown) townView.gameObject.SetActive(shown);
             if (!shown)
             {
                 foreach (Transform c in SidHUD.I.transform)

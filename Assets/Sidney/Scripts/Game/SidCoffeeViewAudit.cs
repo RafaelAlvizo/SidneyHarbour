@@ -211,6 +211,11 @@ namespace SidneyHarbor.Game
                 exitOnScreen = cs.All(c => c.x >= hc[0].x - 0.5f && c.x <= hc[2].x + 0.5f && c.y >= hc[0].y - 0.5f && c.y <= hc[2].y + 0.5f);
             }
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit" && exitOnScreen, "an Exit button is on the HUD, on screen");
+            var townView = hudRoot.Find("View controls/Button View");
+            Check(townView && !townView.gameObject.activeInHierarchy, "the HUD's Town view button is not shown in the coffee shop");
+            Check(exitRect && exitRect.anchorMin == new Vector2(1, 0) && exitRect.anchorMax == new Vector2(1, 0) && Mathf.Abs(exitRect.anchoredPosition.x + 28) < 0.5f && Mathf.Abs(exitRect.anchoredPosition.y - 24) < 0.5f
+                && Mathf.Abs(exitRect.rect.width - 166) < 0.5f && Mathf.Abs(exitRect.rect.height - 56) < 0.5f,
+                "Exit stands in the bottom right corner, where Town view stands in town, its size unchanged (" + (exitRect ? F(exitRect.rect.width) + " x " + F(exitRect.rect.height) + " at " + exitRect.anchoredPosition.ToString("F0") : "none") + ")");
             int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no buttons for the three actions");
 
@@ -267,6 +272,53 @@ namespace SidneyHarbor.Game
             }
             if (coffeeHandler != null) SidGame.Handlers[SidKind.CoffeeShop] = coffeeHandler; else SidGame.Handlers.Remove(SidKind.CoffeeShop);
             if (hadShop) SidGame.Handlers[SidKind.Shop] = shopHandler; else SidGame.Handlers.Remove(SidKind.Shop);
+
+            // ---- "Work the register" beside the counter: the shop's name only, and its words inside the pill by the pointer
+            {
+                SidInteractable till = null;
+                yield return Until(() => till = store.room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.verb == "Work the register"), 10);
+                Check(till && till.Prompt == "Work the register · Morning Tide", "the till's prompt is \"Work the register · Morning Tide\" (" + (till ? till.Prompt : "no till") + ")");
+                var tip = hudRoot.Find("Hover tip") as RectTransform; var tipText = tip ? tip.GetComponentInChildren<Text>(true) : null;
+                if (till && tip && tipText)
+                {
+                    if (Pl.IsSeated) Pl.Stand();
+                    game.PlaceAt(new SidSpawn { pos = L(0, 0.05f, 1.6f), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    bool shown = false;
+                    foreach (float up in new[] { 0f, -0.4f, 0.4f, -0.8f })
+                    {
+                        Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(till.transform.position + Vector3.up * up);
+                        yield return null; yield return null; yield return null;
+                        shown = Pl.Click.Hover == till && tip.gameObject.activeInHierarchy && tipText.text == till.Prompt;
+                        if (shown) break;
+                    }
+                    Check(shown, "pointing at the till shows its prompt beside the pointer");
+                    if (shown)
+                    {
+                        // (the label fills the pill less 6 px each side)
+                        float room4 = tip.rect.width - 12, need = tipText.preferredWidth;
+                        Check(need <= room4 - 20 && tipText.preferredHeight <= tip.rect.height && tip.rect.width < 520,
+                            "its words are inside the pill, with air each side (" + F(need) + " px of text in a " + F(tip.rect.width) + " px pill)");
+                    }
+                    Pl.Click.TestPointer = null;
+                    // standing at it: the prompt at the bottom of the screen
+                    game.PlaceAt(new SidSpawn { pos = new Vector3(till.transform.position.x, room.position.y + 0.05f, till.transform.position.z), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    var prompt = hudRoot.Find("Prompt") as RectTransform; var promptText = prompt ? prompt.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.text == till.Prompt) : null;
+                    float full = 0, space = 0;
+                    if (promptText)
+                    {
+                        // (at its full size, before any shrinking to fit)
+                        var gs = promptText.GetGenerationSettings(Vector2.zero); gs.resizeTextForBestFit = false;
+                        full = promptText.cachedTextGeneratorForLayout.GetPreferredWidth(promptText.text, gs) / promptText.pixelsPerUnit;
+                        space = promptText.rectTransform.rect.width;
+                    }
+                    // (the prompt steps its letters down to fit, never under its smallest size: the words must fit by then)
+                    int fitted = promptText && full > 0 ? Mathf.Min(promptText.fontSize, Mathf.FloorToInt(promptText.fontSize * space / full)) : 0;
+                    Check(Pl.Target == till && promptText && fitted >= promptText.resizeTextMinSize + 4,
+                        "standing at the till, the prompt at the bottom shows the same words inside its pill (" + fitted + " px letters of " + (promptText ? promptText.fontSize : 0) + ": " + F(full) + " px of text at full size, " + F(space) + " px of room)");
+                }
+            }
 
             // ---- where the three areas are, drawn over the picture
             {
@@ -369,11 +421,13 @@ namespace SidneyHarbor.Game
             Check(shellR && shellR.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.TwoSided && open && !open.gameObject.activeSelf && windowViews.All(r => !r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
             Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable), when + ": the HUD's turn arrows are back");
+            var townView = SidHUD.I.transform.Find("View controls/Button View");
+            Check(townView && townView.gameObject.activeInHierarchy, when + ": the HUD's Town view button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
             Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy, when + ": the Exit button is gone");
             // the camera turns again
             float yaw = Cam.yaw; Cam.Turn(45);
-            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Until(() => Mathf.Abs(Mathf.DeltaAngle(yaw, Cam.yaw)) > 44f, 8);       // (it glides there, frame by frame)
             Check(Mathf.Abs(Mathf.DeltaAngle(yaw, Cam.yaw)) > 30f, when + ": the camera turns again (" + F(Mathf.DeltaAngle(yaw, Cam.yaw)) + " degrees)");
         }
     }
