@@ -26,7 +26,7 @@ namespace SidneyHarbor.Game
         static PanelSettings panelSettings;
         UIDocument doc;
         Actions actions;
-        bool introPending, bound, arcPlaced;
+        bool introPending, bound, arcPlaced, wasLoading;
         VisualElement root, arc, column;
         Button login, single, multi, settings, exit, tutorial;
         Label hint, version, welcome;
@@ -72,9 +72,15 @@ namespace SidneyHarbor.Game
         static void ResetStatics() { panelSettings = null; Current = null; }
 
         // ------------------------------------------------------------ binding
-        void OnEnable() { Current = this; bound = false; arcPlaced = false; TryBind(); }
+        void OnEnable() { Current = this; bound = false; arcPlaced = false; wasLoading = false; TryBind(); }
         void OnDisable() { if (Current == this) Current = null; bound = false; letters.Clear(); }
-        void Update() { if (!bound) TryBind(); }
+        void Update()
+        {
+            if (!bound) TryBind();
+            // while a town is opening, keep the play buttons disabled and the hint in sync with progress
+            bool loading = SidOnline.Busy || (SidGame.I && SidGame.I.Starting);
+            if (loading != wasLoading) { wasLoading = loading; if (bound) Refresh(); }
+        }
 
         void TryBind()
         {
@@ -125,12 +131,19 @@ namespace SidneyHarbor.Game
         {
             if (!bound) return;
             bool play = SidAccount.CanPlay, profile = play && !SidAccount.Automated;
-            single.SetEnabled(play); multi.SetEnabled(play);
+            bool loading = SidOnline.Busy || (SidGame.I && SidGame.I.Starting);
+            single.SetEnabled(play && !loading); multi.SetEnabled(play && !loading);
+            tutorial.SetEnabled(play && !loading);
             login.text = profile ? SidAccount.Nametag + (SidAccount.Offline ? " (offline)" : "") : "Log In";
             Show(login, !SidAccount.Automated);
-            Show(tutorial, play);
-            Show(hint, !play);
-            hint.text = SidAccount.Current == SidAccount.Status.Restoring ? "Signing you in…" : "Log in to start playing";
+            Show(tutorial, play && !loading);
+            Show(hint, !play || loading);
+            if (loading)
+            {
+                var status = SidOnline.Status;
+                hint.text = !string.IsNullOrEmpty(status) ? status : "Opening your town…";
+            }
+            else hint.text = SidAccount.Current == SidAccount.Status.Restoring ? "Signing you in…" : "Log in to start playing";
             // the text size setting (Settings > Graphics) grows the labels a little; the fixed button height caps how far
             float k = Mathf.Clamp(SidUI.Scale, 0.9f, 1.2f);
             foreach (var b in new[] { login, single, multi, settings, exit }) b.style.fontSize = 21 * k;
