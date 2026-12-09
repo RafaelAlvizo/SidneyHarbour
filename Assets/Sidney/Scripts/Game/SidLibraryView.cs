@@ -355,8 +355,8 @@ namespace SidneyHarbor.Game
 
             exitButton = SidUI.Button(holder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
             exitButton.name = "Button Exit";
-            // bottom right, above the HUD's own view button
-            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 90), new Vector2(166, 56));
+            // bottom right, in the place of the HUD's own view button (which steps aside in here: TurnButtons)
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(166, 56));
             exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
 
             // where a click on the books leads, shown beside the pointer while it is on them (under the HUD's own
@@ -462,6 +462,17 @@ namespace SidneyHarbor.Game
                 if (!g) continue;
                 g.alpha = shown ? 0.83f : 0; g.interactable = shown; g.blocksRaycasts = shown;
             }
+            // the HUD's "Town view" button looks over the town from outdoors: in here it has nothing to show, so it
+            // steps aside too and Exit is the one button of this view (it comes back as it was on leaving)
+            var view = SidHUD.I.transform.Find(TownViewButton);
+            if (view)
+            {
+                if (!shown) { townViewWasOn = view.gameObject.activeSelf; townViewHidden = true; view.gameObject.SetActive(false); }
+                else if (townViewHidden) { townViewHidden = false; view.gameObject.SetActive(townViewWasOn); }
+            }
         }
+        /// <summary>The HUD's own view button ("Town view"), by its place on the HUD.</summary>
+        public const string TownViewButton = "View controls/Button View";
+        bool townViewHidden, townViewWasOn;
     }
 }

@@ -167,6 +167,8 @@ namespace SidneyHarbor.Game
             var clear0 = Cam.cam.clearFlags; var bg0 = Cam.cam.backgroundColor; bool occ0 = Cam.cam.useOcclusionCulling;
             Check(!view.Active && Cam.mode == SidCamera.CamMode.Follow && SidClickMove.Areas == null, "on the street the camera is the Follow camera (no fixed view, no click areas)");
             Check(turns.Length == 2 && turns.All(t => t.alpha > 0.5f && t.blocksRaycasts), "on the street the HUD's turn arrows are there");
+            var townView = hudRoot.Find(SidLibraryView.TownViewButton);
+            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponentInChildren<Text>().text == "Town view", "and so is its \"Town view\" button");
 
             // ---- in through the street door
             game.Interact(streetDoor);
@@ -240,6 +242,11 @@ namespace SidneyHarbor.Game
             Check(exit && exit.gameObject.activeInHierarchy && exit.interactable && exit.GetComponentInChildren<Text>().text == "Exit" && OnScreen((RectTransform)exit.transform), "an Exit button is on the HUD, on screen");
             int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no button for the books");
+            Check(townView && !townView.gameObject.activeInHierarchy, "the \"Town view\" button is not shown in the library");
+            // of the buttons at the edges of the picture (the view's own row), Exit is the only one left
+            var row = hudRoot.Find("View controls");
+            var rowShown = row ? row.GetComponentsInChildren<Button>(false).Where(b => { var g = b.GetComponent<CanvasGroup>(); return !g || g.alpha > 0.01f; }).Select(b => b.name).ToList() : new List<string>();
+            Check(row && rowShown.Count == 0, "none of the HUD's view buttons is shown: Exit is the only one (" + (rowShown.Count == 0 ? "none" : string.Join(", ", rowShown)) + ")");
 
             // ---- the sign on the end of the author's bookcase (the end that faces the door and the camera)
             var sign = lib.Sign;
@@ -448,6 +455,8 @@ namespace SidneyHarbor.Game
                 && !room.GetComponentsInChildren<Renderer>(true).Any(r => r.forceRenderingOff), when + ": the room is whole again (ceiling, front wall, windows, notice board)");
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
             Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable), when + ": the HUD's turn arrows are back");
+            var townView = SidHUD.I.transform.Find(SidLibraryView.TownViewButton);
+            Check(townView && townView.gameObject.activeInHierarchy && townView.GetComponent<Button>().interactable && townView.GetComponentInChildren<Text>().text == "Town view", when + ": the \"Town view\" button is back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
             Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy && !view.PreviewShown, when + ": the Exit button and the link's card are gone");
             // the camera turns again
