@@ -92,7 +92,7 @@ for x,y,z,w,d,h in [(0,0,.21,.63,.51,.42),(.07,-.02,.57,.41,.37,.30)]:
     box((x,y+d/2,z+.035),(.16,.006,.082),"f1e3be")
 finish("Parcels")
 mesh=MB()
-mesh.cyl((0,0,3.75),.145,7.5,mat,hexc("987758"),n=12,r2=.101)
+mesh.cyl((0,0,-.08),.145,7.58,mat,hexc("987758"),n=12,r2=.101)
 box((0,0,7.15),(1.46,.14,.17),"846c50",.028)
 for x in (-.56,.56):
     mesh.cyl((x,0,7.34),.085,.24,mat,hexc("a4c4bc"),n=10)
@@ -186,3 +186,80 @@ for name,upper,paint,roof in [
         box((0,z,h/2),(2.35,d,h),"b4b4a9",.03)
     # The separate garage shell has a real opening; the driveway and the car use this frame as well.
     finish(name)
+
+# Porch chores and summer suppers. All coordinates are metres, with feet on z=0.
+mesh=MB()
+for x in (-.34,.34):
+    for y in (-.22,.22): tube([(x,y,.025),(x*.85,y*.8,.74)],.037,"464e4e")
+box((0,0,.74),(.9,.63,.13),"566264",.035)
+box((0,-.29,.95),(.92,.095,.46),"40665f",.06)
+box((0,-.225,1.08),(.35,.055,.055),"d1c3a4",.02)
+for x in (-.53,.52):box((x,0,.76),(.18,.53,.055),"be996d",.025)
+for i in range(11):box((-.4+i*.08,0,.83),(.02,.54,.023),"8b9390")
+for i in range(3):oval((-.23+i*.22,.03*(i%2),.86),(.085,.074,.035),"ad704b")
+box((.50,0,.80),(.022,.28,.022),"c7c7b6")
+finish("GardenGrill")
+mesh=MB()
+mesh.cyl((0,0,.015),.16,.30,mat,hexc("679a9c"),n=12,r2=.21)
+mesh.cyl((0,0,.303),.212,.023,mat,hexc("b9c7ba"),n=12)
+mesh.cyl((0,0,.328),.185,.010,mat,hexc("587d80"),n=12)
+tube([(-.17,0,.28),(-.15,0,.51),(.13,0,.55),(.17,0,.28)],.015,"c8c5ac")
+tube([(.31,.01,.08),(.10,.04,1.32)],.022,"c39d71")
+box((.31,.01,.105),(.32,.11,.17),"c3ab70",.024)
+box((.30,.01,.18),(.31,.12,.058),"789598",.012)
+finish("PorchBroom")
+mesh=MB()
+for x,z,r in [(-.14,.42,.19),(.16,.37,.22)]:
+    mesh.cyl((x,0,0),r*.73,z,mat,hexc("b87e5d"),n=12,r2=r)
+    for dx,dy,dz in [(0,0,.12),(.10,.02,.09),(-.07,.045,.07),(.03,-.08,.06)]:
+        oval((x+dx,dy,z+dz),(.13,.11,.16),"739474")
+finish("HerbPots")
+
+# Seated and curled yard pets. Faces, paws, ears and a few whisker marks read at street-camera height.
+for name,cat,sitting,fur in [("PorchTabby",True,True,"b4855f"),("SleepingTuxedo",True,False,"515962"),
+                             ("GardenSpaniel",False,True,"b07850"),("RestingRetriever",False,False,"ccaa76")]:
+    mesh=MB()
+    pale="ecdbc4"; ink="433a38"
+    if cat:
+        head=.49 if sitting else .28; front=.16 if sitting else .21
+        oval((0,-.06,.27 if sitting else .15),(.19,.27,.29 if sitting else .14),fur)
+        oval((0,front,head),(.186,.15,.16),fur)
+        for side in (-1,1):
+            x=side*.105
+            tip=(side*.153,front-.002,head+.23)
+            a=(x-.065,front+.07,head+.085);b=(x+.065,front+.07,head+.085);c=(x,front-.058,head+.065)
+            for face,col in [([a,b,tip],"ca9991"),([b,c,tip],fur),([c,a,tip],fur)]:mesh.face(face,mat,hexc(col))
+            oval((side*.074,front+.125,head+.022),(.023,.015,.010 if not sitting else .026),ink)
+            oval((side*.044,front+.136,head-.046),(.052,.037,.036),pale)
+            oval((side*.105,.125,.055),(.078,.13,.054),pale)
+            for j in range(2):tube([(side*.07,front+.15,head-.045-j*.02),(side*.19,front+.16,head-.03-j*.023)],.005,"bfae9e")
+        oval((0,front+.171,head-.031),(.021,.014,.016),"ae7972")
+        tube([(-.11,-.23,.13),(-.24,-.30,.095),(-.28,-.12,.075),(-.25,.09,.084),(-.17,.18,.097)],.052,fur)
+    else:
+        head=.63 if sitting else .36; front=.24 if sitting else .32
+        oval((0,-.11,.32 if sitting else .20),(.235,.38,.32 if sitting else .18),fur)
+        oval((0,front,head),(.231,.204,.206),fur)
+        for side in (-1,1):
+            oval((side*.21,front-.022,head-.055),(.068,.123,.172),"875d43")
+            oval((side*.085,front+.172,head+.022),(.027,.023,.026 if sitting else .012),ink)
+            if sitting: oval((side*.14,.075,.21),(.078,.081,.194),fur)
+            oval((side*.14,.19 if sitting else .32,.062),(.10,.153,.063),pale)
+        oval((0,front+.16,head-.069),(.138,.147,.084),pale)
+        oval((0,front+.284,head-.036),(.059,.033,.039),ink)
+        tube([(-.12,-.36,.19),(-.28,-.45,.16),(-.37,-.36,.12),(-.40,-.18,.14)],.074,fur)
+        mesh.cyl((0,front-.025,head-.165),.175,.057,mat,hexc("528b83"),n=14)
+    finish(name)
+for name,breast,back in [("GardenRobin","c98055","77746d"),("GardenSparrow","c4af88","897860")]:
+    mesh=MB()
+    oval((0,0,.14),(.084,.137,.091),back);oval((0,.074,.16),(.078,.067,.081),breast)
+    oval((0,.101,.236),(.070,.072,.070),back)
+    mesh.face([(-.023,.156,.245),(.023,.156,.245),(0,.203,.234)],mat,hexc("c6a565"))
+    for x in (-.051,.051):
+        oval((x,.141,.251),(.012,.011,.013),"373837")
+        tube([(x*.6,0,.09),(x*.7,.008,.021),(x*.7,.05,.017)],.008,"806e59")
+    tube([(0,-.081,.16),(0,-.224,.181)],.028,back)
+    finish(name)
+mesh=MB()
+mesh.face([(0,.062,0),(.075,.042,.022),(.178,-.102,.005),(.066,-.083,-.014),(0,-.048,-.009)],mat,hexc("756c60"),out=(0,0,1))
+mesh.face([(0,-.048,-.009),(.066,-.083,-.014),(.178,-.102,.005),(.075,.042,.022),(0,.062,0)],mat,hexc("a3947d"),out=(0,0,-1))
+finish("GardenBirdWing")

@@ -127,10 +127,10 @@ namespace SidneyHarbor.Game
             }
             var s = SidSave.State;
             float target = ShowerAt(s.Hours % 24f, out float soon, out float coming);
-            // cloudy and showery days keep a patchy grey layer between showers
-            float deck = s.weather == 0 ? 0 : s.weather == 1 ? .3f : .45f;
-            overcast = soon > 0 ? Mathf.Max(deck, Mathf.Lerp(.85f, 1f, Mathf.InverseLerp(.3f, .9f, coming))) : deck;
-            clouds = Mathf.Min(1, Mathf.Max(baseCloud, soon * (.5f + .45f * coming + (coming > .6f ? .15f : 0))));
+            float fair = s.weather == 0 ? .06f : s.weather == 1 ? .15f : .23f;
+            float deck = coming > 0 ? .96f : .73f;
+            overcast = Mathf.Lerp(fair, deck, soon);
+            clouds = Mathf.Lerp(baseCloud, coming > 0 ? .96f : .82f, soon);
             return target;
         }
         public float seaY = -1.7f;               // height of the sea surface (from the layout)
@@ -168,28 +168,24 @@ namespace SidneyHarbor.Game
         void Start() => SidResidentialStreets.Build(this);
 
         // ------------------------------------------------------------ rain showers
-        /// <summary>Plan today's showers from the day number: sunny days now and then get a light shower,
-        /// cloudy days one or two (sometimes heavy), rainy days several, often heavy. Leave room between showers
-        /// for the sky to clear.</summary>
+        // Dry marine cloud banks alternate with clear spells. Rain is rolled separately
+        // for each bank, keeping the same local forecast for everyone in a town.
         void PlanShowers()
         {
-            var s = SidSave.State; if (s == null) return;
+            var s = SidSave.State;
             plannedDay = s.day; showers.Clear();
-            baseCloud = s.weather == 0 ? 0.25f : s.weather == 1 ? 0.6f : 0.75f;
-            var r = new System.Random(s.day * 7349 + 11);
-            // Real Sidney time advances minute for minute. Alternate short fronts and clear spells
-            // across the full day, including the evening. Every peer uses the same seeded forecast.
-            bool realClock = UsesSidneyTime;
-            float from = -(float)r.NextDouble() * .25f;
+            baseCloud = s.weather == 0 ? .18f : s.weather == 1 ? .28f : .36f;
+            var random = new System.Random(s.day * 7349 + 11);
+            float unit = UsesSidneyTime ? 1f / 60f : 1f / 12f;
+            float from = -(float)random.NextDouble() * 7 * unit;
             while (from < 24)
             {
-                float gap = s.weather == 0 ? 7f : s.weather == 1 ? 4.5f : 3f;
-                from += (gap + (float)r.NextDouble() * gap) / (realClock ? 60f : 12f);
-                bool heavy = s.weather != 0 && r.NextDouble() < (s.weather == 2 ? .53 : .19);
-                float len = (3.5f + (float)r.NextDouble() * (heavy ? 6f : 4f)) / (realClock ? 60f : 12f);
-                float strength = heavy ? .86f + (float)r.NextDouble() * .14f : .27f + (float)r.NextDouble() * .19f;
-                showers.Add((from, from + len, strength));
-                from += len;
+                float duration = (3.5f + (float)random.NextDouble() * 4.5f) * unit;
+                float strength = 0;
+                if (random.NextDouble() < .14 + .065 * s.weather)
+                    strength = random.NextDouble() < .035 ? .86f : .13f + (float)random.NextDouble() * .15f;
+                showers.Add((from, from + duration, strength));
+                from += duration + (3 + (float)random.NextDouble() * 5) * unit;
             }
         }
 
@@ -207,7 +203,8 @@ namespace SidneyHarbor.Game
                 float gust = 0.85f + 0.15f * Mathf.PerlinNoise(h * 3f, from);
                 best = Mathf.Max(best, strength * edge * gust);
                 // (this used to drop to 0 once the shower began, so the clouds thinned just as the rain started)
-                float near = h < from ? Mathf.Clamp01(1 - (from - h) / (UsesSidneyTime ? .065f : .32f)) : h <= to ? 1 : 0;
+                float shoulder = UsesSidneyTime ? .022f : .11f;
+                float near = Mathf.SmoothStep(0, 1, 1 - Mathf.Max(0, Mathf.Max(from-h,h-to)) / shoulder);
                 if (near > soon) { soon = near; coming = strength; }
             }
             return best;

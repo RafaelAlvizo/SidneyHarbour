@@ -117,7 +117,18 @@ def layout(town, survey, plots, surface):
                 if not clear(cx,cz,13.8,13.2,.9): continue
                 home('Residential lane',cx,cz,13.2,13.8,270 if flank==1 else 90)
                 homes[-1]['infill']=True
-    town['residentialStreets'] = dict(courts=courts,alleys=lanes,homes=homes)
+    # Each side of the high street is divided by the actual cross streets and avenues.
+    # Keep a pair of outer garden blocks. The remaining residential parcels share the
+    # same compact frontage, including the blocks beyond the last junction.
+    columns = sorted(set(xs) | {min(x for x, z in nodes.values()), max(x for x, z in nodes.values())})
+    avenues = sorted({z for a,b in edges for x,z in [nodes[a]] if abs(z-nodes[b][1]) < .1})
+    limits = [min(c['tip'][1] for c in courts)] + avenues + [max(c['tip'][1] for c in courts)]
+    districts = []
+    for j, (low, high) in enumerate(zip(limits, limits[1:])):
+        for i, (left, right) in enumerate(zip(columns, columns[1:])):
+            roomy = (i == 0 and j == 0) or (i == len(columns)-2 and j == len(limits)-2)
+            districts.append(dict(min=[left, low], max=[right, high], roomy=roomy))
+    town['residentialStreets'] = dict(courts=courts, alleys=lanes, homes=homes, districts=districts)
 
 
 def apply_to_project(root):

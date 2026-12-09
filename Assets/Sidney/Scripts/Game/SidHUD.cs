@@ -560,13 +560,12 @@ namespace SidneyHarbor.Game
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
-            else if (driving) { bool slow = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f; prompt.text = slow ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn  ·  L lights"; keyText = slow ? "E" : ""; }
-            else if (riding)
+            else if (driving || riding)
             {
-                var car = SidVehicle.Riding; bool slow = Mathf.Abs(car.Speed) < 1.5f;
-                var driver = SidNetCars.DriverOf(SidNetCars.OwnerOf(car));
-                prompt.text = slow ? "Get out of the car" : (driver ? driver.PlayerName + " is driving" : "Riding along") + "  ·  " + Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f) + " km/h";
-                keyText = slow ? "E" : "";
+                var car = SidVehicle.Inside;
+                int speed = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
+                prompt.text = speed > 1 ? "Get out of the car  ·  " + speed + " km/h" : "Get out of the car";
+                keyText = "E";
             }
             bool houseChip = SidHouseSecurity.PromptVisible;
             if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);

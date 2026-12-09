@@ -7,7 +7,7 @@ namespace SidneyHarbor.Game
     // A spot costs only a transform reference and a pose. Bodies are shared across the whole town.
     public sealed class SidNeighbourLife : MonoBehaviour
     {
-        enum Activity { Repair, Chat, Audience }
+        enum Activity { Repair, Chat, Cook, Audience, Sidewalk }
         sealed class Spot
         {
             public Transform yard;
@@ -32,6 +32,17 @@ namespace SidneyHarbor.Game
         const float Range = 78;
         public int VisibleCount { get; private set; }
         public int BodyCount => bodies;
+        internal int WalkingOnSidewalk
+        {
+            get
+            {
+                int count=0;
+                for(int i=0;i<wanted;i++)
+                    if(nearby[i].action==Activity.Sidewalk && nearby[i].actor && nearby[i].actor.Walking) count++;
+                return count;
+            }
+        }
+
 
         static SidNeighbourLife Manager()
         {
@@ -52,6 +63,26 @@ namespace SidneyHarbor.Game
         internal static void Home(Transform yard, Vector3 point, Vector3 work, uint seed, SidHousePlot lot)
         {
             var life = Manager();
+            if ((seed >> 2) % 4 == 0 && lot.Contains(point, -.65f))
+            {
+                var cook=point;
+                var table=cook+lot.Forward*.90f;
+                if (!lot.Contains(table,-.55f)) table=cook-lot.Right*.90f;
+                if (lot.Contains(table,-.55f) && !SidVehiclePlacement.RoadAt(table)
+                    && !Physics.CheckSphere(table+Vector3.up*.65f,.52f,SidTraffic.WorldMask,QueryTriggerInteraction.Ignore)
+                    && life.Add(yard,cook,table,Activity.Cook,seed))
+                {
+                    var grill=SidStreetFrontage.Prop("GardenGrill",yard,Vector3.zero).transform;
+                    grill.SetPositionAndRotation(table,Quaternion.LookRotation(cook-table));
+                    var corner=cook+lot.Right*1.6f;
+                    for(int i=0;i<2;i++)
+                    {
+                        var friend=corner+lot.Forward*(i==0 ? -.62f : .62f);
+                        if (lot.Contains(friend,-.4f)) life.Add(yard,friend,corner,Activity.Chat,seed+(uint)i+1);
+                    }
+                    return;
+                }
+            }
             if (seed % 3 == 0)
             {
                 if (!lot.Contains(point) || !life.Add(yard, point, work, Activity.Repair, seed)) return;
@@ -95,6 +126,7 @@ namespace SidneyHarbor.Game
         internal static void PublicSpaces(SidWorld world)
         {
             var life = Manager();
+            life.Sidewalks(world.transform);
             var lawn = world.Poi("npc_spot", "park_lawn"); var stage = world.Poi("stage", "bandshell_stage");
             var front = world.Poi("postcard", "bandshell");
             if (lawn == null || stage == null || front == null) return;
@@ -135,6 +167,58 @@ namespace SidneyHarbor.Game
             }
         }
 
+        void Sidewalks(Transform parent)
+        {
+            foreach (var (a,b) in SidCozyData.Edges)
+            {
+                var start=SidCozyData.Nodes[a]; var finish=SidCozyData.Nodes[b];
+                float length=Vector3.Distance(start,finish);
+                if (length<25) continue;
+                var along=(finish-start).normalized;
+                var lateral=Vector3.Cross(Vector3.up,along);
+                uint seed=SidStreetFrontage.Hash(a+"/"+b);
+                for(int side=-1;side<=1;side+=2)
+                {
+                    var curb=lateral*(side*(SidTraffic.HalfWidth(a,b)+1.53f));
+                    var left=start+curb+along*8f; var right=finish+curb-along*8f;
+                    for(int j=0;j<2;j++)
+                    {
+                        var t=(.18f+j*.46f+(seed%13)*.009f);
+                        var at=Vector3.Lerp(left,right,t);
+                        if (!NavMesh.SamplePosition(at,out var nav,.95f,NavMesh.AllAreas)) continue;
+                        if(!Add(parent,nav.position,j==0 ? right : left,Activity.Sidewalk,seed+(uint)(j+(side+1)*2))) continue;
+                        var spot=spots[spots.Count-1];
+                        spot.destination=j==0 ? left : right;
+                    }
+                }
+            }
+        }
+
+        static void WalkPavement(Spot s)
+        {
+            if (s.actor.Walking || Time.time<s.leaveAt) return;
+            if (s.route!=null && s.corner<s.route.Length)
+            {
+                s.actor.WalkTo(s.route[s.corner++],null,1.17f+(s.seed%7)*.095f); return;
+            }
+            s.route=null;
+            var goal=s.away ? s.destination : s.look;
+            var at=s.actor.transform.position;
+            s.away=!s.away; s.leaveAt=Time.time+1.1f;
+            if(!NavMesh.SamplePosition(at,out var start,1,NavMesh.AllAreas) ||
+               !NavMesh.SamplePosition(goal,out var end,1.25f,NavMesh.AllAreas)) return;
+            var path=new NavMeshPath();
+            if(!NavMesh.CalculatePath(start.position,end.position,NavMesh.AllAreas,path) || path.status!=NavMeshPathStatus.PathComplete) return;
+            var corners=path.corners;
+            if(corners.Length<2) return;
+            // A blocked pavement is a reason to turn around, never to walk through a garden or traffic lane.
+            var direction=(goal-at).normalized;
+            foreach(var corner in corners)
+                if(Vector3.Cross(direction,corner-at).magnitude>2.7f || SidVehiclePlacement.RoadAt(corner)) return;
+            s.route=corners; s.corner=1;
+            s.actor.WalkTo(corners[s.corner++],null,1.17f+(s.seed%7)*.095f);
+        }
+
         void Update()
         {
             var player = SidPlayer.I; if (!player || !SidGame.I || !SidGame.I.Started) return;
@@ -142,7 +226,8 @@ namespace SidneyHarbor.Game
             if (now >= refresh)
             {
                 refresh = now + .65f;
-                var eye = player.transform.position;
+                var vehicle = SidVehicle.Inside;
+                var eye = vehicle ? vehicle.transform.position : player.RidingIn ? player.RidingIn.position : player.transform.position;
                 var cam = SidCamera.I ? SidCamera.I.cam : null;
                 if (SidTownOverview.Active && cam)
                 {
@@ -150,7 +235,7 @@ namespace SidneyHarbor.Game
                     if (new Plane(Vector3.up, Vector3.zero).Raycast(ray, out float reach)) eye = ray.GetPoint(reach);
                 }
                 nearby.Clear();
-                int budget = QualitySettings.GetQualityLevel() <= 0 ? 12 : 22;
+                int budget = QualitySettings.GetQualityLevel() <= 0 ? 14 : 26;
                 for (int i = spots.Count - 1; i >= 0; i--)
                 {
                     var s = spots[i];
@@ -160,6 +245,14 @@ namespace SidneyHarbor.Game
                     else Sleep(s);
                 }
                 nearby.Sort((a,b) => a.distance.CompareTo(b.distance));
+                // Reserve part of the existing character pool for the pavement, including
+                // on blocks where several families live nearer the camera than the kerb.
+                int walkers=0, reserve=Mathf.Min(budget/3,nearby.Count);
+                for(int i=0;i<nearby.Count && walkers<reserve;i++)
+                {
+                    if(nearby[i].action!=Activity.Sidewalk) continue;
+                    var walker=nearby[i];nearby.RemoveAt(i);nearby.Insert(walkers++,walker);
+                }
                 wanted = Mathf.Min(budget, nearby.Count);
                 for (int i = wanted; i < nearby.Count; i++) Sleep(nearby[i]);
             }
@@ -187,10 +280,11 @@ namespace SidneyHarbor.Game
                     s.leaveAt = Time.time + (s.seed % 5) * .65f;
                     VisibleCount++;
                 }
+                if (s.action==Activity.Sidewalk) { WalkPavement(s); continue; }
                 if (s.publicPark && MoveVisitor(s)) continue;
                 if (now < s.gestureAt) continue;
-                s.gestureAt = now + Random.Range(3.4f, 9.3f);
-                var gesture = s.action == Activity.Repair ? (Random.value < .57f ? SidCharacter.Action.Interact : SidCharacter.Action.PickUp)
+                s.gestureAt = now + (s.action==Activity.Cook ? Random.Range(2.4f,4.1f) : Random.Range(3.4f,9.3f));
+                var gesture = s.action == Activity.Cook ? SidCharacter.Action.Interact : s.action == Activity.Repair ? (Random.value < .57f ? SidCharacter.Action.Interact : SidCharacter.Action.PickUp)
                     : s.action == Activity.Audience ? (Random.value < .62f ? SidCharacter.Action.Clap : SidCharacter.Action.Cheer)
                     : Random.value < .44f ? SidCharacter.Action.Point : Random.value < .5f ? SidCharacter.Action.Shrug : SidCharacter.Action.Wave;
                 s.actor.Gesture(gesture);

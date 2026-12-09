@@ -335,7 +335,10 @@ namespace SidneyHarbor.Game
                     if (vehicle) vehicle.Use(t);
                     else t.GetComponentInParent<SidTownCar>()?.Use();
                     break;
-                case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
+                case SidKind.Pet:
+                    var pet=t.GetComponentInParent<SidYardPet>();
+                    if(pet) pet.Pet(); else t.GetComponentInParent<SidBuddy>()?.Interact();
+                    break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
                 case SidKind.Easel: SidHUD.I.Toast("A half-finished watercolour of the harbour.", SidUI.Sea); break;

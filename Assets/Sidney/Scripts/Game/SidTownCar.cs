@@ -69,6 +69,18 @@ namespace SidneyHarbor.Game
             return car;
         }
 
+        internal void AwaitPickup(Vector3 walker)
+        {
+            if (!traffic || !traffic.enabled || traffic.HasRoute || traffic.Parked ||
+                (walker-transform.position).sqrMagnitude<4*4 || SidOnline.InSession && !SidOnline.IsHost) return;
+            traffic.PullOver(() => StartCoroutine(ResumeTraffic()));
+        }
+        System.Collections.IEnumerator ResumeTraffic()
+        {
+            yield return new WaitForSeconds(16f);
+            if (traffic && traffic.enabled && traffic.Parked && !Vehicle) { traffic.Release(); traffic.Depart(); }
+        }
+
         public void Use()
         {
             if (!Ready || SidVehicle.Inside || !SidPlayer.I || SidPlayer.I.InInterior) return;

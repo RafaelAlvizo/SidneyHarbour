@@ -5,7 +5,30 @@ namespace SidneyHarbor.Game
     public sealed class SidGardenTrees : ScriptableObject
     {
         public GameObject[] species;
+        public GameObject hedge;
         static SidGardenTrees library;
+
+        internal static void Boundary(Transform owner, Vector3 start, Vector3 end)
+        {
+            if (!library) library=Resources.Load<SidGardenTrees>("SidneyGardenTrees");
+            var hedge=library ? library.hedge : null;
+            var source=hedge ? hedge.GetComponentInChildren<MeshFilter>() : null;
+            if (!source || !source.sharedMesh || (end-start).sqrMagnitude < .8f) return;
+            var mesh=source.sharedMesh; var box=mesh.bounds;
+            var p=new GameObject("Garden hedge").transform;
+            p.SetParent(owner,false);
+            var direction=end-start;
+            p.SetPositionAndRotation((start+end)*.5f,Quaternion.LookRotation(Vector3.Cross(direction,Vector3.up)));
+            var shape=new GameObject("Clipped foliage").transform;
+            shape.SetParent(p,false);
+            shape.localScale=new Vector3(direction.magnitude/Mathf.Max(.01f,box.size.x),.91f/Mathf.Max(.01f,box.size.y),.61f/Mathf.Max(.01f,box.size.z));
+            shape.localPosition=-Vector3.Scale(new Vector3(box.center.x,box.min.y,box.center.z),shape.localScale);
+            shape.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
+            shape.gameObject.AddComponent<MeshRenderer>().sharedMaterials=source.GetComponent<MeshRenderer>().sharedMaterials;
+            var wall=p.gameObject.AddComponent<BoxCollider>();wall.center=Vector3.up*.42f;
+            wall.size=new Vector3(direction.magnitude,.84f,.55f);
+        }
+
         internal static void Plant(Transform yard, Vector3 at, uint seed, float clearance)
         {
             if (!library) library = Resources.Load<SidGardenTrees>("SidneyGardenTrees");

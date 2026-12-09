@@ -254,6 +254,9 @@ namespace SidneyHarbor.Game
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
             InVehicle = null;
+            Navigation.Reset(); hasDry = hasWater = false;
+            velocity = Vector3.zero; vy = 0; speedNow = 0;
+            click?.Stop();
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true;
             if (body && SidSave.State != null) SidLooks.Apply(body, SidSave.State.look);   // only the chosen hairstyle
             transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0);

@@ -119,7 +119,7 @@ namespace SidneyHarbor.Game
             // These classes are authored by SidneySurface. Pavement and kerb meshes are
             // deliberately different supports even though all three are walkable ground.
             var c = hit.collider;
-            if (c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road" || c.name == "Surface_ResidentialCourt" || c.name == "Surface_ResidentialAlley") return true;
+            if (c.name.StartsWith("Surface_1_", StringComparison.Ordinal) || c.name == "Roundabout_road" || c.name.StartsWith("Surface_ResidentialCourt", StringComparison.Ordinal) || c.name == "Surface_ResidentialAlley") return true;
             // The repaired roundabout seam has separate road/kerb submeshes.
             if (c.name != "Surface_Roundabout_Approach_Seam" || !(c is MeshCollider mesh) || hit.triangleIndex < 0) return false;
             int index = hit.triangleIndex * 3;

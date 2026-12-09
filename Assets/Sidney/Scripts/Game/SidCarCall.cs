@@ -44,6 +44,7 @@ namespace SidneyHarbor.Game
             if (!I.Plan(vehicle, destination, out var reason))
             { Debug = reason + " " + Debug; Say("There is no free curb space near that destination.", SidUI.Coral, 2); return false; }
             I.Begin(vehicle, true);
+            SidClickMarker.Show(I.bayPos, Vector3.up, false, true, true);
             return true;
         }
 
@@ -485,7 +486,7 @@ namespace SidneyHarbor.Game
             car.SetAutopilot(false);
             Remember(true);
             Release(); active = false; car = null; Outcome = "arrived";
-            if (occupied) { occupied = false; Say("Parked at the curb.", SidUI.Sea, 2); return; }
+            if (occupied) { SidClickMarker.Hide(); occupied = false; Say("Parked at the curb.", SidUI.Sea, 2); return; }
             Say(SidPov.Text("Your car has arrived! Click on its door to get in.", "Your car has arrived! Walk up to it and press E to get in."), SidUI.Sea, 5f);
             SidAudio.PlayAt("car_horn", Destination, 0.5f);
         }
@@ -500,6 +501,7 @@ namespace SidneyHarbor.Game
         {
             Release();
             var c = car; bool empty = !occupied;
+            if (occupied) SidClickMarker.Hide();
             active = occupied = false; car = null; finishing = false;
             if (c)
             {

@@ -65,7 +65,8 @@ namespace SidneyHarbor.Game
                     if (lamps.Any(l => (l.transform.position - p).sqrMagnitude < 25) || built.Any(b => (b-p).sqrMagnitude < 28 * 28)) continue;
                     if (SidCozyData.Nodes.Values.Any(n => (n - p).sqrMagnitude < 13 * 13) || SidVehiclePlacement.RoadAt(p)) continue;
                     if (Physics.CheckCapsule(p + Vector3.up * .45f, p + Vector3.up * 2.6f, .32f, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore)) continue;
-                    p.y = SidCozyData.Ground(p); built.Add(p);
+                    if (!SidVehiclePlacement.Ground(p, out var baseY)) continue;
+                    p.y = baseY; built.Add(p);
                     var pole = SidStreetFrontage.Prop("CedarCrossarm", root, Vector3.zero).transform;
                     pole.position = p;
                     var trunk = pole.gameObject.AddComponent<CapsuleCollider>();

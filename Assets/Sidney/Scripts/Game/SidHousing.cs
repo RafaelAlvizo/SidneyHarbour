@@ -163,7 +163,7 @@ namespace SidneyHarbor.Game
             var npc = NpcType(p);
             bool town = on && npc == null && p.existingHouse;
             if (p.existingHouse && p.existingHouse.activeSelf != town) { p.existingHouse.SetActive(town); changed = true; }
-            if (town) SidStreetFrontage.DressPlot(p.existingHouse.transform, p, null, true);
+            if (town) SidStreetFrontage.DressResident(p.existingHouse.transform, p);
             foreach (var yard in p.existingYard) if (yard && yard.activeSelf != town) yard.SetActive(town);
             SidHouseType want = null;
             if (on && !town)
