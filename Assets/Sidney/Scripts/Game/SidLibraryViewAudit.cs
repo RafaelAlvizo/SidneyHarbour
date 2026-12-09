@@ -183,8 +183,11 @@ namespace SidneyHarbor.Game
             foreach (float x in new[] { -hw, hw }) foreach (float z in new[] { -hd, hd }) foreach (float y in new[] { 0f, h }) corners.Add(L(x, y, z));
             Check(corners.All(c => InPicture(c)), "the whole room is in the picture (floor, side walls, back wall)");
             Check(InPicture(Pl.transform.position + Vector3.up * 0.8f, 0.03f), "the player is in the picture at the door");
-            Check(view.Areas.Count == 1 && view.Areas[0].use == books && view.Areas[0].action == SidLibraryView.TheaBooks && InPicture(room.TransformPoint(view.Areas[0].box.center), 0.1f),
-                "one click area, for the library's one action (" + SidLibraryView.TheaBooks + "), in the picture");
+            Check(view.Areas.Count(a => a.action != SidLibraryView.Board) == 1 && view.Areas[0].use == books && view.Areas[0].action == SidLibraryView.TheaBooks && InPicture(room.TransformPoint(view.Areas[0].box.center), 0.1f),
+                "one click area for the library's one action (" + SidLibraryView.TheaBooks + "), in the picture");
+            var boardPt = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
+            var boardArea = view.Areas.FirstOrDefault(a => a.action == SidLibraryView.Board);
+            Check(boardPt && view.Areas.Count == 2 && boardArea.use == boardPt && InPicture(room.TransformPoint(boardArea.box.center), 0.02f), "and one for the notice board the room already had, in the picture too");
             var parts = SidLibraryView.OpenParts.Select(n => room.Find(n)).ToArray();
             var partR = parts.Select(t => t ? t.GetComponent<MeshRenderer>() : null).ToArray();
             var opens = parts.Select(t => t ? t.Find(SidLibraryView.OpenName) : null).ToArray();
@@ -238,19 +241,33 @@ namespace SidneyHarbor.Game
             int buttonsNow = hudRoot.GetComponentsInChildren<Button>(true).Length;
             Check(buttonsNow == buttonsBefore + 1, "Exit is the only button added (" + buttonsBefore + " HUD buttons before, " + buttonsNow + " now): no button for the books");
 
-            // ---- the sign over the books
-            var sign = view.Sign;
-            string inscription = sign ? string.Join(" ", sign.GetComponentsInChildren<Text>(true).Select(t => t.text.Replace("\n", " "))) : "";
-            Check(sign && sign.gameObject.activeInHierarchy && inscription == SidLibrary.TheaSignText && OnScreen(sign), "a sign with the inscription \"" + inscription + "\" is on screen");
-            if (sign)
+            // ---- the sign on the end of the author's bookcase (the end that faces the door and the camera)
+            var sign = lib.Sign;
+            var words = sign ? sign.GetComponentInChildren<TextMesh>(true) : null;
+            string inscription = words ? words.text.Replace("\n", " ") : "";
+            Check(sign && sign.gameObject.activeInHierarchy && inscription == SidLibrary.TheaSignText && inscription == "Thea Dueck's collection", "a sign with the inscription \"" + inscription + "\"");
+            if (sign && words)
             {
-                // its foot stands over the stacks of books, inside the island's width on screen
-                var foot = RectTransformUtility.WorldToScreenPoint(null, sign.position);
-                var anchor = (Vector2)Cam.cam.WorldToScreenPoint(room.TransformPoint(SidLibraryView.SignAnchor));
-                var left = Cam.cam.WorldToScreenPoint(L(SidLibrary.TheaIsland.x + 0.5f, SidLibrary.TheaBooksTop, SidLibrary.TheaIsland.z)); var right = Cam.cam.WorldToScreenPoint(L(SidLibrary.TheaIsland.x - 0.5f, SidLibrary.TheaBooksTop, SidLibrary.TheaIsland.z));
-                Check(Vector2.Distance(foot, anchor) < 3f && foot.x > Mathf.Min(left.x, right.x) && foot.x < Mathf.Max(left.x, right.x), "the sign stands over the books on the middle island (" + F(Vector2.Distance(foot, anchor)) + " px from its place)");
-                var raycasts = sign.GetComponentsInChildren<Graphic>(true).Count(g => g.raycastTarget);
-                Check(raycasts == 0, "the sign takes no clicks (the books under it stay clickable)");
+                // the whole sign (its board and its words) lies on that end of the bookcase: no wider than the bookcase,
+                // between the floor and the top deck, and nowhere else in the room
+                var island = SidLibrary.TheaIsland; var isl = SidLibrary.TheaIslandSize; float end = island.z + isl.z / 2;
+                var box = new Bounds(room.InverseTransformPoint(sign.position), Vector3.zero);
+                foreach (var r in sign.GetComponentsInChildren<Renderer>(true))
+                {
+                    var lb = r.localBounds;
+                    foreach (float sx in new[] { -1f, 1f }) foreach (float sy in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
+                        box.Encapsulate(room.InverseTransformPoint(r.transform.TransformPoint(lb.center + Vector3.Scale(lb.extents, new Vector3(sx, sy, sz)))));
+                }
+                Check(box.min.x >= island.x - isl.x / 2 - 0.001f && box.max.x <= island.x + isl.x / 2 + 0.001f && box.min.y >= 0.1f && box.max.y <= isl.y + 0.001f && box.min.z >= end - 0.01f && box.max.z <= end + 0.1f,
+                    "the sign fits on the front end of the middle bookcase (" + box.min.ToString("F2") + " .. " + box.max.ToString("F2") + " in the room)");
+                var wb = words.GetComponent<Renderer>().localBounds;
+                Check(wb.size.x > 0.4f && wb.size.x <= SidLibrary.SignSize.x - 0.08f && wb.size.y <= SidLibrary.SignSize.y - 0.08f, "its words fit on its board (" + F(wb.size.x) + " x " + F(wb.size.y) + " m on " + F(SidLibrary.SignSize.x) + " x " + F(SidLibrary.SignSize.y) + ")");
+                var a = Cam.cam.WorldToScreenPoint(words.transform.TransformPoint(wb.center - wb.extents)); var b = Cam.cam.WorldToScreenPoint(words.transform.TransformPoint(wb.center + wb.extents));
+                Info("the inscription is " + F(Mathf.Abs(b.x - a.x)) + " x " + F(Mathf.Abs(b.y - a.y)) + " px in the picture");
+                Check(InPicture(sign.position, 0.05f) && Vector3.Dot(words.transform.forward, Cam.transform.forward) > 0.5f, "it faces the camera, in the picture");
+                Check(sign.GetComponentsInChildren<Collider>(true).Length == 0 && !hudRoot.GetComponentsInChildren<Text>(true).Any(t => t.text.Contains("collection")), "it is part of the room (nothing on the HUD, nothing in the way of a click)");
+                // nothing stands over the reading table at the back any more
+                Check(box.min.z > 2.0f, "the reading area at the back is clear of it");
             }
 
             // ---- Thea's Books: pointing names the books and says where a click leads; a click opens the link, once
@@ -329,12 +346,43 @@ namespace SidneyHarbor.Game
                 yield return new WaitForSecondsRealtime(0.3f);
                 Check(uses.Count == 1 && uses[0] == fiction && opened.Count == 0, "a click on the next bookcase (" + fiction.label + ") is its own note, and opens no link (" + uses.Count + " used, " + opened.Count + " opened)");
             }
-            foreach (var id in new[] { "desk", "board" })
             {
-                var it = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == id);
+                var it = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "desk");
                 SidInteractable got = null; bool card = true;
                 if (it) yield return HoverAt(it.transform.position, (g, c) => { got = g; card = c; });
-                Check(it && got == it && !card, "the " + id + " is still clicked as before (" + (got ? got.Prompt : "nothing") + ")");
+                Check(it && got == it && !card, "the desk is still clicked as before (" + (got ? got.Prompt : "nothing") + ")");
+            }
+
+            // ---- the notice board (the Mystery Club's board): on the east wall now, where this picture shows it
+            {
+                var at = SidLibrary.BoardCentre;
+                var pictures = room.Find("Library wall pictures"); var shown = pictures ? pictures.Find(SidLibraryView.OpenName) : null;
+                var mesh = shown ? shown.GetComponent<MeshFilter>().sharedMesh : null;
+                Check(mesh && mesh.bounds.max.x > at.x - 0.05f && mesh.bounds.max.z < hd - 0.3f && shown.gameObject.activeInHierarchy && !shown.GetComponent<Renderer>().forceRenderingOff,
+                    "the notice board hangs on the east wall and is drawn in this view (the pictures reach x " + (mesh ? F(mesh.bounds.max.x) : "?") + ", none on the front wall)");
+                Check(InPicture(room.TransformPoint(at)) && Vector3.Dot(room.TransformDirection(Vector3.left), room.TransformPoint(at) - Cam.transform.position) < 0, "its face is turned towards the camera, in the picture");
+                var plates = room.GetComponentsInChildren<Renderer>(true).Where(r => r.name == "Text MYSTERY CLUB" || (r.transform.parent && r.transform.parent.name == "Mystery Club plaque")).ToList();
+                Check(plates.Count == 2 && plates.All(r => !r.forceRenderingOff && r.gameObject.activeInHierarchy && Mathf.Abs(room.InverseTransformPoint(r.bounds.center).z - at.z) < 0.1f && room.InverseTransformPoint(r.bounds.center).x > at.x - 0.2f),
+                    "the Mystery Club's name plate hangs over it there (" + plates.Count + " parts)");
+                Check(Vector3.Distance(room.InverseTransformPoint(boardPt.transform.position), SidLibrary.BoardPoint) < 0.01f, "its prompt stands on the floor in front of it (" + room.InverseTransformPoint(boardPt.transform.position).ToString("F2") + ")");
+                var bb = boardArea.box; int on = 0, asked = 0;
+                foreach (float sy in new[] { -0.8f, 0f, 0.8f }) foreach (float sz in new[] { -0.8f, 0f, 0.8f })
+                {
+                    SidInteractable got = null; yield return HoverAt(room.TransformPoint(bb.center + new Vector3(-bb.extents.x, sy * bb.extents.y, sz * bb.extents.z)), (g, c) => got = g);
+                    asked++; if (got == boardPt) on++;
+                }
+                Check(on == asked, "pointing anywhere on the board names it (" + on + " of " + asked + " points: \"" + boardPt.Prompt + "\")");
+                // a click on it walks up and opens it (the club's own board is not opened here: its handler is stood in for)
+                game.PlaceAt(new SidSpawn { pos = L(1.75f, 0.05f, 3.6f), yaw = room.eulerAngles.y + 180, room = store.room, interior = true });
+                yield return new WaitForSecondsRealtime(0.4f);
+                var real = SidGame.Handlers[SidKind.Library]; var boardUses = new List<SidInteractable>();
+                SidGame.Handlers[SidKind.Library] = it => boardUses.Add(it);
+                yield return ClickAt(room.TransformPoint(bb.center + new Vector3(-bb.extents.x, 0, 0)));
+                yield return Until(() => boardUses.Count > 0, 16);
+                yield return new WaitForSecondsRealtime(0.3f);
+                SidGame.Handlers[SidKind.Library] = real;
+                Check(boardUses.Count == 1 && boardUses[0] == boardPt && opened.Count == 0, "a click on the board walks up to it and opens it, once (" + boardUses.Count + " used; the player " + F(Flat(Pl.transform.position - boardPt.transform.position).magnitude) + " m from its prompt)");
+                yield return Shot("the-board-corner", true, room.TransformPoint(bb.center + new Vector3(-bb.extents.x, 0, 0)));
             }
             var seat = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "seat" && !i.occupied);
             if (seat)
@@ -401,7 +449,7 @@ namespace SidneyHarbor.Game
             Check(room.Cast<Transform>().Where(t => t.name == "Ceiling" || t.name == "Wall").All(t => t.gameObject.layer != 2), when + ": the room's collision boxes are on their own layer again");
             Check(turns.All(t => t.alpha > 0.5f && t.blocksRaycasts && t.interactable), when + ": the HUD's turn arrows are back");
             Check(SidHUD.I.transform.Cast<Transform>().Select(c => c.GetComponent<Text>()).Any(t => t && t.text == SidControls.HudHintPointing), when + ": the HUD's own hint line is back");
-            Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy && view.Sign && !view.Sign.gameObject.activeInHierarchy && !view.PreviewShown, when + ": the Exit button, the sign and the link's card are gone");
+            Check(view.ExitButton && !view.ExitButton.gameObject.activeInHierarchy && !view.PreviewShown, when + ": the Exit button and the link's card are gone");
             // the camera turns again
             float yaw = Cam.yaw; Cam.Turn(45);
             yield return new WaitForSecondsRealtime(0.8f);

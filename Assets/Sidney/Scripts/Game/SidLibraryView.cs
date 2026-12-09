@@ -18,7 +18,8 @@ namespace SidneyHarbor.Game
     /// (<see cref="SidClickMove.Areas"/>): a click walks up to them and opens the author's page of books in the web
     /// browser (<see cref="SidLibrary.VisitTheaBooks"/>).  While the pointer is on them a small card beside it says
     /// where a click leads, before anything is clicked;</item>
-    /// <item>a small sign stands over those books: "Author Thea Dueck's collection";</item>
+    /// <item>the notice board (the Mystery Club's board) hangs on the east wall, where this picture shows it, and is
+    /// clicked on itself too;</item>
     /// <item>an Exit button on the HUD goes back out to Beacon Avenue through the room's own door.</item>
     /// </list>
     /// Lives on the venue's store root next to <see cref="SidLibrary"/>, which adds it.  Only point and click play gets
@@ -114,11 +115,12 @@ namespace SidneyHarbor.Game
             Present(drivenFrame == Time.frameCount);
             // the picture ends just behind the room (other rooms stand under the town too, some of them beyond this one)
             if (presented && cam) cam.farClipPlane = Reach();
+            // (the sign on the author's bookcase is small in this picture: its words are drawn at the size they show)
+            if (presented && cam && lib) lib.SharpenSign(cam);
             if (!presented || !holder) return;
             // (the HUD shows and hides its own children; these are ours)
             bool play = SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play;
             if (exitButton && exitButton.gameObject.activeSelf != play) exitButton.gameObject.SetActive(play);
-            PlaceSign(play);
             PlacePreview(play);
         }
 
@@ -297,7 +299,14 @@ namespace SidneyHarbor.Game
             // more (the rug it stands on and the aisles beside it are floor)
             var c = SidLibrary.TheaIsland; var s = SidLibrary.TheaIslandSize; float top = SidLibrary.TheaBooksTop;
             areas.Add(new Area { action = TheaBooks, use = books, box = new Bounds(new Vector3(c.x, top / 2, c.z), new Vector3(s.x + 0.1f, top, s.z + 0.1f)) });
+            // the notice board on the east wall (the Mystery Club's board) with the name plate over it: seen from the
+            // side in this picture, so it is clicked on itself as well (its prompt stands out on the floor in front of it)
+            var board = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Library && i.id == "board");
+            var b = SidLibrary.BoardCentre;
+            if (board) areas.Add(new Area { action = Board, use = board, box = new Bounds(new Vector3(b.x - 0.1f, b.y + 0.27f, b.z), new Vector3(0.2f, 1.58f, 1.7f)) });
         }
+        /// <summary>The notice board's click area (not one of the sitemap's actions: the board the room already had).</summary>
+        public const string Board = "Notice board";
 
         /// <summary>The thing the pointer is on: the nearest of the areas its ray goes through.</summary>
         public SidInteractable Pick(Ray ray) => PickArea(ray, out var a) ? a.use : null;
@@ -324,19 +333,16 @@ namespace SidneyHarbor.Game
             return it == exitDoor;
         }
 
-        // ---------------------------------------------------------------- the HUD: Exit, the sign, the link's preview
-        RectTransform holder, sign, preview; Button exitButton; Text signText, previewSite, previewNote;
-        /// <summary>The Exit button, the sign over the books and the card that says where a click leads (for the checks).</summary>
+        // ---------------------------------------------------------------- the HUD: Exit, the link's preview
+        RectTransform holder, preview; Button exitButton; Text previewSite, previewNote;
+        /// <summary>The Exit button and the card that says where a click leads (for the checks).</summary>
         public Button ExitButton => exitButton;
-        public RectTransform Sign => sign;
         public RectTransform Preview => preview;
         /// <summary>The card is showing: the pointer is on the books.</summary>
         public bool PreviewShown => preview && preview.gameObject.activeInHierarchy;
-        /// <summary>What the card says about the click, and where the sign stands (room space: over the far end of the
-        /// stacks, clear of the books themselves).</summary>
+        /// <summary>What the card says about the click.</summary>
         public const string PreviewTitle = "Opens a website", PreviewNote = "Click the books to visit " + SidLibrary.TheaBooksLabel + " in your web browser";
-        public static readonly Vector3 SignAnchor = new Vector3(0, SidLibrary.TheaBooksTop + 0.04f, -0.5f);
-        static readonly Color Wood = SidUI.Hex("#A9632B"), WoodLight = SidUI.Hex("#C98038"), Card = new Color(1, 0.985f, 0.955f, 0.97f);
+        static readonly Color Card = new Color(1, 0.985f, 0.955f, 0.97f);
 
         void EnsureHud()
         {
@@ -346,21 +352,6 @@ namespace SidneyHarbor.Game
             // (under the HUD's fade, so the door's fade to black covers it too)
             var fade = hud.Find("Fade");
             if (fade) holder.SetSiblingIndex(fade.GetSiblingIndex());
-
-            // the sign over the author's books: a little board on a post
-            sign = SidUI.New("Sign over the books", holder);
-            sign.anchorMin = sign.anchorMax = new Vector2(0.5f, 0.5f); sign.pivot = new Vector2(0.5f, 0);
-            var post = SidUI.Panel(sign, Wood, SidUI.Round, "Post"); post.raycastTarget = false;
-            ((RectTransform)post.transform).At(new Vector2(0.5f, 0), Vector2.zero, new Vector2(7, 18));
-            var board = SidUI.Panel(sign, WoodLight, SidUI.Round, "Board", true); board.raycastTarget = false;
-            var face = SidUI.Panel(board.transform, SidUI.Cream, SidUI.Round, "Face"); face.raycastTarget = false;
-            ((RectTransform)face.transform).Fill(4);
-            signText = SidUI.Label(face.transform, SidLibrary.TheaSignText.Replace(" collection", "\ncollection"), 19, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, "Inscription");
-            signText.horizontalOverflow = HorizontalWrapMode.Overflow; signText.lineSpacing = 0.92f;
-            signText.rectTransform.Fill(4);
-            var size = new Vector2(Mathf.Ceil(signText.preferredWidth) + 30, Mathf.Ceil(signText.preferredHeight) + 18);
-            ((RectTransform)board.transform).At(new Vector2(0.5f, 0), new Vector2(0, 12), size);
-            sign.sizeDelta = new Vector2(size.x, size.y + 12);
 
             exitButton = SidUI.Button(holder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
             exitButton.name = "Button Exit";
@@ -395,19 +386,6 @@ namespace SidneyHarbor.Game
             var canvas = holder.GetComponentInParent<Canvas>();
             canvas = canvas ? canvas.rootCanvas : null;
             return canvas && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
-        }
-
-        /// <summary>The sign keeps its place over the books (the camera does not move; the window may change shape).</summary>
-        void PlaceSign(bool show)
-        {
-            if (!sign) return;
-            var room = Room; var c = SidCamera.I ? SidCamera.I.cam : null;
-            Vector3 at = default;
-            show = show && room && c;
-            if (show) { at = c.WorldToScreenPoint(room.TransformPoint(SignAnchor)); show = at.z > 0; }
-            if (sign.gameObject.activeSelf != show) sign.gameObject.SetActive(show);
-            if (!show) return;
-            if (RectTransformUtility.ScreenPointToLocalPointInRectangle(holder, at, UiCamera(), out var local)) sign.anchoredPosition = local;
         }
 
         /// <summary>The card beside the pointer while it is on the books: a click will open the author's website.</summary>

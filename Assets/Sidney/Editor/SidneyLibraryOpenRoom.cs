@@ -10,8 +10,8 @@ namespace SidneyHarbor.EditorTools
 {
     /// <summary>The Sidney Library's room for its fixed view (SidLibraryView): the room's own meshes (the shell, the
     /// window frames, the pictures on the walls: Town/Generated/Library) without the ceiling (the slab, the beams under
-    /// it, the flush lights) and without the front wall (the wall, the door, the two street windows, the notice board
-    /// that hangs on it), so a camera in front of the room and above it looks straight in.  The side walls and the back
+    /// it, the flush lights) and without the front wall (the wall, the door, the two street windows and anything that
+    /// hangs on it), so a camera in front of the room and above it looks straight in.  The side walls and the back
     /// wall keep everything: their plaster, panelling, rails, windows and the faces of their front ends; the columns keep
     /// their capitals.  Nothing is redrawn: each copy has the mesh's own vertices and colours, only fewer triangles, and
     /// is saved in Resources/Library.  The scene is not touched (the game shows the copies instead of the meshes while
@@ -79,7 +79,9 @@ namespace SidneyHarbor.EditorTools
                     }
                     open.RecalculateBounds();
                     log.Add("  triangles: kept " + kept + ", ceiling " + cutCeiling + ", front wall " + cutFront + "; submeshes " + open.subMeshCount);
-                    if (k == 0 ? (cutCeiling < 40 || cutFront < 40 || kept < 500) : (cutFront < 10 || kept < 10)) throw new Exception("the cut of " + part + " does not look right");
+                    // (the shell and the window frames have a piece of the front wall in them; the pictures hang on the
+                    // walls that stay, so their copy may be whole)
+                    if (k == 0 ? (cutCeiling < 40 || cutFront < 40 || kept < 500) : (kept < 10 || (k == 1 && cutFront < 10))) throw new Exception("the cut of " + part + " does not look right");
 
                     string target = Target(part);
                     Directory.CreateDirectory(Path.GetDirectoryName(target));

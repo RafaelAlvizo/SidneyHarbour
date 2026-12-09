@@ -4,7 +4,7 @@ Library shell (Assets/Sidney/Town/Generated/Library/6_Libraryshell.asset): 2888 
 Library window frames (Assets/Sidney/Town/Generated/Library/8_Librarywindowframes.asset): 4008 vertices, bounds (-4.80, 0.83, -4.99) .. (7.99, 3.84, 4.99)
   triangles: kept 1260, ceiling 0, front wall 744; submeshes 1
   saved Assets/Sidney/Resources/Library/library_window_frames_open.asset
-Library wall pictures (Assets/Sidney/Town/Generated/Library/9_Librarywallpictures.asset): 336 vertices, bounds (-8.00, 1.03, 1.50) .. (6.65, 2.60, 5.00)
-  triangles: kept 84, ceiling 0, front wall 84; submeshes 1
+Library wall pictures (Assets/Sidney/Town/Generated/Library/9_Librarywallpictures.asset): 336 vertices, bounds (-8.00, 1.30, 1.50) .. (8.00, 2.60, 4.50)
+  triangles: kept 168, ceiling 0, front wall 0; submeshes 1
   saved Assets/Sidney/Resources/Library/library_wall_pictures_open.asset
 OK

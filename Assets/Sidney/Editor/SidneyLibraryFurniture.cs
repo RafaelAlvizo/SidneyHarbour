@@ -225,11 +225,12 @@ namespace SidneyHarbor.EditorTools
             }
 
             // ================= the notice board point, the zones for the gameplay to come
-            var boardPt = LPoint(parent, "board", "Community board", "Read", Wl(new Vector3(6.0f, 1.2f, hd - 0.7f)), 1.4f);
+            // (the board hangs on the east wall by the front corner: SidLibrary.BoardCentre)
+            var boardPt = LPoint(parent, "board", "Community board", "Read", Wl(SidLibrary.BoardPoint), 1.4f);
             LZone(parent, "stacks", SidLibraryZone.Kind.Stacks, F, Rl(0, 0, 6.0f), new Vector3(11.5f, 3f, 4.4f), stackPoints);
             LZone(parent, "reading", SidLibraryZone.Kind.Reading, F, new Vector3(0, 0, -hd + 0.06f + 1.85f * 0.866f), new Vector3(3.6f, 3f, 3.6f), readSeats);
             LZone(parent, "lounge", SidLibraryZone.Kind.Lounge, F, Rl(-6.4f, 0, 5.3f), new Vector3(3.0f, 3f, 3.6f), loungeSeats);
-            LZone(parent, "community", SidLibraryZone.Kind.Community, F, new Vector3(6.0f, 0, hd - 0.8f), new Vector3(2.2f, 3f, 1.8f), new[] { boardPt });
+            LZone(parent, "community", SidLibraryZone.Kind.Community, F, SidLibrary.BoardZone, new Vector3(2.2f, 3f, 1.8f), new[] { boardPt });
             LZone(parent, "entrance", SidLibraryZone.Kind.Entrance, F, Rl(0, 0, 9.0f), new Vector3(2.6f, 3f, 2.0f), Enumerable.Empty<SidInteractable>());
 
             // ================= readers: a townsperson in the reading group, one in the lounge
