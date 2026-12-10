@@ -1,0 +1,5 @@
+Stitchery decor (Assets/Sidney/Town/Generated/Stitchery/14_Stitcherydecor.asset): the two banners, 288 triangles removed, 5976 kept
+Stitchery woodwork (Assets/Sidney/Town/Generated/Stitchery/10_Stitcherywoodwork.asset): the two thread shelves, 24 triangles removed, 1224 kept
+Stitchery merchandise (Assets/Sidney/Town/Generated/Stitchery/13_Stitcherymerchandise.asset): the spools on them, 704 triangles removed, 62652 kept
+removed 1016 triangles in all
+OK

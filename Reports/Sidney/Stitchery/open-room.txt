@@ -1,0 +1,4 @@
+The Stitchery: room 13.6 x 9.6 x 4.2 m; shell Assets/Sidney/Town/Generated/Stitchery/7_Stitcheryshell.asset, 1944 vertices, bounds (-6.90, -0.04, -4.90) .. (6.90, 4.30, 4.90)
+triangles: kept 632, ceiling 98, front wall 242; submeshes 1
+saved Assets/Sidney/Resources/Stitchery/room_open.asset
+OK

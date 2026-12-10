@@ -173,10 +173,25 @@ namespace SidneyHarbor.Game
             return null;
         }
 
+        /// <summary>Click areas a place draws round its own things (Morning Tide's fixed view: the register, the pastry
+        /// case, the menu board): a click inside one walks up to that thing and uses it, wherever its prompt stands.</summary>
+        public interface IClickAreas
+        {
+            /// <summary>What the pointer's ray is on, or null when it is on none of the place's things.</summary>
+            SidInteractable Pick(Ray ray);
+            /// <summary>This thing is clicked only through its area (never by pointing near its prompt).</summary>
+            bool Owns(SidInteractable it);
+        }
+        /// <summary>The click areas in force (null nearly everywhere: the place sets them while its view is on).</summary>
+        public static IClickAreas Areas;
+
         /// <summary>The person or thing the pointer is on (or right beside): whatever it could use that the ray passes
         /// closest to, as long as nothing solid stands in front of it.</summary>
         SidInteractable PickUse(Ray ray, float groundDistance)
         {
+            // a place whose things are clicked on themselves (Morning Tide's fixed view) answers first
+            var areas = Areas;
+            if (areas != null) { var exact = areas.Pick(ray); if (Usable(exact)) return exact; }
             SidInteractable best = null; float bestScore = float.MaxValue;
             var at = pl.transform.position;
             var all = SidInteractable.All;
@@ -190,6 +205,7 @@ namespace SidneyHarbor.Game
                 // wears a marker there is clicked by its marker or by what belongs to it (SidClickProxy); the aisle
                 // round its prompt point is floor too)
                 if (fixedView && (it.kind == SidKind.Door || view.HasMarker(it))) continue;
+                if (areas != null && areas.Owns(it)) continue;      // (only on the thing itself, not near its prompt)
                 var p = it.transform.position;
                 if ((p - at).sqrMagnitude > PickRange * PickRange) continue;
                 // (as tall as the thing looks on screen; a door also by the badge floating over it.  Many prompts are
