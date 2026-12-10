@@ -8,23 +8,23 @@
   "theory": "The compass is missing. That is a fact. Theft is only a theory.",
   "coins": 50,
   "badge": "Harbour Helpers",
-  "badgeNote": "Every investigator earns the Harbour Helpers badge for comparing the evidence instead of jumping to conclusions.",
+  "badgeNote": "For comparing the evidence instead of jumping to conclusions.",
   "nextTeaser": "Maria is already working on the next case. Watch the club board!",
   "briefing": [
-    "The compass is missing. That is a fact. Theft is only a theory. Let's find out what happened.",
-    "This is the Harbour Compass, on loan for our exhibition. See the wave engraved on its lid? It was packed away for safekeeping, and now the display is empty.",
-    "I found a few promising leads. Each of you will investigate a different one. We'll compare what you discover before deciding where to search next."
+    "The compass is missing. That is a fact. Theft is only a theory!",
+    "See the wave on its lid? It was packed away for safekeeping, and now it's gone.",
+    "I have three leads: one for each of you. Then we compare what you find."
   ],
   "boardIntro": [
-    "Separately, your clues tell us very little. Together, they should tell us exactly where to look. Pin your clues, then choose a place together."
+    "One clue alone tells us little. Together, they point to one place!"
   ],
   "solved": [
     "10:30 and a heron: that's the Beacon Wharf stores, crate 2!",
-    "George, the harbour attendant, will let you in once you show him the verified dispatch record. Off you go, and check that crate together."
+    "Show George at the wharf, then check that crate together. Off you go!"
   ],
   "wrongHint": [
-    "Not quite. Which row and which column match your evidence?",
-    "The Interviewer's time picks the row. The Observer's bird picks the column. Where do they meet?"
+    "Not quite. Which row and which column match your clues?",
+    "The time picks the row. The bird picks the column. Where do they meet?"
   ],
   "finale": [
     "There it is. A packing mistake, not a theft.",
@@ -33,38 +33,41 @@
   "observer": {
     "place": "library",
     "placeName": "Sidney Library packing area",
+    "placeShort": "Sidney Library",
     "npc": "the packing area",
     "npcModel": "",
     "npcRole": "",
     "goal": "search the library's packing area.",
     "task": "Search the packing area",
     "evidence": "HERON packing label",
-    "evidenceNote": "A bird symbol alone could refer to two deliveries.",
-    "hint": "Match the details. The bird on the label identifies the shipment type, not its destination."
+    "evidenceNote": "The bird alone fits two places.",
+    "hint": "Search the packing area: the display case, the table, then the basket."
   },
   "interviewer": {
     "place": "market",
     "placeName": "Fresh Market loading area",
+    "placeShort": "Fresh Market",
     "npc": "Rory",
     "npcModel": "folk_12",
     "npcRole": "delivery worker",
     "goal": "talk to Rory, the delivery worker outside Fresh Market on Beacon Avenue.",
     "task": "Interview the delivery worker",
     "evidence": "10:30 delivery time",
-    "evidenceNote": "A witness statement and a collection slip. The time alone could refer to two destinations.",
-    "hint": "Facts first! Ask about the timeline: when did that parcel leave?"
+    "evidenceNote": "The time alone fits two places.",
+    "hint": "Facts first! Ask when the parcel left."
   },
   "analyst": {
     "place": "plaza",
     "placeName": "Beacon Plaza dispatch board",
+    "placeShort": "Beacon Plaza",
     "npc": "Sam",
     "npcModel": "folk_6",
     "npcRole": "dispatch clerk",
     "goal": "sort the dispatch slips with Sam at the noticeboard in Beacon Plaza.",
     "task": "Sort the dispatch slips",
     "evidence": "Dispatch grid",
-    "evidenceNote": "Four possible destinations. The records don't name the compass.",
-    "hint": "Every slip has a time and a bird. Line them up, and the grid will speak for itself."
+    "evidenceNote": "Four places. None names the compass.",
+    "hint": "Every slip has a time and a bird. Line them up!"
   },
   "birds": [
     "gull",
@@ -72,7 +75,7 @@
     "cormorant"
   ],
   "rightBird": 1,
-  "labelHint": "Match the details. The bird on the label identifies the shipment type, not its destination.",
+  "labelHint": "A heron! But the bird alone can't tell us where the parcel went.",
   "displayNote": "\"The Harbour Compass. Brass, with a wave engraved on the lid. On loan for Saturday's exhibition.\"\nPencilled underneath: \"Packed for safekeeping in a small wave-marked parcel. Not for delivery!\"",
   "tableNote": "The wave stamp pad is still damp, and the exhibition parcels' paperwork is everywhere. A note says the delivery team collected this morning's parcels in a hurry. Some labels were torn while they were being relabelled, and thrown in the recycling basket...",
   "displayFinds": [
@@ -103,7 +106,7 @@
       "note": "A label was ripped up here. The rest must be in the recycling basket!"
     }
   ],
-  "interviewIntro": "Morning! I collected some boxes for the town's exhibition deliveries. I remember the little parcel with a wave mark.",
+  "interviewIntro": "Morning! I collected the exhibition boxes. I remember a little parcel with a wave mark.",
   "questions": [
     {
       "ask": "Who stole it?",
@@ -154,8 +157,8 @@
   "recoverPlaceName": "Beacon Wharf",
   "attendant": "George",
   "attendantModel": "folk_10",
-  "attendantLine": "Your dispatch record checks out. That crate came in with the wharf's display supplies. Let's check it together!",
-  "attendantExplain": "Well I never! The compass parcel was packed in with the wharf's display delivery by mistake. It's all yours: back to the library it goes!",
+  "attendantLine": "Your record checks out. Four crates came in this morning. Find yours together!",
+  "attendantExplain": "Well I never! It was packed with the wharf's delivery by mistake. Back to the library it goes!",
   "crates": [
     {
       "bird": "heron",
