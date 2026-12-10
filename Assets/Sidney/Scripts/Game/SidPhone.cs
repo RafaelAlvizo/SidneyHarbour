@@ -163,12 +163,6 @@ namespace SidneyHarbor.Game
                 var at = p.V3("pos"); var label = p.S("label");
                 map.AddPin(SidMapMarkers.Badge(fr, Cat.Landmark, "landmark", 22), at, label, 22, 55, layer: Cat.Landmark, onClick: () => Head(at, label));
             }
-            if (SidHousing.I && SidHousing.I.PickingHome) foreach (var plot in SidHousing.I.plots)
-                if (SidHousing.I.IsFree(plot.id))
-                {
-                    var at = plot.World(0, 0); var label = "Available: " + plot.label;
-                    map.AddPin(SidMapMarkers.Badge(fr, Cat.Lot, "plot", 18), at, label, 18, 40, layer: Cat.Lot, onClick: () => Head(at, label), captionZoom: 2.6f);
-                }
             foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
             {
                 var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 52, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label), captionZoom: 1.35f);
@@ -290,7 +284,6 @@ namespace SidneyHarbor.Game
             SidUI.Label(legend, "Click to show or hide:", 16, SidUI.Heavy, SidUI.InkSoft);
             LayerRow(legend, Cat.Activity, "star", "Activities · faded when closed");
             LayerRow(legend, Cat.Shop, null, "Shops · E at the door");
-            if (SidHousing.I && SidHousing.I.PickingHome) LayerRow(legend, Cat.Lot, "plot", "Free lots · choose your home");
             LayerRow(legend, Cat.Apartment, null, "Apartments & roof gardens");
             LayerRow(legend, Cat.Taxi, "taxi", "Taxi stands");
             LayerRow(legend, Cat.Landmark, "landmark", "Postcard landmarks");
@@ -429,8 +422,8 @@ namespace SidneyHarbor.Game
                 var b = SidUI.Button(card.transform, "People · P", () => SidPeople.Open(), SidUI.Style.Primary, 21, 200, 54);
                 ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(200, 54));
             }
-            // players first: friends online (who "Friends only" lets drive your car) and anyone visiting now
-            foreach (var e in SidCarSettings.Roster(SidSave.Settings.playerFriends))
+            // players first: friends online and anyone visiting now
+            foreach (var e in SidPhoneFriends.Roster(SidSave.Settings.playerFriends))
             {
                 var here = SidNetPlayer.All.FirstOrDefault(p => p && p.IsSpawned && !p.IsOwner && p.Key == e.id);
                 bool account = here && SidFriends.Available && !string.IsNullOrEmpty(here.AccountId);
@@ -443,7 +436,7 @@ namespace SidneyHarbor.Game
                 var id = e.id; var name = e.name;
                 var b = account
                     ? SidUI.Button(card.transform, friend ? "Friend ♥" : SidFriends.RelationTo(here.AccountId) == SidFriends.Relation.Sent ? "Request sent" : "More...", () => SidSocial.ShowCard(here), SidUI.Style.Secondary, 21, 190, 54)
-                    : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidCarSettings.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
+                    : SidUI.Button(card.transform, friend ? "Friend ♥" : "Add friend", () => { SidPhoneFriends.SetFriend(id, name, !friend); Show("friends"); }, SidUI.Style.Secondary, 21, 190, 54);
                 ((RectTransform)b.transform).At(new Vector2(1, 0.5f), new Vector2(-20, 0), new Vector2(190, 54));
                 SidUI.SetChoice(b, friend);
             }

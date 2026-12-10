@@ -1,7 +1,7 @@
 param(
     # basic: host + 1 visitor who leaves on purpose.
     # three: host + visitor + a late joiner whose game is killed (dropped connection), then the host leaves.
-    # cars: shared cars - the visitor rides in the host's car (owner only), then drives it once selected, then loses it.
+    # cars: the visitor rides in the host's personal car, gets out, and drives a public town car.
     # cars3: cars, plus a third player without a car riding in the back.
     # sleep: the visitor goes to bed and gets up, the host goes to bed, the visitor too: one morning for both.
     # sleep3: the host goes to bed, then the visitor (two of three) while a third player stays up: morning for all three.

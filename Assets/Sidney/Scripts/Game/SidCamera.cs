@@ -132,6 +132,46 @@ namespace SidneyHarbor.Game
 
         void OnDisable() { HideBody(null); SidDecorCutaway.Restore(); }
 
+        internal void FrameStreetExit(SidPlayer player, float facing)
+        {
+            target = player.transform;
+            mode = CamMode.Follow;
+            cutawayBlend = garageBlend = liftNow = turnLeft = 0;
+            overheadCast = true;
+            pitch = SidPov.Follow.pitch;
+            distance = SidPov.Follow.distance;
+            var pivot = target.position + Vector3.up * 1.4f;
+            float best = -1;
+            for (int i = 0; i < 8; i++)
+            {
+                float candidate = facing + (i % 2 == 1 ? 1 : -1) * ((i + 1) / 2) * 45;
+                var offset = Quaternion.Euler(pitch, candidate, 0) * Vector3.back;
+                float room = NearestHit(pivot, .32f, offset, distance, SidTraffic.WorldMask, out float hit) ? hit : distance;
+                if (room > best) { best = room; yaw = candidate; }
+                if (room >= distance) break;
+            }
+            turnedAt = Time.time;
+            Snap();
+        }
+
+        SidDriveCinema cinema;
+        internal static bool CinematicActive => I && I.cinema && I.cinema.enabled;
+        public void ToggleCinematic()
+        {
+            if (cinema && cinema.enabled) { StopCinematic(); return; }
+            if (!SidCarCall.DrivingRoute(SidVehicle.Driving)) return;
+            if (!cinema) cinema = gameObject.AddComponent<SidDriveCinema>();
+            cinema.enabled = true;
+            cinema.Begin(cam, SidVehicle.Driving);
+        }
+
+        internal void StopCinematic()
+        {
+            if (!cinema || !cinema.enabled) return;
+            cinema.enabled = false;
+            Snap();
+        }
+
         /// <summary>Places seen from a camera of their own that the player cannot turn, zoom or move (Morning Tide Coffee
         /// House: SidCoffeeShopView; Saanich Motors: SidSaanichMotorsView).  Each is asked every frame the Follow or
         /// conversation camera would run and returns true once it has placed the camera itself (the player is in that
@@ -155,6 +195,15 @@ namespace SidneyHarbor.Game
             bool click = SidPov.Click;
             Shader.SetGlobalVector(PovFocusId, Vector4.zero);     // (set again below while the overhead view follows you on foot)
             if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = false; liftNow = 0; }
+            if (cinema && cinema.enabled)
+            {
+                if (mode == CamMode.Follow && game && game.Mode == SidGame.GameMode.Play && SidCarCall.DrivingRoute(SidVehicle.Driving))
+                {
+                    if (Input.GetKeyDown(KeyCode.C)) { SidTownOverview.Enter(); return; }
+                    HideBody(null); ApplyCutaway(false); cinema.Frame(); return;
+                }
+                StopCinematic();
+            }
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Photo)
             {

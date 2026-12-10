@@ -71,17 +71,7 @@ namespace SidneyHarbor.Game
                 yield return Capture("neighbour-"+npc.castId,.5f);
             }
             CameraAt(new Vector3(-8.6f,2.3f,57),new Vector3(-8.6f,1.05f,49),45);yield return Capture("new-neighbours",1.2f);
-            var buddy=FindAnyObjectByType<SidBuddy>();Check(buddy&&buddy.GetComponentsInChildren<Transform>().Any(t=>t.name=="Dog_Tail"),"Buddy has supplied mesh and fitted tail rig");
-            if(buddy)
-            {
-                player.Teleport(buddy.transform.position+Vector3.forward*2,180);yield return new WaitForSecondsRealtime(.6f);
-                game.Interact(buddy.interactable);Check(buddy.Following,"pet interaction asks Buddy to follow");
-                var start=buddy.transform.position;player.Teleport(start+Vector3.forward*7,0);yield return new WaitForSecondsRealtime(4);
-                Check(Vector3.Distance(start,buddy.transform.position)>.6f,"Buddy follows along navigation mesh");
-                game.Interact(buddy.interactable);Check(!buddy.Following,"second interaction asks Buddy to stay");
-                buddy.agent.enabled=false;buddy.transform.SetPositionAndRotation(Ground(new Vector3(-3,.3f,49)),Quaternion.identity);
-                CameraAt(buddy.transform.position+new Vector3(1.1f,1,2.5f),buddy.transform.position+Vector3.up*.5f,40);yield return Capture("buddy");
-            }
+            Check(!GameObject.Find("Pet Buddy"), "retired bandana dog prompt is absent");
             var car=SidVehicle.Player;Check(car&&car.wheels.Length==4&&car.GetComponentsInChildren<Renderer>().Any(r=>r.sharedMaterial.shader.name=="Sidney/Meshy Paint"),"player car replaced, textured and four wheels connected");
             car.Stage(new Vector3(-250,.2f,2.6f),90);player.Teleport(car.transform.position-car.transform.right*2,0);
             CameraAt(car.transform.position+car.transform.forward*5-car.transform.right*4+Vector3.up*2.8f,car.transform.position+Vector3.up*.85f,44);yield return Capture("your-new-car");

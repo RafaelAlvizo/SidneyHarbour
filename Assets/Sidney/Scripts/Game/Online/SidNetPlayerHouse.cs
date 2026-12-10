@@ -13,7 +13,7 @@ namespace SidneyHarbor.Game
     public partial class SidNetPlayer
     {
         static readonly Dictionary<ulong, SidSharedHouse> serverHouses = new Dictionary<ulong, SidSharedHouse>();
-        // The town's lots: the one each player chose this visit (before and after their house goes up). One player per lot.
+        // Host reservations include both parcels of a two-lot home.
         static readonly Dictionary<ulong, string> serverPlots = new Dictionary<ulong, string>();
         readonly NetworkVariable<FixedString128Bytes> houseInside = new NetworkVariable<FixedString128Bytes>();
         readonly NetworkVariable<FixedString128Bytes> houseIdentity = new NetworkVariable<FixedString128Bytes>();
@@ -47,10 +47,10 @@ namespace SidneyHarbor.Game
                 return;
             }
             var housing = SidHousing.I;
-            if (!housing || !housing.Online) return;             // housing hasn't taken up the town's lots yet
+            if (!housing || !housing.Online || housing.Choosing || housing.Building) return;             // housing hasn't taken up the town's lots yet
             // no house in this town until you've chosen your lot here
             var own = housing.Choosing ? null : housing.Owned;
-            string plot = own?.plotId ?? "";
+            string plot = own == null ? "" : own.plotId + "|" + own.type;
             if (publishedPlot == plot && (own == null || SidHouseSecurity.Own != null)) return;
             if (string.IsNullOrEmpty(Key)) return;
             publishedPlot = plot;
@@ -190,6 +190,50 @@ namespace SidneyHarbor.Game
         /// <summary>The lots a claim holds: "lot", or "lot+partner" for a two-lot house (House 2).</summary>
         static string[] Lots(string claim) => (claim ?? "").Split('+');
 
+        HashSet<string> OtherPlayersLots(SidHousing housing)
+        {
+            var taken = new HashSet<string>(serverPlots.Where(p => p.Key != OwnerClientId).SelectMany(p => Lots(p.Value)));
+            // A remodel keeps its old footprint until the replacement is registered.
+            foreach (var entry in serverHouses)
+            {
+                if (entry.Key == OwnerClientId) continue;
+                var house = entry.Value.house;
+                taken.UnionWith(Lots(SidHousing.ClaimId(housing.Plot(house.plotId), housing.Type(house.type))));
+            }
+            return taken;
+        }
+
+        internal void PublishDesign() { publishedPlot = null; houseTimer = 0; }
+
+        internal void AssignHome(int request, string design, string preferred) => AssignHomeRpc(request, design ?? "", preferred ?? "");
+
+        [Rpc(SendTo.Server, InvokePermission = RpcInvokePermission.Owner)]
+        void AssignHomeRpc(int request, string design, string preferred, RpcParams rpc = default)
+        {
+            var hs = SidHousing.I;
+            if (!HouseSender(rpc) || !hs || !hs.Ready || !hs.Online) { Reply(request, false, ""); return; }
+            var taken = OtherPlayersLots(hs);
+            bool personal = SidOnline.PersonalTown && OwnerClientId == NetworkManager.ServerClientId;
+            if (SidOnline.PersonalTown && !personal && !serverPlots.ContainsKey(NetworkManager.ServerClientId))
+            { Reply(request, false, ""); return; }
+            serverPlots.TryGetValue(OwnerClientId, out var existing);
+            var homeLot = personal ? hs.Plot(preferred) : null;
+            foreach (var t in new[] { hs.Type(design), hs.Starter })
+            {
+                if (t == null) continue;
+                var plot = hs.plots.Where(p => p != null && (p == homeLot || hs.OnlinePlot(p)) && p.types.Contains(t.id) && p.Takes(t)
+                        && !taken.Contains(p.id) && (!p.Pairs(t) || !taken.Contains(p.partner))
+                        && (existing == null || Lots(existing)[0] == p.id))
+                    .OrderByDescending(p => p == homeLot).ThenByDescending(p => p.types.Count)
+                    .ThenBy(p => p.id, StringComparer.Ordinal).FirstOrDefault();
+                if (plot == null) continue;
+                serverPlots[OwnerClientId] = SidHousing.ClaimId(plot, t);
+                Reply(request, true, plot.id + "|" + t.id);
+                return;
+            }
+            Reply(request, false, "");
+        }
+
         internal void ClaimPlot(int request, string plotId) => HousePlotRpc(request, plotId ?? "");
         /// <summary>A player asks for a lot in this town (before building or moving their house onto it); "" gives an
         /// unbuilt lot back. First come, first served: a lot another player holds is refused.</summary>
@@ -199,18 +243,23 @@ namespace SidneyHarbor.Game
             if (!HouseSender(rpc)) { Reply(request, false, "Please try again."); return; }
             if (string.IsNullOrEmpty(plotId))
             {
-                if (!serverHouses.ContainsKey(OwnerClientId)) serverPlots.Remove(OwnerClientId);
+                if (serverHouses.TryGetValue(OwnerClientId, out var standing))
+                {
+                    var hs = SidHousing.I;
+                    serverPlots[OwnerClientId] = SidHousing.ClaimId(hs.Plot(standing.house.plotId), hs.Type(standing.house.type));
+                }
+                else serverPlots.Remove(OwnerClientId);
                 Reply(request, true, ""); return;
             }
             var housing = SidHousing.I;
             // a two-lot house (House 2) asks for its lot and the partner lot together: "lot+partner"
             var want = Lots(plotId); var lot = housing ? housing.Plot(want[0]) : null;
-            if (!housing || !housing.OnlinePlot(lot) || want.Length > 2 || want.Length == 2 && (lot.partner != want[1] || housing.Plot(want[1]) == null))
+            if (!housing || lot == null || (!housing.OnlinePlot(lot) && !HoldsPlot(lot.id)) || want.Length > 2 || want.Length == 2 && (lot.partner != want[1] || housing.Plot(want[1]) == null))
             { Reply(request, false, "That lot can't take a house."); return; }
             if (serverPlots.TryGetValue(OwnerClientId, out var mine) && Lots(mine)[0] != want[0])
             { Reply(request, false, "You already have a lot in this town."); return; }
-            if (serverPlots.Any(p => p.Key != OwnerClientId && Lots(p.Value).Intersect(want).Any()))
-            { Reply(request, false, want.Length > 1 ? "Another player just chose one of those two lots. Please pick other green lots." : "Another player just chose that lot. Please pick another green lot."); return; }
+            if (OtherPlayersLots(housing).Overlaps(want))
+            { Reply(request, false, want.Length > 1 ? "The neighbouring lot is already occupied." : "That lot is already occupied."); return; }
             serverPlots[OwnerClientId] = plotId;
             Reply(request, true, "");
         }
@@ -223,7 +272,9 @@ namespace SidneyHarbor.Game
             {
                 if (string.IsNullOrEmpty(json)) { serverHouses.Remove(OwnerClientId); serverPlots.Remove(OwnerClientId); HouseGoneRpc(old.Id); return; }
                 if (!ReadHouse(json, out var moved)) return;
-                if (old.house.plotId == moved.plotId) { HouseSnapshotRpc(Wire(old)); return; }
+                if (old.house.plotId == moved.plotId && old.house.type == moved.type) { HouseSnapshotRpc(Wire(old)); return; }
+                var newLot = SidHousing.I.Plot(moved.plotId);
+                if (!serverPlots.TryGetValue(OwnerClientId, out var reserved) || reserved != SidHousing.ClaimId(newLot, SidHousing.I.Type(moved.type))) return;
                 if (!HoldsPlot(moved.plotId)) return;
                 foreach (var p in All.ToArray()) if (p && p.IsSpawned && p.HouseInside == old.Id) p.RevokeHouse("This house has moved.");
                 serverHouses.Remove(OwnerClientId); HouseGoneRpc(old.Id);

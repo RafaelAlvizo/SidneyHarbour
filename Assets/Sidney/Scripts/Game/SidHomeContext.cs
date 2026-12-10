@@ -40,7 +40,7 @@ namespace SidneyHarbor.Game
         public string sharedId;              // server house ID while online; null in single player
         public bool guest;                   // this context belongs to another connected player
         public bool garden;                  // a house's full garden (SidHomeGarden): decorated like a room, but outdoors
-        public string label;                 // "Your cottage", "Your house on Harbour Lane"
+        public string label;                 // "Your cottage", "Your house on Needle Street"
         public Transform frame;              // world transform of the interior frame (floor level)
         public SidInteriorLayout layout;     // walls, rooms, keep-clear areas (never null once registered)
         public Transform furnitureRoot;      // parent for spawned furniture (switches off with the room)

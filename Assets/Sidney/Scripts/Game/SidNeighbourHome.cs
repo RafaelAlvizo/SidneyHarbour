@@ -7,7 +7,7 @@ namespace SidneyHarbor.Game
     /// Nov 2026; sidney_cozy.json "homes", built by SidneyNeighbourHomes in the editor).  It stands on the kit building:
     /// the Design Team's NPC design, a house nobody can buy or enter.  The lot is a rectangle in the house's own frame
     /// (+z towards the street), from the back of the pavement; the gate is the opening in its front hedge, on the path to
-    /// the porch.  The marker is only data: the checks and audits read it.</summary>
+    /// the porch.  The same survey positions the residential frontage and driveway.</summary>
     public sealed class SidNeighbourHome : MonoBehaviour
     {
         public static readonly List<SidNeighbourHome> All = new List<SidNeighbourHome>();
@@ -19,8 +19,20 @@ namespace SidneyHarbor.Game
         public Vector3 gate, steps;
         public float gateWidth = 1.4f;
 
+        void Start() => SidStreetFrontage.Dress(this);
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
         void OnDisable() => All.Remove(this);
+
+        /// <summary>Keep trunks clear of the house, garage and the approach from the street.</summary>
+        public bool UsesFrontageAt(Vector3 world)
+        {
+            float width = SidStreetFrontage.FrontageWidth(this, SidStreetFrontage.Seed(this));
+            if (width == 0) return false;
+            var local = transform.InverseTransformPoint(world);
+            float x = local.x * 11.38f / width;
+            return Mathf.Abs(x) < 6.55f && local.z > -8.6f && local.z < 1.2f
+                || x > 1f && x < 6.25f && local.z > -5.6f && local.z < transform.InverseTransformPoint(gate).z + 1;
+        }
 
         public Quaternion LotRotation => Quaternion.Euler(0, lotYaw, 0);
         /// <summary>A point in the lot's frame: x along the street (right), z towards it (0 the middle of the lot).</summary>

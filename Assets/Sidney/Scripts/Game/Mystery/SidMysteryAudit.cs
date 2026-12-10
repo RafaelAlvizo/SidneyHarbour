@@ -52,7 +52,7 @@ namespace SidneyHarbor.Game
 
         IEnumerator Watchdog()
         {
-            yield return new WaitForSecondsRealtime(520);
+            yield return new WaitForSecondsRealtime(585);
             results.Add("FAIL watchdog: the walk-through did not finish in time"); failures++;
             Finish();
         }
@@ -116,7 +116,11 @@ namespace SidneyHarbor.Game
         {
             yield return new WaitForSecondsRealtime(5);
             var game = SidGame.I;
-            game.NewGame("Kim", new SidLook());
+            // (a player's own character, as character creation leaves it: its illustration is their picture in the club)
+            var look = new SidLook();
+            var worn = SidAvatarCatalog.Character("autumn_charm") ?? SidAvatarCatalog.Default;
+            if (worn != null) { look.modelId = SidAppearance.Of(worn.id).Key; look.created = true; look.appearanceVersion = 2; }
+            game.NewGame("Kim", look);
             yield return new WaitForSecondsRealtime(6);
             SidWorld.I.clockRunning = false; SidSave.State.minutes = 11 * 60;
             var cs = SidMysteryCases.Current;
@@ -169,6 +173,10 @@ namespace SidneyHarbor.Game
             Check(Click("Start a team"), "Start a team is the board's one big button");
             yield return Until(() => T != null && T.Phase == MysPhase.Lobby, 5); Check(waited, "made a team");
             yield return Capture("club-lobby");
+            yield return Chat();
+            yield return Avatars();
+            SidMystery.UseBoard();
+            yield return new WaitForSecondsRealtime(1.2f);
             Check(Click("I'm ready"), "I'm ready! is offered");
             yield return Until(() => T != null && T.members.All(m => m.ready), 5);
             yield return Capture("club-lobby-ready");
@@ -191,18 +199,40 @@ namespace SidneyHarbor.Game
             yield return Until(() => T != null && T.Phase == MysPhase.Investigate, 8); Check(waited, "after the briefing: investigating");
             yield return new WaitForSecondsRealtime(1.5f);
             Check(SidRoom.Current == lib.room, "the case starts at the library entrance");
+            var first = SidMystery.Step();
+            Check(first.Has && first.text.IndexOf("display case", StringComparison.OrdinalIgnoreCase) >= 0, "the next-step card names one thing to do (" + first.text + ")");
+            Check(SidMystery.HudOwnsGoal && SidQuests.Current().Has && SidQuests.Current().title.IndexOf("home", StringComparison.OrdinalIgnoreCase) < 0, "on a case the club's step leads, even before a home is chosen");
             yield return Capture("investigate-start-hud", 1.5f);
+            // out in town: T opens the team's chat as a small window
+            MysChat.Open();
+            yield return Capture("town-team-chat", 1.2f);
+            Check(MysChat.Reading, "T opens the team chat in town");
+            MysChat.Close();
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(!MysChat.Reading && SidGame.I.Mode == SidGame.GameMode.Play, "closing the chat gives the town back");
 
             // ---- the Observer's lead (library): two close looks, then the torn label
             yield return Lead("display", room, new Vector3(5.2f, 0, 2.2f));
             foreach (var what in new[] { "display", "table" })
             {
                 SidMystery.Use(Point(what));
+                MysLens.Held = what == "display" ? new Vector2(640, 330) : new Vector2(700, 300);
                 yield return Capture("observer-look-" + what, 1.6f);
                 Check(MysScreen.IsOpen("look"), "the close look at the " + what + " opens");
+                if (what == "display")
+                {
+                    // the quiet way out, on every club screen: it asks first, and Keep playing changes nothing
+                    Check(Click("Quit"), "a small Quit sits beside the Chat button");
+                    yield return Capture("quit-asks-first", 0.8f);
+                    Check(MysChat.Asking, "Quit asks before leaving the case");
+                    Check(Click("Keep playing"), "Keep playing is the big answer");
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    Check(!MysChat.Asking && T != null && MysScreen.IsOpen("look"), "keeping on changes nothing");
+                }
                 for (int i = 0; i < 3 && MysAuto.Step != null; i++) { MysAuto.Step(); if (i != 1) yield return Capture("observer-look-" + what + "-find" + (i + 1), 1.2f); else yield return new WaitForSecondsRealtime(0.5f); }
                 Check(what == "display" ? SidMystery.lookedDisplay : SidMystery.lookedTable, "three finds complete the look at the " + what);
                 Check(Click("Noted"), "Noted! closes the look");
+                MysLens.Held = null;
                 yield return new WaitForSecondsRealtime(0.5f);
             }
             SidMystery.Use(Point("basket"));
@@ -222,6 +252,7 @@ namespace SidneyHarbor.Game
             var market = SidMysteryWorld.Market;
             Check(market && market.outside, "Fresh Market is in town");
             Check(w.HasActor("worker"), "the delivery worker waits at Fresh Market");
+            Check(w.Grounded("worker"), "the delivery worker stands on solid ground");
             var wk = w.PointAt("worker") ?? market.outside.position;
             var mo = market.outside;
             SidPlayer.I.Teleport(wk + mo.forward * 1.6f, mo.eulerAngles.y + 180);
@@ -249,6 +280,7 @@ namespace SidneyHarbor.Game
 
             // ---- the Analyst's lead (Beacon Plaza)
             Check(w.HasActor("clerk"), "the dispatch clerk waits in Beacon Plaza");
+            Check(w.Grounded("clerk"), "the dispatch clerk stands on solid ground");
             var ck = w.PointAt("clerk") ?? Vector3.zero;
             var nb = SidMysteryWorld.Noticeboard;
             var away = nb ? (ck - nb.position) : Vector3.forward; away.y = 0; away = away.sqrMagnitude > 0.01f ? away.normalized : Vector3.forward;
@@ -300,6 +332,7 @@ namespace SidneyHarbor.Game
             // ---- the recovery (Beacon Wharf)
             yield return Until(() => w.Has("crates") && w.HasActor("attendant"), 8);
             Check(waited, "the crates and the attendant are on Beacon Wharf");
+            Check(w.Grounded("attendant"), "the harbour attendant stands on the wharf's deck (not over the water)");
             var cr = w.PointAt("crates") ?? Vector3.zero;
             var wharf = SidMysteryWorld.Wharf; var wo = wharf && wharf.outside ? wharf.outside : null;
             var back = wo ? wo.position - cr : Vector3.forward; back.y = 0; back = back.sqrMagnitude > 0.01f ? back.normalized : Vector3.forward;
@@ -309,6 +342,13 @@ namespace SidneyHarbor.Game
             yield return Capture("wharf-crates", 1.5f);
             Cam(cr + back * 3.4f + Vector3.up * 1.3f, cr + Vector3.up * 0.4f, 45);
             yield return Capture("wharf-crates-close", 0.8f);
+            var at = w.PointAt("attendant") ?? cr;
+            Cam(at + Vector3.up * 13f + back * 0.5f, at, 55);
+            yield return Capture("wharf-from-above", 0.8f);
+            Cam(at + Vector3.Cross(Vector3.up, back) * 5.5f + back * 3.5f + Vector3.up * 1.6f, at + Vector3.up * 0.8f, 45);
+            yield return Capture("wharf-attendant-on-deck", 0.8f);
+            Cam(at - Vector3.Cross(Vector3.up, back) * 5.5f + back * 3.5f + Vector3.up * 1.6f, at + Vector3.up * 0.8f, 45);
+            yield return Capture("wharf-attendant-other-side", 0.8f);
             CamBack();
             yield return Capture("wharf-player-view", 1.5f);
             SidMystery.Use(Point("attendant"));
@@ -419,6 +459,60 @@ namespace SidneyHarbor.Game
             Destroy(tex);
             if (SidUI.Root) SidUI.Root.enabled = true;
             yield return null;
+        }
+
+        /// <summary>The team's chat on a club screen: a quick line pops up under its speaker, the chat opens over the
+        /// screen, a typed line arrives, and the host slows a flood down.</summary>
+        IEnumerator Chat()
+        {
+            int before = SidMystery.Chat.Count;
+            Check(SidMystery.SayQuick(5), "a quick line can be sent");
+            yield return Until(() => SidMystery.Chat.Count > before, 4); Check(waited, "the team hears the quick line");
+            yield return Capture("chat-line-pops-up", 0.6f);
+            MysChat.Open();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(MysChat.Reading, "the chat opens inside the club screen");
+            before = SidMystery.Chat.Count;
+            Check(SidMystery.Say("Hello team!  <b>Shall we</b> start?"), "a typed line can be sent");
+            yield return Until(() => SidMystery.Chat.Count > before, 4);
+            Check(waited && SidMystery.Chat.Last().text == "Hello team! <b>Shall we</b> start?" && SidMystery.Chat.Last().mine, "the typed line arrives cleaned, as ours");
+            yield return Capture("chat-open", 0.8f);
+            Check(MysScreen.IsOpen("club"), "the club screen stays open under the chat");
+            yield return new WaitForSecondsRealtime(4f);
+            int refusals = SidMystery.Refusals;
+            for (int i = 0; i < 7; i++) SidMystery.SayQuick(3);
+            yield return Until(() => SidMystery.Refusals > refusals, 4); Check(waited, "a flood of lines is slowed down by the host");
+            MysChat.Close();
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(!MysChat.Reading, "the chat closes; the screen is still there");
+            MysScreen.CloseTop();
+            yield return new WaitForSecondsRealtime(0.5f);
+        }
+
+        /// <summary>Every playable character's picture as the club shows it (the role cards, the team, the chat).</summary>
+        IEnumerator Avatars()
+        {
+            var looks = SidAvatarCatalog.Characters.Select(c => (c.name, SidAppearance.Of(c.id).Key)).ToList();
+            looks.Add(("Catalog look", SidLooks.DefaultModel));
+            var s = MysScreen.Open("avatars");
+            var root = MysUI.Scene(s, "library", -1);
+            var p = MysUI.Panel(root, 40, 150, MysScreen.W - 80, 590, "Avatar illustrations");
+            int pictured = 0; float x = 160;
+            foreach (var (name, look) in looks)
+            {
+                var f = SidMysteryArt.Face(look);
+                if (f) pictured++;
+                MysUI.Portrait(p, f, name, MysUI.Teal, x, 230, 240);
+                ArcUI.Fit(ArcUI.Txt(p, name, 22, ArcUI.Heavy, MysUI.Navy, TextAnchor.MiddleCenter, x - 135, 360, 270, 40), 12);
+                MysUI.Portrait(p, f, name, MysUI.Teal, x - 50, 470, 56);
+                MysUI.Portrait(p, f, name, MysUI.Teal, x + 30, 470, 100);
+                x += 290;
+            }
+            Check(pictured == looks.Count, "every playable character has a picture for the club (" + pictured + " of " + looks.Count + ")");
+            Check(SidMysteryArt.Face(SidMysteryArt.LookOf(SidMystery.MyKey)) != null, "our own avatar illustration is found");
+            yield return Capture("avatar-illustrations", 1.0f);
+            MysScreen.CloseTop();
+            yield return new WaitForSecondsRealtime(0.5f);
         }
 
         static SidInteractable Point(string id) => SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Mystery && i.id == id);

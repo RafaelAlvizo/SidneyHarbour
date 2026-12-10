@@ -21,6 +21,7 @@ namespace SidneyHarbor.Game
         public Transform target;        // for doors: where they lead
         public bool interior;           // for doors: the target is inside a closed room (no weather, no swimming)
         public Func<bool> available;
+        [NonSerialized] public Transform pointerModel; // visual prop when the interaction anchor lives elsewhere
         public bool occupied;
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); }

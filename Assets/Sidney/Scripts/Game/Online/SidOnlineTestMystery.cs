@@ -115,7 +115,18 @@ namespace SidneyHarbor.Game
             var lib = SidMysteryWorld.Library;
             Check(lib && SidRoom.Current == lib.room, "the team starts together at the library entrance");
             if (dropAt == "investigate") { File.WriteAllText(Path.Combine(dir, role + "-mystery-drop.txt"), "now"); Event("waiting to be dropped"); yield return new WaitForSecondsRealtime(60); yield break; }
-            if (dropAt == "leave") { SidMystery.Request(MysOp.Leave); yield return Until(() => MTeam == null, 10); Check(waited, "left the team mid-case"); yield break; }
+            if (dropAt == "leave")
+            {
+                // the way a player quits: Quit (here from town, so the chat window opens for it), then the answer
+                MysChat.AskQuit();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(MysChat.Asking && MTeam != null, "Quit asks first: still on the team");
+                MysChat.ConfirmQuit();
+                yield return Until(() => MTeam == null, 10); Check(waited, "quit the case mid-way: off the team");
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(!MysChat.Reading && !MysChat.Asking && SidGame.I.Mode == SidGame.GameMode.Play, "back in town after quitting");
+                yield break;
+            }
             if (dropAt == "waitrejoin")
             {
                 yield return Until(() => MTeam != null && MTeam.members.Any(m => !m.connected), 120); Check(waited, "the dropped visitor's place is kept on the team");
@@ -132,6 +143,11 @@ namespace SidneyHarbor.Game
         IEnumerator MysteryInvestigate(bool lead, bool shots)
         {
             var cs = MCase; var w = SidMystery.I.world;
+            // the team's chat: our line comes back through the host as ours
+            string hello = "Hello from the " + role + "!";
+            SidMystery.Say(hello);
+            yield return Until(() => SidMystery.Chat.Any(l => l.mine && !l.note && l.text == hello), 10); Check(waited, "our line in the team chat went through the host");
+            Check(SidChat.Lines.Any(l => l.text == hello && l.name.EndsWith("(team)")), "the team's line also shows in the town's chat feed, marked as the team's");
             // somebody else's clue is refused
             var notMine = MysRoles.Order.FirstOrDefault(r => !SidMystery.Has(r));
             if (!SidMystery.Has(notMine))
@@ -200,6 +216,7 @@ namespace SidneyHarbor.Game
         IEnumerator MysteryBoard(bool lead, bool shots)
         {
             var cs = MCase;
+            SidMystery.SayQuick(3);          // "Great work, team!": everyone is here, so everyone hears it
             MysteryToLibrary(); yield return new WaitForSecondsRealtime(1);
             foreach (var r in MysRoles.Order) if (SidMystery.Has(r)) SidMystery.Request(MysOp.Pin, (int)r);
             yield return Until(() => MTeam != null && MTeam.pins == MysRoles.All, 60); Check(waited, "all three clues pinned on the case board");
@@ -261,6 +278,8 @@ namespace SidneyHarbor.Game
         {
             if (lead) { MysteryToLibrary(); yield return new WaitForSecondsRealtime(1); SidMystery.Request(MysOp.Deliver); }
             yield return Until(() => MTeam != null && MTeam.Phase == MysPhase.Complete, 30); Check(waited, "the compass is back with Maria: case solved");
+            Check(SidMystery.Chat.Any(l => !l.mine && !l.note), "heard a teammate in the team chat (" + SidMystery.Chat.Count(l => !l.mine && !l.note) + " lines)");
+            Check(MTeam != null && MTeam.members.All(m => SidMysteryArt.FaceOf(m) != null), "every teammate's avatar illustration is found");
             yield return Until(() => MysScreen.IsOpen("finale"), 5); Check(waited, "the finale opened");
             if (shots) { yield return new WaitForSecondsRealtime(2.5f); ScreenCapture.CaptureScreenshot(Path.Combine(dir, role + "_mystery_finale.png")); yield return new WaitForSecondsRealtime(0.5f); }
             var s = SidSave.State;

@@ -5,19 +5,8 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The residential areas start empty: the trees, shrubs, flower beds and raised beds, planters, benches, picnic
-    /// tables, birdbaths and back-garden sheds that the town was authored with are removed, so players have clear lawn to
-    /// decorate.  Houses, fences, walls, gates, mailboxes, lamps, paths, roads and everything outside the residential areas
-    /// are left alone.
-    ///
-    /// The residential areas are the two blocks of lots, north and south of the town centre (see <see cref="Regions"/>):
-    /// everything decorative inside them goes, whether or not it stands inside a lot's own rectangle, because the lawns between
-    /// and behind the lots belong to the same residential blocks.
-    ///
-    /// It runs once, when the housing plots are set up (SidHousing.Awake), on the objects the scene was saved with, so it
-    /// needs no saved state: a reloaded scene gives the same empty areas, and every player in an online town runs the same
-    /// deterministic pass over the same plots (Solo and Multiplayer alike).  Anything a player places later is created after
-    /// this pass and is never matched.</summary>
+    /// <summary>Clear authored decorations from buildable residential plots so their owners can
+    /// decorate. Street trees and public planting between the plots belong to the neighbourhood.</summary>
     public static class SidYardClear
     {
         /// <summary>Name prefixes of the authored decorations (an instance's " (1)" suffix is ignored).</summary>
@@ -88,7 +77,7 @@ namespace SidneyHarbor.Game
             return false;
         }
 
-        /// <summary>Every authored decoration standing in the residential blocks, with the nearest lot.</summary>
+        /// <summary>Authored decorations in a buildable plot and the parcel that contains them.</summary>
         public static List<(GameObject go, SidHousePlot lot)> Find(IList<SidHousePlot> plots, Transform keep = null)
         {
             var found = new List<(GameObject, SidHousePlot)>();
@@ -107,10 +96,11 @@ namespace SidneyHarbor.Game
                 SidHousePlot nearest = null; float best = float.MaxValue;
                 foreach (var lot in lots)
                 {
-                    float d = (new Vector2(lot.center.x, lot.center.y) - new Vector2(pos.x, pos.z)).sqrMagnitude;
+                    if (!InLot(lot,pos)) continue;
+                    float d = (lot.center - new Vector2(pos.x, pos.z)).sqrMagnitude;
                     if (d < best) { best = d; nearest = lot; }
                 }
-                if (boulder && !(nearest != null && InLot(nearest, pos))) continue;
+                if (nearest == null) continue;
                 found.Add((t.gameObject, nearest));
             }
             return found;
@@ -142,7 +132,7 @@ namespace SidneyHarbor.Game
             LastRemoved = gone.Count;
             ClearSheds(plots);
             ClearBakedBeds(plots);
-            if (gone.Count > 0) Debug.Log("yards: cleared " + gone.Count + " preset decorations from the residential areas");
+            if (gone.Count > 0) Debug.Log("yards: cleared " + gone.Count + " preset decorations from residential lots");
             return gone.Count;
         }
 

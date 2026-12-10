@@ -25,6 +25,7 @@ namespace SidneyHarbor.Game
         public Vector3 halfExtents = new Vector3(0.9f, 0.6f, 1.7f);
         public SidInteractable door;
         public bool playerCar;
+        public SidTownCar Town { get; private set; }
         public AudioSource engine;
         /// <summary>Seat centres at cushion-floor level (forward = facing); [0] is the driver's.  The road-trip car seats four,
         /// set low enough that the big-headed townsfolk clear its roof.</summary>
@@ -47,6 +48,7 @@ namespace SidneyHarbor.Game
         Vector3 groundNormal = Vector3.up;
         BoxCollider box;
         Bounds footprint;
+        internal Bounds Footprint => footprint;
         bool placementRequested;
         // driven on another machine: the driver's pose, received through SidNetCars
         Vector3 lastFollowPos;
@@ -55,11 +57,21 @@ namespace SidneyHarbor.Game
 
         void Awake()
         {
+            Town = GetComponent<SidTownCar>();
+            if (Town && Town.Model == -2) { maxSpeed = SidTownCar.SportsTopSpeed; accel = 6.5f; }
+            if (Town) { door = Town.Door; placementRequested = true; }
             if (playerCar) Player = this;
             SidCarLights.Strip(transform);              // a copy (SidNetCars) brings the original's lamps: not part of its footprint
             box = GetComponent<BoxCollider>();
             footprint = SidVehiclePlacement.Measure(transform);
             SidVehiclePlacement.Register(transform, footprint);
+            if (Town)
+            {
+                halfExtents = footprint.extents;
+                engine = GetComponent<AudioSource>();
+                if (Town.Model == -1 || Town.Model == -2)
+                    seatSpots = new[] { new Vector3(-.35f, .24f, .12f), new Vector3(.35f, .24f, .12f) };
+            }
             if (wheels == null || wheels.Length < 4)
             {
                 var list = new List<Transform>();
@@ -185,6 +197,8 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Frame the player last got out of a car: the same E press must not put them straight back in.</summary>
+        Vector2 clickStart;
+        bool aiming;
         public static int ExitFrame = -10;
 
         /// <summary>E at one of the doors: get in and drive, or, while friends are here, ask the host for a seat
@@ -197,15 +211,16 @@ namespace SidneyHarbor.Game
 
         public void Enter()
         {
-            if (playerCar && !Available) return;
+            if (Remote || (playerCar && !Available)) return;
             if (Autopilot) return;
             var p = SidPlayer.I; if (!p || Driving || p.InVehicle || Time.frameCount <= ExitFrame + 2) return;
+            HoldStill(); aiming=false;
             Driving = this; enteredFrame = Time.frameCount; headMode = HeadMode.Auto;
             p.EnterVehicle(this);
             if (door) door.enabled = false;
             CameraIn();
             SidAudio.Play("car_door", 0.6f);
-            SidHUD.I?.Toast("W / S to drive · A / D to steer · Space brake · H horn · L lights · E to get out", SidUI.Sea, 5);
+            SidDriveMenu.Open(this);
         }
 
         /// <summary>Online: sit in passenger seat <paramref name="seat"/> (the host gave it to us).  No controls.</summary>
@@ -216,7 +231,7 @@ namespace SidneyHarbor.Game
             p.EnterVehicle(this);
             CameraIn();
             SidAudio.Play("car_door", 0.6f);
-            SidHUD.I?.Toast("Riding along  ·  E to get out when the car stops", SidUI.Sea, 4);
+            SidHUD.I?.Toast("Riding along  ·  E to get out", SidUI.Sea, 4);
         }
 
         /// <summary>Online: the owner no longer lets us drive (or the host moved us): keep our place as a passenger.</summary>
@@ -239,22 +254,57 @@ namespace SidneyHarbor.Game
         /// <summary>A free spot to stand beside the car: our own side first, then the other side, then behind and in front.</summary>
         Vector3 ExitSpot(bool rightSide)
         {
-            var side = rightSide ? transform.right : -transform.right;
-            Vector3[] tries = { side * 1.9f, -side * 1.9f, -transform.forward * 3.2f, transform.forward * 3.2f };
-            Vector3 spot = transform.position + side * 1.9f;
-            foreach (var o in tries)
+            var hull = footprint;
+            float sign = rightSide ? 1 : -1;
+            Vector3 side = transform.right * sign, front = transform.forward;
+            var centre = transform.TransformPoint(hull.center);
+            centre.y = transform.position.y;
+            float wide = Mathf.Abs(transform.lossyScale.x) * hull.extents.x + .52f;
+            float longSide = Mathf.Abs(transform.lossyScale.z) * hull.extents.z + .52f;
+            Vector3 first = centre + side * wide;
+            // Stay at this vehicle's doors, even between two parked cars. Corners and
+            // bumpers give the passenger a way out when a wall is beside one door.
+            foreach (float along in new[] { 0f, -.65f, .65f, -1f, 1f })
+                for (int bank=0; bank<2; bank++)
+                {
+                    var point = centre + side * (bank == 0 ? wide : -wide) + front * (along * longSide);
+                    if (TryExitGround(ref point)) return point;
+                }
+            foreach (float along in new[] { -1f, 1f })
             {
-                var c = transform.position + o + Vector3.up * 1.0f;
-                if (!Physics.CheckCapsule(c - Vector3.up * 0.55f, c + Vector3.up * 0.55f, 0.32f, Mask, QueryTriggerInteraction.Ignore)) { spot = transform.position + o; break; }
+                var point = centre + front * (along * longSide);
+                if (TryExitGround(ref point)) return point;
             }
-            if (Physics.Raycast(spot + Vector3.up * 3, Vector3.down, out var hit, 8, Mask, QueryTriggerInteraction.Ignore)) spot.y = hit.point.y + 0.05f;
-            return spot;
+            return first;
         }
 
-        public void Exit()
+        bool TryExitGround(ref Vector3 point)
+        {
+            if (!SidVehiclePlacement.Ground(point, out float y) || Mathf.Abs(y-transform.position.y)>1.6f) return false;
+            point.y = y + .07f;
+            foreach (var col in Physics.OverlapCapsule(point+Vector3.up*.36f,point+Vector3.up*1.45f,.29f,~0,QueryTriggerInteraction.Ignore))
+                if (!SidVehiclePlacement.IsGround(col) && !(SidPlayer.I && col.transform.IsChildOf(SidPlayer.I.transform))) return false;
+            return true;
+        }
+
+        internal bool ParkForVisit(Vector3 entrance)
+        {
+            if (Driving != this || !SidVehiclePlacement.Find(transform, footprint, entrance, transform.eulerAngles.y,
+                out var position, out var rotation, true, 45) || (position - entrance).sqrMagnitude > 45f * 45f) return false;
+            SidCarCall.Manual(this);
+            transform.SetPositionAndRotation(position, rotation);
+            Physics.SyncTransforms();
+            Exit(true);
+            return true;
+        }
+
+        public void Exit() => Exit(false);
+        void Exit(bool townVisit)
         {
             if (Driving != this) return;
-            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Slow down to get out", SidUI.Coral, 2); return; }
+            SidCarCall.Manual(this);
+            HoldStill();
+            SidClickMarker.Hide();
             var spot = ExitSpot(false);
             Driving = null; speed = 0; ExitFrame = Time.frameCount;
             SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
@@ -262,14 +312,13 @@ namespace SidneyHarbor.Game
             CameraOut();
             SidAudio.Play("car_door", 0.6f);
             if (this == Player) { var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
-            SidNetCars.Left(this);
+            SidNetCars.Left(this, townVisit);
         }
 
-        /// <summary>A passenger gets out on their own side (the car must be all but stopped).</summary>
+        /// <summary>A passenger steps out on their own side at the current vehicle position.</summary>
         public void GetOut()
         {
             if (Riding != this) return;
-            if (Mathf.Abs(speed) > 1.5f) { SidHUD.I?.Toast("Wait for the car to slow down to get out", SidUI.Coral, 2); return; }
             var spot = ExitSpot(seatSpots[RideSeat].x > 0);
             Riding = null; ExitFrame = Time.frameCount;
             SidPlayer.I.ExitVehicle(spot, transform.eulerAngles.y);
@@ -283,6 +332,7 @@ namespace SidneyHarbor.Game
         {
             var p = SidPlayer.I;
             if (!p || p.InVehicle != this) return;
+            SidCarCall.Manual(this);
             var spot = ExitSpot(Riding == this && seatSpots[RideSeat].x > 0);
             if (Driving == this) { Driving = null; speed = 0; if (door) door.enabled = true; }
             if (Riding == this) Riding = null;
@@ -299,7 +349,11 @@ namespace SidneyHarbor.Game
         public static void Abandon(SidVehicle v)
         {
             if (!v) return;
-            if (Driving == v) { Driving = null; v.speed = 0; if (v.door) v.door.enabled = true; }
+            if (Driving == v)
+            {
+                SidCarCall.Manual(v); v.HoldStill(); SidClickMarker.Hide();
+                Driving = null; if (v.door) v.door.enabled = true;
+            }
             if (Riding == v) Riding = null;
             ExitFrame = Time.frameCount;
             SidNetCars.Left(v);
@@ -412,10 +466,28 @@ namespace SidneyHarbor.Game
                 // the same E press that got us in must not get us straight back out
                 if ((Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse) && Time.frameCount > enteredFrame + 2) { Exit(); return; }
                 if (Time.time < testUntil) { throttle = testThrottle; steerIn = testSteer; }
+                if (Mathf.Abs(throttle) > .05f || Mathf.Abs(steerIn) > .05f || handbrake) SidCarCall.Manual(this);
+                else if (ReadDriveClick())
+                {
+                    var cam = SidCamera.I ? SidCamera.I.cam : Camera.main;
+                    if (cam)
+                    {
+                        var ray = cam.ScreenPointToRay(Input.mousePosition);
+                        float distance = float.PositiveInfinity; Vector3 point = default;
+                        foreach (var hit in Physics.RaycastAll(ray, 850f, SidTraffic.WorldMask, QueryTriggerInteraction.Ignore))
+                            if (hit.distance < distance && !hit.transform.IsChildOf(transform) && SidVehiclePlacement.IsGround(hit.collider))
+                            { distance = hit.distance; point = hit.point; }
+                        if (distance < float.PositiveInfinity)
+                        {
+                            SidClickMarker.PulseAtPointer(Input.mousePosition);
+                            if (SidCarCall.DriveTo(this, point)) SidClickMarker.Show(point,Vector3.up,false,true,true);
+                        }
+                    }
+                }
                 if (Input.GetKeyDown(KeyCode.H) && Time.time > hornAt) { hornAt = Time.time + 0.6f; SidAudio.PlayAt("car_horn", transform.position, 0.8f); SidTraffic.Honk(transform.position); }
                 if (Input.GetKeyDown(KeyCode.L)) ToggleHeadlights();
             }
-            if (Autopilot && !driving) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
+            if (Autopilot && (!driving || SidCarCall.DrivingRoute(this))) { throttle = apThrottle; steerIn = apSteer; handbrake = apBrake; }
             UpdateLights(driving || Autopilot, throttle, handbrake);
             float dt = Time.deltaTime;
             // longitudinal
@@ -447,25 +519,10 @@ namespace SidneyHarbor.Game
                 if (box) box.enabled = true;
                 var other = driving || Autopilot ? CarAhead(dir, dist) : null;
                 var person = driving || Autopilot ? PersonAhead(dir, dist) : null;
-                var friend = person && !Autopilot ? person.GetComponent<SidNetPlayer>() : null;
-                if (friend)
+                if (person)
                 {
-                    // a friend on foot online: knocked over (or, slowly, shoved along) on their own machine, via the host
-                    var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
-                    bool fast = Mathf.Abs(speed) > SidNetCars.TumbleSpeed;
-                    if (SidNetCars.Bump(friend, this, fast ? dir * 0.75f + side * 0.65f : dir, Mathf.Abs(speed)))
-                    { Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f); }
-                    speed = 0;
-                }
-                else if (person)
-                {
-                    // a bump knocks the pedestrian over (they're fine!) and the car stops
-                    if (Mathf.Abs(speed) > 1.2f && !Autopilot)
-                    {
-                        var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
-                        Knock(person, dir * 0.75f + side * 0.65f);
-                        Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f);
-                    }
+                    if (SidVehicleImpact.Bump(person, transform, dir, Mathf.Abs(speed), this))
+                    { Squash(.6f); SidAudio.PlayAt("bonk", transform.position, .8f); }
                     speed = 0;
                 }
                 else if (blocked || other)
@@ -501,6 +558,17 @@ namespace SidneyHarbor.Game
                 if (idleLook <= 0 && Mathf.Abs(speed) > 1f)
                     SidCamera.I.yaw = Mathf.LerpAngle(SidCamera.I.yaw, transform.eulerAngles.y + (speed < 0 ? 0 : 0), 1 - Mathf.Exp(-1.8f * dt));
             }
+        }
+
+        bool ReadDriveClick()
+        {
+            bool free=SidPov.Click && !SidDriveMenu.ConsumesClick && !SidPov.PointerOverUI &&
+                !Input.GetMouseButton(1) && !Input.GetMouseButton(2) && Time.frameCount>enteredFrame+2;
+            if (!free) { aiming=false; return false; }
+            if (Input.GetMouseButtonDown(0)) { clickStart=Input.mousePosition; aiming=true; }
+            if (((Vector2)Input.mousePosition-clickStart).sqrMagnitude>64) aiming=false;
+            if (!Input.GetMouseButtonUp(0)) return false;
+            bool confirmed=aiming; aiming=false; return confirmed;
         }
 
         void WheelsAndEngine(bool driven, float dt)
@@ -548,24 +616,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A pedestrian right against the bumper, in the direction we're moving.</summary>
-        Transform PersonAhead(Vector3 dir, float step)
-        {
-            float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
-            bool Touching(Vector3 at)
-            {
-                var l = transform.InverseTransformPoint(at);
-                float z = l.z * sgn;
-                return Mathf.Abs(l.x) < halfExtents.x + 0.35f && z > halfExtents.z - 0.4f && z < halfExtents.z + 0.45f + step && Mathf.Abs(l.y) < 2f;
-            }
-            foreach (var w in SidWalker.All) if (w && !w.Knocked && Touching(w.transform.position)) return w.transform;
-            foreach (var n in SidNPC.All) if (n && !n.atHome && !n.Knocked && Touching(n.transform.position)) return n.transform;
-            // friends on foot online, where this town shows them or where the host last put them; still a wall while
-            // they lie on the ground, so a car can't roll over anyone
-            if (SidOnline.InSession)
-                foreach (var p in SidNetPlayer.All)
-                    if (p && p.IsSpawned && !p.IsOwner && p.OutAndAbout && (Touching(p.transform.position) || Touching(p.AcceptedPosition))) return p.transform;
-            return null;
-        }
+        Transform PersonAhead(Vector3 dir, float step) => SidVehicleImpact.Pedestrian(transform, footprint, dir, step);
 
         /// <summary>A traffic car right in front of the bumper (they don't block physics casts).</summary>
         SidTrafficCar CarAhead(Vector3 dir, float step)
@@ -574,18 +625,12 @@ namespace SidneyHarbor.Game
             float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
             foreach (var c in SidTraffic.I.Cars)
             {
-                if (!c) continue;
+                if (!c || c.transform == transform || !c.isActiveAndEnabled) continue;
                 var l = transform.InverseTransformPoint(c.transform.position);
                 float z = l.z * sgn;
                 if (Mathf.Abs(l.x) < halfExtents.x + 0.85f && z > 0 && z < halfExtents.z + 2.3f + step) return c;
             }
             return null;
-        }
-
-        static void Knock(Transform who, Vector3 push)
-        {
-            var w = who.GetComponent<SidWalker>(); if (w) { w.Knock(push); return; }
-            var n = who.GetComponent<SidNPC>(); if (n) n.Knock(push);
         }
 
         /// <summary>A springy cartoon squash of the car body.</summary>

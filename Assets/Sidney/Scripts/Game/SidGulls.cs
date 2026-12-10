@@ -73,9 +73,10 @@ namespace SidneyHarbor.Game
             }
             if (t > cryAt && gulls.Count > 0)
             {
-                cryAt = t + 10 + Random.value * 18;
+                cryAt = t + 26 + Random.value * 28;
                 var g = gulls[Random.Range(0, gulls.Count)];
-                if (SidAudio.Clip("gull") ) SidAudio.PlayAt("gull", g.t.position, 0.5f);
+                if (SidPlayer.I && !SidPlayer.I.Indoors && !SidPlayer.I.InInterior && (g.t.position - SidPlayer.I.transform.position).sqrMagnitude < 40 * 40)
+                    SidAudio.PlayAt("gull", g.t.position, .22f);
             }
         }
     }

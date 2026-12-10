@@ -31,6 +31,7 @@ namespace SidneyHarbor.Game
         {
             Ensure();
             if (I.lobby && I.lobby.activeSelf) return;
+            if (!InSession) I.personalTown = false;
             if (InSession) { I.Say("You're already in a session: " + Code); }
             I.freshPublic = null; I.publicListStale = false; I.publicHeading = null; I.lobbyPages = null; I.lobbyTabs = null;
 

@@ -2618,6 +2618,44 @@ def npc_harbour_townhouse(name, seed, lite=0):
 
 
 # ======================================================================= export
+def harbour_bungalow(name, lite=0):
+    """Recover the existing shingled bungalow, including its porch, from the surveyed town."""
+    import bmesh
+    from mathutils import Matrix, Vector
+    layout = json.load(open(OUT + '/Assets/Sidney/Resources/sidney_layout.json', encoding='utf-8'))
+    lot = next(c for c in layout['colliders'] if c.get('relocatedKit') == name)
+    cx, cy, cz = lot['c']
+    w, h, d = lot['s']
+    front, ground = cz - d / 2, cy - h / 2
+    bpy.ops.import_scene.fbx(filepath=os.path.abspath(OUT + '/Assets/Sidney/Town/Sidney_-1_0.fbx'))
+    obj = next(o for o in bpy.context.selected_objects if o.name.startswith('Buildings_'))
+    mesh = obj.data
+    mesh.transform(obj.matrix_world)
+    obj.parent = None
+    obj.matrix_world = Matrix.Identity(4)
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    outside = [v for v in bm.verts if abs(v.co.x - cx) > w/2 + 0.6 or
+               not front - lot['frontPad'] <= v.co.y <= front + d + 0.6]
+    bmesh.ops.delete(bm, geom=outside, context='VERTS')
+    if not bm.faces:
+        raise ValueError('The source bungalow is missing from the surveyed lot')
+    bm.to_mesh(mesh)
+    bm.free()
+    # The original porch faces south. Give the standalone model the same +Y front as the kit.
+    mesh.transform(Matrix.Rotation(math.pi, 4, 'Z') @ Matrix.Translation(Vector((-cx, -front, -ground))))
+    obj.name = mesh.name = name
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.ops.object.material_slot_remove_unused()
+    for slot in obj.material_slots:
+        slot.material = bpy.data.materials.get(slot.material.name.split('.')[0]) or slot.material
+    return obj, dict(w=w, d=d, h=h, porch=2.95, stepsX=2.052, back=d, kind='house', floors=1,
+                     tris=kb_tris(obj), doors=[[2.052, 0.04]], named=True, npc=True,
+                     design='Needle Street bungalow')
+
+
 def jobs():
     J = []
     for i in range(12):
@@ -2640,7 +2678,8 @@ def jobs():
     J.append(('cozy_house_14', lambda n, lite=0: house_three(n, 1614, lite=lite)))            # House 3 (Design Team; two lots, Bevan Avenue 288 corner, buildable)
     J.append(('cozy_npc_0', lambda n, lite=0: npc_garden_cottage(n, 1715, lite=lite)))          # NPC House Model 1, Garden Cottage (placeholder on free lots)
     J.append(('cozy_npc_1', lambda n, lite=0: npc_harbour_townhouse(n, 1816, lite=lite)))       # NPC House Model 2, Harbour Townhouse (placeholder on free lots)
-    J.append(('cozy_grace_0', lambda n, lite=0: grace_house(n, 1917, lite=lite)))               # Grace's House (Design Team, ticket 14J; Mount Baker Avenue, an NPC's home)
+    J.append(('cozy_bungalow_0', harbour_bungalow))
+    J.append(('cozy_grace_0', lambda n, lite=0: grace_house(n, 1917, lite=lite)))               # Grace's House (Design Team, ticket 14J; Needle Street, an NPC's home)
     return J
 
 
