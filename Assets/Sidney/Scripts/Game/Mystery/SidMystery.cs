@@ -11,8 +11,10 @@ namespace SidneyHarbor.Game
     /// Interviewer, Analyst), each follows their own lead around town to one clue, then they compare the evidence on the
     /// case board, agree on where to look, recover the item together and bring it back for the club's badge.
     /// The host keeps every team (SidMysteryHost, SidNetPlayerMystery.cs); this side receives the town's teams, follows
-    /// its own team's phase (opening the briefing, placing the team at the library, the finale), shows the goal card,
-    /// the route and the team tracker, answers the club's interaction points and pays the reward once per case.</summary>
+    /// its own team's phase (opening the briefing, placing the team at the library, the finale), always knows the one
+    /// next step (<see cref="Step"/>) and shows it on the club's card under the coins with the team and the way there
+    /// (the route, a marker at the edge of the screen), keeps the team's chat, answers the club's interaction points
+    /// and pays the reward once per case.</summary>
     public class SidMystery : MonoBehaviour
     {
         public static SidMystery I;
@@ -29,10 +31,16 @@ namespace SidneyHarbor.Game
         internal SidMysteryWorld world;
 
         SidNetPlayer lastLocal; float helloAt = -1; int lastPhase = -1; string lastTeamId; string rewardedTeam;
-        RectTransform tracker; string trackerKey;
+        RectTransform card; string cardKey; Text whereText;
+        RectTransform way, wayArrow; Text wayText;
+        SidRoom exitRoom; Vector3? exitAt; float exitT;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { I = null; Town = null; Team = null; Case = null; Changed = null; Noted = null; lookedDisplay = lookedTable = false; soloQueue.Clear(); }
+        static void ResetStatics()
+        {
+            I = null; Town = null; Team = null; Case = null; Changed = null; Noted = null; Chatted = null; lookedDisplay = lookedTable = false; soloQueue.Clear();
+            Chat.Clear(); Unread = 0;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -120,6 +128,7 @@ namespace SidneyHarbor.Game
         {
             Town = null; Team = null; Case = null; lastPhase = -1; lastTeamId = null;
             lookedDisplay = lookedTable = false;
+            Chat.Clear(); Unread = 0;
             world?.Refresh();              // the case's people and props leave with the team
             Changed?.Invoke();
         }
@@ -144,27 +153,35 @@ namespace SidneyHarbor.Game
             if (Team == null || Team.id != team) return;
             bool me = !string.IsNullOrEmpty(key) && key == MyKey;
             var cs = Case;
+            string name = me ? "You" : who;
+            var tint = MysRoles.Tint((MysRole)Mathf.Clamp(arg, 0, 2));
             switch (kind)
             {
-                case MysNote.Joined: if (!me) Toast(who + " joined the team" + (string.IsNullOrEmpty(text) ? "!" : " and took over " + text + "."), SidUI.Sage); SidAudio.Play("bell", 0.4f); break;
-                case MysNote.Left: if (!me) Toast(who + " left the team." + (OnCase && arg != 0 ? " Their " + text + " lead is waiting for someone to take it over (phone, Mystery tab)." : ""), SidUI.Coral); break;
-                case MysNote.Lost: Toast(who + " lost their connection. Their " + text + " work waits for them to come back.", SidUI.Coral); break;
-                case MysNote.Back: if (!me) Toast(who + " is back on the case!", SidUI.Sage); break;
+                case MysNote.Joined:
+                    if (!me) Toast(who + " joined the team" + (string.IsNullOrEmpty(text) ? "!" : " as the " + text + "."), SidUI.Sage);
+                    Log(key, who, me ? "You joined the team." : who + " joined the team.");
+                    SidAudio.Play("bell", 0.4f);
+                    break;
+                case MysNote.Left:
+                    if (!me) Toast(who + " left the team." + (OnCase && arg != 0 ? " Their " + text + " lead needs someone: phone, Mystery tab." : ""), SidUI.Coral);
+                    if (!me) Log(key, who, who + " left the team.");
+                    break;
+                case MysNote.Lost: Toast(who + " lost their connection. Their place is kept.", SidUI.Coral); Log(key, who, who + " lost their connection."); break;
+                case MysNote.Back: if (!me) { Toast(who + " is back!", SidUI.Sage); Log(key, who, who + " is back."); } break;
                 case MysNote.Clue:
-                    Toast((me ? "You" : who) + " shared the " + text + "'s clue! Clues " + (Team.ClueCount) + "/3", MysRoles.Tint((MysRole)Mathf.Clamp(arg, 0, 2)));
+                    Toast(name + " found the " + text + "'s clue!  Clues " + Team.ClueCount + "/3", tint);
+                    Log(key, who, name + " found the " + text + "'s clue!  " + Team.ClueCount + "/3");
                     SidAudio.Play("chime_soft", 0.6f);
                     break;
                 case MysNote.Slip: if (!me) SidAudio.Play("paper", 0.3f); break;
-                case MysNote.Wrong: SidAudio.Play("ui_error", 0.4f); break;
-                case MysNote.Solved: SidAudio.Play("success", 0.7f); break;
+                case MysNote.Wrong: SidAudio.Play("ui_error", 0.4f); Log("", "", "Not that place. Look at the clues again!"); break;
+                case MysNote.Solved: SidAudio.Play("success", 0.7f); Log("", "", "Solved on the board! Next stop: " + (cs?.recoverPlaceName ?? "the wharf") + "."); break;
                 case MysNote.CheckOk: SidAudio.Play("tick", 0.5f); break;
                 case MysNote.CheckBad: if (me) SidAudio.Play("ui_error", 0.4f); break;
-                case MysNote.Opened: SidAudio.Play("pop", 0.7f); if (I && I.world) I.world.OpenCrate(); break;
-                case MysNote.Recovered: Toast("The " + (cs != null ? cs.item : "item") + " is safe! Bring it back to Maria.", SidUI.Gold); break;
-                case MysNote.Reassigned: Toast((me ? "You" : who) + " took over the " + text + " lead.", MysRoles.Tint((MysRole)Mathf.Clamp(arg, 0, 2))); break;
-                case MysNote.Say:
-                    if (!me) { Toast(who + ": " + QuickLine(arg), SidUI.Lilac); SidAudio.Play("chat", 0.4f); }
-                    break;
+                case MysNote.Opened: SidAudio.Play("pop", 0.7f); if (I && I.world) I.world.OpenCrate(); Log("", "", "The crate is open!"); break;
+                case MysNote.Recovered: Toast("The " + (cs != null ? cs.item : "item") + " is safe! Back to Maria.", SidUI.Gold); Log("", "", "The " + (cs != null ? cs.item : "item") + " is safe!"); break;
+                case MysNote.Reassigned: Toast(name + " took over the " + text + " lead.", tint); Log(key, who, name + " took over the " + text + " lead."); break;
+                case MysNote.Say: Heard(key, who, arg >= 0 ? QuickLine(arg) : text, me); break;
                 case MysNote.Ping:
                     if (!me)
                     {
@@ -172,10 +189,75 @@ namespace SidneyHarbor.Game
                         if (SidHUD.I) SidHUD.I.AddPin(at, SidUI.Lilac, who);
                         SidAudio.Play("pop", 0.4f);
                     }
+                    Log(key, who, name + " pinged their spot on the map.");
                     break;
             }
             Noted?.Invoke(kind, who, text, arg, me);
         }
+
+        // ------------------------------------------------------------------------------------------------ the team's chat
+        /// <summary>One line of the team's chat: something a teammate said, or a note about the case (a clue found...).</summary>
+        public sealed class ChatLine { public string key = "", who = "", text = ""; public bool mine, note; public float time; }
+        /// <summary>The team's chat since we joined (SidMysteryChat.cs draws it: in every club screen, and with T in town).</summary>
+        public static readonly List<ChatLine> Chat = new List<ChatLine>();
+        public static event Action<ChatLine> Chatted;
+        /// <summary>Lines that arrived while the chat was shut.</summary>
+        public static int Unread;
+        const int KeepChat = 80;
+
+        /// <summary>The quick lines (append only: their number goes over the network).</summary>
+        public static readonly string[] QuickLines = { "On my way!", "Found my clue!", "Need a hand?", "Great work, team!", "Meet at the library?", "I'm ready!", "What do you think?", "Let's go!" };
+        public static string QuickLine(int i) => i >= 0 && i < QuickLines.Length ? QuickLines[i] : "...";
+
+        /// <summary>Say something to the team (typed).  It shows once the host passes it back.</summary>
+        public static bool Say(string text)
+        {
+            text = SidChat.Clean(text);
+            if (text.Length == 0 || Team == null) return false;
+            if (text.Length > SidMysteryHost.MaxSay) text = text.Substring(0, SidMysteryHost.MaxSay);
+            return Request(MysOp.Say, -1, text);
+        }
+        /// <summary>One of the quick lines.</summary>
+        public static bool SayQuick(int i) => Team != null && i >= 0 && i < QuickLines.Length && Request(MysOp.Say, i);
+
+        internal static SidNetPlayer PlayerOf(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            foreach (var p in SidNetPlayer.All) if (p && p.Key == key) return p;
+            return null;
+        }
+
+        static void Heard(string key, string who, string text, bool me)
+        {
+            text = SidChat.Clean(text);
+            if (text.Length == 0) return;
+            var from = PlayerOf(key);
+            if (!me && from && SidSocial.HidesChat(from.SocialId)) return;       // someone you muted or blocked
+            Add(new ChatLine { key = key ?? "", who = me && SidSave.Settings != null && !string.IsNullOrEmpty(SidSave.Settings.playerName) ? SidSave.Settings.playerName : who, text = text, mine = me });
+            // out in town it is a chat line like any other (the feed bottom left, a bubble over their head)
+            SidChat.Team(from, who, text, me);
+            if (me) { if (SidPlayer.I) SidHUD.I?.Bark(SidPlayer.I.transform, text, 6); }
+            else
+            {
+                if (from && from.Avatar && from.Visible) SidHUD.I?.Bark(from.transform, text, 6);
+                SidAudio.Play("chat", 0.4f, true);
+            }
+        }
+
+        /// <summary>A note about the case in the team's chat.</summary>
+        static void Log(string key, string who, string text) => Add(new ChatLine { key = key ?? "", who = who ?? "", text = text, note = true });
+
+        static void Add(ChatLine line)
+        {
+            line.time = Time.unscaledTime;
+            Chat.Add(line);
+            if (Chat.Count > KeepChat) Chat.RemoveRange(0, Chat.Count - KeepChat);
+            if (!line.mine && !line.note && !MysChat.Reading) Unread++;
+            try { Chatted?.Invoke(line); } catch (Exception e) { Debug.LogException(e); }
+        }
+
+        /// <summary>The chat is being read: nothing is unread any more.</summary>
+        public static void ReadAll() { Unread = 0; }
 
         /// <summary>The host's last refusal (the online test reads it).</summary>
         public static string LastRefusal { get; private set; }
@@ -183,9 +265,6 @@ namespace SidneyHarbor.Game
         internal static void Refused(string why) { LastRefusal = why; Refusals++; Toast(why, SidUI.Coral); SidAudio.Play("ui_error", 0.3f, true); Noted?.Invoke(0, "", why, -1, true); }
 
         static void Toast(string s, Color c) => SidHUD.I?.Toast(s, c, 4.5f);
-
-        public static readonly string[] QuickLines = { "On my way!", "Found my clue!", "Need a hand?", "Great work, team!", "Meet at the library?" };
-        public static string QuickLine(int i) => i >= 0 && i < QuickLines.Length ? QuickLines[i] : "...";
 
         /// <summary>Our team's phase moved: the screens and the world follow.</summary>
         void Follow()
@@ -199,7 +278,7 @@ namespace SidneyHarbor.Game
             bool fresh = Team.id != lastTeamId;
             int was = fresh ? -1 : lastPhase, now = Team.phase;
             lastTeamId = Team.id; lastPhase = now;
-            if (fresh) { lookedDisplay = lookedTable = false; }
+            if (fresh) { lookedDisplay = lookedTable = false; Chat.Clear(); Unread = 0; }
             SaveCopy();
             world?.Refresh();
             if (was == now) return;
@@ -215,16 +294,17 @@ namespace SidneyHarbor.Game
                 case MysPhase.Investigate:
                     if (was == (int)MysPhase.Briefing)
                     {
+                        Log("", "", "The case is open. Good luck, investigators!");
                         if (MysScreen.IsOpen("briefing")) MysScreen.CloseTop();
                         ToLibraryEntrance();
-                        Toast("The case is open! Follow your lead: the goal card shows the way. Clues 0/3", SidUI.Gold);
+                        Toast("The case is open! Your next step is on the card on the left.", SidUI.Gold);
                     }
                     break;
                 case MysPhase.Board:
-                    if (was >= 0) Toast("All three clues are in! Maria is waiting at the case board in the library.", SidUI.Gold);
+                    if (was >= 0) { Toast("All three clues are in! Back to Maria's case board.", SidUI.Gold); Log("", "", "All three clues are in! Back to Maria's case board."); }
                     break;
                 case MysPhase.Recover:
-                    if (was >= 0 && !MysScreen.IsOpen("board")) Toast("Solved on the board! Head to " + (Case?.recoverPlaceName ?? "the wharf") + ".", SidUI.Gold);
+                    if (was >= 0 && !MysScreen.IsOpen("board")) Toast("Solved on the board! Next stop: " + (Case?.recoverPlaceName ?? "the wharf") + ".", SidUI.Gold);
                     break;
                 case MysPhase.Return:
                     break;
@@ -293,7 +373,7 @@ namespace SidneyHarbor.Game
             }
             if (soloQueue.Count > 0) { if (SoloLocal) LocalHost(); else soloQueue.Clear(); }
             Guide();
-            UpdateTracker();
+            UpdateCard();
         }
 
         // ------------------------------------------------------------------------------------------------ goal and route
@@ -315,23 +395,37 @@ namespace SidneyHarbor.Game
             routeMine = true;
         }
 
-        /// <summary>The goal card while we are on a team (SidQuests asks).</summary>
-        public static SidQuests.Goal Goal()
+        /// <summary>The one next thing to do, in a few words, and where.</summary>
+        public struct MysStep
+        {
+            public string text;        // "Talk to Rory, the delivery worker"
+            public string place;       // "Fresh Market"
+            public string wait;        // who or what we are waiting for, if anything
+            public Vector3? where;     // the spot itself
+            public SidRoom room;       // the room it is in (null: out in town)
+            public bool Has => text != null;
+        }
+
+        /// <summary>What this player does next.  Every phase of a case has exactly one answer, so the card, the marker,
+        /// the route, the phone and Maria all say the same thing.</summary>
+        public static MysStep Step()
         {
             if (Team == null || !I) return default;
             var cs = Case; var w = I.world;
-            var lib = SidMysteryWorld.Library;
-            Vector3? libDoor = lib && !Inside(lib) ? lib.DoorPosition : (Vector3?)null;
-            string head = "Mystery Club · " + (cs != null ? cs.title : "the case");
+            var lib = SidMysteryWorld.Library; var libRoom = lib ? lib.room : null;
+            MysStep AtLibrary(string text, string point) => new MysStep { text = text, place = "Sidney Library", where = w.PointAt(point), room = libRoom };
             switch (Team.Phase)
             {
                 case MysPhase.Lobby:
                 {
-                    int n = Team.members.Count, ready = Team.members.Count(m => m.ready);
-                    return new SidQuests.Goal { title = "Mystery Club team", text = n + " of 3 investigators, " + ready + " ready. Open the club board in the Sidney Library to start (2 or 3 players).", where = libDoor };
+                    var me = Me; int n = Team.members.Count;
+                    bool all = n >= SidMysteryHost.MinTeam && Team.members.All(m => m.ready && m.connected);
+                    string text = me != null && !me.ready ? "Press I'm ready! at the club board"
+                        : n < SidMysteryHost.MinTeam ? "Wait for a teammate to join"
+                        : all ? (Team.leader == MyKey ? "Start the case at the club board" : "Wait for the leader to start the case") : "Wait for everyone to be ready";
+                    var s = AtLibrary(text, "maria"); s.wait = n + " of 3 investigators on the team."; return s;
                 }
-                case MysPhase.Briefing:
-                    return new SidQuests.Goal { title = head, text = "Maria is briefing the team. Read the case, then press Let's investigate." };
+                case MysPhase.Briefing: return AtLibrary("Listen to Maria's briefing", "maria");
                 case MysPhase.Investigate:
                 {
                     string paused = Paused();
@@ -339,34 +433,58 @@ namespace SidneyHarbor.Game
                     {
                         if (!Has(r) || MysRoles.Has(Team.clues, r)) continue;
                         var lead = cs?.Lead(r);
-                        string role = MysRoles.Name(r) + ": ";
                         switch (r)
                         {
                             case MysRole.Observer:
-                                if (lib && !Inside(lib)) return new SidQuests.Goal { title = head, text = role + "go back into the Sidney Library and search its packing area." + paused, where = libDoor };
-                                if (!lookedDisplay) return new SidQuests.Goal { title = head, text = role + "look closely at the empty display case." + paused, where = w.PointAt("display") };
-                                if (!lookedTable) return new SidQuests.Goal { title = head, text = role + "check the packing table by the west wall." + paused, where = w.PointAt("table") };
-                                return new SidQuests.Goal { title = head, text = role + "search the recycling basket for the torn label." + paused, where = w.PointAt("basket") };
+                            {
+                                var s = !lookedDisplay ? AtLibrary("Look at the empty display case", "display")
+                                    : !lookedTable ? AtLibrary("Check the packing table", "table") : AtLibrary("Search the recycling basket", "basket");
+                                s.wait = paused; return s;
+                            }
                             case MysRole.Interviewer:
-                                return new SidQuests.Goal { title = head, text = role + (lead?.goal ?? "talk to the delivery worker.") + paused, where = w.PointAt("worker") };
+                                return new MysStep { text = "Talk to " + (lead?.npc ?? "the delivery worker") + (string.IsNullOrEmpty(lead?.npcRole) ? "" : ", the " + lead.npcRole), place = lead?.Short ?? "Fresh Market", where = w.PointAt("worker"), wait = paused };
                             default:
+                            {
                                 bool full = Team.slips == 15;
-                                return new SidQuests.Goal { title = head, text = role + (full ? "the grid is complete: share it with the team." : Team.Two ? "place your two dispatch slips on the grid at " + (lead?.placeName ?? "the noticeboard") + "." : lead?.goal ?? "sort the dispatch slips.") + paused, where = w.PointAt("clerk") };
+                                // (a team of two shares the grid: with our own slips in, the rest is our partner's)
+                                bool mineIn = !full && Enumerable.Range(0, 4).All(i => (Team.slips & (1 << i)) != 0 || Team.SlipOwner(i)?.key != MyKey);
+                                if (mineIn) continue;
+                                string who = lead?.npc ?? "the dispatch clerk";
+                                return new MysStep { text = full ? "Share the finished grid with the team" : Team.Two ? "Place your two dispatch slips with " + who : "Sort the dispatch slips with " + who, place = lead?.Short ?? "Beacon Plaza", where = w.PointAt("clerk"), wait = paused };
+                            }
                         }
                     }
-                    var missing = MysRoles.Order.Where(r => !MysRoles.Has(Team.clues, r)).Select(r => MysRoles.Name(r)).ToList();
-                    return new SidQuests.Goal { title = head + " · Clues " + Team.ClueCount + "/3", text = "Your clue is shared! Waiting for the " + string.Join(" and ", missing) + ". Cheer them on from the phone's Mystery tab." + paused };
+                    // our own work is done: back to the library, where the team meets
+                    var busy = Team.members.Where(m => m.key != MyKey && MysRoles.Order.Any(r => MysRoles.Has(m.roles, r) && !MysRoles.Has(Team.clues, r))).Select(m => m.name).ToList();
+                    var wait = AtLibrary("Your clue is in! Meet your team at the library", "maria");
+                    wait.wait = (busy.Count > 0 ? "Waiting for " + string.Join(" and ", busy) + "'s clue." : "") + paused;
+                    return wait;
                 }
-                case MysPhase.Board:
-                    return new SidQuests.Goal { title = head, text = "All three clues are in. Meet Maria at the case board in the library and decide together where to look." + Paused(), where = libDoor ?? w.PointAt("maria") };
+                case MysPhase.Board: { var s = AtLibrary("Solve the case together at Maria's board", "maria"); s.wait = Paused(); return s; }
                 case MysPhase.Recover:
-                    if (!Team.opened) return new SidQuests.Goal { title = head, text = "Go to " + (cs?.recoverPlaceName ?? "the wharf") + " and check the crates with " + (cs?.attendant ?? "the attendant") + ". Each investigator checks their own clue." + Paused(), where = w.PointAt("crates") };
-                    return new SidQuests.Goal { title = head, text = "The crate is open! Look closely: match the engraving on the " + (cs?.item ?? "item") + " to the exhibition photo.", where = w.PointAt("crates") };
-                case MysPhase.Return:
-                    return new SidQuests.Goal { title = head, text = "Bring the " + (cs?.item ?? "item") + " back to Maria at the Sidney Library.", where = libDoor ?? w.PointAt("maria") };
+                    return new MysStep { text = Team.opened ? "Find the " + (cs?.item ?? "item") + " in the open crate" : "Check the crates with your team", place = cs?.recoverPlaceName ?? "Beacon Wharf", where = w.PointAt("crates"), wait = Paused() };
+                case MysPhase.Return: return AtLibrary("Bring the " + (cs?.item ?? "item") + " back to Maria", "maria");
             }
             return default;
         }
+
+        /// <summary>The step as the game's goal (SidQuests asks: the minimap's goal pin, the phone, the route).  Its place
+        /// is where to head for out in town: the door of the building the step is in.</summary>
+        public static SidQuests.Goal Goal()
+        {
+            var st = Step();
+            if (!st.Has) return default;
+            var cs = Case;
+            Vector3? to = st.where;
+            if (st.room && SidRoom.Current != st.room) { var store = StoreOf(st.room); if (store) to = store.DoorPosition; }
+            return new SidQuests.Goal { title = "Mystery Club · " + (cs != null ? cs.title : "the case"), text = st.text + (string.IsNullOrEmpty(st.place) ? "." : " (" + st.place + ").") + (string.IsNullOrEmpty(st.wait) ? "" : "\n" + st.wait.Trim()), where = to };
+        }
+
+        /// <summary>The club's own card shows the step while we are on a team, so the game's goal card stays away
+        /// (one place to look, not two).</summary>
+        public static bool HudOwnsGoal => Team != null && Team.Phase < MysPhase.Complete && I;
+
+        static SidStore StoreOf(SidRoom room) { foreach (var s in SidStore.All) if (s && s.room == room) return s; return null; }
 
         /// <summary>" Waiting for Ben (Interviewer)..." when a role's player has dropped or left.</summary>
         static string Paused()
@@ -374,7 +492,7 @@ namespace SidneyHarbor.Game
             if (Team == null) return "";
             var gone = Team.members.Where(m => !m.connected && m.roles != 0).Select(m => m.name + " (" + MysRoles.Names(m.roles) + ")").ToList();
             if (Team.orphanRoles != 0) gone.Add("someone to take the " + MysRoles.Names(Team.orphanRoles) + " lead");
-            return gone.Count == 0 ? "" : "\nWaiting for " + string.Join(", ", gone) + ". Take over in the phone's Mystery tab.";
+            return gone.Count == 0 ? "" : " Waiting for " + string.Join(", ", gone) + ": take over on the phone's Mystery tab.";
         }
 
         // ------------------------------------------------------------------------------------------------ interaction
@@ -391,6 +509,7 @@ namespace SidneyHarbor.Game
                 case "display":
                     if (OnCase && p == MysPhase.Investigate && Has(MysRole.Observer)) { lookedDisplay = true; MysScreens.Look("display"); }
                     else if (p == MysPhase.Return) UseBoard(true);
+                    else if (OnCase && p == MysPhase.Investigate) SidHUD.I?.Toast(NotYours(MysRole.Observer), SidUI.Sea, 3);
                     else SidHUD.I?.Toast(Solved(cs) ? "The " + (cs?.item ?? "compass") + " is back where it belongs, gleaming under the glass." : "An empty display case. A card reads: 'Coming soon: the Harbour Compass'.", SidUI.Gold, 4);
                     break;
                 case "table":
@@ -411,12 +530,12 @@ namespace SidneyHarbor.Game
                         if (MysRoles.Has(Team.clues, MysRole.Interviewer)) { I.world.Bark("worker", "Good luck with the case!"); return; }
                         MysPuzzles.Interview();
                     }
-                    else if (OnCase) { I.world.Bark("worker", "I'm waiting for your team's Interviewer. Happy to answer their questions!"); SidHUD.I?.Toast("This lead is the Interviewer's.", SidUI.Sea, 3); }
+                    else if (OnCase) { I.world.Bark("worker", "I'm waiting for your team's Interviewer. Happy to answer their questions!"); SidHUD.I?.Toast(NotYours(MysRole.Interviewer), SidUI.Sea, 3); }
                     else I.world.Bark("worker", "Morning! Busy day for deliveries.");
                     break;
                 case "clerk": case "dispatch":
                     if (OnCase && p == MysPhase.Investigate && Has(MysRole.Analyst)) MysPuzzles.Dispatch();
-                    else if (OnCase) { I.world.Bark("clerk", "These dispatch slips are for your team's Analyst."); SidHUD.I?.Toast("This lead is the Analyst's.", SidUI.Sea, 3); }
+                    else if (OnCase) { I.world.Bark("clerk", "These dispatch slips are for your team's Analyst."); SidHUD.I?.Toast(NotYours(MysRole.Analyst), SidUI.Sea, 3); }
                     else I.world.Bark("clerk", "Dispatch records, all in order... mostly.");
                     break;
                 case "attendant":
@@ -428,6 +547,13 @@ namespace SidneyHarbor.Game
                     else SidHUD.I?.Toast("Wooden crates waiting for the wharf's displays.", SidUI.Gold, 3);
                     break;
             }
+        }
+
+        /// <summary>"That's Ana's lead (Interviewer). Yours is on the card on the left."</summary>
+        static string NotYours(MysRole r)
+        {
+            var holder = Team?.Holder(r);
+            return (holder != null ? "That's " + holder.name + "'s lead (" + MysRoles.Name(r) + ")." : "That's the " + MysRoles.Name(r) + "'s lead.") + " Yours is on the card on the left.";
         }
 
         static bool Solved(MysCase cs) => cs != null && SidSave.State != null && SidSave.State.Flag("mystery:" + cs.id) || Phase >= MysPhase.Return;
@@ -447,54 +573,181 @@ namespace SidneyHarbor.Game
             }
         }
 
-        // ------------------------------------------------------------------------------------------------ the tracker
-        /// <summary>The team tracker under the coins: the case, clues and each investigator's role and progress.</summary>
-        void UpdateTracker()
+        // ------------------------------------------------------------------------------------------------ the club's card
+        const float CardW = 396;
+
+        /// <summary>The club's card under the coins while we are on a team: the next step and where it is, the team
+        /// (who has which role, who is done) and the way into the team's chat.  With it, a marker at the edge of the
+        /// screen points the way while the place is far off or out of sight.</summary>
+        void UpdateCard()
         {
-            bool show = OnCase && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && SidUI.RootRT && !SidTutorial.Active;
-            if (!show) { if (tracker) tracker.gameObject.SetActive(false); return; }
-            string key = Team.id + "|" + Team.revision + "|" + Team.phase;
-            if (tracker && trackerKey == key) { tracker.gameObject.SetActive(true); return; }
-            trackerKey = key;
-            if (tracker) Destroy(tracker.gameObject);
-            var cs = Case;
-            int rows = Team.members.Count + (Team.orphanRoles != 0 ? 1 : 0);
-            float h = 96 + rows * 52;
-            var p = SidUI.Panel(SidUI.RootRT, new Color(1, 0.985f, 0.955f, 0.94f), SidUI.RoundLg, "Mystery tracker", true);
-            tracker = ((RectTransform)p.transform).At(new Vector2(0, 1), new Vector2(32, -316), new Vector2(360, h));
-            tracker.pivot = new Vector2(0, 1); tracker.anchoredPosition = new Vector2(32, -316);
-            p.raycastTarget = false;
-            var head = SidUI.Panel(tracker, MysUI.Teal, SidUI.RoundLg, "Head"); ((RectTransform)head.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -50), Vector2.zero);
-            var ht = SidUI.Label(head.transform, "MYSTERY CLUB · " + PhaseLabel(Team.Phase), 18, SidUI.Heavy, Color.white, TextAnchor.MiddleLeft);
-            ((RectTransform)ht.transform).Place(Vector2.zero, Vector2.one, new Vector2(18, 0), new Vector2(-70, 0));
-            var clue = SidUI.Label(head.transform, Team.ClueCount + "/3", 22, SidUI.Heavy, Color.white, TextAnchor.MiddleRight);
-            ((RectTransform)clue.transform).Place(Vector2.zero, Vector2.one, new Vector2(0, 0), new Vector2(-16, 0));
-            var title = SidUI.Label(tracker, cs != null ? cs.title : "", 20, SidUI.Bold, SidUI.InkSoft, TextAnchor.MiddleLeft);
-            ((RectTransform)title.transform).Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(18, -88), new Vector2(-12, -54));
-            float y = -96;
-            foreach (var m in Team.members)
+            bool show = HudOwnsGoal && SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play && SidUI.RootRT && !SidTutorial.Active;
+            if (!show)
             {
-                AddRow(m.name + (m.key == MyKey ? " (you)" : ""), m.roles, m.connected, y);
-                y -= 52;
+                if (card) card.gameObject.SetActive(false);
+                if (way) way.gameObject.SetActive(false);
+                return;
             }
-            if (Team.orphanRoles != 0) AddRow("Needs someone", Team.orphanRoles, false, y);
+            var st = Step();
+            string key = Team.id + "|" + Team.revision + "|" + Team.phase + "|" + st.text + "|" + st.wait + "|" + st.place + "|" + Unread + "|" + SidUI.Scale;
+            if (!card || cardKey != key) { cardKey = key; BuildCard(st); }
+            card.gameObject.SetActive(true);
+            // where to head for right now: the spot, or the door on the way to it
+            var pl = SidPlayer.I; var to = Heading(st, out bool viaDoor);
+            float dist = pl && to.HasValue ? SidJobs.Flat(pl.transform.position - to.Value).magnitude : 0;
+            if (whereText)
+            {
+                bool there = st.room ? SidRoom.Current == st.room : !(pl && pl.InInterior);
+                string far = viaDoor ? "leave by the door" : !there ? RoundMetres(routeMine && SidRoute.Active ? Mathf.Max(dist, SidRoute.Remaining) : dist) : dist < 4 ? "right here" : RoundMetres(dist);
+                whereText.text = (string.IsNullOrEmpty(st.place) ? "" : st.place + "  ·  ") + far;
+            }
+            UpdateWaypoint(to, dist);
         }
 
-        void AddRow(string who, int roles, bool connected, float y)
+        static string RoundMetres(float m) => (m < 20 ? Mathf.RoundToInt(m) : Mathf.RoundToInt(m / 5f) * 5) + " m";
+
+        /// <summary>Where the step is from here: the spot itself when we are in the same space, else the door that leads
+        /// towards it (the way out of the room we are in, or the door of the building it is in).</summary>
+        Vector3? Heading(MysStep st, out bool viaDoor)
         {
-            var row = SidUI.New("Row", tracker); row.Place(new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, y - 46), new Vector2(-12, y));
+            viaDoor = false;
+            if (!st.where.HasValue) return null;
+            var pl = SidPlayer.I; var here = SidRoom.Current;
+            bool inside = pl && pl.InInterior;
+            if (inside && here && st.room == here) return st.where;
+            if (inside)
+            {
+                viaDoor = true;
+                if (exitRoom != here || Time.unscaledTime > exitT)
+                {
+                    exitRoom = here; exitT = Time.unscaledTime + 1f; exitAt = null;
+                    if (here) foreach (var it in SidInteractable.All) if (it && it.kind == SidKind.Door && SidRoom.Of(it.transform) == here) { exitAt = it.transform.position; break; }
+                }
+                return exitAt;
+            }
+            if (st.room) { var store = StoreOf(st.room); if (store) return store.DoorPosition; }
+            return st.where;
+        }
+
+        void BuildCard(MysStep st)
+        {
+            if (card) Destroy(card.gameObject);
+            whereText = null;
+            var p = SidUI.Panel(SidUI.RootRT, new Color(1, 0.985f, 0.955f, 0.96f), SidUI.RoundLg, "Mystery card", true);
+            p.raycastTarget = false;
+            card = (RectTransform)p.transform;
+            card.anchorMin = card.anchorMax = card.pivot = new Vector2(0, 1); card.anchoredPosition = new Vector2(32, -316);
+            card.sizeDelta = new Vector2(CardW, 100);
+            // the head: the club, and how far the case has come
+            ArcUI.Panel(card, MysUI.Teal, 0, 0, CardW, 50, SidUI.RoundLg, "Head");
+            ArcUI.Panel(card, MysUI.Teal, 0, 26, CardW, 24, null, "Head foot").sprite = null;
+            ArcUI.Emoji(card, "magnifier", 30, 25, 30);
+            ArcUI.Txt(card, "MYSTERY CLUB", 18, SidUI.Heavy, Color.white, TextAnchor.MiddleLeft, 54, 0, 190, 50);
+            string progress = Team.Phase == MysPhase.Investigate ? "Clues " + Team.ClueCount + "/3" : Team.Phase == MysPhase.Lobby ? "Team " + Team.members.Count + "/3" : "Step " + (MysUI.StepOf(Team.Phase) + 1) + " of " + MysUI.Steps.Length;
+            ArcUI.Txt(card, progress, 18, SidUI.Heavy, Color.white, TextAnchor.MiddleRight, CardW - 190, 0, 172, 50);
+            // the next step
+            float y = 62, tw = CardW - 40;
+            ArcUI.Txt(card, "YOUR NEXT STEP", 15, SidUI.Heavy, MysUI.Teal, TextAnchor.UpperLeft, 20, y, tw, 22); y += 24;
+            var step = ArcUI.Txt(card, st.Has ? st.text : "", 25, SidUI.Bold, SidUI.Ink, TextAnchor.UpperLeft, 20, y, tw, 30);
+            float sh = SidUI.TextHeight(step, tw); step.rectTransform.sizeDelta = new Vector2(tw, sh); y += sh + 6;
+            if (st.where.HasValue)
+            {
+                var pin = ArcUI.Panel(card, MysUI.Gold, 20, y + 3, 20, 20, SidUI.Circle, "Pin"); ArcUI.Panel(pin.transform, Color.white, 6, 6, 8, 8, SidUI.Circle, "Dot");
+                whereText = ArcUI.Txt(card, st.place ?? "", 19, SidUI.Heavy, MysUI.Teal, TextAnchor.UpperLeft, 48, y, tw - 28, 26);
+                whereText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                y += 30;
+            }
+            if (!string.IsNullOrEmpty(st.wait))
+            {
+                var wt = ArcUI.Txt(card, st.wait.Trim(), 18, SidUI.Body, SidUI.InkSoft, TextAnchor.UpperLeft, 20, y, tw, 24);
+                float wh = SidUI.TextHeight(wt, tw); wt.rectTransform.sizeDelta = new Vector2(tw, wh); y += wh + 4;
+            }
+            y += 6; ArcUI.Panel(card, MysUI.Line, 20, y, tw, 2, null, "Rule").sprite = null; y += 10;
+            // the team
+            foreach (var m in Team.members) { TeamRow(m.name + (m.key == MyKey ? " (you)" : ""), m, m.roles, m.connected, y); y += 46; }
+            if (Team.orphanRoles != 0) { TeamRow("Needs someone", null, Team.orphanRoles, false, y); y += 46; }
+            // the team's chat
+            y += 4; ArcUI.Panel(card, MysUI.Line, 20, y, tw, 2, null, "Rule").sprite = null; y += 10;
+            var cap = ArcUI.Panel(card, SidUI.Hex("#F1E3C8"), 20, y, 34, 30, SidUI.Round, "Key");
+            ArcUI.Txt(cap.transform, "T", 18, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, 0, 0, 34, 30);
+            ArcUI.Txt(card, "Team chat", 19, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft, 64, y, 200, 30);
+            if (Unread > 0)
+            {
+                var dot = ArcUI.Panel(card, MysUI.Bad, CardW - 20 - 110, y, 110, 30, SidUI.Pill, "Unread");
+                ArcUI.Txt(dot.transform, Unread + " new", 17, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 110, 30);
+                ArcFx.Pulse(dot, 0.05f, 4f);
+            }
+            y += 30 + 14;
+            card.sizeDelta = new Vector2(CardW, y);
+        }
+
+        void TeamRow(string who, MysMember m, int roles, bool connected, float y)
+        {
             var first = MysRoles.Order.FirstOrDefault(r => MysRoles.Has(roles, r));
-            var dot = SidUI.Icon(row, SidUI.Circle, roles == 0 ? SidUI.Hex("#CFC6B8") : MysRoles.Tint(first), 30); ((RectTransform)dot.transform).At(new Vector2(0, 0.5f), new Vector2(8, 0), new Vector2(30, 30));
-            var em = SidUI.Icon(dot.transform, SidArcadeArt.Emoji(MysRoles.Emoji(first)), Color.white, 22); ((RectTransform)em.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(22, 22));
-            bool done = roles != 0 && MysRoles.Order.Where(r => MysRoles.Has(roles, r)).All(r => MysRoles.Has(Team.clues, r) || Team.Phase > MysPhase.Investigate);
-            var t = SidUI.Label(row, "<b>" + MysRoles.Names(roles) + "</b>  " + who + (connected ? "" : "  · away"), 18, SidUI.Body, connected ? SidUI.Ink : SidUI.InkSoft, TextAnchor.MiddleLeft);
-            ((RectTransform)t.transform).Place(Vector2.zero, Vector2.one, new Vector2(48, 0), new Vector2(-40, 0));
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 18;
+            var tint = roles == 0 ? SidUI.Hex("#CFC6B8") : MysRoles.Tint(first);
+            if (m != null) MysUI.Avatar(card, m, tint, 40, y + 21, 40);
+            else { var d = ArcUI.Panel(card, tint, 20, y + 1, 40, 40, SidUI.Circle, "Role"); ArcUI.Emoji(d.transform, MysRoles.Emoji(first), 20, 20, 26); }
+            bool lobby = Team.Phase == MysPhase.Lobby;
+            bool done = lobby ? m != null && m.ready : roles != 0 && MysRoles.Order.Where(r => MysRoles.Has(roles, r)).All(r => MysRoles.Has(Team.clues, r) || Team.Phase > MysPhase.Investigate);
+            float tw = CardW - 72 - (done ? 56 : 20);
+            var name = ArcUI.Txt(card, who + (connected ? "" : "  · away"), 19, SidUI.Bold, connected ? SidUI.Ink : SidUI.InkSoft, TextAnchor.LowerLeft, 72, y, tw, 22);
+            name.horizontalOverflow = HorizontalWrapMode.Overflow; ArcUI.Fit(name, 13);
+            var role = ArcUI.Txt(card, lobby ? (done ? "Ready" : "Getting ready") : MysRoles.Names(roles), 16, SidUI.Heavy, lobby ? SidUI.InkSoft : Color.Lerp(tint, SidUI.Ink, 0.25f), TextAnchor.UpperLeft, 72, y + 22, tw, 20);
+            role.horizontalOverflow = HorizontalWrapMode.Overflow; ArcUI.Fit(role, 12);
             if (done)
             {
-                var c = SidUI.Icon(row, SidUI.Circle, MysUI.Good, 26); ((RectTransform)c.transform).At(new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(26, 26));
-                var ck = SidUI.Icon(c.transform, SidArcadeArt.Icon("check"), Color.white, 18); ((RectTransform)ck.transform).At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(18, 18));
+                var c = ArcUI.Panel(card, MysUI.Good, CardW - 20 - 28, y + 7, 28, 28, SidUI.Circle, "Done");
+                ArcUI.Icon(c.transform, "check", Color.white, 14, 14, 18);
             }
+        }
+
+        // ------------------------------------------------------------------------------------------------ the way there
+        void BuildWaypoint()
+        {
+            way = SidUI.New("Mystery waypoint", SidUI.RootRT);
+            way.anchorMin = way.anchorMax = new Vector2(0.5f, 0.5f); way.sizeDelta = new Vector2(62, 62);
+            way.SetAsFirstSibling();           // under the HUD's cards
+            var bub = SidUI.Panel(way, MysUI.Gold, SidUI.Circle, "Bubble", true); ((RectTransform)bub.transform).Fill(); bub.raycastTarget = false;
+            var face = SidUI.Panel(way, Color.white, SidUI.Circle, "Face"); ((RectTransform)face.transform).Fill(5); face.raycastTarget = false;
+            var em = SidUI.Icon(way, SidArcadeArt.Emoji("magnifier"), Color.white, 36);
+            var er = (RectTransform)em.transform; er.anchorMin = er.anchorMax = er.pivot = new Vector2(0.5f, 0.5f); er.anchoredPosition = Vector2.zero; er.sizeDelta = new Vector2(36, 36);
+            var arrowSprite = Resources.Load<Sprite>("UI/icon_arrow");
+            wayArrow = SidUI.New("Arrow", way); wayArrow.anchorMin = wayArrow.anchorMax = new Vector2(0.5f, 0.5f); wayArrow.sizeDelta = new Vector2(132, 132);
+            var ai = SidUI.Icon(wayArrow, arrowSprite ? arrowSprite : SidUI.Circle, MysUI.Gold, 28); ((RectTransform)ai.transform).At(new Vector2(0.5f, 1), Vector2.zero, new Vector2(28, 28));
+            wayText = SidUI.Label(way, "", 19, SidUI.Heavy, Color.white, TextAnchor.UpperCenter);
+            var o = wayText.gameObject.AddComponent<Outline>(); o.effectColor = new Color(0.16f, 0.12f, 0.08f, 0.85f); o.effectDistance = new Vector2(1.5f, -1.5f);
+            ((RectTransform)wayText.transform).Place(new Vector2(-1.5f, -0.8f), new Vector2(2.5f, 0f), Vector2.zero, Vector2.zero);
+            wayText.horizontalOverflow = HorizontalWrapMode.Overflow;
+        }
+
+        /// <summary>The marker that leads to the step: over the place while it is in view and far off, at the edge of
+        /// the screen with an arrow while it is not.  Close by, the magnifier floating over the spot takes over.</summary>
+        void UpdateWaypoint(Vector3? target, float dist)
+        {
+            var cam = Camera.main;
+            bool on = target.HasValue && cam && SidPlayer.I && dist > 3.5f && !SidPlayer.I.InVehicle;
+            if (on && !way) BuildWaypoint();
+            if (!way) return;
+            if (!on) { way.gameObject.SetActive(false); return; }
+            var sp = cam.WorldToScreenPoint(target.Value + Vector3.up * (1.5f + Mathf.Sin(Time.unscaledTime * 3.5f) * 0.08f));
+            bool behind = sp.z < 0; if (behind) { sp.x = Screen.width - sp.x; sp.y = Screen.height - sp.y; }
+            float m = 96;
+            bool off = behind || sp.x < m || sp.x > Screen.width - m || sp.y < m || sp.y > Screen.height - m;
+            if (!off && dist < 14f) { way.gameObject.SetActive(false); return; }
+            var c = new Vector2(Screen.width / 2f, Screen.height / 2f);
+            var v = new Vector2(sp.x, sp.y) - c;
+            if (off)
+            {
+                if (behind && v.sqrMagnitude < 1) v = Vector2.down;
+                float sx = (Screen.width / 2f - m) / Mathf.Max(1e-3f, Mathf.Abs(v.x)), sy = (Screen.height / 2f - m) / Mathf.Max(1e-3f, Mathf.Abs(v.y));
+                v *= Mathf.Min(sx, sy);
+            }
+            way.gameObject.SetActive(true);
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(SidUI.RootRT, c + v, null, out var lp);
+            way.anchoredPosition = lp;
+            wayArrow.gameObject.SetActive(off);
+            if (off) wayArrow.localRotation = Quaternion.Euler(0, 0, Mathf.Atan2(v.y, v.x) * Mathf.Rad2Deg - 90);
+            wayText.text = RoundMetres(dist);
         }
 
         public static string PhaseLabel(MysPhase p)

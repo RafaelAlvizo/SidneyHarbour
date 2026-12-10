@@ -550,7 +550,9 @@ namespace SidneyHarbor.Game
             coins.text = s.coins.ToString("N0");
             float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : SidneyDayCycle.IsNight(hh) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
-            if (hasGoal != q.Has) { hasGoal = q.Has; DecorPanels(); }
+            // (on a Mystery Club case the club's own card, top left, says the next step: SidMystery draws it)
+            bool goalShown = q.Has && !SidMystery.HudOwnsGoal;
+            if (hasGoal != goalShown) { hasGoal = goalShown; DecorPanels(); }
             if (q.Has && (lastGoalTitle != q.title || lastGoalText != q.text))
             {
                 lastGoalTitle = q.title; lastGoalText = q.text;

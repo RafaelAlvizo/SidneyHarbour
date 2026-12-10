@@ -1,4 +1,4 @@
-"""Mystery Club 2D art: Maria and the role pictures from the approved concept deck
+"""Mystery Club 2D art: Maria from the approved concept deck
 (Sidney_Harbour_Mystery_Club_Concept.pdf), and the screens' backdrops from the game's own places.
 
     python make_mystery_art.py <concept.pdf> <out dir>               (needs: pip install pymupdf pillow, and for
@@ -10,10 +10,9 @@ From the deck:
   maria_full.png       ~ 760 x 900 Maria from the cover, cut out of her background (she stands at the left of the
                                    screens and talks).  Skipped when rembg is not installed: the screens then show
                                    her round portrait instead
-  role_observer.png    400 x 400   the role cards' pictures (the deck's "Every investigator matters" slide)
-  role_interviewer.png
-  role_analyst.png
 The embedded pictures are found by their size, so a re-exported deck with the same art still works.
+(The role cards show the players' own avatar illustrations, SidMysteryArt.Face: the deck's three investigators are
+not used.)
 
 The backdrops: the game's audit, run with -mysteryBackdrops, photographs the four places of the case without the
 interface (backdrop-library.png, -market, -plaza, -wharf in the audit folder).  They are cropped to the screens'
@@ -88,11 +87,6 @@ def main():
         cut.save(os.path.join(out, 'maria_full.png'))
     except ImportError:
         print('rembg is not installed: no maria_full.png (the screens will use the round portrait)')
-    # the three role pictures: the square ones, in the order of the slide (observer, interviewer, analyst)
-    squares = [p for p in pics if p[2].width == p[2].height and p[2].width >= 300]
-    squares.sort(key=lambda p: p[1])
-    for name, p in zip(('role_observer', 'role_interviewer', 'role_analyst'), squares):
-        p[2].resize((400, 400), Image.LANCZOS).save(os.path.join(out, name + '.png'))
     print('wrote', sorted(os.listdir(out)))
 
 

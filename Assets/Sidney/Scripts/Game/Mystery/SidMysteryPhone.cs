@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>The phone's Mystery tab: the case file (team, roles, evidence), quick messages and a map ping for the
+    /// <summary>The phone's Mystery tab: the case file (team, roles, evidence), the team chat and a map ping for the
     /// team, taking over a lead whose investigator has gone, leaving; and the badges earned.</summary>
     public static class SidMysteryPhone
     {
@@ -54,10 +54,8 @@ namespace SidneyHarbor.Game
                     var ev = string.Join("\n", MysRoles.Order.Select(r => MysRoles.Name(r) + ": " + (MysRoles.Has(t.clues, r) ? cs.Lead(r).evidence + ". " + cs.Lead(r).evidenceNote : "not found yet")));
                     Card(col, "Evidence", ev, SidUI.Cream);
                 }
-                SidUI.Label(col, "Send the team a message", 24, SidUI.Title);
-                var q = SidUI.HStack(col, 10); ((RectTransform)q).Size(0, 60);
-                for (int i = 0; i < SidMystery.QuickLines.Length; i++) { int k = i; SidUI.Button(q, SidMystery.QuickLines[i], () => { SidMystery.Request(MysOp.Say, k); SidHUD.I?.Toast("Sent: " + SidMystery.QuickLines[k], SidUI.Lilac, 2); }, SidUI.Style.Secondary, 19, 0, 56).GetComponent<RectTransform>().Flex(1); }
                 var a = SidUI.HStack(col, 12); ((RectTransform)a).Size(0, 70);
+                SidUI.Button(a, "Team chat · T", () => { SidPhone.Close(); MysChat.Open(); }, SidUI.Style.Primary, 22, 260, 64);
                 SidUI.Button(a, "Ping my spot on their maps", () => { if (SidPlayer.I) SidNetPlayer.MysteryPing(SidPlayer.I.transform.position); SidHUD.I?.Toast("Pinged!", SidUI.Lilac, 2); }, SidUI.Style.Secondary, 22, 420, 64);
                 SidUI.Button(a, "Leave the case", () => { SidMystery.Request(MysOp.Leave); SidPhone.Close(); }, SidUI.Style.Danger, 22, 280, 64);
             }
