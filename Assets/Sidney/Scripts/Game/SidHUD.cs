@@ -108,7 +108,12 @@ namespace SidneyHarbor.Game
             prompt.verticalOverflow = VerticalWrapMode.Truncate;
             // point and click (SidPov): the prompt is a button too, a click on it is the E key
             var promptButton = promptCard.gameObject.AddComponent<Button>(); promptButton.transition = Selectable.Transition.None;
-            promptButton.onClick.AddListener(SidPov.PressUse);
+            promptButton.onClick.AddListener(() =>
+            {
+                if (!PointerPlay) return;
+                if (displayedTarget) SidPlayer.I.Click.GoUse(displayedTarget);
+                else SidPov.PressUse();
+            });
             var housePanel = SidUI.Panel(root, new Color(1, .985f, .955f, .95f), SidUI.Pill, "House settings chip", true);
             houseSettingsChip = ((RectTransform)housePanel.transform).At(new Vector2(.5f, 0), new Vector2(0, 235), new Vector2(410, 70));
             var houseKey = SidUI.Panel(houseSettingsChip, SidUI.Sage, SidUI.Round, "Key");
@@ -136,6 +141,7 @@ namespace SidneyHarbor.Game
         }
 
         // ------------------------------------------------------------ point and click (the pov update; SidPov)
+        Button cinemaButton;
         RectTransform hoverTip, povBar; Text hoverText, viewLabel; int shownView = -1; bool hintPointing, hintOverview; float turnHeldAt = -9;
         /// <summary>Playing with point and click, the controls in the player's hands (the HUD's buttons act only then).</summary>
         static bool PointerPlay => SidPov.Click && SidGame.I && SidGame.I.CanUseGameplayInput;
@@ -159,9 +165,17 @@ namespace SidneyHarbor.Game
             var view = SidUI.Button(povBar, "View", () =>
             {
                 if (BarLive) SidPov.SetView(SidTownOverview.Active ? SidPov.ViewMode.Follow : SidPov.ViewMode.TownOverview, false);
-            }, SidUI.Style.Secondary, 21, 166, 52);
-            ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(166, 52));
+            }, SidUI.Style.Primary, 24, 184, 60);
+            ((RectTransform)view.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(184, 60));
             viewLabel = view.GetComponentInChildren<Text>();
+            cinemaButton = SidUI.Button(povBar, "Cinematic", () =>
+            {
+                if (!SidCarCall.DrivingRoute(SidVehicle.Driving)) return;
+                if (SidTownOverview.Active) SidGame.I.SetMode(SidGame.GameMode.Play);
+                SidCamera.I.ToggleCinematic();
+            }, SidUI.Style.Secondary, 23, 174, 60);
+            cinemaButton.GetComponent<RectTransform>().At(new Vector2(1,0), new Vector2(-224,24), new Vector2(174,60));
+            cinemaButton.gameObject.SetActive(false);
             povBar.gameObject.SetActive(false);
         }
 
@@ -172,14 +186,13 @@ namespace SidneyHarbor.Game
             {
                 if (!BarLive || !SidCamera.I || (!SidTownOverview.Active && Time.unscaledTime - turnHeldAt < 0.25f)) return;      // (the end of a hold is not another click)
                 if (SidTownOverview.Active) SidTownOverview.Turn(way * 45); else SidCamera.I.Turn(way * 45);
-            }, SidUI.Style.Secondary, 24, 48, 48);
+            }, SidUI.Style.Primary, 24, 60, 60);
             b.name = way < 0 ? "Button Turn left" : "Button Turn right";
             ((RectTransform)b.transform).At(new Vector2(way < 0 ? 0 : 1, 0.5f),
-                new Vector2(-way * 18, 0), new Vector2(48, 48));
+                new Vector2(-way * 18, 0), new Vector2(60, 60));
             b.navigation = new Navigation { mode = Navigation.Mode.None };
-            b.gameObject.AddComponent<CanvasGroup>().alpha = 0.83f;
-            var chevron = SidSettingsUI.Icon(b.targetGraphic.transform, "arrow", SidUI.Ink);
-            chevron.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(28, 28));
+            var chevron = SidSettingsUI.Icon(b.targetGraphic.transform, "arrow", Color.white);
+            chevron.At(new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(34, 34));
             if (way < 0) chevron.localRotation = Quaternion.Euler(0, 0, 180);
             var hold = b.gameObject.AddComponent<SidHoldRepeat>();
             hold.onHeld = dt =>
@@ -203,6 +216,8 @@ namespace SidneyHarbor.Game
             bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview);
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
+            bool autoDrive = bar && SidCarCall.DrivingRoute(SidVehicle.Driving);
+            if (cinemaButton.gameObject.activeSelf != autoDrive) cinemaButton.gameObject.SetActive(autoDrive);
             var pl = SidPlayer.I;
             // (the automated checks point with SidClickMove.TestPointer instead of the mouse)
             Vector2? test = pl ? pl.Click.TestPointer : null;
@@ -222,6 +237,7 @@ namespace SidneyHarbor.Game
             hoverTip.anchoredPosition = at + new Vector2(flip ? -22 : 30, -30);
         }
 
+        SidInteractable displayedTarget;
         string shownKey = "E";
         /// <summary>The key badge on the prompt pill ("" hides it).  Wider keys ("Space") get a wider badge.</summary>
         void SetPromptKey(string k)
@@ -526,11 +542,12 @@ namespace SidneyHarbor.Game
             decorating = SidDecor.Active;
             // the tutorial's practice meadow: only its guide card, the prompts and the toasts (no clock, coins or goal)
             meadow = SidTutorial.Active;
-            clockCard.gameObject.SetActive(shown && !decorating && !meadow);
-            goalCard.gameObject.SetActive(shown && !decorating && hasGoal && !meadow);
-            coinCard.gameObject.SetActive(shown && !meadow);
+            cinematic = SidCamera.CinematicActive;
+            clockCard.gameObject.SetActive(shown && !decorating && !meadow && !cinematic);
+            goalCard.gameObject.SetActive(shown && !decorating && hasGoal && !meadow && !cinematic);
+            coinCard.gameObject.SetActive(shown && !meadow && !cinematic);
         }
-        bool decorating, hasGoal, meadow;
+        bool decorating, hasGoal, meadow, cinematic;
 
         void LateUpdate()
         {
@@ -540,7 +557,7 @@ namespace SidneyHarbor.Game
             coins.text = s.coins.ToString("N0");
             float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : SidneyDayCycle.IsNight(hh) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
-            if (hasGoal != q.Has) { hasGoal = q.Has; DecorPanels(); }
+            if (hasGoal != q.Has || cinematic != SidCamera.CinematicActive) { hasGoal = q.Has; DecorPanels(); }
             if (q.Has && (lastGoalTitle != q.title || lastGoalText != q.text))
             {
                 lastGoalTitle = q.title; lastGoalText = q.text;
@@ -553,10 +570,13 @@ namespace SidneyHarbor.Game
             var tgt = SidPlayer.I ? SidPlayer.I.Target : null;
             bool pointing = SidPov.Click;
             bool showPrompt = tgt && game && game.Mode == SidGame.GameMode.Play;
+            if (pointing && tgt && (tgt.kind == SidKind.Mailbox || tgt.kind == SidKind.Vehicle))
+                showPrompt &= SidPlayer.I.Click.Hover == tgt || (promptCard.gameObject.activeSelf && displayedTarget == tgt && SidPov.PointerOverUI);
+            displayedTarget = showPrompt ? tgt : null;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
             bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
-            promptCard.gameObject.SetActive(promptShown);
+            promptCard.gameObject.SetActive(promptShown && !cinematic);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
@@ -612,7 +632,7 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            bool showMap = mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow;
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow;
             if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
             goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;

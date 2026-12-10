@@ -75,11 +75,11 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>We got out (or were moved out) of <paramref name="v"/>: give the seat back.</summary>
-        public static void Left(SidVehicle v)
+        public static void Left(SidVehicle v, bool townVisit = false)
         {
             var me = SidNetPlayer.Local;
             if (!SidOnline.InSession || !me || !me.InSeat) return;
-            me.LeaveSeat(v); leaving = true; leftAt = Time.unscaledTime;
+            me.LeaveSeat(v, townVisit); leaving = true; leftAt = Time.unscaledTime;
         }
 
         /// <summary>The host's reply (SidNetPlayer.SeatAnswerRpc): the seat itself arrives in our seat variable.</summary>

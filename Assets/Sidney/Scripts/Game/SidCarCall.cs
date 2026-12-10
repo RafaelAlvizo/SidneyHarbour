@@ -99,7 +99,7 @@ namespace SidneyHarbor.Game
         {
             var pl = SidPlayer.I; var vehicle = SidVehicle.Player;
             if (!pl || !SidGame.I || !SidGame.I.Started) return;
-            if (!SidVehicle.Available || !vehicle) { Outcome = "no car"; Say("You don't have a car yet. Choose a home first and your car will be waiting for you.", SidUI.Coral); return; }
+            if (!SidVehicle.Available || !vehicle) { Outcome = "no car"; Say("Your car is not available yet.", SidUI.Coral); return; }
             if (active) { Outcome = "busy"; Say("Your car is already on its way. Hang on a moment!", SidUI.Gold); return; }
             if (pl.InVehicle || pl.Aboard || pl.RidingIn) { Outcome = "busy"; Say("Get out of the vehicle first, then call your car.", SidUI.Coral); return; }
             if (pl.InInterior) { Outcome = "indoors"; Say("Step outside first. Your car can't come in here.", SidUI.Coral); return; }

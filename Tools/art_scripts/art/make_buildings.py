@@ -2653,7 +2653,7 @@ def harbour_bungalow(name, lite=0):
         slot.material = bpy.data.materials.get(slot.material.name.split('.')[0]) or slot.material
     return obj, dict(w=w, d=d, h=h, porch=2.95, stepsX=2.052, back=d, kind='house', floors=1,
                      tris=kb_tris(obj), doors=[[2.052, 0.04]], named=True, npc=True,
-                     design='Harbour Lane bungalow')
+                     design='Needle Street bungalow')
 
 
 def jobs():
@@ -2679,7 +2679,7 @@ def jobs():
     J.append(('cozy_npc_0', lambda n, lite=0: npc_garden_cottage(n, 1715, lite=lite)))          # NPC House Model 1, Garden Cottage (placeholder on free lots)
     J.append(('cozy_npc_1', lambda n, lite=0: npc_harbour_townhouse(n, 1816, lite=lite)))       # NPC House Model 2, Harbour Townhouse (placeholder on free lots)
     J.append(('cozy_bungalow_0', harbour_bungalow))
-    J.append(('cozy_grace_0', lambda n, lite=0: grace_house(n, 1917, lite=lite)))               # Grace's House (Design Team, ticket 14J; Harbour Lane, an NPC's home)
+    J.append(('cozy_grace_0', lambda n, lite=0: grace_house(n, 1917, lite=lite)))               # Grace's House (Design Team, ticket 14J; Needle Street, an NPC's home)
     return J
 
 

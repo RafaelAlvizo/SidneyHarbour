@@ -287,7 +287,19 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        public void Exit()
+        internal bool ParkForVisit(Vector3 entrance)
+        {
+            if (Driving != this || !SidVehiclePlacement.Find(transform, footprint, entrance, transform.eulerAngles.y,
+                out var position, out var rotation, true, 45) || (position - entrance).sqrMagnitude > 45f * 45f) return false;
+            SidCarCall.Manual(this);
+            transform.SetPositionAndRotation(position, rotation);
+            Physics.SyncTransforms();
+            Exit(true);
+            return true;
+        }
+
+        public void Exit() => Exit(false);
+        void Exit(bool townVisit)
         {
             if (Driving != this) return;
             SidCarCall.Manual(this);
@@ -300,7 +312,7 @@ namespace SidneyHarbor.Game
             CameraOut();
             SidAudio.Play("car_door", 0.6f);
             if (this == Player) { var s = SidSave.State; s.carPos = transform.position; s.carYaw = transform.eulerAngles.y; s.hasCar = true; }
-            SidNetCars.Left(this);
+            SidNetCars.Left(this, townVisit);
         }
 
         /// <summary>A passenger steps out on their own side at the current vehicle position.</summary>
@@ -507,25 +519,10 @@ namespace SidneyHarbor.Game
                 if (box) box.enabled = true;
                 var other = driving || Autopilot ? CarAhead(dir, dist) : null;
                 var person = driving || Autopilot ? PersonAhead(dir, dist) : null;
-                var friend = person && !Autopilot ? person.GetComponent<SidNetPlayer>() : null;
-                if (friend)
+                if (person)
                 {
-                    // a friend on foot online: knocked over (or, slowly, shoved along) on their own machine, via the host
-                    var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
-                    bool fast = Mathf.Abs(speed) > SidNetCars.TumbleSpeed;
-                    if (SidNetCars.Bump(friend, this, fast ? dir * 0.75f + side * 0.65f : dir, Mathf.Abs(speed)))
-                    { Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f); }
-                    speed = 0;
-                }
-                else if (person)
-                {
-                    // a bump knocks the pedestrian over (they're fine!) and the car stops
-                    if (Mathf.Abs(speed) > 1.2f && !Autopilot)
-                    {
-                        var side = Vector3.Dot(person.position - transform.position, transform.right) >= 0 ? transform.right : -transform.right;
-                        Knock(person, dir * 0.75f + side * 0.65f);
-                        Squash(0.6f); SidAudio.PlayAt("bonk", transform.position, 0.8f);
-                    }
+                    if (SidVehicleImpact.Bump(person, transform, dir, Mathf.Abs(speed), this))
+                    { Squash(.6f); SidAudio.PlayAt("bonk", transform.position, .8f); }
                     speed = 0;
                 }
                 else if (blocked || other)
@@ -619,24 +616,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>A pedestrian right against the bumper, in the direction we're moving.</summary>
-        Transform PersonAhead(Vector3 dir, float step)
-        {
-            float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
-            bool Touching(Vector3 at)
-            {
-                var l = transform.InverseTransformPoint(at);
-                float z = l.z * sgn;
-                return Mathf.Abs(l.x) < halfExtents.x + 0.35f && z > halfExtents.z - 0.4f && z < halfExtents.z + 0.45f + step && Mathf.Abs(l.y) < 2f;
-            }
-            foreach (var w in SidWalker.All) if (w && !w.Knocked && Touching(w.transform.position)) return w.transform;
-            foreach (var n in SidNPC.All) if (n && !n.atHome && !n.Knocked && Touching(n.transform.position)) return n.transform;
-            // friends on foot online, where this town shows them or where the host last put them; still a wall while
-            // they lie on the ground, so a car can't roll over anyone
-            if (SidOnline.InSession)
-                foreach (var p in SidNetPlayer.All)
-                    if (p && p.IsSpawned && !p.IsOwner && p.OutAndAbout && (Touching(p.transform.position) || Touching(p.AcceptedPosition))) return p.transform;
-            return null;
-        }
+        Transform PersonAhead(Vector3 dir, float step) => SidVehicleImpact.Pedestrian(transform, footprint, dir, step);
 
         /// <summary>A traffic car right in front of the bumper (they don't block physics casts).</summary>
         SidTrafficCar CarAhead(Vector3 dir, float step)
@@ -645,18 +625,12 @@ namespace SidneyHarbor.Game
             float sgn = Vector3.Dot(dir, transform.forward) >= 0 ? 1 : -1;
             foreach (var c in SidTraffic.I.Cars)
             {
-                if (!c) continue;
+                if (!c || c.transform == transform || !c.isActiveAndEnabled) continue;
                 var l = transform.InverseTransformPoint(c.transform.position);
                 float z = l.z * sgn;
                 if (Mathf.Abs(l.x) < halfExtents.x + 0.85f && z > 0 && z < halfExtents.z + 2.3f + step) return c;
             }
             return null;
-        }
-
-        static void Knock(Transform who, Vector3 push)
-        {
-            var w = who.GetComponent<SidWalker>(); if (w) { w.Knock(push); return; }
-            var n = who.GetComponent<SidNPC>(); if (n) n.Knock(push);
         }
 
         /// <summary>A springy cartoon squash of the car body.</summary>

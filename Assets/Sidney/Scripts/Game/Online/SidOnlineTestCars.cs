@@ -27,14 +27,8 @@ namespace SidneyHarbor.Game
             var h = SidHousing.I;
             if (!h) { Check(false, "housing is ready"); yield break; }
             yield return Until(() => !SidOnline.InSession || h.Online, 10);
-            if (h.Online ? h.Choosing : h.Owned == null)       // (in an online town every visit chooses a lot)
-            {
-                var me = SidPlayer.I.transform.position;
-                var free = h.PlotIds.Where(h.IsFree).Select(h.Plot).Where(p => p != null).ToList();
-                var pick = free.Where(p => awayFrom == null || awayFrom.All(a => Vector2.Distance(p.center, new Vector2(a.x, a.z)) > 40))
-                    .OrderBy(p => Vector2.Distance(p.center, new Vector2(me.x, me.z))).FirstOrDefault();
-                Event("claim " + (pick != null ? pick.id : "nothing") + ": " + (pick != null && h.TestClaim(pick.id, "")));
-            }
+            yield return Until(() => h.Mine != null && !h.Choosing, 30);
+            Check(waited, "a home was assigned automatically");
             yield return Until(() => SidVehicle.Available && !SidVehiclePlacement.Waiting(SidVehicle.Player.transform), 20);
             Check(waited, "own car parked at our new home");
         }

@@ -256,9 +256,8 @@ namespace SidneyHarbor.Game
                 case SidStore.Kind.Residence: k.sub = "A townsperson's home"; k.body = "You're welcome to visit."; break;
                 default: k.sub = "Counter"; break;
             }
-            // Town view teleports to the pavement in front of the place — not inside (SH-26).
             if (s.outside) k.actions.Add(GoThere);
-            else if (k.door) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
+            if (k.door && (!s.outside || I && I.overviewCar)) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
             return k;
         }
 
@@ -368,6 +367,15 @@ namespace SidneyHarbor.Game
         void Act(Pick k, string label)
         {
             if (busy || !active || returning || k == null) return;
+            if (overviewCar && SidVehicle.Driving == overviewCar)
+            {
+                var front = k.outside ? k.outside.position : k.door ? k.door.transform.position : k.anchor;
+                if (!overviewCar.ParkForVisit(front))
+                {
+                    SidHUD.I?.Toast("There’s no free parking near this entrance.", SidUI.Coral, 3);
+                    return;
+                }
+            }
             switch (label)
             {
                 case GoInside: case EnterLobby: case Visit: StartCoroutine(GoIn(k, false)); break;
@@ -397,6 +405,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I;
             if (!door || !g || g.Mode != SidGame.GameMode.Play) { yield return Uncover(); busy = false; yield break; }
             Debug.Log("TOWN OVERVIEW: " + (decorate ? "decorate " : "go inside ") + k.title);
+            if (k.outside) g.PlaceAt(new SidSpawn { pos = k.outside.position, yaw = k.outside.eulerAngles.y });
             g.Interact(door);
             // the door's own transition takes it from here, behind the same fade; if it didn't start (the host is asked
             // first, online) the town comes back into view

@@ -12,7 +12,7 @@ using Object = UnityEngine.Object;
 namespace SidneyHarbor.EditorTools
 {
     /// <summary>Grace's House (ticket 14J, Dec 2026; Reports/Sidney/GraceHouse/README.md): the home of Grace Mitchell, the town's
-    /// dressmaker, on the waterfront side of Harbour Lane, where the storybook cottage (cozy_cottage_8) and the two
+    /// dressmaker, on the waterfront side of Needle Street, where the storybook cottage (cozy_cottage_8) and the two
     /// old buildings Buildings Update 1.0 cleared stood.  A visitable home: nobody can buy it, everyone can go in (alone or online),
     /// and Grace is in, in her studio, in the evening.
     ///

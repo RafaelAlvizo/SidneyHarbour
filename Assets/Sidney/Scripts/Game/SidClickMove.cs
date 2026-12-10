@@ -147,52 +147,57 @@ namespace SidneyHarbor.Game
         /// <summary>Too slim to be what a click on the ground was aimed at (less than a pace across both ways).</summary>
         static bool Slim(Collider c) { var s = c.bounds.size; return s.x < 0.9f && s.z < 0.9f; }
 
-        /// <summary>The person or thing the pointer is on (or right beside): whatever it could use that the ray passes
-        /// closest to, as long as nothing solid stands in front of it.</summary>
-        SidInteractable PickUse(Ray ray, float groundDistance)
+        // Visible geometry wins. Reach is for walking up and using an object, never its pointer hitbox.
+        internal SidInteractable PickUse(Ray ray, float groundDistance)
         {
-            var hitCar = VehicleUnderPointer(ray, groundDistance);
-            if (hitCar) return hitCar;
-            SidInteractable best = null; float bestScore = float.MaxValue;
-            var at = pl.transform.position;
-            var all = SidInteractable.All;
-            for (int i = 0; i < all.Count; i++)
+            float limit = Mathf.Min(MaxRay, groundDistance + .08f);
+            int count = Physics.RaycastNonAlloc(ray, pointerHits, limit, ~0, QueryTriggerInteraction.Ignore);
+            Transform front = null;
+            for (int i = 0; i < count; i++)
             {
-                var it = all[i];
+                var hit = pointerHits[i];
+                if (hit.distance > limit || hit.transform.IsChildOf(pl.transform)) continue;
+                limit = hit.distance;
+                front = hit.transform;
+            }
+            if (front && (ray.GetPoint(limit) - pl.transform.position).sqrMagnitude <= PickRange * PickRange)
+            {
+                var direct = front.GetComponentInParent<SidInteractable>();
+                if (Usable(direct)) return direct;
+                var talk = front.GetComponentInParent<SidNPC>()?.talkPoint;
+                if (Usable(talk)) return talk;
+                var town = front.GetComponentInParent<SidTownCar>();
+                var car = front.GetComponentInParent<SidVehicle>();
+                if (car || town)
+                {
+                    var door = town ? town.Door : car.door;
+                    if (car && Usable(car.PassengerDoor) && (!Usable(door) ||
+                        (ray.GetPoint(limit) - car.PassengerDoor.transform.position).sqrMagnitude <
+                        (ray.GetPoint(limit) - door.transform.position).sqrMagnitude)) door = car.PassengerDoor;
+                    return Usable(door) ? door : null;
+                }
+            }
+
+            SidInteractable best = null;
+            float bestDistance = float.MaxValue;
+            foreach (var it in SidInteractable.All)
+            {
                 if (!Usable(it)) continue;
                 var p = it.transform.position;
-                if ((p - at).sqrMagnitude > PickRange * PickRange) continue;
-                // (as tall as the thing looks on screen; a door also by the badge floating over it.  Many prompts are
-                // placed at waist height in front of their thing, so the pointer may be on what stands under them too)
-                float tall = it.kind == SidKind.Npc || it.kind == SidKind.Pet ? 1.35f : it.kind == SidKind.Door ? 2.6f : 1.0f;
-                float d = RayToSegment(ray, p - Vector3.up * 1.0f, p + Vector3.up * tall, out float along);
-                if (along < 0.3f || along > groundDistance + 1.2f) continue;
-                float reach = Mathf.Clamp(it.radius * 0.45f, 0.45f, 0.9f) + along * 0.01f;
-                if (d > reach || SidRoomView.Hidden(p)) continue;
-                float score = d / reach + along * 0.004f;
-                if (score < bestScore) { bestScore = score; best = it; }
+                if ((p - pl.transform.position).sqrMagnitude > PickRange * PickRange || SidRoomView.Hidden(p)) continue;
+                if (front && it.pointerModel && front.IsChildOf(it.pointerModel)) return it;
+                if (it.kind == SidKind.Vehicle && !it.GetComponentInParent<SidPlayerBoat>()) continue;
+                // Some authored prompts have no collider. Limit their target to the object or badge itself.
+                float radius = it.kind == SidKind.Mailbox ? .18f : it.kind == SidKind.Door ? .34f : .26f;
+                float low = it.kind == SidKind.Npc ? .58f : .18f;
+                float high = it.kind == SidKind.Door ? .65f : .16f;
+                float d = RayToSegment(ray, p - Vector3.up * low, p + Vector3.up * high, out float along);
+                if (along < .1f || along > limit + radius || d > radius || along >= bestDistance) continue;
+                best = it; bestDistance = along;
             }
             return best;
         }
-
-        readonly RaycastHit[] carHits = new RaycastHit[32];
-        SidInteractable VehicleUnderPointer(Ray ray,float groundDistance)
-        {
-            float nearest = Mathf.Min(MaxRay,groundDistance+.18f);
-            int count = Physics.RaycastNonAlloc(ray,carHits,nearest,~0,QueryTriggerInteraction.Ignore);
-            SidInteractable door = null;
-            for (int i=0;i<count;i++)
-            {
-                var hit=carHits[i];
-                if (hit.distance>nearest || (hit.point-pl.transform.position).sqrMagnitude>PickRange*PickRange) continue;
-                var town=hit.collider.GetComponentInParent<SidTownCar>();
-                var vehicle=hit.collider.GetComponentInParent<SidVehicle>();
-                var target=town ? town.Door : vehicle && !vehicle.Remote ? vehicle.door : null;
-                if (!Usable(target)) continue;
-                nearest=hit.distance; door=target;
-            }
-            return door;
-        }
+        readonly RaycastHit[] pointerHits = new RaycastHit[32];
 
         /// <summary>How close a ray passes to the segment a-b, and how far along the ray that is.</summary>
         static float RayToSegment(Ray ray, Vector3 a, Vector3 b, out float along)

@@ -163,12 +163,6 @@ namespace SidneyHarbor.Game
                 var at = p.V3("pos"); var label = p.S("label");
                 map.AddPin(SidMapMarkers.Badge(fr, Cat.Landmark, "landmark", 22), at, label, 22, 55, layer: Cat.Landmark, onClick: () => Head(at, label));
             }
-            if (SidHousing.I && SidHousing.I.PickingHome) foreach (var plot in SidHousing.I.plots)
-                if (SidHousing.I.IsFree(plot.id))
-                {
-                    var at = plot.World(0, 0); var label = "Available: " + plot.label;
-                    map.AddPin(SidMapMarkers.Badge(fr, Cat.Lot, "plot", 18), at, label, 18, 40, layer: Cat.Lot, onClick: () => Head(at, label), captionZoom: 2.6f);
-                }
             foreach (var st in SidStore.All.Where(x => x.kind == SidStore.Kind.Shop || x.kind == SidStore.Kind.Counter))
             {
                 var shop = st; map.AddPin(SidMapMarkers.Badge(fr, Cat.Shop, null, 28), st.DoorPosition, st.label, 28, 52, layer: Cat.Shop, onClick: () => Head(shop.DoorPosition, shop.label), captionZoom: 1.35f);
@@ -290,7 +284,6 @@ namespace SidneyHarbor.Game
             SidUI.Label(legend, "Click to show or hide:", 16, SidUI.Heavy, SidUI.InkSoft);
             LayerRow(legend, Cat.Activity, "star", "Activities · faded when closed");
             LayerRow(legend, Cat.Shop, null, "Shops · E at the door");
-            if (SidHousing.I && SidHousing.I.PickingHome) LayerRow(legend, Cat.Lot, "plot", "Free lots · choose your home");
             LayerRow(legend, Cat.Apartment, null, "Apartments & roof gardens");
             LayerRow(legend, Cat.Taxi, "taxi", "Taxi stands");
             LayerRow(legend, Cat.Landmark, "landmark", "Postcard landmarks");

@@ -88,6 +88,10 @@ namespace SidneyHarbor.Game
             SidNetCars.Request(car, true);
             yield return Until(() => SidVehicle.Driving == car, 10);
             Check(waited, "we drive our own car");
+            var driveAround = GameObject.Find("Drive around")?.GetComponent<UnityEngine.UI.Button>();
+            Check(driveAround && driveAround.interactable, "the driver can choose to drive around");
+            if (!driveAround) yield break;
+            driveAround.onClick.Invoke();
             Signal("host-driving");
 
             // a proper bump: the visitor stands in the road ahead

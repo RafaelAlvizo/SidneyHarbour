@@ -67,11 +67,11 @@ namespace SidneyHarbor.Game
         /// may have it, otherwise the first free passenger seat.</summary>
         public void RequestSeat(ulong carOwner, bool wantDrive) { if (IsOwner) RequestSeatRpc(carOwner, wantDrive); }
         /// <summary>Tell the host we got out.</summary>
-        public void LeaveSeat(SidVehicle parked = null)
+        public void LeaveSeat(SidVehicle parked = null, bool townVisit = false)
         {
             if (!IsOwner) return;
             bool final = parked && parked.Town && InSeat && seat.Value.seat == 0 && seat.Value.car == parked.Town.Id;
-            LeaveSeatRpc(final, final ? parked.transform.position : default, final ? parked.transform.eulerAngles.y : 0);
+            LeaveSeatRpc(final, townVisit, final ? parked.transform.position : default, final ? parked.transform.eulerAngles.y : 0);
         }
 
         [Rpc(SendTo.Server)]
@@ -126,12 +126,16 @@ namespace SidneyHarbor.Game
         }
 
         [Rpc(SendTo.Server)]
-        void LeaveSeatRpc(bool parked, Vector3 position, float yaw, RpcParams rpc = default)
+        void LeaveSeatRpc(bool parked, bool townVisit, Vector3 position, float yaw, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId != OwnerClientId || !InSeat) return;
             var town = SidTownCar.Find(seat.Value.car);
             if (parked && seat.Value.seat == 0 && town && town.Vehicle && !float.IsNaN(yaw) && !float.IsInfinity(yaw)
-                && (town.transform.position - position).sqrMagnitude <= 54 * 54)
+                && FiniteMotion(position) && ((town.transform.position - position).sqrMagnitude <= 54 * 54 ||
+                    townVisit && SidStore.All.Any(store => store && store.outside && (store.outside.position - position).sqrMagnitude <= 45 * 45) &&
+                    SidVehiclePlacement.ParkingClear(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)) &&
+                    (SidVehiclePlacement.OnRoad(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)) ||
+                     SidVehiclePlacement.InDriveway(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)))))
             {
                 var v = town.Vehicle;
                 v.StopFollowing(); v.HoldStill(); v.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
@@ -174,6 +178,17 @@ namespace SidneyHarbor.Game
             push.y = 0; push = Vector3.ClampMagnitude(push, 1.5f);
             if (tumble) SidOnline.Log("client " + OwnerClientId + " bumped client " + victim + " with client " + d.car + "'s car");
             who.KnockedRpc(push, tumble, d.car, OwnerClientId);
+        }
+
+        internal bool TrafficImpact(Vector3 push, bool tumble)
+        {
+            if (!IsServer || !OnFoot) return false;
+            float now = Time.unscaledTime;
+            if (now - shovedAt < .2f || now - tumbledAt < 2.5f) return false;
+            shovedAt = now;
+            if (tumble) tumbledAt = now;
+            KnockedRpc(push, tumble, ulong.MaxValue, NetworkManager.ServerClientId);
+            return tumble;
         }
 
         [Rpc(SendTo.Everyone)]

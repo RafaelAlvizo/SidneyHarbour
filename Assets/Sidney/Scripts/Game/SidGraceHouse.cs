@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Grace's House on Harbour Lane (ticket 14J, Dec 2026): the home of Grace Mitchell, the town's dressmaker.  It
+    /// <summary>Grace's House on Needle Street (ticket 14J, Dec 2026): the home of Grace Mitchell, the town's dressmaker.  It
     /// is a home you can visit, not buy: the front door ("Visit") and the French doors from the terrace take you into the rooms
     /// below the town (SidneyGraceHouseRooms.cs), "Leave" and "Go out" bring you back; E at the stairs takes you up or down.  Grace
     /// comes home in the evening and is then found in her studio (SidNPC.homeInside).  Lives on the estate's root, which stays active

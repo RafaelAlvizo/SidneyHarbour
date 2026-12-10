@@ -10,7 +10,7 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in Grace's House check (-sidneyGraceHouseAudit [dir], ticket 14J): the acceptance criteria in the real game.
-    /// The house stands where the data puts it (the layout's estate POI) facing Harbour Lane; the storybook house and its
+    /// The house stands where the data puts it (the layout's estate POI) facing Needle Street; the storybook house and its
     /// buyable lot are gone from the site; the Pier Hotel and its land and the Port Sidney Marina are open water (every sample of the
     /// data's sea areas finds the sea, no moored boat is left, the new sea wall stands); the promenade beside them is still walkable;
     /// the marina's references now name the Harbour Promenade; the front door and the terrace doors lead in and out; a camera tour of
@@ -120,7 +120,7 @@ namespace SidneyHarbor.Game
             Check(string.Equals(street, poi.S("street"), StringComparison.OrdinalIgnoreCase), "the house faces its street (" + (street ?? "no street") + ")");
             var neighbors = FindObjectsByType<SidNeighbourHome>(FindObjectsSortMode.None).Where(h => h.street == poi.S("street")).ToArray();
             Check(neighbors.Length >= 3 && neighbors.All(h => Vector3.Dot(h.transform.forward, fwd) > 0.99f &&
-                Vector3.Dot(h.gate - h.steps, fwd) > 2f), "three neighboring homes have gates and front steps facing Harbour Lane");
+                Vector3.Dot(h.gate - h.steps, fwd) > 2f), "three neighboring homes have gates and front steps facing Needle Street");
             Check(Vector3.Dot(fwd, Vector3.left) > 0.99f && Vector3.Dot(house.terrace.position - kit.position, Vector3.right) > 10f,
                 "the front walk faces inland and the rear terrace faces the ocean");
             float ground = kit ? kit.position.y : 0.15f;
@@ -177,9 +177,9 @@ namespace SidneyHarbor.Game
             // ---- outside
             var outside = store.outside;
             var front = pivot + Vector3.up * ground;
-            CameraAt(front + fwd * 22f + Vector3.up * 6f - right * 4f, front + Vector3.up * 3f - right * 4f - fwd * 4f, 55); yield return Capture("01-from-harbour-lane");
+            CameraAt(front + fwd * 22f + Vector3.up * 6f - right * 4f, front + Vector3.up * 3f - right * 4f - fwd * 4f, 55); yield return Capture("01-from-needle-street");
             CameraAt(front + fwd * 11f + right * 2f + Vector3.up * 1.7f, front + Vector3.up * 2.6f + right * 4f, 58); yield return Capture("02-front-porch");
-            CameraAt(front + fwd * 12f - right * 21f + Vector3.up * 2.2f, front - right * 17f + Vector3.up * 2.8f - fwd * 5f, 56); yield return Capture("03-harbour-lane");
+            CameraAt(front + fwd * 12f - right * 21f + Vector3.up * 2.2f, front - right * 17f + Vector3.up * 2.8f - fwd * 5f, 56); yield return Capture("03-needle-street");
             CameraAt(front - fwd * 32f + right * 2f + Vector3.up * 5f, front - fwd * 10f + Vector3.up * 3f, 58); yield return Capture("04-back-garden-and-terrace");
             CameraAt(front - fwd * 20f - right * 20f + Vector3.up * 4f, front - fwd * 21.5f - right * 6.5f + Vector3.up * 1f, 58); yield return Capture("05-kitchen-garden");
             CameraAt(front + fwd * 30f + right * 55f + Vector3.up * 26f, front + right * 25f - fwd * 10f, 58); yield return Capture("06-with-the-open-water");

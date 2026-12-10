@@ -11,6 +11,21 @@ namespace SidneyHarbor.Game
     /// given, stands, waves, sits in a car seat, and walks off and fades away when it is done.</summary>
     public class SidJobActor : MonoBehaviour
     {
+        internal static readonly List<SidJobActor> All = new List<SidJobActor>();
+        internal bool OnFoot => !seat && shown && !knocked && body && !body.Sitting;
+        bool knocked;
+        void OnEnable() => All.Add(this);
+        void OnDisable()
+        {
+            All.Remove(this);
+            if (knocked) { StopAllCoroutines(); knocked = false; body?.Down(false); }
+        }
+        internal void Knock(Vector3 push)
+        {
+            if (!OnFoot) return;
+            knocked = true;
+            StartCoroutine(SidKnock.Flop(transform, body, null, push, () => knocked = false));
+        }
         public SidCharacter body;
         public string displayName;
         Vector3 target; bool walking; float speed = 1.2f; Action arrived;
@@ -151,6 +166,7 @@ namespace SidneyHarbor.Game
 
         void Update()
         {
+            if (knocked) return;
             if (!body) return;
             if (seat) { body.Move(0); return; }
             if (walking)

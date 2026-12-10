@@ -48,7 +48,7 @@ namespace SidneyHarbor.Game
         /// <summary>Sent with every connection request; bump it whenever SidNetPlayer's synced data changes so an
         /// older build is turned away with a clear reason instead of misreading the newer one.  Public matchmaking
         /// only finds towns running this same protocol.</summary>
-        public const string Protocol = "SidneyOnline/19";      // 19: Harbour Lane, neighbourhood streets and public vehicle parking. 18: shared town vehicles and owner-only personal cars. 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep; 12: NPC placeholder houses on the free lots (the host also checks the NPC plan, SidHousing.NpcSignature); 13: jobs (each player's shift and customer request, matched and checked by the host); 14: one garden per house (its record travels with the house; the host applies every gardening action and decorates gardens like rooms); 15: the Harbor Arcade on Beacon Avenue (an older build still has it on First Street, so players would not see it in the same place); 16: the shops on Beacon Avenue only (neighbour homes where the storefronts off it stood, the waterfront apartment blocks gone: an older build shows the old town); 17: the Mystery Club (host-run teams and cases, SidNetPlayerMystery)
+        public const string Protocol = "SidneyOnline/20";      // 20: automatic lot reservations, shared design changes and parking from town view; 19: Needle Street, neighbourhood streets and public vehicle parking. 18: shared town vehicles and owner-only personal cars. 2: shared cars, seats and car security; 3: host-checked chat, proximity voice, account ids; 4: sleeping together; server-validated houses, access and visitor permissions; 5: public and private towns, up to CapacityCeiling players, the join route in the connection data; 6: host-validated player contacts; 7: Harbour Office join tickets (the host checks who is knocking, and drops sessions a moderator ends), and a lot per player, chosen on each visit and handed out by the host; 8: host migration (a town carries on when its host leaves; returning players show their live session); 9: the shared town clock, the pause menu in the pose, the new bedtime rule; 10: dedicated interior seating action included in visit access; 11: continuous nights without forced sleep; 12: NPC placeholder houses on the free lots (the host also checks the NPC plan, SidHousing.NpcSignature); 13: jobs (each player's shift and customer request, matched and checked by the host); 14: one garden per house (its record travels with the house; the host applies every gardening action and decorates gardens like rooms); 15: the Harbor Arcade on Beacon Avenue (an older build still has it on First Street, so players would not see it in the same place); 16: the shops on Beacon Avenue only (neighbour homes where the storefronts off it stood, the waterfront apartment blocks gone: an older build shows the old town); 17: the Mystery Club (host-run teams and cases, SidNetPlayerMystery)
         public enum Link { None, Relay, Direct }
         /// <summary>Who may come in: anyone matched by Play public, only people with the code, or a same-network game.</summary>
         public enum Access { None, Public, Private, Lan }
@@ -59,6 +59,8 @@ namespace SidneyHarbor.Game
         public static Access Town => I ? I.access : Access.None;
         public static bool IsPublic => InSession && I.access == Access.Public;
         public static bool InSession => I && I.kind != Link.None && I.net && I.net.IsListening;
+        bool personalTown;
+        internal static bool PersonalTown => IsHost && I.personalTown;
         public static bool IsHost => InSession && I.net.IsServer;
         /// <summary>How many players fit in this town (host included); outside a town, the size of a new private one.</summary>
         public static int MaxPlayers => InSession ? I.capacity : Room(false);
@@ -250,6 +252,7 @@ namespace SidneyHarbor.Game
                 I.ShowProblem(noRelay, Problem.Offline);
                 return;
             }
+            I.personalTown = true;
             I.HostRelay();
         }
 
@@ -594,6 +597,7 @@ namespace SidneyHarbor.Game
         {
             if (!I || I.kind == Link.None) return;
             var me = I; var s = me.session;
+            me.personalTown = false;
             me.session = null; me.kind = Link.None; me.access = Access.None; me.code = null; me.arrivalPending = false;
             me.HideBadge();
             Log("leaving the session");
@@ -1158,17 +1162,6 @@ namespace SidneyHarbor.Game
             string town = access == Access.Public ? "a public town" : access == Access.Private ? "a private town" : "an online town";
             // the same words for whoever opened the town: players aren't told who hosts it
             SidChat.Note("You joined " + town + ". Press T to chat, hold V to talk to players nearby, Tab to see who's here.");
-            if (asHost) StartCoroutine(Welcome());
-        }
-
-        /// <summary>The first player in a town gets the same welcome a visitor gets on arrival.</summary>
-        IEnumerator Welcome()
-        {
-            while (InSession && SidGame.I && !SidGame.I.Started) yield return null;
-            yield return new WaitForSecondsRealtime(2.5f);
-            if (!InSession) yield break;
-            SidHUD.I?.Toast(access == Access.Lan ? "You're in a same-network town: friends on your Wi-Fi or LAN find it under Play on the title screen."
-                : "Town code: " + code + ". Press Tab to copy it or invite friends.", SidUI.Sea, 7);
         }
 
         void Update()

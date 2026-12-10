@@ -34,7 +34,7 @@ It takes place in a practice meadow of its own, far from town, on a sunny mornin
 1. **Look around**: slide the mouse to find three balloons (why: it's how you see where you're going).
 2. **Walk** with W, A, S and D (the arrow keys work too).
 3. **Walk and steer together**: hold W and steer with the mouse through three numbered flower arches.
-4. **Walk to the next stop**: follow the stepping stones to a glowing green square, like the green lots in town.
+4. **Walk to the next stop**: follow the stepping stones to a glowing green square.
 5. **Jump** with Space, then hop over the log in the hedge.
 6. **Use things with E**: say hello to a neighbour, sit on a bench, open the mailbox, water the flowers.
 7. **Chat** with T: a practice chat box (type a hello, Enter sends, Esc closes); nobody else sees it.
@@ -50,7 +50,7 @@ Inside the Sidney Harbour Bank, walk up to either ATM and press **E**. The ATM s
 
 ### Town and neighborhood overhaul (October 19, 2026)
 
-Use **Global.cmd** and choose Play for the current Windows build. In a new life, explore the green residential lots and press **E** to preview a home. Every one of the 142 validated lots offers a cottage covered by your welcome deed, including the big corner lot at 12 Bevan Avenue where the old starter cottage stood. Cancel freely; confirming fixes your home for that adventure and populates the remaining neighborhood. The house you choose is your only home: your chosen home, neighbors, and furnishings persist on reload. Later you can buy a different house for your lot at **Harbour Homes Realty** (or from the realty flyer in your mailbox): you pay the difference to the house you have, your furniture comes along, and a two-lot house buys out the neighbour next door. In an online town you can also buy a different house when you choose your lot there; it becomes your house at home too. Existing adventures keep their house; anything they added to the retired starter cottage waits in the bag.
+A new player starts with a free cottage. **Single Player** keeps your home on its saved lot. **Multiplayer** assigns a lot for that visit and restores your single-player home when you leave. Buy house designs at **Harbour Homes Realty**, where the catalogue marks the ones you own. At your mailbox, choose **My houses** to preview your designs and switch to one that fits your lot. Furniture follows you when you change houses.
 
 Beacon Avenue's buildings and layout are preserved. The residential streets now use low white boundaries; marina walking surfaces and berths are corrected; the waterfront has grey shingle and calmer coastal colors; the shell park keeps its landmark with clearer paths and seating. Traffic uses safe spawn checks, physical obstacle clearance, and junction admission that prevents a following car from blocking its leader.
 
@@ -64,7 +64,7 @@ A new life now starts by making your own character: male or female, skin colour,
 
 The supplied Meshy exports now add four neighbours: **Poppy** near the cafe, **Hazel** in the park, **Finn** at the wharf and fishing pier, and **Cedar** along Beacon Avenue. They have conversations, friendships, daily schedules, and fitted animation rigs. Their original textures and face artwork are retained.
 
-**Buddy**, the bandana dog, waits outside your home. Press **E** near him to pet him and ask him to follow; press E again to ask him to stay. He waits outside while you enter a building or drive.
+Dogs and cats live in residential yards. Click a pet to stroke it.
 
 Your driveable car, traffic, and 108 parked cars use the supplied road-trip model in five paint colours. Taxis use the yellow version. The harbour has 37 instances of the supplied fishing boat in four colours, with 14 original sailing boats and 10 moored sailboats retained. Colour masks preserve the car's windows, tires, roof and luggage, and the boat's wooden details.
 
@@ -248,7 +248,7 @@ Rendering uses Unity's built-in deferred pipeline, shared materials, static batc
 
 ## Verification
 
-For the current Meshy expansion, run `Tools/test_expansion_on_d.ps1`. It checks the four imported NPCs, conversations, animation and navigation, Buddy's follow/stay behavior, driving and wheel motion, boat routes, retained sailboats, the cottage, and rain controls including save/reload and small-screen layouts. It writes a fresh result and rendered screenshots to `Reports/Sidney/ExpansionAudit`. `Tools/package_expansion_on_d.ps1` packages the passing build and verifies the ZIP. These tools keep their temporary data and isolated test saves on D:.
+For the current Meshy expansion, run `Tools/test_expansion_on_d.ps1`. It checks the four imported NPCs, conversations, animation and navigation, removal of the old bandana dog, driving and wheel motion, boat routes, retained sailboats, the cottage, and rain controls including save/reload and small-screen layouts. It writes a fresh result and rendered screenshots to `Reports/Sidney/ExpansionAudit`. `Tools/package_expansion_on_d.ps1` packages the passing build and verifies the ZIP. These tools keep their temporary data and isolated test saves on D:.
 
 The following reports describe earlier development milestones and are retained for reference:
 

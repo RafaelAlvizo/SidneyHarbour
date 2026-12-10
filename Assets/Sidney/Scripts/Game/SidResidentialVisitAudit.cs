@@ -16,7 +16,8 @@ namespace SidneyHarbor.Game
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
-            if (SidSave.Arg("-sidneyResidentialVisit")!=null && SidSave.Arg("-sidneySaveDir")!=null)
+            if ((SidSave.Arg("-sidneyResidentialVisit") != null || SidSave.Arg("-sidneyTownFlowAudit") != null) &&
+                SidSave.Arg("-sidneySaveDir") != null)
                 new GameObject("Residential visit").AddComponent<SidResidentialVisitAudit>();
         }
 
@@ -28,9 +29,10 @@ namespace SidneyHarbor.Game
 
         IEnumerator Start()
         {
-            folder=Path.GetFullPath(SidSave.Arg("-sidneyResidentialVisit"));Directory.CreateDirectory(folder);
-            File.WriteAllText(Path.Combine(folder,"visit.txt"),"SH-033 residential visit"+Environment.NewLine);
-            var visit=Visit();
+            string flow = SidSave.Arg("-sidneyTownFlowAudit");
+            folder=Path.GetFullPath(flow ?? SidSave.Arg("-sidneyResidentialVisit"));Directory.CreateDirectory(folder);
+            File.WriteAllText(Path.Combine(folder,"visit.txt"),"Sidney Harbour visit"+Environment.NewLine);
+            var visit = flow != null ? TownFlow() : Visit();
             while(true)
             {
                 object next;
@@ -44,6 +46,120 @@ namespace SidneyHarbor.Game
 
         static Button Choice(string title) => FindObjectsByType<Button>(FindObjectsSortMode.None).FirstOrDefault(b=>
             b.GetComponentsInChildren<Text>().Any(t=>t.text==title));
+
+        static IEnumerator WaitFor(Func<bool> condition, float seconds)
+        {
+            float until = Time.realtimeSinceStartup + seconds;
+            while (!condition() && Time.realtimeSinceStartup < until) yield return null;
+        }
+
+        static Button DesignTile(string label) => FindObjectsByType<Button>(FindObjectsSortMode.None)
+            .FirstOrDefault(b => b.GetComponentsInChildren<Text>().Any(t => t.text.StartsWith(label + "\n", StringComparison.Ordinal)));
+
+        IEnumerator TownFlow()
+        {
+            yield return null;
+            var game = SidGame.I;
+            game.NewGame("Town visit", new SidLook());
+            yield return WaitFor(() => game.Started && game.Mode == SidGame.GameMode.Play, 100);
+            var housing = SidHousing.I;
+            var player = SidPlayer.I;
+            Note(housing && housing.Mine != null && housing.Owned.type == housing.Starter.id, "a new player arrives with the free home");
+            if (!housing || housing.Mine == null) yield break;
+            var lot = housing.Mine.plot.id;
+            var design = housing.types.First(t => t.prefab && !housing.OwnsDesign(t) &&
+                SidHouseOffers.ForSale(t.id) && housing.Mine.plot.types.Contains(t.id) && !housing.Mine.plot.Pairs(t));
+            SidHouseCatalogue.Open(false);
+            yield return null;
+            Note(DesignTile(housing.Starter.label) && !DesignTile(design.label), "the personal catalogue shows only owned houses");
+            SidWindows.CloseTop();
+            yield return null;
+            SidShops.Realty();
+            Note(!SidWindows.HasOpen, "deeds can only be purchased inside Realty");
+
+            var shop = SidStore.Get("realestate");
+            var car = SidVehicle.Player;
+            SidInteractable PointAt(Vector3 p) => player.Click.PickUse(new Ray(p + Vector3.up * 3, Vector3.down), 4.5f);
+            var mailbox = housing.Mine.mailbox;
+            player.Teleport(mailbox.transform.position + housing.Mine.plot.Forward * 1.6f, 0);
+            Physics.SyncTransforms();
+            Note(PointAt(mailbox.transform.position) == mailbox, "clicking the mailbox selects mail");
+            Note(PointAt(mailbox.transform.position + housing.Mine.plot.Forward * .85f) != mailbox, "clicking beside the mailbox leaves mail closed");
+            player.Teleport(car.transform.position + car.transform.right * 1.8f, 0);
+            Physics.SyncTransforms();
+            var hull = SidVehiclePlacement.Scaled(car.Footprint, car.transform);
+            var middle = car.transform.position + car.transform.rotation * hull.center;
+            var clicked = PointAt(middle);
+            Note(clicked && clicked.kind == SidKind.Vehicle, "clicking the car selects a vehicle action");
+            clicked = PointAt(middle + car.transform.right * (hull.extents.x + .7f));
+            Note(!clicked || clicked.kind != SidKind.Vehicle, "clicking the pavement beside the car leaves it parked");
+            car.Enter();
+            yield return null;
+            var freeDrive = Choice("Drive around");
+            if (freeDrive) freeDrive.onClick.Invoke();
+            yield return null;
+            var stops = SidDriveMenu.Places().Where(p => Vector3.Distance(p.position, car.transform.position) > 35)
+                .OrderByDescending(p => (p.position-car.transform.position).sqrMagnitude);
+            Note(stops.Any(p => SidCarCall.DriveTo(car, p.position)), "the seated driver starts an auto-drive route");
+            if (!SidCarCall.DrivingRoute(car)) yield break;
+            yield return null; yield return null;
+            var cinema = Choice("Cinematic");
+            Note(cinema, "cinematic control is visible during the route");
+            if (cinema) cinema.onClick.Invoke();
+            yield return null; yield return null;
+            var effect = SidCamera.I.GetComponent<SidDriveCinema>();
+            Note(effect && effect.enabled, "the driving camera enters cinematic mode");
+            float lens = SidCamera.I.cam.fieldOfView;
+            yield return new WaitForSecondsRealtime(5.1f);
+            Note(effect && effect.enabled && Mathf.Abs(lens - SidCamera.I.cam.fieldOfView) > 1, "the cinematic drive cuts to a different lens");
+            MenuPicture("cinematic");
+            Note(SidTownOverview.Enter(), "Town view opens while auto-driving");
+            yield return null; yield return null;
+            Note(SidTownOverview.Active && !GameObject.Find("Minimap") && (!effect || !effect.enabled), "Town view hides the minimap and releases the cinematic camera");
+            SidTownOverview.TestLook(shop.DoorPosition, 0, 60, 42);
+            yield return null; yield return null;
+            var pin = SidHUD.I.Root.Find("Town locations")?.Find(shop.label);
+            Note(pin && pin.gameObject.activeInHierarchy, "the Realty pin is visible");
+            if (!pin) yield break;
+            SidTownOverview.TestPointer = RectTransformUtility.WorldToScreenPoint(null, pin.position);
+            SidTownOverview.TestPress = true;
+            yield return null; yield return null;
+            SidTownOverview.TestPointer = null;
+            Note(SidTownOverview.Card?.store == shop && SidTownOverview.TestButton(SidTownOverview.GoInside), "the driver selects the Realty interior");
+            yield return WaitFor(() => player.InInterior && game.Mode == SidGame.GameMode.Play, 12);
+            Note(player.InInterior && SidRoom.Current == shop.room && !player.InVehicle && !SidCarCall.Active, "arrived inside Realty on foot");
+            Note(Vector3.Distance(car.transform.position, shop.DoorPosition) <= 45, "car parks by the selected entrance");
+            if (SidRoom.Current != shop.room) yield break;
+
+            var state = SidSave.State;
+            state.coins = design.Cost + 150;
+            SidShops.Realty();
+            yield return null;
+            Note(DesignTile(housing.Starter.label) && DesignTile(design.label), "Realty lists owned and purchasable houses");
+            DesignTile(design.label)?.onClick.Invoke();
+            var buy = Choice("Buy · " + design.Cost.ToString("N0"));
+            Note(buy && buy.interactable, "the listed deed can be bought");
+            if (buy) { buy.onClick.Invoke(); buy.onClick.Invoke(); }
+            Note(housing.OwnsDesign(design) && state.coins == 150 && housing.Owned.type == housing.Starter.id, "buying a deed charges once and keeps the current house");
+            MenuPicture("realty-catalogue");
+            SidWindows.CloseTop();
+            yield return null;
+            var door = SidInteractable.All.First(d => d && d.kind == SidKind.Door && !d.interior && d.target && SidRoom.Of(d.transform) == shop.room);
+            game.Interact(door);
+            yield return WaitFor(() => !player.InInterior && game.Mode == SidGame.GameMode.Play, 12);
+            yield return null; yield return null;
+            var screen = SidCamera.I.cam.WorldToViewportPoint(player.transform.position + Vector3.up);
+            Note(!player.InInterior && SidCamera.I.target == player.transform && screen.z > 0 &&
+                screen.x > 0 && screen.x < 1 && screen.y > 0 && screen.y < 1, "building exit frames the pedestrian on the street");
+            SidHouseCatalogue.Open(false);
+            yield return null;
+            DesignTile(design.label)?.onClick.Invoke();
+            var equip = Choice("Use this house");
+            Note(equip && equip.interactable, "the purchased house is available in My houses");
+            if (equip) equip.onClick.Invoke();
+            yield return WaitFor(() => housing.Owned.type == design.id && !housing.Building, 12);
+            Note(housing.Owned.type == design.id && housing.Owned.plotId == lot && state.coins == 150, "switching houses preserves the lot and costs nothing");
+        }
 
         void Picture(string name,Vector3 at,Vector3 look)
         {
@@ -125,7 +241,7 @@ namespace SidneyHarbor.Game
             while((!SidGame.I.Started || SidGame.I.Mode!=SidGame.GameMode.Play) && Time.realtimeSinceStartup<deadline) yield return null;
             Note(SidGame.I.Started,"singleplayer started");
             if(!SidGame.I.Started) yield break;
-            var housing=SidHousing.I; housing.TestClaim(housing.PlotIds.First(housing.IsFree),"");
+            var housing=SidHousing.I; Note(housing && housing.Mine != null, "a first home is ready on arrival");
             for(int i=0;i<6;i++) yield return null;
             CheckStreets();
             SidWorld.I.SetClock(12*60);

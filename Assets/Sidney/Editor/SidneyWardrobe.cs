@@ -148,7 +148,7 @@ namespace SidneyHarbor.EditorTools
             {
                 string path = f.Replace('\\', '/'), id = Path.GetFileNameWithoutExtension(f);
                 var go = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (go && (go.GetComponent<SidCharacter>() || id == "buddy")) yield return (id, path);
+                if (go && go.GetComponent<SidCharacter>()) yield return (id, path);
             }
         }
 

@@ -155,7 +155,7 @@ namespace SidneyHarbor.Game
             }
             return !float.IsNegativeInfinity(height);
         }
-        static Bounds Scaled(Bounds shape, Transform root)
+        internal static Bounds Scaled(Bounds shape, Transform root)
         {
             var scale = root ? root.lossyScale : Vector3.one;
             return new Bounds(Vector3.Scale(shape.center, scale), Vector3.Scale(shape.size, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z))));
@@ -193,7 +193,7 @@ namespace SidneyHarbor.Game
             }
             return true;
         }
-        static bool PersonTouches(Bounds shape, Vector3 p, Quaternion q, Vector3 at) =>
+        internal static bool PersonTouches(Bounds shape, Vector3 p, Quaternion q, Vector3 at) =>
             Mathf.Abs(at.y - p.y) < 3 && Touching(shape, p, q,
                 new Bounds(Vector3.up * .8f, new Vector3(.8f, 1.6f, .8f)), at, Quaternion.identity, Gap);
         static Vector2 fleetHalf;
@@ -373,7 +373,7 @@ namespace SidneyHarbor.Game
 
         internal static bool InDriveway(Transform root, Bounds shape) => InDriveway(root, shape, root.position, root.rotation);
 
-        static bool InDriveway(Transform root, Bounds shape, Vector3 position, Quaternion rotation)
+        internal static bool InDriveway(Transform root, Bounds shape, Vector3 position, Quaternion rotation)
         {
             foreach (var door in FindObjectsByType<SidGarageDoor>(FindObjectsSortMode.None))
                 if (door.InGarage(position)) return true;
@@ -417,7 +417,8 @@ namespace SidneyHarbor.Game
                 }
                 float reach = Mathf.Min(maxDistance, 95f);
                 foreach (var bay in Bays(self, shape, desired, reach))
-                    if (ParkingClear(b, bay.pos, Quaternion.Euler(0, bay.yaw, 0), trafficHalf)
+                    if ((bay.pos - desired).sqrMagnitude <= maxDistance * maxDistance &&
+                        ParkingClear(b, bay.pos, Quaternion.Euler(0, bay.yaw, 0), trafficHalf)
                         && TryPose(self, shape, bay.pos, bay.yaw, out position, out rotation)) return true;
                 return false;
             }

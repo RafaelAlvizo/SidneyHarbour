@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace SidneyHarbor.Game
 {
     /// <summary>Opt-in The Stitchery check (-sidneyStitcheryAudit [dir]): the acceptance criteria in the real game.
-    /// The shop stands at Harbour Lane on the north side of Beacon Avenue, beside the restaurant; the old shop is gone;
+    /// The shop stands at Needle Street on the north side of Beacon Avenue, beside the restaurant; the old shop is gone;
     /// the neighbouring shops are still there and work; the sign is in view from across the street; the door in; a camera tour of
     /// the room; walking the aisles with the player's own controller and collision; every seat (the E prompt, sitting, standing up and
     /// walking away, the taken one refusing); the thread wall, fabric shelves, hoop display, display tables and workshop
@@ -113,16 +113,16 @@ namespace SidneyHarbor.Game
             Check(SidStitchery.I && SidGame.Handlers.ContainsKey(SidKind.Stitchery), "Stitchery interaction handler registered");
             Check(!SidStore.All.Any(s => s && s.id == "wardrobe"), "Coastal Threads (the old clothes shop) is gone");
             var shopPoi = SidWorld.I.layout.L("pois").OfType<Dictionary<string, object>>().Single(p => p.S("id") == SidStitchery.StoreId);
-            var street = SidWorld.I.layout.L("infillStreets").OfType<Dictionary<string, object>>().Single(p => p.S("name") == "Harbour Lane");
+            var street = SidWorld.I.layout.L("infillStreets").OfType<Dictionary<string, object>>().Single(p => p.S("name") == "Needle Street");
             var junctions = SidCozyData.Nodes.Where(n => Mathf.Abs(n.Value.x - street.F("x")) < .01f)
                 .OrderBy(n => n.Value.z).Select(n => n.Key).ToList();
             var traffic = SidTraffic.I;
             Check(traffic && traffic.enabled && traffic.Cars.Count > 0 && junctions.Count == 3
                 && traffic.ValidEdge(junctions[0], junctions[1]) && traffic.ValidEdge(junctions[1], junctions[2])
-                && traffic.Adj[junctions[1]].Count == 4, "ambient traffic runs and can use both blocks of Harbour Lane");
+                && traffic.Adj[junctions[1]].Count == 4, "ambient traffic runs and can use both blocks of Needle Street");
             var frontage = shopPoi.V3("front");
             Check(frontage.z > 0 && Vector3.Distance(frontage, store.outside.position) < 2.5f,
-                "the street door opens onto Beacon Avenue at Harbour Lane (" + store.outside.position.ToString("F1") + ")");
+                "the street door opens onto Beacon Avenue at Needle Street (" + store.outside.position.ToString("F1") + ")");
             var all = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             var kit = all.FirstOrDefault(t => t.name == "cozy_stitchery_0");
             Check(kit && Vector3.ProjectOnPlane(kit.position - store.outside.position, Vector3.up).magnitude < 2.5f, "the shop building (cozy_stitchery_0) is behind the door");

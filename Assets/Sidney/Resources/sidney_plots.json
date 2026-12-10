@@ -54,7 +54,7 @@
   "renamedPlots": [
     { "from": "R_-25180_-14576", "to": "R_-26102_-14576", "why": "House 2 (Town Planner town-plan, 2026-11-10) stands across this lot and the one to its west" },
     { "from": "R_-27000_-14639", "to": "R_-26102_-14576", "why": "House 2 takes this lot as well" },
-    {"from": "R_-6065_9474", "to": "R_-20000_9363", "why": "Harbour Lane crosses the old lot. Its residents move to a Sidney Avenue lot that also accommodates two-lot homes."}
+    {"from": "R_-6065_9474", "to": "R_-20000_9363", "why": "Needle Street crosses the old lot. Its residents move to a Sidney Avenue lot that also accommodates two-lot homes."}
   ],
   "approvedBoundaryCuts": [
     { "plot": "P1", "mesh": "Ground_-2_-2_WhiteBoundaries", "material": "M_WhiteBoundary",

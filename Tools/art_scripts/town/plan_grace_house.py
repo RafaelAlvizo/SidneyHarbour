@@ -27,7 +27,7 @@ COZY = os.path.join(ROOT, 'Assets/Sidney/Resources/sidney_cozy.json')
 META = os.path.join(ROOT, 'Assets/Sidney/Resources/sidney_buildings_meta.json')
 REPORT = os.path.join(ROOT, 'Reports/Sidney/GraceHouse/data-plan.txt')
 
-PIVOT = (-48.75, 141.1)           # front gate on the east sidewalk of Harbour Lane
+PIVOT = (-48.75, 141.1)           # front gate on the east sidewalk of Needle Street
 YAW = 270
 KIT = 'cozy_grace_0'
 LOT_BOX = (-60.65, 141.679)       # colliders[] of the storybook lot (cozy_cottage_8) the estate replaces
@@ -157,7 +157,7 @@ def main():
     # ---- POIs: the estate, and the marina postcard on the promenade
     est = [p for p in L['pois'] if p.get('kind') == 'estate' and p.get('id') == 'grace']
     poi = {'kind': 'estate', 'id': 'grace', 'label': "Grace's House", 'owner': 'grace', 'kit': KIT, 'pos': [px, 0, pz], 'yaw': YAW,
-           'street': 'Harbour Lane'}
+           'street': 'Needle Street'}
     if not est:
         L['pois'].append(poi); log.append("POI added: estate grace (Grace's House) at (%.2f, %.2f) yaw %d" % (px, pz, YAW))
     elif est[0] != poi:

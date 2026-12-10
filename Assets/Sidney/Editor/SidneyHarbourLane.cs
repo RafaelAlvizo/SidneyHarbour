@@ -14,7 +14,7 @@ namespace SidneyHarbor.EditorTools
     // date using the same layout, street, garden and neighbourhood producers as a town build.
     internal static partial class SidneyInfillStreets
     {
-        [MenuItem("Sidney Harbor/Install Harbour Lane")]
+        [MenuItem("Sidney Harbor/Install Needle Street")]
         public static void Install()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity");
@@ -139,7 +139,7 @@ namespace SidneyHarbor.EditorTools
                 EditorSceneManager.OpenScene(scene.path);
                 SidneyGameBuilder.RenderMap(null);
             }
-            Debug.Log("Harbour Lane installed");
+            Debug.Log("Needle Street installed");
         }
 
         internal static Rect? EastResidentialBlock(Dictionary<string, object> layout)
@@ -173,7 +173,7 @@ namespace SidneyHarbor.EditorTools
             if (block.HasValue) SidneyPolish.GhRefreshViews(grace);
         }
 
-        [MenuItem("Sidney Harbor/Install Harbour Lane waterfront homes")]
+        [MenuItem("Sidney Harbor/Install Needle Street waterfront homes")]
         public static void InstallWaterfrontHomes()
         {
             var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity");

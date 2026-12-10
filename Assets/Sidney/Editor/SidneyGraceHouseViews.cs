@@ -13,7 +13,7 @@ namespace SidneyHarbor.EditorTools
     /// <summary>Grace's House (ticket 14J): what you see through each window, and the daylight that comes in.
     ///
     /// Views: every window is rendered from where it really is on the house's facade, looking out the way it faces, over the town
-    /// as it stands. Front windows face Harbour Lane, and rear windows overlook the garden and sea.
+    /// as it stands. Front windows face Needle Street, and rear windows overlook the garden and sea.
     /// Three times of day (13:00, golden hour 18:30, night 22:00) and a mask (R = open water, G = sky) per
     /// window, made by rays from the same camera: the shader Sidney/WindowView blends the three by the clock and gives the water a
     /// slow ripple and glints, the sky soft drifting light and now and then a bird.  The views need a graphics device: without one

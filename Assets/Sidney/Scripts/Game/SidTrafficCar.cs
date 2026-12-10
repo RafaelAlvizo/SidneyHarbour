@@ -483,6 +483,17 @@ namespace SidneyHarbor.Game
                     }
                 }
             }
+            // Traffic yields ahead, but a pedestrian stepping into a moving bumper still receives the impact.
+            if (speed > .12f && (!SidOnline.InSession || SidOnline.IsHost))
+            {
+                var person = SidVehicleImpact.Pedestrian(transform, footprint, transform.forward, speed * dt);
+                if (person)
+                {
+                    if (SidVehicleImpact.Bump(person, transform, transform.forward, speed, null))
+                        SidAudio.PlayAt("bonk", transform.position, .65f);
+                    speed = want = 0;
+                }
+            }
             bool braking = want < speed - 0.25f || speed < 0.4f;
             speed = Mathf.MoveTowards(speed, want, (want < speed ? 9f : acceleration) * dt);
             // stuck behind someone standing in the road: a friendly toot now and then

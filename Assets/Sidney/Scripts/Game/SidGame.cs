@@ -225,7 +225,7 @@ namespace SidneyHarbor.Game
                 yield return SidHUD.I.Fade(0, 1.2f);
                 if (tutorial) SidTutorial.BeginAfterArrival(fresh);
             }
-            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
+            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "!", SidUI.Coral, 5);
             StartCoroutine(Autosave());
         }
 
@@ -337,7 +337,7 @@ namespace SidneyHarbor.Game
                     break;
                 case SidKind.Pet:
                     var pet=t.GetComponentInParent<SidYardPet>();
-                    if(pet) pet.Pet(); else t.GetComponentInParent<SidBuddy>()?.Interact();
+                    if (pet) pet.Pet();
                     break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
@@ -362,12 +362,36 @@ namespace SidneyHarbor.Game
             SidAudio.Play("pop", 0.35f, true);
             yield return SidHUD.I.Fade(1, 0.3f);
             var room = at.room;
+            bool streetExit = !at.interior && !room && (player.InInterior || SidRoom.Current);
+            if (streetExit)
+            {
+                var direction = Quaternion.Euler(0, at.yaw, 0) * Vector3.forward;
+                // Use the exterior entrance to tell which side of the facade opens onto the pavement.
+                var entrance = SidInteractable.All.Where(it => it && it.kind == SidKind.Door && it.interior && it.target &&
+                    SidRoom.Of(it.target) == SidRoom.Current && !SidRoom.Of(it.transform))
+                    .OrderBy(it => (it.transform.position - at.pos).sqrMagnitude).FirstOrDefault();
+                if (entrance)
+                {
+                    var outward = Vector3.ProjectOnPlane(at.pos - entrance.transform.position, Vector3.up);
+                    if (outward.sqrMagnitude > .04f && outward.sqrMagnitude < 100) direction = outward.normalized;
+                }
+                var wanted = at.pos + direction * .95f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(wanted, out var pavement, 1.2f, UnityEngine.AI.NavMesh.AllAreas) &&
+                    Mathf.Abs(pavement.position.y - at.pos.y) < .85f)
+                    wanted = pavement.position;
+                at.pos = SidHousing.SafeSpot(wanted, direction, at.pos.y);
+                at.yaw = Quaternion.LookRotation(direction).eulerAngles.y;
+            }
             player.Teleport(at.pos, at.yaw, room);
             if (room) room.Load();                          // rooms are only loaded while you're in them
             SidRoom.Current = room;
             player.InInterior = at.interior;
             if (!at.interior) SidNetPlayer.Local?.LeaveHouse();
-            if (SidCamera.I) { SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = at.interior ? 22 : 12; SidCamera.I.Snap(); }
+            if (SidCamera.I)
+            {
+                if (streetExit) SidCamera.I.FrameStreetExit(player, at.yaw);
+                else { SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = at.interior ? 22 : 12; SidCamera.I.Snap(); }
+            }
             yield return new WaitForSecondsRealtime(0.15f);
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 0.45f);

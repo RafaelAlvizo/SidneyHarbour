@@ -3,7 +3,6 @@ using System.Linq;
 using System.IO;
 using UnityEditor.SceneManagement;
 using SidneyHarbor.Game;
-using Unity.Collections;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -15,7 +14,7 @@ using UnityEngine.Rendering;
 namespace SidneyHarbor.EditorTools
 {
     // Process the existing scene before SidneyBuildInstancing, including when building the player only.
-    [BuildCallbackVersion(3)]
+    [BuildCallbackVersion(4)]
     public sealed class SidneyTownCanopy : IProcessSceneWithReport
     {
         const string ScenePath = "Assets/Sidney/Scenes/Sidney.unity";
@@ -85,7 +84,6 @@ namespace SidneyHarbor.EditorTools
             var transforms = roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true)).ToArray();
             var trees = transforms.Where(t => t.name == "street_tree" || t.name == "garden_tree" || t.name == "park_tree").ToArray();
             var models = new Dictionary<string, MeshFilter>();
-            var arches = new Dictionary<(Mesh, int), Mesh>();
             var planting = new GameObject(PlantingRoot);
             SceneManager.MoveGameObjectToScene(planting, scene);
 
@@ -103,10 +101,10 @@ namespace SidneyHarbor.EditorTools
             foreach (var tree in trees)
             {
                 var street = tree.name == "street_tree"
-                    ? streets.FirstOrDefault(edge => edge.Arch && edge.TowardRoad(tree.position, out _))
+                    ? streets.FirstOrDefault(edge => edge.BroadleafRow && edge.TowardRoad(tree.position, out _))
                     : null;
-                if (DressTree(tree, models, arches, street) && tree.gameObject.activeInHierarchy)
-                    street.ArchedTrees.Add(tree);
+                if (DressTree(tree, models, street) && tree.gameObject.activeInHierarchy)
+                    street.AvenueTrees.Add(tree);
             }
 
             int streetCount = 0, groveCount = 0, gardenCount = 0;
@@ -120,7 +118,7 @@ namespace SidneyHarbor.EditorTools
                 {
                     Street street = null;
                     if (!string.IsNullOrEmpty(site.from) && !edges.TryGetValue((site.from, site.to), out street)) continue;
-                    if (!AddTree(street, planting.transform, site.position, site.crownRadius, site.garden, models, arches))
+                    if (!AddTree(street, planting.transform, site.position, site.crownRadius, site.garden, models))
                         throw new System.InvalidOperationException("Missing tree model at " + site.position);
                     if (street != null) streetCount++; else if (site.garden) gardenCount++; else groveCount++;
                 }
@@ -134,14 +132,14 @@ namespace SidneyHarbor.EditorTools
                 bool Plant(ref Vector3 p, Street street, float spacing, float preferredRadius, bool garden = false)
                 {
                     if (!sites.TrySite(ref p, spacing, preferredRadius, out float radius) ||
-                        !AddTree(street, planting.transform, p, radius, garden, models, arches)) return false;
+                        !AddTree(street, planting.transform, p, radius, garden, models)) return false;
                     survey?.sites.Add(new Site { position = p, from = street?.From, to = street?.To, crownRadius = radius, garden = garden });
                     sites.Occupy(p);
                     return true;
                 }
                 foreach (var street in streets)
                 {
-                    float step = street.Arch ? 7f : Mathf.Lerp(13.5f, 7.2f, Density(street.Start + street.Along * street.Length * .5f));
+                    float step = street.BroadleafRow ? 7f : Mathf.Lerp(13.5f, 7.2f, Density(street.Start + street.Along * street.Length * .5f));
                     for (int side = -1; side <= 1; side += 2)
                     {
                         for (float along = CornerClearance + (side == 1 ? .45f * step : 0f);
@@ -203,17 +201,17 @@ namespace SidneyHarbor.EditorTools
             }
 
             var leafMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Sidney/Materials/M_LeafBlob.mat");
-            if (leafMaterial && streets.Any(street => street.ArchedTrees.Count > 0))
+            if (leafMaterial && streets.Any(street => street.AvenueTrees.Count > 0))
             {
                 var material = new Material(leafMaterial) { name = "Avenue leaf ochre" };
                 material.SetColor("_Color", new Color(.69f, .31f, .08f));
                 material.SetFloat("_Cull", (float)CullMode.Off);
                 var leaf = CreateLeafMesh();
-                foreach (var street in streets.Where(edge => edge.ArchedTrees.Count > 0))
+                foreach (var street in streets.Where(edge => edge.AvenueTrees.Count > 0))
                     AddLeaves(street, leaf, material);
             }
 
-            Debug.Log($"SH-23 canopy: {streetCount} street trees, {gardenCount} garden trees, {groveCount} grove trees and {streets.Sum(street => street.ArchedTrees.Count)} avenue trees with roadward crowns.");
+            Debug.Log($"SH-23 canopy: {streetCount} street trees, {gardenCount} garden trees, {groveCount} grove trees and {streets.Sum(street => street.AvenueTrees.Count)} avenue trees.");
         }
 
         sealed class Street
@@ -221,9 +219,9 @@ namespace SidneyHarbor.EditorTools
             public readonly string From, To;
             public readonly Vector3 Start, Along, Side;
             public readonly float Length, HalfWidth;
-            public readonly bool Arch;
+            public readonly bool BroadleafRow;
             public readonly string Species;
-            public readonly List<Transform> ArchedTrees = new List<Transform>();
+            public readonly List<Transform> AvenueTrees = new List<Transform>();
 
             public Street(string a, string b)
             {
@@ -237,9 +235,9 @@ namespace SidneyHarbor.EditorTools
                 HalfWidth = SidTraffic.HalfWidth(a, b);
                 // Mount Baker and Oakville use repeated broadleaf rows, with open junctions.
                 bool avenue = Mathf.Approximately(Start.z, end.z);
-                Arch = avenue ? Mathf.Abs(Start.z) == 160f || Mathf.Abs(Start.z) == 80f && Mathf.Min(Start.x, end.x) < -160
+                BroadleafRow = avenue ? Mathf.Abs(Start.z) == 160f || Mathf.Abs(Start.z) == 80f && Mathf.Min(Start.x, end.x) < -160
                     : Mathf.Approximately(Start.x, end.x) && Mathf.Abs((Start.z + end.z) * .5f) > 80;
-                Species = Arch ? (Start.z > 0 ? "oak" : "maple") : null;
+                Species = BroadleafRow ? (Start.z > 0 ? "oak" : "maple") : null;
             }
 
             public bool TowardRoad(Vector3 p, out Vector3 direction)
@@ -267,8 +265,7 @@ namespace SidneyHarbor.EditorTools
             return model;
         }
 
-        static bool DressTree(Transform tree, Dictionary<string, MeshFilter> models,
-            Dictionary<(Mesh, int), Mesh> arches, Street street)
+        static bool DressTree(Transform tree, Dictionary<string, MeshFilter> models, Street street)
         {
             var filter = tree.GetComponentInChildren<MeshFilter>(true);
             if (!filter || !filter.sharedMesh || !filter.TryGetComponent<MeshRenderer>(out var renderer)) return false;
@@ -287,10 +284,8 @@ namespace SidneyHarbor.EditorTools
                     renderer.sharedMaterials = source.sharedMaterials;
                 }
             }
-            bool arched = street != null && street.TowardRoad(position, out var roadward)
-                && ArchMesh(filter, roadward, arches);
             if (tree.TryGetComponent<LODGroup>(out var lod)) lod.RecalculateBounds();
-            return arched;
+            return street != null;
         }
 
         static System.Random TreeRandom(Vector3 p) =>
@@ -459,13 +454,12 @@ namespace SidneyHarbor.EditorTools
             return true;
         }
 
-        static bool AddTree(Street street, Transform parent, Vector3 p, float clearance, bool garden, Dictionary<string, MeshFilter> models,
-            Dictionary<(Mesh, int), Mesh> arches)
+        static bool AddTree(Street street, Transform parent, Vector3 p, float clearance, bool garden, Dictionary<string, MeshFilter> models)
         {
             var rng = TreeRandom(p);
-            bool arch = street != null && street.Arch && street.TowardRoad(p, out _);
-            string species = arch ? street.Species : SpeciesAt(p, rng, garden || street != null);
-            if (!arch && clearance < 3.5f)
+            bool avenueTree = street != null && street.BroadleafRow && street.TowardRoad(p, out _);
+            string species = avenueTree ? street.Species : SpeciesAt(p, rng, garden || street != null);
+            if (!avenueTree && clearance < 3.5f)
                 species = rng.Next(3) == 0 ? "plum" : "cherry";
             var model = Model(species, rng.Next(VariantCount(species)), models);
             if (!model || !model.sharedMesh || !model.TryGetComponent<MeshRenderer>(out var source)) return false;
@@ -478,20 +472,19 @@ namespace SidneyHarbor.EditorTools
             visual.transform.SetParent(tree.transform, false);
             float maturity = (float)rng.NextDouble();
             float size = species == "fir" ? Mathf.Lerp(1.45f, 2.05f, maturity) :
-                arch ? Mathf.Lerp(1.30f, 1.73f, maturity) : Mathf.Lerp(.98f, 1.51f, maturity);
-            // Keep the crown inside the surveyed upper-storey clearance. The avenue
-            // deformation then carries its upper branches out over the carriageway.
+                avenueTree ? Mathf.Lerp(1.30f, 1.73f, maturity) : Mathf.Lerp(.98f, 1.51f, maturity);
+            // Keep the crown inside the surveyed upper-storey clearance.
             Bounds bounds = model.sharedMesh.bounds;
             float radius = new Vector2(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)),
                 Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z))).magnitude;
-            float spread = Mathf.Min(Mathf.Lerp(1.02f, arch ? 1.58f : 1.40f, maturity), clearance / Mathf.Max(radius, .01f));
+            float spread = Mathf.Min(Mathf.Lerp(1.02f, avenueTree ? 1.58f : 1.40f, maturity), clearance / Mathf.Max(radius, .01f));
             visual.transform.localScale = new Vector3(spread, size, spread);
             var filter = visual.AddComponent<MeshFilter>();
             filter.sharedMesh = model.sharedMesh;
             var renderer = visual.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = source.sharedMaterials;
-            if (arch && street.TowardRoad(p, out var roadward) && ArchMesh(filter, roadward, arches))
-                street.ArchedTrees.Add(tree.transform);
+            if (avenueTree)
+                street.AvenueTrees.Add(tree.transform);
 
             var trunk = tree.AddComponent<CapsuleCollider>();
             trunk.radius = Mathf.Lerp(.32f, .58f, maturity);
@@ -509,80 +502,6 @@ namespace SidneyHarbor.EditorTools
             lod.RecalculateBounds();
             SidFoliage.Tag(tree);
             return true;
-        }
-
-        static bool ArchMesh(MeshFilter filter, Vector3 roadward, Dictionary<(Mesh, int), Mesh> arches)
-        {
-            var source = filter.sharedMesh;
-            if (source.bounds.size.y <= 0f) return false;
-
-            // Quantize local directions so instances share their bent meshes despite varying tree yaw.
-            Vector3 local = filter.transform.InverseTransformVector(roadward);
-            int sector = Mathf.RoundToInt(Mathf.Atan2(local.z, local.x) * (8f / Mathf.PI)) & 15;
-            var key = (source, sector);
-            if (!arches.TryGetValue(key, out var mesh))
-            {
-                float angle = sector * Mathf.PI / 8f;
-                mesh = BendCrown(source, new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle)) * 5.2f);
-                arches.Add(key, mesh);
-            }
-            filter.sharedMesh = mesh;
-            return true;
-        }
-
-        static Mesh BendCrown(Mesh source, Vector3 reach)
-        {
-            using var data = MeshUtility.AcquireReadOnlyMeshData(source);
-            var input = data[0];
-            using var positions = new NativeArray<Vector3>(input.vertexCount, Allocator.Temp);
-            using var normals = new NativeArray<Vector3>(input.vertexCount, Allocator.Temp);
-            input.GetVertices(positions);
-            input.GetNormals(normals);
-
-            BendVertices(positions, normals, source.bounds, reach);
-
-            var mesh = new Mesh { name = source.name + " avenue crown", indexFormat = source.indexFormat };
-            mesh.SetVertices(positions);
-            mesh.SetNormals(normals);
-            if (input.HasVertexAttribute(VertexAttribute.Color))
-            {
-                using var colors = new NativeArray<Color32>(input.vertexCount, Allocator.Temp);
-                input.GetColors(colors);
-                mesh.SetColors(colors);
-            }
-            if (input.HasVertexAttribute(VertexAttribute.TexCoord0))
-            {
-                using var uv = new NativeArray<Vector2>(input.vertexCount, Allocator.Temp);
-                input.GetUVs(0, uv);
-                mesh.SetUVs(0, uv);
-            }
-            mesh.subMeshCount = input.subMeshCount;
-            for (int sub = 0; sub < input.subMeshCount; sub++)
-            {
-                var section = input.GetSubMesh(sub);
-                using var indices = new NativeArray<int>(section.indexCount, Allocator.Temp);
-                input.GetIndices(indices, sub);
-                mesh.SetIndices(indices.ToArray(), section.topology, sub, false);
-            }
-            mesh.RecalculateBounds();
-            if (input.HasVertexAttribute(VertexAttribute.TexCoord0)) mesh.RecalculateTangents();
-            return mesh;
-        }
-
-        static void BendVertices(NativeArray<Vector3> positions, NativeArray<Vector3> normals, Bounds bounds, Vector3 reach)
-        {
-            float bottom = bounds.min.y;
-            float height = bounds.size.y;
-            for (int i = 0; i < positions.Length; i++)
-            {
-                var p = positions[i];
-                // Keep the lower trunk upright and ease into the lean through the upper branches.
-                float t = Mathf.Clamp01((p.y - bottom - .32f * height) / (.46f * height));
-                positions[i] = p + reach * (t * t * (3f - 2f * t));
-                var n = normals[i];
-                n.y -= Vector3.Dot(reach, n) * (6f * t * (1f - t) / (.46f * height));
-                normals[i] = n.normalized;
-            }
         }
 
         static Mesh CreateLeafMesh()
@@ -609,7 +528,7 @@ namespace SidneyHarbor.EditorTools
 
         static void AddLeaves(Street street, Mesh leaf, Material material)
         {
-            foreach (var crown in street.ArchedTrees)
+            foreach (var crown in street.AvenueTrees)
             {
                 var rng = TreeRandom(crown.position);
                 if (rng.Next(5) != 0 || crown.Find("Drifting avenue leaves")) continue;
