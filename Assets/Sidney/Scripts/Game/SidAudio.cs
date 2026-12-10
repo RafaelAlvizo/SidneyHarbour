@@ -16,6 +16,7 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, float> ambienceLevels = new Dictionary<string, float>();
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
+        public string forcedTrack;   // menu / minigame override
         internal static bool TownMusic => SidTownOverview.Active || (SidGame.I && SidGame.I.Started
             && SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && !SidCamera.I.FirstPersonActive
             && !SidTutorial.Active && SidPlayer.I && !SidPlayer.I.InInterior);
@@ -166,9 +167,10 @@ namespace SidneyHarbor.Game
                 if (currentTrack != null) { musicA.Stop(); musicB.Stop(); currentTrack = null; }
                 return;
             }
-            string track = hours < SidneyDayCycle.Sunrise || hours >= 21.5f ? "music_night"
+            string track = !string.IsNullOrEmpty(forcedTrack) ? forcedTrack
+                : hours < SidneyDayCycle.Sunrise || hours >= 21.5f ? "music_night"
                 : hours < 11 ? "music_morning" : hours < SidneyDayCycle.Sunset ? "music_afternoon" : "music_evening";
-            if (track != currentTrack || now > nextTrackAt) Crossfade(track);
+            if (track != currentTrack || (now > nextTrackAt && string.IsNullOrEmpty(forcedTrack))) Crossfade(track);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var b = useA ? musicB : musicA;
             ApplyMusicVolume(st.music);

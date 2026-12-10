@@ -39,6 +39,7 @@ namespace SidneyHarbor.Game
             // club screen was opened from, the phone say, is the one the last one goes back to)
             SidWindows.Push(s.Root, s.Closed);
             if (before != null && before.Alive) before.Discard();
+            if (music && SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             SidAudio.Play("ui_open", 0.5f, true);
             return s;
         }
