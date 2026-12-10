@@ -83,6 +83,56 @@ namespace SidneyHarbor.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(DpLog.LastOrDefault() == "OK" ? 0 : 1);
         }
 
+        /// <summary>The store's venue only, in the saved scene (its room, its street front, the sections' points and its fixed
+        /// view), without the whole-lot steps of InstallDeptStore (cutting the old buildings out of the chunk meshes, clearing
+        /// the lots, putting the building up again): for changes inside the store, such as the static POV of SH-040.  The
+        /// building, its lot and its footprint stay exactly as they are.</summary>
+        [MenuItem("Sidney Harbor/Rebuild Department Store venue only (saved scene)")]
+        public static void InstallDeptStoreVenue()
+        {
+            DpLog.Clear();
+            Directory.CreateDirectory("Reports/Sidney/DepartmentStore");
+            try
+            {
+                var scene = EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
+                var town = GameObject.Find("Sidney (town)");
+                if (!town) throw new Exception("Sidney (town) not found in the saved scene");
+                SidneyTownBuilder.Root = town.transform;
+                SidneyTownBuilder.LoadLayout();
+                SidneyCozyTown.LoadData();
+                toy = SidneyCozyTown.ToyMat("M_InteriorToy", Color.white);
+                glow = SidneyCozyTown.StdMat("M_InteriorGlow", SidUI.Hex("#FFF3D6"), new Color(2.4f, 1.9f, 1.2f));
+                glass = SidneyCozyTown.StdMat("M_DisplayGlass", SidUI.Hex("#DDEFF4"), new Color(0.12f, 0.16f, 0.18f));
+                signFont = AssetDatabase.LoadAssetAtPath<Font>("Assets/Sidney/Resources/Fonts/Nunito-ExtraBold.ttf");
+                if (rng == null) rng = new System.Random(909);
+                MarkerArt();
+                var game = GameObject.Find("Sidney Game");
+                var portals = game ? game.transform.Find("Lived-in pass/Rooms behind doors") : null;
+                if (!portals) throw new Exception("Sidney Game/Lived-in pass/Rooms behind doors not found");
+                var before = portals.Cast<Transform>().FirstOrDefault(t => t.name == DpRootName);
+                var beforeStore = before ? before.GetComponent<SidStore>() : null;
+                DpLog.Add("venue before: " + (before ? "room " + (beforeStore && beforeStore.room ? beforeStore.room.transform.position.ToString("F2") : "none")
+                    + ", street door " + (beforeStore && beforeStore.outside ? beforeStore.outside.position.ToString("F2") : "none") : "none"));
+                Physics.SyncTransforms();
+                dpKeepBuilding = true;
+                try { DeptStore(portals); } finally { dpKeepBuilding = false; }
+                Physics.SyncTransforms();
+                var after = portals.Cast<Transform>().FirstOrDefault(t => t.name == DpRootName);
+                var afterStore = after ? after.GetComponent<SidStore>() : null;
+                if (!afterStore || !afterStore.room || !afterStore.room.GetComponent<SidLocationView>() || !afterStore.room.GetComponent<SidLocationView>().exit)
+                    throw new Exception("the rebuilt store has no fixed view with a way out");
+                if (beforeStore && beforeStore.room && afterStore.room && Vector3.Distance(beforeStore.room.transform.position, afterStore.room.transform.position) > 0.01f)
+                    throw new Exception("the room moved: " + afterStore.room.transform.position.ToString("F2"));
+                EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
+                DpLog.Add("OK");
+            }
+            catch (Exception e) { DpLog.Add("EXCEPTION " + e); Debug.LogException(e); }
+            File.WriteAllLines("Reports/Sidney/DepartmentStore/install-venue.txt", DpLog);
+            foreach (var l in DpLog) Debug.Log("SIDNEY_DEPT " + l);
+            if (Application.isBatchMode) EditorApplication.Exit(DpLog.LastOrDefault() == "OK" ? 0 : 1);
+        }
+        static bool dpKeepBuilding;
+
         static Dictionary<string, object> DpPoi() => SidneyTownBuilder.Layout.L("pois").Cast<Dictionary<string, object>>()
             .FirstOrDefault(p => p.S("kind") == "shop" && p.S("id") == SidDepartmentStore.StoreId && p.Has("venue"));
 
@@ -124,22 +174,39 @@ namespace SidneyHarbor.EditorTools
             if (poi == null) { Log.Add("department store: no dept shop POI with a venue"); DpLog.Add("no venue POI"); return; }
             foreach (var old in portals.Cast<Transform>().Where(t => t.name == DpRootName).ToList()) Object.DestroyImmediate(old.gameObject);
             var keepDir = emitDir; int keepCount = meshCount;
-            if (AssetDatabase.IsValidFolder(DpGen)) AssetDatabase.DeleteAsset(DpGen);
+            // (the venue-only rebuild keeps the building on its lot as it is, and so the meshes it is made of: the room's and
+            // the street front's are numbered on from them, as a whole install numbers them)
+            var kept = dpKeepBuilding ? SidneyTownBuilder.Root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == DpKit && t.parent && t.parent.name == "Cozy buildings") : null;
+            if (dpKeepBuilding && !kept) throw new Exception("the store's building " + DpKit + " is not in the saved scene: run Install Department Store first");
+            int firstMesh = 0;
+            if (kept)
+            {
+                var own = new HashSet<string>(kept.GetComponentsInChildren<MeshFilter>(true).Where(m => m.sharedMesh).Select(m => AssetDatabase.GetAssetPath(m.sharedMesh)).Where(a => a.StartsWith(DpGen + "/")));
+                foreach (var path in AssetDatabase.FindAssets("t:Mesh", new[] { DpGen }).Select(AssetDatabase.GUIDToAssetPath).Distinct().ToList())
+                {
+                    if (!own.Contains(path)) { AssetDatabase.DeleteAsset(path); continue; }
+                    string file = Path.GetFileName(path); int us = file.IndexOf('_');
+                    if (us > 0 && int.TryParse(file.Substring(0, us), out int n)) firstMesh = Mathf.Max(firstMesh, n + 1);
+                }
+                DpLog.Add("kept the venue building " + kept.name + " at " + kept.position.ToString("F2") + " and its " + own.Count + " meshes; the venue's meshes start at " + firstMesh);
+            }
+            else if (AssetDatabase.IsValidFolder(DpGen)) AssetDatabase.DeleteAsset(DpGen);
             Directory.CreateDirectory(DpGen); Directory.CreateDirectory(DpMats); Directory.CreateDirectory(BkMats);
             AssetDatabase.Refresh();
-            emitDir = DpGen; meshCount = 0;
+            emitDir = DpGen; meshCount = firstMesh;
             try
             {
                 CafeAssets();               // the café's street views, door mat, sconce and halo
                 BkAssets();                 // the shared venue glass and glow
                 DpAssets();
                 libRng = new System.Random(4242);
-                var building = DpBuilding(CafeFrontFrame(poi));
+                var building = kept ? kept : DpBuilding(CafeFrontFrame(poi));
                 var root = new GameObject(DpRootName).transform; root.SetParent(portals);
                 var f = building.forward; f.y = 0; f.Normalize();
                 var room = DpRoom(root, building.position - f * 9f, Quaternion.LookRotation(f).eulerAngles.y, out var arrive, out var roomRoot);
                 DpFront(root, building, arrive, out var outside);
                 var exit = Door(roomRoot, room.L(0, 1.0f, room.hd - 0.35f), "Back out to Beacon Avenue", "Leave", outside, false, 2.0f);
+                roomRoot.GetComponent<SidLocationView>().exit = exit;
                 foreach (var z in roomRoot.GetComponentsInChildren<SidDeptZone>(true).Where(z => string.IsNullOrEmpty(z.section))) z.points = new[] { exit };
                 var st = root.gameObject.AddComponent<SidStore>(); st.id = SidDepartmentStore.StoreId; st.label = DpRootName; st.kind = SidStore.Kind.Shop;
                 st.outside = outside; st.room = roomRoot.GetComponent<SidRoom>();

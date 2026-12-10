@@ -25,7 +25,13 @@ namespace SidneyHarbor.EditorTools
     /// · Grocery / Food (the middle, first thing you see): the produce stand of fruit crates and jars on an olive rug, curved shelves
     ///   either side, a gondola of jars and boxes behind, gold planters at the corners, the sign on two posts (image 5).
     /// The checkout and a stack of baskets by the door.  Each section's shop point (E: its own shop window) stands in the aisle in
-    /// front of its main display, under its sign, at least 6 m from the next one.</summary>
+    /// front of its main display, under its sign, at least 6 m from the next one.
+    ///
+    /// Static POV (SidLocationView, DpView): inside, the whole floor is seen from in front and above with the door wall and the
+    /// ceiling taken away, so those are meshes of their own ("Shell front wall", "Shell ceiling"), and what hangs from them (the
+    /// pendants and downlights, the cloud signs on their rods, the painting and window views of the door wall) is on the view's
+    /// cutaway list too.  Each section's fixtures are clickable themselves (SidClickProxy: a click on a sofa walks you to the
+    /// Furniture point and opens its shop), and each section wears a marker (its icon and name) where its sign hangs.</summary>
     public static partial class SidneyPolish
     {
         const float DpHW = 15f, DpHD = 11f, DpH = 4.6f;
@@ -38,22 +44,66 @@ namespace SidneyHarbor.EditorTools
             float hw = DpHW, hd = DpHD, h = DpH;
             var r = new Room { frame = Matrix4x4.TRS(new Vector3(above.x, DpRoomY, above.z), Quaternion.Euler(0, yaw, 0), Vector3.one), hw = hw, hd = hd, height = h, doorX = 0 };
             roomRoot.position = r.frame.GetColumn(3); roomRoot.rotation = r.frame.rotation;
+            dpCut.Clear(); dpMarkers.Clear();
             var F = r.frame; float t = 0.2f;
             Wall(roomRoot, F, new Vector3(0, -0.1f, 0), new Vector3(hw * 2 + t * 2, 0.2f, hd * 2 + t * 2), "Floor");
             Wall(roomRoot, F, new Vector3(0, h + 0.1f, 0), new Vector3(hw * 2 + t * 2, 0.2f, hd * 2 + t * 2), "Ceiling");
             foreach (var sx in new[] { -1f, 1f }) Wall(roomRoot, F, new Vector3(sx * (hw + t / 2), h / 2, 0), new Vector3(t, h, hd * 2));
             foreach (var sz in new[] { -1f, 1f }) Wall(roomRoot, F, new Vector3(0, h / 2, sz * (hd + t / 2)), new Vector3(hw * 2 + t * 2, h, t));
-            arrive = Spot(roomRoot, "Arrive", r.L(0, 0.05f, hd - 0.9f), r.Yaw(180));
+            // (inside the door mat, a few steps into the picture of the fixed view and out of the door's own reach)
+            arrive = Spot(roomRoot, "Arrive", r.L(0, 0.05f, hd - 2.7f), r.Yaw(180));
             DpShell(roomRoot, r);
             DpFurnish(roomRoot, r);
+            DpView(roomRoot, r);
             return r;
+        }
+
+        // what the fixed view takes away (the door wall, the ceiling and what hangs from them), and where each section's marker
+        // floats (room frame), gathered while the room is built
+        static readonly List<Renderer> dpCut = new List<Renderer>();
+        static readonly Dictionary<string, Vector3> dpMarkers = new Dictionary<string, Vector3>();
+        static readonly (float u, float db)[] DpColumns = { (-9.2f, 13.2f), (7.9f, 13.6f) };
+        const float DpEntranceW = 3.0f, DpFrameBulk = 1.8f;
+        static void DpCutAway(GameObject go) { if (go) dpCut.AddRange(go.GetComponentsInChildren<Renderer>(true)); }
+
+        /// <summary>The store's fixed view (SH-040, SidLocationView; the Harbor Arcade's was the first): the room box and the
+        /// diorama frame for the camera, what it takes away, its name and hint (shown as you come in), and the five sections'
+        /// markers.  No action buttons: a section is opened by clicking its marker or anything that stands in it.  The way out
+        /// is filled in by DeptStore once the door exists.</summary>
+        static void DpView(Transform roomRoot, Room r)
+        {
+            DioramaFrame(roomRoot, r, DpEntranceW, DpFrameBulk, DpColumns.Select(c => new Vector3(-c.u, -r.hd + c.db, 0.32f)));
+            var v = roomRoot.gameObject.AddComponent<SidLocationView>();
+            v.title = DpRootName; v.hint = "Click a section to shop"; v.emoji = ""; v.accent = H("#D9783F");
+            v.actions = new string[0];
+            v.halfWidth = r.hw; v.halfDepth = r.hd; v.height = r.height;
+            var (ec, es) = DioramaEntrance(r, DpEntranceW); v.entranceCentre = ec; v.entranceSize = es;
+            v.framePoints = DioramaCorners(r, DpEntranceW, DpFrameBulk);
+            // (the arcade's long lens, from a little higher: the hall is deeper for its width than the arcade, so the steeper
+            // look fills a wide screen top to bottom as well as edge to edge, and shows more of the floor behind the shelves)
+            v.pitch = 40; v.fov = 20;
+            v.backdrop = H("#130F17");
+            Renderer R(string name) { var t = roomRoot.Find(name); return t ? t.GetComponent<Renderer>() : null; }
+            var shellCut = new[] { R("Shell front wall"), R("Shell ceiling") };
+            if (shellCut.Any(x => !x) || !R("Diorama frame")) throw new Exception("the department store's cutaway shell pieces are missing");
+            v.cutaway = shellCut.Concat(dpCut.Where(x => x)).Distinct().ToArray();
+            v.frame = new[] { R("Diorama frame") };
+            var points = roomRoot.GetComponentsInChildren<SidInteractable>(true).Where(i => i.kind == SidKind.DepartmentStore).ToList();
+            var marked = DpSections.Where(s => dpMarkers.ContainsKey(s) && points.Any(p => p.id == s)).ToList();
+            if (marked.Count != DpSections.Length) throw new Exception("a department store section has no marker or shop point (" + string.Join(", ", marked) + ")");
+            v.markers = marked.Select(s => points.First(p => p.id == s)).ToArray();
+            v.markerPoints = marked.Select(s => dpMarkers[s]).ToArray();
+            int proxies = roomRoot.GetComponentsInChildren<SidClickProxy>(true).Length;
+            DpLog.Add("fixed view: cutaway " + v.cutaway.Length + " (door wall, ceiling, " + (v.cutaway.Length - 2) + " things hung from them), frame " + v.frame.Length
+                + ", pitch " + v.pitch + ", lens " + v.fov + "; markers " + string.Join(", ", marked.Select(s => s + " at " + dpMarkers[s].ToString("F1"))) + "; clickable fixtures " + proxies);
         }
 
         static void DpShell(Transform parent, Room r)
         {
             float hw = DpHW, hd = DpHD, h = DpH;
             var F = r.frame; var rot = F.rotation;
-            var sh = new MB(); var tiles = new MB(); var beams = new MB();
+            // (front: the door wall, top: the ceiling and its beams: the fixed view takes those two away)
+            var sh = new MB(); var tiles = new MB(); var front = new MB(); var top = new MB(); var beams = top;
             // ---- the floor: 0.6 m salmon tiles over grout
             LR(sh, -hw, hw, -0.06f, -0.005f, -hd, hd, DpGrout);
             float ts = 0.6f; int nx = Mathf.CeilToInt(2 * hw / ts), nz = Mathf.CeilToInt(2 * hd / ts);
@@ -67,10 +117,10 @@ namespace SidneyHarbor.EditorTools
                 }
             // ---- walls: peach plaster, a honey skirting, a cream chair rail, soft pilasters, a white crown
             LR(sh, -hw - 0.1f, hw + 0.1f, 0, h, -hd - 0.1f, -hd, DpWall); LR(sh, -hw - 0.1f, -hw, 0, h, -hd, hd, DpWall); LR(sh, hw, hw + 0.1f, 0, h, -hd, hd, DpWall);
-            LR(sh, -hw - 0.1f, hw + 0.1f, h, h + 0.1f, -hd - 0.1f, hd + 0.1f, DpCeil);
-            void Ring(float y0, float y1, float d, Color c, bool front = true)
+            LR(top, -hw - 0.1f, hw + 0.1f, h, h + 0.1f, -hd - 0.1f, hd + 0.1f, DpCeil);
+            void Ring(float y0, float y1, float d, Color c)
             {
-                LR(sh, -hw, hw, y0, y1, -hd, -hd + d, c); if (front) { LR(sh, -hw, -3.2f, y0, y1, hd - d, hd, c); LR(sh, 3.2f, hw, y0, y1, hd - d, hd, c); }
+                LR(sh, -hw, hw, y0, y1, -hd, -hd + d, c); LR(front, -hw, -3.2f, y0, y1, hd - d, hd, c); LR(front, 3.2f, hw, y0, y1, hd - d, hd, c);
                 LR(sh, -hw, -hw + d, y0, y1, -hd, hd, c); LR(sh, hw - d, hw, y0, y1, -hd, hd, c);
             }
             Ring(0f, 0.16f, 0.04f, DpBase); Ring(h - 0.22f, h, 0.1f, H("#FFF8EE"));
@@ -80,7 +130,7 @@ namespace SidneyHarbor.EditorTools
             // ---- the ceiling: honey beams across and along, columns
             foreach (var db in new[] { 4.5f, 9.5f, 14.5f, 19.0f }) LR(beams, -hw, hw, h - 0.32f, h, -hd + db - 0.18f, -hd + db + 0.18f, DpBeam);
             foreach (var u in new[] { -9f, -3f, 3f, 9f }) LR(beams, -u - 0.15f, -u + 0.15f, h - 0.26f, h - 0.02f, -hd, hd, DpBeam * 0.95f);
-            foreach (var (cu, cdb) in new[] { (-9.2f, 13.2f), (7.9f, 13.6f) })
+            foreach (var (cu, cdb) in DpColumns)
             {
                 var p = new Vector3(-cu, 0, -hd + cdb);
                 LR(sh, p.x - 0.32f, p.x + 0.32f, 0, h, p.z - 0.32f, p.z + 0.32f, DpWallHi);
@@ -90,33 +140,33 @@ namespace SidneyHarbor.EditorTools
             }
             // ---- the front wall from inside: two big windows onto the avenue, the glass double door in the middle
             float fw0 = 3.0f, fw1 = 7.0f, wy0 = 0.9f, wy1 = 3.4f;
-            LR(sh, -hw - 0.1f, -fw1, 0, h, hd, hd + 0.1f, DpWall); LR(sh, fw1, hw + 0.1f, 0, h, hd, hd + 0.1f, DpWall);
-            LR(sh, -fw0, -1.4f, 0, h, hd, hd + 0.1f, DpWall); LR(sh, 1.4f, fw0, 0, h, hd, hd + 0.1f, DpWall);
-            LR(sh, -1.4f, 1.4f, 3.0f, h, hd, hd + 0.1f, DpWall);
+            LR(front, -hw - 0.1f, -fw1, 0, h, hd, hd + 0.1f, DpWall); LR(front, fw1, hw + 0.1f, 0, h, hd, hd + 0.1f, DpWall);
+            LR(front, -fw0, -1.4f, 0, h, hd, hd + 0.1f, DpWall); LR(front, 1.4f, fw0, 0, h, hd, hd + 0.1f, DpWall);
+            LR(front, -1.4f, 1.4f, 3.0f, h, hd, hd + 0.1f, DpWall);
             foreach (var s in new[] { -1f, 1f })
             {
                 float a = Mathf.Min(s * fw0, s * fw1), c = Mathf.Max(s * fw0, s * fw1);
-                LR(sh, a, c, 0, wy0, hd, hd + 0.1f, DpWall); LR(sh, a, c, wy1, h, hd, hd + 0.1f, DpWall);
-                LR(sh, a - 0.12f, a, wy0, wy1, hd - 0.1f, hd, DpBase); LR(sh, c, c + 0.12f, wy0, wy1, hd - 0.1f, hd, DpBase);
-                LR(sh, a - 0.12f, c + 0.12f, wy1, wy1 + 0.12f, hd - 0.1f, hd, DpBase); LR(sh, a - 0.2f, c + 0.2f, wy0 - 0.08f, wy0, hd - 0.28f, hd, DpBase);
-                LR(sh, (a + c) / 2 - 0.04f, (a + c) / 2 + 0.04f, wy0, wy1, hd - 0.06f, hd, DpBase);
-                LR(sh, a, c, 2.6f, 2.66f, hd - 0.06f, hd, DpBase);
+                LR(front, a, c, 0, wy0, hd, hd + 0.1f, DpWall); LR(front, a, c, wy1, h, hd, hd + 0.1f, DpWall);
+                LR(front, a - 0.12f, a, wy0, wy1, hd - 0.1f, hd, DpBase); LR(front, c, c + 0.12f, wy0, wy1, hd - 0.1f, hd, DpBase);
+                LR(front, a - 0.12f, c + 0.12f, wy1, wy1 + 0.12f, hd - 0.1f, hd, DpBase); LR(front, a - 0.2f, c + 0.2f, wy0 - 0.08f, wy0, hd - 0.28f, hd, DpBase);
+                LR(front, (a + c) / 2 - 0.04f, (a + c) / 2 + 0.04f, wy0, wy1, hd - 0.06f, hd, DpBase);
+                LR(front, a, c, 2.6f, 2.66f, hd - 0.06f, hd, DpBase);
                 var view = Card(parent, "Window view", F.MultiplyPoint3x4(new Vector3((a + c) / 2, (wy0 + wy1) / 2, hd - 0.004f)), rot * Vector3.back, rot * Vector3.up, c - a, wy1 - wy0, cafeDay);
-                view.shadowCastingMode = ShadowCastingMode.Off;
+                view.shadowCastingMode = ShadowCastingMode.Off; dpCut.Add(view);
                 CLight(parent, "Window daylight (front)", F.MultiplyPoint3x4(new Vector3((a + c) / 2, 2.0f, hd - 1.0f)), new Color(0.95f, 0.96f, 1f), 4.5f, 0.45f);
             }
             // the door: two glass leaves (the avenue behind them), honey frames, brass pulls
             {
                 float dz = hd - 0.05f;
-                LR(sh, -1.4f, -1.25f, 0, 3.0f, dz - 0.05f, hd, DpBase); LR(sh, 1.25f, 1.4f, 0, 3.0f, dz - 0.05f, hd, DpBase); LR(sh, -1.4f, 1.4f, 2.85f, 3.0f, dz - 0.05f, hd, DpBase);
+                LR(front, -1.4f, -1.25f, 0, 3.0f, dz - 0.05f, hd, DpBase); LR(front, 1.25f, 1.4f, 0, 3.0f, dz - 0.05f, hd, DpBase); LR(front, -1.4f, 1.4f, 2.85f, 3.0f, dz - 0.05f, hd, DpBase);
                 foreach (var s in new[] { -1f, 1f })
                 {
                     float x0 = s > 0 ? 0.02f : -1.25f, x1 = s > 0 ? 1.25f : -0.02f;
-                    LR(sh, x0, x1, 0.0f, 0.25f, dz - 0.04f, dz, DpBase); LR(sh, x0, x1, 2.6f, 2.85f, dz - 0.04f, dz, DpBase);
-                    LR(sh, x0, x0 + 0.08f, 0, 2.85f, dz - 0.04f, dz, DpBase); LR(sh, x1 - 0.08f, x1, 0, 2.85f, dz - 0.04f, dz, DpBase);
-                    LR(sh, s * 0.2f - 0.025f, s * 0.2f + 0.025f, 0.9f, 1.9f, dz - 0.1f, dz - 0.04f, H("#C79A3B"));
+                    LR(front, x0, x1, 0.0f, 0.25f, dz - 0.04f, dz, DpBase); LR(front, x0, x1, 2.6f, 2.85f, dz - 0.04f, dz, DpBase);
+                    LR(front, x0, x0 + 0.08f, 0, 2.85f, dz - 0.04f, dz, DpBase); LR(front, x1 - 0.08f, x1, 0, 2.85f, dz - 0.04f, dz, DpBase);
+                    LR(front, s * 0.2f - 0.025f, s * 0.2f + 0.025f, 0.9f, 1.9f, dz - 0.1f, dz - 0.04f, H("#C79A3B"));
                     var dv = Card(parent, "Window view", F.MultiplyPoint3x4(new Vector3((x0 + x1) / 2, 1.42f, hd - 0.004f)), rot * Vector3.back, rot * Vector3.up, x1 - x0 - 0.16f, 2.35f, cafeDay);
-                    dv.shadowCastingMode = ShadowCastingMode.Off;
+                    dv.shadowCastingMode = ShadowCastingMode.Off; dpCut.Add(dv);
                 }
             }
             // ---- the gardening windows on the left wall (u = -15: room x = +hw), the side street outside
@@ -131,7 +181,8 @@ namespace SidneyHarbor.EditorTools
                 view.shadowCastingMode = ShadowCastingMode.Off;
                 CLight(parent, "Window daylight (garden)", F.MultiplyPoint3x4(new Vector3(hw - 1.2f, 2.3f, z)), new Color(0.98f, 0.97f, 0.92f), 5.0f, 0.55f);
             }
-            Emit(tiles, "Department store floor tiles", parent, F); Emit(sh, "Department store shell", parent, F); Emit(beams, "Department store beams", parent, F);
+            Emit(tiles, "Department store floor tiles", parent, F); Emit(sh, "Department store shell", parent, F);
+            Emit(front, "Shell front wall", parent, F); Emit(top, "Shell ceiling", parent, F);
         }
 
         static void DpFurnish(Transform parent, Room r)
@@ -146,7 +197,8 @@ namespace SidneyHarbor.EditorTools
             const float ToDoor = 0f, ToBack = 180f, ToRight = -90f, ToLeft = 90f;    // facing +db, -db, +u, -u
             GameObject Put(string id, float u, float db, float yaw, float y = 0, float sc = 1f, bool col = true, float shrink = 0.9f, float maxH = 99f) => DpModel(id, parent, Wp(u, y, db), Q(yaw), sc, col, shrink, maxH);
             float Dep(string id) => DpSize(id).z; float Wid(string id) => DpSize(id).x; float Hgt(string id) => DpSize(id).y;
-            var decor = new MB(); var rugs = new List<(float u0, float u1, float db0, float db1, string mat)>();
+            // (frontDecor: on the door wall; hung: the rods and posts of the signs: both go when the fixed view takes those away)
+            var decor = new MB(); var frontDecor = new MB(); var hung = new MB(); var rugs = new List<(float u0, float u1, float db0, float db1, string mat)>();
             var points = new Dictionary<string, SidInteractable>();
             var doorAt = new Vector2(0, 2 * hd);
 
@@ -154,35 +206,53 @@ namespace SidneyHarbor.EditorTools
             void Painting(Vector3 centre, Vector3 normal, float w, float hh, int variant)
             {
                 var M = Matrix4x4.TRS(centre, Quaternion.LookRotation(normal), Vector3.one);
-                BoxM(decor, M, new Vector3(0, 0, 0.03f), new Vector3(w + 0.16f, hh + 0.16f, 0.06f), H("#C98A4B"));
-                BoxM(decor, M, new Vector3(0, 0, 0.065f), new Vector3(w + 0.04f, hh + 0.04f, 0.02f), H("#F6EBD6"));
+                bool onDoorWall = normal.z < -0.5f; var into = onDoorWall ? frontDecor : decor;
+                BoxM(into, M, new Vector3(0, 0, 0.03f), new Vector3(w + 0.16f, hh + 0.16f, 0.06f), H("#C98A4B"));
+                BoxM(into, M, new Vector3(0, 0, 0.065f), new Vector3(w + 0.04f, hh + 0.04f, 0.02f), H("#F6EBD6"));
                 var c = Card(parent, "Painting", F.MultiplyPoint3x4(M.MultiplyPoint3x4(new Vector3(0, 0, 0.078f))), rot * normal, rot * Vector3.up, w - 0.1f, hh - 0.1f, dpPaintings[variant % dpPaintings.Length]);
                 c.receiveShadows = false;
+                if (onDoorWall) dpCut.Add(c);
             }
-            // a cloud sign hung from the ceiling on two rods, turned to the door (or the given yaw); bottom at y0
-            void Sign(string section, float u, float db, float y0, float sc, float? yaw = null, bool rods = true)
+            // a cloud sign hung from the ceiling on two rods, turned to the door (or the given yaw); bottom at y0.  The fixed view
+            // takes it away with the ceiling it hangs from, and floats the section's marker there instead (at markAt, or over
+            // where the sign hung)
+            void Sign(string section, float u, float db, float y0, float sc, float? yaw = null, bool rods = true, Vector3? markAt = null)
             {
                 float yy = yaw ?? Face(doorAt.x - u, doorAt.y - db);
                 var go = Put("dept_sign_" + section, u, db, yy, y0, sc, false);
                 if (go) { go.name = "Sign " + section; foreach (var rr in go.GetComponentsInChildren<MeshRenderer>()) rr.shadowCastingMode = ShadowCastingMode.Off; }
+                DpCutAway(go);
+                dpMarkers[section] = markAt ?? P(u, 2.3f, db);
                 var q = Quaternion.Euler(0, yy, 0); float top = y0 + 1.95f * sc;
                 if (rods) foreach (var s in new[] { -1f, 1f })
                 {
                     var a = P(u, 0, db) + q * new Vector3(s * 0.9f * sc, 0, 0);
-                    decor.Box(new Vector3(a.x, (top - 0.1f + h) / 2, a.z), new Vector3(0.025f, h - top + 0.1f, 0.025f), H("#B9813A"));
+                    hung.Box(new Vector3(a.x, (top - 0.1f + h) / 2, a.z), new Vector3(0.025f, h - top + 0.1f, 0.025f), H("#B9813A"));
                 }
             }
             void Pendant(float u, float db, float drop = 1.22f)
             {
-                Put("dept_pendant", u, db, 0, h, 1f, false);
+                DpCutAway(Put("dept_pendant", u, db, 0, h, 1f, false));
                 CLight(parent, "Pendant light", Wp(u, h - drop - 0.4f, db), new Color(1f, 0.83f, 0.58f), 6.5f, 0.85f);
             }
-            void Down(float u, float db) => Put("dept_downlight", u, db, 0, h, 1f, false);
+            void Down(float u, float db) => DpCutAway(Put("dept_downlight", u, db, 0, h, 1f, false));
+            // everything solid a section's block has put in the room since child `begin` (its shelves, tables, sofas, benches...) is
+            // clickable itself: a click on it walks you to the section's shop point and opens its shop
+            void Claim(int begin, SidInteractable point)
+            {
+                for (int i = begin; i < parent.childCount; i++)
+                {
+                    var g = parent.GetChild(i).gameObject;
+                    if (!g.GetComponent<Collider>() || g.GetComponent<SidClickProxy>() || g.GetComponent<SidInteractable>()) continue;
+                    var cp = g.AddComponent<SidClickProxy>(); cp.use = point; cp.anchor = false;
+                }
+            }
             void OnTop(string id, float u, float db, float topY, float yaw, float sc = 1f) => Put(id, u, db, yaw, topY, sc, false);
             void Shelf(string id, float u, float db, float yaw, float wallBack = 0.02f) => Put(id, u, db, yaw, 0, 1f, true, 0.95f);
 
             // ============================================================ Gardening: the left wall (u = -15), db 0 .. 21
             {
+                int begin = parent.childCount;
                 float wallU = -hw;
                 // shelving between the windows, facing the room (+u)
                 Shelf("dept_shelf_seeds", wallU + Dep("dept_shelf_seeds") / 2 + 0.02f, 7.6f, ToRight);
@@ -229,10 +299,12 @@ namespace SidneyHarbor.EditorTools
                 Pendant(-11.7f, 8.4f); Pendant(-11.7f, 11.4f); Pendant(-11.6f, 15.6f);
                 points["gardening"] = DpShopPoint(parent, "gardening", Wp(-9.9f, 1.0f, 9.8f));
                 DpZone(parent, "gardening", "gardening", F, P(-12f, 0, 10.5f), new Vector3(6f, 3f, 21f), new[] { points["gardening"] });
+                Claim(begin, points["gardening"]);
             }
 
             // ============================================================ Cleaning: the back wall, u -9 .. -1
             {
+                int begin = parent.childCount;
                 float u = -8.85f;
                 foreach (var id in new[] { "dept_shelf_cleaning", "dept_shelf_cleaning_b", "dept_mop_station", "dept_shelf_cleaning" })
                 {
@@ -261,14 +333,16 @@ namespace SidneyHarbor.EditorTools
                 }
                 Put("dept_basket", -3.8f, 8.8f, 15, 0, 1f, true); Put("dept_basket", -3.8f, 8.8f, -10, 0.23f, 1f, false);
                 Painting(P(-4.15f, 3.45f, 0.02f), Vector3.forward, 1.1f, 0.7f, 1);
-                Sign("cleaning", -5.0f, 2.9f, 2.95f, 0.72f, ToDoor);
+                Sign("cleaning", -5.0f, 2.9f, 2.95f, 0.72f, ToDoor, true, P(-5.0f, 2.75f, 0.3f));
                 Pendant(-6.6f, 4.4f); Pendant(-3.4f, 4.5f);
                 points["cleaning"] = DpShopPoint(parent, "cleaning", Wp(-5.0f, 1.0f, 6.3f));
                 DpZone(parent, "cleaning", "cleaning", F, P(-5f, 0, 3.75f), new Vector3(8f, 3f, 7.5f), new[] { points["cleaning"] });
+                Claim(begin, points["cleaning"]);
             }
 
             // ============================================================ Appliances: the back wall, u -1 .. 7.5
             {
+                int begin = parent.childCount;
                 float u = -0.85f;
                 float washerW = Wid("dept_washer");
                 var rangeUs = new List<float>();
@@ -301,14 +375,16 @@ namespace SidneyHarbor.EditorTools
                 Wall(parent, F, P(3.5f, 1.05f, 8.95f), new Vector3(6.0f, 2.1f, 1.35f), "Floor model platform");
                 { float fu2 = 1.1f; foreach (var id in new[] { "dept_fridge", "dept_range", "dept_washer", "dept_washer", "dept_fridge" }) { float w = Wid(id); fu2 += w / 2; Put(id, fu2, 8.45f + Dep(id) / 2, ToDoor, 0.12f, 1f, false); fu2 += w / 2 + 0.12f; } }
                 Painting(P(1.3f, 3.45f, 0.02f), Vector3.forward, 1.2f, 0.75f, 2); Painting(P(6.1f, 3.45f, 0.02f), Vector3.forward, 1.2f, 0.75f, 3);
-                Sign("appliances", 3.4f, 2.6f, 3.05f, 0.72f, ToDoor);
+                Sign("appliances", 3.4f, 2.6f, 3.05f, 0.72f, ToDoor, true, P(3.7f, 2.9f, 0.3f));
                 Pendant(1.4f, 4.6f); Pendant(5.4f, 4.6f);
                 points["appliances"] = DpShopPoint(parent, "appliances", Wp(3.4f, 1.0f, 5.6f));
                 DpZone(parent, "appliances", "appliances", F, P(3.25f, 0, 3.75f), new Vector3(8.5f, 3f, 7.5f), new[] { points["appliances"] });
+                Claim(begin, points["appliances"]);
             }
 
             // ============================================================ Furniture: the right wall (u = +15), db 0 .. 21
             {
+                int begin = parent.childCount;
                 float wallU = hw;
                 // the bedroom at the back: the bed against the back wall, nightstands and lamps, the glass cabinet in the corner
                 float bedU = 11.2f, bedD = Dep("dept_bed"), bedW = Wid("dept_bed");
@@ -372,14 +448,16 @@ namespace SidneyHarbor.EditorTools
                 }
                 Put("dept_floor_lamp", 9.8f, l2 + 1.6f, 0, 0, 1f, true, 0.5f);
                 Painting(P(wallU - 0.02f, 2.45f, l2), Vector3.right, 1.6f, 0.95f, 3);
-                Sign("furniture", 9.6f, 12.1f, 2.8f, 0.78f);
+                Sign("furniture", 9.6f, 12.1f, 2.8f, 0.78f, null, true, P(11.6f, 2.3f, 12.1f));
                 Pendant(11.0f, 6.9f); Pendant(12.6f, 12.1f); Pendant(12.2f, 18.3f); Pendant(11.2f, 2.2f);
                 points["furniture"] = DpShopPoint(parent, "furniture", Wp(9.4f, 1.0f, 12.1f));
                 DpZone(parent, "furniture", "furniture", F, P(11.25f, 0, 10.5f), new Vector3(7.5f, 3f, 21f), new[] { points["furniture"] });
+                Claim(begin, points["furniture"]);
             }
 
             // ============================================================ Grocery / Food: the island in the middle
             {
+                int begin = parent.childCount;
                 float gdb = 13.3f;
                 Rug(-3.8f, 3.8f, gdb - 2.6f, gdb + 2.6f, "Olive");
                 Put("dept_produce_stand", 0, gdb, ToDoor, 0, 1f, true, 0.97f, 1.0f);
@@ -409,13 +487,14 @@ namespace SidneyHarbor.EditorTools
                 // the sign on two posts behind the stand
                 foreach (var s in new[] { -1f, 1f })
                 {
-                    LR(decor, -(s * 1.25f) - 0.07f, -(s * 1.25f) + 0.07f, 0f, 3.95f, -hd + gdb - sd / 2 - 0.18f, -hd + gdb - sd / 2 - 0.04f, H("#C98A4B"));
+                    LR(hung, -(s * 1.25f) - 0.07f, -(s * 1.25f) + 0.07f, 0f, 3.95f, -hd + gdb - sd / 2 - 0.18f, -hd + gdb - sd / 2 - 0.04f, H("#C98A4B"));
                     Wall(parent, F, P(s * 1.25f, 1.0f, gdb - sd / 2 - 0.11f), new Vector3(0.16f, 2f, 0.16f), "Sign post");
                 }
-                Sign("grocery", 0, gdb - sd / 2 - 0.2f, 2.35f, 0.82f, ToDoor, false);
+                Sign("grocery", 0, gdb - sd / 2 - 0.2f, 2.35f, 0.82f, ToDoor, false, P(0, 2.2f, gdb - sd / 2 - 0.2f));
                 Pendant(-1.6f, gdb + 1.5f); Pendant(1.6f, gdb + 1.5f);
                 points["grocery"] = DpShopPoint(parent, "grocery", Wp(0, 1.0f, gdb + sd / 2 + 1.05f));
                 DpZone(parent, "grocery", "grocery", F, P(0, 0, gdb), new Vector3(8f, 3f, 6.5f), new[] { points["grocery"] });
+                Claim(begin, points["grocery"]);
             }
 
             // ============================================================ the entrance: checkout, baskets, plants, a mat
@@ -458,6 +537,8 @@ namespace SidneyHarbor.EditorTools
                 c.receiveShadows = true;
             }
             Emit(decor, "Department store decor", parent, F);
+            DpCutAway(Emit(frontDecor, "Department store door wall decor", parent, F));
+            DpCutAway(Emit(hung, "Department store sign rods", parent, F));
             DpLog.Add("room: points " + string.Join(", ", points.Select(kv => kv.Key + " at " + parent.InverseTransformPoint(kv.Value.transform.position).ToString("F1")))
                 + ", lights " + parent.GetComponentsInChildren<Light>(true).Length + ", models " + parent.GetComponentsInChildren<MeshFilter>(true).Length);
         }

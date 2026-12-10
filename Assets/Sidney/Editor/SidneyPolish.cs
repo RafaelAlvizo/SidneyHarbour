@@ -926,16 +926,17 @@ namespace SidneyHarbor.EditorTools
                 PointLight(parent, r.L(0, h - 1.1f, z), Mathf.Max(hw * 2, 6.5f) * 1.1f, 0.85f, new Color(1f, 0.88f, 0.72f));
         }
 
-        /// <summary>Where a cutaway room's entrance planks lie (room frame: centre, size), in front of its door.</summary>
-        internal static (Vector3 centre, Vector3 size) DioramaEntrance(Room r) => (new Vector3(r.doorX, -0.04f, r.hd + 0.12f + 0.62f), new Vector3(1.7f, 0.16f, 1.24f));
+        /// <summary>Where a cutaway room's entrance planks lie (room frame: centre, size), in front of its door
+        /// (<paramref name="width"/>: a single door's 1.7 m, more for a double door).</summary>
+        internal static (Vector3 centre, Vector3 size) DioramaEntrance(Room r, float width = 1.7f) => (new Vector3(r.doorX, -0.04f, r.hd + 0.12f + 0.62f), new Vector3(width, 0.16f, 1.24f));
         /// <summary>The points of a cutaway room's frame (room frame) its fixed view keeps in the picture, besides the room
         /// box: the outer edge of the corner posts and of the wall caps, and the front of the entrance planks.  The
         /// plinth under the floor and the planks' joists are left out on purpose: they may run off the bottom of the
-        /// screen, so the room itself can be as big as the screen allows.</summary>
-        internal static Vector3[] DioramaCorners(Room r)
+        /// screen, so the room itself can be as big as the screen allows.  <paramref name="bulk"/>: as DioramaFrame.</summary>
+        internal static Vector3[] DioramaCorners(Room r, float entrance = 1.7f, float bulk = 1f)
         {
-            float ox = r.hw + 0.12f + 0.11f, oz = r.hd + 0.12f + 0.11f, top = r.height + 0.16f;
-            var e = DioramaEntrance(r);
+            float ox = r.hw + 0.12f + 0.11f * bulk, oz = r.hd + 0.12f + 0.11f * bulk, top = r.height + 0.16f * bulk;
+            var e = DioramaEntrance(r, entrance);
             return new[]
             {
                 new Vector3(-ox, 0, oz), new Vector3(ox, 0, oz), new Vector3(-ox, top, oz), new Vector3(ox, top, oz),
@@ -947,11 +948,14 @@ namespace SidneyHarbor.EditorTools
         /// <summary>A cutaway room's diorama frame, seen only from its fixed view (SidLocationView turns it on): warm wood
         /// capping the cut tops of the three walls, posts at the open front corners, a plinth under the floor with a
         /// lighter lip along its edge, and a few entrance planks in front of the door (clicking them leads out).
-        /// No colliders: nothing here is walked on or bumped into.</summary>
-        static void DioramaFrame(Transform parent, Room r)
+        /// No colliders: nothing here is walked on or bumped into.
+        /// <paramref name="entrance"/>: the planks' width; <paramref name="bulk"/>: how heavy the wood is (1 for a shop
+        /// the size of the arcade; a hall seen from further away gets more, so its frame reads as well);
+        /// <paramref name="columns"/>: free-standing columns (room frame: x, z, half width) whose cut tops get a cap too.</summary>
+        static void DioramaFrame(Transform parent, Room r, float entrance = 1.7f, float bulk = 1f, IEnumerable<Vector3> columns = null)
         {
             var mb = new MB();
-            float hw = r.hw, hd = r.hd, h = r.height, t = 0.12f, cap = 0.16f, over = 0.11f;
+            float hw = r.hw, hd = r.hd, h = r.height, t = 0.12f, cap = 0.16f * bulk, over = 0.11f * bulk;
             float ox = hw + t + over, oz = hd + t + over, cw = t + over * 2;
             Color wood = H("#9A6640"), woodLight = H("#C08A57"), woodDark = H("#5E3B26"), plank = H("#B57E4E"), groove = H("#7E5434");
             // caps on the side walls and the back wall, a lighter strip along their top
@@ -965,13 +969,22 @@ namespace SidneyHarbor.EditorTools
             // posts at the open front corners, from the plinth to the caps
             foreach (var sx in new[] { -1f, 1f })
                 mb.Box(new Vector3(sx * (hw + t / 2), (h + cap - 0.46f) / 2, hd + t / 2), new Vector3(cw + 0.02f, h + cap + 0.46f, cw + 0.02f), wood);
+            // the cut tops of the columns that held the ceiling up
+            if (columns != null)
+                foreach (var c in columns)
+                {
+                    float cs = 2 * c.z + over * 1.2f;
+                    mb.Box(new Vector3(c.x, h + cap / 2, c.y), new Vector3(cs, cap, cs), wood);
+                    mb.Box(new Vector3(c.x, h + cap + 0.01f, c.y), new Vector3(cs - 0.06f, 0.02f, cs - 0.06f), woodLight);
+                }
             // the plinth under the floor, its lip at floor level
             mb.Box(new Vector3(0, -0.29f, 0), new Vector3(2 * ox, 0.34f, 2 * oz), woodDark);
             mb.Box(new Vector3(0, -0.09f, hd + t + over / 2), new Vector3(2 * ox, 0.06f, over + 0.02f), woodLight);
             // the entrance: planks out from the door, on two joists
-            var (ec, es) = DioramaEntrance(r);
+            var (ec, es) = DioramaEntrance(r, entrance);
+            int planks = Mathf.Max(4, Mathf.RoundToInt(es.x / 0.425f));
             mb.Box(ec + new Vector3(0, -0.04f, 0), new Vector3(es.x, 0.08f, es.z), plank);
-            for (int k = 1; k < 4; k++) mb.Box(ec + new Vector3(-es.x / 2 + k * es.x / 4, 0.002f, 0), new Vector3(0.018f, 0.004f, es.z - 0.02f), groove);
+            for (int k = 1; k < planks; k++) mb.Box(ec + new Vector3(-es.x / 2 + k * es.x / planks, 0.002f, 0), new Vector3(0.018f, 0.004f, es.z - 0.02f), groove);
             foreach (var sx in new[] { -1f, 1f }) mb.Box(ec + new Vector3(sx * (es.x / 2 - 0.12f), -0.26f, 0), new Vector3(0.14f, 0.36f, es.z - 0.1f), woodDark);
             var go = Emit(mb, "Diorama frame", parent, r.frame);
             if (go) go.GetComponent<MeshRenderer>().enabled = false;          // (SidLocationView shows it in the fixed view)

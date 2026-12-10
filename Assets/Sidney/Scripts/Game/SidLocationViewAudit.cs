@@ -8,14 +8,19 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Opt-in check of the static POV in locations (SH-034), in the real game with point and click
-    /// (-sidneyLocationViewAudit [dir] -sidneyClickMove): the ticket's acceptance criteria for the Harbor Arcade, and no
-    /// change in every other place you can go into.
+    /// <summary>Opt-in check of the static POV in locations (SH-034, SH-040), in the real game with point and click
+    /// (-sidneyLocationViewAudit [dir] -sidneyClickMove): the ticket's acceptance criteria for the Harbor Arcade and for the
+    /// Sidney Harbour Department Store, and no change in every other place you can go into.
     /// * Arcade: entering switches to the fixed view; the camera stays put whatever you do (walk, the turn API, Town
     ///   Overview); the whole room is in the picture and fills the screen; the front wall and ceiling are away and the
     ///   frame is on; no turn arrows, View button or minimap; no bar, only a small Exit in the bottom right corner; a
     ///   machine under the pointer is named by a bubble and clicking it walks you there and opens it; a taken machine
     ///   can't be clicked (and nothing next to it is picked instead); the entrance planks lead out; Exit returns you to Beacon Avenue in the Follow view with the town camera as it was.
+    /// * Department store: the same fixed view of the whole sales floor (door wall, ceiling and what hangs from them away);
+    ///   only Exit in the corner, and a marker over each of the five sections; a fixture under the pointer lights its
+    ///   section's marker and says "Shop · section" by the pointer, and a click on it walks you to the section and opens its
+    ///   shop; a click on a marker does the same; closing the shop puts you back in the same view; the aisles stay
+    ///   walkable floor; the register can be worked; the entrance planks and Exit lead out to Beacon Avenue.
     /// * Every other place behind a door: the usual Follow camera and HUD, unchanged.
     /// Screenshots and checks.txt go to the folder given (default LocalToolData/LocationView next to the build).</summary>
     public sealed class SidLocationViewAudit : MonoBehaviour
@@ -262,6 +267,9 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(0.8f);
             Check(!player.InInterior && !SidLocationView.On, "clicking the entrance planks walks you out to the street");
 
+            // ---------------------------------------------------------------- the department store (SH-040)
+            if (!Environment.GetCommandLineArgs().Contains("-locviewSkipDept")) yield return DeptStore(game, player, cam);
+
             // ---------------------------------------------------------------- every other place behind a door: unchanged
             var others = SidStore.All.Where(s => s && s.room && s.outside && s.id != "arcade").GroupBy(s => s.room).Select(g => g.First()).OrderBy(s => s.label, StringComparer.Ordinal).ToList();
             Info(others.Count + " other places behind doors: " + string.Join(", ", others.Select(s => s.label)));
@@ -287,6 +295,218 @@ namespace SidneyHarbor.Game
                 yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && !player.InInterior, 6);
                 yield return new WaitForSecondsRealtime(0.3f);
             }
+        }
+
+        static Rect ScreenRect(RectTransform rt)
+        {
+            var c = new Vector3[4]; rt.GetWorldCorners(c);
+            return Rect.MinMaxRect(c[0].x, c[0].y, c[2].x, c[2].y);
+        }
+
+        /// <summary>The Sidney Harbour Department Store's fixed view (SH-040): framing, the locked camera, Exit, the five
+        /// sections' markers and clickable fixtures, the shops they open, the way out.  Starts and ends on the street.</summary>
+        IEnumerator DeptStore(SidGame game, SidPlayer player, SidCamera cam)
+        {
+            const string N = "Department store: ";
+            var store = SidStore.Get(SidDepartmentStore.StoreId);
+            var room = store ? store.room : null;
+            var view = room ? room.GetComponent<SidLocationView>() : null;
+            Check(view, N + "its room has a fixed view (SidLocationView)");
+            if (!view) yield break;
+            Check(view.exit && view.exit.kind == SidKind.Door && view.exit.target == store.outside, N + "its way out is the door back to Beacon Avenue");
+            Check(view.cutaway.Length > 2 && view.cutaway.All(r => r) && view.frame.Length >= 1 && view.frame.All(r => r),
+                N + "it knows its door wall, its ceiling, what hangs from them, and its diorama frame (" + view.cutaway.Length + ", " + view.frame.Length + ")");
+            Check(view.actions.Length == 0, N + "no action buttons: the sections themselves are clicked (" + view.actions.Length + ")");
+            var sections = SidDeptCatalog.Sections.ToList();
+            var points = room.GetComponentsInChildren<SidInteractable>(true).Where(i => i && i.kind == SidKind.DepartmentStore).ToList();
+            Check(view.markers.Length == 5 && view.markerPoints.Length == 5 && sections.All(s => view.markers.Count(m => m && m.id == s.id) == 1),
+                N + "each of the five sections wears a marker (" + string.Join(", ", view.markers.Select(m => m ? m.id : "none")) + ")");
+            var proxies = room.GetComponentsInChildren<SidClickProxy>(true).Where(p => p.use && p.use.kind == SidKind.DepartmentStore).ToList();
+            Check(sections.All(s => proxies.Count(p => p.use.id == s.id) >= 3),
+                N + "the things that stand in a section are clickable themselves (" + string.Join(", ", sections.Select(s => s.id + " " + proxies.Count(p => p.use.id == s.id))) + ")");
+            Check(!SidLocationView.On, N + "out on the street there is no fixed view");
+            var clearBefore = cam.cam.clearFlags; var bgBefore = cam.cam.backgroundColor;
+
+            // ---- in through the street door
+            player.Teleport(store.outside.position, store.outside.eulerAngles.y + 180);
+            yield return new WaitForSecondsRealtime(0.5f);
+            var door = player.Target;
+            Check(door && door.kind == SidKind.Door && SidRoom.Of(door.target) == room, N + "at its street door, the prompt is its door (" + (door ? door.Prompt : "none") + ")");
+            if (door) game.Interact(door);
+            yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && player.InInterior, 6);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(player.InInterior && SidRoom.Current == room, N + "entering puts you inside");
+            Check(SidLocationView.Active == view && cam.mode == SidCamera.CamMode.Follow, N + "entering switches to its fixed view");
+            if (SidLocationView.Active != view) yield break;
+            var pose = (cam.transform.position, cam.transform.rotation);
+            bool Still() => Vector3.Distance(cam.transform.position, pose.Item1) < 0.001f && Quaternion.Angle(cam.transform.rotation, pose.Item2) < 0.01f;
+            var fwd = cam.transform.forward;
+            float down = Mathf.Asin(-fwd.y) * Mathf.Rad2Deg;
+            float facing = Mathf.Abs(Mathf.DeltaAngle(Quaternion.LookRotation(Vector3.ProjectOnPlane(fwd, Vector3.up)).eulerAngles.y, room.transform.eulerAngles.y + 180));
+            Check(Mathf.Abs(down - view.pitch) < 0.5f && facing < 0.5f, N + "the camera looks into the room from the door side, " + down.ToString("F1") + " degrees down (off the room's axis by " + facing.ToString("F2") + ")");
+            Check(!view.Contains(cam.transform.position, 0) && cam.transform.position.y > room.transform.position.y + view.height, N + "the camera stands outside the room, above its walls (" + cam.transform.position.ToString("F1") + ")");
+            Check(view.cutaway.All(r => r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) && view.frame.All(r => r.enabled),
+                N + "the door wall, the ceiling and what hangs from them are taken away (shadows only) and the diorama frame is on");
+            Check(cam.cam.clearFlags == CameraClearFlags.SolidColor, N + "behind the room: the view's dark backdrop");
+            var corners = view.FrameCorners().Select(p => cam.cam.WorldToViewportPoint(p)).ToList();
+            float x0 = corners.Min(p => p.x), x1 = corners.Max(p => p.x), y0 = corners.Min(p => p.y), y1 = corners.Max(p => p.y);
+            var safe = SidLocationView.Safe;
+            Check(corners.All(p => p.z > 0) && x0 >= safe.xMin - 0.005f && x1 <= safe.xMax + 0.005f && y0 >= safe.yMin - 0.005f && y1 <= safe.yMax + 0.005f,
+                N + "every corner of the room and its frame is in the picture (x " + x0.ToString("F3") + ".." + x1.ToString("F3") + ", y " + y0.ToString("F3") + ".." + y1.ToString("F3") + ")");
+            Check((x1 - x0) / safe.width > 0.96f || (y1 - y0) / safe.height > 0.96f, N + "the room fills the picture (" + ((x1 - x0) / safe.width).ToString("P0") + " of its width, " + ((y1 - y0) / safe.height).ToString("P0") + " of its height)");
+            var pv = cam.cam.WorldToViewportPoint(player.transform.position + Vector3.up);
+            Check(pv.z > 0 && pv.x > 0.05f && pv.x < 0.95f && pv.y > 0.08f && pv.y < 0.95f, N + "you are in the picture, standing inside the door (" + pv.ToString("F2") + ")");
+            Check(player.Target == null, N + "you arrive clear of the door's own prompt (" + (player.Target ? player.Target.Prompt : "none") + ")");
+
+            // ---- the interface: Exit in the corner, a marker over each section, nothing else
+            var hud = SidLocationHud.I;
+            Check(hud && Visible(hud.ExitButton), N + "its Exit button is on screen");
+            Check(hud && hud.Actions.Count == 0, N + "no bar and no action buttons (" + (hud ? hud.Actions.Count : -1) + ")");
+            if (!hud) yield break;
+            yield return null;
+            var marks = hud.Markers;
+            Check(marks.Count == 5 && marks.All(m => m.Shown) && sections.All(s => marks.Count(m => m.it.id == s.id && m.text.text == s.name) == 1),
+                N + "a marker with its name over each section (" + string.Join(", ", marks.Select(m => m.text.text)) + ")");
+            var rects = marks.Select(m => ScreenRect(m.rt)).ToList(); var dockRect = ScreenRect(hud.Dock);
+            Check(rects.All(r => r.xMin >= 0 && r.yMin >= 0 && r.xMax <= Screen.width && r.yMax <= Screen.height), N + "every marker is wholly on the screen");
+            bool apart = true;
+            for (int i = 0; i < rects.Count; i++) { if (rects[i].Overlaps(dockRect)) apart = false; for (int j = i + 1; j < rects.Count; j++) if (rects[i].Overlaps(rects[j])) apart = false; }
+            Check(apart, N + "the markers stand clear of one another and of Exit");
+            float covered = rects.Sum(r => r.width * r.height) / (Screen.width * (float)Screen.height);
+            Check(covered < 0.05f, N + "the markers are small: together " + covered.ToString("P1") + " of the screen");
+            Check(marks.All(m => { var z = SidDepartmentStore.I.Zones.FirstOrDefault(q => q.section == m.it.id); var w = view.MarkerWorld(m.index); return z && z.Contains(new Vector3(w.x, z.transform.position.y + 0.5f, w.z)); }),
+                N + "each marker floats over its own section's floor");
+            Check(!HudShows("View controls"), N + "no turn arrows or View button");
+            Check(!HudShows("Minimap"), N + "the minimap is put away");
+            Check(HudShows("Clock") && HudShows("Coins"), N + "the clock and coins stay");
+            yield return Capture("11-department-store-arriving", 0.6f);
+            yield return Capture("12-department-store-fixed-view", 4.0f);          // (once the note with its name has gone)
+
+            // ---- the camera stays put
+            cam.Turn(90); cam.TurnHeld(30);
+            bool overview = SidTownOverview.Enter();
+            yield return new WaitForSecondsRealtime(1.2f);
+            Check(!overview && !SidTownOverview.Active, N + "Town Overview can't be opened from inside");
+            Check(Still(), N + "turning the view leaves the camera where it is");
+            // the aisle at a section's shop point is floor: nothing is picked there, and a click walks you to it
+            var grocery = points.First(p => p.id == SidDeptCatalog.Grocery);
+            var spot = new Vector3(grocery.transform.position.x, room.transform.position.y, grocery.transform.position.z);
+            PointAt(player, spot, false);
+            yield return null; yield return null;
+            Check(player.Click.Hover == null, N + "the aisle in front of a section is walkable floor, not a button (" + (player.Click.Hover ? player.Click.Hover.Prompt : "nothing") + ")");
+            var from = player.transform.position;
+            PointAt(player, spot, true);
+            yield return WaitFor(() => Vector3.ProjectOnPlane(player.transform.position - spot, Vector3.up).magnitude < 0.5f, 12);
+            player.Click.TestPointer = null;
+            Check(Vector3.ProjectOnPlane(player.transform.position - spot, Vector3.up).magnitude < 0.5f && !SidDeptShop.IsOpen, N + "a click on the floor walks you there, and opens nothing (from " + from.ToString("F1") + " to " + player.transform.position.ToString("F1") + ")");
+            Check(Still() && SidLocationView.Active == view, N + "walking about, the camera stays where it is");
+
+            // ---- a fixture under the pointer: its section's marker lights up, "Shop · section" by the pointer; a click opens that shop
+            // (for each section, a fixture whose top is in plain view from the camera)
+            var seen = new Dictionary<string, GameObject>();
+            foreach (var s in sections)
+            {
+                var pt = points.First(p => p.id == s.id);
+                foreach (var px in proxies.Where(p => p.use == pt).OrderByDescending(p => p.GetComponent<Collider>().bounds.size.x * p.GetComponent<Collider>().bounds.size.z))
+                {
+                    PointAt(player, ColliderTop(px.gameObject), false);
+                    yield return null; yield return null;
+                    if (player.Click.Hover != pt) continue;
+                    seen[s.id] = px.gameObject; break;
+                }
+                yield return new WaitForSecondsRealtime(0.25f);
+                var mk = marks.FirstOrDefault(m => m.it == pt);
+                Check(seen.ContainsKey(s.id) && mk != null && mk.wantLit && marks.Count(m => m.wantLit) == 1 && hud.BubbleShown && hud.BubbleFor == pt && hud.BubbleText == SidDepartmentStore.ShopVerb + " \u00b7 " + s.name,
+                    N + s.name + ": pointing at something in it (" + (seen.TryGetValue(s.id, out var g0) ? g0.name : "nothing found") + ") lights its marker and says \"" + hud.BubbleText + "\"");
+                if (s.id == SidDeptCatalog.Furniture) yield return Capture("13-hover-furniture", 0.15f);
+            }
+            player.Click.TestPointer = null;
+            yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
+            Check(marks.All(m => !m.wantLit) && !hud.BubbleShown, N + "with the pointer away, no marker is lit and the bubble is gone");
+
+            IEnumerator Shut(SidDeptSection s, string how)
+            {
+                var shop = SidDeptShop.Current;
+                Check(SidDeptShop.IsOpen && shop.Section == s && game.Mode == SidGame.GameMode.Window, N + s.name + ": " + how + " walks you there and opens its shop, and only that one (" + (shop ? shop.Section.name : "none") + ")");
+                Check(!hud.Dock.gameObject.activeInHierarchy && marks.All(m => !m.Shown), N + s.name + ": Exit and the markers step aside while the shop is up");
+                if (s.id == SidDeptCatalog.Furniture) yield return Capture("14-furniture-shop", 0.4f);
+                if (shop) shop.Close();
+                yield return null; yield return null; yield return new WaitForSecondsRealtime(0.4f);
+                Check(!SidDeptShop.IsOpen && game.Mode == SidGame.GameMode.Play && SidLocationView.Active == view && Still(), N + s.name + ": closing the shop puts you back in the same fixed view");
+                Check(hud.Dock.gameObject.activeInHierarchy && marks.All(m => m.Shown), N + s.name + ": Exit and the markers are back");
+                var pvn = cam.cam.WorldToViewportPoint(player.transform.position + Vector3.up * 0.6f);
+                Check(pvn.x > 0.02f && pvn.x < 0.98f && pvn.y > 0.02f && pvn.y < 0.98f, N + s.name + ": you stand in the picture, by the section (" + pvn.ToString("F2") + ")");
+            }
+
+            // furniture: by a click on a piece of furniture
+            var furn = sections.First(q => q.id == SidDeptCatalog.Furniture);
+            if (seen.TryGetValue(furn.id, out var sofa))
+            {
+                PointAt(player, ColliderTop(sofa), true);
+                yield return WaitFor(() => SidDeptShop.IsOpen, 30);
+                player.Click.TestPointer = null;
+                yield return Shut(furn, "a click on " + sofa.name);
+            }
+            // the others: by a click on their marker
+            foreach (var s in sections.Where(q => q.id != SidDeptCatalog.Furniture))
+            {
+                var mk = marks.First(m => m.it.id == s.id);
+                Check(mk.button.interactable, N + s.name + ": its marker can be clicked");
+                mk.button.onClick.Invoke();
+                yield return null;
+                Check(player.Click.Using == mk.it || SidDeptShop.IsOpen, N + s.name + ": a click on its marker sets you walking to it");
+                if (s.id == SidDeptCatalog.Gardening) yield return Capture("15-walking-to-gardening", 1.2f);
+                yield return WaitFor(() => SidDeptShop.IsOpen, 40);
+                yield return Shut(s, "a click on its marker");
+            }
+            yield return Capture("16-after-shopping", 0.3f);
+
+            // ---- the register by the door (the cashier job)
+            var till = SidInteractable.All.FirstOrDefault(i => i && i.kind == SidKind.Job && i.id == "cashier:start:" + SidDepartmentStore.StoreId && i.isActiveAndEnabled && i.Available);
+            if (till)
+            {
+                PointAt(player, till.transform.position, false);
+                yield return null; yield return null; yield return new WaitForSecondsRealtime(0.3f);
+                Check(player.Click.Hover == till && hud.BubbleShown && hud.BubbleFor == till, N + "the register by the door can be pointed at and worked (\"" + hud.BubbleText + "\")");
+                yield return Capture("17-hover-register", 0.1f);
+                player.Click.TestPointer = null;
+            }
+            else Info(N + "no register job point in the room right now (not checked)");
+
+            // ---- the entrance planks lead out
+            var entrance = view.transform.TransformPoint(view.entranceCentre);
+            PointAt(player, entrance, false);
+            yield return null; yield return null; yield return new WaitForSecondsRealtime(0.3f);
+            Check(player.Click.Hover == view.exit && hud.BubbleShown && hud.BubbleText == "Leave", N + "pointing at the entrance planks offers the way out (" + hud.BubbleText + ")");
+            yield return Capture("18-hover-entrance", 0.1f);
+            PointAt(player, room.transform.TransformPoint(new Vector3(0, 0, view.halfDepth - 1.4f)), false);
+            yield return null; yield return null;
+            Check(player.Click.Hover == null, N + "the floor just inside the door is walkable floor, not the door (" + (player.Click.Hover ? player.Click.Hover.Prompt : "nothing") + ")");
+            player.Click.TestPointer = null;
+
+            // ---- Exit
+            hud.ExitButton.onClick.Invoke();
+            yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && !player.InInterior, 6);
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, N + "Exit takes you out to its door on Beacon Avenue (" + player.transform.position.ToString("F1") + ")");
+            Check(!SidLocationView.On && cam.mode == SidCamera.CamMode.Follow && Vector3.Distance(cam.transform.position, player.transform.position) < 16f, N + "back outside, the Follow camera is with you again (" + Vector3.Distance(cam.transform.position, player.transform.position).ToString("F1") + " m)");
+            Check(cam.cam.clearFlags == clearBefore && cam.cam.backgroundColor == bgBefore, N + "the town camera's sky is back as it was");
+            Check(view.cutaway.All(r => r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly) && view.frame.All(r => !r.enabled), N + "the room is put back as built (walls, ceiling, lamps and signs drawn, frame off)");
+            Check(HudShows("View controls") && HudShows("Minimap") && !(hud.Dock && hud.Dock.gameObject.activeInHierarchy) && hud.Markers.Count == 0, N + "the turn arrows, View button and minimap are back; Exit and the markers are gone");
+            yield return Capture("19-back-on-beacon-avenue", 0.6f);
+
+            // in again, and out over the entrance planks
+            player.Teleport(store.outside.position, store.outside.eulerAngles.y + 180);
+            yield return new WaitForSecondsRealtime(0.4f);
+            if (player.Target) game.Interact(player.Target);
+            yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && player.InInterior, 6);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(SidLocationView.Active == view && Vector3.Distance(cam.transform.position, pose.Item1) < 0.01f, N + "going in again gives the same fixed view");
+            PointAt(player, entrance, true);
+            yield return WaitFor(() => game.Mode == SidGame.GameMode.Play && !player.InInterior, 10);
+            player.Click.TestPointer = null;
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(!player.InInterior && !SidLocationView.On, N + "clicking the entrance planks walks you out to the street");
         }
 
         void Finish()

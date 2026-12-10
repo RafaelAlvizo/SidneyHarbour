@@ -180,14 +180,16 @@ namespace SidneyHarbor.Game
             SidInteractable best = null; float bestScore = float.MaxValue;
             var at = pl.transform.position;
             var all = SidInteractable.All;
-            bool fixedView = SidLocationView.On;
+            var view = SidLocationView.Active; bool fixedView = view;
             for (int i = 0; i < all.Count; i++)
             {
                 var it = all[i];
                 if (!Usable(it)) continue;
                 // (from a location's fixed view the door's tall reach covers the floor in front of it: the way out is
-                // the Exit button and the entrance planks instead, so the floor there can be walked on)
-                if (fixedView && it.kind == SidKind.Door) continue;
+                // the Exit button and the entrance planks instead, so the floor there can be walked on.  A thing that
+                // wears a marker there is clicked by its marker or by what belongs to it (SidClickProxy); the aisle
+                // round its prompt point is floor too)
+                if (fixedView && (it.kind == SidKind.Door || view.HasMarker(it))) continue;
                 var p = it.transform.position;
                 if ((p - at).sqrMagnitude > PickRange * PickRange) continue;
                 // (as tall as the thing looks on screen; a door also by the badge floating over it.  Many prompts are

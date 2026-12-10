@@ -17,7 +17,13 @@ namespace SidneyHarbor.Game
     /// and the bubble over what the pointer is on; the room itself gets the whole screen.  An action is an id here and a handler registered by the venue's own runtime code
     /// (<see cref="Register"/>), so the producer never needs to know about game code.
     ///
-    /// The Harbor Arcade is the first location with this view.</summary>
+    /// Where a location has a few different things to do (the department store's five sections), each wears a marker:
+    /// a small bubble with its icon and name that stays over it (<see cref="markers"/>), so what can be done is in
+    /// plain sight without a row of buttons; a click on the marker, or on anything that belongs to it in the room
+    /// (SidClickProxy), walks you there and uses it.
+    ///
+    /// The Harbor Arcade was the first location with this view (SH-034), the Sidney Harbour Department Store the
+    /// second (SH-040).</summary>
     public class SidLocationView : MonoBehaviour
     {
         // ---------------------------------------------------------------- authored by the producer
@@ -43,6 +49,11 @@ namespace SidneyHarbor.Game
         public Renderer[] cutaway = new Renderer[0];
         /// <summary>Shown only in this view: the wooden frame round the cut walls, the plinth, the entrance planks.</summary>
         public Renderer[] frame = new Renderer[0];
+        /// <summary>The things in the room that wear a marker in this view (the department store's section points), and
+        /// where each marker's tip floats (local to this transform, same order).  What a marker shows comes from the
+        /// venue's runtime code (<see cref="RegisterMarker"/>).</summary>
+        public SidInteractable[] markers = new SidInteractable[0];
+        public Vector3[] markerPoints = new Vector3[0];
 
         // ---------------------------------------------------------------- the actions (ids -> runtime handlers)
         public sealed class LocationAction
@@ -56,6 +67,29 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<string, LocationAction> registry = new Dictionary<string, LocationAction>();
         public static void Register(LocationAction a) { if (a != null && !string.IsNullOrEmpty(a.id)) registry[a.id] = a; }
         public static LocationAction Find(string id) => id != null && registry.TryGetValue(id, out var a) ? a : null;
+
+        // ---------------------------------------------------------------- the markers (kinds -> what they show)
+        public sealed class MarkerLook
+        {
+            public string label;
+            /// <summary>A white glyph (tinted).</summary>
+            public Sprite icon;
+            public Color color = new Color(0.16f, 0.46f, 0.83f);
+        }
+        static readonly Dictionary<SidKind, Func<SidInteractable, MarkerLook>> markerLooks = new Dictionary<SidKind, Func<SidInteractable, MarkerLook>>();
+        /// <summary>How the markers of one kind of thing look (its venue's runtime code says: name, icon, colour).</summary>
+        public static void RegisterMarker(SidKind kind, Func<SidInteractable, MarkerLook> look) { if (look != null) markerLooks[kind] = look; }
+        /// <summary>The marker a thing wears in the view that is on now (null: none).</summary>
+        public static MarkerLook LookOf(SidInteractable it)
+        {
+            var v = Active;
+            if (!v || !it || !v.HasMarker(it) || !markerLooks.TryGetValue(it.kind, out var look)) return null;
+            try { return look(it); } catch (Exception e) { Debug.LogException(e); return null; }
+        }
+        public bool HasMarker(SidInteractable it) => it && Array.IndexOf(markers, it) >= 0;
+        /// <summary>Where marker <paramref name="i"/>'s tip is (world).</summary>
+        public Vector3 MarkerWorld(int i) => i >= 0 && i < markerPoints.Length ? transform.TransformPoint(markerPoints[i])
+            : i >= 0 && i < markers.Length && markers[i] ? markers[i].transform.position + Vector3.up * 1.3f : transform.position;
 
         // ---------------------------------------------------------------- state
         /// <summary>The location whose view is on screen now (null: the usual cameras).</summary>
@@ -240,6 +274,9 @@ namespace SidneyHarbor.Game
             fitPos = best;
         }
 
+        /// <summary>Where the camera stands and looks for a screen of this shape (review pictures, tests).</summary>
+        public void Pose(float aspect, out Vector3 position, out Quaternion rotation) { Fit(aspect); position = fitPos; rotation = fitRot; }
+
         /// <summary>Where on the screen (viewport) a world point of this room lies in the view (tests).</summary>
         public Vector3 Viewport(Vector3 world)
         {
@@ -299,6 +336,18 @@ namespace SidneyHarbor.Game
             if (pl.IsSeated) pl.Stand();
             g.Interact(v.exit);
             return true;
+        }
+
+        /// <summary>A click on a marker: walk up to its thing and use it (as a click on the thing itself does).  False
+        /// when it can't be used right now.</summary>
+        public static bool Use(SidInteractable it)
+        {
+            var v = Active; var g = SidGame.I; var pl = SidPlayer.I;
+            if (!v || !it || !g || !pl || !g.CanUseGameplayInput || !SidPov.Click) return false;
+            if (!it.isActiveAndEnabled || it.occupied || !it.Available) return false;
+            if (pl.IsSeated) pl.Stand();
+            pl.Click.GoUse(it);
+            return pl.Click.Using == it || pl.Click.Active;
         }
 
         /// <summary>Runs one of this location's actions (the buttons beside Exit).</summary>
