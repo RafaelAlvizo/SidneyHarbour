@@ -28,6 +28,8 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.Restaurant] = Use;
+            // the room is seen from one fixed camera, with an Exit button (SidRestaurantView)
+            if (!GetComponent<SidRestaurantView>()) gameObject.AddComponent<SidRestaurantView>();
         }
 
         void OnDisable()
