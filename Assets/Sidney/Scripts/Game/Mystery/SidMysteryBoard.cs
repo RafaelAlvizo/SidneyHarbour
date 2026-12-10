@@ -86,10 +86,25 @@ namespace SidneyHarbor.Game
                 x += 400; n++;
             }
             bool canPick = t.pins == MysRoles.All;
-            // the question
+            // the one thing to do now: 1 pin the clues, 2 point at a place, 3 everyone agrees
+            var self = SidMystery.Me; bool iAgree = self != null && self.agree;
+            bool myPin = MysRoles.Order.Any(r => SidMystery.Has(r) && !MysRoles.Has(t.pins, r));
+            var slow = (canPick ? t.members.Where(m => m.key != SidMystery.MyKey && m.connected && !m.agree)
+                                : t.members.Where(m => m.key != SidMystery.MyKey && MysRoles.Order.Any(r => MysRoles.Has(m.roles, r) && !MysRoles.Has(t.pins, r)))).Select(m => m.name).ToList();
+            int step = !canPick ? 0 : t.pick < 0 ? 1 : 2;
+            string ask = step == 0 ? (myPin ? "Pin your clue on the board!" : slow.Count > 0 ? "Waiting for " + string.Join(" and ", slow) + " to pin a clue…" : "Pin all three clues.")
+                : step == 1 ? "Which place fits <color=#D9534F>all three</color> clues?"
+                : !iAgree ? "Is it " + cs.cells[t.pick].placeName + "? Agree, or point at another."
+                : slow.Count > 0 ? "Waiting for " + string.Join(" and ", slow) + " to agree…" : "Everyone agrees!";
             var banner = MysUI.Pill(root, 40, 420, 1180, 64, MysUI.Cream, MysUI.Tan, "Question");
-            ArcUI.Emoji(banner.transform, "magnifier", 44, 32, 44);
-            ArcUI.Txt(banner.transform, canPick ? "Which place fits <color=#D9534F>all three</color> clues?" : "Pin all three clues to compare them.", 32, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 60, 0, 1060, 62);
+            for (int i = 0; i < 3; i++)
+            {
+                var dot = ArcUI.Panel(banner.transform, i < step ? MysUI.Good : i == step ? MysUI.Gold : SidUI.Hex("#E6D8BF"), 14 + i * 50, 10, 44, 44, SidUI.Circle, "Step " + (i + 1));
+                if (i < step) ArcUI.Icon(dot.transform, "check", Color.white, 22, 22, 24);
+                else ArcUI.Txt(dot.transform, (i + 1).ToString(), 26, ArcUI.Display, i == step ? SidUI.Hex("#5A3A0A") : MysUI.InkSoft, TextAnchor.MiddleCenter, 0, 0, 44, 44);
+                if (i == step) ArcFx.Pulse(dot, 0.06f, 3f);
+            }
+            ArcUI.Fit(ArcUI.Txt(banner.transform, ask, 32, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 176, 0, 1180 - 200, 62), 18);
             // the dispatch grid
             const float GX = 40, GY = 500, HX = 130, HY = 46, CW = 519, CH = 92, GAP = 10;
             int ansCol = cs.answer % 2, ansRow = cs.answer / 2;
@@ -128,22 +143,24 @@ namespace SidneyHarbor.Game
             foreach (var m in t.members)
             {
                 var row = ArcUI.Panel(team, m.agree ? SidUI.Hex("#E4F5EC") : SidUI.Hex("#F6EBD8"), 30, y, 500, 64, SidUI.Pill, "Member");
-                MysUI.Portrait(row.transform, null, m.name, m.agree ? MysUI.Good : MysUI.Tan, 34, 32, 52);
+                MysUI.Avatar(row.transform, m, m.agree ? MysUI.Good : MysUI.Tan, 34, 32, 52);
                 ArcUI.Fit(ArcUI.Txt(row.transform, m.name + (m.key == SidMystery.MyKey ? " (you)" : "") + (m.connected ? "" : " · away"), 24, ArcUI.Heavy, MysUI.Ink, TextAnchor.MiddleLeft, 72, 0, 250, 64), 12);
                 ArcUI.Txt(row.transform, m.agree ? "Agrees" : t.pick < 0 ? "" : "Thinking…", 21, ArcUI.Bold, m.agree ? MysUI.Good : MysUI.InkSoft, TextAnchor.MiddleRight, 300, 0, m.agree ? 140 : 180, 64);
                 if (m.agree) { var c = ArcUI.Panel(row.transform, MysUI.Good, 452, 14, 36, 36, SidUI.Circle, "Tick"); ArcUI.Icon(c.transform, "check", Color.white, 18, 18, 22); }
                 y += 74;
             }
-            ArcUI.Txt(team, t.pick < 0 ? (canPick ? "Click a place on the grid.\nEveryone can point!" : "First, pin your clues.") : "The team is pointing at", 23, ArcUI.Body, MysUI.InkSoft, TextAnchor.MiddleCenter, 30, 300, 500, t.pick < 0 ? 120 : 40);
+            // what the team points at (the banner says what to do about it)
+            var pickBox = ArcUI.Panel(team, t.pick < 0 ? SidUI.Hex("#F6EBD8") : SidUI.Hex("#FFF1C9"), 30, 310, 500, 130, SidUI.RoundLg, "Pick");
+            ArcUI.Txt(pickBox.transform, t.pick < 0 ? "No place picked yet" : "THE TEAM'S PICK", t.pick < 0 ? 24 : 19, ArcUI.Heavy, MysUI.InkSoft, TextAnchor.MiddleCenter, 0, t.pick < 0 ? 0 : 14, 500, t.pick < 0 ? 130 : 30);
             if (t.pick >= 0)
             {
-                ArcUI.Fit(ArcUI.Txt(team, cs.cells[t.pick].placeName, 32, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 30, 340, 500, 60), 18);
-                ArcUI.Txt(team, "Everyone must agree to go.", 21, ArcUI.Body, MysUI.InkSoft, TextAnchor.MiddleCenter, 30, 400, 500, 36);
+                ArcUI.Emoji(pickBox.transform, "round_pushpin", 46, 80, 46);
+                ArcUI.Fit(ArcUI.Txt(pickBox.transform, cs.cells[t.pick].placeName, 34, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 74, 48, 400, 64), 18);
             }
-            var me = SidMystery.Me;
-            bool agreed = me != null && me.agree;
+            bool agreed = iAgree;
             var agree = ArcUI.Btn(team, agreed ? "Wait, let's rethink" : "I agree!", () => SidMystery.Request(MysOp.Agree, agreed ? 0 : 1), agreed ? ArcUI.Look.Cream : ArcUI.Look.Sage, 40, 470, 480, 88, 32, agreed ? "undo" : "check");
             ArcUI.Enable(agree, t.pick >= 0);
+            if (t.pick >= 0 && !agreed) ArcFx.Pulse(agree, 0.02f, 3f);
             var hint = MysUI.Hint(root, mariaLine);
             if (shownLine == mariaLine && hint.TryGetComponent<MysTyper>(out var ty)) ty.Finish();       // already said: no retyping on every update
             shownLine = mariaLine;
@@ -227,7 +244,7 @@ namespace SidneyHarbor.Game
         {
             var cs = SidMystery.Case; if (cs == null || SidMystery.Team == null) return;
             var s = MysScreen.Open("crates", null, true);
-            string note = "Pick a crate together. Then each investigator checks their own clue on it.";
+            string note = "Pick a crate together, then check your own clue on it.";
             bool closeUp = false;
             Action draw = null;
             draw = () =>
@@ -255,7 +272,13 @@ namespace SidneyHarbor.Game
         {
             s.Clear();
             var root = MysUI.Scene(s, "wharf", 3);
-            MysUI.Tab(root, W / 2, 150, "The Storeroom Crates", "gift");
+            // the one thing to do now
+            bool myChecks = MysRoles.Order.Any(r => SidMystery.Has(r) && !MysRoles.Has(t.checks, r));
+            var slow = t.members.Where(m => m.key != SidMystery.MyKey && MysRoles.Order.Any(r => MysRoles.Has(m.roles, r) && !MysRoles.Has(t.checks, r))).Select(m => m.name).ToList();
+            bool chosen = t.crate >= 0 && t.crate < cs.crates.Length;
+            MysUI.Tab(root, W / 2, 150, !chosen ? "Which crate matches your clues? Pick one together!"
+                : myChecks ? "Crate No. " + cs.crates[t.crate].number + ": does it match your clue?"
+                : slow.Count > 0 ? "Waiting for " + string.Join(" and ", slow) + " to check…" : "The Storeroom Crates", "gift");
             int n = Mathf.Min(cs.crates.Length, 4);
             float slot = (W - 80) / n;
             for (int i = 0; i < n; i++)
@@ -283,13 +306,16 @@ namespace SidneyHarbor.Game
             foreach (var role in MysRoles.Order)
             {
                 bool done = MysRoles.Has(t.checks, role); bool mine = SidMystery.Has(role);
-                string what = role == MysRole.Observer ? "Check the bird" : role == MysRole.Interviewer ? "Check the time" : "Check the number";
+                // each check asks about the clue its investigator found
+                string bird = SidMysteryArt.BirdName(cs.AnswerBird); if (bird.Length > 1) bird = bird.Substring(0, 1).ToUpperInvariant() + bird.Substring(1).ToLowerInvariant();
+                string what = role == MysRole.Observer ? "Is it a " + bird + "?" : role == MysRole.Interviewer ? "Is it stamped " + cs.AnswerTime + "?" : "Is it No. " + cs.AnswerCrate + "?";
                 var holder = t.Holder(role);
                 if (done) MysUI.RoleChip(root, role, "confirmed", bx, 608, bw, true);
                 else if (mine)
                 {
-                    var b = ArcUI.Btn(root, MysRoles.Name(role) + ": " + what, () => SidMystery.Request(MysOp.Check, (int)role), ArcUI.Look.Gold, bx, 600, bw, 74, 26, null, MysRoles.Emoji(role));
+                    var b = ArcUI.Btn(root, what + "  Check!", () => SidMystery.Request(MysOp.Check, (int)role), ArcUI.Look.Gold, bx, 600, bw, 74, 26, null, MysRoles.Emoji(role));
                     ArcUI.Enable(b, t.crate >= 0);
+                    if (t.crate >= 0) ArcFx.Pulse(b, 0.02f, 3f);
                 }
                 else MysUI.RoleChip(root, role, holder != null ? (holder.connected ? holder.name + " checks" : holder.name + " is away") : "needs someone", bx, 608, bw);
                 bx += bw + 20;
@@ -314,7 +340,7 @@ namespace SidneyHarbor.Game
             var p = MysUI.Panel(root, 500, 150, 1310, 590, "Inside Crate " + cs.AnswerCrate, "gift");
             var open = ArcUI.Img(p, SidMysteryArt.Crate(true), Color.white, 30, 90, 430, 430);
             ArcFx.Pop(open, 0.45f);
-            ArcUI.Txt(p, "Three brass things in the straw!\nWhich one is the " + cs.item + "?", 34, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 470, 50, 810, 110);
+            ArcUI.Txt(p, "Which one is the " + cs.item + "?", 36, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 470, 60, 810, 90);
             int n = cs.engravings.Length; Button right = null;
             for (int i = 0; i < n; i++)
             {
@@ -335,7 +361,7 @@ namespace SidneyHarbor.Game
                     SidAudio.Play("chime_soft", 0.6f, true);
                 });
             }
-            ArcUI.Txt(p, "Compare each lid with the exhibition photo.", 24, ArcUI.Body, MysUI.InkSoft, TextAnchor.MiddleCenter, 470, 490, 810, 40);
+            ArcUI.Txt(p, "Find the lid that matches the exhibition photo.", 24, ArcUI.Body, MysUI.InkSoft, TextAnchor.MiddleCenter, 470, 490, 810, 40);
             SidAudio.Play("pop", 0.6f, true);
             MysAuto.Step = () => { if (s.Alive && right) right.onClick.Invoke(); };
         }
@@ -392,8 +418,9 @@ namespace SidneyHarbor.Game
                     var (role, what) = facts[i];
                     var row = ArcUI.Panel(p, Color.white, tx, 270 + i * 78, tw, 66, SidUI.RoundLg, "Fact");
                     var ro = row.gameObject.AddComponent<Outline>(); ro.effectColor = MysRoles.Tint(role); ro.effectDistance = new Vector2(3, -3);
-                    ArcUI.Emoji(row.transform, MysRoles.Emoji(role), 40, 33, 40);
-                    ArcUI.Txt(row.transform, MysRoles.Name(role).ToUpperInvariant(), 15, ArcUI.Heavy, MysRoles.Tint(role), TextAnchor.MiddleLeft, 74, 6, 200, 22);
+                    MysUI.RoleFace(row.transform, t, role, 38, 33, 54);
+                    var by = t != null ? string.Join(" & ", t.members.Where(m => MysRoles.Has(m.roles, role)).Select(m => m.key == SidMystery.MyKey ? "You" : m.name)) : "";
+                    ArcUI.Fit(ArcUI.Txt(row.transform, MysRoles.Name(role).ToUpperInvariant() + (by.Length > 0 ? "  ·  " + by : ""), 15, ArcUI.Heavy, MysRoles.Tint(role), TextAnchor.MiddleLeft, 74, 6, tw - 150, 22), 10);
                     ArcUI.Fit(ArcUI.Txt(row.transform, what, 24, ArcUI.Heavy, MysUI.Navy, TextAnchor.MiddleLeft, 74, 26, tw - 150, 34), 14);
                     var ok = ArcUI.Panel(row.transform, MysUI.Good, tw - 56, 15, 36, 36, SidUI.Circle, "Done"); ArcUI.Icon(ok.transform, "check", Color.white, 18, 18, 22);
                     var rr = row.rectTransform; rr.localScale = Vector3.zero;
@@ -437,9 +464,19 @@ namespace SidneyHarbor.Game
             MysAnim.Later(root, 0.5f, () => MysUI.Sparkle(p, cx, cy, 20));
             ArcUI.Fit(ArcUI.Txt(p, cs.badge ?? "Harbour Helpers", 50, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleLeft, 450, 60, RW - 490, 70), 24);
             ArcUI.Txt(p, "SIDNEY HARBOUR MYSTERY CLUB BADGE", 20, ArcUI.Heavy, MysUI.NavySoft, TextAnchor.MiddleLeft, 452, 130, RW - 490, 30);
-            var names = t != null ? string.Join(", ", t.members.Select(m => m.name)) : "";
-            ArcUI.Fit(ArcUI.Txt(p, string.IsNullOrEmpty(names) ? "" : "Awarded to " + names, 26, ArcUI.Bold, MysUI.Ink, TextAnchor.UpperLeft, 452, 176, RW - 490, 70), 16);
-            var chip = ArcUI.Panel(p, first ? SidUI.Hex("#FFF1C9") : SidUI.Hex("#F3E7D2"), 450, 260, RW - 490, 70, SidUI.Pill, "Coins");
+            if (t != null && t.members.Count > 0)
+            {
+                float each = (RW - 490) / Mathf.Max(2, t.members.Count);
+                for (int i = 0; i < t.members.Count; i++)
+                {
+                    var m = t.members[i];
+                    var role = MysRoles.Order.FirstOrDefault(r => MysRoles.Has(m.roles, r));
+                    var av = MysUI.Avatar(p, m, m.roles != 0 ? MysRoles.Tint(role) : MysUI.Tan, 486 + i * each, 216, 72);
+                    ArcFx.Pop(av, 0.3f, 0.3f + i * 0.12f);
+                    ArcUI.Fit(ArcUI.Txt(p, m.key == SidMystery.MyKey ? "You" : m.name, 24, ArcUI.Heavy, MysUI.Ink, TextAnchor.MiddleLeft, 530 + i * each, 196, each - 84, 40), 13);
+                }
+            }
+            var chip = ArcUI.Panel(p, first ? SidUI.Hex("#FFF1C9") : SidUI.Hex("#F3E7D2"), 450, 272, RW - 490, 70, SidUI.Pill, "Coins");
             ArcUI.Icon(chip.transform, "coin", SidUI.Hex("#D99A1E"), 40, 35, 44);
             ArcUI.Fit(ArcUI.Txt(chip.transform, first ? "+" + coins + " coins for your first solve!" : "Practice run: coins come with a case's first solve", 26, ArcUI.Heavy, MysUI.Ink, TextAnchor.MiddleLeft, 76, 0, RW - 490 - 96, 70), 14);
             if (first) { ArcFx.Pop(chip, 0.35f, 0.6f); SidAudio.Play("coin", 0.7f, true); }

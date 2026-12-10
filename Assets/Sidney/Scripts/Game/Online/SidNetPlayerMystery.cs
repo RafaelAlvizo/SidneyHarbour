@@ -68,8 +68,26 @@ namespace SidneyHarbor.Game
         {
             var relay = Host;
             if (!relay || notes == null) return;
-            foreach (var n in notes) relay.MysteryNoteRpc(n.team, (byte)n.kind, n.who, n.key ?? "", n.text, n.arg, Vector3.zero);
+            foreach (var n in notes)
+            {
+                if (n.kind != MysNote.Say) { relay.MysteryNoteRpc(n.team, (byte)n.kind, n.who, n.key ?? "", n.text, n.arg, Vector3.zero); continue; }
+                // what a team says goes to its own members, and to nobody else in town
+                MysTeam team = null;
+                foreach (var t in SidMysteryHost.Teams) if (t.id == n.team) { team = t; break; }
+                if (team == null) continue;
+                var ids = relay.NetworkManager.ConnectedClientsIds;
+                foreach (var m in team.members)
+                {
+                    if (!m.connected || m.client < 0) continue;
+                    ulong id = (ulong)m.client; bool here = false;
+                    foreach (var c in ids) if (c == id) { here = true; break; }
+                    if (here) relay.MysterySayRpc(n.team, n.who, n.key ?? "", n.text, n.arg, relay.RpcTarget.Single(id, RpcTargetUse.Temp));
+                }
+            }
         }
+
+        [Rpc(SendTo.SpecifiedInParams)]
+        void MysterySayRpc(string team, string who, string key, string text, int arg, RpcParams rpc = default) => SidMystery.Notice(team, MysNote.Say, who, key, text, arg, Vector3.zero);
 
         [Rpc(SendTo.ClientsAndHost)]
         void MysteryTownRpc(string json) => SidMystery.Receive(json);

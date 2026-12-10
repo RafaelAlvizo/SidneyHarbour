@@ -90,6 +90,15 @@ namespace SidneyHarbor.Game
             }
         }
 
+        /// <summary>Something said in a Mystery Club team's own chat (SidMystery passes it on, already cleaned and only to
+        /// the team): it shows in the feed too, marked as the team's, so it is seen while walking around town.</summary>
+        internal static void Team(SidNetPlayer from, string name, string text, bool mine)
+        {
+            text = Clean(text);
+            if (text.Length == 0) return;
+            Add(new Line { kind = mine ? Kind.Me : Kind.Player, name = (mine ? SidSave.Settings.playerName : name) + " (team)", text = text, socialId = from ? from.SocialId : "", from = from });
+        }
+
         internal static void Refused(SidNetPlayer.ChatRefusal why)
             => Note(why == SidNetPlayer.ChatRefusal.TooFast ? "Slow down a little: wait a moment, then send that again." : "That message was empty.");
 

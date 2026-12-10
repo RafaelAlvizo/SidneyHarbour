@@ -14,7 +14,7 @@ namespace SidneyHarbor.Game
         static readonly Dictionary<string, Sprite> cache = new Dictionary<string, Sprite>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { cache.Clear(); supplied.Clear(); maria = null; mariaTried = false; }
+        static void ResetStatics() { cache.Clear(); supplied.Clear(); maria = null; mariaTried = false; looks.Clear(); faces.Clear(); }
 
         public static readonly Color Brass = SidUI.Hex("#C9973A"), BrassDark = SidUI.Hex("#8E6420"), BrassLight = SidUI.Hex("#F0CF7A"),
             Navy = SidUI.Hex("#2F4A6B"), Paper = SidUI.Hex("#FBF3E2"), PaperDark = SidUI.Hex("#E9D9BC"), Kraft = SidUI.Hex("#C99D68"), KraftDark = SidUI.Hex("#9B7444"),
@@ -306,8 +306,50 @@ namespace SidneyHarbor.Game
         /// <summary>The small wave-marked parcel (a render; else the arcade's drawn parcel).</summary>
         public static Sprite Parcel() => Art("parcel", () => SidArcadeArt.Parcel());
 
-        /// <summary>The deck's picture of a role's investigator (null when the art is not there: the role's emoji shows).</summary>
-        public static Sprite Role(MysRole r) => Art(r == MysRole.Observer ? "role_observer" : r == MysRole.Interviewer ? "role_interviewer" : "role_analyst");
+        // ------------------------------------------------------------------------------------------------ the players
+        static readonly Dictionary<string, string> looks = new Dictionary<string, string>();     // member key → the look last seen on them
+        static readonly Dictionary<string, Sprite> faces = new Dictionary<string, Sprite>();
+
+        /// <summary>The look a member of a team wears: our own from the save, a teammate's from their player in town
+        /// (remembered, so their picture stays while they are away).  Null when they were never seen.</summary>
+        public static string LookOf(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return null;
+            string look = null;
+            if (key == SidMystery.MyKey) look = SidSave.State != null ? SidLooks.ModelId(SidSave.State.look) : SidLooks.DefaultModel;
+            else { var p = SidMystery.PlayerOf(key); if (p) look = p.ModelId; }
+            if (!string.IsNullOrEmpty(look)) looks[key] = look; else looks.TryGetValue(key, out look);
+            return look;
+        }
+
+        /// <summary>A player's avatar illustration, framed on the face for a round picture: the passport portrait of the
+        /// character they play (the profile screen's own illustration), else that character's tile picture cut to the
+        /// head, else the portrait of a catalog look.  Null when there is no picture (a monogram shows).</summary>
+        public static Sprite Face(string look)
+        {
+            if (string.IsNullOrEmpty(look)) return null;
+            if (faces.TryGetValue(look, out var s)) return s;
+            var c = SidAppearance.Pictured(look);
+            if (c != null)
+            {
+                var tex = string.IsNullOrEmpty(c.passportPortrait) ? null : Resources.Load<Texture2D>(c.passportPortrait);
+                // the illustrations are square busts: the top four fifths, a little in from the sides, centres the face
+                if (tex) s = Sprite.Create(tex, new Rect(tex.width * 0.1f, tex.height * 0.2f, tex.width * 0.8f, tex.height * 0.8f), new Vector2(0.5f, 0.5f), 100);
+                else
+                {
+                    // the tile pictures are the whole character standing: the head is in the top half
+                    tex = string.IsNullOrEmpty(c.thumb) ? null : Resources.Load<Texture2D>(c.thumb);
+                    if (tex) { float side = Mathf.Min(tex.width * 0.64f, tex.height * 0.5f); s = Sprite.Create(tex, new Rect((tex.width - side) / 2f, tex.height - side - tex.height * 0.01f, side, side), new Vector2(0.5f, 0.5f), 100); }
+                }
+                if (s) s.name = "Face " + c.id;
+            }
+            if (!s) s = SidUI.Portrait(look);
+            faces[look] = s;
+            return s;
+        }
+
+        /// <summary>The picture of a member of a team (null: a monogram of their name shows).</summary>
+        public static Sprite FaceOf(MysMember m) => m == null ? null : Face(LookOf(m.key));
 
         /// <summary>The library's display case (a render of the modelled one), empty or with the compass home again.
         /// Null when the art is not there: the screens draw a simple case.</summary>

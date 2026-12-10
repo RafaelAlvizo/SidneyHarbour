@@ -179,7 +179,8 @@ namespace SidneyHarbor.Game
                 if (spot.HasValue)
                 {
                     Model("mys_hand_truck", "Hand truck", investigateRoot.transform, spot.Value + o.right * 0.75f, o.eulerAngles.y + 24, true, true);
-                    var a = SidJobActor.SpawnAs(cs?.interviewer?.npcModel ?? "folk_12", cs?.interviewer?.npc ?? "Delivery worker", spot.Value - o.right * 0.15f, o.eulerAngles.y - 20, investigateRoot.transform);
+                    var workerAt = Stand(spot.Value - o.right * 0.15f, spot.Value.y, investigateRoot.transform) ?? spot.Value;
+                    var a = SidJobActor.SpawnAs(cs?.interviewer?.npcModel ?? "folk_12", cs?.interviewer?.npc ?? "Delivery worker", workerAt, o.eulerAngles.y - 20, investigateRoot.transform);
                     if (a) { actors["worker"] = a; Point("worker", "Talk", (cs?.interviewer?.npc ?? "Worker") + " · " + (cs?.interviewer?.npcRole ?? "delivery worker"), a.transform, spot.Value + Vector3.up, 1.8f); }
                 }
                 else Debug.LogWarning("mystery: no clear spot for the delivery worker at Fresh Market");
@@ -198,7 +199,13 @@ namespace SidneyHarbor.Game
                     var desk = Model("mys_dispatch_stand", "Dispatch stand", investigateRoot.transform, spot.Value, yaw + 180, true, true);
                     var dt = desk.transform; var sign = Kid(dt, "Anchor_Sign");
                     Text3D(dt, "DISPATCH", (sign ? sign.position : dt.TransformPoint(new Vector3(0, 1.63f, -0.11f))) + dt.forward * 0.004f, dt.rotation * Quaternion.Euler(0, 180, 0), 0.19f, Chalk, 0.95f);
+                    // behind the stand if there is ground there, else at one of its ends
                     var clerkAt = dt.TransformPoint(new Vector3(0, 0, -0.8f));
+                    foreach (var local in new[] { new Vector3(0, 0, -0.8f), new Vector3(1.25f, 0, -0.2f), new Vector3(-1.25f, 0, -0.2f), new Vector3(1.3f, 0, 0.5f), new Vector3(-1.3f, 0, 0.5f) })
+                    {
+                        var st = Stand(dt.TransformPoint(local), spot.Value.y, investigateRoot.transform);
+                        if (st.HasValue) { clerkAt = st.Value; break; }
+                    }
                     var a = SidJobActor.SpawnAs(cs?.analyst?.npcModel ?? "folk_6", cs?.analyst?.npc ?? "Dispatch clerk", clerkAt, desk.transform.eulerAngles.y, investigateRoot.transform);
                     if (a) actors["clerk"] = a;
                     Point("clerk", "Sort slips", (cs?.analyst?.npc ?? "Clerk") + " · " + (cs?.analyst?.npcRole ?? "dispatch clerk"), desk.transform, spot.Value + Vector3.up, 2.0f);
@@ -216,12 +223,27 @@ namespace SidneyHarbor.Game
             var f = Flat(o.forward).sqrMagnitude > 0.01f ? Flat(o.forward).normalized : Vector3.forward; var r = Vector3.Cross(Vector3.up, f);
             int n = Mathf.Min(cs.crates.Length, 5);
             const float Step = 1.14f;
-            float width = n * Step + 1.6f;
-            var spot = FindSpot(o.position, new[] { r * 4f, -r * 4f, f * 3f, r * 5.5f + f * 1.5f, -r * 5.5f + f * 1.5f, r * 7f, -r * 7f, f * 4.5f }, new Vector3(width, 1.4f, 1.6f), Quaternion.LookRotation(f));
+            float width = n * Step + 0.3f;
+            // The row faces the way players come from (the fish market's door).  It goes where the deck takes all of
+            // it as it will really stand (turned towards the door, every corner on the boards, room to stand in front)
+            // and, if at all possible, where the attendant has a place on the deck beside it.
+            var offsets = new[] { r * 4f, -r * 4f, f * 3f, r * 5.5f + f * 1.5f, -r * 5.5f + f * 1.5f, r * 3f + f * 2.6f, -r * 3f + f * 2.6f, r * 7f, -r * 7f, f * 4.5f, f * 6f };
+            Vector3? spot = null, attendantAt = null; var facing = Quaternion.LookRotation(-f);
+            for (int pass = 0; pass < 2 && !spot.HasValue; pass++)
+                foreach (var off in offsets)
+                {
+                    var p = o.position + Flat(off);
+                    var face = Flat(o.position - p); var rot = Quaternion.LookRotation(face.sqrMagnitude > 0.25f ? face.normalized : -f);
+                    var c = Footprint(p, o.position.y, new Vector3(width, 1.4f, 1.3f), rot);
+                    if (!c.HasValue || !Stand(c.Value + rot * new Vector3(0, 0, 1.5f), c.Value.y, null).HasValue) continue;
+                    var a = AttendantSpot(c.Value, rot, width);
+                    if (!a.HasValue && pass == 0) continue;         // first look for a place that takes both
+                    spot = c; facing = rot; attendantAt = a;
+                    break;
+                }
             if (!spot.HasValue) { Debug.LogWarning("mystery: no clear spot for the crates on the wharf"); spot = o.position + f * 2f; }
             var row = new GameObject("Crates"); row.transform.SetParent(recoverRoot.transform, false);
-            var face = Flat(o.position - spot.Value);         // the labelled fronts face the way players come from
-            row.transform.SetPositionAndRotation(spot.Value, Quaternion.LookRotation(face.sqrMagnitude > 0.25f ? face.normalized : -f));
+            row.transform.SetPositionAndRotation(spot.Value, facing);
             int right = cs.RightCrate;
             lidOff = false;
             for (int i = 0; i < n; i++)
@@ -248,10 +270,44 @@ namespace SidneyHarbor.Game
                     parcelInCrate.SetActive(false);
                 }
             }
-            var attendantAt = row.transform.TransformPoint(new Vector3(width / 2f + 0.2f, 0, 0.4f));
-            var a = SidJobActor.SpawnAs(cs.attendantModel ?? "folk_10", cs.attendant ?? "Harbour attendant", attendantAt, row.transform.eulerAngles.y + 180 - 30, recoverRoot.transform);
-            if (a) { actors["attendant"] = a; Point("attendant", "Talk", (cs.attendant ?? "Attendant") + " · harbour attendant", a.transform, attendantAt + Vector3.up, 1.6f); }
+            // the attendant: beside the crates on the deck; failing that by the fish market's door; never off the boards
+            if (!attendantAt.HasValue)
+                foreach (var off in new[] { f * 1.6f + r * 1.4f, f * 1.6f - r * 1.4f, f * 2.4f, r * 2.2f + f * 0.8f, -r * 2.2f + f * 0.8f })
+                {
+                    attendantAt = Stand(o.position + off, o.position.y, recoverRoot.transform);
+                    if (attendantAt.HasValue) break;
+                }
+            if (attendantAt.HasValue)
+            {
+                var look = Flat(spot.Value + facing * new Vector3(0, 0, 1.6f) - attendantAt.Value);
+                float yaw = look.sqrMagnitude > 0.04f ? Quaternion.LookRotation(look).eulerAngles.y : facing.eulerAngles.y;
+                var a = SidJobActor.SpawnAs(cs.attendantModel ?? "folk_10", cs.attendant ?? "Harbour attendant", attendantAt.Value, yaw, recoverRoot.transform);
+                if (a) { actors["attendant"] = a; Point("attendant", "Talk", (cs.attendant ?? "Attendant") + " · harbour attendant", a.transform, attendantAt.Value + Vector3.up, 1.6f); }
+            }
+            else Debug.LogWarning("mystery: no place on the deck for the harbour attendant (the crates still open the check)");
             Point("crates", "Check", "The crates", row.transform, spot.Value + Vector3.up * 0.6f, Mathf.Max(2.2f, width / 2f));
+        }
+
+        /// <summary>Where the attendant stands by a row of crates at <paramref name="c"/> facing <paramref name="rot"/>:
+        /// off either end of the row or at its front corners, on the deck, with nothing between them and the people
+        /// in front of the crates (a railing, say).</summary>
+        static Vector3? AttendantSpot(Vector3 c, Quaternion rot, float width)
+        {
+            float half = width / 2f;
+            var front = c + rot * new Vector3(0, 0, 1.5f);
+            foreach (var local in new[] { new Vector3(half + 0.75f, 0, 0.3f), new Vector3(-half - 0.75f, 0, 0.3f), new Vector3(half + 0.55f, 0, 1.2f), new Vector3(-half - 0.55f, 0, 1.2f),
+                         new Vector3(half - 0.2f, 0, 1.7f), new Vector3(-half + 0.2f, 0, 1.7f) })
+            {
+                var at = Stand(c + rot * local, c.y, null);
+                if (!at.HasValue) continue;
+                // walkable from the front of the crates: the deck all the way, and no rail in between
+                bool open = true;
+                for (int k = 1; k < 4 && open; k++) open = GroundAt(Vector3.Lerp(front, at.Value, k / 4f), c.y, out _, 0.3f);
+                foreach (float h in new[] { 0.35f, 0.9f })
+                    if (open && Walled(front + Vector3.up * h, at.Value + Vector3.up * h)) open = false;
+                if (open) return at;
+            }
+            return null;
         }
 
         /// <summary>The right crate's lid comes off (everyone on the team sees it), with a puff of straw.</summary>
@@ -400,19 +456,92 @@ namespace SidneyHarbor.Game
         {
             foreach (var off in offsets)
             {
-                var p = origin + Flat(off);
-                if (!Physics.Raycast(p + Vector3.up * 3f, Vector3.down, out var hit, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) continue;
-                if (hit.point.y < -1.2f || Mathf.Abs(hit.point.y - origin.y) > 0.6f || hit.normal.y < 0.92f) continue;
-                var c = hit.point + Vector3.up * (0.15f + size.y / 2f);
-                if (Physics.CheckBox(c, new Vector3(size.x / 2f, size.y / 2f, size.z / 2f), rot, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
-                {
-                    // the only thing there may be the local player
-                    var hits = Physics.OverlapBox(c, new Vector3(size.x / 2f, size.y / 2f, size.z / 2f), rot, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-                    if (hits.Any(h => !SidPlayer.I || !h.transform.IsChildOf(SidPlayer.I.transform))) continue;
-                }
-                return hit.point;
+                var c = Footprint(origin + Flat(off), origin.y, size, rot);
+                if (c.HasValue) return c;
             }
             return null;
+        }
+
+        /// <summary>The ground under <paramref name="p"/>, when it is ground to stand on: level, about as high as
+        /// <paramref name="y"/>, and not the sea bed (a deck's edge, a quay).</summary>
+        static bool GroundAt(Vector3 p, float y, out Vector3 ground, float tolerance = 0.6f)
+        {
+            ground = p;
+            if (!Physics.Raycast(new Vector3(p.x, y + 1.3f, p.z), Vector3.down, out var hit, 4.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
+            float sea = SidWorld.I ? SidWorld.I.seaY : -1.7f;
+            if (hit.point.y < sea + 0.5f || Mathf.Abs(hit.point.y - y) > tolerance || hit.normal.y < 0.92f) return false;
+            ground = hit.point;
+            return true;
+        }
+
+        /// <summary>People, cars and the club's own props never count as being in the way: every player's game sets
+        /// the case out by itself, and they must all find the same places whoever happens to be walking by.</summary>
+        static bool Passing(Collider c, Transform ours = null)
+        {
+            if (!c) return true;
+            var t = c.transform;
+            if (c is CharacterController || c.attachedRigidbody) return true;
+            if (t.GetComponentInParent<SidCharacter>() || t.GetComponentInParent<SidPlayer>() || t.GetComponentInParent<SidNetPlayer>()) return true;
+            if (ours && t.IsChildOf(ours)) return true;
+            return false;
+        }
+
+        static bool Clear(Vector3 centre, Vector3 half, Quaternion rot, Transform ours = null)
+        {
+            if (!Physics.CheckBox(centre, half, rot, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return true;
+            var hits = Physics.OverlapBox(centre, half, rot, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            return hits.All(h => Passing(h, ours));
+        }
+
+        /// <summary>Something solid (a rail, a wall) stands between two points.</summary>
+        static bool Walled(Vector3 from, Vector3 to)
+        {
+            var d = to - from; float len = d.magnitude;
+            if (len < 0.01f) return false;
+            foreach (var hit in Physics.RaycastAll(from, d / len, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!Passing(hit.collider)) return true;
+            foreach (var hit in Physics.RaycastAll(to, -d / len, len, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore))
+                if (!Passing(hit.collider)) return true;
+            return false;
+        }
+
+        /// <summary>Ground for a whole footprint turned to <paramref name="rot"/>: its middle, its corners and its long
+        /// edges are all on the same level ground (so nothing hangs over a quay or a kerb), and nothing stands in it.</summary>
+        static Vector3? Footprint(Vector3 p, float y, Vector3 size, Quaternion rot)
+        {
+            if (!GroundAt(p, y, out var c)) return null;
+            var rx = rot * Vector3.right * (size.x / 2f); var rz = rot * Vector3.forward * (size.z / 2f);
+            int steps = Mathf.Max(1, Mathf.CeilToInt(size.x / 1.2f));
+            for (int i = 0; i <= steps; i++)
+            {
+                var along = rx * (i / (float)steps * 2f - 1f);
+                if (!GroundAt(c + along + rz, c.y, out _, 0.3f) || !GroundAt(c + along - rz, c.y, out _, 0.3f)) return null;
+            }
+            if (!Clear(c + Vector3.up * (0.15f + size.y / 2f), new Vector3(size.x / 2f, size.y / 2f, size.z / 2f), rot)) return null;
+            return c;
+        }
+
+        /// <summary>A place for one person to stand: level ground at about <paramref name="y"/> all round their feet,
+        /// and nobody and nothing there already (things under <paramref name="ours"/> aside).</summary>
+        static Vector3? Stand(Vector3 p, float y, Transform ours)
+        {
+            if (!GroundAt(p, y, out var c, 0.35f)) return null;
+            foreach (var d in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                if (!GroundAt(c + d * 0.4f, c.y, out _, 0.25f)) return null;
+            if (!Clear(c + Vector3.up * 1.0f, new Vector3(0.3f, 0.8f, 0.3f), Quaternion.identity, ours)) return null;
+            return c;
+        }
+
+        /// <summary>Is this one of the case's people standing on solid ground (not over the water, not in mid-air)?
+        /// The walk-through checks it.</summary>
+        public bool Grounded(string actor)
+        {
+            if (!actors.TryGetValue(actor, out var a) || !a) return false;
+            var p = a.transform.position;
+            if (!GroundAt(p, p.y, out var g, 0.3f)) return false;
+            foreach (var d in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                if (!GroundAt(g + d * 0.35f, g.y, out _, 0.3f)) return false;
+            return true;
         }
 
         /// <summary>A child of a model by name, at any depth (its lid, its anchors).</summary>
