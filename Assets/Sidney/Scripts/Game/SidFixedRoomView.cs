@@ -1,0 +1,375 @@
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace SidneyHarbor.Game
+{
+    /// <summary>A room behind a door seen from one fixed camera, like a doll's house: the camera stands in front of the
+    /// room and above it and looks in over the front wall, the whole room in one picture.  While the player is in the
+    /// room:
+    /// <list type="bullet">
+    /// <item>the camera is the room's (<see cref="SidCamera.FixedViews"/>): the player cannot turn, zoom or move it, and
+    /// the Follow orbit waits untouched, so leaving gives back the camera exactly as leaving the room always did;</item>
+    /// <item>the room is shown open: an open copy of its shell (<see cref="OpenRoomMesh"/>: the shell's own mesh without
+    /// the ceiling and the front wall) is drawn instead of the shell, which goes on casting its shadows; what hangs on
+    /// the front wall goes with it; a dark backdrop lies round the room.  Nothing in the room moves or changes;</item>
+    /// <item>the pointer looks in through where the ceiling and the front wall are, so their collision boxes let clicks
+    /// through to the floor (they still keep everyone in the room), and the door in the hidden front wall is not
+    /// clicked from across the room;</item>
+    /// <item>an Exit button on the HUD leaves through the room's own door.  The HUD's turn arrows and its Town view
+    /// button (there is nothing to turn, and Town Overview only opens outdoors) step aside meanwhile.</item>
+    /// </list>
+    /// A place adds a small class of its own that names its store, its open room and its hint line
+    /// (<see cref="SidSaanichMotorsView"/>).  Only point and click play gets the view: automated runs written for the
+    /// classic camera keep that camera.</summary>
+    [DefaultExecutionOrder(200)]         // after SidCamera's LateUpdate: by then it is known whether the view placed the camera
+    public abstract class SidFixedRoomView : MonoBehaviour, SidClickMove.IClickAreas
+    {
+        // ---------------------------------------------------------------- what a place says about itself
+        /// <summary>The place (its room, its street door).</summary>
+        public abstract SidStore Store { get; }
+        /// <summary>The room's shell without its ceiling and front wall (a mesh under Resources).</summary>
+        protected abstract string OpenRoomMesh { get; }
+        /// <summary>The HUD's one-line hint while in the room.</summary>
+        public abstract string Hint { get; }
+        /// <summary>The name of the room's shell (the child of the room that holds its walls, floor and ceiling).</summary>
+        protected virtual string ShellName => "Shell";
+        /// <summary>How steeply the camera looks down, and its lens: a long lens from well back keeps the walls upright.</summary>
+        public virtual float Pitch => 31f;
+        public virtual float Fov => 36f;
+
+        static readonly Color Backdrop = new Color(0.075f, 0.062f, 0.058f, 1);
+        const int IgnoreRaycast = 2;
+
+        // ---------------------------------------------------------------- the room and the camera
+        /// <summary>The room's half width, half depth and height (the door is at +z), read from its collision boxes.</summary>
+        public float HalfWidth { get; private set; }
+        public float HalfDepth { get; private set; }
+        public float Height { get; private set; }
+
+        System.Func<SidCamera, bool> drive;
+        int drivenFrame = -1;
+        float fitAspect = -1; Vector3 localEye;
+        bool presented;
+        Quaternion Look => Quaternion.Euler(Pitch, 180, 0);
+
+        /// <summary>The fixed view is on screen (the camera is the room's).</summary>
+        public bool Active => presented;
+        public Transform Room { get { var s = Store; return s && s.room ? s.room.transform : null; } }
+        /// <summary>The room's own frame: the middle of its floor, +z towards the door.  The shell stands on it (a room's
+        /// root object may stand anywhere: SidneyPolish.ClosedRoom leaves it at the scene's origin).</summary>
+        public Transform Frame
+        {
+            get
+            {
+                var room = Room;
+                if (!room) return null;
+                if (frame && framedRoom == room) return frame;
+                framedRoom = room;
+                var shell = room.Find(ShellName);
+                return frame = shell ? shell : room;
+            }
+        }
+        Transform frame, framedRoom;
+        bool PlayerInside { get { var s = Store; return s && s.room && SidRoom.Current == s.room; } }
+
+        /// <summary>The camera's place and direction (world) for this picture shape.</summary>
+        public void Pose(float aspect, out Vector3 eye, out Quaternion rotation)
+        {
+            Measure();
+            if (!Mathf.Approximately(aspect, fitAspect)) { fitAspect = aspect; localEye = Fit(aspect); }
+            var f = Frame;
+            eye = f.TransformPoint(localEye); rotation = f.rotation * Look;
+        }
+
+        protected virtual void OnEnable()
+        {
+            drive = Drive;
+            if (!SidCamera.FixedViews.Contains(drive)) SidCamera.FixedViews.Add(drive);
+        }
+
+        protected virtual void OnDisable()
+        {
+            Present(false);
+            if (drive != null) SidCamera.FixedViews.Remove(drive);
+            if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
+            if (exitHolder) Destroy(exitHolder.gameObject);
+        }
+
+        /// <summary>SidCamera asks, each frame its own camera would run: the player is in this room, so the camera is ours.</summary>
+        bool Drive(SidCamera c)
+        {
+            var game = SidGame.I; var pl = SidPlayer.I;
+            if (!SidPov.Click || !game || !game.Starting || !pl || c.target != pl.transform || !PlayerInside) return false;
+            Pose(c.cam.aspect, out var eye, out var rot);
+            c.transform.SetPositionAndRotation(eye, rot);
+            c.cam.fieldOfView = Fov;
+            drivenFrame = Time.frameCount;
+            return true;
+        }
+
+        protected virtual void LateUpdate()
+        {
+            Present(drivenFrame == Time.frameCount);
+            if (presented && exitButton)
+            {
+                // (the HUD shows and hides its own children; the button is ours)
+                bool show = SidGame.I && SidGame.I.Mode == SidGame.GameMode.Play;
+                if (exitButton.gameObject.activeSelf != show) exitButton.gameObject.SetActive(show);
+            }
+        }
+
+        Transform measured;
+        /// <summary>The room's size, from the collision boxes every room behind a door has (SidneyPolish.Shell): its side
+        /// walls, its front wall and its ceiling.</summary>
+        void Measure()
+        {
+            var room = Room;
+            if (!room || measured == room) return;
+            measured = room; fitAspect = -1;
+            float hw = 0, hd = 0, h = 0; var f = Frame;
+            foreach (Transform t in room)
+            {
+                var b = t.GetComponent<BoxCollider>(); if (!b || t.GetComponent<Renderer>()) continue;
+                var l = f.InverseTransformPoint(t.position);
+                if (t.name == "Ceiling") h = l.y - b.size.y / 2;
+                else if (t.name == "Wall" && b.size.x < b.size.z) hw = Mathf.Max(hw, Mathf.Abs(l.x) - b.size.x / 2);
+                else if (t.name == "Wall" && l.z > 0) hd = Mathf.Max(hd, l.z - b.size.z / 2);
+            }
+            HalfWidth = hw > 1 ? hw : 5; HalfDepth = hd > 1 ? hd : 4; Height = h > 1 ? h : 3.4f;
+        }
+
+        /// <summary>Where the camera stands (room space) so the whole room is in the picture: the floor to its front edge,
+        /// the side walls to their front ends and the back wall to its top, with a little air round them and as much
+        /// above the room as below it.  A narrower window puts it further back.</summary>
+        Vector3 Fit(float aspect)
+        {
+            var look = Look;
+            Vector3 fwd = look * Vector3.forward, right = look * Vector3.right, up = look * Vector3.up;
+            float tv = Mathf.Tan(Fov * 0.5f * Mathf.Deg2Rad), th = tv * Mathf.Max(0.5f, aspect);
+            var pts = new List<Vector3>();
+            foreach (float x in new[] { -HalfWidth, HalfWidth })
+            {
+                pts.Add(new Vector3(x, 0, HalfDepth)); pts.Add(new Vector3(x, Height, HalfDepth));
+                pts.Add(new Vector3(x, 0, -HalfDepth)); pts.Add(new Vector3(x, Height, -HalfDepth));
+            }
+            var pivot = new Vector3(0, Height * 0.25f, 0);
+            Vector3 Eye(float d, float lift) => pivot - fwd * d + up * lift;
+            void Extent(Vector3 eye, out float side, out float top, out float bottom, out bool ahead)
+            {
+                side = 0; top = float.MinValue; bottom = float.MaxValue; ahead = true;
+                foreach (var p in pts)
+                {
+                    var v = p - eye; float z = Vector3.Dot(v, fwd);
+                    if (z < 0.5f) { ahead = false; return; }
+                    float x = Vector3.Dot(v, right) / z, y = Vector3.Dot(v, up) / z;
+                    side = Mathf.Max(side, Mathf.Abs(x)); top = Mathf.Max(top, y); bottom = Mathf.Min(bottom, y);
+                }
+            }
+            float lift = 0, dist = 20;
+            for (int pass = 0; pass < 4; pass++)
+            {
+                float lo = 4f, hi = 80f;
+                for (int k = 0; k < 22; k++)
+                {
+                    float mid = (lo + hi) / 2;
+                    Extent(Eye(mid, lift), out float side, out float top, out float bottom, out bool ahead);
+                    if (ahead && side <= th * 0.96f && top <= tv * 0.93f && bottom >= -tv * 0.93f) hi = mid; else lo = mid;
+                }
+                dist = hi;
+                // as much air above the room as below it
+                Extent(Eye(dist, lift), out _, out float t2, out float b2, out bool ok);
+                if (!ok) break;
+                lift += (t2 + b2) * 0.5f * dist;
+            }
+            return Eye(dist, lift);
+        }
+
+        // ---------------------------------------------------------------- the room shown open
+        Camera cam; CameraClearFlags savedClear; Color savedBackground; bool savedOcclusion;
+        readonly List<(Renderer r, UnityEngine.Rendering.ShadowCastingMode mode)> shells = new List<(Renderer, UnityEngine.Rendering.ShadowCastingMode)>();
+        readonly List<GameObject> openShells = new List<GameObject>();
+        readonly List<Renderer> frontProps = new List<Renderer>();
+        readonly List<(GameObject g, int layer)> seenThrough = new List<(GameObject, int)>();
+        Transform preparedRoom; bool warned;
+
+        void Present(bool on)
+        {
+            if (on == presented) return;
+            presented = on;
+            if (on)
+            {
+                Prepare();
+                cam = SidCamera.I ? SidCamera.I.cam : null;
+                if (cam)
+                {
+                    savedClear = cam.clearFlags; savedBackground = cam.backgroundColor; savedOcclusion = cam.useOcclusionCulling;
+                    // nothing but the room is in this picture: a dark backdrop round it, and no town occlusion data
+                    // (the camera stands outside the room's walls)
+                    cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Backdrop; cam.useOcclusionCulling = false;
+                }
+                if (openShells.Count > 0)
+                {
+                    foreach (var (r, _) in shells) if (r) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                    foreach (var g in openShells) if (g) g.SetActive(true);
+                    foreach (var r in frontProps) if (r) r.forceRenderingOff = true;
+                }
+                foreach (var (g, _) in seenThrough) if (g) g.layer = IgnoreRaycast;
+                SidClickMove.Areas = this;
+                EnsureHud();
+                if (exitButton) exitButton.gameObject.SetActive(true);
+                Hud(false);
+            }
+            else
+            {
+                if (cam) { cam.clearFlags = savedClear; cam.backgroundColor = savedBackground; cam.useOcclusionCulling = savedOcclusion; }
+                cam = null;
+                foreach (var (r, mode) in shells) if (r) r.shadowCastingMode = mode;
+                foreach (var g in openShells) if (g) g.SetActive(false);
+                foreach (var r in frontProps) if (r) r.forceRenderingOff = false;
+                foreach (var (g, layer) in seenThrough) if (g) g.layer = layer;
+                if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
+                if (exitButton) exitButton.gameObject.SetActive(false);
+                Hud(true);
+            }
+        }
+
+        /// <summary>Once per room: its shell and the open copy of it, the things on the front wall, the collision boxes
+        /// the pointer looks through, the door.</summary>
+        void Prepare()
+        {
+            var room = Room;
+            if (!room || preparedRoom == room) return;
+            preparedRoom = room;
+            Measure();
+            shells.Clear(); openShells.Clear(); frontProps.Clear(); seenThrough.Clear();
+            var f = Frame;
+            foreach (Transform t in room)
+            {
+                if (!t.GetComponent<BoxCollider>() || t.GetComponent<Renderer>()) continue;
+                if (t.name == "Ceiling" || (t.name == "Wall" && f.InverseTransformPoint(t.position).z > HalfDepth)) seenThrough.Add((t.gameObject, t.gameObject.layer));
+            }
+            var mesh = Resources.Load<Mesh>(OpenRoomMesh);
+            var shell = room.Find(ShellName);
+            var filter = shell ? shell.GetComponentInChildren<MeshFilter>(true) : null;
+            var src = filter ? filter.GetComponent<MeshRenderer>() : null;
+            if (mesh && src && src.sharedMaterials.Length == mesh.subMeshCount)
+            {
+                shells.Add((src, src.shadowCastingMode));
+                var g = new GameObject("Open room (fixed view)") { layer = filter.gameObject.layer };
+                g.transform.SetParent(filter.transform, false);
+                g.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = g.AddComponent<MeshRenderer>();
+                r.sharedMaterials = src.sharedMaterials;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = src.receiveShadows;
+                r.lightProbeUsage = src.lightProbeUsage; r.reflectionProbeUsage = src.reflectionProbeUsage;
+                r.lightmapIndex = src.lightmapIndex; r.lightmapScaleOffset = src.lightmapScaleOffset;
+                g.SetActive(false);
+                openShells.Add(g);
+            }
+            else if (!warned)
+            {
+                warned = true;
+                Debug.LogWarning(name + ": the open room model (Resources/" + OpenRoomMesh + ") does not fit the room's shell; the room is shown closed.");
+            }
+            // what hangs on the front wall goes with it
+            foreach (var r in room.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (shell && r.transform.IsChildOf(shell)) continue;
+                if (r.GetComponentInParent<Animator>(true)) continue;        // (people are never hidden)
+                var l = f.InverseTransformPoint(r.bounds.center);
+                if (l.z > HalfDepth - 0.42f && l.y > 0.3f) frontProps.Add(r);
+            }
+            exitDoor = null; _ = ExitDoor;
+            OnPrepared(room);
+        }
+
+        /// <summary>The room has been looked over (once per room): a place finds the things of its own here.</summary>
+        protected virtual void OnPrepared(Transform room) { }
+
+        // ---------------------------------------------------------------- clicks
+        /// <summary>Nothing in the room has a click area of its own: its things are clicked as everywhere else.</summary>
+        public virtual SidInteractable Pick(Ray ray) => null;
+
+        /// <summary>The door stands in the front wall, which is not in the picture: the pointer crosses the place where it
+        /// is on its way to the floor behind, so a click there is a click on the floor (Exit, or the door's prompt
+        /// beside it, leaves).</summary>
+        public virtual bool Owns(SidInteractable it) => presented && it && it == exitDoor;
+
+        // ---------------------------------------------------------------- the HUD: Exit, and no camera buttons
+        RectTransform exitHolder; Button exitButton; SidInteractable exitDoor; Text hint;
+        /// <summary>The Exit button (for the checks).</summary>
+        public Button ExitButton => exitButton;
+
+        void EnsureHud()
+        {
+            if (exitHolder || !SidHUD.I) return;
+            var hud = SidHUD.I.transform;
+            exitHolder = SidUI.New(name + " exit", hud).Fill();
+            // (under the HUD's fade, so the door's fade to black covers it too)
+            var fade = hud.Find("Fade");
+            if (fade) exitHolder.SetSiblingIndex(fade.GetSiblingIndex());
+            exitButton = SidUI.Button(exitHolder, "Exit", Leave, SidUI.Style.Primary, 24, 166, 56);
+            exitButton.name = "Button Exit";
+            // in the bottom right corner, where the HUD's own view button stands in town (it steps aside in here)
+            ((RectTransform)exitButton.transform).At(new Vector2(1, 0), new Vector2(-28, 24), new Vector2(166, 56));
+            exitButton.navigation = new Navigation { mode = Navigation.Mode.None };
+        }
+
+        /// <summary>The Exit button: back out through the room's own door (the same fade, the same spot on the pavement,
+        /// the Follow camera behind you again).</summary>
+        public void Leave()
+        {
+            var game = SidGame.I; var pl = SidPlayer.I;
+            if (!game || !pl || !PlayerInside || !game.CanUseGameplayInput) return;
+            var door = ExitDoor;
+            if (!door) return;
+            pl.Click.Stop();
+            game.Interact(door);
+        }
+
+        /// <summary>The room's door back to the street.</summary>
+        public SidInteractable ExitDoor
+        {
+            get
+            {
+                if (exitDoor) return exitDoor;
+                var room = Room; var store = Store;
+                if (!room || !store) return null;
+                return exitDoor = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Door && i.target && i.target == store.outside);
+            }
+        }
+
+        /// <summary>The HUD's two turn arrows turn the Follow camera and its "Town view" button opens Town Overview; here
+        /// there is nothing to turn and no town to look over, so they step aside, and the hint line says what this room
+        /// has instead.  Leaving hands them all back to the HUD.</summary>
+        void Hud(bool town)
+        {
+            if (!SidHUD.I) return;
+            var root = SidHUD.I.transform;
+            var townView = root.Find("View controls/Button View");
+            if (townView && townView.gameObject.activeSelf != town) townView.gameObject.SetActive(town);
+            foreach (var arrow in new[] { "View controls/Button Turn left", "View controls/Button Turn right" })
+            {
+                var b = root.Find(arrow);
+                var g = b ? b.GetComponent<CanvasGroup>() : null;
+                if (!g) continue;
+                g.alpha = town ? 0.83f : 0; g.interactable = town; g.blocksRaycasts = town;
+            }
+            if (!town)
+            {
+                foreach (Transform c in root)
+                {
+                    var t = c.GetComponent<Text>();
+                    if (t && t.text == SidControls.HudHintPointing) { hint = t; t.text = Hint; break; }
+                }
+            }
+            else if (hint)
+            {
+                if (hint.text == Hint) hint.text = "";         // (empty: the HUD writes its own hint again)
+                hint = null;
+            }
+        }
+    }
+}

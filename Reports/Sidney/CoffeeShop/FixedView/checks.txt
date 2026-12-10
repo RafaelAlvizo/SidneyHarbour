@@ -1,0 +1,78 @@
+INFO window 640 x 480, camera 640 x 480
+PASS point and click play (the way players play)
+PASS Morning Tide Coffee House has its room, its street door and its fixed view
+PASS the street door into the coffee shop, and the room's door back out
+PASS with the view switched off the coffee shop has the Follow camera, as before
+INFO leaving before this view: camera 7.80 m from the player, looking down 66.00 degrees
+PASS on the street the camera is the Follow camera (no fixed view, no click areas)
+PASS on the street the HUD's turn arrows are there
+PASS going in turns the fixed view on
+PASS the camera stands in its fixed place ((0.00, 11.06, 17.15) in the room, looking down 31.00 degrees, lens 36.00)
+PASS the Follow orbit waits behind it (camera mode still Follow)
+PASS the whole room is in the picture (floor, side walls, back wall)
+PASS the player is in the picture at the door
+PASS the register, the pastry display and the menu board are in the picture (4 areas)
+PASS the room is shown open: no ceiling and no front wall between the camera and the room
+PASS the street pictures behind the front windows go with the front wall
+PASS a dark backdrop lies round the room
+PASS asking the camera to turn does nothing
+PASS walking about (2.43 m with the keys) does not move the camera
+PASS the up key walks into the picture (towards the counter)
+PASS the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)
+PASS the HUD's turn arrows step aside (nothing to turn)
+PASS the HUD's hint line speaks of this room (no turning or zooming the view)
+PASS an Exit button is on the HUD, on screen
+PASS the HUD's Town view button is not shown in the coffee shop
+PASS Exit stands in the bottom right corner, where Town view stands in town, its size unchanged (166.00 x 56.00 at (-28, 24))
+PASS Exit is the only button added (6 HUD buttons before, 7 now): no buttons for the three actions
+PASS three actions, each with its own thing: Order Coffee = Order · Morning Tide Coffee House, Look Pastry Case = Look · Pastry case, Read Menu = Read · Menu board
+PASS Order Coffee: pointing anywhere on the thing names it (5 of 5 points: "Order · Morning Tide Coffee House")
+PASS Order Coffee: pointing just beside it does not (2 of 2)
+PASS Order Coffee: a click on the thing sets off towards it
+PASS Order Coffee: the click triggers this action and only this one (1 triggered: Order · Morning Tide Coffee House; walked 3.65 m, 0.86 m from it)
+PASS Look Pastry Case: pointing anywhere on the thing names it (5 of 5 points: "Look · Pastry case")
+PASS Look Pastry Case: pointing just beside it does not (2 of 2)
+PASS Look Pastry Case: a click on the thing sets off towards it
+PASS Look Pastry Case: the click triggers this action and only this one (1 triggered: Look · Pastry case; walked 4.46 m, 0.75 m from it)
+PASS Read Menu: pointing anywhere on the thing names it (10 of 10 points: "Read · Menu board")
+PASS Read Menu: pointing just beside it does not (2 of 2)
+PASS Read Menu: a click on the thing sets off towards it
+PASS Read Menu: the click triggers this action and only this one (1 triggered: Read · Menu board; walked 4.38 m, 0.64 m from it)
+PASS the till's prompt is "Work the register · Morning Tide" (Work the register · Morning Tide)
+PASS pointing at the till shows its prompt beside the pointer
+PASS its words are inside the pill, with air each side (314.37 px of text in a 358.37 px pill)
+PASS standing at the till, the prompt at the bottom shows the same words inside its pill (24 px letters of 26: 400.10 px of text at full size, 373.00 px of room)
+INFO Rosa has not come in yet (209.01 m from the register)
+PASS Order Coffee: a click on the register reaches the coffee shop's own counter (closed until Rosa is at work: the counter's rule, as before)
+PASS a click on the floor walks there ((-0.3, 0.0, 3.4): 0.06 m off)
+PASS a click on the floor walks there ((0.2, 0.0, -1.6): 0.13 m off)
+PASS a seat is still clicked as before (Sit · Armchair)
+PASS the room's door back to the street
+PASS Exit puts you back on Beacon Avenue, at the coffee shop's door
+PASS after Exit: the fixed view is off and the camera follows the player
+PASS after Exit: the Follow camera is behind the player again (7.80 m back, the player in the middle of the picture)
+PASS after Exit: the Follow lens is back (55.00)
+PASS after Exit: the camera is where leaving put it before this view (66.00 / 66.00 degrees, 6.50 / 6.50 m, 0.00 m apart)
+PASS after Exit: the sky and the town's occlusion are back
+PASS after Exit: the room is whole again (ceiling, front wall, windows)
+PASS after Exit: the room's collision boxes are on their own layer again
+PASS after Exit: the HUD's turn arrows are back
+PASS after Exit: the HUD's Town view button is back
+PASS after Exit: the HUD's own hint line is back
+PASS after Exit: the Exit button is gone
+PASS after Exit: the camera turns again (45.00 degrees)
+PASS going in again: the same fixed view
+PASS after leaving by the door: the fixed view is off and the camera follows the player
+PASS after leaving by the door: the Follow camera is behind the player again (7.80 m back, the player in the middle of the picture)
+PASS after leaving by the door: the Follow lens is back (55.00)
+PASS after leaving by the door: the camera is where leaving put it before this view (66.00 / 66.00 degrees, 6.50 / 6.50 m, 0.00 m apart)
+PASS after leaving by the door: the sky and the town's occlusion are back
+PASS after leaving by the door: the room is whole again (ceiling, front wall, windows)
+PASS after leaving by the door: the room's collision boxes are on their own layer again
+PASS after leaving by the door: the HUD's turn arrows are back
+PASS after leaving by the door: the HUD's Town view button is back
+PASS after leaving by the door: the HUD's own hint line is back
+PASS after leaving by the door: the Exit button is gone
+PASS after leaving by the door: the camera turns again (45.00 degrees)
+PASS no errors while playing (0)
+RESULT PASS failures=0 errors=0

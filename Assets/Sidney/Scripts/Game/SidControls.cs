@@ -49,7 +49,7 @@ namespace SidneyHarbor.Game
             B(Walking, "E / F", "Talk, use, sit, open doors, get in your car", 3, "E", "interact"),
             B(Walking, "Q / R", "Turn the camera"),
             B(Walking, "K", "Photo mode: frame a picture and save it"),
-            B(Menus, "M", "Phone: town map", 5, "M", "map"),
+            B(Menus, "M", "Town map: places and fast travel", 5, "M", "map"),
             B(Menus, "Tab", "Who's in your town (and its code)"),
             B(Menus, "J", "Journal"),
             B(Menus, "I", "Bag"),

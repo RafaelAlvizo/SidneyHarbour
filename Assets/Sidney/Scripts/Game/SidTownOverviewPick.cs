@@ -279,6 +279,19 @@ namespace SidneyHarbor.Game
             return k;
         }
 
+        /// <summary>The doorstep of a place and what to face there: where the Map screen's fast travel lands (the same spot as "Go there").</summary>
+        internal static Pick Doorstep(SidStore s) => s && s.isActiveAndEnabled ? FromStore(s, s.DoorPosition, SidHousing.I ? SidHousing.I.Mine : null) : null;
+
+        /// <summary>The doorstep of your own home (your house, or the cottage on an adventure that started there); null before you have one.</summary>
+        internal static Pick HomeDoorstep()
+        {
+            var mine = SidHousing.I ? SidHousing.I.Mine : null;
+            if (mine != null) return YourHouse(mine, mine.outside ? mine.outside.position : Vector3.zero);
+            var cottage = SidStore.Get("home");
+            var k = cottage ? FromStore(cottage, cottage.DoorPosition, null) : null;
+            return k != null && k.kind == PickKind.YourHome ? k : null;
+        }
+
         /// <summary>The street door into a place's room: a door whose way leads into the room, from outside it.</summary>
         public static SidInteractable DoorInto(SidStore s)
         {

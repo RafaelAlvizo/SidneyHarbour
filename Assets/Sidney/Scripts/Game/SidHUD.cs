@@ -13,6 +13,8 @@ namespace SidneyHarbor.Game
         public static SidHUD I;
         /// <summary>The HUD's full-screen layer (Town Overview puts its location pins and building cards on it).</summary>
         public RectTransform Root => root;
+        /// <summary>The round minimap in the corner (the Map screen grows out of it and shrinks back into it).</summary>
+        public RectTransform MinimapRect => mapRoot;
         RectTransform root, goalCard, clockCard, coinCard, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
@@ -557,7 +559,9 @@ namespace SidneyHarbor.Game
             coins.text = s.coins.ToString("N0");
             float hh = s.Hours % 24f; weatherIcon.color = SidWorld.I && SidWorld.I.rain > .15f ? SidUI.Hex("#7F95A3") : SidneyDayCycle.IsNight(hh) ? SidUI.Lilac : SidWorld.I && SidWorld.I.cloud > .5f ? SidUI.Hex("#B8C2C7") : SidUI.Gold;
             var q = SidQuests.Current();
-            if (hasGoal != q.Has || cinematic != SidCamera.CinematicActive) { hasGoal = q.Has; DecorPanels(); }
+            // (on a Mystery Club case the club's own card, top left, says the next step: SidMystery draws it)
+            bool goalShown = q.Has && !SidMystery.HudOwnsGoal;
+            if (hasGoal != goalShown || cinematic != SidCamera.CinematicActive) { hasGoal = goalShown; DecorPanels(); }
             if (q.Has && (lastGoalTitle != q.title || lastGoalText != q.text))
             {
                 lastGoalTitle = q.title; lastGoalText = q.text;

@@ -302,7 +302,7 @@ namespace SidneyHarbor.Game
             }
             else if (CanUseGameplayInput)
             {
-                if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                if (Input.GetKeyDown(KeyCode.M)) SidMapScreen.Open();               // the Map screen (the phone keeps its own Map tab, with directions)
                 else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
                 else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");

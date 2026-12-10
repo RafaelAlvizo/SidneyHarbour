@@ -147,9 +147,24 @@ namespace SidneyHarbor.Game
         /// <summary>Too slim to be what a click on the ground was aimed at (less than a pace across both ways).</summary>
         static bool Slim(Collider c) { var s = c.bounds.size; return s.x < 0.9f && s.z < 0.9f; }
 
+        /// <summary>Click areas a place draws round its own things (Morning Tide's fixed view: the register, the pastry
+        /// case, the menu board): a click inside one walks up to that thing and uses it, wherever its prompt stands.</summary>
+        public interface IClickAreas
+        {
+            /// <summary>What the pointer's ray is on, or null when it is on none of the place's things.</summary>
+            SidInteractable Pick(Ray ray);
+            /// <summary>This thing is clicked only through its area (never by pointing near its prompt).</summary>
+            bool Owns(SidInteractable it);
+        }
+        /// <summary>The click areas in force (null nearly everywhere: the place sets them while its view is on).</summary>
+        public static IClickAreas Areas;
+
         // Visible geometry wins. Reach is for walking up and using an object, never its pointer hitbox.
         internal SidInteractable PickUse(Ray ray, float groundDistance)
         {
+            // a place whose things are clicked on themselves (Morning Tide's fixed view) answers first
+            var areas = Areas;
+            if (areas != null) { var exact = areas.Pick(ray); if (Usable(exact)) return exact; }
             float limit = Mathf.Min(MaxRay, groundDistance + .08f);
             int count = Physics.RaycastNonAlloc(ray, pointerHits, limit, ~0, QueryTriggerInteraction.Ignore);
             Transform front = null;
@@ -163,9 +178,9 @@ namespace SidneyHarbor.Game
             if (front && (ray.GetPoint(limit) - pl.transform.position).sqrMagnitude <= PickRange * PickRange)
             {
                 var direct = front.GetComponentInParent<SidInteractable>();
-                if (Usable(direct)) return direct;
+                if (Usable(direct) && (areas == null || !areas.Owns(direct))) return direct;
                 var talk = front.GetComponentInParent<SidNPC>()?.talkPoint;
-                if (Usable(talk)) return talk;
+                if (Usable(talk) && (areas == null || !areas.Owns(talk))) return talk;
                 var town = front.GetComponentInParent<SidTownCar>();
                 var car = front.GetComponentInParent<SidVehicle>();
                 if (car || town)
@@ -174,7 +189,7 @@ namespace SidneyHarbor.Game
                     if (car && Usable(car.PassengerDoor) && (!Usable(door) ||
                         (ray.GetPoint(limit) - car.PassengerDoor.transform.position).sqrMagnitude <
                         (ray.GetPoint(limit) - door.transform.position).sqrMagnitude)) door = car.PassengerDoor;
-                    return Usable(door) ? door : null;
+                    if (areas == null || door == null || !areas.Owns(door)) return Usable(door) ? door : null;
                 }
             }
 
@@ -183,6 +198,7 @@ namespace SidneyHarbor.Game
             foreach (var it in SidInteractable.All)
             {
                 if (!Usable(it)) continue;
+                if (areas != null && areas.Owns(it)) continue;      // (only on the thing itself, not near its prompt)
                 var p = it.transform.position;
                 if ((p - pl.transform.position).sqrMagnitude > PickRange * PickRange || SidRoomView.Hidden(p)) continue;
                 if (front && it.pointerModel && front.IsChildOf(it.pointerModel)) return it;
