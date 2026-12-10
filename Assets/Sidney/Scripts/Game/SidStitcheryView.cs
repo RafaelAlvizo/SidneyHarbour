@@ -49,6 +49,7 @@ namespace SidneyHarbor.Game
             display.Clear();
             Display = room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Stitchery && i.id == SidStitchery.DesignsPoint);
             if (!Display) return;
+            Display.available = DisplayAvailable;
             // the display stands against the left wall as you come in (room +x), in the front half of the shop
             // (SidneyStitcheryRoom: 3.4 m of wall from 5.2 m to 8.6 m off the back wall)
             float hw = HalfWidth, z0 = -HalfDepth + 5.2f, z1 = -HalfDepth + 8.6f, mid = (z0 + z1) / 2;
@@ -66,9 +67,16 @@ namespace SidneyHarbor.Game
             var f = Frame;
             if (!Active || !f || !Display) return null;
             var local = new Ray(f.InverseTransformPoint(ray.origin), f.InverseTransformDirection(ray.direction));
-            foreach (var b in display) if (b.IntersectRay(local)) return Display;
+            foreach (var b in display) if (b.IntersectRay(local)) { pointedFrame = Time.frameCount; return Display; }
             return null;
         }
+
+        int pointedFrame = -9, walkingFrame = -9;
+        /// <summary>In the fixed view the display answers only to the pointer: it can be used while the pointer is on it,
+        /// and while the player is walking up to it after a click (so the click is carried out on arriving).  Standing
+        /// beside it is not enough, so its prompt does not sit at the bottom of the screen.  (With the classic camera,
+        /// where the view is off, it is used like every other point.)</summary>
+        bool DisplayAvailable() => !Active || Time.frameCount - pointedFrame <= 1 || Time.frameCount - walkingFrame <= 1;
 
         /// <summary>The display is clicked on itself (not by pointing near its prompt on the floor in front of it).</summary>
         public override bool Owns(SidInteractable it) => base.Owns(it) || (Active && it && it == Display);
@@ -85,6 +93,9 @@ namespace SidneyHarbor.Game
             var tip = Active && SidHUD.I && Display ? SidHUD.I.transform.Find("Hover tip") as RectTransform : null;
             var label = tip && tip.gameObject.activeInHierarchy ? tip.GetComponentInChildren<Text>() : null;
             bool show = label && label.text == Display.Prompt;
+            var pl = SidPlayer.I;
+            if (Active && Display && pl && pl.Click.Using == Display) walkingFrame = Time.frameCount;
+            PromptLine(show);
             if (show && !websiteTip) BuildTip(tip);
             if (!websiteTip) return;
             if (websiteTip.gameObject.activeSelf != show) websiteTip.gameObject.SetActive(show);
@@ -95,6 +106,33 @@ namespace SidneyHarbor.Game
             websiteTip.pivot = tip.pivot;
             websiteTip.anchoredPosition = tip.anchoredPosition + new Vector2(0, -(tip.sizeDelta.y / 2 + 6 + 21));
             websiteTip.SetSiblingIndex(tip.GetSiblingIndex() + 1);
+        }
+
+        // ---------------------------------------------------------------- its prompt at the bottom, only while pointed at
+        RectTransform promptPill; Text promptText, promptKey;
+
+        /// <summary>The HUD's prompt at the bottom of the screen ("Click  Visit · Thea Dueck's designs") belongs to the
+        /// pointer here, not to where the player stands: it is up while the pointer is on the display, wherever the
+        /// player is, and down again as soon as the pointer leaves.  Every other prompt is the HUD's own, untouched.</summary>
+        void PromptLine(bool pointedAt)
+        {
+            if (!Active || !Display || !SidHUD.I) return;
+            if (!promptPill)
+            {
+                promptPill = SidHUD.I.transform.Find("Prompt") as RectTransform;
+                if (!promptPill) return;
+                foreach (Transform c in promptPill) { var t = c.GetComponent<Text>(); if (t) promptText = t; }
+                var key = promptPill.Find("Key");
+                promptKey = key ? key.GetComponentInChildren<Text>(true) : null;
+            }
+            if (!promptText) return;
+            if (pointedAt)
+            {
+                if (!promptPill.gameObject.activeSelf) promptPill.gameObject.SetActive(true);
+                if (promptText.text != Display.Prompt) promptText.text = Display.Prompt;
+                if (promptKey && promptKey.transform.parent.gameObject.activeSelf && promptKey.text != "Click") promptKey.text = "Click";
+            }
+            else if (promptPill.gameObject.activeSelf && promptText.text == Display.Prompt) promptPill.gameObject.SetActive(false);
         }
 
         /// <summary>A pill like the HUD's own label (the same panel, the same lettering a size down), never a button.</summary>

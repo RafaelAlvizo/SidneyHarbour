@@ -216,6 +216,10 @@ namespace SidneyHarbor.Game
             Check(view.DisplayAreas.Count == 3 && view.DisplayAreas.All(b => InPicture(frame.TransformPoint(b.center), 0.02f)), "the display (its board, the shelf under it and the picture over it) is in the picture");
             if (!display) { Finish(); yield break; }
             var tip = hudRoot.Find("Hover tip") as RectTransform; var tipText = tip ? tip.GetComponentInChildren<Text>(true) : null;
+            var promptPill = hudRoot.Find("Prompt") as RectTransform;
+            var promptText = promptPill ? promptPill.Cast<Transform>().Select(c => c.GetComponent<Text>()).FirstOrDefault(t => t) : null;
+            bool PromptUp() => promptPill && promptPill.gameObject.activeInHierarchy && promptText && promptText.text == prompt;
+            int bottom = 0;
             if (Pl.IsSeated) Pl.Stand();
             game.PlaceAt(new SidSpawn { pos = L(0, 0.05f, hd - 1.2f), yaw = frame.eulerAngles.y + 180, room = store.room, interior = true });
             yield return new WaitForSecondsRealtime(0.4f);
@@ -233,6 +237,7 @@ namespace SidneyHarbor.Game
                     asked++;
                     bool named = Pl.Click.Hover == display && tip && tip.gameObject.activeInHierarchy && tipText.text == prompt;
                     if (named) on++;
+                    if (named && PromptUp()) bottom++;
                     var web = view.WebsiteTip; var webText = web ? web.GetComponentInChildren<Text>(true) : null;
                     if (named && web && web.gameObject.activeInHierarchy && webText.text == SidStitcheryView.WebsiteLine)
                     {
@@ -248,6 +253,9 @@ namespace SidneyHarbor.Game
             Check(on == asked, "pointing anywhere on the display names it beside the pointer (" + on + " of " + asked + " points: \"" + prompt + "\")");
             Check(under == asked, "\"" + SidStitcheryView.WebsiteLine + "\" stands directly under it (" + under + " of " + asked + ")");
             Check(fits == asked, "both lines are inside their boxes, with air each side (" + fits + " of " + asked + ")");
+            Check(bottom == asked, "the prompt at the bottom of the screen says \"" + prompt + "\" while the pointer is on the display, from across the shop (" + bottom + " of " + asked + ")");
+            yield return null; yield return null; yield return null;
+            Check(!PromptUp(), "and it goes when the pointer leaves the display");
             {
                 // beside the display (on the wall just past either end of it): neither line
                 var b = view.DisplayAreas[0]; int off = 0, askedOff = 0;
@@ -257,7 +265,7 @@ namespace SidneyHarbor.Game
                     yield return null; yield return null; yield return null;
                     askedOff++;
                     var web = view.WebsiteTip;
-                    if (Pl.Click.Hover != display && (!web || !web.gameObject.activeInHierarchy)) off++;
+                    if (Pl.Click.Hover != display && (!web || !web.gameObject.activeInHierarchy) && !PromptUp()) off++;
                 }
                 Pl.Click.TestPointer = null;
                 yield return null; yield return null;
@@ -282,24 +290,43 @@ namespace SidneyHarbor.Game
                 + F(Flat(Pl.transform.position - from).magnitude) + " m, " + F(Flat(Pl.transform.position - display.transform.position).magnitude) + " m from its prompt)");
             Check(!OnScreen("Embroidery hoops") && !OnScreen("coming soon") && game.Mode == SidGame.GameMode.Play && !SidWindows.HasOpen, "no note and no window come with it (the old \"Embroidery hoops and pattern books…\" is gone)");
             Check(!OnScreen("theadueck") && !OnScreen("http"), "the address is still nowhere on screen");
-            // standing at it: the prompt at the bottom of the screen says the same, inside its pill; using it opens the website too
-            yield return new WaitForSecondsRealtime(0.3f);
-            var promptPill = hudRoot.Find("Prompt") as RectTransform; var promptText = promptPill ? promptPill.GetComponentsInChildren<Text>(true).FirstOrDefault(t => t.text == prompt) : null;
+            // standing at the display with the pointer elsewhere: its prompt is not at the bottom of the screen (it is not fixed)
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(Flat(Pl.transform.position - display.transform.position).magnitude < display.radius && Pl.Target != display && !PromptUp(),
+                "standing at the display with the pointer elsewhere, its prompt is not shown (" + (Pl.Target ? "the prompt is " + Pl.Target.Prompt : "no prompt at all") + ")");
+            // the pointer back on the display from there: the prompt is up again, inside its pill, and using it opens the website too
+            Pl.Click.TestPointer = Cam.cam.WorldToScreenPoint(frame.TransformPoint(view.DisplayAreas[0].center + new Vector3(-view.DisplayAreas[0].extents.x, 0.3f, 0)));
+            yield return null; yield return null; yield return null;
             float full = 0, space = 0;
             if (promptText)
             {
                 var gs = promptText.GetGenerationSettings(Vector2.zero); gs.resizeTextForBestFit = false;
-                full = promptText.cachedTextGeneratorForLayout.GetPreferredWidth(promptText.text, gs) / promptText.pixelsPerUnit;
+                full = promptText.cachedTextGeneratorForLayout.GetPreferredWidth(prompt, gs) / promptText.pixelsPerUnit;
                 space = promptText.rectTransform.rect.width;
             }
             int fitted = promptText && full > 0 ? Mathf.Min(promptText.fontSize, Mathf.FloorToInt(promptText.fontSize * space / full)) : 0;
-            Check(Pl.Target == display && promptPill && promptPill.gameObject.activeInHierarchy && promptText && fitted >= promptText.resizeTextMinSize + 4,
-                "standing at the display, the prompt at the bottom says \"" + prompt + "\" inside its pill (" + fitted + " px letters of " + (promptText ? promptText.fontSize : 0) + ")");
+            Check(PromptUp() && fitted >= promptText.resizeTextMinSize + 4,
+                "with the pointer on the display again, the prompt at the bottom says \"" + prompt + "\" inside its pill (" + fitted + " px letters of " + (promptText ? promptText.fontSize : 0) + ")");
             opened.Clear();
             if (Pl.Target == display) game.Interact(Pl.Target);
             yield return null;
-            Check(opened.Count == 1 && opened[0] == Website, "using it from there (the prompt, or E) opens the website as well");
+            Check(opened.Count == 1 && opened[0] == Website, "using it then (E, beside the display) opens the website as well");
+            Pl.Click.TestPointer = null;
+            yield return null; yield return null; yield return null;
+            Check(!PromptUp(), "the pointer away again: the prompt goes");
             yield return Shot("at-the-display", true);
+
+            // ---- "Work the register" at the checkout: the shop's name only, short enough for its pill beside the pointer
+            SidInteractable till = null;
+            yield return Until(() => till = store.room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.verb == "Work the register"), 10);
+            Check(till && till.Prompt == "Work the register · Stitchery", "the till's prompt is \"Work the register · Stitchery\" (" + (till ? till.Prompt : "no till") + ")");
+            if (till && tipText)
+            {
+                var tipSettings = tipText.GetGenerationSettings(Vector2.zero);
+                float tillWidth = tipText.cachedTextGeneratorForLayout.GetPreferredWidth(till.Prompt, tipSettings) / tipText.pixelsPerUnit;
+                // (the pill beside the pointer grows with its words up to 520 px, 22 px of air each side)
+                Check(tillWidth > 0 && tillWidth + 44 <= 520, "its words fit in the pill beside the pointer (" + F(tillWidth) + " px of text, " + F(Mathf.Clamp(tillWidth + 44, 120, 520)) + " px pill)");
+            }
 
             // ---- the rest of the shop plays as before
             var thread = store.room.GetComponentsInChildren<SidInteractable>(true).FirstOrDefault(i => i.kind == SidKind.Stitchery && i.id == "thread");

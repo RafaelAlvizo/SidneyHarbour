@@ -378,30 +378,19 @@ namespace SidneyHarbor.EditorTools
                     }
                     else
                     {
-                        // thread spools on little shelves, a big hoop, rolled fabrics, a hydrangea pot
-                        foreach (var sy in new[] { 1.5f, 1.95f })
-                        {
-                            B(wood, cu - 1.4f, cu + 0.3f, sy, sy + 0.035f, 2 * hd - 0.6f, 2 * hd - 0.2f, StWoodLt);
-                            for (int k = 0; k < 11; k++) items.Cyl(P(cu - 1.3f + k * 0.15f, sy + 0.035f, 2 * hd - 0.4f), 0.04f, 0.1f, StHue(k * 0.085f + sy * 0.2f), 8);
-                        }
+                        // a big hoop, rolled fabrics, a hydrangea pot
+                        // (the two little shelves of thread spools that hung over this platform are gone: with the front
+                        // wall open for the fixed view they floated in front of the shop; SidneyStitcheryClearView took
+                        // them out of the saved scene's meshes)
                         StHoop(decor, P(cu - 0.4f, 1.35f, 2 * hd - 0.3f), Vector3.back, 0.3f, H("#C9AEDD"));
                         for (int k = 0; k < 3; k++) decor.Cyl(P(cu + 1.0f + k * 0.13f, 1.02f, fl), 0.07f, 0.95f - k * 0.1f, pastel[(k * 3) % pastel.Length], 8);
                         CModel("cafe_hydrangea", parent, Wl(P(cu - 1.5f, 1.02f, fl)), Fc(Quaternion.identity), 0.8f, false);
                     }
                 }
                 foreach (var pu in new[] { -1.65f, 1.65f }) CModel("cafe_plant_tall", parent, Wl(P(pu, 0, 2 * hd - 0.5f)), Fc(Look(P(pu, 0, 2 * hd - 0.5f), P(0, 0, 6f))), 1f, true, 0.45f);
-                // the two maroon banners hung under the front beam: a spool and a pair of scissors, facing the door's side of the room
-                foreach (var s in new[] { -1f, 1f })
-                {
-                    var bp = P(s * 3.6f, 0, 2 * hd - 1.6f);
-                    var BM = Matrix4x4.TRS(new Vector3(bp.x, 0, bp.z), Quaternion.identity, Vector3.one);
-                    BoxM(decor, BM, new Vector3(0, 3.4f, 0), new Vector3(0.8f, 1.35f, 0.04f), StMaroon);
-                    BoxM(decor, BM, new Vector3(0, 3.4f, 0.025f), new Vector3(0.7f, 1.25f, 0.01f), StMaroonLt * 0.9f);
-                    BoxM(decor, BM, new Vector3(0, 4.12f, 0), new Vector3(0.9f, 0.05f, 0.07f), StBrass);
-                    foreach (var bx in new[] { -0.3f, 0.3f }) BoxM(decor, BM, new Vector3(bx, 4.2f, 0), new Vector3(0.012f, 0.18f, 0.012f), StBrass);
-                    if (s < 0) { var sp = BM.MultiplyPoint3x4(new Vector3(0, 3.28f, 0.04f)); decor.Cyl(sp - new Vector3(0, 0.15f, 0), 0.13f, 0.3f, H("#F08CB5"), 10, Quaternion.Euler(90, 0, 0), 0.13f); decor.Cyl(sp - new Vector3(0, 0.17f, 0.0f), 0.17f, 0.04f, StCream, 10, Quaternion.Euler(90, 0, 0)); }
-                    else { var sp = BM.MultiplyPoint3x4(new Vector3(0, 3.35f, 0.04f)); foreach (var sg in new[] { -1f, 1f }) decor.Box(sp, new Vector3(0.05f, 0.55f, 0.02f), StBrass, Quaternion.Euler(0, 0, sg * 20)); decor.Cyl(sp - new Vector3(0.12f, 0.3f, 0), 0.06f, 0.02f, StBrass, 8, Quaternion.Euler(90, 0, 0)); decor.Cyl(sp - new Vector3(-0.12f, 0.3f, 0), 0.06f, 0.02f, StBrass, 8, Quaternion.Euler(90, 0, 0)); }
-                }
+                // (the two maroon banners that hung under the front beam, a spool and a pair of scissors, are gone: seen from
+                // the fixed view they stood in front of the thread wall and the workshop; SidneyStitcheryClearView took
+                // them out of the saved scene's meshes)
                 foreach (var x in new[] { -6.35f, 6.35f }) BkSconce(parent, F, new Vector3(x, 2.9f, hd), Vector3.back);
                 BkPendant(parent, F, decor, glows, 0f, hd - 1.3f, 0.9f, 0.34f, 0.85f);
                 CLight(parent, "Fill light", Wl(P(0, h - 0.6f, 4.2f)), new Color(1f, 0.87f, 0.7f), 9f, 0.5f);

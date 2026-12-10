@@ -15,7 +15,7 @@ PASS the room is shown open: no ceiling and no front wall between the camera and
 PASS the street pictures in the front windows go with the front wall (2)
 PASS a dark backdrop lies round the room
 PASS asking the camera to turn does nothing
-PASS walking about (0.81 m with the keys) does not move the camera
+PASS walking about (0.80 m with the keys) does not move the camera
 PASS the up key walks into the picture (towards the counter)
 PASS the Follow orbit is untouched meanwhile (heading, angle, distance, zoom)
 PASS the HUD's turn arrows and Town view step aside (nothing to turn, no town to look over)
@@ -28,22 +28,28 @@ PASS the display (its board, the shelf under it and the picture over it) is in t
 PASS pointing anywhere on the display names it beside the pointer (15 of 15 points: "Visit · Thea Dueck's designs")
 PASS "Click to open website." stands directly under it (15 of 15)
 PASS both lines are inside their boxes, with air each side (15 of 15)
+PASS the prompt at the bottom of the screen says "Visit · Thea Dueck's designs" while the pointer is on the display, from across the shop (15 of 15)
+PASS and it goes when the pointer leaves the display
 PASS pointing just beside the display shows neither (2 of 2)
 PASS with the pointer away, the second line is gone too
 PASS the website's address is nowhere on screen
 PASS the old words are gone ("Hoops and patterns", "…coming soon")
 PASS a click on the display sets off towards it
-PASS the click opens Thea Dueck's website, once (1 opened; walked 4.24 m, 1.08 m from its prompt)
+PASS the click opens Thea Dueck's website, once (1 opened; walked 4.23 m, 1.08 m from its prompt)
 PASS no note and no window come with it (the old "Embroidery hoops and pattern books…" is gone)
 PASS the address is still nowhere on screen
-PASS standing at the display, the prompt at the bottom says "Visit · Thea Dueck's designs" inside its pill (26 px letters of 26)
-PASS using it from there (the prompt, or E) opens the website as well
+PASS standing at the display with the pointer elsewhere, its prompt is not shown (no prompt at all)
+PASS with the pointer on the display again, the prompt at the bottom says "Visit · Thea Dueck's designs" inside its pill (26 px letters of 26)
+PASS using it then (E, beside the display) opens the website as well
+PASS the pointer away again: the prompt goes
+PASS the till's prompt is "Work the register · Stitchery" (Work the register · Stitchery)
+PASS its words fit in the pill beside the pointer (270.20 px of text, 314.20 px pill)
 PASS the thread wall beside it keeps its own prompt (Browse · Thread wall)
 PASS and its own note (nothing else opens the website)
 PASS open floor to click on (4 spots)
 PASS a click on the floor walks there ((0.0, 0.0, 3.2): 0.14 m off, still in the shop)
-PASS a click on the floor walks there ((3.2, 0.0, -0.2): 0.14 m off, still in the shop)
-PASS a click on the floor walks there ((2.6, 0.0, 2.8): 0.59 m off, still in the shop)
+PASS a click on the floor walks there ((3.2, 0.0, -0.2): 0.13 m off, still in the shop)
+PASS a click on the floor walks there ((2.6, 0.0, 2.8): 0.58 m off, still in the shop)
 PASS walking about opens nothing
 PASS Exit puts you back on Beacon Avenue, at The Stitchery's door
 PASS after Exit: the fixed view is off and the camera follows the player
@@ -55,7 +61,7 @@ PASS after Exit: the room's collision boxes are on their own layer again
 PASS after Exit: the HUD's turn arrows and Town view are back
 PASS after Exit: the HUD's own hint line is back
 PASS after Exit: the Exit button and the display's second line are gone
-PASS after Exit: the camera turns again (45.00 degrees)
+PASS after Exit: the camera turns again (44.11 degrees)
 PASS going in again: the same fixed view
 PASS after leaving by the door: the fixed view is off and the camera follows the player
 PASS after leaving by the door: the camera is where leaving put it before this view (74.00 / 74.00 degrees, 6.50 / 6.50 m, 0.00 m apart)
