@@ -109,7 +109,7 @@ namespace SidneyHarbor.Game
             return true;
         }
 
-        void LateUpdate()
+        protected virtual void LateUpdate()
         {
             Present(drivenFrame == Time.frameCount);
             if (presented && exitButton)
@@ -282,7 +282,11 @@ namespace SidneyHarbor.Game
                 if (l.z > HalfDepth - 0.42f && l.y > 0.3f) frontProps.Add(r);
             }
             exitDoor = null; _ = ExitDoor;
+            OnPrepared(room);
         }
+
+        /// <summary>The room has been looked over (once per room): a place finds the things of its own here.</summary>
+        protected virtual void OnPrepared(Transform room) { }
 
         // ---------------------------------------------------------------- clicks
         /// <summary>Nothing in the room has a click area of its own: its things are clicked as everywhere else.</summary>

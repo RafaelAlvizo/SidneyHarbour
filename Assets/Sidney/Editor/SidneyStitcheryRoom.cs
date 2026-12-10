@@ -234,7 +234,7 @@ namespace SidneyHarbor.EditorTools
                 CModel("cafe_plant_small", parent, Wl(P(-hw + 0.3f, 0.67f, db0 + 0.6f)), Fc(Quaternion.identity), 0.7f, false);
                 CModel("cafe_plant_tall", parent, Wl(P(-hw + 0.55f, 0, db1 + 0.35f)), Fc(Look(P(-hw + 0.55f, 0, db1 + 0.35f), P(0, 0, 6f))), 1f, true, 0.45f);
                 BkPainting(decor, new Vector3(hw - 0.06f, 2.9f, -hd + 6.9f), Vector3.left, 1.2f, 0.7f, 1);
-                var hp = StPoint(parent, "hoops", "Hoops and patterns", "Browse", Wl(P(-hw + 1.7f, 1.0f, (db0 + db1) / 2)), 1.7f);
+                var hp = StPoint(parent, SidStitchery.DesignsPoint, SidStitchery.DesignsLabel, SidStitchery.DesignsVerb, Wl(P(-hw + 1.7f, 1.0f, (db0 + db1) / 2)), 1.7f);
                 StZone(parent, "hoops", SidStitcheryZone.Kind.Hoops, F, P(-hw + 1.4f, 0, (db0 + db1) / 2), new Vector3(2.8f, 3f, 4.0f), new[] { hp });
             }
 
