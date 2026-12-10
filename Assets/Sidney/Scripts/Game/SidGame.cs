@@ -82,14 +82,44 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Put the player somewhere, loading the room it is in (or leaving rooms for the street).</summary>
-        public void PlaceAt(SidSpawn at)
+        public void PlaceAt(SidSpawn at) => PlaceAt(at, at.interior || at.room, 14);
+
+        void PlaceAt(SidSpawn at, bool interior, float exteriorPitch)
         {
             var room = at.room;
+            bool streetExit = !interior && !room && (player.InInterior || SidRoom.Current);
+            if (streetExit)
+            {
+                var direction = Quaternion.Euler(0, at.yaw, 0) * Vector3.forward;
+                // Use the exterior entrance to tell which side of the facade opens onto the pavement.
+                var entrance = SidInteractable.All.Where(it => it && it.kind == SidKind.Door && it.interior && it.target &&
+                    SidRoom.Of(it.target) == SidRoom.Current && !SidRoom.Of(it.transform))
+                    .OrderBy(it => (it.transform.position - at.pos).sqrMagnitude).FirstOrDefault();
+                if (entrance)
+                {
+                    var outward = Vector3.ProjectOnPlane(at.pos - entrance.transform.position, Vector3.up);
+                    if (outward.sqrMagnitude > .04f && outward.sqrMagnitude < 100) direction = outward.normalized;
+                }
+                var wanted = at.pos + direction * .95f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(wanted, out var pavement, 1.2f, UnityEngine.AI.NavMesh.AllAreas) &&
+                    Mathf.Abs(pavement.position.y - at.pos.y) < .85f)
+                    wanted = pavement.position;
+                at.pos = SidHousing.SafeSpot(wanted, direction, at.pos.y);
+                at.yaw = Quaternion.LookRotation(direction).eulerAngles.y;
+            }
             player.Teleport(at.pos, at.yaw, room);
-            if (room) room.Load();
+            if (room) room.Load();                          // rooms are only loaded while you're in them
             SidRoom.Current = room;
-            player.InInterior = at.interior || room;
-            if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
+            player.InInterior = interior;
+            if (SidCamera.I)
+            {
+                if (streetExit) SidCamera.I.FrameStreetExit(player, at.yaw);
+                else
+                {
+                    SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw;
+                    SidCamera.I.pitch = interior ? 22 : exteriorPitch; SidCamera.I.Snap();
+                }
+            }
         }
         /// <summary>The pavement on Bevan Avenue in front of the old cottage mailbox, facing the corner lot: where a new
         /// life starts, where you go back to before you have a house, and where every online town visit begins
@@ -361,37 +391,8 @@ namespace SidneyHarbor.Game
             if (player.IsSeated) player.Stand();
             SidAudio.Play("pop", 0.35f, true);
             yield return SidHUD.I.Fade(1, 0.3f);
-            var room = at.room;
-            bool streetExit = !at.interior && !room && (player.InInterior || SidRoom.Current);
-            if (streetExit)
-            {
-                var direction = Quaternion.Euler(0, at.yaw, 0) * Vector3.forward;
-                // Use the exterior entrance to tell which side of the facade opens onto the pavement.
-                var entrance = SidInteractable.All.Where(it => it && it.kind == SidKind.Door && it.interior && it.target &&
-                    SidRoom.Of(it.target) == SidRoom.Current && !SidRoom.Of(it.transform))
-                    .OrderBy(it => (it.transform.position - at.pos).sqrMagnitude).FirstOrDefault();
-                if (entrance)
-                {
-                    var outward = Vector3.ProjectOnPlane(at.pos - entrance.transform.position, Vector3.up);
-                    if (outward.sqrMagnitude > .04f && outward.sqrMagnitude < 100) direction = outward.normalized;
-                }
-                var wanted = at.pos + direction * .95f;
-                if (UnityEngine.AI.NavMesh.SamplePosition(wanted, out var pavement, 1.2f, UnityEngine.AI.NavMesh.AllAreas) &&
-                    Mathf.Abs(pavement.position.y - at.pos.y) < .85f)
-                    wanted = pavement.position;
-                at.pos = SidHousing.SafeSpot(wanted, direction, at.pos.y);
-                at.yaw = Quaternion.LookRotation(direction).eulerAngles.y;
-            }
-            player.Teleport(at.pos, at.yaw, room);
-            if (room) room.Load();                          // rooms are only loaded while you're in them
-            SidRoom.Current = room;
-            player.InInterior = at.interior;
+            PlaceAt(at, at.interior, 12);
             if (!at.interior) SidNetPlayer.Local?.LeaveHouse();
-            if (SidCamera.I)
-            {
-                if (streetExit) SidCamera.I.FrameStreetExit(player, at.yaw);
-                else { SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = at.interior ? 22 : 12; SidCamera.I.Snap(); }
-            }
             yield return new WaitForSecondsRealtime(0.15f);
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 0.45f);

@@ -19,7 +19,7 @@ There's no timer and no penalty. Hints and retries are always there. A player wh
 
 ### Online only (November 20, 2026)
 
-Sidney Harbour is now played online only: there is no solo game. **Play** on the title screen opens the Play together window, where you join a public town, open or join a private town with a code, or play with people on the same Wi-Fi or LAN. Your save (character, house, coins and progress) still lives on your computer and comes with you into every town; a brand-new player makes their character on arriving in their first town. If the town closes or the connection drops, the game saves and goes back to the title with the Play window open, saying what happened. The Play window's **Continue** and **New life in Sidney** buttons, the new-life name screen and the classic co-op lobby for older builds are gone.
+On the title screen, **Single Player** opens your own private town. **Multiplayer** opens the town browser, where you can join a public town, use a private invite code or play on the same local network. Your character, coins, house designs and progress travel with you. A new player creates a character on arrival. If the connection drops, the game saves and returns to the title.
 
 ### Jobs (November 20, 2026)
 
