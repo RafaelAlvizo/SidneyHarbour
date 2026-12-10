@@ -17,12 +17,14 @@ namespace SidneyHarbor.Game
     /// </list>
     /// Out in town T opens the same chat as a small window of its own, and the lines also show in the town's chat feed
     /// and over the speaker's head.  The strip and the chat live on a layer of the screen that a redraw of the puzzle
-    /// underneath does not touch, so typing is never interrupted.</summary>
+    /// underneath does not touch, so typing is never interrupted.
+    /// A quiet way out of the case lives here too, since this is the one thing every club screen shares: a small
+    /// "Quit" beside the Chat button and "Quit the case" under the chat's typing line.  Both ask first.</summary>
     public sealed class MysChat : MonoBehaviour
     {
         const float W = MysScreen.W, H = MysScreen.H;
         const float DW = 520, DH = 650, DX = W - 30 - DW, DY = 108;       // the open chat
-        const float ListY = 72, ListH = 356, QuickY = 438, FieldY = DH - 70;
+        const float ListY = 72, ListH = 326, QuickY = 408, FieldY = 548, QuitY = 610;
 
         static MysChat current;            // on the open club screen, or the window in town
         static GameObject window;          // the chat as a window of its own (T in town)
@@ -33,12 +35,54 @@ namespace SidneyHarbor.Game
         /// <summary>The chat is open in front of the player (nothing counts as unread).</summary>
         public static bool Reading => open && current && current.drawer;
 
-        RectTransform stage, strip, drawer, list, bubble; ScrollRect scroll; InputField input;
+        RectTransform stage, strip, drawer, list, bubble, confirm; ScrollRect scroll; InputField input;
         bool standalone; string stripKey; Func<bool> esc;
         readonly Dictionary<string, float> faceX = new Dictionary<string, float>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() { current = null; window = null; open = false; draft = ""; typing = false; }
+
+        // ------------------------------------------------------------------------------------------------ quitting the case
+        /// <summary>A case is on, so there is one to quit (the lobby has its own Leave button, a solved case its
+        /// Return to town).</summary>
+        public static bool CanQuit { get { var t = SidMystery.Team; return t != null && t.Phase > MysPhase.Lobby && t.Phase < MysPhase.Complete; } }
+        /// <summary>"Quit the case?" is being asked.</summary>
+        public static bool Asking => current && current.confirm;
+        /// <summary>Ask whether to quit the case (from anywhere: out in town the chat window opens for it).</summary>
+        public static void AskQuit() { if (!current) Open(); if (current) current.Ask(); }
+        /// <summary>The answer was Quit.</summary>
+        public static void ConfirmQuit() { if (current && current.confirm) current.Quit(); }
+
+        void Ask()
+        {
+            if (confirm || !CanQuit) return;
+            confirm = ArcUI.Box(stage, "Quit the case?", 0, 0, W, H);
+            ArcUI.Panel(confirm, new Color(0.09f, 0.07f, 0.06f, 0.45f), 0, 0, W, H, SidUI.RoundLg, "Dim");
+            ArcUI.Hit(confirm, Stay, 0, 0, W, H, "Outside");          // a click outside: keep playing
+            const float CW = 640, CH = 290;
+            var card = ArcUI.Box(confirm, "Card", (W - CW) / 2, (H - CH) / 2 - 20, CW, CH);
+            ArcUI.Shadow(card, 0, 0, CW, CH, 0.4f, 22);
+            ArcUI.Panel(card, MysUI.Tan, -4, -4, CW + 8, CH + 8, SidUI.RoundLg, "Edge");
+            ArcUI.Panel(card, MysUI.Cream, 0, 0, CW, CH, SidUI.RoundLg, "Face").raycastTarget = true;
+            ArcUI.Txt(card, "Quit the case?", 36, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleCenter, 20, 26, CW - 40, 52);
+            var t = SidMystery.Team;
+            bool others = t != null && t.members.Any(m => m.key != SidMystery.MyKey);
+            ArcUI.Txt(card, others ? "Your team keeps playing. Your lead waits until a teammate takes it over." : "You are the only one on the team: the case ends here.", 23, ArcUI.Body, MysUI.Ink, TextAnchor.MiddleCenter, 44, 86, CW - 88, 84);
+            ArcUI.Btn(card, "Quit", Quit, ArcUI.Look.Cream, 30, CH - 98, 190, 68, 24);
+            ArcUI.Btn(card, "Keep playing", Stay, ArcUI.Look.Sage, 240, CH - 98, CW - 270, 68, 26);
+            ArcFx.Pop(card, 0.2f);
+            SidAudio.Play("ui_open", 0.3f, true);
+        }
+
+        void Stay() { if (confirm) Destroy(confirm.gameObject); confirm = null; }
+
+        void Quit()
+        {
+            Stay();
+            SidMystery.Request(MysOp.Leave);
+            SidHUD.I?.Toast("You left the case.", SidUI.Sea, 3);
+            if (standalone) Shut(); else MysScreen.CloseTop();
+        }
 
         // ------------------------------------------------------------------------------------------------ where it lives
         /// <summary>A club screen opened: the chat is part of it.</summary>
@@ -112,6 +156,7 @@ namespace SidneyHarbor.Game
         /// <summary>Esc closes the chat first, then (another press) the screen under it.</summary>
         bool Escape()
         {
+            if (current == this && confirm) { Stay(); return true; }
             if (current != this || !drawer || standalone) return false;
             CloseDrawer();
             return true;
@@ -142,6 +187,7 @@ namespace SidneyHarbor.Game
         void Refresh()
         {
             var t = SidMystery.Team;
+            if (confirm && !CanQuit) Stay();
             if (t == null) { if (drawer) { if (standalone) { if (SidWindows.IsTop(window)) SidWindows.CloseTop(); } else CloseDrawer(); } }
             string key = t == null || standalone ? "" : t.id + "|" + t.revision + "|" + t.phase + "|" + SidMystery.Unread + "|" + (drawer ? 1 : 0);
             if (key == stripKey) return;
@@ -149,8 +195,9 @@ namespace SidneyHarbor.Game
             if (strip) Destroy(strip.gameObject);
             faceX.Clear();
             if (t == null || standalone) return;
-            int n = t.members.Count;
-            float w = 20 + n * 64 + 6 + 170 + 14;
+            int n = t.members.Count; bool quit = CanQuit;
+            float bx = 20 + n * 64 + 6;
+            float w = bx + 170 + (quit ? 76 : 14);
             float x0 = 590 + (530 - w) / 2f;
             strip = ArcUI.Box(stage, "Team strip", x0, 20, w, 72);
             strip.SetAsFirstSibling();            // under the open chat and the bubbles
@@ -168,17 +215,26 @@ namespace SidneyHarbor.Game
                 }
                 faceX[m.key] = x0 + cx;
             }
-            var b = ArcUI.Btn(strip, "Chat", Toggle, drawer ? ArcUI.Look.Sage : ArcUI.Look.Cream, w - 14 - 170, 9, 170, 54, 24);
+            var b = ArcUI.Btn(strip, "Chat", Toggle, drawer ? ArcUI.Look.Sage : ArcUI.Look.Cream, bx, 9, 170, 54, 24);
             var cap = ArcUI.Panel(b.transform, drawer ? ArcUI.A(Color.white, 0.3f) : SidUI.Hex("#F1E3C8"), 170 - 46, 11, 30, 28, SidUI.Round, "Key");
             ArcUI.Txt(cap.transform, "T", 17, SidUI.Heavy, drawer ? Color.white : SidUI.Ink, TextAnchor.MiddleCenter, 0, 0, 30, 28);
             Speech(b.transform, 30, 26, drawer ? Color.white : MysUI.Navy);
+            if (quit) QuitLink(strip, "Quit", bx + 170 + 2, 9, 68, 54, 18);
             if (SidMystery.Unread > 0 && !drawer)
             {
-                var dot = ArcUI.Panel(strip, MysUI.Bad, w - 40, -4, 34, 34, SidUI.Circle, "Unread");
+                var dot = ArcUI.Panel(strip, MysUI.Bad, bx + 144, -4, 34, 34, SidUI.Circle, "Unread");
                 var o = dot.gameObject.AddComponent<Outline>(); o.effectColor = Color.white; o.effectDistance = new Vector2(2, -2);
                 ArcUI.Txt(dot.transform, Mathf.Min(9, SidMystery.Unread).ToString(), 20, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter, 0, 0, 34, 34);
                 ArcFx.Pulse(dot, 0.08f, 4f);
             }
+        }
+
+        /// <summary>The quiet way out: small grey words, no button face.</summary>
+        void QuitLink(Transform parent, string words, float x, float y, float w, float h, int size)
+        {
+            var q = ArcUI.Hit(parent, Ask, x, y, w, h, "Quit");
+            ArcUI.Txt(q.transform, words, size, SidUI.Bold, ArcUI.A(MysUI.InkSoft, 0.85f), TextAnchor.MiddleCenter, 0, 0, w, h);
+            q.gameObject.AddComponent<SidHover>();
         }
 
         /// <summary>A little speech bubble, drawn (there is no such icon in the set).</summary>
@@ -279,6 +335,7 @@ namespace SidneyHarbor.Game
             // (onEndEdit also fires when the field merely loses focus: only Enter sends)
             input.onEndEdit.AddListener(_ => { if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter)) Send(); });
             ArcUI.Btn(drawer, "Send", Send, ArcUI.Look.Sage, DW - 14 - 110, FieldY, 110, 56, 22);
+            if (CanQuit) QuitLink(drawer, "Quit the case", DW / 2 - 100, QuitY, 200, 30, 16);
             ArcFx.Pop(drawer, 0.2f);
             Bottom();
             SidMystery.ReadAll();

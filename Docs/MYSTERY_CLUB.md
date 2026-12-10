@@ -107,7 +107,7 @@ All of the code is in `Assets/Sidney/Scripts/Game/Mystery/`, plus one netcode pa
 - **Dropping out:** the player keeps their place and their role's work **waits**. When they come back to town they are on their team again with the same role. A teammate can also **take over** the role from the phone's Mystery tab. In a two-player team, the partner who is still there places the away player's dispatch slips.
 - **Leaving:** the role goes back to the team until someone takes it over.
 - **The host leaves:** every member's game keeps a copy of the team (in the save). After the town passes to a new host, or the next time the town opens within 24 hours, the first member to arrive brings the team back.
-- **Exiting:** leave from the club board, the phone or the end screen (**Return to town**). Esc or the cross closes any club screen without losing progress.
+- **Exiting:** Esc or the cross closes any club screen without losing progress. To leave the case itself there is a quiet **Quit**: small grey words beside the Chat button on every club screen, and *Quit the case* under the typing line of the team chat (so T, then Quit, from anywhere in town; the HUD card's footer reads *T · Team chat · Quit*). It asks first (*Keep playing* is the big button); the quitter's lead then waits for a teammate, as with any leaver. The club board (**Leave the case**), the phone's Mystery tab and the end screen (**Return to town**) still leave too.
 
 ---
 

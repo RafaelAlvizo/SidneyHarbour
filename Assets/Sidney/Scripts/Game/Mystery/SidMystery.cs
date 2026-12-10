@@ -670,7 +670,7 @@ namespace SidneyHarbor.Game
             y += 4; ArcUI.Panel(card, MysUI.Line, 20, y, tw, 2, null, "Rule").sprite = null; y += 10;
             var cap = ArcUI.Panel(card, SidUI.Hex("#F1E3C8"), 20, y, 34, 30, SidUI.Round, "Key");
             ArcUI.Txt(cap.transform, "T", 18, SidUI.Heavy, SidUI.Ink, TextAnchor.MiddleCenter, 0, 0, 34, 30);
-            ArcUI.Txt(card, "Team chat", 19, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft, 64, y, 200, 30);
+            ArcUI.Txt(card, "Team chat" + (MysChat.CanQuit ? "<color=#9A8E7E>  ·  Quit</color>" : ""), 19, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft, 64, y, 200, 30);
             if (Unread > 0)
             {
                 var dot = ArcUI.Panel(card, MysUI.Bad, CardW - 20 - 110, y, 110, 30, SidUI.Pill, "Unread");

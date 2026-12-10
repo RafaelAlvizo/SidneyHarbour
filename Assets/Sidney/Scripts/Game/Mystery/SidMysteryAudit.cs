@@ -219,6 +219,16 @@ namespace SidneyHarbor.Game
                 MysLens.Held = what == "display" ? new Vector2(640, 330) : new Vector2(700, 300);
                 yield return Capture("observer-look-" + what, 1.6f);
                 Check(MysScreen.IsOpen("look"), "the close look at the " + what + " opens");
+                if (what == "display")
+                {
+                    // the quiet way out, on every club screen: it asks first, and Keep playing changes nothing
+                    Check(Click("Quit"), "a small Quit sits beside the Chat button");
+                    yield return Capture("quit-asks-first", 0.8f);
+                    Check(MysChat.Asking, "Quit asks before leaving the case");
+                    Check(Click("Keep playing"), "Keep playing is the big answer");
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    Check(!MysChat.Asking && T != null && MysScreen.IsOpen("look"), "keeping on changes nothing");
+                }
                 for (int i = 0; i < 3 && MysAuto.Step != null; i++) { MysAuto.Step(); if (i != 1) yield return Capture("observer-look-" + what + "-find" + (i + 1), 1.2f); else yield return new WaitForSecondsRealtime(0.5f); }
                 Check(what == "display" ? SidMystery.lookedDisplay : SidMystery.lookedTable, "three finds complete the look at the " + what);
                 Check(Click("Noted"), "Noted! closes the look");

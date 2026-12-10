@@ -115,7 +115,18 @@ namespace SidneyHarbor.Game
             var lib = SidMysteryWorld.Library;
             Check(lib && SidRoom.Current == lib.room, "the team starts together at the library entrance");
             if (dropAt == "investigate") { File.WriteAllText(Path.Combine(dir, role + "-mystery-drop.txt"), "now"); Event("waiting to be dropped"); yield return new WaitForSecondsRealtime(60); yield break; }
-            if (dropAt == "leave") { SidMystery.Request(MysOp.Leave); yield return Until(() => MTeam == null, 10); Check(waited, "left the team mid-case"); yield break; }
+            if (dropAt == "leave")
+            {
+                // the way a player quits: Quit (here from town, so the chat window opens for it), then the answer
+                MysChat.AskQuit();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(MysChat.Asking && MTeam != null, "Quit asks first: still on the team");
+                MysChat.ConfirmQuit();
+                yield return Until(() => MTeam == null, 10); Check(waited, "quit the case mid-way: off the team");
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(!MysChat.Reading && !MysChat.Asking && SidGame.I.Mode == SidGame.GameMode.Play, "back in town after quitting");
+                yield break;
+            }
             if (dropAt == "waitrejoin")
             {
                 yield return Until(() => MTeam != null && MTeam.members.Any(m => !m.connected), 120); Check(waited, "the dropped visitor's place is kept on the team");
