@@ -254,6 +254,9 @@ namespace SidneyHarbor.Game
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
             InVehicle = null;
+            Navigation.Reset(); hasDry = hasWater = false;
+            velocity = Vector3.zero; vy = 0; speedNow = 0;
+            click?.Stop();
             if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = true;
             if (body && SidSave.State != null) SidLooks.Apply(body, SidSave.State.look);   // only the chosen hairstyle
             transform.position = at; transform.rotation = Quaternion.Euler(0, yaw, 0);
@@ -401,8 +404,8 @@ namespace SidneyHarbor.Game
             body?.Move(Knocked ? 0 : v / AnimRate);
             if (body && body.animator) body.animator.speed = Mathf.Lerp(1f, AnimRate * gaitScale, Mathf.Clamp01(v / 1.2f));
             // footsteps
-            stepDist += hv.magnitude * Time.deltaTime;
-            float stride = speedNow > 3.6f ? 1.7f : 0.95f;
+            if (cc.isGrounded && !airborne && !Knocked) stepDist += v * Time.deltaTime;
+            float stride = speedNow > 3.6f ? 2.05f : 1.35f;
             if (stepDist > stride && cc.isGrounded) { stepDist = 0; Footstep(); }
             // interaction target
             Target = FindTarget();
@@ -411,11 +414,8 @@ namespace SidneyHarbor.Game
             var taxiDoor = SidTaxi.DoorNear(transform.position);      // anywhere near a waiting taxi, E hops in
             if (taxiDoor) Target = taxiDoor;
             // (the E that just got us out of the car must not count again here, or we'd hop straight back in)
-            // beside your own car, F is "Car settings"; everywhere else it is a second E
             bool houseSettingsKey = control && Input.GetKeyDown(KeyCode.F) && SidHouseSecurity.PromptVisible;
-            bool settingsKey = control && Input.GetKeyDown(KeyCode.F) && SidCarSettings.PromptVisible;
             if (houseSettingsKey) SidHouseSecurity.Open();
-            else if (settingsKey) SidCarSettings.Open();
             else if (control && reached && Time.frameCount > SidVehicle.ExitFrame + 2) UseNow(reached);     // what a click walked us up to
             else if (control && Target && Time.frameCount > SidVehicle.ExitFrame + 2 && (Input.GetKeyDown(KeyCode.E) || Input.GetKeyDown(KeyCode.F) || SidPov.UsePulse)) game.Interact(Target);
             if (control && game.Mode == SidGame.GameMode.Play)
@@ -790,7 +790,7 @@ namespace SidneyHarbor.Game
                 else if (hit.collider is MeshCollider mc && mc.sharedMesh && SurfaceAt(mc, hit) is string sub) surf = sub;
             }
             if (transform.position.x > 8 && Mathf.Abs(transform.position.z) < 12) surf = "step_wood";   // the wharf
-            SidAudio.Step(surf, speedNow > 3.6f ? 0.34f : 0.26f);
+            SidAudio.Step(surf, speedNow > 3.6f ? 0.14f : 0.095f);
         }
 
         static Texture2D groundMap;

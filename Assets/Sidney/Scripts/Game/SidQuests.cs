@@ -2,9 +2,7 @@ using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>There are no story chapters or missions any more. The guidance left is the one-off prompt to choose a home
-    /// on a new life, and then a job's next step (or what you're waiting for from another player's job: SidJobs.Goal),
-    /// which the HUD and the map show while they apply.</summary>
+    /// <summary>Current mystery or job objective for the map and HUD.</summary>
     public static class SidQuests
     {
         public struct Goal { public string title, text; public Vector3? where; public bool Has => title != null; }

@@ -47,7 +47,6 @@ namespace SidneyHarbor.Game
             spot = at;
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
             Active = this;
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             var bg = SidUI.Panel(SidUI.RootRT, SidUI.Hex("#2E2620"), null, "Chore board screen");
             bg.sprite = null; bg.raycastTarget = true;
             root = ((RectTransform)bg.transform).Fill();

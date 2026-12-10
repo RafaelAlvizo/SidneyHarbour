@@ -212,17 +212,24 @@ namespace SidneyHarbor.EditorTools
                 Emit(shell, f == 0 ? "Ground floor shell" : "Upper floor shell", roomRoot, Ff);
                 Emit(trim, f == 0 ? "Ground floor trim" : "Upper floor trim", roomRoot, Ff);
                 // the windows: frames, sashes and the painted harbour behind the glass
-                foreach (var o in opens.Where(o => o.floor == f && (o.kind == 1 || o.kind == 2)))
-                {
-                    var host = cells.FirstOrDefault(c => GhSides(c.cell).Any(s => s.alongX == o.alongX && Mathf.Abs(s.at - o.at) < 0.01f && s.s0 <= o.s0 + 0.01f && s.s1 >= o.s1 - 0.01f));
-                    var side = GhSides(host.cell).First(s => s.alongX == o.alongX && Mathf.Abs(s.at - o.at) < 0.01f);
-                    GhWindow(roomRoot, Ff, side, o, f, host.room.tile);      // (a bathroom's glass is frosted)
-                }
+                foreach (var (side, o, frosted) in GhFacadeWindows(f, rooms))
+                    GhWindow(roomRoot, Ff, side, o, f, frosted);
             }
             // stairs, fittings, furniture, lights and the points
             GhStairs(roomRoot, frames, spots);
             GhFurnish(roomRoot, frames, spots);
             return plan.Count;
+        }
+
+        static IEnumerable<(GhSide side, GhOpen opening, bool frosted)> GhFacadeWindows(int floor, List<GhRoomDef> rooms)
+        {
+            var sides = rooms.SelectMany(room => room.cells.SelectMany(cell => GhSides(cell).Select(side => (room, side)))).ToList();
+            foreach (var o in GhOpenings().Where(o => o.floor == floor && (o.kind == 1 || o.kind == 2)))
+            {
+                var host = sides.First(p => p.side.alongX == o.alongX && Mathf.Abs(p.side.at - o.at) < 0.01f &&
+                    p.side.s0 <= o.s0 + 0.01f && p.side.s1 >= o.s1 - 0.01f);
+                yield return (host.side, o, host.room.tile);
+            }
         }
 
         static IEnumerable<(float, float)> Cut((float a, float b) p, float c0, float c1)

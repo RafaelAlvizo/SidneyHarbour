@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>Title screen over a slow cinematic tour of Sidney, settings and the pause menu.  The game is online
+    /// <summary>Painted title screen, settings and the pause menu.  The game is online
     /// only: Single Player opens a private town of your own and Multiplayer the Play together window (SidOnline), and a
     /// new character is made on arriving in a town.  The title's buttons are UI Toolkit (SidTitleScreen); the sign-in
     /// card, friends card, Settings and the pause menu are uGUI.</summary>
@@ -13,17 +13,9 @@ namespace SidneyHarbor.Game
     {
         static SidMenu I;
         GameObject main, pause, settings;
-        Coroutine tour;
+        GameObject titleBackdrop;
         static bool gateClosed;             // the sign-in card was closed (cross, Esc or Log In); Log In opens it again
         string builtFor;                    // the account state the title's panel was built for (see RefreshMain)
-        static readonly (Vector3 pos, Vector3 look, float hour)[] Tour = {
-            (new Vector3(-150, 9, -13), new Vector3(-60, 3, 4), 11.0f),        // down Beacon Avenue under the bunting
-            (new Vector3(55, 18, -55), new Vector3(-15, 2, 25), 13.5f),        // the harbour, wharf and park from the water
-            (new Vector3(-118, 3, -70), new Vector3(-100, 2, -96), 10.0f),     // cottages on Bevan Avenue
-            (new Vector3(-150, 22, 30), new Vector3(-120, 0, 55), 15.0f),      // a pocket garden behind the shops
-            (new Vector3(-20, 7, 166), new Vector3(-47, 3, 141), 17.6f),       // Grace's House from the harbour promenade, late afternoon
-            (new Vector3(-60, 3.5f, -10), new Vector3(-26, 3, 0), 19.4f) };    // golden hour at the roundabout
-
         static void Ensure() { if (!I) I = new GameObject("Menus").AddComponent<SidMenu>(); }
         void Awake() { SidAccount.Changed += AccountChanged; }
         void OnDestroy() { SidAccount.Changed -= AccountChanged; }
@@ -56,15 +48,25 @@ namespace SidneyHarbor.Game
             gateClosed = false;
             SidGame.I.SetMode(SidGame.GameMode.Menu);
             if (SidHUD.I) SidHUD.I.ClearToasts();                // nothing from the town follows the player to the title
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_title";
-            var stage = SidMenuStage.I;
-            if (stage) { stage.ShowTitle(SidSave.Settings.modelId); I.tour = I.StartCoroutine(I.TitleScene()); }
-            else I.tour = I.StartCoroutine(I.CameraTour());
+            var backdrop = SidUI.New("Painted title backdrop", SidUI.RootRT).Fill();
+            backdrop.SetAsFirstSibling();
+            I.titleBackdrop = backdrop.gameObject;
+            var picture = SidUI.New("Harbour", backdrop).gameObject.AddComponent<RawImage>();
+            picture.texture = Resources.Load<Texture2D>(SidTitleScreen.BackgroundArt);
+            picture.raycastTarget = false;
+            picture.rectTransform.Fill();
+            if (picture.texture)
+            {
+                var crop = picture.gameObject.AddComponent<AspectRatioFitter>();
+                crop.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                crop.aspectRatio = (float)picture.texture.width / picture.texture.height;
+            }
+            I.titleBackdrop.SetActive(false);
             BuildMain(true);
         }
 
         /// <summary>Player accounts: rebuild the title's buttons (or its sign-in card) when the account changes, keeping
-        /// the camera tour.  Only when something the panel shows changed, unless <paramref name="force"/>d (switching
+        /// the painted backdrop.  Only when something the panel shows changed, unless <paramref name="force"/>d (switching
         /// between the sign-in forms), so a half-typed form isn't wiped.</summary>
         public static void RefreshMain(bool force = false)
         {
@@ -146,53 +148,13 @@ namespace SidneyHarbor.Game
             if (profile) SidAccountUI.AskLegacy();
         }
 
-        IEnumerator TitleScene()
-        {
-            // late afternoon on the promenade: warm light, long shadows, the boats out on the water
-            const float hour = 18.3f;
-            SidSave.State.minutes = hour * 60;
-            var stage = SidMenuStage.I;
-            stage.TitleCameraIntro();
-            float t = 0;
-            while (true)
-            {
-                t += Time.unscaledDeltaTime;
-                SidSave.State.minutes = hour * 60 + t * 0.05f;
-                stage.TitleCamera(t);
-                yield return null;
-            }
-        }
-
-        IEnumerator CameraTour()
-        {
-            int i = 0;
-            var cam = SidCamera.I;
-            while (true)
-            {
-                var t = Tour[i % Tour.Length];
-                SidSave.State.minutes = t.hour * 60;
-                if (cam) { cam.transform.position = t.pos; cam.transform.LookAt(t.look); cam.Shot(t.pos, t.look, 48); }
-                float time = 0;
-                while (time < 11f)
-                {
-                    time += Time.unscaledDeltaTime;
-                    if (cam) cam.Shot(t.pos + (t.look - t.pos).normalized * time * 0.6f + Vector3.up * time * 0.08f, t.look, 48);
-                    SidSave.State.minutes = t.hour * 60 + time * 2;
-                    yield return null;
-                }
-                i++;
-            }
-        }
-
         public static void HideAll()
         {
             if (!I) return;
-            if (I.tour != null) I.StopCoroutine(I.tour);
-            I.tour = null;
             if (I.pause) Time.timeScale = 1;
-            foreach (var g in new[] { I.main, I.pause, I.settings })
+            foreach (var g in new[] { I.main, I.pause, I.settings, I.titleBackdrop })
                 if (g) { g.SetActive(false); Destroy(g); }
-            I.main = I.pause = I.settings = null;
+            I.main = I.pause = I.settings = I.titleBackdrop = null;
         }
 
         internal static void SyncMode(SidGame.GameMode mode)
@@ -202,6 +164,7 @@ namespace SidneyHarbor.Game
             { HideAll(); return; }
             bool menu = mode == SidGame.GameMode.Menu, paused = mode == SidGame.GameMode.Paused;
             if (I.main) I.main.SetActive(menu && !I.settings);
+            if (I.titleBackdrop) I.titleBackdrop.SetActive(I.main && !I.main.activeSelf);
             if (I.pause) I.pause.SetActive(paused && !I.settings);
             if (I.settings) I.settings.SetActive(menu || paused);
         }

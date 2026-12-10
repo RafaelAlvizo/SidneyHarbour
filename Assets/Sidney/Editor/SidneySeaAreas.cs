@@ -176,7 +176,7 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>The mesh less everything inside the pieces (in world x, z).  A triangle that reaches into a piece is split at its
         /// outline: what lies outside stays.  removed = triangles taken out or split.</summary>
-        static Mesh Clip(Mesh src, Matrix4x4 toWorld, List<Vector2[]> pieces, out int removed)
+        internal static Mesh Clip(Mesh src, Matrix4x4 toWorld, List<Vector2[]> pieces, out int removed)
         {
             removed = 0;
             var pos = src.vertices; var nor = src.normals; var col = src.colors;

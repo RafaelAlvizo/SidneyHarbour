@@ -45,6 +45,7 @@ namespace SidneyHarbor.Game
             CarPos = new Vector3(F(pp[0]), 0, F(pp[1])); CarYaw = F(pc["yaw"]);
             return true;
         }
+        internal static Dictionary<string, object> ResidentialPlan => Load() ? data.D("residentialStreets") : null;
         public static Place Get(string id) { Load(); return Places.FirstOrDefault(p => p.id == id); }
         static float F(object o) => o is double d ? (float)d : o is long l ? l : o is int i ? i : 0f;
 

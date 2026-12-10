@@ -46,7 +46,6 @@ namespace SidneyHarbor.Game
             machine = at;
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
             Active = this;
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             var bg = SidUI.Panel(SidUI.RootRT, Color.black, null, "Arcade machine screen");
             bg.sprite = null; bg.raycastTarget = true;
             root = ((RectTransform)bg.transform).Fill();

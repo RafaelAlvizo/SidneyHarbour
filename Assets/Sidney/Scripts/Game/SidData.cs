@@ -51,8 +51,6 @@ namespace SidneyHarbor.Game
     /// <summary>Another online player, remembered by the id their game publishes (SidSettings.playerId) and the name
     /// they last had (shown while they are away).</summary>
     [Serializable] public class SidPlayerRef { public string id = "", name = ""; }
-    /// <summary>Who may drive your car online.  Anyone may still ride along as a passenger.</summary>
-    public enum SidCarAccess { Everyone, Friends, Selected, OwnerOnly }
     /// <summary>What you have turned down for one other player (SidSocial): their voice, their chat lines, how loud
     /// they are, or blocked altogether.  Remembered by their account id (or their player id without an account).</summary>
     [Serializable] public class SidSocialMute
@@ -150,15 +148,14 @@ namespace SidneyHarbor.Game
         public int cozyStars;
         // ---- Update 2.0 (additive: `version` stays 2 so older builds and this one read each other) ----
         public int schema;                // 0 = pre-update save (world-space furniture), 3 = Update 2.0 (set by NewGame / Migrate)
+        public string visitingHouseDesign;
+        public List<string> ownedHouseDesigns = new List<string>();
         public List<SidHouse> houses = new List<SidHouse>();   // claimed plots (at most one today)
         public string activeHome = "cottage";                  // "cottage" or a SidHouse.plotId
         // Additive: absent fields keep existing adventures in their original housing flow.
         public int neighborhoodVersion;
         public bool neighborhoodPopulated;
         public List<SidNeighbor> neighbors = new List<SidNeighbor>();
-        // Car security (additive): who may drive your car when friends visit online.
-        public SidCarAccess carAccess = SidCarAccess.OwnerOnly;
-        public List<SidPlayerRef> carDrivers = new List<SidPlayerRef>();   // "Selected players"
         // Boat driving (additive; old saves read as locked): unlocked by finishing a chat with Hal the fisherman.  The boat is
         // moored at the wharf; it stays where it is left while the game runs and is back at the wharf in every new game.
         public bool boatDriving;
@@ -474,8 +471,6 @@ namespace SidneyHarbor.Game
             if (s.expenses.Count > SidBankAccount.ExpenseLimit) s.expenses.RemoveRange(SidBankAccount.ExpenseLimit, s.expenses.Count - SidBankAccount.ExpenseLimit);
             if (s.bankPending == null) s.bankPending = new List<SidBankPending>();
             s.bankPending.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id) || p.amount <= 0);
-            if (s.carDrivers == null) s.carDrivers = new List<SidPlayerRef>();
-            s.carDrivers.RemoveAll(d => d == null || string.IsNullOrEmpty(d.id));
             if (s.look == null) s.look = new SidLook();
             if (s.badges == null) s.badges = new List<string>();
             if (s.mysteryRewarded == null) s.mysteryRewarded = new List<string>();
