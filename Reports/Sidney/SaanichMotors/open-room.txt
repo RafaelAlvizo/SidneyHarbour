@@ -1,0 +1,4 @@
+Saanich Motors: room 16.0 x 12.0 x 4.6 m; shell Assets/Sidney/Town/Generated/Polish/184_Shell.asset, 1509 vertices, bounds (-8.12, -0.12, -6.12) .. (8.12, 4.72, 6.12)
+triangles: kept 544, ceiling 52, front wall 200; submeshes 1
+saved Assets/Sidney/Resources/SaanichMotors/showroom_open.asset
+OK

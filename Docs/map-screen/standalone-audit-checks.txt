@@ -1,0 +1,276 @@
+PASS the UI Toolkit Map screen is up
+INFO window 640x480, graphics Direct3D11
+PASS at 1920 x 1080 the panel is the design's frame (0,0 1920x1080)
+PASS closed, the frame is the HUD minimap's circle sits where the design has it (1620,36 260x260 vs 1620,36 260x260)
+INFO modal: 690,280.5 540x495, thumb 875,328.5 170x170, title 740,536.5 441x125, cancel 776,698.5 168x53, confirm 976,698.5 168x53
+PASS the pop-up sits where the design has it (690,280.5 540x495 vs 690,280.5 540x495)
+PASS its building sits where the design has it (875,328.5 170x170 vs 875,328.5 170x170)
+PASS Maybe Later sits where the design has it (776,698.5 168x53 vs 776,698.5 168x53)
+PASS Confirm sits where the design has it (976,698.5 168x53 vs 976,698.5 168x53)
+PASS the pop-up names the place as a sentence ("You are about to be teleported to the Department Store")
+PASS the arrival toast sits where the design has it (741,48 438x52 vs 743.5,48 433x48)
+PASS ...in the success colours (pale green, green outline)
+PASS the toast removes itself when its time is up
+PASS the map frame sits where the design has it (420,105 1080x870 vs 420,105 1080x870)
+PASS the map view sits where the design has it (432,117 1056x846 vs 432,117 1056x846)
+PASS the title plaque sits where the design has it (740,125 441x64 vs 739.8,125 440.4x64)
+PASS the plaque is centred on the frame, 20 px from its top
+PASS it reads "Sidney Harbour Map"
+PASS Zoom in sits where the design has it (1409,737 53x53 vs 1409,737 53x53)
+PASS Zoom out sits where the design has it (1409,802 53x53 vs 1409,802 53x53)
+PASS Locate me sits where the design has it (1409,883 53x53 vs 1409,883 53x53)
+PASS Close sits where the design has it (1637,991 146x56 vs 1637,991 145.9x56)
+PASS Close is centred in the right gutter, 29 px from the bottom
+PASS its ESC keycap sits where the design has it (1723,999 52x40 vs 1723,999 51.9x40)
+PASS the dashed rule under My Home sits where the design has it (102,381 216x4 vs 102,381 216x4)
+PASS list: home sits where the design has it (69,245 283x100 vs 68.5,245 283x100)
+PASS   its pill sits where the design has it (130,269 222x64 vs 129.5,269 222x64)
+PASS   its building sits where the design has it (69,245 100x100 vs 68.5,245 100x100)
+PASS list: library sits where the design has it (1560,241 301x100 vs 1559.5,241 301x100)
+PASS   its pill sits where the design has it (1639,265 222x64 vs 1638.5,265 222x64)
+PASS list: arcade sits where the design has it (69,425 283x100 vs 68.5,425 283x100)
+PASS   its pill sits where the design has it (130,449 222x64 vs 129.5,449 222x64)
+PASS   its building sits where the design has it (69,425 100x100 vs 68.5,425 100x100)
+PASS list: coffee sits where the design has it (1560,365 301x100 vs 1559.5,365 301x100)
+PASS   its pill sits where the design has it (1639,389 222x64 vs 1638.5,389 222x64)
+PASS list: bank sits where the design has it (69,549 283x100 vs 68.5,549 283x100)
+PASS   its pill sits where the design has it (130,573 222x64 vs 129.5,573 222x64)
+PASS   its building sits where the design has it (69,549 100x100 vs 68.5,549 100x100)
+PASS list: stitchery sits where the design has it (1560,489 301x100 vs 1559.5,489 301x100)
+PASS   its pill sits where the design has it (1639,513 222x64 vs 1638.5,513 222x64)
+PASS list: dept sits where the design has it (69,673 283x100 vs 68.5,673 283x100)
+PASS   its pill sits where the design has it (130,697 222x64 vs 129.5,697 222x64)
+PASS   its building sits where the design has it (69,673 100x100 vs 68.5,673 100x100)
+PASS list: market sits where the design has it (1560,613 301x100 vs 1559.5,613 301x100)
+PASS   its pill sits where the design has it (1639,637 222x64 vs 1638.5,637 222x64)
+PASS list: book sits where the design has it (69,797 283x100 vs 68.5,797 283x100)
+PASS   its pill sits where the design has it (130,821 222x64 vs 129.5,821 222x64)
+PASS   its building sits where the design has it (69,797 100x100 vs 68.5,797 100x100)
+PASS list: realty sits where the design has it (1560,737 301x100 vs 1559.5,737 301x100)
+PASS   its pill sits where the design has it (1639,761 222x64 vs 1638.5,761 222x64)
+PASS "My Home" is centred on its pill and fits (101 px of 222)
+PASS "Arcade" is centred on its pill and fits (77 px of 222)
+PASS "Bank" is centred on its pill and fits (53 px of 222)
+PASS "Dept. Store" is centred on its pill and fits (122 px of 222)
+PASS "Book Store" is centred on its pill and fits (116 px of 222)
+PASS "Library" is centred on its pill and fits (83 px of 222)
+PASS "Coffee House" is centred on its pill and fits (142 px of 222)
+PASS "The Stitchery" is centred on its pill and fits (147 px of 222)
+PASS "Fresh Market" is centred on its pill and fits (144 px of 222)
+PASS "Homes Realty" is centred on its pill and fits (149 px of 222)
+PASS the ten places read as in the design, in its order
+PASS pin arcade is on its building (803.2,609 vs 803.3,609)
+PASS pin bank is on its building (845.3,721.7 vs 845.3,721.5)
+PASS pin dept is on its building (1092.8,717.9 vs 1092.8,717.8)
+PASS pin book is on its building (1025.3,612.8 vs 1025.3,612.8)
+PASS pin stitchery is on its building (1272.8,609 vs 1272.8,609)
+PASS pin market is on its building (1312.5,720.4 vs 1312.5,720.8)
+PASS pin library is on its building (1530.8,296.3 vs 1530.8,296.3)
+PASS pin coffee is on its building (1582.5,393.8 vs 1582.5,393.8)
+PASS pin realty is on its building (1512.8,609 vs 1512.8,609)
+PASS a pin is a 76 px disc sits where the design has it (765.2,571 76x76 vs 765.3,571 76x76)
+PASS the red marker stands on My Home sits where the design has it (936,483 48x62 vs 936,483 48x62)
+PASS where the player is, the marker stands in for the pin
+PASS the list knows the player is at My Home
+PASS backdrop blue (136,180,235)
+PASS frame: cream face, navy depth
+PASS plaque: green face, white outline, white words
+PASS list pill: cream face, navy depth and words
+PASS pin: dark navy disc, white rim
+PASS zoom buttons: cream face, navy outline
+PASS Close: white face, navy keycap
+PASS pop-up: cream card, amber depth
+PASS Confirm is blue, Maybe Later cream
+PASS the list is set in its own font (Sour Gummy)
+PASS hovering Coffee House in the list lights its pin too
+PASS both turn blue
+PASS the name rolls out and "Teleport" rolls in
+PASS the pin grows to 118 % (89.7 px)
+PASS its name appears under the pin
+PASS the map pans toward the pin (851 map units)
+PASS the hovered pin is inside the map view
+PASS only one place is highlighted at a time (1)
+PASS My Home answers "You're here" and keeps its resting fill
+PASS clicking the place you are at does nothing
+PASS the pointer over the Bank's pin lights the Bank in the list (hover: bank)
+PASS a pin under the pointer does not slide away from it
+PASS moving off the pin clears the highlight
+PASS the map opens at the design's scale (0.75)
+PASS zoomed all the way out the whole town fills the panel (0.427)
+PASS Zoom in can be pressed
+PASS Zoom in: 0.75 -> 0.975, about the centre (0.975)
+PASS it stops at the largest scale, 1.6 (1.600)
+PASS ...where Zoom in is switched off
+PASS Zoom out stops at the whole town, where it is switched off (0.427)
+PASS the map never leaves a gap inside its frame (432,117 1145.9x846)
+PASS pins keep their size while the map scales under them (76 px)
+PASS a wheel notch up zooms in (0.898)
+PASS ...keeping the map point under the pointer where it is (moved 0.2 map units)
+PASS a notch down zooms back out (0.750)
+PASS dragging moves the map with the pointer (200,80 map units for 150,60 px)
+PASS a drag does not click what it ends on
+PASS a throw glides on and comes to rest (264.1 -> 464.5 map units)
+PASS the view stops at the map's edge (704,564)
+PASS Locate me can be pressed
+PASS Locate me brings your marker to the middle (0,0 px off)
+PASS clicking a pin asks before travelling ("You are about to be teleported to the Fresh Market")
+PASS the pop-up is up and the map is shaded
+PASS it shows the Fresh Market's building
+PASS nothing stays highlighted behind the pop-up
+PASS Esc cancels the pop-up and leaves the map open
+PASS cancelled: the pop-up is gone and nobody travelled
+PASS a place in the list can be pressed
+PASS pressing the Bank asks about the Bank
+PASS Maybe Later cancels
+PASS when you can't travel the pop-up says why and Confirm is switched off
+PASS ...and confirming does nothing
+PASS Confirm can be pressed
+PASS Confirm closes the map first
+PASS once it has closed, the close action runs once and the trip is to the Department Store (dept)
+PASS reopened after the trip: you are at the Department Store
+PASS the red marker's tip is on the Department Store
+PASS My Home is a place to travel to again
+PASS the red marker follows the player (0,0 px off)
+PASS out on the street no place says "You're here"
+PASS the picture covers the same town rectangle as the other maps (0,5.7 to 2682,1985.7)
+PASS Beacon Avenue x First Street is on the picture's crossing (1362,925)
+PASS every other player has a marker (2)
+PASS ...with their names (Marina, Tobias (indoors))
+PASS ...where they are
+PASS ...and they move as the players do
+PASS a player who leaves loses their marker
+PASS a place that isn't in town has no pin and is marked in the list
+PASS ...it answers "Not open"
+PASS pressing it explains instead of asking ("Homes Realty isn't open in town right now.")
+PASS before you have a home, My Home says so
+PASS back in town, it is a place to travel to again
+PASS pins of neighbouring doors do not cover each other (102.2, 90.5, 81.1, 80 px apart)
+PASS ...and stay by their own door (43.6 px)
+PASS the map is open
+PASS its title, lists and Close have arrived
+PASS Close starts the closing motion
+PASS the lists leave at once
+PASS then the close action runs, once
+PASS closed, the frame is back in the HUD's corner sits where the design has it (1620,36 260x260 vs 1620,36 260x260)
+PASS and the backdrop is gone
+PASS Esc closes the map
+PASS ...without travelling anywhere
+PASS 1920x1080: the panel has room for the frame and both lists (1920x1080 design px, scale 1.00)
+PASS 1920x1080: the frame keeps its shape, in the middle (420,105 1080x870)
+PASS 1920x1080: both lists, the rule and Close are on screen
+PASS 1920x1080: nothing in the gutters touches the map frame
+PASS 1920x1080: no two controls overlap
+PASS 1920x1080: the plaque and the three map buttons stay inside the frame
+PASS 1920x1080: pictures keep their proportions (100 x 100)
+PASS 1920x1080: every text fits its box
+PASS 1920x1080: the pop-up is in the middle of the screen
+PASS 1280x720: the panel has room for the frame and both lists (1920x1080 design px, scale 0.67)
+PASS 1280x720: the frame keeps its shape, in the middle (420,105 1080x870)
+PASS 1280x720: both lists, the rule and Close are on screen
+PASS 1280x720: nothing in the gutters touches the map frame
+PASS 1280x720: no two controls overlap
+PASS 1280x720: the plaque and the three map buttons stay inside the frame
+PASS 1280x720: pictures keep their proportions (99 x 100.5)
+PASS 1280x720: every text fits its box
+PASS 1280x720: the pop-up is in the middle of the screen
+PASS 1366x768: the panel has room for the frame and both lists (1920.9x1080 design px, scale 0.71)
+PASS 1366x768: the frame keeps its shape, in the middle (420.5,105.5 1080x869.1)
+PASS 1366x768: both lists, the rule and Close are on screen
+PASS 1366x768: nothing in the gutters touches the map frame
+PASS 1366x768: no two controls overlap
+PASS 1366x768: the plaque and the three map buttons stay inside the frame
+PASS 1366x768: pictures keep their proportions (99.8 x 99.8)
+PASS 1366x768: every text fits its box
+PASS 1366x768: the pop-up is in the middle of the screen
+PASS 1600x900: the panel has room for the frame and both lists (1920x1080 design px, scale 0.83)
+PASS 1600x900: the frame keeps its shape, in the middle (420,105.6 1080x870)
+PASS 1600x900: both lists, the rule and Close are on screen
+PASS 1600x900: nothing in the gutters touches the map frame
+PASS 1600x900: no two controls overlap
+PASS 1600x900: the plaque and the three map buttons stay inside the frame
+PASS 1600x900: pictures keep their proportions (99.6 x 99.6)
+PASS 1600x900: every text fits its box
+PASS 1600x900: the pop-up is in the middle of the screen
+PASS 2560x1440: the panel has room for the frame and both lists (1920x1080 design px, scale 1.33)
+PASS 2560x1440: the frame keeps its shape, in the middle (420,105 1080x870)
+PASS 2560x1440: both lists, the rule and Close are on screen
+PASS 2560x1440: nothing in the gutters touches the map frame
+PASS 2560x1440: no two controls overlap
+PASS 2560x1440: the plaque and the three map buttons stay inside the frame
+PASS 2560x1440: pictures keep their proportions (100.5 x 99.8)
+PASS 2560x1440: every text fits its box
+PASS 2560x1440: the pop-up is in the middle of the screen
+PASS 3840x2160: the panel has room for the frame and both lists (1920x1080 design px, scale 2.00)
+PASS 3840x2160: the frame keeps its shape, in the middle (420,105 1080x870)
+PASS 3840x2160: both lists, the rule and Close are on screen
+PASS 3840x2160: nothing in the gutters touches the map frame
+PASS 3840x2160: no two controls overlap
+PASS 3840x2160: the plaque and the three map buttons stay inside the frame
+PASS 3840x2160: pictures keep their proportions (100 x 100)
+PASS 3840x2160: every text fits its box
+PASS 3840x2160: the pop-up is in the middle of the screen
+PASS 1920x1200: the panel has room for the frame and both lists (1760x1100 design px, scale 1.09)
+PASS 1920x1200: the frame keeps its shape, in the middle (340.1,114.6 1079.8x870.8)
+PASS 1920x1200: both lists, the rule and Close are on screen
+PASS 1920x1200: nothing in the gutters touches the map frame
+PASS 1920x1200: no two controls overlap
+PASS 1920x1200: the plaque and the three map buttons stay inside the frame
+PASS 1920x1200: pictures keep their proportions (99.9 x 99.9)
+PASS 1920x1200: every text fits its box
+PASS 1920x1200: the pop-up is in the middle of the screen
+PASS 1280x800: the panel has room for the frame and both lists (1760x1100 design px, scale 0.73)
+PASS 1280x800: the frame keeps its shape, in the middle (339.6,115.5 1080.8x869)
+PASS 1280x800: both lists, the rule and Close are on screen
+PASS 1280x800: nothing in the gutters touches the map frame
+PASS 1280x800: no two controls overlap
+PASS 1280x800: the plaque and the three map buttons stay inside the frame
+PASS 1280x800: pictures keep their proportions (99 x 100.4)
+PASS 1280x800: every text fits its box
+PASS 1280x800: the pop-up is in the middle of the screen
+PASS 2560x1080: the panel has room for the frame and both lists (2560x1080 design px, scale 1.00)
+PASS 2560x1080: the frame keeps its shape, in the middle (740,105 1080x870)
+PASS 2560x1080: both lists, the rule and Close are on screen
+PASS 2560x1080: nothing in the gutters touches the map frame
+PASS 2560x1080: no two controls overlap
+PASS 2560x1080: the plaque and the three map buttons stay inside the frame
+PASS 2560x1080: pictures keep their proportions (100 x 100)
+PASS 2560x1080: every text fits its box
+PASS 2560x1080: the pop-up is in the middle of the screen
+PASS 3440x1440: the panel has room for the frame and both lists (2580x1080 design px, scale 1.33)
+PASS 3440x1440: the frame keeps its shape, in the middle (750,105 1080x870)
+PASS 3440x1440: both lists, the rule and Close are on screen
+PASS 3440x1440: nothing in the gutters touches the map frame
+PASS 3440x1440: no two controls overlap
+PASS 3440x1440: the plaque and the three map buttons stay inside the frame
+PASS 3440x1440: pictures keep their proportions (100.5 x 99.8)
+PASS 3440x1440: every text fits its box
+PASS 3440x1440: the pop-up is in the middle of the screen
+PASS 1024x768: the panel has room for the frame and both lists (1760x1320 design px, scale 0.58)
+PASS 1024x768: the frame keeps its shape, in the middle (340.3,225.2 1079.4x869.7)
+PASS 1024x768: both lists, the rule and Close are on screen
+PASS 1024x768: nothing in the gutters touches the map frame
+PASS 1024x768: no two controls overlap
+PASS 1024x768: the plaque and the three map buttons stay inside the frame
+PASS 1024x768: pictures keep their proportions (99.7 x 99.7)
+PASS 1024x768: every text fits its box
+PASS 1024x768: the pop-up is in the middle of the screen
+PASS 1280x1024: the panel has room for the frame and both lists (1760x1408 design px, scale 0.73)
+PASS 1280x1024: the frame keeps its shape, in the middle (339.6,269.5 1080.8x869)
+PASS 1280x1024: both lists, the rule and Close are on screen
+PASS 1280x1024: nothing in the gutters touches the map frame
+PASS 1280x1024: no two controls overlap
+PASS 1280x1024: the plaque and the three map buttons stay inside the frame
+PASS 1280x1024: pictures keep their proportions (99 x 100.4)
+PASS 1280x1024: every text fits its box
+PASS 1280x1024: the pop-up is in the middle of the screen
+PASS 800x600: the panel has room for the frame and both lists (1760x1320 design px, scale 0.45)
+PASS 800x600: the frame keeps its shape, in the middle (341,224.4 1078x871.2)
+PASS 800x600: both lists, the rule and Close are on screen
+PASS 800x600: nothing in the gutters touches the map frame
+PASS 800x600: no two controls overlap
+PASS 800x600: the plaque and the three map buttons stay inside the frame
+PASS 800x600: pictures keep their proportions (101.2 x 99)
+PASS 800x600: every text fits its box
+PASS 800x600: the pop-up is in the middle of the screen
+PASS zero runtime errors
+RESULT PASS failures=0

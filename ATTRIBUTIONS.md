@@ -88,3 +88,11 @@ The Harbor Arcade minigames show item art (spools, scissors, teacups, buttons an
 ## StitchingGame minigame kit
 
 The Harbor Arcade games, their puzzle data and the painted scenes and notion cut-outs in `Assets/Sidney/Resources/ArcadeGames/Scenes` and `Notions` come from the team's StitchingGame "Parlor Arcade" minigame kit (`stitching-minigames-kit`), rebuilt natively in Unity.
+
+## Pixelarticons: MIT License
+
+The Map screen's glyphs (the pins' icons, the arrow, plus, minus, map pin, sparkle, check and person) are Pixelarticons by Gerrit Halfmann, MIT licensed: https://pixelarticons.com (licence: https://github.com/halfmage/pixelarticons/blob/master/LICENSE). They are the icon set of the approved Map design; `Tools/build_map_assets.py` holds the path data of the seventeen used and draws them into `Assets/Sidney/Resources/UI/Map/icon-*.png`.
+
+## Map screen art
+
+The illustrated town map and the ten building pictures in `Assets/Sidney/Resources/UI/Map` (`map.png`, `place-*.png`) are the Design Team's exports from the approved "Map v3" package (user-supplied; the CC0 statements above do not apply to them).

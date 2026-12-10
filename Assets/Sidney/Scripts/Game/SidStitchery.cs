@@ -9,10 +9,11 @@ namespace SidneyHarbor.Game
     /// owns the <see cref="SidKind.Stitchery"/> interactions:
     /// <list type="bullet">
     /// <item>"seat": a chair at the workshop table.  A seat with someone on it (a townsperson, or a friend online) is busy;</item>
-    /// <item>"thread": the thread wall; "fabric": the fabric shelves; "hoops": the hoop and pattern display;
+    /// <item>"thread": the thread wall; "fabric": the fabric shelves; "hoops": the hoop and pattern display
+    /// ("Visit · Thea Dueck's designs": it opens her website, <see cref="OpenDesigns"/>);
     /// "display": the central display tables; "counter": the checkout counter; "craft": the workshop table.</item>
     /// </list>
-    /// Only the seats do something (the existing sit action).  The rest answer with a short note: shopping for needlework supplies
+    /// The seats seat you, the counter sells and the display opens the website.  The rest answer with a short note: shopping for needlework supplies
     /// and embroidery are not approved gameplay yet, so none of it is implemented.  The zones (<see cref="SidStitcheryZone"/>) mark
     /// the areas so that gameplay can be attached later.</summary>
     public class SidStitchery : MonoBehaviour
@@ -32,6 +33,25 @@ namespace SidneyHarbor.Game
         {
             I = this;
             SidGame.Handlers[SidKind.Stitchery] = Use;
+            // the hoop and pattern display shows Thea Dueck's designs (the scene's point still carries its first name)
+            foreach (var it in GetComponentsInChildren<SidInteractable>(true))
+                if (it.kind == SidKind.Stitchery && it.id == DesignsPoint) { it.verb = DesignsVerb; it.label = DesignsLabel; }
+            // the shop is seen from one fixed camera, with an Exit button; its display is clicked on itself (SidStitcheryView)
+            if (!GetComponent<SidStitcheryView>()) gameObject.AddComponent<SidStitcheryView>();
+        }
+
+        /// <summary>The hoop and pattern display's interaction point, and what its prompt says: "Visit · Thea Dueck's designs".</summary>
+        public const string DesignsPoint = "hoops", DesignsVerb = "Visit", DesignsLabel = "Thea Dueck's designs";
+        /// <summary>Thea Dueck's free patterns (opened in the player's browser; the address is never shown in the game).</summary>
+        const string DesignsUrl = "https://www.theadueck.com/login?redirect=%2Ffree-patterns";
+        /// <summary>Opens a web page.  Null: the player's browser (automated runs open nothing); the checks put their own here.</summary>
+        public static System.Action<string> WebsiteOpener;
+
+        /// <summary>The display's action: Thea Dueck's designs, in the browser.</summary>
+        public static void OpenDesigns()
+        {
+            if (WebsiteOpener != null) WebsiteOpener(DesignsUrl);
+            else if (!SidAccount.Automated) Application.OpenURL(DesignsUrl);
         }
 
         void OnDisable()
@@ -79,9 +99,10 @@ namespace SidneyHarbor.Game
                     SidAudio.Play("paper", 0.4f);
                     SidHUD.I?.Toast("Fabric bolts and folded fabrics. Buying fabric is coming soon.", SidUI.Gold, 4);
                     break;
-                case "hoops":
+                case DesignsPoint:
+                    // the display opens Thea Dueck's designs on her website (no note: the browser is the answer)
                     SidAudio.Play("paper", 0.4f);
-                    SidHUD.I?.Toast("Embroidery hoops and pattern books. Embroidery is coming soon.", SidUI.Gold, 4);
+                    OpenDesigns();
                     break;
                 case "display":
                     SidAudio.Play("paper", 0.4f);
