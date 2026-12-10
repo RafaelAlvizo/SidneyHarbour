@@ -1,0 +1,110 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements">
+    <!-- The Map screen, authored for the approved "Map v3" package (see Docs/MAP_SCREEN.md).  The panel is as large as the window in design
+         pixels (1080 tall, at least 1760 wide): the 1080 x 870 map frame sits in the middle and the two lists in the gutters either side.
+         SidMapScreen builds the ten locations (mp-left / mp-right), the pins and the players, and moves the frame, the backdrop and the map. -->
+    <Style src="SidMap.uss" />
+    <ui:VisualElement name="mp-root" class="mp-root">
+        <ui:VisualElement name="mp-backdrop" picking-mode="Ignore" class="mp-backdrop" />
+
+        <ui:VisualElement name="mp-left" picking-mode="Ignore" class="mp-side mp-side--left" />
+        <ui:VisualElement name="mp-right" picking-mode="Ignore" class="mp-side mp-side--right" />
+
+        <ui:VisualElement name="mp-close-row" picking-mode="Ignore" class="mp-close-row">
+            <ui:Button name="close-button" focusable="true" class="mp-btn mp-alt mp-chrome">
+                <ui:VisualElement picking-mode="Ignore" class="mp-alt__depth">
+                    <ui:VisualElement name="close-surface" picking-mode="Ignore" class="mp-alt__surface">
+                        <ui:Label name="close-text" text="Close" picking-mode="Ignore" class="mp-text mp-alt__label" />
+                        <ui:VisualElement name="close-keycap" picking-mode="Ignore" class="mp-keycap">
+                            <ui:Label text="ESC" picking-mode="Ignore" class="mp-text mp-keycap__text" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:Button>
+        </ui:VisualElement>
+
+        <!-- the map frame: the HUD minimap and the open map are one element -->
+        <ui:VisualElement name="mp-frame" picking-mode="Ignore" class="mp-frame">
+            <ui:VisualElement name="mp-frame-depth" picking-mode="Ignore" class="mp-frame__depth" />
+            <ui:VisualElement name="mp-frame-face" class="mp-frame__face" />
+            <ui:VisualElement name="mp-viewport" class="mp-viewport">
+                <ui:VisualElement name="mp-world" picking-mode="Ignore" class="mp-world" />
+                <ui:VisualElement name="mp-pins" picking-mode="Ignore" class="mp-layer" />
+                <ui:VisualElement name="mp-peers" picking-mode="Ignore" class="mp-layer" />
+                <ui:VisualElement name="mp-player" picking-mode="Ignore" class="mp-player">
+                    <ui:VisualElement picking-mode="Ignore" class="mp-player__art" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="mp-title" picking-mode="Ignore" class="mp-title mp-chrome">
+                <ui:VisualElement name="mp-title-plaque" picking-mode="Ignore" class="mp-title__plaque">
+                    <ui:VisualElement picking-mode="Ignore" class="mp-title__depth" />
+                    <ui:VisualElement name="mp-title-face" picking-mode="Ignore" class="mp-title__face">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-icon mp-icon--sparkle mp-title__icon" />
+                        <ui:Label name="mp-title-text" text="Sidney Harbour Map" picking-mode="Ignore" class="mp-text mp-heading mp-title__text" />
+                        <ui:VisualElement picking-mode="Ignore" class="mp-icon mp-icon--sparkle mp-title__icon" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="mp-controls" picking-mode="Ignore" class="mp-controls mp-chrome">
+                <ui:Button name="zoom-in" focusable="true" class="mp-btn mp-ibtn">
+                    <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__depth">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__surface">
+                            <ui:VisualElement picking-mode="Ignore" class="mp-icon mp-icon--plus mp-ibtn__icon" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:Button>
+                <ui:Button name="zoom-out" focusable="true" class="mp-btn mp-ibtn mp-ibtn--out">
+                    <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__depth">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__surface">
+                            <ui:VisualElement picking-mode="Ignore" class="mp-icon mp-icon--minus mp-ibtn__icon" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:Button>
+                <ui:Button name="locate-me" focusable="true" class="mp-btn mp-ibtn mp-ibtn--locate">
+                    <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__depth">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-ibtn__surface">
+                            <ui:VisualElement picking-mode="Ignore" class="mp-icon mp-icon--map-pin mp-ibtn__icon" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:Button>
+            </ui:VisualElement>
+
+            <ui:VisualElement name="mp-scrim" picking-mode="Ignore" class="mp-scrim" />
+        </ui:VisualElement>
+
+        <!-- a short note inside the map (why a trip can't start right now) -->
+        <ui:VisualElement picking-mode="Ignore" class="mp-toast-row">
+            <ui:VisualElement name="mp-note" picking-mode="Ignore" class="mp-toast is-note">
+                <ui:Label name="mp-note-text" picking-mode="Ignore" class="mp-text mp-toast__text" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <!-- the fast-travel confirmation -->
+        <ui:VisualElement name="mp-catch" class="mp-catch" />
+        <ui:VisualElement name="mp-modal" class="mp-modal">
+            <ui:VisualElement picking-mode="Ignore" class="mp-modal__depth" />
+            <ui:VisualElement name="mp-modal-card" class="mp-modal__card">
+                <ui:VisualElement name="mp-modal-thumb" picking-mode="Ignore" class="mp-modal__thumb" />
+                <ui:Label name="mp-modal-title" text="You are about to be teleported to the Department Store" picking-mode="Ignore" class="mp-modal__title" />
+                <ui:Label name="mp-modal-note" picking-mode="Ignore" class="mp-modal__note" />
+                <ui:VisualElement picking-mode="Ignore" class="mp-modal__actions">
+                    <ui:Button name="modal-cancel" focusable="true" class="mp-btn mp-cbtn">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-cbtn__depth">
+                            <ui:VisualElement picking-mode="Ignore" class="mp-cbtn__surface">
+                                <ui:Label text="Maybe Later" picking-mode="Ignore" class="mp-text mp-cbtn__label" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:Button>
+                    <ui:Button name="modal-confirm" focusable="true" class="mp-btn mp-cbtn mp-cbtn--primary">
+                        <ui:VisualElement picking-mode="Ignore" class="mp-cbtn__depth">
+                            <ui:VisualElement picking-mode="Ignore" class="mp-cbtn__surface">
+                                <ui:Label text="Confirm" picking-mode="Ignore" class="mp-text mp-cbtn__label" />
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:Button>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

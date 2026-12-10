@@ -1,0 +1,2 @@
+/* Theme for the Map screen's UI Toolkit panel: Unity's default runtime theme (SidMap.uss restyles everything the screen uses). */
+@import url("unity-theme://default");

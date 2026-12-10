@@ -13,6 +13,8 @@ namespace SidneyHarbor.Game
         public static SidHUD I;
         /// <summary>The HUD's full-screen layer (Town Overview puts its location pins and building cards on it).</summary>
         public RectTransform Root => root;
+        /// <summary>The round minimap in the corner (the Map screen grows out of it and shrinks back into it).</summary>
+        public RectTransform MinimapRect => mapRoot;
         RectTransform root, goalCard, clockCard, coinCard, decorChip, bedChip;
         Text bedText;
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
