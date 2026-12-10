@@ -151,6 +151,8 @@ namespace SidneyHarbor.Game
         /// closest to, as long as nothing solid stands in front of it.</summary>
         SidInteractable PickUse(Ray ray, float groundDistance)
         {
+            var hitCar = VehicleUnderPointer(ray, groundDistance);
+            if (hitCar) return hitCar;
             SidInteractable best = null; float bestScore = float.MaxValue;
             var at = pl.transform.position;
             var all = SidInteractable.All;
@@ -171,6 +173,25 @@ namespace SidneyHarbor.Game
                 if (score < bestScore) { bestScore = score; best = it; }
             }
             return best;
+        }
+
+        readonly RaycastHit[] carHits = new RaycastHit[32];
+        SidInteractable VehicleUnderPointer(Ray ray,float groundDistance)
+        {
+            float nearest = Mathf.Min(MaxRay,groundDistance+.18f);
+            int count = Physics.RaycastNonAlloc(ray,carHits,nearest,~0,QueryTriggerInteraction.Ignore);
+            SidInteractable door = null;
+            for (int i=0;i<count;i++)
+            {
+                var hit=carHits[i];
+                if (hit.distance>nearest || (hit.point-pl.transform.position).sqrMagnitude>PickRange*PickRange) continue;
+                var town=hit.collider.GetComponentInParent<SidTownCar>();
+                var vehicle=hit.collider.GetComponentInParent<SidVehicle>();
+                var target=town ? town.Door : vehicle && !vehicle.Remote ? vehicle.door : null;
+                if (!Usable(target)) continue;
+                nearest=hit.distance; door=target;
+            }
+            return door;
         }
 
         /// <summary>How close a ray passes to the segment a-b, and how far along the ray that is.</summary>
@@ -198,6 +219,7 @@ namespace SidneyHarbor.Game
         public void GoUse(SidInteractable it)
         {
             if (!Usable(it)) return;
+            if (it.kind == SidKind.Vehicle) it.GetComponentInParent<SidTownCar>()?.AwaitPickup(pl.transform.position);
             use = it; goal = it.transform.position; goalWater = false; hurry = false;
             Begin();
             SidClickMarker.Show(Foot(goal), Vector3.up, true, true);
@@ -264,6 +286,14 @@ namespace SidneyHarbor.Game
 
         static bool InReach(SidInteractable it, Vector3 at, float generous)
         {
+            if (it.kind == SidKind.Vehicle)
+            {
+                var town=it.GetComponentInParent<SidTownCar>();
+                var vehicle=it.GetComponentInParent<SidVehicle>();
+                var root=town ? town.transform : vehicle ? vehicle.transform : null;
+                if (root && root.TryGetComponent<BoxCollider>(out var hull) &&
+                    (hull.ClosestPoint(at+Vector3.up*.7f)-(at+Vector3.up*.7f)).sqrMagnitude < 1.65f*1.65f) return true;
+            }
             var d = it.transform.position - at; d.y *= 0.5f;        // (as SidPlayer.FindTarget measures it)
             return d.magnitude <= Mathf.Min(it.radius, Mathf.Max(0.9f, it.radius - 0.5f) * generous);
         }
@@ -361,6 +391,27 @@ namespace SidneyHarbor.Game
     {
         static SidClickMarker inst;
         MeshRenderer rend; Material mat;
+        UnityEngine.UI.RawImage pulse;
+        float pulseAt;
+        public static void PulseAtPointer(Vector2 screen)
+        {
+            Ensure();
+            var root=SidUI.RootRT;
+            if(!root) return;
+            if(!inst.pulse)
+            {
+                var go=new GameObject("Drive click",typeof(RectTransform),typeof(UnityEngine.UI.RawImage));
+                go.transform.SetParent(root,false);
+                inst.pulse=go.GetComponent<UnityEngine.UI.RawImage>();inst.pulse.raycastTarget=false;
+                inst.pulse.texture=inst.mat.mainTexture;
+            }
+            var canvas=root.GetComponentInParent<Canvas>();
+            Camera view=canvas && canvas.renderMode!=RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            if(!RectTransformUtility.ScreenPointToLocalPointInRectangle(root,screen,view,out var point)) return;
+            var rect=inst.pulse.rectTransform;
+            rect.anchorMin=rect.anchorMax=root.pivot;rect.anchoredPosition=point;rect.SetAsLastSibling();
+            inst.pulseAt=Time.unscaledTime;inst.pulse.enabled=true;
+        }
         float shownAt = -9, hiddenAt = -9, size = 1; bool showing; Color tint = Color.white;
 
         static void Ensure()
@@ -400,13 +451,13 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Show the ring at a spot (lying on the surface there).  <paramref name="pop"/>: a fresh click.</summary>
-        public static void Show(Vector3 at, Vector3 normal, bool thing, bool pop)
+        public static void Show(Vector3 at, Vector3 normal, bool thing, bool pop, bool driving = false)
         {
             Ensure();
             if (normal.sqrMagnitude < 0.01f || normal.y < 0.3f) normal = Vector3.up;
             inst.transform.SetPositionAndRotation(at + normal * 0.07f, Quaternion.FromToRotation(Vector3.up, normal));
-            inst.size = thing ? 1.7f : 1.1f;
-            inst.tint = thing ? SidUI.Gold : Color.Lerp(Color.white, SidUI.Sage, 0.3f);
+            inst.size = driving ? 3.1f : thing ? 1.7f : 1.1f;
+            inst.tint = driving ? SidUI.Hex("#88F1C4") : thing ? SidUI.Gold : Color.Lerp(Color.white, SidUI.Sage, 0.3f);
             if (pop || !inst.showing) inst.shownAt = Time.unscaledTime;
             inst.showing = true; inst.rend.enabled = true;
         }
@@ -419,6 +470,13 @@ namespace SidneyHarbor.Game
 
         void LateUpdate()
         {
+            if(pulse && pulse.enabled)
+            {
+                float fade=(Time.unscaledTime-pulseAt)/.52f;
+                pulse.enabled=fade<1;
+                pulse.rectTransform.sizeDelta=Vector2.one*(35+26*Mathf.Clamp01(fade));
+                pulse.color=new Color(.54f,1,.79f,Mathf.Clamp01(1-fade));
+            }
             if (!rend || !rend.enabled) return;
             float t = Time.unscaledTime - shownAt;
             bool calm = SidSave.Settings != null && SidSave.Settings.reduceMotion;
@@ -435,6 +493,6 @@ namespace SidneyHarbor.Game
             mat.color = new Color(tint.r, tint.g, tint.b, alpha);
         }
 
-        void OnDestroy() { if (mat) Destroy(mat); if (inst == this) inst = null; }
+        void OnDestroy() { if (pulse) Destroy(pulse.gameObject); if (mat) Destroy(mat); if (inst == this) inst = null; }
     }
 }

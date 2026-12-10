@@ -154,6 +154,28 @@
   "top": 12.35,
   "venue": true
  },
+ "cozy_bungalow_0": {
+  "w": 9.324,
+  "d": 10.204,
+  "h": 4.6,
+  "porch": 2.95,
+  "stepsX": 2.052,
+  "back": 10.204,
+  "kind": "house",
+  "floors": 1,
+  "tris": 1356,
+  "doors": [
+   [
+    2.052,
+    0.04
+   ]
+  ],
+  "named": true,
+  "npc": true,
+  "design": "Harbour Lane bungalow",
+  "lite": 0,
+  "top": 8.13
+ },
  "cozy_cafe_0": {
   "w": 12.5,
   "d": 17.6,
@@ -1198,7 +1220,7 @@
   "porch": 3.66,
   "kind": "estate",
   "floors": 2,
-  "tris": 57209,
+  "tris": 48927,
   "doors": [
    [
     4.0,
@@ -1210,40 +1232,29 @@
   "estate": true,
   "design": "Grace's House",
   "site": [
-   -24.3,
+   -10.2,
    11.15,
    -24.6,
    6.25
   ],
   "floor": 0.55,
-  "garage": [
-   -22.0,
-   -11.8,
-   -9.8,
-   -2.6
-  ],
-  "drive": [
-   -19.7,
-   -14.6,
-   -2.6
-  ],
   "back": 17.8,
   "gate": [
    3.2,
    4.8
   ],
   "terrace": [
-   -10.6,
+   -10.0,
    10.2,
    -17.8
   ],
   "veg": [
-   -23.9,
-   -12.4,
-   -23.9,
-   -10.6
+   -9.85,
+   -3.0,
+   -24.0,
+   -19.1
   ],
   "lite": 0,
-  "top": 8.99
+  "top": 5.56
  }
 }

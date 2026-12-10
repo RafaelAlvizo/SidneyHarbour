@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace SidneyHarbor.EditorTools
 {
-    /// <summary>The Stitchery, on the south side of Beacon Avenue where Coastal Threads stood (the approved Stitchery concept:
+    /// <summary>The Stitchery, on the corner of Beacon Avenue and Harbour Lane (the approved Stitchery concept:
     /// exterior, interior and room layout; see Reports/Sidney/Stitchery/README.md).  One producer for the whole venue
     /// (TOWN_RULES §4), built the way the Library and the Bank are:
     /// · the building: the shop POI hands Coastal Threads' lot to the venue ("venue": cozy_stitchery_0, "front": the facade

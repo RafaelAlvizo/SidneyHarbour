@@ -71,7 +71,7 @@ namespace SidneyHarbor.Game
         bool CarNear(float reach)
         {
             var car = SidVehicle.Driving;
-            if (!car || !car.playerCar) return false;
+            if (!car) return false;
             var l = Local(car.transform.position);
             return Level(l) && l.x > door.x - 1.5f && l.x < door.y + 1.5f && l.z > room.z - 0.5f && l.z < door.z + reach;
         }

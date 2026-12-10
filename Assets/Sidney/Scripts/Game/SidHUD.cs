@@ -18,7 +18,7 @@ namespace SidneyHarbor.Game
         bool shown = true;         // SetVisible (windows hide the HUD; LateUpdate must not bring panels back)
         string lastGoalTitle, lastGoalText;
         Text clock, dayLine, coins, goalTitle, goalText, prompt, hint, promptKey;
-        RectTransform promptKeyRT, carSettingsChip, houseSettingsChip;
+        RectTransform promptKeyRT, houseSettingsChip;
         Image promptCard, fade, weatherIcon;
         RectTransform toastBox, barkLayer;
         readonly List<(RectTransform rt, Transform who, float until)> barks = new List<(RectTransform, Transform, float)>();
@@ -109,26 +109,16 @@ namespace SidneyHarbor.Game
             // point and click (SidPov): the prompt is a button too, a click on it is the E key
             var promptButton = promptCard.gameObject.AddComponent<Button>(); promptButton.transition = Selectable.Transition.None;
             promptButton.onClick.AddListener(SidPov.PressUse);
-            // car security, beside your own car (placed next to the prompt in LateUpdate)
-            var carChip = SidUI.Panel(root, new Color(1, 0.985f, 0.955f, 0.95f), SidUI.Pill, "Car settings chip", true);
-            carSettingsChip = ((RectTransform)carChip.transform).At(new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(280, 70));
-            // (both settings chips can be clicked as well; a copy made with Instantiate needs its own listener)
-            var carButton = carChip.gameObject.AddComponent<Button>(); carButton.transition = Selectable.Transition.None;
-            carButton.onClick.AddListener(() => { if (PointerPlay && SidCarSettings.PromptVisible) SidCarSettings.Open(); });
-            var carKey = SidUI.Panel(carSettingsChip, SidUI.Sage, SidUI.Round, "Key");
-            ((RectTransform)carKey.transform).At(new Vector2(0, 0.5f), new Vector2(14, 0), new Vector2(48, 48));
-            SidUI.Label(carKey.transform, "F", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
-            var carText = SidUI.Label(carSettingsChip, "Car settings", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
-            carText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
-            carText.resizeTextForBestFit = true; carText.resizeTextMinSize = 18; carText.resizeTextMaxSize = carText.fontSize;
-            carSettingsChip.gameObject.SetActive(false);
-            houseSettingsChip = (RectTransform)Instantiate(carSettingsChip.gameObject, root, false).transform;
-            houseSettingsChip.name = "House settings chip";
-            houseSettingsChip.sizeDelta = new Vector2(410, 70);
-            houseSettingsChip.anchoredPosition = new Vector2(0, 235);
-            foreach (var text in houseSettingsChip.GetComponentsInChildren<Text>(true))
-                if (text.text == "Car settings") text.text = "Change house settings";
-            houseSettingsChip.GetComponent<Button>().onClick.AddListener(() => { if (PointerPlay && SidHouseSecurity.PromptVisible) SidHouseSecurity.Open(); });
+            var housePanel = SidUI.Panel(root, new Color(1, .985f, .955f, .95f), SidUI.Pill, "House settings chip", true);
+            houseSettingsChip = ((RectTransform)housePanel.transform).At(new Vector2(.5f, 0), new Vector2(0, 235), new Vector2(410, 70));
+            var houseKey = SidUI.Panel(houseSettingsChip, SidUI.Sage, SidUI.Round, "Key");
+            ((RectTransform)houseKey.transform).At(new Vector2(0, .5f), new Vector2(14, 0), new Vector2(48, 48));
+            SidUI.Label(houseKey.transform, "F", 26, SidUI.Heavy, Color.white, TextAnchor.MiddleCenter).rectTransform.Fill();
+            var settingsText = SidUI.Label(houseSettingsChip, "Change house settings", 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleLeft);
+            settingsText.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(78, 0), new Vector2(-16, 0));
+            var settingsButton = housePanel.gameObject.AddComponent<Button>(); settingsButton.transition = Selectable.Transition.None;
+            settingsButton.onClick.AddListener(() => { if (PointerPlay && SidHouseSecurity.PromptVisible) SidHouseSecurity.Open(); });
+            houseSettingsChip.gameObject.SetActive(false);
             // control hint (bottom-left)
             hint = SidUI.Label(root, SidControls.HudHint, 19, SidUI.Bold, new Color(1, 1, 1, 0.85f), TextAnchor.LowerLeft);     // the one controls table
             var hs = hint.gameObject.AddComponent<Shadow>(); hs.effectColor = new Color(0, 0, 0, 0.5f); hs.effectDistance = new Vector2(1.5f, -1.5f);
@@ -570,21 +560,16 @@ namespace SidneyHarbor.Game
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
-            else if (driving) { bool slow = Mathf.Abs(SidVehicle.Driving.Speed) < 1.5f; prompt.text = slow ? "Get out of the car" : Mathf.RoundToInt(Mathf.Abs(SidVehicle.Driving.Speed) * 3.6f) + " km/h  ·  H horn  ·  L lights"; keyText = slow ? "E" : ""; }
-            else if (riding)
+            else if (driving || riding)
             {
-                var car = SidVehicle.Riding; bool slow = Mathf.Abs(car.Speed) < 1.5f;
-                var driver = SidNetCars.DriverOf(SidNetCars.OwnerOf(car));
-                prompt.text = slow ? "Get out of the car" : (driver ? driver.PlayerName + " is driving" : "Riding along") + "  ·  " + Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f) + " km/h";
-                keyText = slow ? "E" : "";
+                var car = SidVehicle.Inside;
+                int speed = Mathf.RoundToInt(Mathf.Abs(car.Speed) * 3.6f);
+                prompt.text = speed > 1 ? "Get out of the car  ·  " + speed + " km/h" : "Get out of the car";
+                keyText = "E";
             }
-            // beside your own car: "F · Car settings", to the right of the E prompt (or in its place)
-            bool carChip = SidCarSettings.PromptVisible;
             bool houseChip = SidHouseSecurity.PromptVisible;
             if (houseSettingsChip.gameObject.activeSelf != houseChip) houseSettingsChip.gameObject.SetActive(houseChip);
-            if (carSettingsChip.gameObject.activeSelf != carChip) carSettingsChip.gameObject.SetActive(carChip);
-            if (carChip) carSettingsChip.anchoredPosition = new Vector2(promptShown ? 260 + 16 + carSettingsChip.sizeDelta.x / 2 : 0, 150);
-            else if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
+            if (SidPlayer.I && SidPlayer.I.IsSeated) prompt.text = pointing ? "Stand up  ·  or click where to go" : "Stand up · E, G, Space or move";
             else if (SidPlayer.I && SidPlayer.I.Swimming)
             {
                 if (SidPlayerBoat.Boardable(SidPlayer.I)) { prompt.text = "Get in your boat"; keyText = "E"; }

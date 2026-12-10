@@ -16,7 +16,36 @@ namespace SidneyHarbor.Game
         readonly Dictionary<string, float> ambienceLevels = new Dictionary<string, float>();
         readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
         string currentTrack; float musicFade = 1; bool useA = true; float nextTrackAt;
-        public string forcedTrack;   // menu / minigame override
+        internal static bool TownMusic => SidTownOverview.Active || (SidGame.I && SidGame.I.Started
+            && SidCamera.I && SidCamera.I.mode == SidCamera.CamMode.Follow && !SidCamera.I.FirstPersonActive
+            && !SidTutorial.Active && SidPlayer.I && !SidPlayer.I.InInterior);
+        int previousStep = -1;
+        public bool MusicPlaying => musicA.isPlaying || musicB.isPlaying;
+        readonly Calls birds = new Calls(13, 27, 2, 5);
+        readonly Calls crickets = new Calls(18, 34, 3, 7);
+        readonly Calls surf = new Calls(5, 12, 3, 6);
+
+        sealed class Calls
+        {
+            readonly float minRest, maxRest, minCall, maxCall;
+            float until;
+            bool sounding;
+            public Calls(float minRest, float maxRest, float minCall, float maxCall)
+            {
+                this.minRest = minRest; this.maxRest = maxRest;
+                this.minCall = minCall; this.maxCall = maxCall;
+            }
+            public float Sample(float habitat, float now)
+            {
+                if (habitat < .015f) { until = 0; sounding = false; return 0; }
+                if (now >= until)
+                {
+                    sounding = !sounding;
+                    until = now + (sounding ? Random.Range(minCall, maxCall) : Random.Range(minRest, maxRest));
+                }
+                return sounding ? habitat : 0;
+            }
+        }
         /// <summary>0..1: how far the harbour radio (SidRadio) has faded the game's own music out while it plays.</summary>
         [System.NonSerialized] public float RadioDuck;
         // Update 2.0: the rain heard through a roof is duller as well as quieter
@@ -37,7 +66,12 @@ namespace SidneyHarbor.Game
             if (I) return;
             var go = new GameObject("Sidney Audio"); DontDestroyOnLoad(go);
             I = go.AddComponent<SidAudio>();
-            I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false); I.steps = I.Src(false);
+            I.musicA = I.Src(false); I.musicB = I.Src(false); I.sfx = I.Src(false); I.ui = I.Src(false);
+            var feet = new GameObject("Footsteps");
+            feet.transform.SetParent(go.transform, false);
+            I.steps = feet.AddComponent<AudioSource>(); I.steps.playOnAwake = false;
+            var softness = feet.AddComponent<AudioLowPassFilter>();
+            softness.cutoffFrequency = 1900; softness.lowpassResonanceQ = 1;
             foreach (var n in new[] { "amb_sea", "amb_birds", "amb_night", "amb_rain", "amb_town", "amb_wind" })
             {
                 var s = n == "amb_rain" ? I.RainSrc() : I.Src(true); s.clip = Clip(n); if (s.clip) s.Play(); s.volume = 0; I.amb[n] = s; I.ambienceLevels[n] = 0;
@@ -65,8 +99,10 @@ namespace SidneyHarbor.Game
         public static void Step(string surface, float vol = 0.3f)
         {
             if (!I) return;
-            var c = Clip(surface + "_" + Random.Range(0, 4)) ?? Clip(surface); if (!c) return;
-            I.steps.pitch = Random.Range(0.92f, 1.08f);
+            int index = (I.previousStep + Random.Range(1, 4)) % 4;
+            I.previousStep = index;
+            var c = Clip(surface + "_" + index) ?? Clip(surface); if (!c) return;
+            I.steps.pitch = Random.Range(.84f, .96f);
             I.steps.PlayOneShot(c, vol * Random.Range(0.85f, 1f));
         }
         public static void PlayAt(string name, Vector3 pos, float vol = 1)
@@ -89,7 +125,7 @@ namespace SidneyHarbor.Game
             I.sfx.volume = I.ui.volume = I.steps.volume = st.sfx;
             foreach (var pair in I.amb)
                 pair.Value.volume = I.ambienceLevels.TryGetValue(pair.Key, out var level) ? level * st.ambience : 0;
-            I.ApplyMusicVolume(st.music);
+            I.ApplyMusicVolume(TownMusic ? st.music : 0);
         }
 
         void ApplyMusicVolume(float volume)
@@ -101,9 +137,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Called by the world (about ten times a second) with context for the mix.</summary>
-        public void Tick(float hours, float seaProximity, float rain, bool indoors, float townBusy) => Tick(hours, seaProximity, rain, indoors, townBusy, false);
-        /// <summary>As above; room = inside a closed room (shops, lobbies, plot houses), indoors = the walk-in cottage.</summary>
-        public void Tick(float hours, float seaProximity, float rain, bool indoors, float townBusy, bool room)
+        public void Tick(float hours, float seaProximity, float habitat, float rain, bool indoors, float townBusy, bool room)
         {
             // fades step by the real time since the last tick: Tick runs at 10 Hz, and stepping by the frame time
             // made every fade frame-rate dependent (0 -> 0.7 rain took ~8 s at 60 fps, ~4 s at 30 fps)
@@ -112,12 +146,13 @@ namespace SidneyHarbor.Game
             var st = SidSave.Settings;
             float day = SidneyDayCycle.IsNight(hours) ? 0f : 1f;
             float muffle = room ? 0.12f : indoors ? 0.35f : 1f;
-            Set("amb_sea", (0.15f + 0.6f * seaProximity) * muffle * st.ambience);
-            Set("amb_birds", day * (1 - rain) * 0.45f * muffle * st.ambience);
-            Set("amb_night", (1 - day) * (1 - rain) * 0.35f * muffle * st.ambience);
-            Set("amb_rain", rain * 0.7f * (room ? 0.17f : indoors ? 0.55f : 1f) * st.ambience);
-            Set("amb_town", townBusy * day * 0.25f * muffle * st.ambience);
-            Set("amb_wind", (0.12f + rain * 0.3f) * (room ? 0.04f : muffle) * st.ambience);
+            float outside = room || indoors ? 0 : 1;
+            Set("amb_sea", surf.Sample(seaProximity * outside, now) * .29f);
+            Set("amb_birds", birds.Sample(day * (1 - rain) * habitat * outside, now) * .22f);
+            Set("amb_night", crickets.Sample((1 - day) * (1 - rain) * habitat * outside, now) * .15f);
+            Set("amb_rain", rain * .55f * (room ? .17f : indoors ? .55f : 1f));
+            Set("amb_town", townBusy * day * .15f * muffle);
+            Set("amb_wind", (.045f + rain * .16f) * (room ? .04f : muffle));
             if (rainMuffle)
             {
                 // under a roof the patter loses its hiss: a soft drum in a shop, a gentle patter in the cottage
@@ -126,9 +161,14 @@ namespace SidneyHarbor.Game
                 rainMuffle.cutoffFrequency = f;
                 rainMuffle.enabled = f < 20000f;
             }
-            // music: pick a playlist for the time of day
-            string want2 = forcedTrack ?? (SidVehicle.Inside ? "music_drive" : hours < SidneyDayCycle.Sunrise ? "music_night" : hours < 11 ? "music_morning" : hours < SidneyDayCycle.Sunset ? "music_afternoon" : hours < 21.5f ? "music_evening" : "music_night");
-            if (want2 != currentTrack || (Time.time > nextTrackAt && forcedTrack == null)) Crossfade(want2);
+            if (!TownMusic)
+            {
+                if (currentTrack != null) { musicA.Stop(); musicB.Stop(); currentTrack = null; }
+                return;
+            }
+            string track = hours < SidneyDayCycle.Sunrise || hours >= 21.5f ? "music_night"
+                : hours < 11 ? "music_morning" : hours < SidneyDayCycle.Sunset ? "music_afternoon" : "music_evening";
+            if (track != currentTrack || now > nextTrackAt) Crossfade(track);
             musicFade = Mathf.MoveTowards(musicFade, 1, tickDt / 6f);          // a gentle six-second cross-fade at any frame rate
             var b = useA ? musicB : musicA;
             ApplyMusicVolume(st.music);
@@ -150,7 +190,7 @@ namespace SidneyHarbor.Game
             var s = useA ? musicA : musicB;
             s.clip = c; s.loop = false; s.Play();
             musicFade = 0;
-            nextTrackAt = Time.time + c.length + 20f;   // a little silence between pieces
+            nextTrackAt = Time.unscaledTime + c.length + 20f;   // a little silence between pieces
         }
     }
 

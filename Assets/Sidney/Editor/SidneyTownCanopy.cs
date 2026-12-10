@@ -61,7 +61,7 @@ namespace SidneyHarbor.EditorTools
 
         const string PlantingRoot = "SH-23 Avenue Planting";
         const float CornerClearance = 12f;
-        const float TreeSpacing = 6.5f;
+        const float TreeSpacing = 5.6f;
         const float StreetCrownRadius = 4.5f, GroveCrownRadius = 7f, GardenCrownRadius = 2.7f;
         static readonly float[] GardenDepths = { .35f, -.34f, .16f, -.13f };
         static readonly float[] Setbacks = { 3.8f, 5f, 7.5f, 10f, 13f };
@@ -106,7 +106,7 @@ namespace SidneyHarbor.EditorTools
                     ? streets.FirstOrDefault(edge => edge.Arch && edge.TowardRoad(tree.position, out _))
                     : null;
                 if (DressTree(tree, models, arches, street) && tree.gameObject.activeInHierarchy)
-                    street.ArchedTrees.Add(tree.position);
+                    street.ArchedTrees.Add(tree);
             }
 
             int streetCount = 0, groveCount = 0, gardenCount = 0;
@@ -119,7 +119,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var site in JsonUtility.FromJson<Plan>(savedPlan.text).sites)
                 {
                     Street street = null;
-                    if (!string.IsNullOrEmpty(site.from)) street = edges[(site.from, site.to)];
+                    if (!string.IsNullOrEmpty(site.from) && !edges.TryGetValue((site.from, site.to), out street)) continue;
                     if (!AddTree(street, planting.transform, site.position, site.crownRadius, site.garden, models, arches))
                         throw new System.InvalidOperationException("Missing tree model at " + site.position);
                     if (street != null) streetCount++; else if (site.garden) gardenCount++; else groveCount++;
@@ -166,8 +166,8 @@ namespace SidneyHarbor.EditorTools
                     var middle = new Vector3(centre.x, groundY, centre.y);
                     var random = TreeRandom(middle);
                     float density = Density(middle);
-                    if (random.NextDouble() > .20f + density * .80f) return;
-                    int remaining = density > .64f ? 2 : 1;
+                    if (random.NextDouble() > .78f + density * .22f) return;
+                    int remaining = density > .56f ? 4 : 3;
                     float firstSide = random.Next(2) == 0 ? -1f : 1f;
                     foreach (float depth in GardenDepths)
                         for (int side = -1; side <= 1; side += 2)
@@ -189,15 +189,15 @@ namespace SidneyHarbor.EditorTools
                 var town = Rect.MinMaxRect((float)(double)limits[0], (float)(double)limits[1],
                     (float)(double)limits[2], (float)(double)limits[3]);
                 var rng = new System.Random(2307);
-                const float cell = 8.5f;
+                const float cell = 7.25f;
                 for (float x = town.xMin; x < town.xMax; x += cell)
                     for (float z = town.yMin; z < town.yMax; z += cell)
                     {
                         var p = new Vector3(x + (float)rng.NextDouble() * cell, 0, z + (float)rng.NextDouble() * cell);
                         float density = Density(p);
                         if (p.x >= town.xMax || p.z >= town.yMax ||
-                            rng.NextDouble() > Mathf.Lerp(.20f, .96f, density)) continue;
-                        if (!Plant(ref p, null, Mathf.Lerp(12.5f, 7.5f, density), GroveCrownRadius)) continue;
+                            rng.NextDouble() > Mathf.Lerp(.28f, .98f, density)) continue;
+                        if (!Plant(ref p, null, Mathf.Lerp(9.5f, 6.15f, density), GroveCrownRadius)) continue;
                         groveCount++;
                     }
             }
@@ -210,7 +210,7 @@ namespace SidneyHarbor.EditorTools
                 material.SetFloat("_Cull", (float)CullMode.Off);
                 var leaf = CreateLeafMesh();
                 foreach (var street in streets.Where(edge => edge.ArchedTrees.Count > 0))
-                    AddLeaves(street, planting.transform, leaf, material);
+                    AddLeaves(street, leaf, material);
             }
 
             Debug.Log($"SH-23 canopy: {streetCount} street trees, {gardenCount} garden trees, {groveCount} grove trees and {streets.Sum(street => street.ArchedTrees.Count)} avenue trees with roadward crowns.");
@@ -223,7 +223,7 @@ namespace SidneyHarbor.EditorTools
             public readonly float Length, HalfWidth;
             public readonly bool Arch;
             public readonly string Species;
-            public readonly List<Vector3> ArchedTrees = new List<Vector3>();
+            public readonly List<Transform> ArchedTrees = new List<Transform>();
 
             public Street(string a, string b)
             {
@@ -236,7 +236,9 @@ namespace SidneyHarbor.EditorTools
                 Side = Vector3.Cross(Along, Vector3.up);
                 HalfWidth = SidTraffic.HalfWidth(a, b);
                 // Mount Baker and Oakville use repeated broadleaf rows, with open junctions.
-                Arch = Mathf.Approximately(Start.z, end.z) && Mathf.Abs(Start.z) == 160f;
+                bool avenue = Mathf.Approximately(Start.z, end.z);
+                Arch = avenue ? Mathf.Abs(Start.z) == 160f || Mathf.Abs(Start.z) == 80f && Mathf.Min(Start.x, end.x) < -160
+                    : Mathf.Approximately(Start.x, end.x) && Mathf.Abs((Start.z + end.z) * .5f) > 80;
                 Species = Arch ? (Start.z > 0 ? "oak" : "maple") : null;
             }
 
@@ -377,6 +379,7 @@ namespace SidneyHarbor.EditorTools
                 foreach (var home in Neighbours)
                 {
                     if (!home.Contains(p, 2f)) continue;
+                    if (home.UsesFrontageAt(p)) return false;
                     var local = home.Local(p);
                     var gate = home.Local(home.gate);
                     if (Mathf.Abs(local.x - gate.x) <= home.gateWidth / 2 + 1f &&
@@ -473,23 +476,25 @@ namespace SidneyHarbor.EditorTools
             tree.transform.rotation = Quaternion.Euler(0, rng.Next(16) * 22.5f, 0);
             var visual = new GameObject(species);
             visual.transform.SetParent(tree.transform, false);
-            float size = Mathf.Lerp(.86f, 1.12f, (float)rng.NextDouble());
+            float maturity = (float)rng.NextDouble();
+            float size = species == "fir" ? Mathf.Lerp(1.45f, 2.05f, maturity) :
+                arch ? Mathf.Lerp(1.30f, 1.73f, maturity) : Mathf.Lerp(.98f, 1.51f, maturity);
             // Keep the crown inside the surveyed upper-storey clearance. The avenue
             // deformation then carries its upper branches out over the carriageway.
             Bounds bounds = model.sharedMesh.bounds;
             float radius = new Vector2(Mathf.Max(Mathf.Abs(bounds.min.x), Mathf.Abs(bounds.max.x)),
                 Mathf.Max(Mathf.Abs(bounds.min.z), Mathf.Abs(bounds.max.z))).magnitude;
-            float spread = Mathf.Min(size, clearance / Mathf.Max(radius, .01f));
+            float spread = Mathf.Min(Mathf.Lerp(1.02f, arch ? 1.58f : 1.40f, maturity), clearance / Mathf.Max(radius, .01f));
             visual.transform.localScale = new Vector3(spread, size, spread);
             var filter = visual.AddComponent<MeshFilter>();
             filter.sharedMesh = model.sharedMesh;
             var renderer = visual.AddComponent<MeshRenderer>();
             renderer.sharedMaterials = source.sharedMaterials;
             if (arch && street.TowardRoad(p, out var roadward) && ArchMesh(filter, roadward, arches))
-                street.ArchedTrees.Add(p);
+                street.ArchedTrees.Add(tree.transform);
 
             var trunk = tree.AddComponent<CapsuleCollider>();
-            trunk.radius = .42f;
+            trunk.radius = Mathf.Lerp(.32f, .58f, maturity);
             trunk.height = 2.4f;
             trunk.center = Vector3.up * 1.2f;
             var obstacle = tree.AddComponent<NavMeshObstacle>();
@@ -602,23 +607,16 @@ namespace SidneyHarbor.EditorTools
             return mesh;
         }
 
-        static void AddLeaves(Street street, Transform parent, Mesh leaf, Material material)
+        static void AddLeaves(Street street, Mesh leaf, Material material)
         {
-            // Group nearby crowns into small roadside volumes with gaps at junctions.
-            foreach (var cluster in street.ArchedTrees.GroupBy(p =>
-                (side: Mathf.Sign(Vector3.Dot(p - street.Start, street.Side)),
-                 section: Mathf.FloorToInt(Vector3.Dot(p - street.Start, street.Along) / 24f))))
+            foreach (var crown in street.ArchedTrees)
             {
-                float first = cluster.Min(p => Vector3.Dot(p - street.Start, street.Along));
-                float last = cluster.Max(p => Vector3.Dot(p - street.Start, street.Along));
+                var rng = TreeRandom(crown.position);
+                if (rng.Next(5) != 0 || crown.Find("Drifting avenue leaves")) continue;
                 var leaves = new GameObject("Drifting avenue leaves");
                 leaves.SetActive(false);
-                leaves.transform.SetParent(parent, false);
-                leaves.transform.SetPositionAndRotation(
-                    street.Start + street.Along * ((first + last) / 2f)
-                        + street.Side * (cluster.Key.side * street.HalfWidth * .8f)
-                        + Vector3.up * (cluster.Average(p => p.y) + 5.4f),
-                    Quaternion.LookRotation(street.Along));
+                leaves.transform.SetParent(crown, true);
+                leaves.transform.SetPositionAndRotation(crown.position + Vector3.up * 5.3f, Quaternion.LookRotation(street.Along));
 
                 var particles = leaves.AddComponent<ParticleSystem>();
                 var main = particles.main;
@@ -632,22 +630,22 @@ namespace SidneyHarbor.EditorTools
                 main.startRotationX = new ParticleSystem.MinMaxCurve(0f, 2f * Mathf.PI);
                 main.startRotationY = main.startRotationX;
                 main.startRotationZ = main.startRotationX;
-                main.maxParticles = 16;
+                main.maxParticles = 4;
 
                 var shape = particles.shape;
                 shape.shapeType = ParticleSystemShapeType.Box;
-                shape.scale = new Vector3(3.3f, .15f, Mathf.Max(7f, last - first + 5f));
+                shape.scale = new Vector3(1.65f, .35f, 1.65f);
 
                 var emission = particles.emission;
-                emission.rateOverTime = Mathf.Min(2.4f, .8f + .4f * cluster.Count());
+                emission.rateOverTime = new ParticleSystem.MinMaxCurve(.12f, .28f);
 
                 var velocity = particles.velocityOverLifetime;
                 velocity.enabled = true;
                 velocity.space = ParticleSystemSimulationSpace.Local;
                 // Local +X points opposite street.Side. Drift from the sidewalk toward the lane.
-                velocity.x = cluster.Key.side * .6f;
+                velocity.x = .12f;
                 velocity.y = -1.04f;
-                velocity.z = .35f;
+                velocity.z = .14f;
 
                 var noise = particles.noise;
                 noise.enabled = true;

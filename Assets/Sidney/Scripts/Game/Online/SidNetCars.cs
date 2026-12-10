@@ -29,11 +29,13 @@ namespace SidneyHarbor.Game
         static bool Online => SidOnline.InSession && SidNetPlayer.Local && SidGame.I && SidGame.I.Started;
 
         /// <summary>The Netcode client whose car this is (a friend's copy, or ours).</summary>
-        public static ulong OwnerOf(SidVehicle v) => v && v.Remote ? v.NetOwner : SidOnline.Net ? SidOnline.Net.LocalClientId : 0;
+        public static ulong OwnerOf(SidVehicle v) => v && v.Town ? v.Town.Id : v && v.Remote ? v.NetOwner : SidOnline.Net ? SidOnline.Net.LocalClientId : 0;
 
         /// <summary>Client <paramref name="owner"/>'s car as this town shows it (null when they have none here).</summary>
         public static SidVehicle VehicleOf(ulong owner)
         {
+            var town = SidTownCar.Find(owner);
+            if (town) return town.Vehicle;
             var net = SidOnline.Net;
             if (net && owner == net.LocalClientId) return SidVehicle.Available ? SidVehicle.Player : null;
             return copies.TryGetValue(owner, out var v) && v ? v : null;
@@ -77,7 +79,7 @@ namespace SidneyHarbor.Game
         {
             var me = SidNetPlayer.Local;
             if (!SidOnline.InSession || !me || !me.InSeat) return;
-            me.LeaveSeat(); leaving = true; leftAt = Time.unscaledTime;
+            me.LeaveSeat(v); leaving = true; leftAt = Time.unscaledTime;
         }
 
         /// <summary>The host's reply (SidNetPlayer.SeatAnswerRpc): the seat itself arrives in our seat variable.</summary>
@@ -86,17 +88,17 @@ namespace SidneyHarbor.Game
             if (answer != SidNetPlayer.Answer.Revoked) asking = false;
             var owner = SidNetPlayer.ById(carOwner);
             bool ours = SidOnline.Net && carOwner == SidOnline.Net.LocalClientId;
-            string whose = ours ? "your" : (owner ? owner.PlayerName : "Your friend") + "'s";
+            string whose = (carOwner & SidTownCar.TownBit) != 0 ? "the town" : ours ? "your" : (owner ? owner.PlayerName : "Your friend") + "'s";
             var driver = DriverOf(carOwner);
             switch (answer)
             {
-                case SidNetPlayer.Answer.NotAllowed: Toast((owner ? owner.PlayerName : "The owner") + " hasn't asked you to drive, so you're riding along as a passenger.", SidUI.Sea); break;
+                case SidNetPlayer.Answer.NotAllowed: Toast((owner ? owner.PlayerName : "The owner") + " owns this car. You’re riding along as a passenger.", SidUI.Sea); break;
                 case SidNetPlayer.Answer.DriverTaken: Toast((driver ? driver.PlayerName : "Someone") + " is driving " + whose + " car: you're riding along.", SidUI.Sea); break;
                 case SidNetPlayer.Answer.Full: Toast("Every seat in " + whose + " car is taken.", SidUI.Coral); break;
                 case SidNetPlayer.Answer.NoCar: Toast("That car isn't here any more.", SidUI.Coral); break;
                 case SidNetPlayer.Answer.TooFar: Toast("Walk up to the car to get in.", SidUI.Coral); break;
                 case SidNetPlayer.Answer.Revoked:
-                    Toast(at >= 0 ? (owner ? owner.PlayerName : "The owner") + " changed who can drive: you're a passenger now." : (owner ? owner.PlayerName : "The owner") + " changed who can drive, so you've hopped out.", SidUI.Coral, 5);
+                    Toast(at >= 0 ? "You’re in the passenger seat." : "You’ve stepped out of the car.", SidUI.Coral, 5);
                     break;
             }
         }
@@ -136,6 +138,7 @@ namespace SidneyHarbor.Game
             var net = SidOnline.Net;
             FollowDriver(net.LocalClientId, SidVehicle.Player, true);
             foreach (var pair in copies) FollowDriver(pair.Key, pair.Value, false);
+            SidTownCar.FollowDrivers();
             SyncMySeat();
             Doors(net.LocalClientId, SidVehicle.Player, ownLabel ?? (ownLabel = SidVehicle.Player && SidVehicle.Player.door ? SidVehicle.Player.door.label : "Your car"));
             foreach (var pair in copies) { var o = SidNetPlayer.ById(pair.Key); Doors(pair.Key, pair.Value, (o ? o.PlayerName : "Friend") + "'s car"); }
@@ -262,7 +265,7 @@ namespace SidneyHarbor.Game
             if (!inside || asking) return;
             // in a car without a seat: our own car, driven since before the session began, claims the driver's seat;
             // anything else means the host took our seat away
-            if (inside == SidVehicle.Player && SidVehicle.Driving == inside) Request(inside, true);
+            if ((inside == SidVehicle.Player || inside.Town) && SidVehicle.Driving == inside) Request(inside, true);
             else inside.Eject();
         }
 

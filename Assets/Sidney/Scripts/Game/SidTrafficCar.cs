@@ -26,8 +26,14 @@ namespace SidneyHarbor.Game
         public bool Parked { get; private set; }
         public string From => from;
         public string To => to;
+        public string NextNode => upcoming;
+        readonly List<SidVehiclePlacement.RoadUser> nearby = new List<SidVehiclePlacement.RoadUser>();
+        float nextScan, checkExitAt;
+        string nearestObstacle;
         public float Speed => speed;
         public float cruiseOverride = -1;
+        float acceleration = 3f;
+        internal void SportHandling() { cruise = SidTownCar.SportsTopSpeed; acceleration = 5.7f; }
         BoxCollider body;
         Bounds footprint;
         readonly RaycastHit[] sweepHits = new RaycastHit[24];
@@ -47,7 +53,7 @@ namespace SidneyHarbor.Game
         {
             string owner = "none";
             if (net && net.Reserved.TryGetValue(to, out var holder) && holder)
-                owner = holder.From + " -> " + holder.To + " at " + holder.transform.position.ToString("F2") + " held=" + holder.HeldJunction + " blocker=" + holder.BlockedBy;
+                owner = holder is SidTrafficCar traffic ? traffic.From + " -> " + traffic.To + " held=" + traffic.HeldJunction + " blocker=" + traffic.BlockedBy : "player driving route";
             int light = SidSignal.At.TryGetValue(to, out var lamp) ? lamp.State(SidSignal.Axis(SidCozyData.Nodes[to] - SidCozyData.Nodes[from])) : -1;
             return from + " -> " + to + " at " + transform.position.ToString("F2") + " path=" + idx + "/" + path.Count +
                 " turnEnds=" + turnEnds + " reserved=" + reserved + " held=" + heldNode + " next=" + upcoming +
@@ -250,10 +256,44 @@ namespace SidneyHarbor.Game
         {
             if (route != null && route.Count > 0) return consume ? route.Dequeue() : route.Peek();
             if (route != null && stopT >= 0) return null;                       // final edge: no further turn
-            var opts = new List<string>(net.Adj[at]);
-            if (opts.Count <= 1) return cameFrom;
-            opts.Remove(cameFrom);
-            return opts[rng.Next(opts.Count)];
+            var options = net.Adj[at];
+            if (options.Count <= 1) return cameFrom;
+            var inDir = (SidCozyData.Nodes[at] - SidCozyData.Nodes[cameFrom]).normalized;
+            string best = cameFrom; float bestScore = float.NegativeInfinity;
+            foreach (var option in options)
+            {
+                if (option == cameFrom) continue;
+                var dir = (SidCozyData.Nodes[option] - SidCozyData.Nodes[at]).normalized;
+                float score = (float)rng.NextDouble() * 3f + Vector3.Dot(dir,inDir) * .85f - net.LaneLoad(at,option) * .9f;
+                if (net.Adj[option].Count == 1) score -= .65f;
+                if (score > bestScore) { best = option; bestScore = score; }
+            }
+            return best;
+        }
+
+        internal static void TurningLoop(SidTraffic net, string nodeId, Vector3 inDir, Vector3 inRight, float inLane, Action<Vector3> add)
+        {
+            var node = SidCozyData.Nodes[nodeId];
+            // dead end or a planned U-turn: the Beacon roundabout gets a full lap; elsewhere a gentle U-turn
+            var rb = SidCozyData.Roundabout;
+            if ((node - rb).sqrMagnitude < 20 * 20 && net.Adj[nodeId].Count <= 1)
+            {
+                float r = SidCozyData.RoundaboutR;
+                for (int i = 0; i <= 14; i++)
+                {
+                    float a = (200f + 320f * i / 14f) * Mathf.Deg2Rad;
+                    add(rb + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r);
+                }
+            }
+            else
+            {
+                var c = node - inDir * (net.approach - 1.5f);
+                for (int i = 0; i <= 10; i++)
+                {
+                    float a = Mathf.PI * i / 10f;
+                    add(c + inRight * inLane * Mathf.Cos(a) + inDir * 4.2f * Mathf.Sin(a));
+                }
+            }
         }
 
         /// <summary>At the end of an edge: take the planned turn (or choose one) and add it.</summary>
@@ -272,26 +312,7 @@ namespace SidneyHarbor.Game
             path.Clear(); idx = 0;
             if (next == from)
             {
-                // dead end or a planned U-turn: the Beacon roundabout gets a full lap; elsewhere a gentle U-turn
-                var rb = SidCozyData.Roundabout;
-                if ((node - rb).sqrMagnitude < 20 * 20 && net.Adj[to].Count <= 1)
-                {
-                    float r = SidCozyData.RoundaboutR;
-                    for (int i = 0; i <= 14; i++)
-                    {
-                        float a = (200f + 320f * i / 14f) * Mathf.Deg2Rad;
-                        Add(rb + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * r);
-                    }
-                }
-                else
-                {
-                    var c = node - inDir * (net.approach - 1.5f);
-                    for (int i = 0; i <= 10; i++)
-                    {
-                        float a = Mathf.PI * i / 10f;
-                        Add(c + inRight * inLane * Mathf.Cos(a) + inDir * 4.2f * Mathf.Sin(a));
-                    }
-                }
+                TurningLoop(net, to, inDir, inRight, inLane, p => Add(p));
             }
             else
             {
@@ -340,8 +361,34 @@ namespace SidneyHarbor.Game
 
         public void TootBack() { if (tootAt < 0) tootAt = Time.time + 0.4f + UnityEngine.Random.value * 0.8f; }
 
+        bool mirroring;
+        Vector3 mirrorPosition;
+        Quaternion mirrorRotation;
+        internal void MirrorPose(Vector3 position, Quaternion rotation)
+        {
+            if (!mirroring || (position - transform.position).sqrMagnitude > 36) transform.SetPositionAndRotation(position, rotation);
+            mirroring = true; mirrorPosition = position; mirrorRotation = rotation;
+        }
+        internal void YieldToDriver()
+        {
+            enabled = false;
+            net.Forget(this);
+            SetLamps(false, 0, 0);
+            if (engine) engine.volume = 0;
+        }
         void Update()
         {
+            if (mirroring && SidOnline.InSession && !SidOnline.IsHost)
+            {
+                float delta = 1 - Mathf.Exp(-Time.deltaTime * 15);
+                var position = Vector3.Lerp(transform.position, mirrorPosition, delta);
+                spin += Vector3.Distance(position, transform.position) * Mathf.Rad2Deg / .35f;
+                foreach (var wheel in wheels) wheel.localRotation = Quaternion.Euler(spin, 0, 0);
+                transform.SetPositionAndRotation(position, Quaternion.Slerp(transform.rotation, mirrorRotation, delta));
+                return;
+            }
+            if (mirroring) { mirroring = false; BuildEdge(from, to, Mathf.Clamp01(EdgeT())); }
+
             if (!net) return;
             if (engine) engine.volume = 0.22f * SidSave.Settings.sfx;
             float dt = Time.deltaTime;
@@ -371,7 +418,7 @@ namespace SidneyHarbor.Game
             var pos = transform.position;
             var to3 = target - pos; to3.y = 0;
             // slow down for turns: compare heading with the segment after the target
-            float want = cruiseOverride > 0 ? cruiseOverride : cruise;
+            float want = cruiseOverride > 0 ? cruiseOverride : Mathf.Min(cruise, SidTraffic.SpeedLimit(from, to));
             if (idx + 1 < path.Count)
             {
                 var seg = Flat(path[idx + 1] - target).normalized;
@@ -384,8 +431,14 @@ namespace SidneyHarbor.Game
             }
             var moveDir = to3.sqrMagnitude > 1e-4f ? to3.normalized : transform.forward;
             BlockedBy = "";
-            float clear = Clearance(moveDir, idx < turnEnds || idx == path.Count - 1 ? to3.magnitude : 99);
-            obstacleGap = freeTravel; obstacleNote = BlockedBy;
+            if (Time.time >= nextScan)
+            {
+                nextScan = Time.time + .12f;
+                ScanLane();
+            }
+            freeTravel = obstacleGap; BlockedBy = nearestObstacle ?? "";
+            float clear = Mathf.Sqrt(2 * 4 * freeTravel);
+            obstacleNote = BlockedBy;
             want = Mathf.Min(want, clear);
             var node = SidCozyData.Nodes[to];
             float dn = Vector3.Distance(new Vector3(pos.x, 0, pos.z), node);
@@ -395,7 +448,7 @@ namespace SidneyHarbor.Game
             {
                 var outDir = (SidCozyData.Nodes[to] - SidCozyData.Nodes[from]).normalized;
                 float cleared = Vector3.Dot(pos - SidCozyData.Nodes[heldNode], outDir);
-                if (cleared > SidTraffic.CrossHalf(heldNode, outDir, net.Adj) + SidTraffic.CrosswalkWidth + HalfLength + 1)
+                if (cleared > SidTraffic.CrossHalf(heldNode, outDir, net.Adj) + HalfLength + .4f)
                 { net.ReleaseJunction(heldNode, this); heldNode = null; }
             }
             if (!reserved && heldNode == null && !arriving && idx >= turnEnds)
@@ -409,10 +462,17 @@ namespace SidneyHarbor.Game
                     if (upcoming == null) upcoming = ChooseNext(to, from, false);
                     bool red = SidSignal.MustStop(to, inDir, toLine, speed);
                     bool exit = upcoming != null && net.ExitClear(to, upcoming, this);
+                    if (!exit && route == null && Time.time>=checkExitAt && !reserved)
+                    {
+                        checkExitAt = Time.time + 2f;
+                        var alternative = ChooseNext(to,from,false);
+                        if (alternative!=null && net.ExitClear(to,alternative,this))
+                        { upcoming=alternative; pendingSignal=SignalFor(upcoming); exit=true; }
+                    }
                     // A follower cannot reserve a box while its own leader blocks the
                     // approach: that would make each wait permanently for the other.
                     bool approachClear = SidTraffic.StopLineReachable(toLine, obstacleGap);
-                    bool admitted = net.RequestJunction(to, this, !red && exit && approachClear && toLine < 7);
+                    bool admitted = net.RequestJunction(to, this, !red && exit && approachClear && toLine < 7, from, upcoming);
                     if (admitted) reserved = true;
                     else
                     {
@@ -424,10 +484,10 @@ namespace SidneyHarbor.Game
                 }
             }
             bool braking = want < speed - 0.25f || speed < 0.4f;
-            speed = Mathf.MoveTowards(speed, want, (want < speed ? 9f : 3f) * dt);
+            speed = Mathf.MoveTowards(speed, want, (want < speed ? 9f : acceleration) * dt);
             // stuck behind someone standing in the road: a friendly toot now and then
-            stuckFor = speed < 0.3f && !junctionWait && clear < 1f ? stuckFor + dt : 0;
-            if (stuckFor > 7f) { stuckFor = 0; SidAudio.PlayAt("car_horn", transform.position, 0.35f); }
+            stuckFor = speed < .3f && !junctionWait && clear < 1f && nearestObstacle == "pedestrian" ? stuckFor + dt : 0;
+            if (stuckFor > 14f) { stuckFor = -10f; SidAudio.PlayAt("car_horn", transform.position, .22f); }
             float step = Mathf.Min(speed * dt, freeTravel);
             if (dt > 0 && step < speed * dt) speed = step / dt;
             var dir = to3.sqrMagnitude > 1e-4f ? to3.normalized : transform.forward;
@@ -438,6 +498,7 @@ namespace SidneyHarbor.Game
             { speed = 0; BlockedBy = "occupied vehicle footprint"; return; }
             if (to3.magnitude <= step + 0.05f) { idx++; }
             transform.position = np;
+            obstacleGap = Mathf.Max(0, obstacleGap - Vector3.Distance(pos,np));
             DistanceTravelled += Vector3.Distance(pos, np);
             if (Vector3.Distance(progressAnchor, np) > 1)
             { progressAnchor = np; progressAt = Time.time; }
@@ -467,49 +528,48 @@ namespace SidneyHarbor.Game
         /// <summary>Speed allowed by whatever is ahead: other cars, the player, people.</summary>
         public float ProjectedRadius(Vector3 axis) => Mathf.Abs(Vector3.Dot(transform.right, axis)) * HalfWidth + Mathf.Abs(Vector3.Dot(transform.forward, axis)) * HalfLength;
 
-        float Clearance(Vector3 fwd, float segmentDistance)
+        void ScanLane()
         {
-            var p = transform.position; var sideDir = Vector3.Cross(Vector3.up, fwd);
-            freeTravel = 99;
-            float front = ProjectedRadius(fwd), sideRadius = ProjectedRadius(sideDir);
-            float lookAhead = Mathf.Max(12, speed * speed / 8 + 4);
-            void Check(Vector3 q, float length, float width, string label)
+            float horizon = Mathf.Max(8, speed * speed / 8f + speed * .4f + 3f);
+            var start = transform.position;
+            SidVehiclePlacement.RoadUsersNear(transform,horizon+7,nearby);
+            obstacleGap = 99; nearestObstacle = null;
+            var origin = start; var facing = transform.rotation;
+            float travelled = 0;
+            // Measure headway along the actual polyline. A tangent projected through a corner
+            // sees lawful queues on other arms as though they were stopped in our lane.
+            for (int i=idx; i<path.Count && travelled < horizon; i++)
             {
-                var d = q - p; d.y = 0;
-                float ahead = Vector3.Dot(d, fwd);
-                if (ahead <= 0 || ahead > lookAhead + front + length) return;
-                if (Mathf.Abs(q.y - p.y) > 2.5f) return;
-                if (Mathf.Abs(Vector3.Dot(d, sideDir)) > sideRadius + width + .15f) return;
-                float gap = Mathf.Max(0, ahead - front - length - .85f);
-                if (gap < freeTravel) { freeTravel = gap; BlockedBy = label; }
+                var delta = path[i] - origin; delta.y = 0;
+                float segment = delta.magnitude;
+                if (segment < .015f) continue;
+                var dir = delta/segment; var along = Quaternion.LookRotation(dir);
+                float length = Mathf.Min(segment,horizon-travelled);
+                var ext = new Vector3(Mathf.Max(.1f,HalfWidth-.04f),.58f,Mathf.Max(.1f,HalfLength-.04f));
+                int hits = Physics.BoxCastNonAlloc(origin+Vector3.up,ext,dir,sweepHits,along,length,Mask,QueryTriggerInteraction.Ignore);
+                for (int h=0;h<hits;h++)
+                {
+                    var hit = sweepHits[h]; if (!hit.collider || hit.normal.y>.65f || SidVehiclePlacement.IsGround(hit.collider)) continue;
+                    if (hit.transform.IsChildOf(transform)) continue;
+                    float gap = Mathf.Max(0,travelled+hit.distance-.27f);
+                    if (gap<obstacleGap) { obstacleGap=gap; nearestObstacle=hit.collider.name; }
+                }
+                for (float d=.5f;;d+=.75f)
+                {
+                    float at=Mathf.Min(d,length); var pose=origin+dir*at;
+                    var rot=Quaternion.RotateTowards(facing,along,at*45);
+                    foreach (var body in nearby)
+                    {
+                        if ((body.position-pose).sqrMagnitude>36 || !SidVehiclePlacement.Intersects(footprint,pose,rot,body)) continue;
+                        float gap=Mathf.Max(0,travelled+at-1.4f);
+                        if (gap<obstacleGap) { obstacleGap=gap; nearestObstacle=body.label; }
+                    }
+                    if (at>=length || travelled+at>obstacleGap+1.4f) break;
+                }
+                travelled += length;
+                if (travelled>obstacleGap+1.4f) break;
+                origin = path[i]; facing=along;
             }
-            foreach (var c in net.Cars) if (c && c != this) Check(c.transform.position, c.ProjectedRadius(fwd), c.ProjectedRadius(sideDir), c.diagnosticName);
-            var pl = SidPlayer.I;
-            if (pl && !pl.RidingIn && !pl.InVehicle) Check(pl.transform.position, .4f, .4f, "player");
-            void CheckCar(SidVehicle c, string label)
-            {
-                var tr = c.transform;
-                float Radius(Vector3 axis) => Mathf.Abs(Vector3.Dot(tr.right, axis)) * c.halfExtents.x + Mathf.Abs(Vector3.Dot(tr.forward, axis)) * c.halfExtents.z;
-                Check(tr.position, Radius(fwd), Radius(sideDir), label);
-            }
-            if (SidVehicle.Available) CheckCar(SidVehicle.Player, "player vehicle");
-            foreach (var c in SidNetCars.Copies) if (c && c.isActiveAndEnabled) CheckCar(c, "friend's vehicle");     // online: friends' cars
-            foreach (var n in SidNPC.All) if (n && n.isActiveAndEnabled && !n.atHome) Check(n.transform.position, .35f, .35f, "pedestrian");
-            foreach (var w in SidWalker.All) if (w && w.isActiveAndEnabled && w.Visible) Check(w.transform.position, .35f, .35f, "walker");
-            // Include buildings, parked cars and props, above the road/kerb surface.
-            var ext = new Vector3(Mathf.Max(.1f, HalfWidth - .04f), .65f, Mathf.Max(.1f, HalfLength - .04f));
-            // A turn's tangent is not a route: looking twelve metres along it would
-            // incorrectly see a building beyond the curve. Sweep only this turn segment.
-            float sweepDistance = Mathf.Min(lookAhead, segmentDistance + .05f);
-            int hits = Physics.BoxCastNonAlloc(p + Vector3.up, ext, fwd, sweepHits, transform.rotation, sweepDistance, Mask, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < hits; i++)
-            {
-                var hit = sweepHits[i];
-                if (!hit.collider || hit.normal.y > .65f) continue;
-                float gap = Mathf.Max(0, hit.distance - .2f);
-                if (gap < freeTravel) { freeTravel = gap; BlockedBy = "solid " + hit.collider.name; }
-            }
-            return Mathf.Sqrt(2 * 4 * freeTravel);
         }
 
         void OnDestroy()
