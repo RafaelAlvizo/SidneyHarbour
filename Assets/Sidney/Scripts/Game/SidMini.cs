@@ -19,7 +19,6 @@ namespace SidneyHarbor.Game
         {
             SidGame.I.SetMode(SidGame.GameMode.Minigame);
             Active = this;
-            if (SidAudio.I) SidAudio.I.forcedTrack = "music_minigame";
             var bg = SidUI.Panel(SidUI.RootRT, new Color(0.1f, 0.09f, 0.08f, 0.6f), null, "Minigame " + title); bg.sprite = null;
             root = ((RectTransform)bg.transform).Fill();
             var card = SidUI.Panel(root, SidUI.Paper, SidUI.RoundLg, "Card", true);
@@ -38,7 +37,6 @@ namespace SidneyHarbor.Game
         {
             running = false;
             if (root) Destroy(root.gameObject);
-            if (SidAudio.I) SidAudio.I.forcedTrack = null;
             if (Active == this) Active = null;
             SidGame.I.SetMode(SidGame.GameMode.Play);
             Destroy(gameObject, 0.1f);

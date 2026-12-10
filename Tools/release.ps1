@@ -41,7 +41,22 @@ $source = if ($dirty.Count -gt 0) { "$commit+uncommitted" } else { $commit }
 Write-Host "Sidney Harbour $version ($source)"
 
 if (-not $SkipBuild) {
-    if (Test-Path -LiteralPath (Join-Path $projectRoot 'Temp\UnityLockfile')) { throw 'Unity has this project open. Close Unity first.' }
+    $lock = Join-Path $projectRoot 'Temp\UnityLockfile'
+    if (Test-Path -LiteralPath $lock) {
+        if (Get-Process -Name Unity -ErrorAction SilentlyContinue) { throw 'Unity has this project open. Close Unity first.' }
+        $lockHandle = $null
+        try {
+            $lockHandle = [System.IO.FileStream]::new(
+                $lock, [System.IO.FileMode]::Open, [System.IO.FileAccess]::ReadWrite,
+                [System.IO.FileShare]::None, 4096, [System.IO.FileOptions]::DeleteOnClose)
+        } catch [System.IO.FileNotFoundException] {
+        } catch {
+            throw "Cannot clear the leftover Unity lock file. Close Unity and check access to ${lock}: $($_.Exception.Message)"
+        } finally {
+            if ($null -ne $lockHandle) { $lockHandle.Dispose() }
+        }
+        Write-Host 'Cleared a leftover Unity lock file (Unity is not running).'
+    }
     # Only ever delete our own output folder.
     if (Test-Path -LiteralPath $out) {
         $target = (Resolve-Path -LiteralPath $out).Path

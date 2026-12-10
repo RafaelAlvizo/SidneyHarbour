@@ -196,12 +196,12 @@ namespace SidneyHarbor.EditorTools
                 bool open = c.TryGetValue("open", out var op) && op is bool isOpen && isOpen;
                 string shopKit = c.Has("shopKit") ? c.S("shopKit") : null;
                 if (open && shopKit != null) { Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives both \"open\" and \"shopKit\": \"open\" wins, no storefront built"); shopKit = null; }
-                if ((open || shopKit != null) && want == null && s.y >= 2.5f) { want = open ? "open" : "shoprow"; front = 2.4f; }
+                if (want == null && (open || shopKit != null && s.y >= 2.5f)) { want = open ? "open" : "shoprow"; front = 2.4f; }
                 // "frontPad": how far in front of the box the lot's cut reaches (the Pier Hotel's entrance canopy, ticket 14J)
                 if (c.Has("frontPad")) front = c.F("frontPad");
                 if (want != null && !InShop(ctr)) lots.Add(new Lot { c = ctr, s = s, yaw = yaw, want = want, frontPad = front, joins = Joins(c),
                     kit = shopKit ?? (c.Has("kit") ? c.S("kit") : null), open = open, decorative = shopKit != null,
-                    eave = c.Has("eaveCut") ? c.F("eaveCut") : 0 });
+                    eave = c.Has("eaveCut") ? c.F("eaveCut") : 0, airY = c.F("eaveMinY") });
                 else
                 {
                     if (open || shopKit != null) Log.Add("REVIEW collider at " + ctr.ToString("F1") + " gives \"" + (open ? "open" : "shopKit") + "\" but is not a rebuilt lot (it is a shop interior, or under 2.5 m tall): nothing changed");
@@ -242,6 +242,17 @@ namespace SidneyHarbor.EditorTools
             foreach (var l in lots) l.Bound();
             plan.near = kept.Where(k => lots.Any(l => (k.c - l.c).sqrMagnitude < 60 * 60)).ToList();
             return plan;
+        }
+
+        internal static void ClearOpenLots(Transform town, Rect area)
+        {
+            var plan = PlanLots(SidneyTownBuilder.Layout);
+            var lots = plan.lots.Where(l => l.open && area.Contains(new Vector2(l.c.x, l.c.z))).ToList();
+            CutUpdateLots(town, lots, plan, true);
+            foreach (Transform t in town.Find("Colliders").Cast<Transform>().Where(t =>
+                (t.name == "Collider solid" || t.name == "Collider step") &&
+                lots.Any(l => LotPlan.InLot(l, t.position)) && !plan.InShop(t.position)).ToArray())
+                UnityEngine.Object.DestroyImmediate(t.gameObject);
         }
 
         // ------------------------------------------------------------ buildings

@@ -45,7 +45,7 @@ namespace SidneyHarbor.EditorTools
             x0 = BitConverter.ToSingle(b, 4); z0 = BitConverter.ToSingle(b, 8); res = BitConverter.ToSingle(b, 12);
             nx = BitConverter.ToInt32(b, 16); nz = BitConverter.ToInt32(b, 20);
             scanned = new byte[nx * nz]; Array.Copy(b, 24, scanned, 0, scanned.Length);
-            plan = Narrow(scanned);
+            plan = Narrow(SidneyInfillStreets.ApplyPlan(scanned, x0, z0, res, nx));
             return true;
         }
         /// <summary>Forget the loaded plan (after the data changed).</summary>
@@ -281,9 +281,10 @@ namespace SidneyHarbor.EditorTools
                 if (Vector3.Dot(cr, normal) >= 0) t.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 });
                 else t.AddRange(new[] { i, i + 2, i + 1, i, i + 3, i + 2 });
             }
-            public Mesh ToMesh(string name)
+            public Mesh ToMesh(string name, Mesh m = null)
             {
-                var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
+                if (m) m.Clear();
+                else m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
                 m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetColors(c); m.SetTriangles(t, 0);
                 m.RecalculateTangents(); m.RecalculateBounds();
                 return m;
@@ -299,25 +300,44 @@ namespace SidneyHarbor.EditorTools
             var parent = new GameObject("Street surface").transform; parent.SetParent(root);
             Directory.CreateDirectory("Assets/Sidney/Town/Generated/Surface");
             foreach (var f in Directory.GetFiles("Assets/Sidney/Town/Generated/Surface", "*.asset")) AssetDatabase.DeleteAsset(f.Replace('\\', '/'));
+            Tiles(parent, null);
+            Roundabout(parent, new Dictionary<byte, Material> { [Road] = Mat("M_StreetRoad"), [Kerb] = Mat("M_StreetKerb"), [Pave] = Mat("M_StreetPave") });
+            LaneLines(parent);
+            Log.Add("narrower streets: " + NarrowSummary);
+        }
+
+        internal static void Tiles(Transform parent, List<Rect> bounds)
+        {
             var mats = new Dictionary<byte, Material> { [Road] = Mat("M_StreetRoad"), [Kerb] = Mat("M_StreetKerb"), [Pave] = Mat("M_StreetPave"), [Verge] = SidneyCozyTown.Mat("M_Grass") };
             const int Tile = 256;          // 64 m tiles: culling + one collider each
             int meshes = 0, quads = 0;
             for (int tj = 0; tj < nz; tj += Tile)
                 for (int ti = 0; ti < nx; ti += Tile)
+                {
+                    var area = new Rect(x0 + ti * res, z0 + tj * res, Tile * res, Tile * res);
+                    if (bounds != null && !bounds.Any(r => r.Overlaps(area))) continue;
                     foreach (var cls in new[] { Road, Kerb, Pave, Verge })
                     {
                         var b = new Builder();
                         quads += Greedy(b, cls, ti, tj, Math.Min(ti + Tile, nx), Math.Min(tj + Tile, nz));
-                        if (b.t.Count == 0) continue;
-                        var mesh = b.ToMesh("Surface_" + cls + "_" + ti + "_" + tj);
-                        AssetDatabase.CreateAsset(mesh, "Assets/Sidney/Town/Generated/Surface/" + mesh.name + ".asset");
-                        Add(parent, mesh, mats[cls]);
+                        string name = "Surface_" + cls + "_" + ti + "_" + tj;
+                        string path = "Assets/Sidney/Town/Generated/Surface/" + name + ".asset";
+                        var old = parent.Find(name);
+                        if (b.t.Count == 0)
+                        {
+                            if (old) { UnityEngine.Object.DestroyImmediate(old.gameObject); AssetDatabase.DeleteAsset(path); }
+                            continue;
+                        }
+                        var saved = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+                        var mesh = b.ToMesh(name, saved);
+                        if (saved) EditorUtility.SetDirty(saved);
+                        else AssetDatabase.CreateAsset(mesh, path);
+                        if (old) { old.GetComponent<MeshFilter>().sharedMesh = mesh; var collider = old.GetComponent<MeshCollider>(); collider.sharedMesh = null; collider.sharedMesh = mesh; }
+                        else Add(parent, mesh, mats[cls]);
                         meshes++;
                     }
-            Roundabout(parent, mats);
-            LaneLines(parent);
+                }
             Log.Add("surface meshes " + meshes + " quads " + quads);
-            Log.Add("narrower streets: " + NarrowSummary);
         }
 
         static Material Mat(string name)
@@ -459,7 +479,7 @@ namespace SidneyHarbor.EditorTools
         // ------------------------------------------------------------ lane markings
         /// <summary>Double yellow lines down Beacon Avenue, dashed white centre lines elsewhere (the old
         /// painted lines are under the new road).</summary>
-        static void LaneLines(Transform parent)
+        internal static void LaneLines(Transform parent)
         {
             SidCozyData.Load();
             var adj = new Dictionary<string, List<string>>();

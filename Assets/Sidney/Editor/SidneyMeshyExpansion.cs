@@ -15,7 +15,7 @@ namespace SidneyHarbor.EditorTools
     public static class SidneyMeshyExpansion
     {
         const string Dir="Assets/Sidney/Expansion/", Prefabs=Dir+"Prefabs/";
-        static readonly string[] Ids={"poppy","hazel","finn","cedar","buddy","roadtrip","harborboat","cottage"};
+        static readonly string[] Ids={"poppy","hazel","finn","cedar","roadtrip","harborboat","cottage"};
         // Panel colours (sRGB). Variant 0 keeps the supplied paint (alpha 0); the others repaint the
         // car's sage body / the boat's teal hull per pixel (see MeshyPaint.shader) — the reference's
         // tomato, powder blue, mustard (taxis) and rose minis; red, green and yellow fishing boats.
@@ -38,7 +38,7 @@ namespace SidneyHarbor.EditorTools
             var scene=EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity",OpenSceneMode.Single);
             var old=GameObject.Find("Meshy town expansion"); if(old)Object.DestroyImmediate(old);
             var root=new GameObject("Meshy town expansion").transform;
-            InstallCar(); InstallBoats(); InstallCottage(root); InstallPeople(root); InstallDog(root);
+            InstallCar(); InstallBoats(); InstallCottage(root); InstallPeople(root);
             EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene); AssetDatabase.SaveAssets();
             Directory.CreateDirectory("Reports/Sidney/MeshyExpansion");
             File.WriteAllLines("Reports/Sidney/MeshyExpansion/installation.txt",Report);
@@ -349,15 +349,6 @@ namespace SidneyHarbor.EditorTools
                 var col=go.AddComponent<CapsuleCollider>();col.height=1.5f;col.radius=.24f;col.center=Vector3.up*.75f;
             }
             Report.Add("Poppy, Hazel, Finn and Cedar added as scheduled, talkable neighbours");
-        }
-        static void InstallDog(Transform root)
-        {
-            var dog=Spawn("buddy",root);dog.name="Buddy";dog.transform.position=new Vector3(-108,.4f,-89.5f);
-            var agent=dog.AddComponent<NavMeshAgent>();agent.radius=.23f;agent.height=.9f;agent.speed=2.8f;agent.acceleration=5;agent.angularSpeed=250;agent.stoppingDistance=1;agent.enabled=false;
-            var buddy=dog.AddComponent<SidBuddy>();buddy.agent=agent;
-            var it=new GameObject("Pet Buddy").AddComponent<SidInteractable>();it.transform.SetParent(dog.transform,false);it.transform.localPosition=Vector3.up*.55f;
-            it.kind=SidKind.Pet;it.id="buddy";it.label="Buddy";it.verb="Pet / ask to follow";it.radius=2.3f;buddy.interactable=it;
-            Report.Add("Buddy placed outside player's home with pet / follow / stay interaction");
         }
     }
 }

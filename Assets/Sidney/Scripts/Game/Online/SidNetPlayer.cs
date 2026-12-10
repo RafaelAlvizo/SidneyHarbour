@@ -58,11 +58,16 @@ namespace SidneyHarbor.Game
 
         static readonly int SpeedId = Animator.StringToHash("Speed"), GroundedId = Animator.StringToHash("Grounded"), ActNumId = Animator.StringToHash("ActId");
 
-        void Awake() { netTransform = GetComponent<NetworkTransform>(); }
+        void Awake() { townCars = new NetworkList<TownCarFrame>(); netTransform = GetComponent<NetworkTransform>(); }
 
         public override void OnNetworkSpawn()
         {
             All.Add(this);
+            if (OwnerClientId == NetworkManager.ServerClientId)
+            {
+                caughtCrabs.OnValueChanged += CrabMaskChanged;
+                SidBeachCrab.Refresh(true, caughtCrabs.Value);
+            }
             name = "Online player " + OwnerClientId + (IsOwner ? " (you)" : "");
             if (IsOwner)
             {
@@ -83,6 +88,12 @@ namespace SidneyHarbor.Game
 
         public override void OnNetworkDespawn()
         {
+            if (OwnerClientId == NetworkManager.ServerClientId)
+            {
+                caughtCrabs.OnValueChanged -= CrabMaskChanged;
+                SidBeachCrab.Refresh(false, 0);
+            }
+            ClearTownCars();
             HandshakeDespawned();
             JobsDespawned();
             MysteryDespawned();
@@ -125,6 +136,7 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             if (!IsSpawned) return;
+            SyncTownCars();
             if (IsOwner) Publish(); else Present();
             MotionTick();
             HouseTick();

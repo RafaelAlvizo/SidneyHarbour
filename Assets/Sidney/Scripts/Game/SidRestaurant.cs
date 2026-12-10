@@ -11,18 +11,16 @@ namespace SidneyHarbor.Game
     /// <item>"dance": anywhere on the dance floor, E starts (and stops) the dance emote, the same synced dance as key 3;</item>
     /// <item>"music": the drum kit and the guitar on the stage. Live music is not approved gameplay yet, so they say so.</item>
     /// </list>
-    /// Ordering at the bar is the shop counter (<see cref="SidShops"/> id "restaurant").  While you are inside, the evening
-    /// playlist plays (unless something else, a minigame or the taxi, already chose the music).
+    /// Ordering at the bar is the shop counter (<see cref="SidShops"/> id "restaurant").
     /// Zones (<see cref="SidRestaurantZone"/>) mark the dining room, the bar, the dance floor and the stage for the dining,
     /// dancing and music gameplay to come.</summary>
     public class SidRestaurant : MonoBehaviour
     {
         public static SidRestaurant I;
-        public const string StoreId = "restaurant", VenueTrack = "music_evening";
+        public const string StoreId = "restaurant";
         /// <summary>The venue's name (the sign, the door, the map, the menu window).</summary>
         public const string VenueName = "The Harbour Lights";
         public SidStore store;
-        bool ourMusic;
 
         void OnEnable()
         {
@@ -36,22 +34,12 @@ namespace SidneyHarbor.Game
         {
             if (I == this) I = null;
             if (SidGame.Handlers.TryGetValue(SidKind.Restaurant, out var h) && h == (System.Action<SidInteractable>)Use) SidGame.Handlers.Remove(SidKind.Restaurant);
-            if (ourMusic && SidAudio.I && SidAudio.I.forcedTrack == VenueTrack) SidAudio.I.forcedTrack = null;
-            ourMusic = false;
         }
 
         public bool PlayerInside => store && store.room && SidRoom.Current == store.room;
 
         void Update()
         {
-            // the venue's music while you're in the room; whatever chose the music before keeps it
-            var audio = SidAudio.I;
-            if (audio)
-            {
-                bool inside = PlayerInside && SidGame.I && SidGame.I.Mode != SidGame.GameMode.Minigame;
-                if (inside && audio.forcedTrack == null) { audio.forcedTrack = VenueTrack; ourMusic = true; }
-                else if (!inside && ourMusic) { if (audio.forcedTrack == VenueTrack) audio.forcedTrack = null; ourMusic = false; }
-            }
             // the dance floor prompt reads "Stop dancing" while you dance
             var p = SidPlayer.I;
             if (PlayerInside && p && p.body)

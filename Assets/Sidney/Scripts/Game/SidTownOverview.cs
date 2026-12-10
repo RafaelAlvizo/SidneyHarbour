@@ -33,6 +33,7 @@ namespace SidneyHarbor.Game
         bool active, returning, dragPan, pressing, grabbed, arriving;
         Vector2 pressAt;         // where the left button went down: a click if it comes up close by, else a drag
         int enteredFrame;
+        SidVehicle overviewCar;
         Func<bool> escape;
         // where the camera is now, and where pan / turn / zoom are taking it (it glides there)
         Vector3 focus, wantFocus; float yaw, wantYaw, pitch, wantPitch, dist, wantDist, fov, groundY;
@@ -84,7 +85,7 @@ namespace SidneyHarbor.Game
             if (!g || !g.Started || !SidCamera.I || !pl) return "Town Overview opens once you're in town.";
             if (SidTutorial.Active) return "Town Overview opens once you're in Sidney Harbour.";
             if (g.Mode != SidGame.GameMode.Play) return "Close what's open first, then press C for Town Overview.";
-            if (pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) return "Step out first to look over the town.";
+            if ((pl.InVehicle || pl.Aboard || pl.RidingIn || SidVehicle.Inside) && !SidCarCall.DrivingRoute(SidVehicle.Driving)) return "Town view is available on foot or during auto-drive.";
             if (pl.InInterior || pl.Indoors || SidHomeGarden.InGarden) return "Step outside to look over the town.";
             return null;
         }
@@ -142,7 +143,9 @@ namespace SidneyHarbor.Game
         void Begin()
         {
             var c = SidCamera.I; var t = c.transform; var pl = SidPlayer.I;
-            pl.HoldStill();                                      // a walk under way stops here, on the spot
+            overviewCar = SidVehicle.Driving;
+            SidCamera.I.StopCinematic();
+            if (!overviewCar) pl.HoldStill();
             PlayerWasAt = pl.transform.position;
             savedPitch = c.pitch; savedDistance = c.distance;
             // start from the play camera exactly as it is on screen, then rise from there
@@ -236,6 +239,7 @@ namespace SidneyHarbor.Game
         void End(bool backToPlay)
         {
             if (!active) return;
+            overviewCar = null;
             active = false; returning = false; arriving = false; dragPan = pressing = false; busy = false;
             SidGame.EscapeHandlers.Remove(escape);
             DestroyUI();

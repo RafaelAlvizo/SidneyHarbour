@@ -19,10 +19,10 @@ too. Notes below about playing "on your own" or "your own town" describe what th
 | `Assets/Sidney/Scripts/Game/Online/SidOnline.cs` | Lobby window (public-town list, private town with a code, same network), public matchmaking, private towns with a code, same-network hosting and joining (towns found automatically, no IP typed), the runtime `NetworkManager` + `UnityTransport` (made in code, no scene changes), connection approval (version check, private towns refuse matchmade players, town size), arrival next to the host, error messages, disconnect handling, host migration (a Relay town carries on when its host leaves), chat window. The town's kind, size and code are on the **Tab** panel (`SidTownPanel.cs`), which replaced the badge. |
 | `Assets/Sidney/Scripts/Game/Online/SidLanBeacon.cs` | Same-network discovery: a LAN host announces its town once a second (UDP broadcast on port 7778 to every network the PC is on, plus 127.0.0.1); the lobby listens while it is open and lists the towns it hears (same protocol only) with a **Join** button. Nobody types or shares an IP address. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayer.cs` | The Netcode player object (one per player). The owner predicts the local `SidPlayer`; the host validates player contact and publishes position/yaw (server-authoritative `NetworkTransform`, interpolated). The owner publishes a small `Pose` (`NetworkVariable`: animator speed + rate, seat height, flags for sit/dance/swim/jump/talk/hidden/indoors) and gestures (RPC). Everyone else's copy shows an avatar (the friend's wardrobe outfit, Alex by default) and replays it. The host's copy also sends the clock + weather every 3 s. |
-| `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | The car half of `SidNetPlayer` (same network object, `partial`). Owner-written: the player's id, their car (`CarState`: parked pose, car security setting), the ids allowed to drive it, and the pose of the car they are driving (`DriveState`). Host-written: the player's seat (`SeatState`: whose car, which seat). Seat requests go to the host (`RequestSeatRpc` / `LeaveSeatRpc`), which checks permission and occupancy and answers (`SeatAnswerRpc`). |
+| `Assets/Sidney/Scripts/Game/Online/SidNetPlayerCar.cs` | Each player publishes their personal car and its parked pose in `CarState`. The host assigns seats in personal and public cars. The current driver publishes that vehicle’s pose in `DriveState`. |
 | `Assets/Sidney/Scripts/Game/Online/SidNetPlayerSleep.cs` | The bed half of `SidNetPlayer`. Owner-written: the day the player is in bed for (`inBedFor`, -1 while up). The host checks every connected client each frame and, once all of them are in bed for tonight, sends `MorningRpc` (next day + wake time) to everyone; each game then runs its own morning (garden growth, quests, waking beside its bed). |
 | `Assets/Sidney/Scripts/Game/Online/SidNetCars.cs` | Runs on every machine during a session: a copy of each friend's car in this town, each car following the pose its driver publishes, the local seat state machine (board, switch to passenger, get out), door prompts, and on the host a seat tidy-up a few times a second. |
-| `Assets/Sidney/Scripts/Game/SidCarSettings.cs` + `SidCarSettingsView.cs` | The Car security window (F beside your own car) and the friends / allowed-driver lists. |
+| `Assets/Sidney/Scripts/Game/Online/SidNetPlayerTownCars.cs` | The host publishes the town fleet, NPC drivers and parked positions. A borrowed vehicle keeps its town ID when released. |
 | `Assets/Sidney/Resources/Online/SidNetPlayer.prefab` | The player prefab (NetworkObject + NetworkTransform + SidNetPlayer), created by `SidneyOnlineSetup.CreatePlayerPrefab`. |
 | `Assets/Sidney/Editor/SidneyOnlineSetup.cs` | Menu **Sidney Harbor → Online → Create network player prefab** (re-creates the prefab; idempotent). |
 | `Assets/Sidney/Scripts/Game/Online/SidOnlineTest.cs` + `Tools/test_online_on_d.ps1` + `Tools/online_test_report.py` | Automated multi-copy test on one PC (only active with `-sidneyOnlineTest`). |
@@ -36,15 +36,9 @@ Design choices:
 * **No duplicates / ownership:** Netcode spawns exactly one `SidNetPlayer` per connected client (the player
   prefab). The host writes its transform; its owner writes pose and appearance. The local machine never draws a duplicate avatar.
 * **Scene management is off:** every player already has the single town scene loaded; nothing is re-loaded on join.
-* **Shared cars:** each player's own car is shown in everyone's town (a copy of the local road-trip car).
-  **The host owns the seats**: a player asks for one; the host gives the driver's seat only when it is free and the
-  owner's car security setting allows that player, otherwise the first free passenger seat, and never more people
-  than the car has seats (four). Only the driver's machine simulates the car; it publishes the pose and every other
-  machine follows it, so there is exactly one driver per car. Passengers' avatars sit in the car on every machine
-  (parented to its seat, so they move with it exactly). When the driver gets out the passengers stay and nobody is
-  promoted. If the owner takes the permission back mid-drive, the host moves the driver to a passenger seat.
-* **Car security** is saved in the owner's save (`carAccess`, `carDrivers`); the friends list and the player's id
-  (`playerId`, a GUID made on first use) are in `sidney_settings.json`. Players are recognised by that id, not by name.
+* **Shared cars.** The host assigns the driver’s seat of a personal car to its owner. Visitors ride in the available passenger seats. Any player can take the wheel of a public vehicle, including one driven by an NPC. Its town ID persists after parking. The driver simulates movement and the other players follow the published pose. Passengers stay in their seats when the driver gets out.
+* **Friends.** The friends list and persistent player ID are stored in `sidney_settings.json`.
+
 * **Sleeping together:** sleep is voluntary. Going to bed darkens the screen and shows who is still up;
   **Wake up** or **Esc** gets you out of bed again while the town clock keeps running. The host skips to
   morning once at least one player is in bed and either everyone outside the pause menu is asleep or

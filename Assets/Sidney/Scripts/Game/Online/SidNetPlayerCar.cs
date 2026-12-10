@@ -1,20 +1,16 @@
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using Unity.Collections;
 using Unity.Netcode;
 using UnityEngine;
 
 namespace SidneyHarbor.Game
 {
-    /// <summary>SidNetPlayer's car: every player's own car, who sits where, and who may drive.
-    /// Each player publishes their car (where it stands, its car security setting and the ids it lets drive) and, while
-    /// they drive any car, that car's pose.  Seats belong to the host: a player asks for one, the host checks the seat is
-    /// free and the driver's seat against the owner's setting, and writes the answer into the asker's own seat variable.
-    /// Everyone reads the seat variables to know who drives (whose pose a car follows) and to seat the avatars.</summary>
+    /// <summary>The host assigns seats in personal and public vehicles. Each driver publishes the pose
+    /// of the car they are driving, while their personal car keeps its own identity.</summary>
     public partial class SidNetPlayer
     {
-        public struct CarState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public byte has, access, lights; }
+        public struct CarState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public byte has, lights; }
         public struct DriveState : INetworkSerializeByMemcpy { public Vector3 pos; public Quaternion rot; public float speed, steer; public ulong car; public byte on, lights; }
         public struct SeatState : INetworkSerializeByMemcpy { public ulong car; public int seat; public bool Taken => seat >= 0; }
         public const int NoSeat = -1;
@@ -23,15 +19,13 @@ namespace SidneyHarbor.Game
 
         readonly NetworkVariable<FixedString64Bytes> playerKey = new NetworkVariable<FixedString64Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<CarState> car = new NetworkVariable<CarState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
-        readonly NetworkVariable<FixedString512Bytes> allowed = new NetworkVariable<FixedString512Bytes>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<DriveState> drive = new NetworkVariable<DriveState>(default, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Owner);
         readonly NetworkVariable<SeatState> seat = new NetworkVariable<SeatState>(new SeatState { seat = NoSeat }, NetworkVariableReadPermission.Everyone, NetworkVariableWritePermission.Server);
 
-        /// <summary>The player's id (SidSettings.PlayerId): what friends lists and allowed drivers remember.</summary>
+        /// <summary>The player's id (SidSettings.PlayerId): used by the friends list.</summary>
         public string Key => playerKey.Value.ToString();
         public CarState Car => car.Value;
         public bool HasCar => car.Value.has != 0;
-        public SidCarAccess CarAccess => (SidCarAccess)car.Value.access;
         public DriveState Drive => drive.Value;
         public SeatState SeatInfo => seat.Value;
         public bool InSeat => seat.Value.Taken;
@@ -39,7 +33,7 @@ namespace SidneyHarbor.Game
         public static SidNetPlayer ById(ulong client) => All.FirstOrDefault(p => p && p.IsSpawned && p.OwnerClientId == client);
 
         // ------------------------------------------------------------ owner: publish our car
-        float allowedTimer; DriveState lastDrive;
+        DriveState lastDrive;
 
         void PublishCar(bool active)
         {
@@ -47,18 +41,10 @@ namespace SidneyHarbor.Game
             var mine = SidVehicle.Player;
             bool has = active && s != null && SidVehicle.Available;
             var c = car.Value;
-            var next = new CarState { has = (byte)(has ? 1 : 0), access = (byte)(s != null ? s.carAccess : SidCarAccess.OwnerOnly) };
+            var next = new CarState { has = (byte)(has ? 1 : 0) };
             if (has) { next.pos = mine.transform.position; next.rot = mine.transform.rotation; next.lights = mine.LightBits; }     // lit while Call car drives it
-            // the allowed ids first, so a new setting and its list reach the host in the same message
-            allowedTimer -= Time.unscaledDeltaTime;
-            if (allowedTimer <= 0 || next.access != c.access)
-            {
-                allowedTimer = 0.5f;
-                var a = AllowedKeys();
-                if (!allowed.Value.Equals(a)) allowed.Value = a;
-            }
-            if (next.has != c.has || next.access != c.access || next.lights != c.lights || (next.pos - c.pos).sqrMagnitude > 0.0004f || Quaternion.Angle(next.rot, c.rot) > 0.5f) car.Value = next;
-            // the car we drive, ours or a friend's
+            if (next.has != c.has || next.lights != c.lights || (next.pos - c.pos).sqrMagnitude > 0.0004f || Quaternion.Angle(next.rot, c.rot) > 0.5f) car.Value = next;
+            // The occupied vehicle may be a public car.
             var d = SidVehicle.Driving;
             DriveState dn = default;
             if (d && active)
@@ -74,64 +60,61 @@ namespace SidneyHarbor.Game
                 || (dn.pos - dc.pos).sqrMagnitude > 1e-4f || Quaternion.Angle(dn.rot, dc.rot) > 0.2f) drive.Value = dn;
         }
 
-        /// <summary>Publish a changed car security setting right away (the settings window calls it).</summary>
-        public void RefreshCarSecurity() { allowedTimer = 0; }
-
-        /// <summary>Ids allowed to drive under Friends only / Selected players, players in town first (only they can ask,
-        /// and the list holds about fifteen).</summary>
-        static FixedString512Bytes AllowedKeys()
-        {
-            var s = SidSave.State; if (s == null) return default;
-            // friends: the ones marked in car security, and account friends who are in town now
-            IEnumerable<string> ids = s.carAccess == SidCarAccess.Friends ? SidSave.Settings.playerFriends.Select(f => f.id)
-                    .Concat(All.Where(p => p && !p.IsOwner && SidFriends.IsFriend(p.AccountId)).Select(p => p.Key)).Distinct()
-                : s.carAccess == SidCarAccess.Selected ? s.carDrivers.Select(d => d.id) : Enumerable.Empty<string>();
-            var here = new HashSet<string>(All.Where(p => p).Select(p => p.Key));
-            var sb = new StringBuilder();
-            foreach (var id in ids.Where(id => !string.IsNullOrEmpty(id)).OrderBy(id => here.Contains(id) ? 0 : 1))
-            {
-                if (Encoding.UTF8.GetByteCount(id) + sb.Length + 1 > FixedString512Bytes.UTF8MaxLengthInBytes) break;
-                sb.Append(id).Append(',');
-            }
-            return new FixedString512Bytes(sb.ToString());
-        }
-
-        /// <summary>May <paramref name="who"/> drive <paramref name="owner"/>'s car?  Read from the owner's published
-        /// setting: the host decides with it, and doors use it to say "Drive" or "Ride along".</summary>
-        public static bool MayDrive(SidNetPlayer owner, SidNetPlayer who)
-        {
-            if (!owner || !who) return false;
-            if (owner == who) return true;
-            switch (owner.CarAccess)
-            {
-                case SidCarAccess.Everyone: return true;
-                case SidCarAccess.Friends:
-                case SidCarAccess.Selected:
-                    var key = who.Key;
-                    return !string.IsNullOrEmpty(key) && owner.allowed.Value.ToString().Split(',').Contains(key);
-                default: return false;
-            }
-        }
+        public static bool MayDrive(SidNetPlayer owner, SidNetPlayer who) => owner && who && owner == who;
 
         // ------------------------------------------------------------ seats (the host decides)
         /// <summary>Ask the host for a seat in <paramref name="carOwner"/>'s car: the driver's seat when we want it and
         /// may have it, otherwise the first free passenger seat.</summary>
         public void RequestSeat(ulong carOwner, bool wantDrive) { if (IsOwner) RequestSeatRpc(carOwner, wantDrive); }
         /// <summary>Tell the host we got out.</summary>
-        public void LeaveSeat() { if (IsOwner) LeaveSeatRpc(); }
+        public void LeaveSeat(SidVehicle parked = null, bool townVisit = false)
+        {
+            if (!IsOwner) return;
+            bool final = parked && parked.Town && InSeat && seat.Value.seat == 0 && seat.Value.car == parked.Town.Id;
+            LeaveSeatRpc(final, townVisit, final ? parked.transform.position : default, final ? parked.transform.eulerAngles.y : 0);
+        }
 
         [Rpc(SendTo.Server)]
         void RequestSeatRpc(ulong carOwner, bool wantDrive, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId != OwnerClientId) return;
+            AssignSeat(carOwner, wantDrive);
+        }
+
+        // Hailed rides run on the passenger's machine. Publish the cab to the town when its
+        // summoner takes the wheel, under an ID that can only belong to that client's taxi.
+        internal void TakeHailedCab(ulong id, Vector3 position, float yaw)
+        {
+            if (IsOwner) TakeHailedCabRpc(id, position, yaw);
+        }
+        [Rpc(SendTo.Server)]
+        void TakeHailedCabRpc(ulong id, Vector3 position, float yaw, RpcParams rpc = default)
+        {
+            if (rpc.Receive.SenderClientId != OwnerClientId || InSeat || !OnFoot
+                || id != SidTownCar.TaxiId(OwnerClientId, (ushort)id) || !FiniteMotion(position)
+                || float.IsNaN(yaw) || float.IsInfinity(yaw) || (AcceptedPosition - position).sqrMagnitude > 36
+                || !SidVehiclePlacement.Ground(position, out float ground) || Mathf.Abs(position.y - ground) > 1) return;
+            if (!SidTownCar.Find(id))
+            {
+                var cab = Instantiate(SidTownCar.Prefab(-3), position, Quaternion.Euler(0, yaw, 0), SidTraffic.I.transform);
+                SidTownCar.Attach(cab, id, -3);
+            }
+            AssignSeat(id, true);
+        }
+
+        void AssignSeat(ulong carOwner, bool wantDrive)
+        {
             var owner = ById(carOwner);
-            var v = SidNetCars.VehicleOf(carOwner);
-            if (!owner || !owner.HasCar || !v) { SeatAnswerRpc(Answer.NoCar, NoSeat, carOwner); return; }
+            var town = SidTownCar.Find(carOwner);
+            var v = town ? town.Vehicle : SidNetCars.VehicleOf(carOwner);
+            if (!town && (!owner || !owner.HasCar || !v)) { SeatAnswerRpc(Answer.NoCar, NoSeat, carOwner); return; }
             if (InSeat) { SeatAnswerRpc(Answer.Already, seat.Value.seat, seat.Value.car); return; }
-            // a loose check that they stand by the car (it stops requests from across town, not a determined cheat)
-            if ((transform.position - v.transform.position).sqrMagnitude > 9f * 9f) { SeatAnswerRpc(Answer.TooFar, NoSeat, carOwner); return; }
+            // Allow for motion between the latest player and traffic updates.
+            if ((transform.position - (town ? town.transform : v.transform).position).sqrMagnitude > 9f * 9f) { SeatAnswerRpc(Answer.TooFar, NoSeat, carOwner); return; }
             var taken = Taken(carOwner);
-            bool may = MayDrive(owner, this);
+            if (town && (!town.Ready || (!wantDrive && !v))) { SeatAnswerRpc(Answer.NoCar, NoSeat, carOwner); return; }
+            if (town && !v) v = town.TakeWheel();
+            bool may = town || MayDrive(owner, this);
             int at = NoSeat;
             if (wantDrive && may && !taken.Contains(0)) at = 0;
             else for (int i = 1; i < v.SeatCount; i++) if (!taken.Contains(i)) { at = i; break; }
@@ -143,9 +126,20 @@ namespace SidneyHarbor.Game
         }
 
         [Rpc(SendTo.Server)]
-        void LeaveSeatRpc(RpcParams rpc = default)
+        void LeaveSeatRpc(bool parked, bool townVisit, Vector3 position, float yaw, RpcParams rpc = default)
         {
             if (rpc.Receive.SenderClientId != OwnerClientId || !InSeat) return;
+            var town = SidTownCar.Find(seat.Value.car);
+            if (parked && seat.Value.seat == 0 && town && town.Vehicle && !float.IsNaN(yaw) && !float.IsInfinity(yaw)
+                && FiniteMotion(position) && ((town.transform.position - position).sqrMagnitude <= 54 * 54 ||
+                    townVisit && SidStore.All.Any(store => store && store.outside && (store.outside.position - position).sqrMagnitude <= 45 * 45) &&
+                    SidVehiclePlacement.ParkingClear(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)) &&
+                    (SidVehiclePlacement.OnRoad(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)) ||
+                     SidVehiclePlacement.InDriveway(town.transform, town.Vehicle.Footprint, position, Quaternion.Euler(0, yaw, 0)))))
+            {
+                var v = town.Vehicle;
+                v.StopFollowing(); v.HoldStill(); v.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
+            }
             SidOnline.Log("client " + OwnerClientId + " left seat " + seat.Value.seat + " in client " + seat.Value.car + "'s car");
             seat.Value = new SeatState { seat = NoSeat };
         }
@@ -186,6 +180,17 @@ namespace SidneyHarbor.Game
             who.KnockedRpc(push, tumble, d.car, OwnerClientId);
         }
 
+        internal bool TrafficImpact(Vector3 push, bool tumble)
+        {
+            if (!IsServer || !OnFoot) return false;
+            float now = Time.unscaledTime;
+            if (now - shovedAt < .2f || now - tumbledAt < 2.5f) return false;
+            shovedAt = now;
+            if (tumble) tumbledAt = now;
+            KnockedRpc(push, tumble, ulong.MaxValue, NetworkManager.ServerClientId);
+            return tumble;
+        }
+
         [Rpc(SendTo.Everyone)]
         void KnockedRpc(Vector3 push, bool tumble, ulong carOwner, ulong driver)
         {
@@ -200,7 +205,7 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Host, a few times a second: keep the seats honest.  Seats in cars that went away are freed, a seat
-        /// held twice goes to the earlier player, and a driver the owner no longer allows moves to a free passenger
+        /// held twice goes to the earlier player, and any non-owner in a personal driver’s seat moves to a passenger
         /// seat (or out, when the car is full).</summary>
         internal static void ServerTidySeats()
         {
@@ -210,13 +215,13 @@ namespace SidneyHarbor.Game
                 var s = p.seat.Value;
                 var owner = ById(s.car);
                 var v = SidNetCars.VehicleOf(s.car);
-                if (!owner || !owner.HasCar || !v || s.seat >= v.SeatCount
+                if ((!SidTownCar.Find(s.car) && (!owner || !owner.HasCar)) || !v || s.seat >= v.SeatCount
                     || All.Any(o => o && o != p && o.IsSpawned && o.InSeat && o.seat.Value.car == s.car && o.seat.Value.seat == s.seat && o.OwnerClientId < p.OwnerClientId))
                 {
                     p.seat.Value = new SeatState { seat = NoSeat };
                     continue;
                 }
-                if (s.seat == 0 && !MayDrive(owner, p))
+                if (s.seat == 0 && !SidTownCar.Find(s.car) && !MayDrive(owner, p))
                 {
                     var taken = Taken(s.car); int free = NoSeat;
                     for (int i = 1; i < v.SeatCount; i++) if (!taken.Contains(i)) { free = i; break; }

@@ -1,0 +1,82 @@
+PASS the game is running in town
+INFO store library (Shop) "Sidney Library" door (-108.5, 0.2, -10.7)
+INFO store flowers (Shop) "Seaside Florist" door (-43.2, 0.2, -10.9)
+INFO store grace_house (Residence) "Grace's House" door (-41.2, 0.3, 150.5)
+INFO store market (Shop) "Fresh Market" door (-84.6, 0.2, -10.9)
+INFO store flats_11 (Apartment) "Shoal Harbour Flats" door (-273.4, 0.2, 10.6)
+INFO store flats_9 (Apartment) "Orchard Court" door (-66.5, 0.2, -10.6)
+INFO store flats_13 (Apartment) "Resthaven Rooms" door (-63.4, 0.2, 10.6)
+INFO store supplies (Shop) "Needle & Thread" door (-123.3, 0.2, 10.9)
+INFO store fishmarket (Counter) "Fish Market" door (62.0, 0.2, 7.2)
+INFO store stitchery (Shop) "The Stitchery" door (-35.7, 0.2, -10.7)
+INFO store dealership (Shop) "Saanich Motors" door (-175.0, 0.2, 10.7)
+INFO store realestate (Shop) "Harbour Homes Realty" door (-54.2, 0.2, 10.7)
+INFO store cafe (Shop) "Morning Tide Coffee House" door (-119.8, 0.2, -10.7)
+INFO store dept (Shop) "Sidney Harbour Department Store" door (-259.0, 0.2, -10.6)
+INFO store books (Shop) "Sidney Booktown" door (-154.6, 0.2, -10.9)
+INFO store arcade (Shop) "Harbor Arcade" door (-189.8, 0.2, 10.7)
+INFO store restaurant (Shop) "The Harbour Lights" door (-82.3, 0.2, 10.7)
+INFO store bank (Shop) "Sidney Harbour Bank" door (-112.0, 0.2, 10.8)
+INFO store flats_10 (Apartment) "Gulf Islands House" door (-345.4, 0.2, 10.6)
+INFO player at (-110.8, 0.2, -86.5), home door none
+PASS M opens the Map screen in town
+PASS it is the top window (mode Window)
+PASS the HUD steps aside while it is open
+PASS the opening motion finishes by itself
+INFO My Home: no home yet
+PASS Arcade is the town's "Harbor Arcade" (arcade)
+PASS   its street door is (-189.8, 0.2, 10.7)
+PASS   its pin is on the building, 9 m in from the door ((-189.8, 0.2, 19.7) -> map 964.7,855.3)
+PASS   which is on the picture
+PASS Bank is the town's "Sidney Harbour Bank" (bank)
+PASS   its street door is (-112.0, 0.2, 10.8)
+PASS   its pin is on the building, 9 m in from the door ((-112.0, 0.2, 19.8) -> map 1290.7,854.9)
+PASS   which is on the picture
+PASS Dept. Store is the town's "Sidney Harbour Department Store" (dept)
+PASS   its street door is (-259.0, 0.2, -10.6)
+PASS   its pin is on the building, 9 m in from the door ((-259.0, 0.2, -19.6) -> map 674.7,994.3)
+PASS   which is on the picture
+PASS Book Store is the town's "Sidney Booktown" (books)
+PASS   its street door is (-154.6, 0.2, -10.9)
+PASS   its pin is on the building, 9 m in from the door ((-154.6, 0.2, -19.9) -> map 1112.4,995.3)
+PASS   which is on the picture
+PASS Library is the town's "Sidney Library" (library)
+PASS   its street door is (-108.5, 0.2, -10.7)
+PASS   its pin is on the building, 9 m in from the door ((-108.5, 0.2, -19.7) -> map 1305.6,994.6)
+PASS   which is on the picture
+PASS Coffee House is the town's "Morning Tide Coffee House" (cafe)
+PASS   its street door is (-119.8, 0.2, -10.7)
+PASS   its pin is on the building, 9 m in from the door ((-119.8, 0.2, -19.7) -> map 1258,994.6)
+PASS   which is on the picture
+PASS The Stitchery is the town's "The Stitchery" (stitchery)
+PASS   its street door is (-35.7, 0.2, -10.7)
+PASS   its pin is on the building, 9 m in from the door ((-35.7, 0.2, -19.7) -> map 1610.7,994.7)
+PASS   which is on the picture
+PASS Fresh Market is the town's "Fresh Market" (market)
+PASS   its street door is (-84.6, 0.2, -10.9)
+PASS   its pin is on the building, 9 m in from the door ((-84.6, 0.2, -19.9) -> map 1405.7,995.3)
+PASS   which is on the picture
+PASS Homes Realty is the town's "Harbour Homes Realty" (realestate)
+PASS   its street door is (-54.2, 0.2, 10.7)
+PASS   its pin is on the building, 9 m in from the door ((-54.2, 0.2, 19.7) -> map 1532.8,855.5)
+PASS   which is on the picture
+PASS the red marker is the player, by the same rule as the HUD minimap and the phone map
+PASS one marker per other player in the session (0)
+PASS hovering the Bank lights its pin
+PASS the pop-up asks about the Bank
+PASS you can travel from where you stand ()
+PASS Esc (the game's own route) cancels the pop-up only
+PASS Confirm can be pressed
+PASS the map closes
+PASS the player is at the Bank's doorstep ((-112.0, 0.2, 10.8), door (-112.0, 0.2, 10.8))
+PASS and the game is back in play
+PASS the arrival note says "You arrived at the Bank"
+PASS the HUD is back
+PASS reopened: the Bank says "You're here"
+PASS no pin covers another on Beacon Avenue (closest: book / coffee, 80 px)
+PASS Esc is taken by the map
+PASS Esc closes the map and play resumes (mode Play)
+PASS the phone's own Map tab (directions, routes, legend) still opens
+PASS and closes back to play
+PASS zero runtime errors
+RESULT PASS failures=0
