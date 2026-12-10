@@ -173,9 +173,9 @@ Windows build of this branch, 10 December 2026 (after the revision round: the at
 | Run | Result |
 |---|---|
 | Compile check, game and editor assemblies | 0 errors in both |
-| Walk-through (`-sidneyMysteryAudit`) | **PASS**, 79 checks, no runtime errors. 74 screenshots reviewed. New checks: the worker, the clerk and the attendant stand on solid ground (the wharf is also photographed from above); every playable character has a picture for the club; a quick line and a typed line reach the team chat, the typed one cleaned and never read as rich text; a flood of lines is slowed down; the chat opens inside a club screen and as a window in town; the club's step leads the HUD even before a home is chosen. |
+| Walk-through (`-sidneyMysteryAudit`) | **PASS**, 83 checks, no runtime errors. 75 screenshots reviewed (the last run added the quiet Quit: it asks first, and *Keep playing* changes nothing). New checks: the worker, the clerk and the attendant stand on solid ground (the wharf is also photographed from above); every playable character has a picture for the club; a quick line and a typed line reach the team chat, the typed one cleaned and never read as rich text; a flood of lines is slowed down; the chat opens inside a club screen and as a window in town; the club's step leads the HUD even before a home is chosen. |
 | Online `mystery` (2 players) | **PASS** on host and visitor, 97 checks: as before (roles at random, refusals, wrong answer, wrong crate, wrong engraving, 50 coins, badge, leave), plus each player's line going through the host, heard by the teammate and marked *(team)* in the town feed, and every teammate's avatar illustration found |
-| Online `mystery3` (3 players) | **PASS** on all three, 110 checks: the third leaves mid-case and the host takes over its lead |
+| Online `mystery3` (3 players) | **PASS** on all three, 112 checks: the third **quits mid-case through Quit and its question**, is back in town off the team, and the host takes over its lead |
 | Online `mysteryrejoin` | **PASS** on host and returning visitor, 92 checks (the first visitor's copy is killed on purpose, so its own report is incomplete by design) |
 
 Not covered by these runs:
