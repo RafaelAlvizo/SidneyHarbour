@@ -106,15 +106,17 @@ namespace SidneyHarbor.Game
             // the community board is the club's board now
             foreach (var b in lib.room.GetComponentsInChildren<SidInteractable>(true))
                 if (b && b.kind == SidKind.Library && b.id == "board") { b.label = "Mystery Club board"; b.verb = "Open"; }
-            // the club's name over its board
+            // the club's name over its board, which hangs on the library's east wall (SidLibrary.BoardCentre: the wall
+            // the room's fixed view shows; the plate faces into the room, towards -x)
             // (a TextMesh reads from behind its forward: forward points from the reader to the words)
-            var plaque = Bit("Club plaque", libraryRoot.transform, room.TransformPoint(new Vector3(6.0f, 2.32f, 4.955f)), m =>
+            var board = SidLibrary.BoardCentre; float plateY = board.y + SidLibrary.BoardPlateLift;
+            var plaque = Bit("Club plaque", libraryRoot.transform, room.TransformPoint(new Vector3(board.x - 0.045f, plateY, board.z)), m =>
             {
                 m.Box(Vector3.zero, new Vector3(1.62f, 0.36f, 0.04f), SidUI.Hex("#F3E4CC"));
                 m.Box(new Vector3(0, 0, -0.012f), new Vector3(1.54f, 0.28f, 0.04f), Teal);
             });
-            plaque.transform.rotation = room.rotation;
-            Text3D(libraryRoot.transform, "MYSTERY CLUB", room.TransformPoint(new Vector3(6.0f, 2.325f, 4.918f)), Quaternion.Euler(0, room.eulerAngles.y, 0), 0.2f, Chalk, 1.38f);
+            plaque.transform.rotation = room.rotation * Quaternion.Euler(0, 90, 0);
+            Text3D(libraryRoot.transform, "MYSTERY CLUB", room.TransformPoint(new Vector3(board.x - 0.082f, plateY + 0.005f, board.z)), Quaternion.Euler(0, room.eulerAngles.y + 90, 0), 0.2f, Chalk, 1.38f);
             libraryBuilt = true;
             Debug.Log("mystery: the club's corner is set up in the library");
         }

@@ -197,7 +197,9 @@ namespace SidneyHarbor.Game
                 (view && (it.kind == SidKind.Door || view.HasMarker(it))) || (areas != null && areas.Owns(it));
 
             float limit = Mathf.Min(MaxRay, groundDistance + .08f);
-            int count = Physics.RaycastNonAlloc(ray, pointerHits, limit, ~0, QueryTriggerInteraction.Ignore);
+            // The library puts its hidden ceiling and front wall on Ignore Raycast while its view is active.
+            int layers = areas is SidLibraryView ? Physics.DefaultRaycastLayers : Physics.AllLayers;
+            int count = Physics.RaycastNonAlloc(ray, pointerHits, limit, layers, QueryTriggerInteraction.Ignore);
             Transform front = null;
             for (int i = 0; i < count; i++)
             {
