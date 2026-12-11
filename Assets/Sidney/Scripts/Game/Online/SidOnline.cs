@@ -82,9 +82,8 @@ namespace SidneyHarbor.Game
         const string RoutePublic = "public", RouteCode = "code", RouteLan = "lan", RouteInvite = "invite";
 
         NetworkManager net; UnityTransport transport; ISession session;
-        Link kind; Access access; int capacity; string code; bool busy, hosting, arrivalPending; float arrivalDeadline;
+        Link kind; Access access; int capacity; string code; bool busy, hosting;
         // the account of the friend whose invitation brought us here: we arrive beside them rather than the host
-        string arriveNear;
         // host: visitors whose Harbour Office join ticket checked out (client id -> account, session), and when to look
         // again whether a moderator has ended one of those sessions
         readonly Dictionary<ulong, (string uid, string sid)> verified = new Dictionary<ulong, (string, string)>();
@@ -243,7 +242,7 @@ namespace SidneyHarbor.Game
         public static void PlayPrivate()
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (I.busy) return;                                  // already opening one: a second click does nothing
             if (!RelayAvailable)
             {
@@ -252,8 +251,7 @@ namespace SidneyHarbor.Game
                 I.ShowProblem(noRelay, Problem.Offline);
                 return;
             }
-            I.personalTown = true;
-            I.HostRelay();
+            I.HostRelay(personal: true);
         }
 
         /// <summary>A query that outlives the lobby must not surface as an unobserved task error.</summary>
@@ -329,7 +327,7 @@ namespace SidneyHarbor.Game
         public static void FindPublicTown()
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             I.PlayPublic();
         }
 
@@ -337,21 +335,19 @@ namespace SidneyHarbor.Game
         public static void JoinByCode(string code)
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             SidHUD.I?.Toast("Joining your friend's town...", SidUI.Sea, 3);
             I.JoinRelay(code);
         }
 
         /// <summary>Accept a friend's town invitation (SidInvites has checked it): join their town by the code it carries,
-        /// nothing typed, and arrive beside them.  <paramref name="friendUid"/> / <paramref name="friendName"/> are the
-        /// friend who sent it, for the messages and where to arrive.</summary>
+        /// nothing typed. The invitation identifies the friend who sent it.</summary>
         public static void JoinInvite(string code, string friendUid, string friendName)
         {
             Ensure();
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             var name = string.IsNullOrEmpty(friendName) ? "your friend" : friendName;
             if (!I.lobby) SidHUD.I?.Toast("Joining " + name + "'s town…", SidUI.Sea, 3);
-            I.arriveNear = friendUid;
             I.JoinRelay(code, name);
         }
 
@@ -538,7 +534,7 @@ namespace SidneyHarbor.Game
             bool hostGone = !plain || reason.IndexOf("host shutting down", StringComparison.OrdinalIgnoreCase) >= 0;
             if (!final && hostGone && session != null && kind == Link.Relay) { BeginMigration(reason ?? "connection lost"); return; }
             bool wasPublic = access == Access.Public;
-            var s = session; session = null; kind = Link.None; access = Access.None; code = null; arrivalPending = false; migrating = false;
+            var s = session; session = null; kind = Link.None; access = Access.None; code = null; migrating = false;
             if (s != null) _ = LeaveQuietly(s);
             HideBadge();
             Log("session ended: " + reason);
@@ -598,7 +594,7 @@ namespace SidneyHarbor.Game
             if (!I || I.kind == Link.None) return;
             var me = I; var s = me.session;
             me.personalTown = false;
-            me.session = null; me.kind = Link.None; me.access = Access.None; me.code = null; me.arrivalPending = false;
+            me.session = null; me.kind = Link.None; me.access = Access.None; me.code = null;
             me.HideBadge();
             Log("leaving the session");
             SidChat.Note("You left the online session.");
@@ -759,9 +755,10 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Play private: open a town of our own that only people with its code can join.</summary>
-        async void HostRelay()
+        async void HostRelay(bool personal = false)
         {
             if (busy || InSession || Refused()) return;
+            personalTown = personal;
             busy = true;
             SidTitleScreen.Current?.Refresh();
             try
@@ -788,7 +785,7 @@ namespace SidneyHarbor.Game
         /// <summary>Open a new public town without joining one that already has room. It shows up in other players' lists.</summary>
         async void HostPublic()
         {
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
             busy = true;
@@ -811,7 +808,7 @@ namespace SidneyHarbor.Game
         /// since the row was drawn is refused as that — never swapped for a different town.</summary>
         async void JoinListed(string id, string title)
         {
-            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Back to title).", SidUI.Coral, 4); return; }
+            if (InSession) { SidHUD.I?.Toast("Leave this online session first (Esc, Exit Game, Back to Title).", SidUI.Coral, 4); return; }
             if (busy || Refused()) return;
             if (string.IsNullOrEmpty(id)) return;
             if (!RelayAvailable) { Say("Online towns need this build linked to a Unity Cloud project with Relay enabled.", Problem.Offline); return; }
@@ -929,12 +926,10 @@ namespace SidneyHarbor.Game
         /// <paramref name="friend"/> the code came in that friend's invitation: the messages name them, not the code.</summary>
         async void JoinRelay(string typed, string friend = null)
         {
-            if (friend == null) arriveNear = null;
             if (busy || InSession || Refused()) return;
             var c = new string((typed ?? "").Where(char.IsLetterOrDigit).ToArray()).ToUpperInvariant();
             if (c.Length < 4)
             {
-                arriveNear = null;
                 if (friend != null) Say("That invitation doesn't lead to a town any more. Ask " + friend + " to invite you again.", Problem.Closed);
                 else Say("Type the code your friend shared: 6 letters and numbers, like BJ8MHQ.", Problem.BadCode);
                 return;
@@ -965,7 +960,7 @@ namespace SidneyHarbor.Game
                 Attach(s);
                 Began(false);
             }
-            catch (Exception e) { arriveNear = null; Failed(friend != null ? "Couldn't join " + friend + "'s town" : "Couldn't join " + c, e, friend != null ? null : c, friend); }
+            catch (Exception e) { Failed(friend != null ? "Couldn't join " + friend + "'s town" : "Couldn't join " + c, e, friend != null ? null : c, friend); }
             finally { busy = false; }
         }
 
@@ -1104,7 +1099,7 @@ namespace SidneyHarbor.Game
             var why = Explain(e, typedCode, friend, out var msg);
             Say(what + ". " + msg, why);
             ShowProblem(what + ". " + msg, why);                                  // started from the friends list or Single Player
-            if (!InSession) { HideBadge(); access = Access.None; }
+            if (!InSession) { personalTown = false; HideBadge(); access = Access.None; }
         }
 
         /// <summary>What went wrong, in words a player can act on: a code no town uses, a full town, no connection to
@@ -1153,7 +1148,7 @@ namespace SidneyHarbor.Game
             // swaps it for the town: changing the mode here would drop the title a moment early and flash the bare 3D scene.
             CloseLobby();
             status = ""; problem = Problem.None;
-            hosting = asHost; arrivalPending = !asHost; arrivalDeadline = -1;
+            hosting = asHost;
             Log((asHost ? "hosting" : "joined") + " (" + kind + ", " + access + ", " + capacity + " players) code " + code + " as client " + net.LocalClientId);
             if (SidGame.I && !SidGame.I.Started)
             {
@@ -1161,7 +1156,7 @@ namespace SidneyHarbor.Game
             }
             string town = access == Access.Public ? "a public town" : access == Access.Private ? "a private town" : "an online town";
             // the same words for whoever opened the town: players aren't told who hosts it
-            SidChat.Note("You joined " + town + ". Press T to chat, hold V to talk to players nearby, Tab to see who's here.");
+            if (!PersonalTown) SidChat.Note("You joined " + town + ". Press T to chat, hold V to talk to players nearby, Tab to see who's here.");
         }
 
         void Update()
@@ -1170,38 +1165,6 @@ namespace SidneyHarbor.Game
             if (kind == Link.None) { if (badge) HideBadge(); verified.Clear(); SidLanBeacon.StopAnnouncing(); return; }
             CheckVisitors();
             AnnounceLan();
-            var g = SidGame.I;
-            if (arrivalPending && g && g.Started && g.Mode == SidGame.GameMode.Play)
-            {
-                if (arrivalDeadline < 0) arrivalDeadline = Time.unscaledTime + 8f;
-                var friend = string.IsNullOrEmpty(arriveNear) ? null : SidNetPlayer.All.FirstOrDefault(p => p && p.IsSpawned && !p.IsOwner && p.AccountId == arriveNear);
-                var host = friend && friend.Visible ? friend : SidNetPlayer.Host;
-                if (host && host.Visible)
-                {
-                    arrivalPending = false; arriveNear = null;
-                    if (host.Current.Has(SidNetPlayer.Interior)) SidHUD.I?.Toast("You've arrived in town! Press Tab to see who's here.", SidUI.Coral, 6);
-                    else ArriveBeside(host);
-                }
-                else if (Time.unscaledTime > arrivalDeadline) { arrivalPending = false; arriveNear = null; }
-            }
-        }
-
-        /// <summary>Housing (or a finished arrival) has already put you at the town gate: don't move again.</summary>
-        internal static void ConsumeArrival()
-        {
-            if (!I) return;
-            I.arrivalPending = false;
-            I.arriveNear = null;
-        }
-
-        /// <summary>A visitor arrives at the shared town gate on Bevan Avenue — same spot every join, never the
-        /// save's last footsteps or wherever the host happens to be standing.</summary>
-        void ArriveBeside(SidNetPlayer host)
-        {
-            var at = SidGame.I.TownStart();
-            SidGame.I.PlaceAt(at);
-            Log("arrived at town gate" + (host ? " (host " + host.PlayerName + " is here)" : "") + " at " + at.pos.ToString("0.0"));
-            SidHUD.I?.Toast("You've arrived in town! Press Tab to see who's here.", SidUI.Coral, 5);
         }
 
         /// <summary>Removes a leftover town badge (the badge was replaced by the Tab panel, SidTownPanel).</summary>

@@ -432,14 +432,10 @@ namespace SidneyHarbor.Game
             SidPhone.Open("actions"); yield return Capture("actions"); CheckText("actions"); SidPhone.Close();
             yield return null;
             SidMenu.ShowPause();
-            var controls = SidUI.RootRT.GetComponentsInChildren<Button>().FirstOrDefault(b => b.GetComponentInChildren<Text>() && b.GetComponentInChildren<Text>().text == "Controls");
-            Check(controls, "pause has controls help");
-            if (controls)
-            {
-                controls.onClick.Invoke(); yield return Capture("controls-popup"); CheckText("controls popup");
-                SidWindows.CloseTop(); yield return null;
-                Check(game.Mode == SidGame.GameMode.Paused, "closing controls returns to pause");
-            }
+            // (the pause menu follows its approved design, SH-043, and has no Controls button: the list still opens over it)
+            SidWindows.Controls(); yield return Capture("controls-popup"); CheckText("controls popup");
+            SidWindows.CloseTop(); yield return null;
+            Check(game.Mode == SidGame.GameMode.Paused, "closing controls returns to pause");
             SidMenu.HidePause();
             Check(Mathf.Approximately(Time.timeScale, 1), "resume restores game time");
             yield return null;

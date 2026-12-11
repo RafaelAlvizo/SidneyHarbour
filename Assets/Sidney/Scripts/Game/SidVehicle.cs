@@ -34,6 +34,7 @@ namespace SidneyHarbor.Game
         public float Speed => speed;
         public float Steer => steer;
         public int SeatCount => seatSpots.Length;
+        internal bool OpenCabin => Town && Town.Model == -2;
         /// <summary>A friend's car shown on this machine (SidNetCars made it); NetOwner is their Netcode client id.</summary>
         public bool Remote { get; private set; }
         public ulong NetOwner { get; private set; }
@@ -69,7 +70,9 @@ namespace SidneyHarbor.Game
             {
                 halfExtents = footprint.extents;
                 engine = GetComponent<AudioSource>();
-                if (Town.Model == -1 || Town.Model == -2)
+                if (OpenCabin)
+                    seatSpots = new[] { SidTownCar.RoadsterDriverSeat, new Vector3(.38f, .40f, -.18f) };
+                else if (Town.Model == -1)
                     seatSpots = new[] { new Vector3(-.35f, .24f, .12f), new Vector3(.35f, .24f, .12f) };
             }
             if (wheels == null || wheels.Length < 4)
@@ -88,7 +91,8 @@ namespace SidneyHarbor.Game
                 var d = door.transform.localPosition; passengerDoor.transform.localPosition = new Vector3(-d.x, d.y, d.z);
                 passengerDoor.kind = SidKind.Vehicle; passengerDoor.id = "passenger"; passengerDoor.verb = "Ride along"; passengerDoor.label = door.label; passengerDoor.radius = door.radius;
             }
-            if (passengerDoor) passengerDoor.available = () => SidOnline.InSession && !Autopilot;
+            if (passengerDoor) passengerDoor.available = () => SidOnline.InSession && SidNetCars.DriverOf(SidNetCars.OwnerOf(this));
+            if (Remote && door) door.available = () => SidOnline.InSession && SidNetCars.DriverOf(NetOwner);
             if (!TryGetComponent(out lights)) lights = gameObject.AddComponent<SidCarLights>();
             lights.Build(this);
         }
@@ -240,6 +244,7 @@ namespace SidneyHarbor.Game
             if (Driving != this) return;
             Driving = null; Riding = this; RideSeat = Mathf.Clamp(seat, 1, seatSpots.Length - 1);
             if (door) door.enabled = true;
+            if (OpenCabin && SidPlayer.I) SidPlayer.I.SeatInCabin();
         }
 
         void CameraIn()
@@ -548,7 +553,7 @@ namespace SidneyHarbor.Game
             AnimateSquash(dt);
             SnapToGround(false);
             WheelsAndEngine(driving || Autopilot, dt);
-            if (driving && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            if (driving && SidPlayer.I) SidPlayer.I.transform.SetPositionAndRotation(OpenCabin ? Seat(0).position : transform.position, transform.rotation);
             CarryPassenger();
             // camera settles behind the car when the mouse is idle
             if (driving && SidCamera.I)

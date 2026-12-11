@@ -1,0 +1,241 @@
+/* Sidney Harbour pause menu: styles for SidPause.uxml (Paused, "Go back to your house?", "Leave Sidney Harbour?", the key hints).
+   Reference: the approved Figma frames in Docs/pause-menu/reference (1920 x 1080).  Every number was measured from those pictures
+   (Docs/PAUSE_MENU.md lists them).  Colours: card paper #F7F4E2, outline / lip navy #2D4361, text navy #2E4563, primary blue #2A75D4
+   on a #276BC3 lip, secondary face #F8F6E7 on a #DADAD0 lip, danger red #C23834, hint bar #1C3355 at 92 %.
+   Fonts: Sour Gummy Bold for the titles, Quicksand for everything else.
+   Absolute positions inside a card are card pixels minus its 3 px outline. */
+
+.pm-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------ backdrop: the blurred town (SidPauseBlur) under a shade that halves it; a
+   dialog adds a second one over the whole menu (measured: every backdrop pixel of a dialog frame is half the Paused frame's).  The game
+   renders in linear colour, where UI alpha blends in linear light: 76 % black halves the picture as the Figma's 50 % does in sRGB
+   (50 % only took it to about 0.65). */
+.pm-scrim, .pm-dim {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgba(0, 0, 0, 0.76);
+}
+.pm-dim { display: none; }
+
+/* ------------------------------------------------------------ the three views: one card each, centred (the outline box; the lip hangs below) */
+.pm-stage {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+.pm-stage--home, .pm-stage--leave { display: none; }
+
+.pm-card { flex-shrink: 0; }
+/* the lip under every card: the card's navy outline, 6 px lower */
+.pm-card__lip {
+    position: absolute;
+    left: 0; right: 0; top: 6px; bottom: -6px;
+    border-radius: 97px;
+    background-color: rgb(45, 67, 97);
+}
+.pm-card__face {
+    border-width: 3px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 97px;
+    background-color: rgb(247, 244, 226);
+    padding-left: 51px;
+    padding-right: 51px;
+}
+/* Paused: 742 x 625 at 589, 228 */
+.pm-card--main { width: 742px; margin-top: 1px; }
+.pm-card--main > .pm-card__face { padding-top: 237px; padding-bottom: 57px; }
+/* Go back to your house?: 912 x 425 at 504, 327 */
+.pm-card--home { width: 912px; margin-bottom: 1px; }
+.pm-card--home > .pm-card__face { padding-top: 287px; padding-bottom: 44px; }
+/* Leave Sidney Harbour?: 912 x 466 at 504, 307.  Design review (2026-12-11): the title moved up to the same line as the cross, so the card
+   no longer has an empty band above the title (the Figma frame was 536 high with the cross on its own row). */
+.pm-card--leave { width: 912px; }
+.pm-card--leave > .pm-card__face { padding-top: 326px; padding-bottom: 46px; }
+
+/* ------------------------------------------------------------ text */
+.pm-text, .pm-text:hover {
+    margin: 0; padding: 0;
+    color: rgb(46, 69, 99);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: upper-center;
+    white-space: nowrap;
+}
+.pm-title {
+    position: absolute;
+    left: 0; right: 0;
+    font-size: 63px;
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Bold.ttf");
+}
+.pm-card--main .pm-title { top: 52px; }
+.pm-card--home .pm-title { top: 53px; }
+/* the leave title shares its line with the cross: centred 23 px left of the card's middle so it clears the cross by about 20 px */
+.pm-card--leave .pm-title { top: 53px; right: 46px; }
+.pm-subtitle {
+    position: absolute;
+    left: 0; right: 0; top: 150px;
+    font-size: 29px;
+}
+/* dialog copy: 28 px, lines 37 px apart (the line height is a rich-text tag set by SidPauseScreen), wrapped at 690 px */
+.pm-body {
+    position: absolute;
+    left: 108px; right: 108px;
+    font-size: 28px;
+    white-space: normal;
+}
+.pm-card--home .pm-body { top: 163px; }
+.pm-card--leave .pm-body { top: 164px; }
+
+/* ------------------------------------------------------------ buttons (88 high: a 3 px navy outline, a 69 px face on a 6 px lip, a 10 px navy
+   foot).  Hover lifts the face 3 px, pressed sinks it 2 px, the keyboard focus is a 9 px navy ring (3 px at the foot). */
+.pm-btn, .pm-btn:hover, .pm-btn:active, .pm-btn:focus, .pm-btn:disabled {
+    margin: 0; padding: 0;
+    height: 88px;
+    flex-shrink: 0;
+    border-width: 0;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+    overflow: visible;
+}
+.pm-btn__ring {
+    position: absolute;
+    left: -9px; right: -9px; top: -10px; bottom: -3px;
+    border-radius: 42px;
+    background-color: rgb(45, 67, 97);
+    display: none;
+}
+.pm-btn.is-focused > .pm-btn__ring { display: flex; }
+.pm-btn__body {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    border-radius: 33px;
+    background-color: rgb(45, 67, 97);
+    transition-property: top;
+    transition-duration: 0.06s;
+}
+.pm-btn__lip {
+    position: absolute;
+    left: 3px; right: 3px; top: 3px; bottom: 10px;
+    border-radius: 30px;
+    background-color: rgb(218, 218, 208);
+    transition-property: bottom;
+    transition-duration: 0.06s;
+}
+.pm-btn__face {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 6px;
+    border-radius: 30px;
+    background-color: rgb(248, 246, 231);
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding-top: 6px;
+}
+.pm-btn:hover > .pm-btn__body { top: -3px; }
+.pm-btn:hover > .pm-btn__body > .pm-btn__lip { bottom: 13px; }
+.pm-btn:active > .pm-btn__body, .pm-btn.is-pressed > .pm-btn__body { top: 2px; }
+.pm-btn:active > .pm-btn__body > .pm-btn__lip, .pm-btn.is-pressed > .pm-btn__body > .pm-btn__lip { bottom: 7px; }
+
+.pm-btn--primary .pm-btn__lip { background-color: rgb(39, 107, 195); }
+.pm-btn--primary .pm-btn__face { background-color: rgb(42, 117, 212); }
+
+.pm-btn__text, .pm-btn__text:hover {
+    margin: 0; padding: 0;
+    font-size: 29px;
+    color: rgb(46, 69, 99);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.pm-btn__text--soft { -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf"); margin-left: 8px; }
+.pm-btn--primary .pm-btn__text { color: rgb(255, 255, 255); }
+.pm-btn--danger .pm-btn__text { color: rgb(194, 56, 52); }
+
+/* line icons drawn by SidPauseIcons (Painter2D), tinted by their colour */
+.pm-icon {
+    width: 26px; height: 26px;
+    flex-shrink: 0;
+    margin-right: 17px;
+    color: rgb(46, 69, 99);
+}
+.pm-btn--primary .pm-icon { color: rgb(255, 255, 255); }
+.pm-btn--danger .pm-icon { color: rgb(194, 56, 52); }
+
+/* the Paused list: Resume, Unstuck me (and the tutorial's two), then Settings | Exit Game */
+.pm-list > .pm-btn { margin-top: 16px; }
+.pm-list > .pm-btn--first { margin-top: 0; }
+.pm-row { flex-direction: row; margin-top: 45px; }
+.pm-row > .pm-btn { flex-grow: 1; flex-basis: 0; }
+.pm-row > .pm-btn--right { margin-left: 23px; }
+.pm-row.pm-row--dialog { margin-top: 0; }
+.pm-tutorial { display: none; }
+
+/* the leave dialog's cross: 69 x 77 at 798, 63 in the card, its icon level with the middle of the title's capitals */
+.pm-btn.pm-close, .pm-btn.pm-close:hover, .pm-btn.pm-close:active {
+    position: absolute;
+    left: 795px; top: 60px;
+    width: 69px; height: 77px;
+}
+.pm-close > .pm-btn__ring { border-radius: 40px; }
+.pm-close > .pm-btn__body { border-radius: 31px; }
+.pm-close .pm-btn__lip, .pm-close .pm-btn__face { border-radius: 28px; }
+.pm-close .pm-icon { width: 28px; height: 28px; margin-right: 0; }
+
+/* ------------------------------------------------------------ key hints: a 60 px navy pill 30 px above the bottom, centred */
+.pm-hints {
+    position: absolute;
+    left: 0; right: 0; bottom: 30px;
+    height: 60px;
+    align-items: center;
+}
+.pm-hints__bar {
+    height: 60px;
+    border-radius: 30px;
+    background-color: rgba(28, 51, 85, 0.92);
+    padding-left: 32px;
+    padding-right: 32px;
+    flex-direction: row;
+    align-items: center;
+}
+.pm-key {
+    height: 43px;
+    margin-top: 3px;
+    border-radius: 10px;
+    background-color: rgb(45, 67, 97);
+    flex-shrink: 0;
+}
+.pm-key__face {
+    position: absolute;
+    left: 3px; right: 3px; top: 2px; bottom: 5px;
+    border-radius: 8px;
+    background-color: rgb(248, 246, 231);
+    align-items: center;
+    justify-content: center;
+}
+.pm-key--arrow { width: 40px; }
+.pm-key--enter { width: 75px; }
+.pm-key--esc { width: 53px; }
+.pm-key--next { margin-left: 12px; }
+.pm-key--group { margin-left: 37px; }
+.pm-key__icon { width: 24px; height: 24px; color: rgb(46, 69, 99); }
+.pm-key__text, .pm-key__text:hover {
+    margin: 0; padding: 0;
+    font-size: 23px;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.pm-hint__text, .pm-hint__text:hover {
+    margin: 0 0 0 12px; padding: 0;
+    font-size: 24px;
+    color: rgb(255, 255, 255);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-SemiBold.ttf");
+    -unity-text-align: middle-left;
+    white-space: nowrap;
+}

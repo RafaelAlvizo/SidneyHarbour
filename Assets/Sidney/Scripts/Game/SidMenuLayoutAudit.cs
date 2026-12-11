@@ -111,7 +111,7 @@ namespace SidneyHarbor.Game
                 CheckRow(new[] { Find("Off"), Find("Turns"), Find("North up") }, "Minimap modes");
                 for (int i = 0; i < 3; i++) { quality[i].onClick.Invoke(); Check(SidSave.Settings.quality == i && Green(quality[i]) && quality.Where((b, j) => j != i).All(b => !Green(b)), "quality selection updates settings and colors " + i); }
                 yield return Shot("phone-settings"); SidPhone.Close(); yield return null;
-                SidMenu.ShowPause(); Find("Settings").onClick.Invoke(); yield return new WaitForSecondsRealtime(.3f); Canvas.ForceUpdateCanvases();
+                SidMenu.ShowPause(); SidPauseScreen.Press("settings"); yield return new WaitForSecondsRealtime(.3f); Canvas.ForceUpdateCanvases();
                 CheckRow(new[] { Find("Gentle"), Find("Balanced"), Find("Beautiful") }, "Modal settings graphics");
                 yield return Shot("modal-settings"); SidMenu.Back(); SidMenu.HidePause();
             }

@@ -1,0 +1,2 @@
+/* Theme for the pause menu's UI Toolkit panel: Unity's default runtime theme (SidPause.uss restyles everything the menu uses). */
+@import url("unity-theme://default");

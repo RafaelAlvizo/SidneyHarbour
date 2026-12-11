@@ -67,7 +67,7 @@ namespace SidneyHarbor.Game
         /// <summary>The nameplate's voice mark: talking (green), talking but muted by you, or a microphone that is off.</summary>
         SidPlayerIdentity.VoiceBadge VoiceBadgeNow()
         {
-            if (!IsOwner && SidSocial.IsBlocked(SocialId)) return SidPlayerIdentity.VoiceBadge.None;
+            if (!SidVoice.SessionActive || !IsOwner && SidSocial.IsBlocked(SocialId)) return SidPlayerIdentity.VoiceBadge.None;
             if (SidVoice.IsTalking(this)) return !IsOwner && SidSocial.MutesVoice(SocialId) ? SidPlayerIdentity.VoiceBadge.TalkingMuted : SidPlayerIdentity.VoiceBadge.Talking;
             if (IsOwner ? SidSave.Settings.voiceOn && SidSave.Settings.micMuted : VoiceAvailable && MicMuted) return SidPlayerIdentity.VoiceBadge.MicOff;
             return SidPlayerIdentity.VoiceBadge.None;
@@ -81,9 +81,12 @@ namespace SidneyHarbor.Game
             if (force || !servicesId.Value.Equals(services)) servicesId.Value = services;
             var s = SidSave.Settings;
             byte f = 0;
-            if (s.voiceOn && SidVoice.HasMicrophone) f |= VoiceOn;
-            if (s.micMuted) f |= VoiceMicMuted;
-            if (s.openMic) f |= VoiceOpenMic;
+            if (SidVoice.SessionActive)
+            {
+                if (s.voiceOn && SidVoice.HasMicrophone) f |= VoiceOn;
+                if (s.micMuted) f |= VoiceMicMuted;
+                if (s.openMic) f |= VoiceOpenMic;
+            }
             if (force || voiceFlags.Value != f) voiceFlags.Value = f;
             if (IsServer)
             {
@@ -142,12 +145,13 @@ namespace SidneyHarbor.Game
         /// <summary>Owner: one packet of our voice, to the host (SidVoice calls this while we talk).</summary>
         internal void SendVoice(ushort seq, byte[] data)
         {
-            if (IsOwner && IsSpawned && data != null) VoiceUpRpc(new VoicePacket { seq = seq, data = data });
+            if (SidVoice.SessionActive && IsOwner && IsSpawned && data != null) VoiceUpRpc(new VoicePacket { seq = seq, data = data });
         }
 
         [Rpc(SendTo.Server, Delivery = RpcDelivery.Unreliable)]
         void VoiceUpRpc(VoicePacket p, RpcParams rpc = default)
         {
+            if (IsOwner && SidOnline.PersonalTown) return;
             if (rpc.Receive.SenderClientId != OwnerClientId || SidVoiceCodec.Samples(p.data) == 0) return;
             voiceBytes = Mathf.Min(VoiceBudget, voiceBytes + (Time.unscaledTime - voiceStamp) * VoiceBudget);
             voiceStamp = Time.unscaledTime;
@@ -158,7 +162,7 @@ namespace SidneyHarbor.Game
             voiceTargets.Clear();
             foreach (var other in All)
             {
-                if (!other || other == this || !other.IsSpawned || !other.pose.Value.Has(Active)) continue;
+                if (!other || other == this || !other.IsSpawned || !other.pose.Value.Has(Active) || other.IsOwner && SidOnline.PersonalTown) continue;
                 if ((other.transform.position - from).sqrMagnitude <= reach * reach) voiceTargets.Add(other.OwnerClientId);
             }
             SidVoice.Routed(this, voiceTargets.Count);
