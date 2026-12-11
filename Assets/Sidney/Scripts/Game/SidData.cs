@@ -150,6 +150,8 @@ namespace SidneyHarbor.Game
         public int schema;                // 0 = pre-update save (world-space furniture), 3 = Update 2.0 (set by NewGame / Migrate)
         public string visitingHouseDesign;
         public List<string> ownedHouseDesigns = new List<string>();
+        // Furnishings travel with a multiplayer-first player before they claim their solo address.
+        public SidHouse unplacedHome;
         public List<SidHouse> houses = new List<SidHouse>();   // claimed plots (at most one today)
         public string activeHome = "cottage";                  // "cottage" or a SidHouse.plotId
         // Additive: absent fields keep existing adventures in their original housing flow.

@@ -13,6 +13,9 @@ namespace SidneyHarbor.Game
         SidVehicle car;
         Material grade;
         float started, originalFov;
+        Vector3 entryPosition;
+        Quaternion entryRotation;
+        static readonly int Blend = Shader.PropertyToID("_Blend");
         int shot;
         Vector3 roadside;
 
@@ -21,6 +24,8 @@ namespace SidneyHarbor.Game
             lens = camera;
             car = vehicle;
             originalFov = lens.fieldOfView;
+            entryPosition = lens.transform.position;
+            entryRotation = lens.transform.rotation;
             started = Time.unscaledTime;
             shot = -1;
             if (!grade)
@@ -28,6 +33,7 @@ namespace SidneyHarbor.Game
                 var shader = Resources.Load<Shader>("Fx/DriveCinema");
                 if (shader && shader.isSupported) grade = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
             }
+            if (grade) grade.SetFloat(Blend, 0);
         }
 
         internal void Frame()
@@ -53,8 +59,11 @@ namespace SidneyHarbor.Game
             var position = focus + offset.normalized * room;
             if (room < 2) position = focus + Vector3.up * 3 - t.forward * .4f;
             var look = focus + t.forward * Mathf.Min(1.4f, room * .09f);
-            lens.transform.SetPositionAndRotation(position, Quaternion.LookRotation(look - position));
-            lens.fieldOfView = Lenses[shot];
+            float blend = SidSave.Settings.reduceMotion ? 1f : Mathf.SmoothStep(0, 1, elapsed / .85f);
+            lens.transform.SetPositionAndRotation(Vector3.Lerp(entryPosition, position, blend),
+                Quaternion.Slerp(entryRotation, Quaternion.LookRotation(look - position), blend));
+            lens.fieldOfView = Mathf.Lerp(originalFov, Lenses[shot], blend);
+            if (grade) grade.SetFloat(Blend, blend);
         }
 
         void OnRenderImage(RenderTexture source, RenderTexture destination)

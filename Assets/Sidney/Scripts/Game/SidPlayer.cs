@@ -94,7 +94,7 @@ namespace SidneyHarbor.Game
             if (body && body.castId != id && body.gameObject.activeSelf && SidAppearance.IsKey(id))
             {
                 var worn = body.GetComponent<SidAvatarBody>();
-                if (worn && worn.Restyle(id)) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn); ModelChanged?.Invoke(body.castId); id = body.castId; }
+                if (worn && worn.Restyle(id)) { foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = BodyVisible; ModelChanged?.Invoke(body.castId); id = body.castId; }
             }
             if (!body || body.castId != id || !body.gameObject.activeSelf)
             {
@@ -157,10 +157,11 @@ namespace SidneyHarbor.Game
             if (b.animator) b.animator.speed = 1;
             b.SetGrounded(!airborne);
             b.Swim(Swimming);
-            if (SeatedOn && SeatedOn.seat) b.SitAt(SeatedOn.seat, SeatedOn.seatTop);
+            if (InVehicle && InVehicle.OpenCabin) SeatInCabin();
+            else if (SeatedOn && SeatedOn.seat) b.SitAt(SeatedOn.seat, SeatedOn.seatTop);
             else if (GroundSitting && groundSeatPoint) b.SitAt(groundSeatPoint, 0, true);
             else b.Sit(false);                                  // a body put away mid-sit must not come back sitting
-            foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = !(InVehicle || RidingIn);
+            foreach (var r in b.GetComponentsInChildren<Renderer>()) r.enabled = BodyVisible;
         }
 
         /// <summary>Remember the worn model in the save and the settings (the title screen shows it), and tell co-op friends.</summary>
@@ -239,6 +240,15 @@ namespace SidneyHarbor.Game
         }
 
         public SidVehicle InVehicle { get; private set; }
+        bool BodyVisible => !RidingIn && (!InVehicle || InVehicle.OpenCabin);
+
+        internal void SeatInCabin()
+        {
+            var seat = InVehicle.Seat(SidVehicle.Riding == InVehicle ? InVehicle.RideSeat : 0);
+            transform.SetPositionAndRotation(seat.position, seat.rotation);
+            body?.SitAt(seat, InVehicle.seatTop);
+        }
+
         public void EnterVehicle(SidVehicle v)
         {
             StopKnock(); EndHandshake(); click?.Stop();
@@ -246,13 +256,15 @@ namespace SidneyHarbor.Game
             body?.CancelAction();
             InVehicle = v; cc.enabled = false; velocity = Vector3.zero; vy = 0; speedNow = 0;
             standingBoat = null;
-            if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
+            if (v.OpenCabin) SeatInCabin();
+            else if (body) foreach (var r in body.GetComponentsInChildren<Renderer>()) r.enabled = false;
             body?.Move(0);
         }
         public void ExitVehicle(Vector3 at, float yaw)
         {
             SidNetPlayer.Local?.MarkMotionWarp();
             if (SidNet.I) SidNet.I.MarkContactWarp();
+            if (InVehicle && InVehicle.OpenCabin) body?.Sit(false);
             InVehicle = null;
             Navigation.Reset(); hasDry = hasWater = false;
             velocity = Vector3.zero; vy = 0; speedNow = 0;

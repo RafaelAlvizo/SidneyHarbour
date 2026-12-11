@@ -94,6 +94,7 @@ namespace SidneyHarbor.Game
             {
                 case SidNetPlayer.Answer.NotAllowed: Toast((owner ? owner.PlayerName : "The owner") + " owns this car. You’re riding along as a passenger.", SidUI.Sea); break;
                 case SidNetPlayer.Answer.DriverTaken: Toast((driver ? driver.PlayerName : "Someone") + " is driving " + whose + " car: you're riding along.", SidUI.Sea); break;
+                case SidNetPlayer.Answer.NoDriver: Toast("Wait for a driver before joining this car.", SidUI.Sea); break;
                 case SidNetPlayer.Answer.Full: Toast("Every seat in " + whose + " car is taken.", SidUI.Coral); break;
                 case SidNetPlayer.Answer.NoCar: Toast("That car isn't here any more.", SidUI.Coral); break;
                 case SidNetPlayer.Answer.TooFar: Toast("Walk up to the car to get in.", SidUI.Coral); break;
@@ -277,9 +278,8 @@ namespace SidneyHarbor.Game
             var driver = DriverOf(owner);
             int seated = SidNetPlayer.All.Count(p => p && p.IsSpawned && p.InSeat && p.SeatInfo.car == owner);
             bool full = seated >= v.SeatCount;
-            bool drive = !driver && SidNetPlayer.MayDrive(SidNetPlayer.ById(owner), me);
             string shown = driver && driver != me ? label + " · " + driver.PlayerName + " is driving" : label;
-            v.door.verb = full ? "No free seat" : drive ? "Drive" : "Ride along";
+            v.door.verb = full ? "No free seat" : driver ? "Ride along" : "Drive";
             v.door.label = shown;
             if (v.PassengerDoor) { v.PassengerDoor.verb = full ? "No free seat" : "Ride along"; v.PassengerDoor.label = shown; }
         }

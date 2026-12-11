@@ -53,7 +53,7 @@ namespace SidneyHarbor.Game
         void LateUpdate()
         {
             var g = SidGame.I; var s = SidSave.Settings;
-            bool show = SidOnline.InSession && g && g.Started && (g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Phone || g.Mode == SidGame.GameMode.Window);
+            bool show = SidVoice.SessionActive && g && g.Started && (g.Mode == SidGame.GameMode.Play || g.Mode == SidGame.GameMode.Phone || g.Mode == SidGame.GameMode.Window);
             if (pill.gameObject.activeSelf != show) { pill.gameObject.SetActive(show); talkers.gameObject.SetActive(show); }
             if (!show) return;
             string text; Color c; bool level = false;

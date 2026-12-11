@@ -127,6 +127,8 @@ namespace SidneyHarbor.Game
             Check(hs.Owned != null && !string.IsNullOrEmpty(home), "our saved house came along (home on " + home + ")");
             yield return Until(() => hs.Mine != null && SidHouseSecurity.Own != null, 45);
             Check(waited && !hs.Choosing, "the visitor receives a lot automatically");
+            Check(hs.Mine != null && Vector3.Distance(SidPlayer.I.transform.position, hs.Mine.outside.position) < 2,
+                "the visitor arrives at the assigned front door");
             if (hs.Owned == null) yield break;
             yield return Until(() => SidHouseSecurity.Houses.Any(h => h.client == 0), 30); Check(waited, "the host's house is in town");
             string hostLot = SidHouseSecurity.Houses.FirstOrDefault(h => h.client == 0)?.house.plotId;
