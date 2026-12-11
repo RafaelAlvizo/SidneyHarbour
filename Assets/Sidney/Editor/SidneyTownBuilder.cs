@@ -18,7 +18,7 @@ namespace SidneyHarbor.EditorTools
         static readonly Dictionary<string, GameObject> prefabCache = new Dictionary<string, GameObject>();
         public static Dictionary<string, object> Layout;
         public static Transform Root, PropsRoot, CollidersRoot;
-        static System.Random rng;
+        static System.Random rng = new System.Random(1902);
 
         public static Dictionary<string, object> LoadLayout()
         {
@@ -56,6 +56,7 @@ namespace SidneyHarbor.EditorTools
             var chunks = Town(root.transform);
             Physics.SyncTransforms();
             // v0.7: a clean road / kerb / pavement layer and the round roundabout
+            SidneyInfillStreets.Grade(root.transform);
             SidneySurface.Build(root.transform);
             foreach (var l in SidneySurface.Log) Debug.Log("SIDNEY_SURFACE " + l);
             CollidersRoot = new GameObject("Colliders").transform; CollidersRoot.SetParent(Root);

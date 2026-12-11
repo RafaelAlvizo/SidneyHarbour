@@ -202,9 +202,9 @@ namespace SidneyHarbor.Game
             if (!src) return;
             // the station follows the player's own Music volume, and their radio switch
             float vol = state != null ? Mathf.Clamp01(state.F("volume", 0.8f)) : 0;
-            bool on = SidSave.Settings.radioOn;
+            bool on = SidSave.Settings.radioOn && SidAudio.TownMusic;
             float target = Current == Status.Playing && on ? vol * SidSave.Settings.music * Level : 0;
-            src.volume = Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 1.5f);
+            src.volume = SidAudio.TownMusic ? Mathf.MoveTowards(src.volume, target, Time.unscaledDeltaTime * 1.5f) : 0;
             if (SidAudio.I) SidAudio.I.RadioDuck = Mathf.MoveTowards(SidAudio.I.RadioDuck, Current == Status.Playing && on ? 1 : 0, Time.unscaledDeltaTime / 2f);
             if (!SidLiveLink.Running && Current != Status.Idle) Halt(Status.Idle, "");
             if (Time.unscaledTime >= nextSync && (Current == Status.Playing || Current == Status.Muted || Current == Status.Paused))
@@ -232,7 +232,7 @@ namespace SidneyHarbor.Game
             // The ordinary station transitions stay gentle, but a player moving Music expects the
             // source that is already playing to follow the slider in this callback, even when paused.
             float level = I.state != null ? Mathf.Clamp01(I.state.F("volume", 0.8f)) : 0;
-            I.src.volume = I.Current == Status.Playing && SidSave.Settings.radioOn ? level * SidSave.Settings.music * Level : 0;
+            I.src.volume = I.Current == Status.Playing && SidSave.Settings.radioOn && SidAudio.TownMusic ? level * SidSave.Settings.music * Level : 0;
         }
     }
 }

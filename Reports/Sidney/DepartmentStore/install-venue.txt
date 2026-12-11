@@ -1,0 +1,7 @@
+venue before: room (-259.00, -140.00, -21.50), street door (-259.00, 0.23, -10.60)
+kept the venue building cozy_dept_0 at (-259.00, 0.18, -12.50) and its 6 meshes; the venue's meshes start at 6
+room: points gardening at (9.9, 1.0, -1.2), cleaning at (5.0, 1.0, -4.7), appliances at (-3.4, 1.0, -5.4), furniture at (-9.4, 1.0, 1.1), grocery at (0.0, 1.0, 4.2), lights 26, models 234
+fixed view: cutaway 53 (door wall, ceiling, 51 things hung from them), frame 1, pitch 40, lens 20; markers furniture at (-11.6, 2.3, 1.1), appliances at (-3.7, 2.9, -10.7), cleaning at (5.0, 2.8, -10.7), gardening at (11.7, 2.3, -1.2), grocery at (0.0, 2.2, 1.3); clickable fixtures 83
+street front: 6 display windows (gardening, cleaning, grocery, appliances, furniture, bedroom), 2 potted trees, 2 benches (4 seats), doormat, lanterns, door and badge
+venue cozy_dept_0 at (-259.00, 0.18, -12.50) yaw 0; shop points gardening (Gardening), cleaning (Cleaning), appliances (Appliances), furniture (Furniture), grocery (Grocery / Food); seats outside 4; zones 6; lights 26; room (-259.0, -140.0, -21.5)
+OK

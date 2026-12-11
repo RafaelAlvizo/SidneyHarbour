@@ -87,7 +87,7 @@ namespace SidneyHarbor.Game
                 var row = ArcUI.Panel(p, Color.white, 30, y, RW - 60, 108, SidUI.RoundLg, "Team row");
                 var o = row.gameObject.AddComponent<Outline>(); o.effectColor = MysUI.Tan; o.effectDistance = new Vector2(2, -2);
                 var lead = t.members.FirstOrDefault(m => m.key == t.leader) ?? t.members[0];
-                MysUI.Portrait(row.transform, null, lead.name, MysUI.Tan, 62, 54, 80);
+                MysUI.Avatar(row.transform, lead, MysUI.Tan, 62, 54, 80);
                 ArcUI.Fit(ArcUI.Txt(row.transform, lead.name + "'s team", 30, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleLeft, 120, 12, 560, 44), 16);
                 bool help = t.Phase != MysPhase.Lobby;
                 ArcUI.Fit(ArcUI.Txt(row.transform, (help ? "On the case · needs a " + MysRoles.Names(t.orphanRoles) : t.members.Count + " of 3 · " + string.Join(", ", t.members.Select(m => m.name))), 22, ArcUI.Body, MysUI.Ink, TextAnchor.MiddleLeft, 120, 56, 600, 36), 12);
@@ -120,7 +120,7 @@ namespace SidneyHarbor.Game
                     var m = t.members[i]; bool mine = m.key == SidMystery.MyKey;
                     var seat = ArcUI.Panel(p, mine ? SidUI.Hex("#EEF8F1") : Color.white, x, 50, 330, 186, SidUI.RoundLg, "Seat");
                     var o = seat.gameObject.AddComponent<Outline>(); o.effectColor = m.ready ? MysUI.Good : MysUI.Tan; o.effectDistance = new Vector2(3, -3);
-                    MysUI.Portrait(seat.transform, null, m.name, m.ready ? MysUI.Good : MysUI.Tan, 70, 70, 100);
+                    MysUI.Avatar(seat.transform, m, m.ready ? MysUI.Good : MysUI.Tan, 70, 70, 100);
                     ArcUI.Fit(ArcUI.Txt(seat.transform, m.name + (mine ? " (you)" : ""), 28, ArcUI.Display, MysUI.Navy, TextAnchor.MiddleLeft, 134, 24, 186, 44), 14);
                     ArcUI.Txt(seat.transform, m.key == t.leader ? "Team leader" : "Investigator", 20, ArcUI.Bold, MysUI.InkSoft, TextAnchor.MiddleLeft, 134, 66, 186, 30);
                     var st = ArcUI.Panel(seat.transform, m.ready ? MysUI.Good : SidUI.Hex("#F3E7D2"), 20, 132, 290, 40, SidUI.Pill, "Ready");
@@ -151,7 +151,7 @@ namespace SidneyHarbor.Game
                     ArcUI.Enable(b, can);
                 }
             }
-            MysUI.Maria(s, root, lead && can ? "Everyone's here! Start the case whenever you like." : "Roles are dealt at random when the case starts. Ready when you are!", null, null, ArcUI.Look.Sage, enter);
+            MysUI.Maria(s, root, lead && can ? "Everyone's here! Start the case whenever you like." : t.members.Count < SidMysteryHost.MinTeam ? "We need one more investigator. Invite a friend!" : "Press I'm ready! Roles are dealt when the case starts.", null, null, ArcUI.Look.Sage, enter);
         }
 
         static void Ongoing(MysScreen s, RectTransform root, MysTeam t, MysCase cs, bool enter)
@@ -165,7 +165,8 @@ namespace SidneyHarbor.Game
                 MysUI.RoleChip(p, role, m.name + (m.connected ? "" : " (away)") + (MysRoles.Names(m.roles).Contains("+") ? " · " + MysRoles.Names(m.roles) : ""), 30, y, RW - 60, done, m.key == SidMystery.MyKey);
                 y += 66;
             }
-            ArcUI.Txt(p, SidMystery.PhaseLabel(t.Phase) + " · Clues " + t.ClueCount + "/3", 24, ArcUI.Heavy, MysUI.NavySoft, TextAnchor.MiddleCenter, 30, 250, RW - 60, 36);
+            var next = SidMystery.Step();
+            ArcUI.Fit(ArcUI.Txt(p, next.Has ? "Next: " + next.text + (string.IsNullOrEmpty(next.place) ? "" : " · " + next.place) : SidMystery.PhaseLabel(t.Phase) + " · Clues " + t.ClueCount + "/3", 24, ArcUI.Heavy, MysUI.NavySoft, TextAnchor.MiddleCenter, 30, 250, RW - 60, 36), 14);
             ArcUI.ConfirmBtn(root, "Leave the case", "Tap again to leave", () => SidMystery.Request(MysOp.Leave), RX, MysUI.H - 30 - 88, 320, "cross");
             MysUI.Cta(root, "Continue", () => { s.Close(); SidMystery.UseBoard(); });
             MysUI.Maria(s, root, "Your team is on the case. Shall we carry on?", null, null, ArcUI.Look.Sage, enter);
@@ -296,7 +297,7 @@ namespace SidneyHarbor.Game
             Action redraw = null;
             redraw = () => { if (!s.Alive || !hint) { SidMystery.Changed -= redraw; return; } if (go && !go.interactable) wait(); };
             SidMystery.Changed += redraw;
-            MysUI.Maria(s, root, t != null && t.Two ? "Each of you has an important role, and you'll share the Analyst's records between you." : "Each of you has an important role! We'll compare what you find before deciding where to search.", null, null, ArcUI.Look.Sage, !waiting);
+            MysUI.Maria(s, root, t != null && t.Two ? "Find your card! You'll share the Analyst's records between you." : "Find your card! It says what to do and where to go.", null, null, ArcUI.Look.Sage, !waiting);
         }
 
         static void RoleBack(RectTransform card, float w, float h)
@@ -321,7 +322,7 @@ namespace SidneyHarbor.Game
             ArcUI.Panel(f, MysRoles.Tint(role), 0, 34, fw, 32, null, "Band foot").sprite = null;
             ArcUI.Emoji(f, MysRoles.Emoji(role), 40, 33, 44);
             ArcUI.Fit(ArcUI.Txt(f, MysRoles.Name(role), 34, ArcUI.Display, Color.white, TextAnchor.MiddleLeft, 74, 0, fw - 84, 66), 18);
-            MysUI.RoleFace(f, role, fw / 2, 158, 164);
+            MysUI.RoleFace(f, t, role, fw / 2, 158, 164);
             var names = t != null ? string.Join(" & ", t.members.Where(m => MysRoles.Has(m.roles, role)).Select(m => m.key == SidMystery.MyKey ? "You" : m.name)) : "";
             var who = ArcUI.Panel(f, mine ? MysUI.Gold : MysRoles.Tint(role), 30, 248, fw - 60, 46, SidUI.Pill, "Player");
             ArcUI.Fit(ArcUI.Txt(who.transform, string.IsNullOrEmpty(names) ? "Nobody yet" : names, 26, ArcUI.Display, mine ? SidUI.Hex("#5A3A0A") : Color.white, TextAnchor.MiddleCenter, 14, 0, fw - 88, 46), 13);
@@ -378,14 +379,16 @@ namespace SidneyHarbor.Game
                 ArcUI.Txt(slot.transform, "?", 60, ArcUI.Display, MysUI.Tan, TextAnchor.MiddleCenter, 0, 0, 630, 160);
                 slots[i] = slot.rectTransform;
             }
-            var hint = MysUI.Hint(root, "Look closely! Click each sparkle in the picture.", MysUI.W - 60 - 350);
+            var hint = MysUI.Hint(root, "Search the picture with your magnifying glass. Three things to find!", MysUI.W - 60 - 350);
             int found = 0; var hits = new Button[3]; var got = new bool[3];
+            MysLens lens = null;
             for (int i = 0; i < 3 && i < finds.Length; i++)
             {
                 int k = i;
                 hits[i] = MysUI.Hotspot(pic, spots[i].x, spots[i].y, 120, () =>
                 {
                     got[k] = true; found++;
+                    if (lens) lens.Found(k);
                     var slot = slots[found - 1];
                     SidUI.Clear(slot); slot.GetComponent<Image>().enabled = false;
                     var card = ArcUI.Panel(slot, Color.white, 0, 0, 630, 160, SidUI.RoundLg, "Note");
@@ -396,11 +399,12 @@ namespace SidneyHarbor.Game
                     ArcFx.Pop(card, 0.3f);
                     if (found < 3) { MysUI.Say(hint, found == 1 ? "Good eye! Two more to find." : "One more. Keep looking!"); return; }
                     if (display) SidMystery.lookedDisplay = true; else SidMystery.lookedTable = true;
-                    MysUI.Say(hint, display ? "So it was packed away, not snatched. Let's see where the packing was done!" : "Torn labels in the recycling basket… that's worth a search!");
+                    MysUI.Say(hint, display ? "Packed away, not snatched! Now look at the packing table." : "A torn label… Search the recycling basket!");
                     MysUI.Cta(root, "Noted!", () => s.Close(), ArcUI.Look.Sage, 310);
                     SidAudio.Play("success", 0.5f, true);
                 });
             }
+            lens = MysLens.On(pic, hits);
             MysAuto.Step = () =>
             {
                 if (!s.Alive) return;
@@ -501,11 +505,11 @@ namespace SidneyHarbor.Game
                 x += 345;
             }
             string line;
-            if (t.Phase == MysPhase.Recover) line = "The answer is on the board: now let's see it with our own eyes. Off to " + cs.recoverPlaceName + ", and check the crates together!";
+            if (t.Phase == MysPhase.Recover) line = "Off to " + cs.recoverPlaceName + "! Check the crates together.";
             else
             {
                 var mine = MysRoles.Order.FirstOrDefault(r => SidMystery.Has(r) && !MysRoles.Has(t.clues, r));
-                line = SidMystery.Has(mine) && !MysRoles.Has(t.clues, mine) ? cs.Lead(mine).hint : "Your clue is in, thank you! Separately the clues tell us very little. Together, they should tell us exactly where to look.";
+                line = SidMystery.Has(mine) && !MysRoles.Has(t.clues, mine) ? cs.Lead(mine).hint : "Your clue is in, thank you! Meet your team at my board.";
             }
             var g = SidMystery.Goal();
             if (g.Has)

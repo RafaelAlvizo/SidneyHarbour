@@ -140,7 +140,7 @@ namespace SidneyHarbor.Game
             yield return new WaitForSecondsRealtime(1.6f);
             Check(player.InInterior && SidRoom.Current == store.room, "entering puts you inside the Restaurant & Bar");
             yield return new WaitForSecondsRealtime(0.5f);
-            Check(SidAudio.I && SidAudio.I.forcedTrack == SidRestaurant.VenueTrack, "the venue's music plays inside (" + (SidAudio.I ? SidAudio.I.forcedTrack : "no audio") + ")");
+            Check(!SidAudio.I.MusicPlaying, "the soundtrack is quiet at street level");
             yield return Capture("10-arrive-follow-cam", 0.6f);
 
             var room = store.room.transform;
@@ -274,7 +274,7 @@ namespace SidneyHarbor.Game
             if (exit) { Inside(exit.transform.position - room.TransformDirection(Vector3.forward) * 1.2f - Vector3.up * 0.95f, room.eulerAngles.y); yield return null; game.Interact(exit); yield return new WaitForSecondsRealtime(1.6f); }
             Check(!player.InInterior && !SidRoom.Current && Vector3.Distance(player.transform.position, store.outside.position) < 1.5f, "leaving puts you back on Beacon Avenue");
             yield return new WaitForSecondsRealtime(0.6f);
-            Check(SidAudio.I && SidAudio.I.forcedTrack == null, "the venue's music stops outside");
+            Check(!SidAudio.I.MusicPlaying, "the soundtrack is quiet at street level");
             player.Teleport(outside.position, outside.eulerAngles.y + 180);
             yield return new WaitForSecondsRealtime(0.4f);
             if (player.Target && player.Target.kind == SidKind.Door) game.Interact(player.Target);

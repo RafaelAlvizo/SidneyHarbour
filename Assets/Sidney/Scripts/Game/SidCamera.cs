@@ -132,10 +132,56 @@ namespace SidneyHarbor.Game
 
         void OnDisable() { HideBody(null); SidDecorCutaway.Restore(); }
 
-        /// <summary>A place seen from a camera of its own that the player cannot turn, zoom or move (Morning Tide Coffee
-        /// House: SidCoffeeShopView).  Asked every frame the Follow or conversation camera would run; it returns true once
-        /// it has placed the camera itself.  Null everywhere else, so every other place keeps the orbit.</summary>
-        public static System.Func<SidCamera, bool> FixedView;
+        internal void FrameStreetExit(SidPlayer player, float facing)
+        {
+            target = player.transform;
+            mode = CamMode.Follow;
+            cutawayBlend = garageBlend = liftNow = turnLeft = 0;
+            overheadCast = true;
+            pitch = SidPov.Follow.pitch;
+            distance = SidPov.Follow.distance;
+            var pivot = target.position + Vector3.up * 1.4f;
+            float best = -1;
+            for (int i = 0; i < 8; i++)
+            {
+                float candidate = facing + (i % 2 == 1 ? 1 : -1) * ((i + 1) / 2) * 45;
+                var offset = Quaternion.Euler(pitch, candidate, 0) * Vector3.back;
+                float room = NearestHit(pivot, .32f, offset, distance, SidTraffic.WorldMask, out float hit) ? hit : distance;
+                if (room > best) { best = room; yaw = candidate; }
+                if (room >= distance) break;
+            }
+            turnedAt = Time.time;
+            Snap();
+        }
+
+        SidDriveCinema cinema;
+        internal static bool CinematicActive => I && I.cinema && I.cinema.enabled;
+        public void ToggleCinematic()
+        {
+            if (cinema && cinema.enabled) { StopCinematic(); return; }
+            if (!SidCarCall.DrivingRoute(SidVehicle.Driving)) return;
+            if (!cinema) cinema = gameObject.AddComponent<SidDriveCinema>();
+            cinema.enabled = true;
+            cinema.Begin(cam, SidVehicle.Driving);
+        }
+
+        internal void StopCinematic()
+        {
+            if (!cinema || !cinema.enabled) return;
+            cinema.enabled = false;
+            Snap();
+        }
+
+        /// <summary>Places seen from a camera of their own that the player cannot turn, zoom or move (Morning Tide Coffee
+        /// House: SidCoffeeShopView; Saanich Motors: SidSaanichMotorsView).  Each is asked every frame the Follow or
+        /// conversation camera would run and returns true once it has placed the camera itself (the player is in that
+        /// place).  Every other place keeps the orbit.</summary>
+        public static readonly List<System.Func<SidCamera, bool>> FixedViews = new List<System.Func<SidCamera, bool>>();
+        bool PlacedByFixedView()
+        {
+            for (int i = 0; i < FixedViews.Count; i++) if (FixedViews[i](this)) return true;
+            return false;
+        }
 
         public void Snap() { snapped = false; }
         public void Shot(Vector3 pos, Vector3 look, float fov = 50) { mode = CamMode.Shot; shotPos = pos; shotLook = look; shotFov = fov; }
@@ -149,6 +195,24 @@ namespace SidneyHarbor.Game
             bool click = SidPov.Click;
             Shader.SetGlobalVector(PovFocusId, Vector4.zero);     // (set again below while the overhead view follows you on foot)
             if (!click || mode != CamMode.Follow) { dragTurn = overheadCast = false; liftNow = 0; }
+            if (cinema && cinema.enabled)
+            {
+                if (mode == CamMode.Follow && game && game.Mode == SidGame.GameMode.Play && SidCarCall.DrivingRoute(SidVehicle.Driving))
+                {
+                    if (Input.GetKeyDown(KeyCode.C)) { SidTownOverview.Enter(); return; }
+                    HideBody(null); ApplyCutaway(false); cinema.Frame(); return;
+                }
+                StopCinematic();
+            }
+            // a location with a fixed view (SidLocationView, the Harbor Arcade first): the whole room from in front and
+            // above, its front wall and ceiling taken away.  It can't be turned, zoomed or moved, so no mouse look, wheel,
+            // Q / R or C here; on the way out the orbit starts afresh where the door leaves you.
+            if (SidLocationView.Drive(this))
+            {
+                HideBody(null); ApplyCutaway(false);
+                dragTurn = false; turnLeft = 0; liftNow = 0; cutawayBlend = 0; garageBlend = 0; snapped = false;
+                return;
+            }
             if (mode == CamMode.Decorate) { Decorate(); return; }
             if (mode == CamMode.Photo)
             {
@@ -178,9 +242,9 @@ namespace SidneyHarbor.Game
                 return;
             }
             if (!target) return;
-            // a place with a view of its own that nobody can move (Morning Tide's fixed view): it places the camera, and
-            // the orbit waits untouched (no turning, no zoom, no first person), so leaving finds it as it was
-            if ((mode == CamMode.Follow || mode == CamMode.Dialogue) && FixedView != null && FixedView(this))
+            // a place with a view of its own that nobody can move (FixedViews): it places the camera, and the orbit
+            // waits untouched (no turning, no zoom, no first person), so leaving finds it as it was
+            if ((mode == CamMode.Follow || mode == CamMode.Dialogue) && FixedViews.Count > 0 && PlacedByFixedView())
             {
                 HideBody(null);
                 if (defaultNear > 0) cam.nearClipPlane = defaultNear;
@@ -207,7 +271,7 @@ namespace SidneyHarbor.Game
             if (FirstPersonActive)
             {
                 pitch = Mathf.Clamp(pitch, -80, 80);
-                HideBody(SidVehicle.Inside ? null : SidPlayer.I.body);
+                HideBody(SidPlayer.I.body);
                 var eye = EyePosition();
                 eyeSmooth = snapped ? Vector3.Lerp(eyeSmooth, eye, 1 - Mathf.Exp(-25 * Time.deltaTime)) : eye;
                 if (SidPlayer.I.Swimming && SidWorld.I) eyeSmooth.y = Mathf.Max(eyeSmooth.y, SidWorld.I.seaY + 0.3f);

@@ -31,8 +31,22 @@ namespace SidneyHarbor.Game
 
         public static IReadOnlyList<MysTeam> Teams => teams;
 
+        /// <summary>A line of team chat is at most this long.</summary>
+        public const int MaxSay = 140;
+        // chat: four lines at once, then one every second and a half
+        static readonly Dictionary<string, (float tokens, long ticks)> speakers = new Dictionary<string, (float, long)>();
+        static bool MaySpeak(string key)
+        {
+            long now = DateTime.UtcNow.Ticks;
+            speakers.TryGetValue(key, out var sp);
+            float tokens = sp.ticks == 0 ? 4 : Mathf.Min(4, sp.tokens + (float)((now - sp.ticks) / (double)TimeSpan.TicksPerSecond) / 1.5f);
+            bool ok = tokens >= 1;
+            speakers[key] = (ok ? tokens - 1 : tokens, now);
+            return ok;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reset() { teams.Clear(); revision = 0; }
+        public static void Reset() { teams.Clear(); revision = 0; speakers.Clear(); }
 
         static long Now => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -107,9 +121,16 @@ namespace SidneyHarbor.Game
                     changed = true;
                     return null;
                 case MysOp.Say:
+                {
+                    // the team's own chat: one of the quick lines (a >= 0), or a typed line
                     if (team == null) return null;
-                    Say(notes, team, MysNote.Say, name, "", a);
+                    if (!MaySpeak(key)) return "Slow down a little: wait a moment, then send that again.";
+                    if (a >= 0) { if (a < SidMystery.QuickLines.Length) Say(notes, team, MysNote.Say, name, "", a); return null; }
+                    string line = SidChat.Clean(s);
+                    if (line.Length > MaxSay) line = line.Substring(0, MaxSay);
+                    if (line.Length > 0) Say(notes, team, MysNote.Say, name, line, -1);
                     return null;
+                }
             }
 
             if (team == null || me == null) return "You're not on a Mystery Club team.";

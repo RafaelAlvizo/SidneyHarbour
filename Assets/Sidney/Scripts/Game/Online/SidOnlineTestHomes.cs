@@ -78,13 +78,18 @@ namespace SidneyHarbor.Game
         {
             var hs = SidHousing.I;
             yield return Until(() => hs.Online, 20); Check(waited, "housing follows the online town");
-            Check(hs.Choosing && hs.Owned == null, "a new life chooses its first lot in town");
-            int open = hs.PlotIds.Count(hs.IsFree);
-            Check(open > 0 && open == hs.OnlinePlotCount, "every player lot stands open while we choose (" + open + " of " + hs.OnlinePlotCount + ")");
-            var lot = TwoLot ? NearestFreePair(hs) : NearestFreeLot(hs);
-            if (TwoLot) SidSave.State.coins += 1500;          // (Houses 2 and 3 cost more than a new life's welcome deed covers)
-            Check(lot != null && hs.TestClaim(lot.id, TwoLot ? TwoLotType : ""), "asked the host for " + lot?.id + (TwoLot ? " and " + lot?.partner + " (" + TwoLotType + ")" : ""));
-            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
+            yield return Until(() => hs.Mine != null && SidHouseSecurity.Own != null, 45);
+            Check(waited && !hs.Choosing, "a home is assigned and published without a lot chooser");
+            var lot = hs.Mine?.plot;
+            if (TwoLot && lot != null)
+            {
+                var design = hs.Type(TwoLotType);
+                SidSave.State.ownedHouseDesigns.Add(design.id);
+                hs.Renovate(design, null);
+                yield return Until(() => !hs.Building && SidHouseSecurity.Own?.house.type == design.id, 45);
+                Check(waited, "the equipped two-lot design was published");
+                SidGame.I.SaveNow(false);
+            }
             Check(!hs.PlotIds.Any(hs.IsFree), "once chosen, every other lot has a neighbour's house");
             Check(hs.PlotIds.All(hs.HouseStands), "no lot looks empty");
             if (TwoLot) PartnerTaken(hs, lot?.id, "our");
@@ -120,11 +125,14 @@ namespace SidneyHarbor.Game
             var saved = JsonUtility.FromJson<SidState>(SidHouseSecurity.SaveJson(SidSave.State));
             string home = saved.houses.Count > 0 ? saved.houses[0].plotId : null;
             Check(hs.Owned != null && !string.IsNullOrEmpty(home), "our saved house came along (home on " + home + ")");
-            Check(hs.Choosing && hs.Mine == null, "our house waits for the lot we choose");
+            yield return Until(() => hs.Mine != null && SidHouseSecurity.Own != null, 45);
+            Check(waited && !hs.Choosing, "the visitor receives a lot automatically");
+            Check(hs.Mine != null && Vector3.Distance(SidPlayer.I.transform.position, hs.Mine.outside.position) < 2,
+                "the visitor arrives at the assigned front door");
             if (hs.Owned == null) yield break;
             yield return Until(() => SidHouseSecurity.Houses.Any(h => h.client == 0), 30); Check(waited, "the host's house is in town");
             string hostLot = SidHouseSecurity.Houses.FirstOrDefault(h => h.client == 0)?.house.plotId;
-            Check(hostLot == home, "our saved lot is the host's lot in this town (" + hostLot + ")");
+            Check(!string.IsNullOrEmpty(hostLot) && hostLot != hs.Owned.plotId, "host and guest have separate lots");
             Check(!hs.IsFree(hostLot) && hs.HouseStands(hostLot), "the host's lot shows their house, not a free lot");
             // ask the host for it anyway, and for a lot where not every cottage fits: both refused
             bool? answer = null;
@@ -150,9 +158,7 @@ namespace SidneyHarbor.Game
                 Check(answer == false, "the host refuses a lot where not every house fits (" + narrow.id + ")");
             }
             int items = hs.Owned.items.Count; string type = hs.Owned.type;
-            var lot = TwoLot ? NearestFreePair(hs) : NearestFreeLot(hs);
-            Check(lot != null && hs.TestClaim(lot.id, ""), "asked the host for " + lot?.id);
-            yield return Until(() => SidHouseSecurity.Own != null && !hs.Building, 30); Check(waited, "our house stands on " + lot?.id);
+            var lot = hs.Mine?.plot;
             Check(SidHouseSecurity.Own?.house.plotId == lot?.id && hs.Mine != null && hs.Mine.plot == lot, "our own house moved onto " + lot?.id + " for this visit");
             Check(hs.Owned.type == type && hs.HouseContext != null && hs.HouseContext.items.Count == items, "the same house with the same furniture (" + items + " pieces)");
             if (TwoLot) PartnerTaken(hs, lot?.id, "our");

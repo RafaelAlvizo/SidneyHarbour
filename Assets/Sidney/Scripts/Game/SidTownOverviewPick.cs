@@ -256,9 +256,8 @@ namespace SidneyHarbor.Game
                 case SidStore.Kind.Residence: k.sub = "A townsperson's home"; k.body = "You're welcome to visit."; break;
                 default: k.sub = "Counter"; break;
             }
-            // Town view teleports to the pavement in front of the place — not inside (SH-26).
             if (s.outside) k.actions.Add(GoThere);
-            else if (k.door) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
+            if (k.door && (!s.outside || I && I.overviewCar)) k.actions.Add(s.kind == SidStore.Kind.Apartment ? EnterLobby : s.kind == SidStore.Kind.Residence ? Visit : GoInside);
             return k;
         }
 
@@ -278,6 +277,19 @@ namespace SidneyHarbor.Game
             if (k.door) { k.actions.Add(GoInside); k.actions.Add(Decorate); }
             if (k.outside) k.actions.Add(TeleportHome);
             return k;
+        }
+
+        /// <summary>The doorstep of a place and what to face there: where the Map screen's fast travel lands (the same spot as "Go there").</summary>
+        internal static Pick Doorstep(SidStore s) => s && s.isActiveAndEnabled ? FromStore(s, s.DoorPosition, SidHousing.I ? SidHousing.I.Mine : null) : null;
+
+        /// <summary>The doorstep of your own home (your house, or the cottage on an adventure that started there); null before you have one.</summary>
+        internal static Pick HomeDoorstep()
+        {
+            var mine = SidHousing.I ? SidHousing.I.Mine : null;
+            if (mine != null) return YourHouse(mine, mine.outside ? mine.outside.position : Vector3.zero);
+            var cottage = SidStore.Get("home");
+            var k = cottage ? FromStore(cottage, cottage.DoorPosition, null) : null;
+            return k != null && k.kind == PickKind.YourHome ? k : null;
         }
 
         /// <summary>The street door into a place's room: a door whose way leads into the room, from outside it.</summary>
@@ -368,6 +380,15 @@ namespace SidneyHarbor.Game
         void Act(Pick k, string label)
         {
             if (busy || !active || returning || k == null) return;
+            if (overviewCar && SidVehicle.Driving == overviewCar)
+            {
+                var front = k.outside ? k.outside.position : k.door ? k.door.transform.position : k.anchor;
+                if (!overviewCar.ParkForVisit(front))
+                {
+                    SidHUD.I?.Toast("There’s no free parking near this entrance.", SidUI.Coral, 3);
+                    return;
+                }
+            }
             switch (label)
             {
                 case GoInside: case EnterLobby: case Visit: StartCoroutine(GoIn(k, false)); break;
@@ -397,6 +418,7 @@ namespace SidneyHarbor.Game
             var g = SidGame.I;
             if (!door || !g || g.Mode != SidGame.GameMode.Play) { yield return Uncover(); busy = false; yield break; }
             Debug.Log("TOWN OVERVIEW: " + (decorate ? "decorate " : "go inside ") + k.title);
+            if (k.outside) g.PlaceAt(new SidSpawn { pos = k.outside.position, yaw = k.outside.eulerAngles.y });
             g.Interact(door);
             // the door's own transition takes it from here, behind the same fade; if it didn't start (the host is asked
             // first, online) the town comes back into view

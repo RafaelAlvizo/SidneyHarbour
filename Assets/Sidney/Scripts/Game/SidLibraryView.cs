@@ -10,7 +10,7 @@ namespace SidneyHarbor.Game
     /// <list type="bullet">
     /// <item>the camera stands still in front of the room and above it, looking in over the front wall like a doll's
     /// house: the whole room in one picture.  The player cannot turn, zoom or move it
-    /// (<see cref="SidCamera.FixedView"/>): the Follow orbit waits untouched and carries on, exactly as it was, when
+    /// (<see cref="SidCamera.FixedViews"/>): the Follow orbit waits untouched and carries on, exactly as it was, when
     /// they leave.  The room is shown open for it: the ceiling and the front wall are left out (open copies of the
     /// room's own meshes, cut by SidneyLibraryOpenRoom), the things on the front wall with them, and a dark backdrop
     /// lies round the room.  Nothing in the room moves or changes;</item>
@@ -65,32 +65,19 @@ namespace SidneyHarbor.Game
 
         Transform Room => lib && lib.store && lib.store.room ? lib.store.room.transform : null;
 
-        // The camera asks one place at a time (SidCamera.FixedView).  Other places with a view of their own put
-        // themselves there too, so this one keeps itself at the front and passes the question on when it is not ours.
-        System.Func<SidCamera, bool> mine, other;
+        System.Func<SidCamera, bool> drive;
 
         void OnEnable()
         {
             I = this; lib = GetComponent<SidLibrary>();
-            if (mine == null) mine = Ask;
-            Hook();
+            drive = Drive;
+            if (!SidCamera.FixedViews.Contains(drive)) SidCamera.FixedViews.Add(drive);
         }
-
-        void Hook()
-        {
-            if (SidCamera.FixedView == mine) return;
-            other = SidCamera.FixedView; SidCamera.FixedView = mine;
-        }
-
-        bool Ask(SidCamera c) => Drive(c) || (other != null && other(c));
-
-        void Update() { Hook(); }
 
         void OnDisable()
         {
             Present(false);
-            if (SidCamera.FixedView == mine) SidCamera.FixedView = other;
-            other = null;
+            if (drive != null) SidCamera.FixedViews.Remove(drive);
             if (ReferenceEquals(SidClickMove.Areas, this)) SidClickMove.Areas = null;
             if (holder) Destroy(holder.gameObject);
             if (I == this) I = null;

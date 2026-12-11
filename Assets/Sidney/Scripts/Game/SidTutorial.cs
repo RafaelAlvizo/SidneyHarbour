@@ -759,7 +759,7 @@ namespace SidneyHarbor.Game
             while (!SidMenu.PauseOpen) yield return null;
             card.Tick(0);
             card.SetTitle("This is the game menu");
-            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Save game\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, text size and the camera view\n–  Controls: every key, all in one place\n–  Back to title");
+            card.SetBody("From here you can:\n–  Resume: back to playing\n–  Unstuck me: if you ever get stuck, this takes you home\n–  Settings: sound, graphics, controls and text size\n–  Exit Game: back to the title, or close the game\nThe arrow keys and Enter work here too.");
             card.SetTip("When you've had a look, press Esc again (or click Resume) to come back.");
             while (SidMenu.PauseOpen) yield return null;
             card.Tick(1);

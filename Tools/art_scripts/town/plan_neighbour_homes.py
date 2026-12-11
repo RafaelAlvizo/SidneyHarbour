@@ -27,6 +27,7 @@ Run with any python 3:  python plan_neighbour_homes.py -- <project root> [--dry]
 plan_town.py calls plan(...) on its own output, so a regenerated cozy town gets the same homes.
 """
 import json, math, os, sys
+from infill_streets import bounds as street_bounds
 
 AVENUE_Z = {'Sidney Ave': 80.0, 'Bevan Ave': -80.0}
 STREETS = {'Fourth St': -305.0, 'Third St': -235.0, 'Second St': -165.0, 'First St': -95.0}
@@ -126,7 +127,8 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
     # the obstacles a home must keep clear of: the buildings that stay, the layout's solid boxes that stay
     keep_rects = [(b['id'], building_rect(b, meta)) for b in cozy['buildings']]
     homes_layout = [c for c in layout['colliders'] if c.get('homes')]
-    solid = []
+    streets = [street_bounds(s) for s in layout.get('infillStreets', [])]
+    solid = [('street', rect) for rect in streets]
     for c in layout['colliders']:
         if 'c' not in c or c.get('homes') or c.get('open') or c.get('kind', 'solid') != 'solid':
             continue
@@ -136,9 +138,9 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
 
     homes = []
 
-    def add_home(street, lot_c, lot_w, yaw, side_key, was):
+    def add_home(street, lot_c, lot_w, yaw, side_key, was, depth=LOT_DEPTH):
         (fx, fz), _ = rot(yaw)
-        lot = {'c': [round(lot_c[0], 3), round(lot_c[1], 3)], 's': [round(lot_w, 3), LOT_DEPTH], 'yaw': yaw}
+        lot = {'c': [round(lot_c[0], 3), round(lot_c[1], 3)], 's': [round(lot_w, 3), depth], 'yaw': yaw}
         homes.append({'street': street, 'lot': lot, 'yaw': yaw, 'side': side_key, 'was': was})
 
     # ---- 2. the downtown blocks
@@ -171,13 +173,18 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
                     continue
                 fx_ = STREETS[street] - sgn * LOT_FRONT             # lot front along the cross street
                 bx_ = fx_ - sgn * LOT_DEPTH
+                # A street across the back of a deep yard only shortens the yard.
+                for left, low, right, high in streets:
+                    if low < zb[1] and high > zb[0]:
+                        if fx_ < left <= bx_: bx_ = left - 0.5
+                        if bx_ <= right < fx_: bx_ = right + 0.5
                 xr = (min(fx_, bx_), max(fx_, bx_))
                 freez = [zb]
                 for name, r in keep_rects + solid:
                     if r[0] < xr[1] and r[2] > xr[0] and r[1] < zb[1] and r[3] > zb[0]:
                         freez = subtract(freez, r[1] - 0.5, r[3] + 0.5)
                 for (u, v) in fill(freez):
-                    add_home(street, ((fx_ + bx_) / 2, (u + v) / 2), v - u, 90 if sgn > 0 else -90, street + (' north' if s > 0 else ' south'), 'shop-house block end')
+                    add_home(street, ((fx_ + bx_) / 2, (u + v) / 2), v - u, 90 if sgn > 0 else -90, street + (' north' if s > 0 else ' south'), 'shop-house block end', round(abs(bx_ - fx_), 3))
 
     # ---- 3. the waterfront lots south of Beacon Avenue (old apartment blocks)
     if homes_layout:
@@ -222,6 +229,22 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
                 log.append('REVIEW lot at %s does not fit %s' % (lot['c'], t['prefab']))
             out.append({'id': t['prefab'], 'type': t['id'], 'pos': [round(px, 3), 0, round(pz, 3)], 'yaw': yaw,
                         'street': h['street'], 'lot': lot, 'was': h['was']})
+    # Surveyed east-side frontages. The porch, including a retained house's original steps,
+    # sits the same distance behind the sidewalk as the homes elsewhere in town.
+    for street in layout.get('infillStreets', []):
+        row = street.get('eastHomes')
+        if not row:
+            continue
+        start, end = row['frontage']
+        depth = row['depth']
+        width = (end - start) / len(row['designs'])
+        sidewalk = street_bounds(street)[2]
+        for index, kit in enumerate(row['designs']):
+            z = round(start + (index + 0.5) * width, 3)
+            lot = {'c': [round(sidewalk + depth / 2, 3), z], 's': [round(width, 3), depth], 'yaw': 270}
+            out.append({'id': kit, 'type': b0[kit]['id'] if kit in b0 else kit,
+                        'pos': [round(sidewalk + SETBACK + meta[kit]['porch'], 3), 0, z], 'yaw': 270,
+                        'street': street['name'], 'lot': lot, 'was': 'waterfront residential lot'})
     homes = out
 
     # ---- 5. the pocket gardens give way, their dressing keeps its distance from the edges it stood by
@@ -231,7 +254,7 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
         (cx, cz), (sx, sz) = g['c'], g['s']
         old = (cx - sx / 2, cz - sz / 2, cx + sx / 2, cz + sz / 2)
         new = list(old)
-        for r in lots:
+        for r in streets + lots:
             if not overlap(old, r):
                 continue
             # trim along the axis the lot reaches in by the least, on the lot's side of the garden
@@ -280,7 +303,8 @@ def plan(cozy, layout, meta, plots, log=None, moves=None):
         if any(inside(l, x, z, r) for l in lots):
             dropped += 1; log.append('  cozy dressing %s at (%.1f, %.1f) stood in a home lot: taken out' % (p['id'], x, z)); continue
         props_out.append(p)
-    cozy['props'] = props_out
+    cozy['props'] = [p for p in props_out if not any(inside(r, p['pos'][0], p['pos'][2], 0.8) for r in streets)]
+    cozy['bunting'] = [span for span in cozy['bunting'] if not any(inside(r, p[0], p[2], 0.5) for r in streets for p in span)]
     log.append('pocket garden dressing moved with its garden: %d; cozy dressing taken out: %d' % (moved, dropped))
     # string lights: drawn again over each garden (plan_town.py: three spans across it)
     lights = []

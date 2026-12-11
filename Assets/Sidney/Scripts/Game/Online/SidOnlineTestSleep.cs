@@ -273,9 +273,7 @@ namespace SidneyHarbor.Game
             probe.AddComponent<Rigidbody>();     // no collider: isolated from gameplay
             float probeY = probe.transform.position.y, scaled = Time.time, minutes = SidSave.State.minutes;
             float until = Time.unscaledTime + 8, moved = 0;
-            var settings = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
-                .First(b => b.GetComponentInChildren<UnityEngine.UI.Text>()?.text == "Settings");
-            settings.onClick.Invoke();
+            SidPauseScreen.Press("settings");
             yield return new WaitForSecondsRealtime(2);
             Check(SidMenu.PauseOpen && Time.timeScale == 1 && !SidGame.I.CanUseGameplayInput, "online settings keeps simulation running and blocks gameplay input");
             SidMenu.Back();

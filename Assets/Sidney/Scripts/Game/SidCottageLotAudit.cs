@@ -85,7 +85,7 @@ namespace SidneyHarbor.Game
             var half = new Vector3(plot.size.x / 2 - 0.6f, 1.4f, plot.size.y / 2 - 0.6f);
             return Physics.OverlapBox(c, half, plot.Rotation, ~(1 << 4), QueryTriggerInteraction.Ignore)
                 .Where(col => !(col is MeshCollider && (col.name.StartsWith("Ground") || col.name.StartsWith("Surface") || col.name.StartsWith("Land") || col.name.Contains("Boundaries")))
-                    && !(col is CharacterController) && !col.GetComponentInParent<SidNPC>() && !col.GetComponentInParent<SidWalker>() && !col.GetComponentInParent<SidBuddy>())
+                    && !(col is CharacterController) && !col.GetComponentInParent<SidNPC>() && !col.GetComponentInParent<SidWalker>() && !col.GetComponentInParent<SidYardPet>())
                 .Select(col => col.name + (col.transform.parent ? " (" + col.transform.parent.name + ")" : "")).ToList();
         }
         /// <summary>A screenshot of the lot from the street (the claim window's framing), without the HUD.</summary>

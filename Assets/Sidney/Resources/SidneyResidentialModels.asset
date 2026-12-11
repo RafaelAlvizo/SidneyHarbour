@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33aff806c5d646be87cef461546fc7bf, type: 3}
+  m_Name: SidneyResidentialModels
+  m_EditorClassIdentifier:
+  designs:
+  - model: {fileID: 919132149155446097, guid: 0e2815ad5ac54376a9c8e668c99e4cfb, type: 3}
+    width: 9.324
+    depth: 10.204
+    porch: 2.95
+  - model: {fileID: 919132149155446097, guid: 0af633647d3101d43906b541ce1d7bd8, type: 3}
+    width: 9.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 709444b2ef0e26c4ebc7fe37813d0aa1, type: 3}
+    width: 10.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 6e03db563bb50fc49a8ae6baa1a8398c, type: 3}
+    width: 10.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 9792ec0d58089de4eaa3b346905b77ca, type: 3}
+    width: 8.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: dfa0ba3f9b9d5d643a5c6a4a71f569c8, type: 3}
+    width: 10.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 7cbce686c2a7cd643a30aad460ad24dc, type: 3}
+    width: 9.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 5aeca8d952aab6649b787466b8224d8a, type: 3}
+    width: 10.0
+    depth: 9.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: cc40be5866e9c2b49b4c884bd8f4601f, type: 3}
+    width: 8.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: c21a20cb313e6b046b5136f4671ee2f3, type: 3}
+    width: 8.0
+    depth: 9.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: b532f1678bc1544478b52af57f4924fc, type: 3}
+    width: 9.0
+    depth: 8.0
+    porch: 2.91
+  - model: {fileID: 919132149155446097, guid: 6d55a90729502774a883ca3fa6133b20, type: 3}
+    width: 8.0
+    depth: 8.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: ed99a427c070e2b4f8e0d486a5c03adb, type: 3}
+    width: 9.0
+    depth: 9.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: 37678a0cabff8354c957ef199c206f99, type: 3}
+    width: 10.0
+    depth: 9.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: aa6e914573b11ab40b3562ea796d2a01, type: 3}
+    width: 10.0
+    depth: 10.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: 2fc8d2aadeeaca44cbb6efeeb3947b2d, type: 3}
+    width: 11.0
+    depth: 9.0
+    porch: 2.66
+  - model: {fileID: 919132149155446097, guid: f655ba8ac07c53e44a52b6e4ddbed824, type: 3}
+    width: 11.0
+    depth: 10.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: 086cf2defb4969244b4d31d24a4cce53, type: 3}
+    width: 12.0
+    depth: 10.0
+    porch: 2.66
+  - model: {fileID: 919132149155446097, guid: 92f24c222191fff4a8384db052dc7cd7, type: 3}
+    width: 12.0
+    depth: 11.0
+    porch: 2.26
+  - model: {fileID: 919132149155446097, guid: 05024042e86249d438a96cd3df46d160, type: 3}
+    width: 9.5
+    depth: 11.0
+    porch: 2.46
+  - model: {fileID: 919132149155446097, guid: 79b13fb3d7fdc084fbd026d57e4957a8, type: 3}
+    width: 13.0
+    depth: 10.0
+    porch: 2.26
+  - model: {fileID: 919132149155446097, guid: 24981c6b0eee4994c8c866a47fe947e7, type: 3}
+    width: 7.5
+    depth: 9.0
+    porch: 2.26
+  - model: {fileID: 919132149155446097, guid: e2596482e84b5984c91450ad87273c6e, type: 3}
+    width: 12.5
+    depth: 12.0
+    porch: 2.26
+  - model: {fileID: 919132149155446097, guid: 3826b11aa1eab3341b8699460f388896, type: 3}
+    width: 9.4
+    depth: 7.6
+    porch: 2.92
+  - model: {fileID: 919132149155446097, guid: 7f3df73f7acb234448bafc3e14464a68, type: 3}
+    width: 13.1
+    depth: 9.4
+    porch: 2.92
+  - model: {fileID: 919132149155446097, guid: b75b8bf45779f0e4fba4c66f020bd0a1, type: 3}
+    width: 14.6
+    depth: 8.5
+    porch: 2.92

@@ -259,7 +259,7 @@ namespace SidneyHarbor.Game
             yield return StepIs(7, "the game menu");
             SidMenu.ShowPause();
             yield return Until(() => SidMenu.PauseOpen, 3);
-            Check(GameObject.Find("Button Skip this step") && GameObject.Find("Button Leave the tutorial"), "the menu offers Skip this step and Leave the tutorial");
+            Check(SidPauseScreen.Current != null && SidPauseScreen.Current.Has("skip-step") && SidPauseScreen.Current.Has("leave-tutorial"), "the menu offers Skip this step and Leave the tutorial");
             yield return Shot("step8-menu");
             SidMenu.HidePause();
 

@@ -82,14 +82,44 @@ namespace SidneyHarbor.Game
         }
 
         /// <summary>Put the player somewhere, loading the room it is in (or leaving rooms for the street).</summary>
-        public void PlaceAt(SidSpawn at)
+        public void PlaceAt(SidSpawn at) => PlaceAt(at, at.interior || at.room, 14);
+
+        void PlaceAt(SidSpawn at, bool interior, float exteriorPitch)
         {
             var room = at.room;
+            bool streetExit = !interior && !room && (player.InInterior || SidRoom.Current);
+            if (streetExit)
+            {
+                var direction = Quaternion.Euler(0, at.yaw, 0) * Vector3.forward;
+                // Use the exterior entrance to tell which side of the facade opens onto the pavement.
+                var entrance = SidInteractable.All.Where(it => it && it.kind == SidKind.Door && it.interior && it.target &&
+                    SidRoom.Of(it.target) == SidRoom.Current && !SidRoom.Of(it.transform))
+                    .OrderBy(it => (it.transform.position - at.pos).sqrMagnitude).FirstOrDefault();
+                if (entrance)
+                {
+                    var outward = Vector3.ProjectOnPlane(at.pos - entrance.transform.position, Vector3.up);
+                    if (outward.sqrMagnitude > .04f && outward.sqrMagnitude < 100) direction = outward.normalized;
+                }
+                var wanted = at.pos + direction * .95f;
+                if (UnityEngine.AI.NavMesh.SamplePosition(wanted, out var pavement, 1.2f, UnityEngine.AI.NavMesh.AllAreas) &&
+                    Mathf.Abs(pavement.position.y - at.pos.y) < .85f)
+                    wanted = pavement.position;
+                at.pos = SidHousing.SafeSpot(wanted, direction, at.pos.y);
+                at.yaw = Quaternion.LookRotation(direction).eulerAngles.y;
+            }
             player.Teleport(at.pos, at.yaw, room);
-            if (room) room.Load();
+            if (room) room.Load();                          // rooms are only loaded while you're in them
             SidRoom.Current = room;
-            player.InInterior = at.interior || room;
-            if (SidCamera.I) { SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = player.InInterior ? 22 : 14; SidCamera.I.Snap(); }
+            player.InInterior = interior;
+            if (SidCamera.I)
+            {
+                if (streetExit) SidCamera.I.FrameStreetExit(player, at.yaw);
+                else
+                {
+                    SidCamera.I.target = player.transform; SidCamera.I.yaw = at.yaw;
+                    SidCamera.I.pitch = interior ? 22 : exteriorPitch; SidCamera.I.Snap();
+                }
+            }
         }
         /// <summary>The pavement on Bevan Avenue in front of the old cottage mailbox, facing the corner lot: where a new
         /// life starts, where you go back to before you have a house, and where every online town visit begins
@@ -166,7 +196,6 @@ namespace SidneyHarbor.Game
             if (SidTownLoading.Visible) yield return null;
             else yield return SidHUD.I.Fade(1, 0.6f);
             SidMenu.HideAll();
-            if (SidAudio.I) SidAudio.I.forcedTrack = null;
             var w = SidWorld.I; var s = SidSave.State;
             if (SidWorld.UsesSidneyTime) s.daysInSidney = s.DaysInSidney;
             // spread heavy startup across frames so the fade doesn't hitch on one blocked frame
@@ -174,6 +203,7 @@ namespace SidneyHarbor.Game
             yield return null;
             SidGarden.Spawn();
             yield return null;
+            if (!SidOnline.InSession) SidBeachCrab.Refresh(false, 0, true);
             try { OnBegin?.Invoke(fresh); } catch (System.Exception e) { Debug.LogException(e); }
             yield return null;
             // the persistent Player root wears the saved look (Alex for new lives and pre-wardrobe saves)
@@ -188,13 +218,8 @@ namespace SidneyHarbor.Game
             SidSave.Settings.modelId = player.ModelId;          // the title screen shows whoever you last played as
             SidNet.LookChanged();                               // (co-op: friends see the saved outfit, not the title default)
             yield return null;
-            if (fresh || !s.hasPosition)
-            {
-                var at = (HomeSpawn != null ? HomeSpawn() : null) ?? BevanPath(0.05f);
-                PlaceAt(at);
-                SidCamera.I.pitch = 14;
-            }
-            else { player.Teleport(s.position, s.yaw); SidCamera.I.yaw = s.yaw; }
+            bool arrivingAtHouse = SidOnline.InSession && SidHousing.I && SidHousing.I.Ready;
+            if (!arrivingAtHouse) PlaceAt(HomeSpawn?.Invoke() ?? TownStart());
             // only the Harbour Office chooses the weather now: players follow the forecast (automated runs keep their choice)
             if (fresh) w.StartDay(); else w.SetWeatherChoice(SidAccount.Automated ? s.weatherChoice : 0, false);
             if (SidVehicle.Player) SidVehicle.Player.ParkAtHome();
@@ -203,6 +228,7 @@ namespace SidneyHarbor.Game
             SidCamera.I.target = player.transform;
             started = true; beginning = false;
             w.SyncSidneyClock();
+            if (arrivingAtHouse) yield return SidHousing.I.ArriveInTown();
             // a new life (or a save with no finished character) starts in the customisation screen, before the town appears
             bool creation = SidCustomizer.NeedsCreation(s);
             // "Play tutorial" (title, or a new player's yes): the practice meadow follows once the character is made
@@ -225,7 +251,7 @@ namespace SidneyHarbor.Game
                 yield return SidHUD.I.Fade(0, 1.2f);
                 if (tutorial) SidTutorial.BeginAfterArrival(fresh);
             }
-            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + (SidHousing.I && (SidHousing.I.Neighborhood || !w.HasCottage) ? SidPov.Text(". Click on a green lot to walk onto it, then click the prompt to browse homes!", ". Press E on a green lot and browse homes with the arrows!") : ". Check your mailbox!"), SidUI.Coral, 6);
+            if (!tutorial && !creation && fresh) SidHUD.I.Toast("Welcome to Sidney, " + SidSave.Settings.playerName + "!", SidUI.Coral, 5);
             StartCoroutine(Autosave());
         }
 
@@ -272,7 +298,7 @@ namespace SidneyHarbor.Game
             }
             else if (CanUseGameplayInput)
             {
-                if (Input.GetKeyDown(KeyCode.M)) SidPhone.Open("map");
+                if (Input.GetKeyDown(KeyCode.M)) SidMapScreen.Open();               // the Map screen (the phone keeps its own Map tab, with directions)
                 else if (Input.GetKeyDown(KeyCode.Tab)) SidTownPanel.Open();
                 else if (Input.GetKeyDown(KeyCode.J)) SidPhone.Open("journal");
                 else if (Input.GetKeyDown(KeyCode.I)) SidPhone.Open("bag");
@@ -327,8 +353,18 @@ namespace SidneyHarbor.Game
                 case SidKind.Garden: SidGarden.Use(t); break;
                 case SidKind.Wardrobe: SidWindows.Wardrobe(); break;
                 case SidKind.Landmark: SidWindows.Postcard(t); break;
-                case SidKind.Vehicle: { var boat = t.GetComponentInParent<SidPlayerBoat>(); if (boat) { boat.Use(); break; } var v = t.GetComponentInParent<SidVehicle>(); if (v) v.Use(t); break; }
-                case SidKind.Pet: t.GetComponentInParent<SidBuddy>()?.Interact(); break;
+                case SidKind.Crab: t.GetComponent<SidBeachCrab>()?.Grab(); break;
+                case SidKind.Vehicle:
+                    var boat = t.GetComponentInParent<SidPlayerBoat>();
+                    if (boat) { boat.Use(); break; }
+                    var vehicle = t.GetComponentInParent<SidVehicle>();
+                    if (vehicle) vehicle.Use(t);
+                    else t.GetComponentInParent<SidTownCar>()?.Use();
+                    break;
+                case SidKind.Pet:
+                    var pet=t.GetComponentInParent<SidYardPet>();
+                    if (pet) pet.Pet();
+                    break;
                 case SidKind.Taxi: if (t.id == "ride") SidTaxi.Board(); else SidTravel.Open(t.id); break;
                 case SidKind.Door: if (t.target) StartCoroutine(GoThrough(t)); break;
                 case SidKind.Easel: SidHUD.I.Toast("A half-finished watercolour of the harbour.", SidUI.Sea); break;
@@ -351,13 +387,8 @@ namespace SidneyHarbor.Game
             if (player.IsSeated) player.Stand();
             SidAudio.Play("pop", 0.35f, true);
             yield return SidHUD.I.Fade(1, 0.3f);
-            var room = at.room;
-            player.Teleport(at.pos, at.yaw, room);
-            if (room) room.Load();                          // rooms are only loaded while you're in them
-            SidRoom.Current = room;
-            player.InInterior = at.interior;
+            PlaceAt(at, at.interior, 12);
             if (!at.interior) SidNetPlayer.Local?.LeaveHouse();
-            if (SidCamera.I) { SidCamera.I.yaw = at.yaw; SidCamera.I.pitch = at.interior ? 22 : 12; SidCamera.I.Snap(); }
             yield return new WaitForSecondsRealtime(0.15f);
             SetMode(GameMode.Play);
             yield return SidHUD.I.Fade(0, 0.45f);

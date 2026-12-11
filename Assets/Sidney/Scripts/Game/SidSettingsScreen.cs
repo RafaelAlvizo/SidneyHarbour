@@ -176,8 +176,9 @@ namespace SidneyHarbor.Game
             Slider(general, "Music", () => s.music, v => { s.music = v; SidAudio.ApplySettings(); SidRadio.SettingsChanged(); });
             Slider(general, "Effects", () => s.sfx, v => { s.sfx = v; SidAudio.ApplySettings(); }, v => SidAudio.Click());       // a click when you let go: hear the level
             Slider(general, "Ambience", () => s.ambience, v => { s.ambience = v; SidAudio.ApplySettings(); });
-            Switch(general, "Harbour Radio (In Town-wide music)", "Off", "On", () => s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); });
+            Switch(general, "Harbour Radio in Town", "Off", "On", () => s.radioOn, v => { s.radioOn = v; SidRadio.SettingsChanged(); });
 
+            if (SidOnline.PersonalTown) return;
             var mic = Group(list, "Microphone", false);
             Slider(mic, "Volume", () => s.micGain / 2f, v => s.micGain = v * 2f);
             Selector(mic, "Microphone", () => new[] { "Default" }.Concat(SidVoice.Devices).ToArray(),

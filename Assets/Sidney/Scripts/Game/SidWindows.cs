@@ -98,6 +98,34 @@ namespace SidneyHarbor.Game
             SidAudio.Play("ui_open", 0.5f, true);
             return body;
         }
+        internal static GameObject ChooseWelcomeHome(List<SidHousePlot> lots, List<SidHouseType> cottages,
+            string defaultLot, string defaultDesign, Action<SidHousePlot, SidHouseType> choose)
+        {
+            int lot = Mathf.Max(0, lots.FindIndex(p => p.id == defaultLot));
+            int design = Mathf.Max(0, cottages.FindIndex(t => t.id == defaultDesign));
+            var body = SidUI.Modal("Choose your free home", out var root, 920, 560,
+                "Pick a cottage and its address, or keep the assigned home.", CloseTop);
+            var column = SidUI.VStack(body, 16); column.Fill();
+            void Selector(string label, int count, Func<int> current, Action<int> set, Func<string> caption)
+            {
+                var row = SidSettingsUI.Row(column, label, 72, 132);
+                Text value = null;
+                void Step(int by) { set((current() + by + count) % count); value.text = caption(); }
+                SidUI.Button(row, "‹", () => Step(-1), SidUI.Style.Secondary, 32, 64, 64);
+                value = SidUI.Label(row, caption(), 26, SidUI.Bold, SidUI.Ink, TextAnchor.MiddleCenter);
+                value.rectTransform.Flex(1);
+                SidUI.Button(row, "›", () => Step(1), SidUI.Style.Secondary, 32, 64, 64);
+            }
+            Selector("Cottage", cottages.Count, () => design, i => design = i, () => cottages[design].label);
+            Selector("Address", lots.Count, () => lot, i => lot = i, () => lots[lot].label);
+            var buttons = SidUI.HStack(column, 16, 0, TextAnchor.MiddleCenter);
+            SidUI.Button(buttons, "Keep assigned home", CloseTop, SidUI.Style.Secondary, 24, 325, 66);
+            SidUI.Button(buttons, "Choose this home", () => { choose(lots[lot], cottages[design]); CloseTop(); },
+                SidUI.Style.Primary, 24, 325, 66);
+            Push(root, null);
+            return root;
+        }
+
         public static void CloseTop()
         {
             if (stack.Count == 0)
@@ -252,12 +280,9 @@ namespace SidneyHarbor.Game
         {
             var s = SidSave.State;
             string mail = s.day % 3 == 0 ? "Just a seed catalogue and a flyer for Sidney Days." : "No new mail today.";
-            // a flyer from Harbour Homes Realty: a different house for your lot, straight from your front gate
-            var hs = SidHousing.I;
-            if (hs && hs.CanRenovate && hs.RenovationTypes(hs.Mine.plot).Exists(t => t != hs.Mine.type && SidHouseOffers.ForSale(t.id)))
+            if (SidHousing.I && SidHousing.I.CanRenovate)
             {
-                Confirm("Your mailbox", mail + "\n\nThere's also a flyer from Harbour Homes Realty: \"Dreaming of a bigger home? Any house on our list can go up on your lot. Your furniture comes along and you only pay the difference.\"",
-                    "Browse houses", () => SidHousingClaim.OpenRenovation(hs), "Close", null);
+                Confirm("Your mailbox", mail, "My houses", () => SidHouseCatalogue.Open(false), "Close", null);
                 return;
             }
             SidHUD.I.Toast(mail, SidUI.Sea);

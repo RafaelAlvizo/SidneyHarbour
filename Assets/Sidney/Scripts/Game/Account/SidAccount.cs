@@ -16,7 +16,7 @@ namespace SidneyHarbor.Game
         public int day, coins, friends, bestHearts, quilts, fish, coffees, flowers;
         public int houses;                        // houses owned (the profile's "Total Houses")
         public float playMinutes;
-        public string look = "", home = "";
+        public string look = "", home = "", homePlot = "", homeType = "";
         public string nationality = "";           // ISO 3166 country code ("CA"), shown with its flag on the profile; the stats node takes new numbers and short strings
     }
 
@@ -47,6 +47,7 @@ namespace SidneyHarbor.Game
             public bool remember = true, emailVerified;
             public bool marketing;                            // "Send me news and special offers" on the Registration screen (kept on this computer only)
             public long accountCreated;                       // Firebase Auth createdAt (ms)
+            public string deedUid, deedPlot, deedType;  // still to be acknowledged by the database
             public bool welcomeUnpaid;                        // the server paid out the welcome gift but the coins aren't in a save yet
             public SidProfile profile = new SidProfile();
             public List<string> legacyAsked = new List<string>();   // accounts already asked about the pre-account save
@@ -698,23 +699,33 @@ namespace SidneyHarbor.Game
         IEnumerator PushStats()
         {
             pushing = true; lastPush = Time.realtimeSinceStartup;
+            string uid = stored.uid;
             var op = new Op();
-            yield return Fresh(op);
-            if (op.error == null)
+            if (TestDb == null) yield return Fresh(op);
+            if (op.error == null && uid == stored.uid)
             {
                 var st = stored.profile.stats;
                 var body = new D
                 {
-                    { "stats", new D { { "day", st.day }, { "coins", st.coins }, { "friends", st.friends }, { "bestHearts", st.bestHearts },
-                        { "quilts", st.quilts }, { "fish", st.fish }, { "coffees", st.coffees }, { "flowers", st.flowers },
-                        { "playMinutes", Math.Round(st.playMinutes, 1) }, { "look", st.look ?? "" }, { "home", st.home ?? "" },
-                        { "houses", st.houses }, { "nationality", st.nationality ?? "" } } },
-                    { "lastSeen", SidFirebase.ServerTime },
+                    { "stats/day", st.day }, { "stats/coins", st.coins }, { "stats/friends", st.friends }, { "stats/bestHearts", st.bestHearts },
+                    { "stats/quilts", st.quilts }, { "stats/fish", st.fish }, { "stats/coffees", st.coffees }, { "stats/flowers", st.flowers },
+                    { "stats/playMinutes", Math.Round(st.playMinutes, 1) }, { "stats/look", st.look ?? "" }, { "stats/home", st.home ?? "" },
+                    { "stats/houses", st.houses }, { "stats/nationality", st.nationality ?? "" }, { "lastSeen", SidFirebase.ServerTime }
                 };
-                if (stored.profile.welcomeAt > 0) ((D)body["stats"])["welcomeAt"] = stored.profile.welcomeAt;   // keep the claim mark the stats node may hold
+                string plot = stored.deedUid == uid ? stored.deedPlot : null, type = stored.deedType;
+                if (!string.IsNullOrEmpty(plot))
+                {
+                    body["stats/homePlot"] = plot;
+                    body["stats/homeType"] = type;
+                }
                 SidFirebase.Reply r = null;
-                yield return SidFirebase.Db("PATCH", "users/" + SidFirebase.Seg(stored.uid), idToken, body, x => r = x);
+                yield return DbCall("PATCH", "users/" + SidFirebase.Seg(uid), body, x => r = x);
                 if (!r.Ok) Debug.LogWarning("account: profile stats not synced (" + r.error + ")");
+                else if (uid == stored.deedUid && plot == stored.deedPlot && type == stored.deedType)
+                {
+                    stored.deedUid = stored.deedPlot = stored.deedType = null;
+                    SaveStored();
+                }
             }
             pushing = false;
             if (op.changed) Raise();
@@ -812,6 +823,7 @@ namespace SidneyHarbor.Game
                     p.stats.day = s.I("day"); p.stats.coins = s.I("coins"); p.stats.friends = s.I("friends"); p.stats.bestHearts = s.I("bestHearts");
                     p.stats.quilts = s.I("quilts"); p.stats.fish = s.I("fish"); p.stats.coffees = s.I("coffees"); p.stats.flowers = s.I("flowers");
                     p.stats.playMinutes = s.F("playMinutes"); p.stats.look = s.S("look"); p.stats.home = s.S("home");
+                    p.stats.homePlot = s.S("homePlot"); p.stats.homeType = s.S("homeType");
                     p.stats.houses = s.I("houses"); p.stats.nationality = s.S("nationality");
                     long wa = Ms(s, "welcomeAt"); if (wa > 0) p.welcomeAt = Math.Max(p.welcomeAt, wa);
                 }
@@ -819,6 +831,10 @@ namespace SidneyHarbor.Game
             // this computer may have counted play time the server hasn't heard about yet
             if (stored.profile != null) p.stats.playMinutes = Mathf.Max(p.stats.playMinutes, stored.profile.stats.playMinutes);
             if (stored.profile != null && string.IsNullOrEmpty(p.stats.nationality)) p.stats.nationality = stored.profile.stats.nationality ?? "";
+            if (stored.deedUid == stored.uid && !string.IsNullOrEmpty(stored.deedPlot))
+            {
+                p.stats.homePlot = stored.deedPlot; p.stats.homeType = stored.deedType;
+            }
             stored.profile = p;
         }
 
@@ -832,6 +848,13 @@ namespace SidneyHarbor.Game
             st.friends = s.friends.Count(f => f.met);
             st.bestHearts = s.friends.Count == 0 ? 0 : s.friends.Max(f => f.Hearts);
             st.houses = s.houses.Count;
+            if (st.houses > 0 && SidHousing.I && (!SidHousing.I.Online || SidOnline.PersonalTown && !SidHousing.I.Choosing) && SidSave.AccountId == stored.uid
+                && !string.IsNullOrEmpty(s.houses[0].plotId) && (st.homePlot != s.houses[0].plotId || st.homeType != s.houses[0].type))
+            {
+                st.homePlot = s.houses[0].plotId;
+                st.homeType = s.houses[0].type;
+                stored.deedUid = stored.uid; stored.deedPlot = st.homePlot; stored.deedType = st.homeType;
+            }
             if (string.IsNullOrEmpty(st.nationality)) st.nationality = SidNationality.SystemCode();
             st.look = SidAppearance.ProfileLook(SidLooks.ModelId(s.look));
             st.home = s.houses.Count > 0 ? "A house of my own" : SidWorld.I && SidWorld.I.HasCottage ? "The seaside cottage" : "Still looking for a home";

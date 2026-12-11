@@ -73,6 +73,50 @@ namespace SidneyHarbor.EditorTools
             if (Application.isBatchMode) EditorApplication.Exit(lines.LastOrDefault() == "OK" ? 0 : 1);
         }
 
+        /// <summary>The store's fixed view (SidLocationView, SH-040) as the game frames it, rendered from the saved scene without
+        /// running the game: the door wall, the ceiling and what hangs from them taken away, the diorama frame on, the camera
+        /// where the view puts it for a 16:9 screen.  Writes Reports/Sidney/DepartmentStore/shots/int-fixed-view.png and, next to
+        /// it, fixed-view.txt: where each section's marker and shop point fall in the picture (viewport).  Nothing is saved.
+        /// Run: -executeMethod SidneyHarbor.EditorTools.SidneyDeptStoreShots.FixedView (with graphics).</summary>
+        [MenuItem("Sidney Harbor/Department Store fixed view picture (saved scene)")]
+        public static void FixedView()
+        {
+            var lines = new List<string>();
+            try
+            {
+                Directory.CreateDirectory(Out);
+                EditorSceneManager.OpenScene("Assets/Sidney/Scenes/Sidney.unity", OpenSceneMode.Single);
+                var venueRoot = GameObject.FindObjectsByType<SidDepartmentStore>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault();
+                if (!venueRoot) throw new Exception("no SidDepartmentStore in the saved scene");
+                var room = venueRoot.transform.Find("Room");
+                var view = room ? room.GetComponent<SidLocationView>() : null;
+                if (!view) throw new Exception("the store's room has no SidLocationView: run the venue install first");
+                room.gameObject.SetActive(true);
+                foreach (var r in view.cutaway) if (r) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+                foreach (var r in view.frame) if (r) r.enabled = true;
+                var camGo = new GameObject("ShotCam"); var cam = camGo.AddComponent<Camera>();
+                cam.nearClipPlane = 0.3f; cam.farClipPlane = 400; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = view.backdrop; cam.fieldOfView = view.fov;
+                const int W = 1600, H = 900;
+                view.Pose((float)W / H, out var pos, out var rot);
+                cam.transform.SetPositionAndRotation(pos, rot); cam.aspect = (float)W / H;
+                var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; cam.targetTexture = rt; cam.Render();
+                RenderTexture.active = rt; var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply();
+                File.WriteAllBytes(Out + "/int-fixed-view.png", tex.EncodeToPNG());
+                string V(Vector3 world) { var p = cam.WorldToViewportPoint(world); return p.x.ToString("F4") + " " + p.y.ToString("F4"); }
+                lines.Add("camera " + pos.ToString("F2") + " pitch " + view.pitch + " lens " + view.fov + " cutaway " + view.cutaway.Length + " frame " + view.frame.Length);
+                for (int i = 0; i < view.markers.Length; i++)
+                    if (view.markers[i]) lines.Add("marker " + view.markers[i].id + " " + V(view.MarkerWorld(i)) + " point " + V(view.markers[i].transform.position - Vector3.up));
+                var arrive = room.Find("Arrive"); if (arrive) lines.Add("arrive " + V(arrive.position));
+                foreach (var c in view.FrameCorners()) lines.Add("corner " + V(c));
+                RenderTexture.active = null; cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(tex); UnityEngine.Object.DestroyImmediate(camGo);
+                lines.Add("OK");
+            }
+            catch (Exception e) { lines.Add("EXCEPTION " + e); Debug.LogException(e); }
+            File.WriteAllLines("Reports/Sidney/DepartmentStore/fixed-view.txt", lines);
+            foreach (var l in lines) Debug.Log("SIDNEY_DEPTSHOT " + l);
+            if (Application.isBatchMode) EditorApplication.Exit(lines.LastOrDefault() == "OK" ? 0 : 1);
+        }
+
         /// <summary>The department store audit in the editor's Play Mode: opens the saved scene and enters Play Mode; SidDeptStoreAudit
         /// boots from the command line (-sidneyDeptAudit [dir] -deptExitEditor) and leaves Play Mode and the editor when done.  Run
         /// with Tools/run_unity_on_d.ps1 -NoQuit -Graphics -Method SidneyHarbor.EditorTools.SidneyDeptStoreShots.PlayModeAudit.</summary>

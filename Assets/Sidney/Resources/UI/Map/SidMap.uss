@@ -1,0 +1,542 @@
+/* Sidney Harbour Map screen: styles for SidMap.uxml and for what SidMapScreen builds (the ten locations, the pins, the players).
+   Reference: the approved "Map v3" package (src/styles/map.css, src/components/buttons.css and tokens.css; see Docs/MAP_SCREEN.md).
+   Every number is the package's own: the open map is a 1080 x 870 panel in the middle of a 1920 x 1080 frame, the lists sit in the
+   gutters either side of it.  Colours are the package's variables: navy #2D4361 (Neutral/500), pin navy #24364E (Neutral/600), heading
+   #1B283A (Neutral/700), cream #FEF7EE (Tertiary/50), hover cream #FCEEDC (Tertiary/100), amber #EFAC4F (Tertiary/500), blue #186DD9
+   (Primary/500), hover blue #468AE1 (Primary/400), plaque green #2E715E (Secondary/700), map green #B5D699 (Success/200).
+   Fonts: Sour Gummy Medium for headings and the list, Quicksand Bold for everything else.
+   USS has no box-shadow: each "depth" edge is its own element under the face. */
+
+.mp-root {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    overflow: hidden;
+}
+
+/* ------------------------------------------------------------ the blue backdrop (drops in behind the map; SidMapScreen moves it) */
+.mp-backdrop {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: rgb(136, 180, 235);
+    background-image: url("/Assets/Sidney/Resources/UI/Map/backdrop-tile.png");
+    background-repeat: repeat repeat;
+    background-size: 100px 81px;
+    background-position: left top;
+}
+
+/* ------------------------------------------------------------ shared resets */
+.mp-btn, .mp-btn:hover, .mp-btn:active, .mp-btn:focus, .mp-btn:disabled {
+    margin: 0; padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    border-radius: 0;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+}
+.mp-btn:disabled { opacity: 1; }                        /* a switched-off button shows it with its own colours, not by fading */
+.mp-text {
+    margin: 0; padding: 0;
+    color: rgb(45, 67, 97);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: nowrap;
+}
+.mp-heading { -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf"); }
+
+/* icons: white masks, tinted */
+.mp-icon { flex-shrink: 0; -unity-background-image-tint-color: rgb(255, 255, 255); }
+.mp-icon--home { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-home.png"); }
+.mp-icon--gamepad { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-gamepad.png"); }
+.mp-icon--banknote { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-banknote.png"); }
+.mp-icon--store { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-store.png"); }
+.mp-icon--book-open { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-book-open.png"); }
+.mp-icon--library { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-library.png"); }
+.mp-icon--coffee { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-coffee.png"); }
+.mp-icon--scissors { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-scissors.png"); }
+.mp-icon--apple { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-apple.png"); }
+.mp-icon--key { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-key.png"); }
+.mp-icon--arrow-right { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-arrow-right.png"); }
+.mp-icon--plus { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-plus.png"); }
+.mp-icon--minus { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-minus.png"); }
+.mp-icon--map-pin { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-map-pin.png"); }
+.mp-icon--sparkle { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-sparkle.png"); }
+.mp-icon--check { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-check.png"); }
+.mp-icon--user { background-image: url("/Assets/Sidney/Resources/UI/Map/icon-user.png"); }
+
+/* ------------------------------------------------------------ chrome that arrives with the open map: whole, from just above, in reading order
+   (SidMapScreen gives each its delay); it leaves at once when the map closes */
+.mp-chrome {
+    opacity: 0;
+    translate: 0 -18px;
+    transition-property: opacity, translate;
+    transition-duration: 0.13s, 0.13s;
+    transition-timing-function: linear, ease-in;
+    transition-delay: 0s, 0s;
+}
+.mp-root.is-open .mp-chrome {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0.3s, 0.62s;
+    transition-timing-function: linear, ease-out-cubic;
+}
+.mp-root.no-motion .mp-chrome, .mp-root.no-motion .mp-loc__name, .mp-root.no-motion .mp-loc__go, .mp-root.no-motion .mp-loc__thumb,
+.mp-root.no-motion .mp-pin__disc, .mp-root.no-motion .mp-pin__label, .mp-root.no-motion .mp-modal, .mp-root.no-motion .mp-scrim {
+    transition-duration: 0s;
+}
+
+/* ------------------------------------------------------------ the two lists, each in the middle of its gutter */
+.mp-side {
+    position: absolute;
+    top: 50%;
+    flex-direction: column;
+    align-items: center;
+}
+.mp-side--left { left: 0; right: 50%; margin-right: 540px; margin-top: -295px; }
+.mp-side--right { left: 50%; right: 0; margin-left: 540px; margin-top: -299px; }
+
+/* the dashed rule under My Home: 12 on, 12 off */
+.mp-rule {
+    width: 216px; height: 4px;
+    margin: 12px 0 40px 0;
+    flex-shrink: 0;
+    background-image: url("/Assets/Sidney/Resources/UI/Map/dash.png");
+    background-repeat: repeat-x;
+    background-size: 24px 4px;
+    background-position: left top;
+}
+
+.mp-loc, .mp-loc:hover, .mp-loc:active, .mp-loc:focus, .mp-loc:disabled {
+    width: 283px; height: 100px;
+    margin-bottom: 24px;
+    flex-shrink: 0;
+}
+.mp-side--right .mp-loc, .mp-side--right .mp-loc:hover, .mp-side--right .mp-loc:active, .mp-side--right .mp-loc:focus, .mp-side--right .mp-loc:disabled { width: 301px; }
+.mp-loc--last, .mp-loc--last:hover, .mp-loc--last:active, .mp-loc--last:focus, .mp-loc--last:disabled { margin-bottom: 0; }
+/* same anatomy as the buttons: depth layer, then the surface */
+.mp-loc__depth {
+    position: absolute;
+    left: 61px; right: 0; top: 24px;
+    height: 64px;
+    padding-bottom: 4px;
+    border-radius: 20px;
+    background-color: rgb(45, 67, 97);
+    transition-property: top, height, padding-bottom;
+    transition-duration: 0.07s;
+    transition-timing-function: ease-out;
+}
+.mp-side--right .mp-loc__depth { left: 79px; }
+.mp-loc__surface {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border-radius: 20px;
+    background-color: rgb(254, 247, 238);
+    transition-property: background-color;
+    transition-duration: 0.2s;
+    transition-timing-function: linear;
+}
+.mp-loc__thumb {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100px; height: 100px;
+    -unity-background-scale-mode: scale-to-fit;
+    transition-property: scale;
+    transition-duration: 0.26s;
+    transition-timing-function: ease-out-cubic;
+}
+/* the label slot: the name rolls out and "Teleport ->" rolls in, masked to the slot */
+.mp-loc__slot {
+    height: 28px;
+    align-self: stretch;
+    overflow: hidden;
+}
+.mp-loc__name, .mp-loc__go {
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 28px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    transition-property: translate, opacity;
+    transition-duration: 0.28s, 0.18s;
+    transition-timing-function: ease-in-out-cubic, linear;
+}
+.mp-loc__name { font-size: 24px; }
+.mp-loc__go { translate: 0 100%; opacity: 0; }
+.mp-loc__go-text { font-size: 24px; color: rgb(255, 255, 255); }
+.mp-loc__go-icon { width: 24px; height: 24px; margin-left: 8px; }
+.mp-loc.is-current .mp-loc__go-text { color: rgb(45, 67, 97); }
+.mp-loc.is-current .mp-loc__go-icon { display: none; }
+/* the place the player is in answers "You're here" and keeps its resting fill */
+.mp-loc.is-active .mp-loc__surface { background-color: rgb(24, 109, 217); }
+.mp-loc.is-active.is-current .mp-loc__surface, .mp-loc.is-active.is-closed .mp-loc__surface { background-color: rgb(254, 247, 238); }
+.mp-loc.is-active .mp-loc__name { translate: 0 -100%; opacity: 0; }
+.mp-loc.is-active .mp-loc__go { translate: 0 0; opacity: 1; }
+.mp-loc.is-active .mp-loc__thumb { scale: 1.12 1.12; }
+.mp-loc.is-closed .mp-loc__go-text { color: rgb(87, 105, 129); }
+.mp-loc.is-closed .mp-loc__go-icon { display: none; }
+.mp-loc.is-closed .mp-loc__thumb { opacity: 0.55; }
+.mp-loc:active .mp-loc__depth { top: 26px; height: 62px; padding-bottom: 2px; }
+.mp-loc.is-current:active .mp-loc__depth, .mp-loc.is-closed:active .mp-loc__depth { top: 24px; height: 64px; padding-bottom: 4px; }
+.mp-loc:focus .mp-loc__depth { background-color: rgb(24, 109, 217); }
+
+/* ------------------------------------------------------------ Close (Alternative Button): the face only; hover shows 4 px of depth */
+.mp-close-row {
+    position: absolute;
+    left: 50%; right: 0; bottom: 50%;
+    margin-left: 540px; margin-bottom: -511px;
+    align-items: center;
+}
+.mp-alt, .mp-alt:hover, .mp-alt:active, .mp-alt:focus, .mp-alt:disabled { flex-shrink: 0; }
+.mp-alt__depth {
+    padding-bottom: 4px;
+    border-radius: 20px;
+    background-color: rgba(45, 67, 97, 0);
+    transition-property: background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: linear;
+}
+.mp-alt:hover .mp-alt__depth, .mp-alt:focus .mp-alt__depth { background-color: rgb(45, 67, 97); }
+.mp-alt__surface {
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 8px 8px 12px;
+    border-radius: 20px;
+    background-color: rgb(255, 255, 255);
+}
+.mp-alt__label { font-size: 24px; height: 28px; margin-right: 12px; }
+.mp-keycap {
+    min-width: 40px; height: 40px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background-color: rgb(45, 67, 97);
+    align-items: center;
+    justify-content: center;
+}
+.mp-keycap__text { font-size: 20px; color: rgb(255, 255, 255); }
+
+/* ------------------------------------------------------------ the map frame (SidMapScreen sets its rectangle and corner radius: HUD minimap <-> open map) */
+.mp-frame { position: absolute; }
+.mp-frame__depth {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: -4px;
+    background-color: rgb(45, 67, 97);
+    border-radius: 8px;
+}
+.mp-frame__face {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgb(254, 247, 238);
+    border-radius: 8px;
+}
+.mp-viewport {
+    position: absolute;
+    left: 12px; right: 12px; top: 12px; bottom: 12px;
+    overflow: hidden;
+    border-radius: 4px;
+    background-color: rgb(181, 214, 153);
+}
+.mp-world {
+    position: absolute;
+    left: 0; top: 0;
+    width: 2682px; height: 1980px;                        /* the picture at full width and 84 % of its height, as the design's frame shows it */
+    transform-origin: left top;
+    background-image: url("/Assets/Sidney/Resources/UI/Map/map.png");
+    -unity-background-scale-mode: stretch-to-fill;
+}
+.mp-layer { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+
+/* title plaque: green face, white outline, navy depth, a sparkle either side */
+.mp-title {
+    position: absolute;
+    left: 0; right: 0; top: 20px;
+    align-items: center;
+}
+.mp-title__plaque { min-width: 440px; }
+.mp-title__depth {
+    position: absolute;
+    left: 0; right: 0; top: 6px; bottom: -6px;
+    border-radius: 8px;
+    background-color: rgb(36, 54, 78);
+}
+.mp-title__face {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 32px;
+    border-width: 4px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 8px;
+    background-color: rgb(46, 113, 94);
+}
+.mp-title__text { font-size: 32px; height: 40px; margin: 0 12px; color: rgb(255, 255, 255); }
+.mp-title__icon { width: 24px; height: 24px; }
+
+/* zoom in, zoom out, locate me (Button Icon, Secondary, Md) */
+.mp-controls {
+    position: absolute;
+    right: 38px; bottom: 39px;
+    align-items: center;
+}
+.mp-ibtn, .mp-ibtn:hover, .mp-ibtn:active, .mp-ibtn:focus, .mp-ibtn:disabled {
+    width: 53px; height: 53px;
+    flex-shrink: 0;
+    transition-property: padding-top;
+    transition-duration: 0.07s;
+    transition-timing-function: ease-out;
+}
+.mp-ibtn--out, .mp-ibtn--out:hover, .mp-ibtn--out:active, .mp-ibtn--out:focus, .mp-ibtn--out:disabled { margin-top: 12px; }
+.mp-ibtn--locate, .mp-ibtn--locate:hover, .mp-ibtn--locate:active, .mp-ibtn--locate:focus, .mp-ibtn--locate:disabled { margin-top: 28px; }
+.mp-ibtn__depth {
+    padding-bottom: 5px;
+    border-radius: 20px;
+    background-color: rgb(45, 67, 97);
+    transition-property: padding-bottom, background-color;
+    transition-duration: 0.07s, 0.12s;
+    transition-timing-function: ease-out, linear;
+}
+.mp-ibtn__surface {
+    width: 53px; height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 20px;
+    background-color: rgb(254, 247, 238);
+    transition-property: background-color, border-color;
+    transition-duration: 0.12s;
+    transition-timing-function: linear;
+}
+.mp-ibtn__icon { width: 24px; height: 24px; -unity-background-image-tint-color: rgb(45, 67, 97); }
+.mp-ibtn:hover .mp-ibtn__surface, .mp-ibtn:active .mp-ibtn__surface { background-color: rgb(252, 238, 220); }
+.mp-ibtn:focus .mp-ibtn__surface { border-color: rgb(24, 109, 217); }
+.mp-ibtn:active { padding-top: 3px; }
+.mp-ibtn:active .mp-ibtn__depth { padding-bottom: 2px; }
+.mp-ibtn:disabled .mp-ibtn__depth { background-color: rgb(87, 105, 129); }
+.mp-ibtn:disabled .mp-ibtn__surface { border-color: rgb(87, 105, 129); background-color: rgb(254, 247, 238); }
+.mp-ibtn:disabled .mp-ibtn__icon { -unity-background-image-tint-color: rgb(129, 142, 160); }
+
+/* the shade over the map while the pop-up is up: Neutral/950 at 28 % in the design (the project blends in linear space, hence the stronger alpha) */
+.mp-scrim {
+    position: absolute;
+    left: 12px; right: 12px; top: 12px; bottom: 12px;
+    border-radius: 4px;
+    background-color: rgba(4, 7, 10, 0.515);
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.22s;
+    transition-timing-function: linear;
+}
+.mp-root.is-modal .mp-scrim { opacity: 1; }
+
+/* ------------------------------------------------------------ pins: zero-size anchors on the map point; they keep one size on screen */
+.mp-pin {
+    position: absolute;
+    left: 0; top: 0;
+    width: 0; height: 0;
+    opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.14s;
+    transition-timing-function: linear;
+}
+.mp-root.is-open .mp-pin { opacity: 1; transition-duration: 0.26s; transition-delay: 0.38s; }
+.mp-root.no-motion .mp-pin { transition-duration: 0s; transition-delay: 0s; }
+.mp-pin__disc {
+    position: absolute;
+    left: -38px; top: -38px;
+    width: 76px; height: 76px;
+    align-items: center;
+    justify-content: center;
+    border-width: 4px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 38px;
+    background-color: rgb(36, 54, 78);
+    transition-property: scale, background-color, opacity;
+    transition-duration: 0.26s, 0.16s, 0.16s;
+    transition-timing-function: ease-out-cubic, linear, linear;
+}
+.mp-pin__icon { width: 40px; height: 40px; }
+.mp-pin__label-anchor {
+    position: absolute;
+    left: -150px; top: 52px;
+    width: 300px;
+    align-items: center;
+}
+.mp-pin__label {
+    padding: 4px 12px;
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+    font-size: 16px;
+    height: 28px;
+    translate: 0 -8px;
+    opacity: 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.14s, 0.26s;
+    transition-timing-function: linear, ease-out-cubic;
+}
+.mp-pin.is-active .mp-pin__disc { scale: 1.18 1.18; background-color: rgb(24, 109, 217); }
+.mp-pin.is-active .mp-pin__label { translate: 0 0; opacity: 1; }
+/* where the player is, the red marker stands in for the pin */
+.mp-pin.is-current .mp-pin__disc { opacity: 0; }
+.mp-pin.is-current .mp-pin__label-anchor { top: 14px; }
+.mp-pin.is-closed .mp-pin__disc { background-color: rgb(87, 105, 129); }
+.mp-pin.is-hidden { display: none; }
+
+/* the other players in town: a small blue disc with the player's name under it */
+.mp-peer { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.mp-peer__disc {
+    position: absolute;
+    left: -22px; top: -22px;
+    width: 44px; height: 44px;
+    align-items: center;
+    justify-content: center;
+    border-width: 3px;
+    border-color: rgb(255, 255, 255);
+    border-radius: 22px;
+    background-color: rgb(24, 109, 217);
+}
+.mp-peer__icon { width: 24px; height: 24px; }
+.mp-peer__label-anchor { position: absolute; left: -150px; top: 26px; width: 300px; align-items: center; }
+.mp-peer__label {
+    padding: 2px 10px;
+    border-radius: 8px;
+    background-color: rgb(255, 255, 255);
+    font-size: 14px;
+    height: 22px;
+}
+
+/* the player: the tip of the red marker rests on the place itself */
+.mp-player { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.mp-player__art {
+    position: absolute;
+    left: -24px; top: -57px;
+    width: 48px; height: 62px;
+    background-image: url("/Assets/Sidney/Resources/UI/Map/player-marker.png");
+}
+
+/* ------------------------------------------------------------ the fast-travel pop-up */
+.mp-catch {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    display: none;
+}
+.mp-root.is-modal .mp-catch { display: flex; }
+.mp-modal {
+    position: absolute;
+    left: 50%; top: 50%;
+    width: 540px;
+    margin-top: -40px;                                    /* the card sits a little above centre; it drops 28 px into place */
+    translate: -50% -50%;
+    opacity: 0;
+    display: none;
+    transition-property: opacity, margin-top;
+    transition-duration: 0.13s, 0.15s;
+    transition-timing-function: linear, ease-in;
+}
+.mp-modal.is-shown { display: flex; }
+.mp-root.is-modal .mp-modal {
+    margin-top: -12px;
+    opacity: 1;
+    transition-duration: 0.16s, 0.46s;
+    transition-timing-function: linear, ease-out-cubic;
+}
+.mp-modal__depth {
+    position: absolute;
+    left: 0; right: 0; top: 8px; bottom: -8px;
+    border-radius: 24px;
+    background-color: rgb(239, 172, 79);
+}
+.mp-modal__card {
+    align-items: center;
+    padding: 48px 40px 24px 40px;
+    border-radius: 24px;
+    background-color: rgb(254, 247, 238);
+}
+.mp-modal__thumb { width: 170px; height: 170px; flex-shrink: 0; -unity-background-scale-mode: scale-to-fit; }
+.mp-modal__title {
+    margin: 38px 0 37px 0; padding: 0;               /* 40 px in the design; Unity sets Sour Gummy's lines 1.7 px taller */
+    max-width: 444px;
+    font-size: 32px;
+    color: rgb(27, 40, 58);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/SourGummy-Medium.ttf");
+    -unity-text-align: middle-center;
+    white-space: normal;
+}
+.mp-modal__note {
+    margin: -24px 0 24px 0; padding: 0;
+    max-width: 444px;
+    font-size: 16px;
+    color: rgb(194, 56, 52);
+    -unity-font-definition: url("/Assets/Sidney/Resources/Fonts/Quicksand-Bold.ttf");
+    -unity-text-align: middle-center;
+    white-space: normal;
+    display: none;
+}
+.mp-modal__note.is-shown { display: flex; }
+.mp-modal__actions { flex-direction: row; }
+
+/* Button (Medium): Secondary = cream face, Primary = blue face; both with the navy outline and 5 px of depth */
+.mp-cbtn, .mp-cbtn:hover, .mp-cbtn:active, .mp-cbtn:focus, .mp-cbtn:disabled {
+    min-width: 168px; height: 53px;
+    flex-shrink: 0;
+    transition-property: padding-top;
+    transition-duration: 0.07s;
+    transition-timing-function: ease-out;
+}
+.mp-cbtn--primary, .mp-cbtn--primary:hover, .mp-cbtn--primary:active, .mp-cbtn--primary:focus, .mp-cbtn--primary:disabled { margin-left: 32px; }
+.mp-cbtn:disabled { opacity: 0.45; }
+.mp-cbtn__depth {
+    padding-bottom: 5px;
+    border-radius: 20px;
+    background-color: rgb(45, 67, 97);
+    transition-property: padding-bottom;
+    transition-duration: 0.07s;
+    transition-timing-function: ease-out;
+}
+.mp-cbtn__surface {
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 24px;
+    border-width: 2px;
+    border-color: rgb(45, 67, 97);
+    border-radius: 20px;
+    background-color: rgb(254, 247, 238);
+    transition-property: background-color;
+    transition-duration: 0.12s;
+    transition-timing-function: linear;
+}
+.mp-cbtn__label { font-size: 16px; height: 24px; }
+.mp-cbtn--primary .mp-cbtn__surface { background-color: rgb(24, 109, 217); }
+.mp-cbtn--primary .mp-cbtn__label { color: rgb(255, 255, 255); }
+.mp-cbtn:hover .mp-cbtn__surface, .mp-cbtn:active .mp-cbtn__surface { background-color: rgb(252, 238, 220); }
+.mp-cbtn--primary:hover .mp-cbtn__surface, .mp-cbtn--primary:active .mp-cbtn__surface { background-color: rgb(70, 138, 225); }
+.mp-cbtn:active { padding-top: 3px; }
+.mp-cbtn:active .mp-cbtn__depth { padding-bottom: 2px; }
+.mp-cbtn:focus .mp-cbtn__surface { border-color: rgb(24, 109, 217); }
+.mp-cbtn--primary:focus .mp-cbtn__surface { border-color: rgb(45, 67, 97); }
+
+/* ------------------------------------------------------------ the note inside the map (why a trip can't start) and the arrival toast in the HUD */
+.mp-toast-row {
+    position: absolute;
+    left: 0; right: 0; top: 48px;
+    align-items: center;
+}
+.mp-toast {
+    flex-direction: row;
+    align-items: center;
+    padding: 12px 24px 12px 16px;
+    border-width: 2px;
+    border-color: rgb(71, 152, 0);
+    border-radius: 20px;
+    background-color: rgb(237, 245, 230);
+    opacity: 0;
+    translate: 0 -28px;
+}
+.mp-toast__icon { width: 24px; height: 24px; margin-right: 12px; -unity-background-image-tint-color: rgb(57, 122, 0); }
+.mp-toast__text { font-size: 20px; height: 24px; }
+.mp-toast.is-note { border-color: rgb(254, 141, 61); background-color: rgb(255, 244, 236); }
+.mp-toast.is-note .mp-toast__icon { display: none; }

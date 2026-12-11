@@ -6,7 +6,9 @@ namespace SidneyHarbor.Game
     /// <summary>The Harbor Arcade on Beacon Avenue.  Lives on the arcade's store root, which stays active while the room
     /// below the town is switched off, and owns the <see cref="SidKind.Arcade"/> interaction: E at a cabinet seats you on
     /// its stool and opens the machine (<see cref="SidArcadeMachine"/>: the shared minigame selection menu, the same
-    /// collection on every cabinet).  A machine with someone on its stool, a townsperson here or a friend online, is busy.</summary>
+    /// collection on every cabinet).  A machine with someone on its stool, a townsperson here or a friend online, is busy.
+    /// Inside, the room is seen from its fixed view (SidLocationView, built by SidneyArcade): the cabinets themselves
+    /// are clickable (SidClickProxy): a "Play" bubble floats over the one under the pointer, and a click walks you to it.</summary>
     public class SidArcade : MonoBehaviour
     {
         public static SidArcade I;

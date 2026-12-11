@@ -506,15 +506,23 @@ namespace SidneyHarbor.Game
         {
             var parent = v.room ? v.room.transform : null;
             if (!v.startPoint)
-                v.startPoint = SidJobs.Point("cashier:start:" + v.id, "Work the register", v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer",
+                v.startPoint = SidJobs.Point("cashier:start:" + v.id, "Work the register", StartLabel(v),
                     parent, Up(v.startSpot, 1f), 1.2f, () => !(SidJobs.Current == SidJob.Cashier && CurrentVenue == v) && CashierPlayer(v) == null);
             if (!v.servePoint)
                 v.servePoint = SidJobs.Point("cashier:serve:" + v.id, "Serve", "", parent, Up(v.cashier, 1f), 1.4f, () => SidJobs.Current == SidJob.Cashier && CurrentVenue == v);
             if (!v.counterPoint && v.id == "arcade")
                 v.counterPoint = SidJobs.Point("counter:" + v.id, "Prize counter", "", parent, Up(v.customer, 1f), 1.4f, () => !(SidJobs.Current == SidJob.Cashier && CurrentVenue == v));
             if (v.counterPoint) v.counterPoint.label = CashierPlayer(v) is SidNetPlayer cp ? cp.PlayerName : "tokens and treats";
-            v.startPoint.label = v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer";
+            v.startPoint.label = StartLabel(v);
         }
+
+        /// <summary>What follows "Work the register" on the prompt: the shop, and what a customer pays.  Morning Tide's, The
+        /// Stitchery's and The Harbour Lights' are the shop's name alone: their rooms are seen whole from a fixed camera
+        /// (SidCoffeeShopView, SidStitcheryView, SidRestaurantView), where the long line ran out of its pill beside the
+        /// pointer.</summary>
+        static string StartLabel(Venue v) =>
+            v.id == SidCoffeeShop.StoreId || v.id == SidStitchery.StoreId || v.id == SidRestaurant.StoreId ? v.shortLabel
+                : v.shortLabel + " · " + SidJobs.PayFor(SidJob.Cashier) + " coins a customer";
 
         void ShowStaff(Venue v, bool on)
         {

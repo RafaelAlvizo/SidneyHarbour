@@ -103,6 +103,8 @@ namespace SidneyHarbor.Game
     {
         public string place;           // library | market | plaza | wharf (SidMysteryWorld anchors)
         public string placeName;       // as players read it
+        public string placeShort;      // the place in a word or two, for the next-step card ("Fresh Market")
+        public string Short => string.IsNullOrEmpty(placeShort) ? placeName : placeShort;
         public string npc, npcModel, npcRole;
         public string goal;            // the goal card while this lead is open
         public string task;            // the same in a few words, for the role card ("Interview the delivery worker")

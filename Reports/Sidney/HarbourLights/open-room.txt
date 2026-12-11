@@ -1,0 +1,4 @@
+The Harbour Lights: room 18.0 x 13.5 x 4.4 m; shell Assets/Sidney/Town/Generated/Restaurant/0_Restaurantshell.asset, 21000 vertices, bounds (-9.14, -0.09, -6.89) .. (9.14, 4.52, 6.89)
+triangles: kept 9952, ceiling 190, front wall 358; submeshes 1
+saved Assets/Sidney/Resources/HarbourLights/room_open.asset
+OK

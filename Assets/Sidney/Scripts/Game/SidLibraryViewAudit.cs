@@ -142,14 +142,14 @@ namespace SidneyHarbor.Game
             Check(SidLibrary.TheaBooksUrl == "https://www.theadueck.com/books", "the link is the author's page of books (" + SidLibrary.TheaBooksUrl + ")");
 
             // ---- how the camera was before this view: in and out with the view switched off (what leaving must give back)
-            var hookBefore = SidCamera.FixedView;
+            var libraryCamera = SidCamera.FixedViews.FirstOrDefault(callback => ReferenceEquals(callback.Target, view));
             view.enabled = false;
             game.PlaceAt(new SidSpawn { pos = store.outside.position, yaw = store.outside.eulerAngles.y + 180 });
             yield return new WaitForSecondsRealtime(1.0f);
             game.Interact(streetDoor);
             yield return Until(() => Pl.InInterior && game.Mode == SidGame.GameMode.Play, 6);
             yield return new WaitForSecondsRealtime(1.0f);
-            Check(Pl.InInterior && !view.Active && SidCamera.FixedView != hookBefore && Vector3.Distance(Cam.transform.position, Pl.transform.position) < 8f, "with the view switched off the library has the Follow camera, as before");
+            Check(Pl.InInterior && !view.Active && libraryCamera != null && !SidCamera.FixedViews.Contains(libraryCamera) && Vector3.Distance(Cam.transform.position, Pl.transform.position) < 8f, "with the view switched off the library has the Follow camera, as before");
             yield return Shot("before-this-view");
             game.Interact(view.ExitDoor);
             yield return Until(() => !Pl.InInterior && game.Mode == SidGame.GameMode.Play, 6);
