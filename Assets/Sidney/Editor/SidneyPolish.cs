@@ -883,8 +883,11 @@ namespace SidneyHarbor.EditorTools
 
         /// <summary>Walls with wainscoting, skirting and crown moulding, a ceiling, pendant lights.  The back wall's windows
         /// come later (BackWindows), once the room is furnished and it is known where they can go.
-        /// open: the street side is left to the shop front (its facade and windows); closed rooms get a fourth wall.</summary>
-        static void Shell(Transform parent, Room r, string key, bool open)
+        /// open: the street side is left to the shop front (its facade and windows); closed rooms get a fourth wall.
+        /// cutaway: a room seen from a location's fixed view (SidLocationView): the door wall ("Shell front wall") and the
+        /// ceiling with its beams ("Shell ceiling") are meshes of their own, so the view can take them away, and the room
+        /// gets its diorama frame (DioramaFrame); no pendant lamps hang from the ceiling it has no longer.</summary>
+        static void Shell(Transform parent, Room r, string key, bool open, bool cutaway = false)
         {
             float hw = r.hw, hd = r.hd, h = r.height, t = 0.12f;
             float frontZ = open ? hd + 0.02f : hd;
@@ -899,10 +902,18 @@ namespace SidneyHarbor.EditorTools
             }
             // Update 2.0: the ceiling collides too, so the camera stays inside the room instead of rising through it
             Wall(parent, r.frame, new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), "Ceiling");
-            Emit(ShellMesh(r, key, open), "Shell", parent, r.frame);
+            if (cutaway)
+            {
+                MB front = new MB(), top = new MB();
+                Emit(ShellMesh(r, key, open, front, top), "Shell", parent, r.frame);
+                Emit(front, "Shell front wall", parent, r.frame);
+                Emit(top, "Shell ceiling", parent, r.frame);
+                DioramaFrame(parent, r);
+            }
+            else Emit(ShellMesh(r, key, open), "Shell", parent, r.frame);
             // pendant lights down the room
             var lamps = new MB(); var bulbs = new MB();
-            for (float z = -hd + 1.8f; z < frontZ - 1.2f; z += 3.2f)
+            for (float z = -hd + 1.8f; z < frontZ - 1.2f && !cutaway; z += 3.2f)
                 foreach (var x in hw > 3.4f ? new[] { -hw * 0.45f, hw * 0.45f } : new[] { 0f })
                 {
                     lamps.Cyl(new Vector3(x, h - 0.7f, z), 0.006f, 0.7f, H("#3B3B44"), 5);
@@ -915,9 +926,74 @@ namespace SidneyHarbor.EditorTools
                 PointLight(parent, r.L(0, h - 1.1f, z), Mathf.Max(hw * 2, 6.5f) * 1.1f, 0.85f, new Color(1f, 0.88f, 0.72f));
         }
 
+        /// <summary>Where a cutaway room's entrance planks lie (room frame: centre, size), in front of its door
+        /// (<paramref name="width"/>: a single door's 1.7 m, more for a double door).</summary>
+        internal static (Vector3 centre, Vector3 size) DioramaEntrance(Room r, float width = 1.7f) => (new Vector3(r.doorX, -0.04f, r.hd + 0.12f + 0.62f), new Vector3(width, 0.16f, 1.24f));
+        /// <summary>The points of a cutaway room's frame (room frame) its fixed view keeps in the picture, besides the room
+        /// box: the outer edge of the corner posts and of the wall caps, and the front of the entrance planks.  The
+        /// plinth under the floor and the planks' joists are left out on purpose: they may run off the bottom of the
+        /// screen, so the room itself can be as big as the screen allows.  <paramref name="bulk"/>: as DioramaFrame.</summary>
+        internal static Vector3[] DioramaCorners(Room r, float entrance = 1.7f, float bulk = 1f)
+        {
+            float ox = r.hw + 0.12f + 0.11f * bulk, oz = r.hd + 0.12f + 0.11f * bulk, top = r.height + 0.16f * bulk;
+            var e = DioramaEntrance(r, entrance);
+            return new[]
+            {
+                new Vector3(-ox, 0, oz), new Vector3(ox, 0, oz), new Vector3(-ox, top, oz), new Vector3(ox, top, oz),
+                new Vector3(-ox, top, -oz), new Vector3(ox, top, -oz),
+                e.centre + new Vector3(-e.size.x / 2, 0, e.size.z / 2), e.centre + new Vector3(e.size.x / 2, 0, e.size.z / 2),
+            };
+        }
+
+        /// <summary>A cutaway room's diorama frame, seen only from its fixed view (SidLocationView turns it on): warm wood
+        /// capping the cut tops of the three walls, posts at the open front corners, a plinth under the floor with a
+        /// lighter lip along its edge, and a few entrance planks in front of the door (clicking them leads out).
+        /// No colliders: nothing here is walked on or bumped into.
+        /// <paramref name="entrance"/>: the planks' width; <paramref name="bulk"/>: how heavy the wood is (1 for a shop
+        /// the size of the arcade; a hall seen from further away gets more, so its frame reads as well);
+        /// <paramref name="columns"/>: free-standing columns (room frame: x, z, half width) whose cut tops get a cap too.</summary>
+        static void DioramaFrame(Transform parent, Room r, float entrance = 1.7f, float bulk = 1f, IEnumerable<Vector3> columns = null)
+        {
+            var mb = new MB();
+            float hw = r.hw, hd = r.hd, h = r.height, t = 0.12f, cap = 0.16f * bulk, over = 0.11f * bulk;
+            float ox = hw + t + over, oz = hd + t + over, cw = t + over * 2;
+            Color wood = H("#9A6640"), woodLight = H("#C08A57"), woodDark = H("#5E3B26"), plank = H("#B57E4E"), groove = H("#7E5434");
+            // caps on the side walls and the back wall, a lighter strip along their top
+            foreach (var sx in new[] { -1f, 1f })
+            {
+                mb.Box(new Vector3(sx * (hw + t / 2), h + cap / 2, 0), new Vector3(cw, cap, 2 * oz), wood);
+                mb.Box(new Vector3(sx * (hw + t / 2), h + cap + 0.01f, 0), new Vector3(cw - 0.06f, 0.02f, 2 * oz - 0.06f), woodLight);
+            }
+            mb.Box(new Vector3(0, h + cap / 2, -hd - t / 2), new Vector3(2 * hw + 2 * t, cap, cw), wood);
+            mb.Box(new Vector3(0, h + cap + 0.01f, -hd - t / 2), new Vector3(2 * hw + 2 * t - 0.06f, 0.02f, cw - 0.06f), woodLight);
+            // posts at the open front corners, from the plinth to the caps
+            foreach (var sx in new[] { -1f, 1f })
+                mb.Box(new Vector3(sx * (hw + t / 2), (h + cap - 0.46f) / 2, hd + t / 2), new Vector3(cw + 0.02f, h + cap + 0.46f, cw + 0.02f), wood);
+            // the cut tops of the columns that held the ceiling up
+            if (columns != null)
+                foreach (var c in columns)
+                {
+                    float cs = 2 * c.z + over * 1.2f;
+                    mb.Box(new Vector3(c.x, h + cap / 2, c.y), new Vector3(cs, cap, cs), wood);
+                    mb.Box(new Vector3(c.x, h + cap + 0.01f, c.y), new Vector3(cs - 0.06f, 0.02f, cs - 0.06f), woodLight);
+                }
+            // the plinth under the floor, its lip at floor level
+            mb.Box(new Vector3(0, -0.29f, 0), new Vector3(2 * ox, 0.34f, 2 * oz), woodDark);
+            mb.Box(new Vector3(0, -0.09f, hd + t + over / 2), new Vector3(2 * ox, 0.06f, over + 0.02f), woodLight);
+            // the entrance: planks out from the door, on two joists
+            var (ec, es) = DioramaEntrance(r, entrance);
+            int planks = Mathf.Max(4, Mathf.RoundToInt(es.x / 0.425f));
+            mb.Box(ec + new Vector3(0, -0.04f, 0), new Vector3(es.x, 0.08f, es.z), plank);
+            for (int k = 1; k < planks; k++) mb.Box(ec + new Vector3(-es.x / 2 + k * es.x / planks, 0.002f, 0), new Vector3(0.018f, 0.004f, es.z - 0.02f), groove);
+            foreach (var sx in new[] { -1f, 1f }) mb.Box(ec + new Vector3(sx * (es.x / 2 - 0.12f), -0.26f, 0), new Vector3(0.14f, 0.36f, es.z - 0.1f), woodDark);
+            var go = Emit(mb, "Diorama frame", parent, r.frame);
+            if (go) go.GetComponent<MeshRenderer>().enabled = false;          // (SidLocationView shows it in the fixed view)
+        }
+
         /// <summary>The room's walls, floor and ceiling as one mesh (room frame): the same wainscot, chair rail, skirting
-        /// and crown on every wall, the door wall included (broken round the door frame).</summary>
-        static MB ShellMesh(Room r, string key, bool open)
+        /// and crown on every wall, the door wall included (broken round the door frame).  With <paramref name="frontMb"/> and
+        /// <paramref name="topMb"/> the door wall and the ceiling (with its beams) go into those instead (a cutaway room).</summary>
+        static MB ShellMesh(Room r, string key, bool open, MB frontMb = null, MB topMb = null)
         {
             var pal = Palette.TryGetValue(key, out var pp) ? pp : Palette["lobby"];
             Color wall = H(pal.wall), lower = H(pal.lower), ceiling = H(pal.ceiling), trim = H(pal.trim);
@@ -944,34 +1020,37 @@ namespace SidneyHarbor.EditorTools
             if (!open)
             {
                 // closed rooms: front wall with the door opening (door at doorX, 1.4 wide, 2.5 high)
+                var wallMb = frontMb ?? mb;
+                void DoorWall(Vector3 c, Vector3 s, Color col) => wallMb.Box(c, s, col);
                 float dl = r.doorX - 0.75f, dr = r.doorX + 0.75f;
-                Panel(new Vector3((-hw + dl) / 2 - t / 2, h / 2, hd + t / 2), new Vector3(dl + hw + t, h, t), wall);
-                Panel(new Vector3((dr + hw) / 2 + t / 2, h / 2, hd + t / 2), new Vector3(hw - dr + t, h, t), wall);
-                Panel(new Vector3(r.doorX, (2.5f + h) / 2, hd + t / 2), new Vector3(1.5f, h - 2.5f, t), wall);
-                Panel(new Vector3((-hw + dl) / 2, 0.52f, hd - 0.012f), new Vector3(dl + hw, 1.04f, 0.025f), lower);
-                Panel(new Vector3((dr + hw) / 2, 0.52f, hd - 0.012f), new Vector3(hw - dr, 1.04f, 0.025f), lower);
+                DoorWall(new Vector3((-hw + dl) / 2 - t / 2, h / 2, hd + t / 2), new Vector3(dl + hw + t, h, t), wall);
+                DoorWall(new Vector3((dr + hw) / 2 + t / 2, h / 2, hd + t / 2), new Vector3(hw - dr + t, h, t), wall);
+                DoorWall(new Vector3(r.doorX, (2.5f + h) / 2, hd + t / 2), new Vector3(1.5f, h - 2.5f, t), wall);
+                DoorWall(new Vector3((-hw + dl) / 2, 0.52f, hd - 0.012f), new Vector3(dl + hw, 1.04f, 0.025f), lower);
+                DoorWall(new Vector3((dr + hw) / 2, 0.52f, hd - 0.012f), new Vector3(hw - dr, 1.04f, 0.025f), lower);
                 // chair rail and skirting either side of the door frame (its casing is 0.81 out from the door's middle)
                 float fl = r.doorX - 0.81f, fr = r.doorX + 0.81f;
                 foreach (var (x0, x1) in new[] { (-hw + 0.01f, fl), (fr, hw - 0.01f) })
                 {
                     if (x1 - x0 < 0.05f) continue;
-                    Panel(new Vector3((x0 + x1) / 2, 1.06f, hd - 0.03f), new Vector3(x1 - x0, 0.06f, 0.05f), trim);
-                    Panel(new Vector3((x0 + x1) / 2, 0.06f, hd - 0.03f), new Vector3(x1 - x0, 0.12f, 0.06f), trim * 0.92f);
+                    DoorWall(new Vector3((x0 + x1) / 2, 1.06f, hd - 0.03f), new Vector3(x1 - x0, 0.06f, 0.05f), trim);
+                    DoorWall(new Vector3((x0 + x1) / 2, 0.06f, hd - 0.03f), new Vector3(x1 - x0, 0.12f, 0.06f), trim * 0.92f);
                 }
-                Panel(new Vector3(0, h - 0.06f, hd - 0.04f), new Vector3(hw * 2 - 0.02f, 0.12f, 0.08f), trim);
+                DoorWall(new Vector3(0, h - 0.06f, hd - 0.04f), new Vector3(hw * 2 - 0.02f, 0.12f, 0.08f), trim);
                 // the door itself (closed, painted) with frame and a brass knob
-                Panel(new Vector3(r.doorX, 1.25f, hd - 0.02f), new Vector3(1.4f, 2.5f, 0.05f), lower * 0.85f);
-                Panel(new Vector3(r.doorX, 2.55f, hd - 0.04f), new Vector3(1.62f, 0.1f, 0.07f), trim);
-                Panel(new Vector3(r.doorX - 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
-                Panel(new Vector3(r.doorX + 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
-                mb.Sphere(new Vector3(r.doorX + 0.5f, 1.05f, hd - 0.08f), 0.045f, H("#D9B45A"), 8);
+                DoorWall(new Vector3(r.doorX, 1.25f, hd - 0.02f), new Vector3(1.4f, 2.5f, 0.05f), lower * 0.85f);
+                DoorWall(new Vector3(r.doorX, 2.55f, hd - 0.04f), new Vector3(1.62f, 0.1f, 0.07f), trim);
+                DoorWall(new Vector3(r.doorX - 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
+                DoorWall(new Vector3(r.doorX + 0.76f, 1.27f, hd - 0.04f), new Vector3(0.1f, 2.55f, 0.07f), trim);
+                wallMb.Sphere(new Vector3(r.doorX + 0.5f, 1.05f, hd - 0.08f), 0.045f, H("#D9B45A"), 8);
                 // a floor of its own (closed rooms float in the dark below the town)
                 Panel(new Vector3(0, -0.06f, 0), new Vector3(hw * 2 + t * 2, 0.12f, hd * 2 + t * 2), H("#C99A68"));
                 for (float x = -hw + 0.6f; x < hw; x += 0.6f) Panel(new Vector3(x, 0.001f, 0), new Vector3(0.012f, 0.002f, hd * 2), H("#B38556"));
             }
             // ceiling with a few beams
-            Panel(new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), ceiling);
-            for (float z = -hd + 1.6f; z < frontZ - 0.8f; z += 2.6f) Panel(new Vector3(0, h - 0.07f, z), new Vector3(hw * 2, 0.14f, 0.16f), Color.Lerp(ceiling, lower, 0.35f));
+            var topOf = topMb ?? mb;
+            topOf.Box(new Vector3(0, h + 0.06f, zc), new Vector3(hw * 2 + t * 2, 0.12f, len + (open ? 0 : t * 2)), ceiling);
+            for (float z = -hd + 1.6f; z < frontZ - 0.8f; z += 2.6f) topOf.Box(new Vector3(0, h - 0.07f, z), new Vector3(hw * 2, 0.14f, 0.16f), Color.Lerp(ceiling, lower, 0.35f));
             return mb;
         }
 

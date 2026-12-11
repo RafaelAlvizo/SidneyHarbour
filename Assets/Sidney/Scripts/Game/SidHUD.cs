@@ -139,6 +139,7 @@ namespace SidneyHarbor.Game
             BuildMinimap();
             BuildTaxiTracker();
             BuildPointer();
+            SidLocationHud.Create(root);             // a location's fixed view: its bar (name, actions, Exit) and hover bubble
             fade = SidUI.Panel(root, new Color(0.08f, 0.07f, 0.07f, 0), null, "Fade"); fade.sprite = null; ((RectTransform)fade.transform).Fill(); fade.raycastTarget = false;
         }
 
@@ -217,7 +218,8 @@ namespace SidneyHarbor.Game
                 hint.text = overview ? SidControls.HudHintOverview : SidControls.HudHintFor(pointing);
                 hint.rectTransform.offsetMax = new Vector2(pointing || overview ? -216 : -34, 60);      // (clear of the row of buttons)
             }
-            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview);
+            // (a location's fixed view can't be turned or swapped: no arrows, no View button; its own bubble names things)
+            bool bar = shown && game && ((pointing && game.Mode == SidGame.GameMode.Play) || game.Mode == SidGame.GameMode.Overview) && !SidLocationView.On;
             if (povBar.gameObject.activeSelf != bar) povBar.gameObject.SetActive(bar);
             if (bar && shownView != (int)SidPov.Current) { shownView = (int)SidPov.Current; viewLabel.text = overview ? "Back to me" : "Town view"; }
             bool showTurns = !SidCamera.CinematicActive;
@@ -587,8 +589,12 @@ namespace SidneyHarbor.Game
             displayedTarget = showPrompt ? tgt : null;
             bool driving = SidVehicle.Driving && game && game.Mode == SidGame.GameMode.Play;
             bool riding = SidVehicle.Riding && game && game.Mode == SidGame.GameMode.Play;
+            // (in a location's fixed view the hover bubble names what the pointer is on: the nearby-thing card would
+            //  only repeat or contradict it, right over the front of the room)
+            if (showPrompt && SidLocationView.On && pointing && SidPlayer.I && !SidPlayer.I.IsSeated && SidPlayer.I.Click.Hover) showPrompt = false;
             bool promptShown = showPrompt || driving || riding || (SidTaxi.Riding && game.Mode == SidGame.GameMode.Play) || (SidPlayer.I && (SidPlayer.I.IsSeated || SidPlayer.I.Swimming) && game.Mode == SidGame.GameMode.Play);
             promptCard.gameObject.SetActive(promptShown && !cinematic);
+            ((RectTransform)promptCard.transform).anchoredPosition = new Vector2(0, 150);
             string keyText = "E";
             if (showPrompt) { prompt.text = tgt.Prompt; keyText = tgt.key; }
             else if (SidTaxi.RideText != null) { prompt.text = SidTaxi.RideText; keyText = SidTaxi.Stopping ? "" : "E"; }
@@ -613,7 +619,7 @@ namespace SidneyHarbor.Game
             SetPromptKey(keyText);
             UpdatePointer(game);
             // (Town Overview always names its controls: it is used now and then, so they are easily forgotten)
-            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active) || game.Mode == SidGame.GameMode.Overview));
+            hint.gameObject.SetActive(game && ((s.day <= 2 && game.Mode == SidGame.GameMode.Play && !SidTutorial.Active && !SidLocationView.On) || game.Mode == SidGame.GameMode.Overview));
             if (decorating != SidDecor.Active || meadow != SidTutorial.Active) DecorPanels();
             bool chip = shown && !decorating && SidHome.CanDecorateHere;
             if (decorChip.gameObject.activeSelf != chip) decorChip.gameObject.SetActive(chip);
@@ -644,7 +650,8 @@ namespace SidneyHarbor.Game
         /// you face and the cone where the camera looks; home, car, goal and destination stay on the rim.</summary>
         void UpdateMinimap(Camera cam)
         {
-            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow;
+            // (not in a location's fixed view: the room fills the screen, and the street map has nothing to show in it)
+            bool showMap = !SidTownOverview.Active && !cinematic && mapTex && SidPlayer.I && shown && SidSave.Settings.showMinimap && !decorating && !meadow && !SidLocationView.On;
             if (mapRoot.gameObject.activeSelf != showMap) mapRoot.gameObject.SetActive(showMap);
             goalCard.anchoredPosition = new Vector2(-32, showMap ? -330 : -36);
             if (!showMap) return;

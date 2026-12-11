@@ -1,0 +1,24 @@
+camera (-259.00, -100.52, 25.08) pitch 40 lens 20 cutaway 53 frame 1
+marker furniture 0.8150 0.5365 point 0.7490 0.4526
+marker appliances 0.5876 0.8702 point 0.5832 0.6379
+marker cleaning 0.3818 0.8649 point 0.3767 0.6193
+marker gardening 0.1916 0.6047 point 0.2452 0.5216
+marker grocery 0.5000 0.5276 point 0.5000 0.3536
+arrive 0.5000 0.2097
+corner 0.8443 0.7763
+corner 0.8596 0.9388
+corner 0.9546 0.1029
+corner 0.9816 0.2804
+corner 0.1557 0.7763
+corner 0.1404 0.9388
+corner 0.0454 0.1029
+corner 0.0184 0.2804
+corner 0.9663 0.0900
+corner 0.0337 0.0900
+corner 0.9961 0.2795
+corner 0.0039 0.2795
+corner 0.8669 0.9565
+corner 0.1331 0.9565
+corner 0.5463 0.0454
+corner 0.4536 0.0454
+OK

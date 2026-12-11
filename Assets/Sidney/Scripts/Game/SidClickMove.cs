@@ -58,12 +58,17 @@ namespace SidneyHarbor.Game
             // over a button, or dragging the view round with the other button: not a click on the world
             bool busy = !testing && (SidPov.PointerOverUI || Input.GetMouseButton(1) || Input.GetMouseButton(2));
             var ray = cam.ScreenPointToRay(mouse);
+            // a location's fixed view looks in from outside the room: the ray starts where it enters the room (past the
+            // hidden front wall and ceiling); off the room it is on nothing, or on the entrance planks (the way out)
+            SidInteractable direct = null;
+            bool inRoom = SidLocationView.ClipRay(ref ray, out direct);
             bool ground = false, water = false; Vector3 point = default, normal = Vector3.up; float distance = MaxRay;
-            if (!busy)
+            if (!busy && inRoom)
             {
                 ground = Ground(ray, out point, out normal, out water, out distance);
-                if (!steering) Hover = PickUse(ray, distance);
+                if (!steering) Hover = Proxy(ray, distance, out bool taken) ?? (taken ? null : PickUse(ray, distance));
             }
+            else if (!busy && !steering && Usable(direct)) Hover = direct;
             if (pressed && !busy)
             {
                 bool twice = Time.unscaledTime - lastClickAt < 0.35f;
@@ -147,6 +152,27 @@ namespace SidneyHarbor.Game
         /// <summary>Too slim to be what a click on the ground was aimed at (less than a pace across both ways).</summary>
         static bool Slim(Collider c) { var s = c.bounds.size; return s.x < 0.9f && s.z < 0.9f; }
 
+        static readonly RaycastHit[] proxyHits = new RaycastHit[16];
+        /// <summary>A thing that is clickable itself (SidClickProxy: an arcade cabinet, its stool) under the pointer,
+        /// in front of anything else.  <paramref name="taken"/>: the pointer is on one that can't be used just now
+        /// (somebody is on it), so nothing near it is picked instead.</summary>
+        SidInteractable Proxy(Ray ray, float groundDistance, out bool taken)
+        {
+            taken = false;
+            int n = Physics.RaycastNonAlloc(ray, proxyHits, Mathf.Min(MaxRay, groundDistance + 0.6f), SidClickPath.Mask, QueryTriggerInteraction.Ignore);
+            float best = float.MaxValue; SidClickProxy found = null;
+            for (int i = 0; i < n; i++)
+            {
+                var h = proxyHits[i];
+                if (h.distance >= best || h.collider.transform.IsChildOf(pl.transform) || SidClickPath.Person(h.collider)) continue;
+                best = h.distance; found = h.collider.GetComponentInParent<SidClickProxy>();
+            }
+            if (!found || !found.use) return null;
+            if (Usable(found.use)) return found.use;
+            taken = true;
+            return null;
+        }
+
         /// <summary>Click areas a place draws round its own things (Morning Tide's fixed view: the register, the pastry
         /// case, the menu board): a click inside one walks up to that thing and uses it, wherever its prompt stands.</summary>
         public interface IClickAreas
@@ -165,6 +191,11 @@ namespace SidneyHarbor.Game
             // a place whose things are clicked on themselves (Morning Tide's fixed view) answers first
             var areas = Areas;
             if (areas != null) { var exact = areas.Pick(ray); if (Usable(exact)) return exact; }
+            var view = SidLocationView.Active;
+            // The fixed rooms use exit planks and station markers or proxies. Leave the surrounding floor walkable.
+            bool UsesExplicitTarget(SidInteractable it) =>
+                (view && (it.kind == SidKind.Door || view.HasMarker(it))) || (areas != null && areas.Owns(it));
+
             float limit = Mathf.Min(MaxRay, groundDistance + .08f);
             int count = Physics.RaycastNonAlloc(ray, pointerHits, limit, ~0, QueryTriggerInteraction.Ignore);
             Transform front = null;
@@ -178,9 +209,9 @@ namespace SidneyHarbor.Game
             if (front && (ray.GetPoint(limit) - pl.transform.position).sqrMagnitude <= PickRange * PickRange)
             {
                 var direct = front.GetComponentInParent<SidInteractable>();
-                if (Usable(direct) && (areas == null || !areas.Owns(direct))) return direct;
+                if (Usable(direct) && !UsesExplicitTarget(direct)) return direct;
                 var talk = front.GetComponentInParent<SidNPC>()?.talkPoint;
-                if (Usable(talk) && (areas == null || !areas.Owns(talk))) return talk;
+                if (Usable(talk) && !UsesExplicitTarget(talk)) return talk;
                 var town = front.GetComponentInParent<SidTownCar>();
                 var car = front.GetComponentInParent<SidVehicle>();
                 if (car || town)
@@ -189,7 +220,7 @@ namespace SidneyHarbor.Game
                     if (car && Usable(car.PassengerDoor) && (!Usable(door) ||
                         (ray.GetPoint(limit) - car.PassengerDoor.transform.position).sqrMagnitude <
                         (ray.GetPoint(limit) - door.transform.position).sqrMagnitude)) door = car.PassengerDoor;
-                    if (areas == null || door == null || !areas.Owns(door)) return Usable(door) ? door : null;
+                    if (door == null || !UsesExplicitTarget(door)) return Usable(door) ? door : null;
                 }
             }
 
@@ -197,8 +228,7 @@ namespace SidneyHarbor.Game
             float bestDistance = float.MaxValue;
             foreach (var it in SidInteractable.All)
             {
-                if (!Usable(it)) continue;
-                if (areas != null && areas.Owns(it)) continue;      // (only on the thing itself, not near its prompt)
+                if (!Usable(it) || UsesExplicitTarget(it)) continue;
                 var p = it.transform.position;
                 if ((p - pl.transform.position).sqrMagnitude > PickRange * PickRange || SidRoomView.Hidden(p)) continue;
                 if (front && it.pointerModel && front.IsChildOf(it.pointerModel)) return it;
